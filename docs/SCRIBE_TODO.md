@@ -2,7 +2,7 @@
 title: "Scribe TODO: site"
 module: site
 doc-type: handoff
-updated: 2026-11-12
+updated: 2026-11-25
 ---
 
 # Scribe TODO: site
@@ -16,6 +16,13 @@ where builders record Status.
 
 | ID | Date | Repo | Item | Needs | Status |
 |----|------|------|------|-------|--------|
+| SCR-048 | 2026-11-25 | site | Add `docs/ARCHITECTURE.md` and the three HOW_TO guides to the review queue if Blake wants them reviewed (they are plain Markdown in `docs/`, not rendered into the site, so the draft rule does not apply unless he says so) | Blake | Open |
+| SCR-047 | 2026-11-25 | site | Still undocumented in the tool READMEs: the features listed in "Notes for the Scribe" (`STEWARD_HANDOFF.md`, 2026-11-13 to 11-16): block presets and their pin names, wire arrows and bus marks, element levels, level-tag options, ZIP contents and project JSON, latch and flip-flop calculation and its limits, timing LaTeX labels, spacer lanes, data-signal colours, key list (`KEYS` in `src/app.js`) and the private-theme file format. The READMEs now name the modules; per-feature reference pages are left | Scribe | Open |
+| SCR-046 | 2026-11-25 | site | Rebuild the all-docs viewer artifact ("Rising Edge: all project docs") from the repositories after each docs session. Build script and notes: `docs/viewer/README.md` | Scribe | Done 2026-11-25 (see the report); rerun each session |
+| SCR-045 | 2026-11-25 | site | `docs/SYNCED.md`: templates re-checked against `manimations` (content identical; last commit `698c2f0`). `docs/STYLE.md` unchanged (`f4f3abe`) | Scribe | Done |
+| SCR-044 | 2026-11-25 | site | Brought up to date: `README.md` (tools, tests, three-job workflow, guides), `tools/schematic-editor/README.md`, `tools/timing/README.md`, `tools/figure-editor/README.md` (stubs replaced; stale commands and API fixed), `docs/REVIEW_L1.md` and `docs/REVIEW_L2.md` (pages are on `main`), `docs/SCRIBE_AUDIT.md` (marked historical), `CHANGELOG.md` | Scribe | Done |
+| SCR-043 | 2026-11-25 | site | Sixteen builder questions from the architecture review, H-S005 to H-S020 (H-S016 closed already), for the Steward to fold into batches | Steward | Open |
+| SCR-042 | 2026-11-25 | site | Write `docs/ARCHITECTURE.md` (modules, classes, four Mermaid diagrams, principles with "How it is enforced", extension points, weaknesses) and the guides `docs/HOW_TO_add_a_tool.md`, `docs/HOW_TO_update_a_pinned_copy.md`, `docs/HOW_TO_add_a_page.md`. Mermaid diagrams were parsed and rendered with Mermaid 11.4.1 in headless Chrome (all four passed) | Scribe | Done |
 | SCR-036 | 2026-11-12 | site | Review, in the review queue (https://claude.ai/artifact/FDHW1JabMUu84xd2VTm1JV), the product overviews (`docs/_drafts/products/`). On approval Scribe moves them into `docs/`. (The README no longer needs review: SCR-011) | Blake | Open |
 | SCR-035 | 2026-11-12 | site | Product overviews: Toolbox, Studio, Explorations, Practice, Labs (drafts, from VISION.md) | Scribe | Done |
 | SCR-018 | 2026-11-12 | site | CLAUDE.md says "commit or push only when Blake asks"; Blake now lets Scribe commit docs-only changes to `main`. Point builders to the handoff file; log in DECISIONS.md. H-S004 | Builder agent | Done (`a67b467`) |

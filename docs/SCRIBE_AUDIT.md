@@ -8,6 +8,11 @@ draft: true
 
 # Documentation audit: blakeaaronroberts.github.io
 
+> **Historical (2026-11-25).** This is the audit of 2026-11-12 and is kept as a record. Several findings are
+> resolved (README, alt text, `gh-pages`, `docs/` rendering: `docs/**/*.qmd` is now in the render list, and the
+> `CLAUDE.md` rule about Scribe commits). For the current state of the code, read
+> [ARCHITECTURE.md](ARCHITECTURE.md); for open items, [SCRIBE_TODO.md](SCRIBE_TODO.md).
+
 Audit of commit `6ed7721`. Reviewed by Blake on 2026-11-12; his decisions
 for this repo are at the end. Work for builder agents is in
 [SCRIBE_HANDOFF.md](SCRIBE_HANDOFF.md); Scribe's tasks are in

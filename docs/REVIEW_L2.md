@@ -7,11 +7,11 @@ updated: 2026-11-25
 
 # Review checklist: number systems converter (L2.1)
 
-One draft page: **number systems converter**, on branch `l2-1`, hidden from search. Not merged. Only you approve it.
+One draft page: **number systems converter**, merged to `main` on 2026-11-25 (strings approved as built) and hidden from search (noindex). Only you approve it for launch.
 
 ## Open it
 
-1. In a terminal in the repository: `git checkout l2-1`, then `quarto preview --no-browser --port 4871`. Wait for "Listening".
+1. In a terminal in the repository, on `main` (`git checkout main`, then `git pull`), run `quarto preview --no-browser --port 4871`. Wait for "Listening".
 2. Open `http://localhost:4871/tools/logic/number-systems/` (needs internet: the equations load MathJax from a CDN).
 3. Stop the preview (Ctrl+C) before switching branches.
 

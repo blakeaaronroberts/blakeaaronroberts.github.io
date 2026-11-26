@@ -1,18 +1,42 @@
-# Timing module
+# Timing Diagram
 
-Stub (the Scribe writes the documentation).
+A timing diagram kept as WaveDrom-format data, with a step editor and its own
+vector drawing. One copy of the code, used in two places:
+- the standalone page, `tools/timing-diagram/index.qmd`;
+- the pane docked in the Figure Editor, `tools/figure-editor/`.
 
-One copy of the timing tool, used in two places (F18):
-- the standalone Timing Diagram page, `tools/timing-diagram/index.qmd`;
-- the Timing Diagram pane docked in the Figure Editor, `tools/figure-editor/`.
+Architecture: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
-**API**
-- `mount(element, { docked, onSend })` from `src/app.js`. `docked: true` uses the compact pane layout;
-  `onSend` is called after "Send to frame". Returns `{ render, setCircuit(text), source, last }`.
-- `drawTiming(value, options)` from `src/draw.js`: WaveDrom-format source in, vector SVG text out (DOM-free).
+**What it does**
+- **Edit:** a step editor that sets one step at a time (levels, clocks, data,
+  delay, edges and arrows, spacer lanes, text sizes), so nobody has to type
+  WaveDrom source. **Diagram:** `drawTiming` draws it as SVG. **Source:** the
+  WaveDrom text, to copy out or paste in (read as data, never evaluated).
+- Adds signals from a circuit's labelled nodes (`src/nodes.js`), and exchanges
+  levels with the Schematic Editor's frames; can calculate timing from Frame 0
+  (`src/steplevels.js`).
+- Size is a layout input: steps and lanes are re-spaced to the window, text keeps
+  its size and lines keep their weight (`src/fit.js`).
+
+**API** (`src/index.js`; the shared interface is in `tools/shared/src/tool.js`)
+- `mount(element, { embedded, storage, ...})` returns `load`, `save` (format
+  `wavedrom`), `on`, `off`, `command` (`new`, `export`, `exportPng`, `fit`),
+  `commands`, `panes`, `destroy`, plus the module's own methods for the
+  composite. Events: `change`, `status`, `frame`. `embedded: true` uses the
+  compact docked layout.
+- DOM-free exports for other tools: `drawTiming`, `parseEdge`, and the size
+  helpers `arrowHeadSizeOf`, `arrowLabelSizeOf`, `edgeLineWidthOf`,
+  `edgeStylesFor`, `lineWidthOf`, `signalNameSizeOf`, `textSizeOf`.
+- It imports the Schematic Editor only through
+  `tools/schematic-editor/src/index.js`. Its page also loads the Schematic
+  Editor's `editor.css` (see ARCHITECTURE.md section 8).
 
 **Command**
 
 ```
 quarto run tools/timing/test/run.js
 ```
+
+**Files:** `model.js` (the data and every edit), `draw.js` (SVG), `wave.js`
+(parse and tidy WaveDrom source), `shell.js` (the two layouts), `app.js` (wiring),
+`nav.js` (the tool list in every toolbar).

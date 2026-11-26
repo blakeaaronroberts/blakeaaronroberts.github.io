@@ -1,41 +1,87 @@
-# Figure editor
+# Schematic Editor
 
-Stub (the Scribe writes the documentation). Plan: `proposals/figure-editor.md`.
+The drawing pane of the suite: draw a circuit from the symbol pack, label it,
+set or calculate logic levels, and export it. It has its own page
+(`tools/schematic-editor/`) and runs inside the Figure Editor
+(`tools/figure-editor/`), which lends it the Timing Diagram, slide export, ZIP
+export and the LaTeX truth table. Architecture:
+[docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). Plan:
+`proposals/figure-editor.md`.
+
+**What it does**
+- Places elements from the pinned symbol pack and the built-in block (rect,
+  chevron, triangle, circle, with presets in `src/presets.js`); routes wires
+  orthogonally, with straight legs on request; labels with TeX (MathJax 4, STIX2
+  font, kept as outlined paths).
+- Keeps levels (`0`, `1`, `X`, `Z`) on wires and elements, in named **frames**
+  (Frame 0, then one per timing step). Levels on driven nets come from the
+  pinned four-valued simulator (`src/simlevels.js`); a level set by hand on one
+  is recorded as `scenario/0.2` `initial` or `force` (`src/scenario.js`).
+- Imports SystemVerilog (the Import panel, `src/svpanel.js`): slang in a Web
+  Worker; behavioural code (`always_comb`, `always_ff`, `always_latch`) loads
+  the Yosys engine on request, after asking. Details:
+  `tools/figure-editor/PLAN-sv.md` and `PLAN-sv-yosys.md`.
+- Opens its own exported SVGs (the circuit is in `<metadata>`) and keeps any
+  other SVG as a backdrop to trace over.
+- First run: a start chooser (full-adder example, empty figure, open a file) and
+  a short tour (`src/start.js`, `src/tour.js`); a toolbar and status bar whose
+  readouts come from `src/bars.js`.
 
 **Inputs**
-- `symbol-pack/`: a pinned copy of `circuit-model/symbols/`. Only
-  `scripts/copy-symbol-pack.js` writes it, and `MANIFEST.json` and `VERSION` record the
-  source tag and commit. Never edit it by hand.
-- Saved figures: circuit-schema `circuit/0.2` JSON (wires carry an optional `level`).
-- A private theme (optional): a JSON file shaped like the pack's `theme.json`, of which only
-  `roles` is read (`#RRGGBB` values). It is kept in the browser only; it is never saved in a
-  figure and never sent anywhere. Files named `*.private-theme.json` are git-ignored.
+- `symbol-pack/`: a pinned copy of `circuit-model` symbols (tag in
+  `MANIFEST.json` and `VERSION`). Only `scripts/copy-symbol-pack.js` writes it.
+  Never edit it by hand.
+- Saved figures: `circuit` JSON. The editor writes `circuit/0.3`, or
+  `circuit/0.4` when a figure has hierarchy (`modules`), and reads
+  `circuit/0.2` to `0.4`. Editor data (frames, labels, slide, levels) sits in
+  `annotations["schematic-editor"]`.
+- `?open=<address>` opens a file of this site, or a `blob:` address made by this
+  site (`../shared/src/openurl.js`); nothing else.
+- A private theme (optional): a JSON file shaped like the pack's `theme.json`,
+  of which only `roles` is read (`#RRGGBB`). It stays in the browser, is never
+  saved in a figure and is never sent anywhere. Files named
+  `*.private-theme.json` are git-ignored.
 
 **Outputs**
-- Saved figures (`.json`, canonical: the same figure always gives the same bytes).
-- SVG export: real size in cm times the scale option, with no external references, no fonts
-  and no text (labels are outlined paths).
-- Copy as PNG: 300 dpi at the exported size, on a transparent background.
+- Saved figures (`.json`; the same figure always gives the same bytes).
+- SVG export at real size in cm times the scale option, with no external
+  references and no text (labels are outlined paths); the circuit is in
+  `<metadata>`.
+- Copy as PNG: 300 dpi at the exported size, transparent background.
 
-**API**
-- `mount(element, { pack, open })` from `src/app.js`. `pack` is the URL of the pack
-  folder. `open` is an optional same-site figure URL to open on start (`?open=` on the page).
+**API** (`src/index.js`; the shared interface is in `tools/shared/src/tool.js`)
+- `mount(element, { pack, open, storage, embedded, parts })` returns `load`,
+  `save` (format `circuit`), `on`, `off`, `command`, `commands`, `panes`,
+  `destroy`, and `app` (the editor's own API). Events: `change`, `status`,
+  `frame`.
+- DOM-free exports for other tools: `exportSvg`, `drawing`, `applyFrame`,
+  `framesOf`, `fmt`, `MODULE_CM`, `editorDataOf`.
 
-**Commands** (run from the repository root, with Quarto's bundled Deno)
+**Commands** (repository root, Quarto's bundled Deno)
 
 ```
-quarto run tools/figure-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.2.0]
-quarto run tools/figure-editor/test/run.js
-quarto run tools/figure-editor/scripts/build-sample.js
+quarto run tools/schematic-editor/test/run.js
+quarto run tools/schematic-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.3.0]
+quarto run tools/schematic-editor/scripts/build-sample.js
+quarto run tools/schematic-editor/scripts/tex-needed.js
 ```
+
+`build-sample.js` writes the four sample figures in `examples/` (`.json` and
+`.svg`). `tex-needed.js` lists the TeX strings the tests' MathJax fixture must
+hold. Browser checks for the editor live in
+`tools/figure-editor/test/browser/` (see that README).
 
 **Files**
-- `src/`: ES modules. Only `app.js`, `view.js` and `mathjax.js` touch the browser; the rest is
-  DOM-free and tested.
-- `test/fixtures/router-fixtures.json`: generated by `gen_router_fixtures.py` from the
-  toolbox's own `route()`.
-- `test/fixtures/mathjax.json`: real MathJax 4 output for the labels the tests use, made by
-  `capture-mathjax.html` (it says how). The editor typesets the same strings live in the browser.
+- `src/`: ES modules. Only `app.js`, `view.js`, `mathjax.js` and the `*ui.js`
+  files touch the browser; the rest is DOM-free and tested. Start with `doc.js`
+  (the document and every edit), `export.js` (drawing and export) and
+  `simlevels.js` (the simulator adapter).
+- `test/fixtures/router-fixtures.json`: generated by `gen_router_fixtures.py`
+  from the toolbox's own `route()`. `test/fixtures/mathjax.json`: real MathJax 4
+  output for the labels the tests use, made by `capture-mathjax.html`.
+- `MODEL_PIN.json`: the circuit-model tags the whole site pins (read by
+  `tools/shared/scripts/copy-model.js` and checked by `test/manifests.test.js`).
 
-**Labels** need the network the first time: MathJax 4 and its STIX2 font data load from
-jsDelivr (the version the site pins), and nothing is drawn with a font.
+**Labels** need the network the first time: MathJax 4 and its STIX2 font data
+load from jsDelivr (the version the site pins), and nothing is drawn with a
+font.

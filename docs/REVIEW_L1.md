@@ -8,17 +8,17 @@ updated: 2026-11-24
 # Review checklist: logic tools (batch L1)
 
 Four draft pages: **truth table**, **Boolean solver**, **K-map**, and the earlier **circuit analyser** (L5, which gained a few links). All are
-drafts on branch `l1`, hidden from search. Nothing is merged. Only you approve them.
+drafts, merged to `main` and hidden from search (noindex). Only you approve them.
 
 ## Open them
 
-1. In a terminal in the repository: `git checkout l1`, then `quarto preview --no-browser --port 4871`. Wait for "Listening".
+1. In a terminal in the repository, on `main` (`git checkout main`, then `git pull`), run `quarto preview --no-browser --port 4871`. Wait for "Listening".
 2. Open these addresses in a browser (needs internet: the equations load MathJax from a CDN):
    - `http://localhost:4871/tools/logic/truth-table/`
    - `http://localhost:4871/tools/logic/solver/`
    - `http://localhost:4871/tools/logic/kmap/`
    - `http://localhost:4871/tools/logic/analyze/`
-3. After the branch is merged to `main` and the site deploys, the same pages are at `https://blakeaaronroberts.github.io/tools/logic/truth-table/` (and `solver/`, `kmap/`, `analyze/`).
+3. Once the site has deployed, the same pages are at `https://blakeaaronroberts.github.io/tools/logic/truth-table/` (and `solver/`, `kmap/`, `analyze/`).
 4. Stop the preview (Ctrl+C) before switching branches.
 
 ## Truth table generator

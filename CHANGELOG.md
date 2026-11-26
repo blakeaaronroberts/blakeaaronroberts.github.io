@@ -7,6 +7,25 @@ versioned yet; suite modules documented here will carry their own versions.
 
 ## [Unreleased]
 
+### Added (2026-11-25 documentation pass)
+- `docs/ARCHITECTURE.md`: module map, key classes and data, four Mermaid diagrams, design principles with how each
+  is enforced, extension points and known weaknesses. Checked against `main` at `d3f94ae`.
+- `docs/HOW_TO_add_a_tool.md`, `docs/HOW_TO_update_a_pinned_copy.md`, `docs/HOW_TO_add_a_page.md`.
+- `docs/SCRIBE_HANDOFF.md`: builder questions H-S005 to H-S020.
+- `docs/viewer/`: the script that builds the all-docs viewer page, and its README.
+- Modules present on `main` and now documented (README or ARCHITECTURE.md): `tools/schematic-editor/`,
+  `tools/timing/`, `tools/figure-editor/`, `tools/shared/` (with the pinned simulator, SystemVerilog importer and
+  Yosys engine copies), and the logic tools in `tools/logic/` (`analyze`, `truth-table`, `kmap`, `solver`,
+  `number-systems`, `common`); the five logic tools are drafts for Blake's review.
+
+### Changed (2026-11-25 documentation pass)
+- `README.md`: now covers the tools, how to run the tests, the three-job workflow (test, build, deploy) and the guides.
+- `tools/schematic-editor/README.md`, `tools/timing/README.md`, `tools/figure-editor/README.md`: stubs replaced.
+  Fixed stale commands (the scripts live in `tools/schematic-editor/scripts/`, not `tools/figure-editor/scripts/`),
+  the Timing Diagram's API (`src/index.js`, not `src/app.js`) and the schema version (`circuit/0.3`, `0.4`).
+- `docs/REVIEW_L1.md`, `docs/REVIEW_L2.md`: the pages are on `main`, not on branches.
+- `docs/SCRIBE_AUDIT.md`: marked historical. `docs/SYNCED.md`: template commit corrected to `698c2f0`.
+
 ### Added
 - F25: tests and a privacy scan gate the deploy (`.github/workflows/publish.yml`), with per-job permissions and
   commit-pinned actions; `scripts/sri.js` and `scripts/third-party.json` add integrity hashes to CDN scripts;

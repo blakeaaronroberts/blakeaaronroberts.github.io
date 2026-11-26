@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rising Edge: all project docs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap"><style>
+:root{--bg:#faf7f2;--panel:#f2ede4;--ink:#1d1b18;--mute:#6b655b;--line:#ded7c9;--acc:#D55E00;--code:#ece6da}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--panel:#1d2024;--ink:#e8e6e1;--mute:#9a968c;--line:#2d3136;--acc:#e8843a;--code:#23272c}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.65 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:290px minmax(0,1fr) 220px}
+nav#side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;height:100vh;padding:14px 12px;position:sticky;top:0}
+nav#side h1{font-size:15px;margin:2px 4px 10px}nav#side h1 small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+#q{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-bottom:8px}
+nav a{display:block;padding:3px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav a:hover{background:var(--line)}nav a.on{background:var(--acc);color:#fff;box-shadow:0 1px 6px rgba(213,94,0,.35)}
+main{overflow:auto;height:100vh;padding:28px 44px 60px}
+article{max-width:820px;margin:0 auto}
+.path{font:12px ui-monospace,Consolas,monospace;color:var(--mute);margin-bottom:6px}
+article h1{font-size:28px;margin:.2em 0 .6em}article h2{margin-top:1.6em;border-bottom:1px solid var(--line);padding-bottom:4px;font-size:22px}article h3{font-size:17px;margin-top:1.4em}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}pre{background:var(--code);padding:12px;border-radius:8px;overflow:auto}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow:auto;margin:1em 0}th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;font-size:13.5px}th{background:var(--panel);text-align:left}
+tr:nth-child(even) td{background:rgba(128,128,128,.05)}
+blockquote{border-left:3px solid var(--acc);margin-left:0;padding:8px 14px;color:var(--mute);background:var(--panel);border-radius:0 10px 10px 0}
+a{color:var(--acc)}
+aside#toc{overflow:auto;height:100vh;padding:28px 14px;font-size:12.5px;position:sticky;top:0}
+aside#toc b{display:block;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-size:11px;margin-bottom:6px}
+aside#toc a{display:block;padding:2px 6px;color:var(--mute);white-space:normal;text-decoration:none;border-left:2px solid transparent;border-radius:0 6px 6px 0}aside#toc a.l3{padding-left:16px}
+aside#toc a.cur{color:var(--acc);border-left-color:var(--acc);background:var(--panel)}
+.pn{display:flex;justify-content:space-between;gap:10px;margin-top:40px;padding-top:14px;border-top:1px solid var(--line)}
+.pn a{flex:1;border:1px solid var(--line);padding:8px 12px;border-radius:8px;white-space:normal;text-decoration:none}.pn a:last-child{text-align:right}
+.hero{padding:18px 20px;margin:-8px 0 22px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--panel),var(--bg))}
+.hero .path{margin:0 0 4px}.hero h1{margin:0;font-size:30px;letter-spacing:-.01em}
+.badge{display:inline-block;font:600 11px "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:var(--acc);color:#fff;margin-right:8px}
+.pill{display:inline-block;padding:0 9px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.p-open{background:#fff3e6;color:#9a4a00;border-color:#f0c9a0}.p-done{background:#e5f5ec;color:#1a6b3c;border-color:#a9dcc0}.p-wait{background:#e8f0fa;color:#1f4e8c;border-color:#b3cbe8}
+@media(prefers-color-scheme:dark){.p-open{background:#3a2a18;color:#f0b070;border-color:#5b4026}.p-done{background:#173326;color:#7fd3a3;border-color:#25503a}.p-wait{background:#18283d;color:#8fb8ee;border-color:#2a4568}}
+#bar{position:fixed;top:0;left:290px;right:220px;height:3px;background:var(--acc);transform-origin:left;transform:scaleX(0);z-index:9}
+code,pre,.path{font-family:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+img{max-width:100%;height:auto}
+.diagram{overflow:auto;margin:1em 0;text-align:center}.diagram svg{max-width:100%;height:auto}
+a.dead{color:var(--mute);text-decoration:underline dotted;cursor:default}.noimg{color:var(--mute);font-style:italic}.mmerr{color:var(--mute);font-size:13px}
+details.r{margin:6px 0}details.g{margin:2px 0 4px 8px;border-left:1px solid var(--line);padding-left:4px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;padding:5px 6px;border-radius:6px;user-select:none}
+summary::-webkit-details-marker{display:none}summary:hover{background:var(--line)}
+summary::before{content:"\25B8";display:inline-block;width:14px;color:var(--mute);transition:transform .12s;flex:none}
+details[open]>summary::before{transform:rotate(90deg)}
+summary span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+summary em{font-style:normal;font-size:11px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:0 7px}
+details.r>summary{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--acc)}
+details.g>summary{font-size:12.5px;color:var(--mute)}
+details.g>a{margin-left:10px}
+.tools{display:flex;gap:6px;margin:4px 0 6px}.tools button{flex:1;font:inherit;font-size:12px;padding:4px;border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:6px;cursor:pointer}.tools button:hover{color:var(--ink);border-color:var(--acc)}
+@media(max-width:1000px){body{grid-template-columns:230px 1fr}aside#toc{display:none}main{padding:20px}#bar{left:230px;right:0}}
+</style></head><body>
+<div id="bar"></div><nav id="side"><h1>Rising Edge docs<small>{{COUNT}} pages: every .md and .qmd on <code>main</code> in the site, circuit-model and toolbox repositories. Built {{BUILT}}. Commits: {{COMMITS}}</small></h1><input id="q" placeholder="Filter pages and text"><div class="tools"><button id="ex">Expand all</button><button id="co">Collapse all</button></div><div id="list"></div></nav>
+<main id="m"><article id="a"></article></main><aside id="toc"></aside>
+<script>
+let P=[],TXT=[];
+const $=s=>document.querySelector(s);
+const list=$('#list'),art=$('#a'),toc=$('#toc'),m=$('#m'),q=$('#q');
+const REPO={site:'Site',['circuit-model']:'Circuit model',toolbox:'Toolbox (manimations)'};
+const open=new Set(['site']);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function build(f){
+  const byR={};P.forEach((p,i)=>{if(f&&!TXT[i].includes(f))return;((byR[p.repo]??={})[p.group]??=[]).push(p)});
+  list.innerHTML='';
+  for(const r of Object.keys(REPO)){
+    if(!byR[r])continue;
+    const n=Object.values(byR[r]).reduce((a,b)=>a+b.length,0);
+    const dr=document.createElement('details');dr.className='r';dr.open=!!f||open.has(r);
+    dr.innerHTML='<summary><span>'+REPO[r]+'</span><em>'+n+'</em></summary>';
+    dr.addEventListener('toggle',()=>{if(!f)dr.open?open.add(r):open.delete(r)});
+    for(const g of Object.keys(byR[r])){
+      const dg=document.createElement('details');dg.className='g';dg.open=!!f||open.has(r+'|'+g);
+      dg.innerHTML='<summary><span>'+esc(g)+'</span><em>'+byR[r][g].length+'</em></summary>';
+      dg.addEventListener('toggle',()=>{if(!f)dg.open?open.add(r+'|'+g):open.delete(r+'|'+g)});
+      byR[r][g].forEach(p=>{const a=document.createElement('a');a.href='#'+p.id;a.dataset.id=p.id;a.dataset.r=r;a.dataset.g=r+'|'+g;a.textContent=p.title;a.title=p.path;dg.appendChild(a)});
+      dr.appendChild(dg);
+    }
+    list.appendChild(dr);
+  }
+}
+function show(){
+  const id=decodeURIComponent(location.hash.slice(1));
+  let i=P.findIndex(p=>p.id===id);
+  if(i<0){const t=id&&document.getElementById(id);if(t&&art.contains(t)){t.scrollIntoView();return}i=P.findIndex(p=>p.id==='site-readme-md');if(i<0)i=0}
+  const p=P[i];
+  art.innerHTML='<div class="hero"><div class="path"><span class="badge">'+esc(REPO[p.repo])+'</span>'+esc(p.path)+'</div></div>'+p.html;
+  const h1=art.querySelector('h1');if(!h1)art.insertAdjacentHTML('afterbegin','<h1>'+esc(p.title)+'</h1>');
+  const prev=P[i-1],next=P[i+1];
+  art.insertAdjacentHTML('beforeend','<div class="pn">'+(prev?'<a href="#'+prev.id+'">&larr; '+esc(prev.title)+'</a>':'<span></span>')+(next?'<a href="#'+next.id+'">'+esc(next.title)+' &rarr;</a>':'<span></span>')+'</div>');
+  art.querySelectorAll('td').forEach(td=>{const x=td.textContent.trim();const c={Open:'p-open',Done:'p-done',Merged:'p-done',Waiting:'p-wait'}[x.split(/[ (,.:]/)[0]];if(c&&x.length<40)td.innerHTML='<span class="pill '+c+'">'+esc(x)+'</span>'});
+  document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.id===p.id;a.classList.toggle('on',on);if(on){open.add(a.dataset.r);open.add(a.dataset.g);const g=a.closest('details.g'),r=a.closest('details.r');if(g)g.open=true;if(r)r.open=true;a.scrollIntoView({block:'nearest'})}});
+  toc.innerHTML='<b>On this page</b>';
+  art.querySelectorAll('h2[id],h3[id]').forEach(h=>{const a=document.createElement('a');a.textContent=h.textContent;a.className=h.tagName==='H3'?'l3':'';a.href='#';a.onclick=e=>{e.preventDefault();h.scrollIntoView()};toc.appendChild(a)});
+  art.querySelectorAll('a[href^="#"]').forEach(a=>{const t=decodeURIComponent(a.getAttribute('href').slice(1));if(!P.some(x=>x.id===t)){a.onclick=e=>{e.preventDefault();const el=art.querySelector('[id="'+t+'"]');if(el)el.scrollIntoView()}}});
+  drawMermaid();
+  m.scrollTop=0;m.onscroll=()=>{spy();$('#bar').style.transform='scaleX('+(m.scrollTop/Math.max(1,m.scrollHeight-m.clientHeight))+')'};m.onscroll();
+  document.title=p.title+' | Rising Edge docs';
+}
+function spy(){const hs=[...art.querySelectorAll('h2[id],h3[id]')];let cur=null;for(const h of hs){if(h.getBoundingClientRect().top<120)cur=h;else break}toc.querySelectorAll('a').forEach(a=>a.classList.toggle('cur',!!cur&&a.textContent===cur.textContent))}
+q.oninput=()=>{build(q.value.trim().toLowerCase());show()};
+$('#ex').onclick=()=>list.querySelectorAll('details').forEach(d=>d.open=true);
+$('#co').onclick=()=>list.querySelectorAll('details').forEach(d=>d.open=false);
+// Mermaid diagrams (pre.mermaid) are drawn here when the library loads; if it cannot load, the source stays as a code block.
+let MM=null,mmN=0;
+import('https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs').then(x=>{MM=x.default;MM.initialize({startOnLoad:false,securityLevel:'strict',theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default'});drawMermaid()}).catch(()=>{});
+async function drawMermaid(){
+  if(!MM)return;
+  for(const pre of art.querySelectorAll('pre.mermaid:not([data-done])')){
+    pre.dataset.done='1';const id='mm'+(++mmN);
+    try{const r=await MM.render(id,pre.textContent);const d=document.createElement('div');d.className='diagram';d.innerHTML=r.svg;pre.replaceWith(d)}
+    catch(e){document.getElementById('d'+id)?.remove();pre.insertAdjacentHTML('beforebegin','<p class="mmerr">This diagram could not be drawn; its source is shown.</p>')}
+  }
+}
+fetch('docs.json').then(r=>r.json()).then(d=>{P=d;TXT=P.map(p=>(p.title+' '+p.path+' '+p.html.replace(/<[^>]+>/g,' ')).toLowerCase());addEventListener('hashchange',show);build('');show()}).catch(()=>{art.innerHTML='<h1>Could not load docs.json</h1>'});
+</script></body></html>

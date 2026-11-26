@@ -2,7 +2,7 @@
 title: "Scribe handoff: site"
 module: site
 doc-type: handoff
-updated: 2026-11-12
+updated: 2026-11-25
 ---
 
 # Scribe handoff: site
@@ -61,15 +61,58 @@ it. Scribe's own task list is [SCRIBE_TODO.md](SCRIBE_TODO.md).
 
 ## Items
 
-Batch and status are copied from `STEWARD_HANDOFF.md` (last read 2026-11-12,
-commit `e0d1ac7`).
+Batch and status are copied from `STEWARD_HANDOFF.md` (last read 2026-11-25,
+commit `d3f94ae`). H-S001 to H-S004 are from 2026-11-12. H-S005 to H-S020 are
+the questions the architecture review (SCR-042) could not answer from the code;
+they are not yet in the Steward's queue, so their "Steward batch" is empty.
+Each is one line, below the table.
 
 | ID | Date | For | Item | TODO | Steward batch | Status there |
 |----|------|------|------|------|------|------|
+| H-S020 | 2026-11-25 | Builder | Top-level pages' `noindex` include is not tested | SCR-043 | none yet | Open |
+| H-S019 | 2026-11-25 | Steward | `docs/SUITE_ARCHITECTURE.md` does not exist in any repository | SCR-043 | none yet | Open |
+| H-S018 | 2026-11-25 | Builder | `tool.js` lists formats no tool loads; logic tools skip the mount interface | SCR-043 | none yet | Open |
+| H-S017 | 2026-11-25 | Builder (CI) | Docs-only pushes run the full test and deploy | SCR-043 | none yet | Open |
+| H-S016 | 2026-11-25 | Steward | Current state block of `STEWARD_HANDOFF.md` is behind `main` | SCR-043 | none yet | Closed: refreshed by the Steward at 23:35 |
+| H-S015 | 2026-11-25 | Builder | `scripts/third-party.json` names a missing `THIRD_PARTY.md` | SCR-043 | none yet | Open |
+| H-S014 | 2026-11-25 | Builder | Browser checks are outside CI | SCR-043 | none yet | Open |
+| H-S013 | 2026-11-25 | Builder | Three simulator copies at two tags | SCR-043 | none yet | Open |
+| H-S012 | 2026-11-25 | Builder | `app.js` keeps host parts in module-level variables | SCR-043 | none yet | Open |
+| H-S011 | 2026-11-25 | Builder | MathJax URL and hash written in five places | SCR-043 | none yet | Open |
+| H-S010 | 2026-11-25 | Builder | Pinned `sim/README.md` lists a file the copy lacks | SCR-043 | none yet | Open |
+| H-S009 | 2026-11-25 | Builder | Stale "circuit/0.2" comment in `schematic-editor/src/index.js` | SCR-043 | none yet | Open |
+| H-S008 | 2026-11-25 | Builder | `nav.js` and `editor.css` sit in the wrong module | SCR-043 | none yet | Open |
+| H-S007 | 2026-11-25 | Builder | Boundary test skips `shared/` and the logic tools | SCR-043 | none yet | Open |
+| H-S006 | 2026-11-25 | Builder (CI) | CI skips the logic tools' five suites | SCR-043 | none yet | Open |
+| H-S005 | 2026-11-25 | Builder | Is `latexTable` meant to exist three times? | SCR-043 | none yet | Open |
 | H-S004 | 2026-11-12 | Builder (CLAUDE.md, DECISIONS.md) | Point builders to the handoff queue; record Blake's documentation process | SCR-018 | S1, step 1 (amended) | Done (`a67b467`) |
 | H-S003 | 2026-11-12 | Builder | Check whether the `gh-pages` branch is stale; delete it if so | SCR-014 | S1, step 2 | Done (deleted; restore SHA in the S1 note) |
 | H-S002 | 2026-11-12 | Builder | Alt text, and signal state not carried by colour alone | SCR-012 | S3, step 1 | Done (`ffcb352`) |
 | H-S001 | 2026-11-12 | Builder | `docs/` section with drafts hidden | SCR-007 | S2, step 1 | Done (`706d1bb`; drafts in `docs/_drafts/`) |
+
+---
+
+### H-S005 to H-S020: questions from the architecture review (2026-11-25)
+
+Source: `docs/ARCHITECTURE.md`, section 8. One line each; no prompt is written
+until the Steward folds an item into a batch and Blake approves.
+
+- **H-S005:** `latexTable` exists in `tools/figure-editor/src/latex-table.js`, `tools/logic/truth-table/src/table.js` and `tools/logic/analyze/src/export.js`: is one shared copy wanted, and in which module?
+- **H-S006:** `.github/workflows/publish.yml` runs three suites; should the five logic-tool suites (`tools/logic/*/test/run.js`, 90 tests) join the `test` job so a failure blocks the deploy?
+- **H-S007:** `tools/figure-editor/test/boundary.test.js` lists only `schematic-editor`, `timing` and `figure-editor`; should it cover `tools/shared/` and `tools/logic/*`, and is `kmap` importing `truth-table/src/table.js` (and `truth-table` importing `analyze/src/export.js` and `forms.js`) allowed, or should those go through a shared module?
+- **H-S008:** `tools/timing/src/nav.js` holds the tool list for every toolbar and `tools/timing-diagram/index.qmd` and `tools/figure-editor/index.qmd` load `../schematic-editor/editor.css`; should both move to `tools/shared/`, and should the logic tools be in the list?
+- **H-S009:** the header of `tools/schematic-editor/src/index.js` says the format is "circuit/0.2 text", but the editor writes `circuit/0.3` or `0.4`: update the comment.
+- **H-S010:** `tools/shared/src/sim/README.md` (a pinned copy, written by `copy-model.js`) lists `cli.mjs`, which the copy does not contain: fix it in circuit-model, or stop copying the README?
+- **H-S011:** the MathJax URL and SHA-384 are written by hand in `_quarto.yml`, `scripts/third-party.json`, `tools/schematic-editor/src/mathjax.js`, `tools/logic/common/src/ui.js` and `tools/logic/analyze/src/app.js`; should one test check that they agree, or one file hold them?
+- **H-S012:** `tools/schematic-editor/src/app.js` assigns the parts a host lends (`PARTS`, slide and timing helpers) to module-level variables, so two editors on one page would share them; is more than one editor per page ever needed?
+- **H-S013:** the simulator is copied three times (`tools/shared/src/sim/`, `tools/shared/src/sv/sim/` at `model-v0.14.0`, `tools/logic/analyze/model/sim/` at `model-v0.10.0`); is there a plan to move the logic tools to the editors' tag and to share one copy?
+- **H-S014:** `tools/figure-editor/test/browser/check.js` is not run in CI (it needs headless Chrome); once the T-fix scenarios pass, should the browser checks run in the deploy workflow?
+- **H-S015:** `scripts/third-party.json` says to update `THIRD_PARTY.md` when a hash changes, but no such file exists (licences are in `DECISIONS.md`): create it, or change the note?
+- **H-S016 (Steward), closed:** the Current state block was the sync of 2026-11-25 11:45 when the architecture review began; the Steward refreshed it at 23:35, so this row needs no action.
+- **H-S017:** `paths-ignore` in `publish.yml` skips only `docs/SCRIBE_*.md` and `docs/STEWARD_HANDOFF.md`, so a push that changes only `docs/ARCHITECTURE.md`, a HOW_TO, a `REVIEW_*.md` or a README runs the full test and deploy; is that wanted?
+- **H-S018:** `FORMATS` in `tools/shared/src/tool.js` lists `scenario`, `trace` and `function`, but no tool's `load`/`save` handles them, and the logic tools do not use the mount interface; is that the plan for the logic tools, or should they get an `index.js`?
+- **H-S019 (Steward):** the Scribe brief for the all-docs viewer and the Current state block both name `docs/SUITE_ARCHITECTURE.md`, but no such file exists in any repository and this repository-level session did not write it; which session writes the suite-wide one?
+- **H-S020:** `manifests.test.js` checks that `tools/_metadata.yml` carries the `noindex` include, but nothing checks `about.qmd`, `explorations.qmd`, `projects.qmd`, `home.qmd`, the two other `_metadata.yml` files or a new page; add a test?
 
 ---
 
