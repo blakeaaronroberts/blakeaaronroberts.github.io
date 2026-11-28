@@ -85,6 +85,7 @@ test, and never edited by hand. See
 ## Guides
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, data flow, design principles and how each is enforced, known weaknesses
+- [docs/SUITE_ARCHITECTURE.md](docs/SUITE_ARCHITECTURE.md): how the three repositories, the file formats and the tools fit together (draft, awaiting Blake's approval)
 - [docs/HOW_TO_add_a_tool.md](docs/HOW_TO_add_a_tool.md)
 - [docs/HOW_TO_update_a_pinned_copy.md](docs/HOW_TO_update_a_pinned_copy.md)
 - [docs/HOW_TO_add_a_page.md](docs/HOW_TO_add_a_page.md)

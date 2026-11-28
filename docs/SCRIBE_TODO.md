@@ -16,6 +16,7 @@ where builders record Status.
 
 | ID | Date | Repo | Item | Needs | Status |
 |----|------|------|------|-------|--------|
+| SCR-049 | 2026-11-28 | site | Wrote `docs/SUITE_ARCHITECTURE.md`, the suite-wide page (repositories, formats, pins, tools, seams); marked `draft: true`. Mermaid diagrams checked with Mermaid 11.4.1. Answers H-S019 and `circuit-model` H-C011. Needs Blake's review | Blake | Open |
 | SCR-048 | 2026-11-25 | site | Add `docs/ARCHITECTURE.md` and the three HOW_TO guides to the review queue if Blake wants them reviewed (they are plain Markdown in `docs/`, not rendered into the site, so the draft rule does not apply unless he says so) | Blake | Open |
 | SCR-047 | 2026-11-25 | site | Still undocumented in the tool READMEs: the features listed in "Notes for the Scribe" (`STEWARD_HANDOFF.md`, 2026-11-13 to 11-16): block presets and their pin names, wire arrows and bus marks, element levels, level-tag options, ZIP contents and project JSON, latch and flip-flop calculation and its limits, timing LaTeX labels, spacer lanes, data-signal colours, key list (`KEYS` in `src/app.js`) and the private-theme file format. The READMEs now name the modules; per-feature reference pages are left | Scribe | Open |
 | SCR-046 | 2026-11-25 | site | Rebuild the all-docs viewer artifact ("Rising Edge: all project docs") from the repositories after each docs session. Build script and notes: `docs/viewer/README.md` | Scribe | Done 2026-11-25 (see the report); rerun each session |

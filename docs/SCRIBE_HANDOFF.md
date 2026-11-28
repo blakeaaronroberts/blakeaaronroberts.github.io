@@ -70,7 +70,7 @@ Each is one line, below the table.
 | ID | Date | For | Item | TODO | Steward batch | Status there |
 |----|------|------|------|------|------|------|
 | H-S020 | 2026-11-25 | Builder | Top-level pages' `noindex` include is not tested | SCR-043 | none yet | Open |
-| H-S019 | 2026-11-25 | Steward | `docs/SUITE_ARCHITECTURE.md` does not exist in any repository | SCR-043 | none yet | Open |
+| H-S019 | 2026-11-25 | Steward | `docs/SUITE_ARCHITECTURE.md` does not exist in any repository | SCR-043 | none yet | Answered 2026-11-28: the Scribe wrote it (draft, SCR-049) |
 | H-S018 | 2026-11-25 | Builder | `tool.js` lists formats no tool loads; logic tools skip the mount interface | SCR-043 | none yet | Open |
 | H-S017 | 2026-11-25 | Builder (CI) | Docs-only pushes run the full test and deploy | SCR-043 | none yet | Open |
 | H-S016 | 2026-11-25 | Steward | Current state block of `STEWARD_HANDOFF.md` is behind `main` | SCR-043 | none yet | Closed: refreshed by the Steward at 23:35 |
