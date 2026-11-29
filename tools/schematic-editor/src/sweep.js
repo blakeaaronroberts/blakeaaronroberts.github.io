@@ -1,0 +1,65 @@
+// W3: every input row of a combinational circuit, computed by the simulator (simlevels.js, circuit-model's engine), as
+// truth-table rows and as a timing diagram. One place for "what this circuit does on each row", so the canvas, the
+// Timing Diagram and the truth table show the same circuit. No DOM.
+//
+//   sweep(doc, pack, { inputs, outputs, title }) -> { rows, timing, signals } or { error, code }
+//
+// `inputs` are input port ids; `outputs` are port ids or labelled wire nets. `rows[k]` = { inputs: {id: "0"|"1"},
+// outputs: {id: "0"|"1"|"X"|"Z"} } in binary order (the first input is the most significant bit). `timing` is a
+// WaveDrom source with one step per row; `signals` are the same levels in the shape framesFromSignals takes.
+
+import { calculateSteps, circuitOf } from "./simlevels.js";
+
+export const MAX_SWEEP_INPUTS = 6;   // 64 rows: the most a timing diagram holds (demo.js truthTable has the same cap)
+
+/** The ids that carry a name's level in the simulator's results: the port itself, or every wire with that net label. */
+function idsFor(doc, name) {
+  if (doc.ports.some((p) => p.id === name)) return [name];
+  return Object.entries(doc.groups?.wire_labels ?? {}).filter(([, label]) => typeof label === "string" && label.trim() === name).map(([id]) => id);
+}
+
+/** The name the Timing Diagram knows a port by: its label, else its id (timing/src/nodes.js). */
+const timingName = (doc, id) => {
+  const label = doc.ports.find((p) => p.id === id)?.label;
+  return typeof label === "string" && label.trim() ? label.trim() : id;
+};
+
+/** The design's own input and output ports, in schematic order. */
+export function portsOf(doc) {
+  return {
+    inputs: doc.ports.filter((p) => p.dir === "in").map((p) => p.id),
+    outputs: doc.ports.filter((p) => p.dir === "out").map((p) => p.id),
+  };
+}
+
+export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = portsOf(doc).outputs, title = doc.id } = {}) {
+  if (!inputs.length || !outputs.length) return { code: "no-ports", error: "Choose at least one input and one output net." };
+  if (inputs.length > MAX_SWEEP_INPUTS) return { code: "too-many-inputs", error: `A timing diagram holds at most 64 cases; choose ${MAX_SWEEP_INPUTS} or fewer inputs.` };
+  let sim;
+  try { sim = circuitOf(doc, pack); } catch (e) { return { code: "error", error: e.message }; }
+  if (sim.stateful) return { code: "not-combinational", error: "The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table." };
+  const n = 2 ** inputs.length;
+  const rowInputs = Array.from({ length: n }, (_, k) => Object.fromEntries(inputs.map((id, i) => [id, String((k >> (inputs.length - 1 - i)) & 1)])));
+  let results;
+  try { results = calculateSteps(doc, pack, [rowInputs[0], ...rowInputs]).results; }   // frames[0] is Frame 0; results[k] is row k
+  catch (e) { return { code: "error", error: e.message }; }
+  const ids = new Map(outputs.map((name) => [name, idsFor(doc, name)]));
+  const rows = rowInputs.map((ins, k) => ({
+    inputs: ins,
+    outputs: Object.fromEntries(outputs.map((name) => {
+      const level = ids.get(name).map((id) => results[k]?.[id]).find((v) => v !== undefined);
+      return [name, level ? String(level).toUpperCase() : "X"];
+    })),
+  }));
+  const levelsOf = (name) => rows.map((r) => r.inputs[name] ?? r.outputs[name]);
+  const wave = (levels) => levels.map((v, i) => (i && v === levels[i - 1] ? "." : v.toLowerCase())).join("");
+  const line = (name) => ({ name: timingName(doc, name), wave: wave(levelsOf(name)) });
+  return {
+    rows,
+    timing: { signal: [...inputs.map(line), {}, ...outputs.map(line)], head: { text: title, tock: 1 }, config: { steps: n } },
+    signals: [
+      ...inputs.map((name) => ({ name: timingName(doc, name), levels: levelsOf(name) })),
+      ...outputs.map((name) => ({ name: timingName(doc, name), levels: levelsOf(name), calculated: levelsOf(name).map(() => true) })),
+    ],
+  };
+}
