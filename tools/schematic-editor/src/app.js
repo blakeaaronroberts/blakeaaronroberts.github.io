@@ -29,7 +29,10 @@ import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenari
 import { migrateR1 } from "./migrate.js";
 import { openableUrl } from "../../shared/src/openurl.js";
 import { createSvPanel } from "./svpanel.js";
-import { namingLabel } from "../../shared/src/svlabels.js";
+import { namingLabel, signalTex } from "../../shared/src/svlabels.js";
+import { MAX_SWEEP_INPUTS, portsOf, sweep, vectorOfFrame } from "./sweep.js";
+import { kmapSvg, texNeededFor, truthTableSvg, valueTex } from "../../shared/src/logic/figures.js";
+import { kmap as kmapLayout } from "../../shared/src/logic/model/logic/kmap.mjs";
 import { moduleFile, problemText, testbenchFile } from "./svexport.js";
 import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
@@ -378,6 +381,7 @@ export async function mount(root, options = {}) {
   let lastDrawing = null;
   let selectedFrame = 0;             // the frame chosen in the Frames list (level frames, F11.2)
   let timingTool = null, fitTimingWhenReady = false, refreshFramesWhenTimingReady = false;
+  let loadingDesign = false, quietTiming = false;   // W3: a file is being opened; the host is setting the Timing Diagram itself
   const pendingTimingSteps = new Set();
   let refreshTruthPortList = () => {};
   let truthTableProjectChanged = () => {};
@@ -529,7 +533,7 @@ export async function mount(root, options = {}) {
     status(`${label}${names.join(", ")} ${detail}`);
     const revision = statusRevision;
     const pairs = names.map((name) => {
-      try { return [name, texOf(name)]; } catch { return [name, null]; }
+      try { return [name, signalTex(name)]; } catch { return [name, null]; }
     });
     typesetAll(pairs.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
       if (revision !== statusRevision) return;
@@ -1020,7 +1024,7 @@ export async function mount(root, options = {}) {
   }
   function followTiming() {
     if (!timingTool) return;
-    timingTool.setCircuit(D.serialize(doc, pack));
+    timingTool.setCircuit(D.serialize(designDoc(), pack));
     timingTool.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
     syncTimingSelection();
   }
@@ -1032,7 +1036,10 @@ export async function mount(root, options = {}) {
     emit("change", { format: "circuit" });
     if (!preserveLevels) doc = ensureFrameZero(resolveLogic(doc, pack));
     refreshTruthPortList();
-    if (previous.id !== doc.id) truthTableProjectChanged();
+    if (previous.id !== doc.id) {
+      truthTableProjectChanged();
+      if (!loadingDesign) { const fresh = timingForDesign(doc, false); if (fresh) setTimingSource(fresh.timing); }   // W3: Undo or Redo back to another design
+    }
     if (!preserveLevels && selectedFrame > 0 && logicLevels(previous) !== logicLevels(doc)) syncCircuitLevelsToTiming(selectedFrame - 1);
     followTiming();
     applyBackdrop();
@@ -1209,7 +1216,7 @@ export async function mount(root, options = {}) {
       return `<label class="fe-node-level"><span data-node-name="${esc(row.show ?? row.name)}">${esc(row.show ?? row.name)}</span><select class="form-select form-select-sm" data-node-level="${i}" aria-label="Level for ${esc(row.name)}">${[["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]].map(([v, label]) => `<option value="${v}"${v === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`;
     }).join("") : `<p class="fe-hint">Add a port or wire to set its level.</p>`;
     const names = [...list.querySelectorAll("[data-node-name]")].map((el) => {
-      try { return [el, texOf(el.dataset.nodeName)]; } catch { return [el, null]; }
+      try { return [el, signalTex(el.dataset.nodeName)]; } catch { return [el, null]; }
     });
     typesetAll(names.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
       for (const [el, tex] of names) {
@@ -1634,7 +1641,7 @@ export async function mount(root, options = {}) {
   exportDialog.addEventListener("close", () => { pendingExport = null; });
 
   /** What a timing region draws: the diagram the timing tool sent, in the given pack's roles, the marked step and the net colours as the options say. */
-  const timingNameTex = (name) => { try { return texOf(name); } catch { return null; } };
+  const timingNameTex = (name) => { try { return signalTex(name); } catch { return null; } };
   function timingFor(pk, step = selectedFrame) {
     if (!PARTS.timing) return null;
     try {
@@ -1897,15 +1904,49 @@ export async function mount(root, options = {}) {
     exportDialog.showModal();
   }
 
+  // ---- W3: one design. The Timing Diagram and the truth table show the circuit on the canvas (its top level) ----------
+  function namesSignals(source) { return /["']?name["']?\s*:/.test(String(source ?? "")); }
+  /** The circuit the Timing Diagram and the sweep read: the whole design, even while a module's block is open. */
+  function designDoc() { return levels.length ? topDoc() : doc; }
+  /**
+   * The diagram a design needs, or null to keep the one there: a diagram naming signals the circuit lacks (left over from
+   * another design) is replaced, and so is an empty one when a file is opened or imported. The replacement steps through
+   * every input row (sweep.js, the simulator) for a combinational circuit, else it is empty.
+   */
+  function timingForDesign(next, opened) {
+    if (!PARTS.timing || !parts.timing?.fitsCircuit) return null;
+    const source = timingTool ? timingTool.source : store.get(TIMING_SOURCE);
+    if (namesSignals(source) ? parts.timing.fitsCircuit(source, D.serialize(next, pack)) : !opened) return null;
+    const s = sweep(next, pack);
+    if (s.rows) return s;
+    return namesSignals(source) ? { timing: { signal: [] } } : null;
+  }
+  /** Give the Timing Diagram a new source without turning it back into frames (the frames came with the circuit). */
+  function setTimingSource(timing) {
+    const text = JSON.stringify(timing);
+    if (!timingTool) { store.set(TIMING_SOURCE, text); store.remove(TIMING_SEND); return; }
+    quietTiming = true;
+    try { timingTool.source = text; } finally { quietTiming = false; }
+    timingTool.setCircuit(D.serialize(designDoc(), pack));
+    timingTool.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
+  }
+
   /** Open a saved file. With `record`, it is an undo step; on start-up it is not. */
   function load(text, record = true) {
     const { doc: parsed, nets } = D.parse(text);
-    const next = ensureFrameZero(resolveLogic(convertHandLevels(parsed, pack), pack));   // files from before F24: hand-set levels to scenario fields
+    let next = ensureFrameZero(resolveLogic(convertHandLevels(parsed, pack), pack));   // files from before F24: hand-set levels to scenario fields
     try { drawing(next, pack, { typeset }); D.lint(next, pack); } catch (e) { throw new Error(`the figure could not be drawn (${e.message})`); }   // a dry run: nothing changes if it fails
     loadWarnings = D.netsMatch(nets, D.deriveNets(next, pack)) ? [] :
       ["The file's nets did not match its drawing. Saving writes the nets the drawing makes."];
-    if (record) { exitToTop(); selectedFrame = 0; commit(next, `Opened ${next.id}.`); }
-    else { levels.length = 0; doc = next; history.clear(); timingTool?.setCircuit(D.serialize(doc, pack)); }
+    // W3: the Timing Diagram follows the design opened; its frames come in the same undo step as the circuit
+    const fresh = timingForDesign(next, record);
+    if (fresh?.signals && framesOf(next).length <= 1) next = framesFromSignals(next, D.deriveNets(next, pack), fresh.signals, pack).doc;
+    loadingDesign = true;
+    try {
+      if (record) { exitToTop(); selectedFrame = 0; commit(next, `Opened ${next.id}.`); }
+      else { levels.length = 0; doc = next; history.clear(); timingTool?.setCircuit(D.serialize(doc, pack)); }
+    } finally { loadingDesign = false; }
+    if (fresh) setTimingSource(fresh.timing);
     renderPalette();
     applyBackdrop();
     refreshTruthPortList();
@@ -1942,15 +1983,15 @@ export async function mount(root, options = {}) {
       controlsRoot: $(".fe-timing-controls"),
       mergeConnectedNodes: true, allowTexSignalNames: true,
       typesetSignalNames: async (names) => {
-        const texByName = new Map(names.map((name) => [name, texOf(name)]));
+        const texByName = new Map(names.map((name) => [name, signalTex(name)]));
         await typesetAll([...new Set(texByName.values())], typeset);
         return new Map([...texByName].map(([name, tex]) => [name, typeset.get(tex)]));
       },
-      texSignalName: (name) => texOf(name),
+      texSignalName: (name) => signalTex(name),
       onStatus: (m, err) => { if (opt.view === "timing") status(m, err); },
       onFrameChange: selectTimingFrame,
       onChange: () => {
-        populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
+        if (!quietTiming) populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
         if (opt.slideView) syncSlide();
       },
     });
@@ -1958,7 +1999,7 @@ export async function mount(root, options = {}) {
     timingLogicInput.checked = logicModeOf(doc) === "calculated";
     timingLogicInput.addEventListener("change", () => setCalculationMode(timingLogicInput.checked));
     tpBody.querySelector("[data-do=calculate-timing]").addEventListener("click", calculateTiming);
-    timingTool.setCircuit(D.serialize(doc, pack));
+    timingTool.setCircuit(D.serialize(designDoc(), pack));
     timingTool.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
     syncTimingSelection();
     if (refreshFramesWhenTimingReady) {
@@ -1990,6 +2031,17 @@ export async function mount(root, options = {}) {
     let lastDefaultHeader = "";
     let lastDefaultInputs = "";
     let lastDefaultOutputs = "";
+    // W3: the table fills itself from the circuit (sweep.js) until someone types in it or opens a saved copy
+    let autoTable = true;
+    const autoFill = () => {
+      if (!autoTable || tableMode.value !== "circuit") return;
+      const inputs = parseNames(inputNames), outputs = parseNames(outputNames);
+      const s = inputs.length && outputs.length ? sweep(doc, pack, { inputs, outputs }) : {};
+      if (!s.rows) return;
+      const columns = [...inputs, ...outputs];
+      tableInput.value = [columns.map(csvCell).join(","), ...s.rows.map((r) => columns.map((c) => r.inputs[c] ?? r.outputs[c]).map(csvCell).join(","))].join("\n");
+      refreshLatex(); renderTableGrid();
+    };
     const refreshPorts = () => {
       const inputs = doc.ports.filter((port) => port.dir === "in").map((port) => port.id);
       const outputs = namedNetNames(doc).filter((name) => !inputs.includes(name));
@@ -2030,7 +2082,7 @@ export async function mount(root, options = {}) {
       tableGrid.innerHTML = `<table><thead><tr>${rows[0].map((name) => `<th scope="col" data-table-name="${esc(name)}">${esc(name)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((row, i) => `<tr>${row.map((value, j) => `<td><input class="form-control form-control-sm" data-table-row="${i + 1}" data-table-col="${j}" aria-label="Case ${i + 1}, ${esc(rows[0][j])}" value="${esc(value)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const headings = [...tableGrid.querySelectorAll("[data-table-name]")];
       const pairs = headings.map((heading) => {
-        try { return [heading, texOf(heading.dataset.tableName)]; } catch { return [heading, null]; }
+        try { return [heading, signalTex(heading.dataset.tableName)]; } catch { return [heading, null]; }
       });
       typesetAll(pairs.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
         for (const [heading, tex] of pairs) {
@@ -2092,7 +2144,7 @@ export async function mount(root, options = {}) {
     const restoreProjectCopy = () => {
       tableInput.value = "";
       const saved = store.get(storageKey());
-      if (!saved) { refreshTableHeader(true); refreshLatex(); return; }
+      if (!saved) { refreshTableHeader(true); refreshLatex(); autoTable = true; autoFill(); return; }
       try {
         if (saved.length > 100000) throw new Error("the saved copy is too large");
         const copy = JSON.parse(saved);
@@ -2109,6 +2161,7 @@ export async function mount(root, options = {}) {
         tableInput.value = copy.csv;
         refreshLatex();
         renderTableGrid();
+        autoTable = false;
         latexStatus.textContent = "Loaded this project's saved copy.";
       } catch (error) {
         refreshTableHeader(true);
@@ -2125,7 +2178,7 @@ export async function mount(root, options = {}) {
       return { schema: "figure-editor-truth-table/1", mode: tableMode.value, inputs: inputNames.value, outputs: outputNames.value, csv, latex, ...(error ? { error } : {}) };
     };
     truthTableSnapshot = snapshot;
-    refreshTruthPortList = () => { refreshPorts(); refreshTableHeader(); };
+    refreshTruthPortList = () => { refreshPorts(); refreshTableHeader(); autoFill(); };
     truthTableProjectChanged = () => { refreshPorts(); restoreProjectCopy(); };
     const applyResult = (result, message, showDiagram) => {
       timingTool.source = JSON.stringify(result.timing);
@@ -2139,15 +2192,18 @@ export async function mount(root, options = {}) {
     refreshPorts();
     restoreProjectCopy();
     tableMode.addEventListener("change", () => {
+      autoTable = tableMode.value === "circuit";
       if (tableMode.value === "circuit") { lastDefaultInputs = ""; lastDefaultOutputs = ""; inputNames.value = ""; outputNames.value = ""; refreshPorts(); }
       refreshTableHeader(true);
+      autoFill();
       results.replaceChildren();
     });
-    for (const field of [inputNames, outputNames]) field.addEventListener("input", () => refreshTableHeader());
-    tableInput.addEventListener("input", () => { refreshLatex(); renderTableGrid(); });
+    for (const field of [inputNames, outputNames]) field.addEventListener("input", () => { refreshTableHeader(); autoFill(); });
+    tableInput.addEventListener("input", () => { autoTable = false; refreshLatex(); renderTableGrid(); });
     tableGrid.addEventListener("input", (event) => {
       const input = event.target.closest("[data-table-row]");
       if (!input) return;
+      autoTable = false;
       try {
         const rows = parseTable(tableInput.value);
         rows[Number(input.dataset.tableRow)][Number(input.dataset.tableCol)] = input.value;
@@ -2167,6 +2223,7 @@ export async function mount(root, options = {}) {
           const columns = [...inputs, ...outputs];
           tableInput.value = [columns.map(csvCell).join(","), ...Array.from({ length: 2 ** inputs.length }, (_, i) =>
             columns.map((_, j) => action === "generate" && j < inputs.length ? String((i >> (inputs.length - 1 - j)) & 1) : "").join(","))].join("\n");
+          autoTable = false;
           refreshLatex(); renderTableGrid();
           results.removeAttribute("data-error");
           results.textContent = `${2 ** inputs.length} cases ready to edit.`;
@@ -2191,6 +2248,7 @@ export async function mount(root, options = {}) {
           renderTableGrid();
           results.removeAttribute("data-error");
           results.innerHTML = `<p>Generated ${generated.frames.length} cases. Edit the table, then check it against the circuit.</p>`;
+          autoTable = true;
           applyResult(generated, `Generated ${generated.frames.length} input cases.`, true);
         } else if (action === "check") {
           const checked = parseTruthTable(tableInput.value, doc, pack);
@@ -2861,7 +2919,7 @@ export async function mount(root, options = {}) {
   async function loadExample() {
     try {
       load(await (await fetch(new URL("../examples/full-adder.json", import.meta.url))).text(), false);
-      const tt = truthTable(doc, pack, ["A", "B", "Cin"], ["S", "Cout"]);
+      const tt = truthTable(doc, pack, ["A", "B", "Cin"], ["S", "Cout"], { title: "Full adder" });
       doc = ensureFrameZero({ ...doc, groups: { ...(doc.groups ?? {}), frames: tt.frames } });
       if (!store.get(TIMING_SOURCE)) store.set(TIMING_SOURCE, JSON.stringify(tt.timing));
       timingTool?.source !== undefined && (timingTool.source = JSON.stringify(tt.timing));
@@ -2892,7 +2950,51 @@ export async function mount(root, options = {}) {
   setView(new URLSearchParams(location.search).get("view") ?? opt.view ?? "figure");
 
   root.dataset.parts = Object.entries(PARTS).filter(([, v]) => v).map(([k]) => k).join(" ") || "schematic";
+
+  /**
+   * W3: every view of the design as SVG text, at one frame. The frame index gives one input vector (vectorOfFrame), which
+   * marks the truth-table row, the K-map cell and the timing step together, and the schematic is drawn at that frame's
+   * levels. Returns { frame, vector, row, circuit, timing, truthTable, kmaps: [{ output, svg }], cannot: [{ view, code,
+   * message }] }; a view the design cannot have (memory, too many inputs) is null and listed in `cannot`.
+   */
+  async function artifacts({ frame = selectedFrame, outputs = null } = {}) {
+    const d = designDoc(), pk = packFor(opt.exportDark), roles = pk.theme.roles;
+    const { inputs, outputs: all } = portsOf(d), chosen = outputs ?? all;
+    const at = frame >= 0 ? framesOf(d)[frame] : null;
+    const v = at ? vectorOfFrame(d, pack, frame, inputs) : null;
+    const row = v?.row ?? null;
+    const result = { frame, vector: v?.vector ?? null, row, circuit: null, timing: null, truthTable: null, kmaps: [], cannot: [] };
+    result.circuit = await svgNow(false, at ? applyFrame(d, at) : d, false);
+    if (PARTS.timing) {
+      if (!timingTool) await mountTiming();
+      const before = timingTool.frame ?? -1;
+      timingTool.setFrame(frame > 0 ? frame - 1 : -1);
+      try { result.timing = (await timingTool.exportAssets()).svg; } finally { timingTool.setFrame(before); }
+    }
+    const s = sweep(d, pack, { inputs, outputs: chosen });
+    if (!s.rows) {
+      result.cannot.push({ view: "truth-table", code: s.code, message: s.error }, { view: "kmap", code: s.code, message: s.error });
+      return result;
+    }
+    const nameTex = (id) => signalTex(d.ports.find((p) => p.id === id)?.label || id);
+    const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
+    await typesetAll(texNeededFor({ names: [...inputs, ...chosen].map(nameTex), codes: codes ? [...codes.rowCodes, ...codes.colCodes] : [] }), typeset);
+    const glyph = (tex) => { const g = typeset.get(tex); return g?.ok ? { markup: statusNodesMarkup(g.nodes), width: g.width, height: g.height, depth: g.depth, left: g.left } : null; };
+    result.truthTable = truthTableSvg({
+      inputs: inputs.map((id) => ({ tex: nameTex(id) })), outputs: chosen.map((id) => ({ tex: nameTex(id) })),
+      rows: s.rows.map((r) => [...inputs.map((id) => r.inputs[id]), ...chosen.map((id) => r.outputs[id])]), highlight: row, glyph, roles,
+    });
+    if (!codes) result.cannot.push({ view: "kmap", code: "too-many-inputs", message: `A K-map shows 2 to 4 inputs; this design has ${inputs.length}.` });
+    else for (const id of chosen) {
+      const table = s.rows.map((r) => (r.outputs[id] === "0" || r.outputs[id] === "1" ? r.outputs[id] : "-")).join("");
+      result.kmaps.push({ output: id, svg: kmapSvg({ map: kmapLayout(inputs, table), varTex: nameTex, nameTex: nameTex(id), highlight: row, glyph, roles }) });
+    }
+    return result;
+  }
+
   return {
+    /** W3: every view of the design as SVG at one frame (see artifacts above). */
+    artifacts,
     get doc() { return doc; },
     /** Run a toolbar command by name (the interface's command()). */
     command: (name, args) => { if (!commands[name]) throw new Error(`the Schematic Editor has no command "${name}"`); return commands[name](args); },
