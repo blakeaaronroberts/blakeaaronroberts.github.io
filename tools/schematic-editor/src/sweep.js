@@ -9,6 +9,8 @@
 // WaveDrom source with one step per row; `signals` are the same levels in the shape framesFromSignals takes.
 
 import { calculateSteps, circuitOf } from "./simlevels.js";
+import { framesOf } from "./levelframes.js";
+import { deriveNets, wiresForRefs } from "./doc.js";
 
 export const MAX_SWEEP_INPUTS = 6;   // 64 rows: the most a timing diagram holds (demo.js truthTable has the same cap)
 
@@ -62,4 +64,23 @@ export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = ports
       ...outputs.map((name) => ({ name: timingName(doc, name), levels: levelsOf(name), calculated: levelsOf(name).map(() => true) })),
     ],
   };
+}
+
+/**
+ * W3: one frame index, every view. The input vector frame `frame` shows (Frame 0 included), read from that frame's own
+ * levels on each input port or on a wire of its net: { vector: {id: "0"|"1"}, row } where `row` is the truth-table row
+ * and K-map minterm (first input most significant), or null when an input is not 0 or 1 in that frame.
+ */
+export function vectorOfFrame(doc, pack, frame, inputs = portsOf(doc).inputs) {
+  const f = framesOf(doc)[frame];
+  if (!f || !inputs.length) return null;
+  const nets = deriveNets(doc, pack), vector = {};
+  for (const id of inputs) {
+    const refs = Object.values(nets).find((r) => r.includes(id)) ?? [id];
+    const ids = [id, ...wiresForRefs(doc, pack, refs)];
+    const level = ids.map((x) => f.levels?.[x]).find((v) => v !== undefined);
+    if (level !== "0" && level !== "1") return null;
+    vector[id] = level;
+  }
+  return { vector, row: inputs.reduce((n, id) => n * 2 + Number(vector[id]), 0) };
 }

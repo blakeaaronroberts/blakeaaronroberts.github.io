@@ -43,3 +43,17 @@ export function namingLabel(port) {
   const label = port?.label;
   return label && label === svPortLabel(port.id) && label !== `$${port.id}$` ? undefined : label;
 }
+
+/**
+ * W3: the TeX (no dollars) every view draws a signal's name with: the truth table, the Timing Diagram, the K-map and the
+ * node lists. A name already written as TeX ($C_{in}$) is kept; any other name follows svPortLabel (c_out -> C_{out});
+ * a name svPortLabel cannot make (spaces, punctuation) is set as upright text. The name itself never changes.
+ */
+export function signalTex(name) {
+  const s = String(name ?? "").trim();
+  const whole = /^\$([^$]+)\$$/.exec(s);
+  if (whole) return whole[1].trim();
+  const label = svPortLabel(s);
+  if (label) return label.slice(1, -1);
+  return `\text{${s.replace(/[\{}$&#^_%~]/g, (c) => (c === "\\" ? "\textbackslash{}" : c === "~" ? "\textasciitilde{}" : c === "^" ? "\textasciicircum{}" : `\${c}`))}}`;
+}

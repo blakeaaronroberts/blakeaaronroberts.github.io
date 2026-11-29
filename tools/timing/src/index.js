@@ -9,6 +9,22 @@
 
 import { changes, emitter, requireFormat, shown } from "../../shared/src/tool.js";
 import { parseSource } from "./wave.js";
+import { nodesOf, unknownNames } from "./nodes.js";
+
+/**
+ * W3: does this diagram belong to this circuit? True when every named signal is a node of the circuit (or the diagram
+ * names none), so a host can tell a diagram of the design it shows from one left over from another design. DOM-free.
+ */
+export function fitsCircuit(source, circuitText, { mergeConnected = true, allowTexNames = true } = {}) {
+  const parsed = parseSource(source);
+  if (!parsed.ok) return true;   // nothing readable to keep or replace
+  const names = [];
+  const walk = (list) => { for (const s of list ?? []) { if (Array.isArray(s)) walk(s.slice(1)); else if (typeof s?.name === "string" && s.name.trim()) names.push(s.name.trim()); } };
+  walk(parsed.value.signal);
+  if (!names.length) return true;
+  const res = nodesOf(circuitText, { mergeConnected, allowTexNames });
+  return res.ok ? unknownNames(names, res.nodes).length === 0 : true;
+}
 
 export const meta = {
   id: "timing-diagram",
