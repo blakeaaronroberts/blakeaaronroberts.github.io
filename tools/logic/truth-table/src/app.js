@@ -1,8 +1,10 @@
-// L1.1: truth table generator page. Two ways in (expressions, or rows entered by hand), one table, copy and export.
+// L1.1 and HF4.2: truth table generator page. Two ways in (expressions, or rows entered by hand), one table, every output's
+// minterms, maxterms and forms (from ../../common/src/termforms.js), copy and export.
 // All text from the person typing goes in with textContent, never as HTML.
 
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "./table.js";
-import { functionFile } from "../../analyze/src/export.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "./table.js";
+import { functionFile, bestText } from "../../analyze/src/export.js";
+import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../common/src/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../common/src/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
@@ -14,8 +16,37 @@ const SAMPLES = {
   "De Morgan: (AB)' and A' + B'": "X = (AB)'\nY = A' + B'\n",
 };
 
-/** sigma() and pi() write Unicode (Σm, ΠM); on the page they are maths, set by MathJax in STIX Two like every other equation. */
-const texOf = (s) => s.replace("Σm", "\\Sigma m").replace("ΠM", "\\Pi M");
+/** The copy buttons for the forms: [export id in termforms.js, label, tooltip]. */
+const FORM_EXPORTS = [
+  ["forms-markdown", "Copy forms (Markdown)", "Minterms, maxterms and every form, one section per output"],
+  ["forms-latex", "Copy LaTeX equations", "One aligned block for each output"],
+  ["forms-latex-all", "Copy LaTeX, all outputs in one block", ""],
+  ["forms-csv", "Copy forms (CSV)", "One row per list or form"],
+  ["forms-verilog", "Copy Verilog assign", "From the minimal form that costs least"],
+];
+
+/** One labelled equation, given as TeX pieces: each is typeset on its own, so a long one wraps between them. */
+const line = (label, pieces, cost) => el("li", {}, el("span", { className: "an-label", textContent: label }), " ",
+  ...pieces.flatMap((p) => [el("span", { className: "an-math", textContent: `\\(${p}\\)` }), " "]),
+  cost ? el("span", { className: "an-cost", textContent: cost }) : "");
+
+/** One output's minterm and maxterm lists, canonical forms, every smallest form and the cheapest, as the analyser shows them. */
+function formCard(f) {
+  const card = el("section", { className: "an-card tt-forms" }, el("h3", { textContent: f.name }));
+  if (f.error) { card.append(el("p", { className: "an-error", role: "alert", textContent: f.error })); return card; }
+  if (f.problems.length) card.append(el("p", { className: "an-error", role: "alert", textContent: `A form did not match the table, so it is not shown as an answer: ${f.problems.join("; ")}` }));
+  const cost = (x) => `(${plural(x.terms, "term")}, ${plural(x.literals, "literal")}, ${plural(x.gateInputs, "gate input")})`;
+  const list = el("ul", { className: "an-forms" });
+  list.append(line("Minterms", listPieces("\\sum m", f.ones, f.dontCares)), line("Maxterms", listPieces("\\prod M", f.zeros, f.dontCares)));
+  list.append(line("Canonical SOP", formPieces(f.canonical.sop), `(${plural(f.canonical.sop.terms, "term")})`), line("Canonical POS", formPieces(f.canonical.pos), `(${plural(f.canonical.pos.terms, "term")})`));
+  for (const [kind, covers] of [["SOP", f.minimal.sop], ["POS", f.minimal.pos]]) {
+    covers.forEach((x, i) => list.append(line(covers.length > 1 ? `Minimal ${kind}, form ${i + 1} of ${covers.length}` : `Minimal ${kind}`, formPieces(x), cost(x))));
+  }
+  card.append(list);
+  if (f.minimal.sop.length > 1 || f.minimal.pos.length > 1) card.append(el("p", { className: "an-note", textContent: "More than one form is equally small, so all are listed. None of them can be reduced further." }));
+  card.append(el("p", { className: "an-best" }, el("strong", { textContent: "Cheapest: " }), bestText(f)));
+  return card;
+}
 
 /** The table. `onCell(output, row)` makes the output cells clickable (hand entry); without it they are plain text. */
 function tableView(state, onCell) {
@@ -95,11 +126,11 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     const g = groupOf(state);
     results.append(el("p", { className: "an-info", textContent: `${plural(g.inputs.length, "input")}, ${plural(g.outputs.length, "output")}, ${g.rows.length} rows${g.dontCares ? `, ${plural(g.dontCares, "don't-care cell")} (shown as X)` : ""}` }));
     results.append(tableView(state, mode === "rows" ? (k, r, b) => { state = setCell(state, k, r, nextCell(state.outputs[k].table[r])); draw(); document.querySelector(`.tt-cell[data-output="${k}"][data-row="${r}"]`)?.focus(); } : null));
-    const lists = el("ul", { className: "an-forms tt-lists" });
-    for (const l of listsOf(state)) lists.append(el("li", {}, el("span", { className: "an-label", textContent: l.name }), el("span", { className: "an-math", textContent: `\\(${texOf(l.sigma)}\\)` }), " ", el("span", { className: "an-math", textContent: `\\(${texOf(l.pi)}\\)` })));
-    results.append(el("section", { className: "an-card" }, el("h3", { textContent: "Minterms and maxterms" }), lists));
     if (mode === "expr") results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
     results.append(exportView());
+    const forms = formsForState(state, schema);
+    if (forms.error) results.append(el("p", { className: "an-error", role: "alert", textContent: forms.error }));
+    else for (const o of forms.outputs) results.append(formCard(o.forms));
   }
 
   function exportView() {
@@ -115,7 +146,15 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
         catch (e) { say(`Could not make the function files: ${e.message}`, true); }
       }, "One function/0.1 file per output, for the other logic tools"),
     );
-    box.append(bar);
+    const formsBar = el("div", { className: "an-bar" });
+    for (const [id, label, title] of FORM_EXPORTS) {
+      formsBar.append(button(label, (b) => {
+        const files = buildExport(id, state, { schema });
+        if (files.error) { say(files.error, true); return; }
+        copyText(files[0].text, b);
+      }, title));
+    }
+    box.append(bar, formsBar, ...MISSING_EXPORTS.map((m) => el("p", { className: "an-hint", textContent: `${m.label}: not available. ${m.reason}` })));
     // L1.4: send each output on. The solver takes its expression, the Figure Editor a circuit built from it.
     let fns = [];
     try { fns = toFunctions(state, schema); } catch (e) { box.append(el("p", { className: "an-error", role: "alert", textContent: `Could not make the function files: ${e.message}` })); }

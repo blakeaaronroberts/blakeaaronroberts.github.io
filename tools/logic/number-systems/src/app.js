@@ -1,9 +1,13 @@
-// L2.1: number systems converter page. Nothing is stored or sent anywhere. Text from the person typing goes in with textContent.
+// L2.1 and HF4.1: number systems converter page: integers here, fixed point and IEEE 754 in realview.js.
+// Nothing is stored or sent anywhere. Text from the person typing goes in with textContent.
 // Equations and symbols are TeX typeset by MathJax (loaded and run by ../../common/src/ui.js, after every redraw).
 
 import { convert, rangeFor, SYSTEMS, SYSTEM_NAMES, BASES, MAX_WIDTH } from "./numbers.js";
 import { el, typesetWhenDrawn } from "../../common/src/ui.js";
 import { mountShell } from "../../../shared/src/shell.js";
+import { realView, sumLine } from "./realview.js";
+
+const KINDS = { integers: "Integers", fixed: "Fixed point", ieee: "IEEE 754" };
 
 const SAMPLES = {
   "-3 as 4-bit two's complement": { text: "-3", base: 10, width: 4, system: "twos" },
@@ -25,28 +29,34 @@ const rangeTex = (system, n) => {
   return `-(2^{${a}}-1) \\text{ to } 2^{${a}}-1`;
 };
 
-/** The sum for a decoded pattern, as TeX. A negative weight goes in brackets so the signs stay readable. */
-function sumTex(d, system) {
+/** The sum for a decoded pattern, as TeX pieces (one per term, so it wraps). A negative weight goes in brackets so the signs stay readable. */
+function sumPieces(d, system) {
   const w = (x) => (x < 0n ? `(${x})` : String(x));
-  if (system === "signmag") {
-    const mags = d.terms.filter((t) => t.weight !== null).map((t) => `${w(t.weight)}\\cdot ${t.bit}`).join(" + ") || "0";
-    return `${d.signBit ? "-" : "+"}\\left(${mags}\\right) = ${d.value}`;
-  }
-  return `${d.terms.map((t) => `${w(t.weight)}\\cdot ${t.bit}`).join(" + ")} = ${d.value}`;
+  const signmag = system === "signmag";
+  const terms = d.terms.filter((t) => t.weight !== null).map((t, i) => `${i ? "{}+ " : ""}${w(t.weight)}\\cdot ${t.bit}`);
+  if (!terms.length) terms.push("0");
+  if (signmag) { terms[0] = `${d.signBit ? "-" : "+"}(${terms[0]}`; terms[terms.length - 1] += ")"; }
+  return [...terms, `{}= ${d.value}`];
 }
 
+/** The weights, four bit positions to a table, so a wide word wraps onto further rows instead of widening the page. */
 function weightsTable(d) {
-  const t = el("table", { className: "ns-weights" });
-  const head = el("tr", {}, el("th", { scope: "row", textContent: "Bit position" }));
-  const wrow = el("tr", {}, el("th", { scope: "row", textContent: "Weight" }));
-  const brow = el("tr", {}, el("th", { scope: "row", textContent: "Bit" }));
-  for (const x of d.terms) {
-    head.append(el("td", { textContent: tex(`2^{${x.pos}}`) }));
-    wrow.append(el("td", { textContent: x.weight === null ? "sign" : String(x.weight) }));
-    brow.append(el("td", { className: "ns-bit", textContent: String(x.bit) }));
+  const wrap = el("div", { className: "an-table-wrap ns-weight-groups" });
+  const first = d.terms.length % 4 || 4;
+  for (let i = 0; i < d.terms.length; i += i ? 4 : first) {
+    const t = el("table", { className: "ns-weights" });
+    const head = el("tr", {}, el("th", { scope: "row", textContent: "Bit position" }));
+    const wrow = el("tr", {}, el("th", { scope: "row", textContent: "Weight" }));
+    const brow = el("tr", {}, el("th", { scope: "row", textContent: "Bit" }));
+    for (const x of d.terms.slice(i, i + (i ? 4 : first))) {
+      head.append(el("td", { textContent: tex(`2^{${x.pos}}`) }));
+      wrow.append(el("td", { textContent: x.weight === null ? "sign" : String(x.weight) }));
+      brow.append(el("td", { className: "ns-bit", textContent: String(x.bit) }));
+    }
+    t.append(head, wrow, brow);
+    wrap.append(t);
   }
-  t.append(head, wrow, brow);
-  return el("div", { className: "an-table-wrap" }, t);
+  return wrap;
 }
 
 function stepsList(steps) {
@@ -94,10 +104,13 @@ export function mount(root) {
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
 
   const shell = mountShell(root, { current: "number-systems" });
-  shell.group("Sample", sample);
-  shell.group("Value", shell.labelled("Number", text), shell.labelled("Entered as", base), shell.labelled("Width in bits", width), shell.labelled("Representation", system));
+  const kindTabs = shell.tabs("Number kind", Object.entries(KINDS).map(([k, name]) => [name, () => setKind(k)]));
+  shell.group("Number kind", kindTabs.el);
+  const sampleGroup = shell.group("Sample", sample);
+  const valueGroup = shell.group("Value", shell.labelled("Number", text), shell.labelled("Entered as", base), shell.labelled("Width in bits", width), shell.labelled("Representation", system));
   const results = el("div", { className: "an-results", "aria-live": "polite" });
-  shell.main.append(el("p", { className: "an-hint", textContent: "Decimal entry is a value and may have a sign. Binary and hexadecimal entry is the bit pattern. Spaces, underscores and the prefixes 0b and 0x are accepted." }), results);
+  const pane = el("div", {}, el("p", { className: "an-hint", textContent: "Decimal entry is a value and may have a sign. Binary and hexadecimal entry is the bit pattern. Spaces, underscores and the prefixes 0b and 0x are accepted." }), results);
+  shell.main.append(pane);
   typesetWhenDrawn(shell.main);
 
   const card = (title, ...kids) => el("section", { className: "an-card" }, el("h3", { textContent: title }), ...kids);
@@ -132,7 +145,7 @@ export function mount(root) {
     const d = r.decoded;
     const working = [];
     if (r.encoded && r.encoded.steps.length) working.push(el("h4", { textContent: `Encode ${r.value}` }), stepsList(r.encoded.steps));
-    working.push(el("h4", { textContent: "Bit weights" }), weightsTable(d), el("p", { className: "ns-sum", textContent: tex(sumTex(d, r.system)) }));
+    working.push(el("h4", { textContent: "Bit weights" }), weightsTable(d), sumLine(sumPieces(d, r.system)));
     if (!r.encoded && d.steps.length) working.push(el("h4", { textContent: "Find the magnitude of a negative pattern" }), stepsList(d.steps));
     results.append(card("Working", ...working));
     results.append(card(`Ranges for ${bitsWord(n)}`, rangeTable(n, r.system)));
@@ -152,5 +165,21 @@ export function mount(root) {
   if (q.has("w")) width.value = q.get("w");
   if (SYSTEMS.includes(q.get("sys"))) system.value = q.get("sys");
   draw();
-  return { text, base, width, system, sample, draw };
+
+  // Fixed point and IEEE 754 are built the first time they are chosen; each keeps its entries while another is shown.
+  const views = { integers: { groups: [sampleGroup, valueGroup], pane } };
+  function setKind(kind) {
+    if (!views[kind]) {
+      views[kind] = realView(kind, shell, q.get("mode") === kind ? q : undefined);
+      shell.main.append(views[kind].pane);
+    }
+    for (const [k, v] of Object.entries(views)) {
+      v.pane.hidden = k !== kind;
+      for (const g of v.groups) g.hidden = k !== kind;
+    }
+    kindTabs.select(KINDS[kind]);
+    return views[kind];
+  }
+  if (Object.hasOwn(KINDS, q.get("mode") ?? "")) setKind(q.get("mode"));
+  return { text, base, width, system, sample, draw, setKind };
 }
