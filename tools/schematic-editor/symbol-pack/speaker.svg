@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1.69995cm" height="2.20006cm" viewBox="-2.2 -2.20007 3.39989 4.40013" version="1.1">
+  <defs>
+    <g>
+      <g id="speaker-glyph-0-0">
+        <path d="M 4.84375 -1.578125 L 4.84375 -2.109375 L 2.96875 -2.109375 L 2.96875 -4.015625 L 2.390625 -4.015625 L 2.390625 -2.109375 L 0.515625 -2.109375 L 0.515625 -1.578125 L 2.390625 -1.578125 L 2.390625 0.3125 L 2.96875 0.3125 L 2.96875 -1.578125 Z M 4.84375 -1.578125 " />
+      </g>
+      <g id="speaker-glyph-0-1">
+        <path d="M 4.84375 -1.578125 L 4.84375 -2.109375 L 0.515625 -2.109375 L 0.515625 -1.578125 Z M 4.84375 -1.578125 " />
+      </g>
+    </g>
+  </defs>
+  <g class="body">
+    <g transform="matrix(0.07088693 0 0 0.07088693 -1.69990305 -2.04142839)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.174136 -14.175118 L -14.174136 14.174476 L 0.000661032 14.174476 L 0.000661032 -14.175118 Z M -14.174136 -14.175118 " transform="matrix(0.995385,0,0,-0.995385,23.979811,28.800462)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.000661032 14.174476 L 14.171534 28.345349 L 14.171534 -28.345991 L 0.000661032 -14.175118 " transform="matrix(0.995385,0,0,-0.995385,23.979811,28.800462)" />
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#speaker-glyph-0-0" x="11.409098" y="23.596591" />
+      </g>
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#speaker-glyph-0-1" x="11.409098" y="36.912846" />
+      </g>
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="+" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1 -0.5 L -2 -0.5" />
+    <path class="lead" data-pin="-" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1 0.5 L -2 0.5" />
+  </g>
+</svg>

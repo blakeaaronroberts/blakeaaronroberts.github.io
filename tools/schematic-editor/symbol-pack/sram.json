@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "sram",
   "variant": {},
   "description": "Static RAM: address ADDR, data in DIN, write enable WE, chip enable CE, data out DOUT (options: addr_bits, bits)",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "switch",
   "variant": {},
   "description": "Switch (normally open, with closing arrow), optional label above",

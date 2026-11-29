@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "power_splitter",
+  "variant": {},
+  "description": "Power splitter block: input 1, outputs 2 and 3",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "power_splitter.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -2.57267, 4.4, 4.27266]
+  },
+  "bbox": {
+    "min": [-4.0, -3.0],
+    "max": [4.0, 4.745]
+  },
+  "pins": {
+    "1": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [4, 1],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "3": {
+      "tip": [4, -1],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

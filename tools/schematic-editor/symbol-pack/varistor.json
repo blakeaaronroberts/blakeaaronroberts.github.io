@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "varistor",
+  "variant": {},
+  "description": "Varistor: the resistor with a hockey-stick line and a U (voltage dependent)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "varistor.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.02673, 4.4, 1.97659]
+  },
+  "bbox": {
+    "min": [-4.0, -1.5],
+    "max": [4.0, 1.653]
+  },
+  "pins": {
+    "1": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.077, 0.0],
+        "length": 1.923
+      }
+    },
+    "2": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.077, 0.0],
+        "length": 1.923
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

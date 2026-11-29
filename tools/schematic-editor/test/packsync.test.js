@@ -63,3 +63,44 @@ for (const name of ["full-adder", "full-adder-levels", "cla-chevron", "ripple-ca
     assertEquals(problems, []);
   });
 }
+
+Deno.test("every file in the index is found from its options, number and word stems alike", () => {
+  const missed = index.elements.filter((e) => pack.stemOf({ type: e.type, params: e.variant }) !== stem(e)).map(stem);
+  assertEquals(missed, []);
+  assertEquals(pack.stemOf({ type: "d_flipflop", params: { edge: "falling" } }), "d_flipflop--edge-falling");
+  assertEquals(pack.stemOf({ type: "register", params: { reset: "async-low", bits: 8 } }), "register--bits8--reset-async-low");
+  assertEquals(pack.stemOf({ type: "register", params: { bits: 4, reset: "async-low" } }), "register--reset-async-low", "a listed default adds no suffix");
+  assertEquals(pack.stemOf({ type: "d_flipflop", params: { edge: "rising" } }), "d_flipflop", "the default word of an unlisted option");
+  assertEquals(pack.stemOf({ type: "and_gate", params: { n: 99 } }), "and_gate", "no such file: the type's own");
+});
+
+Deno.test("with nothing open, no tile and no option offers a draft file", () => {
+  const status = new Map(index.elements.map((e) => [stem(e), e.status]));
+  const shown = paletteSections(pack).flatMap((s) => s.types);
+  assert(index.elements.some((e) => e.status === "draft" && !e.variant?.n), "the pack holds drafts");
+  for (const type of shown) {
+    assertEquals(status.get(type), "approved", type);
+    const params = pack.parametersOf(type);
+    // every combination the popover would let through
+    let picks = [{}];
+    for (const q of params) picks = picks.flatMap((p) => q.values.map((v) => (v === q.default ? p : { ...p, [q.name]: v })));
+    for (const p of picks) if (pack.offers(type, p)) assertEquals(status.get(pack.stemOf({ type, params: p })), "approved", `${type} ${JSON.stringify(p)}`);
+    for (const q of params) for (const v of q.values) if (v !== q.default) assertEquals(status.get(pack.stemOf({ type, params: { [q.name]: v } })), "approved", `${type} ${q.name}=${v}`);
+  }
+});
+
+Deno.test("a draft type or variant an open figure uses is offered, and no other draft", () => {
+  assertEquals(pack.statusOf("summing_junction"), "draft");
+  assertEquals(pack.parametersOf("summing_junction"), []);
+  const used = [{ type: "summing_junction", params: { s1: "minus" } }];
+  const s = paletteSections(pack, ["summing_junction"]);
+  assert(s.some((x) => x.types.includes("summing_junction") && x.draft.includes("summing_junction")));
+  assertEquals(pack.parametersOf("summing_junction", used), [{ name: "s1", default: "plus", values: ["plus", "minus"] }]);
+  assert(pack.offers("summing_junction", { s1: "minus" }, used));
+  assert(!pack.offers("summing_junction", { s2: "plus" }, used));
+  assert(pack.offers("summing_junction", {}, used), "the default of a type the figure uses");
+  assert(!pack.offers("summing_junction", {}));
+  assert(!pack.offers("rom", { addr_bits: 8, bits: 16 }), "the pack has no file for this combination");
+  assert(!pack.offers("d_flipflop", { edge: "falling" }));
+  assert(pack.offers("d_flipflop", { edge: "falling" }, [{ type: "d_flipflop", params: { edge: "falling" } }]));
+});

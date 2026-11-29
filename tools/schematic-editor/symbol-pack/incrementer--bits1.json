@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "incrementer",
+  "variant": {
+    "bits": 1
+  },
+  "description": "N-bit incrementer block (option bits): Y is A plus one",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "incrementer--bits1.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.36661, -2.44594, 6.74852, 4.14575]
+  },
+  "bbox": {
+    "min": [-6.333, -3.0],
+    "max": [6.364, 4.492]
+  },
+  "pins": {
+    "A": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [4, 1],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "incrementer--bits1",
+        "2": "incrementer--bits2",
+        "4": "incrementer",
+        "8": "incrementer--bits8",
+        "16": "incrementer--bits16",
+        "32": "incrementer--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3.2cm" height="1.20004cm" viewBox="-3.2 -0.40002 6.4 2.40009" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07155148 0 0 0.07155148 -2.70358552 -1.50027713)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.348143 -0.000582083 L -11.337262 -0.000582083 C -11.337262 1.564229 -10.069567 2.835885 -8.504756 2.835885 C -6.939945 2.835885 -5.668289 1.564229 -5.668289 -0.000582083 C -5.668289 1.564229 -4.400594 2.835885 -2.835783 2.835885 C -1.270972 2.835885 0.000684133 1.564229 0.000684133 -0.000582083 C 0.000684133 1.564229 1.268379 2.835885 2.83319 2.835885 C 4.398001 2.835885 5.669657 1.564229 5.669657 -0.000582083 C 5.669657 1.564229 6.937352 2.835885 8.502163 2.835885 C 10.070936 2.835885 11.33863 1.564229 11.33863 -0.000582083 L 28.34555 -0.000582083 " transform="matrix(0.986042,0,0,-0.986042,37.784482,20.968176)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -19.842703 -0.000582083 L -19.842703 -11.338528 M -25.511676 -11.338528 L -14.17373 -11.338528 M -25.511676 -15.589268 L -14.17373 -15.589268 M -19.842703 -15.589268 L -19.842703 -25.512942 " transform="matrix(0.986042,0,0,-0.986042,37.784482,20.968176)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 19.844071 -0.000582083 L 19.844071 -11.338528 M 14.175098 -11.338528 L 25.513044 -11.338528 M 14.175098 -15.589268 L 25.513044 -15.589268 M 19.844071 -15.589268 L 19.844071 -25.512942 " transform="matrix(0.986042,0,0,-0.986042,37.784482,20.968176)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -19.842703 -25.512942 L 19.844071 -25.512942 " transform="matrix(0.986042,0,0,-0.986042,37.784482,20.968176)" />
+    </g>
+    <circle cx="-2.00009" cy="0.0001" r="0.03866" fill="#000000" />
+    <circle cx="1.99981" cy="0.0001" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -2.00009 0 L -3 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1.99981 0 L 3 0" />
+  </g>
+</svg>

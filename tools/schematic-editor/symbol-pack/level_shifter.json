@@ -1,0 +1,66 @@
+{
+  "pack": "symbols/0.5",
+  "type": "level_shifter",
+  "variant": {},
+  "description": "Bidirectional level shifter block: A, B; supplies VA, VB; GND",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "level_shifter.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -4.2, 7.4, 8.4]
+  },
+  "bbox": {
+    "min": [-7.0, -8.0],
+    "max": [7.0, 8.0]
+  },
+  "pins": {
+    "A": {
+      "tip": [-7, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [7, 3],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "VA": {
+      "tip": [-1, 8],
+      "direction": "up",
+      "lead": {
+        "from": [-1.0, 6.0],
+        "length": 2.0
+      }
+    },
+    "VB": {
+      "tip": [1, 8],
+      "direction": "up",
+      "lead": {
+        "from": [1.0, 6.0],
+        "length": 2.0
+      }
+    },
+    "GND": {
+      "tip": [0, -8],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -6.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3.2cm" height="3.2cm" viewBox="-3.2 -3.2 6.4 6.4" version="1.1">
+  <defs>
+    <g>
+      <g id="bridge_rectifier-glyph-0-0">
+        <path d="M 4.828125 -1.578125 L 4.828125 -2.109375 L 2.96875 -2.109375 L 2.96875 -4 L 2.390625 -4 L 2.390625 -2.109375 L 0.515625 -2.109375 L 0.515625 -1.578125 L 2.390625 -1.578125 L 2.390625 0.3125 L 2.96875 0.3125 L 2.96875 -1.578125 Z M 4.828125 -1.578125 " />
+      </g>
+      <g id="bridge_rectifier-glyph-0-1">
+        <path d="M 4.828125 -1.578125 L 4.828125 -2.109375 L 0.515625 -2.109375 L 0.515625 -1.578125 Z M 4.828125 -1.578125 " />
+      </g>
+      <g id="bridge_rectifier-glyph-0-2">
+        <path d="M 0.890625 -0.96875 C 0.96875 -1.4375 1.25 -1.90625 1.640625 -1.90625 C 2.25 -1.90625 2.90625 -1.015625 3.609375 -1.015625 C 4.296875 -1.015625 4.6875 -1.875 4.71875 -2.453125 L 4.453125 -2.453125 C 4.375 -1.953125 4.125 -1.515625 3.734375 -1.515625 C 3.140625 -1.515625 2.484375 -2.40625 1.765625 -2.40625 C 1.109375 -2.40625 0.671875 -1.6875 0.625 -0.96875 Z M 0.890625 -0.96875 " />
+      </g>
+    </g>
+  </defs>
+  <g class="body">
+    <g transform="matrix(0.07112069 0 0 0.07112069 -3.27002561 -2.5462174)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.34603 -0.00146604 L -17.682853 10.665648 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -10.665948 17.682554 L 0.00116651 28.34573 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -21.687451 14.674183 L -13.67038 6.657113 L -10.665948 17.682554 Z M -21.687451 14.674183 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.674483 21.691089 L -6.657412 13.670081 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.00116651 -28.344725 L -10.665948 -17.681548 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -17.682853 -10.664643 L -28.34603 -0.00146604 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.674483 -21.690084 L -6.657412 -13.673013 L -17.682853 -10.664643 Z M -14.674483 -21.690084 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -21.687451 -14.673178 L -13.67038 -6.656107 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 28.348363 -0.00146604 L 17.681249 10.665648 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 10.664343 17.682554 L 0.00116651 28.34573 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 13.672713 6.657113 L 21.689784 14.674183 L 10.664343 17.682554 Z M 13.672713 6.657113 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 6.655808 13.670081 L 14.676816 21.691089 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.00116651 -28.344725 L 10.664343 -17.681548 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 17.681249 -10.664643 L 28.348363 -0.00146604 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 6.655808 -13.673013 L 14.676816 -21.690084 L 17.681249 -10.664643 Z M 6.655808 -13.673013 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 13.672713 -6.656107 L 21.689784 -14.673178 " transform="matrix(0.992024,0,0,-0.992024,45.979312,35.799327)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 18.402344 35.800781 C 18.402344 35.5 18.160156 35.253906 17.859375 35.253906 C 17.558594 35.253906 17.316406 35.5 17.316406 35.800781 C 17.316406 36.097656 17.558594 36.34375 17.859375 36.34375 C 18.160156 36.34375 18.402344 36.097656 18.402344 35.800781 Z M 18.402344 35.800781 " />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 74.644531 35.800781 C 74.644531 35.5 74.398438 35.253906 74.101562 35.253906 C 73.800781 35.253906 73.554688 35.5 73.554688 35.800781 C 73.554688 36.097656 73.800781 36.34375 74.101562 36.34375 C 74.398438 36.34375 74.644531 36.097656 74.644531 35.800781 Z M 74.644531 35.800781 " />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 46.523438 7.679688 C 46.523438 7.378906 46.28125 7.136719 45.980469 7.136719 C 45.679688 7.136719 45.4375 7.378906 45.4375 7.679688 C 45.4375 7.980469 45.679688 8.222656 45.980469 8.222656 C 46.28125 8.222656 46.523438 7.980469 46.523438 7.679688 Z M 46.523438 7.679688 " />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 46.523438 63.917969 C 46.523438 63.621094 46.28125 63.375 45.980469 63.375 C 45.679688 63.375 45.4375 63.621094 45.4375 63.917969 C 45.4375 64.21875 45.679688 64.464844 45.980469 64.464844 C 46.28125 64.464844 46.523438 64.21875 46.523438 63.917969 Z M 46.523438 63.917969 " />
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#bridge_rectifier-glyph-0-0" x="48.917686" y="5.125951" />
+      </g>
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#bridge_rectifier-glyph-0-1" x="48.917686" y="68.264298" />
+      </g>
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#bridge_rectifier-glyph-0-2" x="10.283319" y="32.860952" />
+      </g>
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#bridge_rectifier-glyph-0-2" x="76.334248" y="32.860952" />
+      </g>
+    </g>
+    <circle cx="-1.99985" cy="0.00003" r="0.03866" fill="#000000" />
+    <circle cx="2.00013" cy="0.00003" r="0.03866" fill="#000000" />
+    <circle cx="0.00014" cy="-1.99996" r="0.03866" fill="#000000" />
+    <circle cx="0.00014" cy="1.99975" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="AC1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.99985 0 L -3 0" />
+    <path class="lead" data-pin="AC2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 2.00013 0 L 3 0" />
+    <path class="lead" data-pin="+" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 0 -1.99996 L 0 -3" />
+    <path class="lead" data-pin="-" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 0 1.99975 L 0 3" />
+  </g>
+</svg>

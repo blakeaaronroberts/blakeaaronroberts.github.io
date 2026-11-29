@@ -1,0 +1,77 @@
+{
+  "pack": "symbols/0.5",
+  "type": "jk_flipflop",
+  "variant": {
+    "edge": "falling",
+    "ce": "on"
+  },
+  "description": "Edge-triggered JK flip-flop: J, K, clock CLK, outputs Q and Qn",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "jk_flipflop--edge-falling--ce-on.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -2.19996, 5.4, 5.39996]
+  },
+  "bbox": {
+    "min": [-5.0, -6.0],
+    "max": [5.0, 4.0]
+  },
+  "pins": {
+    "J": {
+      "tip": [-5, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "K": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "CE": {
+      "tip": [-5, -2],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, -2.0],
+        "length": 2.0
+      }
+    },
+    "Q": {
+      "tip": [5, 2],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "Qn": {
+      "tip": [5, 0],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "CLK": {
+      "tip": [0, -6],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -4.8],
+        "length": 1.2
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

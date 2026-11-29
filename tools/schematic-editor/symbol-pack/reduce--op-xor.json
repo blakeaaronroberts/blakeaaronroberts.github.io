@@ -1,0 +1,71 @@
+{
+  "pack": "symbols/0.5",
+  "type": "reduce",
+  "variant": {
+    "op": "xor"
+  },
+  "description": "Reduction operator block (options op = and, or, xor, nand, nor, xnor; bits): one bit from bus A",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "reduce--op-xor.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -3.92988, 7.4, 7.12998]
+  },
+  "bbox": {
+    "min": [-7.0, -6.0],
+    "max": [7.0, 7.46]
+  },
+  "pins": {
+    "A": {
+      "tip": [-7, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [7, 0],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "op",
+      "default": "and",
+      "values": ["and", "or", "xor", "nand", "nor", "xnor"],
+      "files": {
+        "and": "reduce",
+        "or": "reduce--op-or",
+        "xor": "reduce--op-xor",
+        "nand": "reduce--op-nand",
+        "nor": "reduce--op-nor",
+        "xnor": "reduce--op-xnor"
+      }
+    },
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "reduce--bits1",
+        "2": "reduce--bits2",
+        "4": "reduce",
+        "8": "reduce--bits8",
+        "16": "reduce--bits16",
+        "32": "reduce--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

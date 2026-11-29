@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "half_adder",
   "variant": {},
   "description": "1-bit half adder block (A, B in; S, Cout out)",

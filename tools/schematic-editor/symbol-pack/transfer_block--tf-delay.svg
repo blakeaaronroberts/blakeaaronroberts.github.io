@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2.7cm" height="2.2001cm" viewBox="-2.7 -2.19997 5.4 4.40021" version="1.1">
+  <defs>
+    <g>
+      <g id="transfer_block--tf-delay-glyph-0-0">
+        <path d="M 3.921875 -1.53125 L 3.625 -1.53125 C 3.328125 -0.78125 3.140625 -0.640625 2.5 -0.640625 L 1.125 -0.640625 L 1.125 -0.671875 L 4.265625 -3.9375 L 4.296875 -4.171875 L 1.03125 -4.171875 L 0.703125 -2.796875 L 0.984375 -2.796875 C 1.15625 -3.390625 1.265625 -3.5625 1.828125 -3.5625 L 3.28125 -3.5625 L 3.28125 -3.53125 L 0.15625 -0.265625 L 0.109375 0 L 3.515625 0 Z M 3.921875 -1.53125 " />
+      </g>
+      <g id="transfer_block--tf-delay-glyph-1-0">
+        <path d="M 4.28125 -1.359375 L 4.28125 -1.875 L 0.46875 -1.875 L 0.46875 -1.359375 Z M 4.28125 -1.359375 " />
+      </g>
+      <g id="transfer_block--tf-delay-glyph-1-1">
+        <path d="M 2.8125 0 L 2.8125 -0.25 C 2.25 -0.25 2.046875 -0.34375 2.046875 -0.65625 L 2.046875 -4.109375 L 1.71875 -4.109375 L 0.59375 -3.828125 L 0.59375 -3.546875 C 0.71875 -3.578125 1.03125 -3.625 1.15625 -3.625 C 1.34375 -3.625 1.40625 -3.53125 1.40625 -3.296875 L 1.40625 -0.65625 C 1.40625 -0.34375 1.234375 -0.25 0.65625 -0.25 L 0.65625 0 Z M 2.8125 0 " />
+      </g>
+    </g>
+  </defs>
+  <g class="body">
+    <g transform="matrix(0.07080013 0 0 0.07080013 -2.20600667 -2.03893478)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -21.261434 -28.348189 L -21.261434 28.347313 L 21.260192 28.347313 L 21.260192 -28.348189 Z M -21.261434 -28.348189 " transform="matrix(0.996552,0,0,-0.996552,31.156869,28.800345)" />
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#transfer_block--tf-delay-glyph-0-0" x="24.495917" y="32.460679" />
+      </g>
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#transfer_block--tf-delay-glyph-1-0" x="29.213593" y="29.24381" />
+        <use xlink:href="#transfer_block--tf-delay-glyph-1-1" x="33.979183" y="29.24381" />
+      </g>
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="X" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.5 0 L -2.5 0" />
+    <path class="lead" data-pin="Y" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1.5 0 L 2.5 0" />
+  </g>
+</svg>

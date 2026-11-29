@@ -1,0 +1,45 @@
+{
+  "pack": "symbols/0.5",
+  "type": "ohmmeter",
+  "variant": {},
+  "description": "Ohmmeter: circle with the omega sign",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "ohmmeter.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.2002, 4.4, 2.40011]
+  },
+  "bbox": {
+    "min": [-4.0, -2.0],
+    "max": [4.0, 2.0]
+  },
+  "pins": {
+    "+": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "-": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": {
+    "anchor": [-0.0, 2.0],
+    "direction": "up"
+  },
+  "parameters": [],
+  "superseded_by": null
+}

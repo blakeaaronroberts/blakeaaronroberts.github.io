@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1.21933cm" height="2.2cm" viewBox="-1.2 -2.2 2.43866 4.4" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07240747 0 0 0.07240747 -1.16099971 -1.08778574)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.000863374 -14.723076 L 0.000863374 14.722883 " transform="matrix(0.974375,0,0,-0.974375,16.034315,15.021391)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 18.796875 28.832031 L 18.796875 1.210938 L 21.28125 1.210938 L 21.28125 28.832031 Z M 18.796875 28.832031 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 14.172608 14.173653 L 2.835212 14.173653 L 2.835212 -14.173845 L 14.172608 -14.173845 " transform="matrix(0.974375,0,0,-0.974375,16.034315,15.021391)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 5.384924 -14.173845 L 8.211255 -14.173845 " transform="matrix(0.974375,0,0,-0.974375,16.034315,15.021391)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 28.605469 28.832031 L 24.300781 26.648438 L 24.300781 31.015625 Z M 28.605469 28.832031 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 4.964781 -0.000625414 L 0.546885 2.240394 L 0.546885 -2.241645 Z M 4.964781 -0.000625414 " transform="matrix(0.974375,0,0,-0.974375,23.76791,28.831422)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 30.378906 28.832031 C 30.378906 28.535156 30.140625 28.296875 29.84375 28.296875 C 29.550781 28.296875 29.308594 28.535156 29.308594 28.832031 C 29.308594 29.125 29.550781 29.367188 29.84375 29.367188 C 30.140625 29.367188 30.378906 29.125 30.378906 28.832031 Z M 30.378906 28.832031 " />
+    </g>
+    <circle cx="0.99991" cy="-0.99997" r="0.03866" fill="#000000" />
+    <circle cx="0.99991" cy="1" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="G" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 0 0 L -1 0" />
+    <path class="lead" data-pin="D" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1 -0.99997 L 1 -2" />
+    <path class="lead" data-pin="S" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1 1 L 1 2" />
+  </g>
+</svg>

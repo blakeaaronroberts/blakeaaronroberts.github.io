@@ -1,0 +1,104 @@
+{
+  "pack": "symbols/0.5",
+  "type": "connector",
+  "variant": {
+    "n": 8
+  },
+  "description": "Header connector (option n = number of pins): P1 to Pn",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "connector--n8.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -5.43045, 3.4948, 10.13065]
+  },
+  "bbox": {
+    "min": [-4.0, -9.0],
+    "max": [2.19, 10.461]
+  },
+  "pins": {
+    "P1": {
+      "tip": [-4, 7],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 7.0],
+        "length": 2.0
+      }
+    },
+    "P2": {
+      "tip": [-4, 5],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "P3": {
+      "tip": [-4, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "P4": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "P5": {
+      "tip": [-4, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "P6": {
+      "tip": [-4, -3],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -3.0],
+        "length": 2.0
+      }
+    },
+    "P7": {
+      "tip": [-4, -5],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -5.0],
+        "length": 2.0
+      }
+    },
+    "P8": {
+      "tip": [-4, -7],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -7.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "n",
+      "default": 4,
+      "values": [2, 4, 6, 8],
+      "files": {
+        "2": "connector--n2",
+        "4": "connector",
+        "6": "connector--n6",
+        "8": "connector--n8"
+      }
+    }
+  ],
+  "superseded_by": null
+}

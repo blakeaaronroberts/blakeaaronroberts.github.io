@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "sampler",
+  "variant": {},
+  "description": "Ideal sampler: an open switch with a closing arrow",
+  "status": "draft",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "sampler.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.14989, 4.4, 1.38841]
+  },
+  "bbox": {
+    "min": [-4.0, -0.077],
+    "max": [4.0, 1.9]
+  },
+  "pins": {
+    "X": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

@@ -1,0 +1,101 @@
+{
+  "pack": "symbols/0.5",
+  "type": "counter",
+  "variant": {
+    "bits": 2,
+    "updown": "on",
+    "load": "on",
+    "reset": "async-low"
+  },
+  "description": "N-bit binary counter: clock CLK, reset RST, enable EN, output Q (option: bits)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "counter--bits2--updown-on--load-on--reset-async-low.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.87142, 6.4, 8.07142]
+  },
+  "bbox": {
+    "min": [-6.0, -8.0],
+    "max": [6.0, 7.343]
+  },
+  "pins": {
+    "D": {
+      "tip": [-6, 4],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 4.0],
+        "length": 2.0
+      }
+    },
+    "LOAD": {
+      "tip": [-6, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "UP": {
+      "tip": [-6, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "RSTn": {
+      "tip": [-6, -2],
+      "direction": "left",
+      "lead": {
+        "from": [-4.8, -2.0],
+        "length": 1.2
+      }
+    },
+    "EN": {
+      "tip": [-6, -4],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, -4.0],
+        "length": 2.0
+      }
+    },
+    "Q": {
+      "tip": [6, 4],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 4.0],
+        "length": 2.0
+      }
+    },
+    "CLK": {
+      "tip": [0, -8],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -6.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "counter--bits1",
+        "2": "counter--bits2",
+        "4": "counter",
+        "8": "counter--bits8",
+        "16": "counter--bits16",
+        "32": "counter--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

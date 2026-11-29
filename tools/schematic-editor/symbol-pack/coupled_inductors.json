@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "coupled_inductors",
   "variant": {},
   "description": "Two magnetically coupled inductors with polarity dots (no core lines): 1, 2 and 3, 4",

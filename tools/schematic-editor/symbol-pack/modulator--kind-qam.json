@@ -1,0 +1,63 @@
+{
+  "pack": "symbols/0.5",
+  "type": "modulator",
+  "variant": {
+    "kind": "qam"
+  },
+  "description": "Modulator block (option kind = am, fm, qam): IN, CARRIER (bottom), OUT",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "modulator--kind-qam.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -3.43055, 7.4, 7.13055]
+  },
+  "bbox": {
+    "min": [-7.0, -7.0],
+    "max": [7.0, 6.461]
+  },
+  "pins": {
+    "IN": {
+      "tip": [-7, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "OUT": {
+      "tip": [7, 3],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "CARRIER": {
+      "tip": [0, -7],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -5.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "kind",
+      "default": "am",
+      "values": ["am", "fm", "qam"],
+      "files": {
+        "am": "modulator",
+        "fm": "modulator--kind-fm",
+        "qam": "modulator--kind-qam"
+      }
+    }
+  ],
+  "superseded_by": null
+}

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "electrolytic_capacitor",
   "variant": {},
   "description": "Polarised (electrolytic) capacitor, + plate on the left; optional label above",

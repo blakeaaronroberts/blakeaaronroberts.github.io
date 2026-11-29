@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "pll",
+  "variant": {},
+  "description": "Phase-locked loop block: reference REF in, OUT out",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "pll.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -3.19983, 7.4, 6.39965]
+  },
+  "bbox": {
+    "min": [-7.0, -6.0],
+    "max": [7.0, 6.0]
+  },
+  "pins": {
+    "REF": {
+      "tip": [-7, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "OUT": {
+      "tip": [7, 0],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

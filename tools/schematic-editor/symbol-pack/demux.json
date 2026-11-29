@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "demux",
   "variant": {},
   "description": "1:N demultiplexer (option n = 2, 4 or 8): input I, select S.., outputs Y0",

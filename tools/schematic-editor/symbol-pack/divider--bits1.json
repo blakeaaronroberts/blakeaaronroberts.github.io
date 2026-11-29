@@ -1,0 +1,74 @@
+{
+  "pack": "symbols/0.5",
+  "type": "divider",
+  "variant": {
+    "bits": 1
+  },
+  "description": "N-bit divider block (option bits): quotient Q and remainder R of A divided by B",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "divider--bits1.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.60723, -2.4455, 5.22995, 4.14556]
+  },
+  "bbox": {
+    "min": [-4.814, -3.0],
+    "max": [4.845, 4.491]
+  },
+  "pins": {
+    "A": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-4, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "Q": {
+      "tip": [4, 1],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "R": {
+      "tip": [4, -1],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "divider--bits1",
+        "2": "divider--bits2",
+        "4": "divider",
+        "8": "divider--bits8",
+        "16": "divider--bits16",
+        "32": "divider--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

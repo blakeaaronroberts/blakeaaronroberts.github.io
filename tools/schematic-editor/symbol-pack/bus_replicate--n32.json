@@ -1,0 +1,57 @@
+{
+  "pack": "symbols/0.5",
+  "type": "bus_replicate",
+  "variant": {
+    "n": 32
+  },
+  "description": "Bus replication block (option n): Y is n copies of bus A",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "bus_replicate--n32.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -4.07262, 7.4, 7.27254]
+  },
+  "bbox": {
+    "min": [-7.0, -6.0],
+    "max": [7.0, 7.745]
+  },
+  "pins": {
+    "A": {
+      "tip": [-7, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [7, 0],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "n",
+      "default": 2,
+      "values": [2, 4, 8, 16, 32],
+      "files": {
+        "2": "bus_replicate",
+        "4": "bus_replicate--n4",
+        "8": "bus_replicate--n8",
+        "16": "bus_replicate--n16",
+        "32": "bus_replicate--n32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

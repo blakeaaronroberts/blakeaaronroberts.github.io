@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "t_flipflop",
   "variant": {},
   "description": "Toggle (T) flip-flop: T, clock CLK, outputs Q and Qn",

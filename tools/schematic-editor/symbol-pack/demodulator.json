@@ -1,0 +1,61 @@
+{
+  "pack": "symbols/0.5",
+  "type": "demodulator",
+  "variant": {},
+  "description": "Demodulator block (option kind = am, fm, qam): IN, CARRIER (bottom), OUT",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "demodulator.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.43088, 6.4, 7.13088]
+  },
+  "bbox": {
+    "min": [-6.0, -7.0],
+    "max": [6.0, 6.462]
+  },
+  "pins": {
+    "IN": {
+      "tip": [-6, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "OUT": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "CARRIER": {
+      "tip": [0, -7],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -5.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "kind",
+      "default": "am",
+      "values": ["am", "fm", "qam"],
+      "files": {
+        "am": "demodulator",
+        "fm": "demodulator--kind-fm",
+        "qam": "demodulator--kind-qam"
+      }
+    }
+  ],
+  "superseded_by": null
+}

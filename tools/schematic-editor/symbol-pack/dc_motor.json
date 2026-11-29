@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "dc_motor",
   "variant": {},
   "description": "DC motor (circle with M): terminals 1 and 2; optional label above",

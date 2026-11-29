@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "relay",
   "variant": {},
   "description": "Relay: coil C1/C2 on the left, changeover contact COM, NO, NC on the right",

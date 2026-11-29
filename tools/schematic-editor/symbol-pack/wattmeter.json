@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "wattmeter",
+  "variant": {},
+  "description": "Wattmeter: circle with W; current pins I+, I- left and right, voltage pins V+, V- top and bottom",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "wattmeter.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -2.2, 4.4, 4.4]
+  },
+  "bbox": {
+    "min": [-4.0, -4.0],
+    "max": [4.0, 4.0]
+  },
+  "pins": {
+    "I+": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "I-": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "V+": {
+      "tip": [0, 4],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "V-": {
+      "tip": [0, -4],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -2.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

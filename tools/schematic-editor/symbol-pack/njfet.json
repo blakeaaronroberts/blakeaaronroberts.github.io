@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "njfet",
   "variant": {},
   "description": "N-channel JFET: gate G (arrow in), drain D, source S",

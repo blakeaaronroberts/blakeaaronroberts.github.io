@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "pickoff_point",
+  "variant": {},
+  "description": "Pickoff point: a dot where a signal splits into 2 (right) and 3 (down)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "pickoff_point.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-1.2, -0.38005, 2.4, 1.58005]
+  },
+  "bbox": {
+    "min": [-2.0, -2.0],
+    "max": [2.0, 0.36]
+  },
+  "pins": {
+    "1": {
+      "tip": [-2, 0],
+      "direction": "left",
+      "lead": {
+        "from": [0.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [2, 0],
+      "direction": "right",
+      "lead": {
+        "from": [0.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "3": {
+      "tip": [0, -2],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "adc",
   "variant": {},
   "description": "Analogue-to-digital converter: analogue input VIN, clock CLK, digital output D (option: bits)",

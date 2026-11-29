@@ -1,0 +1,88 @@
+{
+  "pack": "symbols/0.5",
+  "type": "summing_junction",
+  "variant": {
+    "s2": "plus"
+  },
+  "description": "Summing junction (options s1, s2, s3 = plus or minus): inputs 1 (left), 2 (bottom), 3 (top), output Y",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "summing_junction--s2-plus.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -2.7, 5.4, 5.4]
+  },
+  "bbox": {
+    "min": [-5.0, -5.0],
+    "max": [5.0, 5.0]
+  },
+  "pins": {
+    "1": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [0, -5],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -3.0],
+        "length": 2.0
+      }
+    },
+    "3": {
+      "tip": [0, 5],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [5, 0],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "s1",
+      "default": "plus",
+      "values": ["plus", "minus"],
+      "files": {
+        "plus": "summing_junction",
+        "minus": "summing_junction--s1-minus"
+      }
+    },
+    {
+      "name": "s2",
+      "default": "minus",
+      "values": ["plus", "minus"],
+      "files": {
+        "plus": "summing_junction--s2-plus",
+        "minus": "summing_junction"
+      }
+    },
+    {
+      "name": "s3",
+      "default": "plus",
+      "values": ["plus", "minus"],
+      "files": {
+        "plus": "summing_junction",
+        "minus": "summing_junction--s3-minus"
+      }
+    }
+  ],
+  "superseded_by": null
+}

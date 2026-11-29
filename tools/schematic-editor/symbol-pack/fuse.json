@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "fuse",
   "variant": {},
   "description": "Fuse (rectangle with a line through it); optional label above",

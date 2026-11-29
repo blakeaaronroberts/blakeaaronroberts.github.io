@@ -1,0 +1,60 @@
+{
+  "pack": "symbols/0.5",
+  "type": "sr_latch",
+  "variant": {
+    "active": "low"
+  },
+  "description": "SR latch (box form): set S, reset R, outputs Q and Qn",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "sr_latch--active-low.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.69985, 4.4, 3.3997]
+  },
+  "bbox": {
+    "min": [-4.0, -3.0],
+    "max": [4.0, 3.0]
+  },
+  "pins": {
+    "S": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.8, 1.0],
+        "length": 1.2
+      }
+    },
+    "R": {
+      "tip": [-4, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.8, -1.0],
+        "length": 1.2
+      }
+    },
+    "Q": {
+      "tip": [4, 1],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "Qn": {
+      "tip": [4, -1],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

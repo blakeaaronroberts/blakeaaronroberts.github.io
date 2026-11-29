@@ -1,0 +1,62 @@
+{
+  "pack": "symbols/0.5",
+  "type": "three_phase_source",
+  "variant": {
+    "connection": "delta"
+  },
+  "description": "Three-phase source block (option connection = wye, delta): lines A, B, C; neutral N on the wye",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "three_phase_source--connection-delta.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.82389, -4.05612, 6.52389, 7.25612]
+  },
+  "bbox": {
+    "min": [-5.248, -6.0],
+    "max": [7.0, 7.712]
+  },
+  "pins": {
+    "A": {
+      "tip": [7, 2],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [7, 0],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "C": {
+      "tip": [7, -2],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, -2.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "connection",
+      "default": "wye",
+      "values": ["wye", "delta"],
+      "files": {
+        "wye": "three_phase_source",
+        "delta": "three_phase_source--connection-delta"
+      }
+    }
+  ],
+  "superseded_by": null
+}

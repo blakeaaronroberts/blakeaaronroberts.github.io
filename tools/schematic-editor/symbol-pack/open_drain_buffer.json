@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "open_drain_buffer",
   "variant": {},
   "description": "Buffer with an open-drain/open-collector mark (needs a pull-up): input A, output Y",

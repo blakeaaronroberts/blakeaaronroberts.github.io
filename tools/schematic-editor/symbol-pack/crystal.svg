@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2.2cm" height="0.99996cm" viewBox="-2.2 -0.99996 4.4 1.99991" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07214678 0 0 0.07214678 -1.72433752 -1.00056244)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -8.505355 -8.502211 L -8.505355 8.505954 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 8.502811 -8.502211 L 8.502811 8.505954 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -4.251316 -11.338236 L -4.251316 11.337986 L 4.252767 11.337986 L 4.252767 -11.338236 Z M -4.251316 -11.338236 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.173411 0.00187174 L -8.505355 0.00187174 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 8.502811 0.00187174 L 14.174862 0.00187174 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+    </g>
+    <circle cx="-1.00005" cy="-0.00014" r="0.03866" fill="#000000" />
+    <circle cx="1.00005" cy="-0.00014" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.00005 0 L -2 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1.00005 0 L 2 0" />
+  </g>
+</svg>

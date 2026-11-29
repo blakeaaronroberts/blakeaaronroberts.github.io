@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2.2cm" height="1.44996cm" viewBox="-2.2 -1.7 4.4 2.89992" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07187373 0 0 0.07187373 -1.71893462 -1.03894041)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.172759 14.17487 L 14.175076 0.000952462 L -14.172759 -14.172965 Z M -14.172759 14.17487 " transform="matrix(0.981667,0,0,-0.981667,23.916832,14.45406)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 2.83435 10.255356 C 2.83435 11.823162 1.564985 13.088548 0.00115832 13.088548 C -1.566647 13.088548 -2.836013 11.823162 -2.836013 10.255356 C -2.836013 8.69153 -1.566647 7.422164 0.00115832 7.422164 C 1.564985 7.422164 2.83435 8.69153 2.83435 10.255356 Z M 2.83435 10.255356 " transform="matrix(0.981667,0,0,-0.981667,23.916832,14.45406)" />
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="A" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1 0 L -2 0" />
+    <path class="lead" data-pin="EN" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 0 -0.9236 L 0 -1.5" />
+    <path class="lead" data-pin="Y" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1 0 L 2 0" />
+  </g>
+</svg>

@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "ota",
+  "variant": {},
+  "description": "Operational transconductance amplifier: inputs - and +, output OUT, bias current IABC",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "ota.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-1.2, -2.19984, 5.9, 4.89984]
+  },
+  "bbox": {
+    "min": [-2.0, -5.0],
+    "max": [9.0, 4.0]
+  },
+  "pins": {
+    "-": {
+      "tip": [-2, 2],
+      "direction": "left",
+      "lead": {
+        "from": [0.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "+": {
+      "tip": [-2, -2],
+      "direction": "left",
+      "lead": {
+        "from": [0.0, -2.0],
+        "length": 2.0
+      }
+    },
+    "OUT": {
+      "tip": [9, 0],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "IABC": {
+      "tip": [3, -5],
+      "direction": "down",
+      "lead": {
+        "from": [3.0, -3.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "dc_dc_converter",
+  "variant": {},
+  "description": "DC to DC converter block: input pair IN+, IN-; output pair OUT+, OUT-",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "dc_dc_converter.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -2.70008, 6.4, 5.40016]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 5.0]
+  },
+  "pins": {
+    "IN+": {
+      "tip": [-6, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "IN-": {
+      "tip": [-6, -3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, -3.0],
+        "length": 2.0
+      }
+    },
+    "OUT+": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "OUT-": {
+      "tip": [6, -3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, -3.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "rom",
   "variant": {},
   "description": "Read-only memory: address ADDR, data DATA, enable EN (options: addr_bits, bits)",

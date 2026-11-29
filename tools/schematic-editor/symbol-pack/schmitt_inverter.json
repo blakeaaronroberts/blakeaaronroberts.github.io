@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "schmitt_inverter",
   "variant": {},
   "description": "Inverter with a Schmitt-trigger (hysteresis) mark: input A, output Y",

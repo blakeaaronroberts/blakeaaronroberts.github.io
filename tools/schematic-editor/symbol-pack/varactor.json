@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "varactor",
   "variant": {},
   "description": "Varactor (diode with a capacitor plate on its cathode): anode A, cathode K; optional label above",

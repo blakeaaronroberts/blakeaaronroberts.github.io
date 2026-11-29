@@ -1,0 +1,136 @@
+{
+  "pack": "symbols/0.5",
+  "type": "mux",
+  "variant": {
+    "n": 8,
+    "bits": 4
+  },
+  "description": "N:1 multiplexer (option n = 2, 4 or 8): inputs I0.., select S.., output Y; replaces mux2",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "mux--n8--bits4.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -4.70036, 4.4, 10.40036]
+  },
+  "bbox": {
+    "min": [-4.0, -11.0],
+    "max": [4.0, 9.001]
+  },
+  "pins": {
+    "I0": {
+      "tip": [-4, 7],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 7.0],
+        "length": 2.0
+      }
+    },
+    "I1": {
+      "tip": [-4, 5],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "I2": {
+      "tip": [-4, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "I3": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "I4": {
+      "tip": [-4, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "I5": {
+      "tip": [-4, -3],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -3.0],
+        "length": 2.0
+      }
+    },
+    "I6": {
+      "tip": [-4, -5],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -5.0],
+        "length": 2.0
+      }
+    },
+    "I7": {
+      "tip": [-4, -7],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -7.0],
+        "length": 2.0
+      }
+    },
+    "S2": {
+      "tip": [-1, -11],
+      "direction": "down",
+      "lead": {
+        "from": [-1.0, -8.5],
+        "length": 2.5
+      }
+    },
+    "S1": {
+      "tip": [0, -10],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -8.0],
+        "length": 2.0
+      }
+    },
+    "S0": {
+      "tip": [1, -10],
+      "direction": "down",
+      "lead": {
+        "from": [1.0, -7.5],
+        "length": 2.5
+      }
+    },
+    "Y": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "n",
+      "default": 2,
+      "values": [2, 4, 8],
+      "files": {
+        "2": "mux",
+        "4": "mux--n4",
+        "8": "mux--n8"
+      }
+    }
+  ],
+  "superseded_by": null
+}

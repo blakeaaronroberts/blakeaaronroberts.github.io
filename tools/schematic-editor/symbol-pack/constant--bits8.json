@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "constant",
+  "variant": {
+    "bits": 8
+  },
+  "description": "Constant (literal) source block (option bits, value): drives its printed value on Y",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "constant--bits8.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -3.87199, 6.4, 7.07186]
+  },
+  "bbox": {
+    "min": [-5.0, -6.0],
+    "max": [7.0, 7.344]
+  },
+  "pins": {
+    "Y": {
+      "tip": [7, 0],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "constant--bits1",
+        "2": "constant--bits2",
+        "4": "constant",
+        "8": "constant--bits8",
+        "16": "constant--bits16",
+        "32": "constant--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

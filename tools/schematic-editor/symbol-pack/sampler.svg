@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2.2cm" height="0.6942cm" viewBox="-2.2 -1.14989 4.4 1.38841" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07214678 0 0 0.07214678 -1.72433752 -1.00056244)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.173411 0.00187174 L -8.505355 0.00187174 L 7.795801 11.337986 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 8.502811 0.00187174 L 14.174862 0.00187174 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -1.419285 13.463008 C 3.106373 12.460413 5.135529 10.027822 5.930416 6.672524 " transform="matrix(0.977931,0,0,-0.977931,23.899681,13.869018)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 30.019531 10.699219 L 31.53125 7.441406 L 27.859375 7.832031 Z M 30.019531 10.699219 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 3.696931 -0.00105716 L 0.548127 1.889217 L 0.547342 -1.88681 Z M 3.696931 -0.00105716 " transform="matrix(0.103651,0.972396,0.972396,-0.103651,29.637369,7.104229)" />
+    </g>
+    <circle cx="-1.00005" cy="-0.00014" r="0.03866" fill="#000000" />
+    <circle cx="1.00005" cy="-0.00014" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="X" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.00005 0 L -2 0" />
+    <path class="lead" data-pin="Y" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1.00005 0 L 2 0" />
+  </g>
+</svg>

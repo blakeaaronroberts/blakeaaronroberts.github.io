@@ -48,35 +48,72 @@ export async function loadPack(read) {
 }
 
 const isDefault = (e) => !e.variant || Object.keys(e.variant).length === 0;
-function makeStem(p, el) {
-  const ps = p.defs.get(el.type)?.parameters ?? [];
-  const stem = el.type + ps.map((q) => { const v = el.params?.[q.name]; return v !== undefined && v !== q.default ? `--${q.name}${v}` : ""; }).join("");
-  return p.defs.has(stem) ? stem : el.type;
+const optionKey = (entries) => entries.map(([k, v]) => `${k}=${v}`).sort().join("&");
+
+/**
+ * The index's variants per type, keyed by their options. The index, not the file name, is read: it covers both stem
+ * forms (and_gate--n3; from format 0.2 d_flipflop--edge-falling) and the draft options a default's JSON does not list.
+ */
+function variantTable(index) {
+  const table = new Map();
+  for (const e of index.elements) {
+    if (!table.has(e.type)) table.set(e.type, { stems: new Map(), options: new Set() });
+    const t = table.get(e.type), options = Object.entries(e.variant ?? {});
+    t.stems.set(optionKey(options), e.json.replace(/\.json$/, ""));
+    for (const o of options) t.options.add(optionKey([o]));
+  }
+  return table;
 }
 
 function makePack(p) {
+  const variants = variantTable(p.index);
+  const status = new Map(p.index.elements.map((e) => [e.json.replace(/\.json$/, ""), e.status]));
+  /** The pack's file for exactly these options, or undefined if it has none. */
+  const fileFor = (el) => {
+    const t = variants.get(el.type);
+    if (!t) return undefined;
+    const listed = p.defs.get(el.type)?.parameters ?? [];
+    // a listed option counts unless it is at its default; any other only if some variant of the type has that value
+    const set = Object.entries(el.params ?? {}).filter(([k, v]) => {
+      const q = listed.find((x) => x.name === k);
+      return q ? v !== q.default : t.options.has(optionKey([[k, v]]));
+    });
+    return t.stems.get(optionKey(set));
+  };
+  /** The file stem of a placed element; the type's own name if the pack has no file for its options. */
+  const stemOf = (el) => fileFor(el) ?? el.type;
+  /**
+   * May these options be placed? The pack must have their file (not every combination has one), and it must be approved
+   * or already drawn by the open figure (`used`, its elements); a type the figure uses also offers its default.
+   */
+  const offers = (type, params, used = []) => {
+    const stem = fileFor({ type, params });
+    if (stem === undefined) return false;
+    return status.get(stem) === "approved" || used.some((el) => el.type === type && (stem === type || fileFor(el) === stem));
+  };
   return {
     ...p,
-    /** Element types in pack order; approved only unless drafts are asked for. */
     /** The element families in pack order: one per type (its default variant), the ones a newer type replaces left out; approved only unless drafts are asked for. */
     types: (drafts = false) => p.index.elements.filter((e) => isDefault(e) && !e.superseded_by && (drafts || e.status === "approved")).map((e) => e.type),
     /** Every type with a default variant, replaced ones included (an old figure may use them). */
     allTypes: () => p.index.elements.filter(isDefault).map((e) => e.type),
     /** The status of a type's default variant: "approved" or "draft". */
     statusOf: (type) => p.index.elements.find((e) => isDefault(e) && e.type === type)?.status ?? "approved",
-    /** The sizes and counts a family can be drawn with: [{name, default, values}] (none for most elements). */
-    parametersOf: (type) => (p.defs.get(type)?.parameters ?? []).map(({ name, default: d, values }) => ({ name, default: d, values })),
-    /** The file stem of a placed element: its type plus a "--<name><value>" for each parameter that is not at its default. */
-    stemOf: (el) => {
-      const ps = p.defs.get(el.type)?.parameters ?? [];
-      const stem = el.type + ps.map((q) => { const v = el.params?.[q.name]; return v !== undefined && v !== q.default ? `--${q.name}${v}` : ""; }).join("");
-      return p.defs.has(stem) ? stem : el.type;
-    },
+    /**
+     * The choices a family offers: [{name, default, values}] (none for most elements). A value is offered if its file is
+     * approved or an element of the open figure (`used`) has it; an option left with only its default is not listed.
+     */
+    parametersOf: (type, used = []) => (p.defs.get(type)?.parameters ?? []).map(({ name, default: d, values }) => ({
+      name, default: d,
+      values: values.filter((v) => v === d || offers(type, { [name]: v }) || used.some((el) => el.type === type && el.params?.[name] === v)),
+    })).filter((q) => q.values.length > 1),
+    offers,
+    stemOf,
     /** Every file stem in the pack, variants included. */
     stems: () => [...p.defs.keys()],
     def: (type) => p.defs.get(type),
     /** The definition of a placed element: the pack's (its variant, if its params ask for one), or for the built-in block the one its params make (null if they are invalid). */
-    defFor: (el) => (el.type === BLOCK ? blockDef(el.params) : p.defs.get(makeStem(p, el))),
+    defFor: (el) => (el.type === BLOCK ? blockDef(el.params) : p.defs.get(stemOf(el))),
     /** Only elements whose pack JSON says "mirrorable": true can be mirrored (proposal 10.3). The built-in block always can. */
     mirrorable: (type) => type === BLOCK || p.defs.get(type)?.mirrorable === true,
     /** A theme role's colour, or null if the theme has no such role. */

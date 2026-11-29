@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "decoder2to4",
   "variant": {},
   "description": "2-to-4 decoder (inputs A1, A0; outputs Y0..Y3)",

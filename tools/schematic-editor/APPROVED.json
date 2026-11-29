@@ -1,9 +1,9 @@
 {
   "note": "Written by tools/schematic-editor/scripts/copy-symbol-pack.js from the pinned pack's index.json. Do not edit by hand.",
-  "tag": "symbols-v0.4.1",
-  "commit": "74549d18025d49d036356b0b099b0f1512fca717",
-  "pack": "symbols/0.4",
-  "registry_sha": "40898f26fcfe848fb02e5f1232360690127a1ffdbed0c317656efc51b499a2fd",
+  "tag": "symbols-v0.5.0",
+  "commit": "d1cca22a9c8a7627fee1cc297fc4f4e45d8d6f2d",
+  "pack": "symbols/0.5",
+  "registry_sha": "6df72f77d21cad68b8e81f8b692d233cbdb4a0c5c4c012f367408836c3331d25",
   "approved": [
     "ac_source",
     "adc",

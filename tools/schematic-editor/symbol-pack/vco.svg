@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2.2cm" height="1.20006cm" viewBox="-2.2 -1.2002 4.4 2.40011" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07187373 0 0 0.07187373 -1.71893462 -1.03894041)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 14.175076 0.000952462 C 14.175076 7.828043 7.828249 14.17487 0.00115832 14.17487 C -7.825932 14.17487 -14.172759 7.828043 -14.172759 0.000952462 C -14.172759 -7.826138 -7.825932 -14.172965 0.00115832 -14.172965 C 7.828249 -14.172965 14.175076 -7.826138 14.175076 0.000952462 Z M 14.175076 0.000952462 " transform="matrix(0.981667,0,0,-0.981667,23.916832,14.45406)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -9.922972 0.000952462 C -6.377503 10.629401 -3.544311 10.629401 0.00115832 0.000952462 C 3.542648 -10.631475 6.379819 -10.631475 9.921309 0.000952462 " transform="matrix(0.981667,0,0,-0.981667,23.916832,14.45406)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.172759 -14.172965 L 10.959881 10.959675 " transform="matrix(0.981667,0,0,-0.981667,23.916832,14.45406)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 37.050781 1.320312 L 33.554688 2.195312 L 34.867188 3.503906 L 36.175781 4.816406 Z M 37.050781 1.320312 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 3.695846 -0.000145565 L 0.547262 1.887879 L 0.550076 -0.000145565 L 0.547262 -1.88817 Z M 3.695846 -0.000145565 " transform="matrix(0.694137,-0.694137,-0.694137,-0.694137,34.485259,3.885633)" />
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="CTRL" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1 0 L -2 0" />
+    <path class="lead" data-pin="OUT" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1 0 L 2 0" />
+  </g>
+</svg>

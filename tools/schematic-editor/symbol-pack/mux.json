@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "mux",
   "variant": {},
   "description": "N:1 multiplexer (option n = 2, 4 or 8): inputs I0.., select S.., output Y; replaces mux2",

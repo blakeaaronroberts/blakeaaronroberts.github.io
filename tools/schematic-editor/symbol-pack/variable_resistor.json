@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "variable_resistor",
   "variant": {},
   "description": "Variable resistor: the approved resistor zig-zag with a diagonal arrow; optional label above",

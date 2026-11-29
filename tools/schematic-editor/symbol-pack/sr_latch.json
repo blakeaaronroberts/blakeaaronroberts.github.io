@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "sr_latch",
   "variant": {},
   "description": "SR latch (box form): set S, reset R, outputs Q and Qn",

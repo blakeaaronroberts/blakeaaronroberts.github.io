@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "counter",
   "variant": {},
   "description": "N-bit binary counter: clock CLK, reset RST, enable EN, output Q (option: bits)",

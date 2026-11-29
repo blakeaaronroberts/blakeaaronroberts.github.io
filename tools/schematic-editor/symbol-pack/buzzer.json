@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "buzzer",
+  "variant": {},
+  "description": "Buzzer: half disc; pins + and - on the left",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "buzzer.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-1.7, -1.7002, 2.90018, 3.40041]
+  },
+  "bbox": {
+    "min": [-3.0, -3.0],
+    "max": [2.0, 3.0]
+  },
+  "pins": {
+    "+": {
+      "tip": [-3, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-1.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "-": {
+      "tip": [-3, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-1.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

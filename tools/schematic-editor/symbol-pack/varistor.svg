@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2.2cm" height="0.98829cm" viewBox="-2.2 -1.02673 4.4 1.97659" version="1.1">
+  <defs>
+    <g>
+      <g id="varistor-glyph-0-0">
+        <path d="M 6.25 -4.8125 L 4.375 -4.8125 L 4.328125 -4.53125 C 4.953125 -4.53125 4.984375 -4.375 4.828125 -3.59375 L 4.46875 -1.828125 C 4.265625 -0.78125 3.75 -0.40625 2.8125 -0.40625 C 2 -0.40625 1.703125 -0.71875 1.703125 -1.328125 C 1.703125 -1.484375 1.71875 -1.671875 1.765625 -1.875 L 2.15625 -3.859375 C 2.265625 -4.40625 2.390625 -4.53125 3.015625 -4.53125 L 3.0625 -4.8125 L 0.90625 -4.8125 L 0.859375 -4.53125 C 1.4375 -4.53125 1.53125 -4.40625 1.421875 -3.859375 L 1.015625 -1.78125 C 0.96875 -1.546875 0.9375 -1.34375 0.9375 -1.15625 C 0.9375 -0.296875 1.421875 0.09375 2.546875 0.09375 C 3.921875 0.09375 4.6875 -0.515625 4.96875 -1.890625 L 5.3125 -3.625 C 5.46875 -4.375 5.5625 -4.53125 6.203125 -4.53125 Z M 6.25 -4.8125 " />
+      </g>
+    </g>
+  </defs>
+  <g class="body">
+    <g transform="matrix(0.0719544 0 0 0.0719544 -1.57313192 -0.91045543)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.720552 0.000688169 L -12.756471 2.606183 L -9.919908 -2.60879 L -7.087329 2.606183 L -4.250766 -2.60879 L -1.418187 2.606183 L 1.418376 -2.60879 L 4.250955 2.606183 L 7.087518 -2.60879 L 9.920097 2.606183 L 12.75666 -2.60879 L 14.72074 0.000688169 " transform="matrix(0.9805,0,0,-0.9805,21.863189,12.653018)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -12.756471 -10.628455 L -6.378189 -10.628455 L 7.796658 9.21155 " transform="matrix(0.9805,0,0,-0.9805,21.863189,12.653018)" />
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#varistor-glyph-0-0" x="31.021059" y="5.975813" />
+      </g>
+    </g>
+    <circle cx="-1.03853" cy="-0.00005" r="0.03866" fill="#000000" />
+    <circle cx="1.03859" cy="-0.00005" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.03853 0 L -2 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1.03859 0 L 2 0" />
+  </g>
+</svg>

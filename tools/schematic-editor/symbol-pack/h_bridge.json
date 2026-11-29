@@ -1,0 +1,74 @@
+{
+  "pack": "symbols/0.5",
+  "type": "h_bridge",
+  "variant": {},
+  "description": "H-bridge motor driver block: IN1, IN2, OUT1, OUT2, VCC, GND",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "h_bridge.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -5.2, 6.4, 10.4]
+  },
+  "bbox": {
+    "min": [-6.0, -10.0],
+    "max": [6.0, 10.0]
+  },
+  "pins": {
+    "IN1": {
+      "tip": [-6, 5],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "IN2": {
+      "tip": [-6, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "OUT1": {
+      "tip": [6, 5],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "OUT2": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "VCC": {
+      "tip": [0, 10],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 8.0],
+        "length": 2.0
+      }
+    },
+    "GND": {
+      "tip": [0, -10],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -8.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

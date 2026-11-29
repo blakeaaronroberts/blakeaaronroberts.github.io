@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "transformer_center_tap",
   "variant": {},
   "description": "Transformer with a centre-tapped secondary (pin CT on the right)",

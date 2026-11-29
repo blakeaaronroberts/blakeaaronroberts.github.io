@@ -1,0 +1,64 @@
+{
+  "pack": "symbols/0.5",
+  "type": "equality_comparator",
+  "variant": {},
+  "description": "N-bit equality comparator block (option bits): A, B in; EQ out when A equals B",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "equality_comparator.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.57271, 6.4, 6.27266]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 6.745]
+  },
+  "pins": {
+    "A": {
+      "tip": [-6, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-6, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "EQ": {
+      "tip": [6, 1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "equality_comparator--bits1",
+        "2": "equality_comparator--bits2",
+        "4": "equality_comparator",
+        "8": "equality_comparator--bits8",
+        "16": "equality_comparator--bits16",
+        "32": "equality_comparator--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

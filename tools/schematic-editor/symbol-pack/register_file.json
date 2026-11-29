@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "register_file",
   "variant": {},
   "description": "Register file: two read ports (RA1/RD1, RA2/RD2), one write port (WA, WD, WE), clock CLK (option: bits)",

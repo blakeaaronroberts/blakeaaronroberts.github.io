@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="0.9501cm" height="1.82503cm" viewBox="-0.9501 -1.45006 1.90021 3.65006" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07108137 0 0 0.07108137 -1.6611106 -1.29809764)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -10.631456 17.715781 L 10.630681 17.715781 L 0.00158013 3.544959 Z M -10.631456 17.715781 " transform="matrix(0.992632,0,0,-0.992632,23.369525,18.261025)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.00158013 17.715781 L 0.00158013 -14.171521 " transform="matrix(0.992632,0,0,-0.992632,23.369525,18.261025)" />
+    </g>
+    <circle cx="0.00014" cy="0.99983" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 0 0.99983 L 0 2" />
+  </g>
+</svg>

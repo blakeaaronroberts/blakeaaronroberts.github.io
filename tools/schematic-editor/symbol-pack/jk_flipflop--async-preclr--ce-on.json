@@ -1,0 +1,93 @@
+{
+  "pack": "symbols/0.5",
+  "type": "jk_flipflop",
+  "variant": {
+    "async": "preclr",
+    "ce": "on"
+  },
+  "description": "Edge-triggered JK flip-flop: J, K, clock CLK, outputs Q and Qn",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "jk_flipflop--async-preclr--ce-on.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -4.2, 5.4, 8.4]
+  },
+  "bbox": {
+    "min": [-5.0, -8.0],
+    "max": [5.0, 8.0]
+  },
+  "pins": {
+    "J": {
+      "tip": [-5, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "K": {
+      "tip": [-5, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "CE": {
+      "tip": [-5, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "CLRn": {
+      "tip": [-5, -3],
+      "direction": "left",
+      "lead": {
+        "from": [-3.8, -3.0],
+        "length": 1.2
+      }
+    },
+    "Q": {
+      "tip": [5, 3],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "Qn": {
+      "tip": [5, 1],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "PREn": {
+      "tip": [0, 8],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 6.8],
+        "length": 1.2
+      }
+    },
+    "CLK": {
+      "tip": [0, -8],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -6.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

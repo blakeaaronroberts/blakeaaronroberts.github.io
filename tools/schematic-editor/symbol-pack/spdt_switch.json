@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "spdt_switch",
   "variant": {},
   "description": "Single-pole double-throw switch: common C, normally-open NO above, normally-closed NC below",

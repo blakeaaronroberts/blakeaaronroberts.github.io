@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2.7cm" height="2.7cm" viewBox="-2.7 -2.7 5.4 5.4" version="1.1">
+  <defs>
+    <g>
+      <g id="summing_junction--s1-minus-glyph-0-0">
+        <path d="M 4.828125 -1.578125 L 4.828125 -2.109375 L 0.515625 -2.109375 L 0.515625 -1.578125 Z M 4.828125 -1.578125 " />
+      </g>
+      <g id="summing_junction--s1-minus-glyph-0-1">
+        <path d="M 4.828125 -1.578125 L 4.828125 -2.109375 L 2.96875 -2.109375 L 2.96875 -4 L 2.390625 -4 L 2.390625 -2.109375 L 0.515625 -2.109375 L 0.515625 -1.578125 L 2.390625 -1.578125 L 2.390625 0.3125 L 2.96875 0.3125 L 2.96875 -1.578125 Z M 4.828125 -1.578125 " />
+      </g>
+    </g>
+  </defs>
+  <g class="body">
+    <g transform="matrix(0.07115184 0 0 0.07115184 -2.21515874 -1.53949231)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 21.259958 0.00173252 C 21.259958 11.741075 11.742425 21.258609 -0.000856979 21.258609 C -11.740199 21.258609 -21.261672 11.741075 -21.261672 0.00173252 C -21.261672 -11.741549 -11.740199 -21.259083 -0.000856979 -21.259083 C 11.742425 -21.259083 21.259958 -11.741549 21.259958 0.00173252 Z M 21.259958 0.00173252 " transform="matrix(0.991591,0,0,-0.991591,31.133662,21.63453)" />
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#summing_junction--s1-minus-glyph-0-0" x="15.815566" y="22.688592" />
+      </g>
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#summing_junction--s1-minus-glyph-0-0" x="28.4643" y="35.337325" />
+      </g>
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#summing_junction--s1-minus-glyph-0-1" x="28.4643" y="10.829164" />
+      </g>
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.5 0 L -2.5 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 0 1.5 L 0 2.5" />
+    <path class="lead" data-pin="3" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 0 -1.5 L 0 -2.5" />
+    <path class="lead" data-pin="Y" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1.5 0 L 2.5 0" />
+  </g>
+</svg>

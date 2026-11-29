@@ -1,0 +1,66 @@
+{
+  "pack": "symbols/0.5",
+  "type": "lfsr",
+  "variant": {
+    "bits": 16
+  },
+  "description": "Linear-feedback shift register block (option bits): clock CLK, reset RST, output Q",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "lfsr--bits16.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.39953, 6.4, 7.09953]
+  },
+  "bbox": {
+    "min": [-6.0, -7.0],
+    "max": [6.0, 6.399]
+  },
+  "pins": {
+    "RST": {
+      "tip": [-6, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "Q": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "CLK": {
+      "tip": [0, -7],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -5.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "lfsr--bits1",
+        "2": "lfsr--bits2",
+        "4": "lfsr",
+        "8": "lfsr--bits8",
+        "16": "lfsr--bits16",
+        "32": "lfsr--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "comparator",
   "variant": {},
   "description": "Comparator: op-amp triangle with a step mark; inputs -, +, output OUT",
