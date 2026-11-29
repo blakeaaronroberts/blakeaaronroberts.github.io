@@ -158,7 +158,10 @@ function schematicIn(doc, pack, r, opts) {
   const inner = text.slice(text.indexOf("</metadata>") + "</metadata>".length, text.lastIndexOf("</svg>"));
   const s = Math.min(r.w / vb[2], r.h / vb[3], opts.maxScale ?? 4);
   const tx = r.x + (r.w - vb[2] * s) / 2 - vb[0] * s, ty = r.y + (r.h - vb[3] * s) / 2 - vb[1] * s;
-  const kept = inner.replace(/stroke-width="([\d.]+)"/g, (_, v) => `stroke-width="${fmt(+v / s)}"`);   // re-drawn at the slot size: line weights as drawn
+  const kept = inner.replace(/stroke-width="([\d.]+)"/g, (_, v) => `stroke-width="${fmt(+v / s)}"`)   // re-drawn at the slot size: line weights as drawn
+    // the round joints and junction dots are sized in line widths, so they keep the lines' size too (else a scaled
+    // figure shows dots at its corners and pin connections, or notches where they are too small)
+    .replace(/(<g fill="[^"]*" stroke="none">)((?:\s*<circle [^>]*\/>)+)(\s*<\/g>)/g, (_, open, body, close) => open + body.replace(/ r="([\d.]+)"/g, (__, v) => ` r="${fmt(+v / s)}"`) + close);
   return `  <g transform="translate(${fmt(tx)} ${fmt(ty)}) scale(${fmt(s)})">${kept}</g>`;
 }
 

@@ -53,12 +53,12 @@ Deno.test("a solder dot joins crossing wires and persists without joining other 
   assertThrows(() => parse(JSON.stringify(invalid)), /solder_crossings.*wires/);
 });
 
-Deno.test("T-junction: a wire ending on another wire makes a junction with 3 wires and no dot", () => {
+Deno.test("T-junction: a wire ending on another wire makes a junction with 3 wires and a dot (Blake, 2026-11-29)", () => {
   let { doc, h } = cross();
   doc = addWire(doc, pack, P([0, 8]), { kind: "wire", id: h, at: [0, 0] }).doc;
   assertEquals(doc.junctions, [{ id: "j1", on: h, at: [0, 0] }]);
   assertEquals(junctionCounts(doc).get("j1"), 3);
-  assertEquals(dots(doc, pack), []);
+  assertEquals(dots(doc, pack), [{ id: "j1", at: [0, 0], wires: 3, on: h }]);
 });
 
 Deno.test("four wires at a junction get a dot", () => {
@@ -66,7 +66,7 @@ Deno.test("four wires at a junction get a dot", () => {
   doc = addWire(doc, pack, P([0, 8]), { kind: "wire", id: h, at: [0, 0] }).doc;
   doc = addWire(doc, pack, { kind: "junction", id: "j1" }, P([0, -8])).doc;
   assertEquals(junctionCounts(doc).get("j1"), 4);
-  assertEquals(dots(doc, pack), [{ id: "j1", at: [0, 0], wires: 4 }]);
+  assertEquals(dots(doc, pack), [{ id: "j1", at: [0, 0], wires: 4, on: "w1" }]);
 });
 
 Deno.test("the solder-dot selector separates a four-way crossing in nets, levels and timing", () => {
@@ -129,11 +129,11 @@ Deno.test("a crossing does not connect and has no dot", () => {
   void h;
 });
 
-Deno.test("the sample full adder has two four-way dots, T-junctions without dots, and correct nets", () => {
+Deno.test("the sample full adder has a dot at every junction, four-way and tee, and correct nets", () => {
   const doc = buildFullAdder(pack);
   const counts = [...junctionCounts(doc).values()].sort();
   assertEquals(counts, [3, 3, 4, 4]);
-  assertEquals(dots(doc, pack).map((d) => d.at), [[-30, 13], [-22, -1]]);
+  assertEquals(dots(doc, pack).map((d) => d.at), [[-30, 13], [-22, -1], [-26, 7], [-26, 11]]);
   const nets = deriveNets(doc, pack);
   assertEquals(nets.A, ["A", "and1.A", "and3.A", "xor1.A"]);
   assertEquals(nets.B, ["B", "and1.B", "and2.A", "xor1.B"]);
