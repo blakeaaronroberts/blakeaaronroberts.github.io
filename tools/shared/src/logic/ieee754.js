@@ -13,6 +13,15 @@ import { MODE_NAMES, roundDiv, parseRational, ratToDecimal, dyadicToDecimal } fr
 const mk = (name, e, f) => ({ name, e, f, width: 1 + e + f, bias: (1 << (e - 1)) - 1, emin: 2 - (1 << (e - 1)), emax: (1 << (e - 1)) - 1 });
 export const FORMATS = { half: mk("half", 5, 10), single: mk("single", 8, 23), double: mk("double", 11, 52) };
 
+export const CUSTOM_LIMITS = { e: [2, 15], f: [1, 112] };
+/** A format with e exponent bits and f fraction bits, laid out and biased as IEEE 754 does, or { error }. */
+export function makeFloatFormat(e, f) {
+  const ok = (x, [lo, hi]) => Number.isInteger(x) && x >= lo && x <= hi;
+  if (!ok(e, CUSTOM_LIMITS.e)) return { error: `The exponent bits must be a whole number from ${CUSTOM_LIMITS.e.join(" to ")}.` };
+  if (!ok(f, CUSTOM_LIMITS.f)) return { error: `The fraction bits must be a whole number from ${CUSTOM_LIMITS.f.join(" to ")}.` };
+  return mk("custom", e, f);
+}
+
 const big = (k) => BigInt(k);
 const pow2 = (k) => 1n << big(k);
 const bitLen = (x) => x.toString(2).length;
@@ -22,7 +31,7 @@ const pack = (fmt, sign, expField, frac) => (big(sign) << big(fmt.width - 1)) | 
 const infPattern = (fmt, sign) => pack(fmt, sign, expMask(fmt), 0n);
 const nanPattern = (fmt) => pack(fmt, 0, expMask(fmt), pow2(fmt.f - 1));
 const maxFinite = (fmt, sign) => pack(fmt, sign, expMask(fmt) - 1n, pow2(fmt.f) - 1n);
-const hexOf = (p, fmt) => `0x${p.toString(16).toUpperCase().padStart(fmt.width / 4, "0")}`;
+const hexOf = (p, fmt) => `0x${p.toString(16).toUpperCase().padStart(Math.ceil(fmt.width / 4), "0")}`;
 
 /** The three fields of a pattern as bit strings: { sign, exponent, fraction }. */
 export function fieldsOf(pattern, fmt) {
