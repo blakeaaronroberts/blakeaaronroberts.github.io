@@ -19,7 +19,7 @@ export function makeFloatFormat(e, f) {
   const ok = (x, [lo, hi]) => Number.isInteger(x) && x >= lo && x <= hi;
   if (!ok(e, CUSTOM_LIMITS.e)) return { error: `The exponent bits must be a whole number from ${CUSTOM_LIMITS.e.join(" to ")}.` };
   if (!ok(f, CUSTOM_LIMITS.f)) return { error: `The fraction bits must be a whole number from ${CUSTOM_LIMITS.f.join(" to ")}.` };
-  return mk("custom", e, f);
+  return mk("the custom format", e, f);
 }
 
 const big = (k) => BigInt(k);
