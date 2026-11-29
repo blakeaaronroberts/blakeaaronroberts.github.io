@@ -743,6 +743,28 @@ export function deriveNets(doc, pack) {
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => order(a, b)));
 }
 
+/**
+ * The derived nets with the names they had before (the SystemVerilog signal names, such as c0), where a net still
+ * holds a member of a net of that name. A port's net keeps the port's name; new nets keep the names given.
+ */
+export function keepNetNames(nets, before) {
+  if (!before || !Object.keys(before).length) return nets;
+  const owner = new Map(Object.entries(before).flatMap(([name, refs]) => refs.map((r) => [r, name])));
+  const taken = new Set(Object.keys(nets).filter((n) => !/^n\d+$/.test(n) || n in before));
+  const rename = new Map();
+  for (const [name, refs] of Object.entries(nets)) {
+    if (taken.has(name)) continue;
+    const old = refs.map((r) => owner.get(r)).find((n) => n !== undefined && !taken.has(n) && !(n in nets && n !== name));
+    if (old !== undefined) { rename.set(name, old); taken.add(old); }
+  }
+  return Object.fromEntries(Object.entries(nets).map(([name, refs]) => [rename.get(name) ?? name, refs]));
+}
+
+/** The nets as they are saved: derived from the drawing, with the names the file gave them kept (doc.netNames). */
+export function savedNets(doc, pack) {
+  return keepNetNames(deriveNets(doc, pack), doc.netNames);
+}
+
 // ---- lint (warnings only; never blocks a save: proposal 10.5) ---------------------------
 
 export function lint(doc, pack) {
@@ -869,7 +891,7 @@ export function serialize(doc, pack) {
     if (o.bus === undefined || o.bus === null) delete o.bus;
     return inline(o);
   };
-  const nets = deriveNets(doc, pack);
+  const nets = savedNets(doc, pack);
   const parts = {
     // circuit/0.3 whenever the file needs it: straight wire legs, editor data (annotations) or buses kept apart from it
     schema: JSON.stringify(doc.modules && Object.keys(doc.modules).length ? SCHEMA_04 : doc.wires.some((w) => w.route?.includes("straight")) || (doc.groups && Object.keys(doc.groups).length) || doc.buses ? SCHEMA : doc.schema),
@@ -994,6 +1016,11 @@ export function parse(text) {
   });
   doc.labels.forEach((l, i) => { only(l, ORDER.label, `labels[${i}]`); point(l.at, `labels[${i}]`); });
   for (const j of doc.junctions) if (!doc.wires.some((w) => w.id === j.on)) fail(`junction ${j.id} is on wire ${j.on}, which does not exist`);
+  // Net names the file chose (SystemVerilog signal names such as sum0) are kept on save; a port's name or n1, n2 ... the
+  // editor gives again on its own, so only the other names are carried.
+  const ports = new Set(doc.ports.map((p) => p.id));
+  const named = Object.entries(raw.nets ?? {}).filter(([name, refs]) => !ports.has(name) && !/^n\d+$/.test(name) && Array.isArray(refs) && refs.every((r) => typeof r === "string"));
+  if (named.length) doc.netNames = Object.fromEntries(named);
   return { doc: structuredClone(doc), nets: raw.nets ?? {} };
 }
 

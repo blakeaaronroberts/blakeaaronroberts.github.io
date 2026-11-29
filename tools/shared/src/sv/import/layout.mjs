@@ -13,7 +13,7 @@
 // Coordinates are grid steps, y up. Pin tips come from the symbol pack.
 
 /** Unrotated pin tips of the element types the importers produce (symbols-v0.3.0). */
-const PINS = {
+export const PINS = {
   and_gate: { A: [-4, 1], B: [-4, -1], Y: [5, 0] },
   nand_gate: { A: [-4, 1], B: [-4, -1], Y: [6, 0] },
   or_gate: { A: [-5, 1], B: [-5, -1], Y: [5, 0] },

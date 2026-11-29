@@ -67,7 +67,10 @@ export function slangRunner(load) {
 
 /** The script that turns one behavioural module into single-bit cells. */
 export const YOSYS_SCRIPT = [
-  "proc", "opt", "techmap",
+  // -norom: a constant case table (for example one with its default inside the
+  // case) stays logic; as a ROM it would have no approved symbol. This only works
+  // because read_slang is told not to lower processes itself (--no-proc below).
+  "proc -norom", "opt", "techmap",
   // A multiplexer input Yosys leaves as x is a don't care (it is never selected when it
   // matters, e.g. in front of a latch that holds); use the other input.
   "opt -mux_undef",
@@ -88,7 +91,7 @@ export function yosysRunner(load) {
     checkNames(files);
     const { runYosys: yosys } = await loaded();
     const overrides = Object.entries(params).map(([k, v]) => `-G ${k}=${v}`).join(" ");
-    const read = `read_slang --threads 1 ${overrides} --top ${top} ${Object.keys(files).join(" ")}`;
+    const read = `read_slang --threads 1 --no-proc ${overrides} --top ${top} ${Object.keys(files).join(" ")}`;
     const script = [read, "hierarchy -top " + top, ...YOSYS_SCRIPT, "write_json out.json"].join("; ");
     const log = [];
     const sink = (bytes) => { if (bytes) log.push(new TextDecoder().decode(bytes)); };

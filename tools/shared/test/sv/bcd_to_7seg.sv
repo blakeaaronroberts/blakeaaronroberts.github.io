@@ -2,7 +2,7 @@
 module bcd_to_7seg(input logic [3:0] bcd, output logic a, b, c, d, e, f, g);
   logic [6:0] seg;
   always_comb begin
-    seg = 7'b0000000; // assigned before the case: a constant table with the default inside it becomes a ROM (see the test)
+    seg = 7'b0000000; // assigned before the case; the tests also move this default inside the case (C19)
     case (bcd)
       4'd0: seg = 7'b1111110;
       4'd1: seg = 7'b0110000;

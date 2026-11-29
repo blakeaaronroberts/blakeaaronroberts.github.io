@@ -29,6 +29,7 @@ import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenari
 import { migrateR1 } from "./migrate.js";
 import { openableUrl } from "../../shared/src/openurl.js";
 import { createSvPanel } from "./svpanel.js";
+import { moduleFile, problemText, testbenchFile } from "./svexport.js";
 import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
@@ -137,7 +138,7 @@ export function toolbarGroups() {
     grid: `<span class="fe-grouplabel label-mono" aria-hidden="true">Grid</span><span class="fe-seg">${btn("gridhalf", "½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
     file: `${btn("new", "New")}${btn("importsv", "Import SystemVerilog", "", "", "Import SystemVerilog: paste or open a .sv file")}`,
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
-    fileend: `${btn("open", "Open…")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
+    fileend: `${btn("open", "Open…")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
     frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous frame")}<span class="fe-stepword" aria-hidden="true">Frame</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to frame" title="Type a frame number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next frame")}</span>`,
     frameexport: btn("navframes", "Export frames", "", "", "Export each frame in the active workspace as SVG or PNG"),
@@ -301,6 +302,8 @@ export async function mount(root, options = {}) {
         <div class="fe-export-options">
           <button type="button" class="${BUTTON}" data-export-format="svg" title="Download a scalable vector graphic">SVG</button>
           <button type="button" class="${BUTTON}" data-export-format="png" title="Download a PNG image at 300 dpi">PNG</button>
+          <button type="button" class="${BUTTON}" data-export-format="sv" data-export-circuit title="Download the circuit as a SystemVerilog module (.sv)">SystemVerilog</button>
+          <button type="button" class="${BUTTON}" data-export-format="tb" data-export-circuit title="Download a SystemVerilog testbench that steps through the frames (.sv)">Testbench</button>
           <button type="submit" class="${BUTTON}">Cancel</button>
         </div>
       </form>
@@ -1442,11 +1445,23 @@ export async function mount(root, options = {}) {
       store.set(SAVES, JSON.stringify(saves.slice(0, 20)));
       status(`Saved ${top.id}.json.`);
     },
+    /** F22.3: the whole file as a SystemVerilog module ("sv") or a testbench that steps through the frames ("tb"). */
+    exportsv(kind = "sv") {
+      let r;
+      try { r = kind === "tb" ? testbenchFile(topDoc(), pack) : moduleFile(topDoc(), pack); } catch (e) { return status(`Not exported: ${e.message}`, true); }
+      if (r.problems) {
+        const more = r.problems.length - 1;
+        return status(`Not exported: ${problemText(r.problems[0])}${more ? ` (and ${more} more)` : ""}.`, true);
+      }
+      download(r.text, r.name, "text/plain");
+      status(kind === "tb" ? `Exported ${r.name}: ${r.steps} steps; it needs ${topDoc().id}.sv beside it.` : `Exported ${r.name}.`);
+    },
     /** F22.2: open the selected module block, and go back up a level. */
     openblock: () => openBlock(),
     closeblock: () => closeBlock(),
     async export(format) {
       if (!format) return showExportChoices("view");
+      if (format === "sv" || format === "tb") return commands.exportsv(format);
       if (format !== "svg" && format !== "png") return status("Choose SVG or PNG.", true);
       if (opt.view === "timing") {
         if (!timingTool) await mountTiming();
@@ -1867,6 +1882,7 @@ export async function mount(root, options = {}) {
   function showExportChoices(kind) {
     pendingExport = kind;
     $("#fe-export-title").textContent = kind === "frames" ? "Export frames" : "Export current view";
+    for (const b of exportDialog.querySelectorAll("[data-export-circuit]")) b.hidden = kind === "frames";   // F22.3: the circuit, not a view
     exportDialog.showModal();
   }
 

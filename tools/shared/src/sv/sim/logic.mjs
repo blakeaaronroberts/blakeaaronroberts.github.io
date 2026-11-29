@@ -54,7 +54,8 @@ export function choose(s, i0, i1) {
 // the element's own state object and its params, and returns { pin: level }
 // for every output. Sequential models keep what they remember in `state`.
 //
-// Optional fields: `inputs` may be a function of the element (n-input gates);
+// Optional fields: `timingPin` and `timingRole` ("clock" or "enable") name the pin whose late arrival
+// can race with the data, for the `derived_clock` warning; `inputs` may be a function of the element (n-input gates);
 // `optional` gives the inactive level of a control pin, used when that pin is
 // not connected; `check(element)` rejects bad params before a run.
 
@@ -173,7 +174,8 @@ function flipflop(dataPins, next, controls = LOW_CONTROLS) {
     outputs: ["Q", "Qn"],
     optional: { CE: "1", ...controls.idle },
     sequential: true,
-    edgeTriggered: true, // its CLK reacts to edges, so a late clock can race
+    timingPin: "CLK", // its clock reacts to edges, so a late clock can race with the data
+    timingRole: "clock",
     check: (e) => oneOf(e, "edge", ["rising", "falling"]),
     init: () => ({ q: "X", clk: null }),
     evaluate: (inputs, state, params) => {
@@ -237,6 +239,8 @@ export const MODELS = {
     outputs: ["Q", "Qn"],
     optional: { EN: "1" },
     sequential: true,
+    timingPin: "EN", // its enable is level-sensitive, but a late enable can still let new data through
+    timingRole: "enable",
     check: (e) => oneOf(e, "active", ["high", "low"]),
     init: () => ({ q: "X" }),
     evaluate: ({ S, R, EN }, state, params) => {
@@ -260,6 +264,8 @@ export const MODELS = {
     outputs: ["Q", "Qn"],
     optional: { PREn: "1", CLRn: "1" },
     sequential: true,
+    timingPin: "CLK", // the enable: a late enable can let new data through
+    timingRole: "enable",
     init: () => ({ q: "X" }),
     evaluate: ({ D, CLK, PREn, CLRn }, state) => {
       const rule = (b) => asyncLow(b, () => qOut(b.CLK === "1" ? b.D : b.q));

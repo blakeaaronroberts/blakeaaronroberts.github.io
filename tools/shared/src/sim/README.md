@@ -15,6 +15,8 @@ describe(circuit); // { simulated: [...], notSimulated: [...] }
 |---|---|
 | `logic.mjs` | The levels `0`, `1`, `X`, `Z` and one logic model per element type |
 | `simulate.mjs` | Nets, drivers, the event loop, loop detection |
+| `flatten.mjs` | Replaces `circuit/0.4` module instances by their elements; `simulate.mjs` imports it, so copy it too |
+| `format.mjs` | `formatTrace(trace)`: the text the CLI prints |
 | `cli.mjs` | `node sim/cli.mjs <scenario.json> [--delays]` prints the trace |
 
 - Input: `circuit/0.2` to `circuit/0.4` (0.4 instances are flattened first by `flatten.mjs`: an instance's element `g1` becomes `<instance>_g1`; a flattened name that collides is an error), and `scenario/0.1` or `0.2`. Output:
@@ -43,18 +45,26 @@ describe(circuit); // { simulated: [...], notSimulated: [...] }
 - Sequential models are written for 0 and 1 and made four-valued by trying
   each unknown input both ways: an uncertain edge, enable or control gives X
   only when the result depends on it.
-- The first known level (0 or 1) a flip-flop's clock has is where it starts,
-  never an edge, whenever it arrives. After that, 0 to X and X to 1 might be
-  an edge.
+- **The clock rule** (Blake, 2026-11-24). The first known level (0 or 1) a
+  flip-flop's clock has is only a baseline, never an edge, whenever it arrives.
+  After that, 0 to 1 is an edge, and 0 to X and X to 1 might be one (for a
+  falling-edge flip-flop, 1 to 0, 1 to X and X to 0). At a certain edge Q takes
+  D. At a possible edge Q takes D only if D already equals Q, otherwise it is X,
+  so a clean 0 or 1 is never made from an unknown clock. Z reads as X. HDL
+  simulators such as Icarus Verilog differ on the baseline (a clock that is 1 at
+  time 0, or rises from X, is an edge there); the cross-check lists those.
 - **Clock races.** With zero delay, a change spreads in rounds. A flip-flop
   clocked straight from a port sees the edge before any flip-flop's output
   moves. One whose clock comes from a gate or another flip-flop sees it a round
   later, and can capture data that the same edge has already changed: a shift
   register whose second stage is clocked through a buffer collapses into one
   stage. HDL simulators do
-  the same. The trace carries one `derived_clock` warning naming those
-  flip-flops (not latches, whose enable is level-sensitive). Clock every flip-flop
-  from a port and use CE, or give the gate a delay and the data path a longer one.
+  the same. A latch whose enable comes from a gate has the same problem (it
+  can let the new data through for a round). The trace carries one
+  `derived_clock` warning naming those pins, `element.CLK` of flip-flops and
+  `element.CLK` or `element.EN` of latches, and saying "clock" or "enable".
+  Clock every flip-flop from a port and use CE, or give the gate a delay and the
+  data path a longer one.
 - Z on a gate input reads as X. A net with no driver is Z; drivers that
   disagree give X.
 - Delays: `{ delays: true }` or `{ delays: { default: n } }`. An element's
