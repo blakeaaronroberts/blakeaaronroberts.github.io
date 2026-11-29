@@ -43,22 +43,22 @@ website:
         text: About / CV
       - text: Tools
         menu:
-          - text: Figure Editor
-            href: tools/figure-editor/index.qmd
+          - text: Workbench
+            href: tools/workbench/index.qmd
           - text: Module pages          # a menu heading (no href); the module pages follow
           - text: Schematic Editor
             href: tools/schematic-editor/index.qmd
           - text: Timing Diagram
             href: tools/timing-diagram/index.qmd
-          - text: Truth Table (draft)
+          - text: Truth Table
             href: tools/logic/truth-table/index.qmd
-          - text: K-map (draft)
+          - text: K-map
             href: tools/logic/kmap/index.qmd
-          - text: Boolean Solver (draft)
+          - text: Boolean Solver
             href: tools/logic/solver/index.qmd
-          - text: Circuit Analyser (draft)
+          - text: Circuit Analyser
             href: tools/logic/analyze/index.qmd
-          - text: Number Systems (draft)
+          - text: Number Systems
             href: tools/logic/number-systems/index.qmd
     right:
       - icon: github

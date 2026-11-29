@@ -19,7 +19,7 @@ fs.mkdirSync(out, { recursive: true });
 
 // id, address (with a query that gives the page something to draw), the controls a person would use to redraw it
 const PAGES = [
-  ["figure-editor", "tools/figure-editor/"], ["schematic-editor", "tools/schematic-editor/"], ["timing-diagram", "tools/timing-diagram/"],
+  ["figure-editor", "tools/workbench/"], ["schematic-editor", "tools/schematic-editor/"], ["timing-diagram", "tools/timing-diagram/"],
   ["truth-table", "tools/logic/truth-table/?expr=F%20%3D%20A%20%5E%20B%20%5E%20C"], ["kmap", "tools/logic/kmap/?expr=F%20%3D%20AB%20%2B%20CD"],
   ["solver", "tools/logic/solver/?expr=A%20%2B%20A'B&goal=sop"], ["analyze", "tools/logic/analyze/?sample=1"],
   ["number-systems", "tools/logic/number-systems/?n=-3&base=10&w=4&sys=twos"],

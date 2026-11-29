@@ -21,7 +21,7 @@ export function circuitFor(expression, { id = "f", output = "F", variables, titl
 export const solverHref = (expression, { goal = "sop", from = "../solver/" } = {}) => `${from}?expr=${encodeURIComponent(expression)}&goal=${goal}`;
 
 /** Open the Figure Editor in a new tab with this circuit. Returns an error message, or null when the tab was opened. */
-export function sendToFigureEditor(circuitText, { editor = "../../figure-editor/" } = {}) {
+export function sendToFigureEditor(circuitText, { editor = "../../workbench/" } = {}) {
   const blob = URL.createObjectURL(new Blob([circuitText], { type: "application/json" }));
   const url = new URL(editor, location.href);
   url.searchParams.set("open", blob);
