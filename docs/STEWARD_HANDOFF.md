@@ -14,12 +14,11 @@ file.
 
 ## Current state
 
-Sync of 2026-11-28, 19:30 (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
+Sync of 2026-11-28, 20:05 (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
 
-- `main` has: F22.1c (behavioural SystemVerilog import), U1.1, U1.4, U1.5, U1.7, the logic pages (L1, L5 draft, L2.1 draft), the Scribe's suite architecture page (draft) and the all-docs viewer. VISION.md section 8 was rewritten 2026-11-28 (Messages, eight-line reports, session rules).
-- Branches not on `main`: `hf-symbol-pin` (HF1 done, review stop: pins `symbols-v0.4.0`, 141 elements draft to approved, palette 70 tiles; waits for Blake's merge), `hf-shell-maths` (HF3 and HF2, built on a stand-in render, not pushed), `hf-features` (HF4 pure modules and 76 tests, not pushed; page wiring waits for the shell).
-- `symbols-v0.4.0` is on circuit-model (162 elements, all approved, `registry_sha` present; `tag` run green).
-- Open: U1.2 and U1.3 are uncommitted in Blake's working tree. T-fix waits for the shell. HF5 (SystemVerilog input into the analyser) and U2 (navbar restyle, CSS only) follow the shell merge. F22.2 to F22.4 pin `model-v0.15.1`.
+- `main` (`d17f9c2`, last Pages deploy green) has: F22.1c (behavioural SystemVerilog import), U1.1, U1.4, U1.5, U1.7, the logic pages (L1, L5 draft, L2.1 draft), the Scribe's suite architecture page (draft) and the all-docs viewer. `main` still pins `symbols-v0.3.0`.
+- Branches pushed, not on `main`, no CI runs on them: `hf-symbol-pin` (`8813106`, HF1 review stop: pins `symbols-v0.4.0`, 141 elements draft to approved, palette 70 tiles; waits for Blake's merge), `hf-shell-maths` (`e719605`, HF3 and HF2, checked on a stand-in render; waits for Blake's real `quarto render` and `shell-check.mjs`), `hf-features` (`7bf877a`, HF4 pure modules and tests; constant-function ruling not yet applied; page wiring waits for the shell).
+- Open: U1.2 and U1.3 are uncommitted in Blake's working tree (`custom.scss`, `index.qmd`). T-fix waits for the shell. HF5 (SystemVerilog input into the analyser) and U2 (navbar restyle, CSS only) follow the shell merge. F22.2 to F22.4 pin `model-v0.15.1`. Four Dependabot action-update pull requests (1 to 4) are open.
 - Waiting on Blake: merge `hf-symbol-pin`; real `quarto render` of `hf-shell-maths`; review the Scribe's suite page (SCR-049); the logic pages; trim the E9.1 list.
 
 ## Messages
