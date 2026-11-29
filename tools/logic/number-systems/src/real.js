@@ -2,11 +2,12 @@
 // the shared modules (../../../shared/src/logic/) and writes the TeX. The arithmetic and the rounding live in those modules, not here.
 
 import { makeFormat, fxRange, fxDecode, fxEncode, fxAdd, fxSub, fxMul } from "../../../shared/src/logic/fixedpoint.js";
-import { FORMATS, parseBits, decode, encode, add, sub, mul } from "../../../shared/src/logic/ieee754.js";
+import { FORMATS, makeFloatFormat, parseBits, decode, encode, add, sub, mul } from "../../../shared/src/logic/ieee754.js";
 
 export const OPS = { convert: "Convert", add: "Add", sub: "Subtract", mul: "Multiply" };
 export const ENTRIES = { value: "Value", bits: "Bit pattern" };
-export const FLOAT_NAMES = { half: "Half (16 bits)", single: "Single (32 bits)", double: "Double (64 bits)" };
+export const FLOAT_NAMES = { half: "Half (16 bits)", single: "Single (32 bits)", double: "Double (64 bits)", custom: "Custom" };
+export const REPRESENTATIONS = { 1: "Two's complement", sm: "Sign-magnitude", 0: "Unsigned" };
 export const OVERFLOWS = { wrap: "Wrap around", saturate: "Saturate" };
 export const CLASS_NAMES = { zero: "Zero", subnormal: "Subnormal", normal: "Normal", infinity: "Infinity", nan: "NaN" };
 
@@ -40,7 +41,7 @@ export function fixedCompute({ m, n, signed = true, op = "convert", entry = "val
     }
   }
   if (op === "convert") return { format, range, operands, result: operands[0].encoded ?? operands[0].decoded };
-  const [x, y] = operands.map((o) => o.decoded.raw);
+  const [x, y] = operands.map((o) => o.decoded.pattern);
   const run = { add: fxAdd, sub: fxSub, mul: fxMul }[op];
   return { format, range, operands, result: run(format, x, y, { rounding, overflow }) };
 }
@@ -49,9 +50,10 @@ export function fixedCompute({ m, n, signed = true, op = "convert", entry = "val
  * IEEE 754. Returns { error } (with `operand`), { empty, operand }, or
  * { format, operands: [{ name, text, decoded, encoded }], result }. `encoded` is null for an operand typed as a bit pattern.
  */
-export function floatCompute({ fmt = "single", op = "convert", entry = "value", a = "", b = "", rounding = "nearest-even" }) {
-  const format = FORMATS[fmt];
+export function floatCompute({ fmt = "single", e = 4, f = 3, op = "convert", entry = "value", a = "", b = "", rounding = "nearest-even" }) {
+  const format = fmt === "custom" ? makeFloatFormat(e, f) : FORMATS[fmt];
   if (!format) return { error: `There is no format called ${fmt}.` };
+  if (format.error) return { error: format.error };
   const operands = [];
   for (const [i, name] of operandNames(op).entries()) {
     const text = String(i === 0 ? a : b).trim();
@@ -82,7 +84,11 @@ export function floatPieces(d) {
 
 /** The weights of the 1 bits of a decoded fixed-point pattern, added up, as TeX pieces. A negative weight goes in brackets. */
 export function fixedSumPieces(d) {
-  const ones = d.terms.filter((t) => t.bit === 1).map((t) => (t.weight.startsWith("-") ? `(${t.weight})` : t.weight));
+  const ones = d.terms.filter((t) => t.bit === 1 && t.weight !== null).map((t) => (t.weight.startsWith("-") ? `(${t.weight})` : t.weight));
+  // Sign-magnitude: the sign bit has no weight, and a negative value is minus the sum of the magnitude bits.
+  if (d.terms[0]?.weight === null && d.terms[0].bit === 1 && ones.length > 1) {
+    return [...ones.map((w, i) => `${i ? "{}+ " : "-("}${w}${i === ones.length - 1 ? ")" : ""}`), `{}= ${d.value}`];
+  }
   if (ones.length < 2 && !ones[0]?.startsWith("(")) return [`${d.value}`];
   return [...ones.map((w, i) => (i ? `{}+ ${w}` : w)), `{}= ${d.value}`];
 }
