@@ -1,7 +1,7 @@
 {
   "pack": "symbols/0.5",
   "module_version": "0.3.0",
-  "registry_sha": "6df72f77d21cad68b8e81f8b692d233cbdb4a0c5c4c012f367408836c3331d25",
+  "registry_sha": "72f1508a054801eefbca16d53d443ad8f2fc02454fd9ea6c316b890b5f677d4e",
   "theme": "theme.json",
   "elements": [
     {
@@ -6176,6 +6176,60 @@
       "status": "draft",
       "json": "h_bridge.json",
       "svg": "h_bridge.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_chevron",
+      "variant": {},
+      "status": "approved",
+      "json": "adder_chevron.json",
+      "svg": "adder_chevron.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_chevron",
+      "variant": {
+        "variant": "full"
+      },
+      "status": "approved",
+      "json": "adder_chevron--variant-full.json",
+      "svg": "adder_chevron--variant-full.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_chevron",
+      "variant": {
+        "variant": "cla"
+      },
+      "status": "approved",
+      "json": "adder_chevron--variant-cla.json",
+      "svg": "adder_chevron--variant-cla.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_chevron",
+      "variant": {
+        "variant": "prefix"
+      },
+      "status": "approved",
+      "json": "adder_chevron--variant-prefix.json",
+      "svg": "adder_chevron--variant-prefix.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "cla_adder",
+      "variant": {},
+      "status": "approved",
+      "json": "cla_adder.json",
+      "svg": "cla_adder.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "prefix_adder",
+      "variant": {},
+      "status": "approved",
+      "json": "prefix_adder.json",
+      "svg": "prefix_adder.svg",
       "superseded_by": null
     }
   ]

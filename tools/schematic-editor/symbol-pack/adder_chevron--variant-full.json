@@ -1,0 +1,80 @@
+{
+  "pack": "symbols/0.5",
+  "type": "adder_chevron",
+  "variant": {
+    "variant": "full"
+  },
+  "description": "Adder as a notched trapezoid: A and B on top, sum S below, Cout on the left; full, CLA and prefix variants add Cin on the right",
+  "status": "approved",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "adder_chevron--variant-full.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-6.52172, -4.46416, 12.77497, 8.82343]
+  },
+  "bbox": {
+    "min": [-12.643, -8.319],
+    "max": [12.107, 8.528]
+  },
+  "pins": {
+    "A": {
+      "tip": [-5, 7],
+      "direction": "up",
+      "lead": {
+        "from": [-5.0, 4.0],
+        "length": 3.0
+      }
+    },
+    "B": {
+      "tip": [5, 7],
+      "direction": "up",
+      "lead": {
+        "from": [5.0, 4.0],
+        "length": 3.0
+      }
+    },
+    "S": {
+      "tip": [0, -7],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -4.0],
+        "length": 3.0
+      }
+    },
+    "Cout": {
+      "tip": [-10, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-7.0, 0.0],
+        "length": 3.0
+      }
+    },
+    "Cin": {
+      "tip": [10, 0],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 0.0],
+        "length": 3.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "variant",
+      "default": "half",
+      "values": ["half", "full", "cla", "prefix"],
+      "files": {
+        "half": "adder_chevron",
+        "full": "adder_chevron--variant-full",
+        "cla": "adder_chevron--variant-cla",
+        "prefix": "adder_chevron--variant-prefix"
+      }
+    }
+  ],
+  "superseded_by": null
+}

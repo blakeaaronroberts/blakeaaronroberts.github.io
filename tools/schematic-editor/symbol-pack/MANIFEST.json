@@ -2,9 +2,9 @@
   "note": "Written by tools/schematic-editor/scripts/copy-symbol-pack.js. Do not edit this folder by hand.",
   "source": "circuit-model",
   "path": "symbols/",
-  "ref": "symbols-v0.5.0",
-  "tag": "symbols-v0.5.0",
-  "commit": "d1cca22a9c8a7627fee1cc297fc4f4e45d8d6f2d",
+  "ref": "symbols-v0.5.1",
+  "tag": "symbols-v0.5.1",
+  "commit": "3748a01c7c8cae80128e85a9a8eecbe605726aca",
   "pack": "symbols/0.5",
   "files": [
     {
@@ -146,6 +146,46 @@
       "name": "adder.svg",
       "bytes": 17848,
       "sha256": "696d43b72ba664cbafe17e59abe8bf9d03c98d983803487bab0149023cc7a25b"
+    },
+    {
+      "name": "adder_chevron--variant-cla.json",
+      "bytes": 1691,
+      "sha256": "555d8283c7d070c1933a5794163476e88ea0ec82605e78746a9c34aedce48780"
+    },
+    {
+      "name": "adder_chevron--variant-cla.svg",
+      "bytes": 11497,
+      "sha256": "02683b98600e6bf61d4849204acd52f4dfde1823d420a7df3322c6796897c9a0"
+    },
+    {
+      "name": "adder_chevron--variant-full.json",
+      "bytes": 1693,
+      "sha256": "e96d77dea12a19dabd82d78b3dd5428b7fac29ef48c06d90e79ff1711ae323fe"
+    },
+    {
+      "name": "adder_chevron--variant-full.svg",
+      "bytes": 10120,
+      "sha256": "8f732ba0686453cd3ad39569fe69bcaffe15287b47a282937eca0153498eb9d3"
+    },
+    {
+      "name": "adder_chevron--variant-prefix.json",
+      "bytes": 1697,
+      "sha256": "ec2606b4f57dd8022f9b806cd39bfb4da828983cb90f7d671af0a09dc1f68807"
+    },
+    {
+      "name": "adder_chevron--variant-prefix.svg",
+      "bytes": 13928,
+      "sha256": "9d8d8e98c99a3f8fc821b776e2faaa089e9a0345f450011b1da7aac14a1316e2"
+    },
+    {
+      "name": "adder_chevron.json",
+      "bytes": 1507,
+      "sha256": "707b6d950cc7ae21a0268d77c2372910f732609ebaa019270cabc080be0b6036"
+    },
+    {
+      "name": "adder_chevron.svg",
+      "bytes": 7771,
+      "sha256": "d6b104b16deace3e83d3a1ecc5ae2c49ef7c6eb1af77b5eb84cd93a3aa73f4c4"
     },
     {
       "name": "adder_subtractor--bits1.json",
@@ -506,6 +546,16 @@
       "name": "circulator.svg",
       "bytes": 4640,
       "sha256": "8f6870247f826509135485482eb3e47930fcb48030f37bb558947eeee9472ff4"
+    },
+    {
+      "name": "cla_adder.json",
+      "bytes": 1280,
+      "sha256": "f039b89eee135c545b6e86070536af2086257125d22c7f9c960cffe2e391fb3a"
+    },
+    {
+      "name": "cla_adder.svg",
+      "bytes": 13743,
+      "sha256": "bfa220a474594400df3216ee071f77061ddc4809de7248f63da42f3100a56a7e"
     },
     {
       "name": "closing_switch.json",
@@ -2739,8 +2789,8 @@
     },
     {
       "name": "index.json",
-      "bytes": 139843,
-      "sha256": "e5cf9f678395df3c2c268b63a03c7505bf5e9f66df043ac673d62b9b44284071"
+      "bytes": 141160,
+      "sha256": "3df7750aa5d12e179b13e770734649fa25e48636f39e356dedc4663386ee8deb"
     },
     {
       "name": "induction_motor.json",
@@ -4051,6 +4101,16 @@
       "name": "power_splitter.svg",
       "bytes": 8491,
       "sha256": "66966aa3398f226421f029e0839e8919f83e4f377098ad2cd93dff26265bcff8"
+    },
+    {
+      "name": "prefix_adder.json",
+      "bytes": 1286,
+      "sha256": "4d5515aa1617e6d002c526f7f02bc5a390f1ba446678af05b7fedc7555ec2a2c"
+    },
+    {
+      "name": "prefix_adder.svg",
+      "bytes": 15075,
+      "sha256": "f4d687f7cdfaec2b198e836cf31de1a284aa74f514526186488e001f3b4c3817"
     },
     {
       "name": "push_button.json",
