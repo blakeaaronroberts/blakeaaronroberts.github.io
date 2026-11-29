@@ -8,15 +8,48 @@
 import { toFunctions, markdownTable, latexTable, csvTable } from "../../truth-table/src/table.js";
 import { formsOf } from "../../analyze/src/forms.js";
 import { bestText, functionFile, latexEquations, verilogAssign } from "../../analyze/src/export.js";
+import { toLatex } from "../../analyze/model/logic/index.mjs";
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const cost = (x) => `${plural(x.terms, "term")}, ${plural(x.literals, "literal")}`;
+
+/**
+ * A constant output (every row 1, or every row 0) is written 1 or 0 in all four forms. formsOf already does that for the
+ * smallest forms, but its canonical product of sums of 0 and canonical sum of products of 1 list every row (AA', A' + A), so
+ * the canonical forms are replaced by the smallest ones here. The minterm and maxterm lists stay as row numbers. A table with
+ * don't cares is not constant and is left as it is.
+ */
+export function constantForms(table, forms) {
+  if (forms.error || !/^(0+|1+)$/.test(table)) return forms;
+  return { ...forms, canonical: { sop: forms.minimal.sop[0], pos: forms.minimal.pos[0] } };
+}
+
+/**
+ * A form's equation cut between its terms (SOP) or factors (POS), as TeX pieces: a page typesets each piece on its own, so a
+ * long equation wraps onto more lines instead of widening the page. Joined with spaces, the pieces are the same equation.
+ */
+export function formPieces(form) {
+  const e = form.expr;
+  if (e?.t === "or") return e.args.map((a, i) => `${i ? "{}+ " : ""}${toLatex(a)}`);
+  if (e?.t === "and" && e.args.some((a) => a.t === "or")) return e.args.map((a) => (a.t === "or" ? `\\left(${toLatex(a)}\\right)` : toLatex(a)));
+  return [form.latex];
+}
+
+/** A minterm (`\\sum m`) or maxterm (`\\prod M`) list as TeX pieces of at most `size` row numbers; don't cares follow. */
+export function listPieces(head, rows, dontCares = [], size = 8) {
+  const cut = (open, list) => {
+    const out = [];
+    for (let i = 0; i < Math.max(list.length, 1); i += size) out.push(`${i ? "" : open}${list.slice(i, i + size).join(", ")}${i + size < list.length ? "," : ")"}`);
+    return out;
+  };
+  return [...cut(`${head}(`, rows), ...(dontCares.length ? cut("{}+ d(", dontCares) : [])];
+}
 
 /** The forms of every output of a truth-table state: { outputs: [{ name, fn, forms }] } or { error }. */
 export function formsForState(state, schema) {
   try {
     const fns = toFunctions(state, schema);
-    return { outputs: fns.map((fn) => { const name = fn.output ?? fn.id; return { name, fn, forms: formsOf(fn, name) }; }) };
+    return { outputs: fns.map((fn) => { const name = fn.output ?? fn.id; return { name, fn, forms: constantForms(fn.table, formsOf(fn, name)) }; }) };
   } catch (e) { return { error: `Could not work out the forms: ${e.message}` }; }
 }
 

@@ -5,7 +5,7 @@
 import { fromExpressions, toFunctions, markdownTable, latexTable, csvTable } from "../../truth-table/src/table.js";
 import { formsOf } from "../../analyze/src/forms.js";
 import { functionFile, latexEquations } from "../../analyze/src/export.js";
-import { formsForState, termsMarkdown, termsCsv, termsLatex, termsVerilog, EXPORTS, MISSING_EXPORTS, buildExport } from "../src/termforms.js";
+import { formsForState, formPieces, listPieces, termsMarkdown, termsCsv, termsLatex, termsVerilog, EXPORTS, MISSING_EXPORTS, buildExport } from "../src/termforms.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -143,4 +143,34 @@ Deno.test("a constant output does not break the forms or the exports", () => {
   assert(termsMarkdown(o).includes("## K") && termsMarkdown(o).includes("## Z"), "both sections");
   assert(termsCsv(o).includes("K,minimal SOP,1,") && termsCsv(o).includes("Z,minimal SOP,0,"), "constants as 1 and 0");
   eq(termsVerilog(o), "assign K = 1'b1;\nassign Z = 1'b0;\n");
+});
+
+Deno.test("a constant output is 0 or 1 in all four forms; its minterm and maxterm lists keep the row numbers", () => {
+  const k = { variables: ["A", "B"], outputs: [{ name: "K", table: "1111" }, { name: "Z", table: "0000" }] };
+  const o = formsForState(k, schema).outputs;
+  const [one, zero] = o.map((x) => x.forms);
+  const texts = (f) => [f.canonical.sop, f.canonical.pos, ...f.minimal.sop, ...f.minimal.pos].map((x) => [x.text, x.latex, x.literals]);
+  eq(texts(one), Array(4).fill(["1", "1", 0]));
+  eq(texts(zero), Array(4).fill(["0", "0", 0]));
+  eq([one.sigma, one.pi, zero.sigma, zero.pi], ["Σm(0, 1, 2, 3)", "ΠM()", "Σm()", "ΠM(0, 1, 2, 3)"]);
+  const latex = termsLatex(o);
+  assert(latex.includes("K &= 1 & \\text{canonical SOP") && latex.includes("Z &= 0 & \\text{canonical POS"), latex);
+});
+
+Deno.test("a table with don't cares is not constant: its canonical forms still list their rows", () => {
+  const f = formsForState({ variables: ["A", "B"], outputs: [{ name: "F", table: "11-1" }] }, schema).outputs[0].forms;
+  eq(f.canonical.sop.text, "A'B' + A'B + AB");
+});
+
+Deno.test("an equation cut into pieces for the page: one per term or factor, nothing lost", () => {
+  const f = formsForState(cout, schema).outputs[0].forms;
+  eq(formPieces(f.minimal.sop[0]), ["A\\,B", "{}+ A\\,C", "{}+ B\\,C"]);
+  eq(formPieces(f.minimal.pos[0]), ["\\left(A + B\\right)", "\\left(A + C\\right)", "\\left(B + C\\right)"]);
+  eq(formPieces(formsForState(dc, schema).outputs[0].forms.minimal.sop[0]), ["B"]);
+});
+
+Deno.test("minterm lists cut into pieces of 8 rows; don't cares and empty lists are kept", () => {
+  eq(listPieces("\\sum m", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), ["\\sum m(0, 1, 2, 3, 4, 5, 6, 7,", "8, 9)"]);
+  eq(listPieces("\\sum m", [1, 3], [2]), ["\\sum m(1, 3)", "{}+ d(2)"]);
+  eq(listPieces("\\prod M", []), ["\\prod M()"]);
 });
