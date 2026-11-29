@@ -34,6 +34,9 @@ export function resultOf(r) {
   return shown();
 }
 
+/** Whether an analysis gives the circuit's function: it can be shown (the model also tables some circuits that are not combinational). */
+const gives = (r) => !!r && !r.empty && !r.error && r.functions?.length > 0 && resultOf(r).shown;
+
 /** A cheap key for the function an analysis gives (names, inputs and tables), so an unchanged function is not a change. */
 const keyOf = (r) => r.functions.map((f) => `${f.output ?? f.id}(${f.variables.join(",")})=${f.table}`).join(";");
 
@@ -48,7 +51,7 @@ export const formats = {
   },
   write(format, state) {
     requireFormat(meta, "save", format);
-    if (!state?.functions?.length) throw new Error("There is no function: the circuit is not analysed, or it is not combinational.");
+    if (!gives(state)) throw new Error("There is no function: the circuit is not analysed, or it is not combinational.");
     return functionText(state.functions);
   },
 };
@@ -57,7 +60,7 @@ export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id });
   const events = changes(bus, meta.id);
   const { mount: mountApp } = await import("./app.js");
-  const report = (r) => { if (!r.error && r.functions?.length) events.report("function", keyOf(r), () => formats.write("function", r)); };
+  const report = (r) => { if (gives(r)) events.report("function", keyOf(r), () => formats.write("function", r)); };
   const app = mountApp(element, { ...options, onResult: report });
   const tool = {
     load(format, text) {

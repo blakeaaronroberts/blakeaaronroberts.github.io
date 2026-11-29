@@ -113,7 +113,7 @@ Deno.test("the analyser writes the function of the circuit it was given; the K-m
   const fns = JSON.parse(analyze.formats.write("function", state));
   assert(Array.isArray(fns) && fns.length === 2, "two outputs");
   assertEquals(truthTable.formats.read("function", JSON.stringify(fns), ctx).result, shown(), "the truth table shows it");
-  assertThrows(() => analyze.formats.write("function", analyze.formats.read("circuit", example("d_flipflop")).state), /no function/);
+  for (const name of ["d_flipflop", "nand_sr_latch"]) assertThrows(() => analyze.formats.write("function", analyze.formats.read("circuit", example(name)).state), /no function/, name);
   const wide = kmap.formats.read("function", fiveInputs, ctx);
   assertEquals(JSON.parse(kmap.formats.write("function", wide.state, ctx)).table, JSON.parse(fiveInputs).table);
 });
