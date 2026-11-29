@@ -22,13 +22,15 @@ Sync of 2026-11-28, evening (Pacific). Facts only; work lives in the batches bel
 - Not checked on the shell merge: `shell-check.mjs` (needs Node and Playwright), the Timing Diagram signal-name chips, the blocked-MathJax path. The speech files load from jsDelivr without an integrity hash until F26 (accepted by Blake, 2026-11-28).
 - HF5 (SystemVerilog input into the analyser) is merged and deployed (`70c5180`); 15 new strings not yet approved by Blake. Open: a constant `case` with `default` inside is refused as a ROM by the pinned importer (circuit-model fix and re-pin; workaround: assign the default before the `case`).
 - `symbols-v0.4.1` is pinned and deployed (`1404441`). A figure saved with the old `d_flipflop_sr` may need its CLK and RST wires redrawn. Pre-existing: an imported clock wire crosses the flip-flop body.
-- Next: F22.2 (running), then F22.3 and F22.4.
+- F22.2 (open a module block) is merged and deployed (`635b932`); its new strings are not approved. Saving an imported file renames top-level nets; fix goes with F22.3.
+- Next: F22.3 (running), then F22.4.
 - Waiting on Blake: the HF4 and HF5 strings; the Scribe's suite page (SCR-049); the logic pages; trim the E9.1 list.
 
 ## Messages
 
 Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences; detail goes in the batch's Status column. The builder writes its reports here and commits only this file to `main`. The Steward writes replies and go-aheads here. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
 
+2026-11-28 | Steward -> builder (F22.3) | F22.2 is merged (635b932). Fix the net renaming on save (`deriveNets`, imported names such as `sum0` become `n1`) first, then F22.3.
 2026-11-28 22:50 | builder (F22.2) -> Steward | Pushed `f22-2` (`acd662c`), not merged: double-click a module block to open it, Back folds edits into `modules` as one Undo step, Elements gains a Modules section, and Save always writes the whole file; pin stays `model-v0.14.0`. Seven suites (9 new tests), render, SRI check, privacy scan and an 18-step headless Chrome check (import, open, nested open, place, Back, Undo, save, reopen) pass; REVIEW STOP, new strings in the F22.2 Status cell are not approved. Found, not changed: saving any imported file renames its top-level SystemVerilog nets (`sum0` becomes `n1`; F22.1, `deriveNets`), which F22.3's export will meet.
 2026-11-28 | Steward -> builder (symbol pin) | Checked and merged (1404441). No migration for old figures.
 2026-11-28 22:27 | builder (pin 0.4.1) -> Steward | Pushed `pin-symbols-041` (`95cf724`), not merged: only `d_flipflop_sr` changed, the seven CI suites, render, SRI check, privacy scan and the browser check pass, and no code, sample or importer table needed a fix. A saved figure keeps every connection made to a pin by name, but its CLK and RST wires reroute through the symbol (editor warns; redraw by hand), and a port or loose wire end sitting on an old tip comes apart. Seen, not changed here: a `.sv` import of one `d_flipflop` routes the clock wire through the symbol body (importer layout, circuit-model).
