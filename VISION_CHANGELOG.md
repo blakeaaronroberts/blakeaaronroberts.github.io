@@ -2,6 +2,9 @@
 
 History of `VISION.md`. Newest first. Written by the Steward only.
 
+- 2026-11-28 (Blake): section 8: the Steward merges and deploys without asking
+  when all checks pass, new pages staying unlisted drafts. Blake is asked about
+  changes to the vision, newly public work and approvals.
 - 2026-11-28 (Blake): section 8: the Steward may merge a branch to `main` after
   Blake approves that merge; UX Designer and local runner defined; every agent
   runs as a role defined in `.claude/agents/`.

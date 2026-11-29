@@ -246,8 +246,10 @@ and where to stop.
   `docs/handoff-archive.md`, and research memos in `proposals/`, all with
   Blake's approval; the Current state block, Messages and archiving need none.
   The Steward may dispatch a batch Blake has started to a builder subagent, one
-  git worktree per batch. The Steward may merge a branch to `main` and push it
-  after Blake approves that specific merge, and shows him the checks first.
+  git worktree per batch. The Steward merges a branch to `main` and pushes it,
+  deploying the site, when all checks pass; new pages stay unlisted `noindex`
+  drafts. Anything newly public-facing, anything marked approved and any change
+  to this file still needs Blake.
   Work that needs Blake's machine (xelatex, quarto renders) goes to the local
   runner.
 - **Builders**, one per repository: do the named batch on its own branch,
