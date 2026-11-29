@@ -11,6 +11,7 @@
 import { calculateSteps, circuitOf } from "./simlevels.js";
 import { framesOf } from "./levelframes.js";
 import { deriveNets, wiresForRefs } from "./doc.js";
+import { namingLabel } from "../../shared/src/svlabels.js";
 
 export const MAX_SWEEP_INPUTS = 6;   // 64 rows: the most a timing diagram holds (demo.js truthTable has the same cap)
 
@@ -20,9 +21,9 @@ function idsFor(doc, name) {
   return Object.entries(doc.groups?.wire_labels ?? {}).filter(([, label]) => typeof label === "string" && label.trim() === name).map(([id]) => id);
 }
 
-/** The name the Timing Diagram knows a port by: its label, else its id (timing/src/nodes.js). */
+/** The name the Timing Diagram knows a port by, as timing/src/nodes.js gives it: a drawn label, else the id (an imported port keeps its SystemVerilog name). */
 const timingName = (doc, id) => {
-  const label = doc.ports.find((p) => p.id === id)?.label;
+  const label = namingLabel(doc.ports.find((p) => p.id === id));
   return typeof label === "string" && label.trim() ? label.trim() : id;
 };
 

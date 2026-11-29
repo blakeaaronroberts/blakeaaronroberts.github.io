@@ -1914,9 +1914,9 @@ export async function mount(root, options = {}) {
    * every input row (sweep.js, the simulator) for a combinational circuit, else it is empty.
    */
   function timingForDesign(next, opened) {
-    if (!PARTS.timing?.fitsCircuit) return null;
+    if (!PARTS.timing || !parts.timing?.fitsCircuit) return null;
     const source = timingTool ? timingTool.source : store.get(TIMING_SOURCE);
-    if (namesSignals(source) ? PARTS.timing.fitsCircuit(source, D.serialize(next, pack)) : !opened) return null;
+    if (namesSignals(source) ? parts.timing.fitsCircuit(source, D.serialize(next, pack)) : !opened) return null;
     const s = sweep(next, pack);
     if (s.rows) return s;
     return namesSignals(source) ? { timing: { signal: [] } } : null;

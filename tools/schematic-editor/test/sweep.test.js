@@ -60,10 +60,10 @@ Deno.test("truth table and K-map SVG: the frame's row and minterm are marked, no
   const s = sweep(fa, pack);
   const rows = s.rows.map((r) => [r.inputs.A, r.inputs.B, r.inputs.Cin, r.outputs.S, r.outputs.Cout]);
   const tt = truthTableSvg({ inputs: ["A", "B", "C_{in}"].map((tex) => ({ tex })), outputs: ["S", "C_{out}"].map((tex) => ({ tex })), rows, highlight: 5 });
-  assert(tt.startsWith("<svg") && (tt.match(/fill-opacity="0.35"/g) ?? []).length === 1, "one marked row");
+  assert(tt.startsWith("<svg") && (tt.match(/fill-opacity="0.18"/g) ?? []).length === 1, "one marked row");
   assert(!/var\(--/.test(tt), "no CSS variables in a figure");
   const table = s.rows.map((r) => r.outputs.S).join("");
   const km = kmapSvg({ map: kmap(["A", "B", "Cin"], table), varTex: signalTex, nameTex: "S", highlight: 5 });
-  assert((km.match(/fill-opacity="0.35"/g) ?? []).length === 1, "one marked cell");
+  assert((km.match(/fill-opacity="0.18"/g) ?? []).length === 1, "one marked cell");
   assert(kmapSvg({ map: kmap(["A", "B", "Cin"], table), varTex: signalTex, nameTex: "S" }).match(/fill-opacity/g) === null, "no frame, no mark");
 });
