@@ -7,6 +7,7 @@ import { checkAnswer } from "./check.js";
 import { sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
 import { typesetWhenDrawn } from "../../common/src/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { SV_FILE, mountSvInput } from "../../../shared/src/svinput-panel.js";
 
 const EXPRESSION_SAMPLES = {
   "Half adder (expressions)": "S = A ^ B\nC = AB\n",
@@ -194,14 +195,22 @@ export function mount(root, { examples = "model/examples/" } = {}) {
   editor.setAttribute("autocapitalize", "off");
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of [...Object.keys(EXPRESSION_SAMPLES), ...Object.keys(CIRCUIT_SAMPLES)]) sample.append(el("option", { value: name, textContent: name }));
-  const file = el("input", { type: "file", accept: ".json,.txt,application/json,text/plain", multiple: true, hidden: true });
-  const upload = toolButton("Open file…", () => file.click(), "A circuit, expressions as text, or function files");
+  const file = el("input", { type: "file", accept: ".json,.txt,.sv,.svh,.v,.vh,application/json,text/plain", multiple: true, hidden: true });
+  const upload = toolButton("Open file…", () => file.click(), "A circuit, expressions as text, function files, or SystemVerilog");
   const clear = toolButton("Clear", () => { editor.value = ""; sample.value = ""; run(); editor.focus(); });
   const shell = mountShell(root, { current: "analyze" });
   shell.group("Sample and files", sample, upload, clear, file);
   const status = el("span", { className: "an-status" });
   const results = el("div", { className: "an-results" });
+  // HF5.1: SystemVerilog input, the shared panel. A combinational module becomes the circuit in the editor.
+  const svBox = el("details", { className: "an-sv" }, el("summary", { textContent: "SystemVerilog input" }));
+  const sv = mountSvInput(svBox, {
+    onCircuit: (r) => { editor.value = `${JSON.stringify(r.circuit, null, 2)}\n`; sample.value = ""; run(); },
+    // A refused module must not sit above an earlier circuit's verdict and table; the editor's text is kept.
+    onRefused: () => { clearTimeout(timer); last = null; results.replaceChildren(); status.textContent = ""; check(); },
+  });
   const side = el("div", { className: "an-side" },
+    svBox,
     editor,
     el("p", { className: "an-hint", textContent: `Expressions: A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. Circuits: the JSON the Schematic Editor saves. Up to ${CAP} inputs.` }),
     status);
@@ -241,6 +250,7 @@ export function mount(root, { examples = "model/examples/" } = {}) {
   file.addEventListener("change", async () => {
     const files = [...file.files]; file.value = "";
     if (!files.length) return;
+    if (files.some((f) => SV_FILE.test(f.name))) { svBox.open = true; sv.open(files); return; }
     const texts = await Promise.all(files.map((f) => f.text()));
     // L1.4: function/0.1 files (from the truth table generator or the solver) become one `output = expression` line each.
     const lines = texts.map((t) => { try { const fn = JSON.parse(t); return fn?.schema === "function/0.1" ? `${fn.output ?? fn.id} = ${expressionOfFunction(fn) ?? "0"}` : null; } catch { return null; } });

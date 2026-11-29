@@ -3,16 +3,11 @@
 // The panel only builds the dialog and keeps its state; the editor gives it `replace(circuitText)` (an undoable load).
 
 import { MAX_INPUT_BYTES, candidateTops, endWarmWorker, formatProblem, prepareFiles, runImport } from "../../shared/src/svjob.js";
+import { lineRange } from "../../shared/src/svinput.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** The character range of line `line` (1-based) in `text`: [start, end). */
-export function lineRange(text, line) {
-  let start = 0;
-  for (let n = 1; n < line; n++) { const i = text.indexOf("\n", start); if (i < 0) return [text.length, text.length]; start = i + 1; }
-  const end = text.indexOf("\n", start);
-  return [start, end < 0 ? text.length : end];
-}
+export { lineRange };
 
 export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
   let dialog = null, el = null;

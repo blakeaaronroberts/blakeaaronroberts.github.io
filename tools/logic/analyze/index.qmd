@@ -3,6 +3,7 @@ title: "Circuit analyser (draft)"
 page-layout: full
 css:
   - ../../shared/shell.css
+  - ../../shared/svinput.css
   - src/analyze.css
 ---
 

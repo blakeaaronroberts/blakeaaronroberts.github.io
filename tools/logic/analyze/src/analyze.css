@@ -28,6 +28,12 @@
 .an-table .an-dc { color: var(--role-muted); font-style: italic; }
 .an-table tbody tr:hover { background: var(--role-surface); }
 
+/* HF5.1: the SystemVerilog panel's fold (the panel's own look is shared/svinput.css) */
+.an-sv { margin-bottom: 0.8rem; border: 1px solid var(--role-rule); border-radius: 4px; padding: 0.3rem 0.8rem; }
+.an-sv summary { cursor: pointer; font-weight: 600; }
+.an-sv[open] { padding-bottom: 0.8rem; }
+.an-sv[open] summary { margin-bottom: 0.4rem; }
+
 /* L5.3 to L5.6: forms, export, check */
 .an-export, .an-card, .an-check { border: 1px solid var(--role-rule); border-radius: 4px; padding: 0.3rem 1rem 0.7rem; margin: 0.9rem 0; background: var(--role-background); }
 .an-check { margin-top: 1.2rem; }
