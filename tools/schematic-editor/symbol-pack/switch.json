@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "switch",
   "variant": {},
   "description": "Switch (normally open, with closing arrow), optional label above",
@@ -12,11 +12,11 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.2, -1.36644, 4.4, 1.66638]
+    "viewBox": [-2.2, -1.36676, 4.4, 1.66672]
   },
   "bbox": {
     "min": [-4.0, -0.2],
-    "max": [4.0, 2.333]
+    "max": [4.0, 2.334]
   },
   "pins": {
     "1": {

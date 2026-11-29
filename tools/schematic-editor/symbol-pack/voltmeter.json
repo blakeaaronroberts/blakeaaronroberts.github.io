@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "voltmeter",
   "variant": {},
   "description": "Voltmeter (circle with V), horizontal; optional label above",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {

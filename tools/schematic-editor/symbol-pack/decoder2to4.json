@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "decoder2to4",
   "variant": {},
   "description": "2-to-4 decoder (inputs A1, A0; outputs Y0..Y3)",
@@ -12,7 +12,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.7, -2.98363, 5.4, 5.18371]
+    "viewBox": [-2.7, -2.98342, 5.4, 5.18336]
   },
   "bbox": {
     "min": [-5.0, -4.0],

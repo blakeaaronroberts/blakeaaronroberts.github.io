@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "nand_gate",
   "variant": {
     "n": 5
   },
   "description": "NAND gate with 2 to 8 inputs (option n, default 2); inputs A, B, C..., output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -14,7 +14,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-4.2, -2.70011, 9.4, 5.39987]
+    "viewBox": [-4.2, -2.69997, 9.4, 5.39987]
   },
   "bbox": {
     "min": [-8.0, -5.0],

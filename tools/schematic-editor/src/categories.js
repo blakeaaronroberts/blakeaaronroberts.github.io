@@ -23,3 +23,15 @@ export function sections(available, categories = CATEGORIES) {
   if (other.length) out.splice(out.length - 1, 0, { id: "other", title: "Other", types: other, presets: false, open: false });
   return out.filter((s) => s.types.length || s.presets);
 }
+
+/**
+ * What the Elements pane offers: the sections for the pack's current (not superseded) types, plus any
+ * superseded type an open figure still uses (`inUse`), so an old figure's parts stay findable (HF1.2).
+ * The one place the palette's list is decided; `draft` lists the types the pack itself marks draft.
+ */
+export function paletteSections(pack, inUse = []) {
+  const current = pack.types(true);
+  const have = new Set(current);
+  const extra = [...new Set(inUse)].filter((t) => !have.has(t) && pack.allTypes().includes(t));
+  return sections([...current, ...extra]).map((s) => ({ ...s, draft: s.types.filter((t) => pack.statusOf(t) !== "approved") }));
+}

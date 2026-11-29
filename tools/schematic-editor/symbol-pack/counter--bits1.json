@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "counter",
   "variant": {
     "bits": 1
   },
   "description": "N-bit binary counter: clock CLK, reset RST, enable EN, output Q (option: bits)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -14,14 +14,14 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.7, -2.41882, 5.4, 4.11859]
+    "viewBox": [-2.7, -2.87082, 5.4, 6.07082]
   },
   "bbox": {
-    "min": [-5.0, -3.0],
-    "max": [5.0, 4.438]
+    "min": [-5.0, -6.0],
+    "max": [5.0, 5.342]
   },
   "pins": {
-    "CLK": {
+    "RST": {
       "tip": [-5, 2],
       "direction": "left",
       "lead": {
@@ -29,7 +29,7 @@
         "length": 2.0
       }
     },
-    "RST": {
+    "EN": {
       "tip": [-5, 0],
       "direction": "left",
       "lead": {
@@ -37,19 +37,19 @@
         "length": 2.0
       }
     },
-    "EN": {
-      "tip": [-5, -2],
-      "direction": "left",
+    "Q": {
+      "tip": [5, 2],
+      "direction": "right",
       "lead": {
-        "from": [-3.0, -2.0],
+        "from": [3.0, 2.0],
         "length": 2.0
       }
     },
-    "Q": {
-      "tip": [5, 0],
-      "direction": "right",
+    "CLK": {
+      "tip": [0, -6],
+      "direction": "down",
       "lead": {
-        "from": [3.0, 0.0],
+        "from": [0.0, -4.0],
         "length": 2.0
       }
     }

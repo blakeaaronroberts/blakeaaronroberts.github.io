@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "or_gate",
   "variant": {
     "n": 4
   },
   "description": "OR gate with 2 to 8 inputs (option n, default 2); inputs A, B, C..., output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

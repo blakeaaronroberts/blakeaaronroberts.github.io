@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "bus_transceiver",
   "variant": {},
   "description": "Bidirectional bus transceiver: sides A and B, direction DIR (top), output enable OE (bottom)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -12,26 +12,26 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.7, -2.7, 5.4, 5.4]
+    "viewBox": [-2.2, -2.7, 4.4, 5.4]
   },
   "bbox": {
-    "min": [-5.0, -5.0],
-    "max": [5.0, 5.0]
+    "min": [-4.0, -5.0],
+    "max": [4.0, 5.0]
   },
   "pins": {
     "A": {
-      "tip": [-5, 0],
+      "tip": [-4, 0],
       "direction": "left",
       "lead": {
-        "from": [-3.0, 0.0],
+        "from": [-2.0, 0.0],
         "length": 2.0
       }
     },
     "B": {
-      "tip": [5, 0],
+      "tip": [4, 0],
       "direction": "right",
       "lead": {
-        "from": [3.0, 0.0],
+        "from": [2.0, 0.0],
         "length": 2.0
       }
     },

@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "register",
   "variant": {
     "bits": 1
   },
   "description": "N-bit register: data D, clock CLK, output Q (option: bits)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -14,34 +14,34 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.7, -2.64126, 5.4, 4.34137]
+    "viewBox": [-2.2, -2.57267, 4.4, 5.27267]
   },
   "bbox": {
-    "min": [-5.0, -3.0],
-    "max": [5.0, 4.883]
+    "min": [-4.0, -5.0],
+    "max": [4.0, 4.745]
   },
   "pins": {
     "D": {
-      "tip": [-5, 1],
+      "tip": [-4, 1],
       "direction": "left",
       "lead": {
-        "from": [-3.0, 1.0],
-        "length": 2.0
-      }
-    },
-    "CLK": {
-      "tip": [-5, -1],
-      "direction": "left",
-      "lead": {
-        "from": [-3.0, -1.0],
+        "from": [-2.0, 1.0],
         "length": 2.0
       }
     },
     "Q": {
-      "tip": [5, 0],
+      "tip": [4, 1],
       "direction": "right",
       "lead": {
-        "from": [3.0, 0.0],
+        "from": [2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "CLK": {
+      "tip": [0, -5],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -3.0],
         "length": 2.0
       }
     }

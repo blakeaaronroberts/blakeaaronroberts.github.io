@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "register_file",
   "variant": {
     "bits": 1
   },
   "description": "Register file: two read ports (RA1/RD1, RA2/RD2), one write port (WA, WD, WE), clock CLK (option: bits)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -14,62 +14,62 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-3.2, -4.14205, 6.4, 7.34206]
+    "viewBox": [-3.2, -4.0727, 6.4, 8.2727]
   },
   "bbox": {
-    "min": [-6.0, -6.0],
-    "max": [6.0, 7.884]
+    "min": [-6.0, -8.0],
+    "max": [6.0, 7.745]
   },
   "pins": {
     "RA1": {
-      "tip": [-6, 5],
+      "tip": [-6, 4],
       "direction": "left",
       "lead": {
-        "from": [-4.0, 5.0],
+        "from": [-4.0, 4.0],
         "length": 2.0
       }
     },
     "RA2": {
-      "tip": [-6, 3],
+      "tip": [-6, 2],
       "direction": "left",
       "lead": {
-        "from": [-4.0, 3.0],
+        "from": [-4.0, 2.0],
         "length": 2.0
       }
     },
     "WA": {
-      "tip": [-6, 1],
+      "tip": [-6, 0],
       "direction": "left",
       "lead": {
-        "from": [-4.0, 1.0],
+        "from": [-4.0, 0.0],
         "length": 2.0
       }
     },
     "WD": {
-      "tip": [-6, -1],
+      "tip": [-6, -2],
       "direction": "left",
       "lead": {
-        "from": [-4.0, -1.0],
+        "from": [-4.0, -2.0],
         "length": 2.0
       }
     },
     "WE": {
-      "tip": [-6, -3],
+      "tip": [-6, -4],
       "direction": "left",
       "lead": {
-        "from": [-4.0, -3.0],
-        "length": 2.0
-      }
-    },
-    "CLK": {
-      "tip": [-6, -5],
-      "direction": "left",
-      "lead": {
-        "from": [-4.0, -5.0],
+        "from": [-4.0, -4.0],
         "length": 2.0
       }
     },
     "RD1": {
+      "tip": [6, 4],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 4.0],
+        "length": 2.0
+      }
+    },
+    "RD2": {
       "tip": [6, 2],
       "direction": "right",
       "lead": {
@@ -77,11 +77,11 @@
         "length": 2.0
       }
     },
-    "RD2": {
-      "tip": [6, -2],
-      "direction": "right",
+    "CLK": {
+      "tip": [0, -8],
+      "direction": "down",
       "lead": {
-        "from": [4.0, -2.0],
+        "from": [0.0, -6.0],
         "length": 2.0
       }
     }

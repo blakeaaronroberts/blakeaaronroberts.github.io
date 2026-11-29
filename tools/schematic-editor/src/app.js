@@ -19,7 +19,7 @@ import { createView, thumbnail, blockThumbnail } from "./view.js";
 import { junctionCounts } from "./junctions.js";
 import { BLOCK, formatPins, handlesOf, parsePins, SHAPES, geometryOf } from "./block.js";
 import { PRESETS, presetById } from "./presets.js";
-import { sections } from "./categories.js";
+import { paletteSections } from "./categories.js";
 import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./svgimport.js";
 import { orient } from "./geometry.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
@@ -608,6 +608,7 @@ export async function mount(root, options = {}) {
       levelTagPt: opt.levelTagPt ?? undefined, levelTagColour: opt.levelTagColour, netNames: opt.netNames,
     });
     if (lastDrawing.pending.length) queueTypeset();
+    if (supersededInUse().join() !== paletteUsed.join()) renderPalette();
     updateUI();
     syncTimingSelection();
     syncEmptyState();
@@ -621,13 +622,17 @@ export async function mount(root, options = {}) {
     el.hidden = !emptyChosen;
   }
 
+  // HF1.2: a type the pack has replaced (full_adder, decoder2to4, mux2) shows in the palette only while an open figure uses it
+  let paletteUsed = [];
+  const supersededInUse = () => { const cur = new Set(pack.types(true)); return [...new Set(doc.elements.map((e) => e.type))].filter((t) => !cur.has(t) && pack.allTypes().includes(t)).sort(); };
   function renderPalette() {
     const tile = (t) => {
       const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t);
       return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} title="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => `${q.values[0]}–${q.values.at(-1)}`).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
     };
     const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" title="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
-    $(".fe-palette .fe-cats").innerHTML = sections(pack.types(true)).map((s) => {
+    paletteUsed = supersededInUse();
+    $(".fe-palette .fe-cats").innerHTML = paletteSections(pack, paletteUsed).map((s) => {
       const open = opt.cats?.[s.id] ?? false;
       const items = s.presets ? PRESETS.map(preset) : s.types.map(tile);
       return `<details class="fe-cat" data-cat="${esc(s.id)}"${open ? " open" : ""}><summary class="fe-cat-head label-mono">${esc(s.title)} <span class="fe-count">${items.length}</span></summary><nav aria-label="${esc(s.title)}"><ul class="${s.presets ? "fe-blocks" : "fe-parts"}">${items.join("")}</ul></nav></details>`;

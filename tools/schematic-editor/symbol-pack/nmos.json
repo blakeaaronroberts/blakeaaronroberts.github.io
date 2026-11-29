@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "nmos",
   "variant": {},
   "description": "N-channel enhancement MOSFET: gate G, drain D, source S",

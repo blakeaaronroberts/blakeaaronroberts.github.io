@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "transformer",
   "variant": {},
   "description": "Transformer: primary P1/P2 on the left, secondary S1/S2 on the right, core lines and polarity dots",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

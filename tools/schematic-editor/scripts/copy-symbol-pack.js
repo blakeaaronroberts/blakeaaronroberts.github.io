@@ -6,7 +6,9 @@
 // Files are read from git (`git show <ref>:symbols/<file>`), not from the working tree, so the
 // copy is exactly what the ref holds, whatever is checked out. With no --ref it uses the newest
 // `symbols-v*` tag; if there is none, HEAD, recorded as untagged (proposal section 10.2).
-// Writes MANIFEST.json (source commit, tag, per-file SHA-256) and VERSION next to the copy.
+// Writes MANIFEST.json (source commit, tag, per-file SHA-256) and VERSION next to the copy, and
+// ../APPROVED.json (HF1.3: the registry_sha and the approved elements, kept outside the script-owned
+// folder so test/packsync.test.js can tell a changed pack from a changed registry).
 // Runs under Quarto's bundled Deno; no other dependency.
 
 const here = new URL(".", import.meta.url);
@@ -71,4 +73,9 @@ const manifest = {
 };
 await Deno.writeTextFile(new URL("MANIFEST.json", packDir), JSON.stringify(manifest, null, 2) + "\n");
 await Deno.writeTextFile(new URL("VERSION", packDir), `${tag ?? "untagged"} ${commit}\n`);
+const approved = index.elements.filter((e) => e.status === "approved").map((e) => e.json.replace(/\.json$/, "")).sort();
+await Deno.writeTextFile(new URL("../APPROVED.json", packDir), JSON.stringify({
+  note: "Written by tools/schematic-editor/scripts/copy-symbol-pack.js from the pinned pack's index.json. Do not edit by hand.",
+  tag, commit, pack: index.pack, registry_sha: index.registry_sha ?? null, approved,
+}, null, 2) + "\n");
 console.log(`Copied ${files.length} files (${index.elements.length} elements) from circuit-model ${tag ?? "untagged"} @ ${commit.slice(0, 7)}`);
