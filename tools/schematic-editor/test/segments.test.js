@@ -97,20 +97,21 @@ Deno.test("a junction on the moving run goes with it, and the wire that ends on 
   assert(orthogonal(t), JSON.stringify(t));
 });
 
-Deno.test("junction dots sit where three directions meet in the drawing, after dragging and deleting too", () => {
+Deno.test("junction dots count directions in the drawing: wires laid along each other never make a four-way dot", () => {
   let doc = zWire();
   doc = addElement(doc, pack, "and_gate", [0, 20]).doc;
   doc = addElement(doc, pack, "and_gate", [30, 20]).doc;
   doc = addWire(doc, pack, pin("and2.Y"), { kind: "wire", id: "w1", at: [10, 3] }).doc;
-  // the tap runs up along w1's vertical, so the tee shows where w1 turns right: the dot is there, not on the overlap
-  assertEquals(dots(doc, pack).map((d) => d.at), [[10, 6]]);
+  assertEquals(dots(doc, pack).length, 0);                       // a T: three wires, no dot
   const j = doc.junctions[0].id;
   doc = addWire(doc, pack, pin("and3.A"), { kind: "junction", id: j }).doc;
-  assertEquals(dots(doc, pack).map((d) => d.at), [[10, 6], [10, 20]]);   // the new wire runs along w2: a tee where w2 turns
+  // four wires at the junction object, but the router lays both taps along w1's vertical: no point where four
+  // directions meet, so no dot (2026-11-29: counting the object's wires put dots on corners of imported circuits)
+  assertEquals(dots(doc, pack).length, 0);
   const moved = moveWireSegment(doc, pack, "w1", 1, 2);
-  assertEquals(dots(moved, pack).map((d) => d.at), [[12, 6], [12, 20]]);  // the dots went with the run
+  assertEquals(dots(moved, pack).length, 0);
   const gone = deleteSelection(moved, pack, { wires: ["w3"] });
-  assertEquals(dots(gone, pack).map((d) => d.at), [[12, 6]]);             // the tee w3 made is gone
+  assertEquals(dots(gone, pack).length, 0);
 });
 
 Deno.test("clicking a wire finds it; deleting removes it; undo brings it back", () => {

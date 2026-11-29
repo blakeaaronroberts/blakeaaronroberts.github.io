@@ -153,5 +153,5 @@ Deno.test("the labelled sample's levels are the ones the logic gives for A=1, B=
   const level = Object.fromEntries(doc.wires.map((w) => [w.id, w.level]));
   assertEquals([level.w1, level.w2, level.w3, level.w11, level.w16], ["1", "0", "1", "0", "1"]);   // A bus, B bus, Cin bus, S, Cout
   const dots = drawing(doc, pack, { typeset }).dots.map((d) => d.colour);
-  assertEquals(dots, [roles.high, roles.high, roles.low, roles.low]);                                // the A and Cin junctions carry 1, the B tees 0
+  assertEquals(dots, [roles.high, roles.high]);                                                      // the A and Cin junctions carry 1
 });

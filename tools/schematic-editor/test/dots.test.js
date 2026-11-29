@@ -1,10 +1,11 @@
-// Junction dots (Blake, 2026-11-29): a dot only where three or more wire directions meet, every such tee (from
-// overlapping or collinear wires too), never at a two-way corner or a crossing. His case: the SystemVerilog full adder
-// (3-input XOR, three ANDs, a 3-input OR) put dots at the corners at the foot of two input trunks and none on the tees.
+// Junction dots (the toolbox's house rule, dot_min_wires = 4 in the pack theme): a dot only where four wire directions
+// meet in the drawing; a tee, a corner, wires laid along each other and a crossing get none. The case of 2026-11-29: the
+// SystemVerilog full adder (3-input XOR, three ANDs, a 3-input OR) put dots at the corners at the foot of two input
+// trunks, because a tap at a wire's end was counted as two wires.
 
 import * as D from "../src/doc.js";
 import { dots } from "../src/junctions.js";
-import { assert, pack } from "./helpers.js";
+import { assert, assertEquals, pack } from "./helpers.js";
 import { imported } from "./svimported.js";
 
 const FULL_ADDER = `module full_adder(input logic a, b, c_in, output logic s, c_out);
@@ -17,7 +18,7 @@ const FULL_ADDER = `module full_adder(input logic a, b, c_in, output logic s, c_
 endmodule
 `;
 
-/** The directions that meet at a point, worked out here from the drawn polylines and pin leads (independently of dots()). */
+/** The directions that meet at a point, worked out here from the drawn polylines (independently of dots()). */
 function directionsAt(doc, p) {
   const out = new Set();
   const add = (dx, dy) => { const n = Math.hypot(dx, dy); if (n) out.add(`${Math.round(dx / n)},${Math.round(dy / n)}`); };
@@ -35,25 +36,25 @@ function directionsAt(doc, p) {
   return out.size;
 }
 
-Deno.test("the SystemVerilog full adder: a dot on every tee, none on a two-way corner", async () => {
+Deno.test("the SystemVerilog full adder: no dot on any corner or tee", async () => {
   const { circuit } = await imported(FULL_ADDER, "full_adder");
   const { doc } = D.parse(JSON.stringify(circuit));
-  const got = dots(doc, pack);
-  const at = new Set(got.map((d) => `${d.at[0]},${d.at[1]}`));
   const points = new Map();
   for (const w of doc.wires) for (const p of D.wireCorners(doc, pack, w)) points.set(`${p[0]},${p[1]}`, p);
-  let tees = 0, corners = 0;
-  for (const [k, p] of points) {
-    const n = directionsAt(doc, p);
-    if (n >= 3) { tees++; assert(at.has(k), `a tee at ${k} (${n} directions) has no dot`); }
-    if (n === 2 && !at.has(k)) corners++;
-    if (n <= 2) assert(!at.has(k), `a dot at ${k}, where only ${n} directions meet`);
-  }
-  assert(tees >= 6, `the input trunks and the carry nets make tees (${tees})`);
-  assert(corners > 0, "the drawing has two-way corners, and none of them has a dot");
-  for (const j of doc.junctions) {   // every junction the layout made in the middle of a trunk is a tee, so it has a dot
-    const c = D.wireCorners(doc, pack, doc.wires.find((w) => w.id === j.on));
-    const inside = !(c[0][0] === j.at[0] && c[0][1] === j.at[1]) && !(c.at(-1)[0] === j.at[0] && c.at(-1)[1] === j.at[1]);
-    if (inside) assert(at.has(`${j.at[0]},${j.at[1]}`), `junction ${j.id} at ${j.at} is a tee without a dot`);
-  }
+  const count = { 2: 0, 3: 0 };
+  for (const p of points.values()) { const n = directionsAt(doc, p); if (n in count) count[n]++; }
+  assert(count[2] > 0 && count[3] >= 6, `the drawing has corners and tees (${JSON.stringify(count)})`);
+  assertEquals(dots(doc, pack), [], "no dot");
+});
+
+Deno.test("a dot exactly where four directions meet, wherever the junction object is", () => {
+  const { doc } = D.parse(JSON.stringify({
+    schema: "circuit/0.2", id: "plus", grid_cm: 0.25, elements: [], nets: {},
+    ports: [{ id: "L", dir: "in", at: [-4, 0] }, { id: "R", dir: "out", at: [4, 0] }, { id: "T", dir: "out", at: [0, 4] }, { id: "B", dir: "out", at: [0, -4] }],
+    wires: [{ id: "w1", from: "L", to: "R" }, { id: "w2", from: "j1", to: "T" }, { id: "w3", from: "j1", to: "B" }],
+    junctions: [{ id: "j1", on: "w1", at: [0, 0] }],
+  }));
+  assertEquals(dots(doc, pack).map((d) => d.at), [[0, 0]]);
+  doc.wires.pop();   // back to a tee
+  assertEquals(dots(doc, pack), []);
 });

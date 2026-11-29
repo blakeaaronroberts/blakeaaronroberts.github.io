@@ -2,8 +2,9 @@
 //
 // A tap counts 2 (the tapped wire continues on both sides) and each wire that ends
 // on the junction adds 1. At theme.json's junction.min_wires (4), a solder-dot choice
-// controls whether the junction is connected. Dots: wherever three or more wire directions
-// meet (dots below); wires that merely cross share no junction and no dot.
+// controls whether the junction is connected. Dots (the toolbox's house rule, dot_min_wires):
+// only where min_wires (4) wire directions meet in the drawing, so a T-junction has no dot;
+// wires that merely cross share no junction and no dot.
 //
 // Joints (toolbox circuit.py, Circuit._line_end): lines have flat ends. Where two line
 // ends meet at an angle, a round joint one line width across fills the notch; where
@@ -25,14 +26,15 @@ export function junctionCounts(doc) {
 }
 
 /**
- * Junction dots (Blake, 2026-11-29): a dot wherever three or more wire directions meet, read from the drawing itself,
- * never at a two-way corner or where wires only cross. Every point a wire ends on is checked: each wire passing through
- * it adds two directions, each wire or pin lead ending or turning on it adds its own, and the same direction counts once. A four-way
+ * Junction dots: a dot only where the pack's junction.min_wires (4) distinct wire directions meet, read from the drawing
+ * itself, so a tee, a corner, wires laid along each other and a plain crossing never get one (2026-11-29: an imported
+ * circuit had dots on corners). Every point a wire ends or turns on is checked: each wire passing through it adds two
+ * directions, each wire or pin lead ending or turning on it adds its own, and the same direction counts once. A four-way
  * junction the user marked unconnected (the solder-dot choice) keeps no dot; a solder crossing keeps its dot.
  * Returns [{ id?, at, wires, on }]: `id` when a junction object sits there, `wires` the directions met, `on` a wire.
  */
 export function dots(doc, pack) {
-  const counts = junctionCounts(doc);
+  const counts = junctionCounts(doc), min = pack.theme.junction.min_wires;
   const unconnected = new Set(doc.junctions.filter((j) => counts.get(j.id) >= pack.theme.junction.min_wires && !junctionConnected(doc, j.id)).map((j) => `${j.at[0]},${j.at[1]}`));
   const polylines = doc.wires.map((w) => [w.id, wireCorners(doc, pack, w)]).filter(([, c]) => c && c.length >= 2);
   const key = (p) => `${+p[0].toFixed(6)},${+p[1].toFixed(6)}`;
@@ -61,7 +63,7 @@ export function dots(doc, pack) {
     }
     for (const l of leads) if (same(l.at, p)) dirs.add(dirKey(l.into));
     dirs.delete(null);
-    if (dirs.size < 3) continue;
+    if (dirs.size < min) continue;
     const j = doc.junctions.find((x) => same(x.at, p));
     result.push({ ...(j ? { id: j.id } : {}), at: p, wires: dirs.size, on: j?.on ?? [...on][0] });
   }

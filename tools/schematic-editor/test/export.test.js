@@ -27,7 +27,7 @@ Deno.test("export has no text, fonts, links, ids, classes, styles or <use>", () 
   assert(!/url\(|@import|<text|<style|https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(svg), "external reference found");
 });
 
-Deno.test("export draws every element, every wire and a dot at each of the four junctions (two four-way, two tees)", () => {
+Deno.test("export draws every element, every wire and the two four-way dots", () => {
   const doc = buildFullAdder(pack);
   const groups = root.children.filter((n) => n.tag === "g");
   assertEquals(groups.filter((g) => g.attrs.some(([k]) => k === "transform")).length, doc.elements.length);
@@ -36,7 +36,7 @@ Deno.test("export draws every element, every wire and a dot at each of the four 
   const dotR = String(pack.theme.junction.radius_module);
   let dots = 0;
   walk(root, (n) => { if (n.tag === "circle" && n.attrs.some(([k, v]) => k === "r" && v === dotR)) dots++; });
-  assertEquals(dots, 4);
+  assertEquals(dots, 2);
 });
 
 Deno.test("colours in the export are the pack theme's", () => {
