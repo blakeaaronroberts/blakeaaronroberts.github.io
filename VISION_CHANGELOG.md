@@ -2,6 +2,9 @@
 
 History of `VISION.md`. Newest first. Written by the Steward only.
 
+- 2026-11-28 (Blake): section 8: the Steward may merge a branch to `main` after
+  Blake approves that merge; UX Designer and local runner defined; every agent
+  runs as a role defined in `.claude/agents/`.
 - 2026-11-28: Section 8 rewritten with Blake's approval: Messages channel, eight-line
   reports, session hygiene (one batch per session, at most two at once, no model
   switching inside a session, small startup reads), Steward may dispatch builder

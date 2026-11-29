@@ -246,18 +246,27 @@ and where to stop.
   `docs/handoff-archive.md`, and research memos in `proposals/`, all with
   Blake's approval; the Current state block, Messages and archiving need none.
   The Steward may dispatch a batch Blake has started to a builder subagent, one
-  git worktree per batch, and never merges to `main` itself. Work that needs
-  Blake's machine (xelatex, quarto renders) goes to his local runner.
+  git worktree per batch. The Steward may merge a branch to `main` and push it
+  after Blake approves that specific merge, and shows him the checks first.
+  Work that needs Blake's machine (xelatex, quarto renders) goes to the local
+  runner.
 - **Builders**, one per repository: do the named batch on its own branch,
   update its Status and notes, ship a README stub with each new module.
 - **Scribe**: one session across all repositories. Owns documentation
   (READMEs, `docs/`, HOW_TO guides), never code or config; may commit docs to
   `main`. Public pages stay drafts until Blake approves.
+- **UX Designer**: report and design only. Writes UI specs and checklists as
+  private documents and posts the link in Messages. Never writes code.
+- **Local runner**: runs named commands on Blake's machine (xelatex, quarto
+  renders, exports). Commits only generated records and data to the branch it
+  is given; never merges or tags without Blake's approval.
 - **Reviewers** (Security, Engineer, Code Review, Aesthetic, IP Inspector) are
   report-only and run on request before milestones, reading what changed since
   their last run plus one rotating deep area. Each writes only
   `<repo>/<agent>.md` in the private `reviews` repository, top 10 findings
   ranked. The IP Inspector checks licences, attribution and copied material.
+- **Role files.** Every agent and subagent runs as one of these roles, defined
+  in `.claude/agents/`. A task that fits no role goes to Blake first.
 - **Messages.** Each handoff opens with a Messages section: one line per
   message, newest on top, at most three sentences. Agents report there, not to
   Blake. The Steward replies there and carries anything between repositories.
