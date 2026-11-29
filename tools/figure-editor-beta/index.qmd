@@ -1,8 +1,8 @@
 ---
-title: "Figure Editor (moved)"
+title: "Workbench (moved)"
 ---
 
 ```{=html}
-<p>The beta is now the <a href="../figure-editor/">Figure Editor</a>. Your saved work comes with it.</p>
-<script>location.replace("../figure-editor/" + location.search + location.hash);</script>
+<p>The beta is now the <a href="../workbench/">Workbench</a>. Your saved work comes with it.</p>
+<script>location.replace("../workbench/" + location.search + location.hash);</script>
 ```

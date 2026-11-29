@@ -1,5 +1,5 @@
 ---
-title: "Boolean solver (draft)"
+title: "Boolean solver"
 page-layout: full
 css:
   - ../../shared/shell.css
@@ -8,7 +8,7 @@ css:
 ---
 
 ```{=html}
-<div id="solver"><p class="ts-intro">Work a Boolean expression step by step, with the law named on each line, or prove two expressions equal. Draft: it changes until Blake approves it.</p></div>
+<div id="solver"><p class="ts-intro">Work a Boolean expression step by step, with the law named on each line, or prove two expressions equal.</p></div>
 <noscript><p>The Boolean solver needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/index.js";

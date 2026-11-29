@@ -207,7 +207,7 @@ export const scenarios = {
       // the Schematic Editor page's tour, skipped and replayed from the status bar
       const sp = await ctx.launch({ scheme, port: nextPort++ });
       try {
-        await sp.goto(ctx.url.replace(/figure-editor\/$/, "") + "schematic-editor/");
+        await sp.goto(ctx.url.replace(/workbench\/$/, "") + "schematic-editor/");
         await sp.waitFor(`document.querySelector(".fe-start")?.open === true`);
         await sp.key("2", "Digit2", 50);
         await sp.waitFor(live);
@@ -252,7 +252,7 @@ export const scenarios = {
     // the landing page in Chrome: no navigation shown, no internal links
     const page = await ctx.launch({ scheme: "light", port: nextPort++ });
     try {
-      await page.goto(ctx.url.replace(/tools\/figure-editor\/$/, ""));
+      await page.goto(ctx.url.replace(/tools\/workbench\/$/, ""));
       await page.waitFor(`document.readyState === "complete"`);
       await page.sleep(500);
       res.push([await page.eval(`[".navbar-brand", ".navbar-nav", ".navbar-toggler", "#quarto-search"].every((s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).display === "none"))`), "the landing page shows no brand link, nav links, menu button or search"]);
@@ -385,7 +385,7 @@ export const scenarios = {
     // the Schematic Editor page: two steps, its own key
     const sp = await ctx.launch({ scheme: "light", port: nextPort++ });
     try {
-      await sp.goto(ctx.url.replace(/figure-editor\/$/, "") + "schematic-editor/");
+      await sp.goto(ctx.url.replace(/workbench\/$/, "") + "schematic-editor/");
       await sp.waitFor(`document.querySelector(".fe-start")?.open === true`);
       await sp.key("2", "Digit2", 50);
       await sp.waitFor(live);
@@ -2565,11 +2565,11 @@ scenarios.projectZip = async (ctx) => {
 /** R1: each tool on its own page and the composite: the shared interface (load and save its format, events), redirects, migration. */
 scenarios.interface = async (ctx) => {
   const res = [];
-  const base = ctx.url.replace(/figure-editor\/$/, "");
+  const base = ctx.url.replace(/workbench\/$/, "");
   const page = await ctx.launch({ scheme: "light", port: nextPort++ });
   try {
     // the beta URL lands on the Figure Editor, ?open= kept; the beta's saved work comes across once
-    await page.goto(base + "figure-editor/");
+    await page.goto(base + "workbench/");
     await page.eval(`localStorage.clear(); localStorage.setItem("figure-editor-beta/autosave", JSON.stringify({ schema: "circuit/0.2", id: "from_beta", grid_cm: 0.25, elements: [], nets: {} }))`);
     await page.goto(base + "figure-editor-beta/?x=1");
     await page.waitFor(ready);
@@ -2586,11 +2586,11 @@ scenarios.interface = async (ctx) => {
       const toolbars = [...document.querySelectorAll(".fe-toolbar")].map((x) => x.getAttribute("aria-label")).join();
       return JSON.stringify({ path: location.pathname + location.search, migrated, shown: loaded?.shown === true, id: window.figureEditor.doc.id, events: [...new Set(events)], refused, commands: t.commands().includes("new"), flag: !!localStorage.getItem("figure-editor/migrated-r1"), toolbars, bars: document.querySelectorAll(".fe-stack > .fe-sec-bar").length });
     })()`));
-    res.push([r.path === "/tools/figure-editor/?x=1", `redirect: the beta URL lands on the Figure Editor with its query (${r.path})`]);
+    res.push([r.path === "/tools/workbench/?x=1", `redirect: the beta URL lands on the Figure Editor with its query (${r.path})`]);
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Figure Editor" && r.bars === 3, `Figure Editor: one toolbar, its own, and the three section bars (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 3, `Figure Editor: one toolbar, its own, and the three section bars (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);

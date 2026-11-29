@@ -5,14 +5,14 @@
 // `path` is relative to the tools/ folder and ends with a slash, as the page is served. `name` is the text the navbar shows.
 
 export const TOOLS = [
-  { id: "figure-editor", name: "Figure Editor", path: "figure-editor/", group: "Main tool" },
+  { id: "figure-editor", name: "Workbench", path: "workbench/", group: "Main tool" },
   { id: "schematic-editor", name: "Schematic Editor", path: "schematic-editor/", group: "Module pages" },
   { id: "timing-diagram", name: "Timing Diagram", path: "timing-diagram/", group: "Module pages" },
-  { id: "truth-table", name: "Truth Table (draft)", path: "logic/truth-table/", group: "Module pages" },
-  { id: "kmap", name: "K-map (draft)", path: "logic/kmap/", group: "Module pages" },
-  { id: "solver", name: "Boolean Solver (draft)", path: "logic/solver/", group: "Module pages" },
-  { id: "analyze", name: "Circuit Analyser (draft)", path: "logic/analyze/", group: "Module pages" },
-  { id: "number-systems", name: "Number Systems (draft)", path: "logic/number-systems/", group: "Module pages" },
+  { id: "truth-table", name: "Truth Table", path: "logic/truth-table/", group: "Module pages" },
+  { id: "kmap", name: "K-map", path: "logic/kmap/", group: "Module pages" },
+  { id: "solver", name: "Boolean Solver", path: "logic/solver/", group: "Module pages" },
+  { id: "analyze", name: "Circuit Analyser", path: "logic/analyze/", group: "Module pages" },
+  { id: "number-systems", name: "Number Systems", path: "logic/number-systems/", group: "Module pages" },
 ];
 
 /** The folder that holds every tool, as an absolute URL: this module sits in tools/shared/src/. */

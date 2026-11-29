@@ -1512,7 +1512,7 @@ export async function mount(root, options = {}) {
           if (truthTable.latex) files.push({ name: "truth-table.tex", data: truthTable.latex });
         }
         files.push({ name: "source.json", data: projectJson });
-        if (!PARTS.zip) throw new Error("ZIP export is part of the Figure Editor.");
+        if (!PARTS.zip) throw new Error("ZIP export is part of the Workbench.");
         const zip = await zipStore(files);
         download(new Blob([zip], { type: "application/zip" }), `${doc.id}-project.zip`, "application/zip");
         status(`Exported ${doc.id}-project.zip with ${files.length} project files.`);

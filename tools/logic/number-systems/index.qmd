@@ -1,5 +1,5 @@
 ---
-title: "Number systems converter (draft)"
+title: "Number systems converter"
 page-layout: full
 css:
   - ../../shared/shell.css
@@ -9,7 +9,7 @@ css:
 ---
 
 ```{=html}
-<div id="number-systems"><p class="ts-intro">Convert between binary, decimal and hexadecimal in unsigned, sign-magnitude, ones' complement and two's complement, and see the range for a chosen width. Fixed point (Qm.n, where m counts the sign bit of a signed format) and IEEE 754 half, single and double: encode, decode, bit fields, add, subtract and multiply, with the rounding shown. Draft: it changes until Blake approves it.</p></div>
+<div id="number-systems"><p class="ts-intro">Convert between binary, decimal and hexadecimal in unsigned, sign-magnitude, ones' complement and two's complement, and see the range for a chosen width. Fixed point (Qm.n, where m counts the sign bit of a signed format) and IEEE 754 half, single and double: encode, decode, bit fields, add, subtract and multiply, with the rounding shown.</p></div>
 <noscript><p>The number systems converter needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/app.js";

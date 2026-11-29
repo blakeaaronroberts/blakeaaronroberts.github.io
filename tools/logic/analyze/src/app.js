@@ -123,7 +123,7 @@ function exportView(r) {
     button("Copy Verilog assign", (b) => copyText(verilogFor(r), b), "From the minimal form that costs least"),
     button("Download function files", () => r.groups.forEach((g) => g.functions.forEach((fn) => download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, functionFile(fn)))), "One function/0.1 file per output bit, for the other logic tools"),
   );
-  box.append(bar, leaving(el("p", { className: "an-hint", textContent: "Each form below can be opened in the K-map tool, the Boolean solver or the Figure Editor." })));
+  box.append(bar, leaving(el("p", { className: "an-hint", textContent: "Each form below can be opened in the K-map tool, the Boolean solver or the Workbench." })));
   return box;
 }
 
@@ -150,11 +150,11 @@ function formCard(f, fn, r) {
     button("Copy LaTeX", (b) => copyText(latexEquations([f]), b)),
     button("Copy Verilog assign", (b) => copyText(verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, r, pos ? "pos" : "sop") + "\n", b)),
     button("Download function file", () => download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, functionFile(fn))),
-    button("Download circuit for the Figure Editor", () => {
+    button("Download circuit for the Workbench", () => {
       const c = circuitFile(fn, (pos ? f.minimal.pos : f.minimal.sop)[0]);
       if (c.text) download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}_minimal.circuit.json`, c.text); else alert(`Could not build the circuit: ${c.error}`);
-    }, "A starting layout; open it in the Figure Editor with its Open command"),
-    leaving(button("Open in Figure Editor", () => {
+    }, "A starting layout; open it in the Workbench with its Open command"),
+    leaving(button("Open in Workbench", () => {
       const c = circuitFile(fn, (pos ? f.minimal.pos : f.minimal.sop)[0]);
       if (!c.text) { alert(`Could not build the circuit: ${c.error}`); return; }
       const m = sendToFigureEditor(c.text);
