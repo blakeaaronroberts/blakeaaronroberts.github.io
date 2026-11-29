@@ -53,7 +53,8 @@ Deno.test("signalTex: one naming rule for every view; names already in TeX are k
   assertEquals(signalTex("a"), "A");
   assertEquals(signalTex("sum"), "SUM");
   assertEquals(signalTex("$C_{in}$"), "C_{in}");
-  assertEquals(signalTex("a b"), "\text{a b}");
+  assertEquals(signalTex("a b"), String.raw`\text{a b}`);
+  assertEquals(signalTex("a&b"), String.raw`\text{a\&b}`);
 });
 
 Deno.test("truth table and K-map SVG: the frame's row and minterm are marked, nothing else", () => {

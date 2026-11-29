@@ -150,7 +150,7 @@ export function toolbarGroups() {
     // U1.5: the figure's name with its autosave state, over the left column
     name: `<div class="fe-name"><span class="fe-name-title">Untitled figure</span><span class="fe-save"><i class="fe-dot" data-state="none" aria-hidden="true"></i><span class="fe-save-text">Not saved yet</span></span></div>`,
     // buttons that act on the Figure Editor's parts (the Timing Diagram, ZIP); a host that lends those parts adds them
-    projectzip: `${btn("projectzip", "Project ZIP", "", "", "Download the schematic, timing diagram, and editable project JSON as a ZIP file")}`,
+    projectzip: `${btn("projectzip", "Download project", "", "", "Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP")}`,
     frametosignal: `${btn("frametosignal", "Send current frame to timing", "", "", "Send the current schematic state to a timing step")}`,
     inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };
@@ -316,6 +316,20 @@ export async function mount(root, options = {}) {
           </div>
         </div>
         <div class="fe-export-options fe-export-end"><button type="submit" class="${BUTTON}">Cancel</button></div>
+      </form>
+    </dialog>
+    <dialog class="fe-export-dialog fe-project-dialog" aria-labelledby="fe-project-title">
+      <form method="dialog" class="fe-project-form">
+        <h2 id="fe-project-title">Download project</h2>
+        <label>Title <input class="form-control form-control-sm" name="title"></label>
+        <label>Author <input class="form-control form-control-sm" name="author" autocomplete="name"></label>
+        <label>Course <input class="form-control form-control-sm" name="course"></label>
+        <label>Date <input class="form-control form-control-sm" name="date" type="date"></label>
+        <label>Description <textarea class="form-control form-control-sm" name="description" rows="3"></textarea></label>
+        <fieldset><legend class="label-mono">Include</legend>
+          ${[["circuit", "Circuit"], ["timing", "Timing diagram"], ["truth", "Truth table"], ["kmaps", "K-maps"], ["slide", "Slide"], ["code", "SystemVerilog"], ["data", "Data"]].map(([k, t]) => `<label class="fe-project-item"><input type="checkbox" name="inc-${k}" checked> ${t} <span class="fe-hint" data-why="${k}"></span></label>`).join("")}
+        </fieldset>
+        <div class="fe-export-options fe-export-end"><button type="submit" class="${BUTTON}" value="cancel">Cancel</button><button type="submit" class="${BUTTON} fe-project-go" value="download">Download</button></div>
       </form>
     </dialog>`;
   const sectionHtml = {
@@ -1493,38 +1507,21 @@ export async function mount(root, options = {}) {
         status(`Exported ${name}.`);
       } catch (e) { status(e.message, true); }
     },
+    /** Download project (Blake, 2026-11-29): the form first; the ZIP is built when it is sent (downloadProject). */
     async projectzip() {
-      try {
-        if (!timingTool) await mountTiming();
-        const includeBackdrop = askBackdrop();
-        const schematicJson = D.serialize(exportDocument(topDoc(), includeBackdrop), pack);
-        const schematicSvg = await svgNow(false, doc, includeBackdrop);
-        const timing = await timingTool.exportAssets();
-        const truthTable = truthTableSnapshot();
-        const projectJson = `${JSON.stringify({
-          schema: "figure-editor-project/1",
-          schematic: JSON.parse(schematicJson),
-          timing: JSON.parse(timing.source),
-          ...(truthTable ? { truthTable } : {}),
-        }, null, 2)}\n`;
-        const files = [
-          { name: "schematic.png", data: await pngOf(schematicSvg) },
-          { name: "schematic.svg", data: schematicSvg },
-          { name: "schematic.json", data: schematicJson },
-          { name: "timing-diagram.png", data: timing.png },
-          { name: "timing-diagram.svg", data: timing.svg },
-          { name: "timing-diagram.json", data: timing.source },
-        ];
-        if (truthTable) {
-          files.push({ name: "truth-table.csv", data: truthTable.csv });
-          if (truthTable.latex) files.push({ name: "truth-table.tex", data: truthTable.latex });
-        }
-        files.push({ name: "source.json", data: projectJson });
-        if (!PARTS.zip) throw new Error("ZIP export is part of the Workbench.");
-        const zip = await zipStore(files);
-        download(new Blob([zip], { type: "application/zip" }), `${doc.id}-project.zip`, "application/zip");
-        status(`Exported ${doc.id}-project.zip with ${files.length} project files.`);
-      } catch (error) { status(`Project ZIP failed: ${error.message}`, true); }
+      if (!PARTS.zip) { status("ZIP export is part of the Workbench.", true); return; }
+      const d = designDoc(), form = projectDialog.querySelector("form"), F = form.elements;
+      F.title.value = d.id;
+      F.author.value = store.get(`${prefix}report-author`) ?? "";
+      if (!F.date.value) { const t = new Date(); F.date.value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; }
+      const s = sweep(d, pack), n = portsOf(d).inputs.length;
+      const why = { truth: s.rows ? "" : s.error, kmaps: !s.rows ? s.error : n < 2 || n > 4 ? `A K-map shows 2 to 4 inputs; this design has ${n}.` : "" };
+      for (const k of ["truth", "kmaps"]) {
+        const box = F[`inc-${k}`];
+        box.disabled = !!why[k]; box.checked = !why[k];
+        form.querySelector(`[data-why="${k}"]`).textContent = why[k];
+      }
+      projectDialog.showModal();
     },
     viewfigure: () => setView("figure"),
     viewtiming: () => setView("timing"),
@@ -1639,6 +1636,78 @@ export async function mount(root, options = {}) {
     else if (kind === "view") commands.export(option.dataset.exportFormat);
   });
   exportDialog.addEventListener("close", () => { pendingExport = null; });
+
+  // ---- Download project (Blake, 2026-11-29): every artifact as SVG and PNG, a LaTeX report holding them, the code and data
+  const projectDialog = root.querySelector(".fe-project-dialog");
+  projectDialog.addEventListener("close", () => {
+    if (projectDialog.returnValue !== "download") return;
+    const F = projectDialog.querySelector("form").elements;
+    const values = Object.fromEntries(["title", "author", "course", "date", "description"].map((k) => [k, F[k].value.trim()]));
+    const include = Object.fromEntries(["circuit", "timing", "truth", "kmaps", "slide", "code", "data"].map((k) => [k, F[`inc-${k}`].checked && !F[`inc-${k}`].disabled]));
+    if (values.author) store.set(`${prefix}report-author`, values.author); else store.remove(`${prefix}report-author`);
+    downloadProject(values, include);
+  });
+  /** A PNG at 300 dpi of an SVG sized in px (96 per inch): the truth table and K-maps. */
+  async function pngOfPx(text, scale = 300 / 96) {
+    const w = +/width="([\d.]+)"/.exec(text)[1], h = +/height="([\d.]+)"/.exec(text)[1];
+    const img = new Image();
+    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
+    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("could not make the PNG"))), "image/png"));
+  }
+  async function downloadProject(values, include) {
+    try {
+      const R = parts.report, d = designDoc(), id = d.id, files = [], figures = [], tables = [], skipped = [];
+      const add = (name, data) => files.push({ name, data });
+      const art = await artifacts({ frame: -1 });
+      if (include.circuit) {
+        add("figures/circuit.svg", art.circuit); add("figures/circuit.png", await pngOf(art.circuit));
+        figures.push({ file: "figures/circuit.png", caption: `Circuit of ${id}.` });
+      }
+      if (include.timing && timingTool) {
+        const t = await timingTool.exportAssets();
+        if (namesSignals(t.source)) {
+          add("figures/timing.svg", t.svg); add("figures/timing.png", t.png);
+          figures.push({ file: "figures/timing.png", caption: `Timing diagram of ${id}.` });
+        } else skipped.push("timing diagram");
+      }
+      if (include.truth && art.truthTable) {
+        add("figures/truth-table.svg", art.truthTable); add("figures/truth-table.png", await pngOfPx(art.truthTable));
+        const { inputs, outputs, rows, tex } = art.design;
+        tables.push({ caption: `Truth table of ${id}.`, latex: R.truthTableTex({ inputs: inputs.map((x) => tex[x]), outputs: outputs.map((x) => tex[x]), rows: rows.map((r) => [...inputs.map((x) => r.inputs[x]), ...outputs.map((x) => r.outputs[x])]) }) });
+      }
+      if (include.kmaps) for (const k of art.kmaps) {
+        const f = `figures/kmap-${R.fileSafe(k.output)}`;
+        add(`${f}.svg`, k.svg); add(`${f}.png`, await pngOfPx(k.svg));
+        figures.push({ file: `${f}.png`, caption: `K-map of ${k.output} in ${id}.`, width: "0.45\\linewidth" });
+      }
+      if (include.slide && PARTS.slide) {
+        const s = await slideNow();
+        add("figures/slide.svg", s); add("figures/slide.png", await pngOf(s));
+        figures.push({ file: "figures/slide.png", caption: `Slide of ${id}.` });
+      }
+      if (include.code) {
+        const m = moduleFile(d, pack), tb = testbenchFile(d, pack);
+        if (m.text) add(`code/${m.name}`, m.text); else skipped.push("SystemVerilog");
+        if (tb.text) add(`code/${tb.name}`, tb.text); else skipped.push("testbench");
+      }
+      if (include.data) {
+        add(`data/${R.fileSafe(id)}.json`, D.serialize(d, pack));
+        if (timingTool) add("data/timing-diagram.json", timingTool.source);
+        if (art.design) {
+          const { inputs, outputs, rows } = art.design, cols = [...inputs, ...outputs];
+          add("data/truth-table.csv", [cols.join(","), ...rows.map((r) => cols.map((c) => r.inputs[c] ?? r.outputs[c]).join(","))].join("\n") + "\n");
+        }
+      }
+      add("report.tex", R.reportTex({ ...values, figures, tables }));
+      const zip = await zipStore(files);
+      download(new Blob([zip], { type: "application/zip" }), `${R.fileSafe(id)}.zip`, "application/zip");
+      status(`Exported ${R.fileSafe(id)}.zip with ${files.length} files.${skipped.length ? ` Not included: ${skipped.join(", ")}.` : ""}`);
+    } catch (error) { status(`Project ZIP failed: ${error.message}`, true); }
+  }
 
   /** What a timing region draws: the diagram the timing tool sent, in the given pack's roles, the marked step and the net colours as the options say. */
   const timingNameTex = (name) => { try { return signalTex(name); } catch { return null; } };
@@ -2977,6 +3046,7 @@ export async function mount(root, options = {}) {
       return result;
     }
     const nameTex = (id) => signalTex(d.ports.find((p) => p.id === id)?.label || id);
+    result.design = { inputs, outputs: chosen, rows: s.rows, tex: Object.fromEntries([...inputs, ...chosen].map((x) => [x, nameTex(x)])) };
     const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
     await typesetAll(texNeededFor({ names: [...inputs, ...chosen].map(nameTex), codes: codes ? [...codes.rowCodes, ...codes.colCodes] : [] }), typeset);
     const glyph = (tex) => { const g = typeset.get(tex); return g?.ok ? { markup: statusNodesMarkup(g.nodes), width: g.width, height: g.height, depth: g.depth, left: g.left } : null; };
