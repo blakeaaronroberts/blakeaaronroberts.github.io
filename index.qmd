@@ -15,6 +15,12 @@ date-modified: last-modified
 date-format: "YYYY-MM"       # feeds the REV stamp
 ---
 
+::: {.landing}
+
 {{< include _title-block.qmd >}}
 
-[Site under construction]{.label-mono}
+::: {.landing-status}
+[]{.status-dot aria-hidden="true"}[Site under construction]{.status-text}
+:::
+
+:::
