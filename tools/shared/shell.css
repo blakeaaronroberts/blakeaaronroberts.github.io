@@ -1,0 +1,115 @@
+/* The shared tool shell: the toolbar in the Figure Editor's look, and the page the logic tools sit in.
+   Moved here from schematic-editor/editor.css (HF3.1) so every tool page loads one copy. Roles only: colours and fonts
+   come from --role-* and --bs-font-monospace; nothing here sets a colour or a font by value.
+   `.fe` is the editors' full-window root (editor.css); `.ts` is the logic tools' page (below). The toolbar rules serve both. */
+
+/* ---- toolbar ---- */
+.fe-toolbar {
+  grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem;
+  padding: .3rem .75rem; background: var(--role-surface); border-bottom: 1px solid var(--role-rule);
+}
+.fe-group { display: flex; align-items: center; gap: 2px; padding-right: .5rem; border-right: 1px solid var(--role-rule); }
+.fe-group-end { margin-left: auto; border-right: 0; padding-right: 0; }
+.fe-grouplabel { padding: 0 .35rem 0 0; }
+
+:is(.fe, .ts) .fe-btn {
+  --bs-btn-padding-x: .45rem; --bs-btn-padding-y: 0; --bs-btn-border-radius: 0; --bs-btn-border-width: 1px;
+  --bs-btn-color: var(--role-ink); --bs-btn-bg: transparent; --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--role-ink); --bs-btn-hover-bg: var(--role-background); --bs-btn-hover-border-color: var(--role-rule);
+  --bs-btn-active-color: var(--role-ink); --bs-btn-active-bg: var(--role-background); --bs-btn-active-border-color: var(--role-accent);
+  --bs-btn-disabled-color: var(--role-muted); --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: transparent;
+  --bs-btn-focus-shadow-rgb: 0, 0, 0;
+  display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem;
+  font-family: var(--bs-font-monospace); font-size: .8rem; line-height: 1;
+}
+:is(.fe, .ts) .fe-btn:disabled { opacity: .4; }
+:is(.fe, .ts) .fe-btn[aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
+:is(.fe, .ts) .fe-btn[aria-pressed="true"]:hover { background: var(--role-accent-hover); border-color: var(--role-accent-hover); color: var(--role-background); }
+.fe-icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.fe-toolbar { column-gap: .3rem; }
+.fe-group { padding-right: .3rem; }
+:is(.fe, .ts) .fe-toolbar .fe-btn { --bs-btn-padding-x: .35rem; }
+
+/* Timing Diagram view: the pane takes the whole workspace; the toolbar stays on one row */
+.fe-toolbar { flex-wrap: nowrap; overflow-x: auto; }
+.fe-grouplabel { display: none; }
+.fe-group-end .fe-btn { padding-left: .35rem; padding-right: .35rem; font-size: .72rem; }
+
+.fe-toolbar .fe-btn { white-space: nowrap; }
+
+.fe-toolbar [hidden] { display: none; }
+
+/* ---- toolbar, status bar and loading skeleton (U1.5). Roles only; no colours or fonts of its own. ---- */
+.fe-toolbar { height: 44px; box-sizing: border-box; flex-wrap: nowrap; gap: 0; column-gap: 0; padding: 0 12px 0 0; background: var(--role-background); border-bottom: 1px solid var(--role-rule); }
+.fe-name { flex: none; box-sizing: border-box; width: var(--fe-left-width, 15rem); align-self: stretch; min-width: 0; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 1px; border-right: 1px solid var(--role-rule); }
+.fe-name-title { font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-save { display: flex; align-items: center; gap: 5px; min-width: 0; font-family: var(--bs-font-monospace); font-size: 10.5px; line-height: 1.2; color: var(--role-muted); }
+.fe-save-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-dot { flex: none; box-sizing: border-box; width: 5px; height: 5px; border-radius: 50%; background: var(--role-rule); }
+.fe-dot[data-state="saved"] { background: var(--role-accent); }
+.fe-dot[data-state="off"] { background: transparent; border: 1px solid var(--role-muted); }
+
+.fe-toolbar .fe-group { position: relative; gap: 2px; padding: 0 6px; border: 0; }
+.fe-toolbar .fe-group:not(:last-of-type)::after { content: ""; position: absolute; right: 0; top: 50%; width: 1px; height: 20px; margin-top: -10px; background: var(--role-rule-soft); }
+.fe-toolbar .fe-group-end { margin-left: auto; }
+:is(.fe, .ts) .fe-toolbar .fe-btn { --bs-btn-padding-x: 0; --bs-btn-hover-bg: var(--role-surface); --bs-btn-hover-border-color: transparent; min-width: 30px; height: 30px; padding: 0 5px; font-size: 12px; }
+:is(.fe, .ts) .fe-toolbar .fe-btn .fe-icon { width: 16px; height: 16px; }
+:is(.fe, .ts) .fe-toolbar .fe-btn:disabled { opacity: .35; }
+:is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"], :is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"]:hover { color: var(--role-background); }
+
+.fe-toolbar .fe-grouplabel { display: inline; padding: 0 6px 0 0; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
+.fe-seg { display: inline-flex; border: 1px solid var(--role-rule); }
+:is(.fe, .ts) .fe-toolbar .fe-seg .fe-btn { min-width: 28px; width: 28px; height: 24px; padding: 0; font-size: 11px; }
+:is(.fe, .ts) .fe-toolbar .fe-seg .fe-btn[aria-pressed="true"], :is(.fe, .ts) .fe-toolbar .fe-seg .fe-btn[aria-pressed="true"]:hover { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
+
+/* in a window too narrow for every button the toolbar scrolls, but Open, Save and Export stay in view */
+.fe-toolbar { padding-right: 0; }
+.fe-toolbar .fe-group:last-of-type { position: sticky; right: 0; z-index: 1; padding-right: 12px; background: var(--role-background); }
+
+/* ================= the logic tools' page (.ts): the toolbar, then a centred column that grows the page ================= */
+/* The toolbar replaces the page's title block; the page itself scrolls (nothing here has a scrollbar of its own). */
+body:has(.ts) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar) { display: none; }
+body:has(.ts) :is(#quarto-content, #quarto-document-content) { display: block; width: 100%; max-width: none; margin: 0; padding: 0; }
+.ts [hidden] { display: none !important; }
+.ts :focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.ts-toolbar, .ts-toolbar * { scrollbar-width: none; }
+.ts-toolbar::-webkit-scrollbar { display: none; }
+.ts .fe-name { width: auto; max-width: 22rem; padding: 0 16px; }
+.ts .fe-name-title { font-size: 13.5px; }
+.ts-toolbar { position: relative; z-index: 2; }
+/* One row at lecture widths. In a window too narrow for every control the row wraps, so nothing is hidden behind a scroll. */
+.ts-toolbar { height: auto; min-height: 44px; flex-wrap: wrap; overflow-x: visible; row-gap: 4px; padding: 4px 0; }
+.ts-toolbar .fe-group:last-of-type { position: static; }
+
+/* controls that are not buttons: the same size and rules as the buttons beside them */
+.ts-toolbar label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12px; white-space: nowrap; }
+.ts-toolbar :is(select, input[type="text"], input[type="number"]) {
+  box-sizing: border-box; height: 26px; max-width: 16rem; padding: 0 6px; font-family: var(--bs-font-monospace); font-size: 12px;
+  color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-rule); border-radius: 0;
+}
+.ts-toolbar select[aria-label="Sample"] { max-width: 9.5rem; }
+.ts-toolbar input[type="number"] { width: 4rem; }
+.ts-toolbar input[type="checkbox"] { margin: 0; accent-color: var(--role-accent); }
+.ts-toolbar .fe-grouplabel { padding: 0 2px 0 0; }
+
+/* text tabs in the segmented look of the editors' Grid control */
+.ts .fe-toolbar .fe-seg.ts-tabs .fe-btn { width: auto; min-width: 0; padding: 0 10px; }
+.ts .fe-toolbar .fe-seg.ts-tabs .fe-btn[aria-selected="true"], .ts .fe-toolbar .fe-seg.ts-tabs .fe-btn[aria-selected="true"]:hover { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
+
+/* the Tools menu: a popover, so no toolbar scroll area can clip it. Browsers without popover support keep the site navbar's Tools menu. */
+.ts-menu { position: fixed; inset: auto; margin: 0; min-width: 15rem; padding: 6px 0; overflow: visible; border: 1px solid var(--role-rule); background: var(--role-background); color: var(--role-ink); box-shadow: 0 1px 2px rgb(0 0 0 / .1), 0 8px 28px rgb(0 0 0 / .22); }
+.ts-menu .ts-menu-head { margin: 8px 14px 2px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
+.ts-menu .ts-menu-head:first-child { margin-top: 2px; }
+.ts-menu a { display: block; padding: 6px 14px; color: var(--role-ink); text-decoration: none; font-size: 13px; }
+.ts-menu a:hover, .ts-menu a:focus-visible { background: var(--role-surface); }
+.ts-menu a[aria-current="page"] { font-weight: 600; box-shadow: inset 3px 0 0 var(--role-accent); }
+.ts-menubtn { gap: 6px; }
+.ts-menubtn::after { content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-1px, -1px); }
+@supports not selector(:popover-open) { .ts-menubtn, .ts-menu { display: none; } }
+
+/* the page under the toolbar: a centred column that grows with its output */
+.ts-main { max-width: 84rem; margin: 0 auto; padding: 1rem 1.25rem 2.5rem; }
+.ts-intro { margin: 0 0 1rem; color: var(--role-muted); }
+.ts-note { margin: 0 0 1rem; padding: .5rem .8rem; border-left: 4px solid var(--role-accent); background: var(--role-surface); color: var(--role-ink); font-size: .9rem; }
+.ts-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

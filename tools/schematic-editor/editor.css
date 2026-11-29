@@ -19,29 +19,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe, .fe * { scrollbar-width: none; -ms-overflow-style: none; }
 .fe::-webkit-scrollbar, .fe *::-webkit-scrollbar { display: none; }
 
-/* ---- toolbar ---- */
-.fe-toolbar {
-  grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem;
-  padding: .3rem .75rem; background: var(--role-surface); border-bottom: 1px solid var(--role-rule);
-}
-.fe-group { display: flex; align-items: center; gap: 2px; padding-right: .5rem; border-right: 1px solid var(--role-rule); }
-.fe-group-end { margin-left: auto; border-right: 0; padding-right: 0; }
-.fe-grouplabel { padding: 0 .35rem 0 0; }
-
-.fe .fe-btn {
-  --bs-btn-padding-x: .45rem; --bs-btn-padding-y: 0; --bs-btn-border-radius: 0; --bs-btn-border-width: 1px;
-  --bs-btn-color: var(--role-ink); --bs-btn-bg: transparent; --bs-btn-border-color: transparent;
-  --bs-btn-hover-color: var(--role-ink); --bs-btn-hover-bg: var(--role-background); --bs-btn-hover-border-color: var(--role-rule);
-  --bs-btn-active-color: var(--role-ink); --bs-btn-active-bg: var(--role-background); --bs-btn-active-border-color: var(--role-accent);
-  --bs-btn-disabled-color: var(--role-muted); --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: transparent;
-  --bs-btn-focus-shadow-rgb: 0, 0, 0;
-  display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem;
-  font-family: var(--bs-font-monospace); font-size: .8rem; line-height: 1;
-}
-.fe .fe-btn:disabled { opacity: .4; }
-.fe .fe-btn[aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
-.fe .fe-btn[aria-pressed="true"]:hover { background: var(--role-accent-hover); border-color: var(--role-accent-hover); color: var(--role-background); }
-.fe-icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- panes: grouped, collapsible sections ---- */
 .fe-left { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; overflow-y: auto; border-right: 1px solid var(--role-rule); scrollbar-width: none; }
@@ -178,9 +155,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-slidebar-end { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .fe-slidebar { justify-content: flex-start; }
 .fe-stage.is-slide .fe-slideview { top: var(--slidebar-h, 6.5rem); height: calc(100% - var(--slidebar-h, 6.5rem)); }
-.fe-toolbar { column-gap: .3rem; }
-.fe-group { padding-right: .3rem; }
-.fe .fe-toolbar .fe-btn { --bs-btn-padding-x: .35rem; }
 .fe-splits { border: 1px solid var(--role-rule); padding: .4rem .5rem; margin: .4rem 0; display: grid; gap: .3rem; }
 .fe-splits legend { float: none; width: auto; padding: 0 .3rem; margin: 0; font-size: .7rem; }
 
@@ -200,10 +174,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-stepper[hidden] { display: none; }
 .fe-stepno { min-width: 3rem; text-align: center; font-size: .75rem; }
 
-/* Timing Diagram view: the pane takes the whole workspace; the toolbar stays on one row */
-.fe-toolbar { flex-wrap: nowrap; overflow-x: auto; }
-.fe-grouplabel { display: none; }
-.fe-group-end .fe-btn { padding-left: .35rem; padding-right: .35rem; font-size: .72rem; }
 
 /* ---- panes open and close smoothly ---- */
 :root { interpolate-size: allow-keywords; }
@@ -216,7 +186,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-stepinput::-webkit-inner-spin-button, .fe-stepinput::-webkit-outer-spin-button { margin: 0; appearance: none; }
 .fe-stepper .fe-btn:disabled { opacity: .35; }
 .fe-stepno { min-width: 2.2rem; text-align: left; font-size: .7rem; }
-.fe-toolbar .fe-btn { white-space: nowrap; }
 
 /* Beta interface sizing: improve legibility without scaling the drawing canvas. */
 .fe { font-size: 1.05rem; }
@@ -366,7 +335,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-tour-foot .fe-btn:hover { background: var(--role-surface); }
 .fe-tour-foot .fe-tour-next, .fe-tour-foot .fe-tour-next:hover { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); font-weight: 600; }
 .fe-tour-pop :focus-visible, .fe-tip-target:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
-.fe-toolbar [hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .fe-tour-spot, .fe-tour-pop { transition: left .3s cubic-bezier(.2, .8, .2, 1), top .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1), height .3s cubic-bezier(.2, .8, .2, 1); }
 }
@@ -391,28 +359,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-sv-stored { margin: .2rem 0; font-size: .85rem; color: var(--role-muted); }
 .fe-sv-stored[hidden] { display: none; }
 
-/* ---- toolbar, status bar and loading skeleton (U1.5). Roles only; no colours or fonts of its own. ---- */
-.fe-toolbar { height: 44px; box-sizing: border-box; flex-wrap: nowrap; gap: 0; column-gap: 0; padding: 0 12px 0 0; background: var(--role-background); border-bottom: 1px solid var(--role-rule); }
-.fe-name { flex: none; box-sizing: border-box; width: var(--fe-left-width, 15rem); align-self: stretch; min-width: 0; padding: 0 16px; display: flex; flex-direction: column; justify-content: center; gap: 1px; border-right: 1px solid var(--role-rule); }
-.fe-name-title { font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fe-save { display: flex; align-items: center; gap: 5px; min-width: 0; font-family: var(--bs-font-monospace); font-size: 10.5px; line-height: 1.2; color: var(--role-muted); }
-.fe-save-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fe-dot { flex: none; box-sizing: border-box; width: 5px; height: 5px; border-radius: 50%; background: var(--role-rule); }
-.fe-dot[data-state="saved"] { background: var(--role-accent); }
-.fe-dot[data-state="off"] { background: transparent; border: 1px solid var(--role-muted); }
-
-.fe-toolbar .fe-group { position: relative; gap: 2px; padding: 0 6px; border: 0; }
-.fe-toolbar .fe-group:not(:last-of-type)::after { content: ""; position: absolute; right: 0; top: 50%; width: 1px; height: 20px; margin-top: -10px; background: var(--role-rule-soft); }
-.fe-toolbar .fe-group-end { margin-left: auto; }
-.fe .fe-toolbar .fe-btn { --bs-btn-padding-x: 0; --bs-btn-hover-bg: var(--role-surface); --bs-btn-hover-border-color: transparent; min-width: 30px; height: 30px; padding: 0 5px; font-size: 12px; }
-.fe .fe-toolbar .fe-btn .fe-icon { width: 16px; height: 16px; }
-.fe .fe-toolbar .fe-btn:disabled { opacity: .35; }
-.fe .fe-toolbar .fe-btn[aria-pressed="true"], .fe .fe-toolbar .fe-btn[aria-pressed="true"]:hover { color: var(--role-background); }
-
-.fe-toolbar .fe-grouplabel { display: inline; padding: 0 6px 0 0; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
-.fe-seg { display: inline-flex; border: 1px solid var(--role-rule); }
-.fe .fe-toolbar .fe-seg .fe-btn { min-width: 28px; width: 28px; height: 24px; padding: 0; font-size: 11px; }
-.fe .fe-toolbar .fe-seg .fe-btn[aria-pressed="true"], .fe .fe-toolbar .fe-seg .fe-btn[aria-pressed="true"]:hover { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
 
 .fe-toolbar .fe-stepper { display: inline-flex; align-items: center; gap: 0; margin: 0; padding: 0; border: 1px solid var(--role-rule); }
 .fe .fe-toolbar .fe-stepper .fe-btn { min-width: 26px; width: 26px; height: 26px; padding: 0; }
@@ -445,6 +391,3 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
   .fe-sk-progress i { animation: fe-sk-slide 1s cubic-bezier(.4, 0, .2, 1) infinite; }
   @keyframes fe-sk-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 }
-/* in a window too narrow for every button the toolbar scrolls, but Open, Save and Export stay in view */
-.fe-toolbar { padding-right: 0; }
-.fe-toolbar .fe-group:last-of-type { position: sticky; right: 0; z-index: 1; padding-right: 12px; background: var(--role-background); }

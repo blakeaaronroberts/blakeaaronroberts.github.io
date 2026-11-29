@@ -1,4 +1,4 @@
-import { navHtml } from "./nav.js";
+import { navHtml } from "../../shared/src/shell.js";   // the Tools menu, shared by every tool page
 // The timing tool's two layouts. Both carry the same hooks (classes, data-do, data-size), so app.js drives either one.
 // pageShell: the standalone Timing Diagram page (the Figure Editor's shell, editor.css). dockShell: the pane docked in the
 // Figure Editor. In both, the middle is two swappable views: Edit (the step editor) and Diagram (the drawing).

@@ -1,8 +1,9 @@
 // L2.1: number systems converter page. Nothing is stored or sent anywhere. Text from the person typing goes in with textContent.
-// Equations and symbols are TeX typeset by MathJax (the page loads it; see ../../common/src/ui.js).
+// Equations and symbols are TeX typeset by MathJax (loaded and run by ../../common/src/ui.js, after every redraw).
 
 import { convert, rangeFor, SYSTEMS, SYSTEM_NAMES, BASES, MAX_WIDTH } from "./numbers.js";
-import { el, typeset } from "../../common/src/ui.js";
+import { el, typesetWhenDrawn } from "../../common/src/ui.js";
+import { mountShell } from "../../../shared/src/shell.js";
 
 const SAMPLES = {
   "-3 as 4-bit two's complement": { text: "-3", base: 10, width: 4, system: "twos" },
@@ -92,15 +93,12 @@ export function mount(root) {
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
 
-  const side = el("div", { className: "an-side" },
-    el("div", { className: "an-bar" }, sample),
-    el("label", { className: "tt-label" }, "Number ", text),
-    el("label", { className: "tt-label" }, "Entered as ", base),
-    el("label", { className: "tt-label" }, "Width in bits ", width),
-    el("label", { className: "tt-label" }, "Representation ", system),
-    el("p", { className: "an-hint", textContent: "Decimal entry is a value and may have a sign. Binary and hexadecimal entry is the bit pattern. Spaces, underscores and the prefixes 0b and 0x are accepted." }));
+  const shell = mountShell(root, { current: "number-systems" });
+  shell.group("Sample", sample);
+  shell.group("Value", shell.labelled("Number", text), shell.labelled("Entered as", base), shell.labelled("Width in bits", width), shell.labelled("Representation", system));
   const results = el("div", { className: "an-results", "aria-live": "polite" });
-  root.replaceChildren(el("div", { className: "an-layout" }, side, results));
+  shell.main.append(el("p", { className: "an-hint", textContent: "Decimal entry is a value and may have a sign. Binary and hexadecimal entry is the bit pattern. Spaces, underscores and the prefixes 0b and 0x are accepted." }), results);
+  typesetWhenDrawn(shell.main);
 
   const card = (title, ...kids) => el("section", { className: "an-card" }, el("h3", { textContent: title }), ...kids);
   const widthOk = (w) => Number.isInteger(w) && w >= 1 && w <= MAX_WIDTH;
@@ -112,7 +110,6 @@ export function mount(root) {
     if (r.empty) {
       results.append(el("p", { className: "an-note", textContent: "Type a number, or choose a sample." }));
       if (widthOk(w)) results.append(card(`Ranges for ${bitsWord(w)}`, rangeTable(w, system.value)));
-      typeset(results);
       return;
     }
     if (r.error) { results.append(el("p", { className: "an-error", role: "alert", textContent: r.error })); return; }
@@ -120,7 +117,6 @@ export function mount(root) {
       results.append(el("div", { className: "an-verdict", "data-tone": "no", role: "alert" }, el("h2", {}, el("span", { className: "an-mark", textContent: "!" }), "Overflow"), el("p", { textContent: r.message })));
       results.append(card(`Ranges for ${bitsWord(w)}`, rangeTable(w, system.value)));
       if (r.all) results.append(card("The same value in each system", allTable(r.all, system.value)));
-      typeset(results);
       return;
     }
     const n = r.width;
@@ -141,7 +137,6 @@ export function mount(root) {
     results.append(card("Working", ...working));
     results.append(card(`Ranges for ${bitsWord(n)}`, rangeTable(n, r.system)));
     results.append(card(base.value === "10" ? "The same value in each system" : "The same bits in each system", allTable(r.all, r.system)));
-    typeset(results);
   }
 
   for (const c of [text, base, width, system]) c.addEventListener("input", draw);

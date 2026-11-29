@@ -35,6 +35,8 @@ jobs:
         run: quarto run tools/timing/test/run.js
       - name: Figure editor tests
         run: quarto run tools/figure-editor/test/run.js
+      - name: Shared shell and MathJax pin tests
+        run: quarto run tools/shared/test/run.js
       - name: Privacy scan (tracked files)
         run: quarto run scripts/privacy-scan.js
 

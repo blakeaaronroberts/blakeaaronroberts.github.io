@@ -3,7 +3,8 @@
 
 import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../truth-table/src/table.js";
-import { el, button, copyText, download, fileName, plural, typeset } from "../../common/src/ui.js";
+import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../common/src/ui.js";
+import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { circuitFor, sendToFigureEditor, solverHref } from "../../common/src/handoff.js";
 
 const SAMPLES = {
@@ -72,25 +73,27 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
   const file = el("input", { type: "file", accept: ".json,application/json", multiple: true, hidden: true });
-  const upload = button("Open function file(s)…", () => file.click(), "Read function/0.1 files (up to 4 inputs)");
+  const upload = toolButton("Open function file(s)…", () => file.click(), "Read function/0.1 files (up to 4 inputs)");
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 3, ariaLabel: "Expressions", placeholder: "F = AB + A'C" });
   editor.setAttribute("autocapitalize", "off");
   const inputs = el("input", { type: "text", className: "km-field", ariaLabel: "Inputs, most significant first (optional)", placeholder: "A B C" });
   const outSel = el("select", { ariaLabel: "Output" });
   const kindSel = el("select", { ariaLabel: "What to group" }, el("option", { value: "sop", textContent: "Group the 1s (sum of products)" }), el("option", { value: "pos", textContent: "Group the 0s (product of sums)" }));
   const coverSel = el("select", { ariaLabel: "Equally small form" });
-  const coverBox = el("label", { className: "km-ctl" }, "Form", coverSel);
-  const outBox = el("label", { className: "km-ctl" }, "Output", outSel);
+  const shell = mountShell(root, { current: "kmap" });
+  const coverBox = shell.labelled("Form", coverSel);
+  const outBox = shell.labelled("Output", outSel);
+  shell.group("Sample and files", sample, upload, file, toolButton("Clear the map", () => { state = blank(state.variables, state.outputs.map((o) => o.name)); fromHand = true; draw(); }));
+  shell.group("Map", outBox, shell.labelled("Group", kindSel), coverBox);
   const status = el("p", { className: "an-status", role: "status" });
   const side = el("div", { className: "an-side" },
-    el("div", { className: "an-bar" }, sample, upload, file, button("Clear the map", () => { state = blank(state.variables, state.outputs.map((o) => o.name)); fromHand = true; draw(); })),
     el("p", { className: "an-hint", textContent: `Type expressions (one  name = expression  per line), or press cells on the map to step them through 0, 1 and X (don't care). Up to ${MAX_VARS} inputs.` }),
     editor,
     el("label", { className: "km-ctl" }, "Inputs (optional; blank reads them from the expression), most significant first ", inputs),
-    outBox,
-    el("label", { className: "km-ctl" }, "Group", kindSel), coverBox, status);
+    status);
   const results = el("div", { className: "an-results" });
-  root.replaceChildren(el("div", { className: "an-layout" }, side, results));
+  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  typesetWhenDrawn(shell.main);   // every redraw of the map and its equations is typeset, whichever control caused it
   const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };
 
   function draw() {
@@ -122,7 +125,6 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     results.append(el("div", { className: "km-eq", textContent: `\\[${name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`} = ${m.expressionLatex}\\]` }));
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: `${plural(m.covers, "form")} are equally small; choose between them under Form. None can be reduced further.` }));
     results.append(exportBar(m, name));
-    typeset(results);
   }
 
   function exportBar(m, name) {

@@ -3,7 +3,8 @@
 
 import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "./table.js";
 import { functionFile } from "../../analyze/src/export.js";
-import { el, button, fileName, plural, copyText, download } from "../../common/src/ui.js";
+import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../common/src/ui.js";
+import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
 
 const SAMPLES = {
@@ -12,6 +13,9 @@ const SAMPLES = {
   "Half adder (two outputs)": "S = A ^ B\nC = AB\n",
   "De Morgan: (AB)' and A' + B'": "X = (AB)'\nY = A' + B'\n",
 };
+
+/** sigma() and pi() write Unicode (Σm, ΠM); on the page they are maths, set by MathJax in STIX Two like every other equation. */
+const texOf = (s) => s.replace("Σm", "\\Sigma m").replace("ΠM", "\\Pi M");
 
 /** The table. `onCell(output, row)` makes the output cells clickable (hand entry); without it they are plain text. */
 function tableView(state, onCell) {
@@ -51,10 +55,12 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
   const file = el("input", { type: "file", accept: ".json,application/json", multiple: true, hidden: true });
-  const upload = button("Open function file(s)…", () => file.click(), "Read function/0.1 files, for example from the analyser or the Boolean solver");
-  const exprTab = el("button", { type: "button", role: "tab", textContent: "From expressions" });
-  const rowsTab = el("button", { type: "button", role: "tab", textContent: "Enter rows" });
-  const tabs = el("div", { className: "tt-tabs", role: "tablist" }, exprTab, rowsTab);
+  const upload = toolButton("Open function file(s)…", () => file.click(), "Read function/0.1 files, for example from the analyser or the Boolean solver");
+  const shell = mountShell(root, { current: "truth-table" });
+  const EXPR = "From expressions", ROWS = "Enter rows";
+  const modeTabs = shell.tabs("Input", [[EXPR, () => setMode("expr")], [ROWS, () => setMode("rows")]]);
+  shell.group("Sample and files", sample, upload, file);
+  shell.group("Input", modeTabs.el);
 
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 6, ariaLabel: "Expressions" });
   editor.setAttribute("autocapitalize", "off");
@@ -74,14 +80,15 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   );
   const fill = (ch) => { state = { ...state, outputs: state.outputs.map((o) => ({ name: o.name, table: ch.repeat(o.table.length) })) }; draw(); };
   const status = el("p", { className: "an-status", role: "status" });
-  const side = el("div", { className: "an-side" }, el("div", { className: "an-bar" }, sample, upload, file), tabs, exprPane, rowsPane, status);
+  const side = el("div", { className: "an-side" }, exprPane, rowsPane, status);
   const results = el("div", { className: "an-results" });
-  root.replaceChildren(el("div", { className: "an-layout" }, side, results));
+  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  typesetWhenDrawn(shell.main);   // the minterm and maxterm lists are maths; so is anything a later change draws
 
   const say = (msg, bad = false) => { status.textContent = msg; status.className = bad ? "an-error" : "an-status"; };
 
   function draw() {
-    exprTab.ariaSelected = String(mode === "expr"); rowsTab.ariaSelected = String(mode === "rows");
+    modeTabs.select(mode === "expr" ? EXPR : ROWS);
     exprPane.hidden = mode !== "expr"; rowsPane.hidden = mode !== "rows";
     results.replaceChildren();
     if (!state) { results.append(el("p", { className: "an-note", textContent: mode === "expr" ? "Type one or more expressions, or choose a sample." : "Name the inputs and press cells." })); return; }
@@ -89,7 +96,7 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     results.append(el("p", { className: "an-info", textContent: `${plural(g.inputs.length, "input")}, ${plural(g.outputs.length, "output")}, ${g.rows.length} rows${g.dontCares ? `, ${plural(g.dontCares, "don't-care cell")} (shown as X)` : ""}` }));
     results.append(tableView(state, mode === "rows" ? (k, r, b) => { state = setCell(state, k, r, nextCell(state.outputs[k].table[r])); draw(); document.querySelector(`.tt-cell[data-output="${k}"][data-row="${r}"]`)?.focus(); } : null));
     const lists = el("ul", { className: "an-forms tt-lists" });
-    for (const l of listsOf(state)) lists.append(el("li", {}, el("span", { className: "an-label", textContent: l.name }), el("code", { textContent: `${l.sigma}   ${l.pi}` })));
+    for (const l of listsOf(state)) lists.append(el("li", {}, el("span", { className: "an-label", textContent: l.name }), el("span", { className: "an-math", textContent: `\\(${texOf(l.sigma)}\\)` }), " ", el("span", { className: "an-math", textContent: `\\(${texOf(l.pi)}\\)` })));
     results.append(el("section", { className: "an-card" }, el("h3", { textContent: "Minterms and maxterms" }), lists));
     if (mode === "expr") results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
     results.append(exportView());
@@ -183,8 +190,6 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     if (m === "rows") { state ??= blank(["A", "B", "C"]); syncRowsFields(); draw(); }
     else runExpr();
   };
-  exprTab.addEventListener("click", () => setMode("expr"));
-  rowsTab.addEventListener("click", () => setMode("rows"));
 
   sample.addEventListener("change", () => {
     if (!sample.value) return;
