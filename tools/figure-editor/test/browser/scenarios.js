@@ -2495,51 +2495,8 @@ scenarios.projectZip = async (ctx) => {
     })()`);
     await page.sleep(300);
     await page.shot(`${ctx.out}/beta-project-zip.png`);
-    await page.eval(`document.querySelector('[data-cmd="projectzip"]').click()`);
-    await page.waitFor(`document.querySelector(".fe-status").textContent.includes("with 9 project files")`, 30000);
-    const contents = await page.eval(`(async () => {
-      const blob = window.__projectZip, bytes = new Uint8Array(await blob.arrayBuffer());
-      const view = new DataView(bytes.buffer), decoder = new TextDecoder(), files = new Map();
-      let offset = 0;
-      while (view.getUint32(offset, true) === 0x04034b50) {
-        const size = view.getUint32(offset + 18, true);
-        const nameLength = view.getUint16(offset + 26, true);
-        const extraLength = view.getUint16(offset + 28, true);
-        const name = decoder.decode(bytes.subarray(offset + 30, offset + 30 + nameLength));
-        const start = offset + 30 + nameLength + extraLength;
-        files.set(name, bytes.slice(start, start + size));
-        offset = start + size;
-      }
-      const text = (name) => decoder.decode(files.get(name) ?? new Uint8Array());
-      const schematic = JSON.parse(text("schematic.json"));
-      const timing = JSON.parse(text("timing-diagram.json"));
-      const source = JSON.parse(text("source.json"));
-      const png = (name) => files.get(name)?.slice(0, 4).join(",") === "137,80,78,71";
-      return {
-        name: window.__projectZipName,
-        files: [...files.keys()],
-        zipEnd: view.getUint32(bytes.length - 22, true) === 0x06054b50,
-        schematicJson: ["circuit/0.2", "circuit/0.3"].includes(schematic.schema),
-        schematicSvg: text("schematic.svg").includes("<svg"),
-        schematicPng: png("schematic.png"),
-        timingJson: Array.isArray(timing.signal) && timing.signal.length === 2,
-        timingSvg: text("timing-diagram.svg").includes("<svg"),
-        timingPng: png("timing-diagram.png"),
-        sourceSchema: source.schema,
-        sourceMatchesFiles: JSON.stringify(source.schematic) === JSON.stringify(schematic) && JSON.stringify(source.timing) === JSON.stringify(timing),
-        truthTableMatchesFiles: source.truthTable?.csv === text("truth-table.csv") && source.truthTable?.latex === text("truth-table.tex"),
-      };
-    })()`);
-    const expected = "schematic.png,schematic.svg,schematic.json,timing-diagram.png,timing-diagram.svg,timing-diagram.json,truth-table.csv,truth-table.tex,source.json";
-    res.push([contents.name.endsWith("-project.zip") && contents.files.join(",") === expected && contents.zipEnd, `Project ZIP contains all nine named files (${contents.files.join(", ")})`]);
-    res.push([contents.schematicJson && contents.schematicSvg && contents.schematicPng && contents.timingJson && contents.timingSvg && contents.timingPng, `ZIP contains valid JSON, SVG and PNG assets for both views (${JSON.stringify(contents)})`]);
-    res.push([contents.sourceSchema === "figure-editor-project/1" && contents.sourceMatchesFiles, `source.json combines the same schematic and timing source (${contents.sourceSchema})`]);
-    res.push([contents.truthTableMatchesFiles, "the ZIP includes the truth-table CSV and matching LaTeX in source.json"]);
-
-    await page.eval(`document.querySelector('[data-cmd="new"]').click()`);
-    await page.eval(`document.querySelector('[data-cmd="projectzip"]').click()`);
-    await page.waitFor(`document.querySelector(".fe-status").textContent.includes("with 7 project files")`, 30000);
-    const empty = await page.eval(`(async () => {
+    // Download project (Blake, 2026-11-29): a form first, then <module>.zip with report.tex, figures/, code/ and data/
+    const unzip = String.raw`(async () => {
       const bytes = new Uint8Array(await window.__projectZip.arrayBuffer());
       const view = new DataView(bytes.buffer), decoder = new TextDecoder(), files = new Map();
       let offset = 0;
@@ -2549,14 +2506,26 @@ scenarios.projectZip = async (ctx) => {
         files.set(decoder.decode(bytes.subarray(offset + 30, offset + 30 + names)), bytes.slice(start, start + size));
         offset = start + size;
       }
-      const source = JSON.parse(decoder.decode(files.get("timing-diagram.json")));
-      return {
-        signals: source.signal.length,
-        svg: decoder.decode(files.get("timing-diagram.svg")).includes("<svg"),
-        png: files.get("timing-diagram.png")?.slice(0, 4).join(",") === "137,80,78,71",
-      };
-    })()`);
-    res.push([empty.signals === 0 && empty.svg && empty.png, `an empty timing diagram still exports all three formats (${JSON.stringify(empty)})`]);
+      const text = (name) => decoder.decode(files.get(name) ?? new Uint8Array());
+      const png = (name) => files.get(name)?.slice(0, 4).join(",") === "137,80,78,71";
+      const pngs = [...files.keys()].filter((n) => n.endsWith(".png"));
+      return { name: window.__projectZipName, files: [...files.keys()], zipEnd: view.getUint32(bytes.length - 22, true) === 0x06054b50,
+        pngsOk: pngs.every(png), svgsOk: [...files.keys()].filter((n) => n.endsWith(".svg")).every((n) => text(n).includes("<svg")),
+        report: text("report.tex"), csv: text("data/truth-table.csv"), circuit: text([...files.keys()].find((n) => /^data\/.*\.json$/.test(n) && !n.endsWith("timing-diagram.json")) ?? "") };
+    })()`;
+    await page.eval(`document.querySelector('[data-cmd="projectzip"]').click()`);
+    await page.waitFor(`document.querySelector(".fe-project-dialog")?.open === true`);
+    const id = await page.eval("window.figureEditor.doc.id");
+    const form = JSON.parse(await page.eval(`JSON.stringify(Object.fromEntries([...document.querySelector(".fe-project-form").elements].filter((e) => e.name).map((e) => [e.name, e.type === "checkbox" ? e.checked : e.value])))`));
+    res.push([form.title === id && /^\d{4}-\d\d-\d\d$/.test(form.date) && form["inc-truth"] && form["inc-kmaps"], `the form starts with the module's name, today's date and everything included (${JSON.stringify(form)})`]);
+    await page.eval(`(() => { const F = document.querySelector(".fe-project-form").elements; F.author.value = "A_B & C"; document.querySelector(".fe-project-go").click(); return true; })()`);
+    await page.waitFor(`/Exported .*[.]zip with [0-9]+ files/.test(document.querySelector(".fe-status").textContent)`, 30000);
+    const contents = JSON.parse(await page.eval(`(async () => JSON.stringify(await ${unzip}))()`));
+    const want = ["report.tex", "figures/circuit.svg", "figures/circuit.png", "figures/timing.svg", "figures/timing.png", "figures/truth-table.svg", "figures/truth-table.png", "figures/kmap-S.svg", "figures/kmap-Cout.svg", "figures/slide.svg", `code/${id}.sv`, "data/truth-table.csv", "data/timing-diagram.json"];
+    res.push([contents.name === `${id}.zip` && want.every((f) => contents.files.includes(f)) && contents.zipEnd, `Download project: report, figures, code and data (${contents.files.join(", ")})`]);
+    res.push([contents.pngsOk && contents.svgsOk, "every PNG and SVG in the ZIP is one"]);
+    res.push([contents.report.includes(String.raw`\author{A\_B \& C}`) && contents.report.includes(String.raw`\begin{tabular}{ccc|cc}`) && contents.report.includes("Fig.") && contents.report.includes("{figures/circuit.png}"), "report.tex: the user's text escaped, a real truth table, IEEE captions, the figures"]);
+    res.push([contents.csv.startsWith("A,B,Cin,S,Cout\n0,0,0,0,0\n0,0,1,1,0"), "the truth table CSV comes from the circuit"]);
     res.push([page.errors.length === 0, `project ZIP: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
   return res;

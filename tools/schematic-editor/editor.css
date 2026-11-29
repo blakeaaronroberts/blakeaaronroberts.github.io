@@ -206,9 +206,12 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-export-options .fe-btn { border-color: var(--role-edge); }
 .fe-project-form { display: grid; gap: .5rem; }
 .fe-project-form > label { display: grid; gap: .15rem; font-size: .85rem; }
-.fe-project-form fieldset { display: grid; gap: .2rem; margin: .25rem 0; }
+.fe-project-dialog { max-height: 92vh; overflow: auto; }
+.fe-project-form fieldset { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem .75rem; margin: .25rem 0; }
+.fe-project-form fieldset legend { grid-column: 1 / -1; }
+.fe-project-form .fe-export-end { position: sticky; bottom: 0; background: var(--role-background); padding-top: .5rem; }
 .fe-project-item { font-size: .85rem; }
-.fe-project-item .fe-hint { display: block; margin-left: 1.4rem; }
+.fe-project-item .fe-hint { display: block; margin-left: 1.4rem; font-size: .75rem; }
 .fe-export-dialog h3 { margin: .75rem 0 .35rem; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--role-muted); }
 .fe-export-end { margin-top: 1rem; justify-content: flex-end; }
 
