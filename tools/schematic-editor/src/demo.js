@@ -90,7 +90,7 @@ function nodeValue(name, ev, names) {
  * Frames and a timing diagram that step the inputs through every combination (000, 001, ... 111 for three inputs).
  * Returns {frames: [{name, levels}], timing: WaveDrom-format source}. Outputs may be labelled wire nets.
  */
-export function truthTable(doc, pack, inputs, outputs, { title = doc.id } = {}) {
+export function truthTable(doc, pack, inputs, outputs, { title = null } = {}) {
   if (!inputs.length || !outputs.length) throw new Error("Choose at least one input and one output net.");
   if (inputs.length > 6) throw new Error("A timing diagram holds at most 64 cases; choose six or fewer inputs.");
   const names = nodeNames(doc, pack);
@@ -109,7 +109,7 @@ export function truthTable(doc, pack, inputs, outputs, { title = doc.id } = {}) 
   }
   return {
     frames,
-    timing: { signal: [...inputs.map((p) => ({ name: p, wave: waves[p] })), {}, ...outputs.map((p) => ({ name: p, wave: waves[p] }))], head: { text: title, tock: 1 }, config: { steps: n } },
+    timing: { signal: [...inputs.map((p) => ({ name: p, wave: waves[p] })), {}, ...outputs.map((p) => ({ name: p, wave: waves[p] }))], ...(title ? { head: { text: title } } : {}), config: { steps: n } },
   };
 }
 
@@ -213,7 +213,6 @@ export function truthTableRows(doc, pack, inputs, outputs, rows) {
     checks,
     timing: {
       signal: [...inputs.map((name) => ({ name, wave: waves[name] })), {}, ...outputs.map((name) => ({ name, wave: waves[name] }))],
-      head: { text: "Truth table check" },
       config: { steps: n },
     },
   };

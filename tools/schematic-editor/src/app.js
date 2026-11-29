@@ -2988,7 +2988,7 @@ export async function mount(root, options = {}) {
   async function loadExample() {
     try {
       load(await (await fetch(new URL("../examples/full-adder.json", import.meta.url))).text(), false);
-      const tt = truthTable(doc, pack, ["A", "B", "Cin"], ["S", "Cout"], { title: "Full adder" });
+      const tt = truthTable(doc, pack, ["A", "B", "Cin"], ["S", "Cout"]);
       doc = ensureFrameZero({ ...doc, groups: { ...(doc.groups ?? {}), frames: tt.frames } });
       if (!store.get(TIMING_SOURCE)) store.set(TIMING_SOURCE, JSON.stringify(tt.timing));
       timingTool?.source !== undefined && (timingTool.source = JSON.stringify(tt.timing));
