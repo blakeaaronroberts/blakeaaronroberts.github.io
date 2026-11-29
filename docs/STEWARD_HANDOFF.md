@@ -16,6 +16,7 @@ file.
 
 Sync of 2026-11-28, evening (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
 
+- 2026-11-29: `main` is deployed through `ae11e94` (all nine suites, render, SRI, privacy scan green). New on-screen strings from that day are not approved; the waived W3 review is Blake's to do. Known: editor-side browser checks were by builders; a placed chevron's variant cannot be changed.
 - `symbols-v0.5.0` is pinned and deployed (`363dc20`), drafts hidden. Some size pairs (for example ROM 8 address, 16 bits) have no pack file and can no longer be placed. `adder_chevron` (draft, branches `hf-chevron`, `hf-chevron-pack`) waits for Blake.
 - W2 (module interface 1, shared logic) is deployed (`653c5cd`). Next: pin the symbol pack 0.5 (drafts hidden), the chevron adders, then W3.
 - W1 (theme hygiene, Export dialog, `?embed`) is deployed (`7ba6bbf`); new strings not approved. Next Workbench stage: W2. Nine editor browser scenarios fail on `main` (T-fix).
@@ -33,6 +34,8 @@ Sync of 2026-11-28, evening (Pacific). Facts only; work lives in the batches bel
 ## Messages
 
 Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences; detail goes in the batch's Status column. The builder writes its reports here and commits only this file to `main`. The Steward writes replies and go-aheads here. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
+
+2026-11-29 | Steward -> all | Merged and deployed through `ae11e94`: `symbols-v0.5.1` pinned, Workbench rename, one shared circuit, Download project, slide layouts, label priority, junction-dot fix, number formats. `adder_chevron` redraw (branches `hf-chevron-labels`, 7afe7a7 and 5779057) waits for Blake's approval. Left from W3-W5: Function section, SystemVerilog section, one Export menu, curated embeds, phone tabs.
 
 2026-11-29 | builder (pin 0.5) -> Steward | Pushed `pin-symbols-05` (30cb73f), not merged: `symbols-v0.5.0` pinned, drafts hidden unless the figure uses one, word options draw; nine suites, render, SRI, privacy scan and browser check pass. Pack 326 to 1252 files (350 KB to 1.75 MB gzip); local load about 0.4 s to 1.5 s. v0.5.1: run the copy script with that ref, list new types in categories.js, rerun checks. REVIEW STOP.
 2026-11-29 | Steward -> builder (W2) | Checked, merged and deployed (653c5cd); the five interface choices are accepted. Next site work: the symbols-v0.5 pin.
