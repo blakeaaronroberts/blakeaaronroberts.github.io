@@ -1,9 +1,10 @@
 // HF4.1: the fixed-point and IEEE 754 views of the number systems page. Controls go in the shared toolbar, output in the page's
 // column. What is shown is worked out in real.js; text from the person typing goes in with textContent, never as HTML.
 
-import { fixedCompute, floatCompute, floatPieces, fixedSumPieces, flagNames, OPS, ENTRIES, FLOAT_NAMES, OVERFLOWS, CLASS_NAMES } from "./real.js";
+import { fixedCompute, floatCompute, floatPieces, fixedSumPieces, flagNames, OPS, ENTRIES, FLOAT_NAMES, REPRESENTATIONS, OVERFLOWS, CLASS_NAMES } from "./real.js";
 import { MODES, MODE_NAMES } from "../../../shared/src/logic/rounding.js";
 import { MAX_WIDTH } from "../../../shared/src/logic/fixedpoint.js";
+import { CUSTOM_LIMITS } from "../../../shared/src/logic/ieee754.js";
 import { el } from "../../../shared/src/logic/ui.js";
 
 /** One equation given as TeX pieces, each typeset on its own so that a long one wraps. */
@@ -54,8 +55,11 @@ const fixedFields = (f, d) => (f.signed
 
 const hexOfPattern = (pattern, width) => `0x${pattern.toString(16).toUpperCase().padStart(Math.ceil(width / 4), "0")}`;
 
+const signedZeroText = (d) => `${d.value}${d.negativeZero ? " (negative zero)" : ""}`;
+const rawText = (d) => (d.negativeZero ? "-0" : String(d.raw));
+
 function fixedOperand(format, o) {
-  const d = o.decoded, kids = [fieldsView(fixedFields(format, d)), facts([["Value", d.value], ["Raw integer", String(d.raw)]]),
+  const d = o.decoded, kids = [fieldsView(fixedFields(format, d)), facts([["Value", signedZeroText(d)], ["Raw integer", rawText(d)]]),
     sumLine(fixedSumPieces(d))];
   if (o.encoded) {
     if (o.encoded.inexact) kids.push(note(`${o.text} is rounded to ${o.encoded.value}; the difference (stored minus typed) is ${o.encoded.error}.`));
@@ -68,8 +72,10 @@ function drawFixed(out, input) {
   const r = fixedCompute(input);
   if (r.error) { out.append(errorLine(r.operand ? `${r.operand}: ${r.error}` : r.error)); return; }
   const f = r.format;
+  const zeroBits = (sign) => { const b = sign + "0".repeat(f.width - 1); return code(`${group4(b.slice(0, f.m))} . ${group4(b.slice(f.m), true) || "(none)"}`); };
   const rangeCard = () => card(`Range of ${f.name}`, facts([["Bits", `${f.m} integer, ${f.n} fraction, ${f.width} in all${f.signed ? " (the sign bit is one of the integer bits)" : ""}`],
-    ["Smallest value", r.range.min], ["Largest value", r.range.max], ["Step", r.range.resolution]]));
+    ["Smallest value", r.range.min], ["Largest value", r.range.max], ["Step", r.range.resolution],
+    ...(f.signmag ? [["Zero", zeroBits("0")], ["Negative zero", zeroBits("1")]] : [])]));
   if (r.empty) { out.append(note(`Type ${r.operand}, or choose a sample.`), rangeCard()); return; }
   if (r.overflow) {
     out.append(verdict(`${f.name}: ${r.overflow.name} does not fit`, ["Overflow"], [["Message", r.overflow.message]], "no"),
@@ -80,9 +86,9 @@ function drawFixed(out, input) {
   const warnings = [...(res.overflow ? [`Overflow (${input.overflow === "saturate" ? "saturated" : "wrapped around"})`] : []), ...(res.inexact ? ["Inexact"] : [])];
   const shown = converting ? r.operands[0].decoded : res;
   out.append(verdict(converting ? `${f.name}, ${bitsWord(f.width)}` : `${OPS[input.op]} in ${f.name}`, warnings, [
-    ["Value", shown.value], ...(res.overflow ? [["Result before overflow", res.exact ?? ""]] : []),
+    ["Value", signedZeroText(shown)], ...(res.overflow ? [["Result before overflow", res.exact ?? ""]] : []),
     ["Bits", code(`${group4(shown.bits.slice(0, f.m)) || "(none)"} . ${group4(shown.bits.slice(f.m), true) || "(none)"}`)],
-    ["Hexadecimal", code(hexOfPattern(BigInt(`0b${shown.bits}`), f.width))], ["Raw integer", String(shown.raw)],
+    ["Hexadecimal", code(hexOfPattern(BigInt(`0b${shown.bits}`), f.width))], ["Raw integer", rawText(shown)],
   ], res.overflow ? "no" : res.inexact ? "unsure" : "yes"));
   if (converting) out.append(card("Bit fields and working", ...fixedOperand(f, r.operands[0])));
   else {
@@ -122,7 +128,8 @@ function drawFloat(out, input) {
   const res = r.result, converting = input.op === "convert", flags = flagNames(res.flags);
   const warnings = [...flags.map(cap), ...specialWord(res)];
   const tone = res.flags?.overflow || res.flags?.invalid ? "no" : warnings.length ? "unsure" : "yes";
-  out.append(verdict(converting ? `${FLOAT_NAMES[input.fmt]}` : `${OPS[input.op]}, ${FLOAT_NAMES[input.fmt]}`, warnings, [
+  const name = input.fmt === "custom" ? `${FLOAT_NAMES.custom} (${bitsWord(r.format.width)})` : FLOAT_NAMES[input.fmt];
+  out.append(verdict(converting ? name : `${OPS[input.op]}, ${name}`, warnings, [
     ["Value", res.exact], ["Hexadecimal", code(res.hex)], ["Class", className(res)],
     ...(res.flags ? [["Flags", flags.length ? flags.join(", ") : "none"]] : []),
   ], tone));
@@ -140,6 +147,7 @@ const FIXED_SAMPLES = {
   "Q1.15: encode 0.1": { m: 1, n: 15, op: "convert", a: "0.1" },
   "Q4.4: 7.5 + 1 overflows": { m: 4, n: 4, op: "add", a: "7.5", b: "1" },
   "Q4.4: 1.5625 x 1.5625": { m: 4, n: 4, op: "mul", a: "1.5625", b: "1.5625" },
+  "Q4.4 sign-magnitude: encode -0": { m: 4, n: 4, signed: "sm", op: "convert", a: "-0" },
 };
 const FLOAT_SAMPLES = {
   "Single: encode 0.1": { fmt: "single", op: "convert", a: "0.1" },
@@ -147,6 +155,7 @@ const FLOAT_SAMPLES = {
   "Single: 0.1 + 0.2": { fmt: "single", op: "add", a: "0.1", b: "0.2" },
   "Half: 65504 + 16 overflows": { fmt: "half", op: "add", a: "65504", b: "16" },
   "Single: infinity - infinity": { fmt: "single", op: "sub", a: "inf", b: "inf" },
+  "Custom e = 4, f = 3: encode 0.1": { fmt: "custom", e: 4, f: 3, op: "convert", a: "0.1" },
 };
 
 const select = (label, names, value) => {
@@ -162,7 +171,7 @@ const textBox = (label, placeholder) => {
 };
 
 const HINTS = {
-  fixed: "Qm.n has m integer bits and n fraction bits, m + n bits in all. In a signed (two's complement) format the sign bit is one of the m integer bits, so Q1.15 is 16 bits. An unsigned format is written UQm.n. A value is a decimal such as -2.75 or a fraction such as 1/3; a bit pattern is hexadecimal, or binary with the prefix 0b.",
+  fixed: "Qm.n has m integer bits and n fraction bits, m + n bits in all. In a signed (two's complement or sign-magnitude) format the sign bit is one of the m integer bits, so Q1.15 is 16 bits. An unsigned format is written UQm.n. A value is a decimal such as -2.75 or a fraction such as 1/3; a bit pattern is hexadecimal, or binary with the prefix 0b.",
   ieee: "A value is a decimal such as 0.1, a fraction such as 1/3, or inf, -inf, nan or -0. A bit pattern is hexadecimal, or binary with the prefix 0b. With the entry set to Value, each operand is first rounded to the format.",
 };
 
@@ -177,8 +186,12 @@ export function realView(kind, shell, params = new URLSearchParams()) {
     ...(fixed ? {
       m: el("input", { type: "number", className: "tt-field ns-width", min: 0, max: MAX_WIDTH, step: 1, value: 4, ariaLabel: "Integer bits, m" }),
       n: el("input", { type: "number", className: "tt-field ns-width", min: 0, max: MAX_WIDTH, step: 1, value: 4, ariaLabel: "Fraction bits, n" }),
-      signed: select("Signedness", { 1: "Signed", 0: "Unsigned" }, "1"),
-    } : { fmt: select("Format", FLOAT_NAMES, "single") }),
+      signed: select("Representation", REPRESENTATIONS, "1"),
+    } : {
+      fmt: select("Format", FLOAT_NAMES, "single"),
+      e: el("input", { type: "number", className: "tt-field ns-width", min: CUSTOM_LIMITS.e[0], max: CUSTOM_LIMITS.e[1], step: 1, value: 4, ariaLabel: "Exponent bits" }),
+      f: el("input", { type: "number", className: "tt-field ns-width", min: CUSTOM_LIMITS.f[0], max: CUSTOM_LIMITS.f[1], step: 1, value: 3, ariaLabel: "Fraction bits" }),
+    }),
     op: select("Operation", OPS, "convert"),
     entry: select("Entered as", ENTRIES, "value"),
     a: textBox("A", fixed ? "-2.75" : "0.1"),
@@ -195,9 +208,10 @@ export function realView(kind, shell, params = new URLSearchParams()) {
 
   const L = shell.labelled;
   const bLabel = L("B", c.b), overflowLabel = fixed ? L("On overflow", c.overflow) : null;
+  const customLabels = fixed ? [] : [L("Exponent bits", c.e), L("Fraction bits", c.f)];
   const groups = [
     shell.group("Sample", sample),
-    shell.group("Format", ...(fixed ? [L("m", c.m), L("n", c.n), L("Signedness", c.signed)] : [L("Format", c.fmt)])),
+    shell.group("Format", ...(fixed ? [L("m", c.m), L("n", c.n), L("Representation", c.signed)] : [L("Format", c.fmt), ...customLabels])),
     shell.group("Operands", L("Operation", c.op), L("Entered as", c.entry), L("A", c.a), bLabel),
     shell.group("Rounding", L("Rounding", c.rounding), ...(fixed ? [overflowLabel] : [])),
   ];
@@ -206,12 +220,14 @@ export function realView(kind, shell, params = new URLSearchParams()) {
 
   const read = () => {
     const input = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.value]));
-    if (fixed) { for (const k of ["m", "n"]) input[k] = input[k] === "" ? NaN : Number(input[k]); input.signed = input.signed === "1"; }
+    for (const k of fixed ? ["m", "n"] : ["e", "f"]) input[k] = input[k] === "" ? NaN : Number(input[k]);
+    if (fixed) input.signed = input.signed === "sm" ? "signmag" : input.signed === "1";
     return input;
   };
   function draw() {
     const input = read();
     bLabel.hidden = input.op === "convert";
+    for (const label of customLabels) label.hidden = input.fmt !== "custom";
     if (overflowLabel) overflowLabel.hidden = input.op === "convert";
     results.replaceChildren();
     (fixed ? drawFixed : drawFloat)(results, input);
