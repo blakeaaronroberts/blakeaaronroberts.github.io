@@ -13,14 +13,14 @@
 //     headless Chrome, so it is not used.)
 
 import { parseTypeset } from "./labels.js";
-import { MATHJAX } from "../../shared/src/mathjax.js";
+import { MATHJAX, LOADER } from "../../shared/src/mathjax.js";
 
 // The URL and hash are written once, in tools/shared/src/mathjax.js.
 export const MATHJAX_URL = MATHJAX.svg.url;
 export const MATHJAX_SRI = MATHJAX.svg.sri;
 
 /** The MathJax configuration the editor needs. test/fixtures/capture-mathjax.html uses the same. */
-export const MATHJAX_CONFIG = { startup: { typeset: false }, svg: { fontCache: "none", linebreaks: { inline: false } } };
+export const MATHJAX_CONFIG = { loader: LOADER, startup: { typeset: false }, svg: { fontCache: "none", linebreaks: { inline: false } } };
 
 let loading = null;
 

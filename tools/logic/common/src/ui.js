@@ -1,7 +1,7 @@
 // Small page helpers shared by the logic tools, and the one MathJax loader every logic tool uses.
 // Text from the person typing always goes in with textContent, never as HTML.
 
-import { MATHJAX } from "../../../shared/src/mathjax.js";
+import { MATHJAX, LOADER } from "../../../shared/src/mathjax.js";
 
 export const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -28,7 +28,7 @@ export function download(name, text, type = "application/json") {
 // The site's pinned MathJax 4 bundle; its URL and hash are written once, in tools/shared/src/mathjax.js. Quarto only loads
 // MathJax on pages whose source contains maths, and these pages make their maths at run time, so the tool loads it itself
 // (unless the page already has it). Equations are written as \( ... \) in text the tool draws.
-const MATH_CONFIG = { startup: { typeset: false }, tex: { inlineMath: [["\\(", "\\)"]] } };
+export const MATH_CONFIG = { loader: LOADER, startup: { typeset: false }, tex: { inlineMath: [["\\(", "\\)"]] } };
 
 /** Shown when the bundle cannot be fetched; the equations then stay as TeX text. */
 export const MATH_NOTE = "Equations are shown as TeX text because the MathJax maths library could not be loaded. Check the connection and reload the page to try again.";
@@ -38,7 +38,7 @@ export function loadMathJax() {
   mathjax ??= new Promise((resolve, reject) => {
     const ready = () => window.MathJax.startup.promise.then(() => resolve(window.MathJax), reject);
     if (window.MathJax?.typesetPromise) { resolve(window.MathJax); return; }
-    if (!window.MathJax) window.MathJax = structuredClone(MATH_CONFIG);
+    window.MathJax = { ...structuredClone(MATH_CONFIG), ...window.MathJax };   // the site's pages have set part of it already (_includes/mathjax-config.html)
     const s = el("script", { src: MATHJAX.chtml.url, async: true, integrity: MATHJAX.chtml.sri, crossOrigin: "anonymous" });
     s.onload = ready;
     s.onerror = () => { mathjax = null; reject(new Error("could not load MathJax (offline?)")); };

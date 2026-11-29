@@ -1,7 +1,9 @@
 // HF3 and HF2: the tool list and the MathJax pin are each written once; the files that cannot import them must agree.
 // Run: quarto run tools/shared/test/run.js
 import { TOOLS, toolHref, toolById } from "../src/tools.js";
-import { MATHJAX } from "../src/mathjax.js";
+import { MATHJAX, LOADER } from "../src/mathjax.js";
+import { MATH_CONFIG } from "../../logic/common/src/ui.js";
+import { MATHJAX_CONFIG } from "../../schematic-editor/src/mathjax.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const repo = new URL("../../../", import.meta.url);
@@ -39,6 +41,24 @@ Deno.test("the pinned MathJax URL and hashes in _quarto.yml and scripts/third-pa
   assert(pins[MATHJAX.chtml.url] === MATHJAX.chtml.sri, "third-party.json hash of the HTML build");
   assert(pins[MATHJAX.svg.url] === MATHJAX.svg.sri, "third-party.json hash of the SVG build");
   assert(MATHJAX.chtml.url.includes(`@${MATHJAX.version}/`) && MATHJAX.svg.url.includes(`@${MATHJAX.version}/`), "both builds are the pinned version");
+});
+
+Deno.test("the MathJax speech worker is asked of the mathjax package, at the pinned version", () => {
+  // The font package has no sre/ folder: asked there, the worker is a 404 and typesetting never finishes.
+  assert(MATHJAX.sre === "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/sre", `worker folder ${MATHJAX.sre}`);
+  assert(MATHJAX.sre.endsWith(`/mathjax@${MATHJAX.version}/sre`), "the worker is the version of the bundles");
+  assert(LOADER.paths.sre === MATHJAX.sre, "LOADER");
+});
+
+Deno.test("every MathJax configuration sets the speech worker folder, and none turns speech or braille off", async () => {
+  for (const [name, c] of [["logic tools", MATH_CONFIG], ["Schematic Editor", MATHJAX_CONFIG]]) assert(c.loader?.paths?.sre === MATHJAX.sre, name);
+  for (const p of ["_includes/mathjax-config.html", "tools/schematic-editor/test/fixtures/capture-mathjax.html"]) {
+    assert((await read(p)).includes(`loader: { paths: { sre: "${MATHJAX.sre}" } }`), p);
+  }
+  assert((await read("_quarto.yml")).includes("- _includes/mathjax-config.html"), "_quarto.yml include-in-header");
+  for (const p of ["_includes/mathjax-config.html", "tools/logic/common/src/ui.js", "tools/schematic-editor/src/mathjax.js"]) {
+    assert(!/enable(Speech|Braille|Enrichment)\s*:\s*false/.test(await read(p)), `${p} turns accessibility off`);
+  }
 });
 
 Deno.test("no tool source writes the MathJax address or a hash of its own", async () => {

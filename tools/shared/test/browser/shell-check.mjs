@@ -5,6 +5,9 @@
 //
 // Needs `playwright` (Node). It is a developer check, not part of CI: CI's suites run under Quarto's Deno. MathJax is the pinned
 // bundle from jsDelivr; pass --offline-mathjax <node_modules folder holding @mathjax/mathjax-stix2-font and mathjax, both 4.1.3> to serve it from disk instead.
+// Each address is served only from its own package, so a file asked of the wrong package is a 404 here as it is on jsDelivr
+// (the speech worker is in mathjax, not in the font package). A page that stays "busy", a MathJax file that fails to load
+// and a speech-worker error are all failures.
 // Exits non-zero if any check fails. One screenshot per page, scheme and width goes to --out.
 
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
@@ -39,9 +42,17 @@ async function context(scheme, width, { blockMathJax = false } = {}) {
   await ctx.addInitScript((s) => { try { localStorage.setItem("quarto-color-scheme", s); localStorage.setItem("scheme", s); } catch { /* storage may be blocked */ } }, scheme);
   if (blockMathJax) await ctx.route("https://cdn.jsdelivr.net/**", (r) => r.abort("failed"));
   else if (mjDir) await ctx.route("https://cdn.jsdelivr.net/**", (r) => {
-    const m = r.request().url().match(/mathjax-stix2-font@4\.1\.3\/(.*)$/), f = m && (/^sre\//.test(m[1]) ? path.join(path.resolve(mjDir), "mathjax", m[1].split("?")[0]) : path.join(path.resolve(mjDir), "@mathjax/mathjax-stix2-font", m[1].split("?")[0]));
-    return f && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), headers: { "content-type": "text/javascript", "access-control-allow-origin": "*" } }) : r.abort("failed");
+    const m = new URL(r.request().url()).pathname.match(/^\/npm\/(@mathjax\/mathjax-stix2-font|mathjax)@4\.1\.3\/(.*)$/), f = m && path.join(path.resolve(mjDir), m[1], m[2]);
+    const headers = { "access-control-allow-origin": "*" };
+    return f && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), headers: { ...headers, "content-type": TYPES[path.extname(f)] ?? "application/octet-stream" } }) : r.fulfill({ status: 404, headers, body: "not found" });
   });
+  // Every MathJax request that fails, the speech worker's included (empty when the CDN is blocked on purpose).
+  ctx.mathjaxFailed = [];
+  if (!blockMathJax) {
+    ctx.on("response", (r) => { if (/mathjax/i.test(r.url()) && r.status() >= 400) ctx.mathjaxFailed.push(`${r.status()} ${r.url()}`); });
+    ctx.on("requestfailed", (r) => { if (/mathjax/i.test(r.url())) ctx.mathjaxFailed.push(`failed ${r.url()}`); });
+    ctx.on("console", (m) => { if (m.type() === "error" && /speech-worker|importScripts/.test(m.text())) ctx.mathjaxFailed.push(m.text().slice(0, 160)); });
+  }
   return ctx;
 }
 
@@ -91,9 +102,13 @@ for (const [id, url] of PAGES) {
   for (const scheme of ["light", "dark"]) for (const width of widths) {
     const label = `${id} ${scheme} ${width}px`;
     const ctx = await context(scheme, width), page = await ctx.newPage(); const errors = [];
-    page.on("pageerror", (e) => { if (!/speech-worker|importScripts/.test(e.message)) errors.push(e.message.slice(0, 120)); });
+    page.on("pageerror", (e) => errors.push(e.message.slice(0, 120)));
     await page.goto(base + url, { waitUntil: "load" });
-    if (LOGIC.has(id)) await page.waitForFunction(() => document.querySelector(".ts-main")?.dataset.math === "idle", null, { timeout: 20000 }).catch(() => {});
+    if (LOGIC.has(id)) {
+      await page.waitForFunction(() => document.querySelector(".ts-main")?.dataset.math === "idle", null, { timeout: 20000 }).catch(() => {});
+      const math = await page.evaluate(() => document.querySelector(".ts-main")?.dataset.math);
+      say(math === "idle", `${label}: typesetting finished (data-math="${math}")`);
+    }
     else { await page.waitForTimeout(2500); await page.keyboard.press("Escape"); await page.waitForTimeout(400); }
     await page.waitForTimeout(500);
     await page.screenshot({ path: path.join(out, `${id}-${scheme}-${width}.png`) });
@@ -101,6 +116,7 @@ for (const [id, url] of PAGES) {
     say(g.header != null && g.top != null && g.top >= g.header - 1, `${label}: the toolbar sits under the site navbar`);
     say(g.hscroll <= 1, `${label}: the page has no sideways scroll`);
     say(errors.length === 0, `${label}: no page errors${errors.length ? ": " + errors[0] : ""}`);
+    say(ctx.mathjaxFailed.length === 0, `${label}: every MathJax file loaded${ctx.mathjaxFailed.length ? " (" + ctx.mathjaxFailed[0] + ")" : ""}`);
     if (LOGIC.has(id)) {
       if (width >= 1280) say(g.height <= 52, `${label}: the toolbar is one row (${Math.round(g.height)}px)`);
       say((await page.evaluate(SCROLLERS)).length === 0, `${label}: no output scrolls inside a box`);
