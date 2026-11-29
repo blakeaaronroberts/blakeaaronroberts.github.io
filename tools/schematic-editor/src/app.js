@@ -2039,8 +2039,7 @@ export async function mount(root, options = {}) {
       const s = inputs.length && outputs.length ? sweep(doc, pack, { inputs, outputs }) : {};
       if (!s.rows) return;
       const columns = [...inputs, ...outputs];
-      tableInput.value = [columns.map(csvCell).join(","), ...s.rows.map((r) => columns.map((c) => r.inputs[c] ?? r.outputs[c]).map(csvCell).join(","))].join("
-");
+      tableInput.value = [columns.map(csvCell).join(","), ...s.rows.map((r) => columns.map((c) => r.inputs[c] ?? r.outputs[c]).map(csvCell).join(","))].join("\n");
       refreshLatex(); renderTableGrid();
     };
     const refreshPorts = () => {
@@ -2951,7 +2950,51 @@ export async function mount(root, options = {}) {
   setView(new URLSearchParams(location.search).get("view") ?? opt.view ?? "figure");
 
   root.dataset.parts = Object.entries(PARTS).filter(([, v]) => v).map(([k]) => k).join(" ") || "schematic";
+
+  /**
+   * W3: every view of the design as SVG text, at one frame. The frame index gives one input vector (vectorOfFrame), which
+   * marks the truth-table row, the K-map cell and the timing step together, and the schematic is drawn at that frame's
+   * levels. Returns { frame, vector, row, circuit, timing, truthTable, kmaps: [{ output, svg }], cannot: [{ view, code,
+   * message }] }; a view the design cannot have (memory, too many inputs) is null and listed in `cannot`.
+   */
+  async function artifacts({ frame = selectedFrame, outputs = null } = {}) {
+    const d = designDoc(), pk = packFor(opt.exportDark), roles = pk.theme.roles;
+    const { inputs, outputs: all } = portsOf(d), chosen = outputs ?? all;
+    const at = frame >= 0 ? framesOf(d)[frame] : null;
+    const v = at ? vectorOfFrame(d, pack, frame, inputs) : null;
+    const row = v?.row ?? null;
+    const result = { frame, vector: v?.vector ?? null, row, circuit: null, timing: null, truthTable: null, kmaps: [], cannot: [] };
+    result.circuit = await svgNow(false, at ? applyFrame(d, at) : d, false);
+    if (PARTS.timing) {
+      if (!timingTool) await mountTiming();
+      const before = timingTool.frame ?? -1;
+      timingTool.setFrame(frame > 0 ? frame - 1 : -1);
+      try { result.timing = (await timingTool.exportAssets()).svg; } finally { timingTool.setFrame(before); }
+    }
+    const s = sweep(d, pack, { inputs, outputs: chosen });
+    if (!s.rows) {
+      result.cannot.push({ view: "truth-table", code: s.code, message: s.error }, { view: "kmap", code: s.code, message: s.error });
+      return result;
+    }
+    const nameTex = (id) => signalTex(d.ports.find((p) => p.id === id)?.label || id);
+    const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
+    await typesetAll(texNeededFor({ names: [...inputs, ...chosen].map(nameTex), codes: codes ? [...codes.rowCodes, ...codes.colCodes] : [] }), typeset);
+    const glyph = (tex) => { const g = typeset.get(tex); return g?.ok ? { markup: statusNodesMarkup(g.nodes), width: g.width, height: g.height, depth: g.depth, left: g.left } : null; };
+    result.truthTable = truthTableSvg({
+      inputs: inputs.map((id) => ({ tex: nameTex(id) })), outputs: chosen.map((id) => ({ tex: nameTex(id) })),
+      rows: s.rows.map((r) => [...inputs.map((id) => r.inputs[id]), ...chosen.map((id) => r.outputs[id])]), highlight: row, glyph, roles,
+    });
+    if (!codes) result.cannot.push({ view: "kmap", code: "too-many-inputs", message: `A K-map shows 2 to 4 inputs; this design has ${inputs.length}.` });
+    else for (const id of chosen) {
+      const table = s.rows.map((r) => (r.outputs[id] === "0" || r.outputs[id] === "1" ? r.outputs[id] : "-")).join("");
+      result.kmaps.push({ output: id, svg: kmapSvg({ map: kmapLayout(inputs, table), varTex: nameTex, nameTex: nameTex(id), highlight: row, glyph, roles }) });
+    }
+    return result;
+  }
+
   return {
+    /** W3: every view of the design as SVG at one frame (see artifacts above). */
+    artifacts,
     get doc() { return doc; },
     /** Run a toolbar command by name (the interface's command()). */
     command: (name, args) => { if (!commands[name]) throw new Error(`the Schematic Editor has no command "${name}"`); return commands[name](args); },
