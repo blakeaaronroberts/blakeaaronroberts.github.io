@@ -32,7 +32,7 @@ export const meta = {
   interface: 1,
   reads: ["wavedrom"],
   writes: ["wavedrom"],
-  options: ["embedded", "storage", "docked", "onSend", "onStatus", "onChange", "onFrameChange", "betaFeatures", "controlsRoot", "storageKey", "sendKey", "editorKey", "mergeConnectedNodes", "allowTexSignalNames", "typesetSignalNames", "texSignalName"],
+  options: ["embedded", "storage", "docked", "onSend", "onStatus", "onChange", "onFrameChange", "betaFeatures", "controlsRoot", "storageKey", "sendKey", "editorKey", "mergeConnectedNodes", "allowTexSignalNames", "typesetSignalNames", "texSignalName", "signalLabel", "onSignalLabel"],
   cannotShow: [],
 };
 

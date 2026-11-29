@@ -14,7 +14,7 @@ import * as slide from "./slide.js";
 import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
-import { fileSafe, reportTex, truthTableTex } from "./report.js";
+import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
 export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open"] };
@@ -25,7 +25,7 @@ export const parts = {
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },
-  report: { fileSafe, reportTex, truthTableTex },
+  report: { fileSafe, reportTex, texEscape, truthTableTex },
 };
 
 const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["slide", "Slide"]];
