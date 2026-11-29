@@ -5,7 +5,7 @@
 export const CATEGORIES = [
   { id: "logic", title: "Logic gates", types: ["and_gate", "or_gate", "not_gate", "nand_gate", "nor_gate", "xor_gate", "schmitt_inverter", "open_drain_buffer", "bus_transceiver"], open: true },
   { id: "sequential", title: "Sequential", types: ["d_flipflop", "d_flipflop_sr", "d_latch", "jk_flipflop", "t_flipflop", "sr_latch", "register", "shift_register", "counter", "register_file", "sram", "rom"] },
-  { id: "arithmetic", title: "Arithmetic and selection", types: ["half_adder", "full_adder", "adder", "alu", "comparator", "mux", "demux", "decoder", "encoder", "mux2", "decoder2to4"] },
+  { id: "arithmetic", title: "Arithmetic and selection", types: ["half_adder", "full_adder", "adder", "adder_chevron", "cla_adder", "prefix_adder", "alu", "comparator", "mux", "demux", "decoder", "encoder", "mux2", "decoder2to4"] },
   { id: "converters", title: "Data converters", types: ["adc", "dac"] },
   { id: "passive", title: "Passive and semiconductor", types: ["resistor", "variable_resistor", "potentiometer", "capacitor", "electrolytic_capacitor", "variable_capacitor", "inductor", "coupled_inductors", "transformer", "transformer_center_tap", "diode", "zener_diode", "schottky_diode", "varactor", "photodiode", "npn_bjt", "pnp_bjt", "nmos", "njfet", "pjfet", "opamp", "opamp_supplies", "switch", "spdt_switch", "push_button", "relay", "fuse"] },
   { id: "sources", title: "Sources, ground and meters", types: ["voltage_source", "current_source", "dep_voltage_source", "dep_current_source", "ac_source", "battery", "ground", "vdd", "ammeter", "voltmeter", "test_point", "dc_motor"] },
