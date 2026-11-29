@@ -16,7 +16,7 @@ import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
-export const meta = { ...schematic.meta, id: "figure-editor", name: "Figure Editor", options: ["pack", "open"] };
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open"] };
 
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {
@@ -35,7 +35,7 @@ export function shell(tg) {
   const resize = (a, b, A, B) => `<div class="fe-stack-resizer" data-stack-resize="${a}-${b}" role="separator" aria-label="Resize ${A} and ${B} panes" aria-orientation="horizontal" tabindex="0"></div>`;
   return `
   <div class="fe">
-    <div class="fe-toolbar" role="toolbar" aria-label="Figure Editor">
+    <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
       ${tg.name}${group("Tool", tg.tool)}${group("Edit", tg.edit)}${group("History", tg.history)}${group("Clipboard", tg.clipboard)}${group("View", tg.view)}${group("Part grid: snap step for parts", tg.grid)}
       ${group("File", tg.file + tg.projectzip)}
       <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frametosignal}${tg.frameexport}${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}

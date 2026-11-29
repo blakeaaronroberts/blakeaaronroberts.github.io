@@ -79,7 +79,7 @@ Deno.test("an embed hides the navbar, the footer and everything marked as leadin
   for (const app of ["analyze", "kmap", "solver", "truth-table"]) {
     const src = await read(`tools/logic/${app}/src/app.js`);
     assert(src.includes("leaving("), `${app} marks its cross-tool controls`);
-    for (const line of src.split("\n").filter((l) => /button\("(Open in Figure Editor)"/.test(l))) assert(line.includes("leaving(button("), `${app}: ${line.trim()}`);
+    for (const line of src.split("\n").filter((l) => /button\("(Open in Workbench)"/.test(l))) assert(line.includes("leaving(button("), `${app}: ${line.trim()}`);
     for (const line of src.split("\n").filter((l) => /href: (solverHref|kmapHref)\(/.test(l))) assert(line.includes('className: "an-link"'), `${app}: a cross-tool link without the an-link class`);
   }
 });

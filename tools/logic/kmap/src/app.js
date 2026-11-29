@@ -141,11 +141,11 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
         try { const fn = toFunctions(state, schema)[out]; download(`${fileName(name)}.function.json`, JSON.stringify(fn, null, 2) + "\n"); }
         catch (e) { say(`Could not make the function file: ${e.message}`, true); }
       }, "A function/0.1 file for the other logic tools"),
-      leaving(button("Open in Figure Editor", () => {
+      leaving(button("Open in Workbench", () => {
         const c = circuitFor(m.expression, { id: `${name}_kmap`, output: name, variables: m.variables, title: name });
         if (c.error) { say(`Could not build the circuit: ${c.error}`, true); return; }
         const msg = sendToFigureEditor(c.text);
-        say(msg ?? "Opened the Figure Editor in a new tab. Keep this tab open until the circuit has loaded.", !!msg);
+        say(msg ?? "Opened the Workbench in a new tab. Keep this tab open until the circuit has loaded.", !!msg);
       }, "Opens a circuit for the form shown, in a new tab")),
       el("a", { className: "an-link", href: solverHref(m.expression, { goal: kind }), target: "_blank", rel: "noopener", textContent: "Open in Boolean solver" }),
     );

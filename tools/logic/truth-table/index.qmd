@@ -1,5 +1,5 @@
 ---
-title: "Truth table generator (draft)"
+title: "Truth table generator"
 page-layout: full
 css:
   - ../../shared/shell.css
@@ -8,7 +8,7 @@ css:
 ---
 
 ```{=html}
-<div id="truth-table"><p class="ts-intro">Type Boolean expressions, or enter the rows by hand, and get the truth table, with each output's minterms, maxterms and canonical and minimal sum of products and product of sums. Draft: it changes until Blake approves it.</p></div>
+<div id="truth-table"><p class="ts-intro">Type Boolean expressions, or enter the rows by hand, and get the truth table, with each output's minterms, maxterms and canonical and minimal sum of products and product of sums.</p></div>
 <noscript><p>The truth table generator needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/index.js";

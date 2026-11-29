@@ -1,6 +1,6 @@
-// The timing tool, one module for both places: the standalone Timing Diagram page and the pane docked in the Figure Editor
+// The timing tool, one module for both places: the standalone Timing Diagram page and the pane docked in the Workbench
 // (F18). Three swappable views: Edit, a step editor that exposes every WaveDrom feature without typing source; Diagram,
-// our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Figure Editor live.
+// our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Workbench live.
 import { parseSource, tidy } from "./wave.js";
 import { drawTiming, naturalSize, lanesOf, stepsOf } from "./draw.js";
 import { stepLevels } from "./steplevels.js";
@@ -16,7 +16,7 @@ const store = {
 };
 const KEY = "timing-diagram/source";
 const SEND_KEY = "timing-diagram/send";
-const EDITOR_KEY = "figure-editor/autosave";   // read only; the Figure Editor writes it
+const EDITOR_KEY = "figure-editor/autosave";   // read only; the Workbench writes it
 const CLOCK = /^(clk|clock|ck|phi\d?)$/i;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -24,7 +24,7 @@ export function mount(root, {
   docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = false,
   controlsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
 } = {}) {
-  root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Figure Editor's shell (editor.css); docked: a pane inside the editor
+  root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Workbench's shell (editor.css); docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
   const header = document.querySelector("#quarto-header");
   const fit = () => root.style.setProperty("--fe-top", `${header ? Math.round(header.getBoundingClientRect().bottom) : 0}px`);
@@ -63,7 +63,7 @@ export function mount(root, {
   const open = new Set();               // signals whose period, phase and group settings are shown
   const commit = (next, msg) => { value = next; store.set(storageKey, tidy(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
 
-  /** Is the site showing its dark look? Read from its own role, as the Figure Editor does. */
+  /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {
     const ctx = document.createElement("canvas").getContext("2d");
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--role-background").trim() || "white";
@@ -390,8 +390,8 @@ export function mount(root, {
     }
     if (act === "fit") fitToView();
     if (act === "export") exportSvg();
-    if (act === "new") {   // the page's New also clears the figure the Figure Editor keeps in this browser
-      if (!window.confirm("Start over? This clears the diagram and the figure in the Figure Editor.")) return;
+    if (act === "new") {   // the page's New also clears the figure the Workbench keeps in this browser
+      if (!window.confirm("Start over? This clears the diagram and the figure in the Workbench.")) return;
       clear();
       try { localStorage.removeItem(editorKey); } catch { /* storage unavailable */ }
       nodes = []; renderChips(); say("New: the diagram and the figure are cleared.");
@@ -427,7 +427,7 @@ export function mount(root, {
     render();
   });
 
-  // ---- the circuit's nodes: one button each, live from the Figure Editor ----
+  // ---- the circuit's nodes: one button each, live from the Workbench ----
   const chips = $(".td-chips"), flag = $(".td-flag");
   let chipNames = null, chipTypesetRun = 0;
   function renderChips() {
@@ -439,7 +439,7 @@ export function mount(root, {
       chips.innerHTML = nodes.length ? nodes.map((nd) => {
         const label = betaFeatures && texSignalName ? `\\(${esc(texSignalName(nd.name))}\\)` : esc(nd.name);
         return `<button type="button" class="td-chip" data-node="${esc(nd.name)}">${label}</button>`;
-      }).join("") : `<span class="fe-hint">No circuit yet: draw one in the Figure Editor, or open a circuit file.</span>`;
+      }).join("") : `<span class="fe-hint">No circuit yet: draw one in the Workbench, or open a circuit file.</span>`;
       if (nodes.length && betaFeatures && texSignalName && typesetSignalNames) {
         const run = ++chipTypesetRun;
         typesetSignalNames(nodes.map((nd) => nd.name)).then(() => {
@@ -552,7 +552,7 @@ export function mount(root, {
     say(`Exported ${frameNames.length} diagrams, each with its step marked (timing-diagram-01 to ${String(frameNames.length).padStart(2, "0")}).`);
   });
 
-  /** Start over: no signals, no frames, nothing sent to the slide. The Figure Editor's New calls this too. */
+  /** Start over: no signals, no frames, nothing sent to the slide. The Workbench's New calls this too. */
   function clear() {
     value = empty(); custom = false; frame = -1; open.clear();
     store.set(storageKey, tidy(value));
@@ -560,7 +560,7 @@ export function mount(root, {
     setFrames([]);
     say("New: the diagram is empty.");
   }
-  // ---- to the Figure Editor's slide ----
+  // ---- to the Workbench's slide ----
   /** Per-step levels of each named signal, for the editor's frames: 0 1 X Z, or null where there is no level (data boxes). */
   const signalLevels = () => lanesOf(toWaveDrom(value)).filter((l) => l.name).map((l) => {
     const original = value.signal.find((signal) => signal?.name === l.name);
@@ -588,7 +588,7 @@ export function mount(root, {
     if (!e.target.closest("[data-do=fit-slide]")) return;
     let region = null;
     try { region = (editorDataOf(JSON.parse(store.get(editorKey) ?? "{}")).slide?.regions ?? []).find((r) => r?.kind === "timing"); } catch { region = null; }
-    if (!region) return say("The slide has no timing region: pick a layout with one in the Figure Editor's Slide pane.", true);
+    if (!region) return say("The slide has no timing region: pick a layout with one in the Workbench's Slide pane.", true);
     const px = (m) => Math.round(((m * 0.5) / 2.54) * 96 * 100) / 100;
     wIn.value = px(region.w); hIn.value = px(region.h);
     custom = true; render();

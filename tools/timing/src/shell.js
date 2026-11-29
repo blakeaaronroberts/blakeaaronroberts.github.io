@@ -1,6 +1,6 @@
 // The timing tool's two layouts. Both carry the same hooks (classes, data-do, data-size), so app.js drives either one.
-// pageShell: the standalone Timing Diagram page (the Figure Editor's shell, editor.css). dockShell: the pane docked in the
-// Figure Editor. In both, the middle is two swappable views: Edit (the step editor) and Diagram (the drawing).
+// pageShell: the standalone Timing Diagram page (the Workbench's shell, editor.css). dockShell: the pane docked in the
+// Workbench. In both, the middle is two swappable views: Edit (the step editor) and Diagram (the drawing).
 
 const textSizeFields = () => `
               <label class="form-label">Text size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize"></label>
@@ -159,7 +159,7 @@ export const pageShell = (B) => `
       <details class="fe-pane" open>
         <summary class="label-mono">Slide</summary>
         <div class="td-pad">
-          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Figure Editor's slide">Fit to slide</button><button type="button" class="${B}" data-do="send" data-leaves title="Send this diagram to the Figure Editor's slide">Send to Figure Editor</button></div>
+          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button><button type="button" class="${B}" data-do="send" data-leaves title="Send this diagram to the Workbench's slide">Send to Workbench</button></div>
           <p class="fe-hint" data-leaves>Send also fills the editor's frames from the steps.</p>
         </div>
       </details>

@@ -1,6 +1,6 @@
 // Browser checks for the beta editor, in headless Chrome against the rendered _site folder.
 //
-//   quarto render tools/figure-editor/index.qmd
+//   quarto render tools/workbench/index.qmd
 //   quarto run tools/figure-editor/test/browser/check.js [dark] [wires] [saves] [--out <dir>] [--site <dir>] [--port <n>]
 //
 // Exits non-zero if any check fails. Screenshots go to --out (default: the system temp folder).
@@ -21,7 +21,7 @@ for (const name of wanted) {
   if (!run) { console.log(`unknown scenario ${name}`); failed++; continue; }
   console.log(`== ${name}`);
   try {
-    const results = await run({ launch, url: `http://127.0.0.1:${port}/tools/figure-editor/`, out, site });
+    const results = await run({ launch, url: `http://127.0.0.1:${port}/tools/workbench/`, out, site });
     for (const [ok, msg] of results) { console.log(`${ok ? "PASS" : "FAIL"}  ${msg}`); if (!ok) failed++; }
   } catch (e) { console.log(`FAIL  ${name} crashed: ${e.stack ?? e.message}`); failed++; }
 }
