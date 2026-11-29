@@ -20,5 +20,7 @@ css:
   });
   window.figureEditorTool = tool;   // the shared interface (load, save, on, command, ...)
   window.figureEditor = tool.app;   // the editor's own API, for the page and its browser checks
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("figure-editor");
 </script>
 ```

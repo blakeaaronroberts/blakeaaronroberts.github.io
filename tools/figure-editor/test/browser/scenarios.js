@@ -1941,9 +1941,10 @@ scenarios.exports = async (ctx) => {
     await page.waitFor(`document.querySelector(".fe-export-dialog").open`, 10000);
     const dialog = await page.eval(`({
       title: document.querySelector("#fe-export-title").textContent,
-      formats: Array.from(document.querySelectorAll("[data-export-format]")).map((button) => button.dataset.exportFormat),
+      formats: Array.from(document.querySelectorAll("[data-export-format]")).filter((button) => button.offsetParent).map((button) => button.dataset.exportFormat),
+      groups: Array.from(document.querySelectorAll(".fe-export-dialog h3")).filter((h) => h.offsetParent).map((h) => h.textContent),
     })`);
-    res.push([dialog.title === "Export current view" && dialog.formats.join(",") === "svg,png", `current-view export asks the user to choose SVG or PNG (${JSON.stringify(dialog)})`]);
+    res.push([dialog.title === "Export" && dialog.formats.join(",") === "svg,png,sv,tb" && dialog.groups.join(",") === "Picture of this view,Circuit", `Export asks for a picture or a circuit file, in two named groups (${JSON.stringify(dialog)})`]);
     await page.eval(`document.querySelector('[data-export-format="png"]').click()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported")`, 15000);
     const slide = await page.eval(`window.__downloads[0]`);

@@ -17,5 +17,7 @@ css:
   });
   window.schematicEditorTool = tool;
   window.figureEditor = tool.app;
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("schematic-editor");
 </script>
 ```

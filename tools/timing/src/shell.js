@@ -1,4 +1,3 @@
-import { navHtml } from "../../shared/src/shell.js";   // the Tools menu, shared by every tool page
 // The timing tool's two layouts. Both carry the same hooks (classes, data-do, data-size), so app.js drives either one.
 // pageShell: the standalone Timing Diagram page (the Figure Editor's shell, editor.css). dockShell: the pane docked in the
 // Figure Editor. In both, the middle is two swappable views: Edit (the step editor) and Diagram (the drawing).
@@ -153,7 +152,6 @@ export const pageShell = (B) => `
         <button type="button" class="${B}" data-do="export-png" title="PNG at 300 dpi">Export PNG</button>
         <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>
       </div>
-      ${navHtml("timing-diagram")}
     </div>
     <div class="fe-palette">${sizePane(B)}${framesPane(B)}</div>
     <main class="td-center">${views(B)}</main>
@@ -161,8 +159,8 @@ export const pageShell = (B) => `
       <details class="fe-pane" open>
         <summary class="label-mono">Slide</summary>
         <div class="td-pad">
-          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Figure Editor's slide">Fit to slide</button><button type="button" class="${B}" data-do="send" title="Send this diagram to the Figure Editor's slide">Send to Figure Editor</button></div>
-          <p class="fe-hint">Send also fills the editor's frames from the steps.</p>
+          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Figure Editor's slide">Fit to slide</button><button type="button" class="${B}" data-do="send" data-leaves title="Send this diagram to the Figure Editor's slide">Send to Figure Editor</button></div>
+          <p class="fe-hint" data-leaves>Send also fills the editor's frames from the steps.</p>
         </div>
       </details>
       <details class="fe-pane" open><summary class="label-mono">About</summary><div class="td-pad">${credit}</div></details>

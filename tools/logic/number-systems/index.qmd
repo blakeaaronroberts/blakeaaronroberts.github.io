@@ -14,5 +14,7 @@ css:
 <script type="module">
   import { mount } from "./src/app.js";
   window.numberSystems = mount(document.getElementById("number-systems"));
+  const { startEmbed } = await import("../../shared/src/embed.js");
+  startEmbed("number-systems");
 </script>
 ```

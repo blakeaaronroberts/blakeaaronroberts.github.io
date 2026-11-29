@@ -13,5 +13,7 @@ css:
 <script type="module">
   import { mount } from "./src/app.js";
   window.solver = mount(document.getElementById("solver"));
+  const { startEmbed } = await import("../../shared/src/embed.js");
+  startEmbed("solver");
 </script>
 ```

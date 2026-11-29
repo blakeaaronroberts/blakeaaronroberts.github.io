@@ -14,14 +14,14 @@
 .ns-steps { margin: 0.3rem 0; padding-left: 1.4rem; }
 .ns-sum { margin: 0.5rem 0; text-align: center; }
 .an-card h4 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
-.tt-label select { font: inherit; padding: 0.2rem 0.5rem; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-rule); border-radius: 4px; }
+.tt-label select { font: inherit; box-sizing: border-box; height: 28px; padding: 0 .5rem; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }
 .tt-label select:focus { outline: 2px solid var(--role-accent); outline-offset: 1px; }
 /* HF4.1: fixed point and IEEE 754. Long bit patterns and exact decimals wrap, so nothing widens the page. */
 .ns-operand { width: 11rem; }
 .ns-weight-groups { flex-wrap: wrap; gap: 0.4rem; }
 .ns-weight-groups .ns-weights { margin: 0; }
 .ns-fields { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.5rem 0; }
-.ns-field { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 0; max-width: 100%; padding: 0.3rem 0.6rem; border: 1px solid var(--role-rule); border-radius: 4px; background: var(--role-surface); }
+.ns-field { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 0; max-width: 100%; padding: 0.3rem 0.6rem; border: 1px solid var(--role-rule); border-radius: 0; background: var(--role-surface); }
 .ns-field-name { color: var(--role-muted); font-size: 0.8rem; }
 .ns-field code { max-width: 100%; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 /* A toolbar group with several controls wraps in a narrow window. */
@@ -36,4 +36,4 @@
 .ns-result { grid-template-columns: max-content minmax(0, 1fr); }
 .ns-detail { display: block; margin: 0.1rem 0 0.3rem; white-space: pre-wrap; }
 .ns-flags { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin: 0.3rem 0; }
-.ns-flag { padding: 0 0.5rem; border: 2px solid var(--role-ink); border-radius: 3px; font-size: 0.85rem; }
+.ns-flag { padding: 0 0.5rem; border: 2px solid var(--role-ink); border-radius: 0; font-size: 0.85rem; }

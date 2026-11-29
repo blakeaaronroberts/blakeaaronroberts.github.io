@@ -45,6 +45,7 @@ website:
         menu:
           - text: Figure Editor
             href: tools/figure-editor/index.qmd
+          - text: Module pages          # a menu heading (no href); the module pages follow
           - text: Schematic Editor
             href: tools/schematic-editor/index.qmd
           - text: Timing Diagram

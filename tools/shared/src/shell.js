@@ -1,37 +1,11 @@
 // The shared tool shell (browser only). Every tool page is the site navbar, then one toolbar in the Figure Editor's look,
 // then the tool. The editors build their own toolbars (they fill the window); the logic tools use mountShell below, and the
 // Logic Workbench will mount each tool into the same shell. The look is shared/shell.css; the list of tools is tools.js.
+// Moving between tools is the site navbar's job: its Tools menu is the only one.
 //
-//   navHtml(current, extra)   the Tools menu, as markup for a toolbar built from a template string (the Timing Diagram)
 //   mountShell(root, opts)    the logic tools' page: { main, group, seg, tab, toolButton, ... }
 
-import { TOOLS, toolHref, toolById } from "./tools.js";
-
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** The Tools menu: one button that opens a list of every tool, the current one marked. `extra` goes after it in the group. */
-export function navHtml(current, extra = "") {
-  const kinds = [...new Set(TOOLS.map((t) => t.group))];
-  const list = kinds.map((k) => `<p class="ts-menu-head" aria-hidden="true">${esc(k)}</p>${TOOLS.filter((t) => t.group === k).map((t) =>
-    `<a href="${esc(toolHref(t))}"${t.id === current ? ' aria-current="page"' : ""}>${esc(t.name)}</a>`).join("")}`).join("");
-  return `<div class="fe-group fe-group-end" role="navigation" aria-label="Tools">` +
-    `<button type="button" class="btn btn-sm fe-btn ts-menubtn" popovertarget="ts-tools-menu" aria-haspopup="true">Tools</button>` +
-    `<div id="ts-tools-menu" class="ts-menu" popover>${list}</div>${extra}</div>`;
-}
-
-// The menu opens under its button. A popover sits in the top layer, so the toolbar's own scrolling cannot clip it.
-if (typeof document !== "undefined") {
-  document.addEventListener("beforetoggle", (e) => {
-    const menu = e.target;
-    if (e.newState !== "open" || !menu.classList?.contains("ts-menu")) return;
-    const button = document.querySelector(`[popovertarget="${menu.id}"]`);
-    if (!button) return;
-    const r = button.getBoundingClientRect();
-    menu.style.top = `${Math.round(r.bottom + 2)}px`;
-    menu.style.right = `${Math.max(0, Math.round(innerWidth - r.right))}px`;
-    menu.style.left = "auto";
-  }, true);
-}
+import { toolById } from "./tools.js";
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -46,7 +20,7 @@ export const toolButton = (label, onclick, title = "") =>
 /**
  * The logic tools' page. Replaces what is inside `root` with the toolbar and an empty main column; the page's own intro
  * (a `.ts-intro` paragraph placed inside `root` in the .qmd) moves into the column.
- *   current  the tool's id in tools.js: the Tools menu marks it, and its name is the title in the toolbar and the page's heading
+ *   current  the tool's id in tools.js: its name is the title in the toolbar and the page's heading
  *            (the title block above is hidden)
  * Returns { shell, toolbar, main, group(label, ...nodes), seg(label, ...buttons), tabs(label, [[name, onselect]...]) }.
  */
@@ -56,8 +30,6 @@ export function mountShell(root, { current, title = toolById(current)?.name ?? "
   toolbar.setAttribute("role", "toolbar");
   toolbar.setAttribute("aria-label", title);
   toolbar.append(make("div", { className: "fe-name" }, make("span", { className: "fe-name-title", textContent: title })));
-  toolbar.insertAdjacentHTML("beforeend", navHtml(current));
-  const end = toolbar.lastElementChild;
   const main = make("div", { className: "ts-main" });
   if (intro) main.append(intro);
   const shell = make("div", { className: "ts" }, make("h1", { className: "ts-sr", textContent: title }), toolbar, main);
@@ -67,7 +39,7 @@ export function mountShell(root, { current, title = toolById(current)?.name ?? "
   const group = (label, ...nodes) => {
     const g = make("div", { className: "fe-group" }, ...nodes);
     g.setAttribute("role", "group"); g.setAttribute("aria-label", label);
-    toolbar.insertBefore(g, end);
+    toolbar.append(g);
     return g;
   };
   /** A visible label for a control (small capitals, as the editors' "Grid"), wrapping it so a click reaches the control. */

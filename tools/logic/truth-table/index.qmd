@@ -13,5 +13,7 @@ css:
 <script type="module">
   import { mount } from "./src/app.js";
   window.truthTable = mount(document.getElementById("truth-table"));
+  const { startEmbed } = await import("../../shared/src/embed.js");
+  startEmbed("truth-table");
 </script>
 ```

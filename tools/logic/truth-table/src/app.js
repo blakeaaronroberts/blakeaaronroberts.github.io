@@ -7,6 +7,7 @@ import { functionFile, bestText } from "../../analyze/src/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../common/src/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../common/src/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { leaving } from "../../../shared/src/embed.js";
 import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
 
 const SAMPLES = {
@@ -158,7 +159,7 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     // L1.4: send each output on. The solver takes its expression, the Figure Editor a circuit built from it.
     let fns = [];
     try { fns = toFunctions(state, schema); } catch (e) { box.append(el("p", { className: "an-error", role: "alert", textContent: `Could not make the function files: ${e.message}` })); }
-    const send = el("div", { className: "tt-send" });
+    const send = leaving(el("div", { className: "tt-send" }));   // every row opens another tool
     for (const fn of fns) {
       const name = fn.output ?? fn.id, text = expressionOfFunction(fn);
       const row = el("div", { className: "an-bar" }, el("span", { className: "an-label", textContent: `Send ${name} to` }));

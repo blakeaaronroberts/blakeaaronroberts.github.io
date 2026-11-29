@@ -1,17 +1,18 @@
-// The suite's tool list: one place, read by every tool's toolbar (the Tools menu) and checked against the site navbar in
-// _quarto.yml by test/tools.test.js. No DOM here, so tests can import it.
+// The suite's tool list: one place, read by the logic tools' shell (the title) and checked against the Tools menu in the
+// site navbar (_quarto.yml) by test/shell.test.js. The main tool comes first; the rest are listed under "Module pages".
+// No DOM here, so tests can import it.
 //
 // `path` is relative to the tools/ folder and ends with a slash, as the page is served. `name` is the text the navbar shows.
 
 export const TOOLS = [
-  { id: "figure-editor", name: "Figure Editor", path: "figure-editor/", group: "Editors" },
-  { id: "schematic-editor", name: "Schematic Editor", path: "schematic-editor/", group: "Editors" },
-  { id: "timing-diagram", name: "Timing Diagram", path: "timing-diagram/", group: "Editors" },
-  { id: "truth-table", name: "Truth Table (draft)", path: "logic/truth-table/", group: "Logic tools" },
-  { id: "kmap", name: "K-map (draft)", path: "logic/kmap/", group: "Logic tools" },
-  { id: "solver", name: "Boolean Solver (draft)", path: "logic/solver/", group: "Logic tools" },
-  { id: "analyze", name: "Circuit Analyser (draft)", path: "logic/analyze/", group: "Logic tools" },
-  { id: "number-systems", name: "Number Systems (draft)", path: "logic/number-systems/", group: "Logic tools" },
+  { id: "figure-editor", name: "Figure Editor", path: "figure-editor/", group: "Main tool" },
+  { id: "schematic-editor", name: "Schematic Editor", path: "schematic-editor/", group: "Module pages" },
+  { id: "timing-diagram", name: "Timing Diagram", path: "timing-diagram/", group: "Module pages" },
+  { id: "truth-table", name: "Truth Table (draft)", path: "logic/truth-table/", group: "Module pages" },
+  { id: "kmap", name: "K-map (draft)", path: "logic/kmap/", group: "Module pages" },
+  { id: "solver", name: "Boolean Solver (draft)", path: "logic/solver/", group: "Module pages" },
+  { id: "analyze", name: "Circuit Analyser (draft)", path: "logic/analyze/", group: "Module pages" },
+  { id: "number-systems", name: "Number Systems (draft)", path: "logic/number-systems/", group: "Module pages" },
 ];
 
 /** The folder that holds every tool, as an absolute URL: this module sits in tools/shared/src/. */
