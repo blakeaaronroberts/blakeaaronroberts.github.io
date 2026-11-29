@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "resistor",
   "variant": {},
   "description": "Resistor (US zig-zag), horizontal, optional label above",

@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "ammeter",
   "variant": {},
   "description": "Ammeter (circle with A), horizontal; optional label above",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {

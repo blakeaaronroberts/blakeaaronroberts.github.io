@@ -2,6 +2,17 @@
 
 History of `VISION.md`. Newest first. Written by the Steward only.
 
+- 2026-11-28 (Blake): section 8: the Steward merges and deploys without asking
+  when all checks pass, new pages staying unlisted drafts. Blake is asked about
+  changes to the vision, newly public work and approvals.
+- 2026-11-28 (Blake): section 8: the Steward may merge a branch to `main` after
+  Blake approves that merge; UX Designer and local runner defined; every agent
+  runs as a role defined in `.claude/agents/`.
+- 2026-11-28: Section 8 rewritten with Blake's approval: Messages channel, eight-line
+  reports, session hygiene (one batch per session, at most two at once, no model
+  switching inside a session, small startup reads), Steward may dispatch builder
+  subagents (never merges), one Scribe session across repositories, reviewers run
+  on request. Prompted by the usage review.
 - 2026-11-19 (Blake): new private repository `reviews` for reviewer reports,
   one folder per reviewed repository (`<repo>/<agent>.md`). Reviewers write only
   there and never commit to the repositories they read (sections 5 and 8).

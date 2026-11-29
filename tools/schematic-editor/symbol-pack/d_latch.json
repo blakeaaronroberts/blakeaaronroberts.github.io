@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "d_latch",
   "variant": {},
   "description": "D latch (level-sensitive; CLK label at the bottom)",

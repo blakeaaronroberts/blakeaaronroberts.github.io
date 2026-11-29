@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "full_adder",
   "variant": {},
   "description": "1-bit full adder block (A, B, Cin in; S, Cout out)",

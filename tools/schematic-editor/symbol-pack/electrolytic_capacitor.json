@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "electrolytic_capacitor",
   "variant": {},
   "description": "Polarised (electrolytic) capacitor, + plate on the left; optional label above",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {

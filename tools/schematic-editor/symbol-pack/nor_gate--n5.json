@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "nor_gate",
   "variant": {
     "n": 5
   },
   "description": "NOR gate with 2 to 8 inputs (option n, default 2); inputs A, B, C..., output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -14,7 +14,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-4.7, -2.70022, 9.9, 5.40007]
+    "viewBox": [-4.7, -2.69994, 9.9, 5.39979]
   },
   "bbox": {
     "min": [-9.0, -5.0],

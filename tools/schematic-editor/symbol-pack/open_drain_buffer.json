@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "open_drain_buffer",
   "variant": {},
   "description": "Buffer with an open-drain/open-collector mark (needs a pull-up): input A, output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

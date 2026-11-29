@@ -6,7 +6,7 @@
 .sv-steps li { display: grid; grid-template-columns: 2rem minmax(0, 1.4fr) minmax(0, 1fr); gap: 0.2rem 0.8rem; align-items: baseline; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--role-rule); counter-increment: step; }
 .sv-steps li::before { content: counter(step); color: var(--role-muted); text-align: right; font-family: var(--bs-font-monospace); font-size: 0.8rem; }
 .sv-steps li.sv-final { border-left: 4px solid var(--role-accent); background: var(--role-surface); }
-.sv-math { overflow-x: auto; min-width: 0; }
+.sv-math { min-width: 0; }
 .sv-why { font-size: 0.85rem; min-width: 0; }
 .sv-rule { display: inline-block; font-weight: 600; border: 1px solid var(--role-rule); border-radius: 3px; padding: 0 0.4rem; margin-right: 0.4rem; background: var(--role-background); }
 .sv-law { display: block; color: var(--role-muted); font-family: var(--bs-font-monospace); font-size: 0.78rem; margin-top: 0.15rem; }

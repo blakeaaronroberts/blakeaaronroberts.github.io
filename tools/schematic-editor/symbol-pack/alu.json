@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "alu",
   "variant": {},
   "description": "Arithmetic logic unit (funnel shape): operands A and B, function select F below, result Y, Flags above",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {

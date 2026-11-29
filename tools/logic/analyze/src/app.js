@@ -5,6 +5,8 @@ import { analyseText, CAP } from "./analyze.js";
 import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "./export.js";
 import { checkAnswer } from "./check.js";
 import { sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
+import { typesetWhenDrawn } from "../../common/src/ui.js";
+import { mountShell, toolButton } from "../../../shared/src/shell.js";
 
 const EXPRESSION_SAMPLES = {
   "Half adder (expressions)": "S = A ^ B\nC = AB\n",
@@ -18,24 +20,6 @@ const CIRCUIT_SAMPLES = {
   "NAND SR latch (circuit, not combinational)": "nand_sr_latch",
   "D flip-flop (circuit, not combinational)": "d_flipflop",
 };
-
-// MathJax: the site's pinned MathJax 4 bundle (same URL as _quarto.yml, with its SHA-384 hash). Quarto only loads it on pages
-// that contain maths, and this page makes its maths at run time, so the page loads it itself unless it is already there.
-const MATHJAX_URL = "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3/tex-mml-chtml-mathjax-stix2.js";
-const MATHJAX_SRI = "sha384-CJjhmfvJA5XRHyZl+TpLl4s4BjLmd4GJzhwHAYQyq+Zu+728ElSiWdPtmhSuPG60";
-let mathjax = null;
-function loadMathJax() {
-  mathjax ??= new Promise((resolve, reject) => {
-    const ready = () => window.MathJax.startup.promise.then(() => resolve(window.MathJax), reject);
-    if (window.MathJax?.typesetPromise) { resolve(window.MathJax); return; }
-    if (!window.MathJax) window.MathJax = { startup: { typeset: false }, tex: { inlineMath: [["\\(", "\\)"]] } };
-    const s = el("script", { src: MATHJAX_URL, async: true, integrity: MATHJAX_SRI, crossOrigin: "anonymous" });
-    s.onload = ready;
-    s.onerror = () => { mathjax = null; reject(new Error("could not load MathJax (offline?)")); };
-    document.head.append(s);
-  });
-  return mathjax;
-}
 
 const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -211,12 +195,13 @@ export function mount(root, { examples = "model/examples/" } = {}) {
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of [...Object.keys(EXPRESSION_SAMPLES), ...Object.keys(CIRCUIT_SAMPLES)]) sample.append(el("option", { value: name, textContent: name }));
   const file = el("input", { type: "file", accept: ".json,.txt,application/json,text/plain", multiple: true, hidden: true });
-  const upload = el("button", { type: "button", textContent: "Open file…", title: "A circuit, expressions as text, or function files" });
-  const clear = el("button", { type: "button", textContent: "Clear" });
+  const upload = toolButton("Open file…", () => file.click(), "A circuit, expressions as text, or function files");
+  const clear = toolButton("Clear", () => { editor.value = ""; sample.value = ""; run(); editor.focus(); });
+  const shell = mountShell(root, { current: "analyze" });
+  shell.group("Sample and files", sample, upload, clear, file);
   const status = el("span", { className: "an-status" });
   const results = el("div", { className: "an-results" });
   const side = el("div", { className: "an-side" },
-    el("div", { className: "an-bar" }, sample, upload, clear, file),
     editor,
     el("p", { className: "an-hint", textContent: `Expressions: A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. Circuits: the JSON the Schematic Editor saves. Up to ${CAP} inputs.` }),
     status);
@@ -226,18 +211,17 @@ export function mount(root, { examples = "model/examples/" } = {}) {
   side.append(el("section", { className: "an-check" }, el("h3", { textContent: "Check my answer" }),
     el("p", { className: "an-hint", textContent: "Type what the circuit should do, as an expression or a compact table (first input is the most significant bit, X is a don't care). The first rows where it differs are listed." }),
     expected, checkOut));
-  root.replaceChildren(el("div", { className: "an-layout" }, side, results));
+  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  typesetWhenDrawn(shell.main);   // the equations, and the check's, are typeset after every run
 
   let timer = 0, last = null;
   const check = () => checkOut.replaceChildren(checkView(checkAnswer(last, expected.value)));
   let ctimer = 0;
   expected.addEventListener("input", () => { clearTimeout(ctimer); ctimer = setTimeout(check, 150); });
-  const typeset = () => { loadMathJax().then((mj) => mj.typesetPromise([results])).catch(() => { /* the equations stay as TeX text */ }); };
   const run = () => {
     const r = analyseText(editor.value);
     last = r;
     results.replaceChildren(resultView(r));
-    typeset();
     check();
     status.textContent = r.error ? "" : r.empty ? "" : `${r.mode === "circuit" ? "Circuit" : "Expressions"}${r.title ? `: ${r.title}` : ""}`;
     root.dispatchEvent(new CustomEvent("analysed", { detail: r }));
@@ -254,7 +238,6 @@ export function mount(root, { examples = "model/examples/" } = {}) {
     }
     run();
   });
-  upload.addEventListener("click", () => file.click());
   file.addEventListener("change", async () => {
     const files = [...file.files]; file.value = "";
     if (!files.length) return;
@@ -266,7 +249,6 @@ export function mount(root, { examples = "model/examples/" } = {}) {
     else { status.textContent = "Open one circuit at a time, or several function files together."; return; }
     sample.value = ""; run();
   });
-  clear.addEventListener("click", () => { editor.value = ""; sample.value = ""; run(); editor.focus(); });
   run();
   const params = new URLSearchParams(location.search);
   if (params.get("expected")) { expected.value = params.get("expected"); check(); }   // ?expected=... fills the answer box (for links and screenshots)

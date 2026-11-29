@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "decoder",
   "variant": {
     "k": 3
   },
   "description": "k-to-2^k decoder (option k = 1 to 3 address bits): inputs A.., outputs Y0...; replaces decoder2to4",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -14,98 +14,98 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-8.2, -4.98373, 16.4, 9.18372]
+    "viewBox": [-2.7, -5.43032, 5.4, 10.13046]
   },
   "bbox": {
-    "min": [-16.0, -8.0],
-    "max": [16.0, 9.567]
+    "min": [-5.0, -9.0],
+    "max": [5.0, 10.461]
   },
   "pins": {
     "A2": {
-      "tip": [-16, 4],
+      "tip": [-5, 7],
       "direction": "left",
       "lead": {
-        "from": [-14.0, 4.0],
+        "from": [-3.0, 7.0],
         "length": 2.0
       }
     },
     "A1": {
-      "tip": [-16, 0],
+      "tip": [-5, 5],
       "direction": "left",
       "lead": {
-        "from": [-14.0, 0.0],
+        "from": [-3.0, 5.0],
         "length": 2.0
       }
     },
     "A0": {
-      "tip": [-16, -4],
+      "tip": [-5, 3],
       "direction": "left",
       "lead": {
-        "from": [-14.0, -4.0],
+        "from": [-3.0, 3.0],
         "length": 2.0
       }
     },
     "Y0": {
-      "tip": [16, 7],
+      "tip": [5, 7],
       "direction": "right",
       "lead": {
-        "from": [14.0, 7.0],
+        "from": [3.0, 7.0],
         "length": 2.0
       }
     },
     "Y1": {
-      "tip": [16, 5],
+      "tip": [5, 5],
       "direction": "right",
       "lead": {
-        "from": [14.0, 5.0],
+        "from": [3.0, 5.0],
         "length": 2.0
       }
     },
     "Y2": {
-      "tip": [16, 3],
+      "tip": [5, 3],
       "direction": "right",
       "lead": {
-        "from": [14.0, 3.0],
+        "from": [3.0, 3.0],
         "length": 2.0
       }
     },
     "Y3": {
-      "tip": [16, 1],
+      "tip": [5, 1],
       "direction": "right",
       "lead": {
-        "from": [14.0, 1.0],
+        "from": [3.0, 1.0],
         "length": 2.0
       }
     },
     "Y4": {
-      "tip": [16, -1],
+      "tip": [5, -1],
       "direction": "right",
       "lead": {
-        "from": [14.0, -1.0],
+        "from": [3.0, -1.0],
         "length": 2.0
       }
     },
     "Y5": {
-      "tip": [16, -3],
+      "tip": [5, -3],
       "direction": "right",
       "lead": {
-        "from": [14.0, -3.0],
+        "from": [3.0, -3.0],
         "length": 2.0
       }
     },
     "Y6": {
-      "tip": [16, -5],
+      "tip": [5, -5],
       "direction": "right",
       "lead": {
-        "from": [14.0, -5.0],
+        "from": [3.0, -5.0],
         "length": 2.0
       }
     },
     "Y7": {
-      "tip": [16, -7],
+      "tip": [5, -7],
       "direction": "right",
       "lead": {
-        "from": [14.0, -7.0],
+        "from": [3.0, -7.0],
         "length": 2.0
       }
     }

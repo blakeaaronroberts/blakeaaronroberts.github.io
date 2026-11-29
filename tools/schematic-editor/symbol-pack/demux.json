@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "demux",
   "variant": {},
   "description": "1:N demultiplexer (option n = 2, 4 or 8): input I, select S.., outputs Y0",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -12,7 +12,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.2, -2.19986, 4.4, 4.89986]
+    "viewBox": [-2.2, -2.2, 4.4, 4.9]
   },
   "bbox": {
     "min": [-4.0, -5.0],

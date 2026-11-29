@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "capacitor",
   "variant": {},
   "description": "Capacitor, horizontal, optional label above",
@@ -12,11 +12,11 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-1.2, -0.95033, 2.9, 1.90067]
+    "viewBox": [-1.2, -0.95004, 2.9, 1.90038]
   },
   "bbox": {
     "min": [-2.0, -1.501],
-    "max": [3.0, 1.501]
+    "max": [3.0, 1.5]
   },
   "pins": {
     "1": {

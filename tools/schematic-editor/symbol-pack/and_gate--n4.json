@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "and_gate",
   "variant": {
     "n": 4
   },
   "description": "AND gate with 2 to 8 inputs (option n, default 2); inputs A, B, C..., output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -14,11 +14,11 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-3.7, -2.20028, 7.4, 4.40023]
+    "viewBox": [-3.7, -2.19986, 7.4, 4.39996]
   },
   "bbox": {
     "min": [-7.0, -4.0],
-    "max": [7.0, 4.001]
+    "max": [7.0, 4.0]
   },
   "pins": {
     "A": {

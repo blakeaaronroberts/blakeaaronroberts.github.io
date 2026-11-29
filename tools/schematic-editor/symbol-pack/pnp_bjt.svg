@@ -5,8 +5,8 @@
       <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.00130017 -14.173176 L 0.00130017 14.173937 " transform="matrix(0.969565,0,0,-0.969565,7.346396,14.4574)" />
       <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.00130017 -7.086398 L 14.174857 -14.173176 " transform="matrix(0.969565,0,0,-0.969565,7.346396,14.4574)" />
       <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 14.174857 14.173937 L 5.331492 9.754269 " transform="matrix(0.969565,0,0,-0.969565,7.346396,14.4574)" />
-      <path style=" stroke:none;fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 8.449219 7.035156 L 13.25 7.0625 L 12.277344 5.121094 L 11.308594 3.175781 Z M 8.449219 7.035156 " />
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 4.964604 0.000166464 L 0.548108 2.239898 L 0.54993 0.000126975 L 0.546346 -2.241446 Z M 4.964604 0.000166464 " transform="matrix(-0.86714,0.43356,0.43356,0.86714,12.754155,4.882556)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 8.449219 7.035156 L 13.25 7.0625 L 12.277344 5.121094 L 11.308594 3.175781 Z M 8.449219 7.035156 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 4.964519 0.0000859586 L 0.548023 2.239818 L 0.549845 0.0000464694 L 0.546261 -2.241527 Z M 4.964519 0.0000859586 " transform="matrix(-0.86714,0.43356,0.43356,0.86714,12.754117,4.882662)" />
     </g>
     <circle cx="1" cy="-1" r="0.03866" fill="#000000" />
     <circle cx="1" cy="1" r="0.03866" fill="#000000" />

@@ -1,8 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" width="5.95cm" height="3.70004cm" viewBox="-6.2 -3.70017 11.9 7.40008" version="1.1">
+<svg xmlns="http://www.w3.org/2000/svg" width="5.95cm" height="3.6999cm" viewBox="-6.2 -3.69989 11.9 7.39981" version="1.1">
   <g class="body">
     <g transform="matrix(0.07099648 0 0 0.07099648 -5.72829761 -3.61141361)">
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -61.05255 49.6078 L -27.6772 49.6078 C 8.760144 50.629775 42.839084 31.581731 61.049895 0.00269902 C 42.839084 -31.572402 8.760144 -50.624377 -27.6772 -49.602402 L -71.535656 -49.606333 C -57.082569 -18.455744 -57.082569 18.453281 -71.535656 49.603869 Z M -61.05255 49.6078 " transform="matrix(0.993786,0,0,-0.993786,78.907569,50.865963)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -61.05255 49.603869 L -27.6772 49.603869 C 8.760144 50.629775 42.835154 31.581731 61.049895 0.00269902 C 42.839084 -31.572402 8.760144 -50.624377 -27.6772 -49.602402 L -71.531725 -49.606333 C -57.082569 -18.455744 -57.082569 18.453281 -71.531725 49.603869 Z M -61.05255 49.603869 " transform="matrix(0.993786,0,0,-0.993786,78.907569,50.865963)" />
     </g>
   </g>
   <g class="leads">

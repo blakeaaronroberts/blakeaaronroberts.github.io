@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "mux2",
   "variant": {},
   "description": "2:1 multiplexer (inputs 0/1, select at the bottom)",
@@ -12,7 +12,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.2, -2.19987, 4.4, 4.89987]
+    "viewBox": [-2.2, -2.20001, 4.4, 4.90001]
   },
   "bbox": {
     "min": [-4.0, -5.0],

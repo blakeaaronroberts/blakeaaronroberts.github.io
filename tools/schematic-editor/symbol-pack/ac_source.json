@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "ac_source",
   "variant": {},
   "description": "Sinusoidal voltage source (circle with a sine wave), vertical; optional label to the right",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

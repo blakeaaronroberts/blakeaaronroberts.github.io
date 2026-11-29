@@ -2,7 +2,8 @@
 // "Your turn": the student picks the law for the next line; lines appear as they are got right (or hinted, or shown).
 
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
-import { el, button, copyText, download, fileName, plural, typeset } from "../../common/src/ui.js";
+import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../common/src/ui.js";
+import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { expressionOfFunction, circuitFor, sendToFigureEditor, kmapHref } from "../../common/src/handoff.js";
 import { fromExpression, checkFunction, RULES } from "../../analyze/model/logic/index.mjs";
 
@@ -23,7 +24,7 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
   const file = el("input", { type: "file", accept: ".json,application/json", hidden: true });
-  const upload = button("Open function file…", () => file.click(), "Read a function/0.1 file: its expression, or its smallest sum of products");
+  const upload = toolButton("Open function file…", () => file.click(), "Read a function/0.1 file: its expression, or its smallest sum of products");
   const first = el("textarea", { className: "an-editor", spellcheck: false, rows: 3, ariaLabel: "Expression" });
   const second = el("textarea", { className: "an-editor", spellcheck: false, rows: 3, ariaLabel: "Second expression" });
   for (const t of [first, second]) t.setAttribute("autocapitalize", "off");
@@ -33,15 +34,16 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   const turn = el("input", { type: "checkbox", ariaLabel: "Your turn" });
   const secondBox = el("div", {}, el("p", { className: "an-hint", textContent: "Second expression:" }), second);
   const status = el("p", { className: "an-status", role: "status" });
+  const shell = mountShell(root, { current: "solver" });
+  shell.group("Sample and files", sample, upload, file);
+  shell.group("Working", shell.labelled("Goal", goal), el("label", {}, turn, " Your turn: I choose the law for each line"));
   const side = el("div", { className: "an-side" },
-    el("div", { className: "an-bar" }, sample, upload, file),
-    el("label", { className: "sv-goal" }, "Goal", goal),
     el("p", { className: "an-hint", textContent: "Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. A leading  F =  is ignored." }),
     first, secondBox,
-    el("label", { className: "sv-goal" }, turn, " Your turn: I choose the law for each line"),
     status);
   const results = el("div", { className: "an-results" });
-  root.replaceChildren(el("div", { className: "an-layout" }, side, results));
+  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
 
   const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };
   const isProve = () => goal.value === "prove";
@@ -123,7 +125,7 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     });
     const hint = button("Hint", () => { msg.textContent = `The next line uses ${r.lines[shown].rule}${r.lines[shown].law ? `: ${r.lines[shown].law}` : ""}.`; });
     const showNext = button("Show the next line", () => reveal());
-    const reveal = () => { shown++; draw(); typeset(list); };
+    const reveal = () => { shown++; draw(); };
     const draw = () => {
       list.replaceChildren(stepsList(r.lines, shown));
       if (shown >= r.lines.length) { controls.replaceChildren(el("p", { className: "sv-msg", textContent: "That is the last line." })); wrap.append(...showSolution(r), actions(r, first.value)); return; }
@@ -171,7 +173,6 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
         r.reductions.forEach((lines, i) => results.append(el("h3", { textContent: i ? "Second expression" : "First expression" }), stepsList(lines)));
         results.append(el("p", { className: "sv-checked", textContent: `Every line equals its own expression on all ${plural(r.rows, "row")} of the truth table.` }));
       }
-      typeset(results);
       return;
     }
     const r = solve(text, goal.value);
@@ -180,7 +181,6 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     results.append(el("p", { className: "an-info", textContent: `${GOALS[r.goal]}: ${r.lines.length - 1} step${r.lines.length === 2 ? "" : "s"}. Inputs: ${r.variables.join(", ")}.` }));
     if (turn.checked) results.append(turnView(r));
     else results.append(stepsList(r.lines), ...showSolution(r, text), actions(r, text));
-    typeset(results);
   }
 
   let timer = 0;

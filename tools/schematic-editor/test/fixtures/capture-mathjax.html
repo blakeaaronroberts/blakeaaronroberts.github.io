@@ -12,7 +12,7 @@
   `quarto run tools/figure-editor/scripts/tex-needed.js` prints it: everything already in mathjax.json plus what
   the figures and presets need. Copy its output over LIST, run Chrome as above, and replace mathjax.json with the result.
 -->
-<script>window.MathJax = { startup: { typeset: false }, svg: { fontCache: "none", linebreaks: { inline: false } } };</script>
+<script>window.MathJax = { loader: { paths: { sre: "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/sre" } }, startup: { typeset: false }, svg: { fontCache: "none", linebreaks: { inline: false } } };</script>
 <script src="https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3/tex-mml-svg-mathjax-stix2.js"></script>
 <pre id="out">waiting</pre>
 <script>
