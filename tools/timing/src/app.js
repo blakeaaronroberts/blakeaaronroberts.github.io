@@ -308,7 +308,7 @@ export function mount(root, {
       span.replaceWith(input);
       input.focus(); input.select();
       let done = false;
-      const finish = (keep) => { if (done) return; done = true; if (keep) onSignalLabel(name, input.value.trim()); renderGrid(); };
+      const finish = (keep) => { if (done) return; done = true; input.blur(); if (keep) onSignalLabel(name, input.value.trim()); renderGrid(); };
       input.addEventListener("keydown", (ev) => { ev.stopPropagation(); if (ev.key === "Enter") finish(true); if (ev.key === "Escape") finish(false); });
       input.addEventListener("blur", () => finish(true));
     }
