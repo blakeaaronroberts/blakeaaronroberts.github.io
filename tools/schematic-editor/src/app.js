@@ -29,6 +29,7 @@ import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenari
 import { migrateR1 } from "./migrate.js";
 import { openableUrl } from "../../shared/src/openurl.js";
 import { createSvPanel } from "./svpanel.js";
+import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
@@ -307,6 +308,7 @@ export async function mount(root, options = {}) {
   const sectionHtml = {
     figure: `<div class="fe-stage">
         <svg class="fe-canvas" tabindex="0" role="application" aria-label="Figure canvas" xmlns="http://www.w3.org/2000/svg"></svg>
+        <nav class="fe-hier" aria-label="Module level" hidden>${btn("closeblock", "Back", "", "", "Back to the level above")}<span class="fe-hier-path"></span></nav>
         <div class="fe-empty" hidden><h2>Empty figure</h2><p>${esc(EMPTY_STATUS.split(". Press")[0] + ".")}</p><p class="fe-empty-keys"><kbd>W</kbd> Wire <kbd>P</kbd> Port <kbd>T</kbd> Label <kbd>?</kbd> Keys</p></div>
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
@@ -346,6 +348,9 @@ export async function mount(root, options = {}) {
   // ---- state ---------------------------------------------------------------------------
   let doc = ensureFrameZero(D.newDoc());
   const history = new History();
+  // F22.2: while a module's inside is shown, `doc` is that module's body and `levels` holds the levels above it,
+  // outermost first: {doc, past, future, name, instance, opened, cam, frame}. Save and autosave always write the whole file.
+  const levels = [];
   let svPanel = null;
   let selection = none();
   let selectedJunction = null;
@@ -608,7 +613,7 @@ export async function mount(root, options = {}) {
       levelTagPt: opt.levelTagPt ?? undefined, levelTagColour: opt.levelTagColour, netNames: opt.netNames,
     });
     if (lastDrawing.pending.length) queueTypeset();
-    if (supersededInUse().join() !== paletteUsed.join()) renderPalette();
+    if (supersededInUse().join() !== paletteUsed.join() || moduleKey() !== paletteModules) renderPalette();
     updateUI();
     syncTimingSelection();
     syncEmptyState();
@@ -623,7 +628,8 @@ export async function mount(root, options = {}) {
   }
 
   // HF1.2: a type the pack has replaced (full_adder, decoder2to4, mux2) shows in the palette only while an open figure uses it
-  let paletteUsed = [];
+  let paletteUsed = [], paletteModules = "";
+  function moduleKey() { return `${insideModule() ?? ""}|${Object.keys(doc.modules ?? {}).join()}`; }
   const supersededInUse = () => { const cur = new Set(pack.types(true)); return [...new Set(doc.elements.map((e) => e.type))].filter((t) => !cur.has(t) && pack.allTypes().includes(t)).sort(); };
   function renderPalette() {
     const tile = (t) => {
@@ -632,7 +638,18 @@ export async function mount(root, options = {}) {
     };
     const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" title="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
     paletteUsed = supersededInUse();
-    $(".fe-palette .fe-cats").innerHTML = paletteSections(pack, paletteUsed).map((s) => {
+    paletteModules = moduleKey();
+    // F22.2: the file's modules, each placed as a block (an instance); one that contains the module shown is not offered
+    const inside = insideModule(), names = Object.keys(doc.modules ?? {});
+    const moduleTile = (name) => {
+      const ok = canPlace(doc.modules, name, inside);
+      const tip = ok ? `${name}: a block for this module. Double-click a placed block to open it.` : name === inside ? "A module cannot contain itself." : `${name} contains ${inside}, so it cannot go inside it.`;
+      return `<li><button type="button" class="fe-part" data-module="${esc(name)}"${ok ? "" : " disabled"} title="${esc(tip)}">${blockThumbnail(pack, instanceParams(name, doc.modules[name]))}<span>${esc(name)}</span></button></li>`;
+    };
+    const modulesHtml = names.length
+      ? `<details class="fe-cat" data-cat="modules"${opt.cats?.modules ?? true ? " open" : ""}><summary class="fe-cat-head label-mono">Modules <span class="fe-count">${names.length}</span></summary><nav aria-label="Modules"><ul class="fe-blocks">${names.map(moduleTile).join("")}</ul></nav></details>`
+      : "";
+    $(".fe-palette .fe-cats").innerHTML = modulesHtml + paletteSections(pack, paletteUsed).map((s) => {
       const open = opt.cats?.[s.id] ?? false;
       const items = s.presets ? PRESETS.map(preset) : s.types.map(tile);
       return `<details class="fe-cat" data-cat="${esc(s.id)}"${open ? " open" : ""}><summary class="fe-cat-head label-mono">${esc(s.title)} <span class="fe-count">${items.length}</span></summary><nav aria-label="${esc(s.title)}"><ul class="${s.presets ? "fe-blocks" : "fe-parts"}">${items.join("")}</ul></nav></details>`;
@@ -699,6 +716,8 @@ export async function mount(root, options = {}) {
     { const g = $(".fe-sb-grid"); if (g) g.textContent = gridText(opt.grid); }
     { const n = $(".fe-name-title"); if (n) n.textContent = figureName(doc.title); }
     svg.dataset.tool = tool;
+    { const bar = $(".fe-hier"); if (bar) { bar.hidden = !levels.length; bar.querySelector(".fe-hier-path").textContent = levels.length ? levelPath() : ""; } }
+    idInput.disabled = levels.length > 0;   // inside a module the id is the module's name, which stays as it is
     if (document.activeElement !== idInput) idInput.value = doc.id;
     if (document.activeElement !== titleInput) titleInput.value = doc.title ?? "";
     renderProps();
@@ -768,6 +787,11 @@ export async function mount(root, options = {}) {
         text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "not available: the symbol pack does not mark this element mirrorable";
         values.elLabel = el.label ?? "";
         const g = el.type === BLOCK ? geometryOf(el.params) : null;
+        const mod = instanceOf(el);
+        if (mod) {   // F22.2: a module's block opens to show the module inside
+          html += `<p class="fe-module-of">Instance of module <code data-text="elModule"></code></p>${doc.modules?.[mod] ? btn("openblock", "Open block", "", "", "Open the block to see the module inside (or double-click it)") : ""}`;
+          text.elModule = doc.modules?.[mod] ? mod : `${mod} (not in this file)`;
+        }
         if (g) {
           html += blockFields();
           Object.assign(values, { blkShape: g.params.shape, blkW: String(g.params.w), blkH: String(g.params.h), blkLabel: g.params.label });
@@ -948,7 +972,7 @@ export async function mount(root, options = {}) {
     if (!autosavePending) return;
     autosavePending = false;
     let ok = false;
-    try { ok = store.set(AUTOSAVE, D.serialize(doc, pack)); } catch { ok = false; }
+    try { ok = store.set(AUTOSAVE, D.serialize(topDoc(), pack)); } catch { ok = false; }
     if (!ok && !autosaveWarned) { autosaveWarned = true; status(AUTOSAVE_OFF, true); }
     showSaveState(ok ? "saved" : "off");
   }
@@ -1027,6 +1051,74 @@ export async function mount(root, options = {}) {
     prune();
     changed(msg, previous, { preserveLevels });
     return true;
+  }
+
+  // ---- hierarchy (F22.2): open a module's block to see and edit its inside; Back folds it into the file ----------
+  function insideModule() { return levels.at(-1)?.name ?? null; }
+  /** A level folded back into the one above it: untouched if nothing inside changed, so a look never rewrites a file. */
+  function folded(entry, child) {
+    if (D.serialize(child, pack) === entry.opened) return { doc: entry.doc, synced: [], changed: false };
+    return { ...closeModule(entry.doc, child, entry.name, pack), changed: true };
+  }
+  /** The whole file: the level shown, folded into every level above it. */
+  function topDoc() {
+    let d = doc;
+    for (let i = levels.length - 1; i >= 0; i--) d = folded(levels[i], d).doc;
+    return d;
+  }
+  /** Where the canvas is in the hierarchy: "demo › add (adder) › bit_0_fa (full_adder)". */
+  function levelPath() { return [levels[0]?.doc.id ?? doc.id, ...levels.map((l) => `${l.instance} (${l.name})`)].join(" › "); }
+  function afterLevel(msg) {
+    prune();
+    renderPalette();
+    refreshTruthPortList();
+    followTiming();
+    render();
+    status(msg);
+    queueTypeset();
+  }
+  function openBlock(id = selection.elements[0]) {
+    const el = doc.elements.find((e) => e.id === id), name = instanceOf(el);
+    if (!name) { status("Select a module's block to open it.", true); return; }
+    let child;
+    try { child = ensureFrameZero(resolveLogic(openModule(doc, name), pack)); }
+    catch (e) { status(`Could not open ${id}: ${e.message}.`, true); return; }
+    setTool("select");
+    levels.push({ doc, past: history.past, future: history.future, name, instance: id, opened: D.serialize(child, pack), cam: { ...view.cam }, frame: selectedFrame });
+    history.past = []; history.future = [];   // Undo works inside the module; Back makes all of it one step above
+    doc = child; selection = none(); selectedJunction = null; selectedFrame = 0;
+    afterLevel(`Opened ${id}: the inside of module ${name}. Back returns to ${levels.at(-1).doc.id}.`);
+    view.fit(lastDrawing?.box ?? null);
+  }
+  function closeBlock() {
+    const entry = levels.pop();
+    if (!entry) return;
+    let r;
+    try { r = folded(entry, doc); }
+    catch (e) { levels.push(entry); status(`Could not go back: ${e.message}.`, true); return; }
+    history.past = entry.past; history.future = entry.future;
+    selectedFrame = entry.frame;
+    const back = entry.doc.id;
+    if (r.changed) {
+      history.record(entry.doc);
+      doc = r.doc;
+      selection = { ...none(), elements: doc.elements.some((e) => e.id === entry.instance) ? [entry.instance] : [] };
+      const pins = r.synced.length ? ` The pins of ${count(r.synced.length, "block")} now match the module's ports (${r.synced.map((s) => s.inside ? `${s.inside}.${s.id}` : s.id).join(", ")}).` : "";
+      changed(`Back to ${back}. Module ${entry.name} changed; one Undo takes back every change made inside it.${pins}`, entry.doc);
+      renderPalette();
+    } else {
+      doc = entry.doc;
+      selection = { ...none(), elements: [entry.instance] };
+      afterLevel(`Back to ${back}.`);
+    }
+    Object.assign(view.cam, entry.cam); view.applyCamera();
+  }
+  /** Back to the top level, keeping every change (before a new or opened file replaces the figure). */
+  function exitToTop() { while (levels.length) closeBlock(); }
+  function placeModule(name, viaKeyboard) {
+    const inside = insideModule();
+    if (!canPlace(doc.modules, name, inside)) { status(name === inside ? "A module cannot contain itself." : `${name} contains ${inside}, so it cannot go inside it.`, true); return; }
+    startPlacing(BLOCK, viaKeyboard, instanceParams(name, doc.modules[name]));
   }
 
   function setTool(t) {
@@ -1334,21 +1426,25 @@ export async function mount(root, options = {}) {
     },
     new() {   // clears the figure and the Timing Diagram together (the figure can be brought back with Undo; the diagram cannot)
       if (timingTool) timingTool.clear(); else { store.remove(TIMING_SOURCE); store.remove(TIMING_SEND); }
+      exitToTop();
       selectedFrame = 0;
       commit(D.newDoc(), "New: the figure and the timing diagram are cleared (Undo brings the figure back)."); selection = none(); loadWarnings = []; view.fit(null); render(); },
     open: () => fileInput.click(),
     /** F22.1b: paste or open SystemVerilog, import it in a Worker, replace the figure after a confirm (one Undo). */
     importsv: () => { svPanel ??= createSvPanel({ root, buttonClass: BUTTON, replace: (text) => load(text, true) }); svPanel.open(); },
     save() {
-      const text = D.serialize(doc, pack);
-      download(text, `${doc.id}.json`, "application/json");
+      const top = topDoc(), text = D.serialize(top, pack);   // inside a module too, the whole file is saved
+      download(text, `${top.id}.json`, "application/json");
       unsaved = false;   // the file has been handed to the browser; the saved-list copy below is only a backup
       let saves = [];
       try { saves = JSON.parse(store.get(SAVES) ?? "[]"); } catch { saves = []; }
-      saves.unshift({ id: doc.id, saved: new Date().toISOString(), text });
+      saves.unshift({ id: top.id, saved: new Date().toISOString(), text });
       store.set(SAVES, JSON.stringify(saves.slice(0, 20)));
-      status(`Saved ${doc.id}.json.`);
+      status(`Saved ${top.id}.json.`);
     },
+    /** F22.2: open the selected module block, and go back up a level. */
+    openblock: () => openBlock(),
+    closeblock: () => closeBlock(),
     async export(format) {
       if (!format) return showExportChoices("view");
       if (format !== "svg" && format !== "png") return status("Choose SVG or PNG.", true);
@@ -1369,7 +1465,7 @@ export async function mount(root, options = {}) {
       try {
         if (!timingTool) await mountTiming();
         const includeBackdrop = askBackdrop();
-        const schematicJson = D.serialize(exportDocument(doc, includeBackdrop), pack);
+        const schematicJson = D.serialize(exportDocument(topDoc(), includeBackdrop), pack);
         const schematicSvg = await svgNow(false, doc, includeBackdrop);
         const timing = await timingTool.exportAssets();
         const truthTable = truthTableSnapshot();
@@ -1781,8 +1877,9 @@ export async function mount(root, options = {}) {
     try { drawing(next, pack, { typeset }); D.lint(next, pack); } catch (e) { throw new Error(`the figure could not be drawn (${e.message})`); }   // a dry run: nothing changes if it fails
     loadWarnings = D.netsMatch(nets, D.deriveNets(next, pack)) ? [] :
       ["The file's nets did not match its drawing. Saving writes the nets the drawing makes."];
-    if (record) { selectedFrame = 0; commit(next, `Opened ${next.id}.`); }
-    else { doc = next; history.clear(); timingTool?.setCircuit(D.serialize(doc, pack)); }
+    if (record) { exitToTop(); selectedFrame = 0; commit(next, `Opened ${next.id}.`); }
+    else { levels.length = 0; doc = next; history.clear(); timingTool?.setCircuit(D.serialize(doc, pack)); }
+    renderPalette();
     applyBackdrop();
     refreshTruthPortList();
     unsaved = false;   // what was just opened matches a file
@@ -1801,6 +1898,8 @@ export async function mount(root, options = {}) {
   root.querySelector(".fe-palette").addEventListener("click", (e) => {
     const b = e.target.closest("[data-type]");
     if (b) { if (pack.parametersOf(b.dataset.type).length) openFamily(b, b.dataset.type, e.detail === 0); else startPlacing(b.dataset.type, e.detail === 0); return; }
+    const mod = e.target.closest("[data-module]");
+    if (mod) { placeModule(mod.dataset.module, e.detail === 0); return; }
     const pre = e.target.closest("[data-preset]");
     const preset = pre && presetById(pre.dataset.preset);
     if (preset) startPlacing(BLOCK, e.detail === 0, structuredClone(preset.params));
@@ -2617,6 +2716,15 @@ export async function mount(root, options = {}) {
   svg.addEventListener("pointercancel", endDrag);
   svg.addEventListener("pointerleave", () => { if (hoverWire && !drag) { hoverWire = null; delete svg.dataset.hit; render(); } });
   svg.addEventListener("dblclick", (e) => e.preventDefault());
+  // F22.2: double-click a module's block to open it. The second press is read on mousedown (its detail counts the
+  // clicks): a press on a wire crossing the block, or on a node the first click re-drew, never becomes a dblclick.
+  svg.addEventListener("mousedown", (e) => {
+    if (e.button !== 0 || e.detail !== 2 || tool !== "select") return;
+    const hit = targets(view.toGrid(e)).find((h) => h.kind === "element" && instanceOf(doc.elements.find((x) => x.id === h.id)));
+    if (!hit) return;
+    drag = null; boxSel = null;   // the drag the second press started belongs to the level being left
+    openBlock(hit.id);
+  });
   svg.addEventListener("wheel", (e) => { e.preventDefault(); view.zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, e); }, { passive: false });
   svg.addEventListener("contextmenu", (e) => { if (wiring) { e.preventDefault(); wiring = null; rubber = null; render(); } });
   new ResizeObserver(() => view.applyCamera()).observe(svg);
@@ -2766,7 +2874,9 @@ export async function mount(root, options = {}) {
     /** Typeset what the figure needs, then the SVG as exported (options as set on the page). */
     exportSvg: svgNow,
     png: pngNow,
-    save: () => D.serialize(doc, pack),
+    save: () => D.serialize(topDoc(), pack),
+    /** F22.2: the hierarchy shown, outermost first (empty at the top level): [{module, instance}]. */
+    levels: () => levels.map((l) => ({ module: l.name, instance: l.instance })),
     typesetting: () => queueTypeset(),
   };
 }
