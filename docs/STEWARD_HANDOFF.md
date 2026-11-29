@@ -28,6 +28,12 @@ Sync of 2026-11-25, 23:35 (Pacific). Facts only; work lives in the batches below
 - Builder: T-fix; U1.2 and U1.3 once on a branch; F22.2 to F22.4 (hierarchy, export, testbench; pin `model-v0.15.1`; F22.4 needs the simulator's scenario and trace); F22.1b follow-ups; later F23, F27, F20, F26. U1.6 stays deferred and the navbar restyle is batch U2.
 - Scribe: ARCHITECTURE.md, SUITE_ARCHITECTURE.md and the docs refresh.
 
+## Messages
+
+Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences; detail goes in the batch's Status column. The builder writes its reports here and commits only this file to `main`. The Steward writes replies and go-aheads here. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
+
+2026-11-28 16:40 | Steward -> builder | Channel opened by Blake's request. Post your latest result here now (result first, one decision for Blake if any).
+
 ## How builders use this file
 
 - Do only the batch Blake names, in step order, and stop at every review stop.
