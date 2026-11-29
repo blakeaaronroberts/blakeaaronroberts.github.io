@@ -22,7 +22,7 @@ Deno.test("sweep: the full adder's rows match its truth table, from the simulato
     assertEquals(r.outputs.S, String(a ^ b ^ c), `S at ${k}`);
     assertEquals(r.outputs.Cout, String((a & b) | (a & c) | (b & c)), `Cout at ${k}`);
   }
-  assertEquals(s.timing.head.text, fa.id, "the heading is the circuit's own name");
+  assertEquals(s.timing.head, undefined, "no title and no tick labels by default (Blake, 2026-11-29)");
   assertEquals(s.timing.signal.filter((x) => x.name).map((x) => x.name), ["A", "B", "Cin", "S", "Cout"]);
 });
 
@@ -33,8 +33,8 @@ Deno.test("sweep: the default ports are the design's own; a circuit that stores 
   assert(!s.rows && s.code === "not-combinational", s.code);
 });
 
-Deno.test("the demo truth table is headed with the circuit's name unless a title is given (no more \"Full adder\" on every circuit)", () => {
-  assertEquals(truthTable(fa, pack, ["A", "B", "Cin"], ["S", "Cout"]).timing.head.text, fa.id);
+Deno.test("the demo truth table has no title unless one is asked for (no more \"Full adder\" on every circuit)", () => {
+  assertEquals(truthTable(fa, pack, ["A", "B", "Cin"], ["S", "Cout"]).timing.head, undefined);
   assertEquals(truthTable(fa, pack, ["A", "B", "Cin"], ["S", "Cout"], { title: "Full adder" }).timing.head.text, "Full adder");
 });
 
