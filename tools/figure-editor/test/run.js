@@ -1,6 +1,6 @@
 // Run the figure editor's tests with Quarto's bundled Deno (proposal section 10.7):
 //
-//   quarto run tools/figure-editor/test/run.js (slide, frame, ZIP, LaTeX table, boundaries)
+//   quarto run tools/figure-editor/test/run.js (slide, frame, ZIP, LaTeX table; the boundary test is in tools/shared/test)
 //
 // `quarto run` executes this file with its own Deno; this starts that same Deno's test
 // runner on the test folder. No Node and no other dependency.

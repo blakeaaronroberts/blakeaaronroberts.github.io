@@ -36,7 +36,8 @@ function groupsOf(functions, names) {
   });
 }
 
-const reasonsText = (reasons) => reasons.map((r) => ({ kind: r.kind, message: r.message }));
+// The page shows kind and message; the nets and elements are kept for a host (the load result's detail, W2).
+const reasonsText = (reasons) => reasons.map((r) => ({ kind: r.kind, message: r.message, ...(r.nets ? { nets: r.nets } : {}), ...(r.element ? { element: r.element } : {}), ...(r.elements ? { elements: r.elements } : {}) }));
 
 function fromCircuit(text, cap) {
   let circuit;

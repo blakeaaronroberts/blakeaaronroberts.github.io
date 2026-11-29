@@ -1,0 +1,80 @@
+// The Circuit Analyser, as a tool (W2, interface 1 in tools/shared/src/tool.js). Its own page is tools/logic/analyze/;
+// a composite mounts it through this file only. The exports below have no DOM; mount loads the page code on demand.
+//
+//   const tool = await mount(element, { params, initial, examples })
+//
+// Formats: load "circuit"; save "function" (the circuit's function: one function/0.1 file, or an array, one per output).
+// Events: change, with the function, after every analysis that gives one, including the analysis of a loaded circuit
+// (a derived format, so not an echo of the load).
+
+import { cannotShow, changes, emitter, requireFormat, shown } from "../../../shared/src/tool.js";
+import { functionText } from "../../../shared/src/logic/functions.js";
+import { analyseText, detect } from "./analyze.js";
+
+export const meta = {
+  id: "analyze",
+  name: "Circuit Analyser",
+  interface: 1,
+  reads: ["circuit"],
+  writes: ["function"],
+  options: ["initial", "params", "examples"],
+  cannotShow: ["not-combinational", "too-many-inputs"],
+};
+
+/** What load returns for an analysis (from analyseText). Throws when the text could not be read as a circuit. */
+export function resultOf(r) {
+  if (r.empty) throw new Error("There is no circuit.");
+  if (r.error) throw new Error(r.error);
+  const reasons = r.verdict.reasons, tooMany = reasons.filter((x) => x.kind === "too_many_inputs"), other = reasons.filter((x) => x.kind !== "too_many_inputs");
+  if (!r.verdict.combinational && other.length) {
+    return cannotShow("not-combinational", `Not combinational: ${other[0].message}.`,
+      { reasons: other, nets: [...new Set(other.flatMap((x) => x.nets ?? []))], undecided: r.verdict.undecided });
+  }
+  if (tooMany.length) return cannotShow("too-many-inputs", `Too many inputs: ${tooMany[0].message}.`, { reasons: tooMany });
+  return shown();
+}
+
+/** A cheap key for the function an analysis gives (names, inputs and tables), so an unchanged function is not a change. */
+const keyOf = (r) => r.functions.map((f) => `${f.output ?? f.id}(${f.variables.join(",")})=${f.table}`).join(";");
+
+/** Reading and writing the formats, with no DOM. */
+export const formats = {
+  /** { state, result }: the analysis and what load returns. Throws on text that is not a circuit. */
+  read(format, text) {
+    requireFormat(meta, "load", format);
+    if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
+    const state = analyseText(String(text));
+    return { state, result: resultOf(state) };
+  },
+  write(format, state) {
+    requireFormat(meta, "save", format);
+    if (!state?.functions?.length) throw new Error("There is no function: the circuit is not analysed, or it is not combinational.");
+    return functionText(state.functions);
+  },
+};
+
+export async function mount(element, options = {}) {
+  const bus = emitter({ origin: meta.id });
+  const events = changes(bus, meta.id);
+  const { mount: mountApp } = await import("./app.js");
+  const report = (r) => { if (!r.error && r.functions?.length) events.report("function", keyOf(r), () => formats.write("function", r)); };
+  const app = mountApp(element, { ...options, onResult: report });
+  const tool = {
+    load(format, text) {
+      requireFormat(meta, "load", format);
+      if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
+      return resultOf(app.load(String(text)));
+    },
+    save(format) { return formats.write(format, app.result()); },
+    on: bus.on,
+    off: bus.off,
+    command(name) { throw new Error(`the ${meta.name} has no command "${name}"`); },
+    commands: () => [],
+    panes: () => [],
+    destroy() { app.destroy(); },
+    /** The page's own API (set, run, editor), for the page and tests. */
+    app,
+  };
+  if (options.initial) tool.load(options.initial.format, options.initial.text);
+  return tool;
+}

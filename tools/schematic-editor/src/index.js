@@ -1,23 +1,39 @@
-// The Schematic Editor: the drawing pane, as a tool (R1). Its own page is tools/schematic-editor/; the Figure Editor
-// mounts it with the parts it lends (slide, Timing Diagram, ZIP, LaTeX table). Other tools import only this file.
+// The Schematic Editor: the drawing pane, as a tool (R1; interface 1 in tools/shared/src/tool.js since W2). Its own page
+// is tools/schematic-editor/; the Figure Editor mounts it with the parts it lends (slide, Timing Diagram, ZIP, LaTeX
+// table). Other tools import only this file.
 //
-//   const tool = await mount(element, { pack, open, storage, embedded, parts })
+//   const tool = await mount(element, { pack, open, storage, host, parts })
 //
-// Formats: load and save "circuit" (circuit/0.2 text). Events: change, status, frame. See tools/shared/src/tool.js.
+// Formats: load and save "circuit" (circuit/0.2 text). Events: change (with the circuit as text, read on demand; none
+// while a load runs), status, frame.
 
-import { emitter, unsupported } from "../../shared/src/tool.js";
+import { changes, emitter, requireFormat, shown } from "../../shared/src/tool.js";
+
+export const meta = {
+  id: "schematic-editor",
+  name: "Schematic Editor",
+  interface: 1,
+  reads: ["circuit"],
+  writes: ["circuit"],
+  options: ["storage", "pack", "open", "host", "parts", "timingStorage", "migrate"],
+  cannotShow: [],
+};
 
 export async function mount(element, options = {}) {
-  const bus = emitter();
+  const bus = emitter({ origin: meta.id });
+  const events = changes(bus, meta.id);
+  let app = null;
+  const emit = (event, payload) => (event === "change" ? events.report(payload.format, undefined, () => app.save()) : bus.emit(event, payload));
   const { mount: mountApp } = await import("./app.js");   // loaded on demand: the exports below stay DOM-free
-  const app = await mountApp(element, { storage: "schematic-editor/", ...options, emit: bus.emit });
+  app = await mountApp(element, { storage: "schematic-editor/", ...options, emit });
   return {
     load(format, data) {
-      if (format !== "circuit") unsupported("the Schematic Editor", format, { verb: "load", list: ["circuit"] });
-      app.load(String(data));
+      requireFormat(meta, "load", format);
+      events.loading("circuit", () => app.load(String(data)));
+      return shown();
     },
     save(format) {
-      if (format !== "circuit") unsupported("the Schematic Editor", format, { verb: "save", list: ["circuit"] });
+      requireFormat(meta, "save", format);
       return app.save();
     },
     on: bus.on,

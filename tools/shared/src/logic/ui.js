@@ -76,8 +76,12 @@ export function typesetWhenDrawn(root) {
     if (running) { dirty = true; return; }
     running = pass();
   };
-  new MutationObserver(() => { if (state === "failed") return; if (running) dirty = true; if (!queued) { queued = true; queueMicrotask(start); } })
-    .observe(root, { childList: true, subtree: true, characterData: true });
+  const observer = new MutationObserver(() => { if (state === "failed") return; if (running) dirty = true; if (!queued) { queued = true; queueMicrotask(start); } });
+  observer.observe(root, { childList: true, subtree: true, characterData: true });
   set("idle"); queued = true; queueMicrotask(start);
-  return { settled: async () => { while (queued || running) await (running ?? new Promise((r) => queueMicrotask(r))); } };
+  return {
+    settled: async () => { while (queued || running) await (running ?? new Promise((r) => queueMicrotask(r))); },
+    /** Stop watching (the tool is being removed). */
+    stop: () => observer.disconnect(),
+  };
 }

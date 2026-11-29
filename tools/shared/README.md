@@ -59,3 +59,13 @@ Draft. What more than one logic module uses, moved here from `tools/logic/common
 | `logic.css` | The logic pages' shared layout (`an-*`), roles only |
 
 Tests: `test/logic/`, run with the rest of `quarto run tools/shared/test/run.js`.
+
+## Tool interface, version 1
+
+Draft. `src/tool.js` is the contract every module's `src/index.js` offers (W2): `meta` (id, formats read and written,
+options, cannot-show codes), `mount`, `load` returning `{ shown }` or `{ shown: false, code, message, detail }`, and
+`change` events with `origin`, never echoing a load (`changes()`). The truth table, K-map, Boolean solver and circuit
+analyser each also export `formats`, their reading and writing with no DOM. Pages read the address bar and pass `params`.
+
+Tests: `test/contract.test.js` (every module the same way) and `test/boundary.test.js` (a module imports only its own
+folder, `tools/shared/`, or another module's `src/index.js`).

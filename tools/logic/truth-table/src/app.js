@@ -79,7 +79,8 @@ function tableView(state, onCell) {
   return wrap;
 }
 
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json" } = {}) {
+// The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null } = {}) {
   let mode = "expr", state = null, schema = null, notice = "";
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => { notice = "Could not load the function schema, so function files are not checked."; });
 
@@ -115,11 +116,12 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const side = el("div", { className: "an-side" }, exprPane, rowsPane, status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
-  typesetWhenDrawn(shell.main);   // the minterm and maxterm lists are maths; so is anything a later change draws
+  const typesetting = typesetWhenDrawn(shell.main);   // the minterm and maxterm lists are maths; so is anything a later change draws
 
   const say = (msg, bad = false) => { status.textContent = msg; status.className = bad ? "an-error" : "an-status"; };
 
   function draw() {
+    onState?.(state);
     modeTabs.select(mode === "expr" ? EXPR : ROWS);
     exprPane.hidden = mode !== "expr"; rowsPane.hidden = mode !== "rows";
     results.replaceChildren();
@@ -250,9 +252,16 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   });
 
   // ?expr=... fills the editor (for links and screenshots); ?mode=rows starts in hand entry.
-  const params = new URLSearchParams(location.search);
   if (params.get("expr")) editor.value = params.get("expr");
   if (params.get("mode") === "rows") { mode = "rows"; state = blank(["A", "B", "C"], ["F"]); syncRowsFields(); draw(); }
   else runExpr();
-  return { state: () => state, setExpressions: (t) => { editor.value = t; runExpr(); } };
+  return {
+    state: () => state,
+    setExpressions: (t) => { editor.value = t; runExpr(); },
+    /** Show a table state (as a function file opens: in hand entry), with no message. */
+    setState: (s) => { clearTimeout(timer); state = s; mode = "rows"; syncRowsFields(); say(""); draw(); },
+    ready: schemaReady,
+    schema: () => schema,
+    destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },
+  };
 }

@@ -1,0 +1,103 @@
+// R1, W2: tools are modules. A module is a folder under tools/ or tools/logic/ with a src/ folder. Its source imports only
+// its own folder, tools/shared/, and another module's src/index.js. tools/shared/src imports nothing outside tools/shared/.
+// Also: each module's index.js offers the shared mount interface, and the shared event bus behaves.
+// Run: quarto run tools/shared/test/run.js (moved here from tools/figure-editor/test in W2, and widened to every module).
+
+import { emitter, EVENTS } from "../src/tool.js";
+
+const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
+const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+const assertThrows = (fn, re) => { try { fn(); } catch (e) { assert(re.test(e.message), `threw "${e.message}", expected ${re}`); return; } throw new Error("did not throw"); };
+
+const tools = new URL("../../", import.meta.url);
+/** Modules with no mount yet: Number Systems becomes a utility panel in W4. */
+const NO_MOUNT = ["logic/number-systems"];
+
+async function isDir(url) { try { return (await Deno.stat(url)).isDirectory; } catch { return false; } }
+
+/** Every module folder, as a path under tools/ ("timing", "logic/kmap"). */
+async function modules() {
+  const out = [];
+  for (const parent of ["", "logic/"]) {
+    for await (const e of Deno.readDir(new URL(parent || ".", tools))) {
+      const name = `${parent}${e.name}`;
+      if (e.isDirectory && name !== "shared" && await isDir(new URL(`${name}/src/`, tools))) out.push(name);
+    }
+  }
+  return out.sort();
+}
+
+/** Every .js and .mjs file under a folder, recursively, as URLs. */
+async function sources(dir) {
+  const out = [];
+  for await (const e of Deno.readDir(dir)) {
+    const u = new URL(e.name + (e.isDirectory ? "/" : ""), dir);
+    if (e.isDirectory) out.push(...await sources(u));
+    else if (/\.m?js$/.test(e.name)) out.push(u);
+  }
+  return out;
+}
+
+/** The relative imports in a file, each resolved to a path. Comment lines (usage examples) are skipped. */
+async function importsOf(file) {
+  const text = (await Deno.readTextFile(file)).split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join("\n");
+  const out = [];
+  for (const m of text.matchAll(/(?:import|export)[^"'`;]*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)/g)) {
+    const spec = m[1] ?? m[2];
+    if (spec.startsWith(".")) out.push({ spec, target: new URL(spec, file).pathname });
+  }
+  return out;
+}
+
+const rel = (u) => decodeURIComponent(u.pathname ?? u).replace(/^.*\/tools\//, "tools/");
+
+Deno.test("the module folders are the ones this test knows", async () => {
+  assertEquals(await modules(), ["figure-editor", "logic/analyze", "logic/kmap", "logic/number-systems", "logic/solver", "logic/truth-table", "schematic-editor", "timing"]);
+});
+
+Deno.test("no module imports another module's internals: only its own folder, tools/shared/, or another module's src/index.js", async () => {
+  const mods = await modules(), bad = [];
+  for (const mod of mods) {
+    for (const file of await sources(new URL(`${mod}/src/`, tools))) {
+      for (const { spec, target } of await importsOf(file)) {
+        const own = target.includes(`/tools/${mod}/`), shared = target.includes("/tools/shared/");
+        const viaIndex = mods.some((m) => m !== mod && target.endsWith(`/tools/${m}/src/index.js`));
+        if (!own && !shared && !viaIndex) bad.push(`${rel(file)} imports ${spec}`);
+      }
+    }
+  }
+  assertEquals(bad, []);
+});
+
+Deno.test("tools/shared/src imports nothing outside tools/shared/", async () => {
+  const bad = [];
+  for (const file of await sources(new URL("shared/src/", tools))) {
+    for (const { spec, target } of await importsOf(file)) if (!target.includes("/tools/shared/")) bad.push(`${rel(file)} imports ${spec}`);
+  }
+  assertEquals(bad, []);
+});
+
+Deno.test("each module has an index.js that exports mount and meta, and loads its page code on demand", async () => {
+  for (const mod of await modules()) {
+    if (NO_MOUNT.includes(mod)) continue;
+    const text = await Deno.readTextFile(new URL(`${mod}/src/index.js`, tools));
+    assert(/export (async )?function mount\(/.test(text), `${mod}/src/index.js exports mount`);
+    assert(/export const meta = /.test(text), `${mod}/src/index.js exports meta`);
+    assert(!/^import [^;]*from "\.\/app\.js"/m.test(text), `${mod}/src/index.js imports app.js only inside mount, so its exports stay DOM-free`);
+  }
+});
+
+Deno.test("the event bus: known events only, on and off, a throwing handler does not stop the others", () => {
+  const bus = emitter(), seen = [];
+  const off = bus.on("change", (p) => seen.push(["a", p.format]));
+  bus.on("change", () => { throw new Error("boom"); });
+  bus.on("change", (p) => seen.push(["c", p.format]));
+  const quiet = console.error; console.error = () => {};
+  bus.emit("change", { format: "circuit" });
+  off();
+  bus.emit("change", { format: "wavedrom" });
+  console.error = quiet;
+  assertEquals(seen, [["a", "circuit"], ["c", "circuit"], ["c", "wavedrom"]]);
+  assertThrows(() => bus.on("chnage", () => {}), /unknown event/);
+  assertEquals(EVENTS, ["change", "status", "frame", "levels", "nodes", "selection"]);
+});
