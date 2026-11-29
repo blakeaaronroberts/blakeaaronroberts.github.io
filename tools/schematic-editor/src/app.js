@@ -2114,7 +2114,11 @@ export async function mount(root, options = {}) {
     const latexStatus = pane.querySelector("[data-truth-latex-status]");
     const portList = pane.querySelector("#td-truth-ports");
     const results = pane.querySelector(".td-truth-results");
-    const parseNames = (input) => input.value.split(/[,\s;]+/).filter(Boolean);
+    // W3: the fields and their suggestions show each net's label as plain text (C_out); what is typed, label or name,
+    // is read back as the net's name (the table and its CSV keep the real names)
+    const parseNames = (input) => input.value.split(/[,\s;]+/).filter(Boolean)
+      .map((token) => (tableMode.value === "circuit" ? N.nameFromPlain(doc, namedNetNames(doc), token) : token));
+    const plainNames = (names) => names.map((n) => N.plainName(doc, n)).join(", ");
     const storageKey = () => `${TRUTH_TABLE}:${encodeURIComponent(doc.id)}`;
     let lastDefaultHeader = "";
     let lastDefaultInputs = "";
@@ -2136,7 +2140,7 @@ export async function mount(root, options = {}) {
       portList.innerHTML = namedNetNames(doc).map((name) => {
         const port = doc.ports.find((item) => item.id === name);
         const kind = port?.dir === "in" ? "Input" : port?.dir === "out" ? "Output" : "Net";
-        return `<option value="${esc(name)}">${kind}</option>`;
+        return `<option value="${esc(N.plainName(doc, name))}">${kind}</option>`;
       }).join("");
       if (tableMode.value === "arbitrary") return;
       for (const [field, direction] of [[inputNames, "in"], [outputNames, "out"]]) {
@@ -2144,7 +2148,7 @@ export async function mount(root, options = {}) {
         const previousDefault = direction === "in" ? lastDefaultInputs : lastDefaultOutputs;
         const chosen = parseNames(field);
         if (!chosen.length || field.value.trim() === previousDefault || chosen.some((name) => !available.includes(name))) {
-          field.value = available.join(", ");
+          field.value = plainNames(available);
         }
       }
       lastDefaultInputs = inputNames.value.trim();

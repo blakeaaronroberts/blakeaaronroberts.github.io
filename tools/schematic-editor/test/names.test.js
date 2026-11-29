@@ -2,7 +2,7 @@
 // hand wins over both, survives regeneration and save, and clearing it returns to the port's label.
 
 import { parse, serialize } from "../src/doc.js";
-import { labelText, namesKey, shownTex, withSignalLabel } from "../src/names.js";
+import { labelText, nameFromPlain, namesKey, plainLabel, plainName, shownTex, withSignalLabel } from "../src/names.js";
 import { sweep } from "../src/sweep.js";
 import { assert, assertEquals, pack } from "./helpers.js";
 
@@ -48,4 +48,13 @@ Deno.test("an edited label survives save and reopen, and regenerating the timing
   const regenerated = sweep(back, pack);
   assert(regenerated.timing.signal.some((s) => s.name === "c_out"), "the diagram keeps the signal's real name");
   assertEquals(shownTex(back, "c_out"), "C_o");
+});
+
+Deno.test("where TeX cannot be drawn (the truth table's fields and suggestions) the label is plain text, read back as the name", () => {
+  const d = withSignalLabel(design(), "b", String.raw`\text{carry}`);
+  assertEquals(plainLabel("$C_{out}$"), "C_out");
+  assertEquals(plainLabel(String.raw`$\overline{A}$`), "A'");
+  assertEquals([plainName(d, "c_out"), plainName(d, "a"), plainName(d, "b"), plainName(d, "en")], ["C_out", "A", "carry", "en"]);
+  const names = ["a", "b", "c_out", "en"];
+  assertEquals(["C_out", "c_out", "carry", "A", "en", "zz"].map((t) => nameFromPlain(d, names, t)), ["c_out", "c_out", "b", "a", "en", "zz"]);
 });

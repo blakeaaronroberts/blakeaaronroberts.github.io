@@ -38,3 +38,21 @@ export function withSignalLabel(doc, name, text) {
 
 /** What every view's names depend on: the ports' labels and the edited labels. */
 export const namesKey = (doc) => JSON.stringify([doc.ports.map((p) => [p.id, p.label ?? ""]), doc.groups?.signal_labels ?? {}]);
+
+/** A label as plain text, for a text field or a list that cannot draw TeX: "$C_{out}$" -> "C_out", "\text{carry}" -> "carry". */
+export function plainLabel(text) {
+  return String(text ?? "")
+    .replace(/\\(?:text|mathrm|mathit|mathbf|operatorname)\{([^{}]*)\}/g, "$1")
+    .replace(/\\overline\{([^{}]*)\}/g, "$1'")
+    .replace(/\$/g, "")
+    .replace(/([_^])\{([^{}]*)\}/g, "$1$2")
+    .replace(/\\([A-Za-z]+)/g, "$1")
+    .replace(/[{}\\]/g, "")
+    .trim();
+}
+
+/** A signal as plain text: its label, else its name. */
+export const plainName = (doc, name) => plainLabel(labelText(doc, name)) || name;
+
+/** The name a typed token stands for: one of `names` itself, or the one shown as that plain text; else the token. */
+export const nameFromPlain = (doc, names, token) => names.find((n) => n === token) ?? names.find((n) => plainName(doc, n) === token) ?? token;
