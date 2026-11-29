@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "xor_gate",
   "variant": {
     "n": 7
   },
   "description": "XOR gate with 2 to 8 inputs (option n, default 2); inputs A, B, C..., output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -14,7 +14,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-6.2, -3.7001, 11.9, 7.39995]
+    "viewBox": [-6.2, -3.69992, 11.9, 7.39986]
   },
   "bbox": {
     "min": [-12.0, -7.0],

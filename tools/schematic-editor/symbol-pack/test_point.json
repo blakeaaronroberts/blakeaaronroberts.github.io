@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "test_point",
   "variant": {},
   "description": "Test point: a small open circle on the end of a wire; optional label above",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -12,7 +12,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-0.49995, -0.79995, 0.9999, 1.99995]
+    "viewBox": [-0.49993, -0.80008, 1.00016, 2.00008]
   },
   "bbox": {
     "min": [-0.6, -2.0],

@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "shift_register",
   "variant": {},
   "description": "N-bit shift register: serial in SIN, clock CLK, parallel out Q and serial out SOUT (option: bits)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -12,42 +12,42 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-3.7, -3.14195, 7.4, 5.34206]
+    "viewBox": [-3.2, -3.57271, 6.4, 7.27271]
   },
   "bbox": {
-    "min": [-7.0, -4.0],
-    "max": [7.0, 5.884]
+    "min": [-6.0, -7.0],
+    "max": [6.0, 6.745]
   },
   "pins": {
     "SIN": {
-      "tip": [-7, 2],
+      "tip": [-6, 3],
       "direction": "left",
       "lead": {
-        "from": [-5.0, 2.0],
-        "length": 2.0
-      }
-    },
-    "CLK": {
-      "tip": [-7, -2],
-      "direction": "left",
-      "lead": {
-        "from": [-5.0, -2.0],
+        "from": [-4.0, 3.0],
         "length": 2.0
       }
     },
     "Q": {
-      "tip": [7, 2],
+      "tip": [6, 3],
       "direction": "right",
       "lead": {
-        "from": [5.0, 2.0],
+        "from": [4.0, 3.0],
         "length": 2.0
       }
     },
     "SOUT": {
-      "tip": [7, -2],
+      "tip": [6, 1],
       "direction": "right",
       "lead": {
-        "from": [5.0, -2.0],
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "CLK": {
+      "tip": [0, -7],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -5.0],
         "length": 2.0
       }
     }

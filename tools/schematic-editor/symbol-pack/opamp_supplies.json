@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "opamp_supplies",
   "variant": {},
   "description": "Operational amplifier with explicit supply pins V+ (top) and V- (bottom)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -12,11 +12,11 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-1.2, -2.2, 5.4, 4.4]
+    "viewBox": [-1.2, -2.20007, 5.9, 4.40007]
   },
   "bbox": {
     "min": [-2.0, -4.0],
-    "max": [8.0, 4.0]
+    "max": [9.0, 4.0]
   },
   "pins": {
     "-": {
@@ -36,27 +36,27 @@
       }
     },
     "OUT": {
-      "tip": [8, 0],
+      "tip": [9, 0],
       "direction": "right",
       "lead": {
-        "from": [6.0, 0.0],
+        "from": [7.0, 0.0],
         "length": 2.0
       }
     },
     "V+": {
-      "tip": [3, 4],
+      "tip": [4, 4],
       "direction": "up",
       "lead": {
-        "from": [3.0, 1.5],
-        "length": 2.5
+        "from": [4.0, 1.714],
+        "length": 2.286
       }
     },
     "V-": {
-      "tip": [3, -4],
+      "tip": [4, -4],
       "direction": "down",
       "lead": {
-        "from": [3.0, -1.5],
-        "length": 2.5
+        "from": [4.0, -1.714],
+        "length": 2.286
       }
     }
   },

@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "mux",
   "variant": {
     "n": 4
   },
   "description": "N:1 multiplexer (option n = 2, 4 or 8): inputs I0.., select S.., output Y; replaces mux2",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -14,66 +14,66 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-3.2, -2.20021, 6.4, 5.40021]
+    "viewBox": [-2.2, -2.70015, 4.4, 6.40015]
   },
   "bbox": {
-    "min": [-6.0, -6.0],
-    "max": [6.0, 4.0]
+    "min": [-4.0, -7.0],
+    "max": [4.0, 5.0]
   },
   "pins": {
     "I0": {
-      "tip": [-6, 3],
+      "tip": [-4, 3],
       "direction": "left",
       "lead": {
-        "from": [-4.0, 3.0],
+        "from": [-2.0, 3.0],
         "length": 2.0
       }
     },
     "I1": {
-      "tip": [-6, 1],
+      "tip": [-4, 1],
       "direction": "left",
       "lead": {
-        "from": [-4.0, 1.0],
+        "from": [-2.0, 1.0],
         "length": 2.0
       }
     },
     "I2": {
-      "tip": [-6, -1],
+      "tip": [-4, -1],
       "direction": "left",
       "lead": {
-        "from": [-4.0, -1.0],
+        "from": [-2.0, -1.0],
         "length": 2.0
       }
     },
     "I3": {
-      "tip": [-6, -3],
+      "tip": [-4, -3],
       "direction": "left",
       "lead": {
-        "from": [-4.0, -3.0],
+        "from": [-2.0, -3.0],
         "length": 2.0
       }
     },
     "S1": {
-      "tip": [-2, -6],
+      "tip": [-1, -7],
       "direction": "down",
       "lead": {
-        "from": [-2.0, -3.5],
+        "from": [-1.0, -4.5],
         "length": 2.5
       }
     },
     "S0": {
-      "tip": [2, -5],
+      "tip": [1, -6],
       "direction": "down",
       "lead": {
-        "from": [2.0, -2.5],
+        "from": [1.0, -3.5],
         "length": 2.5
       }
     },
     "Y": {
-      "tip": [6, 0],
+      "tip": [4, 0],
       "direction": "right",
       "lead": {
-        "from": [4.0, 0.0],
+        "from": [2.0, 0.0],
         "length": 2.0
       }
     }

@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "push_button",
   "variant": {},
   "description": "Push button, normally open: a plunger over two contacts; optional label above",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -12,7 +12,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.2, -1.39976, 4.4, 1.69969]
+    "viewBox": [-2.2, -1.40008, 4.4, 1.70004]
   },
   "bbox": {
     "min": [-4.0, -0.2],

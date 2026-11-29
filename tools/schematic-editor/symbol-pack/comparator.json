@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "comparator",
   "variant": {},
   "description": "Comparator: op-amp triangle with a step mark; inputs -, +, output OUT",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -12,11 +12,11 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-1.2, -1.69989, 5.4, 3.39977]
+    "viewBox": [-1.2, -2.20007, 5.9, 4.39986]
   },
   "bbox": {
-    "min": [-2.0, -3.0],
-    "max": [8.0, 3.0]
+    "min": [-2.0, -4.0],
+    "max": [9.0, 4.0]
   },
   "pins": {
     "-": {
@@ -36,10 +36,10 @@
       }
     },
     "OUT": {
-      "tip": [8, 0],
+      "tip": [9, 0],
       "direction": "right",
       "lead": {
-        "from": [6.0, 0.0],
+        "from": [7.0, 0.0],
         "length": 2.0
       }
     }

@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "schmitt_inverter",
   "variant": {},
   "description": "Inverter with a Schmitt-trigger (hysteresis) mark: input A, output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

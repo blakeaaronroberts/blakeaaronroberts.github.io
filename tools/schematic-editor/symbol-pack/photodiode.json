@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "photodiode",
   "variant": {},
   "description": "Photodiode (diode with two arrows pointing in): anode A, cathode K; optional label below",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

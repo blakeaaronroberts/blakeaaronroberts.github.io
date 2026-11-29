@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "d_flipflop",
   "variant": {},
   "description": "Positive-edge D flip-flop (clock wedge at the bottom)",

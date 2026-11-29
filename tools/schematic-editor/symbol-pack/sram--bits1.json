@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "sram",
   "variant": {
     "bits": 1
   },
   "description": "Static RAM: address ADDR, data in DIN, write enable WE, chip enable CE, data out DOUT (options: addr_bits, bits)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -14,50 +14,50 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-3.7, -2.94834, 7.4, 5.1483]
+    "viewBox": [-2.7, -3.39883, 5.4, 6.09895]
   },
   "bbox": {
-    "min": [-7.0, -4.0],
-    "max": [7.0, 5.497]
+    "min": [-5.0, -5.0],
+    "max": [5.0, 6.398]
   },
   "pins": {
     "ADDR": {
-      "tip": [-7, 3],
+      "tip": [-5, 3],
       "direction": "left",
       "lead": {
-        "from": [-5.0, 3.0],
+        "from": [-3.0, 3.0],
         "length": 2.0
       }
     },
     "DIN": {
-      "tip": [-7, 1],
+      "tip": [-5, 1],
       "direction": "left",
       "lead": {
-        "from": [-5.0, 1.0],
+        "from": [-3.0, 1.0],
         "length": 2.0
       }
     },
     "WE": {
-      "tip": [-7, -1],
+      "tip": [-5, -1],
       "direction": "left",
       "lead": {
-        "from": [-5.0, -1.0],
+        "from": [-3.0, -1.0],
         "length": 2.0
       }
     },
     "CE": {
-      "tip": [-7, -3],
+      "tip": [-5, -3],
       "direction": "left",
       "lead": {
-        "from": [-5.0, -3.0],
+        "from": [-3.0, -3.0],
         "length": 2.0
       }
     },
     "DOUT": {
-      "tip": [7, 0],
+      "tip": [5, 3],
       "direction": "right",
       "lead": {
-        "from": [5.0, 0.0],
+        "from": [3.0, 3.0],
         "length": 2.0
       }
     }

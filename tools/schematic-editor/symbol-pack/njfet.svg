@@ -4,8 +4,8 @@
     <g transform="matrix(0.0727689 0 0 0.0727689 -0.53468298 -1.05202016)">
       <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 14.174857 14.173937 L 7.088078 14.173937 L 7.088078 -14.173176 L 14.174857 -14.173176 " transform="matrix(0.969565,0,0,-0.969565,7.346396,14.4574)" />
       <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.00130017 0.000380325 L 1.125354 0.000380325 " transform="matrix(0.969565,0,0,-0.969565,7.346396,14.4574)" />
-      <path style=" stroke:none;fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 12.984375 14.457031 L 8.703125 12.285156 L 8.703125 16.632812 Z M 12.984375 14.457031 " />
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 4.964596 0.000380325 L 0.548957 2.240431 L 0.548957 -2.243699 Z M 4.964596 0.000380325 " transform="matrix(0.969565,0,0,-0.969565,8.170875,14.4574)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 12.984375 14.457031 L 8.703125 12.285156 L 8.703125 16.632812 Z M 12.984375 14.457031 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 4.964586 0.000380325 L 0.548947 2.240431 L 0.548947 -2.243699 Z M 4.964586 0.000380325 " transform="matrix(0.969565,0,0,-0.969565,8.170885,14.4574)" />
     </g>
     <circle cx="0" cy="0" r="0.03866" fill="#000000" />
     <circle cx="1" cy="-1" r="0.03866" fill="#000000" />

@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "adder",
   "variant": {
     "bits": 16
   },
   "description": "N-bit adder block (option bits): A, B, carry in Cin; sum S, carry out Cout; replaces full_adder for wider words",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -14,50 +14,50 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-8.7, -2.50131, 17.4, 4.20126]
+    "viewBox": [-3.2, -3.44608, 6.4, 6.14608]
   },
   "bbox": {
-    "min": [-17.0, -3.0],
-    "max": [17.0, 4.603]
+    "min": [-6.0, -5.0],
+    "max": [6.0, 6.492]
   },
   "pins": {
     "A": {
-      "tip": [-17, 2],
+      "tip": [-6, 3],
       "direction": "left",
       "lead": {
-        "from": [-15.0, 2.0],
+        "from": [-4.0, 3.0],
         "length": 2.0
       }
     },
     "B": {
-      "tip": [-17, 0],
+      "tip": [-6, 1],
       "direction": "left",
       "lead": {
-        "from": [-15.0, 0.0],
+        "from": [-4.0, 1.0],
         "length": 2.0
       }
     },
     "Cin": {
-      "tip": [-17, -2],
+      "tip": [-6, -1],
       "direction": "left",
       "lead": {
-        "from": [-15.0, -2.0],
+        "from": [-4.0, -1.0],
         "length": 2.0
       }
     },
     "S": {
-      "tip": [17, 1],
+      "tip": [6, 3],
       "direction": "right",
       "lead": {
-        "from": [15.0, 1.0],
+        "from": [4.0, 3.0],
         "length": 2.0
       }
     },
     "Cout": {
-      "tip": [17, -1],
+      "tip": [6, 1],
       "direction": "right",
       "lead": {
-        "from": [15.0, -1.0],
+        "from": [4.0, 1.0],
         "length": 2.0
       }
     }

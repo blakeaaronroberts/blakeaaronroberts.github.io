@@ -1,6 +1,7 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "module_version": "0.3.0",
+  "registry_sha": "bd8dce5784de814c47b158216ab6a7648e317983b80f82046cb75241bbaf8f4b",
   "theme": "theme.json",
   "elements": [
     {
@@ -16,7 +17,7 @@
       "variant": {
         "n": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "and_gate--n3.json",
       "svg": "and_gate--n3.svg",
       "superseded_by": null
@@ -26,7 +27,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "and_gate--n4.json",
       "svg": "and_gate--n4.svg",
       "superseded_by": null
@@ -36,7 +37,7 @@
       "variant": {
         "n": 5
       },
-      "status": "draft",
+      "status": "approved",
       "json": "and_gate--n5.json",
       "svg": "and_gate--n5.svg",
       "superseded_by": null
@@ -46,7 +47,7 @@
       "variant": {
         "n": 6
       },
-      "status": "draft",
+      "status": "approved",
       "json": "and_gate--n6.json",
       "svg": "and_gate--n6.svg",
       "superseded_by": null
@@ -56,7 +57,7 @@
       "variant": {
         "n": 7
       },
-      "status": "draft",
+      "status": "approved",
       "json": "and_gate--n7.json",
       "svg": "and_gate--n7.svg",
       "superseded_by": null
@@ -66,7 +67,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "and_gate--n8.json",
       "svg": "and_gate--n8.svg",
       "superseded_by": null
@@ -92,7 +93,7 @@
       "variant": {
         "n": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "or_gate--n3.json",
       "svg": "or_gate--n3.svg",
       "superseded_by": null
@@ -102,7 +103,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "or_gate--n4.json",
       "svg": "or_gate--n4.svg",
       "superseded_by": null
@@ -112,7 +113,7 @@
       "variant": {
         "n": 5
       },
-      "status": "draft",
+      "status": "approved",
       "json": "or_gate--n5.json",
       "svg": "or_gate--n5.svg",
       "superseded_by": null
@@ -122,7 +123,7 @@
       "variant": {
         "n": 6
       },
-      "status": "draft",
+      "status": "approved",
       "json": "or_gate--n6.json",
       "svg": "or_gate--n6.svg",
       "superseded_by": null
@@ -132,7 +133,7 @@
       "variant": {
         "n": 7
       },
-      "status": "draft",
+      "status": "approved",
       "json": "or_gate--n7.json",
       "svg": "or_gate--n7.svg",
       "superseded_by": null
@@ -142,7 +143,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "or_gate--n8.json",
       "svg": "or_gate--n8.svg",
       "superseded_by": null
@@ -168,7 +169,7 @@
       "variant": {
         "n": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nand_gate--n3.json",
       "svg": "nand_gate--n3.svg",
       "superseded_by": null
@@ -178,7 +179,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nand_gate--n4.json",
       "svg": "nand_gate--n4.svg",
       "superseded_by": null
@@ -188,7 +189,7 @@
       "variant": {
         "n": 5
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nand_gate--n5.json",
       "svg": "nand_gate--n5.svg",
       "superseded_by": null
@@ -198,7 +199,7 @@
       "variant": {
         "n": 6
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nand_gate--n6.json",
       "svg": "nand_gate--n6.svg",
       "superseded_by": null
@@ -208,7 +209,7 @@
       "variant": {
         "n": 7
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nand_gate--n7.json",
       "svg": "nand_gate--n7.svg",
       "superseded_by": null
@@ -218,7 +219,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nand_gate--n8.json",
       "svg": "nand_gate--n8.svg",
       "superseded_by": null
@@ -236,7 +237,7 @@
       "variant": {
         "n": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nor_gate--n3.json",
       "svg": "nor_gate--n3.svg",
       "superseded_by": null
@@ -246,7 +247,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nor_gate--n4.json",
       "svg": "nor_gate--n4.svg",
       "superseded_by": null
@@ -256,7 +257,7 @@
       "variant": {
         "n": 5
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nor_gate--n5.json",
       "svg": "nor_gate--n5.svg",
       "superseded_by": null
@@ -266,7 +267,7 @@
       "variant": {
         "n": 6
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nor_gate--n6.json",
       "svg": "nor_gate--n6.svg",
       "superseded_by": null
@@ -276,7 +277,7 @@
       "variant": {
         "n": 7
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nor_gate--n7.json",
       "svg": "nor_gate--n7.svg",
       "superseded_by": null
@@ -286,7 +287,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "nor_gate--n8.json",
       "svg": "nor_gate--n8.svg",
       "superseded_by": null
@@ -304,7 +305,7 @@
       "variant": {
         "n": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xor_gate--n3.json",
       "svg": "xor_gate--n3.svg",
       "superseded_by": null
@@ -314,7 +315,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xor_gate--n4.json",
       "svg": "xor_gate--n4.svg",
       "superseded_by": null
@@ -324,7 +325,7 @@
       "variant": {
         "n": 5
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xor_gate--n5.json",
       "svg": "xor_gate--n5.svg",
       "superseded_by": null
@@ -334,7 +335,7 @@
       "variant": {
         "n": 6
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xor_gate--n6.json",
       "svg": "xor_gate--n6.svg",
       "superseded_by": null
@@ -344,7 +345,7 @@
       "variant": {
         "n": 7
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xor_gate--n7.json",
       "svg": "xor_gate--n7.svg",
       "superseded_by": null
@@ -354,7 +355,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xor_gate--n8.json",
       "svg": "xor_gate--n8.svg",
       "superseded_by": null
@@ -474,7 +475,7 @@
     {
       "type": "current_source",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "current_source.json",
       "svg": "current_source.svg",
       "superseded_by": null
@@ -482,7 +483,7 @@
     {
       "type": "ac_source",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "ac_source.json",
       "svg": "ac_source.svg",
       "superseded_by": null
@@ -490,7 +491,7 @@
     {
       "type": "battery",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "battery.json",
       "svg": "battery.svg",
       "superseded_by": null
@@ -498,7 +499,7 @@
     {
       "type": "dep_voltage_source",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "dep_voltage_source.json",
       "svg": "dep_voltage_source.svg",
       "superseded_by": null
@@ -506,7 +507,7 @@
     {
       "type": "dep_current_source",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "dep_current_source.json",
       "svg": "dep_current_source.svg",
       "superseded_by": null
@@ -514,7 +515,7 @@
     {
       "type": "voltmeter",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "voltmeter.json",
       "svg": "voltmeter.svg",
       "superseded_by": null
@@ -522,7 +523,7 @@
     {
       "type": "ammeter",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "ammeter.json",
       "svg": "ammeter.svg",
       "superseded_by": null
@@ -530,7 +531,7 @@
     {
       "type": "test_point",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "test_point.json",
       "svg": "test_point.svg",
       "superseded_by": null
@@ -538,7 +539,7 @@
     {
       "type": "potentiometer",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "potentiometer.json",
       "svg": "potentiometer.svg",
       "superseded_by": null
@@ -546,7 +547,7 @@
     {
       "type": "variable_resistor",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "variable_resistor.json",
       "svg": "variable_resistor.svg",
       "superseded_by": null
@@ -554,7 +555,7 @@
     {
       "type": "electrolytic_capacitor",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "electrolytic_capacitor.json",
       "svg": "electrolytic_capacitor.svg",
       "superseded_by": null
@@ -562,7 +563,7 @@
     {
       "type": "variable_capacitor",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "variable_capacitor.json",
       "svg": "variable_capacitor.svg",
       "superseded_by": null
@@ -570,7 +571,7 @@
     {
       "type": "fuse",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "fuse.json",
       "svg": "fuse.svg",
       "superseded_by": null
@@ -578,7 +579,7 @@
     {
       "type": "push_button",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "push_button.json",
       "svg": "push_button.svg",
       "superseded_by": null
@@ -586,7 +587,7 @@
     {
       "type": "spdt_switch",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "spdt_switch.json",
       "svg": "spdt_switch.svg",
       "superseded_by": null
@@ -594,7 +595,7 @@
     {
       "type": "zener_diode",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "zener_diode.json",
       "svg": "zener_diode.svg",
       "superseded_by": null
@@ -602,7 +603,7 @@
     {
       "type": "schottky_diode",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "schottky_diode.json",
       "svg": "schottky_diode.svg",
       "superseded_by": null
@@ -610,7 +611,7 @@
     {
       "type": "photodiode",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "photodiode.json",
       "svg": "photodiode.svg",
       "superseded_by": null
@@ -618,7 +619,7 @@
     {
       "type": "varactor",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "varactor.json",
       "svg": "varactor.svg",
       "superseded_by": null
@@ -626,7 +627,7 @@
     {
       "type": "pnp_bjt",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "pnp_bjt.json",
       "svg": "pnp_bjt.svg",
       "superseded_by": null
@@ -634,7 +635,7 @@
     {
       "type": "njfet",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "njfet.json",
       "svg": "njfet.svg",
       "superseded_by": null
@@ -642,7 +643,7 @@
     {
       "type": "pjfet",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "pjfet.json",
       "svg": "pjfet.svg",
       "superseded_by": null
@@ -650,7 +651,7 @@
     {
       "type": "opamp",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "opamp.json",
       "svg": "opamp.svg",
       "superseded_by": null
@@ -658,7 +659,7 @@
     {
       "type": "opamp_supplies",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "opamp_supplies.json",
       "svg": "opamp_supplies.svg",
       "superseded_by": null
@@ -666,7 +667,7 @@
     {
       "type": "comparator",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "comparator.json",
       "svg": "comparator.svg",
       "superseded_by": null
@@ -674,7 +675,7 @@
     {
       "type": "transformer",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "transformer.json",
       "svg": "transformer.svg",
       "superseded_by": null
@@ -682,7 +683,7 @@
     {
       "type": "transformer_center_tap",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "transformer_center_tap.json",
       "svg": "transformer_center_tap.svg",
       "superseded_by": null
@@ -690,7 +691,7 @@
     {
       "type": "coupled_inductors",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "coupled_inductors.json",
       "svg": "coupled_inductors.svg",
       "superseded_by": null
@@ -698,7 +699,7 @@
     {
       "type": "dc_motor",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "dc_motor.json",
       "svg": "dc_motor.svg",
       "superseded_by": null
@@ -706,7 +707,7 @@
     {
       "type": "schmitt_inverter",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "schmitt_inverter.json",
       "svg": "schmitt_inverter.svg",
       "superseded_by": null
@@ -714,7 +715,7 @@
     {
       "type": "open_drain_buffer",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "open_drain_buffer.json",
       "svg": "open_drain_buffer.svg",
       "superseded_by": null
@@ -722,7 +723,7 @@
     {
       "type": "alu",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "alu.json",
       "svg": "alu.svg",
       "superseded_by": null
@@ -730,7 +731,7 @@
     {
       "type": "sr_latch",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "sr_latch.json",
       "svg": "sr_latch.svg",
       "superseded_by": null
@@ -738,7 +739,7 @@
     {
       "type": "jk_flipflop",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "jk_flipflop.json",
       "svg": "jk_flipflop.svg",
       "superseded_by": null
@@ -746,7 +747,7 @@
     {
       "type": "t_flipflop",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "t_flipflop.json",
       "svg": "t_flipflop.svg",
       "superseded_by": null
@@ -754,7 +755,7 @@
     {
       "type": "d_flipflop_sr",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "d_flipflop_sr.json",
       "svg": "d_flipflop_sr.svg",
       "superseded_by": null
@@ -762,7 +763,7 @@
     {
       "type": "bus_transceiver",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "bus_transceiver.json",
       "svg": "bus_transceiver.svg",
       "superseded_by": null
@@ -770,7 +771,7 @@
     {
       "type": "register",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "register.json",
       "svg": "register.svg",
       "superseded_by": null
@@ -780,7 +781,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register--bits1.json",
       "svg": "register--bits1.svg",
       "superseded_by": null
@@ -790,7 +791,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register--bits2.json",
       "svg": "register--bits2.svg",
       "superseded_by": null
@@ -800,7 +801,7 @@
       "variant": {
         "bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register--bits8.json",
       "svg": "register--bits8.svg",
       "superseded_by": null
@@ -810,7 +811,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register--bits16.json",
       "svg": "register--bits16.svg",
       "superseded_by": null
@@ -820,7 +821,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register--bits32.json",
       "svg": "register--bits32.svg",
       "superseded_by": null
@@ -828,7 +829,7 @@
     {
       "type": "shift_register",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "shift_register.json",
       "svg": "shift_register.svg",
       "superseded_by": null
@@ -838,7 +839,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "shift_register--bits1.json",
       "svg": "shift_register--bits1.svg",
       "superseded_by": null
@@ -848,7 +849,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "shift_register--bits2.json",
       "svg": "shift_register--bits2.svg",
       "superseded_by": null
@@ -858,7 +859,7 @@
       "variant": {
         "bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "shift_register--bits8.json",
       "svg": "shift_register--bits8.svg",
       "superseded_by": null
@@ -868,7 +869,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "shift_register--bits16.json",
       "svg": "shift_register--bits16.svg",
       "superseded_by": null
@@ -878,7 +879,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "shift_register--bits32.json",
       "svg": "shift_register--bits32.svg",
       "superseded_by": null
@@ -886,7 +887,7 @@
     {
       "type": "counter",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "counter.json",
       "svg": "counter.svg",
       "superseded_by": null
@@ -896,7 +897,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "counter--bits1.json",
       "svg": "counter--bits1.svg",
       "superseded_by": null
@@ -906,7 +907,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "counter--bits2.json",
       "svg": "counter--bits2.svg",
       "superseded_by": null
@@ -916,7 +917,7 @@
       "variant": {
         "bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "counter--bits8.json",
       "svg": "counter--bits8.svg",
       "superseded_by": null
@@ -926,7 +927,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "counter--bits16.json",
       "svg": "counter--bits16.svg",
       "superseded_by": null
@@ -936,7 +937,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "counter--bits32.json",
       "svg": "counter--bits32.svg",
       "superseded_by": null
@@ -944,7 +945,7 @@
     {
       "type": "rom",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "rom.json",
       "svg": "rom.svg",
       "superseded_by": null
@@ -954,7 +955,7 @@
       "variant": {
         "addr_bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--addr_bits2.json",
       "svg": "rom--addr_bits2.svg",
       "superseded_by": null
@@ -964,7 +965,7 @@
       "variant": {
         "addr_bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--addr_bits8.json",
       "svg": "rom--addr_bits8.svg",
       "superseded_by": null
@@ -974,7 +975,7 @@
       "variant": {
         "addr_bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--addr_bits16.json",
       "svg": "rom--addr_bits16.svg",
       "superseded_by": null
@@ -984,7 +985,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--bits1.json",
       "svg": "rom--bits1.svg",
       "superseded_by": null
@@ -994,7 +995,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--bits2.json",
       "svg": "rom--bits2.svg",
       "superseded_by": null
@@ -1004,7 +1005,7 @@
       "variant": {
         "bits": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--bits4.json",
       "svg": "rom--bits4.svg",
       "superseded_by": null
@@ -1014,7 +1015,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--bits16.json",
       "svg": "rom--bits16.svg",
       "superseded_by": null
@@ -1024,7 +1025,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "rom--bits32.json",
       "svg": "rom--bits32.svg",
       "superseded_by": null
@@ -1032,7 +1033,7 @@
     {
       "type": "sram",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "sram.json",
       "svg": "sram.svg",
       "superseded_by": null
@@ -1042,7 +1043,7 @@
       "variant": {
         "addr_bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--addr_bits2.json",
       "svg": "sram--addr_bits2.svg",
       "superseded_by": null
@@ -1052,7 +1053,7 @@
       "variant": {
         "addr_bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--addr_bits8.json",
       "svg": "sram--addr_bits8.svg",
       "superseded_by": null
@@ -1062,7 +1063,7 @@
       "variant": {
         "addr_bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--addr_bits16.json",
       "svg": "sram--addr_bits16.svg",
       "superseded_by": null
@@ -1072,7 +1073,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--bits1.json",
       "svg": "sram--bits1.svg",
       "superseded_by": null
@@ -1082,7 +1083,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--bits2.json",
       "svg": "sram--bits2.svg",
       "superseded_by": null
@@ -1092,7 +1093,7 @@
       "variant": {
         "bits": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--bits4.json",
       "svg": "sram--bits4.svg",
       "superseded_by": null
@@ -1102,7 +1103,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--bits16.json",
       "svg": "sram--bits16.svg",
       "superseded_by": null
@@ -1112,7 +1113,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "sram--bits32.json",
       "svg": "sram--bits32.svg",
       "superseded_by": null
@@ -1120,7 +1121,7 @@
     {
       "type": "register_file",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "register_file.json",
       "svg": "register_file.svg",
       "superseded_by": null
@@ -1130,7 +1131,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register_file--bits1.json",
       "svg": "register_file--bits1.svg",
       "superseded_by": null
@@ -1140,7 +1141,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register_file--bits2.json",
       "svg": "register_file--bits2.svg",
       "superseded_by": null
@@ -1150,7 +1151,7 @@
       "variant": {
         "bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register_file--bits8.json",
       "svg": "register_file--bits8.svg",
       "superseded_by": null
@@ -1160,7 +1161,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register_file--bits16.json",
       "svg": "register_file--bits16.svg",
       "superseded_by": null
@@ -1170,7 +1171,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "register_file--bits32.json",
       "svg": "register_file--bits32.svg",
       "superseded_by": null
@@ -1178,7 +1179,7 @@
     {
       "type": "adc",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "adc.json",
       "svg": "adc.svg",
       "superseded_by": null
@@ -1188,7 +1189,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adc--bits1.json",
       "svg": "adc--bits1.svg",
       "superseded_by": null
@@ -1198,7 +1199,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adc--bits2.json",
       "svg": "adc--bits2.svg",
       "superseded_by": null
@@ -1208,7 +1209,7 @@
       "variant": {
         "bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adc--bits8.json",
       "svg": "adc--bits8.svg",
       "superseded_by": null
@@ -1218,7 +1219,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adc--bits16.json",
       "svg": "adc--bits16.svg",
       "superseded_by": null
@@ -1228,7 +1229,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adc--bits32.json",
       "svg": "adc--bits32.svg",
       "superseded_by": null
@@ -1236,7 +1237,7 @@
     {
       "type": "dac",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "dac.json",
       "svg": "dac.svg",
       "superseded_by": null
@@ -1246,7 +1247,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "dac--bits1.json",
       "svg": "dac--bits1.svg",
       "superseded_by": null
@@ -1256,7 +1257,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "dac--bits2.json",
       "svg": "dac--bits2.svg",
       "superseded_by": null
@@ -1266,7 +1267,7 @@
       "variant": {
         "bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "dac--bits8.json",
       "svg": "dac--bits8.svg",
       "superseded_by": null
@@ -1276,7 +1277,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "dac--bits16.json",
       "svg": "dac--bits16.svg",
       "superseded_by": null
@@ -1286,7 +1287,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "dac--bits32.json",
       "svg": "dac--bits32.svg",
       "superseded_by": null
@@ -1294,7 +1295,7 @@
     {
       "type": "half_adder",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "half_adder.json",
       "svg": "half_adder.svg",
       "superseded_by": null
@@ -1302,7 +1303,7 @@
     {
       "type": "mux",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "mux.json",
       "svg": "mux.svg",
       "superseded_by": null
@@ -1312,7 +1313,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "mux--n4.json",
       "svg": "mux--n4.svg",
       "superseded_by": null
@@ -1322,7 +1323,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "mux--n8.json",
       "svg": "mux--n8.svg",
       "superseded_by": null
@@ -1330,7 +1331,7 @@
     {
       "type": "demux",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "demux.json",
       "svg": "demux.svg",
       "superseded_by": null
@@ -1340,7 +1341,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "demux--n4.json",
       "svg": "demux--n4.svg",
       "superseded_by": null
@@ -1350,7 +1351,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "demux--n8.json",
       "svg": "demux--n8.svg",
       "superseded_by": null
@@ -1358,7 +1359,7 @@
     {
       "type": "decoder",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "decoder.json",
       "svg": "decoder.svg",
       "superseded_by": null
@@ -1368,7 +1369,7 @@
       "variant": {
         "k": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "decoder--k1.json",
       "svg": "decoder--k1.svg",
       "superseded_by": null
@@ -1378,7 +1379,7 @@
       "variant": {
         "k": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "decoder--k3.json",
       "svg": "decoder--k3.svg",
       "superseded_by": null
@@ -1386,7 +1387,7 @@
     {
       "type": "encoder",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "encoder.json",
       "svg": "encoder.svg",
       "superseded_by": null
@@ -1396,7 +1397,7 @@
       "variant": {
         "k": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "encoder--k1.json",
       "svg": "encoder--k1.svg",
       "superseded_by": null
@@ -1406,7 +1407,7 @@
       "variant": {
         "k": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "encoder--k3.json",
       "svg": "encoder--k3.svg",
       "superseded_by": null
@@ -1414,7 +1415,7 @@
     {
       "type": "adder",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "adder.json",
       "svg": "adder.svg",
       "superseded_by": null
@@ -1424,7 +1425,7 @@
       "variant": {
         "bits": 1
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adder--bits1.json",
       "svg": "adder--bits1.svg",
       "superseded_by": null
@@ -1434,7 +1435,7 @@
       "variant": {
         "bits": 2
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adder--bits2.json",
       "svg": "adder--bits2.svg",
       "superseded_by": null
@@ -1444,7 +1445,7 @@
       "variant": {
         "bits": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adder--bits8.json",
       "svg": "adder--bits8.svg",
       "superseded_by": null
@@ -1454,7 +1455,7 @@
       "variant": {
         "bits": 16
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adder--bits16.json",
       "svg": "adder--bits16.svg",
       "superseded_by": null
@@ -1464,7 +1465,7 @@
       "variant": {
         "bits": 32
       },
-      "status": "draft",
+      "status": "approved",
       "json": "adder--bits32.json",
       "svg": "adder--bits32.svg",
       "superseded_by": null
@@ -1472,7 +1473,7 @@
     {
       "type": "relay",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "relay.json",
       "svg": "relay.svg",
       "superseded_by": null

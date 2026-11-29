@@ -1,11 +1,11 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "or_gate",
   "variant": {
     "n": 8
   },
   "description": "OR gate with 2 to 8 inputs (option n, default 2); inputs A, B, C..., output Y",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -14,7 +14,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-6.7, -4.19996, 13.4, 8.39986]
+    "viewBox": [-6.7, -4.20019, 13.4, 8.40006]
   },
   "bbox": {
     "min": [-13.0, -8.0],

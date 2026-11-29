@@ -2,8 +2,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="6.7cm" height="4.19992cm" viewBox="-7.2 -4.19994 13.4 8.39984" version="1.1">
   <g class="body">
     <g transform="matrix(0.07084152 0 0 0.07084152 -6.70849707 -4.13168737)">
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -69.776281 56.692372 L -31.633666 56.692372 C 10.011403 57.861164 48.958053 36.093399 69.768821 0.00205187 C 48.958053 -36.085373 10.011403 -57.85706 -31.629744 -56.688268 L -81.754435 -56.692191 C -65.238389 -21.091109 -65.238389 21.09129 -81.754435 56.692372 Z M -69.776281 56.692372 " transform="matrix(0.995954,0,0,-0.995954,91.677543,58.322356)" />
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -84.476387 -56.692191 C -67.96034 -21.091109 -67.96034 21.09129 -84.476387 56.692372 " transform="matrix(0.995954,0,0,-0.995954,91.677543,58.322356)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -69.776281 56.692372 L -31.633666 56.692372 C 10.011403 57.861164 48.958053 36.093399 69.768821 0.00205187 C 48.958053 -36.081451 10.011403 -57.853138 -31.629744 -56.688268 L -81.750513 -56.692191 C -65.238389 -21.091109 -65.238389 21.09129 -81.750513 56.692372 Z M -69.776281 56.692372 " transform="matrix(0.995954,0,0,-0.995954,91.677543,58.322356)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -84.472464 -56.692191 C -67.956418 -21.091109 -67.956418 21.09129 -84.472464 56.692372 " transform="matrix(0.995954,0,0,-0.995954,91.677543,58.322356)" />
     </g>
   </g>
   <g class="leads">

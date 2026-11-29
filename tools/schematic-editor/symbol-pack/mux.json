@@ -1,9 +1,9 @@
 {
-  "pack": "symbols/0.3",
+  "pack": "symbols/0.4",
   "type": "mux",
   "variant": {},
   "description": "N:1 multiplexer (option n = 2, 4 or 8): inputs I0.., select S.., output Y; replaces mux2",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
   "svg": {
@@ -12,7 +12,7 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.2, -2.19987, 4.4, 4.89987]
+    "viewBox": [-2.2, -2.20001, 4.4, 4.90001]
   },
   "bbox": {
     "min": [-4.0, -5.0],
