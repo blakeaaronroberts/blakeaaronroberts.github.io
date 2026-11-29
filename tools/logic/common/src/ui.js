@@ -1,5 +1,7 @@
-// Small page helpers shared by the logic tools that were built after the analyser (truth table, Boolean solver).
+// Small page helpers shared by the logic tools, and the one MathJax loader every logic tool uses.
 // Text from the person typing always goes in with textContent, never as HTML.
+
+import { MATHJAX } from "../../../shared/src/mathjax.js";
 
 export const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -22,21 +24,60 @@ export function download(name, text, type = "application/json") {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-// MathJax: the site's pinned MathJax 4 bundle (same URL and hash as _quarto.yml). Quarto only loads it on pages that contain
-// maths, and these pages make their maths at run time, so the page loads it itself unless it is already there.
-const MATHJAX_URL = "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3/tex-mml-chtml-mathjax-stix2.js";
-const MATHJAX_SRI = "sha384-CJjhmfvJA5XRHyZl+TpLl4s4BjLmd4GJzhwHAYQyq+Zu+728ElSiWdPtmhSuPG60";
+// ---- MathJax -------------------------------------------------------------------------------------------------
+// The site's pinned MathJax 4 bundle; its URL and hash are written once, in tools/shared/src/mathjax.js. Quarto only loads
+// MathJax on pages whose source contains maths, and these pages make their maths at run time, so the tool loads it itself
+// (unless the page already has it). Equations are written as \( ... \) in text the tool draws.
+const MATH_CONFIG = { startup: { typeset: false }, tex: { inlineMath: [["\\(", "\\)"]] } };
+
+/** Shown when the bundle cannot be fetched; the equations then stay as TeX text. */
+export const MATH_NOTE = "Equations are shown as TeX text because the MathJax maths library could not be loaded. Check the connection and reload the page to try again.";
+
 let mathjax = null;
 export function loadMathJax() {
   mathjax ??= new Promise((resolve, reject) => {
     const ready = () => window.MathJax.startup.promise.then(() => resolve(window.MathJax), reject);
     if (window.MathJax?.typesetPromise) { resolve(window.MathJax); return; }
-    if (!window.MathJax) window.MathJax = { startup: { typeset: false }, tex: { inlineMath: [["\\(", "\\)"]] } };
-    const s = el("script", { src: MATHJAX_URL, async: true, integrity: MATHJAX_SRI, crossOrigin: "anonymous" });
+    if (!window.MathJax) window.MathJax = structuredClone(MATH_CONFIG);
+    const s = el("script", { src: MATHJAX.chtml.url, async: true, integrity: MATHJAX.chtml.sri, crossOrigin: "anonymous" });
     s.onload = ready;
     s.onerror = () => { mathjax = null; reject(new Error("could not load MathJax (offline?)")); };
     document.head.append(s);
   });
   return mathjax;
 }
-export const typeset = (node) => loadMathJax().then((mj) => mj.typesetPromise([node])).catch(() => { /* the maths stays as TeX text */ });
+
+/**
+ * Keep every equation under `root` typeset, however it got there: the tool redraws as it likes, and this notices. Call it once
+ * on the element the tool draws into. If MathJax cannot load, a note is added at the top of `root` and the tool carries on
+ * with the equations as TeX text. `root.dataset.math` is "busy", "idle" or "failed", for tests and for the page.
+ * Returns { settled() }, a promise that resolves when nothing is waiting to be typeset.
+ */
+export function typesetWhenDrawn(root) {
+  let state = "idle", queued = false, dirty = false, running = null;
+  const set = (s) => { state = s; root.dataset.math = s; };
+  const pass = async () => {
+    set("busy");
+    try {
+      const mj = await loadMathJax();
+      for (let n = 0; n < 3; n++) { dirty = false; await mj.typesetPromise([root]); if (!dirty) break; }
+      note(false); set("idle");
+    } catch { set("failed"); note(true); }
+    running = null;
+  };
+  const note = (on) => {
+    const had = root.querySelector(":scope > [data-math-note]");
+    if (on && !had) { const p = el("p", { className: "ts-note", role: "status", textContent: MATH_NOTE }); p.dataset.mathNote = ""; root.prepend(p); }
+    if (!on && had) had.remove();
+  };
+  const start = () => {
+    queued = false;
+    if (state === "failed") return;                      // the note stays up; a reload tries again
+    if (running) { dirty = true; return; }
+    running = pass();
+  };
+  new MutationObserver(() => { if (state === "failed") return; if (running) dirty = true; if (!queued) { queued = true; queueMicrotask(start); } })
+    .observe(root, { childList: true, subtree: true, characterData: true });
+  set("idle"); queued = true; queueMicrotask(start);
+  return { settled: async () => { while (queued || running) await (running ?? new Promise((r) => queueMicrotask(r))); } };
+}

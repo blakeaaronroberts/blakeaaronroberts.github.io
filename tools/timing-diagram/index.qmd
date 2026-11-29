@@ -2,6 +2,7 @@
 title: "Timing Diagram"
 page-layout: full
 css:
+  - ../shared/shell.css
   - ../schematic-editor/editor.css
   - ../timing/src/timing.css
 ---

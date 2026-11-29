@@ -1,0 +1,58 @@
+// HF3 and HF2: the tool list and the MathJax pin are each written once; the files that cannot import them must agree.
+// Run: quarto run tools/shared/test/run.js
+import { TOOLS, toolHref, toolById } from "../src/tools.js";
+import { MATHJAX } from "../src/mathjax.js";
+
+const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
+const repo = new URL("../../../", import.meta.url);
+const read = (p) => Deno.readTextFile(new URL(p, repo));
+
+Deno.test("every tool in the list is in the site navbar with the same name, and is rendered by _quarto.yml", async () => {
+  const yml = await read("_quarto.yml");
+  for (const t of TOOLS) {
+    const entry = new RegExp(`- text: ${t.name.replace(/[()]/g, "\\$&")}\\s+href: tools/${t.path}index\\.qmd`);
+    assert(entry.test(yml), `${t.name} (tools/${t.path}) is in the navbar with this name`);
+    await read(`tools/${t.path}index.qmd`);
+  }
+  const listed = [...yml.matchAll(/href: (tools\/[^\s]+\/index\.qmd)/g)].map((m) => m[1]);
+  for (const h of listed) assert(TOOLS.some((t) => `tools/${t.path}index.qmd` === h), `${h} is in the navbar but not in tools/shared/src/tools.js`);
+});
+
+Deno.test("tool addresses are absolute, end in a slash, and ids are unique", () => {
+  assert(new Set(TOOLS.map((t) => t.id)).size === TOOLS.length, "ids are unique");
+  for (const t of TOOLS) { assert(toolHref(t).startsWith("file:") || toolHref(t).startsWith("http"), t.id); assert(toolHref(t).endsWith(t.path), t.id); }
+  assert(toolById("kmap").path === "logic/kmap/" && toolById("nope") === null);
+});
+
+Deno.test("every tool page loads the shared shell CSS and keeps its noindex include", async () => {
+  const meta = await read("tools/_metadata.yml");
+  assert(/include-in-header: \.\.\/_includes\/noindex\.html/.test(meta), "tools/_metadata.yml keeps the noindex include");
+  for (const t of TOOLS) {
+    const q = await read(`tools/${t.path}index.qmd`);
+    assert(/shared\/shell\.css/.test(q), `${t.id} loads shared/shell.css`);
+  }
+});
+
+Deno.test("the pinned MathJax URL and hashes in _quarto.yml and scripts/third-party.json are the ones in shared/src/mathjax.js", async () => {
+  const yml = await read("_quarto.yml"), pins = JSON.parse(await read("scripts/third-party.json")).scripts;
+  assert(yml.includes(`url: "${MATHJAX.chtml.url}"`), "_quarto.yml html-math-method.url");
+  assert(pins[MATHJAX.chtml.url] === MATHJAX.chtml.sri, "third-party.json hash of the HTML build");
+  assert(pins[MATHJAX.svg.url] === MATHJAX.svg.sri, "third-party.json hash of the SVG build");
+  assert(MATHJAX.chtml.url.includes(`@${MATHJAX.version}/`) && MATHJAX.svg.url.includes(`@${MATHJAX.version}/`), "both builds are the pinned version");
+});
+
+Deno.test("no tool source writes the MathJax address or a hash of its own", async () => {
+  const bad = [];
+  const walk = async (dir) => {
+    for await (const e of Deno.readDir(new URL(dir, repo))) {
+      const p = `${dir}${e.name}`;
+      if (e.isDirectory) { if (!["model", "node_modules", "test", "symbol-pack"].includes(e.name)) await walk(`${p}/`); }
+      else if (/\.m?js$/.test(e.name) && p !== "tools/shared/src/mathjax.js" && p !== "tools/schematic-editor/scripts/build-sample.js") {
+        const t = await read(p);
+        if (/mathjax-stix2-font@|sha384-CJjhmf|sha384-SDJNc0/.test(t)) bad.push(p);
+      }
+    }
+  };
+  await walk("tools/");
+  assert(bad.length === 0, `these files write the pin themselves: ${bad.join(", ")}`);
+});

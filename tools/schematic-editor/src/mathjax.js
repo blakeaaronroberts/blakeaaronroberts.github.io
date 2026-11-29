@@ -13,9 +13,11 @@
 //     headless Chrome, so it is not used.)
 
 import { parseTypeset } from "./labels.js";
+import { MATHJAX } from "../../shared/src/mathjax.js";
 
-export const MATHJAX_URL = "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3/tex-mml-svg-mathjax-stix2.js";
-export const MATHJAX_SRI = "sha384-SDJNc0t8y/svPTVN2QVIBB/4Lwf5LY6VL7XUiaNHRfEzRuZZVKpX4jwEelYA6JDK";
+// The URL and hash are written once, in tools/shared/src/mathjax.js.
+export const MATHJAX_URL = MATHJAX.svg.url;
+export const MATHJAX_SRI = MATHJAX.svg.sri;
 
 /** The MathJax configuration the editor needs. test/fixtures/capture-mathjax.html uses the same. */
 export const MATHJAX_CONFIG = { startup: { typeset: false }, svg: { fontCache: "none", linebreaks: { inline: false } } };
@@ -28,7 +30,7 @@ export function loadMathJax() {
     window.MathJax = structuredClone(MATHJAX_CONFIG);
     const s = document.createElement("script");
     s.src = MATHJAX_URL;
-    s.integrity = MATHJAX_SRI;   // hash of the pinned file; scripts/third-party.json holds the same value
+    s.integrity = MATHJAX_SRI;   // hash of the pinned file (test/mathjax.test.js checks scripts/third-party.json holds the same)
     s.crossOrigin = "anonymous";
     s.async = true;
     s.onload = () => window.MathJax.startup.promise.then(async () => {
