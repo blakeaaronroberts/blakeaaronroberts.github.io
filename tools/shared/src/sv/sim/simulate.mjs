@@ -231,21 +231,23 @@ export function simulate(circuit, scenario, options = {}) {
 
   const warnings = [];
 
-  // A flip-flop clocked by a gate or another flip-flop with no delay in between:
-  // at one instant the clock can arrive a round later than a data input that
-  // the same event changes, so the flip-flop may capture the new data.
+  // A flip-flop clocked, or a latch enabled, by a gate or another flip-flop with
+  // no delay in between: at one instant the clock or enable can arrive a round
+  // later than a data input that the same event changes, so the element may
+  // capture the new data.
   const outputOf = new Map(elements.flatMap((el) => el.outputs.map((o) => [o.key, { el, o }])));
-  const raced = elements.filter((el) => el.model.edgeTriggered && (drivers.get(el.inputGroups.CLK) ?? []).some((key) => {
+  const raced = elements.filter((el) => el.model.timingPin && (drivers.get(el.inputGroups[el.model.timingPin]) ?? []).some((key) => {
     const out = outputOf.get(key);
     return out && out.el.inputPins.length > 0 && out.o.delay === 0; // vdd and ground never change
   }));
   if (raced.length) {
-    const pins = raced.map((el) => `${el.element.id}.CLK`);
+    const pins = raced.map((el) => `${el.element.id}.${el.model.timingPin}`);
+    const what = [...new Set(raced.map((el) => el.model.timingRole))].join(" or ");
     warnings.push({
       kind: "derived_clock",
       step: 0,
       signals: [...new Set(pins.map((pin) => netOfRef.get(pin)))],
-      message: `${pins.join(", ")}: the clock comes from another element with zero delay, not straight from a port, so it can race with the data`,
+      message: `${pins.join(", ")}: the ${what} comes from another element with zero delay, not straight from a port, so it can race with the data`,
     });
   }
 

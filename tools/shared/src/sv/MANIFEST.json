@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.14.0",
-  "commit": "319a6d963743689ba716dcec0fe57a8197c98de2",
+  "ref": "model-v0.15.2",
+  "commit": "caacc394ec3f6541c675ed419659ecf35d3dcfa4",
   "files": [
     {
       "name": "import/sv/index.mjs",
@@ -19,8 +19,8 @@
     {
       "name": "import/sv/engine-core.mjs",
       "from": "import/sv/engine-core.mjs",
-      "bytes": 4569,
-      "sha256": "43a0179fb544dc7c8f12ad82a69746ffced4af27107e84c86f2d94e9e17ddc8e"
+      "bytes": 4830,
+      "sha256": "112822a183f02337d570b43d04005f7d44b73c4fe357d2e1f84c905a00ffa27a"
     },
     {
       "name": "import/sv/map.mjs",
@@ -31,8 +31,8 @@
     {
       "name": "import/sv/races.mjs",
       "from": "import/sv/races.mjs",
-      "bytes": 3940,
-      "sha256": "a166ec629b134602529856e5cadc7665e7f9a3bfc72a3164ab763e2fe002159c"
+      "bytes": 4179,
+      "sha256": "2b25267345fc425bf7037098fab5653f355036f0dc41c27302e25f29696419d4"
     },
     {
       "name": "import/sv/stimulus.mjs",
@@ -41,10 +41,16 @@
       "sha256": "46c7332e89e72498d00c74c4377de818d352a06ffd7ee0525abd5cc61960008d"
     },
     {
+      "name": "export/sv.mjs",
+      "from": "export/sv.mjs",
+      "bytes": 19817,
+      "sha256": "a30f3ae752f32932f19034943da3a0d3a2f6b469c13ad5c54f217d186e781465"
+    },
+    {
       "name": "import/layout.mjs",
       "from": "import/layout.mjs",
-      "bytes": 11522,
-      "sha256": "6bbecd009302f863dc062410ee10ff30a099d082d007914da9e396dc1fecb3f6"
+      "bytes": 11529,
+      "sha256": "9257b6a6b35922a5a0d9048805372ddc72468a4d7e872ae66a47543609491021"
     },
     {
       "name": "analyze/combinational.mjs",
@@ -79,14 +85,14 @@
     {
       "name": "sim/logic.mjs",
       "from": "sim/logic.mjs",
-      "bytes": 10929,
-      "sha256": "606231bf09a4ba53cdd3c63a421ea24d3d83e3b37299c901e6ce097bdaa97729"
+      "bytes": 11342,
+      "sha256": "b2b76b566772ff89ad2ebba1f24aacd36de588fe2b8504806405573f9ee0453b"
     },
     {
       "name": "sim/simulate.mjs",
       "from": "sim/simulate.mjs",
-      "bytes": 19352,
-      "sha256": "9acc60974d3efe0bdc44bb89b1169febb4b512bf1cf459a90dd7524afa902500"
+      "bytes": 19502,
+      "sha256": "664893c226ebf36e9888613059693c659be79ee30ae2e16c368e55170d6ba40d"
     },
     {
       "name": "validate/jsonschema.mjs",

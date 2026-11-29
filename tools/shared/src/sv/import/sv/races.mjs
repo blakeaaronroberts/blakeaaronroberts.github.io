@@ -40,6 +40,10 @@ export function findRaces(circuit, scenario, trace) {
     return found;
   }
 
+  // The inputs that change at each step (a step may list a value that stays as it was).
+  const now = {};
+  const changes = scenario.steps.map((s) => Object.keys(s.values).filter((id) => { const c = now[id] !== s.values[id]; now[id] = s.values[id]; return c; }));
+
   const races = [];
   const notes = [];
   for (const e of flat.elements) {
@@ -55,7 +59,7 @@ export function findRaces(circuit, scenario, trace) {
     for (let k = 1; k < trace.steps.length; k++) {
       const was = trace.steps[k - 1].values[clock];
       const is = trace.steps[k].values[clock];
-      const changed = Object.keys(scenario.steps[k].values);
+      const changed = changes[k];
       const onClock = changed.filter((id) => clockInputs.has(id));
       if (onClock.length === 0) continue;
       const edge = was !== is && was !== on && is !== off;

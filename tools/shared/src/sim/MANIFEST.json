@@ -1,20 +1,20 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.14.0",
-  "commit": "319a6d963743689ba716dcec0fe57a8197c98de2",
+  "ref": "model-v0.15.2",
+  "commit": "caacc394ec3f6541c675ed419659ecf35d3dcfa4",
   "files": [
     {
       "name": "simulate.mjs",
       "from": "sim/simulate.mjs",
-      "bytes": 19352,
-      "sha256": "9acc60974d3efe0bdc44bb89b1169febb4b512bf1cf459a90dd7524afa902500"
+      "bytes": 19502,
+      "sha256": "664893c226ebf36e9888613059693c659be79ee30ae2e16c368e55170d6ba40d"
     },
     {
       "name": "logic.mjs",
       "from": "sim/logic.mjs",
-      "bytes": 10929,
-      "sha256": "606231bf09a4ba53cdd3c63a421ea24d3d83e3b37299c901e6ce097bdaa97729"
+      "bytes": 11342,
+      "sha256": "b2b76b566772ff89ad2ebba1f24aacd36de588fe2b8504806405573f9ee0453b"
     },
     {
       "name": "flatten.mjs",
@@ -25,8 +25,8 @@
     {
       "name": "README.md",
       "from": "sim/README.md",
-      "bytes": 4096,
-      "sha256": "82e68e946e3dc572cb06e85341393df290155b985a2093b6f646e4a6ea0a0b8c"
+      "bytes": 4905,
+      "sha256": "ac1b05f714e95109f5b089012ef8920a678a4c6db94983efb4a821b112bf26ff"
     }
   ]
 }

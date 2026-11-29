@@ -53,22 +53,8 @@ export function bodyDoc(name, body, modules) {
   return D.parse(JSON.stringify(raw)).doc;
 }
 
-/**
- * The derived nets with the names the module had before (the SystemVerilog signal names, such as c0), where a net
- * still holds a member of a net of that name. A port's net keeps the port's name; new nets keep the names given.
- */
-export function keepNetNames(nets, before) {
-  if (isEmpty(before)) return nets;
-  const owner = new Map(Object.entries(before).flatMap(([name, refs]) => refs.map((r) => [r, name])));
-  const taken = new Set(Object.keys(nets).filter((n) => !/^n\d+$/.test(n) || n in before));
-  const rename = new Map();
-  for (const [name, refs] of Object.entries(nets)) {
-    if (taken.has(name)) continue;
-    const old = refs.map((r) => owner.get(r)).find((n) => n !== undefined && !taken.has(n) && !(n in nets && n !== name));
-    if (old !== undefined) { rename.set(name, old); taken.add(old); }
-  }
-  return Object.fromEntries(Object.entries(nets).map(([name, refs]) => [rename.get(name) ?? name, refs]));
-}
+/** The net-name rule now lives in doc.js, where the top level's save uses it too (F22.3). */
+export const keepNetNames = D.keepNetNames;
 
 /** The module entry an editor document saves as: its body fields, nets derived from the drawing (port taps count). */
 export function bodyOf(doc, pack, beforeNets = {}) {

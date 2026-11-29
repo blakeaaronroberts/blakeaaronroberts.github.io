@@ -38,7 +38,7 @@ const logicFiles = [
 // reach, with the folder layout kept (they import each other by relative path), plus slang's two files, which
 // engines-browser.mjs fetches by default from ../../third_party/slang/. Slang only: Yosys (@yowasp/yosys) is not copied.
 const svFiles = [
-  "import/sv/index.mjs", "import/sv/engines-browser.mjs", "import/sv/engine-core.mjs", "import/sv/map.mjs", "import/sv/races.mjs", "import/sv/stimulus.mjs",
+  "import/sv/index.mjs", "import/sv/engines-browser.mjs", "import/sv/engine-core.mjs", "import/sv/map.mjs", "import/sv/races.mjs", "import/sv/stimulus.mjs", "export/sv.mjs",
   "import/layout.mjs", "analyze/combinational.mjs", "logic/expr.mjs", "logic/function.mjs", "logic/qm.mjs",
   "sim/flatten.mjs", "sim/logic.mjs", "sim/simulate.mjs", "validate/jsonschema.mjs",
   "third_party/slang/slang.mjs", "third_party/slang/slang.wasm.gz", "third_party/slang/README.md", "third_party/NOTICES.md",

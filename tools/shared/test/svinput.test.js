@@ -72,14 +72,29 @@ Deno.test("an always_latch is refused as sequential at its line", async () => {
   equal(r.problems.map(where), [["l.sv", 2, "sequential"]]);
 });
 
-// A known limit of the pinned importer (circuit-model): a large constant case table is synthesised as a ROM, which has no
-// approved symbol. It is refused with its line, never loaded wrong. If a re-pin fixes it, change this test.
-Deno.test("a constant case table with its default inside the case is refused with its line (pinned importer limit)", async () => {
-  const rows = Array.from({ length: 10 }, (_, i) => `      4'd${i}: y = 7'd${(i * 37) % 128};`).join("\n");
+// A constant case table with its default inside the case was synthesised as a ROM and refused until circuit-model C19
+// (model-v0.15.2); it now loads as logic.
+Deno.test("a constant case table with its default inside the case loads as logic, each code giving its value (C19)", async () => {
+  const value = (i) => (i < 10 ? (i * 37) % 128 : 0);
+  const rows = Array.from({ length: 10 }, (_, i) => `      4'd${i}: y = 7'd${value(i)};`).join("\n");
   const text = `module t(input logic [3:0] n, output logic [6:0] y);\n  always_comb\n    case (n)\n${rows}\n      default: y = 7'd0;\n    endcase\nendmodule\n`;
   const r = await loadCombinational([{ name: "t.sv", text }], {}, { run });
-  assert(!r.ok && r.kind === "import", JSON.stringify(r));
-  equal([r.problems[0].file, r.problems[0].line], ["t.sv", 3]);
+  assert(r.ok, JSON.stringify(r.problems));
+  const t = tables(shown(r));   // y6 ... y0, rows n = 0 to 15
+  equal(t.length, 7);
+  for (let n = 0; n < 16; n++) equal(t.map((col) => col[n]).join(""), value(n).toString(2).padStart(7, "0"), `n = ${n}`);
+});
+
+Deno.test("the seven-segment decoder with its default inside the case gives the hand-drawn bcd_to_7seg's table (C19)", async () => {
+  const before = (await source("bcd_to_7seg.sv")).text;
+  const text = before.replace(/^[ \t]*seg = 7'b0000000;[^\n]*\n/m, "").replace("default: ;", "default: seg = 7'b0000000;");
+  assert(text !== before && /default: seg = 7'b0000000;/.test(text) && !/^\s*seg = 7'b0000000;/m.test(text), "the default is inside the case, and nothing before it");
+  const r = await loadCombinational([{ name: "seg7.sv", text }], {}, { run });
+  assert(r.ok, JSON.stringify(r.problems));
+  const mine = shown(r), theirs = await drawn("bcd_to_7seg");
+  assert(mine.verdict.combinational, JSON.stringify(mine.verdict));
+  equal(tables(mine).map((t) => t.slice(0, 10)), tables(theirs).map((t) => t.slice(0, 10)));
+  for (const t of tables(mine)) equal(t.slice(10), "000000", "codes 10 to 15 are blank");
 });
 
 Deno.test("a sequential module below the top is found in its own module and file", async () => {
