@@ -2,6 +2,7 @@
 
 History of `VISION.md`. Newest first. Written by the Steward only.
 
+- 2026-11-29 (Blake): the composite is named Workbench (sections 4 and 6).
 - 2026-11-29 (Blake): section 4: one composite in which every tool is a section
   showing the same design; nothing is sent between tools. Tools stay standalone.
 - 2026-11-28 (Blake): section 8: the Steward merges and deploys without asking

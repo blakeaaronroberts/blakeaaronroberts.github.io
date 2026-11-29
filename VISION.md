@@ -90,7 +90,7 @@ Four layers; everything above layer 2 depends only on the core model.
 4. **Products.** Small tools that each work on their own page and also mount
    inside other tools through a documented interface: the Schematic Editor
    (the drawing pane), the Timing Diagram, the logic tools, the FSM tool; and one composite built
-   from them, the Figure Editor, in which each tool is a section showing the
+   from them, the Workbench, in which each tool is a section showing the
    same design (Schematic Editor, Timing Diagram, the logic tools,
    SystemVerilog and slide export; later the FSM tool, the simulator and the
    remote lab). Then Explorations, Practice,
@@ -150,7 +150,7 @@ symbol pack, first Figure Editor.
 done end to end, and a public site with a polished set of tools and
 explorations. In order:
 
-1. **Figure Editor complete for Harris and Harris chapters 1 to 5.** One stable
+1. **Workbench complete for Harris and Harris chapters 1 to 5.** One stable
    composite of the Schematic Editor and the Timing Diagram (each also a
    standalone page), slide export
    with layouts, frames with a frame window or playhead, N-input variants, the
