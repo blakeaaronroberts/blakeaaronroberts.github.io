@@ -19,6 +19,8 @@ $fig-dark-grid: mix($fig-dark-ink, $fig-dark-background, 22%);
   --role-accent: #{$role-accent};
   --role-accent-hover: #{$role-accent-hover};
   --role-rule-soft: color-mix(in srgb, var(--role-rule) 50%, var(--role-background));   // inner dividers (U1)
+  --role-edge: color-mix(in srgb, var(--role-muted) 75%, var(--role-background));   // the boundary of a control: at least 3:1 (W1)
+  color-scheme: if(lightness($role-background) < 50%, dark, light);   // native scrollbars, lists and fields follow the theme
   --fig-background: #{$fig-background};
   // Dark canvas (interim): hues from themes/okabe-ito/figures.scss; background and grid derived below from the site's dark background
   --fig-dark-ink: #{$fig-dark-ink};
@@ -94,6 +96,8 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
 
 // ---------- Navbar / footer ----------
 .navbar { border-bottom: 1px solid $border-color; padding-top: .6rem; padding-bottom: .6rem; }
+// In dark mode $border-color stays Bootstrap's pale grey, a bright stripe across the page: use the rule role.
+@if lightness($role-background) < 50% { .navbar { border-bottom-color: $role-rule; } }
 // Brand is hidden on the home page (see index.qmd) and slides in on every other page
 .navbar-brand { font-weight: 600; letter-spacing: -0.01em; animation: brand-in .35s ease-out both; }
 @keyframes brand-in {

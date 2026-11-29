@@ -28,7 +28,7 @@ Deno.test("tool addresses are absolute, end in a slash, and ids are unique", () 
 
 Deno.test("every tool page loads the shared shell CSS and keeps its noindex include", async () => {
   const meta = await read("tools/_metadata.yml");
-  assert(/include-in-header: \.\.\/_includes\/noindex\.html/.test(meta), "tools/_metadata.yml keeps the noindex include");
+  assert(/include-in-header:\s+- \.\.\/_includes\/noindex\.html/.test(meta), "tools/_metadata.yml keeps the noindex include");
   for (const t of TOOLS) {
     const q = await read(`tools/${t.path}index.qmd`);
     assert(/shared\/shell\.css/.test(q), `${t.id} loads shared/shell.css`);

@@ -13,5 +13,7 @@ css:
 <script type="module">
   import { mount } from "./src/app.js";
   window.kmapTool = mount(document.getElementById("kmap"));
+  const { startEmbed } = await import("../../shared/src/embed.js");
+  startEmbed("kmap");
 </script>
 ```

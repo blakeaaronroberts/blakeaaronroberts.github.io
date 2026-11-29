@@ -4,6 +4,7 @@
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../common/src/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { leaving } from "../../../shared/src/embed.js";
 import { expressionOfFunction, circuitFor, sendToFigureEditor, kmapHref } from "../../common/src/handoff.js";
 import { fromExpression, checkFunction, RULES } from "../../analyze/model/logic/index.mjs";
 
@@ -100,12 +101,12 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
         catch (e) { say(`Could not make the function file: ${e.message}`, true); }
       }, "The result as a function/0.1 file, for the truth table generator and the other logic tools"),
       ...(kmapHref(r.final, { name, kind: r.goal === "pos" ? "pos" : "sop", variables: r.variables }) ? [el("a", { className: "an-link", href: kmapHref(r.final, { name, kind: r.goal === "pos" ? "pos" : "sop", variables: r.variables }), target: "_blank", rel: "noopener", textContent: "Open in K-map tool" })] : []),
-      button("Open in Figure Editor", () => {
+      leaving(button("Open in Figure Editor", () => {
         const c = circuitFor(r.final, { id: `${name}_solved`, output: name, variables: r.variables, title: `${name} (${GOALS[r.goal] ?? r.goal})` });
         if (c.error) { say(`Could not build the circuit: ${c.error}`, true); return; }
         const m = sendToFigureEditor(c.text);
         say(m ?? "Opened the Figure Editor in a new tab. Keep this tab open until the circuit has loaded.", !!m);
-      }, "Opens the circuit for the result in a new tab (a starting layout)"),
+      }, "Opens the circuit for the result in a new tab (a starting layout)")),
     );
     return bar;
   }

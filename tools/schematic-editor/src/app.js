@@ -299,13 +299,19 @@ export async function mount(root, options = {}) {
     <dialog class="fe-export-dialog" aria-labelledby="fe-export-title">
       <form method="dialog">
         <h2 id="fe-export-title">Export</h2>
+        <h3 class="label-mono" data-export-view>Picture of this view</h3>
         <div class="fe-export-options">
           <button type="button" class="${BUTTON}" data-export-format="svg" title="Download a scalable vector graphic">SVG</button>
           <button type="button" class="${BUTTON}" data-export-format="png" title="Download a PNG image at 300 dpi">PNG</button>
-          <button type="button" class="${BUTTON}" data-export-format="sv" data-export-circuit title="Download the circuit as a SystemVerilog module (.sv)">SystemVerilog</button>
-          <button type="button" class="${BUTTON}" data-export-format="tb" data-export-circuit title="Download a SystemVerilog testbench that steps through the frames (.sv)">Testbench</button>
-          <button type="submit" class="${BUTTON}">Cancel</button>
         </div>
+        <div data-export-circuit>
+          <h3 class="label-mono">Circuit</h3>
+          <div class="fe-export-options">
+            <button type="button" class="${BUTTON}" data-export-format="sv" title="Download the circuit as a SystemVerilog module (.sv)">SystemVerilog</button>
+            <button type="button" class="${BUTTON}" data-export-format="tb" title="Download a SystemVerilog testbench that steps through the frames (.sv)">Testbench</button>
+          </div>
+        </div>
+        <div class="fe-export-options fe-export-end"><button type="submit" class="${BUTTON}">Cancel</button></div>
       </form>
     </dialog>`;
   const sectionHtml = {
@@ -1881,8 +1887,9 @@ export async function mount(root, options = {}) {
 
   function showExportChoices(kind) {
     pendingExport = kind;
-    $("#fe-export-title").textContent = kind === "frames" ? "Export frames" : "Export current view";
-    for (const b of exportDialog.querySelectorAll("[data-export-circuit]")) b.hidden = kind === "frames";   // F22.3: the circuit, not a view
+    $("#fe-export-title").textContent = kind === "frames" ? "Export frames" : "Export";
+    // Frames are pictures only: no circuit files, and no heading, since there is one group. (F22.3, W1)
+    for (const e of exportDialog.querySelectorAll("[data-export-view], [data-export-circuit]")) e.hidden = kind === "frames";
     exportDialog.showModal();
   }
 

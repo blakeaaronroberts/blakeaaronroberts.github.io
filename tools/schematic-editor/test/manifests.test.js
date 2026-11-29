@@ -63,7 +63,7 @@ Deno.test("no script or test header names a path that moved out of tools/figure-
 });
 
 Deno.test("the old beta URL is kept out of search (tools/_metadata.yml) and its page does not undo that", async () => {
-  assert(/include-in-header:\s*\.\.\/_includes\/noindex\.html/.test(await text("tools/_metadata.yml")), "tools/_metadata.yml has no noindex include");
+  assert(/include-in-header:\s+- \.\.\/_includes\/noindex\.html/.test(await text("tools/_metadata.yml")), "tools/_metadata.yml has no noindex include");
   assert(/robots"\s+content="noindex"/.test(await text("_includes/noindex.html")));
   assert(!/include-in-header/.test(await text("tools/figure-editor-beta/index.qmd")), "the beta page overrides include-in-header");
 });

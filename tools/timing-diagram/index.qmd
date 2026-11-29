@@ -14,5 +14,7 @@ css:
   import { mount } from "../timing/src/index.js";
   // The same saved diagram as the Figure Editor's Timing Diagram section (timing-diagram/source).
   window.timingDiagram = await mount(document.getElementById("td-app"), { storage: "timing-diagram/" });
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("timing-diagram");
 </script>
 ```
