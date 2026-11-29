@@ -3,7 +3,7 @@ title: "Truth table generator (draft)"
 page-layout: full
 css:
   - ../../shared/shell.css
-  - ../analyze/src/analyze.css
+  - ../../shared/logic.css
   - src/table.css
 ---
 

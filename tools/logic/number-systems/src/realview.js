@@ -2,9 +2,9 @@
 // column. What is shown is worked out in real.js; text from the person typing goes in with textContent, never as HTML.
 
 import { fixedCompute, floatCompute, floatPieces, fixedSumPieces, flagNames, OPS, ENTRIES, FLOAT_NAMES, OVERFLOWS, CLASS_NAMES } from "./real.js";
-import { MODES, MODE_NAMES } from "../../common/src/rounding.js";
-import { MAX_WIDTH } from "../../common/src/fixedpoint.js";
-import { el } from "../../common/src/ui.js";
+import { MODES, MODE_NAMES } from "../../../shared/src/logic/rounding.js";
+import { MAX_WIDTH } from "../../../shared/src/logic/fixedpoint.js";
+import { el } from "../../../shared/src/logic/ui.js";
 
 /** One equation given as TeX pieces, each typeset on its own so that a long one wraps. */
 export const sumLine = (pieces) => el("p", { className: "ns-sum" }, ...pieces.flatMap((p) => [el("span", { textContent: `\\(${p}\\)` }), " "]));

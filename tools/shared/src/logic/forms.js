@@ -1,9 +1,9 @@
-// L5.3: the forms of one output: minterms and maxterms, canonical and minimal SOP and POS. No DOM.
+// Moved from tools/logic/analyze/src/ in W2 (shared by the logic modules). L5.3: the forms of one output: minterms and maxterms, canonical and minimal SOP and POS. No DOM.
 // Nothing is minimised here: logic/qm.mjs (Quine-McCluskey, then Petrick's method) finds every smallest cover. A cover is
 // smallest when no other cover has fewer terms, then fewer literals, so a form whose terms could still be combined into
 // fewer variables is never offered. Every form shown is checked against the table before it is returned.
 
-import { minimize, rowsOf, literalCount, sopFromCubes, posFromCubes, toString, toLatex, truthTable } from "../model/logic/index.mjs";
+import { minimize, rowsOf, literalCount, sopFromCubes, posFromCubes, toString, toLatex, truthTable } from "./model/logic/index.mjs";
 
 /** "Y[0]" -> "Y_{0}"; one letter stays; a longer name is set upright. For LaTeX. */
 export const texName = (name) => {

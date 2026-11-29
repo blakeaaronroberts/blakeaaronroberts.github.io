@@ -38,3 +38,24 @@ A new tool page loads `shell.css`, calls `startEmbed`, and marks any button or t
 `leaving` (or the `data-leaves` attribute).
 
 Tests: `quarto run tools/shared/test/run.js`
+
+## Logic
+
+Draft. What more than one logic module uses, moved here from `tools/logic/common/`, `tools/logic/analyze/` and
+`tools/logic/truth-table/` in W2, so that no logic module imports another's files.
+
+| File | What it holds |
+|---|---|
+| `src/logic/model/` | The logic tools' pinned copy of circuit-model (tag in its `MANIFEST.json`); written only by `scripts/copy-model.js` |
+| `src/logic/forms.js` | One output's minterms, maxterms, canonical and minimal SOP and POS |
+| `src/logic/table.js` | The truth table model: expressions or rows in, function files out, Markdown, LaTeX and CSV tables |
+| `src/logic/export.js` | Function files, LaTeX equations, Verilog assign, circuit files and tables, as text |
+| `src/logic/termforms.js` | Minterms, maxterms, canonical and minimal forms (from `forms.js`) and their exports |
+| `src/logic/handoff.js` | Sending a function from one tool to another |
+| `src/logic/ui.js` | Page helpers and the MathJax loader |
+| `src/logic/rounding.js` | Exact rounding of integer ratios and exact decimal text |
+| `src/logic/fixedpoint.js` | Qm.n encode, decode, add, subtract, multiply (the sign bit of a signed format is counted in m) |
+| `src/logic/ieee754.js` | Half, single and double: encode, decode, add, subtract, multiply, with flags |
+| `logic.css` | The logic pages' shared layout (`an-*`), roles only |
+
+Tests: `test/logic/`, run with the rest of `quarto run tools/shared/test/run.js`.

@@ -13,7 +13,7 @@ const equal = (a, b, m) => assert(JSON.stringify(a) === JSON.stringify(b), `${m 
 
 const here = new URL(".", import.meta.url);
 const source = async (name) => ({ name, text: await Deno.readTextFile(new URL(`sv/${name}`, here)) });
-const drawn = async (name) => analyseText(await Deno.readTextFile(new URL(`../../logic/analyze/model/examples/${name}.json`, here)));
+const drawn = async (name) => analyseText(await Deno.readTextFile(new URL(`../src/logic/model/examples/${name}.json`, here)));
 
 // bundle.js takes the Node branch of its own fetch when it sees `process` (Deno has one); the Worker has none.
 const savedProcess = Object.getOwnPropertyDescriptor(globalThis, "process");

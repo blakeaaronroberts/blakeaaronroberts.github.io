@@ -6,9 +6,9 @@
 // AGAINST THE TRUTH TABLE of the original before returning it. A line whose table differs is never returned: solve() gives an
 // error instead. No new minimiser: the minimal forms are the library's.
 
-import { parse, toString, toLatex, truthTable, variablesOf, simplify, RULES, key, minimize, cubesOfSop, cubesOfPos, compareFunctions } from "../../analyze/model/logic/index.mjs";
-import { compareNames, c, not, and, or } from "../../analyze/model/logic/expr.mjs";
-import { MAX_INPUTS } from "../../analyze/model/analyze/index.mjs";
+import { parse, toString, toLatex, truthTable, variablesOf, simplify, RULES, key, minimize, cubesOfSop, cubesOfPos, compareFunctions } from "../../../shared/src/logic/model/logic/index.mjs";
+import { compareNames, c, not, and, or } from "../../../shared/src/logic/model/logic/expr.mjs";
+import { MAX_INPUTS } from "../../../shared/src/logic/model/analyze/index.mjs";
 
 export const CAP = MAX_INPUTS;
 export const GOALS = {

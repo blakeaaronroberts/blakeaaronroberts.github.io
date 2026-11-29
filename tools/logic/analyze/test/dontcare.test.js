@@ -1,5 +1,5 @@
 // A don't care is stored as "-" (function/0.1) and shown as X, in the table, Markdown, LaTeX and CSV.
-import { latexTable, csv, markdown, shownCell } from "../src/export.js";
+import { latexTable, csv, markdown, shownCell } from "../../../shared/src/logic/export.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const g = { inputs: [{ id: "A", shown: "A" }], outputs: [{ id: "Y", shown: "Y" }], rows: [{ index: 0, inputs: [0], outputs: ["-"] }, { index: 1, inputs: [1], outputs: ["1"] }], dontCares: 1 };

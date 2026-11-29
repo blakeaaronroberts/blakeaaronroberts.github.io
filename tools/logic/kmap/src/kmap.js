@@ -5,7 +5,7 @@
 // Scope: 2 to 4 variables (1 also works). The pinned library lays out maps for 1 to 4 variables; a 5 or 6 variable map (two or four
 // 4x4 layers) needs circuit-model to add that layout, so it is out of scope here.
 
-import { kmap, minimize, parse, truthTable, toLatex } from "../../analyze/model/logic/index.mjs";
+import { kmap, minimize, parse, truthTable, toLatex } from "../../../shared/src/logic/model/logic/index.mjs";
 
 export const MAX_VARS = 4;
 

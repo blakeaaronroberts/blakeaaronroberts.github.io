@@ -1,7 +1,7 @@
 // Small page helpers shared by the logic tools, and the one MathJax loader every logic tool uses.
 // Text from the person typing always goes in with textContent, never as HTML.
 
-import { MATHJAX, LOADER } from "../../../shared/src/mathjax.js";
+import { MATHJAX, LOADER } from "../mathjax.js";
 
 export const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);

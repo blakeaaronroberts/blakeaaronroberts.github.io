@@ -2,11 +2,11 @@
 // "Your turn": the student picks the law for the next line; lines appear as they are got right (or hinted, or shown).
 
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
-import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../common/src/ui.js";
+import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { leaving } from "../../../shared/src/embed.js";
-import { expressionOfFunction, circuitFor, sendToFigureEditor, kmapHref } from "../../common/src/handoff.js";
-import { fromExpression, checkFunction, RULES } from "../../analyze/model/logic/index.mjs";
+import { expressionOfFunction, circuitFor, sendToFigureEditor, kmapHref } from "../../../shared/src/logic/handoff.js";
+import { fromExpression, checkFunction, RULES } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const SAMPLES = {
   "Distributive: (A + B)(A + C)": { goal: "sop", a: "(A + B)(A + C)" },
@@ -18,7 +18,7 @@ const SAMPLES = {
   "Prove (and fail): A + B = AB": { goal: "prove", a: "A + B", b: "AB" },
 };
 
-export function mount(root, { schemaUrl = "../analyze/model/schema/function.schema.json" } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json" } = {}) {
   let schema = null, current = null;
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => {});
 

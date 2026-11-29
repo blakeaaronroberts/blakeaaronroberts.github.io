@@ -1,7 +1,7 @@
-// HF4.1: fixed-point (Qm.n) encode, decode, add, subtract, multiply. Run: quarto run tools/logic/common/test/run.js
+// HF4.1: fixed-point (Qm.n) encode, decode, add, subtract, multiply. Run: quarto run tools/shared/test/run.js
 // In a signed Qm.n the m integer bits include the sign bit, so Q1.15 is 16 bits and Q4.4 is 8 bits.
 // Every expected value below was worked out by hand; the working is in the comment beside it.
-import { makeFormat, fxRange, fxDecode, fxEncode, fxAdd, fxSub, fxMul } from "../src/fixedpoint.js";
+import { makeFormat, fxRange, fxDecode, fxEncode, fxAdd, fxSub, fxMul } from "../../src/logic/fixedpoint.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(String(a) === String(b), `${m} expected ${b}, got ${a}`);

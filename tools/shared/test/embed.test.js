@@ -93,7 +93,7 @@ Deno.test("the navbar's Tools menu is the only one: the main tool, a Module page
 });
 
 const CSS = ["tools/shared/shell.css", "tools/shared/svinput.css", "tools/schematic-editor/editor.css", "tools/timing/src/timing.css",
-  "tools/logic/analyze/src/analyze.css", "tools/logic/kmap/src/kmap.css", "tools/logic/truth-table/src/table.css",
+  "tools/shared/logic.css", "tools/logic/kmap/src/kmap.css", "tools/logic/truth-table/src/table.css",
   "tools/logic/solver/src/solver.css", "tools/logic/number-systems/src/numbers.css"];
 
 Deno.test("tool stylesheets have square corners (circles stay round)", async () => {

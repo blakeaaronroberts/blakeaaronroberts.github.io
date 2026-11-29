@@ -28,7 +28,7 @@ const COPIES = [
   ["the editors' simulator", "tools/shared/src/sim/"],
   ["the editors' validator and schemas", "tools/shared/test/model/"],
   ["the SystemVerilog importer (slang only)", "tools/shared/src/sv/"],
-  ["the logic tools' model copy", "tools/logic/analyze/model/"],
+  ["the logic tools' model copy", "tools/shared/src/logic/model/"],
 ];
 for (const [what, dir] of COPIES) {
   Deno.test(`${what} (${dir}) matches its MANIFEST`, async () => {
@@ -44,7 +44,7 @@ Deno.test("MODEL_PIN.json is the one place the model tag is written: the copies 
     const m = JSON.parse(await text(dir + "MANIFEST.json"));
     assertEquals([m.ref, m.commit], [pin.tag, pin.commit], dir);
   }
-  const logic = JSON.parse(await text("tools/logic/analyze/model/MANIFEST.json"));
+  const logic = JSON.parse(await text("tools/shared/src/logic/model/MANIFEST.json"));
   assertEquals([logic.ref, logic.commit], [pin.logic_tag, pin.logic_commit], "logic tools' copy");
   const script = await text("tools/shared/scripts/copy-model.js");
   assert(/MODEL_PIN\.json/.test(script), "copy-model.js does not read MODEL_PIN.json");

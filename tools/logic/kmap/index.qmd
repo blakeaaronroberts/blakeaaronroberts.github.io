@@ -3,7 +3,7 @@ title: "K-map tool (draft)"
 page-layout: full
 css:
   - ../../shared/shell.css
-  - ../analyze/src/analyze.css
+  - ../../shared/logic.css
   - src/kmap.css
 ---
 

@@ -1,14 +1,14 @@
 // L1.1 and HF4.2: truth table generator page. Two ways in (expressions, or rows entered by hand), one table, every output's
-// minterms, maxterms and forms (from ../../common/src/termforms.js), copy and export.
+// minterms, maxterms and forms (from ../../../shared/src/logic/termforms.js), copy and export.
 // All text from the person typing goes in with textContent, never as HTML.
 
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "./table.js";
-import { functionFile, bestText } from "../../analyze/src/export.js";
-import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../common/src/termforms.js";
-import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../common/src/ui.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "../../../shared/src/logic/table.js";
+import { functionFile, bestText } from "../../../shared/src/logic/export.js";
+import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../../shared/src/logic/termforms.js";
+import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { leaving } from "../../../shared/src/embed.js";
-import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
+import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 
 const SAMPLES = {
   "Exclusive OR": "F = A ^ B\n",
@@ -79,7 +79,7 @@ function tableView(state, onCell) {
   return wrap;
 }
 
-export function mount(root, { schemaUrl = "../analyze/model/schema/function.schema.json" } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json" } = {}) {
   let mode = "expr", state = null, schema = null, notice = "";
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => { notice = "Could not load the function schema, so function files are not checked."; });
 

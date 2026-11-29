@@ -1,13 +1,13 @@
 // L1.1: truth table generator, core. No DOM. Two ways in: expressions (one `name = expression` per line) or rows entered by hand.
-// All logic comes from the pinned library in ../../analyze/model/ (no second pin, no new minimiser); this file reshapes it.
+// All logic comes from the pinned library in ./model/ (no second pin, no new minimiser); this file reshapes it.
 //
 // State: { variables: ["A","B"], outputs: [{ name: "F", table: "0110", expression?: "A ^ B" }] }
 // `table` has one character per row, "0", "1" or "-" (don't care); row r gives variables[0] the most significant bit.
 
-import { parse, variablesOf, truthTable, fromTable, checkFunction, sigma, pi } from "../../analyze/model/logic/index.mjs";
-import { compareNames, isVariableName } from "../../analyze/model/logic/expr.mjs";
-import { MAX_INPUTS } from "../../analyze/model/analyze/index.mjs";
-import { texName } from "../../analyze/src/forms.js";
+import { parse, variablesOf, truthTable, fromTable, checkFunction, sigma, pi } from "./model/logic/index.mjs";
+import { compareNames, isVariableName } from "./model/logic/expr.mjs";
+import { MAX_INPUTS } from "./model/analyze/index.mjs";
+import { texName } from "./forms.js";
 
 /** Most inputs a table holds: the pinned model's limit. circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;

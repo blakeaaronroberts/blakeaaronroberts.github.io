@@ -1,8 +1,8 @@
 // HF4.1: IEEE 754 half, single and double: decode, encode, bit fields, add, subtract, multiply, flags, special values.
-// Run: quarto run tools/logic/common/test/run.js
+// Run: quarto run tools/shared/test/run.js
 // The first groups use values worked out by hand or long-published (0x3DCCCCCD for 0.1, 0x40490FDB for pi). The last group
 // compares thousands of random operations with the arithmetic of the machine running the test, as a second, independent check.
-import { FORMATS, parseBits, fieldsOf, decode, encode, add, sub, mul } from "../src/ieee754.js";
+import { FORMATS, parseBits, fieldsOf, decode, encode, add, sub, mul } from "../../src/logic/ieee754.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(String(a) === String(b), `${m} expected ${b}, got ${a}`);

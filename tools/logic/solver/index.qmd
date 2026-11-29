@@ -3,7 +3,7 @@ title: "Boolean solver (draft)"
 page-layout: full
 css:
   - ../../shared/shell.css
-  - ../analyze/src/analyze.css
+  - ../../shared/logic.css
   - src/solver.css
 ---
 

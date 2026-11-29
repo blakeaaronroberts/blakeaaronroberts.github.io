@@ -2,10 +2,10 @@
 // and the truth table. All text from the person typing goes in with textContent, never as HTML.
 
 import { analyseText, CAP } from "./analyze.js";
-import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "./export.js";
+import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
-import { sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
-import { typesetWhenDrawn } from "../../common/src/ui.js";
+import { sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../../shared/src/logic/handoff.js";
+import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { leaving } from "../../../shared/src/embed.js";
 import { SV_FILE, mountSvInput } from "../../../shared/src/svinput-panel.js";
@@ -191,7 +191,7 @@ function checkView(c) {
   return out;
 }
 
-export function mount(root, { examples = "model/examples/" } = {}) {
+export function mount(root, { examples = "../../shared/src/logic/model/examples/" } = {}) {
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
   editor.setAttribute("autocapitalize", "off");
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));

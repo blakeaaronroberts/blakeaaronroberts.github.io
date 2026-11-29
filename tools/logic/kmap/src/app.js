@@ -2,11 +2,11 @@
 // covers drawn on it. Every cover shown has been checked against the table in kmap.js.
 
 import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
-import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../truth-table/src/table.js";
-import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../common/src/ui.js";
+import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
+import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { leaving } from "../../../shared/src/embed.js";
-import { circuitFor, sendToFigureEditor, solverHref } from "../../common/src/handoff.js";
+import { circuitFor, sendToFigureEditor, solverHref } from "../../../shared/src/logic/handoff.js";
 
 const SAMPLES = {
   "Majority of three": "M = AB + AC + BC",
@@ -67,7 +67,7 @@ function legendSwatch(n) {
   return s;
 }
 
-export function mount(root, { schemaUrl = "../analyze/model/schema/function.schema.json" } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json" } = {}) {
   let state = blank(["A", "B", "C"], ["F"]), out = 0, kind = "sop", cover = 0, schema = null, fromHand = false;
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((x) => { schema = x; }).catch(() => {});
 

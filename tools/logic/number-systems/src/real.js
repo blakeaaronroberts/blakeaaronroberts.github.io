@@ -1,8 +1,8 @@
 // HF4.1: what the fixed-point and IEEE 754 views of the number systems page show. No DOM: this reads what the person typed, calls
-// the shared modules (../../common/src/) and writes the TeX. The arithmetic and the rounding live in those modules, not here.
+// the shared modules (../../../shared/src/logic/) and writes the TeX. The arithmetic and the rounding live in those modules, not here.
 
-import { makeFormat, fxRange, fxDecode, fxEncode, fxAdd, fxSub, fxMul } from "../../common/src/fixedpoint.js";
-import { FORMATS, parseBits, decode, encode, add, sub, mul } from "../../common/src/ieee754.js";
+import { makeFormat, fxRange, fxDecode, fxEncode, fxAdd, fxSub, fxMul } from "../../../shared/src/logic/fixedpoint.js";
+import { FORMATS, parseBits, decode, encode, add, sub, mul } from "../../../shared/src/logic/ieee754.js";
 
 export const OPS = { convert: "Convert", add: "Add", sub: "Subtract", mul: "Multiply" };
 export const ENTRIES = { value: "Value", bits: "Bit pattern" };

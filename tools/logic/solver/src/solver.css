@@ -1,4 +1,4 @@
-/* L1.3 Boolean solver. Roles only (--role-*); layout classes (an-*) come from ../analyze/src/analyze.css. */
+/* L1.3 Boolean solver. Roles only (--role-*); layout classes (an-*) come from ../../shared/logic.css. */
 .sv-goal { display: block; margin: 0.5rem 0; font-size: 0.9rem; }
 .sv-goal select, .sv-goal input[type="checkbox"] { margin-left: 0.4rem; }
 .sv-goal select { font: inherit; box-sizing: border-box; height: 28px; padding: 0 .5rem; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }

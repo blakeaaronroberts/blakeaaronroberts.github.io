@@ -35,14 +35,18 @@ jobs:
         run: quarto run tools/timing/test/run.js
       - name: Figure editor tests
         run: quarto run tools/figure-editor/test/run.js
-      - name: Shared shell and MathJax pin tests
+      - name: Shared tests (shell, MathJax pin, tool interface, shared logic)
         run: quarto run tools/shared/test/run.js
-      - name: Logic shared module tests
-        run: quarto run tools/logic/common/test/run.js
       - name: Number systems tests
         run: quarto run tools/logic/number-systems/test/run.js
       - name: Truth table tests
         run: quarto run tools/logic/truth-table/test/run.js
+      - name: Circuit analyser tests
+        run: quarto run tools/logic/analyze/test/run.js
+      - name: K-map tests
+        run: quarto run tools/logic/kmap/test/run.js
+      - name: Boolean solver tests
+        run: quarto run tools/logic/solver/test/run.js
       - name: Privacy scan (tracked files)
         run: quarto run scripts/privacy-scan.js
 

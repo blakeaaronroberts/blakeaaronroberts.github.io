@@ -1,6 +1,6 @@
-// HF4.1: exact rounding of a ratio of integers, and exact decimal text. Run: quarto run tools/logic/common/test/run.js
+// HF4.1: exact rounding of a ratio of integers, and exact decimal text. Run: quarto run tools/shared/test/run.js
 // Every expected value below was worked out by hand; the working is in the comment beside it.
-import { MODES, roundDiv, parseRational, ratToDecimal } from "../src/rounding.js";
+import { MODES, roundDiv, parseRational, ratToDecimal } from "../../src/logic/rounding.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(String(a) === String(b), `${m} expected ${b}, got ${a}`);

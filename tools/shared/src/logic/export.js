@@ -1,6 +1,6 @@
-// L5.4: copy and export text. No DOM. Everything here formats what analyse.js and forms.js already hold.
+// Moved from tools/logic/analyze/src/ in W2 (shared by the logic modules). L5.4: copy and export text. No DOM. Everything here formats what analyse.js and forms.js already hold.
 
-import { toCircuit } from "../model/logic/index.mjs";
+import { toCircuit } from "./model/logic/index.mjs";
 import { texName } from "./forms.js";
 
 const latexIn = (shown) => texName(shown);   // an input as shown (A[3], Cin) in LaTeX

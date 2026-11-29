@@ -1,15 +1,15 @@
 // HF4.2: the truth table's minterms, maxterms, sum of products and product of sums, and every export that carries them.
-// Run: quarto run tools/logic/common/test/run.js
-// The forms themselves come from analyze/src/forms.js (no second implementation); these tests check the wiring around it
+// Run: quarto run tools/shared/test/run.js
+// The forms themselves come from tools/shared/src/logic/forms.js (no second implementation); these tests check the wiring around it
 // against forms worked out by hand from the full adder: Sum = A xor B xor C, Cout = AB + AC + BC.
-import { fromExpressions, toFunctions, markdownTable, latexTable, csvTable } from "../../truth-table/src/table.js";
-import { formsOf } from "../../analyze/src/forms.js";
-import { functionFile, latexEquations } from "../../analyze/src/export.js";
-import { formsForState, formPieces, listPieces, termsMarkdown, termsCsv, termsLatex, termsVerilog, EXPORTS, MISSING_EXPORTS, buildExport } from "../src/termforms.js";
+import { fromExpressions, toFunctions, markdownTable, latexTable, csvTable } from "../../src/logic/table.js";
+import { formsOf } from "../../src/logic/forms.js";
+import { functionFile, latexEquations } from "../../src/logic/export.js";
+import { formsForState, formPieces, listPieces, termsMarkdown, termsCsv, termsLatex, termsVerilog, EXPORTS, MISSING_EXPORTS, buildExport } from "../../src/logic/termforms.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
-const schema = JSON.parse(Deno.readTextFileSync(new URL("../../analyze/model/schema/function.schema.json", import.meta.url)));
+const schema = JSON.parse(Deno.readTextFileSync(new URL("../../src/logic/model/schema/function.schema.json", import.meta.url)));
 
 const adder = fromExpressions("S = A ^ B ^ C\nCout = AB + AC + BC").state;
 const cout = { variables: adder.variables, outputs: [adder.outputs[1]] };

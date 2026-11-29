@@ -3,7 +3,7 @@ import { analyseText, CAP, detect } from "../src/analyze.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
-const example = (name) => Deno.readTextFileSync(new URL(`../model/examples/${name}.json`, import.meta.url));
+const example = (name) => Deno.readTextFileSync(new URL(`../../../shared/src/logic/model/examples/${name}.json`, import.meta.url));
 
 Deno.test("the cap is the pinned model's limit", () => { assertEquals(CAP, 8); });
 Deno.test("text that starts with { is a circuit, anything else is expressions", () => {
