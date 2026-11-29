@@ -16,6 +16,7 @@ file.
 
 Sync of 2026-11-28, evening (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
 
+- `symbols-v0.5.0` is pinned and deployed (`363dc20`), drafts hidden. Some size pairs (for example ROM 8 address, 16 bits) have no pack file and can no longer be placed. `adder_chevron` (draft, branches `hf-chevron`, `hf-chevron-pack`) waits for Blake.
 - W2 (module interface 1, shared logic) is deployed (`653c5cd`). Next: pin the symbol pack 0.5 (drafts hidden), the chevron adders, then W3.
 - W1 (theme hygiene, Export dialog, `?embed`) is deployed (`7ba6bbf`); new strings not approved. Next Workbench stage: W2. Nine editor browser scenarios fail on `main` (T-fix).
 - `main` (merge `cdaa0cd`, tests, privacy scan and Pages deploy green) has: HF3 and HF2 (shared tool shell; MathJax speech worker fixed, `e7570e7`), HF1 (`symbols-v0.4.0` pinned), F22.1c (behavioural SystemVerilog import), U1.1, U1.4, U1.5, U1.7, the logic pages (L1, L5 draft, L2.1 draft), the Scribe's suite architecture page (draft) and the all-docs viewer.
