@@ -95,6 +95,7 @@ Two-way channel between the Steward and this repository's builder, so Blake does
 | L3 | Equation library, core 100 to 300 level | Open | 2026-11-14 |
 | F28 | Timing diagram: bars end in a slanted edge into 0 or 1, and the hatch pastes into PowerPoint as clean vector lines (no SVG pattern) | Done | 2026-11-23 |
 | U1 | First run: a quieter pre-launch page, a release home where Projects, Explorations and Tools sit side by side, and a Figure Editor that asks how to start and shows a short tour | Open | 2026-11-24 |
+| F30 | Small logo for browser tabs (favicon), light and dark; the design is shown to Blake before it goes live. Soon (Blake, 2026-11-28) | Open | 2026-11-28 |
 | F29 | Timing diagram: signals cut at the right edge, phase and delay fill, hidden signals and names, view auto-fit (Blake confirmed 2026-11-24; phase holds the last value) | Done | 2026-11-23 |
 | F24 | Editor uses scenario `initial` and `force` (circuit-model C14) instead of its own hand-set Frame 0 values | Open | 2026-11-19 |
 | F25 | Hardening and records from the 2026-11-20 reviews: CI gates, privacy scan, integrity hashes, housekeeping, licence table | Open | 2026-11-20 |
