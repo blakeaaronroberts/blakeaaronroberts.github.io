@@ -2,7 +2,7 @@
   "pack": "symbols/0.4",
   "type": "d_flipflop_sr",
   "variant": {},
-  "description": "D flip-flop with asynchronous set (SET, top) and reset (RST, bottom)",
+  "description": "D flip-flop with asynchronous set (SET, top) and reset (RST, left); clock wedge at the bottom",
   "status": "approved",
   "mirrorable": false,
   "grid_cm": 0.25,
@@ -12,42 +12,42 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-2.2, -3.2, 4.4, 6.4]
+    "viewBox": [-2.7, -3.2, 5.4, 6.4]
   },
   "bbox": {
-    "min": [-4.0, -6.0],
-    "max": [4.0, 6.0]
+    "min": [-5.0, -6.0],
+    "max": [5.0, 6.0]
   },
   "pins": {
     "D": {
-      "tip": [-4, 1],
+      "tip": [-5, 1],
       "direction": "left",
       "lead": {
-        "from": [-2.0, 1.0],
+        "from": [-3.0, 1.0],
         "length": 2.0
       }
     },
-    "CLK": {
-      "tip": [-4, -1],
+    "RST": {
+      "tip": [-5, -1],
       "direction": "left",
       "lead": {
-        "from": [-2.0, -1.0],
+        "from": [-3.0, -1.0],
         "length": 2.0
       }
     },
     "Q": {
-      "tip": [4, 1],
+      "tip": [5, 1],
       "direction": "right",
       "lead": {
-        "from": [2.0, 1.0],
+        "from": [3.0, 1.0],
         "length": 2.0
       }
     },
     "Qn": {
-      "tip": [4, -1],
+      "tip": [5, -1],
       "direction": "right",
       "lead": {
-        "from": [2.0, -1.0],
+        "from": [3.0, -1.0],
         "length": 2.0
       }
     },
@@ -59,7 +59,7 @@
         "length": 2.0
       }
     },
-    "RST": {
+    "CLK": {
       "tip": [0, -6],
       "direction": "down",
       "lead": {

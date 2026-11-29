@@ -2,9 +2,9 @@
   "note": "Written by tools/schematic-editor/scripts/copy-symbol-pack.js. Do not edit this folder by hand.",
   "source": "circuit-model",
   "path": "symbols/",
-  "ref": "symbols-v0.4.0",
-  "tag": "symbols-v0.4.0",
-  "commit": "72ed3893a2c69608b8d89564b8646ce2fab9c2f4",
+  "ref": "symbols-v0.4.1",
+  "tag": "symbols-v0.4.1",
+  "commit": "74549d18025d49d036356b0b099b0f1512fca717",
   "pack": "symbols/0.4",
   "files": [
     {
@@ -359,13 +359,13 @@
     },
     {
       "name": "d_flipflop_sr.json",
-      "bytes": 1399,
-      "sha256": "6f010eb575a372359b40a88d95d813286a3c80dab972fdc75c91276615a215eb"
+      "bytes": 1424,
+      "sha256": "1cc54d381ba2cdcee12a68351dfababef665381a61f8e35b3bbaecb5979403f7"
     },
     {
       "name": "d_flipflop_sr.svg",
-      "bytes": 7710,
-      "sha256": "281d91a02cea1e1a35f9cfc8d87bdb8b438b94949dd241afaacddc398331496c"
+      "bytes": 7793,
+      "sha256": "ffa6a6876b3458cc45c1e759608ce4d32390115255dac83b52d41f53a3d4c7e7"
     },
     {
       "name": "d_latch.json",
@@ -630,7 +630,7 @@
     {
       "name": "index.json",
       "bytes": 31970,
-      "sha256": "32d3987d5ed9b789072339f156aa52b11a8b0dd9a9353d3642ae59c55edfb546"
+      "sha256": "b304b07c2c2e5795667c57aaa0e72903dad1e85e637c7a961cb7ba9358074a7f"
     },
     {
       "name": "inductor.json",
