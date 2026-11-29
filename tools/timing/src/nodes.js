@@ -1,4 +1,5 @@
 import { editorDataOf } from "../../schematic-editor/src/index.js";
+import { namingLabel } from "../../shared/src/svlabels.js";
 // DOM-free: the labelled nodes of a circuit file (ports and net names), starter WaveDrom lines, unknown-name check.
 // The file is untrusted: it is parsed as data, only strings of a safe shape are kept, and the count is capped.
 
@@ -56,7 +57,7 @@ export function nodesOf(text, { mergeConnected = false, allowTexNames = false } 
       const n = clean(editorDataOf(doc).wire_labels?.[w.id]) ?? clean(w.bus);
       if (n) return n;
     }
-    for (const p of doc.ports ?? []) if (members.has(p?.id) && clean(p.label)) return clean(p.label);   // a port's own label
+    for (const p of doc.ports ?? []) if (members.has(p?.id) && clean(namingLabel(p))) return clean(namingLabel(p));   // a port's own label
     const pts = [];
     for (const w of Array.isArray(doc.wires) ? doc.wires : []) {
       if (mergeConnected ? !connectedWires.has(w?.id) : ![w?.from, w?.to].some((e) => typeof e === "string" && members.has(e))) continue;
@@ -71,7 +72,7 @@ export function nodesOf(text, { mergeConnected = false, allowTexNames = false } 
   };
   const add = (name, dir) => { const n = clean(name); if (n && !seen.has(n) && nodes.length < 200) { seen.add(n); nodes.push({ name: n, dir: dir === "in" || dir === "out" ? dir : null }); } };
   const netPorts = new Set(mergeConnected ? Object.values(doc.nets ?? {}).flatMap((refs) => Array.isArray(refs) ? refs : []) : []);
-  if (Array.isArray(doc.ports)) for (const p of doc.ports) if (p && typeof p === "object" && !(mergeConnected && netPorts.has(p.id))) add(clean(p.label) ?? p.id, p.dir);
+  if (Array.isArray(doc.ports)) for (const p of doc.ports) if (p && typeof p === "object" && !(mergeConnected && netPorts.has(p.id))) add(clean(namingLabel(p)) ?? p.id, p.dir);
   if (doc.nets && typeof doc.nets === "object" && !Array.isArray(doc.nets)) for (const [k, refs] of Object.entries(doc.nets)) add(Array.isArray(refs) ? (labelFor(k, refs) ?? k) : k, null);
   if (mergeConnected) {
     const visited = new Set();

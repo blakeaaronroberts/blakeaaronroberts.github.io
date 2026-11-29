@@ -7,6 +7,11 @@
 //   endWarmWorker()                                                    // the Worker kept after a run that loaded the synthesis engine (F22.1c)
 //   formatProblem(p)  -> "file:line:column construct: message"
 //   candidateTops(problems) -> the module names to choose from, when several could be the top
+// Every port of the circuit runImport gives, in the top level and in modules, has a TeX label made from its name
+// (svlabels.js), and gate-level combinational bodies are laid out at the default spacing (svlayout.js).
+
+import { labelSvPorts } from "./svlabels.js";
+import { layoutSvCircuit } from "./svlayout.js";
 
 export const TIME_LIMIT_MS = 20000;         // the run (F22.1b)
 export const STALL_MS = 20000;              // the engine download with no new bytes (F22.1c)
@@ -148,7 +153,7 @@ export function runImport(files, { top } = {}, {
         const m = e.data;
         if (!m || m.id !== id) return;   // an answer meant for another run
         if (m.event) { onEvent(m.event); return; }
-        finish(m.ok ? { circuit: m.result.circuit ?? null, problems: m.result.problems ?? [] } : failure(m.engineProblem ? "engine" : "import", m.error), m.ok === true && m.engine === true);
+        finish(m.ok ? { circuit: layoutSvCircuit(labelSvPorts(m.result.circuit ?? null)), problems: m.result.problems ?? [] } : failure(m.engineProblem ? "engine" : "import", m.error), m.ok === true && m.engine === true);
       };
       worker.onerror = (e) => { e.preventDefault?.(); finish(failure("import", e.message || "the import could not start")); };
       signal?.addEventListener?.("abort", onAbort);
