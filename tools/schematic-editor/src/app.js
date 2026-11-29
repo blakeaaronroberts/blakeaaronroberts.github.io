@@ -48,7 +48,7 @@ let AUTOSAVE, SAVES, OPTIONS, THEME, TIMING_SOURCE, TIMING_SEND, TRUTH_TABLE;
 
 // The parts a composite lends (R1): slide export, the Timing Diagram, ZIP export and the LaTeX truth table. On the Schematic
 // Editor's own page they are absent: their sections and panes are hidden and these stay at their empty values.
-let FORMATS = {}, KINDS = {}, SLIDE_LAYOUTS = {}, SPLITS = {};
+let FORMATS = {}, KINDS = {}, SLIDE_LAYOUTS = {}, SPLITS = {}, MIX_KINDS = [], MIX_NAMES = {}, mixArrangements = () => [], mixId = () => "", mixOf = () => null;
 let contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf = () => null, slideSize, slideSvg, splitsOf = () => ({}), withLayout, withSlide = (d) => d, withSplit;
 let drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf;
 let zipStore, latexTable, parseTable;
@@ -164,7 +164,7 @@ export async function mount(root, options = {}) {
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
   const parts = options.parts ?? {};
   PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex };
-  if (parts.slide) ({ FORMATS, KINDS, LAYOUTS: SLIDE_LAYOUTS, SPLITS, contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf, slideSize, slideSvg, splitsOf, withLayout, withSlide, withSplit } = parts.slide);
+  if (parts.slide) ({ FORMATS, KINDS, LAYOUTS: SLIDE_LAYOUTS, SPLITS, MIX_KINDS, MIX_NAMES, mixArrangements, mixId, mixOf, contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf, slideSize, slideSvg, splitsOf, withLayout, withSlide, withSplit } = parts.slide);
   if (parts.timing) ({ drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf } = parts.timing);
   if (parts.zip) ({ zipStore } = parts.zip);
   if (parts.latex) ({ latexTable, parseTable } = parts.latex);
@@ -249,10 +249,14 @@ export async function mount(root, options = {}) {
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">Show the slide (instead of the canvas)</span></label>
         <label class="form-label">Slide size <select class="form-select form-select-sm" name="fe-slide-format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></label>
         <label class="form-label">Header and footer heights (cm) <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-slide-header" min="0" max="8" step="0.25" aria-label="Header height (cm)"><input class="form-control form-control-sm" type="number" name="fe-slide-footer" min="0" max="5" step="0.25" aria-label="Footer height (cm)"></span></label>
-        <label class="form-label">Layout <select class="form-select form-select-sm" name="fe-slide-layout"><option value="custom" disabled>Custom (regions moved by hand)</option>${Object.entries(SLIDE_LAYOUTS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></label>
+        <label class="form-label">Layout <select class="form-select form-select-sm" name="fe-slide-layout"><option value="custom" disabled>Custom (regions moved by hand)</option>${Object.entries(SLIDE_LAYOUTS).map(([k, v]) => `<option value="${k}"${v.mix ? " hidden" : ""}>${v.name}</option>`).join("")}</select></label>
+        <fieldset class="fe-slide-mix"><legend class="label-mono">Panes</legend>${MIX_KINDS.map((k) => `<label class="form-check"><input class="form-check-input" type="checkbox" data-mix-kind="${k}"> <span class="form-check-label">${MIX_NAMES[k]}</span></label>`).join("")}
+          <label class="form-label">Arrangement <select class="form-select form-select-sm" name="fe-slide-arrangement"></select></label></fieldset>
+        <fieldset class="fe-slide-outputs" data-outputs="table"><legend class="label-mono">Table columns</legend><div></div></fieldset>
+        <fieldset class="fe-slide-outputs" data-outputs="kmap"><legend class="label-mono">K-maps for</legend><div></div></fieldset>
         <fieldset class="fe-splits"><legend class="label-mono">Dividers</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" title="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">Reset dividers to the layout's defaults</button></fieldset>
         <ul class="fe-slide-regions" aria-label="Regions"></ul>
-        <div class="fe-theme-buttons" role="group" aria-label="Add a region">${btn("addschematic", "+ Schematic")}${btn("addtiming", "+ Timing")}${btn("addtext", "+ Text")}</div>
+        <div class="fe-theme-buttons" role="group" aria-label="Add a region">${btn("addschematic", "+ Schematic")}${btn("addtiming", "+ Timing")}${btn("addtruth", "+ Truth table")}${btn("addkmap", "+ K-map")}${btn("addtext", "+ Text")}</div>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected frame's step on the timing diagram</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>
       </details>
@@ -1539,6 +1543,8 @@ export async function mount(root, options = {}) {
     addschematic: () => addRegion("schematic"),
     addtiming: () => addRegion("timing"),
     addtext: () => addRegion("text"),
+    addtruth: () => addRegion("truth"),
+    addkmap: () => addRegion("kmap"),
     levelsreset() { commit(D.setStyleLevels(doc, {}), "Level colours are back to the theme's defaults."); },
     framesfromtiming() { populateFromTiming(); },
     framecapture() {
@@ -1773,7 +1779,8 @@ export async function mount(root, options = {}) {
       }
     }
     await typesetAll([...new Set([...docs.flatMap((d) => texNeeded(d, pk, { levelTags: opt.levelTags })), ...timingTex])], typeset);
-    return slideSvg(doc, pk, s, { ...drawOpts(), only, frame, includeBackdrop, timing: timingFor(pk, frame ?? selectedFrame) });
+    const logic = s.regions.some((r) => r.kind === "truth" || r.kind === "kmap") ? await logicFiguresTypeset({ frame: frame ?? selectedFrame, pk, tableOutputs: s.tableOutputs, kmapOutputs: s.kmapOutputs }) : null;
+    return slideSvg(doc, pk, s, { ...drawOpts(), only, frame, includeBackdrop, timing: timingFor(pk, frame ?? selectedFrame), logic });
   }
 
   const DPI = 300, MAX_PIXELS = 16000;
@@ -2107,7 +2114,11 @@ export async function mount(root, options = {}) {
     const latexStatus = pane.querySelector("[data-truth-latex-status]");
     const portList = pane.querySelector("#td-truth-ports");
     const results = pane.querySelector(".td-truth-results");
-    const parseNames = (input) => input.value.split(/[,\s;]+/).filter(Boolean);
+    // W3: the fields and their suggestions show each net's label as plain text (C_out); what is typed, label or name,
+    // is read back as the net's name (the table and its CSV keep the real names)
+    const parseNames = (input) => input.value.split(/[,\s;]+/).filter(Boolean)
+      .map((token) => (tableMode.value === "circuit" ? N.nameFromPlain(doc, namedNetNames(doc), token) : token));
+    const plainNames = (names) => names.map((n) => N.plainName(doc, n)).join(", ");
     const storageKey = () => `${TRUTH_TABLE}:${encodeURIComponent(doc.id)}`;
     let lastDefaultHeader = "";
     let lastDefaultInputs = "";
@@ -2129,7 +2140,7 @@ export async function mount(root, options = {}) {
       portList.innerHTML = namedNetNames(doc).map((name) => {
         const port = doc.ports.find((item) => item.id === name);
         const kind = port?.dir === "in" ? "Input" : port?.dir === "out" ? "Output" : "Net";
-        return `<option value="${esc(name)}">${kind}</option>`;
+        return `<option value="${esc(N.plainName(doc, name))}">${kind}</option>`;
       }).join("");
       if (tableMode.value === "arbitrary") return;
       for (const [field, direction] of [[inputNames, "in"], [outputNames, "out"]]) {
@@ -2137,7 +2148,7 @@ export async function mount(root, options = {}) {
         const previousDefault = direction === "in" ? lastDefaultInputs : lastDefaultOutputs;
         const chosen = parseNames(field);
         if (!chosen.length || field.value.trim() === previousDefault || chosen.some((name) => !available.includes(name))) {
-          field.value = available.join(", ");
+          field.value = plainNames(available);
         }
       }
       lastDefaultInputs = inputNames.value.trim();
@@ -2450,6 +2461,24 @@ export async function mount(root, options = {}) {
       row.hidden = !(k in sp);
       if (document.activeElement !== inp) inp.value = k in sp ? String(Math.round(sp[k])) : "";
     }
+    // W3: the panes and arrangement of a combination layout, and which outputs the table and the K-maps show
+    const mix = mixOf(s.layout), kinds = mix?.kinds ?? [];
+    for (const box of root.querySelectorAll("[data-mix-kind]")) box.checked = kinds.includes(box.dataset.mixKind);
+    const arrSel = $('[name="fe-slide-arrangement"]');
+    arrSel.innerHTML = mixArrangements(kinds).map(([k, v]) => `<option value="${k}"${mix?.arrangement === k ? " selected" : ""}>${esc(v)}</option>`).join("");
+    arrSel.disabled = kinds.length < 2;
+    const outs = portsOf(designDoc()).outputs;
+    for (const fs of root.querySelectorAll("[data-outputs]")) {
+      const key = fs.dataset.outputs === "table" ? "tableOutputs" : "kmapOutputs", on = s[key] ?? outs;
+      fs.hidden = !s.regions.some((r) => r.kind === (fs.dataset.outputs === "table" ? "truth" : "kmap"));
+      const want = outs.map((o) => `${o}:${on.includes(o)}`).join();
+      if (fs.dataset.shown !== want) {
+        fs.dataset.shown = want;
+        fs.querySelector("div").innerHTML = outs.map((o) => `<label class="form-check"><input class="form-check-input" type="checkbox" data-output="${esc(o)}"${on.includes(o) ? " checked" : ""}> <span class="form-check-label" data-node-name="${esc(o)}">${esc(o)}</span></label>`).join("");
+        const pairs = [...fs.querySelectorAll("[data-node-name]")].map((el) => [el, shownTex(el.dataset.nodeName)]);
+        typesetAll(pairs.map(([, t]) => t), typeset).then(() => { for (const [el, t] of pairs) { const g = typeset.get(t); if (g?.ok && el.isConnected) el.innerHTML = `<svg role="img" aria-label="${esc(el.dataset.nodeName)}" viewBox="${g.left * 1000} ${-g.height * 1000} ${g.width * 1000} ${(g.height + g.depth) * 1000}" width="${g.width}em" height="${g.height + g.depth}em" style="vertical-align:-${g.depth}em"><g color="currentColor">${statusNodesMarkup(g.nodes)}</g></svg>`; } });
+      }
+    }
     if (document.activeElement !== slideEls.header) slideEls.header.value = String(s.headerCm);
     if (document.activeElement !== slideEls.footer) slideEls.footer.value = String(s.footerCm);
     const key = JSON.stringify([s.regions.map((r) => [r.id, r.kind, r.label, r.frame]), frames.length]);
@@ -2470,7 +2499,9 @@ export async function mount(root, options = {}) {
     const s = currentSlide(), { w, h } = slideSize(s.format), roles = pack.theme.roles;
     let body;
     try {
-      const text = slideSvg(doc, pack, s, { ...drawOpts(), preview: true, timing: timingFor(pack) });
+      const logic = s.regions.some((r) => r.kind === "truth" || r.kind === "kmap") ? logicFigures({ pk: pack, tableOutputs: s.tableOutputs, kmapOutputs: s.kmapOutputs }) : null;
+      if (logic?.tex.some((t) => !typeset.has(t))) typesetAll(logic.tex, typeset).then(() => { if (opt.slideView) renderSlideView(); });
+      const text = slideSvg(doc, pack, s, { ...drawOpts(), preview: true, timing: timingFor(pack), logic });
       body = text.slice(text.indexOf(">", text.indexOf("<svg")) + 1, text.lastIndexOf("</svg>")).replace(/<title>[\s\S]*?<\/title>/, "");
     } catch { body = ""; queueTypeset(); }
     const lw = 0.08, k = 0.9;
@@ -2479,7 +2510,7 @@ export async function mount(root, options = {}) {
       <text x="${r.x + 0.3}" y="${r.y + 0.3 + k}" font-size="${k}" font-family="var(--bs-font-monospace)" fill="${roles.accent}">${esc(r.label)}</text>
       <rect data-handle="1" x="${r.x + r.w - 1}" y="${r.y + r.h - 1}" width="1" height="1" fill="${roles.accent}" style="cursor:nwse-resize"/>
     </g>`).join("");
-    slideBar.innerHTML = `<span class="label-mono">Layout</span>${Object.entries(SLIDE_LAYOUTS).map(([k, v]) => `<button type="button" class="fe-layout" data-layout="${k}" aria-pressed="${s.layout === k}" title="${esc(v.name)}">${layoutThumb(k, s, roles)}<span>${esc(v.name)}</span></button>`).join("")}`;
+    slideBar.innerHTML = `<span class="label-mono">Layout</span>${Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === s.layout).map(([k, v]) => `<button type="button" class="fe-layout" data-layout="${k}" aria-pressed="${s.layout === k}" title="${esc(v.name)}">${layoutThumb(k, s, roles)}<span>${esc(v.name)}</span></button>`).join("")}`;
     slideView.setAttribute("viewBox", `-1 -1 ${w + 2} ${h + 2}`);
     slideView.innerHTML = `<rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="${roles.accent}" stroke-width="${lw * 1.5}"/>${body}${outlines}`;
   }
@@ -2517,6 +2548,21 @@ export async function mount(root, options = {}) {
     setSlide(s.layout === "custom" ? s : withLayout(s, s.layout), `${k === "header" ? "Header" : "Footer"} height changed.`);
   });
   slideEls.layout.addEventListener("change", () => setSlide(withLayout(currentSlide(), slideEls.layout.value, { reset: true }), `Layout: ${SLIDE_LAYOUTS[slideEls.layout.value].name}.`));
+  // W3: panes and arrangement pick one of the combination layouts; the output lists say what the table and K-maps show
+  const mixChanged = () => {
+    const kinds = [...root.querySelectorAll("[data-mix-kind]:checked")].map((b) => b.dataset.mixKind);
+    if (!kinds.length) return syncSlide();
+    const want = $('[name="fe-slide-arrangement"]').value, arr = mixArrangements(kinds).some(([k]) => k === want) ? want : "side";
+    const id = mixId(kinds, arr);
+    setSlide(withLayout(currentSlide(), id, { reset: true }), `Layout: ${SLIDE_LAYOUTS[id].name}.`);
+  };
+  for (const box of root.querySelectorAll("[data-mix-kind]")) box.addEventListener("change", mixChanged);
+  $('[name="fe-slide-arrangement"]').addEventListener("change", mixChanged);
+  for (const fs of root.querySelectorAll("[data-outputs]")) fs.addEventListener("change", () => {
+    const key = fs.dataset.outputs === "table" ? "tableOutputs" : "kmapOutputs";
+    const chosen = [...fs.querySelectorAll("[data-output]:checked")].map((b) => b.dataset.output);
+    setSlide({ ...currentSlide(), [key]: chosen }, fs.dataset.outputs === "table" ? "Table columns set." : "K-maps set.");
+  });
   regionsEl.addEventListener("change", (e) => {
     const li = e.target.closest("[data-r]"), f = e.target.dataset.f;
     if (!li || !f) return;
@@ -3033,6 +3079,42 @@ export async function mount(root, options = {}) {
   root.dataset.parts = Object.entries(PARTS).filter(([, v]) => v).map(([k]) => k).join(" ") || "schematic";
 
   /**
+   * W3: the truth table and the K-maps of the design at one frame, as SVG, drawn now from the typeset cache (a name not
+   * typeset yet is plain text; `tex` lists what to typeset first). `tableOutputs` and `kmapOutputs` choose the outputs
+   * shown (default: all). Returns { frame, vector, row, truth, kmaps: [{ output, svg }], design, cannot, tex }.
+   */
+  function logicFigures({ frame = selectedFrame, pk = packFor(opt.exportDark), tableOutputs = null, kmapOutputs = null } = {}) {
+    const d = designDoc(), roles = pk.theme.roles;
+    const { inputs, outputs: all } = portsOf(d);
+    const pick = (list) => (Array.isArray(list) ? all.filter((x) => list.includes(x)) : all);
+    const tOut = pick(tableOutputs), kOut = pick(kmapOutputs);
+    const at = frame >= 0 ? framesOf(d)[frame] : null;
+    const v = at ? vectorOfFrame(d, pack, frame, inputs) : null, row = v?.row ?? null;
+    const out = { frame, vector: v?.vector ?? null, row, truth: null, kmaps: [], design: null, cannot: [], tex: [] };
+    const s = sweep(d, pack, { inputs, outputs: all });
+    if (!s.rows) { out.cannot.push({ view: "truth-table", code: s.code, message: s.error }, { view: "kmap", code: s.code, message: s.error }); return out; }
+    const tex = Object.fromEntries([...inputs, ...all].map((x) => [x, shownTex(x)]));
+    out.design = { inputs, outputs: all, rows: s.rows, tex };
+    const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
+    out.tex = texNeededFor({ names: Object.values(tex), codes: codes ? [...codes.rowCodes, ...codes.colCodes] : [] });
+    const glyph = (t) => { const g = typeset.get(t); return g?.ok ? { markup: statusNodesMarkup(g.nodes), width: g.width, height: g.height, depth: g.depth, left: g.left } : null; };
+    if (tOut.length) out.truth = truthTableSvg({
+      inputs: inputs.map((id) => ({ tex: tex[id] })), outputs: tOut.map((id) => ({ tex: tex[id] })),
+      rows: s.rows.map((r) => [...inputs.map((id) => r.inputs[id]), ...tOut.map((id) => r.outputs[id])]), highlight: row, glyph, roles,
+    });
+    if (!codes) out.cannot.push({ view: "kmap", code: "too-many-inputs", message: `A K-map shows 2 to 4 inputs; this design has ${inputs.length}.` });
+    else for (const id of kOut) {
+      const table = s.rows.map((r) => (r.outputs[id] === "0" || r.outputs[id] === "1" ? r.outputs[id] : "-")).join("");
+      out.kmaps.push({ output: id, svg: kmapSvg({ map: kmapLayout(inputs, table), varTex: (x) => tex[x], nameTex: tex[id], highlight: row, glyph, roles }) });
+    }
+    return out;
+  }
+  /** logicFigures after typesetting what it draws. */
+  async function logicFiguresTypeset(options) {
+    await typesetAll(logicFigures(options).tex, typeset);
+    return logicFigures(options);
+  }
+  /**
    * W3: every view of the design as SVG text, at one frame. The frame index gives one input vector (vectorOfFrame), which
    * marks the truth-table row, the K-map cell and the timing step together, and the schematic is drawn at that frame's
    * levels. Returns { frame, vector, row, circuit, timing, truthTable, kmaps: [{ output, svg }], cannot: [{ view, code,
@@ -3052,25 +3134,8 @@ export async function mount(root, options = {}) {
       timingTool.setFrame(frame > 0 ? frame - 1 : -1);
       try { result.timing = (await timingTool.exportAssets()).svg; } finally { timingTool.setFrame(before); }
     }
-    const s = sweep(d, pack, { inputs, outputs: chosen });
-    if (!s.rows) {
-      result.cannot.push({ view: "truth-table", code: s.code, message: s.error }, { view: "kmap", code: s.code, message: s.error });
-      return result;
-    }
-    const nameTex = (id) => shownTex(id);
-    result.design = { inputs, outputs: chosen, rows: s.rows, tex: Object.fromEntries([...inputs, ...chosen].map((x) => [x, nameTex(x)])) };
-    const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
-    await typesetAll(texNeededFor({ names: [...inputs, ...chosen].map(nameTex), codes: codes ? [...codes.rowCodes, ...codes.colCodes] : [] }), typeset);
-    const glyph = (tex) => { const g = typeset.get(tex); return g?.ok ? { markup: statusNodesMarkup(g.nodes), width: g.width, height: g.height, depth: g.depth, left: g.left } : null; };
-    result.truthTable = truthTableSvg({
-      inputs: inputs.map((id) => ({ tex: nameTex(id) })), outputs: chosen.map((id) => ({ tex: nameTex(id) })),
-      rows: s.rows.map((r) => [...inputs.map((id) => r.inputs[id]), ...chosen.map((id) => r.outputs[id])]), highlight: row, glyph, roles,
-    });
-    if (!codes) result.cannot.push({ view: "kmap", code: "too-many-inputs", message: `A K-map shows 2 to 4 inputs; this design has ${inputs.length}.` });
-    else for (const id of chosen) {
-      const table = s.rows.map((r) => (r.outputs[id] === "0" || r.outputs[id] === "1" ? r.outputs[id] : "-")).join("");
-      result.kmaps.push({ output: id, svg: kmapSvg({ map: kmapLayout(inputs, table), varTex: nameTex, nameTex: nameTex(id), highlight: row, glyph, roles }) });
-    }
+    const lf = await logicFiguresTypeset({ frame, pk, tableOutputs: outputs, kmapOutputs: outputs });
+    Object.assign(result, { truthTable: lf.truth, kmaps: lf.kmaps, design: lf.design && { ...lf.design, outputs: chosen }, cannot: lf.cannot });
     return result;
   }
 

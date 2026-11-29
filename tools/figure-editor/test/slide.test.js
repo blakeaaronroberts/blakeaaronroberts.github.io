@@ -19,7 +19,7 @@ Deno.test("sizes are PowerPoint's; the content area sits between the header and 
 });
 
 Deno.test("each layout fills both slide formats with regions on the grid, none overlapping", () => {
-  assertEquals(Object.keys(LAYOUTS).length, 18);
+  assertEquals(Object.values(LAYOUTS).filter((l) => !l.mix).length, 18);   // and the W3 combinations (their own test below)
   for (const format of ["16:9", "4:3"]) {
     for (const id of Object.keys(LAYOUTS)) {
       const s = withLayout({ format, headerCm: 3, footerCm: 1 }, id), a = contentArea(s);
@@ -176,4 +176,47 @@ Deno.test("a schematic fitted into a slide region keeps its joints and dots in p
       for (const r of radii) assert([lw / 2, (lw / 2) * frac, dot].some((x) => Math.abs(r - x) < 2e-3), `${layout}: a joint or dot of ${r} modules on a ${lw} line`);
     }
   }
+});
+
+Deno.test("W3 slides: every combination of circuit, timing, truth table and K-map, in every arrangement, fills the content area", async () => {
+  const { MIX_KINDS, mixArrangements, mixId, mixOf } = await import("../src/slide.js");
+  let n = 0;
+  for (let mask = 1; mask < 16; mask++) {
+    const kinds = MIX_KINDS.filter((_, i) => mask & (1 << i));
+    for (const [arr] of mixArrangements(kinds)) {
+      const id = mixId(kinds, arr), L = LAYOUTS[id];
+      assert(L, `layout ${id}`);
+      assertEquals(mixOf(id).kinds, kinds);
+      const s = withLayout(defaultSlide(), id), a = contentArea(s);
+      assertEquals(s.regions.map((r) => r.kind).sort(), [...kinds].sort(), id);
+      for (const r of s.regions) assert(r.x >= a.x && r.y >= a.y && r.x + r.w <= a.x + a.w && r.y + r.h <= a.y + a.h && r.w >= 2 && r.h >= 2, `${id}: ${JSON.stringify(r)} inside ${JSON.stringify(a)}`);
+      for (const [i, p] of s.regions.entries()) for (const q of s.regions.slice(i + 1)) assert(p.x + p.w <= q.x || q.x + q.w <= p.x || p.y + p.h <= q.y || q.y + q.h <= p.y, `${id}: ${p.id} and ${q.id} overlap`);
+      if (arr.startsWith("large-")) { const big = s.regions.find((r) => r.kind === arr.slice(6)); assert(s.regions.every((r) => r.w * r.h <= big.w * big.h), `${id}: the large pane is the largest`); }
+      n++;
+    }
+  }
+  assert(n >= 15, `${n} layouts`);
+});
+
+Deno.test("W3 slides: the table columns and K-map outputs are saved with the slide", () => {
+  const s = cleanSlide({ ...withLayout(defaultSlide(), "mix-truth+kmap-side"), tableOutputs: ["s"], kmapOutputs: ["c_out", "bad name!"] });
+  assertEquals([s.tableOutputs, s.kmapOutputs], [["s"], ["c_out"]]);
+  assertEquals(cleanSlide(withLayout(defaultSlide(), "over")).tableOutputs, undefined);
+});
+
+Deno.test("W3 slides: a truth table and K-maps are drawn into their regions, marked at the frame's row", async () => {
+  const { truthTableSvg, kmapSvg } = await import("../../shared/src/logic/figures.js");
+  const { kmap } = await import("../../shared/src/logic/model/logic/kmap.mjs");
+  const doc = parse(await Deno.readTextFile(new URL("../../schematic-editor/examples/full-adder.json", import.meta.url))).doc;
+  const rows = [["0", "0", "0"], ["0", "1", "0"], ["1", "0", "0"], ["1", "1", "1"]];
+  const logic = {
+    truth: truthTableSvg({ inputs: [{ tex: "A" }, { tex: "B" }], outputs: [{ tex: "Y" }], rows, highlight: 3 }),
+    kmaps: [{ output: "y", svg: kmapSvg({ map: kmap(["A", "B"], "0001"), varTex: (x) => x, nameTex: "Y", highlight: 3 }) }],
+  };
+  const s = withLayout(defaultSlide(), "mix-truth+kmap-side");
+  const svg = slideSvg(doc, pack, s, { typeset, logic });
+  assertEquals((svg.match(/fill-opacity="0.18"/g) ?? []).length, 2, "one marked row, one marked cell");
+  assert(!/width="100%"/.test(svg), "no figure background spills over the slide");
+  const only = slideSvg(doc, pack, s, { typeset, logic, only: "r2" });
+  assertEquals((only.match(/fill-opacity="0.18"/g) ?? []).length, 1, "the K-map region alone");
 });
