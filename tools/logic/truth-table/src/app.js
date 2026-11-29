@@ -1,14 +1,14 @@
 // L1.1 and HF4.2: truth table generator page. Two ways in (expressions, or rows entered by hand), one table, every output's
-// minterms, maxterms and forms (from ../../common/src/termforms.js), copy and export.
+// minterms, maxterms and forms (from ../../../shared/src/logic/termforms.js), copy and export.
 // All text from the person typing goes in with textContent, never as HTML.
 
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "./table.js";
-import { functionFile, bestText } from "../../analyze/src/export.js";
-import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../common/src/termforms.js";
-import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../common/src/ui.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "../../../shared/src/logic/table.js";
+import { functionFile, bestText } from "../../../shared/src/logic/export.js";
+import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../../shared/src/logic/termforms.js";
+import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { leaving } from "../../../shared/src/embed.js";
-import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../common/src/handoff.js";
+import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 
 const SAMPLES = {
   "Exclusive OR": "F = A ^ B\n",
@@ -79,7 +79,8 @@ function tableView(state, onCell) {
   return wrap;
 }
 
-export function mount(root, { schemaUrl = "../analyze/model/schema/function.schema.json" } = {}) {
+// The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null } = {}) {
   let mode = "expr", state = null, schema = null, notice = "";
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => { notice = "Could not load the function schema, so function files are not checked."; });
 
@@ -115,11 +116,12 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   const side = el("div", { className: "an-side" }, exprPane, rowsPane, status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
-  typesetWhenDrawn(shell.main);   // the minterm and maxterm lists are maths; so is anything a later change draws
+  const typesetting = typesetWhenDrawn(shell.main);   // the minterm and maxterm lists are maths; so is anything a later change draws
 
   const say = (msg, bad = false) => { status.textContent = msg; status.className = bad ? "an-error" : "an-status"; };
 
   function draw() {
+    onState?.(state);
     modeTabs.select(mode === "expr" ? EXPR : ROWS);
     exprPane.hidden = mode !== "expr"; rowsPane.hidden = mode !== "rows";
     results.replaceChildren();
@@ -250,9 +252,16 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   });
 
   // ?expr=... fills the editor (for links and screenshots); ?mode=rows starts in hand entry.
-  const params = new URLSearchParams(location.search);
   if (params.get("expr")) editor.value = params.get("expr");
   if (params.get("mode") === "rows") { mode = "rows"; state = blank(["A", "B", "C"], ["F"]); syncRowsFields(); draw(); }
   else runExpr();
-  return { state: () => state, setExpressions: (t) => { editor.value = t; runExpr(); } };
+  return {
+    state: () => state,
+    setExpressions: (t) => { editor.value = t; runExpr(); },
+    /** Show a table state (as a function file opens: in hand entry), with no message. */
+    setState: (s) => { clearTimeout(timer); state = s; mode = "rows"; syncRowsFields(); say(""); draw(); },
+    ready: schemaReady,
+    schema: () => schema,
+    destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },
+  };
 }

@@ -1,12 +1,12 @@
 // L5.2: the analyser's core. No DOM. Turns what was typed (a circuit, or Boolean expressions) into a verdict and
-// truth tables, using the pinned circuit-model library (tools/logic/analyze/model, tag in model/MANIFEST.json):
+// truth tables, using the pinned circuit-model library (tools/shared/src/logic/model, tag in its MANIFEST.json):
 // analyze/ (C17: verdict and one function per output bit) and logic/ (expressions, tables, minimal forms).
 // This file only reshapes their output for display; it computes no logic of its own.
 
-import { circuitToFunctions, MAX_INPUTS } from "../model/analyze/index.mjs";
-import { parse, variablesOf, truthTable, fromTable } from "../model/logic/index.mjs";
-import { compareNames } from "../model/logic/expr.mjs";
-import { formsOf } from "./forms.js";
+import { circuitToFunctions, MAX_INPUTS } from "../../../shared/src/logic/model/analyze/index.mjs";
+import { parse, variablesOf, truthTable, fromTable } from "../../../shared/src/logic/model/logic/index.mjs";
+import { compareNames } from "../../../shared/src/logic/model/logic/expr.mjs";
+import { formsOf } from "../../../shared/src/logic/forms.js";
 
 /** Most inputs a table holds. The pinned model's limit (the `function` format allows 8 variables); circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;
@@ -36,7 +36,8 @@ function groupsOf(functions, names) {
   });
 }
 
-const reasonsText = (reasons) => reasons.map((r) => ({ kind: r.kind, message: r.message }));
+// The page shows kind and message; the nets and elements are kept for a host (the load result's detail, W2).
+const reasonsText = (reasons) => reasons.map((r) => ({ kind: r.kind, message: r.message, ...(r.nets ? { nets: r.nets } : {}), ...(r.element ? { element: r.element } : {}), ...(r.elements ? { elements: r.elements } : {}) }));
 
 function fromCircuit(text, cap) {
   let circuit;

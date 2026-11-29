@@ -1,4 +1,4 @@
-/* L2.1 number systems. Roles only (--role-*); layout classes (an-*, tt-*) come from ../../analyze/src/analyze.css and ../../truth-table/src/table.css. */
+/* L2.1 number systems. Roles only (--role-*); layout classes (an-*, tt-*) come from ../../../shared/logic.css and ../../truth-table/src/table.css. */
 .ns-text { width: 7.5rem; }
 .ns-width { width: 5rem; }
 .ns-result { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0.4rem 0 0; }

@@ -1,10 +1,10 @@
 // L1.1: truth table generator core. Run: quarto run tools/logic/truth-table/test/run.js
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "../src/table.js";
-import { evaluate, parse } from "../../analyze/model/logic/index.mjs";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "../../../shared/src/logic/table.js";
+import { evaluate, parse } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
-const schema = JSON.parse(Deno.readTextFileSync(new URL("../../analyze/model/schema/function.schema.json", import.meta.url)));
+const schema = JSON.parse(Deno.readTextFileSync(new URL("../../../shared/src/logic/model/schema/function.schema.json", import.meta.url)));
 
 Deno.test("XOR has the table 0110 and a bare expression is called F", () => {
   const r = fromExpressions("A ^ B");

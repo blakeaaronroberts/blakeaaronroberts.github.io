@@ -2,11 +2,11 @@
 // "Your turn": the student picks the law for the next line; lines appear as they are got right (or hinted, or shown).
 
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
-import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../common/src/ui.js";
+import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { leaving } from "../../../shared/src/embed.js";
-import { expressionOfFunction, circuitFor, sendToFigureEditor, kmapHref } from "../../common/src/handoff.js";
-import { fromExpression, checkFunction, RULES } from "../../analyze/model/logic/index.mjs";
+import { expressionOfFunction, circuitFor, sendToFigureEditor, kmapHref } from "../../../shared/src/logic/handoff.js";
+import { fromExpression, checkFunction, RULES } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const SAMPLES = {
   "Distributive: (A + B)(A + C)": { goal: "sop", a: "(A + B)(A + C)" },
@@ -18,7 +18,8 @@ const SAMPLES = {
   "Prove (and fail): A + B = AB": { goal: "prove", a: "A + B", b: "AB" },
 };
 
-export function mount(root, { schemaUrl = "../analyze/model/schema/function.schema.json" } = {}) {
+// The page mounts this through index.js, which passes the address bar's parameters (`params`).
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams() } = {}) {
   let schema = null, current = null;
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => {});
 
@@ -44,7 +45,7 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
-  typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
+  const typesetting = typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
 
   const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };
   const isProve = () => goal.value === "prove";
@@ -207,11 +208,18 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
   });
 
   // ?expr=... &goal=sop|pos|nand|nor|prove &expr2=... &turn=1 fill the page (for links from the other tools, and for screenshots).
-  const p = new URLSearchParams(location.search);
+  const p = params;
   if (p.get("expr")) first.value = p.get("expr");
   if (p.get("expr2")) second.value = p.get("expr2");
   if (p.get("goal") && (p.get("goal") in GOALS || p.get("goal") === "prove")) goal.value = p.get("goal");
   if (p.get("turn")) turn.checked = true;
   draw();
-  return { draw, first, second, goal, current: () => current };
+  return {
+    draw, first, second, goal, current: () => current,
+    /** Work on `name = expression` towards a sum of products (as a function file opens), with no message. */
+    setExpression: (text) => { clearTimeout(timer); first.value = text; goal.value = "sop"; say(""); draw(); },
+    ready: schemaReady,
+    schema: () => schema,
+    destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },
+  };
 }

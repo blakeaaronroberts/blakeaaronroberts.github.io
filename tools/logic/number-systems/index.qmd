@@ -3,7 +3,7 @@ title: "Number systems converter (draft)"
 page-layout: full
 css:
   - ../../shared/shell.css
-  - ../analyze/src/analyze.css
+  - ../../shared/logic.css
   - ../truth-table/src/table.css
   - src/numbers.css
 ---

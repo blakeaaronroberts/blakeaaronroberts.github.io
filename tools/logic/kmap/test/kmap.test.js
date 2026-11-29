@@ -1,7 +1,7 @@
 // L1.2: K-map core. Run: quarto run tools/logic/kmap/test/run.js
 import { MAX_VARS, mapOf, verifyCover, coverCount } from "../src/kmap.js";
-import { fromExpressions, blank, setCell } from "../../truth-table/src/table.js";
-import { parse, truthTable, cubeMinterms } from "../../analyze/model/logic/index.mjs";
+import { fromExpressions, blank, setCell } from "../../../shared/src/logic/table.js";
+import { parse, truthTable, cubeMinterms } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);

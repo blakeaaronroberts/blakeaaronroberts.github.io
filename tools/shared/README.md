@@ -38,3 +38,34 @@ A new tool page loads `shell.css`, calls `startEmbed`, and marks any button or t
 `leaving` (or the `data-leaves` attribute).
 
 Tests: `quarto run tools/shared/test/run.js`
+
+## Logic
+
+Draft. What more than one logic module uses, moved here from `tools/logic/common/`, `tools/logic/analyze/` and
+`tools/logic/truth-table/` in W2, so that no logic module imports another's files.
+
+| File | What it holds |
+|---|---|
+| `src/logic/model/` | The logic tools' pinned copy of circuit-model (tag in its `MANIFEST.json`); written only by `scripts/copy-model.js` |
+| `src/logic/forms.js` | One output's minterms, maxterms, canonical and minimal SOP and POS |
+| `src/logic/table.js` | The truth table model: expressions or rows in, function files out, Markdown, LaTeX and CSV tables |
+| `src/logic/export.js` | Function files, LaTeX equations, Verilog assign, circuit files and tables, as text |
+| `src/logic/termforms.js` | Minterms, maxterms, canonical and minimal forms (from `forms.js`) and their exports |
+| `src/logic/handoff.js` | Sending a function from one tool to another |
+| `src/logic/ui.js` | Page helpers and the MathJax loader |
+| `src/logic/rounding.js` | Exact rounding of integer ratios and exact decimal text |
+| `src/logic/fixedpoint.js` | Qm.n encode, decode, add, subtract, multiply (the sign bit of a signed format is counted in m) |
+| `src/logic/ieee754.js` | Half, single and double: encode, decode, add, subtract, multiply, with flags |
+| `logic.css` | The logic pages' shared layout (`an-*`), roles only |
+
+Tests: `test/logic/`, run with the rest of `quarto run tools/shared/test/run.js`.
+
+## Tool interface, version 1
+
+Draft. `src/tool.js` is the contract every module's `src/index.js` offers (W2): `meta` (id, formats read and written,
+options, cannot-show codes), `mount`, `load` returning `{ shown }` or `{ shown: false, code, message, detail }`, and
+`change` events with `origin`, never echoing a load (`changes()`). The truth table, K-map, Boolean solver and circuit
+analyser each also export `formats`, their reading and writing with no DOM. Pages read the address bar and pass `params`.
+
+Tests: `test/contract.test.js` (every module the same way) and `test/boundary.test.js` (a module imports only its own
+folder, `tools/shared/`, or another module's `src/index.js`).

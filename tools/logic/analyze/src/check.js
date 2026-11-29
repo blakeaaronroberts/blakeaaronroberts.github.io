@@ -3,9 +3,9 @@
 // analysed circuit differs are listed. A circuit is compared with circuit-model's compareCircuit (C17.5); typed
 // expressions with logic/compare.mjs. A don't care on either side matches anything. No DOM.
 
-import { compareCircuit } from "../model/analyze/index.mjs";
-import { compareFunctions } from "../model/logic/compare.mjs";
-import { parse, variablesOf, truthTable } from "../model/logic/index.mjs";
+import { compareCircuit } from "../../../shared/src/logic/model/analyze/index.mjs";
+import { compareFunctions } from "../../../shared/src/logic/model/logic/compare.mjs";
+import { parse, variablesOf, truthTable } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const NAME = /^[A-Za-z][A-Za-z0-9]*(\[\d+\])?$/;
 

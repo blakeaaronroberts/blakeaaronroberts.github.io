@@ -2,11 +2,11 @@
 // covers drawn on it. Every cover shown has been checked against the table in kmap.js.
 
 import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
-import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../truth-table/src/table.js";
-import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../common/src/ui.js";
+import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
+import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { leaving } from "../../../shared/src/embed.js";
-import { circuitFor, sendToFigureEditor, solverHref } from "../../common/src/handoff.js";
+import { circuitFor, sendToFigureEditor, solverHref } from "../../../shared/src/logic/handoff.js";
 
 const SAMPLES = {
   "Majority of three": "M = AB + AC + BC",
@@ -67,7 +67,8 @@ function legendSwatch(n) {
   return s;
 }
 
-export function mount(root, { schemaUrl = "../analyze/model/schema/function.schema.json" } = {}) {
+// The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null } = {}) {
   let state = blank(["A", "B", "C"], ["F"]), out = 0, kind = "sop", cover = 0, schema = null, fromHand = false;
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((x) => { schema = x; }).catch(() => {});
 
@@ -94,10 +95,11 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
-  typesetWhenDrawn(shell.main);   // every redraw of the map and its equations is typeset, whichever control caused it
+  const typesetting = typesetWhenDrawn(shell.main);   // every redraw of the map and its equations is typeset, whichever control caused it
   const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };
 
   function draw() {
+    onState?.(state);
     outSel.replaceChildren(...state.outputs.map((o, i) => el("option", { value: i, textContent: o.name })));
     out = Math.min(out, state.outputs.length - 1); outSel.value = out; outBox.hidden = state.outputs.length < 2;
     const n = state.variables.length <= MAX_VARS ? coverCount(state, out, kind) : 1;
@@ -188,9 +190,17 @@ export function mount(root, { schemaUrl = "../analyze/model/schema/function.sche
     say(state.variables.length > MAX_VARS ? `Opened, but it has ${state.variables.length} inputs and the map takes up to ${MAX_VARS}.` : `Opened ${plural(list.length, "function file")}.`); draw();
   });
 
-  const p = new URLSearchParams(location.search);
+  const p = params;
   if (p.get("kind") === "pos") kind = "pos";
   if (p.get("expr")) { editor.value = p.get("expr"); fromExpr(); }
   else draw();
-  return { draw, state: () => state };
+  return {
+    draw,
+    state: () => state,
+    /** Show a table state (as a function file opens: from hand, first output, first form), with no message. */
+    setState: (s) => { clearTimeout(timer); state = s; fromHand = true; out = 0; cover = 0; inputs.value = ""; say(""); draw(); },
+    ready: schemaReady,
+    schema: () => schema,
+    destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },
+  };
 }

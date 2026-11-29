@@ -2,7 +2,7 @@
 // Run: quarto run tools/shared/test/run.js
 import { TOOLS, toolHref, toolById } from "../src/tools.js";
 import { MATHJAX, LOADER } from "../src/mathjax.js";
-import { MATH_CONFIG } from "../../logic/common/src/ui.js";
+import { MATH_CONFIG } from "../src/logic/ui.js";
 import { MATHJAX_CONFIG } from "../../schematic-editor/src/mathjax.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -56,7 +56,7 @@ Deno.test("every MathJax configuration sets the speech worker folder, and none t
     assert((await read(p)).includes(`loader: { paths: { sre: "${MATHJAX.sre}" } }`), p);
   }
   assert((await read("_quarto.yml")).includes("- _includes/mathjax-config.html"), "_quarto.yml include-in-header");
-  for (const p of ["_includes/mathjax-config.html", "tools/logic/common/src/ui.js", "tools/schematic-editor/src/mathjax.js"]) {
+  for (const p of ["_includes/mathjax-config.html", "tools/shared/src/logic/ui.js", "tools/schematic-editor/src/mathjax.js"]) {
     assert(!/enable(Speech|Braille|Enrichment)\s*:\s*false/.test(await read(p)), `${p} turns accessibility off`);
   }
 });

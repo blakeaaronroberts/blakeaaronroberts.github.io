@@ -1,9 +1,9 @@
 // L2.1 and HF4.1: number systems converter page: integers here, fixed point and IEEE 754 in realview.js.
 // Nothing is stored or sent anywhere. Text from the person typing goes in with textContent.
-// Equations and symbols are TeX typeset by MathJax (loaded and run by ../../common/src/ui.js, after every redraw).
+// Equations and symbols are TeX typeset by MathJax (loaded and run by ../../../shared/src/logic/ui.js, after every redraw).
 
 import { convert, rangeFor, SYSTEMS, SYSTEM_NAMES, BASES, MAX_WIDTH } from "./numbers.js";
-import { el, typesetWhenDrawn } from "../../common/src/ui.js";
+import { el, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell } from "../../../shared/src/shell.js";
 import { realView, sumLine } from "./realview.js";
 

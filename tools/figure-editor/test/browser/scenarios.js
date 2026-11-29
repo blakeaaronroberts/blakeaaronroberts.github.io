@@ -2581,14 +2581,14 @@ scenarios.interface = async (ctx) => {
       t.on("status", () => events.push("status"));
       const migrated = window.figureEditor.doc.id;
       const text = t.save("circuit");
-      t.load("circuit", text.replace('"from_beta"', '"round_trip"'));
+      const loaded = t.load("circuit", text.replace('"from_beta"', '"round_trip"'));
       let refused = false; try { t.save("trace"); } catch { refused = true; }
       const toolbars = [...document.querySelectorAll(".fe-toolbar")].map((x) => x.getAttribute("aria-label")).join();
-      return JSON.stringify({ path: location.pathname + location.search, migrated, id: window.figureEditor.doc.id, events: [...new Set(events)], refused, commands: t.commands().includes("new"), flag: !!localStorage.getItem("figure-editor/migrated-r1"), toolbars, bars: document.querySelectorAll(".fe-stack > .fe-sec-bar").length });
+      return JSON.stringify({ path: location.pathname + location.search, migrated, shown: loaded?.shown === true, id: window.figureEditor.doc.id, events: [...new Set(events)], refused, commands: t.commands().includes("new"), flag: !!localStorage.getItem("figure-editor/migrated-r1"), toolbars, bars: document.querySelectorAll(".fe-stack > .fe-sec-bar").length });
     })()`));
     res.push([r.path === "/tools/figure-editor/?x=1", `redirect: the beta URL lands on the Figure Editor with its query (${r.path})`]);
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
-    res.push([r.id === "round_trip" && r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, change and status events (${r.events.join(", ")})`]);
+    res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
     res.push([r.toolbars === "Figure Editor" && r.bars === 3, `Figure Editor: one toolbar, its own, and the three section bars (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections

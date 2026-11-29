@@ -1,6 +1,6 @@
 // L1.3: Boolean solver core. Run: quarto run tools/logic/solver/test/run.js
 import { solve, prove, checkLines, checkChoice, changedPart, GOALS, LAWS, CAP } from "../src/solver.js";
-import { parse, truthTable, toString, cubesOfSop, cubesOfPos, variablesOf } from "../../analyze/model/logic/index.mjs";
+import { parse, truthTable, toString, cubesOfSop, cubesOfPos, variablesOf } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);

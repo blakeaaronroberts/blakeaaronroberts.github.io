@@ -1,14 +1,14 @@
 // HF4.2: the truth table's minterms, maxterms, canonical and minimal SOP and POS, and the exports that carry them. No DOM.
-// The forms are made by analyze/src/forms.js (formsOf) and formatted by the analyser's own LaTeX and Verilog writers; this file
+// The forms are made by ./forms.js (formsOf) and formatted by the analyser's own LaTeX and Verilog writers; this file
 // is the glue the truth table needs, kept in a shared module so the analyser can use it too when the two tools meet.
 //
 // EXPORTS lists every export the truth table page has, in its order, then the new ones. `buildExport(id, state)` returns the
 // files it makes ([{ file, text }]) or { error }. The page decides whether a file is copied or downloaded.
 
-import { toFunctions, markdownTable, latexTable, csvTable } from "../../truth-table/src/table.js";
-import { formsOf } from "../../analyze/src/forms.js";
-import { bestText, functionFile, latexEquations, verilogAssign } from "../../analyze/src/export.js";
-import { toLatex } from "../../analyze/model/logic/index.mjs";
+import { toFunctions, markdownTable, latexTable, csvTable } from "./table.js";
+import { formsOf } from "./forms.js";
+import { bestText, functionFile, latexEquations, verilogAssign } from "./export.js";
+import { toLatex } from "./model/logic/index.mjs";
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const cost = (x) => `${plural(x.terms, "term")}, ${plural(x.literals, "literal")}`;

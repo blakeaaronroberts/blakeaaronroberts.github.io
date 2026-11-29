@@ -1,13 +1,13 @@
 // L5.3 to L5.6: forms, export text, and checking an answer. Run: quarto run tools/logic/analyze/test/run.js
 import { analyseText } from "../src/analyze.js";
-import { formsOf } from "../src/forms.js";
-import { circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../src/export.js";
+import { formsOf } from "../../../shared/src/logic/forms.js";
+import { circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer, parseExpected } from "../src/check.js";
-import { circuitToFunctions } from "../model/analyze/index.mjs";
+import { circuitToFunctions } from "../../../shared/src/logic/model/analyze/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
-const example = (name) => Deno.readTextFileSync(new URL(`../model/examples/${name}.json`, import.meta.url));
+const example = (name) => Deno.readTextFileSync(new URL(`../../../shared/src/logic/model/examples/${name}.json`, import.meta.url));
 const forms = (text) => analyseText(text).groups.flatMap((g) => g.forms);
 
 Deno.test("minterms and maxterms of a full adder's sum: Σm(1,2,4,7) and ΠM(0,3,5,6)", () => {

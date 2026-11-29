@@ -4,7 +4,7 @@
 // made by the library's toCircuit. The editor opens `?open=<url>` for same-origin addresses, and a blob: address made by this page
 // counts as same-origin, so the hand-off needs no change to the editor. The blob lives while the sending tab is open.
 
-import { toCircuit, parse } from "../../analyze/model/logic/index.mjs";
+import { toCircuit, parse } from "./model/logic/index.mjs";
 
 /** The expression a function file stands for: the one it was written as, else its cheapest listed minimal sum of products, else its canonical SOP. */
 export const expressionOfFunction = (fn) => fn.expression ?? fn.minimal?.sop?.[0] ?? fn.sop ?? null;

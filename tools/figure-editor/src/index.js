@@ -15,6 +15,9 @@ import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
 
+/** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Figure Editor", options: ["pack", "open"] };
+
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {
   slide: { ...slide, FORMATS },
