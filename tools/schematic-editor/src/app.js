@@ -31,6 +31,7 @@ import { openableUrl } from "../../shared/src/openurl.js";
 import { createSvPanel } from "./svpanel.js";
 import { namingLabel, signalTex } from "../../shared/src/svlabels.js";
 import { MAX_SWEEP_INPUTS, portsOf, sweep, vectorOfFrame } from "./sweep.js";
+import * as N from "./names.js";
 import { kmapSvg, texNeededFor, truthTableSvg, valueTex } from "../../shared/src/logic/figures.js";
 import { kmap as kmapLayout } from "../../shared/src/logic/model/logic/kmap.mjs";
 import { moduleFile, problemText, testbenchFile } from "./svexport.js";
@@ -395,7 +396,7 @@ export async function mount(root, options = {}) {
   let lastDrawing = null;
   let selectedFrame = 0;             // the frame chosen in the Frames list (level frames, F11.2)
   let timingTool = null, fitTimingWhenReady = false, refreshFramesWhenTimingReady = false;
-  let loadingDesign = false, quietTiming = false;   // W3: a file is being opened; the host is setting the Timing Diagram itself
+  let loadingDesign = false, quietTiming = false, lastNamesKey = null;   // W3: a file is being opened; the host is setting the Timing Diagram itself
   const pendingTimingSteps = new Set();
   let refreshTruthPortList = () => {};
   let truthTableProjectChanged = () => {};
@@ -547,7 +548,7 @@ export async function mount(root, options = {}) {
     status(`${label}${names.join(", ")} ${detail}`);
     const revision = statusRevision;
     const pairs = names.map((name) => {
-      try { return [name, signalTex(name)]; } catch { return [name, null]; }
+      try { return [name, shownTex(name)]; } catch { return [name, null]; }
     });
     typesetAll(pairs.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
       if (revision !== statusRevision) return;
@@ -1056,6 +1057,7 @@ export async function mount(root, options = {}) {
     }
     if (!preserveLevels && selectedFrame > 0 && logicLevels(previous) !== logicLevels(doc)) syncCircuitLevelsToTiming(selectedFrame - 1);
     followTiming();
+    if (timingTool) { const k = namesKey(); if (k !== lastNamesKey) { lastNamesKey = k; timingTool.refreshNames(); } }   // W3: a label changed: every name again
     applyBackdrop();
     unsaved = true;
     render();
@@ -1227,10 +1229,10 @@ export async function mount(root, options = {}) {
     list.innerHTML = rows.length ? rows.map((row, i) => {
       const values = [...new Set([...row.wires.map((id) => doc.wires.find((w) => w.id === id)?.level), ...row.ports.map((id) => doc.groups?.port_levels?.[id])].filter(Boolean))];
       const value = values.length === 1 ? values[0] : "";
-      return `<label class="fe-node-level"><span data-node-name="${esc(row.show ?? row.name)}">${esc(row.show ?? row.name)}</span><select class="form-select form-select-sm" data-node-level="${i}" aria-label="Level for ${esc(row.name)}">${[["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]].map(([v, label]) => `<option value="${v}"${v === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`;
+      return `<label class="fe-node-level"><span data-node-name="${esc(row.name)}">${esc(row.show ?? row.name)}</span><select class="form-select form-select-sm" data-node-level="${i}" aria-label="Level for ${esc(row.name)}">${[["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]].map(([v, label]) => `<option value="${v}"${v === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`;
     }).join("") : `<p class="fe-hint">Add a port or wire to set its level.</p>`;
     const names = [...list.querySelectorAll("[data-node-name]")].map((el) => {
-      try { return [el, signalTex(el.dataset.nodeName)]; } catch { return [el, null]; }
+      try { return [el, shownTex(el.dataset.nodeName)]; } catch { return [el, null]; }
     });
     typesetAll(names.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
       for (const [el, tex] of names) {
@@ -1682,7 +1684,7 @@ export async function mount(root, options = {}) {
       if (include.kmaps) for (const k of art.kmaps) {
         const f = `figures/kmap-${R.fileSafe(k.output)}`;
         add(`${f}.svg`, k.svg); add(`${f}.png`, await pngOfPx(k.svg));
-        figures.push({ file: `${f}.png`, caption: `K-map of ${k.output} in ${id}.`, width: "0.45\\linewidth" });
+        figures.push({ file: `${f}.png`, captionTex: `K-map of $${art.design.tex[k.output]}$ in ${R.texEscape(id)}.`, width: "0.45\\linewidth" });
       }
       if (include.slide && PARTS.slide) {
         const s = await slideNow();
@@ -1710,7 +1712,7 @@ export async function mount(root, options = {}) {
   }
 
   /** What a timing region draws: the diagram the timing tool sent, in the given pack's roles, the marked step and the net colours as the options say. */
-  const timingNameTex = (name) => { try { return signalTex(name); } catch { return null; } };
+  const timingNameTex = (name) => { try { return shownTex(name); } catch { return null; } };
   function timingFor(pk, step = selectedFrame) {
     if (!PARTS.timing) return null;
     try {
@@ -1977,6 +1979,15 @@ export async function mount(root, options = {}) {
   function namesSignals(source) { return /["']?name["']?\s*:/.test(String(source ?? "")); }
   /** The circuit the Timing Diagram and the sweep read: the whole design, even while a module's block is open. */
   function designDoc() { return levels.length ? topDoc() : doc; }
+  // ---- W3 (Blake, 2026-11-29): the label always supersedes the node name in what the user sees (names.js) -------------
+  function signalLabelText(name) { return N.labelText(designDoc(), name); }
+  function shownTex(name) { return N.shownTex(designDoc(), name); }
+  function namesKey() { return N.namesKey(designDoc()); }
+  /** Save an edited label for a signal (empty: back to its port's label), as one undo step. */
+  function setSignalLabel(name, text) {
+    if (levels.length) { status("Go back to the top level to edit a signal's label.", true); return; }
+    commit(N.withSignalLabel(doc, name, text), text ? `Label of ${name} set.` : `Label of ${name} cleared.`);
+  }
   /**
    * The diagram a design needs, or null to keep the one there: a diagram naming signals the circuit lacks (left over from
    * another design) is replaced, and so is an empty one when a file is opened or imported. The replacement steps through
@@ -2052,11 +2063,12 @@ export async function mount(root, options = {}) {
       controlsRoot: $(".fe-timing-controls"),
       mergeConnectedNodes: true, allowTexSignalNames: true,
       typesetSignalNames: async (names) => {
-        const texByName = new Map(names.map((name) => [name, signalTex(name)]));
+        const texByName = new Map(names.map((name) => [name, shownTex(name)]));
         await typesetAll([...new Set(texByName.values())], typeset);
         return new Map([...texByName].map(([name, tex]) => [name, typeset.get(tex)]));
       },
-      texSignalName: (name) => signalTex(name),
+      texSignalName: (name) => shownTex(name),
+      signalLabel: (name) => signalLabelText(name), onSignalLabel: (name, text) => setSignalLabel(name, text),
       onStatus: (m, err) => { if (opt.view === "timing") status(m, err); },
       onFrameChange: selectTimingFrame,
       onChange: () => {
@@ -2151,7 +2163,7 @@ export async function mount(root, options = {}) {
       tableGrid.innerHTML = `<table><thead><tr>${rows[0].map((name) => `<th scope="col" data-table-name="${esc(name)}">${esc(name)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((row, i) => `<tr>${row.map((value, j) => `<td><input class="form-control form-control-sm" data-table-row="${i + 1}" data-table-col="${j}" aria-label="Case ${i + 1}, ${esc(rows[0][j])}" value="${esc(value)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const headings = [...tableGrid.querySelectorAll("[data-table-name]")];
       const pairs = headings.map((heading) => {
-        try { return [heading, signalTex(heading.dataset.tableName)]; } catch { return [heading, null]; }
+        try { return [heading, shownTex(heading.dataset.tableName)]; } catch { return [heading, null]; }
       });
       typesetAll(pairs.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
         for (const [heading, tex] of pairs) {
@@ -2247,7 +2259,7 @@ export async function mount(root, options = {}) {
       return { schema: "figure-editor-truth-table/1", mode: tableMode.value, inputs: inputNames.value, outputs: outputNames.value, csv, latex, ...(error ? { error } : {}) };
     };
     truthTableSnapshot = snapshot;
-    refreshTruthPortList = () => { refreshPorts(); refreshTableHeader(); autoFill(); };
+    refreshTruthPortList = () => { refreshPorts(); refreshTableHeader(); autoFill(); renderTableGrid(); };
     truthTableProjectChanged = () => { refreshPorts(); restoreProjectCopy(); };
     const applyResult = (result, message, showDiagram) => {
       timingTool.source = JSON.stringify(result.timing);
@@ -3045,7 +3057,7 @@ export async function mount(root, options = {}) {
       result.cannot.push({ view: "truth-table", code: s.code, message: s.error }, { view: "kmap", code: s.code, message: s.error });
       return result;
     }
-    const nameTex = (id) => signalTex(d.ports.find((p) => p.id === id)?.label || id);
+    const nameTex = (id) => shownTex(id);
     result.design = { inputs, outputs: chosen, rows: s.rows, tex: Object.fromEntries([...inputs, ...chosen].map((x) => [x, nameTex(x)])) };
     const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
     await typesetAll(texNeededFor({ names: [...inputs, ...chosen].map(nameTex), codes: codes ? [...codes.rowCodes, ...codes.colCodes] : [] }), typeset);

@@ -23,6 +23,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export function mount(root, {
   docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = false,
   controlsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
+  signalLabel = null, onSignalLabel = null,   // W3: the label a signal is shown with (the host's), and saving an edit of it
 } = {}) {
   root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Workbench's shell (editor.css); docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
@@ -265,7 +266,7 @@ export function mount(root, {
           <label class="form-check"><input class="form-check-input" type="checkbox" data-act="hidename"${s.hideName ? " checked" : ""}> hide name</label>
           <label class="form-check"><input class="form-check-input" type="checkbox" data-act="hide"${s.hidden ? " checked" : ""}> hide wave</label></div>` : "";
       return `<div class="td-row${selectedNodes.has(s.name) ? " is-node-selected" : ""}${s.hidden ? " is-wave-hidden" : ""}" data-s="${si}">
-        <div class="td-name"><span title="${esc(s.name)}">${inlineMath(s.name)}</span>
+        <div class="td-name"><span title="${esc(s.name)}">${inlineMath(s.name)}</span>${onSignalLabel ? `<button type="button" class="td-mini" data-act="label" aria-label="Edit the label of ${esc(s.name)}" title="Edit the label">✎</button>` : ""}
           <button type="button" class="td-mini" data-act="more" aria-expanded="${open.has(si)}" title="Period, phase, group, clock">⚙</button><button type="button" class="td-mini" data-act="hide" aria-pressed="${s.hidden === true}" aria-label="Hide the wave of ${esc(s.name)}" title="${s.hidden ? "The wave is hidden (the row, name and arrow nodes stay): show it" : "Hide the wave (the row, name and arrow nodes stay)"}">${s.hidden ? "◌" : "◉"}</button>${tools}</div>
         <div class="td-cells" style="--n:${n}">${cells}</div>
         <input class="form-control form-control-sm td-delay" type="number" step="0.05" data-act="delay" value="${Number(s.delay) || 0}" aria-label="Delay of ${esc(s.name)} in steps" title="Delay in steps (fractions allowed)">
@@ -297,6 +298,20 @@ export function mount(root, {
     }
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "more") { if (open.has(si)) open.delete(si); else open.add(si); renderGrid(); }
+    if (act === "label" && onSignalLabel) {   // W3: the label, edited in place; empty goes back to the port's own
+      const name = value.signal[si].name, span = e.target.closest(".td-name").querySelector("span[title]");
+      const input = document.createElement("input");
+      input.className = "form-control form-control-sm td-label-edit";
+      input.value = signalLabel?.(name) ?? "";
+      input.placeholder = name;
+      input.setAttribute("aria-label", `Label of ${name}`);
+      span.replaceWith(input);
+      input.focus(); input.select();
+      let done = false;
+      const finish = (keep) => { if (done) return; done = true; if (keep) onSignalLabel(name, input.value.trim()); renderGrid(); };
+      input.addEventListener("keydown", (ev) => { ev.stopPropagation(); if (ev.key === "Enter") finish(true); if (ev.key === "Escape") finish(false); });
+      input.addEventListener("blur", () => finish(true));
+    }
     if (act === "clock") commit(setClock(value, si, !isClock(value.signal[si])));
     if (act === "hide") commit(setProp(value, si, "hidden", !value.signal[si].hidden));          // F29: hide the wave, keep the row and its nodes
     if (act === "hidename") commit(setProp(value, si, "hideName", !value.signal[si].hideName));
@@ -623,6 +638,8 @@ export function mount(root, {
     return { updated, missing, error: updated ? null : "No timing signal matched the schematic's net labels." };
   }
   return { render, setCircuit, clear, fit: fitToView, exportSvg, exportFrame,
+    /** W3: show the names again from the host's labels (a port label or a signal label changed). */
+    refreshNames() { nameTypesets.clear(); chipNames = null; chipTypesetRun++; renderChips(); render(); },
     exportAssets: async () => { const svg = svgText(); return { source: tidy(toWaveDrom(value)), svg, png: await pngBlob(svg) }; },
     exportPng: async () => { try { save(await pngBlob(svgText()), "timing-diagram.png"); say("Exported timing-diagram.png at 300 dpi."); } catch (err) { say(err.message, true); } },
     setFrame(i) {

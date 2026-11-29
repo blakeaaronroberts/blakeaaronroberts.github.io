@@ -1,0 +1,51 @@
+// W3 (Blake, 2026-11-29): the label always supersedes the node name in what the user sees; a timing label edited by
+// hand wins over both, survives regeneration and save, and clearing it returns to the port's label.
+
+import { parse, serialize } from "../src/doc.js";
+import { labelText, namesKey, shownTex, withSignalLabel } from "../src/names.js";
+import { sweep } from "../src/sweep.js";
+import { assert, assertEquals, pack } from "./helpers.js";
+
+const r = String.raw;
+const design = () => parse(JSON.stringify({
+  schema: "circuit/0.2", id: "and2", grid_cm: 0.25, nets: {},
+  elements: [{ id: "g1", type: "and_gate", at: [0, 0] }],
+  ports: [
+    { id: "a", dir: "in", at: [-6, 1], label: "$A$" }, { id: "b", dir: "in", at: [-6, -1], label: "$B$" },
+    { id: "c_out", dir: "out", at: [6, 0], label: "$C_{out}$" }, { id: "en", dir: "in", at: [-6, 4] },
+  ],
+  wires: [{ id: "w1", from: "a", to: "g1.A" }, { id: "w2", from: "b", to: "g1.B" }, { id: "w3", from: "g1.Y", to: "c_out" }],
+})).doc;
+
+Deno.test("a port's label is what every view shows; an unlabelled net follows the naming rule", () => {
+  const d = design();
+  assertEquals(shownTex(d, "c_out"), "C_{out}");       // by the SystemVerilog name the timing diagram uses
+  assertEquals(shownTex(d, "$C_{out}$"), "C_{out}");   // by the label itself (node levels, hand-drawn names)
+  assertEquals(shownTex(d, "en"), "EN");               // no label: the rule
+  assertEquals(labelText(d, "en"), "");
+});
+
+Deno.test("an edited label wins; editing the port's label changes every view; clearing returns to the port's label", () => {
+  let d = withSignalLabel(design(), "c_out", "carry");
+  assertEquals([labelText(d, "c_out"), shownTex(d, "c_out")], ["carry", r`\text{carry}`]);
+  d = withSignalLabel(d, "c_out", "$C_o$");
+  assertEquals(shownTex(d, "c_out"), "C_o");
+  const before = namesKey(d);
+  d = { ...d, ports: d.ports.map((p) => (p.id === "a" ? { ...p, label: "$X$" } : p)) };
+  assert(namesKey(d) !== before, "a port label edit is seen");
+  assertEquals(shownTex(d, "a"), "X");
+  d = withSignalLabel(d, "c_out", "");
+  assertEquals(shownTex(d, "c_out"), "C_{out}");
+  assertEquals(d.groups, undefined, "nothing left behind");
+  assertEquals(withSignalLabel(design(), "c_out", "$C_{out}$").groups, undefined, "the port's own label is not stored again");
+});
+
+Deno.test("an edited label survives save and reopen, and regenerating the timing diagram", () => {
+  const d = withSignalLabel(design(), "c_out", "$C_o$");
+  const back = parse(serialize(d, pack)).doc;
+  assertEquals(back.groups?.signal_labels, { c_out: "$C_o$" });
+  assertEquals(shownTex(back, "c_out"), "C_o");
+  const regenerated = sweep(back, pack);
+  assert(regenerated.timing.signal.some((s) => s.name === "c_out"), "the diagram keeps the signal's real name");
+  assertEquals(shownTex(back, "c_out"), "C_o");
+});

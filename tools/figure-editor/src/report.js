@@ -48,7 +48,7 @@ export function reportTex({ title = "", author = "", course = "", date = "", des
   ];
   if (texEscape(description)) lines.push("", texEscape(description));
   for (const t of tables) lines.push("", "\\begin{table}[htbp]", "\\centering", `\\caption{${texEscape(t.caption)}}`, t.latex, "\\end{table}");
-  for (const f of figures) lines.push("", "\\begin{figure}[htbp]", "\\centering", `\\includegraphics[width=${f.width ?? "\\linewidth"},height=0.4\\textheight,keepaspectratio]{${f.file}}`, `\\caption{${texEscape(f.caption)}}`, "\\end{figure}");
+  for (const f of figures) lines.push("", "\\begin{figure}[htbp]", "\\centering", `\\includegraphics[width=${f.width ?? "\\linewidth"},height=0.4\\textheight,keepaspectratio]{${f.file}}`, `\\caption{${f.captionTex ?? texEscape(f.caption)}}`, "\\end{figure}");   // captionTex: already TeX (a signal's label in maths)
   lines.push("", "\\end{document}", "");
   return lines.join("\n");
 }
