@@ -2,6 +2,8 @@
 
 History of `VISION.md`. Newest first. Written by the Steward only.
 
+- 2026-11-29 (Blake): section 4: one composite in which every tool is a section
+  showing the same design; nothing is sent between tools. Tools stay standalone.
 - 2026-11-28 (Blake): section 8: the Steward merges and deploys without asking
   when all checks pass, new pages staying unlisted drafts. Blake is asked about
   changes to the vision, newly public work and approvals.

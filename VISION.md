@@ -89,9 +89,11 @@ Four layers; everything above layer 2 depends only on the core model.
    generators, lab checks.
 4. **Products.** Small tools that each work on their own page and also mount
    inside other tools through a documented interface: the Schematic Editor
-   (the drawing pane), the Timing Diagram, the logic tools, the FSM tool; and composites built
-   from them, such as the Figure Editor (Schematic Editor, Timing Diagram and
-   slide export together) and later the simulator. Then Explorations, Practice,
+   (the drawing pane), the Timing Diagram, the logic tools, the FSM tool; and one composite built
+   from them, the Figure Editor, in which each tool is a section showing the
+   same design (Schematic Editor, Timing Diagram, the logic tools,
+   SystemVerilog and slide export; later the FSM tool, the simulator and the
+   remote lab). Then Explorations, Practice,
    Labs and the reference sites.
 
 ### Modules and interfaces
@@ -112,10 +114,10 @@ another repository's code directly.
 
 Each tool also exposes a small mount interface (load, save, change events) so a
 composite can embed it; every tool has its own page in the site's Tools menu.
-Every tool reads and writes these formats, so any output can be sent to another
-tool: a K-map's minimised expression becomes a circuit; a circuit's simulation
-becomes a timing diagram, frames and an animation; a trace drives a Manim
-render in the animation library.
+Every tool reads and writes these formats, and inside the composite every tool
+shows the same design, so nothing is sent between them: a K-map's minimised
+expression becomes a circuit; a circuit's simulation becomes a timing diagram,
+frames and an animation; a trace drives a Manim render in the animation library.
 
 ### Simulation
 
