@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "nor_gate",
   "variant": {},
   "description": "NOR gate with 2 to 8 inputs (option n, default 2); inputs A, B, C..., output Y",

@@ -1,0 +1,137 @@
+{
+  "pack": "symbols/0.5",
+  "type": "decoder",
+  "variant": {
+    "k": 3,
+    "bits": 8,
+    "en": "on"
+  },
+  "description": "k-to-2^k decoder (option k = 1 to 3 address bits): inputs A.., outputs Y0...; replaces decoder2to4",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "decoder--k3--bits8--en-on.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -5.42993, 7.4, 10.12996]
+  },
+  "bbox": {
+    "min": [-7.0, -9.0],
+    "max": [7.0, 10.46]
+  },
+  "pins": {
+    "A2": {
+      "tip": [-7, 7],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 7.0],
+        "length": 2.0
+      }
+    },
+    "A1": {
+      "tip": [-7, 5],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "A0": {
+      "tip": [-7, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "EN": {
+      "tip": [-7, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "Y0": {
+      "tip": [7, 7],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 7.0],
+        "length": 2.0
+      }
+    },
+    "Y1": {
+      "tip": [7, 5],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "Y2": {
+      "tip": [7, 3],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "Y3": {
+      "tip": [7, 1],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "Y4": {
+      "tip": [7, -1],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "Y5": {
+      "tip": [7, -3],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, -3.0],
+        "length": 2.0
+      }
+    },
+    "Y6": {
+      "tip": [7, -5],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, -5.0],
+        "length": 2.0
+      }
+    },
+    "Y7": {
+      "tip": [7, -7],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, -7.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "k",
+      "default": 2,
+      "values": [1, 2, 3],
+      "files": {
+        "1": "decoder--k1",
+        "2": "decoder",
+        "3": "decoder--k3"
+      }
+    }
+  ],
+  "superseded_by": null
+}

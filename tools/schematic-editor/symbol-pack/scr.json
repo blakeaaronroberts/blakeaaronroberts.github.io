@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "scr",
+  "variant": {},
+  "description": "Silicon controlled rectifier: anode A, cathode K, gate G",
+  "status": "draft",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "scr.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -0.70014, 4.4, 2.90014]
+  },
+  "bbox": {
+    "min": [-4.0, -4.0],
+    "max": [4.0, 1.0]
+  },
+  "pins": {
+    "A": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "K": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "G": {
+      "tip": [2, -4],
+      "direction": "down",
+      "lead": {
+        "from": [2.0, -2.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

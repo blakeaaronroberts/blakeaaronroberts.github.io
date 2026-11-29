@@ -1,0 +1,55 @@
+{
+  "pack": "symbols/0.5",
+  "type": "amplifier",
+  "variant": {
+    "kind": "pa"
+  },
+  "description": "Generic amplifier triangle (option kind = plain, lna, pa)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "amplifier--kind-pa.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -1.95004, 5.9, 3.90009]
+  },
+  "bbox": {
+    "min": [-5.0, -3.5],
+    "max": [6.0, 3.5]
+  },
+  "pins": {
+    "IN": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "OUT": {
+      "tip": [6, 0],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "kind",
+      "default": "plain",
+      "values": ["plain", "lna", "pa"],
+      "files": {
+        "plain": "amplifier",
+        "lna": "amplifier--kind-lna",
+        "pa": "amplifier--kind-pa"
+      }
+    }
+  ],
+  "superseded_by": null
+}

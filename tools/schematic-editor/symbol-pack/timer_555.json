@@ -1,0 +1,90 @@
+{
+  "pack": "symbols/0.5",
+  "type": "timer_555",
+  "variant": {},
+  "description": "555 timer block",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "timer_555.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-4.2, -4.7, 8.4, 9.4]
+  },
+  "bbox": {
+    "min": [-8.0, -9.0],
+    "max": [8.0, 9.0]
+  },
+  "pins": {
+    "TRIG": {
+      "tip": [-8, 4],
+      "direction": "left",
+      "lead": {
+        "from": [-6.0, 4.0],
+        "length": 2.0
+      }
+    },
+    "THR": {
+      "tip": [-8, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-6.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "DIS": {
+      "tip": [-8, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-6.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "CTRL": {
+      "tip": [-8, -2],
+      "direction": "left",
+      "lead": {
+        "from": [-6.0, -2.0],
+        "length": 2.0
+      }
+    },
+    "RST": {
+      "tip": [-8, -4],
+      "direction": "left",
+      "lead": {
+        "from": [-6.0, -4.0],
+        "length": 2.0
+      }
+    },
+    "OUT": {
+      "tip": [8, 4],
+      "direction": "right",
+      "lead": {
+        "from": [6.0, 4.0],
+        "length": 2.0
+      }
+    },
+    "VCC": {
+      "tip": [0, 9],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 7.0],
+        "length": 2.0
+      }
+    },
+    "GND": {
+      "tip": [0, -9],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -7.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

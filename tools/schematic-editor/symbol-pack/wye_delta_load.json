@@ -1,0 +1,68 @@
+{
+  "pack": "symbols/0.5",
+  "type": "wye_delta_load",
+  "variant": {},
+  "description": "Three-phase load block (option connection = wye, delta): lines A, B, C; neutral N on the wye",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "wye_delta_load.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -4.0571, 6.40003, 8.2571]
+  },
+  "bbox": {
+    "min": [-7.0, -8.0],
+    "max": [5.0, 7.714]
+  },
+  "pins": {
+    "A": {
+      "tip": [-7, 4],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 4.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-7, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "C": {
+      "tip": [-7, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "N": {
+      "tip": [0, -8],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -6.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "connection",
+      "default": "wye",
+      "values": ["wye", "delta"],
+      "files": {
+        "wye": "wye_delta_load",
+        "delta": "wye_delta_load--connection-delta"
+      }
+    }
+  ],
+  "superseded_by": null
+}

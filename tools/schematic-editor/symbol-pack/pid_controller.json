@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "pid_controller",
+  "variant": {},
+  "description": "PID controller block: error E in, control U out",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "pid_controller.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -2.70008, 6.4, 5.40016]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 5.0]
+  },
+  "pins": {
+    "E": {
+      "tip": [-6, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "U": {
+      "tip": [6, 1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

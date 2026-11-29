@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "current_source",
   "variant": {},
   "description": "Independent current source, vertical, arrow pointing out of the + end; optional label to the right",

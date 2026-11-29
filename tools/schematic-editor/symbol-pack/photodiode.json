@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "photodiode",
   "variant": {},
   "description": "Photodiode (diode with two arrows pointing in): anode A, cathode K; optional label below",

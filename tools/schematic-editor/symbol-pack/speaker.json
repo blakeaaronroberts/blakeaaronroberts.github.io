@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "speaker",
+  "variant": {},
+  "description": "Loudspeaker: driver block and cone; pins + and - on the left",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "speaker.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -2.20007, 3.39989, 4.40013]
+  },
+  "bbox": {
+    "min": [-4.0, -4.0],
+    "max": [2.0, 4.0]
+  },
+  "pins": {
+    "+": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "-": {
+      "tip": [-4, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

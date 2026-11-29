@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "variable_capacitor",
   "variant": {},
   "description": "Variable capacitor (two plates and a diagonal arrow); optional label above",

@@ -1,0 +1,92 @@
+{
+  "pack": "symbols/0.5",
+  "type": "fsm_block",
+  "variant": {
+    "n_in": 8
+  },
+  "description": "Finite state machine block (options n_in, n_out, kind = moore, mealy)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "fsm_block--n_in8.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-4.2, -4.39986, 8.4, 9.09986]
+  },
+  "bbox": {
+    "min": [-8.0, -9.0],
+    "max": [8.0, 8.4]
+  },
+  "pins": {
+    "IN": {
+      "tip": [-8, 5],
+      "direction": "left",
+      "lead": {
+        "from": [-6.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "RST": {
+      "tip": [-8, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-6.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "OUT": {
+      "tip": [8, 5],
+      "direction": "right",
+      "lead": {
+        "from": [6.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "CLK": {
+      "tip": [0, -9],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -7.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "n_in",
+      "default": 1,
+      "values": [1, 2, 4, 8],
+      "files": {
+        "1": "fsm_block",
+        "2": "fsm_block--n_in2",
+        "4": "fsm_block--n_in4",
+        "8": "fsm_block--n_in8"
+      }
+    },
+    {
+      "name": "n_out",
+      "default": 1,
+      "values": [1, 2, 4, 8],
+      "files": {
+        "1": "fsm_block",
+        "2": "fsm_block--n_out2",
+        "4": "fsm_block--n_out4",
+        "8": "fsm_block--n_out8"
+      }
+    },
+    {
+      "name": "kind",
+      "default": "moore",
+      "values": ["moore", "mealy"],
+      "files": {
+        "moore": "fsm_block",
+        "mealy": "fsm_block--kind-mealy"
+      }
+    }
+  ],
+  "superseded_by": null
+}

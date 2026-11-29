@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "pjfet",
   "variant": {},
   "description": "P-channel JFET: gate G (arrow out), drain D, source S",

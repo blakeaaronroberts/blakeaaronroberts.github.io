@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "mux2",
   "variant": {},
   "description": "2:1 multiplexer (inputs 0/1, select at the bottom)",

@@ -1,7 +1,7 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "module_version": "0.3.0",
-  "registry_sha": "40898f26fcfe848fb02e5f1232360690127a1ffdbed0c317656efc51b499a2fd",
+  "registry_sha": "6df72f77d21cad68b8e81f8b692d233cbdb4a0c5c4c012f367408836c3331d25",
   "theme": "theme.json",
   "elements": [
     {
@@ -369,11 +369,204 @@
       "superseded_by": null
     },
     {
+      "type": "d_flipflop",
+      "variant": {
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--ce-on.json",
+      "svg": "d_flipflop--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "async": "clr"
+      },
+      "status": "draft",
+      "json": "d_flipflop--async-clr.json",
+      "svg": "d_flipflop--async-clr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "async": "clr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--async-clr--ce-on.json",
+      "svg": "d_flipflop--async-clr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "async": "pre"
+      },
+      "status": "draft",
+      "json": "d_flipflop--async-pre.json",
+      "svg": "d_flipflop--async-pre.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "async": "pre",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--async-pre--ce-on.json",
+      "svg": "d_flipflop--async-pre--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "async": "preclr"
+      },
+      "status": "draft",
+      "json": "d_flipflop--async-preclr.json",
+      "svg": "d_flipflop--async-preclr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "async": "preclr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--async-preclr--ce-on.json",
+      "svg": "d_flipflop--async-preclr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling.json",
+      "svg": "d_flipflop--edge-falling.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling--ce-on.json",
+      "svg": "d_flipflop--edge-falling--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "clr"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling--async-clr.json",
+      "svg": "d_flipflop--edge-falling--async-clr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "clr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling--async-clr--ce-on.json",
+      "svg": "d_flipflop--edge-falling--async-clr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "pre"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling--async-pre.json",
+      "svg": "d_flipflop--edge-falling--async-pre.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "pre",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling--async-pre--ce-on.json",
+      "svg": "d_flipflop--edge-falling--async-pre--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "preclr"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling--async-preclr.json",
+      "svg": "d_flipflop--edge-falling--async-preclr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "preclr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop--edge-falling--async-preclr--ce-on.json",
+      "svg": "d_flipflop--edge-falling--async-preclr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
       "type": "d_latch",
       "variant": {},
       "status": "approved",
       "json": "d_latch.json",
       "svg": "d_latch.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_latch",
+      "variant": {
+        "async": "clr"
+      },
+      "status": "draft",
+      "json": "d_latch--async-clr.json",
+      "svg": "d_latch--async-clr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_latch",
+      "variant": {
+        "async": "pre"
+      },
+      "status": "draft",
+      "json": "d_latch--async-pre.json",
+      "svg": "d_latch--async-pre.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_latch",
+      "variant": {
+        "async": "preclr"
+      },
+      "status": "draft",
+      "json": "d_latch--async-preclr.json",
+      "svg": "d_latch--async-preclr.svg",
       "superseded_by": null
     },
     {
@@ -737,11 +930,205 @@
       "superseded_by": null
     },
     {
+      "type": "sr_latch",
+      "variant": {
+        "gated": "on"
+      },
+      "status": "draft",
+      "json": "sr_latch--gated-on.json",
+      "svg": "sr_latch--gated-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sr_latch",
+      "variant": {
+        "active": "low"
+      },
+      "status": "draft",
+      "json": "sr_latch--active-low.json",
+      "svg": "sr_latch--active-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sr_latch",
+      "variant": {
+        "active": "low",
+        "gated": "on"
+      },
+      "status": "draft",
+      "json": "sr_latch--active-low--gated-on.json",
+      "svg": "sr_latch--active-low--gated-on.svg",
+      "superseded_by": null
+    },
+    {
       "type": "jk_flipflop",
       "variant": {},
       "status": "approved",
       "json": "jk_flipflop.json",
       "svg": "jk_flipflop.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--ce-on.json",
+      "svg": "jk_flipflop--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "async": "clr"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--async-clr.json",
+      "svg": "jk_flipflop--async-clr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "async": "clr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--async-clr--ce-on.json",
+      "svg": "jk_flipflop--async-clr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "async": "pre"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--async-pre.json",
+      "svg": "jk_flipflop--async-pre.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "async": "pre",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--async-pre--ce-on.json",
+      "svg": "jk_flipflop--async-pre--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "async": "preclr"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--async-preclr.json",
+      "svg": "jk_flipflop--async-preclr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "async": "preclr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--async-preclr--ce-on.json",
+      "svg": "jk_flipflop--async-preclr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling.json",
+      "svg": "jk_flipflop--edge-falling.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling--ce-on.json",
+      "svg": "jk_flipflop--edge-falling--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "clr"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling--async-clr.json",
+      "svg": "jk_flipflop--edge-falling--async-clr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "clr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling--async-clr--ce-on.json",
+      "svg": "jk_flipflop--edge-falling--async-clr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "pre"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling--async-pre.json",
+      "svg": "jk_flipflop--edge-falling--async-pre.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "pre",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling--async-pre--ce-on.json",
+      "svg": "jk_flipflop--edge-falling--async-pre--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "preclr"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling--async-preclr.json",
+      "svg": "jk_flipflop--edge-falling--async-preclr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "jk_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "preclr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "jk_flipflop--edge-falling--async-preclr--ce-on.json",
+      "svg": "jk_flipflop--edge-falling--async-preclr--ce-on.svg",
       "superseded_by": null
     },
     {
@@ -753,11 +1140,205 @@
       "superseded_by": null
     },
     {
+      "type": "t_flipflop",
+      "variant": {
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--ce-on.json",
+      "svg": "t_flipflop--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "async": "clr"
+      },
+      "status": "draft",
+      "json": "t_flipflop--async-clr.json",
+      "svg": "t_flipflop--async-clr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "async": "clr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--async-clr--ce-on.json",
+      "svg": "t_flipflop--async-clr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "async": "pre"
+      },
+      "status": "draft",
+      "json": "t_flipflop--async-pre.json",
+      "svg": "t_flipflop--async-pre.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "async": "pre",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--async-pre--ce-on.json",
+      "svg": "t_flipflop--async-pre--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "async": "preclr"
+      },
+      "status": "draft",
+      "json": "t_flipflop--async-preclr.json",
+      "svg": "t_flipflop--async-preclr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "async": "preclr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--async-preclr--ce-on.json",
+      "svg": "t_flipflop--async-preclr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling.json",
+      "svg": "t_flipflop--edge-falling.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling--ce-on.json",
+      "svg": "t_flipflop--edge-falling--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "clr"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling--async-clr.json",
+      "svg": "t_flipflop--edge-falling--async-clr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "clr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling--async-clr--ce-on.json",
+      "svg": "t_flipflop--edge-falling--async-clr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "pre"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling--async-pre.json",
+      "svg": "t_flipflop--edge-falling--async-pre.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "pre",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling--async-pre--ce-on.json",
+      "svg": "t_flipflop--edge-falling--async-pre--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "preclr"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling--async-preclr.json",
+      "svg": "t_flipflop--edge-falling--async-preclr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "t_flipflop",
+      "variant": {
+        "edge": "falling",
+        "async": "preclr",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "t_flipflop--edge-falling--async-preclr--ce-on.json",
+      "svg": "t_flipflop--edge-falling--async-preclr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
       "type": "d_flipflop_sr",
       "variant": {},
       "status": "approved",
       "json": "d_flipflop_sr.json",
       "svg": "d_flipflop_sr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop_sr",
+      "variant": {
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop_sr--ce-on.json",
+      "svg": "d_flipflop_sr--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop_sr",
+      "variant": {
+        "edge": "falling"
+      },
+      "status": "draft",
+      "json": "d_flipflop_sr--edge-falling.json",
+      "svg": "d_flipflop_sr--edge-falling.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "d_flipflop_sr",
+      "variant": {
+        "edge": "falling",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "d_flipflop_sr--edge-falling--ce-on.json",
+      "svg": "d_flipflop_sr--edge-falling--ce-on.svg",
       "superseded_by": null
     },
     {
@@ -827,6 +1408,343 @@
       "superseded_by": null
     },
     {
+      "type": "register",
+      "variant": {
+        "bits": 1,
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits1--ce-on.json",
+      "svg": "register--bits1--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 1,
+        "reset": "sync"
+      },
+      "status": "draft",
+      "json": "register--bits1--reset-sync.json",
+      "svg": "register--bits1--reset-sync.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 1,
+        "reset": "sync",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits1--reset-sync--ce-on.json",
+      "svg": "register--bits1--reset-sync--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 1,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "register--bits1--reset-async-low.json",
+      "svg": "register--bits1--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 1,
+        "reset": "async-low",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits1--reset-async-low--ce-on.json",
+      "svg": "register--bits1--reset-async-low--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 2,
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits2--ce-on.json",
+      "svg": "register--bits2--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 2,
+        "reset": "sync"
+      },
+      "status": "draft",
+      "json": "register--bits2--reset-sync.json",
+      "svg": "register--bits2--reset-sync.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 2,
+        "reset": "sync",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits2--reset-sync--ce-on.json",
+      "svg": "register--bits2--reset-sync--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 2,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "register--bits2--reset-async-low.json",
+      "svg": "register--bits2--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 2,
+        "reset": "async-low",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits2--reset-async-low--ce-on.json",
+      "svg": "register--bits2--reset-async-low--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--ce-on.json",
+      "svg": "register--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "reset": "sync"
+      },
+      "status": "draft",
+      "json": "register--reset-sync.json",
+      "svg": "register--reset-sync.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "reset": "sync",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--reset-sync--ce-on.json",
+      "svg": "register--reset-sync--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "register--reset-async-low.json",
+      "svg": "register--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "reset": "async-low",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--reset-async-low--ce-on.json",
+      "svg": "register--reset-async-low--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 8,
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits8--ce-on.json",
+      "svg": "register--bits8--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 8,
+        "reset": "sync"
+      },
+      "status": "draft",
+      "json": "register--bits8--reset-sync.json",
+      "svg": "register--bits8--reset-sync.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 8,
+        "reset": "sync",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits8--reset-sync--ce-on.json",
+      "svg": "register--bits8--reset-sync--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 8,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "register--bits8--reset-async-low.json",
+      "svg": "register--bits8--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 8,
+        "reset": "async-low",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits8--reset-async-low--ce-on.json",
+      "svg": "register--bits8--reset-async-low--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 16,
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits16--ce-on.json",
+      "svg": "register--bits16--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 16,
+        "reset": "sync"
+      },
+      "status": "draft",
+      "json": "register--bits16--reset-sync.json",
+      "svg": "register--bits16--reset-sync.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 16,
+        "reset": "sync",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits16--reset-sync--ce-on.json",
+      "svg": "register--bits16--reset-sync--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 16,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "register--bits16--reset-async-low.json",
+      "svg": "register--bits16--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 16,
+        "reset": "async-low",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits16--reset-async-low--ce-on.json",
+      "svg": "register--bits16--reset-async-low--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 32,
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits32--ce-on.json",
+      "svg": "register--bits32--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 32,
+        "reset": "sync"
+      },
+      "status": "draft",
+      "json": "register--bits32--reset-sync.json",
+      "svg": "register--bits32--reset-sync.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 32,
+        "reset": "sync",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits32--reset-sync--ce-on.json",
+      "svg": "register--bits32--reset-sync--ce-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 32,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "register--bits32--reset-async-low.json",
+      "svg": "register--bits32--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "register",
+      "variant": {
+        "bits": 32,
+        "reset": "async-low",
+        "ce": "on"
+      },
+      "status": "draft",
+      "json": "register--bits32--reset-async-low--ce-on.json",
+      "svg": "register--bits32--reset-async-low--ce-on.svg",
+      "superseded_by": null
+    },
+    {
       "type": "shift_register",
       "variant": {},
       "status": "approved",
@@ -885,6 +1803,207 @@
       "superseded_by": null
     },
     {
+      "type": "shift_register",
+      "variant": {
+        "bits": 1,
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits1--dir-left.json",
+      "svg": "shift_register--bits1--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 1,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "shift_register--bits1--load-on.json",
+      "svg": "shift_register--bits1--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 1,
+        "load": "on",
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits1--load-on--dir-left.json",
+      "svg": "shift_register--bits1--load-on--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 2,
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits2--dir-left.json",
+      "svg": "shift_register--bits2--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 2,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "shift_register--bits2--load-on.json",
+      "svg": "shift_register--bits2--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 2,
+        "load": "on",
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits2--load-on--dir-left.json",
+      "svg": "shift_register--bits2--load-on--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--dir-left.json",
+      "svg": "shift_register--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "shift_register--load-on.json",
+      "svg": "shift_register--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "load": "on",
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--load-on--dir-left.json",
+      "svg": "shift_register--load-on--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 8,
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits8--dir-left.json",
+      "svg": "shift_register--bits8--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 8,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "shift_register--bits8--load-on.json",
+      "svg": "shift_register--bits8--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 8,
+        "load": "on",
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits8--load-on--dir-left.json",
+      "svg": "shift_register--bits8--load-on--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 16,
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits16--dir-left.json",
+      "svg": "shift_register--bits16--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 16,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "shift_register--bits16--load-on.json",
+      "svg": "shift_register--bits16--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 16,
+        "load": "on",
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits16--load-on--dir-left.json",
+      "svg": "shift_register--bits16--load-on--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 32,
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits32--dir-left.json",
+      "svg": "shift_register--bits32--dir-left.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 32,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "shift_register--bits32--load-on.json",
+      "svg": "shift_register--bits32--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shift_register",
+      "variant": {
+        "bits": 32,
+        "load": "on",
+        "dir": "left"
+      },
+      "status": "draft",
+      "json": "shift_register--bits32--load-on--dir-left.json",
+      "svg": "shift_register--bits32--load-on--dir-left.svg",
+      "superseded_by": null
+    },
+    {
       "type": "counter",
       "variant": {},
       "status": "approved",
@@ -940,6 +2059,491 @@
       "status": "approved",
       "json": "counter--bits32.json",
       "svg": "counter--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 1,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits1--reset-async-low.json",
+      "svg": "counter--bits1--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 1,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits1--load-on.json",
+      "svg": "counter--bits1--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 1,
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits1--load-on--reset-async-low.json",
+      "svg": "counter--bits1--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 1,
+        "updown": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits1--updown-on.json",
+      "svg": "counter--bits1--updown-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 1,
+        "updown": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits1--updown-on--reset-async-low.json",
+      "svg": "counter--bits1--updown-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 1,
+        "updown": "on",
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits1--updown-on--load-on.json",
+      "svg": "counter--bits1--updown-on--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 1,
+        "updown": "on",
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits1--updown-on--load-on--reset-async-low.json",
+      "svg": "counter--bits1--updown-on--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 2,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits2--reset-async-low.json",
+      "svg": "counter--bits2--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 2,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits2--load-on.json",
+      "svg": "counter--bits2--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 2,
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits2--load-on--reset-async-low.json",
+      "svg": "counter--bits2--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 2,
+        "updown": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits2--updown-on.json",
+      "svg": "counter--bits2--updown-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 2,
+        "updown": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits2--updown-on--reset-async-low.json",
+      "svg": "counter--bits2--updown-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 2,
+        "updown": "on",
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits2--updown-on--load-on.json",
+      "svg": "counter--bits2--updown-on--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 2,
+        "updown": "on",
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits2--updown-on--load-on--reset-async-low.json",
+      "svg": "counter--bits2--updown-on--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--reset-async-low.json",
+      "svg": "counter--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--load-on.json",
+      "svg": "counter--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--load-on--reset-async-low.json",
+      "svg": "counter--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "updown": "on"
+      },
+      "status": "draft",
+      "json": "counter--updown-on.json",
+      "svg": "counter--updown-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "updown": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--updown-on--reset-async-low.json",
+      "svg": "counter--updown-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "updown": "on",
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--updown-on--load-on.json",
+      "svg": "counter--updown-on--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "updown": "on",
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--updown-on--load-on--reset-async-low.json",
+      "svg": "counter--updown-on--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 8,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits8--reset-async-low.json",
+      "svg": "counter--bits8--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 8,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits8--load-on.json",
+      "svg": "counter--bits8--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 8,
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits8--load-on--reset-async-low.json",
+      "svg": "counter--bits8--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 8,
+        "updown": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits8--updown-on.json",
+      "svg": "counter--bits8--updown-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 8,
+        "updown": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits8--updown-on--reset-async-low.json",
+      "svg": "counter--bits8--updown-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 8,
+        "updown": "on",
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits8--updown-on--load-on.json",
+      "svg": "counter--bits8--updown-on--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 8,
+        "updown": "on",
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits8--updown-on--load-on--reset-async-low.json",
+      "svg": "counter--bits8--updown-on--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 16,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits16--reset-async-low.json",
+      "svg": "counter--bits16--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 16,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits16--load-on.json",
+      "svg": "counter--bits16--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 16,
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits16--load-on--reset-async-low.json",
+      "svg": "counter--bits16--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 16,
+        "updown": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits16--updown-on.json",
+      "svg": "counter--bits16--updown-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 16,
+        "updown": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits16--updown-on--reset-async-low.json",
+      "svg": "counter--bits16--updown-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 16,
+        "updown": "on",
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits16--updown-on--load-on.json",
+      "svg": "counter--bits16--updown-on--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 16,
+        "updown": "on",
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits16--updown-on--load-on--reset-async-low.json",
+      "svg": "counter--bits16--updown-on--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 32,
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits32--reset-async-low.json",
+      "svg": "counter--bits32--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 32,
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits32--load-on.json",
+      "svg": "counter--bits32--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 32,
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits32--load-on--reset-async-low.json",
+      "svg": "counter--bits32--load-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 32,
+        "updown": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits32--updown-on.json",
+      "svg": "counter--bits32--updown-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 32,
+        "updown": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits32--updown-on--reset-async-low.json",
+      "svg": "counter--bits32--updown-on--reset-async-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 32,
+        "updown": "on",
+        "load": "on"
+      },
+      "status": "draft",
+      "json": "counter--bits32--updown-on--load-on.json",
+      "svg": "counter--bits32--updown-on--load-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "counter",
+      "variant": {
+        "bits": 32,
+        "updown": "on",
+        "load": "on",
+        "reset": "async-low"
+      },
+      "status": "draft",
+      "json": "counter--bits32--updown-on--load-on--reset-async-low.json",
+      "svg": "counter--bits32--updown-on--load-on--reset-async-low.svg",
       "superseded_by": null
     },
     {
@@ -1329,6 +2933,373 @@
       "superseded_by": null
     },
     {
+      "type": "mux",
+      "variant": {
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--en-on.json",
+      "svg": "mux--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "mux--bits2.json",
+      "svg": "mux--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 2,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--bits2--en-on.json",
+      "svg": "mux--bits2--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "mux--bits4.json",
+      "svg": "mux--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 4,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--bits4--en-on.json",
+      "svg": "mux--bits4--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "mux--bits8.json",
+      "svg": "mux--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 8,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--bits8--en-on.json",
+      "svg": "mux--bits8--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "mux--bits16.json",
+      "svg": "mux--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 16,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--bits16--en-on.json",
+      "svg": "mux--bits16--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "mux--bits32.json",
+      "svg": "mux--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "bits": 32,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--bits32--en-on.json",
+      "svg": "mux--bits32--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n4--en-on.json",
+      "svg": "mux--n4--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "mux--n4--bits2.json",
+      "svg": "mux--n4--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 2,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n4--bits2--en-on.json",
+      "svg": "mux--n4--bits2--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "mux--n4--bits4.json",
+      "svg": "mux--n4--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 4,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n4--bits4--en-on.json",
+      "svg": "mux--n4--bits4--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "mux--n4--bits8.json",
+      "svg": "mux--n4--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 8,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n4--bits8--en-on.json",
+      "svg": "mux--n4--bits8--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "mux--n4--bits16.json",
+      "svg": "mux--n4--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 16,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n4--bits16--en-on.json",
+      "svg": "mux--n4--bits16--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "mux--n4--bits32.json",
+      "svg": "mux--n4--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 4,
+        "bits": 32,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n4--bits32--en-on.json",
+      "svg": "mux--n4--bits32--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n8--en-on.json",
+      "svg": "mux--n8--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "mux--n8--bits2.json",
+      "svg": "mux--n8--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 2,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n8--bits2--en-on.json",
+      "svg": "mux--n8--bits2--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "mux--n8--bits4.json",
+      "svg": "mux--n8--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 4,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n8--bits4--en-on.json",
+      "svg": "mux--n8--bits4--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "mux--n8--bits8.json",
+      "svg": "mux--n8--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 8,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n8--bits8--en-on.json",
+      "svg": "mux--n8--bits8--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "mux--n8--bits16.json",
+      "svg": "mux--n8--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 16,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n8--bits16--en-on.json",
+      "svg": "mux--n8--bits16--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "mux--n8--bits32.json",
+      "svg": "mux--n8--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mux",
+      "variant": {
+        "n": 8,
+        "bits": 32,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "mux--n8--bits32--en-on.json",
+      "svg": "mux--n8--bits32--en-on.svg",
+      "superseded_by": null
+    },
+    {
       "type": "demux",
       "variant": {},
       "status": "approved",
@@ -1354,6 +3325,166 @@
       "status": "approved",
       "json": "demux--n8.json",
       "svg": "demux--n8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "demux--bits2.json",
+      "svg": "demux--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "demux--bits4.json",
+      "svg": "demux--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "demux--bits8.json",
+      "svg": "demux--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "demux--bits16.json",
+      "svg": "demux--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "demux--bits32.json",
+      "svg": "demux--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 4,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "demux--n4--bits2.json",
+      "svg": "demux--n4--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 4,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "demux--n4--bits4.json",
+      "svg": "demux--n4--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 4,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "demux--n4--bits8.json",
+      "svg": "demux--n4--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 4,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "demux--n4--bits16.json",
+      "svg": "demux--n4--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 4,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "demux--n4--bits32.json",
+      "svg": "demux--n4--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 8,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "demux--n8--bits2.json",
+      "svg": "demux--n8--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 8,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "demux--n8--bits4.json",
+      "svg": "demux--n8--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 8,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "demux--n8--bits8.json",
+      "svg": "demux--n8--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 8,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "demux--n8--bits16.json",
+      "svg": "demux--n8--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demux",
+      "variant": {
+        "n": 8,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "demux--n8--bits32.json",
+      "svg": "demux--n8--bits32.svg",
       "superseded_by": null
     },
     {
@@ -1385,6 +3516,373 @@
       "superseded_by": null
     },
     {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k1--en-on.json",
+      "svg": "decoder--k1--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits2.json",
+      "svg": "decoder--k1--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 2,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits2--en-on.json",
+      "svg": "decoder--k1--bits2--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits4.json",
+      "svg": "decoder--k1--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 4,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits4--en-on.json",
+      "svg": "decoder--k1--bits4--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits8.json",
+      "svg": "decoder--k1--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 8,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits8--en-on.json",
+      "svg": "decoder--k1--bits8--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits16.json",
+      "svg": "decoder--k1--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 16,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits16--en-on.json",
+      "svg": "decoder--k1--bits16--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits32.json",
+      "svg": "decoder--k1--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 1,
+        "bits": 32,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k1--bits32--en-on.json",
+      "svg": "decoder--k1--bits32--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--en-on.json",
+      "svg": "decoder--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "decoder--bits2.json",
+      "svg": "decoder--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 2,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--bits2--en-on.json",
+      "svg": "decoder--bits2--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "decoder--bits4.json",
+      "svg": "decoder--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 4,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--bits4--en-on.json",
+      "svg": "decoder--bits4--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "decoder--bits8.json",
+      "svg": "decoder--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 8,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--bits8--en-on.json",
+      "svg": "decoder--bits8--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "decoder--bits16.json",
+      "svg": "decoder--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 16,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--bits16--en-on.json",
+      "svg": "decoder--bits16--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "decoder--bits32.json",
+      "svg": "decoder--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "bits": 32,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--bits32--en-on.json",
+      "svg": "decoder--bits32--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k3--en-on.json",
+      "svg": "decoder--k3--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits2.json",
+      "svg": "decoder--k3--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 2,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits2--en-on.json",
+      "svg": "decoder--k3--bits2--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits4.json",
+      "svg": "decoder--k3--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 4,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits4--en-on.json",
+      "svg": "decoder--k3--bits4--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits8.json",
+      "svg": "decoder--k3--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 8,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits8--en-on.json",
+      "svg": "decoder--k3--bits8--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits16.json",
+      "svg": "decoder--k3--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 16,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits16--en-on.json",
+      "svg": "decoder--k3--bits16--en-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits32.json",
+      "svg": "decoder--k3--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "decoder",
+      "variant": {
+        "k": 3,
+        "bits": 32,
+        "en": "on"
+      },
+      "status": "draft",
+      "json": "decoder--k3--bits32--en-on.json",
+      "svg": "decoder--k3--bits32--en-on.svg",
+      "superseded_by": null
+    },
+    {
       "type": "encoder",
       "variant": {},
       "status": "approved",
@@ -1410,6 +3908,166 @@
       "status": "approved",
       "json": "encoder--k3.json",
       "svg": "encoder--k3.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 1,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "encoder--k1--bits2.json",
+      "svg": "encoder--k1--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 1,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "encoder--k1--bits4.json",
+      "svg": "encoder--k1--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 1,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "encoder--k1--bits8.json",
+      "svg": "encoder--k1--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 1,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "encoder--k1--bits16.json",
+      "svg": "encoder--k1--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 1,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "encoder--k1--bits32.json",
+      "svg": "encoder--k1--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "encoder--bits2.json",
+      "svg": "encoder--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "encoder--bits4.json",
+      "svg": "encoder--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "encoder--bits8.json",
+      "svg": "encoder--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "encoder--bits16.json",
+      "svg": "encoder--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "encoder--bits32.json",
+      "svg": "encoder--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 3,
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "encoder--k3--bits2.json",
+      "svg": "encoder--k3--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 3,
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "encoder--k3--bits4.json",
+      "svg": "encoder--k3--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 3,
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "encoder--k3--bits8.json",
+      "svg": "encoder--k3--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 3,
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "encoder--k3--bits16.json",
+      "svg": "encoder--k3--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "encoder",
+      "variant": {
+        "k": 3,
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "encoder--k3--bits32.json",
+      "svg": "encoder--k3--bits32.svg",
       "superseded_by": null
     },
     {
@@ -1476,6 +4134,2048 @@
       "status": "approved",
       "json": "relay.json",
       "svg": "relay.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "subtractor",
+      "variant": {},
+      "status": "draft",
+      "json": "subtractor.json",
+      "svg": "subtractor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "subtractor",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "subtractor--bits1.json",
+      "svg": "subtractor--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "subtractor",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "subtractor--bits2.json",
+      "svg": "subtractor--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "subtractor",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "subtractor--bits8.json",
+      "svg": "subtractor--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "subtractor",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "subtractor--bits16.json",
+      "svg": "subtractor--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "subtractor",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "subtractor--bits32.json",
+      "svg": "subtractor--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "magnitude_comparator",
+      "variant": {},
+      "status": "draft",
+      "json": "magnitude_comparator.json",
+      "svg": "magnitude_comparator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "magnitude_comparator",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "magnitude_comparator--bits1.json",
+      "svg": "magnitude_comparator--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "magnitude_comparator",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "magnitude_comparator--bits2.json",
+      "svg": "magnitude_comparator--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "magnitude_comparator",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "magnitude_comparator--bits8.json",
+      "svg": "magnitude_comparator--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "magnitude_comparator",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "magnitude_comparator--bits16.json",
+      "svg": "magnitude_comparator--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "magnitude_comparator",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "magnitude_comparator--bits32.json",
+      "svg": "magnitude_comparator--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "magnitude_comparator",
+      "variant": {
+        "signed": "on"
+      },
+      "status": "draft",
+      "json": "magnitude_comparator--signed-on.json",
+      "svg": "magnitude_comparator--signed-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "equality_comparator",
+      "variant": {},
+      "status": "draft",
+      "json": "equality_comparator.json",
+      "svg": "equality_comparator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "equality_comparator",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "equality_comparator--bits1.json",
+      "svg": "equality_comparator--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "equality_comparator",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "equality_comparator--bits2.json",
+      "svg": "equality_comparator--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "equality_comparator",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "equality_comparator--bits8.json",
+      "svg": "equality_comparator--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "equality_comparator",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "equality_comparator--bits16.json",
+      "svg": "equality_comparator--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "equality_comparator",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "equality_comparator--bits32.json",
+      "svg": "equality_comparator--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_subtractor",
+      "variant": {},
+      "status": "draft",
+      "json": "adder_subtractor.json",
+      "svg": "adder_subtractor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_subtractor",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "adder_subtractor--bits1.json",
+      "svg": "adder_subtractor--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_subtractor",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "adder_subtractor--bits2.json",
+      "svg": "adder_subtractor--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_subtractor",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "adder_subtractor--bits8.json",
+      "svg": "adder_subtractor--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_subtractor",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "adder_subtractor--bits16.json",
+      "svg": "adder_subtractor--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "adder_subtractor",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "adder_subtractor--bits32.json",
+      "svg": "adder_subtractor--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_detect",
+      "variant": {},
+      "status": "draft",
+      "json": "zero_detect.json",
+      "svg": "zero_detect.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_detect",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "zero_detect--bits1.json",
+      "svg": "zero_detect--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_detect",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "zero_detect--bits2.json",
+      "svg": "zero_detect--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_detect",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "zero_detect--bits8.json",
+      "svg": "zero_detect--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_detect",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "zero_detect--bits16.json",
+      "svg": "zero_detect--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_detect",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "zero_detect--bits32.json",
+      "svg": "zero_detect--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {},
+      "status": "draft",
+      "json": "shifter.json",
+      "svg": "shifter.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "shifter--bits1.json",
+      "svg": "shifter--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "shifter--bits2.json",
+      "svg": "shifter--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "shifter--bits8.json",
+      "svg": "shifter--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "shifter--bits16.json",
+      "svg": "shifter--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "shifter--bits32.json",
+      "svg": "shifter--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "kind": "srl"
+      },
+      "status": "draft",
+      "json": "shifter--kind-srl.json",
+      "svg": "shifter--kind-srl.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "kind": "sra"
+      },
+      "status": "draft",
+      "json": "shifter--kind-sra.json",
+      "svg": "shifter--kind-sra.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "kind": "rol"
+      },
+      "status": "draft",
+      "json": "shifter--kind-rol.json",
+      "svg": "shifter--kind-rol.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "shifter",
+      "variant": {
+        "kind": "ror"
+      },
+      "status": "draft",
+      "json": "shifter--kind-ror.json",
+      "svg": "shifter--kind-ror.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier",
+      "variant": {},
+      "status": "draft",
+      "json": "multiplier.json",
+      "svg": "multiplier.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "multiplier--bits1.json",
+      "svg": "multiplier--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "multiplier--bits2.json",
+      "svg": "multiplier--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "multiplier--bits8.json",
+      "svg": "multiplier--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "multiplier--bits16.json",
+      "svg": "multiplier--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "multiplier--bits32.json",
+      "svg": "multiplier--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier",
+      "variant": {
+        "signed": "on"
+      },
+      "status": "draft",
+      "json": "multiplier--signed-on.json",
+      "svg": "multiplier--signed-on.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "divider",
+      "variant": {},
+      "status": "draft",
+      "json": "divider.json",
+      "svg": "divider.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "divider",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "divider--bits1.json",
+      "svg": "divider--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "divider",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "divider--bits2.json",
+      "svg": "divider--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "divider",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "divider--bits8.json",
+      "svg": "divider--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "divider",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "divider--bits16.json",
+      "svg": "divider--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "divider",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "divider--bits32.json",
+      "svg": "divider--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sign_extend",
+      "variant": {},
+      "status": "draft",
+      "json": "sign_extend.json",
+      "svg": "sign_extend.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sign_extend",
+      "variant": {
+        "in_bits": 1
+      },
+      "status": "draft",
+      "json": "sign_extend--in_bits1.json",
+      "svg": "sign_extend--in_bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sign_extend",
+      "variant": {
+        "in_bits": 4
+      },
+      "status": "draft",
+      "json": "sign_extend--in_bits4.json",
+      "svg": "sign_extend--in_bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sign_extend",
+      "variant": {
+        "in_bits": 16
+      },
+      "status": "draft",
+      "json": "sign_extend--in_bits16.json",
+      "svg": "sign_extend--in_bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sign_extend",
+      "variant": {
+        "out_bits": 16
+      },
+      "status": "draft",
+      "json": "sign_extend--out_bits16.json",
+      "svg": "sign_extend--out_bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sign_extend",
+      "variant": {
+        "out_bits": 64
+      },
+      "status": "draft",
+      "json": "sign_extend--out_bits64.json",
+      "svg": "sign_extend--out_bits64.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_extend",
+      "variant": {},
+      "status": "draft",
+      "json": "zero_extend.json",
+      "svg": "zero_extend.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_extend",
+      "variant": {
+        "in_bits": 1
+      },
+      "status": "draft",
+      "json": "zero_extend--in_bits1.json",
+      "svg": "zero_extend--in_bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_extend",
+      "variant": {
+        "in_bits": 4
+      },
+      "status": "draft",
+      "json": "zero_extend--in_bits4.json",
+      "svg": "zero_extend--in_bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_extend",
+      "variant": {
+        "in_bits": 16
+      },
+      "status": "draft",
+      "json": "zero_extend--in_bits16.json",
+      "svg": "zero_extend--in_bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_extend",
+      "variant": {
+        "out_bits": 16
+      },
+      "status": "draft",
+      "json": "zero_extend--out_bits16.json",
+      "svg": "zero_extend--out_bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zero_extend",
+      "variant": {
+        "out_bits": 64
+      },
+      "status": "draft",
+      "json": "zero_extend--out_bits64.json",
+      "svg": "zero_extend--out_bits64.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "incrementer",
+      "variant": {},
+      "status": "draft",
+      "json": "incrementer.json",
+      "svg": "incrementer.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "incrementer",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "incrementer--bits1.json",
+      "svg": "incrementer--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "incrementer",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "incrementer--bits2.json",
+      "svg": "incrementer--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "incrementer",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "incrementer--bits8.json",
+      "svg": "incrementer--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "incrementer",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "incrementer--bits16.json",
+      "svg": "incrementer--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "incrementer",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "incrementer--bits32.json",
+      "svg": "incrementer--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "constant",
+      "variant": {},
+      "status": "draft",
+      "json": "constant.json",
+      "svg": "constant.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "constant",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "constant--bits1.json",
+      "svg": "constant--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "constant",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "constant--bits2.json",
+      "svg": "constant--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "constant",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "constant--bits8.json",
+      "svg": "constant--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "constant",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "constant--bits16.json",
+      "svg": "constant--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "constant",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "constant--bits32.json",
+      "svg": "constant--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_slice",
+      "variant": {},
+      "status": "draft",
+      "json": "bus_slice.json",
+      "svg": "bus_slice.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_concat",
+      "variant": {},
+      "status": "draft",
+      "json": "bus_concat.json",
+      "svg": "bus_concat.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_concat",
+      "variant": {
+        "n": 3
+      },
+      "status": "draft",
+      "json": "bus_concat--n3.json",
+      "svg": "bus_concat--n3.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_concat",
+      "variant": {
+        "n": 4
+      },
+      "status": "draft",
+      "json": "bus_concat--n4.json",
+      "svg": "bus_concat--n4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_replicate",
+      "variant": {},
+      "status": "draft",
+      "json": "bus_replicate.json",
+      "svg": "bus_replicate.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_replicate",
+      "variant": {
+        "n": 4
+      },
+      "status": "draft",
+      "json": "bus_replicate--n4.json",
+      "svg": "bus_replicate--n4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_replicate",
+      "variant": {
+        "n": 8
+      },
+      "status": "draft",
+      "json": "bus_replicate--n8.json",
+      "svg": "bus_replicate--n8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_replicate",
+      "variant": {
+        "n": 16
+      },
+      "status": "draft",
+      "json": "bus_replicate--n16.json",
+      "svg": "bus_replicate--n16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bus_replicate",
+      "variant": {
+        "n": 32
+      },
+      "status": "draft",
+      "json": "bus_replicate--n32.json",
+      "svg": "bus_replicate--n32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {},
+      "status": "draft",
+      "json": "reduce.json",
+      "svg": "reduce.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "op": "or"
+      },
+      "status": "draft",
+      "json": "reduce--op-or.json",
+      "svg": "reduce--op-or.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "op": "xor"
+      },
+      "status": "draft",
+      "json": "reduce--op-xor.json",
+      "svg": "reduce--op-xor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "op": "nand"
+      },
+      "status": "draft",
+      "json": "reduce--op-nand.json",
+      "svg": "reduce--op-nand.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "op": "nor"
+      },
+      "status": "draft",
+      "json": "reduce--op-nor.json",
+      "svg": "reduce--op-nor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "op": "xnor"
+      },
+      "status": "draft",
+      "json": "reduce--op-xnor.json",
+      "svg": "reduce--op-xnor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "reduce--bits1.json",
+      "svg": "reduce--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "reduce--bits2.json",
+      "svg": "reduce--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "reduce--bits8.json",
+      "svg": "reduce--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "reduce--bits16.json",
+      "svg": "reduce--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "reduce",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "reduce--bits32.json",
+      "svg": "reduce--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {},
+      "status": "draft",
+      "json": "fsm_block.json",
+      "svg": "fsm_block.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {
+        "n_in": 2
+      },
+      "status": "draft",
+      "json": "fsm_block--n_in2.json",
+      "svg": "fsm_block--n_in2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {
+        "n_in": 4
+      },
+      "status": "draft",
+      "json": "fsm_block--n_in4.json",
+      "svg": "fsm_block--n_in4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {
+        "n_in": 8
+      },
+      "status": "draft",
+      "json": "fsm_block--n_in8.json",
+      "svg": "fsm_block--n_in8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {
+        "n_out": 2
+      },
+      "status": "draft",
+      "json": "fsm_block--n_out2.json",
+      "svg": "fsm_block--n_out2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {
+        "n_out": 4
+      },
+      "status": "draft",
+      "json": "fsm_block--n_out4.json",
+      "svg": "fsm_block--n_out4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {
+        "n_out": 8
+      },
+      "status": "draft",
+      "json": "fsm_block--n_out8.json",
+      "svg": "fsm_block--n_out8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fsm_block",
+      "variant": {
+        "kind": "mealy"
+      },
+      "status": "draft",
+      "json": "fsm_block--kind-mealy.json",
+      "svg": "fsm_block--kind-mealy.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "lfsr",
+      "variant": {},
+      "status": "draft",
+      "json": "lfsr.json",
+      "svg": "lfsr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "lfsr",
+      "variant": {
+        "bits": 1
+      },
+      "status": "draft",
+      "json": "lfsr--bits1.json",
+      "svg": "lfsr--bits1.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "lfsr",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "lfsr--bits2.json",
+      "svg": "lfsr--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "lfsr",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "lfsr--bits8.json",
+      "svg": "lfsr--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "lfsr",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "lfsr--bits16.json",
+      "svg": "lfsr--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "lfsr",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "lfsr--bits32.json",
+      "svg": "lfsr--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "xnor_gate",
+      "variant": {},
+      "status": "draft",
+      "json": "xnor_gate.json",
+      "svg": "xnor_gate.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "xnor_gate",
+      "variant": {
+        "n": 3
+      },
+      "status": "draft",
+      "json": "xnor_gate--n3.json",
+      "svg": "xnor_gate--n3.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "xnor_gate",
+      "variant": {
+        "n": 4
+      },
+      "status": "draft",
+      "json": "xnor_gate--n4.json",
+      "svg": "xnor_gate--n4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "xnor_gate",
+      "variant": {
+        "n": 5
+      },
+      "status": "draft",
+      "json": "xnor_gate--n5.json",
+      "svg": "xnor_gate--n5.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "xnor_gate",
+      "variant": {
+        "n": 6
+      },
+      "status": "draft",
+      "json": "xnor_gate--n6.json",
+      "svg": "xnor_gate--n6.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "xnor_gate",
+      "variant": {
+        "n": 7
+      },
+      "status": "draft",
+      "json": "xnor_gate--n7.json",
+      "svg": "xnor_gate--n7.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "xnor_gate",
+      "variant": {
+        "n": 8
+      },
+      "status": "draft",
+      "json": "xnor_gate--n8.json",
+      "svg": "xnor_gate--n8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "tristate_buffer",
+      "variant": {},
+      "status": "draft",
+      "json": "tristate_buffer.json",
+      "svg": "tristate_buffer.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "tristate_buffer",
+      "variant": {
+        "active": "low"
+      },
+      "status": "draft",
+      "json": "tristate_buffer--active-low.json",
+      "svg": "tristate_buffer--active-low.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "tristate_buffer",
+      "variant": {
+        "bits": 2
+      },
+      "status": "draft",
+      "json": "tristate_buffer--bits2.json",
+      "svg": "tristate_buffer--bits2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "tristate_buffer",
+      "variant": {
+        "bits": 4
+      },
+      "status": "draft",
+      "json": "tristate_buffer--bits4.json",
+      "svg": "tristate_buffer--bits4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "tristate_buffer",
+      "variant": {
+        "bits": 8
+      },
+      "status": "draft",
+      "json": "tristate_buffer--bits8.json",
+      "svg": "tristate_buffer--bits8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "tristate_buffer",
+      "variant": {
+        "bits": 16
+      },
+      "status": "draft",
+      "json": "tristate_buffer--bits16.json",
+      "svg": "tristate_buffer--bits16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "tristate_buffer",
+      "variant": {
+        "bits": 32
+      },
+      "status": "draft",
+      "json": "tristate_buffer--bits32.json",
+      "svg": "tristate_buffer--bits32.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "impedance",
+      "variant": {},
+      "status": "draft",
+      "json": "impedance.json",
+      "svg": "impedance.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "impedance",
+      "variant": {
+        "kind": "Y"
+      },
+      "status": "draft",
+      "json": "impedance--kind-Y.json",
+      "svg": "impedance--kind-Y.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "wattmeter",
+      "variant": {},
+      "status": "draft",
+      "json": "wattmeter.json",
+      "svg": "wattmeter.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "ohmmeter",
+      "variant": {},
+      "status": "draft",
+      "json": "ohmmeter.json",
+      "svg": "ohmmeter.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "lamp",
+      "variant": {},
+      "status": "draft",
+      "json": "lamp.json",
+      "svg": "lamp.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "speaker",
+      "variant": {},
+      "status": "draft",
+      "json": "speaker.json",
+      "svg": "speaker.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "buzzer",
+      "variant": {},
+      "status": "draft",
+      "json": "buzzer.json",
+      "svg": "buzzer.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "closing_switch",
+      "variant": {},
+      "status": "draft",
+      "json": "closing_switch.json",
+      "svg": "closing_switch.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "opening_switch",
+      "variant": {},
+      "status": "draft",
+      "json": "opening_switch.json",
+      "svg": "opening_switch.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "ground_chassis",
+      "variant": {},
+      "status": "draft",
+      "json": "ground_chassis.json",
+      "svg": "ground_chassis.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "ground_signal",
+      "variant": {},
+      "status": "draft",
+      "json": "ground_signal.json",
+      "svg": "ground_signal.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "two_port",
+      "variant": {},
+      "status": "draft",
+      "json": "two_port.json",
+      "svg": "two_port.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "current_probe",
+      "variant": {},
+      "status": "draft",
+      "json": "current_probe.json",
+      "svg": "current_probe.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "nmos4",
+      "variant": {},
+      "status": "draft",
+      "json": "nmos4.json",
+      "svg": "nmos4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "pmos4",
+      "variant": {},
+      "status": "draft",
+      "json": "pmos4.json",
+      "svg": "pmos4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "depletion_nmos",
+      "variant": {},
+      "status": "draft",
+      "json": "depletion_nmos.json",
+      "svg": "depletion_nmos.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "igbt",
+      "variant": {},
+      "status": "draft",
+      "json": "igbt.json",
+      "svg": "igbt.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "scr",
+      "variant": {},
+      "status": "draft",
+      "json": "scr.json",
+      "svg": "scr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "triac",
+      "variant": {},
+      "status": "draft",
+      "json": "triac.json",
+      "svg": "triac.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "diac",
+      "variant": {},
+      "status": "draft",
+      "json": "diac.json",
+      "svg": "diac.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "darlington",
+      "variant": {},
+      "status": "draft",
+      "json": "darlington.json",
+      "svg": "darlington.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "optocoupler",
+      "variant": {},
+      "status": "draft",
+      "json": "optocoupler.json",
+      "svg": "optocoupler.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "crystal",
+      "variant": {},
+      "status": "draft",
+      "json": "crystal.json",
+      "svg": "crystal.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "thermistor",
+      "variant": {},
+      "status": "draft",
+      "json": "thermistor.json",
+      "svg": "thermistor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "varistor",
+      "variant": {},
+      "status": "draft",
+      "json": "varistor.json",
+      "svg": "varistor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "ldr",
+      "variant": {},
+      "status": "draft",
+      "json": "ldr.json",
+      "svg": "ldr.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "bridge_rectifier",
+      "variant": {},
+      "status": "draft",
+      "json": "bridge_rectifier.json",
+      "svg": "bridge_rectifier.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "voltage_regulator",
+      "variant": {},
+      "status": "draft",
+      "json": "voltage_regulator.json",
+      "svg": "voltage_regulator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "timer_555",
+      "variant": {},
+      "status": "draft",
+      "json": "timer_555.json",
+      "svg": "timer_555.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "instrumentation_amp",
+      "variant": {},
+      "status": "draft",
+      "json": "instrumentation_amp.json",
+      "svg": "instrumentation_amp.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "ota",
+      "variant": {},
+      "status": "draft",
+      "json": "ota.json",
+      "svg": "ota.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "summing_junction",
+      "variant": {},
+      "status": "draft",
+      "json": "summing_junction.json",
+      "svg": "summing_junction.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "summing_junction",
+      "variant": {
+        "s1": "minus"
+      },
+      "status": "draft",
+      "json": "summing_junction--s1-minus.json",
+      "svg": "summing_junction--s1-minus.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "summing_junction",
+      "variant": {
+        "s2": "plus"
+      },
+      "status": "draft",
+      "json": "summing_junction--s2-plus.json",
+      "svg": "summing_junction--s2-plus.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "summing_junction",
+      "variant": {
+        "s3": "minus"
+      },
+      "status": "draft",
+      "json": "summing_junction--s3-minus.json",
+      "svg": "summing_junction--s3-minus.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "gain_block",
+      "variant": {},
+      "status": "draft",
+      "json": "gain_block.json",
+      "svg": "gain_block.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "transfer_block",
+      "variant": {},
+      "status": "draft",
+      "json": "transfer_block.json",
+      "svg": "transfer_block.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "transfer_block",
+      "variant": {
+        "tf": "integrator"
+      },
+      "status": "draft",
+      "json": "transfer_block--tf-integrator.json",
+      "svg": "transfer_block--tf-integrator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "transfer_block",
+      "variant": {
+        "tf": "delay"
+      },
+      "status": "draft",
+      "json": "transfer_block--tf-delay.json",
+      "svg": "transfer_block--tf-delay.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "transfer_block",
+      "variant": {
+        "tf": "derivative"
+      },
+      "status": "draft",
+      "json": "transfer_block--tf-derivative.json",
+      "svg": "transfer_block--tf-derivative.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "multiplier_node",
+      "variant": {},
+      "status": "draft",
+      "json": "multiplier_node.json",
+      "svg": "multiplier_node.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sampler",
+      "variant": {},
+      "status": "draft",
+      "json": "sampler.json",
+      "svg": "sampler.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "zoh",
+      "variant": {},
+      "status": "draft",
+      "json": "zoh.json",
+      "svg": "zoh.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "quantizer",
+      "variant": {},
+      "status": "draft",
+      "json": "quantizer.json",
+      "svg": "quantizer.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "saturation",
+      "variant": {},
+      "status": "draft",
+      "json": "saturation.json",
+      "svg": "saturation.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "deadzone",
+      "variant": {},
+      "status": "draft",
+      "json": "deadzone.json",
+      "svg": "deadzone.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "pid_controller",
+      "variant": {},
+      "status": "draft",
+      "json": "pid_controller.json",
+      "svg": "pid_controller.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "filter",
+      "variant": {},
+      "status": "draft",
+      "json": "filter.json",
+      "svg": "filter.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "filter",
+      "variant": {
+        "kind": "high"
+      },
+      "status": "draft",
+      "json": "filter--kind-high.json",
+      "svg": "filter--kind-high.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "filter",
+      "variant": {
+        "kind": "band"
+      },
+      "status": "draft",
+      "json": "filter--kind-band.json",
+      "svg": "filter--kind-band.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "filter",
+      "variant": {
+        "kind": "notch"
+      },
+      "status": "draft",
+      "json": "filter--kind-notch.json",
+      "svg": "filter--kind-notch.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "pickoff_point",
+      "variant": {},
+      "status": "draft",
+      "json": "pickoff_point.json",
+      "svg": "pickoff_point.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "three_phase_source",
+      "variant": {},
+      "status": "draft",
+      "json": "three_phase_source.json",
+      "svg": "three_phase_source.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "three_phase_source",
+      "variant": {
+        "connection": "delta"
+      },
+      "status": "draft",
+      "json": "three_phase_source--connection-delta.json",
+      "svg": "three_phase_source--connection-delta.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "wye_delta_load",
+      "variant": {},
+      "status": "draft",
+      "json": "wye_delta_load.json",
+      "svg": "wye_delta_load.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "wye_delta_load",
+      "variant": {
+        "connection": "delta"
+      },
+      "status": "draft",
+      "json": "wye_delta_load--connection-delta.json",
+      "svg": "wye_delta_load--connection-delta.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "generator",
+      "variant": {},
+      "status": "draft",
+      "json": "generator.json",
+      "svg": "generator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "ac_motor",
+      "variant": {},
+      "status": "draft",
+      "json": "ac_motor.json",
+      "svg": "ac_motor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "induction_motor",
+      "variant": {},
+      "status": "draft",
+      "json": "induction_motor.json",
+      "svg": "induction_motor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "circuit_breaker",
+      "variant": {},
+      "status": "draft",
+      "json": "circuit_breaker.json",
+      "svg": "circuit_breaker.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "rectifier_block",
+      "variant": {},
+      "status": "draft",
+      "json": "rectifier_block.json",
+      "svg": "rectifier_block.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "inverter_block",
+      "variant": {},
+      "status": "draft",
+      "json": "inverter_block.json",
+      "svg": "inverter_block.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "dc_dc_converter",
+      "variant": {},
+      "status": "draft",
+      "json": "dc_dc_converter.json",
+      "svg": "dc_dc_converter.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "transmission_line",
+      "variant": {},
+      "status": "draft",
+      "json": "transmission_line.json",
+      "svg": "transmission_line.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "mixer",
+      "variant": {},
+      "status": "draft",
+      "json": "mixer.json",
+      "svg": "mixer.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "oscillator",
+      "variant": {},
+      "status": "draft",
+      "json": "oscillator.json",
+      "svg": "oscillator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "vco",
+      "variant": {},
+      "status": "draft",
+      "json": "vco.json",
+      "svg": "vco.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "amplifier",
+      "variant": {},
+      "status": "draft",
+      "json": "amplifier.json",
+      "svg": "amplifier.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "amplifier",
+      "variant": {
+        "kind": "lna"
+      },
+      "status": "draft",
+      "json": "amplifier--kind-lna.json",
+      "svg": "amplifier--kind-lna.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "amplifier",
+      "variant": {
+        "kind": "pa"
+      },
+      "status": "draft",
+      "json": "amplifier--kind-pa.json",
+      "svg": "amplifier--kind-pa.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "antenna",
+      "variant": {},
+      "status": "draft",
+      "json": "antenna.json",
+      "svg": "antenna.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "modulator",
+      "variant": {},
+      "status": "draft",
+      "json": "modulator.json",
+      "svg": "modulator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "modulator",
+      "variant": {
+        "kind": "fm"
+      },
+      "status": "draft",
+      "json": "modulator--kind-fm.json",
+      "svg": "modulator--kind-fm.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "modulator",
+      "variant": {
+        "kind": "qam"
+      },
+      "status": "draft",
+      "json": "modulator--kind-qam.json",
+      "svg": "modulator--kind-qam.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demodulator",
+      "variant": {},
+      "status": "draft",
+      "json": "demodulator.json",
+      "svg": "demodulator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demodulator",
+      "variant": {
+        "kind": "fm"
+      },
+      "status": "draft",
+      "json": "demodulator--kind-fm.json",
+      "svg": "demodulator--kind-fm.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "demodulator",
+      "variant": {
+        "kind": "qam"
+      },
+      "status": "draft",
+      "json": "demodulator--kind-qam.json",
+      "svg": "demodulator--kind-qam.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "pll",
+      "variant": {},
+      "status": "draft",
+      "json": "pll.json",
+      "svg": "pll.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "power_splitter",
+      "variant": {},
+      "status": "draft",
+      "json": "power_splitter.json",
+      "svg": "power_splitter.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "circulator",
+      "variant": {},
+      "status": "draft",
+      "json": "circulator.json",
+      "svg": "circulator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "attenuator",
+      "variant": {},
+      "status": "draft",
+      "json": "attenuator.json",
+      "svg": "attenuator.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "transmission_line_rf",
+      "variant": {},
+      "status": "draft",
+      "json": "transmission_line_rf.json",
+      "svg": "transmission_line_rf.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "microcontroller",
+      "variant": {},
+      "status": "draft",
+      "json": "microcontroller.json",
+      "svg": "microcontroller.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "microcontroller",
+      "variant": {
+        "gpio": 4
+      },
+      "status": "draft",
+      "json": "microcontroller--gpio4.json",
+      "svg": "microcontroller--gpio4.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "microcontroller",
+      "variant": {
+        "gpio": 16
+      },
+      "status": "draft",
+      "json": "microcontroller--gpio16.json",
+      "svg": "microcontroller--gpio16.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "sensor",
+      "variant": {},
+      "status": "draft",
+      "json": "sensor.json",
+      "svg": "sensor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "servo",
+      "variant": {},
+      "status": "draft",
+      "json": "servo.json",
+      "svg": "servo.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "stepper_motor",
+      "variant": {},
+      "status": "draft",
+      "json": "stepper_motor.json",
+      "svg": "stepper_motor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "level_shifter",
+      "variant": {},
+      "status": "draft",
+      "json": "level_shifter.json",
+      "svg": "level_shifter.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "spi_device",
+      "variant": {},
+      "status": "draft",
+      "json": "spi_device.json",
+      "svg": "spi_device.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "i2c_device",
+      "variant": {},
+      "status": "draft",
+      "json": "i2c_device.json",
+      "svg": "i2c_device.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "uart_device",
+      "variant": {},
+      "status": "draft",
+      "json": "uart_device.json",
+      "svg": "uart_device.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "connector",
+      "variant": {},
+      "status": "draft",
+      "json": "connector.json",
+      "svg": "connector.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "connector",
+      "variant": {
+        "n": 2
+      },
+      "status": "draft",
+      "json": "connector--n2.json",
+      "svg": "connector--n2.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "connector",
+      "variant": {
+        "n": 6
+      },
+      "status": "draft",
+      "json": "connector--n6.json",
+      "svg": "connector--n6.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "connector",
+      "variant": {
+        "n": 8
+      },
+      "status": "draft",
+      "json": "connector--n8.json",
+      "svg": "connector--n8.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "h_bridge",
+      "variant": {},
+      "status": "draft",
+      "json": "h_bridge.json",
+      "svg": "h_bridge.svg",
       "superseded_by": null
     }
   ]

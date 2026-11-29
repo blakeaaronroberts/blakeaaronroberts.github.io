@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "encoder",
   "variant": {},
   "description": "2^k-to-k encoder (option k = 1 to 3 output bits): inputs I0..., outputs Y",

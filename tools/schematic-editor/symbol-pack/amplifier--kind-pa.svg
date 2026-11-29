@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2.95cm" height="1.95004cm" viewBox="-2.7 -1.95004 5.9 3.90009" version="1.1">
+  <defs>
+    <g>
+      <g id="amplifier--kind-pa-glyph-0-0">
+        <path d="M 3.828125 -3.28125 C 3.828125 -4.265625 3.140625 -4.734375 2 -4.734375 L 0.796875 -4.734375 L 0.796875 0 L 1.390625 0 L 1.390625 -1.765625 L 2 -1.765625 C 3.0625 -1.765625 3.828125 -2.171875 3.828125 -3.28125 Z M 3.1875 -3.265625 C 3.1875 -2.46875 2.703125 -2.234375 2.0625 -2.234375 L 1.390625 -2.234375 L 1.390625 -4.265625 L 2.078125 -4.265625 C 2.71875 -4.265625 3.1875 -4 3.1875 -3.265625 Z M 3.1875 -3.265625 " />
+      </g>
+      <g id="amplifier--kind-pa-glyph-0-1">
+        <path d="M 2.984375 -1.203125 L 3.359375 0 L 3.984375 0 L 2.4375 -4.734375 L 1.6875 -4.734375 L 0.140625 0 L 0.734375 0 L 1.109375 -1.203125 Z M 1.265625 -1.703125 L 2.046875 -4.234375 L 2.828125 -1.703125 Z M 1.265625 -1.703125 " />
+      </g>
+    </g>
+  </defs>
+  <g class="body">
+    <g transform="matrix(0.0716359 0 0 0.0716359 -2.19989349 -1.80600845)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -21.258869 24.804046 L 28.34472 0.000268517 L -21.258869 -24.803509 Z M -21.258869 24.804046 " transform="matrix(0.984918,0,0,-0.984918,30.707774,25.211202)" />
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#amplifier--kind-pa-glyph-0-0" x="16.814521" y="27.576975" />
+        <use xlink:href="#amplifier--kind-pa-glyph-0-1" x="20.935693" y="27.576975" />
+      </g>
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="IN" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.5 0 L -2.5 0" />
+    <path class="lead" data-pin="OUT" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 2 0 L 3 0" />
+  </g>
+</svg>

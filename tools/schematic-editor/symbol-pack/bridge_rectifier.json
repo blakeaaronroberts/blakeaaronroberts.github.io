@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "bridge_rectifier",
+  "variant": {},
+  "description": "Four-diode bridge rectifier: AC inputs AC1, AC2 at the sides, + at the top, - at the bottom",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "bridge_rectifier.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.2, 6.4, 6.4]
+  },
+  "bbox": {
+    "min": [-6.0, -6.0],
+    "max": [6.0, 6.0]
+  },
+  "pins": {
+    "AC1": {
+      "tip": [-6, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "AC2": {
+      "tip": [6, 0],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "+": {
+      "tip": [0, 6],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 4.0],
+        "length": 2.0
+      }
+    },
+    "-": {
+      "tip": [0, -6],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -3.999],
+        "length": 2.001
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

@@ -1,0 +1,91 @@
+{
+  "pack": "symbols/0.5",
+  "type": "magnitude_comparator",
+  "variant": {
+    "bits": 16
+  },
+  "description": "N-bit magnitude comparator block (options bits, signed): A, B in; GT, EQ, LT out",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "magnitude_comparator--bits16.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.36678, -3.57219, 6.74849, 6.27215]
+  },
+  "bbox": {
+    "min": [-6.334, -5.0],
+    "max": [6.363, 6.744]
+  },
+  "pins": {
+    "A": {
+      "tip": [-6, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-6, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "GT": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "EQ": {
+      "tip": [6, 1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "LT": {
+      "tip": [6, -1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "magnitude_comparator--bits1",
+        "2": "magnitude_comparator--bits2",
+        "4": "magnitude_comparator",
+        "8": "magnitude_comparator--bits8",
+        "16": "magnitude_comparator--bits16",
+        "32": "magnitude_comparator--bits32"
+      }
+    },
+    {
+      "name": "signed",
+      "default": "off",
+      "values": ["off", "on"],
+      "files": {
+        "off": "magnitude_comparator",
+        "on": "magnitude_comparator--signed-on"
+      }
+    }
+  ],
+  "superseded_by": null
+}

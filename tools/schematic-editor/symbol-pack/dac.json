@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "dac",
   "variant": {},
   "description": "Digital-to-analogue converter: digital input D, clock CLK, analogue output VOUT (option: bits)",

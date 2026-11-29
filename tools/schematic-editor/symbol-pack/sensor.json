@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "sensor",
+  "variant": {},
+  "description": "Generic sensor block with an analogue output: VCC, GND, OUT",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "sensor.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.19987, -4.2, 5.39987, 8.4]
+  },
+  "bbox": {
+    "min": [-4.0, -8.0],
+    "max": [6.0, 8.0]
+  },
+  "pins": {
+    "OUT": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "VCC": {
+      "tip": [0, 8],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 6.0],
+        "length": 2.0
+      }
+    },
+    "GND": {
+      "tip": [0, -8],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -6.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

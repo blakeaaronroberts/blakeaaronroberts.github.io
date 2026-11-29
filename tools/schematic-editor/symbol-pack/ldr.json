@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "ldr",
+  "variant": {},
+  "description": "Light-dependent resistor: the resistor with two incoming arrows",
+  "status": "draft",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "ldr.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.85027, 4.4, 2.23427]
+  },
+  "bbox": {
+    "min": [-4.0, -0.368],
+    "max": [4.0, 3.301]
+  },
+  "pins": {
+    "1": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.077, 0.0],
+        "length": 1.923
+      }
+    },
+    "2": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.078, 0.0],
+        "length": 1.922
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

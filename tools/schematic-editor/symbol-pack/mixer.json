@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "mixer",
+  "variant": {},
+  "description": "Mixer: circle with a cross; RF and LO in, IF out",
+  "status": "draft",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "mixer.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.2002, 4.4, 3.4002]
+  },
+  "bbox": {
+    "min": [-4.0, -4.0],
+    "max": [4.0, 2.0]
+  },
+  "pins": {
+    "RF": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "LO": {
+      "tip": [0, -4],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -2.0],
+        "length": 2.0
+      }
+    },
+    "IF": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

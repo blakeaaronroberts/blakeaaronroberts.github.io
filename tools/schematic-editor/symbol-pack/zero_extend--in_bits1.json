@@ -1,0 +1,66 @@
+{
+  "pack": "symbols/0.5",
+  "type": "zero_extend",
+  "variant": {
+    "in_bits": 1
+  },
+  "description": "Zero extension block (options in_bits, out_bits): widens bus A to bus Y",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "zero_extend--in_bits1.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.4303, 6.4, 6.13018]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 6.461]
+  },
+  "pins": {
+    "A": {
+      "tip": [-6, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [6, 1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "in_bits",
+      "default": 8,
+      "values": [1, 4, 8, 16],
+      "files": {
+        "1": "zero_extend--in_bits1",
+        "4": "zero_extend--in_bits4",
+        "8": "zero_extend",
+        "16": "zero_extend--in_bits16"
+      }
+    },
+    {
+      "name": "out_bits",
+      "default": 32,
+      "values": [16, 32, 64],
+      "files": {
+        "16": "zero_extend--out_bits16",
+        "32": "zero_extend",
+        "64": "zero_extend--out_bits64"
+      }
+    }
+  ],
+  "superseded_by": null
+}

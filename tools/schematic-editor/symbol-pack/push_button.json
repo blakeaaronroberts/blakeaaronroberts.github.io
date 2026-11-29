@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "push_button",
   "variant": {},
   "description": "Push button, normally open: a plunger over two contacts; optional label above",

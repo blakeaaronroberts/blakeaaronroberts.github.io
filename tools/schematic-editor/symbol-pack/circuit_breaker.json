@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "circuit_breaker",
+  "variant": {},
+  "description": "Circuit breaker: two contacts, a cross on the fixed one and an open blade",
+  "status": "draft",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "circuit_breaker.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -0.95007, 4.4, 1.35003]
+  },
+  "bbox": {
+    "min": [-4.0, -0.4],
+    "max": [4.0, 1.5]
+  },
+  "pins": {
+    "1": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

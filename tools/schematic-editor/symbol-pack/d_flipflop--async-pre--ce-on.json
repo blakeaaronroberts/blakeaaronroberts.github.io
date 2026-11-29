@@ -1,0 +1,77 @@
+{
+  "pack": "symbols/0.5",
+  "type": "d_flipflop",
+  "variant": {
+    "async": "pre",
+    "ce": "on"
+  },
+  "description": "Positive-edge D flip-flop (clock wedge at the bottom)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "d_flipflop--async-pre--ce-on.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -3.2, 5.4, 6.4]
+  },
+  "bbox": {
+    "min": [-5.0, -6.0],
+    "max": [5.0, 6.0]
+  },
+  "pins": {
+    "D": {
+      "tip": [-5, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "CE": {
+      "tip": [-5, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "Q": {
+      "tip": [5, 1],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "Qn": {
+      "tip": [5, -1],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "PREn": {
+      "tip": [0, 6],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 4.8],
+        "length": 1.2
+      }
+    },
+    "CLK": {
+      "tip": [0, -6],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -4.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

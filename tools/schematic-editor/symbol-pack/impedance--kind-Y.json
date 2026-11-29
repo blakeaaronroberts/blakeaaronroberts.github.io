@@ -1,0 +1,57 @@
+{
+  "pack": "symbols/0.5",
+  "type": "impedance",
+  "variant": {
+    "kind": "Y"
+  },
+  "description": "Generic impedance box (option kind = Z or Y), horizontal like the resistor",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "impedance--kind-Y.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -0.69999, 4.4, 1.39999]
+  },
+  "bbox": {
+    "min": [-4.0, -1.0],
+    "max": [4.0, 1.0]
+  },
+  "pins": {
+    "1": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": {
+    "anchor": [-0.0, 1.0],
+    "direction": "up"
+  },
+  "parameters": [
+    {
+      "name": "kind",
+      "default": "Z",
+      "values": ["Z", "Y"],
+      "files": {
+        "Z": "impedance",
+        "Y": "impedance--kind-Y"
+      }
+    }
+  ],
+  "superseded_by": null
+}

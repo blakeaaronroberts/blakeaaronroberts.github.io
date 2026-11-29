@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "alu",
   "variant": {},
   "description": "Arithmetic logic unit (funnel shape): operands A and B, function select F below, result Y, Flags above",

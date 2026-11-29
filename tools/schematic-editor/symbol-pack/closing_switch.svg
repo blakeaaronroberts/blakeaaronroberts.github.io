@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2.2cm" height="0.72311cm" viewBox="-2.2 -1.14627 4.4 1.44622" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07167028 0 0 0.07167028 -1.71504855 -1.24999831)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -11.340365 0.000995909 C -11.340365 0.782687 -11.971273 1.417563 -12.756932 1.417563 C -13.538623 1.417563 -14.173499 0.782687 -14.173499 0.000995909 C -14.173499 -0.784663 -13.538623 -1.415571 -12.756932 -1.415571 C -11.971273 -1.415571 -11.340365 -0.784663 -11.340365 0.000995909 Z M -11.340365 0.000995909 " transform="matrix(0.984444,0,0,-0.984444,23.929584,17.442387)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 14.173708 0.000995909 C 14.173708 0.782687 13.538832 1.417563 12.757141 1.417563 C 11.971482 1.417563 11.336607 0.782687 11.336607 0.000995909 C 11.336607 -0.784663 11.971482 -1.415571 12.757141 -1.415571 C 13.538832 -1.415571 14.173708 -0.784663 14.173708 0.000995909 Z M 14.173708 0.000995909 " transform="matrix(0.984444,0,0,-0.984444,23.929584,17.442387)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -11.594315 0.814431 L 6.400447 13.412748 " transform="matrix(0.984444,0,0,-0.984444,23.929584,17.442387)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 0.000104684 5.667263 C 2.892758 5.667263 5.06324 4.945092 6.368703 3.496781 " transform="matrix(0.984444,0,0,-0.984444,23.929584,17.442387)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 31.222656 17.101562 L 31.902344 13.554688 L 30.15625 14.191406 L 28.414062 14.832031 Z M 31.222656 17.101562 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 3.695152 -0.000704982 L 0.549211 1.886512 L 0.546691 -0.00147343 L 0.549262 -1.887097 Z M 3.695152 -0.000704982 " transform="matrix(0.338482,0.924393,0.924393,-0.338482,29.972567,13.68555)" />
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1 0 L -2 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1 0 L 2 0" />
+  </g>
+</svg>

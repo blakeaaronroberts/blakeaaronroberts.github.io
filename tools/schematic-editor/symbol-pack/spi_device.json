@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "spi_device",
+  "variant": {},
+  "description": "SPI device block: SCK, MOSI, MISO, CS",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "spi_device.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -3.39883, 4.40004, 6.09895]
+  },
+  "bbox": {
+    "min": [-5.0, -5.0],
+    "max": [3.0, 6.398]
+  },
+  "pins": {
+    "SCK": {
+      "tip": [-5, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "MOSI": {
+      "tip": [-5, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "MISO": {
+      "tip": [-5, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "CS": {
+      "tip": [-5, -3],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, -3.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

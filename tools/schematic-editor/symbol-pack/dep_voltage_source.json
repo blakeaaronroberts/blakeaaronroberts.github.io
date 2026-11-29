@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "dep_voltage_source",
   "variant": {},
   "description": "Dependent (controlled) voltage source, diamond, vertical with + on top; optional label to the right",

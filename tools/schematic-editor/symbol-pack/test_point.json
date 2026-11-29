@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "test_point",
   "variant": {},
   "description": "Test point: a small open circle on the end of a wire; optional label above",

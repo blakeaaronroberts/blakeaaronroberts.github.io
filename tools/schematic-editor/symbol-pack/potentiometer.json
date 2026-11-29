@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "potentiometer",
   "variant": {},
   "description": "Potentiometer: the approved resistor's zig-zag with a wiper arrow; ends 1 and 2, wiper W above",

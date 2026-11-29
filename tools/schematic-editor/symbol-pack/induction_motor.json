@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "induction_motor",
+  "variant": {},
+  "description": "Three-phase induction motor: circle with M and 3 tilde; phases A, B, C",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "induction_motor.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -1.69989, 4.40002, 3.39977]
+  },
+  "bbox": {
+    "min": [-5.0, -3.0],
+    "max": [3.0, 3.0]
+  },
+  "pins": {
+    "A": {
+      "tip": [-5, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "C": {
+      "tip": [-5, -2],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, -2.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

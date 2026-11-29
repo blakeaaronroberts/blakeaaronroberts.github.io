@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2.2cm" height="0.69999cm" viewBox="-2.2 -0.69999 4.4 1.39999" version="1.1">
+  <defs>
+    <g>
+      <g id="impedance--kind-Y-glyph-0-0">
+        <path d="M 6.796875 -6.25 L 4.71875 -6.25 L 4.65625 -5.96875 C 5.125 -5.96875 5.21875 -5.890625 5.21875 -5.75 C 5.21875 -5.625 5.125 -5.46875 5.03125 -5.34375 L 3.25 -3.125 L 3.203125 -3.125 L 2.9375 -3.921875 L 2.390625 -5.3125 C 2.328125 -5.453125 2.296875 -5.578125 2.296875 -5.703125 C 2.296875 -5.84375 2.46875 -5.96875 3 -5.96875 L 3.046875 -6.25 L 0.59375 -6.25 L 0.546875 -5.96875 C 1.015625 -5.96875 1.25 -5.859375 1.734375 -4.671875 L 2.546875 -2.625 L 2.265625 -1.25 C 2.09375 -0.40625 1.953125 -0.28125 1.109375 -0.28125 L 1.0625 0 L 3.859375 0 L 3.90625 -0.28125 C 3.109375 -0.28125 2.9375 -0.40625 3.125 -1.25 L 3.421875 -2.671875 L 5.296875 -5.03125 C 5.921875 -5.796875 6.171875 -5.921875 6.75 -5.96875 Z M 6.796875 -6.25 " />
+      </g>
+    </g>
+  </defs>
+  <g class="body">
+    <g transform="matrix(0.07388079 0 0 0.07388079 -1.75784455 -0.53923717)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.174442 -7.088221 L -14.174442 7.084717 L 14.171435 7.084717 L 14.171435 -7.088221 Z M -14.174442 -7.088221 " transform="matrix(0.955,0,0,-0.955,23.794405,7.297155)" />
+      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
+        <use xlink:href="#impedance--kind-Y-glyph-0-0" x="20.383145" y="10.42287" />
+      </g>
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1 0 L -2 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1 0 L 2 0" />
+  </g>
+</svg>

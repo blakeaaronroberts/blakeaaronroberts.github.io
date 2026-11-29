@@ -1,0 +1,50 @@
+{
+  "pack": "symbols/0.5",
+  "type": "multiplier_node",
+  "variant": {},
+  "description": "Product node: circle with a cross; inputs 1 (left) and 2 (bottom), output Y",
+  "status": "draft",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "multiplier_node.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.2002, 4.4, 3.4002]
+  },
+  "bbox": {
+    "min": [-4.0, -4.0],
+    "max": [4.0, 2.0]
+  },
+  "pins": {
+    "1": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [0, -4],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -2.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

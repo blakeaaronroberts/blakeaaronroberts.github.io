@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "schottky_diode",
   "variant": {},
   "description": "Schottky diode (S-shaped cathode bar): anode A, cathode K; optional label above",

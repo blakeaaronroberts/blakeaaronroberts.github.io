@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "transmission_line_rf",
+  "variant": {},
+  "description": "Coaxial transmission line: centre conductor from 1 to 2 inside the outer conductor",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "transmission_line_rf.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -0.94992, 6.4, 1.89984]
+  },
+  "bbox": {
+    "min": [-6.0, -1.5],
+    "max": [6.0, 1.5]
+  },
+  "pins": {
+    "1": {
+      "tip": [-6, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [6, 0],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "d_flipflop_sr",
   "variant": {},
   "description": "D flip-flop with asynchronous set (SET, top) and reset (RST, left); clock wedge at the bottom",

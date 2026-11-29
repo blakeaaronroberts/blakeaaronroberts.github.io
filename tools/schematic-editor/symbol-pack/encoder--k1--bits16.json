@@ -1,0 +1,64 @@
+{
+  "pack": "symbols/0.5",
+  "type": "encoder",
+  "variant": {
+    "k": 1,
+    "bits": 16
+  },
+  "description": "2^k-to-k encoder (option k = 1 to 3 output bits): inputs I0..., outputs Y",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "encoder--k1--bits16.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -3.92988, 7.4, 7.12998]
+  },
+  "bbox": {
+    "min": [-7.0, -6.0],
+    "max": [7.0, 7.46]
+  },
+  "pins": {
+    "I0": {
+      "tip": [-7, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "I1": {
+      "tip": [-7, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Y0": {
+      "tip": [7, 2],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 2.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "k",
+      "default": 2,
+      "values": [1, 2, 3],
+      "files": {
+        "1": "encoder--k1",
+        "2": "encoder",
+        "3": "encoder--k3"
+      }
+    }
+  ],
+  "superseded_by": null
+}

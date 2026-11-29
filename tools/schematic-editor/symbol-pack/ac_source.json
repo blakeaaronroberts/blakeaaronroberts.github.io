@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "ac_source",
   "variant": {},
   "description": "Sinusoidal voltage source (circle with a sine wave), vertical; optional label to the right",

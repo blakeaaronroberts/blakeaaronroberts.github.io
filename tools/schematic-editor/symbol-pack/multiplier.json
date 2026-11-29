@@ -1,0 +1,73 @@
+{
+  "pack": "symbols/0.5",
+  "type": "multiplier",
+  "variant": {},
+  "description": "N-bit multiplier block (options bits, signed): product P is 2N bits",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "multiplier.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.19114, -3.07241, 6.38395, 5.27244]
+  },
+  "bbox": {
+    "min": [-5.982, -4.0],
+    "max": [5.986, 5.745]
+  },
+  "pins": {
+    "A": {
+      "tip": [-5, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "P": {
+      "tip": [5, 2],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 2.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "multiplier--bits1",
+        "2": "multiplier--bits2",
+        "4": "multiplier",
+        "8": "multiplier--bits8",
+        "16": "multiplier--bits16",
+        "32": "multiplier--bits32"
+      }
+    },
+    {
+      "name": "signed",
+      "default": "off",
+      "values": ["off", "on"],
+      "files": {
+        "off": "multiplier",
+        "on": "multiplier--signed-on"
+      }
+    }
+  ],
+  "superseded_by": null
+}

@@ -639,11 +639,11 @@ export async function mount(root, options = {}) {
   // HF1.2: a type the pack has replaced (full_adder, decoder2to4, mux2) shows in the palette only while an open figure uses it
   let paletteUsed = [], paletteModules = "";
   function moduleKey() { return `${insideModule() ?? ""}|${Object.keys(doc.modules ?? {}).join()}`; }
-  const supersededInUse = () => { const cur = new Set(pack.types(true)); return [...new Set(doc.elements.map((e) => e.type))].filter((t) => !cur.has(t) && pack.allTypes().includes(t)).sort(); };
+  const supersededInUse = () => { const cur = new Set(pack.types()); return [...new Set(doc.elements.map((e) => e.type))].filter((t) => !cur.has(t) && pack.allTypes().includes(t)).sort(); };
   function renderPalette() {
     const tile = (t) => {
-      const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t);
-      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} title="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => `${q.values[0]}–${q.values.at(-1)}`).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
+      const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t, doc.elements);
+      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} title="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
     };
     const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" title="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
     paletteUsed = supersededInUse();
@@ -676,9 +676,11 @@ export async function mount(root, options = {}) {
   function closeFamily() { familyPop?.remove(); familyPop = null; }
   function openFamily(tile, type, viaKeyboard) {
     closeFamily();
-    const params = pack.parametersOf(type), pick = Object.fromEntries(params.map((q) => [q.name, q.default]));
+    const params = pack.parametersOf(type, doc.elements), pick = Object.fromEntries(params.map((q) => [q.name, q.default]));
+    const chosenNow = () => Object.fromEntries(Object.entries(pick).filter(([k, v]) => v !== params.find((q) => q.name === k).default));
     const place = () => {
-      const chosen = Object.fromEntries(Object.entries(pick).filter(([k, v]) => v !== params.find((q) => q.name === k).default));
+      const chosen = chosenNow();
+      if (!pack.offers(type, chosen, doc.elements)) return;   // never a draft combination the figure does not already draw
       closeFamily();
       startPlacing(type, viaKeyboard, Object.keys(chosen).length ? chosen : null);
     };
@@ -688,9 +690,10 @@ export async function mount(root, options = {}) {
     pop.addEventListener("click", (e) => {
       const b = e.target.closest("[data-v]");
       if (b) {
-        pick[b.dataset.p] = Number(b.dataset.v);
+        pick[b.dataset.p] = params.find((q) => q.name === b.dataset.p).values.find((v) => String(v) === b.dataset.v);   // a number or a word
         for (const x of pop.querySelectorAll(`[data-p="${b.dataset.p}"]`)) x.setAttribute("aria-pressed", String(x === b));
         if (params.length === 1) place();   // one choice: the click places
+        else pop.querySelector(".fe-pop-place").disabled = !pack.offers(type, chosenNow(), doc.elements);
       }
       if (e.target.closest(".fe-pop-place")) place();
     });
@@ -1920,7 +1923,7 @@ export async function mount(root, options = {}) {
   });
   root.querySelector(".fe-palette").addEventListener("click", (e) => {
     const b = e.target.closest("[data-type]");
-    if (b) { if (pack.parametersOf(b.dataset.type).length) openFamily(b, b.dataset.type, e.detail === 0); else startPlacing(b.dataset.type, e.detail === 0); return; }
+    if (b) { if (pack.parametersOf(b.dataset.type, doc.elements).length) openFamily(b, b.dataset.type, e.detail === 0); else startPlacing(b.dataset.type, e.detail === 0); return; }
     const mod = e.target.closest("[data-module]");
     if (mod) { placeModule(mod.dataset.module, e.detail === 0); return; }
     const pre = e.target.closest("[data-preset]");

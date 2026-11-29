@@ -1,0 +1,78 @@
+{
+  "pack": "symbols/0.5",
+  "type": "shifter",
+  "variant": {
+    "bits": 8
+  },
+  "description": "N-bit shifter block (options bits, kind = sll, srl, sra, rol, ror): A shifted by SHAMT gives Y",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "shifter--bits8.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.45559, 6.4, 6.15569]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 6.511]
+  },
+  "pins": {
+    "A": {
+      "tip": [-6, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "SHAMT": {
+      "tip": [-6, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [6, 1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "shifter--bits1",
+        "2": "shifter--bits2",
+        "4": "shifter",
+        "8": "shifter--bits8",
+        "16": "shifter--bits16",
+        "32": "shifter--bits32"
+      }
+    },
+    {
+      "name": "kind",
+      "default": "sll",
+      "values": ["sll", "srl", "sra", "rol", "ror"],
+      "files": {
+        "sll": "shifter",
+        "srl": "shifter--kind-srl",
+        "sra": "shifter--kind-sra",
+        "rol": "shifter--kind-rol",
+        "ror": "shifter--kind-ror"
+      }
+    }
+  ],
+  "superseded_by": null
+}

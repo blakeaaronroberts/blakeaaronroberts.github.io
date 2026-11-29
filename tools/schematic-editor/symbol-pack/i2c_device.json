@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "i2c_device",
+  "variant": {},
+  "description": "I2C device block: SCL, SDA",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "i2c_device.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -2.39959, 3.39989, 4.09963]
+  },
+  "bbox": {
+    "min": [-4.0, -3.0],
+    "max": [2.0, 4.399]
+  },
+  "pins": {
+    "SCL": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "SDA": {
+      "tip": [-4, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

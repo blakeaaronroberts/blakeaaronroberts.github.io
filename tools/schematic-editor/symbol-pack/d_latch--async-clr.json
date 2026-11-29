@@ -1,0 +1,68 @@
+{
+  "pack": "symbols/0.5",
+  "type": "d_latch",
+  "variant": {
+    "async": "clr"
+  },
+  "description": "D latch (level-sensitive; CLK label at the bottom)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "d_latch--async-clr.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -2.20006, 5.4, 5.40006]
+  },
+  "bbox": {
+    "min": [-5.0, -6.0],
+    "max": [5.0, 4.0]
+  },
+  "pins": {
+    "D": {
+      "tip": [-5, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "CLRn": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.8, 0.0],
+        "length": 1.2
+      }
+    },
+    "Q": {
+      "tip": [5, 2],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "Qn": {
+      "tip": [5, 0],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "CLK": {
+      "tip": [0, -6],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -4.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

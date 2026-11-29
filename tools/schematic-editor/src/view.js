@@ -20,10 +20,21 @@ export function createView(svg, basePack, { onCamera } = {}) {
   // Palette previews reuse these <symbol>s. Colours baked into the pack's SVGs go through the active pack's mapping,
   // so the palette matches the canvas (as shipped in light; dark roles in dark).
   const recolourAttrs = (n, pack) => ({ ...n, attrs: (n.attrs ?? []).map(([k, v]) => [k, v.replace(/#[0-9A-Fa-f]{6}|rgb\([^)]*\)/g, (c) => pack.recolour(hex(c)))]), children: (n.children ?? []).map((c) => recolourAttrs(c, pack)) });
-  const symbolsFor = (pack) => basePack.stems().map((type) => {
-    const inner = basePack.svgs.get(type).children.map((n) => writeXml(recolourAttrs(n, pack))).join("");
-    return `<symbol id="${symbolId(type)}" overflow="visible">${inner}</symbol>`;
-  }).join("");
+  const symbolFor = (pack, stem) => {
+    const inner = basePack.svgs.get(stem).children.map((n) => writeXml(recolourAttrs(n, pack))).join("");
+    return `<symbol id="${symbolId(stem)}" overflow="visible">${inner}</symbol>`;
+  };
+  // Approved files are defined at once; a draft one only when the figure draws it (defining all of pack 0.5 takes seconds).
+  const defined = new Set(basePack.index.elements.filter((e) => e.status === "approved").map((e) => e.json.replace(/.json$/, "")));
+  let symbolPack = basePack;
+  const symbolsFor = (pack) => [...defined].map((stem) => symbolFor(pack, stem)).join("");
+  function define(stems) {
+    for (const stem of stems) {
+      if (defined.has(stem) || !basePack.svgs.has(stem)) continue;
+      defined.add(stem);
+      svg.querySelector(".fe-symbols").insertAdjacentHTML("beforeend", symbolFor(symbolPack, stem));
+    }
+  }
   svg.innerHTML = `
       <defs class="fe-symbols">${symbolsFor(basePack)}</defs>
       <defs>
@@ -92,6 +103,8 @@ export function createView(svg, basePack, { onCamera } = {}) {
    */
   function render(state) {
     const { pack } = state;
+    // a draft element of the figure needs its type's symbol (the palette tile) and its own (the placing ghost)
+    define([...state.doc.elements, ...(state.ghost ? [state.ghost] : [])].filter((e) => e.type !== BLOCK).flatMap((e) => [e.type, pack.stemOf(e)]));
     const { roles, line, junction } = pack.theme;
     const lw = line.width_module;
     paper.setAttribute("fill", roles.background);
@@ -217,7 +230,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
   }
 
   /** Redraw the palette's symbols with a pack's colour mapping (the light or dark canvas). */
-  const setSymbols = (pack) => { svg.querySelector(".fe-symbols").innerHTML = symbolsFor(pack); };
+  const setSymbols = (pack) => { symbolPack = pack; svg.querySelector(".fe-symbols").innerHTML = symbolsFor(pack); };
 
   return { render, toGrid, zoomAt, panBy, fit, applyCamera, setGrid, setSymbols, setBackdrop, cam };
 }

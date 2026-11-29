@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2.2cm" height="1.11713cm" viewBox="-2.2 -1.85027 4.4 2.23427" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07290362 0 0 0.07290362 -1.6021704 -1.6892217)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -14.719656 -0.00142066 L -12.754135 2.609857 L -9.920878 -2.608662 L -7.087622 2.609857 L -4.250329 -2.608662 L -1.417073 2.609857 L 1.416184 -2.608662 L 4.253476 2.609857 L 7.086732 -2.608662 L 9.919989 2.609857 L 12.757281 -2.608662 L 14.722803 -0.00142066 " transform="matrix(0.967857,0,0,-0.967857,21.976993,23.1705)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -12.754135 20.549779 L -7.535615 12.958104 " transform="matrix(0.967857,0,0,-0.967857,21.976993,23.1705)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 16.558594 13.359375 L 16.339844 9.8125 L 14.835938 10.847656 L 13.328125 11.882812 Z M 16.558594 13.359375 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 3.695772 -0.00174396 L 0.547661 1.888216 L 0.548732 0.00173807 L 0.547516 -1.888066 Z M 3.695772 -0.00174396 " transform="matrix(0.548272,0.797514,0.797514,-0.548272,14.533697,10.410988)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -3.544033 23.387071 L 1.678522 15.791361 " transform="matrix(0.967857,0,0,-0.967857,21.976993,23.1705)" />
+      <path style="fill-rule:nonzero;fill:rgb(0%,0%,0%);fill-opacity:1;" d="M 25.476562 10.613281 L 25.257812 7.070312 L 23.75 8.105469 L 22.246094 9.140625 Z M 25.476562 10.613281 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 3.694539 0.000843857 L 0.549821 1.888548 L 0.548573 -0.00123488 L 0.549613 -1.887692 Z M 3.694539 0.000843857 " transform="matrix(0.548291,0.797514,0.797514,-0.548291,23.450207,7.667297)" />
+    </g>
+    <circle cx="-1.03859" cy="0.00003" r="0.03866" fill="#000000" />
+    <circle cx="1.03888" cy="0.00003" r="0.03866" fill="#000000" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -1.03859 0 L -2 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 1.03888 0 L 2 0" />
+  </g>
+</svg>

@@ -1,0 +1,82 @@
+{
+  "pack": "symbols/0.5",
+  "type": "adder_subtractor",
+  "variant": {
+    "bits": 16
+  },
+  "description": "N-bit adder-subtractor block (option bits): SUB = 1 computes A minus B; sum S, carry out Cout",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "adder_subtractor--bits16.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.52704, 6.4, 6.22713]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 6.654]
+  },
+  "pins": {
+    "A": {
+      "tip": [-6, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-6, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "SUB": {
+      "tip": [-6, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "S": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "Cout": {
+      "tip": [6, 1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "adder_subtractor--bits1",
+        "2": "adder_subtractor--bits2",
+        "4": "adder_subtractor",
+        "8": "adder_subtractor--bits8",
+        "16": "adder_subtractor--bits16",
+        "32": "adder_subtractor--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

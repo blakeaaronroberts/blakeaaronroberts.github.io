@@ -1,0 +1,61 @@
+{
+  "pack": "symbols/0.5",
+  "type": "bus_concat",
+  "variant": {},
+  "description": "Bus concatenation block (option n = 2 to 4 parts): Y is {A0, A1, ...}, A0 most significant",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "bus_concat.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.37241, 6.4, 6.07253]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 6.345]
+  },
+  "pins": {
+    "A0": {
+      "tip": [-6, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "A1": {
+      "tip": [-6, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [6, 1],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "n",
+      "default": 2,
+      "values": [2, 3, 4],
+      "files": {
+        "2": "bus_concat",
+        "3": "bus_concat--n3",
+        "4": "bus_concat--n4"
+      }
+    }
+  ],
+  "superseded_by": null
+}

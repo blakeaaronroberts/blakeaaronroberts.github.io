@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "uart_device",
+  "variant": {},
+  "description": "UART device block: TX, RX",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "uart_device.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -2.39189, 3.39989, 4.09196]
+  },
+  "bbox": {
+    "min": [-4.0, -3.0],
+    "max": [2.0, 4.384]
+  },
+  "pins": {
+    "TX": {
+      "tip": [-4, 1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "RX": {
+      "tip": [-4, -1],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, -1.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

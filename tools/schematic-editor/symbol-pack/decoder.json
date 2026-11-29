@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "decoder",
   "variant": {},
   "description": "k-to-2^k decoder (option k = 1 to 3 address bits): inputs A.., outputs Y0...; replaces decoder2to4",

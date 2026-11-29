@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "zero_detect",
+  "variant": {
+    "bits": 32
+  },
+  "description": "N-bit zero detector block (option bits): Z is 1 when A is zero",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "zero_detect--bits32.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.58272, -2.94613, 7.14814, 5.14621]
+  },
+  "bbox": {
+    "min": [-6.765, -4.0],
+    "max": [6.731, 5.492]
+  },
+  "pins": {
+    "A": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Z": {
+      "tip": [5, 0],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "zero_detect--bits1",
+        "2": "zero_detect--bits2",
+        "4": "zero_detect",
+        "8": "zero_detect--bits8",
+        "16": "zero_detect--bits16",
+        "32": "zero_detect--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

@@ -1,0 +1,82 @@
+{
+  "pack": "symbols/0.5",
+  "type": "subtractor",
+  "variant": {
+    "bits": 32
+  },
+  "description": "N-bit subtractor block (option bits): A minus B with borrow in Bin; difference Diff, borrow out Bout",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "subtractor--bits32.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.7, -3.94632, 7.4, 7.14637]
+  },
+  "bbox": {
+    "min": [-7.0, -6.0],
+    "max": [7.0, 7.493]
+  },
+  "pins": {
+    "A": {
+      "tip": [-7, 2],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "B": {
+      "tip": [-7, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Bin": {
+      "tip": [-7, -2],
+      "direction": "left",
+      "lead": {
+        "from": [-5.0, -2.0],
+        "length": 2.0
+      }
+    },
+    "Diff": {
+      "tip": [7, 2],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 2.0],
+        "length": 2.0
+      }
+    },
+    "Bout": {
+      "tip": [7, 0],
+      "direction": "right",
+      "lead": {
+        "from": [5.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "bits",
+      "default": 4,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "subtractor--bits1",
+        "2": "subtractor--bits2",
+        "4": "subtractor",
+        "8": "subtractor--bits8",
+        "16": "subtractor--bits16",
+        "32": "subtractor--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

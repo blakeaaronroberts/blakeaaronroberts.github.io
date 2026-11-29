@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "saturation",
+  "variant": {},
+  "description": "Saturation block: a line limited at both ends",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "saturation.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -2.94603, 5.4, 5.14632]
+  },
+  "bbox": {
+    "min": [-5.0, -4.001],
+    "max": [5.0, 5.492]
+  },
+  "pins": {
+    "X": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [5, 0],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

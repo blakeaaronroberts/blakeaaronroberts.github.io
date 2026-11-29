@@ -1,0 +1,191 @@
+{
+  "pack": "symbols/0.5",
+  "type": "microcontroller",
+  "variant": {
+    "gpio": 16
+  },
+  "description": "Microcontroller block (option gpio = number of general-purpose pins)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "microcontroller--gpio16.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-4.7, -10.2, 9.4, 20.4]
+  },
+  "bbox": {
+    "min": [-9.0, -20.0],
+    "max": [9.0, 20.0]
+  },
+  "pins": {
+    "RST": {
+      "tip": [-9, 15],
+      "direction": "left",
+      "lead": {
+        "from": [-7.0, 15.0],
+        "length": 2.0
+      }
+    },
+    "GPIO0": {
+      "tip": [9, 15],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 15.0],
+        "length": 2.0
+      }
+    },
+    "GPIO1": {
+      "tip": [9, 13],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 13.0],
+        "length": 2.0
+      }
+    },
+    "GPIO2": {
+      "tip": [9, 11],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 11.0],
+        "length": 2.0
+      }
+    },
+    "GPIO3": {
+      "tip": [9, 9],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 9.0],
+        "length": 2.0
+      }
+    },
+    "GPIO4": {
+      "tip": [9, 7],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 7.0],
+        "length": 2.0
+      }
+    },
+    "GPIO5": {
+      "tip": [9, 5],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 5.0],
+        "length": 2.0
+      }
+    },
+    "GPIO6": {
+      "tip": [9, 3],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "GPIO7": {
+      "tip": [9, 1],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "GPIO8": {
+      "tip": [9, -1],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -1.0],
+        "length": 2.0
+      }
+    },
+    "GPIO9": {
+      "tip": [9, -3],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -3.0],
+        "length": 2.0
+      }
+    },
+    "GPIO10": {
+      "tip": [9, -5],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -5.0],
+        "length": 2.0
+      }
+    },
+    "GPIO11": {
+      "tip": [9, -7],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -7.0],
+        "length": 2.0
+      }
+    },
+    "GPIO12": {
+      "tip": [9, -9],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -9.0],
+        "length": 2.0
+      }
+    },
+    "GPIO13": {
+      "tip": [9, -11],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -11.0],
+        "length": 2.0
+      }
+    },
+    "GPIO14": {
+      "tip": [9, -13],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -13.0],
+        "length": 2.0
+      }
+    },
+    "GPIO15": {
+      "tip": [9, -15],
+      "direction": "right",
+      "lead": {
+        "from": [7.0, -15.0],
+        "length": 2.0
+      }
+    },
+    "VCC": {
+      "tip": [0, 20],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 18.0],
+        "length": 2.0
+      }
+    },
+    "GND": {
+      "tip": [0, -20],
+      "direction": "down",
+      "lead": {
+        "from": [0.0, -18.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "gpio",
+      "default": 8,
+      "values": [4, 8, 16],
+      "files": {
+        "4": "microcontroller--gpio4",
+        "8": "microcontroller",
+        "16": "microcontroller--gpio16"
+      }
+    }
+  ],
+  "superseded_by": null
+}

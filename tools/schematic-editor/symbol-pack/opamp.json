@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "opamp",
   "variant": {},
   "description": "Operational amplifier: inverting input -, non-inverting input +, output OUT (supplies implied)",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "register",
   "variant": {},
   "description": "N-bit register: data D, clock CLK, output Q (option: bits)",

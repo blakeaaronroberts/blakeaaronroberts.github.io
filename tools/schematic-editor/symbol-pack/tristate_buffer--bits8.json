@@ -1,0 +1,75 @@
+{
+  "pack": "symbols/0.5",
+  "type": "tristate_buffer",
+  "variant": {
+    "bits": 8
+  },
+  "description": "Tri-state buffer (options active = high, low enable; bits): input A, enable EN, output Y",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "tristate_buffer--bits8.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.2, -1.7, 4.4, 3.70965]
+  },
+  "bbox": {
+    "min": [-4.0, -3.619],
+    "max": [4.0, 3.0]
+  },
+  "pins": {
+    "A": {
+      "tip": [-4, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-2.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "EN": {
+      "tip": [0, 3],
+      "direction": "up",
+      "lead": {
+        "from": [0.0, 1.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [4, 0],
+      "direction": "right",
+      "lead": {
+        "from": [2.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "active",
+      "default": "high",
+      "values": ["high", "low"],
+      "files": {
+        "high": "tristate_buffer",
+        "low": "tristate_buffer--active-low"
+      }
+    },
+    {
+      "name": "bits",
+      "default": 1,
+      "values": [1, 2, 4, 8, 16, 32],
+      "files": {
+        "1": "tristate_buffer",
+        "2": "tristate_buffer--bits2",
+        "4": "tristate_buffer--bits4",
+        "8": "tristate_buffer--bits8",
+        "16": "tristate_buffer--bits16",
+        "32": "tristate_buffer--bits32"
+      }
+    }
+  ],
+  "superseded_by": null
+}

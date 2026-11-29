@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "bus_transceiver",
   "variant": {},
   "description": "Bidirectional bus transceiver: sides A and B, direction DIR (top), output enable OE (bottom)",

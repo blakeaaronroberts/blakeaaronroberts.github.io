@@ -1,0 +1,54 @@
+{
+  "pack": "symbols/0.5",
+  "type": "transfer_block",
+  "variant": {},
+  "description": "Block with a printed transfer function (option tf = H, integrator, delay, derivative)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "transfer_block.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-2.7, -2.19997, 5.4, 4.40021]
+  },
+  "bbox": {
+    "min": [-5.0, -4.0],
+    "max": [5.0, 4.0]
+  },
+  "pins": {
+    "X": {
+      "tip": [-5, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-3.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "Y": {
+      "tip": [5, 0],
+      "direction": "right",
+      "lead": {
+        "from": [3.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [
+    {
+      "name": "tf",
+      "default": "H",
+      "values": ["H", "integrator", "delay", "derivative"],
+      "files": {
+        "H": "transfer_block",
+        "integrator": "transfer_block--tf-integrator",
+        "delay": "transfer_block--tf-delay",
+        "derivative": "transfer_block--tf-derivative"
+      }
+    }
+  ],
+  "superseded_by": null
+}

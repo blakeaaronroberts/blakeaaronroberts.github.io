@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="5.7cm" height="3.19992cm" viewBox="-5.7 -3.19987 11.4 6.39985" version="1.1">
+  <g class="body">
+    <g transform="matrix(0.07076529 0 0 0.07076529 -5.20650455 -3.10607138)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -52.332063 42.51748 L -23.723629 42.51748 C 7.509791 43.395088 36.717661 27.06924 52.326536 0.00445492 C 36.717661 -27.06033 7.505873 -43.390096 -23.723629 -42.516406 L -61.315785 -42.520324 C -48.927416 -15.815985 -48.927416 15.817059 -61.315785 42.51748 Z M -52.332063 42.51748 " transform="matrix(0.997029,0,0,-0.997029,71.39924,43.89116)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -64.034801 -42.520324 C -51.65035 -15.815985 -51.65035 15.817059 -64.034801 42.51748 " transform="matrix(0.997029,0,0,-0.997029,71.39924,43.89116)" />
+      <path style="fill-rule:nonzero;fill:rgb(100%,100%,100%);fill-opacity:1;" d="M 136.632812 43.890625 C 136.632812 40.285156 133.710938 37.363281 130.105469 37.363281 C 126.496094 37.363281 123.574219 40.285156 123.574219 43.890625 C 123.574219 47.496094 126.496094 50.421875 130.105469 50.421875 C 133.710938 50.421875 136.632812 47.496094 136.632812 43.890625 Z M 136.632812 43.890625 " />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:miter;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M 65.42796 0.00053703 C 65.42796 3.61675 62.497378 6.547331 58.881166 6.547331 C 55.261035 6.547331 52.330454 3.61675 52.330454 0.00053703 C 52.330454 -3.615676 55.261035 -6.550175 58.881166 -6.550175 C 62.497378 -6.550175 65.42796 -3.615676 65.42796 0.00053703 Z M 65.42796 0.00053703 " transform="matrix(0.997029,0,0,-0.997029,71.39924,43.89116)" />
+    </g>
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="A" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -4.5 -2.5 L -5.5 -2.5" />
+    <path class="lead" data-pin="B" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -4.21729 -1.5 L -5.5 -1.5" />
+    <path class="lead" data-pin="C" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -4.05909 -0.5 L -5.5 -0.5" />
+    <path class="lead" data-pin="D" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -4.05909 0.5 L -5.5 0.5" />
+    <path class="lead" data-pin="E" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -4.21729 1.5 L -5.5 1.5" />
+    <path class="lead" data-pin="F" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -4.5 2.5 L -5.5 2.5" />
+    <path class="lead" data-pin="Y" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 4.46239 0 L 5.5 0" />
+  </g>
+</svg>

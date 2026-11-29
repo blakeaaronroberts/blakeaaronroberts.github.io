@@ -1,0 +1,58 @@
+{
+  "pack": "symbols/0.5",
+  "type": "two_port",
+  "variant": {},
+  "description": "Two-port network block: port 1 on the left (P1+, P1-), port 2 on the right (P2+, P2-)",
+  "status": "draft",
+  "mirrorable": false,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "two_port.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -3.49894, 6.4, 6.19887]
+  },
+  "bbox": {
+    "min": [-6.0, -5.0],
+    "max": [6.0, 6.598]
+  },
+  "pins": {
+    "P1+": {
+      "tip": [-6, 3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "P1-": {
+      "tip": [-6, -3],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, -3.0],
+        "length": 2.0
+      }
+    },
+    "P2+": {
+      "tip": [6, 3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 3.0],
+        "length": 2.0
+      }
+    },
+    "P2-": {
+      "tip": [6, -3],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, -3.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}

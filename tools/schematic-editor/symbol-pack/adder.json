@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.4",
+  "pack": "symbols/0.5",
   "type": "adder",
   "variant": {},
   "description": "N-bit adder block (option bits): A, B, carry in Cin; sum S, carry out Cout; replaces full_adder for wider words",

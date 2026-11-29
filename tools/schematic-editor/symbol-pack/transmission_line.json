@@ -1,0 +1,42 @@
+{
+  "pack": "symbols/0.5",
+  "type": "transmission_line",
+  "variant": {},
+  "description": "Lumped pi section: series inductor between 1 and 2 with a capacitor to the return at each end",
+  "status": "draft",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "transmission_line.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [0, 0],
+    "y_axis": "down",
+    "viewBox": [-3.2, -0.40002, 6.4, 2.40009]
+  },
+  "bbox": {
+    "min": [-6.0, -3.6],
+    "max": [6.0, 0.4]
+  },
+  "pins": {
+    "1": {
+      "tip": [-6, 0],
+      "direction": "left",
+      "lead": {
+        "from": [-4.0, 0.0],
+        "length": 2.0
+      }
+    },
+    "2": {
+      "tip": [6, 0],
+      "direction": "right",
+      "lead": {
+        "from": [4.0, 0.0],
+        "length": 2.0
+      }
+    }
+  },
+  "label": null,
+  "parameters": [],
+  "superseded_by": null
+}
