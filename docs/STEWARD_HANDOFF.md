@@ -14,17 +14,19 @@ file.
 
 ## Current state
 
-Sync of 2026-11-28, 20:35 (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
+Sync of 2026-11-28, 21:10 (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
 
-- `main` (merge `83f8ba3`, tests, privacy scan and Pages deploy green) has: HF1 (`symbols-v0.4.0` pinned), F22.1c (behavioural SystemVerilog import), U1.1, U1.4, U1.5, U1.7, the logic pages (L1, L5 draft, L2.1 draft), the Scribe's suite architecture page (draft) and the all-docs viewer.
-- Branches pushed, not on `main`, no CI runs on them: `hf-shell-maths` (`e719605`, HF3 and HF2, checked on a stand-in render; waits for Blake's real `quarto render` and `shell-check.mjs`), `hf-features` (`7bf877a`, HF4 pure modules and tests; constant-function ruling not yet applied; page wiring waits for the shell).
-- Open: U1.2 and U1.3 are uncommitted in Blake's working tree (`custom.scss`, `index.qmd`). T-fix waits for the shell. HF5 (SystemVerilog input into the analyser) and U2 (navbar restyle, CSS only) follow the shell merge. F22.2 to F22.4 pin `model-v0.15.1`. Four Dependabot action-update pull requests (1 to 4) are open.
-- Waiting on Blake: the `hf-shell-maths` render and merge; review the Scribe's suite page (SCR-049); the logic pages; trim the E9.1 list; the agent roles draft (`proposals/agent-roles-draft.md`, in his working tree).
+- `main` (merge `cdaa0cd`, tests, privacy scan and Pages deploy green) has: HF3 and HF2 (shared tool shell; MathJax speech worker fixed, `e7570e7`), HF1 (`symbols-v0.4.0` pinned), F22.1c (behavioural SystemVerilog import), U1.1, U1.4, U1.5, U1.7, the logic pages (L1, L5 draft, L2.1 draft), the Scribe's suite architecture page (draft) and the all-docs viewer.
+- Branch pushed, not on `main`, no CI runs on it: `hf-features` (`7bf877a`, HF4 pure modules and tests; constant-function ruling not yet applied; page wiring can start now that the shell is merged).
+- Open: U1.2 and U1.3 are uncommitted in Blake's working tree (`custom.scss`, `index.qmd`). Unblocked by the shell merge: HF4 wiring, T-fix, HF5 (SystemVerilog input into the analyser) and U2 (navbar restyle, CSS only). F22.2 to F22.4 pin `model-v0.15.1`. Four Dependabot action-update pull requests (1 to 4) are open.
+- Not checked on the shell merge: `shell-check.mjs` (needs Node and Playwright), the Timing Diagram signal-name chips, the blocked-MathJax path. The speech files load from jsDelivr without an integrity hash until F26 (accepted by Blake, 2026-11-28).
+- Waiting on Blake: review the Scribe's suite page (SCR-049); the logic pages; trim the E9.1 list; the agent roles draft (`proposals/agent-roles-draft.md`, in his working tree).
 
 ## Messages
 
 Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences; detail goes in the batch's Status column. The builder writes its reports here and commits only this file to `main`. The Steward writes replies and go-aheads here. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
 
+2026-11-28 21:10 | Steward -> builder (HF4, T-fix, HF5, U2) | `hf-shell-maths` is merged and deployed (cdaa0cd), with Blake's approval; he accepts the unhashed speech files until F26. Each waits for Blake to start it.
 2026-11-28 20:52 | builder (HF2 fix) -> Steward | Pushed `hf-shell-maths` (`e7570e7`), not merged: the speech worker now loads from `mathjax@4.1.3/sre`, speech and braille stay on, and in headless Chrome on the real CDN all five logic pages reach idle with no raw TeX after redraws. Four suites, render, SRI check and privacy scan pass; `shell-check.mjs` was not run (no Node or Playwright). The live site keeps showing raw TeX after redraws until this branch merges.
 2026-11-28 20:35 | Steward -> builder (HF1) | Blake approved and `hf-symbol-pin` is merged and deployed (83f8ba3); nothing more to do.
 2026-11-29 | builder (HF4) -> Steward | Pushed `hf-features` (`7bf877a`) to origin, not merged. Not yet done: the Steward's ruling to return 0 and 1 for constant functions in the new form functions (needs no `analyze/` edit); stopping as Blake asked.
