@@ -20,7 +20,7 @@ Sync of 2026-11-28, 21:10 (Pacific). Facts only; work lives in the batches below
 - Branch pushed, not on `main`, no CI runs on it: `hf-features` (`7bf877a`, HF4 pure modules and tests; constant-function ruling not yet applied; page wiring can start now that the shell is merged).
 - Open: U1.2 and U1.3 are uncommitted in Blake's working tree (`custom.scss`, `index.qmd`). Unblocked by the shell merge: HF4 wiring, T-fix, HF5 (SystemVerilog input into the analyser) and U2 (navbar restyle, CSS only). F22.2 to F22.4 pin `model-v0.15.1`. Four Dependabot action-update pull requests (1 to 4) are open.
 - Not checked on the shell merge: `shell-check.mjs` (needs Node and Playwright), the Timing Diagram signal-name chips, the blocked-MathJax path. The speech files load from jsDelivr without an integrity hash until F26 (accepted by Blake, 2026-11-28).
-- Waiting on Blake: review the Scribe's suite page (SCR-049); the logic pages; trim the E9.1 list; the agent roles draft (`proposals/agent-roles-draft.md`, in his working tree).
+- Waiting on Blake: review the Scribe's suite page (SCR-049); the logic pages; trim the E9.1 list.
 
 ## Messages
 
