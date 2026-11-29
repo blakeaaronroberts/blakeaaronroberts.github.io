@@ -15,7 +15,7 @@ import { drawTiming } from "../../timing/src/index.js";
 import { arrowHeadSizeOf, arrowLabelSizeOf, edgeLineWidthOf, edgeStylesFor, lineWidthOf, signalNameSizeOf, textSizeOf } from "../../timing/src/index.js";
 
 export { FORMATS };
-export const KINDS = { schematic: "Schematic", timing: "Timing diagram", text: "Text (PowerPoint)" };
+export const KINDS = { schematic: "Schematic", timing: "Timing diagram", truth: "Truth table", kmap: "K-map", text: "Text (PowerPoint)" };
 const KEY = "slide";
 
 /** Size of a slide format in modules (not whole numbers: PowerPoint's 13.333 in is 67.73 modules). */
@@ -82,6 +82,50 @@ export const LAYOUTS = {
   },
 };
 
+// ---- W3 (Blake, 2026-11-29): every combination of circuit, timing diagram, truth table and K-map -------------------
+// A "mix" layout is named by its panes and its arrangement: side by side, stacked, a 2 by 2 grid (all four), or one
+// pane large (left at 60 %, the rest stacked on the right; a large timing diagram goes on top, the rest side by side
+// below). Single panes: the truth table or the K-maps alone (schematic and timing alone are the layouts above).
+export const MIX_KINDS = ["schematic", "timing", "truth", "kmap"];
+export const MIX_NAMES = { schematic: "Circuit", timing: "Timing diagram", truth: "Truth table", kmap: "K-maps" };
+const cols = (a, kinds, x = a.x, y = a.y, w = a.w, h = a.h) => {
+  const n = kinds.length, each = Math.floor((w - (n - 1)) / n);
+  return kinds.map((k, i) => [k, x + i * (each + 1), y, i === n - 1 ? w - (n - 1) * (each + 1) : each, h]);
+};
+const rows = (a, kinds, x = a.x, y = a.y, w = a.w, h = a.h) => {
+  const n = kinds.length, each = Math.floor((h - (n - 1)) / n);
+  return kinds.map((k, i) => [k, x, y + i * (each + 1), w, i === n - 1 ? h - (n - 1) * (each + 1) : each]);
+};
+function mixRects(a, kinds, arrangement) {
+  if (kinds.length === 1 || arrangement === "side") return cols(a, kinds);
+  if (arrangement === "stacked") return rows(a, kinds);
+  if (arrangement === "grid") { const t = Math.floor((a.h - 1) / 2); return [...cols(a, kinds.slice(0, 2), a.x, a.y, a.w, t), ...cols(a, kinds.slice(2), a.x, a.y + t + 1, a.w, a.h - t - 1)]; }
+  const big = arrangement.slice("large-".length), rest = kinds.filter((k) => k !== big);
+  if (big === "timing") { const t = Math.round(a.h * 0.6); return [[big, a.x, a.y, a.w, t - 1], ...cols(a, rest, a.x, a.y + t, a.w, a.h - t)]; }
+  const l = Math.round(a.w * 0.6);
+  return [[big, a.x, a.y, l - 1, a.h], ...rows(a, rest, a.x + l, a.y, a.w - l, a.h)];
+}
+const listed = (kinds) => kinds.map((k) => MIX_NAMES[k]).join(kinds.length === 2 ? " and " : ", ").replace(/, ([^,]*)$/, " and $1");
+/** The arrangements a set of panes can take: [id, name]. */
+export function mixArrangements(kinds) {
+  if (kinds.length < 2) return [["side", "One pane"]];
+  return [["side", "Side by side"], ["stacked", "Stacked"], ...(kinds.length === 4 ? [["grid", "2 by 2"]] : []), ...kinds.map((k) => [`large-${k}`, `One large pane: ${MIX_NAMES[k]}`])];
+}
+/** The layout id for a set of panes in an arrangement (panes in the order circuit, timing, truth table, K-map). */
+export const mixId = (kinds, arrangement) => `mix-${MIX_KINDS.filter((k) => kinds.includes(k)).join("+")}-${kinds.length < 2 ? "side" : arrangement}`;
+/** The panes and arrangement of a mix layout id, or null. */
+export function mixOf(id) {
+  const m = /^mix-([a-z+]+)-([a-z-]+)$/.exec(String(id));
+  return m ? { kinds: m[1].split("+"), arrangement: m[2] } : null;
+}
+for (let mask = 1; mask < 16; mask++) {
+  const kinds = MIX_KINDS.filter((_, i) => mask & (1 << i));
+  for (const [arr, arrName] of mixArrangements(kinds)) {
+    LAYOUTS[mixId(kinds, arr)] = { name: kinds.length < 2 ? `${listed(kinds)} only` : `${listed(kinds)}: ${arrName.replace(/^One large pane: (.*)$/, (_, n) => `large ${n.toLowerCase()}`).toLowerCase()}`, mix: true, defaults: {}, uses: [],
+      make: (a) => mixRects(a, kinds, arr).map(([k, x, y, w, h], i) => R(`r${i + 1}`, k, x, y, w, h, { label: k === "kmap" ? "K-maps" : KINDS[k] })) };
+  }
+}
+
 /** What each divider is called, its allowed range (percent) and what it measures. */
 export const SPLITS = {
   h: { name: "Top part height", min: 25, max: 80, hint: "% of the content height" },
@@ -117,6 +161,8 @@ export function cleanSlide(raw) {
   if (!raw || typeof raw !== "object") return d;
   const s = { format: raw.format in FORMATS ? raw.format : d.format, headerCm: num(raw.headerCm, 0, 8, d.headerCm), footerCm: num(raw.footerCm, 0, 5, d.footerCm), layout: raw.layout in LAYOUTS ? raw.layout : "custom", splits: {} };
   for (const k of Object.keys(SPLITS)) if (Number.isFinite(+raw.splits?.[k])) s.splits[k] = num(raw.splits[k], SPLITS[k].min, SPLITS[k].max, 0);
+  // W3: which outputs the truth table shows and which get a K-map (port ids; absent means every output)
+  for (const k of ["tableOutputs", "kmapOutputs"]) if (Array.isArray(raw[k])) s[k] = raw[k].filter((x) => typeof x === "string" && /^[A-Za-z0-9_.\[\]$-]{1,60}$/.test(x)).slice(0, 32);
   const { w, h } = slideSize(s.format);
   const ids = new Set();
   s.regions = (Array.isArray(raw.regions) ? raw.regions : d.regions).filter((r) => r && r.kind in KINDS).slice(0, 12).map((r, i) => {
@@ -184,6 +230,23 @@ function timingIn(r, t, index) {
   return `  <g transform="translate(${fmt(tx)} ${fmt(ty)}) scale(${fmt(fit / PX_PER_MODULE)})">${inner}</g>`;
 }
 
+/** A figure drawn in px (the truth table, a K-map: shared/src/logic/figures.js) fitted into a rectangle in modules, never more than 3 times its size. */
+function figureIn(svgText, x, y, w, h) {
+  if (!svgText) return "";
+  const fw = +/width="([\d.]+)"/.exec(svgText)[1], fh = +/height="([\d.]+)"/.exec(svgText)[1];
+  const k = Math.min((w * PX_PER_MODULE) / fw, (h * PX_PER_MODULE) / fh, 3) / PX_PER_MODULE;
+  const inner = svgText.slice(svgText.indexOf(">") + 1, svgText.lastIndexOf("</svg>"));
+  return `  <g transform="translate(${fmt(x + (w - fw * k) / 2)} ${fmt(y + (h - fh * k) / 2)}) scale(${fmt(k)})">${inner}</g>`;
+}
+/** The K-maps a region shows, side by side (or stacked in a tall region), one per output the slide lists. */
+function kmapsIn(r, maps) {
+  if (!maps?.length) return "";
+  const n = maps.length, tall = r.h > r.w;
+  const each = ((tall ? r.h : r.w) - (n - 1) * 0.5) / n;
+  return maps.map((m, i) => (tall ? figureIn(m.svg, r.x, r.y + i * (each + 0.5), r.w, each) : figureIn(m.svg, r.x + i * (each + 0.5), r.y, each, r.h))).join("
+");
+}
+
 /**
  * The slide as an SVG file. Options: everything exportSvg takes (typeset, labelPt, levelTags), plus
  * `timing` ({source, ink, accent, marker, levelColour}: the diagram for timing regions), `frame` (a frame index: its
@@ -214,6 +277,7 @@ export function slideSvg(doc, pack, s, opts = {}) {
       const at = Number.isInteger(f) && frames[f] ? applyFrame(doc, frames[f]) : doc;
       out.push(schematicIn(at, pack, r, opts));
     } else if (r.kind === "timing") out.push(timingIn(r, opts.timing ? { ...opts.timing, ink: opts.timing.ink ?? ink, accent: opts.timing.accent ?? accent } : null, index));
+    else if ((r.kind === "truth" && opts.logic?.truth) || (r.kind === "kmap" && opts.logic?.kmaps?.length)) out.push(r.kind === "truth" ? figureIn(opts.logic.truth, r.x, r.y, r.w, r.h) : kmapsIn(r, opts.logic.kmaps));
     else if (opts.preview) out.push(`  <rect x="${fmt(r.x)}" y="${fmt(r.y)}" width="${fmt(r.w)}" height="${fmt(r.h)}" fill="${muted}" fill-opacity="0.08" stroke="${muted}" stroke-width="0.06" stroke-dasharray="0.3 0.2"/>`);
   }
   out.push("</svg>", "");
@@ -223,7 +287,7 @@ export function slideSvg(doc, pack, s, opts = {}) {
 /** A small picture of a layout for its button: the slide, its header and footer bands, and each region shaded by kind. */
 export function layoutThumb(id, s, roles) {
   const { w, h } = slideSize(s.format), regions = withLayout(s, id).regions, a = contentArea(s);
-  const fill = { schematic: roles.ink, timing: roles.accent, text: roles.muted ?? roles.ink };
+  const fill = { schematic: roles.ink, timing: roles.accent, truth: roles.flow ?? roles.ink, kmap: roles.high ?? roles.accent, text: roles.muted ?? roles.ink };
   return `<svg viewBox="0 0 ${fmt(w)} ${fmt(h)}" aria-hidden="true" focusable="false">` +
     `<rect width="${fmt(w)}" height="${fmt(h)}" fill="none" stroke="currentColor" stroke-width="0.8"/>` +
     `<rect width="${fmt(w)}" height="${a.y}" fill="currentColor" fill-opacity="0.12"/>` +
