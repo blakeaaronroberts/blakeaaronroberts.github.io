@@ -29,6 +29,7 @@ import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenari
 import { migrateR1 } from "./migrate.js";
 import { openableUrl } from "../../shared/src/openurl.js";
 import { createSvPanel } from "./svpanel.js";
+import { namingLabel } from "../../shared/src/svlabels.js";
 import { moduleFile, problemText, testbenchFile } from "./svexport.js";
 import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
@@ -1184,7 +1185,7 @@ export async function mount(root, options = {}) {
     const rows = [], nets = D.deriveNets(doc, pack), seen = new Set();
     for (const port of doc.ports) {
       const wires = D.levelWireIds(doc, D.wiresForRefs(doc, pack, [port.id]), pack);
-      rows.push({ name: port.label || port.id, wires, ports: [port.id] });
+      rows.push({ name: namingLabel(port) || port.id, show: port.label || port.id, wires, ports: [port.id] });
     }
     const named = [], unnamed = [];
     for (const wire of doc.wires) {
@@ -1205,7 +1206,7 @@ export async function mount(root, options = {}) {
     list.innerHTML = rows.length ? rows.map((row, i) => {
       const values = [...new Set([...row.wires.map((id) => doc.wires.find((w) => w.id === id)?.level), ...row.ports.map((id) => doc.groups?.port_levels?.[id])].filter(Boolean))];
       const value = values.length === 1 ? values[0] : "";
-      return `<label class="fe-node-level"><span data-node-name="${esc(row.name)}">${esc(row.name)}</span><select class="form-select form-select-sm" data-node-level="${i}" aria-label="Level for ${esc(row.name)}">${[["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]].map(([v, label]) => `<option value="${v}"${v === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`;
+      return `<label class="fe-node-level"><span data-node-name="${esc(row.show ?? row.name)}">${esc(row.show ?? row.name)}</span><select class="form-select form-select-sm" data-node-level="${i}" aria-label="Level for ${esc(row.name)}">${[["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]].map(([v, label]) => `<option value="${v}"${v === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`;
     }).join("") : `<p class="fe-hint">Add a port or wire to set its level.</p>`;
     const names = [...list.querySelectorAll("[data-node-name]")].map((el) => {
       try { return [el, texOf(el.dataset.nodeName)]; } catch { return [el, null]; }

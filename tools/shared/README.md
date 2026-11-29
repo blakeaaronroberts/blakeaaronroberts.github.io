@@ -9,6 +9,11 @@ Draft stub. Modules in `src/` that more than one tool page can use.
 | `src/svinput.js` | No DOM: import through the Worker (`src/svjob.js`), the combinational check, problems with file and line |
 | `src/svinput-panel.js` | The panel a page mounts: `mountSvInput(element, { onCircuit })` |
 | `svinput.css` | The panel's look (roles only); a page that mounts the panel loads it |
+| `src/svlabels.js` | Port labels of an imported circuit (`c_out` is drawn `$C_{out}$`); ids and nets keep the SystemVerilog names |
+| `src/svlayout.js` | Default spacing of an imported gate-level combinational drawing; sequential bodies and bodies with module blocks stay as the importer drew them |
+
+`runImport` (`src/svjob.js`) applies the last two to every circuit it returns. Saved files are not changed.
+Tests: `../schematic-editor/test/svlabels.test.js` and `svlayout.test.js`.
 
 `onCircuit` receives a combinational module only: `circuit` (flat `circuit/0.3`), `imported` (as the importer
 returned it), `verdict`, `functions`, `names`, `top`. `onRefused` is called when a module is refused or has problems,
