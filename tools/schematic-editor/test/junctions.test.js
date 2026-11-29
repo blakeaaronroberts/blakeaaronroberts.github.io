@@ -66,7 +66,7 @@ Deno.test("four wires at a junction get a dot", () => {
   doc = addWire(doc, pack, P([0, 8]), { kind: "wire", id: h, at: [0, 0] }).doc;
   doc = addWire(doc, pack, { kind: "junction", id: "j1" }, P([0, -8])).doc;
   assertEquals(junctionCounts(doc).get("j1"), 4);
-  assertEquals(dots(doc, pack), [{ id: "j1", at: [0, 0], wires: 4 }]);
+  assertEquals(dots(doc, pack), [{ id: "j1", at: [0, 0], wires: 4, on: "w1" }]);
 });
 
 Deno.test("the solder-dot selector separates a four-way crossing in nets, levels and timing", () => {

@@ -350,7 +350,7 @@ export function exportSvg(doc, pack, opts = {}) {
   }
   const circles = [...d.joints, ...d.dots];
   if (circles.length) {
-    out.push(`  <g fill="${ink}" stroke="none">`);
+    out.push(`  <g fill="${ink}" stroke="none">`);   // joints and dots (circles only): sized in line widths, so a slide that keeps line weights rescales them too (slide.js)
     for (const c of circles) out.push(`    <circle cx="${fmt(c.at[0])}" cy="${fmt(c.at[1])}" r="${fmt(c.r)}"${sameColour(c.colour, ink) ? "" : ` fill="${c.colour}"`}/>`);
     out.push("  </g>");
   }

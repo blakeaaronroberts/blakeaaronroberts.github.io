@@ -159,3 +159,21 @@ Deno.test("every layout has default dividers; they are editable, kept in range, 
   assertEquals(splitsOf(withLayout(moved, "textover", { reset: true })).h, 62);
   assertEquals(splitsOf(withLayout(moved, "textover")).h, 50);   // changing the header keeps the dividers
 });
+
+Deno.test("a schematic fitted into a slide region keeps its joints and dots in proportion to its lines (Blake, 2026-11-29)", async () => {
+  const doc = parse(await Deno.readTextFile(new URL("../../schematic-editor/examples/full-adder.json", import.meta.url))).doc;
+  for (const [format, layout] of [["16:9", "schematicOnly"], ["4:3", "grid"]]) {   // one region larger than the figure, four smaller
+    const s = withLayout({ ...defaultSlide(), format }, layout);
+    const svg = slideSvg(doc, pack, s, { typeset, only: "r1" });
+    const lw = pack.theme.line.width_module, frac = pack.theme.line.straight_joint_frac, dot = pack.theme.junction.radius_module;
+    {
+      const m = /scale\(([\d.]+)\)">/.exec(svg), k = +m[1], body = svg.slice(m.index);
+      const sw = +/<g fill="none" stroke="[^"]*" stroke-width="([\d.]+)"/.exec(body)[1];
+      assertClose(sw * k, lw, 1e-3, `${layout}: the wires keep their drawn width`);
+      const circles = /<g fill="[^"]*" stroke="none">((?:\s*<circle [^>]*\/>)+)/.exec(body)?.[1] ?? "";
+      const radii = [...circles.matchAll(/ r="([\d.]+)"/g)].map((m) => +m[1] * k);
+      assert(radii.length > 0, `${layout}: joints drawn`);
+      for (const r of radii) assert([lw / 2, (lw / 2) * frac, dot].some((x) => Math.abs(r - x) < 2e-3), `${layout}: a joint or dot of ${r} modules on a ${lw} line`);
+    }
+  }
+});
