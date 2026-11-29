@@ -301,6 +301,12 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-empty kbd { margin-left: .5rem; }
 .fe-empty kbd:first-child { margin-left: 0; }
 [data-canvas="dark"] .fe-empty h2 { color: var(--fig-dark-ink); }
+
+/* ---- the module level over the canvas (F22.2): Back and where the canvas is in the hierarchy ---- */
+.fe-hier { position: absolute; top: .5rem; left: .5rem; z-index: 3; display: flex; align-items: center; gap: .5rem; max-width: calc(100% - 1rem); padding: 2px 10px 2px 2px; background: var(--role-surface); border: 1px solid var(--role-rule); color: var(--role-ink); }
+.fe-hier[hidden] { display: none; }
+.fe-hier-path { font-family: var(--bs-font-monospace); font-size: .72rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* module names keep their case */
+.fe-module-of code { color: var(--role-ink); }
 @media (prefers-reduced-motion: reduce) { .fe-start-option { transition: none; } }
 @media (max-width: 40rem) { .fe-start-options { grid-template-columns: 1fr; } }
 
