@@ -155,8 +155,8 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-slidebar-end { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .fe-slidebar { justify-content: flex-start; }
 .fe-stage.is-slide .fe-slideview { top: var(--slidebar-h, 6.5rem); height: calc(100% - var(--slidebar-h, 6.5rem)); }
-.fe-splits { border: 1px solid var(--role-rule); padding: .4rem .5rem; margin: .4rem 0; display: grid; gap: .3rem; }
-.fe-splits legend { float: none; width: auto; padding: 0 .3rem; margin: 0; font-size: .7rem; }
+.fe-splits, .fe-slide-mix, .fe-slide-outputs { border: 1px solid var(--role-rule); padding: .4rem .5rem; margin: .4rem 0; display: grid; gap: .3rem; }
+.fe-splits legend, .fe-slide-mix legend, .fe-slide-outputs legend { float: none; width: auto; padding: 0 .3rem; margin: 0; font-size: .7rem; }
 
 /* ---- level colours (F17) ---- */
 .fe-levelcolours { border: 1px solid var(--role-rule); padding: .4rem .5rem; margin: .5rem 0; display: grid; gap: .3rem; }

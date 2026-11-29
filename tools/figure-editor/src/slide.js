@@ -243,8 +243,7 @@ function kmapsIn(r, maps) {
   if (!maps?.length) return "";
   const n = maps.length, tall = r.h > r.w;
   const each = ((tall ? r.h : r.w) - (n - 1) * 0.5) / n;
-  return maps.map((m, i) => (tall ? figureIn(m.svg, r.x, r.y + i * (each + 0.5), r.w, each) : figureIn(m.svg, r.x + i * (each + 0.5), r.y, each, r.h))).join("
-");
+  return maps.map((m, i) => (tall ? figureIn(m.svg, r.x, r.y + i * (each + 0.5), r.w, each) : figureIn(m.svg, r.x + i * (each + 0.5), r.y, each, r.h))).join("\n");
 }
 
 /**

@@ -69,7 +69,7 @@ export function kmapSvg({ map, varTex, nameTex, highlight = null, glyph = null, 
 }
 
 const svgDoc = (W, H, bg, body, label) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}" width="${R(W)}" height="${R(H)}" viewBox="0 0 ${R(W)} ${R(H)}"><rect width="100%" height="100%" fill="${bg}"/>${body.join("")}</svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}" width="${R(W)}" height="${R(H)}" viewBox="0 0 ${R(W)} ${R(H)}"><rect width="${R(W)}" height="${R(H)}" fill="${bg}"/>${body.join("")}</svg>`;
 
 /** Every piece of TeX a truth table and its K-maps draw, so the caller can typeset them first. */
 export function texNeededFor({ names = [], values = ["0", "1", "X", "Z"], codes = [] }) {
