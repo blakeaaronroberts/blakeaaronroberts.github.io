@@ -55,5 +55,6 @@ export function signalTex(name) {
   if (whole) return whole[1].trim();
   const label = svPortLabel(s);
   if (label) return label.slice(1, -1);
-  return `\text{${s.replace(/[\{}$&#^_%~]/g, (c) => (c === "\\" ? "\textbackslash{}" : c === "~" ? "\textasciitilde{}" : c === "^" ? "\textasciicircum{}" : `\${c}`))}}`;
+  const special = { "\\": "\\textbackslash{}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}" };
+  return `\\text{${s.replace(/[\\{}$&#^_%~]/g, (c) => special[c] ?? `\\${c}`)}}`;
 }
