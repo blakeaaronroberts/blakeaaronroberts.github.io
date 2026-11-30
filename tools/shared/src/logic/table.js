@@ -7,7 +7,7 @@
 import { parse, variablesOf, truthTable, fromTable, checkFunction, sigma, pi } from "./model/logic/index.mjs";
 import { compareNames, isVariableName } from "./model/logic/expr.mjs";
 import { MAX_INPUTS } from "./model/analyze/index.mjs";
-import { texName } from "./forms.js";
+import { shownName, texOfName } from "./forms.js";
 
 /** Most inputs a table holds: the pinned model's limit. circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;
@@ -98,8 +98,8 @@ export function groupOf(state) {
   const n = state.variables.length, rows = [];
   for (let r = 0; r < rowsOf(n); r++) rows.push({ index: r, inputs: state.variables.map((_, i) => (r >> (n - 1 - i)) & 1), outputs: state.outputs.map((o) => o.table[r]) });
   return {
-    inputs: state.variables.map((v) => ({ id: v, shown: v })),
-    outputs: state.outputs.map((o) => ({ id: o.name, shown: o.name })),
+    inputs: state.variables.map((v) => ({ id: v, shown: shownName(state.names, v), tex: texOfName(state.names, v) })),
+    outputs: state.outputs.map((o) => ({ id: o.name, shown: shownName(state.names, o.name), tex: texOfName(state.names, o.name) })),
     rows, dontCares: state.outputs.reduce((s, o) => s + [...o.table].filter((c) => c === "-").length, 0),
   };
 }
@@ -143,7 +143,7 @@ export const shownCell = (c) => (c === "-" ? "X" : c);
 /** The LaTeX tabular, one column per input and output; a don't care is X. */
 export function latexTable(state) {
   const g = groupOf(state);
-  const head = [...g.inputs, ...g.outputs].map((c) => `$${texName(c.shown)}$`).join(" & ");
+  const head = [...g.inputs, ...g.outputs].map((c) => `$${c.tex}$`).join(" & ");
   const rows = g.rows.map((r) => [...r.inputs, ...r.outputs.map(shownCell)].join(" & ") + " \\\\");
   return [`\\begin{tabular}{${"c".repeat(g.inputs.length)}|${"c".repeat(g.outputs.length)}}`, "\\hline", `${head} \\\\`, "\\hline", ...rows, "\\hline", "\\end{tabular}"].join("\n") + "\n";
 }

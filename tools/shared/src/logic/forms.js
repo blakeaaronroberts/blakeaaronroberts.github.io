@@ -13,6 +13,33 @@ export const texName = (name) => {
   return bit === undefined ? upright : `${upright}_{${bit}}`;
 };
 
+// Display names (the Workbench gives them: the circuit's labels) are { id: { text, tex } }. Ids stay in function files;
+// everything a person reads or copies uses these.
+export const shownName = (names, id) => names?.[id]?.text || id;
+export const texOfName = (names, id) => names?.[id]?.tex || texName(id);
+
+/** An expression with its variables renamed. */
+export const renameVars = (e, f) => (e.t === "var" ? { ...e, name: f(e.name) } : e.t === "const" ? e : e.t === "not" ? { ...e, a: renameVars(e.a, f) } : { ...e, args: e.args.map((a) => renameVars(a, f)) });
+
+/** An expression as text in display names; names longer than a letter and digits are separated with a visible AND. */
+export function plainExpr(e, names) {
+  const used = (x) => (x.t === "var" ? [shownName(names, x.name)] : x.t === "const" ? [] : x.t === "not" ? used(x.a) : x.args.flatMap(used));
+  if (used(e).every((n) => /^[A-Za-z][0-9]*$/.test(n))) return toString(renameVars(e, (id) => shownName(names, id)));
+  return toString(renameVars(e, (id) => `\u0001${shownName(names, id)}\u0002`))
+    .replace(/([\u0002')])(?=[\u0001(])/g, "$1·").replace(/[\u0001\u0002]/g, "");
+}
+
+/** An expression's LaTeX in display names. */
+export const latexExpr = (e, names) => toLatex(renameVars(e, (id) => names?.[id]?.tex || id));
+
+/** formsOf's result with every form written in display names. */
+export function relabelForms(forms, names) {
+  if (!names || forms.error) return forms;
+  const one = (x) => ({ ...x, text: plainExpr(x.expr, names), latex: latexExpr(x.expr, names), expr: renameVars(x.expr, (id) => names[id]?.tex || id) });
+  const both = (o, f) => ({ sop: f(o.sop), pos: f(o.pos) });
+  return { ...forms, canonical: both(forms.canonical, one), minimal: both(forms.minimal, (list) => list.map(one)) };
+}
+
 /** Gate inputs: each term of two or more literals is one gate (its literals), and two or more terms need a gate joining them. */
 const gateInputs = (cubes) => cubes.reduce((k, c) => k + (literalCount(c) >= 2 ? literalCount(c) : 0), 0) + (cubes.length >= 2 ? cubes.length : 0);
 

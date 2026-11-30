@@ -1668,7 +1668,7 @@ export async function mount(root, options = {}) {
     if (!b) return;
     exportDialog.close();
     const d = designDoc();
-    const r = parts.func.exportFiles(b.dataset.exportFunction, D.serialize(d, pack), writtenFunction());
+    const r = parts.func.exportFiles(b.dataset.exportFunction, D.serialize(d, pack), writtenFunction(), portNames());
     if (r.error) { status(r.error, true); return; }
     const names = r.files.map((f) => { const name = `${d.id}-${f.file}`; download(f.text, name, "text/plain"); return name; });
     status(`Exported ${names.join(", ")}.`);
@@ -2016,8 +2016,9 @@ export async function mount(root, options = {}) {
   /** The circuit the Timing Diagram and the sweep read: the whole design, even while a module's block is open. */
   function designDoc() { return levels.length ? topDoc() : doc; }
   // ---- W3 (Blake, 2026-11-29): the label always supersedes the node name in what the user sees (names.js) -------------
-  function signalLabelText(name) { return N.labelText(designDoc(), name); }
-  function shownTex(name) { return N.shownTex(designDoc(), name); }
+  function signalLabelText(name) { return N.labelText(designDoc(), name, pack); }
+  function shownTex(name) { return N.shownTex(designDoc(), name, pack); }
+  const portNames = () => N.displayNames(designDoc(), pack);
   function namesKey() { return N.namesKey(designDoc()); }
   /** Save an edited label for a signal (empty: back to its port's label), as one undo step. */
   function setSignalLabel(name, text) {
@@ -2147,8 +2148,20 @@ export async function mount(root, options = {}) {
     // W3: the fields and their suggestions show each net's label as plain text (C_out); what is typed, label or name,
     // is read back as the net's name (the table and its CSV keep the real names)
     const parseNames = (input) => input.value.split(/[,\s;]+/).filter(Boolean)
-      .map((token) => (tableMode.value === "circuit" ? N.nameFromPlain(doc, namedNetNames(doc), token) : token));
-    const plainNames = (names) => names.map((n) => N.plainName(doc, n)).join(", ");
+      .map((token) => realName(token));
+    /** What the person sees is the label; the circuit is asked by name. */
+    const realName = (token) => (tableMode.value === "circuit" ? N.nameFromPlain(doc, N.signalNames(doc, pack), token, pack) : token);
+    const headingFor = (name) => (tableMode.value === "circuit" ? N.headingOf(doc, pack, name) : name);
+    const plainNames = (names) => names.map(headingFor).join(", ");
+    /** The CSV with its heading row in the circuit's names. */
+    const realCsv = (text) => {
+      const lines = String(text).trim().split(/\r?\n/);
+      if (tableMode.value !== "circuit" || !lines[0]) return text;
+      try { lines[0] = parseTable(lines[0])[0].map((n) => csvCell(realName(n))).join(lines[0].includes("\t") ? "\t" : ","); } catch { return text; }
+      return lines.join("\n");
+    };
+    /** The LaTeX table, its headings drawn as the labels are. */
+    const tableLatex = (text) => latexTable(text, tableMode.value === "circuit" ? parseTable(text)[0].map((n) => shownTex(realName(n))) : null);
     const storageKey = () => `${TRUTH_TABLE}:${encodeURIComponent(doc.id)}`;
     let lastDefaultHeader = "";
     let lastDefaultInputs = "";
@@ -2161,16 +2174,16 @@ export async function mount(root, options = {}) {
       const s = inputs.length && outputs.length ? sweep(doc, pack, { inputs, outputs }) : {};
       if (!s.rows) return;
       const columns = [...inputs, ...outputs];
-      tableInput.value = [columns.map(csvCell).join(","), ...s.rows.map((r) => columns.map((c) => r.inputs[c] ?? r.outputs[c]).map(csvCell).join(","))].join("\n");
+      tableInput.value = [columns.map((c) => csvCell(headingFor(c))).join(","), ...s.rows.map((r) => columns.map((c) => r.inputs[c] ?? r.outputs[c]).map(csvCell).join(","))].join("\n");
       refreshLatex(); renderTableGrid();
     };
     const refreshPorts = () => {
       const inputs = doc.ports.filter((port) => port.dir === "in").map((port) => port.id);
-      const outputs = namedNetNames(doc).filter((name) => !inputs.includes(name));
-      portList.innerHTML = namedNetNames(doc).map((name) => {
+      const outputs = N.signalNames(doc, pack).filter((name) => !inputs.includes(name));
+      portList.innerHTML = N.signalNames(doc, pack).map((name) => {
         const port = doc.ports.find((item) => item.id === name);
         const kind = port?.dir === "in" ? "Input" : port?.dir === "out" ? "Output" : "Net";
-        return `<option value="${esc(N.plainName(doc, name))}">${kind}</option>`;
+        return `<option value="${esc(N.plainName(doc, name, pack))}">${kind}</option>`;
       }).join("");
       if (tableMode.value === "arbitrary") return;
       for (const [field, direction] of [[inputNames, "in"], [outputNames, "out"]]) {
@@ -2204,7 +2217,7 @@ export async function mount(root, options = {}) {
       tableGrid.innerHTML = `<table><thead><tr>${rows[0].map((name) => `<th scope="col" data-table-name="${esc(name)}">${esc(name)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((row, i) => `<tr>${row.map((value, j) => `<td><input class="form-control form-control-sm" data-table-row="${i + 1}" data-table-col="${j}" aria-label="Case ${i + 1}, ${esc(rows[0][j])}" value="${esc(value)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const headings = [...tableGrid.querySelectorAll("[data-table-name]")];
       const pairs = headings.map((heading) => {
-        try { return [heading, shownTex(heading.dataset.tableName)]; } catch { return [heading, null]; }
+        try { return [heading, shownTex(realName(heading.dataset.tableName))]; } catch { return [heading, null]; }
       });
       typesetAll(pairs.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
         for (const [heading, tex] of pairs) {
@@ -2214,7 +2227,7 @@ export async function mount(root, options = {}) {
         }
       }).catch((error) => { latexStatus.textContent = `Could not typeset table names: ${error.message}`; latexStatus.setAttribute("data-error", ""); });
     };
-    const defaultHeader = () => [...new Set([...parseNames(inputNames), ...parseNames(outputNames)])].map(csvCell).join(",");
+    const defaultHeader = () => [...new Set([...parseNames(inputNames), ...parseNames(outputNames)])].map((n) => csvCell(headingFor(n))).join(",");
     const refreshTableHeader = (force = false) => {
       const current = tableInput.value.trim();
       const lines = current.split(/\r?\n/);
@@ -2232,8 +2245,8 @@ export async function mount(root, options = {}) {
       const unresolved = result.checks.reduce((count, item) => count + item.outputs.filter((output) => output.unresolved).length, 0);
       results.removeAttribute("data-error");
       results.innerHTML = `<p>${passed} of ${result.checks.length} cases match the circuit.${unresolved ? ` ${unresolved} output(s) unresolved (X).` : ""}</p><ol>${result.checks.map((item) => {
-        const detail = item.outputs.map((output) => output.unresolved ? `${output.name}: UNRESOLVED (expected ${output.expected}, got X)` : output.pass ? `${output.name}: PASS` : `${output.name}: expected ${output.expected}, got ${output.actual}`).join("; ");
-        return `<li data-pass="${item.pass}">Case ${item.case} (${Object.entries(item.inputs).map(([name, value]) => `${esc(name)}=${value}`).join(", ")}): ${esc(detail)}</li>`;
+        const detail = item.outputs.map((o) => ({ ...o, name: headingFor(o.name) })).map((output) => output.unresolved ? `${output.name}: UNRESOLVED (expected ${output.expected}, got X)` : output.pass ? `${output.name}: PASS` : `${output.name}: expected ${output.expected}, got ${output.actual}`).join("; ");
+        return `<li data-pass="${item.pass}">Case ${item.case} (${Object.entries(item.inputs).map(([name, value]) => `${esc(headingFor(name))}=${value}`).join(", ")}): ${esc(detail)}</li>`;
       }).join("")}</ol>`;
     };
     const displayError = (error) => {
@@ -2242,7 +2255,7 @@ export async function mount(root, options = {}) {
     };
     const buildLatex = () => {
       if (!tableInput.value.trim()) throw new Error("Enter a header row and truth-table cases.");
-      return latexTable(tableInput.value);
+      return tableLatex(tableInput.value);
     };
     const refreshLatex = () => {
       if (!tableInput.value.trim()) {
@@ -2296,7 +2309,7 @@ export async function mount(root, options = {}) {
       const csv = tableInput.value;
       if (!csv.trim()) return null;
       let latex = null, error = null;
-      try { latex = latexTable(csv); } catch (e) { error = e.message; }
+      try { latex = tableLatex(csv); } catch (e) { error = e.message; }
       return { schema: "figure-editor-truth-table/1", mode: tableMode.value, inputs: inputNames.value, outputs: outputNames.value, csv, latex, ...(error ? { error } : {}) };
     };
     truthTableSnapshot = snapshot;
@@ -2343,7 +2356,7 @@ export async function mount(root, options = {}) {
           if (new Set([...inputs, ...outputs]).size !== inputs.length + outputs.length) throw new Error("Every input and output needs a unique name.");
           if (tableMode.value === "circuit") { validateInputs(inputs); validateOutputs(outputs); }
           const columns = [...inputs, ...outputs];
-          tableInput.value = [columns.map(csvCell).join(","), ...Array.from({ length: 2 ** inputs.length }, (_, i) =>
+          tableInput.value = [columns.map((c) => csvCell(headingFor(c))).join(","), ...Array.from({ length: 2 ** inputs.length }, (_, i) =>
             columns.map((_, j) => action === "generate" && j < inputs.length ? String((i >> (inputs.length - 1 - j)) & 1) : "").join(","))].join("\n");
           autoTable = false;
           refreshLatex(); renderTableGrid();
@@ -2360,7 +2373,7 @@ export async function mount(root, options = {}) {
           };
           const waves = new Map([...signals].map(([name, wave]) => [name, expand(wave)]));
           const columns = [...inputs, ...outputs];
-          tableInput.value = [columns.map(csvCell).join(","),
+          tableInput.value = [columns.map((c) => csvCell(headingFor(c))).join(","),
             ...Array.from({ length: generated.frames.length }, (_, step) => columns.map((name) => {
               const value = waves.get(name)[step];
               return inputs.includes(name) ? value : value.toUpperCase();
@@ -2373,7 +2386,7 @@ export async function mount(root, options = {}) {
           autoTable = true;
           applyResult(generated, `Generated ${generated.frames.length} input cases.`, true);
         } else if (action === "check") {
-          const checked = parseTruthTable(tableInput.value, doc, pack);
+          const checked = parseTruthTable(realCsv(tableInput.value), doc, pack);
           showResults(checked);
           const passed = checked.checks.filter((item) => item.pass).length;
           const unresolved = checked.checks.reduce((count, item) => count + item.outputs.filter((output) => output.unresolved).length, 0);
@@ -2414,9 +2427,11 @@ export async function mount(root, options = {}) {
     fitOnFigure = opt.view !== "figure";   // the canvas has no size while its section is closed
   }
   /** Replace the circuit with the one built from the function. */
-  function buildFromFunction(text, list) {
+  function buildFromFunction(text, list, names) {
     exitToTop();
     const next = D.parse(text).doc;
+    // The new ports keep the labels the signals were shown with.
+    next.ports = next.ports.map((p) => (names?.[p.id]?.label ? { ...p, label: names[p.id].label } : p));
     next.id = doc.id;
     if (doc.title !== undefined) next.title = doc.title;
     if (doc.style) next.style = doc.style;
@@ -2452,7 +2467,7 @@ export async function mount(root, options = {}) {
       const chip = $(".fe-sb-match"), written = PARTS.func ? writtenFunction() : null;
       if (chip) {
         chip.hidden = !written;
-        if (written) { const m = parts.func.matchOf(D.serialize(designDoc(), pack), written); chip.textContent = m.text; chip.dataset.state = m.state; }
+        if (written) { const m = parts.func.matchOf(D.serialize(designDoc(), pack), written, portNames()); chip.textContent = m.text; chip.dataset.state = m.state; }
       }
       if (opt.view === "function") funcSection?.refresh();
     }, 150);
@@ -2461,7 +2476,7 @@ export async function mount(root, options = {}) {
     funcMounting ??= (async () => {
       await typesetAll(["x"], typeset);   // the editor's MathJax loads first; the logic modules then use it
       funcSection = await parts.func.mount($(".fe-function"), {
-        circuit: () => D.serialize(designDoc(), pack), written: writtenFunction,
+        circuit: () => D.serialize(designDoc(), pack), written: writtenFunction, names: portNames,
         write: setWrittenFunction, build: buildFromFunction, status,
       });
     })();

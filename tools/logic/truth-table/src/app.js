@@ -50,12 +50,14 @@ function formCard(f) {
 
 /** The table. `onCell(output, row)` makes the output cells clickable (hand entry); without it they are plain text. */
 function tableView(state, onCell) {
+  // A host's label is maths and is typeset; a name of the tool's own stays as text.
+  const heading = (c, className = "") => el("th", { textContent: state.names?.[c.id] ? `\\(${c.tex}\\)` : c.shown, title: state.names?.[c.id] ? c.shown : "", scope: "col", className });
   const g = groupOf(state);
   const wrap = el("div", { className: "an-table-wrap" });
   const t = el("table", { className: "an-table" });
   t.append(el("thead", {},
     el("tr", {}, el("th", { rowSpan: 2, textContent: "#", scope: "col", title: "Row number" }), el("th", { colSpan: g.inputs.length, textContent: "Inputs", scope: "colgroup" }), el("th", { colSpan: g.outputs.length, textContent: "Outputs", scope: "colgroup", className: "an-out" })),
-    el("tr", {}, ...g.inputs.map((c) => el("th", { textContent: c.shown, scope: "col" })), ...g.outputs.map((c) => el("th", { textContent: c.shown, scope: "col", className: "an-out" })))));
+    el("tr", {}, ...g.inputs.map((c) => heading(c)), ...g.outputs.map((c) => heading(c, "an-out")))));
   const body = el("tbody");
   for (const row of g.rows) {
     const tr = el("tr", {}, el("td", { className: "an-row", textContent: String(row.index) }));
@@ -81,7 +83,11 @@ function tableView(state, onCell) {
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
 export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null } = {}) {
   const can = shows(features, "truth-table"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
-  let mode = "expr", state = null, schema = null, notice = "";
+  let mode = "expr", state = null, schema = null, notice = "", names = null;
+  /** The state as shown and copied: with the host's display names, if it gave any. */
+  const view = () => (names && state ? { ...state, names } : state);
+  /** What was typed in a names field, as ids. */
+  const idsIn = (text) => text.split(/[\s,;]+/).filter(Boolean).map((t) => Object.keys(names ?? {}).find((id) => names[id].text === t) ?? t).join(" ");
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => { notice = "Could not load the function schema, so function files are not checked."; });
 
   // --- inputs ---
@@ -127,12 +133,12 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     exprPane.hidden = mode !== "expr"; rowsPane.hidden = mode !== "rows";
     results.replaceChildren();
     if (!state) { results.append(el("p", { className: "an-note", textContent: mode === "expr" ? "Type one or more expressions, or choose a sample." : "Name the inputs and press cells." })); return; }
-    const g = groupOf(state);
+    const g = groupOf(view());
     results.append(el("p", { className: "an-info", textContent: `${plural(g.inputs.length, "input")}, ${plural(g.outputs.length, "output")}, ${g.rows.length} rows${g.dontCares ? `, ${plural(g.dontCares, "don't-care cell")} (shown as X)` : ""}` }));
-    results.append(tableView(state, mode === "rows" && can("rows") ? (k, r, b) => { state = setCell(state, k, r, nextCell(state.outputs[k].table[r])); draw(); document.querySelector(`.tt-cell[data-output="${k}"][data-row="${r}"]`)?.focus(); } : null));
+    results.append(tableView(view(), mode === "rows" && can("rows") ? (k, r, b) => { state = setCell(state, k, r, nextCell(state.outputs[k].table[r])); draw(); document.querySelector(`.tt-cell[data-output="${k}"][data-row="${r}"]`)?.focus(); } : null));
     if (mode === "expr" && can("rows")) results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
     if (can("export")) results.append(exportView());
-    const forms = can("forms") ? formsForState(state, schema) : { outputs: [] };
+    const forms = can("forms") ? formsForState(view(), schema) : { outputs: [] };
     if (forms.error) results.append(el("p", { className: "an-error", role: "alert", textContent: forms.error }));
     else for (const o of forms.outputs) results.append(formCard(o.forms));
   }
@@ -142,9 +148,9 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const g = groupOf(state);
     const bar = el("div", { className: "an-bar" });
     bar.append(
-      button("Copy Markdown", (b) => copyText(markdownTable(state), b)),
-      button("Copy LaTeX table", (b) => copyText(latexTable(state), b), "A tabular with one column per input and output"),
-      button("Copy CSV", (b) => copyText(csvTable(state), b)),
+      button("Copy Markdown", (b) => copyText(markdownTable(view()), b)),
+      button("Copy LaTeX table", (b) => copyText(latexTable(view()), b), "A tabular with one column per input and output"),
+      button("Copy CSV", (b) => copyText(csvTable(view()), b)),
       button("Download function files", () => {
         try { toFunctions(state, schema).forEach((fn) => download(`${fileName(fn.output ?? fn.id)}.function.json`, functionFile(fn))); }
         catch (e) { say(`Could not make the function files: ${e.message}`, true); }
@@ -153,7 +159,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const formsBar = el("div", { className: "an-bar" });
     for (const [id, label, title] of FORM_EXPORTS) {
       formsBar.append(button(label, (b) => {
-        const files = buildExport(id, state, { schema });
+        const files = buildExport(id, view(), { schema });
         if (files.error) { say(files.error, true); return; }
         copyText(files[0].text, b);
       }, title));
@@ -165,8 +171,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   }
 
   function syncRowsFields() {
-    rowsInputs.value = state.variables.join(" ");
-    outputsField.value = state.outputs.map((o) => o.name).join(" ");
+    rowsInputs.value = groupOf(view()).inputs.map((c) => c.shown).join(" ");
+    outputsField.value = groupOf(view()).outputs.map((c) => c.shown).join(" ");
   }
 
   // --- events ---
@@ -189,10 +195,10 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   inputsField.addEventListener("input", soon);
 
   const applyRowsFields = () => {
-    const v = parseVariableList(rowsInputs.value);
+    const v = parseVariableList(idsIn(rowsInputs.value));
     if (v.error) { say(v.error, true); return; }
     state = setVariables(state, v.variables);
-    const names = outputsField.value.split(/[\s,;]+/).filter(Boolean);
+    const names = idsIn(outputsField.value).split(" ").filter(Boolean);
     if (names.length !== state.outputs.length) {
       // More or fewer names than columns: add or drop columns to match.
       let s = state;
@@ -240,6 +246,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   else runExpr();
   return {
     state: () => state,
+    /** Display names for the inputs and outputs ({ id: { text, tex } }), from a host; null for the tool's own. */
+    setNames: (n) => { names = n; if (state) syncRowsFields(); draw(); },
     setExpressions: (t) => { editor.value = t; runExpr(); },
     /** Show a table state (as a function file opens: in hand entry), with no message. */
     setState: (s) => { clearTimeout(timer); state = s; mode = can("rows") ? "rows" : "expr"; syncRowsFields(); say(""); draw(); },

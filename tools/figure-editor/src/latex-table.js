@@ -48,10 +48,11 @@ export function parseTable(text) {
   return rows;
 }
 
-export function latexTable(text) {
+/** `headings` (TeX, one per column) replaces the header cells with maths. */
+export function latexTable(text, headings = null) {
   const rows = parseTable(text);
   const escape = (cell) => [...cell].map((ch) => LATEX_ESCAPE[ch] ?? ch).join("");
   const columns = `|${"c|".repeat(rows[0].length)}`;
-  const body = rows.map((row, i) => `${row.map((cell) => i === 0 ? `\\textbf{${escape(cell)}}` : escape(cell)).join(" & ")} \\\\`).join("\n\\hline\n");
+  const body = rows.map((row, i) => `${row.map((cell, j) => i === 0 ? (headings ? `$${headings[j]}$` : `\\textbf{${escape(cell)}}`) : escape(cell)).join(" & ")} \\\\`).join("\n\\hline\n");
   return `\\begin{tabular}{${columns}}\n\\hline\n${body}\n\\hline\n\\end{tabular}`;
 }

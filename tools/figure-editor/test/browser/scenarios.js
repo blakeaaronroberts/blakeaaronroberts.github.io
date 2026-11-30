@@ -2835,3 +2835,100 @@ scenarios.svyosys = async (ctx) => {
   } finally { await proxy.shutdown(); }
   return res;
 };
+
+/** The Workbench's SystemVerilog section loads behavioural code: always_comb becomes gates the Function section reads; always_ff keeps its flip-flop. */
+scenarios.svsection = async function (ctx) {
+  const res = [], sec = '[data-sec="sv"]';
+  const comb = `module maj3(input logic a, b, c, output logic y);\n  always_comb y = (a & b) | (a & c) | (b & c);\nendmodule\n`;
+  const ff = `module reg1(input logic clk, en, d, output logic q);\n  always_ff @(posedge clk) if (en) q <= d;\nendmodule\n`;
+  for (const scheme of ["light", "dark"]) {
+    const page = await ctx.launch({ scheme, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.waitFor(`!!document.querySelector('${sec} .svin textarea')`);
+      for (const [id, source] of [["maj3", comb], ["reg1", ff]]) {
+        await page.eval(`(() => { const t = document.querySelector('${sec} .svin textarea'); t.value = ${JSON.stringify(source)}; t.dispatchEvent(new Event("input", { bubbles: true })); [...document.querySelectorAll('${sec} button')].find((b) => b.textContent === "Load module").click(); })()`);
+        await page.waitFor(`document.querySelector('${sec} .svin-status').textContent.startsWith("Loaded module ${id}")`, 180000);
+        const types = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
+        res.push([id === "reg1" ? /d_flipflop/.test(types) : /gate/.test(types), `${scheme}: ${id} is placed (${types})`]);
+        await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+        const want = id === "reg1" ? /^Not combinational/ : /^Function follows the circuit$/;
+        await page.waitFor(`!!document.querySelector('[data-sec="function"] .fe-fn-state')?.textContent`);
+        await page.sleep(800);
+        const said = await page.eval(`document.querySelector('[data-sec="function"] .fe-fn-state').textContent`);
+        res.push([want.test(said), `${scheme}: ${id}: the Function section says "${said}"`]);
+        await page.eval(`document.querySelector('[data-sec-bar="sv"]').getAttribute("aria-expanded") === "true" || document.querySelector('[data-sec-bar="sv"]').click()`);
+        await page.shot(`${ctx.out}/svsection-${id}-${scheme}.png`);
+      }
+      res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
+
+/** Labels supersede node names in the Function section, the truth-table pane and what they copy: import, hand-drawn, net label, built circuit. */
+scenarios.labels = async function (ctx) {
+  const res = [], fn = '[data-sec="function"]';
+  const sv = `module fa(input logic a, b, c_in, output logic s, c_out);\n  always_comb begin s = a ^ b ^ c_in; c_out = (a & b) | (c_in & (a ^ b)); end\nendmodule\n`;
+  const hand = { schema: "circuit/0.2", id: "hand", grid_cm: 0.25, nets: {},
+    elements: [{ id: "x1", type: "xor_gate", at: [0, 8] }, { id: "g1", type: "and_gate", at: [0, -8] }],
+    ports: [{ id: "p1", dir: "in", at: [-12, 9], label: "$x$" }, { id: "p2", dir: "in", at: [-12, 7], label: "$y_{in}$" }, { id: "n3", dir: "out", at: [12, 8] }, { id: "n4", dir: "out", at: [12, -8], label: "$k_{out}$" }],
+    wires: [{ id: "w1", from: "p1", to: "x1.A" }, { id: "w2", from: "p2", to: "x1.B" }, { id: "w3", from: "p1", to: "g1.A" }, { id: "w4", from: "p2", to: "g1.B" }, { id: "w5", from: "x1.Y", to: "n3" }, { id: "w6", from: "g1.Y", to: "n4" }],
+    groups: { wire_labels: { w5: "total" } } };
+  const page = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await page.eval(`window.copied = []; navigator.clipboard.writeText = (t) => (window.copied.push(t), Promise.resolve())`);
+    const bar = (k) => page.eval(`document.querySelector('[data-sec-bar="${k}"]').click()`);
+    const heads = () => page.eval(`[...document.querySelectorAll('${fn} [data-fn="truth-table"] thead tr:nth-child(2) th')].map((t) => t.title || t.textContent).join(",")`);
+    const copy = async (label) => { await page.eval(`(() => { window.copied.length = 0; [...document.querySelectorAll('${fn} [data-fn="truth-table"] button')].find((b) => b.textContent === ${JSON.stringify(label)}).click(); })()`); await page.sleep(200); return page.eval(`window.copied[0] ?? ""`); };
+    const shows = async (name, want) => {
+      await bar("function");
+      await page.waitFor(`document.querySelectorAll('${fn} [data-fn="truth-table"] thead tr:nth-child(2) th').length > 0`);
+      await page.sleep(1500);
+      const h = await heads();
+      res.push([h === want, `${name}: table headings ${h} (want ${want})`]);
+      const csv = (await copy("Copy CSV")).split("\n")[0];
+      res.push([csv === want, `${name}: copied CSV heading ${csv}`]);
+      await page.shot(`${ctx.out}/labels-${name}-table.png`);
+      await page.eval(`[...document.querySelectorAll('${fn} .fe-fn-tabs button')][1].click()`);
+      await page.sleep(800);
+      await page.shot(`${ctx.out}/labels-${name}-kmap.png`);
+      const km = await page.eval(`[...document.querySelectorAll('${fn} [data-fn="kmap"] select[aria-label="Output"] option')].map((o) => o.textContent).join(",") + " | " + (document.querySelector('${fn} [data-fn="kmap"] .km-svg text')?.textContent ?? "")`);
+      res.push([true, `${name}: K-map outputs and axis: ${km}`]);
+      await page.eval(`[...document.querySelectorAll('${fn} .fe-fn-tabs button')][0].click()`);
+    };
+    await shows("example", "A,B,C_in,S,C_out");
+    await page.eval(`window.figureEditor.load(${JSON.stringify(JSON.stringify(hand))})`);
+    await shows("hand", "x,y_in,total,k_out");
+    const verilog = await copy("Copy Verilog assign");
+    res.push([/total/.test(verilog) && /k_out/.test(verilog) && !/\bn3\b|\bn4\b|\bp1\b/.test(verilog), `hand: Verilog assign ${JSON.stringify(verilog)}`]);
+    await page.eval(`document.querySelector('${fn} .fe-fn-build').click()`);
+    await page.sleep(1500);
+    await shows("built", "x,y_in,total,k_out");
+    await bar("sv");
+    await page.waitFor(`!!document.querySelector('[data-sec="sv"] .svin textarea')`);
+    await page.eval(`(() => { const t = document.querySelector('[data-sec="sv"] .svin textarea'); t.value = ${JSON.stringify(sv)}; t.dispatchEvent(new Event("input", { bubbles: true })); [...document.querySelectorAll('[data-sec="sv"] button')].find((b) => b.textContent === "Load module").click(); })()`);
+    await page.waitFor(`document.querySelector('[data-sec="sv"] .svin-status').textContent.startsWith("Loaded module fa")`, 180000);
+    await bar("function");   // the function written by Build stays until asked to follow the new circuit
+    await page.sleep(600);
+    await page.eval(`document.querySelector('${fn} .fe-fn-follow').click()`);
+    await shows("import", "A,B,C_in,S,C_out");
+    await bar("timing");
+    await page.waitFor(`!!document.querySelector('[data-view="table"], [data-truth-inputs]')`);
+    await page.eval(`[...document.querySelectorAll('[data-sec="timing"] [role="tab"], [data-sec="timing"] [data-view]')].find((b) => /truth table/i.test(b.textContent))?.click()`);
+    await page.sleep(1500);
+    const pane = await page.eval(`JSON.stringify({ in: document.querySelector("[data-truth-inputs]")?.value, out: document.querySelector("[data-truth-outputs]")?.value, csv: document.querySelector("[data-truth-table]")?.value.split("\\n")[0], latex: document.querySelector("[data-truth-latex]")?.value.split("\\n")[2] })`);
+    res.push([/"out":"S, C_out"/.test(pane) && /"csv":"A,B,C_in,S,C_out"/.test(pane), `import: truth-table pane ${pane}`]);
+    await page.eval(`document.querySelector('[data-truth-action="check"]')?.click()`);
+    await page.sleep(500);
+    const check = await page.eval(`document.querySelector(".td-truth-results")?.textContent.slice(0, 120)`);
+    res.push([/8 of 8/.test(check ?? ""), `import: Check reads the headings back (${check})`]);
+    await page.shot(`${ctx.out}/labels-import-pane.png`);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } finally { await page.close(); }
+  return res;
+};

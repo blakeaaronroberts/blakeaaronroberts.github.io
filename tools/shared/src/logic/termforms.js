@@ -6,7 +6,7 @@
 // files it makes ([{ file, text }]) or { error }. The page decides whether a file is copied or downloaded.
 
 import { toFunctions, markdownTable, latexTable, csvTable } from "./table.js";
-import { formsOf } from "./forms.js";
+import { formsOf, relabelForms, shownName } from "./forms.js";
 import { bestText, functionFile, latexEquations, verilogAssign } from "./export.js";
 import { toLatex } from "./model/logic/index.mjs";
 
@@ -49,7 +49,11 @@ export function listPieces(head, rows, dontCares = [], size = 8) {
 export function formsForState(state, schema) {
   try {
     const fns = toFunctions(state, schema);
-    return { outputs: fns.map((fn) => { const name = fn.output ?? fn.id; return { name, fn, forms: constantForms(fn.table, formsOf(fn, name)) }; }) };
+    const names = state.names;
+    return { outputs: fns.map((fn) => {
+      const name = shownName(names, fn.output ?? fn.id);
+      return { name, fn, names, forms: { ...relabelForms(constantForms(fn.table, formsOf(fn, name)), names), tex: names?.[fn.output ?? fn.id]?.tex } };
+    }) };
   } catch (e) { return { error: `Could not work out the forms: ${e.message}` }; }
 }
 
@@ -90,10 +94,10 @@ export const termsLatex = (outputs, { all = false } = {}) => latexEquations(outp
 
 /** `assign` lines from the cheapest minimal form of each output. */
 export function termsVerilog(outputs) {
-  return outputs.map(({ forms: f, fn }) => {
+  return outputs.map(({ forms: f, fn, names }) => {
     if (f.error) return `// ${f.name}: ${f.error}`;
     const pos = f.best === "pos";
-    return verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, {}, pos ? "pos" : "sop");
+    return verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, { names: Object.fromEntries(fn.variables.map((v) => [v, shownName(names, v)])) }, pos ? "pos" : "sop");
   }).join("\n") + "\n";
 }
 

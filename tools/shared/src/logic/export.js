@@ -19,18 +19,19 @@ export function latexTable(g, r) {
   return [`\\begin{tabular}{${"c".repeat(g.inputs.length)}|${"c".repeat(g.outputs.length)}}`, "\\hline", `${head} \\\\`, "\\hline", ...rows, "\\hline", "\\end{tabular}"].join("\n");
 }
 
-const row = (name, latex, note) => `${texName(name)} &= ${latex} & \\text{${note}}`;
+const row = (name, latex, note) => `${name} &= ${latex} & \\text{${note}}`;
 
 /** The lines of one output's equations: minterms, maxterms, canonical and minimal SOP and POS. */
 function equationLines(f) {
   const cost = (x) => `${plural(x.terms, "term")}, ${plural(x.literals, "literal")}`;
+  const lhs = f.tex ?? texName(f.name);   // a host's label (relabelled forms), else the name
   return [
-    row(f.name, f.sigmaLatex, "minterms"),
-    row(f.name, f.piLatex, "maxterms"),
-    row(f.name, f.canonical.sop.latex, `canonical SOP, ${plural(f.canonical.sop.terms, "term")}`),
-    row(f.name, f.canonical.pos.latex, `canonical POS, ${plural(f.canonical.pos.terms, "term")}`),
-    ...f.minimal.sop.map((x) => row(f.name, x.latex, `minimal SOP, ${cost(x)}`)),
-    ...f.minimal.pos.map((x) => row(f.name, x.latex, `minimal POS, ${cost(x)}`)),
+    row(lhs, f.sigmaLatex, "minterms"),
+    row(lhs, f.piLatex, "maxterms"),
+    row(lhs, f.canonical.sop.latex, `canonical SOP, ${plural(f.canonical.sop.terms, "term")}`),
+    row(lhs, f.canonical.pos.latex, `canonical POS, ${plural(f.canonical.pos.terms, "term")}`),
+    ...f.minimal.sop.map((x) => row(lhs, x.latex, `minimal SOP, ${cost(x)}`)),
+    ...f.minimal.pos.map((x) => row(lhs, x.latex, `minimal POS, ${cost(x)}`)),
   ];
 }
 
