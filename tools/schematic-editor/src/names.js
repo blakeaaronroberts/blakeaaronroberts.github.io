@@ -7,6 +7,7 @@ import { texOf } from "./labels.js";
 import { namingLabel, signalTex } from "../../shared/src/svlabels.js";
 import { deriveNets, wiresForRefs } from "./doc.js";
 import { namedNetNames } from "./demo.js";
+import { plainLabel } from "../../shared/src/portlabels.js";
 
 /** A signal's edited label, or "". */
 export function editedLabel(doc, name) {
@@ -62,17 +63,7 @@ export function withSignalLabel(doc, name, text) {
 /** What every view's names depend on: the ports' labels and the edited labels. */
 export const namesKey = (doc) => JSON.stringify([doc.ports.map((p) => [p.id, p.label ?? ""]), doc.groups?.signal_labels ?? {}, doc.groups?.wire_labels ?? {}]);
 
-/** A label as plain text, for a text field or a list that cannot draw TeX: "$C_{out}$" -> "C_out", "\text{carry}" -> "carry". */
-export function plainLabel(text) {
-  return String(text ?? "")
-    .replace(/\\(?:text|mathrm|mathit|mathbf|operatorname)\{([^{}]*)\}/g, "$1")
-    .replace(/\\overline\{([^{}]*)\}/g, "$1'")
-    .replace(/\$/g, "")
-    .replace(/([_^])\{([^{}]*)\}/g, "$1$2")
-    .replace(/\\([A-Za-z]+)/g, "$1")
-    .replace(/[{}\\]/g, "")
-    .trim();
-}
+export { plainLabel };
 
 /** A signal as plain text: its label, else its name. */
 export const plainName = (doc, name, pack = null) => plainLabel(labelText(doc, name, pack)) || name;
@@ -92,6 +83,6 @@ export function headingOf(doc, pack, name, among = signalNames(doc, pack)) {
   return among.some((n) => n !== name && (n === plain || plainName(doc, n, pack) === plain)) ? name : plain;
 }
 
-/** Every port as the views show it: { id: { text, tex, label } }, `label` being the label text itself ("" when it has none). */
+/** Every port as the views show it: { id: { text, tex, label, code } }: `label` is the label text itself ("" when it has none), `code` the name code uses. */
 export const displayNames = (doc, pack) => Object.fromEntries(doc.ports.map((p) =>
-  [p.id, { text: plainName(doc, p.id, pack), tex: shownTex(doc, p.id, pack), label: labelText(doc, p.id, pack) }]));
+  [p.id, { text: plainName(doc, p.id, pack), tex: shownTex(doc, p.id, pack), label: labelText(doc, p.id, pack), code: p.id }]));

@@ -95,9 +95,9 @@ export const termsLatex = (outputs, { all = false } = {}) => latexEquations(outp
 /** `assign` lines from the cheapest minimal form of each output. */
 export function termsVerilog(outputs) {
   return outputs.map(({ forms: f, fn, names }) => {
-    if (f.error) return `// ${f.name}: ${f.error}`;
+    if (f.error) return `// ${names?.[fn.output ?? fn.id]?.code ?? fn.output ?? fn.id}: ${f.error}`;
     const pos = f.best === "pos";
-    return verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, { names: Object.fromEntries(fn.variables.map((v) => [v, shownName(names, v)])) }, pos ? "pos" : "sop");
+    return verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, { names: Object.fromEntries([...fn.variables, fn.output ?? fn.id].map((v) => [v, names?.[v]?.code ?? v])) }, pos ? "pos" : "sop");
   }).join("\n") + "\n";
 }
 

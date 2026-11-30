@@ -2450,8 +2450,10 @@ export async function mount(root, options = {}) {
         load: (circuit) => {
           const { doc: next } = D.parse(JSON.stringify(circuit));
           exitToTop();
-          replaceCircuit(next, writtenFunction());
-          status(`Imported ${next.id}. Undo (Ctrl+Z) brings the figure back.`);
+          // A written function stays only if it is about the circuit that comes in; else the new one is followed.
+          const written = writtenFunction(), stays = !!written && !!parts.func?.writtenFits(D.serialize(next, pack), written, N.displayNames(next, pack));
+          replaceCircuit(next, stays ? written : null);
+          status(`Imported ${next.id}. Undo (Ctrl+Z) brings the figure back.${written && !stays ? " The function follows the circuit." : ""}`);
         },
       });
     })();

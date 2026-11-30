@@ -7,6 +7,7 @@ import { circuitToFunctions, MAX_INPUTS } from "../../../shared/src/logic/model/
 import { parse, variablesOf, truthTable, fromTable } from "../../../shared/src/logic/model/logic/index.mjs";
 import { compareNames } from "../../../shared/src/logic/model/logic/expr.mjs";
 import { formsOf } from "../../../shared/src/logic/forms.js";
+import { portLabels } from "../../../shared/src/portlabels.js";
 
 /** Most inputs a table holds. The pinned model's limit (the `function` format allows 8 variables); circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;
@@ -17,13 +18,14 @@ export const detect = (text) => (/^\s*[{[]/.test(text) ? "circuit" : "expression
 const OUTPUT_NAME = /^[A-Za-z][A-Za-z0-9]*(\[\d+\])?$/;
 
 /** One table per group of functions that share their variables. Rows list each input bit and each output value. */
-function groupsOf(functions, names) {
+function groupsOf(functions, names, labels = {}) {
   const groups = new Map();
   for (const fn of functions) {
     const key = fn.variables.join(" ");
-    if (!groups.has(key)) groups.set(key, { inputs: fn.variables.map((v) => ({ id: v, shown: names?.[v] ?? v })), outputs: [], fns: [] });
+    if (!groups.has(key)) groups.set(key, { inputs: fn.variables.map((v) => ({ id: v, shown: labels[v]?.text ?? names?.[v] ?? v, ...(labels[v] ? { tex: labels[v].tex } : {}) })), outputs: [], fns: [] });
     const g = groups.get(key);
-    g.outputs.push({ id: fn.output ?? fn.id, shown: names?.[fn.output] ?? fn.output ?? fn.id });
+    const label = labels[fn.output ?? fn.id];
+    g.outputs.push({ id: fn.output ?? fn.id, shown: label?.text ?? names?.[fn.output] ?? fn.output ?? fn.id, ...(label ? { tex: label.tex } : {}) });
     g.fns.push(fn);
   }
   return [...groups.values()].map((g) => {
@@ -32,7 +34,7 @@ function groupsOf(functions, names) {
       rows.push({ index: r, inputs: g.inputs.map((_, i) => (r >> (n - 1 - i)) & 1), outputs: g.fns.map((fn) => fn.table[r]) });
     }
     const dontCares = g.fns.reduce((sum, fn) => sum + [...fn.table].filter((c) => c === "-").length, 0);
-    return { inputs: g.inputs, outputs: g.outputs, rows, dontCares, functions: g.fns, forms: g.fns.map((fn, i) => formsOf(fn, g.outputs[i].shown)) };
+    return { inputs: g.inputs, outputs: g.outputs, rows, dontCares, functions: g.fns, forms: g.fns.map((fn, i) => ({ ...formsOf(fn, g.outputs[i].shown), ...(g.outputs[i].tex ? { tex: g.outputs[i].tex } : {}) })) };
   });
 }
 
@@ -48,7 +50,16 @@ function fromCircuit(text, cap) {
   const reasons = reasonsText(r.verdict.reasons);
   const undecided = reasons.some((x) => x.kind === "not_simulated");
   const sequential = reasons.some((x) => x.kind === "sequential");
-  const groups = r.functions ? groupsOf(r.functions, r.names) : [];
+  // Shown by label (outputs by their port, inputs by the port the variable stands for); `names` stays the circuit's own, for code.
+  const byPort = portLabels(circuit), member = {};
+  for (const [bus, ids] of Object.entries(circuit.groups ?? {})) if (Array.isArray(ids)) ids.forEach((id, i) => { member[`${bus}[${ids.length - 1 - i}]`] = id; });
+  const outputs = new Set((r.functions ?? []).map((f) => f.output ?? f.id)), labels = {};
+  for (const fn of r.functions ?? []) {
+    const id = fn.output ?? fn.id;
+    if (byPort[id]) labels[id] = byPort[id];
+    for (const v of fn.variables) { const port = member[r.names?.[v]] ?? r.names?.[v] ?? v; if (!outputs.has(v) && byPort[port]) labels[v] = byPort[port]; }
+  }
+  const groups = r.functions ? groupsOf(r.functions, r.names, labels) : [];
   return {
     mode: "circuit", circuit, title: circuit.title ?? circuit.id ?? "", cap,
     verdict: { combinational: r.verdict.combinational, undecided, sequential, reasons },

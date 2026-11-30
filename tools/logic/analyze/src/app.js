@@ -121,7 +121,7 @@ function exportView(r) {
     button("Copy Verilog assign", (b) => copyText(verilogFor(r), b), "From the minimal form that costs least"),
     button("Download function files", () => r.groups.forEach((g) => g.functions.forEach((fn) => download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, functionFile(fn)))), "One function/0.1 file per output bit, for the other logic tools"),
   );
-  box.append(bar, leaving(el("p", { className: "an-hint", textContent: "Each form below can be opened in the K-map tool, the Boolean solver or the Workbench." })));
+  box.append(bar);
   return box;
 }
 

@@ -2003,7 +2003,7 @@ scenarios.truth = async (ctx) => {
       outputs: document.querySelector("[data-truth-outputs]").value,
       header: document.querySelector("[data-truth-table]").value.trim(),
     })`);
-    res.push([ports.inputs === "A, B, Cin" && ports.outputs === "S, Cout, carry_ab" && ports.header === "A,B,Cin,S,Cout,carry_ab", `truth-table view starts with the circuit's named nets (${JSON.stringify(ports)})`]);
+    res.push([ports.inputs === "A, B, Cin" && ports.outputs === "S, Cout, carry_ab" && ports.header.split("\n")[0] === "A,B,Cin,S,Cout,carry_ab" && ports.header.split("\n").length === 9,`truth-table view starts with the circuit's named nets (${JSON.stringify(ports)})`]);
     await page.eval(`document.querySelector('[data-truth-action="generate"]').click()`);
     await page.waitFor(`document.querySelectorAll(".fe-frame-item").length === 9`, 10000);
     const generated = await page.eval(`(() => {
@@ -2031,7 +2031,7 @@ scenarios.truth = async (ctx) => {
     })()`);
     res.push([checked.mismatch.includes("expected 1, got 0") && checked.sWave === "0", `checking reports the bad row and keeps the circuit's computed output in the timing diagram (${JSON.stringify(checked)})`]);
     const latex = await page.eval(`document.querySelector("[data-truth-latex]").value`);
-    res.push([latex.includes("\\begin{tabular}") && latex.includes("\\textbf{A}"), "the truth-table pane converts its CSV table to LaTeX"]);
+    res.push([latex.includes("\\begin{tabular}") && latex.includes("$A$ & $B$"), "the truth-table pane converts its CSV table to LaTeX, the headings drawn as the labels are"]);
     const savedCopy = await page.eval(`(() => {
       document.querySelector('[data-truth-action="save-copy"]').click();
       const key = 'figure-editor/truth-table:' + encodeURIComponent(window.figureEditor.doc.id);
@@ -2903,9 +2903,10 @@ scenarios.labels = async function (ctx) {
     };
     await shows("example", "A,B,C_in,S,C_out");
     await page.eval(`window.figureEditor.load(${JSON.stringify(JSON.stringify(hand))})`);
+    const saved = await page.eval(`window.figureEditor.save()`);   // as a file holds it (net labels in annotations)
     await shows("hand", "x,y_in,total,k_out");
     const verilog = await copy("Copy Verilog assign");
-    res.push([/total/.test(verilog) && /k_out/.test(verilog) && !/\bn3\b|\bn4\b|\bp1\b/.test(verilog), `hand: Verilog assign ${JSON.stringify(verilog)}`]);
+    res.push([/assign n3 = /.test(verilog) && /\bp1\b/.test(verilog) && !/total|k_out/.test(verilog), `hand: Verilog assign is code, with the port names ${JSON.stringify(verilog)}`]);
     await page.eval(`document.querySelector('${fn} .fe-fn-build').click()`);
     await page.sleep(1500);
     await shows("built", "x,y_in,total,k_out");
@@ -2913,9 +2914,8 @@ scenarios.labels = async function (ctx) {
     await page.waitFor(`!!document.querySelector('[data-sec="sv"] .svin textarea')`);
     await page.eval(`(() => { const t = document.querySelector('[data-sec="sv"] .svin textarea'); t.value = ${JSON.stringify(sv)}; t.dispatchEvent(new Event("input", { bubbles: true })); [...document.querySelectorAll('[data-sec="sv"] button')].find((b) => b.textContent === "Load module").click(); })()`);
     await page.waitFor(`document.querySelector('[data-sec="sv"] .svin-status').textContent.startsWith("Loaded module fa")`, 180000);
-    await bar("function");   // the function written by Build stays until asked to follow the new circuit
-    await page.sleep(600);
-    await page.eval(`document.querySelector('${fn} .fe-fn-follow').click()`);
+    // the function written by Build is about the old circuit, so the section follows the imported one
+    res.push([await page.eval(`/The function follows the circuit/.test(document.querySelector(".fe-status").textContent) && !window.figureEditor.doc.groups?.function`), "import: the stale written function is dropped, and the status says so"]);
     await shows("import", "A,B,C_in,S,C_out");
     await bar("timing");
     await page.waitFor(`!!document.querySelector('[data-view="table"], [data-truth-inputs]')`);
@@ -2928,6 +2928,13 @@ scenarios.labels = async function (ctx) {
     const check = await page.eval(`document.querySelector(".td-truth-results")?.textContent.slice(0, 120)`);
     res.push([/8 of 8/.test(check ?? ""), `import: Check reads the headings back (${check})`]);
     await page.shot(`${ctx.out}/labels-import-pane.png`);
+    await page.goto(new URL("../logic/analyze/", ctx.url).href);   // the Circuit Analyser's own page
+    await page.waitFor(`!!document.querySelector("#analyzer textarea.an-editor")`);
+    await page.eval(`(() => { const t = document.querySelector("#analyzer textarea.an-editor"); t.value = ${JSON.stringify(saved)}; t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    await page.sleep(1500);
+    const an = await page.eval(`[...document.querySelectorAll("#analyzer .an-table thead tr:nth-child(2) th")].map((t) => t.textContent).join(",") + " | " + [...document.querySelectorAll("#analyzer .an-card h3")].map((h) => h.textContent).join(",")`);
+    res.push([an.startsWith("x,y_in,total,k_out |"), `analyser page: ${an}`]);
+    await page.shot(`${ctx.out}/labels-analyser.png`);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
   return res;

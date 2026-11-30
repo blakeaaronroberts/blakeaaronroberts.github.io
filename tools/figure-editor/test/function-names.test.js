@@ -2,7 +2,9 @@
 // earlier tests (names.test.js) covered the canvas, timing and slide names; nothing checked what the Function section was
 // given, which was the analyser's port ids and stand-in variables, nor a label that sits on a port's net.
 
-import { exportFiles, matchOf, namesFor } from "../src/function.js";
+import { exportFiles, matchOf, namesFor, writtenFits } from "../src/function.js";
+import { analyseText } from "../../logic/analyze/src/analyze.js";
+import { verilogAssign } from "../../shared/src/logic/export.js";
 import { latexTable } from "../src/latex-table.js";
 import { parse, serialize } from "../../schematic-editor/src/doc.js";
 import { displayNames, headingOf, shownTex, signalNames } from "../../schematic-editor/src/names.js";
@@ -42,7 +44,7 @@ Deno.test("a label on a port is what the table, the equations and every export u
   const eq = v.file("forms-latex");
   assert(eq.includes("c_{out}") && !/n_c|n\\_c/.test(eq), eq);
   const verilog = v.file("forms-verilog");
-  assert(/assign c_out = \(?x & y\)?;/.test(verilog) && !/n_c|n_s|\bA\b/.test(verilog), verilog);
+  assert(/assign n_c = \(?in1 & in2\)?;/.test(verilog) && !/c_out|\bx\b|\bA\b/.test(verilog), `Verilog is code, with the module's port names: ${verilog}`);
 });
 
 Deno.test("a net label names a port that has none, and a port's own label wins over it", () => {
@@ -80,4 +82,22 @@ Deno.test("a circuit built from a function keeps the labels", () => {
 Deno.test("the truth-table pane's LaTeX draws the headings it is given", () => {
   assert(latexTable("a,c_out\n0,1", ["a", "c_{out}"]).includes("$a$ & $c_{out}$"));
   assert(latexTable("a,c_out\n0,1").includes("\\textbf{c\\_out}"));
+});
+
+Deno.test("a written function stays with a circuit only when it is about it", () => {
+  const d = adder(["a_in", "b_in", "s", "c_out"]), text = serialize(d, pack), names = displayNames(d, pack);
+  const fn = (output, variables) => [{ schema: "function/0.1", id: output, output, variables, table: "0001" }];
+  assert(writtenFits(text, fn("s", ["A", "B"]), names), "stand-in variables of this circuit");
+  assert(!writtenFits(text, fn("n3", ["A", "B"]), names), "an output the circuit lacks");
+  assert(!writtenFits(text, fn("s", ["A", "p"]), names), "an input the circuit lacks");
+});
+
+Deno.test("the Circuit Analyser shows a circuit file's labels, and its Verilog keeps the file's names", () => {
+  const d = adder(["in1", "in2", "n_s", "n_c"], { ports: { in1: { label: "$x$" }, n_c: { label: "$c_{out}$" } }, wireLabels: { w5: "total" } });
+  const r = analyseText(serialize(d, pack)), g = r.groups[0];
+  assertEquals(g.outputs.map((o) => o.shown).sort(), ["c_out", "total"]);
+  assertEquals(g.inputs.map((c) => c.shown), ["x", "in2"]);
+  const i = g.outputs.findIndex((o) => o.shown === "c_out"), f = g.forms[i];
+  assertEquals(f.tex, "c_{out}");
+  assertEquals(verilogAssign(f, f.minimal.sop[0], g.functions[i], r), "assign n_c = (in1 & in2);");
 });
