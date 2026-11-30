@@ -1,7 +1,7 @@
 {
   "pack": "symbols/0.5",
   "module_version": "0.3.0",
-  "registry_sha": "a7d3167013a05f90bf4a9e10580876795038a154f0a8d77dc21cde23a897342c",
+  "registry_sha": "aff4f7c66df5f3fcafe48c79e9aad83f403fe03c2a186e8ea38a42b13c6fb33f",
   "theme": "theme.json",
   "elements": [
     {
@@ -5223,7 +5223,7 @@
     {
       "type": "xnor_gate",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "xnor_gate.json",
       "svg": "xnor_gate.svg",
       "superseded_by": null
@@ -5233,7 +5233,7 @@
       "variant": {
         "n": 3
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xnor_gate--n3.json",
       "svg": "xnor_gate--n3.svg",
       "superseded_by": null
@@ -5243,7 +5243,7 @@
       "variant": {
         "n": 4
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xnor_gate--n4.json",
       "svg": "xnor_gate--n4.svg",
       "superseded_by": null
@@ -5253,7 +5253,7 @@
       "variant": {
         "n": 5
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xnor_gate--n5.json",
       "svg": "xnor_gate--n5.svg",
       "superseded_by": null
@@ -5263,7 +5263,7 @@
       "variant": {
         "n": 6
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xnor_gate--n6.json",
       "svg": "xnor_gate--n6.svg",
       "superseded_by": null
@@ -5273,7 +5273,7 @@
       "variant": {
         "n": 7
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xnor_gate--n7.json",
       "svg": "xnor_gate--n7.svg",
       "superseded_by": null
@@ -5283,7 +5283,7 @@
       "variant": {
         "n": 8
       },
-      "status": "draft",
+      "status": "approved",
       "json": "xnor_gate--n8.json",
       "svg": "xnor_gate--n8.svg",
       "superseded_by": null

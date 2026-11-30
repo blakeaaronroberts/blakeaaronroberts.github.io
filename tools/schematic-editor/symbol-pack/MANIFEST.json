@@ -2,9 +2,9 @@
   "note": "Written by tools/schematic-editor/scripts/copy-symbol-pack.js. Do not edit this folder by hand.",
   "source": "circuit-model",
   "path": "symbols/",
-  "ref": "symbols-v0.5.2",
-  "tag": "symbols-v0.5.2",
-  "commit": "4a664251785f3201c835e5b648a960a0f4521433",
+  "ref": "symbols-v0.5.3",
+  "tag": "symbols-v0.5.3",
+  "commit": "f016b9aacee356ade5948313822e7eafdf5b2bb0",
   "pack": "symbols/0.5",
   "files": [
     {
@@ -2789,8 +2789,8 @@
     },
     {
       "name": "index.json",
-      "bytes": 141160,
-      "sha256": "64e40a2edf8450c393417b4affb91aef212878c0632d19c1328ed1a29d08ee61"
+      "bytes": 141181,
+      "sha256": "31586b8e2cdadc8281d0f31e94f2b4fd8998242b72aef0b5a080b76bdd631148"
     },
     {
       "name": "induction_motor.json",
@@ -6049,8 +6049,8 @@
     },
     {
       "name": "xnor_gate--n3.json",
-      "bytes": 1467,
-      "sha256": "430129ef6f7575ccf8eace52f4a137d89a597d2335499836af801a78484e52d2"
+      "bytes": 1470,
+      "sha256": "59878125746c0aed0c684065d53db4f135d3ed49f126ee23af94f4ac78df861f"
     },
     {
       "name": "xnor_gate--n3.svg",
@@ -6059,8 +6059,8 @@
     },
     {
       "name": "xnor_gate--n4.json",
-      "bytes": 1615,
-      "sha256": "589d36588a379fef91de74f38e4d3cf5ba96370203d4f8be6b3390b9e93bb569"
+      "bytes": 1618,
+      "sha256": "df662d267a2ff4846634cf67d54ff2ac5c5b94427494f315614bfa862a301aff"
     },
     {
       "name": "xnor_gate--n4.svg",
@@ -6069,8 +6069,8 @@
     },
     {
       "name": "xnor_gate--n5.json",
-      "bytes": 1763,
-      "sha256": "3655d0d6726bc3d33f4e5942547a56a1348978cfaf76677f188899fefe243689"
+      "bytes": 1766,
+      "sha256": "8434ea5476a8735c51dc6e9b65c7c1db4de2302b4890ff3e73ccb682df046ad2"
     },
     {
       "name": "xnor_gate--n5.svg",
@@ -6079,8 +6079,8 @@
     },
     {
       "name": "xnor_gate--n6.json",
-      "bytes": 1919,
-      "sha256": "683cc9bf26057f124df685992f6ece701a294e52520ce3dce2036b092f4a5c5b"
+      "bytes": 1922,
+      "sha256": "dfd394562fdee2b573e8b30968a4ce2a544b461782711d0806fb996f01e2443e"
     },
     {
       "name": "xnor_gate--n6.svg",
@@ -6089,8 +6089,8 @@
     },
     {
       "name": "xnor_gate--n7.json",
-      "bytes": 2069,
-      "sha256": "484a2c227b641eee429e89649f24db4f05416682f42ce75fb84c9e5dc0c58005"
+      "bytes": 2072,
+      "sha256": "be63f7bca988afcd167818b3d4a47fc64b1820a14562415aeb9618dfba28b483"
     },
     {
       "name": "xnor_gate--n7.svg",
@@ -6099,8 +6099,8 @@
     },
     {
       "name": "xnor_gate--n8.json",
-      "bytes": 2222,
-      "sha256": "e98f71cbbca7d6f35aedf9c3667b44b10a7bd2b38dd2fce379da9577aa15ffd6"
+      "bytes": 2225,
+      "sha256": "91740e86f0b469bf45fe544f59b8cbbc64d93af6dbf79666de2725ff73336b92"
     },
     {
       "name": "xnor_gate--n8.svg",
@@ -6109,8 +6109,8 @@
     },
     {
       "name": "xnor_gate.json",
-      "bytes": 1303,
-      "sha256": "f1e13a6e9e5793553b215d08598e7608084c340ebeff7e017cc15d0945c22116"
+      "bytes": 1306,
+      "sha256": "3bfd4f6776d78afcf36cc3f2c78a249f145d3571f472520bbd1fcbb43e9757b6"
     },
     {
       "name": "xnor_gate.svg",
