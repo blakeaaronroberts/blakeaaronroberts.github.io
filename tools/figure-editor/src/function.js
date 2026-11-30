@@ -46,6 +46,14 @@ export function namesFor(circuitText, ports) {
   return out;
 }
 
+/** Whether a written function is about this circuit: every output is one of its outputs, every input one of its inputs. */
+export function writtenFits(circuitText, written, ports) {
+  let list = [];
+  try { list = JSON.parse(circuitText).ports ?? []; } catch { return false; }
+  const names = namesFor(circuitText, ports) ?? {}, has = (dir, id) => list.some((p) => p.dir === dir && p.id === id);
+  return written.every((f) => has("out", nameOf(f)) && f.variables.every((v) => has("in", names[v]?.code ?? v)));
+}
+
 /** A message with each port's name replaced by what it is shown as. */
 export const namedMessage = (text, names) => Object.entries(names ?? {}).reduce((t, [id, n]) =>
   (n.text === id || !/^\w{2,}$/.test(id) ? t : t.replace(new RegExp(`(?<![\\w$])${id}(?![\\w$])`, "g"), () => n.text)), text);

@@ -11,6 +11,7 @@ import { scenarios } from "./scenarios.js";
 const args = Deno.args;
 const opt = (name, fallback) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : fallback; };
 const site = opt("--site", "_site"), out = opt("--out", Deno.makeTempDirSync({ prefix: "fe-shots-" }));
+Deno.mkdirSync(out, { recursive: true });
 const names = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
 const wanted = names.length ? names : Object.keys(scenarios);
 

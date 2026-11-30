@@ -14,7 +14,7 @@ const shownOf = (r, v) => r.names?.[v] ?? v;
 
 /** The truth table as a LaTeX tabular, one column per input bit and per output bit. */
 export function latexTable(g, r) {
-  const head = [...g.inputs.map((c) => `$${latexIn(c.shown)}$`), ...g.outputs.map((c) => `$${texName(c.shown)}$`)].join(" & ");
+  const head = [...g.inputs.map((c) => `$${c.tex ?? latexIn(c.shown)}$`), ...g.outputs.map((c) => `$${c.tex ?? texName(c.shown)}$`)].join(" & ");
   const rows = g.rows.map((row) => [...row.inputs, ...row.outputs.map((o) => shownCell(o))].join(" & ") + " \\\\");
   return [`\\begin{tabular}{${"c".repeat(g.inputs.length)}|${"c".repeat(g.outputs.length)}}`, "\\hline", `${head} \\\\`, "\\hline", ...rows, "\\hline", "\\end{tabular}"].join("\n");
 }
@@ -96,7 +96,7 @@ export function verilogAssign(f, form, fn, r, kind = "sop") {
     return lits.length === 0 ? (kind === "sop" ? "1'b1" : "1'b0") : lits.length === 1 ? lits[0] : `(${lits.join(kind === "sop" ? " & " : " | ")})`;
   });
   const empty = kind === "sop" ? "1'b0" : "1'b1";
-  return `assign ${verilogName(f.name)} = ${parts.length ? parts.join(kind === "sop" ? " | " : " & ") : empty};`;
+  return `assign ${verilogName(shownOf(r, fn.output ?? fn.id))} = ${parts.length ? parts.join(kind === "sop" ? " | " : " & ") : empty};`;
 }
 
 /** The `function/0.1` file for an output, as text. */

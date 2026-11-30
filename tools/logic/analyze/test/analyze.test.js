@@ -22,10 +22,14 @@ Deno.test("a full adder drawn from gates is combinational and has a table of 8 r
   assertEquals(row.outputs.slice().sort(), ["0", "1"]);
   assertEquals(g.dontCares, 0);
 });
-Deno.test("a bus keeps its bit names: the 2-bit comparator shows bit numbers in brackets", () => {
+Deno.test("a bus bit is shown by its port's label, and in brackets when it has none; code keeps the bus name", () => {
   const r = analyseText(example("comparator_2bit"));
   assert(r.verdict.combinational);
-  const shown = r.groups[0].inputs.map((i) => i.shown);
+  assert(r.groups[0].inputs.every((i) => /^[AB]_[01]$/.test(i.shown)), `labels in ${r.groups[0].inputs.map((i) => i.shown)}`);
+  assert(Object.values(r.names).some((s) => /\[\d\]/.test(s)), "the names code uses keep the bits");
+  const bare = JSON.parse(example("comparator_2bit"));
+  for (const p of bare.ports) delete p.label;
+  const shown = analyseText(JSON.stringify(bare)).groups[0].inputs.map((i) => i.shown);
   assert(shown.some((s) => /\[\d\]/.test(s)), `bit names in ${shown}`);
 });
 Deno.test("a NAND SR latch is not combinational: the reason names a loop", () => {
