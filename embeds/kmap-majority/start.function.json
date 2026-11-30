@@ -1,0 +1,22 @@
+{
+  "schema": "function/0.1",
+  "id": "M",
+  "variables": [
+    "A",
+    "B",
+    "C"
+  ],
+  "output": "M",
+  "table": "00010111",
+  "expression": "AB + AC + BC",
+  "sop": "A'BC + AB'C + ABC' + ABC",
+  "pos": "(A + B + C)(A + B + C')(A + B' + C)(A' + B + C)",
+  "minimal": {
+    "sop": [
+      "AB + AC + BC"
+    ],
+    "pos": [
+      "(A + B)(A + C)(B + C)"
+    ]
+  }
+}

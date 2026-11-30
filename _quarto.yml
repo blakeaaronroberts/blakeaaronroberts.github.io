@@ -5,7 +5,9 @@
 project:
   type: website
   output-dir: _site
-  post-render: scripts/sri.js   # integrity hashes on third-party scripts (scripts/third-party.json)
+  post-render:
+    - scripts/sri.js           # integrity hashes on third-party scripts (scripts/third-party.json)
+    - scripts/build-embeds.js  # curated embeds (embeds/) into _site/embeds/
   render:
     - "*.qmd"
     - "explorations/*/*.qmd"

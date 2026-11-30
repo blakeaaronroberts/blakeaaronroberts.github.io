@@ -26,8 +26,8 @@ export function leaving(node) {
   return node;
 }
 
-export function startEmbed(tool, { win = window, doc = document } = {}) {
-  if (!isEmbed(win.location.search)) return false;
+export function startEmbed(tool, { win = window, doc = document, always = false } = {}) {
+  if (!always && !isEmbed(win.location.search)) return false;   // `always`: a curated embed, which is nothing else
   doc.documentElement.classList.add("ts-embed");
 
   // A link that leads away keeps its text (a credit stays a credit) and stops being a link, however late it is drawn.
@@ -44,7 +44,7 @@ export function startEmbed(tool, { win = window, doc = document } = {}) {
   if (doc.readyState === "complete") noSearch(); else win.addEventListener("load", noSearch, { once: true });
 
   if (win.parent !== win) {
-    const page = doc.querySelector(".ts");   // the logic tools' page; the editors fill the window and have none
+    const page = doc.querySelector("[data-embed-root]") ?? doc.querySelector(".ts");   // the logic tools' page; the editors fill the window and have none
     let sent = 0;
     const send = () => {
       const height = page ? Math.ceil(page.getBoundingClientRect().bottom + win.scrollY) : EDITOR_HEIGHT;

@@ -1,0 +1,16 @@
+{
+  "id": "kmap-majority",
+  "title": "Majority of three",
+  "modules": [
+    "kmap"
+  ],
+  "features": [
+    "kmap.group"
+  ],
+  "start": {
+    "format": "function",
+    "file": "start.function.json"
+  },
+  "editable": true,
+  "keep": "tab"
+}
