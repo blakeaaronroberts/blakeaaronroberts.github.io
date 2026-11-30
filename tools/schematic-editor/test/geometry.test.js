@@ -26,7 +26,7 @@ Deno.test("mirror works on elements the pack marks mirrorable, and is refused on
   for (const type of pack.types()) {
     const { doc, id } = addElement(newDoc(), pack, type, [0, 0]);
     const r = mirrorElements(doc, pack, [id]);
-    if (pack.def(type).mirrorable === true) {
+    if (pack.mirrorable(type)) {
       assertEquals(r.refused, [], type);
       assertEquals(r.doc.elements[0].mirror, true, type);
     } else {
@@ -50,4 +50,11 @@ Deno.test("an element marked mirrorable toggles mirror", () => {
   const once = mirrorElements(doc, mirrorablePack, [id]).doc;
   assertEquals(once.elements[0].mirror, true);
   assertEquals(mirrorElements(once, mirrorablePack, [id]).doc.elements[0].mirror, undefined);
+});
+
+Deno.test("a mux mirrors, and is drawn from the copy whose digits read normally", () => {
+  assertEquals(pack.mirrorable("mux"), true);
+  assertEquals(pack.drawStem({ type: "mux", params: { n: 4 }, mirror: true }), "mux--n4--mirrored");
+  assertEquals(pack.drawStem({ type: "mux" }), "mux");
+  assertEquals(pack.svgs.has("mux--n4--mirrored"), true);
 });

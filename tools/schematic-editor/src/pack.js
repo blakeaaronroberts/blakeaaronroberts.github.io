@@ -43,6 +43,7 @@ export async function loadPack(read) {
     defs.set(stem, JSON.parse(json));
     svgText.set(stem, svg);
     svgs.set(stem, parseXml(svg));
+    if (MIRROR_WITH_TEXT.has(e.type)) svgs.set(stem + MIRRORED, unmirrorText(svgs.get(stem)));
   }));
   return makePack({ index, theme, defs, svgs, svgText, baseTheme: theme, remap: new Map() });
 }
@@ -109,13 +110,15 @@ function makePack(p) {
     })).filter((q) => q.values.length > 1),
     offers,
     stemOf,
+    /** The symbol a placed element is drawn with: its file's, or the mirrored copy with readable digits. */
+    drawStem: (el) => stemOf(el) + (el.mirror && MIRROR_WITH_TEXT.has(el.type) ? MIRRORED : ""),
     /** Every file stem in the pack, variants included. */
     stems: () => [...p.defs.keys()],
     def: (type) => p.defs.get(type),
     /** The definition of a placed element: the pack's (its variant, if its params ask for one), or for the built-in block the one its params make (null if they are invalid). */
     defFor: (el) => (el.type === BLOCK ? blockDef(el.params) : p.defs.get(stemOf(el))),
     /** Only elements whose pack JSON says "mirrorable": true can be mirrored (proposal 10.3). The built-in block always can. */
-    mirrorable: (type) => type === BLOCK || p.defs.get(type)?.mirrorable === true,
+    mirrorable: (type) => type === BLOCK || MIRROR_WITH_TEXT.has(type) || p.defs.get(type)?.mirrorable === true,
     /** A theme role's colour, or null if the theme has no such role. */
     role: (name) => p.theme.roles?.[name] ?? null,
     /** The colour of a wire level ("0", "1", "X", "Z"), or null if the theme lacks its role (the level is then unavailable). */
@@ -163,6 +166,24 @@ function withTheme(p, roles) {
     if (was && !remap.has(was) && merged[role]) remap.set(was, merged[role].toUpperCase());
   }
   return makePack({ ...p, theme: { ...p.baseTheme, roles: merged }, remap });
+}
+
+/**
+ * Multiplexers may be mirrored although the pack does not mark them (Blake, 2026-11-30): a mirrored one is drawn from
+ * a copy of its symbol whose digits are flipped back in place, so they read normally.
+ */
+const MIRROR_WITH_TEXT = new Set(["mux", "demux", "mux2"]);
+const MIRRORED = "--mirrored";
+const GLYPH_CENTRE = 2.43;   // half a digit's width, in the SVG's own glyph units
+
+/** A symbol tree with every run of glyphs mirrored about its own centre. */
+export function unmirrorText(node) {
+  if (node.tag === "defs") return node;
+  const xs = (node.children ?? []).filter((c) => c.tag === "use").map((c) => +(attr(c, "x") ?? 0));
+  const attrs = xs.length
+    ? [...node.attrs, ["transform", `translate(${Math.min(...xs) + Math.max(...xs) + 2 * GLYPH_CENTRE} 0) scale(-1 1)`]]
+    : node.attrs;
+  return { ...node, attrs, children: (node.children ?? []).map(unmirrorText) };
 }
 
 /** The pack's own SVG root children (defs, body, leads) for a type. */

@@ -104,7 +104,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
   function render(state) {
     const { pack } = state;
     // a draft element of the figure needs its type's symbol (the palette tile) and its own (the placing ghost)
-    define([...state.doc.elements, ...(state.ghost ? [state.ghost] : [])].filter((e) => e.type !== BLOCK).flatMap((e) => [e.type, pack.stemOf(e)]));
+    define([...state.doc.elements, ...(state.ghost ? [state.ghost] : [])].filter((e) => e.type !== BLOCK).flatMap((e) => [e.type, pack.drawStem(e)]));
     const { roles, line, junction } = pack.theme;
     const lw = line.width_module;
     paper.setAttribute("fill", roles.background);
@@ -192,7 +192,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
     if (state.ghost) {
       const el = state.ghost;
       if (el.type === BLOCK) o.push(`<g opacity="0.55" transform="${svgTransform(el)}">${blockNodes(el.params, pack).map((n) => writeXml(n)).join("")}</g>`);
-      else o.push(`<g opacity="0.55"><use href="#${symbolId(pack.stemOf(el))}" transform="${svgTransform(el)}"/></g>`);
+      else o.push(`<g opacity="0.55"><use href="#${symbolId(pack.drawStem(el))}" transform="${svgTransform(el)}"/></g>`);
     }
     if (state.rubber && state.rubber.length > 1) {
       o.push(`<path stroke="${roles.accent}" stroke-width="${fmt(lw)}" ${dash} d="${pathData(state.rubber.map(toSvg))}"/>`);
