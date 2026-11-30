@@ -185,7 +185,7 @@ export async function loadCombinational(items, { top } = {}, { run = runImport, 
   if (prepared.error) return refusal("input", [{ ...nowhere, construct: "input", message: prepared.error }], { files: {} });
   const { files } = prepared;
   const r = await run(files, { top }, { ...runOptions, synthesis: true });
-  if (r.circuit) return check(r.circuit, files);
+  if (r.circuit) return check(r.circuit, files, r.problems);
   const tops = candidateTops(r.problems);
   const kind = r.problems.some((p) => p.construct === "cancel") ? "cancel"
     : r.problems.some((p) => p.construct === "engine" || /synthesis engine/.test(p.message)) ? "engine"
@@ -195,4 +195,4 @@ export async function loadCombinational(items, { top } = {}, { run = runImport, 
 
 /** The same import with no combinational check, for a host that takes any module (the Workbench's SystemVerilog section). */
 export const loadModule = (items, options, runOptions = {}) =>
-  loadCombinational(items, options, { ...runOptions, check: (imported, files) => ({ ok: true, top: imported.id, imported, files, problems: [] }) });
+  loadCombinational(items, options, { ...runOptions, check: (imported, files, problems = []) => ({ ok: true, top: imported.id, imported, files, problems }) });

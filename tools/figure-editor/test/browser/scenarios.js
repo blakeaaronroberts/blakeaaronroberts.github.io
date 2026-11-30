@@ -2608,7 +2608,8 @@ scenarios.svimport = async (ctx) => {
   for (const scheme of ["light", "dark"]) {
     const page = await ctx.launch({ scheme, port: nextPort++ });
     try {
-      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      // The dialog is the Schematic Editor page's; the Workbench imports in its SystemVerilog section (scenarios.svsection).
+      await page.goto(new URL("../schematic-editor/", ctx.url).href + "?open=examples/full-adder.json");
       await page.waitFor(ready);
       await page.sleep(800);
       const before = JSON.parse(await page.eval(doc()));
@@ -2698,7 +2699,7 @@ scenarios.svyosys = async (ctx) => {
     });
     return new Response(stream, { status: 200, headers: { "content-type": "application/gzip", "content-length": String(body.length) } });
   });
-  const url = "http://127.0.0.1:4291/tools/figure-editor/";
+  const url = "http://127.0.0.1:4291/tools/schematic-editor/";
   const setText = (t) => `(() => { const a = document.querySelector(".fe-sv-text"); a.value = ${JSON.stringify(t)}; a.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`;
   const click = (sel) => `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return false; e.click(); return true; })()`;
   const engineRow = `(() => { const r = document.querySelector(".fe-sv-engine"); return r && !r.hidden ? r.querySelector(".fe-sv-engine-text").textContent + "|" + r.querySelector("progress").value : null; })()`;

@@ -1486,7 +1486,7 @@ export async function mount(root, options = {}) {
       commit(D.newDoc(), "New: the figure and the timing diagram are cleared (Undo brings the figure back)."); selection = none(); loadWarnings = []; view.fit(null); render(); },
     open: () => fileInput.click(),
     /** F22.1b: paste or open SystemVerilog, import it in a Worker, replace the figure after a confirm (one Undo). */
-    importsv: () => { svPanel ??= createSvPanel({ root, buttonClass: BUTTON, replace: (text) => load(text, true) }); svPanel.open(); },
+    importsv: () => { if (PARTS.sv) { setView("sv"); return; } svPanel ??= createSvPanel({ root, buttonClass: BUTTON, replace: (text) => load(text, true) }); svPanel.open(); },
     save() {
       const top = topDoc(), text = D.serialize(top, pack);   // inside a module too, the whole file is saved
       download(text, `${top.id}.json`, "application/json");
@@ -3200,6 +3200,9 @@ export async function mount(root, options = {}) {
   if (openError) status(openError, true);   // the start-up messages above must not hide why the link was not opened
 
   setView(new URLSearchParams(location.search).get("view") ?? opt.view ?? "figure");
+
+  // A host with a SystemVerilog section imports there: the dialog's toolbar button is for the editor's own page.
+  if (PARTS.sv) root.querySelector('[data-cmd="importsv"]')?.remove();
 
   root.dataset.parts = Object.entries(PARTS).filter(([, v]) => v).map(([k]) => k).join(" ") || "schematic";
 
