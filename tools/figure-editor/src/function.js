@@ -22,21 +22,46 @@ export function circuitFunctions(circuitText) {
   try {
     const r = analyzer.formats.read("circuit", circuitText);
     if (!r.result.shown) return { message: r.result.message };
-    return r.state.functions?.length ? { functions: r.state.functions } : { message: "The circuit has no function." };
+    return r.state.functions?.length ? { functions: r.state.functions, names: r.state.names } : { message: "The circuit has no function." };
   } catch (e) { return { message: e.message }; }
 }
+
+/**
+ * The display names of what the functions call their inputs and outputs: `ports` is the design's { portId: { text, tex,
+ * label } } (the label rule, names.js). The analyser calls an input by a variable of its own when the port's name is not
+ * one, and says in `names` which port that is (a bus member as "A[3]", found through the circuit's groups).
+ */
+export function namesFor(circuitText, ports) {
+  if (!ports) return null;
+  const c = circuitFunctions(circuitText), out = { ...ports };
+  let groups = {};
+  try { groups = JSON.parse(circuitText).groups ?? {}; } catch { /* no buses */ }
+  const member = {};
+  for (const [bus, ids] of Object.entries(groups)) if (Array.isArray(ids)) ids.forEach((id, i) => { member[`${bus}[${ids.length - 1 - i}]`] = id; });
+  const outputs = new Set((c.functions ?? []).map(nameOf));
+  for (const v of new Set((c.functions ?? []).flatMap((f) => f.variables))) {
+    const shown = c.names?.[v], id = member[shown] ?? shown;
+    if (!outputs.has(v) && ports[id]) out[v] = ports[id];
+  }
+  return out;
+}
+
+/** A message with each port's name replaced by what it is shown as. */
+export const namedMessage = (text, names) => Object.entries(names ?? {}).reduce((t, [id, n]) =>
+  (n.text === id || !/^\w{2,}$/.test(id) ? t : t.replace(new RegExp(`(?<![\\w$])${id}(?![\\w$])`, "g"), () => n.text)), text);
 
 const nameOf = (f) => f.output ?? f.id;
 
 /** What a written function and the circuit say of each other: { state: "follows" | "matches" | "differs" | "unknown", text }. */
-export function matchOf(circuitText, written) {
+export function matchOf(circuitText, written, ports = null) {
+  const names = namesFor(circuitText, ports), shownAs = (id) => names?.[id]?.text ?? id;
   if (!written?.length) return { state: "follows", text: FOLLOWS };
   const c = circuitFunctions(circuitText);
-  if (c.message) return { state: "unknown", text: c.message };
+  if (c.message) return { state: "unknown", text: namedMessage(c.message, names) };
   const rows = new Set();
   for (const fn of written) {
     const mine = c.functions.find((f) => nameOf(f) === nameOf(fn)) ?? (written.length === 1 && c.functions.length === 1 ? c.functions[0] : null);
-    if (!mine) return { state: "differs", text: `The circuit has no output called ${nameOf(fn)}.` };
+    if (!mine) return { state: "differs", text: `The circuit has no output called ${shownAs(nameOf(fn))}.` };
     const [a, b] = shareVariables([{ ...fn, output: "f" }, { ...mine, output: "g" }]);
     for (const row of compareFunctions(a, b).rows) rows.add(row.row);
   }
@@ -46,11 +71,12 @@ export function matchOf(circuitText, written) {
 }
 
 /** The files of one of the shared exports (termforms.js) for the written function, else the circuit's: { files } or { error }. */
-export function exportFiles(id, circuitText, written) {
+export function exportFiles(id, circuitText, written, ports = null) {
   const found = written ? { functions: written } : circuitFunctions(circuitText);
-  if (!found.functions) return { error: found.message };
+  const names = namesFor(circuitText, ports);
+  if (!found.functions) return { error: namedMessage(found.message, names) };
   const list = shareVariables(found.functions);
-  const r = buildExport(id, { variables: list[0].variables, outputs: list.map((x) => ({ name: nameOf(x), table: x.table })) });
+  const r = buildExport(id, { variables: list[0].variables, outputs: list.map((x) => ({ name: nameOf(x), table: x.table })), ...(names ? { names } : {}) });
   return r.error ? r : { files: r };
 }
 
@@ -67,7 +93,7 @@ export async function mount(element, host) {
   let shownList = null;
   const build = button("Build circuit from function", () => {
     if (!shownList) return;
-    try { host.build(JSON.stringify(buildCircuit(shownList)), shownList); }
+    try { host.build(JSON.stringify(buildCircuit(shownList)), shownList, namesFor(host.circuit(), host.names?.())); }
     catch (e) { host.status(`Could not build the circuit: ${e.message}`, true); }
   });
   build.classList.add("fe-fn-build");
@@ -94,8 +120,8 @@ export async function mount(element, host) {
     views.push(view);
     view.tool.on("change", (change) => {
       const list = functionsOf(change.text), key = keyOf(list);
-      view.key = key;
       if (shownList && keyOf(shownList) === key) return;
+      view.key = key + JSON.stringify(namesFor(host.circuit(), host.names?.()));
       host.write(list);
     });
   }
@@ -107,19 +133,21 @@ export async function mount(element, host) {
     let problem = null;
     try { shownList = written ?? (found.functions ? shareVariables(found.functions) : null); }
     catch (e) { shownList = null; problem = e.message; }
+    const names = namesFor(circuit, host.names?.());
     if (shownList) {
-      const key = keyOf(shownList);
+      const key = keyOf(shownList) + JSON.stringify(names);
       for (const v of views) {
         if (v.key === key) continue;
         v.key = key;
         try {
+          v.tool.names?.(names);
           const r = v.tool.load("function", functionText(shownList));
           if (!r.shown && v.id === "truth-table") problem = r.message;
         } catch (e) { problem = e.message; }
       }
     }
-    const m = written ? matchOf(circuit, written) : found.message ? { state: "unknown", text: found.message } : { state: "follows", text: FOLLOWS };
-    state.textContent = problem ?? m.text;
+    const m = written ? matchOf(circuit, written, host.names?.()) : found.message ? { state: "unknown", text: found.message } : { state: "follows", text: FOLLOWS };
+    state.textContent = namedMessage(problem ?? m.text, names);
     state.dataset.state = m.state;
     build.disabled = !shownList;
     follow.disabled = !written;

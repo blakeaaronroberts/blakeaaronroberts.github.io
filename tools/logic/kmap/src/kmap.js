@@ -5,6 +5,7 @@
 // Scope: 2 to 4 variables (1 also works). The pinned library lays out maps for 1 to 4 variables; a 5 or 6 variable map (two or four
 // 4x4 layers) needs circuit-model to add that layout, so it is out of scope here.
 
+import { latexExpr, plainExpr, shownName } from "../../../shared/src/logic/forms.js";
 import { kmap, minimize, parse, truthTable, toLatex } from "../../../shared/src/logic/model/logic/index.mjs";
 
 export const MAX_VARS = 4;
@@ -64,7 +65,7 @@ export function mapOf(state, output, kind = "sop", cover = 0) {
   const groups = c.groups.map((g, i) => ({
     number: i + 1,
     term: g.term,
-    termLatex: toLatex(parse(g.term)),
+    termLatex: latexExpr(parse(g.term), state.names),
     cube: g.cube,
     minterms: g.minterms,
     size: g.minterms.length,
@@ -75,7 +76,8 @@ export function mapOf(state, output, kind = "sop", cover = 0) {
   return {
     variables, rowVariables: m.rowVariables, colVariables: m.colVariables, rowCodes: m.rowCodes, colCodes: m.colCodes, rows, cols,
     cells: m.cells, kind, covers: covers.length, coverIndex: Math.min(cover, covers.length - 1),
-    expression: c.expression, expressionLatex: toLatex(parse(c.expression)),
+    expression: state.names ? plainExpr(parse(c.expression), state.names) : c.expression, expressionLatex: latexExpr(parse(c.expression), state.names),
+    shownVariables: { row: m.rowVariables.map((v) => shownName(state.names, v)), col: m.colVariables.map((v) => shownName(state.names, v)) },
     groups, dontCaresUsed: [...new Set(groups.flatMap((g) => g.dontCaresUsed))].sort((a, b) => a - b),
   };
 }

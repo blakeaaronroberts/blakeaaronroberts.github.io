@@ -60,6 +60,8 @@ export async function mount(element, options = {}) {
       return r.result;
     },
     save(format) { return formats.write(format, app.state(), { schema: app.schema() }); },
+    /** The host's display names for ids ({ id: { text, tex } }): shown and copied in place of them. Files keep the ids. */
+    names(map) { events.loading("function", () => app.setNames(map)); },
     on: bus.on,
     off: bus.off,
     command(name) { throw new Error(`the ${meta.name} has no command "${name}"`); },

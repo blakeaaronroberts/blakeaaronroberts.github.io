@@ -2,6 +2,7 @@
 // covers drawn on it. Every cover shown has been checked against the table in kmap.js.
 
 import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
+import { shownName } from "../../../shared/src/logic/forms.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
@@ -26,8 +27,9 @@ const text = (x, y, s, cls = "", anchor = "middle", size = 16) => { const t = sv
 /** Draw the map. `onCell(row, col)` is called when a cell is pressed. */
 function drawMap(m, onCell) {
   const left = 74, top = 64, W = left + m.cols * CELL + 12, H = top + m.rows * CELL + 12;
-  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, class: "km-svg", role: "group", "aria-label": `K-map of ${m.variables.join(", ")}` });
-  const rv = m.rowVariables.join(""), cv = m.colVariables.join("");
+  const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, class: "km-svg", role: "group", "aria-label": `K-map of ${[...m.shownVariables.row, ...m.shownVariables.col].join(", ")}` });
+  const run = (list) => list.join(list.every((n) => n.length === 1) ? "" : " ");
+  const rv = run(m.shownVariables.row), cv = run(m.shownVariables.col);
   s.append(text(left - 8, top - 8, rv ? `${rv} \\ ${cv}` : cv, "km-muted", "end", 14));
   m.colCodes.forEach((code, c) => s.append(text(left + c * CELL + CELL / 2, top - 22, code, "km-muted", "middle", 14)));
   m.rowCodes.forEach((code, r) => s.append(text(left - 8, top + r * CELL + CELL / 2 + 5, code, "km-muted", "end", 14)));
@@ -69,7 +71,8 @@ function legendSwatch(n) {
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
 export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null } = {}) {
   const can = shows(features, "kmap"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
-  let state = blank(["A", "B", "C"], ["F"]), out = 0, kind = "sop", cover = 0, schema = null, fromHand = false;
+  let state = blank(["A", "B", "C"], ["F"]), out = 0, kind = "sop", cover = 0, schema = null, fromHand = false, names = null;
+  const view = () => (names ? { ...state, names } : state);
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((x) => { schema = x; }).catch(() => {});
 
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
@@ -102,15 +105,15 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
 
   function draw() {
     onState?.(state);
-    outSel.replaceChildren(...state.outputs.map((o, i) => el("option", { value: i, textContent: o.name })));
+    outSel.replaceChildren(...state.outputs.map((o, i) => el("option", { value: i, textContent: shownName(names, o.name) })));
     out = Math.min(out, state.outputs.length - 1); outSel.value = out; outBox.hidden = state.outputs.length < 2;
     const n = state.variables.length <= MAX_VARS ? coverCount(state, out, kind) : 1;
     cover = Math.min(cover, n - 1);
     coverSel.replaceChildren(...[...Array(n)].map((_, i) => el("option", { value: i, textContent: `${i + 1} of ${n}` })));
     coverSel.value = cover; coverBox.hidden = n < 2;
-    kindSel.value = kind; inputs.placeholder = state.variables.join(" ");
+    kindSel.value = kind; inputs.placeholder = state.variables.map((v) => shownName(names, v)).join(" ");
     results.replaceChildren();
-    const m = mapOf(state, out, kind, cover);
+    const m = mapOf(view(), out, kind, cover);
     if (m.error) { results.append(el("p", { className: "an-error", role: "alert", textContent: m.error })); return; }
     results.append(drawMap(m, (r, c) => {
       const minterm = m.cells[r][c].minterm;
@@ -118,7 +121,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
       fromHand = true; draw();
       document.querySelectorAll(".km-cell")[r * m.cols + c]?.focus();
     }));
-    const name = state.outputs[out].name;
+    const id = state.outputs[out].name, name = shownName(names, id);
     const want = kind === "sop" ? "1" : "0";
     results.append(el("p", { className: "an-info", textContent: `${plural(m.groups.length, "group")}, ${plural(m.groups.reduce((k, g) => k + g.cube.replace(/-/g, "").length, 0), "literal")} in the ${kind === "sop" ? "sum of products" : "product of sums"}.` + (m.dontCaresUsed.length ? ` X cells used as ${want}: ${m.dontCaresUsed.map((r) => `m${r}`).join(", ")}.` : "") }));
     const list = el("ul", { className: "km-legend" });
@@ -127,7 +130,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     }
     if (!m.groups.length) list.append(el("li", {}, el("span"), el("span", { textContent: kind === "sop" ? "No 1s: the function is 0." : "No 0s: the function is 1." })));
     results.append(list);
-    results.append(el("div", { className: "km-eq", textContent: `\\[${name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`} = ${m.expressionLatex}\\]` }));
+    results.append(el("div", { className: "km-eq", textContent: `\\[${names?.[id]?.tex ?? (name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`)} = ${m.expressionLatex}\\]` }));
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: `${plural(m.covers, "form")} are equally small; choose between them under Form. None can be reduced further.` }));
     if (can("export")) results.append(exportBar(m, name));
   }
@@ -138,7 +141,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const text = `${name} = ${m.expression}`;
     bar.append(
       button("Copy expression", (b) => copyText(text, b)),
-      button("Copy LaTeX", (b) => copyText(`${name} = ${m.expressionLatex}\n`, b)),
+      button("Copy LaTeX", (b) => copyText(`${names?.[state.outputs[out].name]?.tex ?? name} = ${m.expressionLatex}\n`, b)),
       button("Download function file", () => {
         try { const fn = toFunctions(state, schema)[out]; download(`${fileName(name)}.function.json`, JSON.stringify(fn, null, 2) + "\n"); }
         catch (e) { say(`Could not make the function file: ${e.message}`, true); }
@@ -192,6 +195,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   return {
     draw,
     state: () => state,
+    /** Display names for the inputs and outputs ({ id: { text, tex } }), from a host; null for the tool's own. */
+    setNames: (n) => { names = n; draw(); },
     /** Show a table state (as a function file opens: from hand, first output, first form), with no message. */
     setState: (s) => { clearTimeout(timer); state = s; fromHand = true; out = 0; cover = 0; inputs.value = ""; say(""); draw(); },
     ready: schemaReady,
