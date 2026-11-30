@@ -6,4 +6,3 @@
 .tt-cell:hover, .tt-cell:focus-visible { border-color: var(--role-accent); outline: 2px solid var(--role-accent); outline-offset: 1px; }
 .an-side [hidden] { display: none; }
 .an-link { align-self: center; color: var(--role-accent); font-size: 0.9rem; }
-.tt-send .an-bar { align-items: center; margin-bottom: 0.2rem; }

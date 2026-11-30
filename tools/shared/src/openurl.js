@@ -1,7 +1,7 @@
 // Which addresses the editors open from `?open=` (F22.1a follow-up; same idea as F25.2's `data-circuit` rule).
 //   openableUrl(value, base, origin) -> { url } or { error }
 // Accepted: a file of this site (same origin, https or http as the page is), or a blob: address whose origin is this one (the
-// logic tools' "Send to Figure Editor" makes one). Refused: another origin, another scheme (data:, javascript:, file:), a blob: of
+// Schematic Editor's links may be one). Refused: another origin, another scheme (data:, javascript:, file:), a blob: of
 // another origin or of an opaque one, a login in the address, an empty value. No DOM; the caller passes location.origin.
 
 const REFUSED = "only a file of this site, or a link this site made, can be opened by link";

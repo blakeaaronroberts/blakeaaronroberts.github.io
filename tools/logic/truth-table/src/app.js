@@ -7,8 +7,6 @@ import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../../shared/src/logic/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
-import { leaving } from "../../../shared/src/embed.js";
-import { circuitFor, sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 
 const SAMPLES = {
   "Exclusive OR": "F = A ^ B\n",
@@ -158,26 +156,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
       }, title));
     }
     box.append(bar, formsBar, ...MISSING_EXPORTS.map((m) => el("p", { className: "an-hint", textContent: `${m.label}: not available. ${m.reason}` })));
-    // L1.4: send each output on. The solver takes its expression, the Workbench a circuit built from it.
-    let fns = [];
-    try { fns = toFunctions(state, schema); } catch (e) { box.append(el("p", { className: "an-error", role: "alert", textContent: `Could not make the function files: ${e.message}` })); }
-    const send = leaving(el("div", { className: "tt-send" }));   // every row opens another tool
-    for (const fn of fns) {
-      const name = fn.output ?? fn.id, text = expressionOfFunction(fn);
-      const row = el("div", { className: "an-bar" }, el("span", { className: "an-label", textContent: `Send ${name} to` }));
-      row.append(
-        button("Workbench", () => {
-          const c = circuitFor(text, { id: `${name}_table`, output: name, variables: fn.variables, title: name });
-          if (c.error) { say(`Could not build the circuit for ${name}: ${c.error}`, true); return; }
-          const m = sendToFigureEditor(c.text);
-          say(m ?? "Opened the Workbench in a new tab. Keep this tab open until the circuit has loaded.", !!m);
-        }, "Opens a circuit for this output (its smallest sum of products, or the expression it came from) in a new tab"),
-        el("a", { className: "an-link", href: solverHref(text, { goal: "sop", from: "../solver/" }), target: "_blank", rel: "noopener", textContent: "Boolean solver", title: "Opens the expression in the step-by-step solver in a new tab" }),
-        ...(kmapHref(text, { name, variables: fn.variables }) ? [el("a", { className: "an-link", href: kmapHref(text, { name, variables: fn.variables }), target: "_blank", rel: "noopener", textContent: "K-map tool", title: "Opens the function on a K-map in a new tab" })] : []),
-      );
-      send.append(row);
-    }
-    box.append(send, el("p", { className: "an-hint", textContent: "Function files made here open in the K-map tool and the analyser." }));
+    try { toFunctions(state, schema); } catch (e) { box.append(el("p", { className: "an-error", role: "alert", textContent: `Could not make the function files: ${e.message}` })); }
+    box.append(el("p", { className: "an-hint", textContent: "Function files made here open in the K-map tool and the analyser." }));
     return box;
   }
 

@@ -152,7 +152,7 @@ export function toolbarGroups() {
     name: `<div class="fe-name"><span class="fe-name-title">Untitled figure</span><span class="fe-save"><i class="fe-dot" data-state="none" aria-hidden="true"></i><span class="fe-save-text">Not saved yet</span></span></div>`,
     // buttons that act on the Figure Editor's parts (the Timing Diagram, ZIP); a host that lends those parts adds them
     projectzip: `${btn("projectzip", "Download project", "", "", "Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP")}`,
-    frametosignal: `${btn("frametosignal", "Send current frame to timing", "", "", "Send the current schematic state to a timing step")}`,
+    frametosignal: `${btn("frametosignal", "Set timing step from this frame", "", "", "Set a timing step from the current schematic state")}`,
     inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };
 }
@@ -312,14 +312,26 @@ export async function mount(root, options = {}) {
         <div class="fe-export-options">
           <button type="button" class="${BUTTON}" data-export-format="svg" title="Download a scalable vector graphic">SVG</button>
           <button type="button" class="${BUTTON}" data-export-format="png" title="Download a PNG image at 300 dpi">PNG</button>
+          ${PARTS.func ? `<button type="button" class="${BUTTON}" data-cmd="navframes" data-export-view title="Export each frame in the active workspace as SVG or PNG">Frames</button>` : ""}
         </div>
+        ${PARTS.func ? `<div data-export-circuit>
+          <h3 class="label-mono">Tables and maths</h3>
+          <div class="fe-export-options">
+            ${[["table-markdown", "Markdown table"], ["table-latex", "LaTeX table"], ["forms-latex", "LaTeX equations"], ["table-csv", "CSV table"]].map(([id, name]) => `<button type="button" class="${BUTTON}" data-export-function="${id}">${name}</button>`).join("")}
+          </div>
+        </div>` : ""}
         <div data-export-circuit>
-          <h3 class="label-mono">Circuit</h3>
+          <h3 class="label-mono">${PARTS.func ? "Hardware" : "Circuit"}</h3>
           <div class="fe-export-options">
             <button type="button" class="${BUTTON}" data-export-format="sv" title="Download the circuit as a SystemVerilog module (.sv)">SystemVerilog</button>
             <button type="button" class="${BUTTON}" data-export-format="tb" title="Download a SystemVerilog testbench that steps through the frames (.sv)">Testbench</button>
+            ${PARTS.func ? `<button type="button" class="${BUTTON}" data-export-function="forms-verilog">Verilog assign</button><button type="button" class="${BUTTON}" data-export-function="function-files">Function file</button>` : ""}
           </div>
         </div>
+        ${PARTS.func ? `<div data-export-circuit>
+          <h3 class="label-mono">Project</h3>
+          <div class="fe-export-options"><button type="button" class="${BUTTON}" data-cmd="projectzip" title="Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP">Download project</button></div>
+        </div>` : ""}
         <div class="fe-export-options fe-export-end"><button type="submit" class="${BUTTON}">Cancel</button></div>
       </form>
     </dialog>
@@ -1578,7 +1590,7 @@ export async function mount(root, options = {}) {
       if (!result.updated) { status(result.error ?? "No matching timing signals to update.", true); return; }
       populateFromTiming({ auto: true, quiet: true });
       timingTool.setFrame(step);
-      status(`Sent the current schematic levels to timing step ${step + 1}.`);
+      status(`Set timing step ${step + 1} from the current schematic levels.`);
     },
     framerename() {
       if (!frameSelected() || selectedFrame === 0) return;
@@ -1649,6 +1661,18 @@ export async function mount(root, options = {}) {
     else if (kind === "view") commands.export(option.dataset.exportFormat);
   });
   exportDialog.addEventListener("close", () => { pendingExport = null; });
+  // The Workbench's other groups. This runs before the root's command handler, so the project form opens on its own.
+  exportDialog.addEventListener("click", (e) => {
+    if (e.target.closest('[data-cmd="projectzip"]')) exportDialog.close();
+    const b = e.target.closest("[data-export-function]");
+    if (!b) return;
+    exportDialog.close();
+    const d = designDoc();
+    const r = parts.func.exportFiles(b.dataset.exportFunction, D.serialize(d, pack), writtenFunction());
+    if (r.error) { status(r.error, true); return; }
+    const names = r.files.map((f) => { const name = `${d.id}-${f.file}`; download(f.text, name, "text/plain"); return name; });
+    status(`Exported ${names.join(", ")}.`);
+  });
 
   // ---- Download project (Blake, 2026-11-29): every artifact as SVG and PNG, a LaTeX report holding them, the code and data
   const projectDialog = root.querySelector(".fe-project-dialog");
@@ -1878,7 +1902,7 @@ export async function mount(root, options = {}) {
     let sent = null;
     try { sent = JSON.parse(store.get(TIMING_SEND) ?? "null"); } catch { sent = null; }
     if (!sent?.signals?.length && !clearWhenEmpty) {
-      if (!auto) status("Nothing sent yet: in the timing tool, press Send to schematic.");
+      if (!auto) status("There is no timing diagram yet.");
       return;
     }
     const previousFrame = selectedFrame;
