@@ -14,51 +14,51 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-6.52172, -4.46416, 12.77497, 8.82343]
+    "viewBox": [-4.7, -3.2, 9.4, 7.4]
   },
   "bbox": {
-    "min": [-12.643, -8.319],
-    "max": [12.107, 8.528]
+    "min": [-9.0, -8.0],
+    "max": [9.0, 6.0]
   },
   "pins": {
     "A": {
-      "tip": [-5, 7],
+      "tip": [-5, 6],
       "direction": "up",
       "lead": {
         "from": [-5.0, 4.0],
-        "length": 3.0
+        "length": 2.0
       }
     },
     "B": {
-      "tip": [5, 7],
+      "tip": [5, 6],
       "direction": "up",
       "lead": {
         "from": [5.0, 4.0],
-        "length": 3.0
+        "length": 2.0
       }
     },
     "S": {
-      "tip": [0, -7],
+      "tip": [0, -8],
       "direction": "down",
       "lead": {
-        "from": [0.0, -4.0],
-        "length": 3.0
+        "from": [0.0, -6.0],
+        "length": 2.0
       }
     },
     "Cout": {
-      "tip": [-10, 0],
+      "tip": [-9, 0],
       "direction": "left",
       "lead": {
         "from": [-7.0, 0.0],
-        "length": 3.0
+        "length": 2.0
       }
     },
     "Cin": {
-      "tip": [10, 0],
+      "tip": [9, 0],
       "direction": "right",
       "lead": {
         "from": [7.0, 0.0],
-        "length": 3.0
+        "length": 2.0
       }
     }
   },

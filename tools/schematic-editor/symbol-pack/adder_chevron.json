@@ -12,43 +12,43 @@
     "unit_cm": 0.5,
     "origin": [0, 0],
     "y_axis": "down",
-    "viewBox": [-6.52184, -4.46413, 10.72172, 8.82336]
+    "viewBox": [-4.7, -3.2, 8.90002, 7.4]
   },
   "bbox": {
-    "min": [-12.644, -8.318],
-    "max": [8.0, 8.528]
+    "min": [-9.0, -8.0],
+    "max": [8.0, 6.0]
   },
   "pins": {
     "A": {
-      "tip": [-5, 7],
+      "tip": [-5, 6],
       "direction": "up",
       "lead": {
         "from": [-5.0, 4.0],
-        "length": 3.0
+        "length": 2.0
       }
     },
     "B": {
-      "tip": [5, 7],
+      "tip": [5, 6],
       "direction": "up",
       "lead": {
         "from": [5.0, 4.0],
-        "length": 3.0
+        "length": 2.0
       }
     },
     "S": {
-      "tip": [0, -7],
+      "tip": [0, -8],
       "direction": "down",
       "lead": {
-        "from": [0.0, -4.0],
-        "length": 3.0
+        "from": [0.0, -6.0],
+        "length": 2.0
       }
     },
     "Cout": {
-      "tip": [-10, 0],
+      "tip": [-9, 0],
       "direction": "left",
       "lead": {
         "from": [-7.0, 0.0],
-        "length": 3.0
+        "length": 2.0
       }
     }
   },
