@@ -23,7 +23,7 @@ const mb = (bytes) => (bytes / 1e6).toFixed(1);
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const reasonOf = (p) => p.message.replace(/^Yosys could not turn \S+ into gates: /, "").replace(/^The synthesis engine could not be downloaded: /, "").replace(/\.$/, "");
 
-export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {}, load = loadCombinational } = {}) {
+export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {}, load = loadCombinational, note: noteText } = {}) {
   let files = [{ name: "pasted.sv", text: "" }], current = 0, token = 0, abort = null, keys = [];
 
   const fileInput = el("input", { type: "file", accept: ".sv,.v,.svh,.vh,text/plain", multiple: true, hidden: true });
@@ -45,7 +45,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
   const problems = el("ol", { className: "svin-problems" });
   const loadButton = button("Load module", () => run());
 
-  const note = el("p", { className: "svin-hint", textContent: `The import runs in this browser; nothing is uploaded. Code with always_comb loads a synthesis engine (18 MB, once) when you load it. Combinational modules only. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.` });
+  const note = el("p", { className: "svin-hint", textContent: noteText ?? `The import runs in this browser; nothing is uploaded. Code with always_comb loads a synthesis engine (18 MB, once) when you load it. Combinational modules only. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.` });
   const root = el("div", { className: "svin" }, note,
     el("div", { className: "svin-bar" }, openButton, fileInput, whichLabel, el("label", {}, "Top module ", topSelect)),
     text, el("div", { className: "svin-bar" }, loadButton), engine, stored, status, problems);

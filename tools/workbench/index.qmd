@@ -8,6 +8,7 @@ css:
   - ../shared/logic.css
   - ../logic/truth-table/src/table.css
   - ../logic/kmap/src/kmap.css
+  - ../shared/svinput.css
 ---
 
 ```{=html}

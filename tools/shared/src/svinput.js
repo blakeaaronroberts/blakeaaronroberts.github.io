@@ -180,15 +180,19 @@ export function checkImported(imported, files) {
  * Import and check. `items` are [{ name, text }]; `options` is { top }; the third argument goes to runImport (signal,
  * onProgress, onAsk; `run` replaces runImport in tests). Never throws.
  */
-export async function loadCombinational(items, { top } = {}, { run = runImport, ...runOptions } = {}) {
+export async function loadCombinational(items, { top } = {}, { run = runImport, check = checkImported, ...runOptions } = {}) {
   const prepared = prepareFiles(items);
   if (prepared.error) return refusal("input", [{ ...nowhere, construct: "input", message: prepared.error }], { files: {} });
   const { files } = prepared;
   const r = await run(files, { top }, { ...runOptions, synthesis: true });
-  if (r.circuit) return checkImported(r.circuit, files);
+  if (r.circuit) return check(r.circuit, files);
   const tops = candidateTops(r.problems);
   const kind = r.problems.some((p) => p.construct === "cancel") ? "cancel"
     : r.problems.some((p) => p.construct === "engine" || /synthesis engine/.test(p.message)) ? "engine"
     : tops.length ? "top" : "import";
   return refusal(kind, r.problems, { tops, files });
 }
+
+/** The same import with no combinational check, for a host that takes any module (the Workbench's SystemVerilog section). */
+export const loadModule = (items, options, runOptions = {}) =>
+  loadCombinational(items, options, { ...runOptions, check: (imported, files) => ({ ok: true, top: imported.id, imported, files, problems: [] }) });
