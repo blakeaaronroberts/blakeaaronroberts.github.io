@@ -12,6 +12,7 @@ import * as schematic from "../../schematic-editor/src/index.js";
 import * as timing from "../../timing/src/index.js";
 import * as slide from "./slide.js";
 import * as func from "./function.js";
+import * as sv from "./systemverilog.js";
 import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
@@ -24,13 +25,14 @@ export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench",
 export const parts = {
   slide: { ...slide, FORMATS },
   func,
+  sv,
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },
   report: { fileSafe, reportTex, texEscape, truthTableTex },
 };
 
-const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["function", "Function"], ["slide", "Slide"]];
+const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["function", "Function"], ["sv", "SystemVerilog"], ["slide", "Slide"]];
 
 /** The composite's shell: its toolbar and section stack, with slots the embedded Schematic Editor fills. */
 export function shell(tg) {
@@ -46,7 +48,7 @@ export function shell(tg) {
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>
-    <div class="fe-stack" role="region" aria-label="Workspace: Schematic Editor, Timing Diagram, Function and Slide">
+    <div class="fe-stack" role="region" aria-label="Workspace: Schematic Editor, Timing Diagram, Function, SystemVerilog and Slide">
       ${bar("figure", "Schematic Editor")}
       <div class="fe-sec" data-sec="figure"></div>
       ${resize("figure", "timing", "Schematic Editor", "Timing Diagram")}
@@ -55,7 +57,10 @@ export function shell(tg) {
       ${resize("timing", "function", "Timing Diagram", "Function")}
       ${bar("function", "Function")}
       <div class="fe-sec" data-sec="function"></div>
-      ${resize("function", "slide", "Function", "Slide")}
+      ${resize("function", "sv", "Function", "SystemVerilog")}
+      ${bar("sv", "SystemVerilog")}
+      <div class="fe-sec" data-sec="sv"></div>
+      ${resize("sv", "slide", "SystemVerilog", "Slide")}
       ${bar("slide", "Slide")}
       <div class="fe-sec" data-sec="slide"></div>
     </div>

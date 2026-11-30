@@ -163,7 +163,7 @@ export async function mount(root, options = {}) {
   AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; THEME = `${prefix}private-theme`;
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
   const parts = options.parts ?? {};
-  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func };
+  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv };
   if (parts.slide) ({ FORMATS, KINDS, LAYOUTS: SLIDE_LAYOUTS, SPLITS, MIX_KINDS, MIX_NAMES, mixArrangements, mixId, mixOf, contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf, slideSize, slideSvg, splitsOf, withLayout, withSlide, withSplit } = parts.slide);
   if (parts.timing) ({ drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf } = parts.timing);
   if (parts.zip) ({ zipStore } = parts.zip);
@@ -211,12 +211,12 @@ export async function mount(root, options = {}) {
         <summary class="label-mono">Selection</summary>
         <section class="fe-props" aria-label="Selection"></section>
       </details>
-      <details data-views="figure timing function slide" class="fe-pane" name="fe-doc">
+      <details data-views="figure timing function sv slide" class="fe-pane" name="fe-doc">
         <summary class="label-mono">Figure</summary>
         <label class="form-label">Figure id <input class="form-control form-control-sm" name="fe-id" spellcheck="false"></label>
         <label class="form-label">Title <input class="form-control form-control-sm" name="fe-title"></label>
       </details>
-      <details data-views="figure timing function slide" class="fe-pane fe-logic-mode" name="fe-doc">
+      <details data-views="figure timing function sv slide" class="fe-pane fe-logic-mode" name="fe-doc">
         <summary class="label-mono">Logic</summary>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
         <p class="fe-hint">Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.</p>
@@ -232,7 +232,7 @@ export async function mount(root, options = {}) {
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-exportdark"> <span class="form-check-label">Export in dark theme</span></label>
         <p class="fe-size" aria-live="polite"></p>
       </details>
-      <details data-views="figure timing function slide" class="fe-pane fe-theme" name="fe-doc">
+      <details data-views="figure timing function sv slide" class="fe-pane fe-theme" name="fe-doc">
         <summary class="label-mono">Theme</summary>
         <label class="form-label">Canvas <select class="form-select form-select-sm" name="fe-canvas"><option value="auto">Auto (follows system)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         <p class="fe-theme-note"></p>
@@ -266,7 +266,7 @@ export async function mount(root, options = {}) {
         <p class="fe-hint">Levels apply to the selected frame.</p>
         <div class="fe-node-level-list"></div>
       </details>
-      <details data-views="figure timing function slide" class="fe-pane fe-frames-pane" name="fe-doc">
+      <details data-views="figure timing function sv slide" class="fe-pane fe-frames-pane" name="fe-doc">
         <summary class="label-mono" title="Frame 0 holds initial levels; later frames correspond to timing steps.">Frames</summary>
         <div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
         <ol class="fe-frame-list" aria-label="Frames"></ol>
@@ -345,6 +345,7 @@ export async function mount(root, options = {}) {
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
     function: `<div class="fe-function"></div>`,
+    sv: `<div class="fe-function fe-svsec"></div>`,
     slide: `<div class="fe-slidebar" role="toolbar" aria-label="Slide layouts"></div>
         <svg class="fe-slideview" role="img" aria-label="Slide view: drag a region to move it, drag its corner to resize it" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>`,
   };
@@ -471,7 +472,7 @@ export async function mount(root, options = {}) {
       }
     });
   }
-  const workspaceViews = ["figure", "timing", ...(PARTS.func ? ["function"] : []), "slide"];
+  const workspaceViews = ["figure", "timing", ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   function setWorkspacePanes(panes) {
     let values = workspaceViews.map((key) => Math.max(0, Number(panes[key]) || 0));
@@ -1534,6 +1535,7 @@ export async function mount(root, options = {}) {
     viewfigure: () => setView("figure"),
     viewtiming: () => setView("timing"),
     viewfunction: () => setView("function"),
+    viewsv: () => setView("sv"),
     viewslide: () => setView("slide"),
     navframes() {
       if (!framesOf(doc).length) { status("No frames yet.", true); return; }
@@ -2379,24 +2381,51 @@ export async function mount(root, options = {}) {
     if (list) groups.function = list; else delete groups.function;
     commit({ ...doc, groups }, list ? "" : "The function follows the circuit.", { preserveLevels: true });
   }
-  /** Replace the circuit with the one built from the function; the function and the slide stay. One undo step. */
+  /** A circuit made by a section replaces this one as one undo step; the slide and a written function stay. */
+  function replaceCircuit(next, written) {
+    const slide = doc.groups?.slide;
+    const kept = { ...(slide ? { slide } : {}), ...(written ? { function: written } : {}) };
+    if (Object.keys(kept).length) next.groups = { ...next.groups, ...kept };
+    load(D.serialize(next, pack), true);
+    fitOnFigure = opt.view !== "figure";   // the canvas has no size while its section is closed
+  }
+  /** Replace the circuit with the one built from the function. */
   function buildFromFunction(text, list) {
     exitToTop();
     const next = D.parse(text).doc;
     next.id = doc.id;
     if (doc.title !== undefined) next.title = doc.title;
     if (doc.style) next.style = doc.style;
-    next.groups = { ...(doc.groups?.slide ? { slide: doc.groups.slide } : {}), function: list };
-    load(D.serialize(next, pack), true);
-    fitOnFigure = opt.view !== "figure";   // the canvas has no size while its section is closed
+    replaceCircuit(next, list);
     status("Built the circuit from the function.");
+  }
+  // ---- the SystemVerilog section: the host's side of parts.sv -------------------------------------------
+  let svSection = null, svMounting = null;
+  function fileOf(make) {
+    try { return make(topDoc(), pack); } catch (e) { return { problems: [{ where: topDoc().id, message: e.message }] }; }
+  }
+  async function mountSv() {
+    svMounting ??= (async () => {
+      svSection = await parts.sv.mount($(".fe-svsec"), {
+        module: () => fileOf(moduleFile), testbench: () => fileOf(testbenchFile),
+        load: (circuit) => {
+          const { doc: next } = D.parse(JSON.stringify(circuit));
+          exitToTop();
+          replaceCircuit(next, writtenFunction());
+          status(`Imported ${next.id}. Undo (Ctrl+Z) brings the figure back.`);
+        },
+      });
+    })();
+    try { await svMounting; svSection.refresh(); }
+    catch (e) { svMounting = null; status(`Could not open the SystemVerilog section: ${e.message}`, true); }
   }
   /** After any change, a moment later: the status bar's match line (for a written function) and the open section. */
   function followFunction() {
-    if (!PARTS.func) return;
+    if (!PARTS.func && !PARTS.sv) return;
     clearTimeout(funcTimer);
     funcTimer = setTimeout(() => {
-      const chip = $(".fe-sb-match"), written = writtenFunction();
+      if (opt.view === "sv") svSection?.refresh();
+      const chip = $(".fe-sb-match"), written = PARTS.func ? writtenFunction() : null;
       if (chip) {
         chip.hidden = !written;
         if (written) { const m = parts.func.matchOf(D.serialize(designDoc(), pack), written); chip.textContent = m.text; chip.dataset.state = m.state; }
@@ -2437,6 +2466,7 @@ export async function mount(root, options = {}) {
     }
     mountTiming(); syncSlide();
     if (v === "function") mountFunction();
+    if (v === "sv") mountSv();
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
   }
   /** Step through the frames from the toolbar: the canvas shows that frame's levels, the timing diagram marks its step. */
