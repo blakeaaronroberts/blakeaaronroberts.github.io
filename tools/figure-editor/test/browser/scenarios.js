@@ -2835,3 +2835,35 @@ scenarios.svyosys = async (ctx) => {
   } finally { await proxy.shutdown(); }
   return res;
 };
+
+/** The Workbench's SystemVerilog section loads behavioural code: always_comb becomes gates the Function section reads; always_ff keeps its flip-flop. */
+scenarios.svsection = async function (ctx) {
+  const res = [], sec = '[data-sec="sv"]';
+  const comb = `module maj3(input logic a, b, c, output logic y);\n  always_comb y = (a & b) | (a & c) | (b & c);\nendmodule\n`;
+  const ff = `module reg1(input logic clk, en, d, output logic q);\n  always_ff @(posedge clk) if (en) q <= d;\nendmodule\n`;
+  for (const scheme of ["light", "dark"]) {
+    const page = await ctx.launch({ scheme, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.waitFor(`!!document.querySelector('${sec} .svin textarea')`);
+      for (const [id, source] of [["maj3", comb], ["reg1", ff]]) {
+        await page.eval(`(() => { const t = document.querySelector('${sec} .svin textarea'); t.value = ${JSON.stringify(source)}; t.dispatchEvent(new Event("input", { bubbles: true })); [...document.querySelectorAll('${sec} button')].find((b) => b.textContent === "Load module").click(); })()`);
+        await page.waitFor(`document.querySelector('${sec} .svin-status').textContent.startsWith("Loaded module ${id}")`, 180000);
+        const types = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
+        res.push([id === "reg1" ? /d_flipflop/.test(types) : /gate/.test(types), `${scheme}: ${id} is placed (${types})`]);
+        await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+        const want = id === "reg1" ? /^Not combinational/ : /^Function follows the circuit$/;
+        await page.waitFor(`!!document.querySelector('[data-sec="function"] .fe-fn-state')?.textContent`);
+        await page.sleep(800);
+        const said = await page.eval(`document.querySelector('[data-sec="function"] .fe-fn-state').textContent`);
+        res.push([want.test(said), `${scheme}: ${id}: the Function section says "${said}"`]);
+        await page.eval(`document.querySelector('[data-sec-bar="sv"]').getAttribute("aria-expanded") === "true" || document.querySelector('[data-sec-bar="sv"]').click()`);
+        await page.shot(`${ctx.out}/svsection-${id}-${scheme}.png`);
+      }
+      res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
