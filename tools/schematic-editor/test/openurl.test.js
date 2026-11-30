@@ -15,7 +15,7 @@ Deno.test("same-site files are accepted: relative, root-relative and absolute", 
   assertEquals(check(origin + "/a.json").url.pathname, "/a.json");
 });
 
-Deno.test("a blob: address made by this origin is accepted (the logic tools' Send to Figure Editor)", () => {
+Deno.test("a blob: address made by this origin is accepted", () => {
   const b = `blob:${origin}/6f1c2c0e-2f0a-4d0e-9a53-3b8d6f0d1111`;
   assertEquals(check(b).url.href, b);
 });

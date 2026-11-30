@@ -78,12 +78,9 @@ Deno.test("an embed hides the navbar, the footer and everything marked as leadin
   assert(/html\.ts-embed :is\(#quarto-header, footer\.footer, \.nav-footer, \.an-link, \[data-leaves\]\) \{ display: none !important; \}/.test(css));
   for (const app of ["analyze", "kmap", "solver", "truth-table"]) {
     const src = await read(`tools/logic/${app}/src/app.js`);
-    assert(src.includes("leaving("), `${app} marks its cross-tool controls`);
-    for (const line of src.split("\n").filter((l) => /button\("(Open in Workbench)"/.test(l))) assert(line.includes("leaving(button("), `${app}: ${line.trim()}`);
-    for (const line of src.split("\n").filter((l) => /href: (solverHref|kmapHref)\(/.test(l))) assert(line.includes('className: "an-link"'), `${app}: a cross-tool link without the an-link class`);
+    assert(!/Open in |Send to|Copy and send|sendToFigureEditor/.test(src), `${app} has no control that sends its work to another tool`);
   }
 });
-
 Deno.test("the navbar's Tools menu is the only one: the main tool, a Module pages heading, then the module pages", async () => {
   const yml = await read("_quarto.yml");
   const at = (name) => yml.indexOf(`- text: ${name}`);

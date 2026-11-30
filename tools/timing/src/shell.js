@@ -159,8 +159,7 @@ export const pageShell = (B) => `
       <details class="fe-pane" open>
         <summary class="label-mono">Slide</summary>
         <div class="td-pad">
-          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button><button type="button" class="${B}" data-do="send" data-leaves title="Send this diagram to the Workbench's slide">Send to Workbench</button></div>
-          <p class="fe-hint" data-leaves>Send also fills the editor's frames from the steps.</p>
+          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div>
         </div>
       </details>
       <details class="fe-pane" open><summary class="label-mono">About</summary><div class="td-pad">${credit}</div></details>

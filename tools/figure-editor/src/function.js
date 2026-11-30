@@ -12,6 +12,7 @@ import * as kmap from "../../logic/kmap/src/index.js";
 import { functionsOf, functionText } from "../../shared/src/logic/functions.js";
 import { compareFunctions } from "../../shared/src/logic/model/logic/index.mjs";
 import { buildCircuit, shareVariables } from "../../shared/src/logic/build.js";
+import { buildExport } from "../../shared/src/logic/termforms.js";
 
 const MOST_ROWS = 8;
 const FOLLOWS = "Function follows the circuit";
@@ -42,6 +43,15 @@ export function matchOf(circuitText, written) {
   if (!rows.size) return { state: "matches", text: "Circuit matches the function" };
   const list = [...rows].sort((a, b) => a - b);
   return { state: "differs", text: `Circuit differs from the function at ${list.length === 1 ? "row" : "rows"} ${list.slice(0, MOST_ROWS).join(", ")}${list.length > MOST_ROWS ? ", …" : ""}` };
+}
+
+/** The files of one of the shared exports (termforms.js) for the written function, else the circuit's: { files } or { error }. */
+export function exportFiles(id, circuitText, written) {
+  const found = written ? { functions: written } : circuitFunctions(circuitText);
+  if (!found.functions) return { error: found.message };
+  const list = shareVariables(found.functions);
+  const r = buildExport(id, { variables: list[0].variables, outputs: list.map((x) => ({ name: nameOf(x), table: x.table })) });
+  return r.error ? r : { files: r };
 }
 
 /** A cheap key for what a list of functions says (names, inputs, tables). */

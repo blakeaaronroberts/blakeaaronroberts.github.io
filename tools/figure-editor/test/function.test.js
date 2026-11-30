@@ -1,5 +1,5 @@
 // The Function section's DOM-free parts: building a circuit from functions and matching it against them.
-import { circuitFunctions, matchOf } from "../src/function.js";
+import { circuitFunctions, exportFiles, matchOf } from "../src/function.js";
 import { buildCircuit } from "../../shared/src/logic/build.js";
 import { fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 
@@ -33,4 +33,11 @@ Deno.test("a constant output cannot be built", () => {
   let message = "";
   try { buildCircuit([fn("F", ["A"], "11")]); } catch (e) { message = e.message; }
   assert(/constant/.test(message), message);
+});
+
+Deno.test("the Export menu's function files come from the written function, else the circuit", () => {
+  const text = JSON.stringify(buildCircuit([fn("F", ["A", "B"], "0001")]));
+  assert(/A.*B.*F/.test(exportFiles("table-markdown", text, null).files[0].text));
+  assert(exportFiles("forms-verilog", text, [fn("G", ["A", "B"], "0111")]).files[0].text.includes("assign G"));
+  assert(exportFiles("function-files", text, null).files[0].file === "F.function.json");
 });

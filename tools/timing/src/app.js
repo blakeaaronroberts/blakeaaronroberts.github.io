@@ -623,7 +623,7 @@ export function mount(root, {
   function setSignalLevels(step, levels) {
     if (!Number.isInteger(step) || step < 0 || step >= 64) return { updated: false, error: "Choose a timing step from 1 to 64." };
     const entries = Object.entries(levels ?? {}).filter(([, level]) => ["0", "1", "X", "Z"].includes(level));
-    if (!entries.length) return { updated: false, error: "The schematic has no named logic levels to send." };
+    if (!entries.length) return { updated: false, error: "The schematic has no named logic levels." };
     let next = step >= stepCount(value) ? setSteps(value, step + 1) : value;
     const waveLevel = { "0": "0", "1": "1", X: "x", Z: "z" };
     const missing = [];

@@ -4,10 +4,8 @@
 import { analyseText, CAP } from "./analyze.js";
 import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
-import { sendToFigureEditor, solverHref, kmapHref, expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
-import { leaving } from "../../../shared/src/embed.js";
 import { SV_FILE, mountSvInput } from "../../../shared/src/svinput-panel.js";
 
 const EXPRESSION_SAMPLES = {
@@ -150,18 +148,6 @@ function formCard(f, fn, r) {
     button("Copy LaTeX", (b) => copyText(latexEquations([f]), b)),
     button("Copy Verilog assign", (b) => copyText(verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, r, pos ? "pos" : "sop") + "\n", b)),
     button("Download function file", () => download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, functionFile(fn))),
-    button("Download circuit for the Workbench", () => {
-      const c = circuitFile(fn, (pos ? f.minimal.pos : f.minimal.sop)[0]);
-      if (c.text) download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}_minimal.circuit.json`, c.text); else alert(`Could not build the circuit: ${c.error}`);
-    }, "A starting layout; open it in the Workbench with its Open command"),
-    leaving(button("Open in Workbench", () => {
-      const c = circuitFile(fn, (pos ? f.minimal.pos : f.minimal.sop)[0]);
-      if (!c.text) { alert(`Could not build the circuit: ${c.error}`); return; }
-      const m = sendToFigureEditor(c.text);
-      if (m) alert(m);
-    }, "Opens the minimal form's circuit in a new tab. Keep this tab open until it has loaded.")),
-    el("a", { className: "an-link", href: solverHref((pos ? f.minimal.pos : f.minimal.sop)[0].text, { goal: pos ? "pos" : "sop" }), target: "_blank", rel: "noopener", textContent: "Open in Boolean solver", title: "The minimal form, worked step by step in a new tab" }),
-    ...(kmapHref((pos ? f.minimal.pos : f.minimal.sop)[0].text, { name: f.name, kind: pos ? "pos" : "sop", variables: fn.variables }) ? [el("a", { className: "an-link", href: kmapHref((pos ? f.minimal.pos : f.minimal.sop)[0].text, { name: f.name, kind: pos ? "pos" : "sop", variables: fn.variables }), target: "_blank", rel: "noopener", textContent: "Open in K-map tool" })] : []),
   );
   card.append(bar);
   return card;
