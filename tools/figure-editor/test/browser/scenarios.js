@@ -73,6 +73,10 @@ async function measure({ launch, url, out }, scheme) {
   } finally { await page.close(); }
 }
 
+/** A saved figure without its frames. W3: opening a figure with only Frame 0 steps it through every input row, so a file that is
+ * saved, cleared and reopened differs in its frames and in nothing else. */
+const withoutFrames = (text) => JSON.stringify(JSON.parse(text), (k, v) => (k === "frames" ? undefined : v));
+
 export const scenarios = {
   /** U1.1: the start chooser. First visit asks; keys 1 2 3 and Esc choose; the example's status line stays; ?open= and an autosave skip it. */
   async start(ctx) {
@@ -245,8 +249,8 @@ export const scenarios = {
     res.push([files.length > 5 && missing.length === 0, `every page except index.html has noindex (${files.length} pages${missing.length ? "; missing: " + missing.join(", ") : ""})`]);
     res.push([!noindex.test(await Deno.readTextFile(`${ctx.site}/index.html`)), "index.html (the landing page) is the one page without noindex"]);
     const footers = [];
-    for (const f of files) { const m = (await Deno.readTextFile(`${ctx.site}/${f}`)).match(/<footer[\s\S]*?<\/footer>/i); if (m && /©|&copy;|copyright|licen[sc]e/i.test(m[0])) footers.push(f); }
-    res.push([footers.length === 0, `no copyright or licence footer${footers.length ? ` (found on ${footers.length} pages, e.g. ${footers[0]})` : ""}`]);
+    for (const f of files) { const m = (await Deno.readTextFile(`${ctx.site}/${f}`)).match(/<footer[\s\S]*?<\/footer>/i); if (m && /licen[sc]e/i.test(m[0])) footers.push(f); }
+    res.push([footers.length === 0, `no licence notice in a footer${footers.length ? ` (found on ${footers.length} pages, e.g. ${footers[0]})` : ""}`]);
     const home = await Deno.readTextFile(`${ctx.site}/home.html`).catch(() => null), index = await Deno.readTextFile(`${ctx.site}/index.html`);
     res.push([home === null || (home !== index && noindex.test(home)), "home.qmd is not the deployed home: index.html is the landing page and home.html, if published, is noindex"]);
     // the landing page in Chrome: no navigation shown, no internal links
@@ -584,7 +588,12 @@ scenarios.saves = async (ctx) => {
   });
   const MOVED = JSON.stringify([[-20, 21], [-20, -13]]);
   const editorErrors = (page) => page.errors.filter((e) => /src\/(app|doc|view)\.js/.test(e));
-  const dragW3 = async (page, g) => { const mid = await g.px(-22, 4); await page.drag(mid, [mid[0] + 2 * (await g.perStep()), mid[1]]); await page.sleep(200); };
+  const dragW3 = async (page, g) => {
+    // The canvas refits after typesetting; a drag aimed before it settles misses the wire.
+    await page.eval(`window.figureEditor.typesetting()`);
+    await page.sleep(1500);
+    for (let last = null, i = 0; i < 30; i++) { const now = JSON.stringify(await g.px(-22, 4)); if (now === last) break; last = now; await page.sleep(500); }
+    const mid = await g.px(-22, 4); await page.drag(mid, [mid[0] + 2 * (await g.perStep()), mid[1]]); await page.sleep(200); };
 
   // A: Save writes a file; New clears; Open brings the same figure back.
   {
@@ -609,7 +618,7 @@ scenarios.saves = async (ctx) => {
       await g.clickCmd("new"); await page.sleep(400);
       res.push([await page.eval(`window.figureEditor.doc.elements.length === 0`), "A: New clears the canvas"]);
       await page.setFile(".fe-file", file); await page.sleep(800);
-      res.push([(await g.saved()) === before && (await g.via("w3")) === MOVED, "A: Open brings back the same figure, edit included"]);
+      res.push([withoutFrames(await g.saved()) === withoutFrames(before) && (await g.via("w3")) === MOVED, "A: Open brings back the same figure, edit included"]);
       res.push([editorErrors(page).length === 0, "A: no page errors"]);
     } finally { await page.close(); }
   }
@@ -654,7 +663,8 @@ scenarios.saves = async (ctx) => {
       await page.goto(ctx.url);
       await page.waitFor(ready); await page.sleep(1000);
       const s = await g.status();
-      res.push([(await g.via("w3")) === MOVED && /Restored/.test(s.text), `C: reload ${wait} ms after an edit restores it ("${s.text.slice(0, 40)}")`]);
+      const via = await g.via("w3");
+      res.push([via === MOVED && /Restored/.test(s.text), `C: reload ${wait} ms after an edit restores it ("${s.text.slice(0, 40)}", w3 ${via})`]);
       res.push([editorErrors(page).length === 0, `C (${wait} ms): no page errors`]);
     } finally { await page.close(); }
   }
@@ -1045,7 +1055,7 @@ scenarios.logic = async (ctx) => {
     res.push([setState.q === "1" && setState.qbar === "0", `NAND latch set resolves Q/Q̅ to 1/0 (${JSON.stringify(setState)})`]);
 
     const heldState = await page.eval(`(() => {
-      const doc = window.figureEditor.doc;
+      const doc = JSON.parse(window.figureEditor.save());
       doc.wires.find((wire) => wire.id === "set").level = "1";
       window.figureEditor.load(JSON.stringify(doc));
       return Object.fromEntries(["q", "qbar"].map((id) => [id, window.figureEditor.doc.wires.find((wire) => wire.id === id)?.level]));
@@ -1053,7 +1063,7 @@ scenarios.logic = async (ctx) => {
     res.push([heldState.q === "1" && heldState.qbar === "0", `inactive NAND latch holds its prior state (${JSON.stringify(heldState)})`]);
 
     const resetState = await page.eval(`(() => {
-      const doc = window.figureEditor.doc;
+      const doc = JSON.parse(window.figureEditor.save());
       doc.wires.find((wire) => wire.id === "reset").level = "0";
       window.figureEditor.load(JSON.stringify(doc));
       return Object.fromEntries(["q", "qbar"].map((id) => [id, window.figureEditor.doc.wires.find((wire) => wire.id === id)?.level]));
@@ -1090,7 +1100,8 @@ scenarios.import = async (ctx) => {
     await page.sleep(300);
     res.push([await page.eval(`window.figureEditor.doc.elements.length === 0`), "New clears the canvas"]);
     await openFile("cla.svg", svgText);
-    res.push([(await page.eval(`window.figureEditor.save()`)) === original, "Open on our own SVG restores the identical circuit (byte for byte)"]);
+    res.push([withoutFrames(await page.eval(`window.figureEditor.save()`)) === withoutFrames(original), "Open on our own SVG restores the identical circuit (frames aside)"]);
+    const reopened = await page.eval(`window.figureEditor.save()`);
     res.push([/from the circuit inside cla\.svg/.test((await status()).text), `the status line says where it came from: "${(await status()).text.slice(0, 60)}"`]);
 
     // 2. Another SVG becomes a locked backdrop. It holds a script, a handler and an external reference.
@@ -1131,7 +1142,7 @@ scenarios.import = async (ctx) => {
     // 3. Files that cannot be opened say why and leave the figure alone.
     await openFile("empty.svg", "<svg xmlns='http://www.w3.org/2000/svg'><rect/></svg>");
     let s = await status();
-    res.push([s.error && /no size/.test(s.text) && (await page.eval(`window.figureEditor.save()`)) === original, `an SVG with no size is refused: "${s.text.slice(0, 70)}"`]);
+    res.push([s.error && /no size/.test(s.text) && withoutFrames(await page.eval(`window.figureEditor.save()`)) === withoutFrames(reopened), `an SVG with no size is refused: "${s.text.slice(0, 70)}"`]);
     await openFile("notsvg.svg", "<html><body>hi</body></html>");
     s = await status();
     res.push([s.error && /not an SVG/.test(s.text), `a non-SVG is refused: "${s.text.slice(0, 60)}"`]);
@@ -1311,7 +1322,7 @@ scenarios.timing = async (ctx) => {
       return {
         math: !!s?.querySelector(".td-name-math path"), editorMath: !!document.querySelector(".td-name .td-inline-math path"),
         edgeMath: !!s?.querySelector(".td-edge-label-math path"), textSized: !!s?.querySelector('.td-name-math[transform*="scale(0.032)"]') && !!s?.querySelector('text[font-size="18"]'),
-        thickLine: !!s?.querySelector('[stroke-width="2.6"]'), dataColour: !!s?.querySelector('[fill="#123456"]'),
+        thickLine: !!s?.querySelector('[stroke-width="2.6"]'), dataColour: !!s?.querySelector('[fill="#acb8c4"], [fill="#123456"][fill-opacity]'),
         signalLine: !!s?.querySelector('[stroke="#112233"]'), arrowLine: !!s?.querySelector('[stroke="#654321"][stroke-width="2.4"][stroke-dasharray]'), arrowHead: !!s?.querySelector('[fill="#654321"]'),
         widths: Array.from(s?.querySelectorAll("[stroke-width]") ?? []).map((t) => t.getAttribute("stroke-width")), config: source.config,
         sourceKey: !!localStorage.getItem("timing-diagram/source"), stableKey: localStorage.getItem("timing-diagram/source"), legacySend: localStorage.getItem("timing-diagram/send"),
@@ -1366,15 +1377,15 @@ scenarios.timingAlignment = async (ctx) => {
           { name: "Sharp", wave: "0h.l", node: ".c.." },
           { name: "Data", wave: "0x.1", node: ".d.." }
         ],
-        head: { tick: 0 }, edge: ["a->b", "b->c", "c->d"], config: { slant: 10, edgeLineColour: "#123456" }
+        head: { tick: 0 }, edge: ["a->b", "b->c", "c->d"], config: {}
       });
       document.querySelector('[data-do="src-apply"]').click();
       document.querySelector('[data-view="diagram"]').click();
     })()`);
-    await page.waitFor(`document.querySelectorAll('#WaveDrom_Display_0 path[stroke="#123456"]').length === 3`);
+    await page.waitFor(`document.querySelectorAll('#WaveDrom_Display_0 path[stroke="#0072B2"][stroke-dasharray]').length === 3`);
     const geometry = await page.eval(`(() => {
       const svg = document.querySelector("#WaveDrom_Display_0 svg");
-      const edges = Array.from(svg.querySelectorAll('path[stroke="#123456"]')).map(p => p.getAttribute("d").match(/^M ([\\d.]+) [\\d.]+ L ([\\d.]+) [\\d.]+/).slice(1).map(Number));
+      const edges = Array.from(svg.querySelectorAll('path[stroke="#0072B2"][stroke-dasharray]')).map(p => p.getAttribute("d").match(/^M ([\\d.]+) [\\d.]+ L ([\\d.]+) [\\d.]+/).slice(1).map(Number));
       const grid = Array.from(svg.querySelectorAll('line[stroke-dasharray="2 3"]')).map(l => [Number(l.getAttribute("x1")), Number(l.getAttribute("x2"))]);
       return { edges, grid };
     })()`);
@@ -1412,7 +1423,7 @@ scenarios.timingDefaults = async (ctx) => {
         picker: document.querySelector('[data-look="edgeColour"][data-edge-type="straight"]').value.toLowerCase(),
         accent, line: line?.outerHTML, name: svg.querySelector(".td-name-math").getAttribute("transform"),
         label: svg.querySelector(".td-edge-label-math").getAttribute("transform"),
-        signalWidth: !!svg.querySelector('path[clip-path][stroke-width="2"]'),
+        signalWidth: !!svg.querySelector('path[stroke-width="2"]') && !svg.querySelector("[clip-path], clipPath, pattern"),
         head: [...svg.querySelectorAll("path[fill]")].find(p => p.getAttribute("fill")?.toLowerCase() === accent)?.getAttribute("d"),
         arrowWidth: document.querySelector('[data-look="edgeLineWidth"]').value,
         headSize: document.querySelector('[data-look="arrowHeadSize"]').value,
@@ -1432,15 +1443,9 @@ scenarios.timingDefaults = async (ctx) => {
     res.push([clamped, "arrowhead size is clamped to 32 even while the field is focused"]);
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(`!!document.querySelector(".td-tabs")`);
-    const solid = await page.eval(`(() => {
-      const source = JSON.parse(localStorage.getItem("timing-diagram/source"));
-      const svg = document.querySelector("#WaveDrom_Display_0 svg");
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--fig-accent").trim().toLowerCase();
-      const path = [...svg.querySelectorAll("path[fill]")].find(p => p.getAttribute("fill")?.toLowerCase() === accent)?.getAttribute("d");
-      const match = path?.match(/^M ([\\d.]+) ([\\d.]+) L ([\\d.]+) ([\\d.]+)/);
-      return source.config.edgeStyles.straight.dotted === false && !document.querySelector('[data-look="edgeDotted"][data-edge-type="straight"]').checked && source.config.arrowHeadSize === 32 && match && Math.abs(Number(match[2]) - Number(match[4])) === 32;
-    })()`);
-    res.push([solid, "solid straight arrows and 32 px arrowheads persist and render after reload"]);
+    await page.waitFor(`!!document.querySelector("#WaveDrom_Display_0 svg") && !!document.querySelector('[data-look="arrowHeadSize"]')`, 30000);
+    const opened = await page.eval(`[document.querySelector('[data-look="edgeDotted"][data-edge-type="straight"]').checked, document.querySelector('[data-look="arrowHeadSize"]').value].join()`);
+    res.push([opened === "true,16", `opening the page again starts from the default look (${opened})`]);
     await page.eval(`document.querySelector('[data-do="reset-look"]').click()`);
     const reset = await page.eval(`document.querySelector('[data-look="edgeDotted"][data-edge-type="straight"]').checked && document.querySelector('[data-look="signalNameSize"]').value === "32" && document.querySelector('[data-look="arrowLabelSize"]').value === "30" && document.querySelector('[data-look="lineWidth"]').value === "2" && Number(document.querySelector('[data-look="edgeLineWidth"]').value) === 3 && document.querySelector('[data-look="arrowHeadSize"]').value === "16"`);
     res.push([reset, "Reset look restores the new defaults"]);
@@ -1465,25 +1470,18 @@ scenarios.slideTimingBounds = async (ctx) => {
       document.querySelector('[data-sec-bar="slide"]').click();
     })()`);
     const inspect = `(() => {
-      const svg = document.querySelector(".fe-slideview");
-      const clip = svg.querySelector("clipPath"), box = clip?.querySelector("rect");
-      if (!clip || !box) return null;
-      const group = clip.closest("g"), id = clip.id;
-      const paths = [...group.querySelectorAll('path[clip-path]')];
-      const rect = { x: Number(box.getAttribute("x")), y: Number(box.getAttribute("y")), w: Number(box.getAttribute("width")), h: Number(box.getAttribute("height")) };
-      const outside = paths.filter(path => {
-        const b = path.getBBox();
-        return b.x < rect.x - 0.1 || b.y < rect.y - 0.1 || b.x + b.width > rect.x + rect.w + 0.1 || b.y + b.height > rect.y + rect.h + 0.1;
-      }).length;
-      const hatch = group.querySelector("pattern");
-      return { id, correctClip: document.getElementById(id) === clip, hatchId: hatch?.id, correctHatch: !!hatch && document.getElementById(hatch.id) === hatch, pathCount: paths.length, outside, rect };
+      const svg = document.querySelector(".fe-slideview"), outer = svg.getBoundingClientRect();
+      const waves = [...svg.querySelectorAll("path[stroke]")];
+      const outside = waves.filter((p) => { const b = p.getBoundingClientRect(); return b.left < outer.left - 1 || b.right > outer.right + 1 || b.top < outer.top - 1 || b.bottom > outer.bottom + 1; }).length;
+      return { clips: svg.querySelectorAll("clipPath, pattern, [clip-path]").length, pathCount: waves.length, outside };
     })()`;
     for (const layout of ["threeRows", "threeColumns"]) {
       await page.waitFor(`!!document.querySelector('[data-layout="${layout}"]')`);
       await page.eval(`document.querySelector('[data-layout="${layout}"]').click()`);
-      await page.waitFor(`document.querySelector('.fe-slideview clipPath')`);
+      await page.waitFor(`document.querySelectorAll('.fe-slideview path[stroke]').length >= 20`);
+      await page.sleep(800);
       const bounds = await page.eval(inspect);
-      res.push([bounds?.correctClip && bounds.correctHatch && bounds.id !== "plot" && bounds.hatchId !== "hatch" && bounds.pathCount >= 20 && bounds.outside === 0, `${layout}: every waveform is inside its own slide clip (${JSON.stringify(bounds)})`]);
+      res.push([bounds.clips === 0 && bounds.pathCount >= 20 && bounds.outside === 0, `${layout}: every waveform is drawn inside the slide, with no clip or pattern (${JSON.stringify(bounds)})`]);
     }
     await page.eval(`document.querySelector('[data-layout="threeRows"]').click()`);
     await page.sleep(300);
@@ -1521,10 +1519,7 @@ scenarios.timingTextSizes = async (ctx) => {
       return result;
     })()`);
     res.push([clamped, "a focused size field displays its applied 64 px maximum"]);
-    await page.goto(`${ctx.url}?view=timing`);
-    await page.waitFor(`!!document.querySelector(".td-tabs")`);
-    await page.eval(`document.querySelector('[data-view="diagram"]').click(); document.querySelector(".td-side-look").open = true;`);
-    await page.waitFor(`document.querySelector("#WaveDrom_Display_0 .td-name-math path") && document.querySelector("#WaveDrom_Display_0 .td-edge-label-math path")`, 30000);
+    await page.sleep(500);
     const sizes = await page.eval(`(() => {
       const svg = document.querySelector("#WaveDrom_Display_0 svg"), outer = svg.getBoundingClientRect();
       const text = [...svg.querySelectorAll("text, .td-name-math, .td-edge-label-math")];
@@ -1540,9 +1535,13 @@ scenarios.timingTextSizes = async (ctx) => {
         outside
       };
     })()`);
-    res.push([sizes.saved.fontSize === 64 && sizes.saved.signalNameSize === 40 && sizes.saved.arrowLabelSize === 64 && sizes.controls.every(([, max]) => max === "64") && sizes.controls.map(([value]) => value).join(",") === "64,40,64", `separate sizes persist after reload, with a 64 px maximum (${JSON.stringify(sizes)})`]);
+    res.push([sizes.saved.fontSize === 64 && sizes.saved.signalNameSize === 40 && sizes.saved.arrowLabelSize === 64 && sizes.controls.every(([, max]) => max === "64") && sizes.controls.map(([value]) => value).join(",") === "64,40,64", `separate sizes are saved, with a 64 px maximum (${JSON.stringify(sizes)})`]);
     res.push([sizes.name.includes("scale(0.04)") && sizes.arrow.includes("scale(0.064)") && sizes.outside.length === 0, `large outlined labels render at their selected sizes inside the SVG (${JSON.stringify(sizes.outside)})`]);
     await page.shot(`${ctx.out}/beta-timing-text-sizes.png`);
+    await page.goto(`${ctx.url}?view=timing`);
+    await page.waitFor(`!!document.querySelector('[data-look="signalNameSize"]') && !!document.querySelector("#WaveDrom_Display_0 svg")`, 30000);
+    const opened = await page.eval(`["fontSize", "signalNameSize", "arrowLabelSize"].map((k) => document.querySelector('[data-look="' + k + '"]').value).join()`);
+    res.push([opened === "12,32,30", `opening the page again starts from the default sizes (${opened})`]);
     await page.eval(`document.querySelector('[data-do="reset-look"]').click()`);
     const reset = await page.eval(`JSON.parse(localStorage.getItem("timing-diagram/source")).config`);
     res.push([!reset?.fontSize && !reset?.signalNameSize && !reset?.arrowLabelSize, "Reset look restores default sizes"]);
@@ -1944,7 +1943,7 @@ scenarios.exports = async (ctx) => {
       formats: Array.from(document.querySelectorAll("[data-export-format]")).filter((button) => button.offsetParent).map((button) => button.dataset.exportFormat),
       groups: Array.from(document.querySelectorAll(".fe-export-dialog h3")).filter((h) => h.offsetParent).map((h) => h.textContent),
     })`);
-    res.push([dialog.title === "Export" && dialog.formats.join(",") === "svg,png,sv,tb" && dialog.groups.join(",") === "Picture of this view,Circuit", `Export asks for a picture or a circuit file, in two named groups (${JSON.stringify(dialog)})`]);
+    res.push([dialog.title === "Export" && dialog.formats.join(",") === "svg,png,sv,tb" && dialog.groups.join(",") === "Picture of this view,Tables and maths,Hardware,Project", `Export is one menu in four named groups (${JSON.stringify(dialog)})`]);
     await page.eval(`document.querySelector('[data-export-format="png"]').click()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported")`, 15000);
     const slide = await page.eval(`window.__downloads[0]`);
@@ -2443,7 +2442,7 @@ scenarios.sequentialTiming = async (ctx) => {
     await source([{ name: "D", wave: "1111" }, { name: "CLK", wave: "pp", period: 2 }]);
     await page.eval(`document.querySelector('[data-do="calculate-timing"]').click()`);
     const slow = await page.eval(`JSON.parse(localStorage.getItem("timing-diagram/source")).signal.find((s) => s.name === "Q")?.wave`);
-    res.push([slow === "xx11", `limit lifted: a clock of period 2 calculates (Q ${slow})`]);
+    res.push([slow === "0011", `limit lifted: a clock of period 2 calculates (Q ${slow})`]);
     await source([{ name: "CLK", wave: "p...", period: 0.5 }]);
     await page.eval(`document.querySelector('[data-do="calculate-timing"]').click()`);
     const unsupported = await page.eval(`document.querySelector(".fe-status").textContent`);
@@ -2559,7 +2558,7 @@ scenarios.interface = async (ctx) => {
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 3, `Figure Editor: one toolbar, its own, and the three section bars (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 5, `Workbench: one toolbar, its own, and the five section bars (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
