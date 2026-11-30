@@ -4,6 +4,7 @@
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { shows } from "../../../shared/src/tool.js";
 import { expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 import { fromExpression, checkFunction, RULES } from "../../../shared/src/logic/model/logic/index.mjs";
 
@@ -18,7 +19,8 @@ const SAMPLES = {
 };
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`).
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams() } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), features = null } = {}) {
+  const can = shows(features, "solver"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let schema = null, current = null;
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => {});
 
@@ -36,11 +38,13 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const secondBox = el("div", {}, el("p", { className: "an-hint", textContent: "Second expression:" }), second);
   const status = el("p", { className: "an-status", role: "status" });
   const shell = mountShell(root, { current: "solver" });
-  shell.group("Sample and files", sample, upload, file);
-  shell.group("Working", shell.labelled("Goal", goal), el("label", {}, turn, " Your turn: I choose the law for each line"));
+  const some = [...when("samples", sample), ...when("files", upload, file)];
+  if (some.length) shell.group("Sample and files", ...some);
+  const working = [...when("goal", shell.labelled("Goal", goal)), ...when("turn", el("label", {}, turn, " Your turn: I choose the law for each line"))];
+  if (working.length) shell.group("Working", ...working);
   const side = el("div", { className: "an-side" },
     el("p", { className: "an-hint", textContent: "Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. A leading  F =  is ignored." }),
-    first, secondBox,
+    ...when("expression", first, secondBox),
     status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
@@ -91,6 +95,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
 
   function actions(r, text) {
     const bar = el("div", { className: "an-bar" });
+    if (!can("export")) return bar;
     const name = outputNameOf(text);
     const fn = () => fromExpression(r.final, { id: name, output: name, variables: r.variables });
     bar.append(
@@ -160,7 +165,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
         const wantLines = r.lines;
         const sol = { lines: wantLines, final: wantLines.at(-1).expression, variables: r.variables, goal: "prove", rows: r.rows };
         results.append(turn.checked ? turnView(sol) : stepsList(wantLines), ...(turn.checked ? [] : [el("p", { className: "sv-checked", textContent: `Every line equals both expressions on all ${plural(r.rows, "row")} of the truth table (checked in code before it is shown).` })]));
-        if (!turn.checked) results.append(el("div", { className: "an-bar" }, button("Copy steps", (b) => copyText(plain(wantLines), b)), button("Copy LaTeX", (b) => copyText(tex(wantLines) + "\n", b))));
+        if (!turn.checked && can("export")) results.append(el("div", { className: "an-bar" }, button("Copy steps", (b) => copyText(plain(wantLines), b)), button("Copy LaTeX", (b) => copyText(tex(wantLines) + "\n", b))));
         results.append(el("p", { className: "an-note", textContent: "The chain reduces the first expression to its minimal sum of products, then follows the second expression's reduction backwards. Laws are equalities, so each reversed line uses the same law." }));
       } else {
         results.append(el("p", { className: "an-note", textContent: r.note }));

@@ -5,6 +5,7 @@ import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { shows } from "../../../shared/src/tool.js";
 
 const SAMPLES = {
   "Majority of three": "M = AB + AC + BC",
@@ -66,7 +67,8 @@ function legendSwatch(n) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null } = {}) {
+  const can = shows(features, "kmap"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let state = blank(["A", "B", "C"], ["F"]), out = 0, kind = "sop", cover = 0, schema = null, fromHand = false;
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((x) => { schema = x; }).catch(() => {});
 
@@ -83,13 +85,15 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const shell = mountShell(root, { current: "kmap" });
   const coverBox = shell.labelled("Form", coverSel);
   const outBox = shell.labelled("Output", outSel);
-  shell.group("Sample and files", sample, upload, file, toolButton("Clear the map", () => { state = blank(state.variables, state.outputs.map((o) => o.name)); fromHand = true; draw(); }));
-  shell.group("Map", outBox, shell.labelled("Group", kindSel), coverBox);
+  const some = [...when("samples", sample), ...when("files", upload, file), ...when("clear", toolButton("Clear the map", () => { state = blank(state.variables, state.outputs.map((o) => o.name)); fromHand = true; draw(); }))];
+  if (some.length) shell.group("Sample and files", ...some);
+  shell.group("Map", outBox, ...when("group", shell.labelled("Group", kindSel), coverBox));
   const status = el("p", { className: "an-status", role: "status" });
   const side = el("div", { className: "an-side" },
-    el("p", { className: "an-hint", textContent: `Type expressions (one  name = expression  per line), or press cells on the map to step them through 0, 1 and X (don't care). Up to ${MAX_VARS} inputs.` }),
-    editor,
-    el("label", { className: "km-ctl" }, "Inputs (optional; blank reads them from the expression), most significant first ", inputs),
+    ...when("expression",
+      el("p", { className: "an-hint", textContent: `Type expressions (one  name = expression  per line), or press cells on the map to step them through 0, 1 and X (don't care). Up to ${MAX_VARS} inputs.` }),
+      editor,
+      el("label", { className: "km-ctl" }, "Inputs (optional; blank reads them from the expression), most significant first ", inputs)),
     status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
@@ -125,7 +129,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     results.append(list);
     results.append(el("div", { className: "km-eq", textContent: `\\[${name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`} = ${m.expressionLatex}\\]` }));
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: `${plural(m.covers, "form")} are equally small; choose between them under Form. None can be reduced further.` }));
-    results.append(exportBar(m, name));
+    if (can("export")) results.append(exportBar(m, name));
   }
 
   function exportBar(m, name) {

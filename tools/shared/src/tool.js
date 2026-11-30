@@ -36,6 +36,9 @@ export const COMMON_OPTIONS = ["embedded", "storage", "theme", "readonly", "init
 /** Why a tool cannot show a design. More come with later tools (too-many-states for the FSM tool, board-unavailable). */
 export const CANNOT_SHOW = ["not-combinational", "too-many-inputs", "source-errors", "dont-care-rows"];
 
+/** Whether a mount shows `module.name`: `features` lists the ones to show; without it, all of them. */
+export const shows = (features, module) => (name) => !features || features.includes(`${module}.${name}`);
+
 /** A small event bus: on, off, emit. Unknown events are refused so a typo fails loudly. `origin` stamps every change event. */
 export function emitter({ origin } = {}) {
   const handlers = new Map(EVENTS.map((e) => [e, new Set()]));

@@ -7,6 +7,7 @@ import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../../shared/src/logic/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { shows } from "../../../shared/src/tool.js";
 
 const SAMPLES = {
   "Exclusive OR": "F = A ^ B\n",
@@ -78,7 +79,8 @@ function tableView(state, onCell) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null } = {}) {
+  const can = shows(features, "truth-table"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let mode = "expr", state = null, schema = null, notice = "";
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => { notice = "Could not load the function schema, so function files are not checked."; });
 
@@ -90,8 +92,9 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const shell = mountShell(root, { current: "truth-table" });
   const EXPR = "From expressions", ROWS = "Enter rows";
   const modeTabs = shell.tabs("Input", [[EXPR, () => setMode("expr")], [ROWS, () => setMode("rows")]]);
-  shell.group("Sample and files", sample, upload, file);
-  shell.group("Input", modeTabs.el);
+  const some = [...when("samples", sample), ...when("files", upload, file)];
+  if (some.length) shell.group("Sample and files", ...some);
+  if (can("mode")) shell.group("Input", modeTabs.el);
 
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 6, ariaLabel: "Expressions" });
   editor.setAttribute("autocapitalize", "off");
@@ -111,7 +114,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   );
   const fill = (ch) => { state = { ...state, outputs: state.outputs.map((o) => ({ name: o.name, table: ch.repeat(o.table.length) })) }; draw(); };
   const status = el("p", { className: "an-status", role: "status" });
-  const side = el("div", { className: "an-side" }, exprPane, rowsPane, status);
+  const side = el("div", { className: "an-side" }, ...when("expression", exprPane), ...when("rows", rowsPane), status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
   const typesetting = typesetWhenDrawn(shell.main);   // the minterm and maxterm lists are maths; so is anything a later change draws
@@ -126,10 +129,10 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     if (!state) { results.append(el("p", { className: "an-note", textContent: mode === "expr" ? "Type one or more expressions, or choose a sample." : "Name the inputs and press cells." })); return; }
     const g = groupOf(state);
     results.append(el("p", { className: "an-info", textContent: `${plural(g.inputs.length, "input")}, ${plural(g.outputs.length, "output")}, ${g.rows.length} rows${g.dontCares ? `, ${plural(g.dontCares, "don't-care cell")} (shown as X)` : ""}` }));
-    results.append(tableView(state, mode === "rows" ? (k, r, b) => { state = setCell(state, k, r, nextCell(state.outputs[k].table[r])); draw(); document.querySelector(`.tt-cell[data-output="${k}"][data-row="${r}"]`)?.focus(); } : null));
-    if (mode === "expr") results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
-    results.append(exportView());
-    const forms = formsForState(state, schema);
+    results.append(tableView(state, mode === "rows" && can("rows") ? (k, r, b) => { state = setCell(state, k, r, nextCell(state.outputs[k].table[r])); draw(); document.querySelector(`.tt-cell[data-output="${k}"][data-row="${r}"]`)?.focus(); } : null));
+    if (mode === "expr" && can("rows")) results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
+    if (can("export")) results.append(exportView());
+    const forms = can("forms") ? formsForState(state, schema) : { outputs: [] };
     if (forms.error) results.append(el("p", { className: "an-error", role: "alert", textContent: forms.error }));
     else for (const o of forms.outputs) results.append(formCard(o.forms));
   }
@@ -239,7 +242,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     state: () => state,
     setExpressions: (t) => { editor.value = t; runExpr(); },
     /** Show a table state (as a function file opens: in hand entry), with no message. */
-    setState: (s) => { clearTimeout(timer); state = s; mode = "rows"; syncRowsFields(); say(""); draw(); },
+    setState: (s) => { clearTimeout(timer); state = s; mode = can("rows") ? "rows" : "expr"; syncRowsFields(); say(""); draw(); },
     ready: schemaReady,
     schema: () => schema,
     destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },

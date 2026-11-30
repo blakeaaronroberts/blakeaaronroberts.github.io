@@ -11,7 +11,9 @@ css:
 <noscript><p>The Schematic Editor needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/index.js";
+  const embedded = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
   const tool = await mount(document.getElementById("schematic-editor"), {
+    ...(embedded ? { storage: "embed/schematic-editor/" } : {}),
     pack: "./symbol-pack/",
     open: new URLSearchParams(location.search).get("open"),
   });
