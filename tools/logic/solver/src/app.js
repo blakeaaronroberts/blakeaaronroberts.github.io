@@ -1,6 +1,7 @@
 // L1.3: Boolean solver page. Every line shown has been checked against the truth table in solver.js before it gets here.
 // "Your turn": the student picks the law for the next line; lines appear as they are got right (or hinted, or shown).
 
+import { latexExpr, plainExpr } from "../../../shared/src/logic/forms.js";
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
@@ -21,7 +22,10 @@ const SAMPLES = {
 // The page mounts this through index.js, which passes the address bar's parameters (`params`).
 export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), features = null } = {}) {
   const can = shows(features, "solver"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
-  let schema = null, current = null;
+  let schema = null, current = null, names = null;
+  /** The working in the host's display names (labels), when it gave any; the work itself stays in the variables. */
+  const named = (lines) => (names ? lines.map((l) => ({ ...l, expression: plainExpr(l.tree, names), latex: latexExpr(l.tree, names),
+    part: l.part && !l.part.whole ? { ...l.part, beforeLatex: latexExpr(l.part.beforeTree, names), ...(l.part.afterTree ? { afterLatex: latexExpr(l.part.afterTree, names) } : {}) } : l.part })) : lines);
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => {});
 
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
@@ -33,7 +37,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   for (const t of [first, second]) t.setAttribute("autocapitalize", "off");
   const goal = el("select", { ariaLabel: "Goal" });
   for (const [k, label] of Object.entries(GOALS)) goal.append(el("option", { value: k, textContent: label }));
-  goal.append(el("option", { value: "prove", textContent: "Prove two expressions equal" }));
+  if (can("expression")) goal.append(el("option", { value: "prove", textContent: "Prove two expressions equal" }));   // it needs a second expression
   const turn = el("input", { type: "checkbox", ariaLabel: "Your turn" });
   const secondBox = el("div", {}, el("p", { className: "an-hint", textContent: "Second expression:" }), second);
   const status = el("p", { className: "an-status", role: "status" });
@@ -43,8 +47,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const working = [...when("goal", shell.labelled("Goal", goal)), ...when("turn", el("label", {}, turn, " Your turn: I choose the law for each line"))];
   if (working.length) shell.group("Working", ...working);
   const side = el("div", { className: "an-side" },
-    el("p", { className: "an-hint", textContent: "Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. A leading  F =  is ignored." }),
-    ...when("expression", first, secondBox),
+    ...when("expression", el("p", { className: "an-hint", textContent: "Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. A leading  F =  is ignored." }), first, secondBox),
     status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
@@ -78,7 +81,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     li.append(why);
     return li;
   }
-  const stepsList = (lines, upto = lines.length) => el("ol", { className: "sv-steps" }, ...lines.slice(0, upto).map((l, i) => lineView(l, i, i === lines.length - 1 && upto === lines.length && i > 0)));
+  const stepsList = (lines, upto = lines.length) => el("ol", { className: "sv-steps" }, ...named(lines).slice(0, upto).map((l, i) => lineView(l, i, i === lines.length - 1 && upto === lines.length && i > 0)));
 
   // ---- text for copying ----
   const plain = (lines) => lines.map((l, i) => `${String(i + 1).padStart(2)}. ${l.expression}    [${l.rule}${l.law ? `: ${l.law}` : ""}]`).join("\n") + "\n";
@@ -99,8 +102,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const name = outputNameOf(text);
     const fn = () => fromExpression(r.final, { id: name, output: name, variables: r.variables });
     bar.append(
-      button("Copy steps", (b) => copyText(plain(r.lines), b)),
-      button("Copy LaTeX", (b) => copyText(tex(r.lines) + "\n", b), "An aligned block, one line per step, with the law named"),
+      button("Copy steps", (b) => copyText(plain(named(r.lines)), b)),
+      button("Copy LaTeX", (b) => copyText(tex(named(r.lines)) + "\n", b), "An aligned block, one line per step, with the law named"),
       button("Download function file", () => {
         try { const f = fn(); if (schema) { const p = checkFunction(schema, f); if (p.length) throw new Error(p[0]); } download(`${fileName(name)}.function.json`, JSON.stringify(f, null, 2) + "\n"); }
         catch (e) { say(`Could not make the function file: ${e.message}`, true); }
@@ -213,6 +216,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   draw();
   return {
     draw, first, second, goal, current: () => current,
+    /** Display names for the variables ({ id: { text, tex } }), from a host; null for the tool's own. */
+    setNames: (n) => { names = n; draw(); },
     /** Work on `name = expression` towards a sum of products (as a function file opens), with no message. */
     setExpression: (text) => { clearTimeout(timer); first.value = text; goal.value = "sop"; say(""); draw(); },
     ready: schemaReady,

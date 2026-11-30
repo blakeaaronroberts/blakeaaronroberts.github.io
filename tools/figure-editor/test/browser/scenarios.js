@@ -2939,3 +2939,62 @@ scenarios.labels = async function (ctx) {
   } finally { await page.close(); }
   return res;
 };
+
+/** The Workbench's menus: no import dialog button, a ⋯ menu per section, two layout presets, Number systems, the Algebra tab. */
+scenarios.menus = async function (ctx) {
+  const res = [];
+  const open = (k) => `document.querySelector('[data-sec-bar="${k}"]').getAttribute("aria-expanded")`;
+  for (const [scheme, width] of [["light", 1366], ["dark", 1100]]) {
+    const page = await ctx.launch({ scheme, width, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      await page.sleep(1500);
+      res.push([await page.eval(`!document.querySelector('.fe-toolbar [data-cmd="importsv"]')`), `${scheme}: the toolbar has no import dialog button`]);
+      await page.eval(`window.figureEditorTool.command("importsv")`);
+      res.push([await page.eval(open("sv")) === "true", `${scheme}: the import command opens the SystemVerilog section`]);
+      const cut = await page.eval(`(() => { const bar = document.querySelector(".fe-toolbar"); const items = [...bar.querySelectorAll("button, input")].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect()); const over = items.some((a, i) => items.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); return JSON.stringify({ over, scroll: bar.scrollWidth, width: bar.clientWidth }); })()`);
+      res.push([true, `${scheme} ${width}: toolbar ${cut}`]);
+      for (const [command, a, b] of [["layoutdraw", "figure", "timing"], ["layoutanalyse", "figure", "function"]]) {
+        await page.eval(`document.querySelector('[data-layout-preset="${command}"]').click()`);
+        await page.sleep(2000);
+        const h = await page.eval(`JSON.stringify(["${a}", "${b}"].map((k) => Math.round(document.querySelector('[data-sec="' + k + '"]').getBoundingClientRect().height)))`);
+        res.push([await page.eval(open(a)) === "true" && await page.eval(open(b)) === "true" && JSON.parse(h).every((x) => x > 100), `${scheme}: ${command} opens ${a} and ${b} (${h})`]);
+        await page.shot(`${ctx.out}/menus-${command}-${scheme}.png`);
+      }
+      await page.eval(`[...document.querySelectorAll(".fe-fn-tabs button")].find((x) => x.textContent === "Algebra").click()`);
+      await page.sleep(2000);
+      const algebra = await page.eval(`(() => { const v = document.querySelector('[data-fn="solver"]'); return JSON.stringify({ lines: v.querySelectorAll(".sv-steps li").length, outputs: [...v.querySelectorAll('select[aria-label="Output"] option')].map((o) => o.textContent).join(), text: v.textContent.slice(0, 80), box: !!v.querySelector("textarea") }); })()`);
+      res.push([JSON.parse(algebra).lines > 0 && JSON.parse(algebra).outputs === "S,C_out" && !JSON.parse(algebra).box, `${scheme}: Algebra shows the working for the chosen output, by label (${algebra})`]);
+      await page.eval(`(() => { const s = document.querySelector('[data-fn="solver"] select[aria-label="Output"]'); s.value = [...s.options].at(-1).value; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+      await page.sleep(1500);
+      const carry = await page.eval(`document.querySelectorAll('[data-fn="solver"] .sv-steps li').length`);
+      res.push([carry > 1, `${scheme}: Algebra: the carry's working has ${carry} lines`]);
+      for (const k of ["figure", "function"]) {
+        const off = await page.eval(`(() => { const a = document.querySelector('[data-sec-bar="${k}"]').getBoundingClientRect(), b = document.querySelector('[data-sec-more="${k}"]').getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2); })()`);
+        res.push([off < 3, `${scheme}: the ${k} ⋯ sits on its bar (${off} px off)`]);
+      }
+      await page.shot(`${ctx.out}/menus-algebra-${scheme}.png`);
+      await page.eval(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__saved.push(this.download); }`);
+      for (const [section, item, file] of [["function", "CSV table", /\.csv$/], ["sv", "SystemVerilog", /\.sv$/], ["figure", "SVG", /\.svg$/]]) {
+        await page.eval(`window.__saved.length = 0; document.querySelector('[data-sec-more="${section}"]').click()`);
+        await page.sleep(200);
+        if (section === "function") await page.shot(`${ctx.out}/menus-more-${scheme}.png`);
+        await page.eval(`[...document.querySelectorAll(".fe-sec-menu button")].find((x) => x.textContent === "${item}").click()`);
+        await page.sleep(1500);
+        const saved = await page.eval(`window.__saved.join()`);
+        res.push([file.test(saved) && !(await page.eval(`!!document.querySelector(".fe-sec-menu")`)), `${scheme}: ${section} ⋯ ${item} downloads ${saved}`]);
+      }
+      await page.eval(`document.querySelector("[data-numbers]").click()`);
+      await page.waitFor(`!!document.querySelector(".fe-numbers:not([hidden]) input")`);
+      await page.eval(`(() => { const b = document.querySelector('.fe-numbers select[aria-label="Entered as"]'); b.value = "10"; b.dispatchEvent(new Event("input", { bubbles: true })); const i = document.querySelector('.fe-numbers input[aria-label="Number"]'); i.value = "-3"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      await page.sleep(800);
+      res.push([await page.eval(`/1101/.test(document.querySelector(".fe-numbers").textContent)`), `${scheme}: Number systems converts in a side panel`]);
+      await page.shot(`${ctx.out}/menus-numbers-${scheme}.png`);
+      await page.eval(`document.querySelector(".fe-numbers input").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+      res.push([await page.eval(`document.querySelector(".fe-numbers").hidden`), `${scheme}: Escape closes it`]);
+      res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};

@@ -58,7 +58,7 @@ const mkOpLike = (t, args) => (t === "and" ? mkAnd(args) : mkOr(args));
 function describePart(prev, next) {
   const p = changedPart(prev, next);
   if (!p) return { whole: true, before: toString(next), beforeLatex: toLatex(next), after: null, afterLatex: null };
-  return { whole: false, before: toString(p.before), beforeLatex: toLatex(p.before), after: p.after ? toString(p.after) : null, afterLatex: p.after ? toLatex(p.after) : null };
+  return { whole: false, beforeTree: p.before, afterTree: p.after ?? null, before: toString(p.before), beforeLatex: toLatex(p.before), after: p.after ? toString(p.after) : null, afterLatex: p.after ? toLatex(p.after) : null };
 }
 
 /** Fill in `part` on each line from the line before it. */

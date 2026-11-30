@@ -26,6 +26,9 @@ project:
     - "tools/*/examples/*.json"  # sample figures (open with ?open=examples/<file>.json)
     - "tools/*/examples/*.svg"    # the same samples as drawings (the editor's start chooser shows the full adder)
 
+shortcodes:
+  - _includes/tool.lua     # {{< tool <id> >}}: a curated embed on a page
+
 website:
   title: "Blake Roberts"
   description: "Analog, mixed-signal, and RF IC design, system-level design, and engineering education: course notes, explorations, and projects."

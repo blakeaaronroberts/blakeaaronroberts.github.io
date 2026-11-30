@@ -1,5 +1,5 @@
-// The Workbench's Function section: the Truth Table and K-map modules (through their index.js, tool interface 1), kept on
-// one function. The function either follows the circuit (the Circuit Analyser computes it) or was written by hand, and
+// The Workbench's Function section: the Truth Table, K-map and Boolean Solver (Algebra) modules (through their index.js,
+// tool interface 1), kept on one function. The function either follows the circuit (the Circuit Analyser computes it) or was written by hand, and
 // then it is saved with the figure; the host (the Schematic Editor) holds both, so Undo covers either.
 //
 //   const section = await mount(element, { circuit, written, write, build, status }); section.refresh()
@@ -9,6 +9,7 @@
 import * as analyzer from "../../logic/analyze/src/index.js";
 import * as truthTable from "../../logic/truth-table/src/index.js";
 import * as kmap from "../../logic/kmap/src/index.js";
+import * as solver from "../../logic/solver/src/index.js";
 import { functionsOf, functionText } from "../../shared/src/logic/functions.js";
 import { compareFunctions } from "../../shared/src/logic/model/logic/index.mjs";
 import { buildCircuit, shareVariables } from "../../shared/src/logic/build.js";
@@ -91,7 +92,7 @@ export function exportFiles(id, circuitText, written, ports = null) {
 /** A cheap key for what a list of functions says (names, inputs, tables). */
 export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(",")})=${f.table}`).join(";");
 
-const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap]];
+const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
 
 export async function mount(element, host) {
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -124,16 +125,31 @@ export async function mount(element, host) {
     const tab = button(label, () => select(id));
     tab.setAttribute("role", "tab");
     tabs.append(tab);
-    const view = { id, element: el, tab, key: null, tool: await module.mount(el, { schemaUrl }) };
+    const view = { id, element: el, tab, key: null, tool: await module.mount(el, { schemaUrl, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export"] } : {}) }) };
     views.push(view);
     view.tool.on("change", (change) => {
       const list = functionsOf(change.text), key = keyOf(list);
       if (shownList && keyOf(shownList) === key) return;
-      view.key = key + JSON.stringify(namesFor(host.circuit(), host.names?.()));
+      view.key = keyOf(givenTo(view, list)) + JSON.stringify(namesFor(host.circuit(), host.names?.()));
       host.write(list);
     });
   }
   select("truth-table");
+
+  // The solver works on one expression: with several outputs, this picks which.
+  const algebra = views.find((v) => v.id === "solver");
+  const output = make("select", { ariaLabel: "Output" });
+  const pick = make("label", { className: "fe-fn-pick", hidden: true }, );
+  pick.append(make("span", { className: "fe-grouplabel label-mono", textContent: "Output" }), output);
+  const cannot = make("p", { className: "fe-fn-cannot", hidden: true });
+  algebra.element.prepend(pick, cannot);
+  output.addEventListener("change", () => { algebra.key = null; refresh(); });
+  /** What a view is given: every output, except the solver, which takes the chosen one. */
+  const givenTo = (v, list) => {
+    if (v !== algebra) return list;
+    const f = list.find((x) => nameOf(x) === output.value) ?? list[0];
+    return [!f.expression && f.sop ? { ...f, expression: f.sop } : f];
+  };
 
   function refresh() {
     const circuit = host.circuit(), written = host.written();
@@ -143,15 +159,22 @@ export async function mount(element, host) {
     catch (e) { shownList = null; problem = e.message; }
     const names = namesFor(circuit, host.names?.());
     if (shownList) {
-      const key = keyOf(shownList) + JSON.stringify(names);
+      const ids = shownList.map(nameOf), chosen = ids.includes(output.value) ? output.value : ids[0];
+      output.replaceChildren(...ids.map((n) => make("option", { value: n, textContent: names?.[n]?.text ?? n, selected: n === chosen })));
+      pick.hidden = ids.length < 2;
       for (const v of views) {
+        const given = givenTo(v, shownList), key = keyOf(given) + JSON.stringify(names);
         if (v.key === key) continue;
         v.key = key;
         try {
           v.tool.names?.(names);
-          const r = v.tool.load("function", functionText(shownList));
+          const r = v.tool.load("function", functionText(given));
           if (!r.shown && v.id === "truth-table") problem = r.message;
-        } catch (e) { problem = e.message; }
+          if (v === algebra) { cannot.hidden = r.shown; cannot.textContent = r.shown ? "" : r.message; }
+        } catch (e) {
+          if (v === algebra) { cannot.hidden = false; cannot.textContent = e.message; }
+          else problem = e.message;
+        }
       }
     }
     const m = written ? matchOf(circuit, written, host.names?.()) : found.message ? { state: "unknown", text: found.message } : { state: "follows", text: FOLLOWS };
