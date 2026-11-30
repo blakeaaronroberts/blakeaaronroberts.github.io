@@ -14,22 +14,16 @@ file.
 
 ## Current state
 
-Sync of 2026-11-28, evening (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
+Sync of 2026-11-29, night (Pacific). Facts only; work lives in the batches below. Finished rows are in `docs/handoff-archive.md`.
 
-- 2026-11-29: `main` is deployed through `ae11e94` (all nine suites, render, SRI, privacy scan green). New on-screen strings from that day are not approved; the waived W3 review is Blake's to do. Known: editor-side browser checks were by builders; a placed chevron's variant cannot be changed.
-- `symbols-v0.5.0` is pinned and deployed (`363dc20`), drafts hidden. Some size pairs (for example ROM 8 address, 16 bits) have no pack file and can no longer be placed. `adder_chevron` (draft, branches `hf-chevron`, `hf-chevron-pack`) waits for Blake.
-- W2 (module interface 1, shared logic) is deployed (`653c5cd`). Next: pin the symbol pack 0.5 (drafts hidden), the chevron adders, then W3.
-- W1 (theme hygiene, Export dialog, `?embed`) is deployed (`7ba6bbf`); new strings not approved. Next Workbench stage: W2. Nine editor browser scenarios fail on `main` (T-fix).
-- `main` (merge `cdaa0cd`, tests, privacy scan and Pages deploy green) has: HF3 and HF2 (shared tool shell; MathJax speech worker fixed, `e7570e7`), HF1 (`symbols-v0.4.0` pinned), F22.1c (behavioural SystemVerilog import), U1.1, U1.4, U1.5, U1.7, the logic pages (L1, L5 draft, L2.1 draft), the Scribe's suite architecture page (draft) and the all-docs viewer.
-- HF4 (fixed-point, IEEE 754, truth-table forms) is merged and deployed (`a6af9aa`); its on-screen strings are not yet approved by Blake. Known limits: number-systems toolbar wraps at 1280 px; 8-input parity takes about 11 s to typeset; a 64-bit fixed-point sum can widen a phone screen.
-- Open: U1.2 and U1.3 are uncommitted in Blake's working tree (`custom.scss`, `index.qmd`). Ready: T-fix, HF5 (SystemVerilog input into the analyser), U2 (navbar restyle, CSS only), F22.2 to F22.4 (pin `model-v0.15.1`). Four Dependabot action-update pull requests (1 to 4) are open.
-- Not checked on the shell merge: `shell-check.mjs` (needs Node and Playwright), the Timing Diagram signal-name chips, the blocked-MathJax path. The speech files load from jsDelivr without an integrity hash until F26 (accepted by Blake, 2026-11-28).
-- HF5 (SystemVerilog input into the analyser) is merged and deployed (`70c5180`); 15 new strings not yet approved by Blake. Open: a constant `case` with `default` inside is refused as a ROM by the pinned importer (circuit-model fix and re-pin; workaround: assign the default before the `case`).
-- `symbols-v0.4.1` is pinned and deployed (`1404441`). A figure saved with the old `d_flipflop_sr` may need its CLK and RST wires redrawn. Pre-existing: an imported clock wire crosses the flip-flop body.
-- F22.2 (open a module block) is merged and deployed (`635b932`); its new strings are not approved. Saving an imported file renames top-level nets; fix goes with F22.3.
-- F22.3 (SystemVerilog export and testbench; net names kept; `model-v0.15.2` pinned) is deployed (`40741b9`); new strings not approved. A clock pulsed from the timing pane is missing from a frames testbench (F22.4).
-- Running: UX Designer, redesign spec for the Circuit Analyser, menus and polish (Blake, 2026-11-28). Next build: F22.4, after Blake sees the spec.
-- Waiting on Blake: the HF4 and HF5 strings; the Scribe's suite page (SCR-049); the logic pages; trim the E9.1 list.
+- `main` is deployed through `8bff4b3` (Pages run green): one Workbench with the shared circuit, Function, SystemVerilog and Algebra sections, one Export menu, layout presets, Number systems panel, embed shortcode, curated embeds and phone tabs. Pins: `symbols-v0.5.2`, `model-v0.15.2`.
+- Not approved: all new on-screen strings and slide layout names since HF4. Not reviewed by Blake: the W3 review (waived at merge), the logic pages, the suite architecture page (SCR-049). Drafts stay unlisted `noindex`.
+- Known open: wide side-by-side table and K-map layout; toolbar at 1100 px; written function after a port rename; two flaky wire scenarios; a placed chevron adder's variant cannot be changed; sequential and module-block imports keep the old spacing; some symbol sizes have no pack file; a clock pulsed from the timing pane is missing from a frames testbench (F22.4). `embeds/README.md` is for the Scribe.
+- U1.2 and U1.3: Blake's edits are saved on `u1-2-3-wip` (`61e940c`, not reviewed); the same edits are still uncommitted in his working tree.
+- Other unmerged branches: `w5-wip`, `sliding-sections`. Dependabot pull requests 1 to 4 are open.
+- Batch rows W1, W3 to W5 and T-fix still show their pre-merge status.
+- Speech files load from jsDelivr without an integrity hash until F26 (accepted by Blake, 2026-11-28).
+- No builder batch is recorded as running. Next: Blake's review pass, then small fixes, then launch work.
 
 ## Messages
 
