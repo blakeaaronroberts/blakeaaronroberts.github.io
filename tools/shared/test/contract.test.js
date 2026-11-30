@@ -14,6 +14,7 @@ import * as analyze from "../../logic/analyze/src/index.js";
 import * as schematic from "../../schematic-editor/src/index.js";
 import * as timing from "../../timing/src/index.js";
 import * as figureEditor from "../../figure-editor/src/index.js";
+import * as numberSystems from "../../logic/number-systems/src/index.js";
 import { TOOLS } from "../src/tools.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -45,7 +46,7 @@ const MODULES = [
   { mod: analyze, shows: [["circuit", example("full_adder_gates")], ["circuit", example("comparator_2bit")]],
     cannot: { "not-combinational": ["circuit", example("nand_sr_latch")], "too-many-inputs": ["circuit", nineInputCircuit] }, trips: [] },
 ];
-const ALL = [truthTable, kmap, solver, analyze, schematic, timing, figureEditor];
+const ALL = [truthTable, kmap, solver, analyze, schematic, timing, figureEditor, numberSystems];
 
 Deno.test("every module's meta is complete, and its id is the one the Tools menu uses", () => {
   const ids = TOOLS.map((t) => t.id);

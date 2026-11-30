@@ -52,6 +52,8 @@ export async function mount(element, options = {}) {
       return r.result;
     },
     save(format) { return formats.write(format); },
+    /** The host's display names for variables ({ id: { text, tex } }): shown and copied in place of them. */
+    names(map) { app.setNames(map); },
     on: bus.on,
     off: bus.off,
     command(name) { throw new Error(`the ${meta.name} has no command "${name}"`); },

@@ -6,6 +6,7 @@ import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, la
 import { checkAnswer } from "./check.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { shows } from "../../../shared/src/tool.js";
 import { SV_FILE, mountSvInput } from "../../../shared/src/svinput-panel.js";
 
 const EXPRESSION_SAMPLES = {
@@ -67,7 +68,7 @@ function tableView(g) {
   return wrap;
 }
 
-function resultView(r) {
+function resultView(r, exporting = true) {
   const out = el("div", { className: "an-result" });
   if (r.empty) { out.append(el("p", { className: "an-note", textContent: "Type or paste a circuit, or write one line per output such as  Y = A'B + C , or choose a sample." })); return out; }
   if (r.error) { out.append(el("p", { className: "an-error", role: "alert", textContent: r.error })); return out; }
@@ -79,8 +80,9 @@ function resultView(r) {
     out.append(el("p", { className: "an-info", textContent: info }), tableView(g));
   }
   if (r.groups.length) {
-    out.append(exportView(r));
+    if (exporting) out.append(exportView(r));
     for (const g of r.groups) g.forms.forEach((f, i) => out.append(formCard(f, g.functions[i], r)));
+    if (!exporting) for (const bar of out.querySelectorAll(".an-card .an-bar")) bar.remove();
   }
   return out;
 }
@@ -178,7 +180,8 @@ function checkView(c) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and hears each analysis (`onResult`).
-export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null } = {}) {
+export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null } = {}) {
+  const can = shows(features, "analyze"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
   editor.setAttribute("autocapitalize", "off");
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
@@ -187,7 +190,8 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   const upload = toolButton("Open file…", () => file.click(), "A circuit, expressions as text, function files, or SystemVerilog");
   const clear = toolButton("Clear", () => { editor.value = ""; sample.value = ""; run(); editor.focus(); });
   const shell = mountShell(root, { current: "analyze" });
-  shell.group("Sample and files", sample, upload, clear, file);
+  const some = [...when("samples", sample), ...when("files", upload, clear, file)];
+  if (some.length) shell.group("Sample and files", ...some);
   const status = el("span", { className: "an-status" });
   const results = el("div", { className: "an-results" });
   // HF5.1: SystemVerilog input, the shared panel. A combinational module becomes the circuit in the editor.
@@ -198,16 +202,15 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     onRefused: () => { clearTimeout(timer); last = null; results.replaceChildren(); status.textContent = ""; check(); },
   });
   const side = el("div", { className: "an-side" },
-    svBox,
-    editor,
-    el("p", { className: "an-hint", textContent: `Expressions: A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. Circuits: the JSON the Schematic Editor saves. Up to ${CAP} inputs.` }),
+    ...when("sv", svBox),
+    ...when("input", editor, el("p", { className: "an-hint", textContent: `Expressions: A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. Circuits: the JSON the Schematic Editor saves. Up to ${CAP} inputs.` })),
     status);
   // L5.6: check my answer, under the editor.
   const expected = el("textarea", { className: "an-editor an-expected", spellcheck: false, rows: 4, ariaLabel: "Expected answer", placeholder: "Y = A'B + C\nor  Y(A,B,C) = 01101001" });
   const checkOut = el("div", { className: "an-check-out" });
-  side.append(el("section", { className: "an-check" }, el("h3", { textContent: "Check my answer" }),
+  side.append(...when("check", el("section", { className: "an-check" }, el("h3", { textContent: "Check my answer" }),
     el("p", { className: "an-hint", textContent: "Type what the circuit should do, as an expression or a compact table (first input is the most significant bit, X is a don't care). The first rows where it differs are listed." }),
-    expected, checkOut));
+    expected, checkOut)));
   shell.main.append(el("div", { className: "an-layout" }, side, results));
   const typesetting = typesetWhenDrawn(shell.main);   // the equations, and the check's, are typeset after every run
 
@@ -218,7 +221,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   const run = () => {
     const r = analyseText(editor.value);
     last = r;
-    results.replaceChildren(resultView(r));
+    results.replaceChildren(resultView(r, can("export")));
     check();
     status.textContent = r.error ? "" : r.empty ? "" : `${r.mode === "circuit" ? "Circuit" : "Expressions"}${r.title ? `: ${r.title}` : ""}`;
     root.dispatchEvent(new CustomEvent("analysed", { detail: r }));

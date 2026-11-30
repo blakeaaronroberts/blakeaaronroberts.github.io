@@ -17,7 +17,7 @@ export const meta = {
   interface: 1,
   reads: ["circuit"],
   writes: ["function"],
-  options: ["initial", "params", "examples"],
+  options: ["initial", "params", "examples", "features", "links"],   // it draws no link, whatever links says
   cannotShow: ["not-combinational", "too-many-inputs"],
 };
 

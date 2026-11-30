@@ -1486,7 +1486,7 @@ export async function mount(root, options = {}) {
       commit(D.newDoc(), "New: the figure and the timing diagram are cleared (Undo brings the figure back)."); selection = none(); loadWarnings = []; view.fit(null); render(); },
     open: () => fileInput.click(),
     /** F22.1b: paste or open SystemVerilog, import it in a Worker, replace the figure after a confirm (one Undo). */
-    importsv: () => { svPanel ??= createSvPanel({ root, buttonClass: BUTTON, replace: (text) => load(text, true) }); svPanel.open(); },
+    importsv: () => { if (PARTS.sv) { setView("sv"); return; } svPanel ??= createSvPanel({ root, buttonClass: BUTTON, replace: (text) => load(text, true) }); svPanel.open(); },
     save() {
       const top = topDoc(), text = D.serialize(top, pack);   // inside a module too, the whole file is saved
       download(text, `${top.id}.json`, "application/json");
@@ -1549,6 +1549,9 @@ export async function mount(root, options = {}) {
     viewfunction: () => setView("function"),
     viewsv: () => setView("sv"),
     viewslide: () => setView("slide"),
+    // The two layout presets (Workbench): two sections open at once.
+    layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
+    layoutanalyse: () => setLayout({ figure: 45, function: 55 }),
     navframes() {
       if (!framesOf(doc).length) { status("No frames yet.", true); return; }
       framesWhat.value = opt.view === "timing" ? "timing" : opt.view === "slide" ? "slide" : "schematic";
@@ -2465,13 +2468,13 @@ export async function mount(root, options = {}) {
     if (!PARTS.func && !PARTS.sv) return;
     clearTimeout(funcTimer);
     funcTimer = setTimeout(() => {
-      if (opt.view === "sv") svSection?.refresh();
+      if (opt.workspacePanes.sv > 0) svSection?.refresh();
       const chip = $(".fe-sb-match"), written = PARTS.func ? writtenFunction() : null;
       if (chip) {
         chip.hidden = !written;
         if (written) { const m = parts.func.matchOf(D.serialize(designDoc(), pack), written, portNames()); chip.textContent = m.text; chip.dataset.state = m.state; }
       }
-      if (opt.view === "function") funcSection?.refresh();
+      if (opt.workspacePanes.function > 0) funcSection?.refresh();
     }, 150);
   }
   async function mountFunction() {
@@ -2509,6 +2512,20 @@ export async function mount(root, options = {}) {
     if (v === "function") mountFunction();
     if (v === "sv") mountSv();
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
+  }
+  /** Open several sections at the given shares; the first is the one in view (its side panes show). */
+  function setLayout(shares) {
+    if (Object.keys(shares).some((v) => !workspaceViews.includes(v))) return;
+    setView(Object.keys(shares)[0]);
+    setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, shares[key] ?? 0])));
+    for (const b of root.querySelectorAll("[data-sec-bar]")) b.setAttribute("aria-expanded", String(b.dataset.secBar in shares));
+    saveOptions();
+    if ("function" in shares) mountFunction();
+    setTimeout(() => {   // after the sections have taken their sizes
+      window.dispatchEvent(new Event("resize"));
+      timingTool?.render();
+      view.fit(lastDrawing?.box ?? null);
+    }, 350);
   }
   /** Step through the frames from the toolbar: the canvas shows that frame's levels, the timing diagram marks its step. */
   function goToFrame(n) {
@@ -3200,6 +3217,9 @@ export async function mount(root, options = {}) {
   if (openError) status(openError, true);   // the start-up messages above must not hide why the link was not opened
 
   setView(new URLSearchParams(location.search).get("view") ?? opt.view ?? "figure");
+
+  // A host with a SystemVerilog section imports there: the dialog's toolbar button is for the editor's own page.
+  if (PARTS.sv) root.querySelector('[data-cmd="importsv"]')?.remove();
 
   root.dataset.parts = Object.entries(PARTS).filter(([, v]) => v).map(([k]) => k).join(" ") || "schematic";
 
