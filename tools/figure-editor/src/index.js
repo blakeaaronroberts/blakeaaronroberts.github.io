@@ -44,7 +44,7 @@ export function shell(tg) {
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
       ${tg.name}${group("Tool", tg.tool)}${group("Edit", tg.edit)}${group("History", tg.history)}${group("Clipboard", tg.clipboard)}${group("View", tg.view)}${group("Part grid: snap step for parts", tg.grid)}
       ${group("File", tg.file)}
-      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frametosignal}${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}
+      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frametosignal}${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>
@@ -68,8 +68,23 @@ export function shell(tg) {
   </div>`;
 }
 
+/**
+ * On a phone the toolbar is one row (the name, Export and ⋯); ⋯ shows the other tools and the settings column as a sheet,
+ * and choosing a tool or a part puts them away again (editor.css, max-width 600px).
+ */
+function phoneMore(element) {
+  const more = element.querySelector(".fe-more"), editor = element.querySelector(".fe");
+  const open = (yes) => { editor.classList.toggle("fe-more-open", yes); more.setAttribute("aria-expanded", String(yes)); };
+  element.addEventListener("click", (e) => {
+    if (e.target.closest(".fe-more")) open(!editor.classList.contains("fe-more-open"));
+    else if (e.target.closest(".fe-toolbar [data-cmd], .fe-left [data-type], .fe-left [data-preset], .fe-left [data-module], .fe-stack")) open(false);
+  });
+  element.addEventListener("keydown", (e) => { if (e.key === "Escape" && editor.classList.contains("fe-more-open")) { open(false); more.focus(); } });
+}
+
 export async function mount(element, options = {}) {
   element.innerHTML = shell(await schematic.toolbarGroups());
+  phoneMore(element);
   return schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts });
 }
 
