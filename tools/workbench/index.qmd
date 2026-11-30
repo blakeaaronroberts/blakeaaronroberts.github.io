@@ -8,6 +8,8 @@ css:
   - ../shared/logic.css
   - ../logic/truth-table/src/table.css
   - ../logic/kmap/src/kmap.css
+  - ../logic/solver/src/solver.css
+  - ../logic/number-systems/src/numbers.css
   - ../shared/svinput.css
 ---
 

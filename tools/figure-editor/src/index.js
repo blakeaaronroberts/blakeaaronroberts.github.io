@@ -17,6 +17,7 @@ import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
 import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
+import { numberPanel, sectionMenus } from "./menus.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
 export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open"] };
@@ -44,7 +45,7 @@ export function shell(tg) {
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
       ${tg.name}${group("Tool", tg.tool)}${group("Edit", tg.edit)}${group("History", tg.history)}${group("Clipboard", tg.clipboard)}${group("View", tg.view)}${group("Part grid: snap step for parts", tg.grid)}
       ${group("File", tg.file)}
-      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frametosignal}${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
+      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frametosignal}${tg.frames}</div>${group("Help", `${tg.help}<button type="button" class="btn btn-sm fe-btn fe-numbers-btn" data-numbers aria-expanded="false" aria-label="Number systems" title="Number systems">0x</button>`)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>
@@ -85,7 +86,10 @@ function phoneMore(element) {
 export async function mount(element, options = {}) {
   element.innerHTML = shell(await schematic.toolbarGroups());
   phoneMore(element);
-  return schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts });
+  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts });
+  sectionMenus(element, tool);
+  numberPanel(element);
+  return tool;
 }
 
 export { SECTIONS };

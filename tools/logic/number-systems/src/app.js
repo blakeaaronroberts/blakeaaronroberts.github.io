@@ -92,7 +92,7 @@ function allTable(all, system) {
   return el("div", { className: "an-table-wrap" }, t);
 }
 
-export function mount(root) {
+export function mount(root, { params } = {}) {
   const text = el("input", { type: "text", className: "tt-field ns-text", ariaLabel: "Number", spellcheck: false, placeholder: "-3" });
   text.setAttribute("autocomplete", "off");
   const base = el("select", { ariaLabel: "Entered as" });
@@ -159,7 +159,7 @@ export function mount(root) {
     text.value = s.text; base.value = String(s.base); width.value = String(s.width); system.value = s.system;
     sample.value = ""; draw();
   });
-  const q = new URLSearchParams(location.search);
+  const q = params ?? new URLSearchParams();   // the page passes its address; a host passes nothing
   if (q.has("n")) text.value = q.get("n");
   if ([...Object.keys(BASES)].includes(q.get("base"))) base.value = q.get("base");
   if (q.has("w")) width.value = q.get("w");

@@ -131,6 +131,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     if (r.ok) {
       const modules = Object.keys(r.imported.modules ?? {});
       fillTops([r.top, ...modules].filter((n, i, a) => n && a.indexOf(n) === i), top ?? null);
+      showProblems(r.problems ?? []);   // the import's warnings, if any
       say(`Loaded module ${r.top}.`);
       onCircuit(r);
       return;
