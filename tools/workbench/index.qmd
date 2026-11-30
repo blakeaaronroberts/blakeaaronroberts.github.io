@@ -5,6 +5,9 @@ css:
   - ../shared/shell.css
   - ../schematic-editor/editor.css
   - ../timing/src/timing.css
+  - ../shared/logic.css
+  - ../logic/truth-table/src/table.css
+  - ../logic/kmap/src/kmap.css
 ---
 
 ```{=html}

@@ -11,7 +11,7 @@
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 /** Which tool owns each kind of editor data in annotations; anything not listed is the Schematic Editor's. */
-export const OWNER = { slide: "figure-editor" };
+export const OWNER = { slide: "figure-editor", function: "figure-editor" };
 export const DEFAULT_OWNER = "schematic-editor";
 
 /** A bus in the schema's sense: a list of ids. Editor data in an old file's `groups` is never shaped like that. */

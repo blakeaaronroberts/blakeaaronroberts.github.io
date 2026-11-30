@@ -11,6 +11,7 @@
 import * as schematic from "../../schematic-editor/src/index.js";
 import * as timing from "../../timing/src/index.js";
 import * as slide from "./slide.js";
+import * as func from "./function.js";
 import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
@@ -22,13 +23,14 @@ export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench",
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {
   slide: { ...slide, FORMATS },
+  func,
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },
   report: { fileSafe, reportTex, texEscape, truthTableTex },
 };
 
-const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["slide", "Slide"]];
+const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["function", "Function"], ["slide", "Slide"]];
 
 /** The composite's shell: its toolbar and section stack, with slots the embedded Schematic Editor fills. */
 export function shell(tg) {
@@ -44,13 +46,16 @@ export function shell(tg) {
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>
-    <div class="fe-stack" role="region" aria-label="Workspace: Schematic Editor, Timing Diagram and Slide">
+    <div class="fe-stack" role="region" aria-label="Workspace: Schematic Editor, Timing Diagram, Function and Slide">
       ${bar("figure", "Schematic Editor")}
       <div class="fe-sec" data-sec="figure"></div>
       ${resize("figure", "timing", "Schematic Editor", "Timing Diagram")}
       ${bar("timing", "Timing Diagram")}
       <div class="fe-sec" data-sec="timing"></div>
-      ${resize("timing", "slide", "Timing Diagram", "Slide")}
+      ${resize("timing", "function", "Timing Diagram", "Function")}
+      ${bar("function", "Function")}
+      <div class="fe-sec" data-sec="function"></div>
+      ${resize("function", "slide", "Function", "Slide")}
       ${bar("slide", "Slide")}
       <div class="fe-sec" data-sec="slide"></div>
     </div>
