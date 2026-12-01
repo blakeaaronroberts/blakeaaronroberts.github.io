@@ -10,27 +10,26 @@ toc: false
   body:has(.gol) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
 
   body:has(.gol) {
-    --gol-background: var(--fig-dark-background);
-    --gol-grid: var(--fig-dark-grid);
-    --gol-ink: var(--fig-dark-ink);
-    --gol-muted: var(--fig-dark-low);
-    --gol-accent: var(--fig-dark-accent);
-    --gol-flow: var(--fig-dark-flow);
-    --gol-highlight: var(--fig-dark-highlight);
-    --gol-high: var(--fig-dark-high);
-    --gol-unknown: var(--fig-dark-unknown);
+    --gol-background: var(--role-background);
+    --gol-grid: var(--role-rule);
+    --gol-ink: var(--role-ink);
+    --gol-muted: var(--role-muted);
+    --gol-accent: var(--role-accent);
+    --gol-figure-background: var(--fig-dark-background);
+    --gol-figure-accent: var(--fig-dark-accent);
+    --gol-figure-flow: var(--fig-dark-flow);
+    --gol-figure-highlight: var(--fig-dark-highlight);
+    --gol-figure-high: var(--fig-dark-high);
+    --gol-figure-unknown: var(--fig-dark-unknown);
   }
 
   body.quarto-light:has(.gol) {
-    --gol-background: var(--fig-background);
-    --gol-grid: var(--fig-grid);
-    --gol-ink: var(--fig-ink);
-    --gol-muted: var(--fig-muted);
-    --gol-accent: var(--fig-accent);
-    --gol-flow: var(--fig-flow);
-    --gol-highlight: var(--fig-highlight);
-    --gol-high: var(--fig-high);
-    --gol-unknown: var(--fig-unknown);
+    --gol-figure-background: var(--fig-background);
+    --gol-figure-accent: var(--fig-accent);
+    --gol-figure-flow: var(--fig-flow);
+    --gol-figure-highlight: var(--fig-highlight);
+    --gol-figure-high: var(--fig-high);
+    --gol-figure-unknown: var(--fig-unknown);
   }
 
   .gol {
@@ -54,7 +53,7 @@ toc: false
     flex: 1;
     position: relative;
     overflow: hidden;
-    background: var(--gol-background);
+    background: var(--gol-figure-background);
     border-left: 1px solid var(--gol-grid);
   }
 
@@ -95,6 +94,12 @@ toc: false
     display: none;
   }
 
+  .gol-controls-heading {
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: all;
+  }
+
   .gol-controls-toggle {
     width: 2.25rem;
     height: 2.25rem;
@@ -128,7 +133,7 @@ toc: false
     font-size: 0.75rem;
     font-weight: 500;
     color: var(--gol-ink);
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--bs-font-monospace);
     letter-spacing: 0.5px;
     text-transform: uppercase;
   }
@@ -167,7 +172,7 @@ toc: false
   .control-value {
     font-size: 0.7rem;
     color: var(--gol-muted);
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--bs-font-monospace);
   }
 
   .control-group select {
@@ -177,7 +182,7 @@ toc: false
     background: var(--gol-background);
     color: var(--gol-ink);
     border-radius: 0;
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--bs-font-monospace);
     font-size: 0.75rem;
   }
 
@@ -192,9 +197,10 @@ toc: false
     align-items: center;
     justify-content: center;
     padding: 0.5rem 1rem;
+    background: var(--gol-background);
     color: var(--gol-ink);
     border: 1px solid var(--gol-grid);
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--bs-font-monospace);
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.5px;
@@ -210,10 +216,10 @@ toc: false
 
   .history-storage-notice {
     padding: 0.5rem 0.75rem;
-    border: 1px solid var(--gol-high);
+    border: 1px solid var(--gol-accent);
     background: var(--gol-background);
     color: var(--gol-ink);
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--bs-font-monospace);
     font-size: 0.7rem;
     pointer-events: all;
   }
@@ -224,11 +230,11 @@ toc: false
 
   .gol button {
     padding: 0.5rem 1rem;
-    background: transparent;
+    background: var(--gol-background);
     color: var(--gol-ink);
-    border: 1px solid var(--fig-dark-grid);
+    border: 1px solid var(--gol-grid);
     border-radius: 0;
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--bs-font-monospace);
     font-size: 0.75rem;
     cursor: pointer;
     transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -258,7 +264,7 @@ toc: false
     background: var(--gol-background);
     border: 1px solid var(--gol-grid);
     border-radius: 0;
-    font-family: "IBM Plex Mono", monospace;
+    font-family: var(--bs-font-monospace);
     font-size: 0.75rem;
     color: var(--gol-ink);
     pointer-events: all;
@@ -274,86 +280,67 @@ toc: false
   }
 
   .info-value {
-    color: var(--gol-highlight);
+    color: var(--gol-accent);
     font-weight: 500;
   }
 
-  .welcome-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: color-mix(in srgb, var(--gol-background) 80%, transparent);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    pointer-events: all;
+  .gol-info-dialog {
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    padding: 1.5rem;
+    border: 1px solid var(--gol-grid);
+    width: min(42rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    font-family: inherit;
   }
 
-  .welcome-modal.hidden {
+  .gol-info-dialog::backdrop {
+    background: color-mix(in srgb, var(--gol-background) 80%, transparent);
+  }
+
+  .gol-info-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .gol-info-dialog .anchorjs-link {
     display: none;
   }
 
-  .welcome-modal-content {
-    background: var(--gol-background);
-    color: var(--gol-ink);
-    padding: 2rem;
-    border: 1px solid var(--gol-grid);
-    border-radius: 2px;
-    max-width: 500px;
-    font-family: "IBM Plex Mono", monospace;
-    box-shadow: 0 4px 20px color-mix(in srgb, var(--gol-ink) 32%, transparent);
-  }
-
-  .welcome-modal-content h2 {
+  .gol-info-dialog h2 {
     margin: 0 0 1rem 0;
     font-size: 1.25rem;
     font-weight: 500;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    color: var(--gol-highlight);
+    color: var(--gol-accent);
   }
 
-  .welcome-modal-content p {
+  .gol-info-dialog h3 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--gol-accent);
+    text-transform: uppercase;
+  }
+
+  .gol-info-dialog p,
+  .gol-info-dialog li {
     margin: 0.75rem 0;
     font-size: 0.85rem;
     line-height: 1.6;
     color: var(--gol-muted);
   }
 
-  .welcome-modal-content ul {
-    margin: 1rem 0;
-    padding-left: 1.5rem;
-    font-size: 0.85rem;
-  }
-
-  .welcome-modal-content li {
+  .gol-info-dialog ul {
     margin: 0.5rem 0;
-    color: var(--gol-muted);
+    padding-left: 1.5rem;
   }
 
-  .welcome-modal-close {
-    display: block;
-    margin-top: 1.5rem;
-    padding: 0.5rem 1rem;
-    background: var(--gol-accent);
-    color: var(--gol-background);
-    border: none;
-    border-radius: 2px;
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 0.75rem;
-    cursor: pointer;
-    text-transform: uppercase;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    transition: filter 0.2s;
-    width: 100%;
-  }
-
-  .welcome-modal-close:hover {
-    filter: brightness(1.12);
+  .gol .gol-info-close {
+    flex-shrink: 0;
   }
 
   @media (max-width: 700px) {
@@ -464,11 +451,7 @@ toc: false
       white-space: nowrap;
     }
 
-    .welcome-modal-content {
-      width: calc(100vw - 2rem);
-      max-height: calc(100vh - 2rem);
-      max-height: calc(100dvh - 2rem);
-      overflow-y: auto;
+    .gol-info-dialog {
       padding: 1.25rem;
     }
   }
@@ -494,15 +477,18 @@ toc: false
 
     <div class="gol-overlay">
       <div class="gol-controls" id="gameControls">
-        <button
-          class="gol-controls-toggle"
-          id="toggleControls"
-          type="button"
-          aria-controls="controlsContent"
-          aria-expanded="true"
-          aria-label="Minimize controls"
-          title="Minimize controls"
-        >−</button>
+        <div class="gol-controls-heading">
+          <button
+            class="gol-controls-toggle"
+            id="toggleControls"
+            type="button"
+            aria-controls="controlsContent"
+            aria-expanded="true"
+            aria-label="Minimize controls"
+            title="Minimize controls"
+          >−</button>
+          <button id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="gameInfo">Info</button>
+        </div>
         <div class="gol-controls-content" id="controlsContent">
           <div class="gol-control-panel">
         <div class="control-group">
@@ -571,29 +557,39 @@ toc: false
         <span class="info-value" id="stability">—</span>
       </div>
     </div>
-  </div>
-</div>
 
-<div class="welcome-modal" id="welcomeModal">
-  <div class="welcome-modal-content">
-    <h2>Conway's Game of Life</h2>
-    <p>A cellular automaton where simple rules create complex behavior.</p>
+    <dialog class="gol-info-dialog" id="gameInfo" aria-labelledby="gameInfoTitle">
+      <div class="gol-info-heading">
+        <h2 id="gameInfoTitle" tabindex="-1" autofocus>Conway's Game of Life</h2>
+        <button class="gol-info-close" id="closeInfo" type="button">Close</button>
+      </div>
+      <p>Each generation updates all cells together. A living cell survives with two or three living neighbors; a dead cell becomes alive with exactly three. All other cells are dead in the next generation. Cells beyond the grid's edges are treated as dead; the edges do not wrap.</p>
 
-    <h3 style="font-size: 0.9rem; margin-top: 1.25rem; margin-bottom: 0.5rem; color: var(--gol-highlight); text-transform: uppercase;">Based on Conway's original rules:</h3>
-    <ul style="margin: 0.5rem 0 1rem 0;">
-      <li>Live cells with 2–3 neighbors survive</li>
-      <li>Dead cells with 3 neighbors become alive</li>
-      <li>All other cells die or stay dead</li>
-    </ul>
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Grid size:</strong> Sets the number of cells along the shorter side of the canvas. A larger value makes cells smaller. Changing it starts a new random simulation using the current initial density.</li>
+        <li><strong>Speed:</strong> Sets the target number of generations per second while running.</li>
+        <li><strong>Initial density:</strong> Sets the chance that each cell starts alive when the grid is randomized. Moving this slider immediately starts a new random simulation.</li>
+        <li><strong>Aging factor:</strong> Controls how much living cells fade as they age. At 0% there is no fading; at higher values older cells become more transparent. Cells also cycle through colors with age. Aging does not affect the rules.</li>
+        <li><strong>Neighborhood:</strong> Chooses which cells count as neighbors. Moore uses all eight surrounding cells; Von Neumann uses the four above, below, left and right; Hybrid adds the upper-left and lower-right diagonals to those four. The same survival and birth counts apply to each choice.</li>
+        <li><strong>Oscillation:</strong> After applying the rules, each cell independently has this percentage chance of flipping its resulting state in every generation. At 0% there are no random flips.</li>
+      </ul>
 
-    <h3 style="font-size: 0.9rem; margin-top: 1.25rem; margin-bottom: 0.5rem; color: var(--gol-highlight); text-transform: uppercase;">Our modifications:</h3>
-    <ul style="margin: 0.5rem 0 1.25rem 0;">
-      <li><strong>Aging:</strong> Cells fade as they age, creating visual depth</li>
-      <li><strong>Neighborhoods:</strong> Try different rules (Moore, Von Neumann, Hybrid)</li>
-      <li><strong>Oscillation:</strong> Random chaos factor for unpredictable evolution</li>
-    </ul>
+      <h3>Buttons</h3>
+      <ul>
+        <li><strong>Pause / Resume:</strong> Stops or resumes generations. The simulation continues while this info dialog is open unless paused.</li>
+        <li><strong>Reset and Randomize:</strong> Both create a new random grid at the selected density, reset the generation count and resume the simulation.</li>
+        <li><strong>History:</strong> Opens the simulation history for this browser tab, including run settings and population statistics. History uses session storage and is not saved permanently.</li>
+        <li><strong>− / +:</strong> Hides or shows the controls. Info remains available when controls are hidden.</li>
+      </ul>
 
-    <button class="welcome-modal-close" id="closeWelcome">Start</button>
+      <h3>Readouts</h3>
+      <ul>
+        <li><strong>Generation:</strong> The number of updates since the last randomization.</li>
+        <li><strong>Living cells:</strong> The number of live cells after the latest update.</li>
+        <li><strong>Stability:</strong> A population-count indicator, not a check that the pattern is unchanged. It shows Settling after more than five consecutive updates with the same living-cell count and Stable after more than twenty; otherwise it shows Chaotic.</li>
+      </ul>
+    </dialog>
   </div>
 </div>
 
@@ -632,8 +628,8 @@ class GameOfLife {
     };
 
     return {
-      background: role('background'),
-      cells: ['accent', 'flow', 'highlight', 'high', 'unknown'].map(role),
+      background: role('figure-background'),
+      cells: ['accent', 'flow', 'highlight', 'high', 'unknown'].map(name => role(`figure-${name}`)),
     };
   }
 
@@ -1138,24 +1134,13 @@ function animate(currentTime) {
   requestAnimationFrame(animate);
 }
 
-// Welcome modal
-const welcomeModal = document.getElementById('welcomeModal');
-const closeWelcomeBtn = document.getElementById('closeWelcome');
-
-const hasVisited = localStorage.getItem('toys-visited-v1');
-if (hasVisited) {
-  welcomeModal.classList.add('hidden');
-} else {
-  localStorage.setItem('toys-visited-v1', 'true');
-}
-
-closeWelcomeBtn.addEventListener('click', () => {
-  welcomeModal.classList.add('hidden');
-});
-
-welcomeModal.addEventListener('click', (e) => {
-  if (e.target === welcomeModal) {
-    welcomeModal.classList.add('hidden');
+const gameInfo = document.getElementById('gameInfo');
+document.getElementById('infoBtn').addEventListener('click', () => gameInfo.showModal());
+document.getElementById('closeInfo').addEventListener('click', () => gameInfo.close());
+gameInfo.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    gameInfo.close();
   }
 });
 
