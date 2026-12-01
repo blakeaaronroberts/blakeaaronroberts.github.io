@@ -40,12 +40,6 @@ website:
     left:
       - href: home.qmd
         text: Home
-      - href: explorations.qmd
-        text: Explorations
-      - href: projects.qmd
-        text: Projects
-      - href: about.qmd
-        text: About / CV
       - text: Tools
         menu:
           - text: Workbench
