@@ -1,5 +1,5 @@
-// F22.1b, the known limits of F22.1a: a module block draws its pin names, and a block's label never sits over wires
-// or over the pin names (it moves under the block when it does not fit inside). Real MathJax output is not captured for
+// F22.1b: a module block draws its pin names. A block's own label is always in its middle (Blake, 2026-11-30).
+// Real MathJax output is not captured for
 // these strings, so the typesetter here is synthetic: every string is 0.6 em wide per character.
 
 import { drawing } from "../src/export.js";
@@ -19,14 +19,6 @@ const { doc } = parse(demoText);
 const d = drawing(doc, pack, { typeset: fake });
 
 const overlap = (a, b) => a.min[0] < b.max[0] && b.min[0] < a.max[0] && a.min[1] < b.max[1] && b.min[1] < a.max[1];
-const hitsSegment = (box, p, q) => {   // sample the segment: wires here are short, so 0.02 module steps are plenty
-  const n = Math.max(2, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.02));
-  for (let i = 0; i <= n; i++) {
-    const x = p[0] + (q[0] - p[0]) * i / n, y = p[1] + (q[1] - p[1]) * i / n;
-    if (x > box.min[0] && x < box.max[0] && y > box.min[1] && y < box.max[1]) return true;
-  }
-  return false;
-};
 
 Deno.test("every pin of a module block is named, as drawn text; an ordinary block's pins are not", () => {
   const names = labelItems(doc, pack).filter((i) => i.kind === "pinname");
@@ -49,24 +41,12 @@ Deno.test("pin names are not selectable text", () => {
   assertEquals(labelBoxes(d).some((b) => b.kind === "pinname"), false);
 });
 
-Deno.test("no block label sits over a wire or over a pin name", () => {
-  const names = d.labels.filter((l) => l.kind === "pinname");
-  assert(names.length >= 10, "pin names are drawn: " + names.length);
-  for (const l of d.labels.filter((x) => x.kind === "block")) {
-    for (const n of names) assert(!overlap(l.box, n.box), `${l.key} overlaps the pin name ${n.key}`);
-    for (const w of d.wires) for (let i = 0; i + 1 < w.points.length; i++) assert(!hitsSegment(l.box, w.points[i], w.points[i + 1]), `${l.key} sits over wire ${w.id}`);
+Deno.test("a block's label stays in the middle of its block, however long it is", () => {
+  const blocks = d.labels.filter((x) => x.kind === "block");
+  assert(blocks.length > 0, "block labels are drawn");
+  for (const l of blocks) {
+    const b = d.elements.find((e) => e.el.id === l.id).box;
+    const y = (l.box.min[1] + l.box.max[1]) / 2;
+    assert(y > b.min[1] && y < b.max[1], `${l.key} is inside its block`);
   }
-});
-
-Deno.test("a label that fits stays in the middle of its block; one that does not fit goes under the block", () => {
-  const wide = structuredClone(doc);
-  wide.elements[0].params.w = 20;   // the adder block, made wide enough for its name between the pin names
-  const dw = drawing(wide, pack, { typeset: fake });
-  const box = (dd, id) => dd.elements.find((e) => e.el.id === id).box;
-  const inside = (a, b) => a.min[0] >= b.min[0] && a.max[0] <= b.max[0] && a.min[1] >= b.min[1] && a.max[1] <= b.max[1];
-  const adder = dw.labels.find((l) => l.key === "block:add");
-  assert(adder && inside(adder.box, box(dw, "add")), "a label that fits stays inside");
-  for (const l of dw.labels.filter((x) => x.kind === "pinname" && x.id.startsWith("add."))) assert(!overlap(adder.box, l.box), "stays clear of " + l.key);
-  const reg = d.labels.find((l) => l.key === "block:r");
-  assert(reg && reg.box.min[1] >= box(d, "r").max[1] - 1e-6, "the long label is under its block");
 });

@@ -62,6 +62,9 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-props dd { margin: 0; }
 .fe-hint, .fe-size, .fe-theme-note { margin-top: .4rem; color: var(--role-muted); font-size: .8rem; }
 .fe-level { margin: .5rem 0 0; font-weight: 600; }
+.fe-group { border: 1px solid var(--role-rule); padding: .3rem .5rem .5rem; margin: .5rem 0 0; }
+.fe-group legend { float: none; width: auto; padding: 0 .3rem; margin: 0; font-size: .7rem; font-weight: 600; }
+.fe-inline-label { position: fixed; z-index: 2000; width: 11rem; }
 .fe-warnings ul { margin: 0; padding-left: 1.1rem; color: var(--role-accent); }
 .fe-theme-buttons { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }
 .fe-theme-buttons .fe-btn { flex: 1 1 auto; border-color: var(--role-edge); }

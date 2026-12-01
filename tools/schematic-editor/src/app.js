@@ -796,6 +796,7 @@ export async function mount(root, options = {}) {
   const field = (label, name, extra = "") => `<label class="form-label">${label} <input class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
   const choice = (label, name, opts, extra = "") => `<label class="form-label">${label} <select class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const SIDE_OPTS = [["", "centred on the point"], ["left", "left of the point"], ["right", "right of the point"], ["up", "above the point"], ["down", "below the point"]];
+  const group = (title, inner) => `<fieldset class="fe-group"><legend>${title}</legend>${inner}</fieldset>`;
   const levelOpts = () => [["", "none (default colour)"], ...LEVELS.map((l) => [l.value, `${l.value}: ${l.name}`, !pack.levelColour(l.value)])];
   const junctionIsFourWay = (id) => (junctionCounts(doc).get(id) ?? 0) >= pack.theme.junction.min_wires;
 
@@ -831,7 +832,7 @@ export async function mount(root, options = {}) {
       const def = el && pack.defFor(el);
       key = `el:${el?.id}`;
       html = `<dl><dt>Element</dt><dd data-text="elDesc"></dd><dt>Position</dt><dd data-text="elPos"></dd><dt>Rotation</dt><dd data-text="elRot"></dd><dt>Mirror</dt><dd data-text="elMirror"></dd></dl>` +
-        field("Label (TeX, such as $R_1$)", "elLabel");
+        group("Label", field("Label (TeX, such as $R_1$)", "elLabel"));
       if (el) {
         text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = `[${el.at.join(", ")}] grid steps`; text.elRot = `${el.rotation ?? 0}°`;
         text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "not available: the symbol pack does not mark this element mirrorable";
@@ -843,7 +844,7 @@ export async function mount(root, options = {}) {
           text.elModule = doc.modules?.[mod] ? mod : `${mod} (not in this file)`;
         }
         if (g) {
-          html += blockFields();
+          html += group("Block", blockFields());
           Object.assign(values, { blkShape: g.params.shape, blkW: String(g.params.w), blkH: String(g.params.h), blkLabel: g.params.label });
           for (const [f, side] of Object.entries(BLOCK_PIN_FIELDS)) values[f] = formatPins(g.params.pins[side]);
         }
@@ -851,12 +852,12 @@ export async function mount(root, options = {}) {
     } else if (only(selection.ports)) {
       const p = doc.ports.find((x) => x.id === selection.ports[0]);
       key = `port:${p?.id}`;
-      html = `<p><strong>Port</strong> at <span data-text="portPos"></span></p>${field("Id (also the net's name)", "portId")}${choice("Direction", "portDir", [["in", "input"], ["out", "output"]])}${field("Label (TeX, such as $A_0$)", "portLabel")}${choice("Label side", "portSide", SIDE_OPTS)}`;
+      html = `<p><strong>Port</strong> at <span data-text="portPos"></span></p>${group("Port", field("Id (also the net's name)", "portId") + choice("Direction", "portDir", [["in", "input"], ["out", "output"]]))}${group("Label", field("Label (TeX, such as $A_0$)", "portLabel") + choice("Label side", "portSide", SIDE_OPTS))}`;
       if (p) { text.portPos = `[${p.at.join(", ")}]`; Object.assign(values, { portId: p.id, portDir: p.dir, portLabel: p.label ?? "", portSide: p.side ?? "" }); }
     } else if (only(selection.labels)) {
       const l = doc.labels[selection.labels[0]];
       key = `label:${selection.labels[0]}`;
-      html = `<p><strong>Label</strong> at <span data-text="labelPos"></span></p>${field("Text (TeX, such as $A_0$)", "labelText")}${choice("Side", "labelSide", SIDE_OPTS)}`;
+      html = `<p><strong>Label</strong> at <span data-text="labelPos"></span></p>${group("Label", field("Text (TeX, such as $A_0$)", "labelText") + choice("Side", "labelSide", SIDE_OPTS))}`;
       if (l) { text.labelPos = `[${l.at.join(", ")}]`; Object.assign(values, { labelText: l.text, labelSide: l.side ?? "" }); }
     } else {
       key = `sel:${JSON.stringify(selection)}`;
@@ -886,8 +887,9 @@ export async function mount(root, options = {}) {
       const tagStyles = [...wires, ...els].map((item) => levelTagStyleOf(doc, item.id));
       const tagSides = new Set(tagStyles.map((style) => style.side ?? ""));
       const tagGaps = new Set(tagStyles.map((style) => style.gap ?? 0));
-      restHtml += choice("Level tag position", "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]]) +
+      const tagHtml = choice("Level tag position", "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]]) +
         field("Level tag offset (extra grid steps from its anchor)", "levelTagGap", 'type="number" min="-10" max="20" step="1"');
+      let netPlaceHtml = "";
       values.levelTagSide = tagSides.size === 1 ? [...tagSides][0] : "";
       values.levelTagGap = tagGaps.size === 1 ? String([...tagGaps][0]) : "";
       if (wires.length) {
@@ -895,9 +897,9 @@ export async function mount(root, options = {}) {
         const buses = new Set(wires.map((w) => w.bus === undefined ? null : w.bus));
         const arrow = arrows.size === 1 ? [...arrows][0] : null;
         key += arrow === null ? "|mixed" : "";
-        restHtml += choice("Net label position", "wireNetSide", [["", "automatic (above or right)"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]]) +
-          field("Net label offset", "wireNetGap", 'title="Extra grid steps away from the wire."') +
-          choice("Arrowheads", "wireArrow", [...(arrow === null ? [["", "mixed (pick one)", true]] : []), ["none", "none"], ["end", "at the end"], ["start", "at the start"], ["both", "at both ends"]]) +
+        netPlaceHtml = choice("Net label position", "wireNetSide", [["", "automatic (above or right)"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]]) +
+          field("Net label offset", "wireNetGap", 'title="Extra grid steps away from the wire."');
+        restHtml += choice("Arrowheads", "wireArrow", [...(arrow === null ? [["", "mixed (pick one)", true]] : []), ["none", "none"], ["end", "at the end"], ["start", "at the start"], ["both", "at both ends"]]) +
           `<label class="form-check"><input class="form-check-input" type="checkbox" data-field="wireBusEnabled" title="Show a bus slash, even when the bus label is blank."> <span class="form-check-label">Bus</span></label>` +
           field("Bus label (optional)", "wireBus", 'title="Leave blank to show the bus slash without a visible label."');
         values.wireBusEnabled = new Set(wires.map((w) => w.bus === undefined)).size > 1
@@ -911,9 +913,8 @@ export async function mount(root, options = {}) {
         values.wireNetGap = sides.size === 1 && gaps.size === 1 ? String([...gaps][0]) : "";
         values.wireBus = buses.size === 1 ? [...buses][0] ?? "" : "";
       }
-      html = wires.length
-        ? `${netHtml}${levelHtml}${baseHtml}${restHtml}`
-        : `${levelHtml}${baseHtml}${restHtml}`;
+      html = (wires.length ? group("Net label", netHtml + netPlaceHtml) : "") + group("Logic level", levelHtml + tagHtml) +
+        baseHtml + (wires.length ? group("Wire", restHtml) : "");
       const name = LEVELS.find((l) => l.value === one);
       text.levelText = one === null ? "Level: mixed" : one === "" ? "Level: none (default colour)" : `Level: ${one} (${name.name}) on the selected ${what}`;
       values.level = one ?? "";
@@ -1370,10 +1371,46 @@ export async function mount(root, options = {}) {
     render();
   }
 
+  // The last press on the canvas, where the on-schematic text box opens.
+  let pressedAt = [0, 0];
+  svg.addEventListener("pointerdown", (e) => { pressedAt = [e.clientX, e.clientY]; }, true);
+  /** A text box on the schematic: Enter or leaving it hands the text to `apply`, Escape drops it. */
+  function typeOnCanvas(value, name, apply) {
+    const input = document.createElement("input");
+    input.className = "form-control form-control-sm fe-inline-label";
+    input.value = value; input.spellcheck = false; input.placeholder = name; input.setAttribute("aria-label", name);
+    input.style.left = `${pressedAt[0]}px`; input.style.top = `${pressedAt[1]}px`;
+    let done = false;
+    const finish = (keep) => {
+      if (done) return;
+      done = true;
+      const v = input.value.trim();
+      input.remove();
+      if (keep && v !== value) { try { apply(v); } catch (err) { status(err.message); } render(); }
+    };
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); finish(e.key === "Enter"); svg.focus(); }
+    });
+    input.addEventListener("blur", () => finish(true));
+    (document.fullscreenElement ?? document.body).append(input);
+    setTimeout(() => { input.focus(); input.select(); }, 0);
+  }
+
+  /** Where a dropped port goes: a connection under the pointer, else the nearest pin of the element under it. */
+  function portPoint(p) {
+    const hits = targets(p);
+    const body = !hits.some((h) => ["pin", "junction", "port", "wire"].includes(h.kind) && h.at && !h.textOnly) && hits.find((h) => h.kind === "element");
+    const el = body && doc.elements.find((e) => e.id === body.id);
+    const pins = el ? Object.keys(pack.defFor(el).pins).map((n) => D.endpoint(doc, pack, `${el.id}.${n}`).at) : [];
+    const far = (q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+    return pins.sort((a, b) => far(a) - far(b))[0] ?? snapPoint(p);
+  }
+
   function portClick(p) {
     const hits = targets(p);
     const wire = hits.find((hit) => hit.kind === "wire" && hit.tap);
-    const at = wire ? wire.at : snapPoint(p);
+    const at = wire ? wire.at : portPoint(p);
     const side = D.exitSide(doc, pack, at);
     const dir = side === "right" ? "out" : "in";
     const nets = D.deriveNets(doc, pack);
@@ -1386,7 +1423,7 @@ export async function mount(root, options = {}) {
     selection = { ...none(), ports: [r.id] };
     selectionPane.open = true;
     setTool("select");
-    propsEl.querySelector('[data-field="portLabel"]')?.focus();
+    typeOnCanvas(label ?? "", "Port label", (v) => commit(D.setPort(doc, pack, r.id, { label: v }), "Port changed."));
   }
 
   function labelClick(p) {
@@ -1396,19 +1433,19 @@ export async function mount(root, options = {}) {
       selectionPane.open = true;
       panelKey = null;
       setTool("select");
-      const field = hit.kind === "wire" ? "wireNet" : hit.kind === "port" ? "portLabel" : "elLabel";
-      propsEl.querySelector(`[data-field="${field}"]`)?.focus();
-      status(`Type the ${hit.kind === "wire" ? "net" : hit.kind} label in the panel.`);
+      render();
+      if (hit.kind === "wire") typeOnCanvas(wireLabelOf(doc, hit.id), "Net label", (v) => commit(setWireLabels(doc, [hit.id], v), "Net label changed."));
+      else if (hit.kind === "port") typeOnCanvas(doc.ports.find((x) => x.id === hit.id)?.label ?? "", "Port label", (v) => commit(D.setPort(doc, pack, hit.id, { label: v }), "Port changed."));
+      else typeOnCanvas(doc.elements.find((x) => x.id === hit.id)?.label ?? "", "Element label", (v) => commit(D.setElementLabel(doc, hit.id, v), "Label changed."));
       return;
     }
-    const at = snapPoint(p);
-    pendingLabel = { at, side: D.exitSide(doc, pack, at) };
-    selection = none();
-    selectionPane.open = true;
-    panelKey = null;
-    render();
-    propsEl.querySelector('[data-field="pendingText"]')?.focus();
-    status("Type the label in the panel and press Enter.");
+    const at = snapPoint(p), side = D.exitSide(doc, pack, at);
+    typeOnCanvas("", "Label", (v) => {
+      const r = D.addLabel(doc, at, v, side);
+      commit(r.doc, "Added a label.");
+      selection = { ...none(), labels: [r.index] };
+      setTool("select");
+    });
   }
 
   function solderClick(p) {

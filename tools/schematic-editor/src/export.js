@@ -104,7 +104,7 @@ export function drawing(doc, pack, opts = {}) {
     if (item.fit) { fitting.push(item); continue; }   // a block's label: placed after the pin labels, which it must not cover
     put(item, `label ${JSON.stringify(item.text)}`);
   }
-  // A block's label stays in the middle if it fits inside the outline clear of the pin labels and wires; otherwise it goes under the block.
+  // A block's label is always in the middle of the block (Blake, 2026-11-30).
   const boxHit = (a, b) => a.min[0] < b.max[0] && b.min[0] < a.max[0] && a.min[1] < b.max[1] && b.min[1] < a.max[1];
   const onWire = (box) => wires.some((w) => w.points.some((p, i) => {
     const q = w.points[i + 1];
@@ -115,15 +115,7 @@ export function drawing(doc, pack, opts = {}) {
   }));
   for (const item of fitting) {
     const describe = `label ${JSON.stringify(item.text)}`;
-    const own = elements.find((e) => e.el.id === item.id)?.box;
-    let r = resolve(item, describe);
-    if (r && own) {
-      const b = r.placed.box;
-      const outside = b.min[0] < own.min[0] || b.max[0] > own.max[0] || b.min[1] < own.min[1] || b.max[1] > own.max[1];
-      if (outside || labels.some((l) => (l.kind === "pin" || l.kind === "pinname") && boxHit(b, l.box)) || onWire(b)) {
-        r = resolve(item, describe, em, gap, [(own.min[0] + own.max[0]) / 2, own.max[1]], [0, 1]);   // below the block, attached by its top edge
-      }
-    }
+    const r = resolve(item, describe);
     if (r) keep(item, r, em);
   }
   if (opts.levelTags) {
