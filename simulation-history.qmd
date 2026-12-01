@@ -1,0 +1,404 @@
+---
+include-in-header: _includes/noindex.html
+title: "Simulation History"
+title-block-style: none
+page-layout: full
+toc: false
+---
+
+```{=html}
+<style>
+  body:has(.simulation-history) {
+    --history-background: var(--fig-dark-background);
+    --history-grid: var(--fig-dark-grid);
+    --history-ink: var(--fig-dark-ink);
+    --history-muted: var(--fig-dark-low);
+    --history-accent: var(--fig-dark-accent);
+    --history-highlight: var(--fig-dark-highlight);
+    --history-high: var(--fig-dark-high);
+  }
+
+  body.quarto-light:has(.simulation-history) {
+    --history-background: var(--fig-background);
+    --history-grid: var(--fig-grid);
+    --history-ink: var(--fig-ink);
+    --history-muted: var(--fig-muted);
+    --history-accent: var(--fig-accent);
+    --history-highlight: var(--fig-highlight);
+    --history-high: var(--fig-high);
+  }
+
+  body:has(.simulation-history) {
+    background: var(--history-background);
+    color: var(--history-ink);
+  }
+
+  body:has(.simulation-history) .quarto-title-block {
+    display: none;
+  }
+
+  .simulation-history {
+    box-sizing: border-box;
+    min-height: calc(100vh - 66px);
+    padding: clamp(1rem, 3vw, 2rem);
+    background: var(--history-background);
+    color: var(--history-ink);
+    font-family: "IBM Plex Mono", monospace;
+  }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 auto 1.5rem;
+    max-width: 76rem;
+    border-bottom: 1px solid var(--history-grid);
+    padding-bottom: 1rem;
+  }
+
+  .history-header h1 {
+    margin: 0;
+    color: var(--history-highlight);
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .history-link-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--history-grid);
+    color: var(--history-ink);
+    font-size: 0.75rem;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .history-link-back:hover,
+  .history-link-back:focus-visible {
+    border-color: var(--history-accent);
+    background: color-mix(in srgb, var(--history-accent) 12%, var(--history-background));
+  }
+
+  .history-link-back:focus-visible {
+    outline: 2px solid var(--history-accent);
+    outline-offset: 3px;
+  }
+
+  .history-error {
+    display: block;
+    max-width: 76rem;
+    margin: 0 auto 1rem;
+    border: 1px solid var(--history-high);
+    padding: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .history-error[hidden] {
+    display: none;
+  }
+
+  .history-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    max-width: 76rem;
+    margin: 0 auto 2rem;
+    border: 1px solid var(--history-grid);
+    background: var(--history-grid);
+  }
+
+  .history-summary-stat {
+    min-width: 0;
+    padding: 1rem;
+    background: var(--history-background);
+  }
+
+  .history-label {
+    display: block;
+    color: var(--history-muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .history-value {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--history-accent);
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  .history-runs-section {
+    max-width: 76rem;
+    margin: 0 auto;
+  }
+
+  .history-runs-section h2 {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .history-empty {
+    border: 1px solid var(--history-grid);
+    padding: 1rem;
+    color: var(--history-muted);
+    font-size: 0.8rem;
+  }
+
+  .history-empty[hidden] {
+    display: none;
+  }
+
+  .simulation-run-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .simulation-run {
+    border: 1px solid var(--history-grid);
+    padding: 1rem;
+    background: var(--history-background);
+  }
+
+  .simulation-run-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+  }
+
+  .simulation-run-header h3 {
+    margin: 0;
+    color: var(--history-highlight);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+  }
+
+  .simulation-run-status {
+    color: var(--history-accent);
+    font-size: 0.7rem;
+    text-align: right;
+  }
+
+  .simulation-run-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+    margin: 0;
+  }
+
+  .simulation-run-metric {
+    min-width: 0;
+  }
+
+  .simulation-run-metric dd {
+    margin: 0.25rem 0 0;
+    color: var(--history-ink);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  @media (max-width: 700px) {
+    .simulation-history {
+      padding: 1rem 0.75rem;
+    }
+
+    .history-header {
+      margin-bottom: 1rem;
+    }
+
+    .history-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 1.5rem;
+    }
+
+    .history-summary-stat,
+    .simulation-run {
+      padding: 0.75rem;
+    }
+
+    .simulation-run-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+  }
+</style>
+
+<div class="simulation-history">
+  <header class="history-header">
+    <h1>Simulation History</h1>
+    <a class="history-link-back" href="toys.html">Toys</a>
+  </header>
+
+  <div class="history-error" id="historyError" role="status" hidden></div>
+  <div class="history-summary" id="historySummary" aria-label="Session totals"></div>
+
+  <section class="history-runs-section">
+    <h2>Runs</h2>
+    <p class="history-empty" id="historyEmpty" hidden>No simulations in this session.</p>
+    <ol class="simulation-run-list" id="simulationRuns" aria-label="Simulation runs"></ol>
+  </section>
+</div>
+
+<script>
+const historyKey = 'toys-simulations-v1';
+const historyError = document.getElementById('historyError');
+const historySummary = document.getElementById('historySummary');
+const historyEmpty = document.getElementById('historyEmpty');
+const simulationRuns = document.getElementById('simulationRuns');
+
+function showHistoryError() {
+  historyError.hidden = false;
+  historyError.textContent = 'Session history unavailable.';
+}
+
+function isValidRun(run) {
+  return run
+    && typeof run === 'object'
+    && typeof run.id === 'string'
+    && Number.isInteger(run.number)
+    && typeof run.startedAt === 'string'
+    && typeof run.status === 'string'
+    && Number.isFinite(run.generations)
+    && Number.isFinite(run.initialPopulation)
+    && Number.isFinite(run.peakPopulation)
+    && Number.isFinite(run.finalPopulation)
+    && Number.isFinite(run.durationMs);
+}
+
+function formatNumber(value) {
+  return Number.isFinite(value) ? Math.max(0, Math.round(value)).toLocaleString() : '-';
+}
+
+function formatTime(value) {
+  const timestamp = Date.parse(value);
+  return Number.isFinite(timestamp) ? new Date(timestamp).toLocaleString() : '-';
+}
+
+function formatDuration(value) {
+  const totalSeconds = Math.floor(Math.max(0, value) / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return hours > 0 ? `${hours}h ${minutes}m ${seconds}s` : `${minutes}m ${seconds}s`;
+}
+
+function setting(settings, key, suffix = '') {
+  const value = settings && settings[key];
+  return value === undefined || value === null ? '-' : `${value}${suffix}`;
+}
+
+function addSummaryStat(label, value) {
+  const stat = document.createElement('div');
+  stat.className = 'history-summary-stat';
+  const labelElement = document.createElement('span');
+  labelElement.className = 'history-label';
+  labelElement.textContent = label;
+  const valueElement = document.createElement('span');
+  valueElement.className = 'history-value';
+  valueElement.textContent = value;
+  stat.append(labelElement, valueElement);
+  historySummary.append(stat);
+}
+
+function addRunMetric(metrics, label, value) {
+  const metric = document.createElement('div');
+  metric.className = 'simulation-run-metric';
+  const labelElement = document.createElement('dt');
+  labelElement.className = 'history-label';
+  labelElement.textContent = label;
+  const valueElement = document.createElement('dd');
+  valueElement.textContent = value;
+  metric.append(labelElement, valueElement);
+  metrics.append(metric);
+}
+
+function runStatus(run) {
+  const noOscillation = Number(run.latestSettings && run.latestSettings.oscillation) === 0;
+  if (run.finalPopulation === 0 && run.generations > 0 && noOscillation) return 'Extinct';
+  if (run.status === 'Ended') return `Ended: ${run.endedBy || '-'}`;
+  return run.status === 'Running' ? 'Away' : run.status;
+}
+
+function renderRun(run) {
+  const item = document.createElement('li');
+  item.className = 'simulation-run';
+  const header = document.createElement('div');
+  header.className = 'simulation-run-header';
+  const title = document.createElement('h3');
+  title.textContent = `Run ${run.number}`;
+  const status = document.createElement('span');
+  status.className = 'simulation-run-status';
+  status.textContent = runStatus(run);
+  header.append(title, status);
+
+  const metrics = document.createElement('dl');
+  metrics.className = 'simulation-run-metrics';
+  const initial = run.initialSettings || {};
+  const latest = run.latestSettings || initial;
+  addRunMetric(metrics, 'Started', formatTime(run.startedAt));
+  addRunMetric(metrics, 'Started by', run.startedBy || '-');
+  addRunMetric(metrics, 'Elapsed', formatDuration(run.durationMs));
+  addRunMetric(metrics, 'Generations', formatNumber(run.generations));
+  addRunMetric(metrics, 'Starting cells', formatNumber(run.initialPopulation));
+  addRunMetric(metrics, 'Peak cells', formatNumber(run.peakPopulation));
+  addRunMetric(metrics, 'Final cells', formatNumber(run.finalPopulation));
+  addRunMetric(metrics, 'Stability', run.stability || '-');
+  addRunMetric(metrics, 'Grid', `${setting(latest, 'rows')} x ${setting(latest, 'columns')}`);
+  addRunMetric(metrics, 'Density', setting(initial, 'density', '%'));
+  addRunMetric(metrics, 'Speed', setting(latest, 'speed', ' gen/sec'));
+  addRunMetric(metrics, 'Neighborhood', setting(latest, 'neighborhood'));
+  addRunMetric(metrics, 'Aging', setting(latest, 'aging', '%'));
+  addRunMetric(metrics, 'Oscillation', setting(latest, 'oscillation', '%'));
+  item.append(header, metrics);
+  simulationRuns.append(item);
+}
+
+try {
+  const saved = sessionStorage.getItem(historyKey);
+  if (saved === null) {
+    historyEmpty.hidden = false;
+  } else {
+    const records = JSON.parse(saved);
+    if (!Array.isArray(records) || records.some(run => !isValidRun(run))) {
+      throw new TypeError('Invalid simulation history');
+    }
+
+    const totalGenerations = records.reduce((sum, run) => sum + run.generations, 0);
+    const peakPopulation = records.reduce((peak, run) => Math.max(peak, run.peakPopulation), 0);
+    const extinctions = records.filter(
+      run =>
+        run.generations > 0 &&
+        run.finalPopulation === 0 &&
+        Number(run.latestSettings && run.latestSettings.oscillation) === 0
+    ).length;
+    addSummaryStat('Runs', formatNumber(records.length));
+    addSummaryStat('Generations', formatNumber(totalGenerations));
+    addSummaryStat('Peak cells', formatNumber(peakPopulation));
+    addSummaryStat('Extinctions', formatNumber(extinctions));
+
+    if (records.length === 0) historyEmpty.hidden = false;
+    [...records].reverse().forEach(renderRun);
+  }
+} catch (error) {
+  if (error instanceof DOMException || error instanceof SyntaxError || error instanceof TypeError) {
+    showHistoryError();
+  } else {
+    throw error;
+  }
+}
+</script>
+```
