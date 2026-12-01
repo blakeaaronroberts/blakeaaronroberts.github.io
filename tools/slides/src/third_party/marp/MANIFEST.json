@@ -1,0 +1,48 @@
+{
+  "package": "@marp-team/marp-core",
+  "version": "4.4.0",
+  "integrity": "sha512-YTiS0oIo25KiqjfMtDchTMc/uuFhR48weKNVw4QPPAM/9UQ71QI0JnDkC1qenJSmFPMlXQK72wQ8vlhmgQS3Cg==",
+  "esbuild": "0.28.1",
+  "leftOut": [
+    "katex",
+    "mathjax-full"
+  ],
+  "packages": [
+    "@csstools/postcss-is-pseudo-class@5.0.3 MIT-0",
+    "@csstools/selector-resolve-nested@3.1.0 MIT-0",
+    "@csstools/selector-specificity@5.0.0 MIT-0",
+    "@marp-team/marp-core@4.4.0 MIT",
+    "@marp-team/marpit@3.2.3 MIT",
+    "cssesc@3.0.0 MIT",
+    "cssfilter@0.0.10 MIT",
+    "entities@4.5.0 BSD-2-Clause",
+    "highlight.js@11.12.0 BSD-3-Clause",
+    "js-yaml@5.5.0 MIT",
+    "linkify-it@5.0.2 MIT",
+    "lodash.kebabcase@4.1.1 MIT",
+    "markdown-it@14.3.3 MIT",
+    "markdown-it-front-matter@0.2.4 MIT",
+    "mdurl@2.1.0 MIT",
+    "nanoid@3.3.20 MIT",
+    "picocolors@1.1.1 ISC",
+    "postcss@8.5.34 MIT",
+    "postcss-nesting@13.0.2 MIT-0",
+    "postcss-selector-parser@7.2.1 MIT",
+    "punycode.js@2.3.1 MIT",
+    "uc.micro@2.1.0 MIT",
+    "util-deprecate@1.0.2 MIT",
+    "xss@1.0.17 MIT"
+  ],
+  "files": [
+    {
+      "name": "marp.js",
+      "bytes": 1594212,
+      "sha256": "e362b7b02a02fefc8d78a7a01a033ff53ebffc5890998f6945cd1e30f0a3d74c"
+    },
+    {
+      "name": "NOTICES.md",
+      "bytes": 28929,
+      "sha256": "dc2b434d9d876c1e145864ff2ffa04a692e253391eea9bf5f2a1775b316a16cd"
+    }
+  ]
+}

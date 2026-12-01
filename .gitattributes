@@ -6,3 +6,4 @@ tools/shared/test/model/** text eol=lf
 tools/shared/src/logic/model/** text eol=lf
 tools/shared/src/sv/** -text
 # (tools/shared/src/sv/** stays -text: it holds binary .gz files.)
+tools/slides/src/third_party/** -text
