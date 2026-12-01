@@ -515,7 +515,7 @@ toc: false
 
           <div class="loom-control wide">
             <label class="loom-motion" for="loomMotion">
-              <input id="loomMotion" type="checkbox">
+              <input id="loomMotion" type="checkbox" checked>
               <span class="loom-control-label">Enable slow drift</span>
             </label>
           </div>
@@ -707,7 +707,7 @@ toc: false
       inputs.lineWidth.value = "1.2";
       inputs.opacity.value = "36";
       inputs.palette.value = "spectrum";
-      inputs.motion.checked = false;
+      inputs.motion.checked = true;
       inputs.drift.value = "0.35";
       inputs.speed.value = "0.2";
       currentMultiplier = Number(inputs.multiplier.value);
