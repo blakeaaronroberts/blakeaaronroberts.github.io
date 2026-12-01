@@ -489,3 +489,16 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
   [data-parts~="slide"] .fe-more-open .fe-toolbar .fe-group-end .fe-btn { display: inline-flex; }
   [data-parts~="slide"] .fe-more-open .fe-left { display: block; grid-column: 1; grid-row: 2; align-self: end; z-index: 20; max-height: 70%; background: var(--role-background); border: 0; border-top: 1px solid var(--role-edge); }
 }
+
+/* The canvas runs the full width and the controls pane floats over it, slightly see-through. Fields, menus and the
+   toolbar stay solid. Only the figure goes under the pane; the other sections and every section bar start beside it. */
+@media (min-width: 601px) {
+  .fe:has(.fe-stack) .fe-stack { grid-column: 1 / -1; }
+  .fe:has(.fe-stack) :is(.fe-left, .fe-resizer[data-resize="left"]) { position: relative; z-index: 6; }
+  .fe:has(.fe-stack) .fe-left { background: color-mix(in srgb, var(--role-background) 76%, transparent); backdrop-filter: blur(3px); }
+  .fe:has(.fe-stack) .fe-left .fe-pane > summary { background: color-mix(in srgb, var(--role-background) 84%, transparent); }
+  .fe:has(.fe-stack) .fe-stack > :not([data-sec="figure"]) { margin-left: calc(var(--fe-left-width, 15rem) + 6px); }
+  .fe:has(.fe-stack) .fe-hier { left: calc(var(--fe-left-width, 15rem) + 6px + .5rem); }
+}
+
+@media (min-width: 601px) { .fe:has(.fe-stack) .fe-stack > .fe-sec-bar { width: auto; } }
