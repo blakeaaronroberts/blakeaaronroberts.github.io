@@ -31,6 +31,7 @@ toc: false
   body:has(.orbit-loom) {
     background: var(--loom-background);
     color: var(--loom-ink);
+    overflow: hidden;
   }
 
   body:has(.orbit-loom) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) {
@@ -38,83 +39,296 @@ toc: false
   }
 
   .orbit-loom {
-    min-height: calc(100vh - 4.5rem);
-    padding: clamp(0.75rem, 2vw, 1.5rem);
+    background: var(--loom-background);
+    bottom: 0;
+    color: var(--loom-ink);
+    left: 0;
+    overflow: hidden;
+    position: fixed;
+    right: 0;
+    top: 66px;
+    z-index: 9;
   }
 
   .loom-shell {
-    margin: 0 auto;
-    max-width: 1500px;
+    height: 100%;
+    position: relative;
+    width: 100%;
+  }
+
+  .loom-layout {
+    display: contents;
+  }
+
+  .loom-visual {
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+
+  .loom-stage {
+    align-items: center;
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    overflow: hidden;
+    position: absolute;
+  }
+
+  .loom-stage svg {
+    display: block;
+    height: auto;
+    max-height: calc(100dvh - 72px);
+    width: min(92vmin, 900px);
   }
 
   .loom-header {
-    align-items: end;
+    align-items: center;
+    background: var(--loom-background);
     border-bottom: 1px solid var(--loom-grid);
     display: flex;
-    justify-content: space-between;
     gap: 1rem;
-    padding: 0.25rem 0 1rem;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.65rem;
   }
 
   .loom-kicker,
   .loom-equation,
   .loom-readout,
   .loom-control-label,
-  .loom-control-output,
-  .loom-status {
-    font-family: var(--fig-font-mono);
+  .loom-control-output {
+    font-family: "IBM Plex Mono", monospace;
   }
 
   .loom-kicker {
     color: var(--loom-muted);
-    font-size: 0.7rem;
-    letter-spacing: 0.1em;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
   .loom-header h1 {
-    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    font-size: 1.2rem;
     margin: 0.2rem 0 0;
   }
 
   .loom-equation {
     color: var(--loom-accent);
-    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    font-size: 0.75rem;
     margin: 0;
     white-space: nowrap;
   }
 
-  .loom-layout {
-    align-items: start;
-    display: grid;
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
-    padding-top: clamp(0.75rem, 2vw, 1.5rem);
-  }
-
-  .loom-visual,
   .loom-controls {
+    display: grid;
+    gap: 0.5rem;
+    justify-items: start;
+    left: 1rem;
+    max-width: min(100%, 940px);
+    pointer-events: none;
+    position: absolute;
+    top: 1rem;
+    z-index: 21;
+  }
+
+  .loom-controls-content {
+    background: var(--loom-background);
     border: 1px solid var(--loom-grid);
-    min-width: 0;
+    max-height: calc(100dvh - 11rem);
+    max-width: 940px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.75rem;
+    pointer-events: all;
   }
 
-  .loom-visual {
-    padding: clamp(0.5rem, 1.5vw, 1rem);
+  .loom-controls-content h2 {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    margin: 0 0 0.55rem;
+    text-transform: uppercase;
   }
 
-  .loom-stage {
+  .loom-controls.is-collapsed .loom-controls-content {
+    display: none;
+  }
+
+  .loom-controls-toggle {
     align-items: center;
-    aspect-ratio: 1;
+    background: var(--loom-background);
+    border: 1px solid var(--loom-grid);
+    border-radius: 0;
+    color: var(--loom-ink);
+    cursor: pointer;
     display: flex;
+    font: 1.25rem/1 "IBM Plex Mono", monospace;
+    height: 2.25rem;
     justify-content: center;
+    padding: 0;
+    pointer-events: all;
+    width: 2.25rem;
+  }
+
+  .loom-control-panel {
+    background: var(--loom-grid);
+    border: 1px solid var(--loom-grid);
+    max-width: 900px;
+    padding: 1px;
+  }
+
+  .loom-control-grid {
+    display: grid;
+    gap: 1px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .loom-control {
+    background: var(--loom-background);
+    min-width: 0;
+    padding: 0.6rem 0.7rem;
+  }
+
+  .loom-control.wide {
+    grid-column: 1 / -1;
+  }
+
+  .loom-control-head {
+    align-items: baseline;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+  }
+
+  .loom-control-label,
+  .loom-control-output {
+    font-size: 0.7rem;
+  }
+
+  .loom-control-label {
+    color: var(--loom-ink);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .loom-control-output {
+    color: var(--loom-muted);
+    white-space: nowrap;
+  }
+
+  .loom-control input[type="range"] {
+    accent-color: var(--role-accent);
+    background: transparent;
+    display: block;
+    height: 30px;
+    touch-action: pan-y;
     width: 100%;
   }
 
-  .loom-stage svg {
-    display: block;
-    height: auto;
-    max-height: min(76vh, 820px);
+  .loom-control input[type="range"]::-webkit-slider-runnable-track {
+    background: var(--loom-grid);
+    height: 4px;
+  }
+
+  .loom-control input[type="range"]::-moz-range-track {
+    background: var(--loom-grid);
+    height: 4px;
+  }
+
+  .loom-control input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    background: var(--role-accent);
+    border: 1px solid var(--loom-ink);
+    border-radius: 0;
+    height: 14px;
+    margin-top: -5px;
+    width: 14px;
+  }
+
+  .loom-control input[type="range"]::-moz-range-thumb {
+    background: var(--role-accent);
+    border: 1px solid var(--loom-ink);
+    border-radius: 0;
+    height: 14px;
+    width: 14px;
+  }
+
+  .loom-control select {
+    background: var(--loom-background);
+    border: 1px solid var(--loom-grid);
+    border-radius: 0;
+    color: var(--loom-ink);
+    font: 0.75rem "IBM Plex Mono", monospace;
+    min-height: 40px;
+    padding: 0.4rem;
     width: 100%;
+  }
+
+  .loom-motion {
+    align-items: center;
+    display: flex;
+    gap: 0.55rem;
+    min-height: 30px;
+  }
+
+  .loom-motion input {
+    accent-color: var(--role-accent);
+    height: 18px;
+    width: 18px;
+  }
+
+  .loom-control input:disabled {
+    opacity: 0.45;
+  }
+
+  .loom-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.65rem;
+  }
+
+  .loom-actions button {
+    background: transparent;
+    border: 1px solid var(--loom-grid);
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--loom-ink);
+    cursor: pointer;
+    font: 0.72rem "IBM Plex Mono", monospace;
+    letter-spacing: 0.04em;
+    min-height: 40px;
+    padding: 0.5rem 0.8rem;
+    text-transform: uppercase;
+  }
+
+  .loom-controls-toggle:hover,
+  .loom-actions button:hover {
+    background: color-mix(in srgb, var(--loom-accent) 12%, var(--loom-background));
+    border-color: var(--loom-accent);
+  }
+
+  .loom-controls-toggle:focus-visible,
+  .loom-actions button:focus-visible,
+  .loom-control :focus-visible {
+    outline: 2px solid var(--loom-accent);
+    outline-offset: 3px;
+  }
+
+  .loom-readout {
+    background: var(--loom-background);
+    border: 1px solid var(--loom-grid);
+    bottom: 1rem;
+    color: var(--loom-muted);
+    font-size: 0.72rem;
+    left: 1rem;
+    padding: 0.65rem 0.8rem;
+    position: absolute;
+    z-index: 20;
   }
 
   .loom-ring {
@@ -139,133 +353,71 @@ toc: false
     padding: 0.75rem 0.25rem 0.1rem;
   }
 
-  .loom-controls {
-    padding: clamp(0.75rem, 2vw, 1.25rem);
-  }
-
-  .loom-controls h2 {
-    font-size: 1rem;
-    margin: 0 0 1rem;
-  }
-
-  .loom-control-grid {
-    display: grid;
-    gap: 1rem 1.25rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .loom-control {
-    min-width: 0;
-  }
-
-  .loom-control.wide {
-    grid-column: 1 / -1;
-  }
-
-  .loom-control-head {
-    align-items: baseline;
-    display: flex;
-    gap: 0.5rem;
-    justify-content: space-between;
-    margin-bottom: 0.35rem;
-  }
-
-  .loom-control-label,
-  .loom-control-output {
-    font-size: 0.73rem;
-  }
-
-  .loom-control-output {
-    color: var(--loom-accent);
-    white-space: nowrap;
-  }
-
-  .loom-control input[type="range"] {
-    accent-color: var(--loom-accent);
-    display: block;
-    min-height: 34px;
-    touch-action: pan-y;
-    width: 100%;
-  }
-
-  .loom-control select {
-    background: var(--loom-background);
-    border: 1px solid var(--loom-grid);
-    border-radius: 0;
-    color: var(--loom-ink);
-    font: inherit;
-    min-height: 44px;
-    padding: 0.45rem 0.6rem;
-    width: 100%;
-  }
-
-  .loom-motion {
-    align-items: center;
-    display: flex;
-    gap: 0.55rem;
-    min-height: 44px;
-  }
-
-  .loom-motion input {
-    accent-color: var(--loom-accent);
-    height: 18px;
-    width: 18px;
-  }
-
-  .loom-control input:disabled {
-    opacity: 0.45;
-  }
-
-  .loom-actions {
-    display: grid;
-    gap: 0.5rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 1.25rem;
-  }
-
-  .loom-actions button {
-    background: transparent;
-    border: 1px solid var(--loom-grid);
-    border-radius: 0;
-    color: var(--loom-ink);
-    cursor: pointer;
-    font: inherit;
-    min-height: 46px;
-    padding: 0.5rem 0.75rem;
-  }
-
-  .loom-actions button:hover {
-    border-color: var(--loom-accent);
-    color: var(--loom-accent);
-  }
-
-  .loom-actions button:focus-visible,
-  .loom-control :focus-visible {
-    outline: 2px solid var(--loom-accent);
-    outline-offset: 3px;
-  }
-
-  @media (max-width: 900px) {
-    .loom-layout {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 700px) {
+    .loom-controls {
+      left: 0.5rem;
+      max-width: none;
+      right: 0.5rem;
+      top: 0.5rem;
     }
 
-    .loom-stage svg {
-      max-height: none;
-      max-width: min(100%, 680px);
+    .loom-controls-toggle {
+      height: 44px;
+      width: 44px;
     }
-  }
 
-  @media (max-width: 520px) {
-    .loom-header {
-      align-items: start;
-      flex-direction: column;
-      gap: 0.5rem;
+    .loom-controls-content {
+      max-height: 62dvh;
+      max-width: none;
+      padding: 0.5rem;
+      width: min(100%, 560px);
+    }
+
+    .loom-control-panel {
+      max-width: none;
     }
 
     .loom-control-grid {
-      gap: 0.85rem;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .loom-control {
+      padding: 0.5rem;
+    }
+
+    .loom-control input[type="range"] {
+      height: 36px;
+    }
+
+    .loom-control input[type="range"]::-webkit-slider-thumb {
+      height: 22px;
+      margin-top: -9px;
+      width: 22px;
+    }
+
+    .loom-control input[type="range"]::-moz-range-thumb {
+      height: 22px;
+      width: 22px;
+    }
+
+    .loom-actions button {
+      flex: 1;
+      min-height: 44px;
+    }
+
+    .loom-readout {
+      bottom: 0.5rem;
+      left: 0.5rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .loom-control-panel {
+      max-width: none;
+    }
+
+    .loom-control-grid {
+      grid-template-columns: 1fr;
     }
 
     .loom-control.wide {
@@ -276,14 +428,6 @@ toc: false
 
 <section class="orbit-loom" aria-labelledby="loom-title">
   <div class="loom-shell">
-    <header class="loom-header">
-      <div>
-        <span class="loom-kicker">Modular drawing instrument / 01</span>
-        <h1 id="loom-title">Orbit Loom</h1>
-      </div>
-      <p class="loom-equation" id="loomEquation">i × 2.40 mod 144</p>
-    </header>
-
     <div class="loom-layout">
       <section class="loom-visual" aria-label="Orbit Loom drawing">
         <div class="loom-stage">
@@ -295,12 +439,29 @@ toc: false
             <g class="loom-points" id="loomPoints"></g>
           </svg>
         </div>
-        <div class="loom-readout" id="loomReadout">144 points / multiplier 2.40</div>
       </section>
 
-      <section class="loom-controls" aria-labelledby="loom-controls-title">
-        <h2 id="loom-controls-title">Instrument settings</h2>
-        <div class="loom-control-grid">
+      <section class="loom-controls" id="loomControls" aria-labelledby="loom-controls-title">
+        <button
+          class="loom-controls-toggle"
+          id="loomToggleControls"
+          type="button"
+          aria-controls="loomControlsContent"
+          aria-expanded="true"
+          aria-label="Minimize controls"
+          title="Minimize controls"
+        >−</button>
+        <div class="loom-controls-content" id="loomControlsContent">
+          <header class="loom-header">
+            <div>
+              <span class="loom-kicker">Modular drawing instrument / 01</span>
+              <h1 id="loom-title">Orbit Loom</h1>
+            </div>
+            <p class="loom-equation" id="loomEquation">i × 2.40 mod 144</p>
+          </header>
+          <h2 id="loom-controls-title">Instrument settings</h2>
+          <div class="loom-control-panel">
+            <div class="loom-control-grid">
           <div class="loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomPointsCount">Points</label>
@@ -374,14 +535,17 @@ toc: false
             </div>
             <input id="loomSpeed" type="range" min="0.05" max="1" step="0.05" value="0.2" disabled>
           </div>
-        </div>
+            </div>
+          </div>
 
-        <div class="loom-actions">
-          <button type="button" id="loomRandomize">Randomize</button>
-          <button type="button" id="loomReset">Reset</button>
+          <div class="loom-actions">
+            <button type="button" id="loomRandomize">Randomize</button>
+            <button type="button" id="loomReset">Reset</button>
+          </div>
         </div>
       </section>
     </div>
+    <div class="loom-readout" id="loomReadout">144 points / multiplier 2.40</div>
   </div>
 </section>
 
@@ -412,6 +576,8 @@ toc: false
     const pointLayer = document.getElementById("loomPoints");
     const equation = document.getElementById("loomEquation");
     const readout = document.getElementById("loomReadout");
+    const controls = document.getElementById("loomControls");
+    const toggleControls = document.getElementById("loomToggleControls");
     let paths = [];
     let points = [];
     let frame = null;
@@ -552,6 +718,17 @@ toc: false
       input.addEventListener("input", update);
       input.addEventListener("change", update);
     });
+    toggleControls.addEventListener("click", () => {
+      const expanded = toggleControls.getAttribute("aria-expanded") === "true";
+      const nextExpanded = !expanded;
+      const label = nextExpanded ? "Minimize controls" : "Show controls";
+
+      controls.classList.toggle("is-collapsed", !nextExpanded);
+      toggleControls.setAttribute("aria-expanded", String(nextExpanded));
+      toggleControls.setAttribute("aria-label", label);
+      toggleControls.title = label;
+      toggleControls.textContent = nextExpanded ? "−" : "+";
+    });
     document.getElementById("loomReset").addEventListener("click", reset);
     document.getElementById("loomRandomize").addEventListener("click", () => {
       inputs.multiplier.value = (0.25 + Math.random() * 11.75).toFixed(2);
@@ -564,6 +741,8 @@ toc: false
       currentMultiplier = Number(inputs.multiplier.value);
       update();
     }, { once: true });
+    new MutationObserver(() => draw(currentMultiplier))
+      .observe(document.body, { attributes: true, attributeFilter: ["class"] });
     update();
   })();
 </script>

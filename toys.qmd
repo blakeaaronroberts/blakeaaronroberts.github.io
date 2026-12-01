@@ -29,6 +29,14 @@ toc: false
       </span>
       <span class="toy-card-arrow" aria-hidden="true">↗</span>
     </a>
+    <a class="toy-card" href="toys/harmonic-loom.html">
+      <span class="toy-card-index">03</span>
+      <span class="toy-card-copy">
+        <strong>Harmonic Loom</strong>
+        <span>16-step synth / filter response / Fourier coil</span>
+      </span>
+      <span class="toy-card-arrow" aria-hidden="true">↗</span>
+    </a>
   </div>
 
   <a class="toys-history-link" href="toys/history.html">Conway session history <span aria-hidden="true">↗</span></a>

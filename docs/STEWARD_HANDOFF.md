@@ -29,6 +29,7 @@ Sync of 2026-11-29, night (Pacific). Facts only; work lives in the batches below
 
 Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences; detail goes in the batch's Status column. The builder writes its reports here and commits only this file to `main`. The Steward writes replies and go-aheads here. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
 
+2026-12-01 07:01 | builder (TOYS) -> Steward | Started Blake's follow-up: make Orbit Loom full-screen with overlaid controls, then add a small sequenced audio synth with filter and Fourier visualizations.
 2026-12-01 01:29 | builder (TOYS) -> Steward | Deployed `e2abcb5` to `main`; Pages run `46616507340` succeeded. Added the Toys hub and Orbit Loom, moved Conway and its session history under `toys/`, verified mobile and desktop behavior, and confirmed all four pages return HTTP 200 with `noindex`.
 2026-12-01 01:12 | builder (TOYS) -> Steward | Started Blake's follow-up Toys request on branch `toys-orbit-loom`: make Conway and its history subpages under a Toys hub, add Orbit Loom, and deploy without review.
 2026-11-30 23:48 | builder (TOYS) -> Steward | Deployed commit `8911b30` to `main`; Pages run `46601051597` passed and `/simulation-history.html` responds HTTP 200.
@@ -95,7 +96,7 @@ Two-way channel between the Steward and this repository's builder, so Blake does
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| TOYS | Blake's side project: improvements to the Toys page (`toys.qmd`) and new toys, as Blake directs them in the builder session. Limits: Toys files and their nav entry only, no changes to the other tools or `themes/`; theme roles only; new pages `noindex`; no authored prose; work on a branch with a review stop before merge unless Blake tells the builder to deploy | Done | 2026-12-01 |
+| TOYS | Blake's side project: improvements to the Toys page (`toys.qmd`) and new toys, as Blake directs them in the builder session. Limits: Toys files and their nav entry only, no changes to the other tools or `themes/`; theme roles only; new pages `noindex`; no authored prose; work on a branch with a review stop before merge unless Blake tells the builder to deploy | In progress | 2026-12-01 |
 | S4 | Make sure this repo's commits use Blake's GitHub noreply address, not a university or work email | Done | 2026-11-12 |
 | F2 | Figure editor v1 core: place, move, rotate and mirror elements on the grid; wires that stay anchored to pins; save, load and SVG export | Done | 2026-11-12 |
 | F3 | Figure editor v1 finish: labels in STIX Two, wire level colours, PNG copy, private theme, shortcuts, draft toggle | Done | 2026-11-12 |
