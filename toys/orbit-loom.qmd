@@ -1,0 +1,570 @@
+---
+title: "Orbit Loom"
+title-block-style: none
+page-layout: full
+toc: false
+---
+
+```{=html}
+<style>
+  body:has(.orbit-loom) {
+    --loom-background: var(--fig-dark-background);
+    --loom-grid: var(--fig-dark-grid);
+    --loom-ink: var(--fig-dark-ink);
+    --loom-muted: var(--fig-dark-low);
+    --loom-accent: var(--fig-dark-accent);
+    --loom-high: var(--fig-dark-high);
+    --loom-highlight: var(--fig-dark-highlight);
+  }
+
+  body.quarto-light:has(.orbit-loom) {
+    --loom-background: var(--fig-background);
+    --loom-grid: var(--fig-grid);
+    --loom-ink: var(--fig-ink);
+    --loom-muted: var(--fig-muted);
+    --loom-accent: var(--fig-accent);
+    --loom-high: var(--fig-high);
+    --loom-highlight: var(--fig-highlight);
+  }
+
+  html:has(.orbit-loom),
+  body:has(.orbit-loom) {
+    background: var(--loom-background);
+    color: var(--loom-ink);
+  }
+
+  body:has(.orbit-loom) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) {
+    display: none;
+  }
+
+  .orbit-loom {
+    min-height: calc(100vh - 4.5rem);
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .loom-shell {
+    margin: 0 auto;
+    max-width: 1500px;
+  }
+
+  .loom-header {
+    align-items: end;
+    border-bottom: 1px solid var(--loom-grid);
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0 1rem;
+  }
+
+  .loom-kicker,
+  .loom-equation,
+  .loom-readout,
+  .loom-control-label,
+  .loom-control-output,
+  .loom-status {
+    font-family: var(--fig-font-mono);
+  }
+
+  .loom-kicker {
+    color: var(--loom-muted);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .loom-header h1 {
+    font-size: clamp(1.5rem, 4vw, 2.3rem);
+    margin: 0.2rem 0 0;
+  }
+
+  .loom-equation {
+    color: var(--loom-accent);
+    font-size: clamp(0.8rem, 1.5vw, 1rem);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .loom-layout {
+    align-items: start;
+    display: grid;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    grid-template-columns: minmax(0, 1.2fr) minmax(300px, 0.8fr);
+    padding-top: clamp(0.75rem, 2vw, 1.5rem);
+  }
+
+  .loom-visual,
+  .loom-controls {
+    border: 1px solid var(--loom-grid);
+    min-width: 0;
+  }
+
+  .loom-visual {
+    padding: clamp(0.5rem, 1.5vw, 1rem);
+  }
+
+  .loom-stage {
+    align-items: center;
+    aspect-ratio: 1;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .loom-stage svg {
+    display: block;
+    height: auto;
+    max-height: min(76vh, 820px);
+    width: 100%;
+  }
+
+  .loom-ring {
+    fill: none;
+    stroke: var(--loom-grid);
+    stroke-width: 1;
+  }
+
+  .loom-chords path {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .loom-points circle {
+    fill: var(--loom-ink);
+  }
+
+  .loom-readout {
+    border-top: 1px solid var(--loom-grid);
+    color: var(--loom-muted);
+    font-size: 0.75rem;
+    padding: 0.75rem 0.25rem 0.1rem;
+  }
+
+  .loom-controls {
+    padding: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .loom-controls h2 {
+    font-size: 1rem;
+    margin: 0 0 1rem;
+  }
+
+  .loom-control-grid {
+    display: grid;
+    gap: 1rem 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loom-control {
+    min-width: 0;
+  }
+
+  .loom-control.wide {
+    grid-column: 1 / -1;
+  }
+
+  .loom-control-head {
+    align-items: baseline;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+  }
+
+  .loom-control-label,
+  .loom-control-output {
+    font-size: 0.73rem;
+  }
+
+  .loom-control-output {
+    color: var(--loom-accent);
+    white-space: nowrap;
+  }
+
+  .loom-control input[type="range"] {
+    accent-color: var(--loom-accent);
+    display: block;
+    min-height: 34px;
+    touch-action: pan-y;
+    width: 100%;
+  }
+
+  .loom-control select {
+    background: var(--loom-background);
+    border: 1px solid var(--loom-grid);
+    border-radius: 0;
+    color: var(--loom-ink);
+    font: inherit;
+    min-height: 44px;
+    padding: 0.45rem 0.6rem;
+    width: 100%;
+  }
+
+  .loom-motion {
+    align-items: center;
+    display: flex;
+    gap: 0.55rem;
+    min-height: 44px;
+  }
+
+  .loom-motion input {
+    accent-color: var(--loom-accent);
+    height: 18px;
+    width: 18px;
+  }
+
+  .loom-control input:disabled {
+    opacity: 0.45;
+  }
+
+  .loom-actions {
+    display: grid;
+    gap: 0.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 1.25rem;
+  }
+
+  .loom-actions button {
+    background: transparent;
+    border: 1px solid var(--loom-grid);
+    border-radius: 0;
+    color: var(--loom-ink);
+    cursor: pointer;
+    font: inherit;
+    min-height: 46px;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .loom-actions button:hover {
+    border-color: var(--loom-accent);
+    color: var(--loom-accent);
+  }
+
+  .loom-actions button:focus-visible,
+  .loom-control :focus-visible {
+    outline: 2px solid var(--loom-accent);
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .loom-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .loom-stage svg {
+      max-height: none;
+      max-width: min(100%, 680px);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .loom-header {
+      align-items: start;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .loom-control-grid {
+      gap: 0.85rem;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .loom-control.wide {
+      grid-column: auto;
+    }
+  }
+</style>
+
+<section class="orbit-loom" aria-labelledby="loom-title">
+  <div class="loom-shell">
+    <header class="loom-header">
+      <div>
+        <span class="loom-kicker">Modular drawing instrument / 01</span>
+        <h1 id="loom-title">Orbit Loom</h1>
+      </div>
+      <p class="loom-equation" id="loomEquation">i × 2.40 mod 144</p>
+    </header>
+
+    <div class="loom-layout">
+      <section class="loom-visual" aria-label="Orbit Loom drawing">
+        <div class="loom-stage">
+          <svg id="loomSvg" viewBox="0 0 720 720" role="img" aria-labelledby="loomSvgTitle loomSvgDescription">
+            <title id="loomSvgTitle">Modular multiplication chords</title>
+            <desc id="loomSvgDescription">A set of points arranged on a circle, connected by modular multiplication.</desc>
+            <circle class="loom-ring" cx="360" cy="360" r="306"></circle>
+            <g class="loom-chords" id="loomChords"></g>
+            <g class="loom-points" id="loomPoints"></g>
+          </svg>
+        </div>
+        <div class="loom-readout" id="loomReadout">144 points / multiplier 2.40</div>
+      </section>
+
+      <section class="loom-controls" aria-labelledby="loom-controls-title">
+        <h2 id="loom-controls-title">Instrument settings</h2>
+        <div class="loom-control-grid">
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomPointsCount">Points</label>
+              <output class="loom-control-output" id="loomPointsValue" for="loomPointsCount">144</output>
+            </div>
+            <input id="loomPointsCount" type="range" min="32" max="256" step="1" value="144">
+          </div>
+
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomMultiplier">Multiplier</label>
+              <output class="loom-control-output" id="loomMultiplierValue" for="loomMultiplier">2.40</output>
+            </div>
+            <input id="loomMultiplier" type="range" min="0.25" max="12" step="0.01" value="2.4">
+          </div>
+
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomRotation">Rotation</label>
+              <output class="loom-control-output" id="loomRotationValue" for="loomRotation">0°</output>
+            </div>
+            <input id="loomRotation" type="range" min="0" max="360" step="1" value="0">
+          </div>
+
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomLineWidth">Line weight</label>
+              <output class="loom-control-output" id="loomLineWidthValue" for="loomLineWidth">1.2</output>
+            </div>
+            <input id="loomLineWidth" type="range" min="0.5" max="2.5" step="0.1" value="1.2">
+          </div>
+
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomOpacity">Ink density</label>
+              <output class="loom-control-output" id="loomOpacityValue" for="loomOpacity">36%</output>
+            </div>
+            <input id="loomOpacity" type="range" min="5" max="80" step="1" value="36">
+          </div>
+
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomPalette">Palette</label>
+            </div>
+            <select id="loomPalette">
+              <option value="spectrum">Adjacent hues</option>
+              <option value="distance">Chord distance</option>
+              <option value="single">Single ink</option>
+            </select>
+          </div>
+
+          <div class="loom-control wide">
+            <label class="loom-motion" for="loomMotion">
+              <input id="loomMotion" type="checkbox">
+              <span class="loom-control-label">Enable slow drift</span>
+            </label>
+          </div>
+
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomDrift">Drift range</label>
+              <output class="loom-control-output" id="loomDriftValue" for="loomDrift">0.35</output>
+            </div>
+            <input id="loomDrift" type="range" min="0" max="2" step="0.05" value="0.35" disabled>
+          </div>
+
+          <div class="loom-control">
+            <div class="loom-control-head">
+              <label class="loom-control-label" for="loomSpeed">Drift speed</label>
+              <output class="loom-control-output" id="loomSpeedValue" for="loomSpeed">0.20</output>
+            </div>
+            <input id="loomSpeed" type="range" min="0.05" max="1" step="0.05" value="0.2" disabled>
+          </div>
+        </div>
+
+        <div class="loom-actions">
+          <button type="button" id="loomRandomize">Randomize</button>
+          <button type="button" id="loomReset">Reset</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const inputs = {
+      points: document.getElementById("loomPointsCount"),
+      multiplier: document.getElementById("loomMultiplier"),
+      rotation: document.getElementById("loomRotation"),
+      lineWidth: document.getElementById("loomLineWidth"),
+      opacity: document.getElementById("loomOpacity"),
+      palette: document.getElementById("loomPalette"),
+      motion: document.getElementById("loomMotion"),
+      drift: document.getElementById("loomDrift"),
+      speed: document.getElementById("loomSpeed")
+    };
+    const outputs = {
+      points: document.getElementById("loomPointsValue"),
+      multiplier: document.getElementById("loomMultiplierValue"),
+      rotation: document.getElementById("loomRotationValue"),
+      lineWidth: document.getElementById("loomLineWidthValue"),
+      opacity: document.getElementById("loomOpacityValue"),
+      drift: document.getElementById("loomDriftValue"),
+      speed: document.getElementById("loomSpeedValue")
+    };
+    const chordLayer = document.getElementById("loomChords");
+    const pointLayer = document.getElementById("loomPoints");
+    const equation = document.getElementById("loomEquation");
+    const readout = document.getElementById("loomReadout");
+    let paths = [];
+    let points = [];
+    let frame = null;
+    let animationStart = 0;
+    let lastFrame = 0;
+    let currentMultiplier = Number(inputs.multiplier.value);
+
+    function paletteColors() {
+      const style = getComputedStyle(document.body);
+      return {
+        accent: style.getPropertyValue("--loom-accent").trim(),
+        high: style.getPropertyValue("--loom-high").trim(),
+        highlight: style.getPropertyValue("--loom-highlight").trim(),
+        ink: style.getPropertyValue("--loom-ink").trim()
+      };
+    }
+
+    function setPointCount(count) {
+      chordLayer.replaceChildren();
+      pointLayer.replaceChildren();
+      paths = [];
+      points = [];
+
+      for (let index = 0; index < count; index += 1) {
+        const path = document.createElementNS(svgNS, "path");
+        const point = document.createElementNS(svgNS, "circle");
+        chordLayer.appendChild(path);
+        pointLayer.appendChild(point);
+        paths.push(path);
+        points.push(point);
+      }
+    }
+
+    function draw(multiplier) {
+      const count = Number(inputs.points.value);
+      if (paths.length !== count) setPointCount(count);
+
+      const rotation = Number(inputs.rotation.value) * Math.PI / 180 - Math.PI / 2;
+      const lineWidth = Number(inputs.lineWidth.value);
+      const opacity = Number(inputs.opacity.value) / 100;
+      const mode = inputs.palette.value;
+      const colors = paletteColors();
+      const palette = [colors.accent, colors.high, colors.highlight];
+      const radius = 306;
+      const center = 360;
+
+      for (let index = 0; index < count; index += 1) {
+        const target = ((index * multiplier) % count + count) % count;
+        const startAngle = (index / count) * Math.PI * 2 + rotation;
+        const endAngle = (target / count) * Math.PI * 2 + rotation;
+        const x1 = center + Math.cos(startAngle) * radius;
+        const y1 = center + Math.sin(startAngle) * radius;
+        const x2 = center + Math.cos(endAngle) * radius;
+        const y2 = center + Math.sin(endAngle) * radius;
+        const delta = Math.min(target, count - target) / (count / 2);
+        const color = mode === "single"
+          ? colors.ink
+          : mode === "distance"
+            ? palette[Math.min(2, Math.floor(delta * 3))]
+            : palette[index % palette.length];
+
+        paths[index].setAttribute("d", `M${x1.toFixed(2)},${y1.toFixed(2)} L${x2.toFixed(2)},${y2.toFixed(2)}`);
+        paths[index].setAttribute("stroke", color);
+        paths[index].setAttribute("stroke-width", String(lineWidth));
+        paths[index].setAttribute("stroke-opacity", String(opacity));
+
+        points[index].setAttribute("cx", String(center + Math.cos(startAngle) * (radius + 7)));
+        points[index].setAttribute("cy", String(center + Math.sin(startAngle) * (radius + 7)));
+        points[index].setAttribute("r", count > 192 ? "1.5" : "2.1");
+      }
+
+      currentMultiplier = multiplier;
+      equation.textContent = `i × ${multiplier.toFixed(2)} mod ${count}`;
+      readout.textContent = `${count} points / multiplier ${multiplier.toFixed(2)}`;
+      document.getElementById("loomSvgDescription").textContent =
+        `${count} points arranged on a circle, connected using multiplier ${multiplier.toFixed(2)}.`;
+    }
+
+    function syncOutputs() {
+      outputs.points.textContent = inputs.points.value;
+      outputs.multiplier.textContent = Number(inputs.multiplier.value).toFixed(2);
+      outputs.rotation.textContent = `${inputs.rotation.value}°`;
+      outputs.lineWidth.textContent = Number(inputs.lineWidth.value).toFixed(1);
+      outputs.opacity.textContent = `${inputs.opacity.value}%`;
+      outputs.drift.textContent = Number(inputs.drift.value).toFixed(2);
+      outputs.speed.textContent = Number(inputs.speed.value).toFixed(2);
+      inputs.drift.disabled = !inputs.motion.checked;
+      inputs.speed.disabled = !inputs.motion.checked;
+    }
+
+    function animate(timestamp) {
+      if (!inputs.motion.checked) {
+        frame = null;
+        return;
+      }
+      if (timestamp - lastFrame >= 33) {
+        const elapsed = (timestamp - animationStart) / 1000;
+        const range = Number(inputs.drift.value);
+        const speed = Number(inputs.speed.value);
+        const multiplier = Number(inputs.multiplier.value) + range * Math.sin(elapsed * speed * Math.PI * 2);
+        draw(multiplier);
+        lastFrame = timestamp;
+      }
+      frame = requestAnimationFrame(animate);
+    }
+
+    function update() {
+      syncOutputs();
+      if (inputs.motion.checked) {
+        draw(currentMultiplier);
+        if (frame === null) {
+          animationStart = performance.now();
+          lastFrame = 0;
+          frame = requestAnimationFrame(animate);
+        }
+      } else {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        draw(Number(inputs.multiplier.value));
+      }
+    }
+
+    function reset() {
+      inputs.points.value = "144";
+      inputs.multiplier.value = "2.4";
+      inputs.rotation.value = "0";
+      inputs.lineWidth.value = "1.2";
+      inputs.opacity.value = "36";
+      inputs.palette.value = "spectrum";
+      inputs.motion.checked = false;
+      inputs.drift.value = "0.35";
+      inputs.speed.value = "0.2";
+      currentMultiplier = Number(inputs.multiplier.value);
+      update();
+    }
+
+    Object.values(inputs).forEach((input) => {
+      input.addEventListener("input", update);
+      input.addEventListener("change", update);
+    });
+    document.getElementById("loomReset").addEventListener("click", reset);
+    document.getElementById("loomRandomize").addEventListener("click", () => {
+      inputs.multiplier.value = (0.25 + Math.random() * 11.75).toFixed(2);
+      inputs.rotation.value = String(Math.floor(Math.random() * 361));
+      inputs.palette.value = ["spectrum", "distance", "single"][Math.floor(Math.random() * 3)];
+      currentMultiplier = Number(inputs.multiplier.value);
+      update();
+    });
+    document.addEventListener("quarto-rendered", () => {
+      currentMultiplier = Number(inputs.multiplier.value);
+      update();
+    }, { once: true });
+    update();
+  })();
+</script>
+```

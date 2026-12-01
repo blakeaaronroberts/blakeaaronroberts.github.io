@@ -17,6 +17,7 @@ project:
     - "!docs/templates/"    # page templates full of placeholders, not pages
     - "tools/*/index.qmd"   # web tools (unlisted, noindex via tools/_metadata.yml)
     - "tools/logic/*/index.qmd"   # logic tools, one folder deeper (draft until Blake approves)
+    - "toys/*.qmd"          # Toys hub subpages
   resources:
     - "assets/**"           # static files referenced from includes (e.g. WaveDrom lecture skin)
     - "tools/*/src/**"      # web tools' ES modules, loaded by the page at run time
