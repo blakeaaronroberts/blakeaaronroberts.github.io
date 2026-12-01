@@ -65,7 +65,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 /* The selection inspector: one short row per control, as in a drawing program's properties panel. */
 .fe-insp { border: 0; border-top: 1px solid var(--role-rule); padding: .15rem 0 .1rem; margin: .35rem 0 0; min-width: 0; }
 .fe-insp legend { float: none; width: auto; padding: 0 .3rem 0 0; margin: 0; font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--role-muted, inherit); }
-.fe-pane .fe-props .form-label { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: .3rem; margin: .2rem 0 0; font-size: .72rem; }
+.fe-pane .fe-props .form-label { display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: center; gap: .3rem; margin: .2rem 0 0; font-size: .72rem; }
 .fe-pane .fe-props .form-label > span { color: var(--role-muted, inherit); white-space: nowrap; }
 .fe-pane .fe-props :is(.form-control, .form-select) { margin: 0; min-width: 0; height: 1.45rem; min-height: 0; padding-top: 0; padding-bottom: 0; padding-left: .3rem; font-size: .72rem; }
 .fe-pane .fe-props .form-select { padding-right: 1.2rem; background-position: right .3rem center; background-size: 10px; }

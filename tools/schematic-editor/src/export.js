@@ -9,13 +9,13 @@
 // (each <use> in the pack's SVG is expanded in place, and MathJax's labels are paths already),
 // colours resolved to attributes, and no fonts, links, ids, classes or CSS.
 
-import { boxOf, elementBox, elementSvgBox, fmt, fromSvg, MODULE_CM, svgTransform, toSvg } from "./geometry.js";
+import { boxOf, elementBox, elementSvgBox, fmt, fromSvg, MODULE_CM, STEPS_PER_MODULE, svgTransform, toSvg } from "./geometry.js";
 import { allCorners, levelWireIds, serialize } from "./doc.js";
 import { metadataOf } from "./svgimport.js";
 import { BLOCK, blockNodes } from "./block.js";
 import { busMark, tagAnchor, withArrows } from "./marks.js";
 import { dots, joints } from "./junctions.js";
-import { colourNodes, emModules, labelItems, levelTagTex, packLabelPt, placeLabel, REFERENCE_TEX } from "./labels.js";
+import { colourNodes, emModules, labelItems, levelTagTex, packLabelPt, placeLabel, REFERENCE_TEX, labelStyleOf } from "./labels.js";
 import { attr, walk, writeXml } from "./xml.js";
 import { frameTex, gridShape, levelTagStyleOf, SIDES } from "./levelframes.js";
 import { resolveLogic } from "./simlevels.js";
@@ -91,7 +91,10 @@ export function drawing(doc, pack, opts = {}) {
     if (!ts) { pending.push(item.tex); problems.push(`${describe}: not typeset yet`); return null; }
     if (!ts.ok) { problems.push(`${describe}: ${ts.error}`); return null; }
     const dir = dirSvg !== undefined ? dirSvg : item.dir ? [item.dir[0], -item.dir[1]] : null;
-    return { ts, placed: placeLabel(ts, ref, atSvg ?? toSvg(item.at), dir, size, itemGap) };
+    const own = labelStyleOf(doc, item.key), at = atSvg ?? toSvg(item.at);
+    const used = own.size ? emModules(pack, own.size) : size;
+    const moved = [at[0] + (own.dx ?? 0) / STEPS_PER_MODULE, at[1] - (own.dy ?? 0) / STEPS_PER_MODULE];
+    return { ts, placed: placeLabel(ts, ref, moved, dir, used, itemGap) };
   };
   const keep = (item, r, size) => {
     const colour = item.kind === "tag" && opts.levelTagColour ? pack.levelColour(item.level) ?? ink : ink;

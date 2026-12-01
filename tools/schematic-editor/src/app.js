@@ -12,7 +12,7 @@ import * as D from "./doc.js";
 import { History } from "./history.js";
 import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
-import { packLabelPt, texNeeded, texOf } from "./labels.js";
+import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
 import { nearestOnPolyline, route, snapAngle } from "./router.js";
 import { createView, thumbnail, blockThumbnail } from "./view.js";
@@ -802,13 +802,28 @@ export async function mount(root, options = {}) {
   const junctionIsFourWay = (id) => (junctionCounts(doc).get(id) ?? 0) >= pack.theme.junction.min_wires;
 
   const BLOCK_PIN_FIELDS = { blkLeft: "left", blkRight: "right", blkTop: "top", blkBottom: "bottom" };
+  // Size and position rows for a group of labels; `styled` remembers which labels each row set drives.
+  let styled = {};
+  const styleFields = (which, keys, values) => {
+    styled[which] = keys;
+    for (const prop of ["size", "dx", "dy"]) {
+      const all = new Set(keys.map((k) => labelStyleOf(doc, k)[prop] ?? (prop === "size" ? "" : 0)));
+      values[`ls:${which}:${prop}`] = all.size === 1 ? String([...all][0]) : "";
+    }
+    return field("Size (pt)", `ls:${which}:size`, 'type="number" min="4" max="48" step="0.5" placeholder="default"', "Text size in points; empty uses the figure's size") +
+      pair(field("X", `ls:${which}:dx`, 'type="number" min="-40" max="40" step="0.5"', "Move right, in grid steps (negative moves left)") +
+        field("Y", `ls:${which}:dy`, 'type="number" min="-40" max="40" step="0.5"', "Move up, in grid steps (negative moves down)"));
+  };
   const SIZE_TIP = 'title="A side needs one more module than it has pins."';
   const PIN_TIP = 'title="Comma-separated pin names; append an optional label after a colon."';
-  const blockFields = () =>
-    choice("Shape", "blkShape", SHAPES.map((s) => [s, s])) +
-    field("Text", "blkLabel", "", "Text in the block (TeX or words)") +
-    pair(field("W", "blkW", `type="number" min="1" step="1" ${SIZE_TIP}`, "Width (modules)") + field("H", "blkH", `type="number" min="1" step="1" ${SIZE_TIP}`, "Height (modules)")) +
-    pair([["←", "blkLeft", "left"], ["→", "blkRight", "right"], ["↑", "blkTop", "top"], ["↓", "blkBottom", "bottom"]].map(([icon, name, side]) => field(icon, name, PIN_TIP, `Pins on the ${side}`)).join(""));
+  const blockFields = (el, values) => {
+    const g = geometryOf(el.params), pins = Object.keys(g.pins);
+    return group("Block", choice("Shape", "blkShape", SHAPES.map((s) => [s, s])) +
+        pair(field("Width", "blkW", `type="number" min="1" step="1" ${SIZE_TIP}`, "Width (modules)") + field("Height", "blkH", `type="number" min="1" step="1" ${SIZE_TIP}`, "Height (modules)"))) +
+      group("Block text", field("Text", "blkLabel", "", "Text in the block (TeX or words)") + styleFields("block", [`block:${el.id}`], values)) +
+      group("Pins", [["Left", "blkLeft"], ["Right", "blkRight"], ["Top", "blkTop"], ["Bottom", "blkBottom"]].map(([side, name]) => field(side, name, PIN_TIP, `Pins on the ${side.toLowerCase()}`)).join("")) +
+      (pins.length ? group("Pin labels", styleFields("pins", pins.flatMap((n) => [`pin:${el.id}.${n}`, `pinname:${el.id}.${n}`]), values)) : "");
+  };
 
   function propsModel() {
     const only = (list) => list.length === 1 && total(selection) === 1;
@@ -816,6 +831,7 @@ export async function mount(root, options = {}) {
     const wires = selection.wires.map((id) => doc.wires.find((w) => w.id === id)).filter(Boolean);
     const els = selection.elements.map((id) => doc.elements.find((e) => e.id === id)).filter(Boolean);
     let html = "", key;
+    styled = {};
     if (pendingLabel) {
       key = "pending";
       html = `<p>New label at [${pendingLabel.at.join(", ")}]</p>${field("Label text (TeX, such as $A_0$)", "pendingText", 'title="Press Enter to add the label; Escape cancels."')}`;
@@ -831,7 +847,7 @@ export async function mount(root, options = {}) {
       const def = el && pack.defFor(el);
       key = `el:${el?.id}`;
       html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span title="Position">⌖ <b data-text="elPos"></b></span><span title="Rotation">⟳ <b data-text="elRot"></b></span><span title="Mirror">⇋ <b data-text="elMirror"></b></span></p>` +
-        group("Label", field("Text", "elLabel", "", "Label (TeX, such as $R_1$)"));
+        group("Label", field("Text", "elLabel", "", "Label (TeX, such as $R_1$)") + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
       if (el) {
         text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = el.at.join(", "); text.elRot = `${el.rotation ?? 0}°`;
         text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "n/a";
@@ -843,7 +859,7 @@ export async function mount(root, options = {}) {
           text.elModule = doc.modules?.[mod] ? mod : `${mod} (not in this file)`;
         }
         if (g) {
-          html += group("Block", blockFields());
+          html += blockFields(el, values);
           Object.assign(values, { blkShape: g.params.shape, blkW: String(g.params.w), blkH: String(g.params.h), blkLabel: g.params.label });
           for (const [f, side] of Object.entries(BLOCK_PIN_FIELDS)) values[f] = formatPins(g.params.pins[side]);
         }
@@ -851,12 +867,12 @@ export async function mount(root, options = {}) {
     } else if (only(selection.ports)) {
       const p = doc.ports.find((x) => x.id === selection.ports[0]);
       key = `port:${p?.id}`;
-      html = `<p><strong>Port</strong> at <span data-text="portPos"></span></p>${group("Port", field("Id", "portId", "", "Id (also the net's name)") + choice("Dir", "portDir", [["in", "input"], ["out", "output"]], "", "Direction"))}${group("Label", field("Text", "portLabel", "", "Label (TeX, such as $A_0$)") + choice("Side", "portSide", SIDE_OPTS, "", "Label side"))}`;
+      html = `<p><strong>Port</strong> at <span data-text="portPos"></span></p>${group("Port", field("Name", "portId", "", "Id (also the net's name)") + choice("Direction", "portDir", [["in", "input"], ["out", "output"]], "", "Direction"))}${group("Label", field("Text", "portLabel", "", "Label (TeX, such as $A_0$)") + choice("Side", "portSide", SIDE_OPTS, "", "Label side") + (p ? styleFields("port", [`port:${p.id}`], values) : ""))}`;
       if (p) { text.portPos = `[${p.at.join(", ")}]`; Object.assign(values, { portId: p.id, portDir: p.dir, portLabel: p.label ?? "", portSide: p.side ?? "" }); }
     } else if (only(selection.labels)) {
       const l = doc.labels[selection.labels[0]];
       key = `label:${selection.labels[0]}`;
-      html = `<p><strong>Label</strong> at <span data-text="labelPos"></span></p>${group("Label", field("Text", "labelText", "", "Text (TeX, such as $A_0$)") + choice("Side", "labelSide", SIDE_OPTS))}`;
+      html = `<p><strong>Label</strong> at <span data-text="labelPos"></span></p>${group("Label", field("Text", "labelText", "", "Text (TeX, such as $A_0$)") + choice("Side", "labelSide", SIDE_OPTS) + (l ? styleFields("free", [`label:${selection.labels[0]}`], values) : ""))}`;
       if (l) { text.labelPos = `[${l.at.join(", ")}]`; Object.assign(values, { labelText: l.text, labelSide: l.side ?? "" }); }
     } else {
       key = `sel:${JSON.stringify(selection)}`;
@@ -885,8 +901,8 @@ export async function mount(root, options = {}) {
       const tagStyles = [...wires, ...els].map((item) => levelTagStyleOf(doc, item.id));
       const tagSides = new Set(tagStyles.map((style) => style.side ?? ""));
       const tagGaps = new Set(tagStyles.map((style) => style.gap ?? 0));
-      const tagHtml = pair(choice("Tag", "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Level tag position") +
-        field("±", "levelTagGap", 'type="number" min="-10" max="20" step="1"', "Level tag offset (extra grid steps from its anchor)"));
+      const tagHtml = pair(choice("Tag side", "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Level tag position") +
+        field("Gap", "levelTagGap", 'type="number" min="-10" max="20" step="1"', "Level tag offset (extra grid steps from its anchor)"));
       let netPlaceHtml = "";
       values.levelTagSide = tagSides.size === 1 ? [...tagSides][0] : "";
       values.levelTagGap = tagGaps.size === 1 ? String([...tagGaps][0]) : "";
@@ -896,10 +912,10 @@ export async function mount(root, options = {}) {
         const arrow = arrows.size === 1 ? [...arrows][0] : null;
         key += arrow === null ? "|mixed" : "";
         netPlaceHtml = pair(choice("Side", "wireNetSide", [["", "automatic (above or right)"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Net label position") +
-          field("±", "wireNetGap", "", "Net label offset (extra grid steps away from the wire)"));
+          field("Gap", "wireNetGap", "", "Net label offset (extra grid steps away from the wire)"));
         restHtml += choice("Arrows", "wireArrow", [...(arrow === null ? [["", "mixed", true]] : []), ["none", "none"], ["end", "end"], ["start", "start"], ["both", "both"]], "", "Arrowheads") +
           `<label class="form-check"><input class="form-check-input" type="checkbox" data-field="wireBusEnabled" title="Show a bus slash, even when the bus label is blank."> <span class="form-check-label">Bus</span></label>` +
-          field("Width", "wireBus", "", "Bus label (optional): leave blank to show the bus slash without a label");
+          field("Bus text", "wireBus", "", "Bus label (optional): leave blank to show the bus slash without a label");
         values.wireBusEnabled = new Set(wires.map((w) => w.bus === undefined)).size > 1
           ? "mixed"
           : wires.every((w) => w.bus !== undefined);
@@ -911,8 +927,9 @@ export async function mount(root, options = {}) {
         values.wireNetGap = sides.size === 1 && gaps.size === 1 ? String([...gaps][0]) : "";
         values.wireBus = buses.size === 1 ? [...buses][0] ?? "" : "";
       }
-      html = (wires.length ? group("Net label", netHtml + netPlaceHtml) : "") + baseHtml + (wires.length ? group("Wire", restHtml) : "") +
-        group("Logic level", levelHtml + tagHtml);
+      html = (wires.length ? group("Net label", netHtml + netPlaceHtml + styleFields("net", wires.map((w) => `net:${w.id}`), values)) : "") + baseHtml + (wires.length ? group("Wire", restHtml) + group("Bus label", styleFields("bus", wires.map((w) => `bus:${w.id}`), values)) : "") +
+        group("Logic level", levelHtml + tagHtml) +
+        group("Level tag", styleFields("tag", [...(wires.length ? D.connectedWireIds(doc, pack, wires.map((w) => w.id)) : []), ...els.map((e) => e.id)].map((id) => `tag:${id}`), values));
       text.levelText = one === null ? "Mixed levels" : "";
       values.level = one ?? "";
     }
@@ -948,7 +965,10 @@ export async function mount(root, options = {}) {
     if (!name) return;
     const v = e.target.value;
     try {
-      if (name === "pendingText") {
+      if (name.startsWith("ls:")) {
+        const [, which, prop] = name.split(":");
+        commit(setLabelStyle(doc, styled[which] ?? [], { [prop]: v }), "Label style changed.");
+      } else if (name === "pendingText") {
         if (!v.trim() || !pendingLabel) return;
         const r = D.addLabel(doc, pendingLabel.at, v.trim(), pendingLabel.side);
         pendingLabel = null;

@@ -227,6 +227,27 @@ export function labelItems(doc, pack, corners = allCorners(doc, pack)) {
   return out;
 }
 
+// Each drawn label's own size and position: groups.label_style = { labelKey: { size (pt), dx, dy (grid steps, y up) } }.
+export const labelStyleOf = (doc, key) => doc.groups?.label_style?.[key] ?? {};
+
+/** The document with `patch` applied to the style of every label in `keys`; an empty value removes that setting. */
+export function setLabelStyle(doc, keys, patch) {
+  const d = structuredClone(doc), map = { ...(d.groups?.label_style ?? {}) };
+  for (const key of keys) {
+    const s = { ...(map[key] ?? {}) };
+    for (const [k, v] of Object.entries(patch)) {
+      const n = Number(v);
+      if (String(v).trim() === "" || !Number.isFinite(n) || (k !== "size" && n === 0)) delete s[k];
+      else s[k] = k === "size" ? Math.max(4, Math.min(48, n)) : Math.max(-40, Math.min(40, n));
+    }
+    if (Object.keys(s).length) map[key] = s; else delete map[key];
+  }
+  const groups = { ...(d.groups ?? {}) };
+  if (Object.keys(map).length) groups.label_style = map; else delete groups.label_style;
+  if (Object.keys(groups).length) d.groups = groups; else delete d.groups;
+  return d;
+}
+
 /** Every TeX string that must be typeset to draw the document: its labels, the reference capital, and level tags if asked. */
 export function texNeeded(doc, pack, { levelTags = false } = {}) {
   const need = new Set([REFERENCE_TEX]);

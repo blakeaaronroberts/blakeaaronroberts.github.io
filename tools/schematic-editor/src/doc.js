@@ -269,7 +269,16 @@ export function deleteSelection(doc, pack, sel) {
   }
   doc.elements = doc.elements.filter((e) => !els.has(e.id));
   doc.ports = doc.ports.filter((p) => !ports.has(p.id));
+  const kept = doc.labels.map((_, i) => i).filter((i) => !labels.has(i));
   doc.labels = doc.labels.filter((_, i) => !labels.has(i));
+  if (doc.groups?.label_style) {
+    const gone = new Set([...els, ...ports, ...ws]);
+    doc.groups.label_style = Object.fromEntries(Object.entries(doc.groups.label_style).flatMap(([k, v]) => {
+      const [kind, rest] = [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)];
+      if (kind === "label") { const n = kept.indexOf(Number(rest)); return n < 0 ? [] : [[`label:${n}`, v]]; }
+      return gone.has(rest.split(".")[0]) ? [] : [[k, v]];
+    }));
+  }
   doc.wires = doc.wires.filter((w) => !ws.has(w.id));
   if (doc.groups?.port_taps) {
     for (const [port, wire] of Object.entries(doc.groups.port_taps)) {
@@ -517,6 +526,8 @@ export function setPort(doc, pack, id, fields) {
       doc.groups.port_taps[fields.id] = doc.groups.port_taps[id];
       delete doc.groups.port_taps[id];
     }
+    const styles = doc.groups?.label_style;
+    if (styles?.[`port:${id}`]) { styles[`port:${fields.id}`] = styles[`port:${id}`]; delete styles[`port:${id}`]; }
     p.id = fields.id;
   }
   return normalize(doc, pack);
