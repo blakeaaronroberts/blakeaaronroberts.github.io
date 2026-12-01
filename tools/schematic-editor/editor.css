@@ -61,9 +61,22 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-props dt { font-weight: 600; margin-top: .35rem; }
 .fe-props dd { margin: 0; }
 .fe-hint, .fe-size, .fe-theme-note { margin-top: .4rem; color: var(--role-muted); font-size: .8rem; }
-.fe-level { margin: .5rem 0 0; font-weight: 600; }
-.fe-group { border: 1px solid var(--role-rule); padding: .3rem .5rem .5rem; margin: .5rem 0 0; }
-.fe-group legend { float: none; width: auto; padding: 0 .3rem; margin: 0; font-size: .7rem; font-weight: 600; }
+.fe-level { margin: 0; font-size: .7rem; }
+/* The selection inspector: one short row per control, as in a drawing program's properties panel. */
+.fe-insp { border: 0; border-top: 1px solid var(--role-rule); padding: .15rem 0 .1rem; margin: .35rem 0 0; min-width: 0; }
+.fe-insp legend { float: none; width: auto; padding: 0 .3rem 0 0; margin: 0; font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--role-muted, inherit); }
+.fe-pane .fe-props .form-label { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: .3rem; margin: .2rem 0 0; font-size: .72rem; }
+.fe-pane .fe-props .form-label > span { color: var(--role-muted, inherit); white-space: nowrap; }
+.fe-pane .fe-props :is(.form-control, .form-select) { margin: 0; min-width: 0; height: 1.45rem; min-height: 0; padding-top: 0; padding-bottom: 0; padding-left: .3rem; font-size: .72rem; }
+.fe-pane .fe-props .form-select { padding-right: 1.2rem; background-position: right .3rem center; background-size: 10px; }
+.fe-pane .fe-props .form-check { margin: .2rem 0 0; font-size: .72rem; min-height: 0; }
+.fe-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .5rem; }
+.fe-pane .fe-props .fe-pair .form-label { grid-template-columns: auto minmax(0, 1fr); }
+.fe-pane .fe-props .fe-pair .form-label > span { min-width: 1rem; }
+.fe-props .fe-ident { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .72rem; font-weight: 600; }
+.fe-meta { display: flex; flex-wrap: wrap; gap: 0 .75rem; font-size: .7rem; color: var(--role-muted, inherit); }
+.fe-meta b { font-weight: 400; }
+.fe-level:empty { display: none; }
 .fe-inline-label { position: fixed; z-index: 2000; width: 11rem; }
 .fe-warnings ul { margin: 0; padding-left: 1.1rem; color: var(--role-accent); }
 .fe-theme-buttons { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }

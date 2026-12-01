@@ -793,23 +793,22 @@ export async function mount(root, options = {}) {
   }
 
   // ---- the properties panel ---------------------------------------------------------------
-  const field = (label, name, extra = "") => `<label class="form-label">${label} <input class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
-  const choice = (label, name, opts, extra = "") => `<label class="form-label">${label} <select class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
-  const SIDE_OPTS = [["", "centred on the point"], ["left", "left of the point"], ["right", "right of the point"], ["up", "above the point"], ["down", "below the point"]];
-  const group = (title, inner) => `<fieldset class="fe-group"><legend>${title}</legend>${inner}</fieldset>`;
-  const levelOpts = () => [["", "none (default colour)"], ...LEVELS.map((l) => [l.value, `${l.value}: ${l.name}`, !pack.levelColour(l.value)])];
+  const field = (label, name, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <input aria-label="${full}" class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
+  const choice = (label, name, opts, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <select aria-label="${full}" class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+  const SIDE_OPTS = [["", "centred"], ["left", "left"], ["right", "right"], ["up", "above"], ["down", "below"]];
+  const group = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
+  const pair = (inner) => `<div class="fe-pair">${inner}</div>`;
+  const levelOpts = () => [["", "none"], ...LEVELS.map((l) => [l.value, `${l.value}: ${l.name}`, !pack.levelColour(l.value)])];
   const junctionIsFourWay = (id) => (junctionCounts(doc).get(id) ?? 0) >= pack.theme.junction.min_wires;
 
   const BLOCK_PIN_FIELDS = { blkLeft: "left", blkRight: "right", blkTop: "top", blkBottom: "bottom" };
+  const SIZE_TIP = 'title="A side needs one more module than it has pins."';
+  const PIN_TIP = 'title="Comma-separated pin names; append an optional label after a colon."';
   const blockFields = () =>
     choice("Shape", "blkShape", SHAPES.map((s) => [s, s])) +
-    `<label class="form-label">Width (modules) <input class="form-control form-control-sm" type="number" min="1" step="1" data-field="blkW" title="A side needs one more module than it has pins."></label>` +
-    `<label class="form-label">Height (modules) <input class="form-control form-control-sm" type="number" min="1" step="1" data-field="blkH" title="A side needs one more module than it has pins."></label>` +
-    field("Text in the block (TeX or words)", "blkLabel") +
-    field("Pins on the left", "blkLeft", 'title="Comma-separated pin names; append an optional label after a colon."') +
-    field("Pins on the right", "blkRight", 'title="Comma-separated pin names; append an optional label after a colon."') +
-    field("Pins on the top", "blkTop", 'title="Comma-separated pin names; append an optional label after a colon."') +
-    field("Pins on the bottom", "blkBottom", 'title="Comma-separated pin names; append an optional label after a colon."');
+    field("Text", "blkLabel", "", "Text in the block (TeX or words)") +
+    pair(field("W", "blkW", `type="number" min="1" step="1" ${SIZE_TIP}`, "Width (modules)") + field("H", "blkH", `type="number" min="1" step="1" ${SIZE_TIP}`, "Height (modules)")) +
+    pair([["←", "blkLeft", "left"], ["→", "blkRight", "right"], ["↑", "blkTop", "top"], ["↓", "blkBottom", "bottom"]].map(([icon, name, side]) => field(icon, name, PIN_TIP, `Pins on the ${side}`)).join(""));
 
   function propsModel() {
     const only = (list) => list.length === 1 && total(selection) === 1;
@@ -831,11 +830,11 @@ export async function mount(root, options = {}) {
       const el = doc.elements.find((e) => e.id === selection.elements[0]);
       const def = el && pack.defFor(el);
       key = `el:${el?.id}`;
-      html = `<dl><dt>Element</dt><dd data-text="elDesc"></dd><dt>Position</dt><dd data-text="elPos"></dd><dt>Rotation</dt><dd data-text="elRot"></dd><dt>Mirror</dt><dd data-text="elMirror"></dd></dl>` +
-        group("Label", field("Label (TeX, such as $R_1$)", "elLabel"));
+      html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span title="Position">⌖ <b data-text="elPos"></b></span><span title="Rotation">⟳ <b data-text="elRot"></b></span><span title="Mirror">⇋ <b data-text="elMirror"></b></span></p>` +
+        group("Label", field("Text", "elLabel", "", "Label (TeX, such as $R_1$)"));
       if (el) {
-        text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = `[${el.at.join(", ")}] grid steps`; text.elRot = `${el.rotation ?? 0}°`;
-        text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "not available: the symbol pack does not mark this element mirrorable";
+        text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = el.at.join(", "); text.elRot = `${el.rotation ?? 0}°`;
+        text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "n/a";
         values.elLabel = el.label ?? "";
         const g = el.type === BLOCK ? geometryOf(el.params) : null;
         const mod = instanceOf(el);
@@ -852,12 +851,12 @@ export async function mount(root, options = {}) {
     } else if (only(selection.ports)) {
       const p = doc.ports.find((x) => x.id === selection.ports[0]);
       key = `port:${p?.id}`;
-      html = `<p><strong>Port</strong> at <span data-text="portPos"></span></p>${group("Port", field("Id (also the net's name)", "portId") + choice("Direction", "portDir", [["in", "input"], ["out", "output"]]))}${group("Label", field("Label (TeX, such as $A_0$)", "portLabel") + choice("Label side", "portSide", SIDE_OPTS))}`;
+      html = `<p><strong>Port</strong> at <span data-text="portPos"></span></p>${group("Port", field("Id", "portId", "", "Id (also the net's name)") + choice("Dir", "portDir", [["in", "input"], ["out", "output"]], "", "Direction"))}${group("Label", field("Text", "portLabel", "", "Label (TeX, such as $A_0$)") + choice("Side", "portSide", SIDE_OPTS, "", "Label side"))}`;
       if (p) { text.portPos = `[${p.at.join(", ")}]`; Object.assign(values, { portId: p.id, portDir: p.dir, portLabel: p.label ?? "", portSide: p.side ?? "" }); }
     } else if (only(selection.labels)) {
       const l = doc.labels[selection.labels[0]];
       key = `label:${selection.labels[0]}`;
-      html = `<p><strong>Label</strong> at <span data-text="labelPos"></span></p>${group("Label", field("Text (TeX, such as $A_0$)", "labelText") + choice("Side", "labelSide", SIDE_OPTS))}`;
+      html = `<p><strong>Label</strong> at <span data-text="labelPos"></span></p>${group("Label", field("Text", "labelText", "", "Text (TeX, such as $A_0$)") + choice("Side", "labelSide", SIDE_OPTS))}`;
       if (l) { text.labelPos = `[${l.at.join(", ")}]`; Object.assign(values, { labelText: l.text, labelSide: l.side ?? "" }); }
     } else {
       key = `sel:${JSON.stringify(selection)}`;
@@ -873,22 +872,21 @@ export async function mount(root, options = {}) {
     if (!pendingLabel && (wires.length || els.length)) {
       const levels = new Set([...wires, ...els].map((x) => x.level ?? ""));
       const one = levels.size === 1 ? [...levels][0] : null;
-      const what = els.length && wires.length ? "wires and elements" : els.length ? "elements" : "wires";
       const baseHtml = html;
       const netHtml = wires.length
-        ? field("Net label", "wireNet", 'title="Signal name used by the timing diagram."')
+        ? field("Name", "wireNet", "", "Net label: the signal name used by the timing diagram")
         : "";
       const levelTitle = wires.some((wire) => doc.groups?.logic_generated_levels?.[wire.id] === wire.level)
         ? 'title="This gate-driven level is calculated from its input levels."'
         : "";
-      const levelHtml = `<p class="fe-level" data-text="levelText"></p>${choice("Logic level", "level", levelOpts(), levelTitle)}`;
+      const levelHtml = `<p class="fe-level" data-text="levelText"></p>${choice("Level", "level", levelOpts(), levelTitle, "Logic level")}`;
       let restHtml = "";
       key += "|level";
       const tagStyles = [...wires, ...els].map((item) => levelTagStyleOf(doc, item.id));
       const tagSides = new Set(tagStyles.map((style) => style.side ?? ""));
       const tagGaps = new Set(tagStyles.map((style) => style.gap ?? 0));
-      const tagHtml = choice("Level tag position", "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]]) +
-        field("Level tag offset (extra grid steps from its anchor)", "levelTagGap", 'type="number" min="-10" max="20" step="1"');
+      const tagHtml = pair(choice("Tag", "levelTagSide", [["", "automatic"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Level tag position") +
+        field("±", "levelTagGap", 'type="number" min="-10" max="20" step="1"', "Level tag offset (extra grid steps from its anchor)"));
       let netPlaceHtml = "";
       values.levelTagSide = tagSides.size === 1 ? [...tagSides][0] : "";
       values.levelTagGap = tagGaps.size === 1 ? String([...tagGaps][0]) : "";
@@ -897,11 +895,11 @@ export async function mount(root, options = {}) {
         const buses = new Set(wires.map((w) => w.bus === undefined ? null : w.bus));
         const arrow = arrows.size === 1 ? [...arrows][0] : null;
         key += arrow === null ? "|mixed" : "";
-        netPlaceHtml = choice("Net label position", "wireNetSide", [["", "automatic (above or right)"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]]) +
-          field("Net label offset", "wireNetGap", 'title="Extra grid steps away from the wire."');
-        restHtml += choice("Arrowheads", "wireArrow", [...(arrow === null ? [["", "mixed (pick one)", true]] : []), ["none", "none"], ["end", "at the end"], ["start", "at the start"], ["both", "at both ends"]]) +
+        netPlaceHtml = pair(choice("Side", "wireNetSide", [["", "automatic (above or right)"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Net label position") +
+          field("±", "wireNetGap", "", "Net label offset (extra grid steps away from the wire)"));
+        restHtml += choice("Arrows", "wireArrow", [...(arrow === null ? [["", "mixed", true]] : []), ["none", "none"], ["end", "end"], ["start", "start"], ["both", "both"]], "", "Arrowheads") +
           `<label class="form-check"><input class="form-check-input" type="checkbox" data-field="wireBusEnabled" title="Show a bus slash, even when the bus label is blank."> <span class="form-check-label">Bus</span></label>` +
-          field("Bus label (optional)", "wireBus", 'title="Leave blank to show the bus slash without a visible label."');
+          field("Width", "wireBus", "", "Bus label (optional): leave blank to show the bus slash without a label");
         values.wireBusEnabled = new Set(wires.map((w) => w.bus === undefined)).size > 1
           ? "mixed"
           : wires.every((w) => w.bus !== undefined);
@@ -913,10 +911,9 @@ export async function mount(root, options = {}) {
         values.wireNetGap = sides.size === 1 && gaps.size === 1 ? String([...gaps][0]) : "";
         values.wireBus = buses.size === 1 ? [...buses][0] ?? "" : "";
       }
-      html = (wires.length ? group("Net label", netHtml + netPlaceHtml) : "") + group("Logic level", levelHtml + tagHtml) +
-        baseHtml + (wires.length ? group("Wire", restHtml) : "");
-      const name = LEVELS.find((l) => l.value === one);
-      text.levelText = one === null ? "Level: mixed" : one === "" ? "Level: none (default colour)" : `Level: ${one} (${name.name}) on the selected ${what}`;
+      html = (wires.length ? group("Net label", netHtml + netPlaceHtml) : "") + baseHtml + (wires.length ? group("Wire", restHtml) : "") +
+        group("Logic level", levelHtml + tagHtml);
+      text.levelText = one === null ? "Mixed levels" : "";
       values.level = one ?? "";
     }
     return { key, html, text, values };
