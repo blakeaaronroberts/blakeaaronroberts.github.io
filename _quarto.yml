@@ -60,8 +60,12 @@ website:
             href: tools/logic/analyze/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd
-      - href: toys.qmd
-        text: Toys
+      - text: Toys
+        menu:
+          - text: Conway's Game of Life
+            href: toys/conway.qmd
+          - text: Orbit Loom
+            href: toys/orbit-loom.qmd
     right:
       - icon: github
         href: https://github.com/blakeaaronroberts
