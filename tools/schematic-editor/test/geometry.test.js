@@ -58,3 +58,13 @@ Deno.test("a mux mirrors, and is drawn from the copy whose digits read normally"
   assertEquals(pack.drawStem({ type: "mux" }), "mux");
   assertEquals(pack.svgs.has("mux--n4--mirrored"), true);
 });
+
+Deno.test("mirroring flips left to right on the page, however the part is turned", () => {
+  for (const rotation of [0, 90, 180, 270]) {
+    const el = { id: "g", type: "and_gate", at: [0, 0], ...(rotation ? { rotation } : {}) };
+    const d = newDoc();
+    d.elements = [el];
+    const after = mirrorElements(d, mirrorablePack, ["g"]).doc.elements[0];
+    assertEquals(orient([2, 1], after.rotation ?? 0, true), ((p) => [0 - p[0] || 0, p[1]])(orient([2, 1], rotation, false)), String(rotation));
+  }
+});

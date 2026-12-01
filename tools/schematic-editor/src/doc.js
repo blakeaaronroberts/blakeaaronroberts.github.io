@@ -247,6 +247,8 @@ export function mirrorElements(doc, pack, ids) {
     if (!ids.includes(el.id)) continue;
     if (!pack.mirrorable(el.type)) { refused.push(el.id); continue; }
     if (el.mirror) delete el.mirror; else el.mirror = true;
+    // Always a left-to-right flip on the page: mirror is applied before rotation, so the turn is reversed with it.
+    if (el.rotation) el.rotation = (360 - el.rotation) % 360;
   }
   return { doc: normalize(doc, pack), refused };
 }
