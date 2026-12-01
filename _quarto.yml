@@ -65,6 +65,8 @@ website:
             href: tools/logic/analyze/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd
+      - href: toys.qmd
+        text: Toys
     right:
       - icon: github
         href: https://github.com/blakeaaronroberts
