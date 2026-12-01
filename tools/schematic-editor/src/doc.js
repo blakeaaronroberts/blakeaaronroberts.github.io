@@ -664,6 +664,12 @@ function netGraph(doc, pack) {
     }
   }
   for (const p of doc.ports) { members.add(p.id); union(`#${p.id}`, `@${key(p.at)}`); }
+  // Ports with the same name (their label, or their id without one) are one net.
+  const named = new Map();
+  for (const p of doc.ports) {
+    const name = p.label?.trim() || p.id;
+    if (named.has(name)) union(`#${p.id}`, `#${named.get(name)}`); else named.set(name, p.id);
+  }
   const wired = new Set();
   for (const w of doc.wires) {
     union(`~${w.id}`, refNode(w.from));

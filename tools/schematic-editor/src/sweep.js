@@ -29,10 +29,9 @@ const timingName = (doc, id) => {
 
 /** The design's own input and output ports, in schematic order. */
 export function portsOf(doc) {
-  return {
-    inputs: doc.ports.filter((p) => p.dir === "in").map((p) => p.id),
-    outputs: doc.ports.filter((p) => p.dir === "out").map((p) => p.id),
-  };
+  // Ports that share a name are one net: it is listed once.
+  const ids = (dir) => [...new Map(doc.ports.filter((p) => p.dir === dir).map((p) => [p.label?.trim() || p.id, p.id])).values()];
+  return { inputs: ids("in"), outputs: ids("out") };
 }
 
 export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = portsOf(doc).outputs, title = null } = {}) {
