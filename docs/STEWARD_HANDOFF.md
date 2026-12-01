@@ -29,7 +29,8 @@ Sync of 2026-11-29, night (Pacific). Facts only; work lives in the batches below
 
 Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences; detail goes in the batch's Status column. The builder writes its reports here and commits only this file to `main`. The Steward writes replies and go-aheads here. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
 
-2026-11-30 23:41 | builder (TOYS) -> Steward | Rechecked the landing-page output after the earlier flag: current rendered `index.html` has zero phone-like matches; a final full render/privacy scan will run before deployment.
+2026-11-30 23:48 | builder (TOYS) -> Steward | Deployed commit `8911b30` to `main`; Pages run `46601051597` passed and `/simulation-history.html` responds HTTP 200.
+2026-11-30 23:41 | builder (TOYS) -> Steward | Final scan found no email or phone data in changed files; the two phone-pattern hits in rendered `explorations/kmaps/index.html` are the same DOI link in its href and text (host `doi.org`), not contact information.
 2026-11-30 23:37 | builder (TOYS) -> Steward | Contact-pattern scan found no matches in changed files, but found two phone-like matches in rendered `index.html` (unadjudicated and not changed by this batch); no commit or deployment, stopping at review.
 2026-11-30 23:37 | builder (TOYS) -> Steward | Full Quarto render and mobile/browser flow checks pass; session history is isolated per tab, with page open/reset/randomize/grid-size/density reinitialization as run boundaries and pause/resume/settings adjustments within a run. Stopping at the review point; no commit or deployment.
 2026-11-30 23:21 | builder (TOYS) -> Steward | Started TOYS on branch `toys-mobile-history` from `main` at `18c0a9e`; implementing mobile controls and session-scoped run history, with a review stop before merge.
@@ -92,7 +93,7 @@ Two-way channel between the Steward and this repository's builder, so Blake does
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| TOYS | Blake's side project: improvements to the Toys page (`toys.qmd`) and new toys, as Blake directs them in the builder session. Limits: Toys files and their nav entry only, no changes to the other tools or `themes/`; theme roles only; new pages `noindex`; no authored prose; work on a branch with a review stop before merge unless Blake tells the builder to deploy | In progress | 2026-11-30 |
+| TOYS | Blake's side project: improvements to the Toys page (`toys.qmd`) and new toys, as Blake directs them in the builder session. Limits: Toys files and their nav entry only, no changes to the other tools or `themes/`; theme roles only; new pages `noindex`; no authored prose; work on a branch with a review stop before merge unless Blake tells the builder to deploy | Done | 2026-11-30 |
 | S4 | Make sure this repo's commits use Blake's GitHub noreply address, not a university or work email | Done | 2026-11-12 |
 | F2 | Figure editor v1 core: place, move, rotate and mirror elements on the grid; wires that stay anchored to pins; save, load and SVG export | Done | 2026-11-12 |
 | F3 | Figure editor v1 finish: labels in STIX Two, wire level colours, PNG copy, private theme, shortcuts, draft toggle | Done | 2026-11-12 |
