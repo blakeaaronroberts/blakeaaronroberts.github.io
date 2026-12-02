@@ -1,3 +1,5 @@
+import { nextLifeCell } from './life-rules.js';
+
 export const patterns = [
   {
     id: 'block', name: 'Block', kind: 'Still life', period: 1,
@@ -119,7 +121,7 @@ export function nextPhase(cells) {
     }
   }
   return [...neighbors].filter(([position, count]) =>
-    count === 3 || (count === 2 && alive.has(position))
+    nextLifeCell(alive.has(position), count)
   ).map(([position]) => position.split(',').map(Number));
 }
 

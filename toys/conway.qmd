@@ -604,8 +604,8 @@ toc: false
 
         <div class="control-group">
           <label for="oscillation">Oscillation</label>
-          <input type="range" id="oscillation" min="0" max="100" value="0" step="5">
-          <div class="control-value"><span id="oscillationValue">0</span>%</div>
+          <input type="range" id="oscillation" min="0" max="100" value="0" step="5" aria-describedby="oscillationDescription">
+          <div class="control-value" id="oscillationDescription"><span id="oscillationValue">0</span>% setting · <span id="oscillationChance">0</span>% flip chance</div>
         </div>
           </div>
 
@@ -641,7 +641,15 @@ toc: false
         <h2 id="gameInfoTitle" tabindex="-1" autofocus>Conway's Game of Life</h2>
         <button class="gol-info-close" id="closeInfo" type="button">Close</button>
       </div>
-      <p>Each generation updates all cells together. A living cell survives with two or three living neighbors; a dead cell becomes alive with exactly three. All other cells are dead in the next generation. Cells beyond the grid's edges are treated as dead; the edges do not wrap.</p>
+      <h3>Rules</h3>
+      <p>In standard Life, all cells update simultaneously using their eight surrounding neighbors (<a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life#Rules">Wikipedia</a>):</p>
+      <ol>
+        <li>A live cell with fewer than two live neighbors dies from underpopulation.</li>
+        <li>A live cell with two or three live neighbors survives.</li>
+        <li>A live cell with more than three live neighbors dies from overpopulation.</li>
+        <li>A dead cell with exactly three live neighbors becomes alive. Other dead cells stay dead.</li>
+      </ol>
+      <p>Wikipedia describes an infinite grid. Here, the grid is finite: cells beyond its edges are treated as dead, and the edges do not wrap. Selecting another neighborhood or adding oscillation modifies standard Life.</p>
 
       <h3>Controls</h3>
       <ul>
@@ -650,7 +658,7 @@ toc: false
         <li><strong>Initial density:</strong> Sets the chance that each cell starts alive when the grid is randomized. Moving this slider immediately starts a new random simulation.</li>
         <li><strong>Aging factor:</strong> Controls how much living cells fade as they age. At 0% there is no fading; at higher values older cells become more transparent. Cells also cycle through colors with age. Aging does not affect the rules.</li>
         <li><strong>Neighborhood:</strong> Chooses which cells count as neighbors. Moore uses all eight surrounding cells; Von Neumann uses the four above, below, left and right; Hybrid adds the upper-left and lower-right diagonals to those four. The same survival and birth counts apply to each choice.</li>
-        <li><strong>Oscillation:</strong> After applying the rules, each cell independently has this percentage chance of flipping its resulting state in every generation. At 0% there are no random flips.</li>
+        <li><strong>Oscillation:</strong> After applying the rules, each cell independently may flip its resulting state in every generation. The slider sets the intensity: 100% gives a 5% flip chance, 50% gives 2.5%, and 0% gives no random flips. History records the actual flip chance.</li>
       </ul>
 
       <h3>Buttons</h3>
@@ -727,6 +735,7 @@ toc: false
 
 <script type="module">
 import { findAutomata, nextPhase, patterns } from '../assets/js/life-patterns.js';
+import { nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
 
 class GameOfLife {
   constructor(canvas, gridSize, agingFactor, neighborhood, oscillationFactor) {
@@ -900,27 +909,14 @@ class GameOfLife {
   step() {
     const newGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
     const newAgeGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
+    const flipProbability = oscillationFlipChance(this.oscillationFactor) / 100;
     let liveCount = 0;
 
     for (let y = 0; y < this.gridRows; y++) {
       for (let x = 0; x < this.gridCols; x++) {
         const neighbors = this.countNeighbors(x, y);
         const cell = this.grid[y][x];
-        let alive = false;
-
-        if (cell === 1) {
-          if (neighbors === 2 || neighbors === 3) {
-            alive = true;
-          }
-        } else {
-          if (neighbors === 3) {
-            alive = true;
-          }
-        }
-
-        if (Math.random() < this.oscillationFactor / 100) {
-          alive = !alive;
-        }
+        const alive = nextLifeCell(cell === 1, neighbors, flipProbability, Math.random());
 
         newGrid[y][x] = alive ? 1 : 0;
         newAgeGrid[y][x] = alive ? this.ageGrid[y][x] + 1 : 0;
@@ -998,6 +994,7 @@ const speedValue = document.getElementById('speedValue');
 const densityValue = document.getElementById('densityValue');
 const agingValue = document.getElementById('agingValue');
 const oscillationValue = document.getElementById('oscillationValue');
+const oscillationChance = document.getElementById('oscillationChance');
 
 const resetBtn = document.getElementById('resetBtn');
 const pauseBtn = document.getElementById('pauseBtn');
@@ -1348,7 +1345,7 @@ function getRunSettings() {
     speed: Number(speedSlider.value),
     aging: Number(agingSlider.value),
     neighborhood: neighborhoodSelect.value,
-    oscillation: Number(oscillationSlider.value),
+    oscillation: oscillationFlipChance(Number(oscillationSlider.value)),
   };
 }
 
@@ -1520,6 +1517,7 @@ agingSlider.addEventListener('input', (e) => {
 
 oscillationSlider.addEventListener('input', (e) => {
   oscillationValue.textContent = e.target.value;
+  oscillationChance.textContent = oscillationFlipChance(Number(e.target.value));
   game.updateParams(game.gridSize, game.agingFactor, game.neighborhood, parseInt(e.target.value));
   saveCurrentSettings();
 });
