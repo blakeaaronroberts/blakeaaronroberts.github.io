@@ -239,16 +239,22 @@ export function rotateElements(doc, pack, ids) {
   return normalize(doc, pack);
 }
 
-/** Mirror elements that the pack marks "mirrorable": true; the rest are refused (proposal 10.3). */
-export function mirrorElements(doc, pack, ids) {
+/**
+ * Mirror elements that the pack marks "mirrorable": true; the rest are refused (proposal 10.3). `axis` "h" (the
+ * default) flips left to right on the page; "v" (SE3) flips top to bottom. Both are drawn with the file's existing
+ * `mirror` and `rotation`, so no field is new: a vertical flip is the horizontal one plus a half turn.
+ */
+export function mirrorElements(doc, pack, ids, axis = "h") {
+  if (axis !== "h" && axis !== "v") throw new Error('axis must be "h" or "v"');
   doc = clone(doc);
   const refused = [];
   for (const el of doc.elements) {
     if (!ids.includes(el.id)) continue;
     if (!pack.mirrorable(el.type)) { refused.push(el.id); continue; }
     if (el.mirror) delete el.mirror; else el.mirror = true;
-    // Always a left-to-right flip on the page: mirror is applied before rotation, so the turn is reversed with it.
-    if (el.rotation) el.rotation = (360 - el.rotation) % 360;
+    // Mirror is applied before rotation, so the turn is reversed with it (left to right); top to bottom adds a half turn.
+    const r = ((axis === "v" ? 180 : 0) - (el.rotation ?? 0) + 360) % 360;
+    if (r) el.rotation = r; else delete el.rotation;
   }
   return { doc: normalize(doc, pack), refused };
 }

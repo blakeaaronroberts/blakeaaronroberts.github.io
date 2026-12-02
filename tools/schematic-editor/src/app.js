@@ -73,7 +73,8 @@ export const KEYS = [
   ["P", "Port tool: click a point, a pin tip or a wire end to put an input or output port there"],
   ["T", "Label tool: click a point, then type the label (TeX such as $A_0$) in the panel and press Enter"],
   ["R", "Rotate the selected parts 90° counter-clockwise (or the part being placed)"],
-  ["M", "Mirror the selected parts, for elements the symbol pack marks mirrorable"],
+  ["M", "Mirror the selected parts left to right, for elements the symbol pack marks mirrorable"],
+  ["V", "Mirror the selected parts top to bottom (the same elements)"],
   ["Delete, Backspace", "Delete the selection"],
   ["0  1  X  Z", "Set the logic level the selected wires and elements are drawn at (low, high, unknown, floating)"],
   ["Selected wire", "The panel sets arrowheads (at either end or both) and a bus mark: a slash across the wire, with a label"],
@@ -102,6 +103,7 @@ const ICONS = {
   label: '<path d="M3 3h10M8 3v10"/>',
   rotate: '<path d="M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3"/>',
   mirror: '<path d="M8 2v12" stroke-dasharray="2 2"/><path d="M6 4L2 12h4zM10 4l4 8h-4z"/>',
+  mirrorv: '<path d="M2 8h12" stroke-dasharray="2 2"/><path d="M4 6L12 2v4zM4 10l8 4v-4z"/>',
   delete: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 9h5.6l.7-9"/>',
   undo: '<path d="M5 3L2 6l3 3"/><path d="M2 6h7a4 4 0 0 1 0 8H6"/>',
   redo: '<path d="M11 3l3 3-3 3"/><path d="M14 6H7a4 4 0 0 0 0 8h3"/>',
@@ -137,7 +139,7 @@ const btn = (cmd, label, keys = "", extra = "", title = label) => {
 export function toolbarGroups() {
   return {
     tool: `${btn("select", "Select", "Escape", ' aria-pressed="true"')}${btn("wire", "Wire", "W", ' aria-pressed="false"')}${btn("port", "Port", "P", ' aria-pressed="false"')}${btn("label", "Label", "T", ' aria-pressed="false"')}${btn("solder", "Solder dot", "", ' aria-pressed="false"', "Connect crossing wires")}`,
-    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("delete", "Delete", "Delete")}`,
+    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
     history: `${btn("undo", "Undo", "Control+Z")}${btn("redo", "Redo", "Control+Y")}`,
     clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
     view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
@@ -759,6 +761,7 @@ export async function mount(root, options = {}) {
       selection.elements.some((id) => pack.mirrorable(doc.elements.find((e) => e.id === id)?.type));
     set("rotate", placing || selection.elements.length);
     set("mirror", mirrorable);
+    set("mirrorv", mirrorable);
     set("delete", has);
     set("copy", has);
     set("paste", !!clipboard);
@@ -1117,11 +1120,18 @@ export async function mount(root, options = {}) {
     };
     if (selectedJunction && (!doc.junctions.some((j) => j.id === selectedJunction) || !junctionIsFourWay(selectedJunction))) selectedJunction = null;
   }
-
-  /** Make `next` the document, recorded as one undo step. */
   /** SE1: wire ends, ports and pins that touch are connected (connect.js). */
   const touch = (d, scope = {}) => connectTouching(d, pack, scope);
+  /** SE3: mirror the selected elements left to right ("h") or top to bottom ("v"); one undo step. */
+  function mirrorSelection(axis) {
+    if (!selection.elements.length) return;
+    const r = D.mirrorElements(doc, pack, selection.elements, axis);
+    commit(touch(r.doc, selection), axis === "v" ? "Mirrored vertically." : "Mirrored.");
+    if (r.refused.length) status(`Not mirrored: ${r.refused.join(", ")}. The symbol pack does not mark ${r.refused.length > 1 ? "them" : "it"} mirrorable.`);
+  }
 
+
+  /** Make `next` the document, recorded as one undo step. */
   function commit(next, msg, { preserveLevels = false } = {}) {
     next = ensureFrameZero(preserveLevels ? next : resolveLogic(next, pack));
     if (JSON.stringify(next) === JSON.stringify(doc)) return false;
@@ -1497,12 +1507,8 @@ export async function mount(root, options = {}) {
       if (placing) { placing.rotation = (placing.rotation + 90) % 360; if (ghost) ghost.rotation = placing.rotation; render(); return; }
       if (selection.elements.length) commit(touch(D.rotateElements(doc, pack, selection.elements), selection), `Rotated ${selection.elements.join(", ")}.`);
     },
-    mirror() {
-      if (!selection.elements.length) return;
-      const r = D.mirrorElements(doc, pack, selection.elements);
-      commit(r.doc, "Mirrored.");
-      if (r.refused.length) status(`Not mirrored: ${r.refused.join(", ")}. The symbol pack does not mark ${r.refused.length > 1 ? "them" : "it"} mirrorable.`);
-    },
+    mirror() { mirrorSelection("h"); },
+    mirrorv() { mirrorSelection("v"); },
     delete() {
       if (!total(selection)) return;
       const n = total(selection);
@@ -3195,6 +3201,7 @@ export async function mount(root, options = {}) {
     if (k === "t") return run("label");
     if (k === "r") return run("rotate");
     if (k === "m") return run("mirror");
+    if (k === "v") return run("mirrorv");
     if ((selection.wires.length || selection.elements.length) && ["0", "1", "x", "z"].includes(k)) { e.preventDefault(); return setLevel(k.toUpperCase()); }
     if (e.key === "Delete" || e.key === "Backspace") return run("delete");
     if (e.key === "+" || e.key === "=") return run("zoomin");

@@ -5,6 +5,7 @@
 import { MODULE_CM, STEPS_PER_MODULE } from "./geometry.js";
 import { attr, parseXml } from "./xml.js";
 import { BLOCK, blockDef } from "./block.js";
+import { uprightSymbol } from "./upright.js";
 
 /** The four logic levels a wire can be drawn at, and the theme role that colours each. */
 export const LEVELS = [
@@ -110,8 +111,23 @@ function makePack(p) {
     })).filter((q) => q.values.length > 1),
     offers,
     stemOf,
-    /** The symbol a placed element is drawn with: its file's, or the mirrored copy with readable digits. */
-    drawStem: (el) => stemOf(el) + (el.mirror && MIRROR_WITH_TEXT.has(el.type) ? MIRRORED : ""),
+    /**
+     * The symbol a placed element is drawn with: its file's; a mux mirrored on its own, the copy with readable digits; or,
+     * when it is turned or mirrored and the symbol has letters or digits (SE3), a derived copy whose text stays upright.
+     */
+    drawStem: (el) => {
+      const stem = stemOf(el), rotation = el.rotation ?? 0, mirror = !!el.mirror;
+      if (!rotation && !mirror) return stem;
+      if (!rotation && MIRROR_WITH_TEXT.has(el.type)) return stem + MIRRORED;
+      const key = `${stem}--turn${rotation}${mirror ? "m" : ""}`;
+      if (p.svgs.has(key)) return key;
+      const plain = noText.get(p.svgs) ?? noText.set(p.svgs, new Set()).get(p.svgs);
+      if (plain.has(stem)) return stem;
+      const out = p.svgs.get(stem) && uprightSymbol(p.svgs.get(stem), rotation, mirror);
+      if (!out) { if (p.svgs.get(stem)) plain.add(stem); return stem; }
+      p.svgs.set(key, out);
+      return key;
+    },
     /** Every file stem in the pack, variants included. */
     stems: () => [...p.defs.keys()],
     def: (type) => p.defs.get(type),
@@ -174,6 +190,7 @@ function withTheme(p, roles) {
  */
 const MIRROR_WITH_TEXT = new Set(["mux", "demux", "mux2"]);
 const MIRRORED = "--mirrored";
+const noText = new WeakMap();   // per symbol table: the stems with no letters or digits to keep upright
 const GLYPH_CENTRE = 2.43;   // half a digit's width, in the SVG's own glyph units
 
 /** A symbol tree with every run of glyphs mirrored about its own centre. */
