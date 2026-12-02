@@ -24,7 +24,12 @@ export const STRINGS = {
   logLabel: "Simulation log",
 };
 
-const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
+const make = (tag, { dataset, ...props } = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  if (dataset) Object.assign(e.dataset, dataset);   // dataset has a getter only, so Object.assign cannot set it on the element
+  for (const k of kids) e.append(k);
+  return e;
+};
 const NEXT = { 0: "1", 1: "X", X: "Z", Z: "0" }, PREV = { 0: "Z", Z: "X", X: "1", 1: "0" };
 const MAX_LINES = 4000;
 const PER_SECOND = [1, 2, 5, 10, 50];
