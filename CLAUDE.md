@@ -60,7 +60,10 @@ suite's public home.
 - Work on a branch. `main` deploys. Commit or push only when Blake asks.
   Exceptions (Blake, 2026-11-12): the Scribe commits documentation to `main`; the
   Steward commits VISION.md and `docs/STEWARD_HANDOFF.md` to `main`; builders commit
-  their Status updates to this handoff file.
+  their Status updates and Messages in this handoff file. Everything else on a
+  builder's own branch needs Blake's go-ahead to merge.
+- Role files are in `.claude/agents/`; per-area facts are in `docs/skills/` (a builder reads only
+  the cards its batch names). `docs/WEEKLY.md` lists the checks done once a week, not every batch.
 - Look at your own render before handing work over, using headless Chrome screenshots of the
   preview, at the cadence below.
 - **Running `quarto render` while a preview is running terminates the preview.**
