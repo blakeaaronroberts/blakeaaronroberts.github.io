@@ -247,7 +247,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-pop-values button[aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
 
 /* ---- one stack, three sliding sections: Figure Editor, Timing Diagram, Slide ---- */
-.fe-stack { grid-column: 3; grid-row: 2; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, var(--fe-figure-pane, 1fr)) 6px auto minmax(0, var(--fe-timing-pane, 0fr)) 6px auto minmax(0, var(--fe-function-pane, 0fr)) 6px auto minmax(0, var(--fe-sv-pane, 0fr)) 6px auto minmax(0, var(--fe-slide-pane, 0fr)); transition: grid-template-rows .22s ease; background: var(--role-background); }
+.fe-stack { grid-column: 3; grid-row: 2; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, var(--fe-figure-pane, 1fr)) 6px auto minmax(0, var(--fe-timing-pane, 0fr)) 6px auto minmax(0, var(--fe-sim-pane, 0fr)) 6px auto minmax(0, var(--fe-function-pane, 0fr)) 6px auto minmax(0, var(--fe-sv-pane, 0fr)) 6px auto minmax(0, var(--fe-slide-pane, 0fr)); transition: grid-template-rows .22s ease; background: var(--role-background); }
 .fe-sec { min-height: 0; overflow: hidden; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .fe-sec[data-sec="figure"] { grid-template-rows: minmax(0, 1fr); }
 .fe-sec[data-sec="timing"] { grid-template-rows: minmax(0, 1fr); }
@@ -283,7 +283,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-sec .fe-slideview { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; }
 .fe-sec .fe-timing-body { min-height: 0; }
 /* the Function section: its bar, then one logic module at a time, which scrolls inside the section */
-.fe-sec[data-sec="function"], .fe-sec[data-sec="sv"] { grid-template-rows: minmax(0, 1fr); }
+.fe-sec[data-sec="function"], .fe-sec[data-sec="sv"], .fe-sec[data-sec="sim"] { grid-template-rows: minmax(0, 1fr); }
 .fe-function { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
 .fe-fn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .35rem .75rem; border-bottom: 1px solid var(--role-rule); }
 .fe-fn-bar .fe-btn { height: 28px; padding: 0 .7rem; font-size: 12px; border: 1px solid var(--role-edge); }
@@ -475,11 +475,11 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
   [data-parts~="slide"] .fe .fe-toolbar .fe-more { display: inline-flex; align-self: center; min-width: 40px; }
   [data-parts~="slide"] .fe-stack { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto auto minmax(0, 1fr); transition: none; }
   [data-parts~="slide"] .fe-sec-bar { grid-column: span 2; grid-row: 1; justify-content: center; gap: 0; padding: .5rem .2rem; border: 0; border-bottom: 1px solid var(--role-rule); text-align: center; }
-  [data-parts~="slide"] .fe-sec-bar[data-sec-bar="sv"], [data-parts~="slide"] .fe-sec-bar[data-sec-bar="slide"] { grid-column: span 3; grid-row: 2; }
+  [data-parts~="slide"] .fe-sec-bar[data-sec-bar="function"], [data-parts~="slide"] .fe-sec-bar[data-sec-bar="sv"], [data-parts~="slide"] .fe-sec-bar[data-sec-bar="slide"] { grid-column: span 2; grid-row: 2; }
   [data-parts~="slide"] .fe-sec-bar[aria-expanded="true"] { box-shadow: inset 0 -3px 0 var(--role-accent); }
   [data-parts~="slide"] .fe-sec-chev { display: none; }
   [data-parts~="slide"] .fe-sec { grid-column: 1 / -1; grid-row: 3; display: none; }
-  [data-workspace="figure"] .fe-sec[data-sec="figure"], [data-workspace="timing"] .fe-sec[data-sec="timing"], [data-workspace="function"] .fe-sec[data-sec="function"],
+  [data-workspace="figure"] .fe-sec[data-sec="figure"], [data-workspace="timing"] .fe-sec[data-sec="timing"], [data-workspace="sim"] .fe-sec[data-sec="sim"], [data-workspace="function"] .fe-sec[data-sec="function"],
   [data-workspace="sv"] .fe-sec[data-sec="sv"], [data-workspace="slide"] .fe-sec[data-sec="slide"] { display: grid !important; }
   [data-parts~="slide"] .fe-statusbar { gap: 8px; }
   [data-parts~="slide"] .fe-sb-grid, [data-parts~="slide"] .fe-sb-zoom, [data-parts~="slide"] .fe-tourbtn { display: none; }

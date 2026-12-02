@@ -1,0 +1,19 @@
+---
+title: "Simulator"
+page-layout: full
+search: false
+css:
+  - ../shared/shell.css
+  - src/simulator.css
+---
+
+```{=html}
+<div id="sim-app" class="sim-page"></div>
+<noscript><p>The Simulator needs JavaScript.</p></noscript>
+<script type="module">
+  import { mount } from "./src/index.js";
+  const base = "../shared/src/logic/model/examples/";
+  const examples = ["nand_sr_latch", "d_flipflop", "full_adder_gates", "bcd_to_7seg", "comparator_2bit"].map((n) => ({ name: n, url: `${base}${n}.json` }));
+  window.simulator = await mount(document.getElementById("sim-app"), { storage: "simulator/", examples });
+</script>
+```

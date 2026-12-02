@@ -52,7 +52,7 @@ let FORMATS = {}, KINDS = {}, SLIDE_LAYOUTS = {}, SPLITS = {}, MIX_KINDS = [], M
 let contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf = () => null, slideSize, slideSvg, splitsOf = () => ({}), withLayout, withSlide = (d) => d, withSplit;
 let drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf;
 let zipStore, latexTable, parseTable;
-let PARTS = { slide: false, timing: false, zip: false, latex: false };
+let PARTS = { slide: false, timing: false, zip: false, latex: false, sim: false };
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -163,7 +163,7 @@ export async function mount(root, options = {}) {
   AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; THEME = `${prefix}private-theme`;
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
   const parts = options.parts ?? {};
-  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv };
+  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim };
   if (parts.slide) ({ FORMATS, KINDS, LAYOUTS: SLIDE_LAYOUTS, SPLITS, MIX_KINDS, MIX_NAMES, mixArrangements, mixId, mixOf, contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf, slideSize, slideSvg, splitsOf, withLayout, withSlide, withSplit } = parts.slide);
   if (parts.timing) ({ drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf } = parts.timing);
   if (parts.zip) ({ zipStore } = parts.zip);
@@ -356,6 +356,7 @@ export async function mount(root, options = {}) {
         <div class="fe-empty" hidden><h2>Empty figure</h2><p>${esc(EMPTY_STATUS.split(". Press")[0] + ".")}</p><p class="fe-empty-keys"><kbd>W</kbd> Wire <kbd>P</kbd> Port <kbd>T</kbd> Label <kbd>?</kbd> Keys</p></div>
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
+    sim: `<div class="fe-simsec"></div>`,
     function: `<div class="fe-function"></div>`,
     sv: `<div class="fe-function fe-svsec"></div>`,
     slide: `<div class="fe-slidebar" role="toolbar" aria-label="Slide layouts"></div>
@@ -484,7 +485,7 @@ export async function mount(root, options = {}) {
       }
     });
   }
-  const workspaceViews = ["figure", "timing", ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), "slide"];
+  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   function setWorkspacePanes(panes) {
     let values = workspaceViews.map((key) => Math.max(0, Number(panes[key]) || 0));
@@ -1602,6 +1603,7 @@ export async function mount(root, options = {}) {
     viewtiming: () => setView("timing"),
     viewfunction: () => setView("function"),
     viewsv: () => setView("sv"),
+    viewsim: () => setView("sim"),
     viewslide: () => setView("slide"),
     // The two layout presets (Workbench): two sections open at once.
     layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
@@ -2495,6 +2497,13 @@ export async function mount(root, options = {}) {
     replaceCircuit(next, list);
     status("Built the circuit from the function.");
   }
+  // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
+  let simSection = null, simMounting = null;
+  async function mountSim() {
+    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, storage: `${prefix}simulator/` }); })();
+    try { await simMounting; simSection.load("circuit", D.serialize(designDoc(), pack)); }
+    catch (e) { simMounting = null; status(`Could not open the Simulator section: ${e.message}`, true); }
+  }
   // ---- the SystemVerilog section: the host's side of parts.sv -------------------------------------------
   let svSection = null, svMounting = null;
   function fileOf(make) {
@@ -2519,10 +2528,11 @@ export async function mount(root, options = {}) {
   }
   /** After any change, a moment later: the status bar's match line (for a written function) and the open section. */
   function followFunction() {
-    if (!PARTS.func && !PARTS.sv) return;
+    if (!PARTS.func && !PARTS.sv && !PARTS.sim) return;
     clearTimeout(funcTimer);
     funcTimer = setTimeout(() => {
       if (opt.workspacePanes.sv > 0) svSection?.refresh();
+      if (opt.workspacePanes.sim > 0) simSection?.load("circuit", D.serialize(designDoc(), pack));
       const chip = $(".fe-sb-match"), written = PARTS.func ? writtenFunction() : null;
       if (chip) {
         chip.hidden = !written;
@@ -2565,6 +2575,7 @@ export async function mount(root, options = {}) {
     mountTiming(); syncSlide();
     if (v === "function") mountFunction();
     if (v === "sv") mountSv();
+    if (v === "sim") mountSim();
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
   }
   /** Open several sections at the given shares; the first is the one in view (its side panes show). */

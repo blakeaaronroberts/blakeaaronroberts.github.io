@@ -1,0 +1,291 @@
+// The simulator pane (SIM1.2): transport, log view and stimulus grid over one circuit. Browser only; the logic is in
+// playback.js, log.js and scenario.js, which have no DOM. The page keeps UI state only (cursor, speed, filters,
+// breakpoints); the trace is the single source, and any edit of the circuit or the scenario simulates again.
+// index.js wraps this in the shared tool interface; the Workbench and the standalone page both mount that.
+
+import { describe } from "../../shared/src/sim/simulate.mjs";
+import { bugReport, logLines, logText, shownAt } from "./log.js";
+import { createPlayback } from "./playback.js";
+import { LEVELS, addStep, fit, generate, inputsOf, newScenario, parse, removeStep, run, setCell, setDuration, setLabel, stringify } from "./scenario.js";
+
+/** Every string the pane shows (unapproved until Blake approves them; listed in the batch's Status cell). */
+export const STRINGS = {
+  run: "Run", pause: "Pause", step: "Step", back: "Back", reset: "Reset", speed: "Speed", goto: "Go to t", go: "Go",
+  speeds: ["1 per s", "2 per s", "5 per s", "10 per s", "50 per s"],
+  delays: "Unit delays", filter: "Filter", outputs: "Show element outputs", copyLog: "Copy log", copyReport: "Copy report", saveLog: "Save log",
+  withCircuit: "Include circuit in report",
+  stimulus: "Stimulus", fill: "Fill", fillWith: "with", period: "period", apply: "Apply", clock: "Clock", hold: "Hold",
+  openScenario: "Open scenario", saveScenario: "Save scenario", circuit: "Circuit", openCircuit: "Open circuit",
+  breakpoints: "Breakpoints", breakOn: "Break on", anyChange: "any change", set: "Set", none: "None set.",
+  noCircuit: "No circuit loaded.", noInputs: "The circuit has no input ports.",
+  beforeRun: "Before the run. Press Step or Run.", copied: "Copied.", copyFailed: "Could not copy. Select the log and copy it by hand.",
+  atEnd: "End of the run.",
+  gridLabel: "Stimulus grid: one row per step, one column per input",
+  logLabel: "Simulation log",
+};
+
+const make = (tag, { dataset, ...props } = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  if (dataset) Object.assign(e.dataset, dataset);   // dataset has a getter only, so Object.assign cannot set it on the element
+  for (const k of kids) e.append(k);
+  return e;
+};
+const NEXT = { 0: "1", 1: "X", X: "Z", Z: "0" }, PREV = { 0: "Z", Z: "X", X: "1", 1: "0" };
+const MAX_LINES = 4000;
+const PER_SECOND = [1, 2, 5, 10, 50];
+
+export function createPane(element, options = {}, hooks = {}) {
+  const S = STRINGS;
+  let circuit = null, scenario = null, result = null, pb = null, notSimulated = [];
+  let delays = false, speedIndex = 1, timer = null, outputs = false, match = "", withCircuit = false, lines = [];
+  let breakpoints = [];   // { signal, level? }: the page's list; playback numbers them again after each run
+  const store = {
+    get(k) { try { return options.storage ? localStorage.getItem(options.storage + k) : null; } catch { return null; } },
+    set(k, v) { try { if (options.storage) localStorage.setItem(options.storage + k, v); } catch { /* private window: nothing kept */ } },
+  };
+
+  // ---- structure ----
+  const btn = (label, onclick, title = "", act = "") => make("button", { type: "button", className: "sim-btn", textContent: label, title, onclick, ...(act ? { dataset: { sim: act } } : {}) });
+  const bRun = btn(S.run, () => start()), bPause = btn(S.pause, () => stop()), bStep = btn(S.step, () => step()), bBack = btn(S.back, () => back()), bReset = btn(S.reset, () => reset());
+  const speed = make("select", { className: "sim-field", ariaLabel: S.speed, onchange: () => { speedIndex = speed.selectedIndex; if (timer !== null) { stop(); start(); } } }, ...S.speeds.map((s) => make("option", { textContent: s })));
+  speed.selectedIndex = speedIndex;
+  const gotoInput = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 5, ariaLabel: S.goto, onkeydown: (e) => { if (e.key === "Enter") goto(); } });
+  const bGo = btn(S.go, () => goto());
+  const delaysBox = make("input", { type: "checkbox", onchange: () => { delays = delaysBox.checked; recompute(true); } });
+  const transport = make("div", { className: "sim-transport", role: "toolbar", ariaLabel: "Transport" },
+    bRun, bPause, bStep, bBack, bReset,
+    make("label", { className: "sim-inline" }, document.createTextNode(S.speed), speed),
+    make("label", { className: "sim-inline" }, document.createTextNode(S.goto), gotoInput), bGo,
+    make("label", { className: "sim-inline" }, delaysBox, document.createTextNode(S.delays)));
+  const status = make("p", { className: "sim-status", role: "status" });
+
+  const circuitRow = make("div", { className: "sim-circuit", hidden: true });
+  const gridBox = make("div", { className: "sim-gridbox" });
+  const fillBox = make("div", { className: "sim-fill" });
+  const bpBox = make("div", { className: "sim-bp" });
+  const stim = make("section", { className: "sim-stim", ariaLabel: S.stimulus }, make("h3", { className: "sim-h", textContent: S.stimulus }), fillBox, gridBox, bpBox);
+
+  const filterInput = make("input", { type: "search", className: "sim-field", placeholder: S.filter, ariaLabel: S.filter, oninput: () => { match = filterInput.value; relog(); } });
+  const outBox = make("input", { type: "checkbox", onchange: () => { outputs = outBox.checked; relog(); } });
+  const reportBox = make("input", { type: "checkbox", onchange: () => { withCircuit = reportBox.checked; } });
+  const logPre = make("pre", { className: "sim-log", tabIndex: 0, role: "log", ariaLabel: S.logLabel });
+  const logBar = make("div", { className: "sim-logbar" }, filterInput,
+    make("label", { className: "sim-inline" }, outBox, document.createTextNode(S.outputs)),
+    btn(S.copyLog, () => copy(logText(lines)), "", "copy-log"), btn(S.copyReport, () => copy(report()), "", "copy-report"), btn(S.saveLog, () => save("simulation-log.txt", logText(lines), "text/plain"), "", "save-log"),
+    make("label", { className: "sim-inline" }, reportBox, document.createTextNode(S.withCircuit)));
+  const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: "Log" }), logBar, logPre);
+
+  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, make("div", { className: "sim-body" }, stim, logSec));
+  if (options.embedded) root.dataset.embedded = "true";
+  element.replaceChildren(root);
+
+  // ---- circuit picker (standalone page only) ----
+  if (!options.embedded && options.examples?.length) {
+    const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: async () => {
+      if (!pick.value) return;
+      try { api.setCircuit(JSON.parse(await (await fetch(pick.value)).text())); } catch (e) { say(`Could not open that circuit: ${e.message}`, true); }
+    } }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x) => make("option", { value: x.url, textContent: x.name })));
+    const file = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
+      const f = file.files[0]; file.value = "";
+      if (f) try { api.setCircuit(JSON.parse(await f.text())); } catch (e) { say(`Could not read that circuit: ${e.message}`, true); }
+    } });
+    circuitRow.hidden = false;
+    circuitRow.append(make("span", { className: "sim-inline", textContent: S.circuit }), pick, btn(S.openCircuit, () => file.click()), file);
+  }
+
+  // ---- helpers ----
+  function say(text, error = false) { status.textContent = text; status.dataset.error = error ? "true" : "false"; }
+  const signals = () => (result?.ok ? result.trace.signals.filter((s) => !s.includes(".")) : []);
+  function report() { return result?.ok ? bugReport({ scenario, trace: result.trace, circuit: withCircuit ? circuit : undefined, engine: options.engine, delays }) : ""; }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); say(S.copied); }
+    catch { say(S.copyFailed, true); }
+  }
+  function save(name, text, type) {
+    const a = make("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---- the run ----
+  function recompute(keepTime) {
+    const t = keepTime && pb ? pb.t : null;
+    stop();
+    if (!circuit || !scenario) { result = null; pb = null; lines = []; renderAll(); return; }
+    result = run(circuit, scenario, { delays });
+    let dropped = 0;
+    if (result.ok) {
+      pb = createPlayback(result.trace);
+      const kept = [];
+      for (const b of breakpoints) { try { pb.addBreakpoint(b); kept.push(b); } catch { /* the net is gone */ } }
+      if (kept.length < breakpoints.length) dropped = breakpoints.length - kept.length;
+      breakpoints = kept;
+      if (t !== null) pb.runTo(t);
+      hooks.trace?.(result.trace);
+    } else { pb = null; hooks.trace?.(null); }
+    lines = result.ok ? logLines(result.trace, { notSimulated, signals: outputs ? "all" : "nets", match }) : [];
+    renderAll();
+    if (!result.ok) say(`Cannot simulate: ${result.error}`, true);
+    else { cursorMoved(); if (dropped) say(`${dropped} breakpoint(s) removed: the signal is no longer in the circuit.`, true); }
+  }
+  function relog() { if (result?.ok) lines = logLines(result.trace, { notSimulated, signals: outputs ? "all" : "nets", match }); renderLog(); }
+
+  function stop() { if (timer !== null) { clearTimeout(timer); timer = null; } renderButtons(); }
+  function start() {
+    if (!pb) return;
+    if (pb.atEnd) pb.reset();
+    const tick = () => {
+      const r = pb.next();
+      cursorMoved();
+      if (r.hit) { stop(); say(`Stopped at breakpoint: ${r.hit.signal}${r.hit.level ? ` = ${r.hit.level}` : ""}, t=${pb.t}.`); return; }
+      if (!r.moved || pb.atEnd) { stop(); say(S.atEnd); return; }
+      timer = setTimeout(tick, 1000 / PER_SECOND[speedIndex]);
+    };
+    timer = setTimeout(tick, 0);
+    renderButtons();
+  }
+  const step = () => { if (!pb) return; stop(); const r = pb.next(); cursorMoved(); if (r.hit) say(`Breakpoint: ${r.hit.signal}${r.hit.level ? ` = ${r.hit.level}` : ""}.`); else if (!r.moved) say(S.atEnd); };
+  const back = () => { if (!pb) return; stop(); pb.prev(); cursorMoved(); };
+  const reset = () => { if (!pb) return; stop(); pb.reset(); cursorMoved(); };
+  function goto() {
+    if (!pb) return;
+    const t = Number(gotoInput.value);
+    if (gotoInput.value.trim() === "" || !Number.isFinite(t)) { say("Enter a time as a number.", true); return; }
+    stop(); pb.runTo(t); cursorMoved();
+  }
+
+  // ---- drawing ----
+  function renderAll() { renderGrid(); renderFill(); renderBreakpoints(); renderLog(); renderButtons(); cursorMoved(true); }
+  function renderButtons() {
+    const ok = !!pb, running = timer !== null;
+    bRun.disabled = !ok || running; bPause.disabled = !running;
+    bStep.disabled = !ok || pb?.atEnd; bBack.disabled = !ok || pb?.atStart; bReset.disabled = !ok || pb?.atStart;
+    bGo.disabled = !ok; gotoInput.disabled = !ok;
+  }
+  function cursorMoved(quiet) {
+    renderLog(); renderButtons();
+    for (const tr of gridBox.querySelectorAll("tbody tr")) { if (pb && Number(tr.dataset.step) === pb.stepIndex) tr.setAttribute("aria-current", "step"); else tr.removeAttribute("aria-current"); }
+    if (quiet) return;
+    if (!pb) return;
+    if (pb.atStart) say(S.beforeRun);
+    else say(`t=${pb.t}   step ${pb.stepIndex} of ${result.trace.steps.length - 1}   instant ${pb.index + 1} of ${pb.length}`);
+  }
+  function renderLog() {
+    if (!circuit) { logPre.textContent = S.noCircuit; return; }
+    if (!result) { logPre.textContent = ""; return; }
+    if (!result.ok) { logPre.textContent = `error: ${result.error}\n`; return; }
+    const cursor = pb ? pb.index : -1;
+    let shown = shownAt(lines, cursor);
+    const cut = shown.length - MAX_LINES;
+    const frag = document.createDocumentFragment();
+    if (cut > 0) { frag.append(make("span", { className: "sim-line", dataset: { kind: "note" }, textContent: `(${cut} earlier lines not shown; Copy log has them all)\n` })); shown = shown.slice(cut); }
+    for (const l of shown) frag.append(make("span", { className: "sim-line", textContent: l.text + "\n", dataset: { kind: l.kind, now: String(l.index === cursor && cursor >= 0) } }));
+    logPre.replaceChildren(frag);
+    logPre.scrollTop = logPre.scrollHeight;
+  }
+  function renderGrid() {
+    gridBox.replaceChildren();
+    if (!circuit) { gridBox.append(make("p", { className: "sim-note", textContent: S.noCircuit })); return; }
+    if (!scenario.inputs.length) { gridBox.append(make("p", { className: "sim-note", textContent: S.noInputs })); }
+    const apply = (fn) => { try { const next = fn(scenario); scenario = next; persist(); recompute(true); hooks.scenario?.(scenario); } catch (e) { say(e.message, true); } };
+    const head = make("tr", {}, make("th", { textContent: "#" }), make("th", { textContent: "Label" }), make("th", { textContent: "Dur" }), ...scenario.inputs.map((n) => make("th", { textContent: n, className: "sim-in" })), make("th", {}));
+    const body = make("tbody");
+    const grid = (function () { const cells = {}; return scenario.steps.map((st) => { for (const n of scenario.inputs) if (Object.hasOwn(st.values ?? {}, n)) cells[n] = st.values[n]; return { ...cells }; }); })();
+    scenario.steps.forEach((st, i) => {
+      const tr = make("tr", { dataset: { step: String(i) } }, make("td", { className: "sim-idx", textContent: String(i) }));
+      tr.append(make("td", {}, make("input", { type: "text", className: "sim-field sim-label", value: st.label ?? "", ariaLabel: `Label of step ${i}`, onchange: (e) => apply((s) => setLabel(s, i, e.target.value)) })));
+      tr.append(make("td", {}, make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: String(st.duration), ariaLabel: `Duration of step ${i}`, onchange: (e) => apply((s) => setDuration(s, i, Number(e.target.value))) })));
+      for (const n of scenario.inputs) {
+        const level = grid[i][n] ?? "0";
+        const inherited = i > 0 && grid[i - 1][n] === level;
+        const cell = make("button", { type: "button", className: "sim-cell", textContent: level, ariaLabel: `${n}, step ${i}: ${level}`, dataset: { level, inherited: String(inherited) },
+          onclick: (e) => apply((s) => setCell(s, i, n, (e.shiftKey ? PREV : NEXT)[level])),
+          onkeydown: (e) => { const k = e.key.toUpperCase(); if (LEVELS.includes(k) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); apply((s) => setCell(s, i, n, k)); } } });
+        tr.append(make("td", {}, cell));
+      }
+      tr.append(make("td", { className: "sim-rowbtns" },
+        make("button", { type: "button", className: "sim-btn sim-mini", textContent: "+", ariaLabel: `Add a step after step ${i}`, title: "Add a step after this one", onclick: () => apply((s) => addStep(s, i)) }),
+        make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Delete step ${i}`, title: "Delete this step", disabled: scenario.steps.length < 2, onclick: () => apply((s) => removeStep(s, i)) })));
+      body.append(tr);
+    });
+    gridBox.append(make("table", { className: "sim-grid", ariaLabel: S.gridLabel }, make("thead", {}, head), body));
+  }
+  function renderFill() {
+    fillBox.replaceChildren();
+    if (!circuit) return;
+    const input = make("select", { className: "sim-field", ariaLabel: "Input to fill" }, ...scenario.inputs.map((n) => make("option", { textContent: n })));
+    const kind = make("select", { className: "sim-field", ariaLabel: "Pattern" }, make("option", { value: "clock", textContent: S.clock }), ...LEVELS.map((l) => make("option", { value: l, textContent: `${S.hold} ${l}` })));
+    const period = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: "2", ariaLabel: "Clock period in steps" });
+    const go = btn(S.apply, () => {
+      try {
+        scenario = kind.value === "clock" ? generate(scenario, "clock", { input: input.value, period: Number(period.value), high: Math.floor(Number(period.value) / 2) }) : generate(scenario, "hold", { input: input.value, level: kind.value });
+        persist(); recompute(true); hooks.scenario?.(scenario);
+      } catch (e) { say(e.message, true); }
+    });
+    const open = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
+      const f = open.files[0]; open.value = "";
+      if (!f) return;
+      try { scenario = parse(await f.text()); persist(); recompute(false); hooks.scenario?.(scenario); } catch (e) { say(`Could not open that scenario: ${e.message}`, true); }
+    } });
+    fillBox.append(make("span", { className: "sim-inline", textContent: S.fill }), input, make("span", { className: "sim-inline", textContent: S.fillWith }), kind,
+      make("label", { className: "sim-inline" }, document.createTextNode(S.period), period), go,
+      btn(S.openScenario, () => open.click()), btn(S.saveScenario, () => save(`${scenario.id}.json`, stringify(scenario), "application/json"), "", "save-scenario"), open);
+  }
+  function renderBreakpoints() {
+    bpBox.replaceChildren();
+    if (!result?.ok) return;
+    const sig = make("select", { className: "sim-field", ariaLabel: "Signal" }, ...signals().map((s) => make("option", { textContent: s })));
+    const lev = make("select", { className: "sim-field", ariaLabel: "Level" }, make("option", { value: "", textContent: S.anyChange }), ...LEVELS.map((l) => make("option", { value: l, textContent: `= ${l}` })));
+    const add = btn(S.set, () => { const b = { signal: sig.value, ...(lev.value ? { level: lev.value } : {}) }; try { pb.addBreakpoint(b); breakpoints.push(b); renderBreakpoints(); } catch (e) { say(e.message, true); } });
+    const list = make("ul", { className: "sim-bplist" });
+    if (!breakpoints.length) list.append(make("li", { className: "sim-note", textContent: S.none }));
+    breakpoints.forEach((b, i) => list.append(make("li", {}, document.createTextNode(`${b.signal}${b.level ? ` = ${b.level}` : ""} `),
+      make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Remove the breakpoint on ${b.signal}`, onclick: () => { breakpoints.splice(i, 1); recompute(true); } }))));
+    bpBox.append(make("h3", { className: "sim-h", textContent: S.breakpoints }), make("div", { className: "sim-bprow" }, make("span", { className: "sim-inline", textContent: S.breakOn }), sig, lev, add), list);
+  }
+
+  // ---- the scenario is kept per circuit when the page has a storage prefix ----
+  const keyOf = () => `scenario/${circuit?.id ?? ""}`;
+  function persist() { if (circuit && scenario) store.set(keyOf(), stringify(scenario)); }
+
+  root.addEventListener("keydown", (e) => {
+    if (e.target.closest("input, select, textarea, button") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === " ") { e.preventDefault(); if (timer !== null) stop(); else start(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); step(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
+  });
+
+  const api = {
+    /** The circuit (an object). The scenario follows it: kept (and fitted) when it fits, else a new one. */
+    setCircuit(c) {
+      if (!c || typeof c !== "object" || !Array.isArray(c.elements ?? [])) throw new Error("not a circuit file");
+      const sameCircuit = circuit && circuit.id === c.id;
+      circuit = c;
+      try { notSimulated = describe(c).notSimulated; } catch { notSimulated = []; }
+      let saved = null;
+      if (!sameCircuit || !scenario) { try { const t = store.get(keyOf()); saved = t ? parse(t) : null; } catch { saved = null; } }
+      scenario = fit(c, sameCircuit && scenario ? scenario : saved ?? newScenario(c));
+      if (!sameCircuit) breakpoints = [];
+      recompute(sameCircuit);
+    },
+    setScenario(s) { scenario = circuit ? fit(circuit, s) : s; persist(); recompute(false); },
+    get scenario() { return scenario; },
+    get trace() { return result?.ok ? result.trace : null; },
+    get error() { return result && !result.ok ? result.error : null; },
+    get playback() { return pb; },
+    command(name, args) {
+      switch (name) {
+        case "run": start(); break;
+        case "pause": stop(); break;
+        case "step": step(); break;
+        case "back": back(); break;
+        case "reset": reset(); break;
+        case "goto": gotoInput.value = String(args); goto(); break;
+        default: throw new Error(`unknown command "${name}"`);
+      }
+    },
+    destroy() { stop(); element.replaceChildren(); },
+  };
+  renderAll();
+  say(S.noCircuit);
+  return api;
+}
