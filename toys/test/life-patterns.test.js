@@ -1,4 +1,4 @@
-import { findAutomata, findPatterns, nextPhase, patterns } from "../../assets/js/life-patterns.js";
+import { findAutomata, findPatterns, nextPhase, patterns, removeAgedAutomata } from "../../assets/js/life-patterns.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const gridWith = cells => {
@@ -71,6 +71,23 @@ Deno.test("larger shapes and nearby cells are not mistaken for an isolated block
   assert(findPatterns(gridWith(block)).block === 1, "edge block not recognized");
   assert(findPatterns(gridWith([...block, [2, 2]])).block === 0, "matched a block with a live border cell");
   assert(Object.values(findPatterns([])).every(count => count === 0), "empty grid matched an automaton");
+});
+
+Deno.test("aging independently removes whole recognized automata without mutating the grid", () => {
+  const block = [[0, 0], [1, 0], [0, 1], [1, 1]];
+  const first = translated(block, 3, 3);
+  const second = translated(block, 12, 12);
+  const grid = gridWith([...first, ...second, [30, 30]]);
+  const matches = findAutomata(grid).matches;
+  assert(matches.filter(match => match.id === 'block').length === 2, "missing a block instance");
+  assert(removeAgedAutomata(grid, 0, () => { throw new Error("zero aging sampled randomness"); }) === grid,
+    "zero aging changed the grid");
+  const draws = [0.009, 0.01];
+  const result = removeAgedAutomata(grid, 0.01, () => draws.shift());
+  assert(first.every(([x, y]) => result[y][x] === 0), "selected block survived");
+  assert(second.every(([x, y]) => result[y][x] === 1), "block at threshold died");
+  assert(result[30][30] === 1, "unrecognized cell was removed");
+  assert(first.every(([x, y]) => grid[y][x] === 1), "input grid was mutated");
 });
 
 Deno.test("gun snapshots match computed early phases and their real cells", () => {

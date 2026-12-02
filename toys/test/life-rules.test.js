@@ -1,4 +1,4 @@
-import { formatOscillationChance, nextLifeCell, oscillationFlipChance } from "../../assets/js/life-rules.js";
+import { agingDeathProbability, formatOscillationChance, nextLifeCell, oscillationFlipChance } from "../../assets/js/life-rules.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
@@ -8,6 +8,12 @@ Deno.test("Life applies B3/S23 to each possible Moore neighbor count", () => {
       `incorrect live-cell transition with ${neighbors} neighbors`);
     assert(nextLifeCell(false, neighbors) === (neighbors === 3),
       `incorrect dead-cell transition with ${neighbors} neighbors`);
+  }
+});
+
+Deno.test("aging death probability rises from zero to one percent", () => {
+  for (const [level, probability] of [[0, 0], [50, 0.005], [100, 0.01]]) {
+    assert(agingDeathProbability(level) === probability, `incorrect aging chance at ${level}%`);
   }
 });
 

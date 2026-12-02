@@ -343,10 +343,6 @@ toc: false
     stroke-linecap: round;
   }
 
-  .loom-points circle {
-    fill: var(--loom-ink);
-  }
-
   .loom-readout {
     border-top: 1px solid var(--loom-grid);
     color: var(--loom-muted);
@@ -437,7 +433,6 @@ toc: false
             <desc id="loomSvgDescription">A set of points arranged on a circle, connected by modular multiplication.</desc>
             <circle class="loom-ring" cx="360" cy="360" r="306"></circle>
             <g class="loom-chords" id="loomChords"></g>
-            <g class="loom-points" id="loomPoints"></g>
           </svg>
         </div>
       </section>
@@ -471,7 +466,7 @@ toc: false
               <label class="loom-control-label" for="loomPointsCount">Points</label>
               <output class="loom-control-output" id="loomPointsValue" for="loomPointsCount">144</output>
             </div>
-            <input id="loomPointsCount" type="range" min="32" max="256" step="1" value="144">
+            <input id="loomPointsCount" type="range" min="32" max="1024" step="1" value="144">
           </div>
 
           <div class="loom-control">
@@ -479,7 +474,7 @@ toc: false
               <label class="loom-control-label" for="loomMultiplier">Multiplier</label>
               <output class="loom-control-output" id="loomMultiplierValue" for="loomMultiplier">2.40</output>
             </div>
-            <input id="loomMultiplier" type="range" min="0.25" max="12" step="0.01" value="2.4">
+            <input id="loomMultiplier" type="range" min="0.25" max="32" step="0.01" value="2.4">
           </div>
 
           <div class="loom-control">
@@ -495,7 +490,7 @@ toc: false
               <label class="loom-control-label" for="loomLineWidth">Line weight</label>
               <output class="loom-control-output" id="loomLineWidthValue" for="loomLineWidth">1.2</output>
             </div>
-            <input id="loomLineWidth" type="range" min="0.5" max="2.5" step="0.1" value="1.2">
+            <input id="loomLineWidth" type="range" min="0.5" max="5" step="0.1" value="1.2">
           </div>
 
           <div class="loom-control">
@@ -512,7 +507,7 @@ toc: false
             </div>
             <select id="loomPalette">
               <option value="spectrum">Adjacent hues</option>
-              <option value="distance">Chord distance</option>
+              <option value="distance" selected>Chord distance</option>
               <option value="single">Single ink</option>
             </select>
           </div>
@@ -537,7 +532,7 @@ toc: false
               <label class="loom-control-label" for="loomSpeed">Drift speed</label>
               <output class="loom-control-output" id="loomSpeedValue" for="loomSpeed">0.20</output>
             </div>
-            <input id="loomSpeed" type="range" min="0.05" max="1" step="0.05" value="0.2" disabled>
+            <input id="loomSpeed" type="range" min="0.05" max="0.25" step="0.01" value="0.2" disabled>
           </div>
             </div>
           </div>
@@ -564,7 +559,7 @@ $$
 j_i = (i m) \bmod N.
 $$
 
-Here $m$ is the multiplier, and the remainder is wrapped into $[0,N)$, even if the drifting multiplier becomes negative. The destination is **not rounded**: when $j_i$ is fractional it lies between the marked points.
+Here $m$ is the multiplier, and the remainder is wrapped into $[0,N)$, even if the drifting multiplier becomes negative. The destination is **not rounded**: when $j_i$ is fractional it lies between the starting positions.
 
 With center $(c_x,c_y)$, radius $R$, and rotation $\rho$ in radians, define the angular position and its coordinates by
 
@@ -586,13 +581,13 @@ $$
 P_i=(x(i),y(i)),\quad Q_i=(x(j_i),y(j_i)).
 $$
 
-The visible curves are envelopes formed by overlapping straight chords, not additional curves. For integer $m$, every destination is a marked point. If $\gcd(m,N)=1$, those destinations visit every marked point exactly once; otherwise multiple starting points can share a destination.
+The visible curves are envelopes formed by overlapping straight chords, not additional curves. For integer $m$, every destination is a starting position. If $\gcd(m,N)=1$, those destinations visit every starting position exactly once; otherwise multiple starting points can share a destination.
 
 **Motion.** With slow drift enabled, the displayed multiplier varies as $m(t)=m_0+A\sin(2\pi f t)$, where $m_0$ is the multiplier slider, $A$ is the drift range, $f$ is the drift speed in cycles per second, and $t$ is elapsed seconds since drift started. The readout shows the instantaneous value; the slider shows $m_0$.
 
 **Controls.**
 
-- **Points** changes $N$, the number of marked starting points and chords.
+- **Points** changes $N$, the number of starting positions and chords.
 - **Multiplier** changes $m_0$, the base mapping; **Rotation** turns both endpoints together without changing their relative positions.
 - **Line weight** and **Ink density** change stroke width and opacity, not the mapping.
 - **Palette** assigns colors by starting-point order, by the destination's wrapped distance from point zero, or as a single ink. These colors do not encode chord length.
@@ -627,14 +622,12 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       speed: document.getElementById("loomSpeedValue")
     };
     const chordLayer = document.getElementById("loomChords");
-    const pointLayer = document.getElementById("loomPoints");
     const equation = document.getElementById("loomEquation");
     const readout = document.getElementById("loomReadout");
     const controls = document.getElementById("loomControls");
     const toggleControls = document.getElementById("loomToggleControls");
     const info = document.getElementById("loomInfo");
     let paths = [];
-    let points = [];
     let frame = null;
     let animationStart = 0;
     let lastFrame = 0;
@@ -652,17 +645,12 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
 
     function setPointCount(count) {
       chordLayer.replaceChildren();
-      pointLayer.replaceChildren();
       paths = [];
-      points = [];
 
       for (let index = 0; index < count; index += 1) {
         const path = document.createElementNS(svgNS, "path");
-        const point = document.createElementNS(svgNS, "circle");
         chordLayer.appendChild(path);
-        pointLayer.appendChild(point);
         paths.push(path);
-        points.push(point);
       }
     }
 
@@ -698,10 +686,6 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
         paths[index].setAttribute("stroke", color);
         paths[index].setAttribute("stroke-width", String(lineWidth));
         paths[index].setAttribute("stroke-opacity", String(opacity));
-
-        points[index].setAttribute("cx", String(center + Math.cos(startAngle) * (radius + 7)));
-        points[index].setAttribute("cy", String(center + Math.sin(startAngle) * (radius + 7)));
-        points[index].setAttribute("r", count > 192 ? "1.5" : "2.1");
       }
 
       currentMultiplier = multiplier;
@@ -761,7 +745,7 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       inputs.rotation.value = "0";
       inputs.lineWidth.value = "1.2";
       inputs.opacity.value = "36";
-      inputs.palette.value = "spectrum";
+      inputs.palette.value = "distance";
       inputs.motion.checked = true;
       inputs.drift.value = "0.35";
       inputs.speed.value = "0.2";
@@ -788,7 +772,9 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
     document.getElementById("loomInfoClose").addEventListener("click", () => info.close());
     document.getElementById("loomReset").addEventListener("click", reset);
     document.getElementById("loomRandomize").addEventListener("click", () => {
-      inputs.multiplier.value = (0.25 + Math.random() * 11.75).toFixed(2);
+      const minMultiplier = Number(inputs.multiplier.min);
+      const maxMultiplier = Number(inputs.multiplier.max);
+      inputs.multiplier.value = (minMultiplier + Math.random() * (maxMultiplier - minMultiplier)).toFixed(2);
       inputs.rotation.value = String(Math.floor(Math.random() * 361));
       inputs.palette.value = ["spectrum", "distance", "single"][Math.floor(Math.random() * 3)];
       currentMultiplier = Number(inputs.multiplier.value);

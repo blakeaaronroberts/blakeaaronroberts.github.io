@@ -192,28 +192,6 @@ toc: false
     pointer-events: all;
   }
 
-  .gol .history-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem 1rem;
-    background: var(--gol-background);
-    color: var(--gol-ink);
-    border: 1px solid var(--gol-grid);
-    font-family: var(--bs-font-monospace);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.5px;
-    text-decoration: none;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .gol .history-link:hover {
-    background: color-mix(in srgb, var(--gol-accent) 12%, var(--gol-background));
-    border-color: var(--gol-accent);
-  }
-
   .history-storage-notice {
     padding: 0.5rem 0.75rem;
     border: 1px solid var(--gol-accent);
@@ -226,6 +204,58 @@ toc: false
 
   .history-storage-notice[hidden] {
     display: none;
+  }
+
+  .automaton-notice {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 19;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: min(22rem, calc(100% - 2rem));
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gol-accent);
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    font: 0.75rem var(--bs-font-monospace);
+    pointer-events: none;
+  }
+
+  .automaton-notice[hidden] {
+    display: none;
+  }
+
+  .gol .automaton-notice canvas {
+    width: 64px;
+    height: 48px;
+    flex: none;
+  }
+
+  .automaton-notice strong {
+    display: block;
+    color: var(--gol-accent);
+  }
+
+  .life-color-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .life-color-key li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .life-color-swatch {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--gol-grid);
   }
 
   .gol button {
@@ -642,7 +672,7 @@ toc: false
         <div class="control-group">
           <label for="aging">Aging Factor</label>
           <input type="range" id="aging" min="0" max="100" value="0" step="5">
-          <div class="control-value"><span id="agingValue">0</span>%</div>
+          <div class="control-value"><span id="agingValue">0</span>% setting · <span id="agingChance">0%</span> automaton death chance</div>
         </div>
 
         <div class="control-group">
@@ -666,11 +696,14 @@ toc: false
           <div class="button-group">
             <button id="resetBtn">Reset</button>
             <button id="pauseBtn">Pause</button>
-            <button id="randomizeBtn">Randomize</button>
-            <a class="history-link" href="history.html">History</a>
           </div>
         </div>
       </div>
+    </div>
+
+    <div class="automaton-notice" id="automatonNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <canvas id="automatonNoticeImage" width="64" height="48" aria-hidden="true"></canvas>
+      <div><strong>Automaton discovered</strong><span id="automatonNoticeText"></span></div>
     </div>
 
     <div class="info-panel">
@@ -705,20 +738,30 @@ toc: false
 
       <h3>Controls</h3>
       <ul>
-        <li><strong>Grid size:</strong> Sets the number of cells along the shorter side of the canvas. A larger value makes cells smaller. Changing it starts a new random simulation using the current initial density.</li>
+        <li><strong>Grid size:</strong> Sets the number of cells along the canvas's shorter side and starts a new random simulation.</li>
         <li><strong>Speed:</strong> Sets the target number of generations per second while running.</li>
-        <li><strong>Initial density:</strong> Sets the chance that each cell starts alive when the grid is randomized. Moving this slider immediately starts a new random simulation.</li>
-        <li><strong>Aging factor:</strong> Controls how much living cells fade as they age. At 0% there is no fading; at higher values older cells become more transparent. Cells also cycle through colors with age. Aging does not affect the rules.</li>
-        <li><strong>Neighborhood:</strong> Chooses which cells count as neighbors. Moore uses all eight surrounding cells; Von Neumann uses the four above, below, left and right; Hybrid adds the upper-left and lower-right diagonals to those four. The same survival and birth counts apply to each choice.</li>
-        <li><strong>Oscillation:</strong> After applying the rules, each cell independently may flip its resulting state in every generation. The slider sets the intensity: 75% gives a 0.25% flip chance (the previous 5% setting), 100% gives approximately 0.3333%, and 0% gives no random flips. History records the actual flip chance; displayed chances are rounded to four decimal places when needed.</li>
+        <li><strong>Initial density:</strong> Sets each cell's chance of starting alive and starts a new random simulation.</li>
+        <li><strong>Aging factor:</strong> Sets cell fading and the chance of removing each recognized automaton before an update, from 0% to 1% per generation.</li>
+        <li><strong>Neighborhood:</strong> Selects the counted neighbors: eight surrounding cells (Moore), four orthogonal cells (Von Neumann), or those four plus the upper-left and lower-right cells (Hybrid).</li>
+        <li><strong>Oscillation:</strong> Sets each cell's independent chance of flipping after an update to (setting / 300)%.</li>
       </ul>
+
+      <h3>Cell color key</h3>
+      <p>Colors show individual cells' display ages, not automaton types. Colors repeat every 40 age units; initially living cells start with a random age offset, while newly born cells start at age 1.</p>
+      <ul class="life-color-key">
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-accent)" aria-hidden="true"></span>0–&lt;8</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-flow)" aria-hidden="true"></span>8–&lt;16</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-highlight)" aria-hidden="true"></span>16–&lt;24</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-high)" aria-hidden="true"></span>24–&lt;32</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-unknown)" aria-hidden="true"></span>32–&lt;40</li>
+      </ul>
+      <p>Aging fades cells over 40 age units, with opacity never below 30%. Before each update, each isolated recognized automaton has an independent removal chance of (aging setting / 100)% in any neighborhood; unrecognized shapes are not removed by aging.</p>
 
       <h3>Buttons</h3>
       <ul>
         <li><strong>Pause / Resume:</strong> Stops or resumes generations. The simulation continues while this info dialog is open unless paused.</li>
-        <li><strong>Reset and Randomize:</strong> Both create a new random grid at the selected density, reset the generation count and resume the simulation.</li>
-        <li><strong>History:</strong> Opens the simulation history for this browser tab, including run settings and population statistics. History uses session storage and is not saved permanently.</li>
-        <li><strong>Automata:</strong> Shows the current number of recognized automata and opens the field guide and world statistics. Recognition is available with the Moore neighborhood and 0% oscillation.</li>
+        <li><strong>Reset:</strong> Creates a new random grid at the selected density, resets the generation count and resumes the simulation.</li>
+        <li><strong>Automata:</strong> Shows the current number of recognized automata and opens the field guide and world statistics. A notification shows each type first observed in the current run. Recognition is available with the Moore neighborhood and 0% oscillation.</li>
         <li><strong>− / +:</strong> Hides or shows the controls. Info remains available when controls are hidden.</li>
       </ul>
 
@@ -798,8 +841,8 @@ toc: false
 </div>
 
 <script type="module">
-import { findAutomata, nextPhase, patterns } from '../assets/js/life-patterns.js';
-import { formatOscillationChance, nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
+import { findAutomata, nextPhase, patterns, removeAgedAutomata } from '../assets/js/life-patterns.js';
+import { agingDeathProbability, formatOscillationChance, nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
 import { automataTimeline, populationHistogram, recordSighting } from '../assets/js/life-observer.js';
 
 class GameOfLife {
@@ -972,6 +1015,7 @@ class GameOfLife {
   }
 
   step() {
+    this.grid = removeAgedAutomata(this.grid, agingDeathProbability(this.agingFactor));
     const newGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
     const newAgeGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
     const flipProbability = oscillationFlipChance(this.oscillationFactor) / 100;
@@ -984,7 +1028,7 @@ class GameOfLife {
         const alive = nextLifeCell(cell === 1, neighbors, flipProbability, Math.random());
 
         newGrid[y][x] = alive ? 1 : 0;
-        newAgeGrid[y][x] = alive ? this.ageGrid[y][x] + 1 : 0;
+        newAgeGrid[y][x] = alive ? (cell ? this.ageGrid[y][x] + 1 : 1) : 0;
         if (alive) liveCount++;
       }
     }
@@ -1058,12 +1102,12 @@ const gridSizeValue = document.getElementById('gridSizeValue');
 const speedValue = document.getElementById('speedValue');
 const densityValue = document.getElementById('densityValue');
 const agingValue = document.getElementById('agingValue');
+const agingChance = document.getElementById('agingChance');
 const oscillationValue = document.getElementById('oscillationValue');
 const oscillationChance = document.getElementById('oscillationChance');
 
 const resetBtn = document.getElementById('resetBtn');
 const pauseBtn = document.getElementById('pauseBtn');
-const randomizeBtn = document.getElementById('randomizeBtn');
 const controls = document.getElementById('gameControls');
 const toggleControlsBtn = document.getElementById('toggleControls');
 
@@ -1093,12 +1137,17 @@ const newerEvents = document.getElementById('newerEvents');
 const referenceCanvas = document.getElementById('referenceAutomaton');
 const observedCanvas = document.getElementById('observedAutomaton');
 const observedDescription = document.getElementById('observedDescription');
+const automatonNotice = document.getElementById('automatonNotice');
+const automatonNoticeImage = document.getElementById('automatonNoticeImage');
+const automatonNoticeText = document.getElementById('automatonNoticeText');
+const discoveryQueue = [];
 const byId = new Map(patterns.map(item => [item.id, item]));
 let selectedPatternButton = null;
 let selectedAutomaton = null;
 let referenceTimer = null;
 let worldLogOffset = 0;
 let lastWorldRender = 0;
+let discoveryTimer = null;
 
 function drawCells(canvas, cells) {
   const ctx = canvas.getContext('2d');
@@ -1116,6 +1165,26 @@ function drawCells(canvas, cells) {
   for (const [x, y] of cells) {
     ctx.fillRect(left + (x - minX) * size, top + (y - minY) * size, Math.max(1, size - 1), Math.max(1, size - 1));
   }
+}
+
+function showNextDiscovery() {
+  const discovery = discoveryQueue.shift();
+  if (!discovery) {
+    automatonNotice.hidden = true;
+    discoveryTimer = null;
+    return;
+  }
+  drawCells(automatonNoticeImage, discovery.cells);
+  automatonNotice.hidden = false;
+  automatonNoticeText.textContent = `${discovery.name} · generation ${discovery.generation}`;
+  discoveryTimer = setTimeout(showNextDiscovery, 3500);
+}
+
+function clearDiscoveries() {
+  if (discoveryTimer !== null) clearTimeout(discoveryTimer);
+  discoveryTimer = null;
+  discoveryQueue.length = 0;
+  automatonNotice.hidden = true;
 }
 
 function updateObserved() {
@@ -1463,6 +1532,7 @@ function recordObservations(result) {
     lastAutomataCounts = null;
     return;
   }
+  const discoveries = [];
   for (const item of patterns) {
     const count = result.counts[item.id];
     if (count !== (lastAutomataCounts?.[item.id] || 0)) {
@@ -1471,9 +1541,12 @@ function recordObservations(result) {
     if (count) {
       const cells = result.examples[item.id];
       const prior = currentRun.automataSeen[item.id];
+      if (!prior) discoveries.push({ name: item.name, cells, generation: game.generation });
       currentRun.automataSeen[item.id] = recordSighting(prior, game.generation, count, cells);
     }
   }
+  discoveryQueue.push(...discoveries);
+  if (discoveryTimer === null && discoveryQueue.length) showNextDiscovery();
   lastAutomataCounts = result.counts;
 }
 
@@ -1570,6 +1643,7 @@ function finishCurrentRun(reason, persist = true) {
 }
 
 function beginCurrentRun(reason, initialPopulation, persist = true) {
+  clearDiscoveries();
   const now = Date.now();
   const settings = getRunSettings();
   currentRun = {
@@ -1690,6 +1764,7 @@ densitySlider.addEventListener('input', (e) => {
 
 agingSlider.addEventListener('input', (e) => {
   agingValue.textContent = e.target.value;
+  agingChance.textContent = formatOscillationChance(agingDeathProbability(Number(e.target.value)) * 100);
   game.updateParams(game.gridSize, parseInt(e.target.value), game.neighborhood, game.oscillationFactor);
   saveCurrentSettings();
 });
@@ -1717,10 +1792,6 @@ pauseBtn.addEventListener('click', () => {
   game.isPaused = !game.isPaused;
   pauseBtn.textContent = game.isPaused ? 'Resume' : 'Pause';
   setCurrentRunStatus(game.isPaused ? 'Paused' : 'Running');
-});
-
-randomizeBtn.addEventListener('click', () => {
-  startNewSimulation('Randomize', () => game.randomize(parseInt(densitySlider.value)));
 });
 
 let lastUpdateTime = 0;

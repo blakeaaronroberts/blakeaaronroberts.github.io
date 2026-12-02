@@ -165,6 +165,7 @@ for (const bucket of templates) bucket.sort((a, b) => b.live.length - a.live.len
 export function findAutomata(grid) {
   const counts = Object.fromEntries(patterns.map(pattern => [pattern.id, 0]));
   const examples = {};
+  const matches = [];
   const rows = grid.length;
   const columns = rows ? grid[0].length : 0;
   const covered = Array.from({ length: rows }, () => new Uint8Array(columns));
@@ -180,13 +181,26 @@ export function findAutomata(grid) {
             template.empty.every(([dx, dy]) => !grid[y + dy]?.[x + dx])) {
           counts[template.id]++;
           examples[template.id] = [[x, y], ...template.live.map(([dx, dy]) => [x + dx, y + dy])];
+          matches.push({ id: template.id, cells: examples[template.id] });
           for (const [cx, cy] of examples[template.id]) covered[cy][cx] = 1;
           break;
         }
       }
     }
   }
-  return { counts, examples };
+  return { counts, examples, matches };
+}
+
+export function removeAgedAutomata(grid, probability, random = Math.random) {
+  if (probability === 0) return grid;
+  const { matches } = findAutomata(grid);
+  const survivors = grid.map(row => row.slice());
+  for (const match of matches) {
+    if (random() < probability) {
+      for (const [x, y] of match.cells) survivors[y][x] = 0;
+    }
+  }
+  return survivors;
 }
 
 export const findPatterns = grid => findAutomata(grid).counts;

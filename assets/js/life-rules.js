@@ -2,6 +2,10 @@ export function oscillationFlipChance(level) {
   return level / 300;
 }
 
+export function agingDeathProbability(level) {
+  return level / 10000;
+}
+
 export function formatOscillationChance(chance) {
   const rounded = Number(chance.toFixed(4));
   return `${rounded === chance ? '' : '≈'}${rounded}%`;
