@@ -87,7 +87,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-palette ul { list-style: none; margin: 0; padding: 0 .4rem .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .1rem; }
 .fe-part {
   width: 100%; display: flex; flex-direction: column; align-items: center; gap: .15rem;
-  padding: .45rem .25rem .35rem; border: 0; border-radius: 2px;
+  padding: .45rem .25rem .35rem; border: 0; border-radius: 0;
   background: none; color: var(--role-muted); font-family: var(--bs-font-monospace); font-size: .6rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere;
   transition: background-color .12s ease, color .12s ease;
 }
