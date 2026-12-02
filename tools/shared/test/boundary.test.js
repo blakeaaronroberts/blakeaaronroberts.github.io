@@ -52,7 +52,7 @@ async function importsOf(file) {
 const rel = (u) => decodeURIComponent(u.pathname ?? u).replace(/^.*\/tools\//, "tools/");
 
 Deno.test("the module folders are the ones this test knows", async () => {
-  assertEquals(await modules(), ["figure-editor", "logic/analyze", "logic/kmap", "logic/number-systems", "logic/solver", "logic/truth-table", "schematic-editor", "slides", "timing"]);
+  assertEquals(await modules(), ["figure-editor", "logic/analyze", "logic/kmap", "logic/number-systems", "logic/solver", "logic/truth-table", "schematic-editor", "simulator", "slides", "timing"]);
 });
 
 Deno.test("no module imports another module's internals: only its own folder, tools/shared/, or another module's src/index.js", async () => {

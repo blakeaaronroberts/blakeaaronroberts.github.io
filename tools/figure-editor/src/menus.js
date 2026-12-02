@@ -15,6 +15,7 @@ const fn = (name, id) => [name, { click: `[data-export-function="${id}"]` }];
 export const SECTION_ITEMS = {
   figure: PICTURES,
   timing: PICTURES,
+  sim: [["Copy log", { click: ".sim [data-sim=\"copy-log\"]" }], ["Save log", { click: ".sim [data-sim=\"save-log\"]" }], ["Copy report", { click: ".sim [data-sim=\"copy-report\"]" }], ["Save scenario", { click: ".sim [data-sim=\"save-scenario\"]" }]],
   function: [fn("Markdown table", "table-markdown"), fn("LaTeX table", "table-latex"), fn("LaTeX equations", "forms-latex"),
     fn("CSV table", "table-csv"), fn("Verilog assign", "forms-verilog"), fn("Function file", "function-files")],
   sv: [["SystemVerilog", { picture: "sv" }], ["Testbench", { picture: "tb" }]],
@@ -31,7 +32,7 @@ export function sectionMenus(element, tool) {
     open = null;
   };
   async function run(section, item) {
-    if (item.click) { element.querySelector(item.click)?.click(); return; }
+    if (item.click) { if (section === "sim") await tool.command("viewsim"); element.querySelector(item.click)?.click(); return; }
     // A picture is of the section in view, so that section comes first.
     const bar = stack.querySelector(`[data-sec-bar="${section}"]`);
     if (item.picture !== "sv" && item.picture !== "tb") await tool.command(`view${section}`);
