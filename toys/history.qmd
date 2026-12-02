@@ -239,7 +239,6 @@ toc: false
 <div class="simulation-history">
   <header class="history-header">
     <h1>Simulation History</h1>
-    <a class="history-link-back" href="../toys.html">Toys</a>
   </header>
 
   <div class="history-error" id="historyError" role="status" hidden></div>

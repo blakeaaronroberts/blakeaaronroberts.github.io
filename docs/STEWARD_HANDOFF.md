@@ -97,7 +97,10 @@ Two-way channel between the Steward and this repository's builder, so Blake does
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| TOYS | Blake's side project: improvements to the Toys page (`toys.qmd`) and new toys, as Blake directs them in the builder session. Limits: Toys files and their nav entry only, no changes to the other tools or `themes/`; theme roles only; new pages `noindex`; no authored prose; work on a branch with a review stop before merge unless Blake tells the builder to deploy | Done | 2026-12-01 |
+| TOYS | Blake's side project: improvements to the Toys pages and new toys, as Blake directs them in the builder session. Limits: Toys files and their nav entry only, no changes to the other tools or `themes/`; theme roles only; new pages `noindex`; no authored prose; work on a branch with a review stop before merge unless Blake tells the builder to deploy | Done | 2026-12-01 |
+| E1 | Element menu (Elements pane of the Schematic and Figure Editors): drop the small square image tiles; show the elements themselves, drawn at pane size from the symbol pack, in a sleek, calm list or grid. Top priority (Blake, 2026-12-02). Builder prompt: Sonnet, medium effort. Absorbs the pane part of F21 | Open | 2026-12-02 |
+| E2 | One design language across all tools and toys: shared panels, controls, spacing, type and icons in `tools/shared/` and `themes/`; Toys and every tool use it. Queued after E1 (Blake, 2026-12-02) | Open | 2026-12-02 |
+| E3 | Timing Diagram: hard to work with. Redesign as a WYSIWYG diagram maker (edit directly on the drawn diagram: drag edges, click to set levels, type names in place) instead of form-driven editing. Needs a short design plan and Blake's approval before building. Queued (Blake, 2026-12-02) | Open | 2026-12-02 |
 | S4 | Make sure this repo's commits use Blake's GitHub noreply address, not a university or work email | Done | 2026-11-12 |
 | F2 | Figure editor v1 core: place, move, rotate and mirror elements on the grid; wires that stay anchored to pins; save, load and SVG export | Done | 2026-11-12 |
 | F3 | Figure editor v1 finish: labels in STIX Two, wire level colours, PNG copy, private theme, shortcuts, draft toggle | Done | 2026-11-12 |
