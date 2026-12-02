@@ -42,10 +42,16 @@ export async function loadPack(read) {
     const stem = e.json.replace(/\.json$/, "");   // pack 0.3: a file per variant (and_gate, and_gate--n3, ...); the default has the type's own name
     defs.set(stem, JSON.parse(json));
     svgText.set(stem, svg);
-    svgs.set(stem, parseXml(svg));
+    svgs.set(stem, e.type === "register" ? stripGlyphs(parseXml(svg)) : parseXml(svg));
     if (MIRROR_WITH_TEXT.has(e.type)) svgs.set(stem + MIRRORED, unmirrorText(svgs.get(stem)));
   }));
   return makePack({ index, theme, defs, svgs, svgText, baseTheme: theme, remap: new Map() });
+}
+
+/** E4 (Blake, 2026-12-02): the register is a plain rectangle (and clock wedge): drop the pack's outlined D, Q and title text. Pins and geometry are untouched. */
+function stripGlyphs(node) {
+  const kids = (node.children ?? []).filter((c) => !(c.tag === "g" && (c.children ?? []).some((k) => k.tag === "use")));
+  return { ...node, children: kids.map(stripGlyphs) };
 }
 
 const isDefault = (e) => !e.variant || Object.keys(e.variant).length === 0;
