@@ -6,6 +6,7 @@ toc: false
 ---
 
 ```{=html}
+<link rel="stylesheet" href="../assets/css/loom-info.css">
 <style>
   body:has(.orbit-loom) {
     --loom-background: var(--fig-dark-background);
@@ -442,6 +443,7 @@ toc: false
       </section>
 
       <section class="loom-controls" id="loomControls" aria-labelledby="loom-controls-title">
+        <div class="loom-toolbar">
         <button
           class="loom-controls-toggle"
           id="loomToggleControls"
@@ -451,6 +453,8 @@ toc: false
           aria-label="Minimize controls"
           title="Minimize controls"
         >−</button>
+        <button class="loom-info-button" id="loomInfoButton" type="button" aria-haspopup="dialog" aria-controls="loomInfo">Info</button>
+        </div>
         <div class="loom-controls-content" id="loomControlsContent">
           <header class="loom-header">
             <div>
@@ -547,6 +551,56 @@ toc: false
     </div>
     <div class="loom-readout" id="loomReadout">144 points / multiplier 2.40</div>
   </div>
+  <dialog class="loom-info" id="loomInfo" aria-labelledby="loomInfoTitle">
+    <header class="loom-info-heading">
+      <h2 id="loomInfoTitle" tabindex="-1" autofocus>About Orbit Loom</h2>
+      <button class="loom-info-close" id="loomInfoClose" type="button">Close</button>
+    </header>
+```
+
+**The drawing.** Choose $N$ equally spaced starting points on a circle. For each integer $i=0,\ldots,N-1$, the loom draws a straight chord from point $i$ to the angular position
+
+$$
+j_i = (i m) \bmod N.
+$$
+
+Here $m$ is the multiplier, and the remainder is wrapped into $[0,N)$, even if the drifting multiplier becomes negative. The destination is **not rounded**: when $j_i$ is fractional it lies between the marked points.
+
+With center $(c_x,c_y)$, radius $R$, and rotation $\rho$ in radians, define the angular position and its coordinates by
+
+$$
+\alpha(s)=2\pi s/N+\rho-\pi/2,
+$$
+
+$$
+x(s)=c_x+R\cos\alpha(s),
+$$
+
+$$
+y(s)=c_y+R\sin\alpha(s).
+$$
+
+The chord runs from $P_i$ to $Q_i$:
+
+$$
+P_i=(x(i),y(i)),\quad Q_i=(x(j_i),y(j_i)).
+$$
+
+The visible curves are envelopes formed by overlapping straight chords, not additional curves. For integer $m$, every destination is a marked point. If $\gcd(m,N)=1$, those destinations visit every marked point exactly once; otherwise multiple starting points can share a destination.
+
+**Motion.** With slow drift enabled, the displayed multiplier varies as $m(t)=m_0+A\sin(2\pi f t)$, where $m_0$ is the multiplier slider, $A$ is the drift range, $f$ is the drift speed in cycles per second, and $t$ is elapsed seconds since drift started. The readout shows the instantaneous value; the slider shows $m_0$.
+
+**Controls.**
+
+- **Points** changes $N$, the number of marked starting points and chords.
+- **Multiplier** changes $m_0$, the base mapping; **Rotation** turns both endpoints together without changing their relative positions.
+- **Line weight** and **Ink density** change stroke width and opacity, not the mapping.
+- **Palette** assigns colors by starting-point order, by the destination's wrapped distance from point zero, or as a single ink. These colors do not encode chord length.
+- **Enable slow drift**, **Drift range**, and **Drift speed** control the sinusoidal variation above. Turning drift off returns to the base multiplier.
+- **Randomize** changes multiplier, rotation, and palette. **Reset** restores all defaults.
+
+```{=html}
+  </dialog>
 </section>
 
 <script>
@@ -578,6 +632,7 @@ toc: false
     const readout = document.getElementById("loomReadout");
     const controls = document.getElementById("loomControls");
     const toggleControls = document.getElementById("loomToggleControls");
+    const info = document.getElementById("loomInfo");
     let paths = [];
     let points = [];
     let frame = null;
@@ -729,6 +784,8 @@ toc: false
       toggleControls.title = label;
       toggleControls.textContent = nextExpanded ? "−" : "+";
     });
+    document.getElementById("loomInfoButton").addEventListener("click", () => info.showModal());
+    document.getElementById("loomInfoClose").addEventListener("click", () => info.close());
     document.getElementById("loomReset").addEventListener("click", reset);
     document.getElementById("loomRandomize").addEventListener("click", () => {
       inputs.multiplier.value = (0.25 + Math.random() * 11.75).toFixed(2);
