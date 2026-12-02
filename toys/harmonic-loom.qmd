@@ -1,11 +1,12 @@
 ---
-title: "Harmonic Loom"
+title: "Resonance Studio"
 title-block-style: none
 page-layout: full
 toc: false
 ---
 
 ```{=html}
+<script src="../assets/js/toy-embed.js"></script>
 <link rel="stylesheet" href="../assets/css/loom-info.css">
 <link rel="stylesheet" href="../assets/css/harmonic-loom.css">
 
@@ -13,7 +14,7 @@ toc: false
   <div class="studio-layout">
     <div class="studio-sidebar" role="complementary" aria-label="Instrument controls">
       <header class="studio-header">
-        <div><span class="studio-kicker">Audio instrument / 03</span><h1 id="studioTitle">Harmonic Loom</h1></div>
+        <div><span class="studio-kicker">Audio instrument / 03</span><h1 id="studioTitle">Resonance Studio</h1></div>
         <div class="studio-header-actions">
           <button class="loom-info-button" id="studioStopAll" type="button">Stop all</button>
           <button class="loom-info-button" id="studioInfoButton" type="button" aria-haspopup="dialog" aria-controls="studioInfo">Info</button>
@@ -29,10 +30,14 @@ toc: false
       </div>
       <div class="studio-panes">
         <section class="studio-pane" id="panelSurface" role="tabpanel" aria-labelledby="tabSurface">
-          <h2>Harmonic surface</h2>
+          <h2>Audio visualization</h2>
           <p>These controls change the display, not the sound.</p>
+          <label class="studio-display">Display
+            <select id="visualMode"><option value="speaker">Speaker surface</option><option value="loom">Harmonic loom</option></select>
+          </label>
+          <button type="button" id="lifeMusic" aria-pressed="false" hidden>Enable Life music</button>
           <div class="studio-grid">
-            <label>Frequency rings <output for="surfaceRings" id="surfaceRingsValue">36</output><input id="surfaceRings" type="range" min="12" max="64" step="4" value="36"></label>
+            <label id="surfaceRingsControl">Frequency rings <output for="surfaceRings" id="surfaceRingsValue">36</output><input id="surfaceRings" type="range" min="12" max="64" step="4" value="36"></label>
             <label>Peak height <output for="surfaceGain" id="surfaceGainValue">20%</output><input id="surfaceGain" type="range" min="0" max="40" step="1" value="20"></label>
             <label>Line weight <output for="surfaceWidth" id="surfaceWidthValue">1.8</output><input id="surfaceWidth" type="range" min="0.5" max="4" step="0.1" value="1.8"></label>
             <label>Rotation speed <output for="surfaceSpeed" id="surfaceSpeedValue">0.08 rad/s</output><input id="surfaceSpeed" type="range" min="-0.5" max="0.5" step="0.01" value="0.08"></label>
@@ -125,13 +130,14 @@ toc: false
 
     <section class="studio-visual" aria-label="Fourier visualization">
       <canvas id="surfaceCanvas" role="img" aria-label="Speaker-like audio spectrum surface: frequency increases from center to edge; brightness and height show magnitude"></canvas>
-      <div class="studio-visual-label">FFT · LOG FREQUENCY: <span class="frequency-low">LOW</span> / <span class="frequency-mid">MID</span> / <span class="frequency-high">HIGH</span> · MAGNITUDE → BRIGHTNESS + HEIGHT</div>
+      <div class="studio-visual-label">FFT · LOG FREQUENCY: <span class="frequency-low">LOW</span> / <span class="frequency-mid">MID</span> / <span class="frequency-high">HIGH</span> · <span id="visualLegend">MAGNITUDE → BRIGHTNESS + HEIGHT</span></div>
     </section>
   </div>
   <dialog class="loom-info" id="studioInfo" aria-labelledby="studioInfoTitle">
-    <header class="loom-info-heading"><h2 id="studioInfoTitle" tabindex="-1" autofocus>About Harmonic Loom</h2><button class="loom-info-close" id="studioInfoClose" type="button">Close</button></header>
+    <header class="loom-info-heading"><h2 id="studioInfoTitle" tabindex="-1" autofocus>About Resonance Studio</h2><button class="loom-info-close" id="studioInfoClose" type="button">Close</button></header>
     <p>The surface shows the spectrum of the combined output from all active sources. Frequency increases logarithmically from 32 Hz at the center to 12 kHz at the edge (or Nyquist, if lower); color marks low, middle, and high frequency ranges. A 4096-sample FFT supplies smoothed decibel values: stronger bands are brighter and rise higher. The audio waveform adds motion. This is a stylized visualization, not a physical speaker simulation; surface controls affect only the display.</p>
     <p><strong>Synth and sequencer:</strong> The sequencer triggers the synth voice. Select each step's note and enable it with its button; length, tempo, swing, gate, and transpose shape playback. Attack, decay, sustain, and release shape each note; the filter plot shows the synth filter's gain response.</p>
+    <p><strong>Life music:</strong> In Playbench, enable Life music to play notes through the synth, up to 12 per second. The most populated of eight left-to-right bands selects a note in a C major scale; an empty world is silent. Ties use the leftmost band.</p>
     <p><strong>Noise and pad:</strong> Start each layer independently. Noise can be white or approximately pink or brown, with its own filter and level. The pad sustains a three-note chord until stopped.</p>
     <p><strong>Sampler:</strong> The 16 pads play generated factory sounds or locally loaded audio files. Use the displayed keys, or click a pad. Keyboard shortcuts do not fire while typing in a control. Loaded audio remains in this browser tab and is not uploaded.</p>
     <p>All levels feed a shared output, so begin quietly when layering sounds. <strong>Stop all</strong> stops the sequencer, layers, and playing samples. The display is not a calibrated sound-level meter.</p>

@@ -66,8 +66,10 @@ website:
             href: toys/conway.qmd
           - text: Orbit Loom
             href: toys/orbit-loom.qmd
-          - text: Harmonic Loom
+          - text: Resonance Studio
             href: toys/harmonic-loom.qmd
+          - text: Playbench
+            href: toys/playbench.qmd
     right:
       - icon: github
         href: https://github.com/blakeaaronroberts

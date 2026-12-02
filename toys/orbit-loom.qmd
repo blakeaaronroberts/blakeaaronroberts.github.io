@@ -6,6 +6,7 @@ toc: false
 ---
 
 ```{=html}
+<script src="../assets/js/toy-embed.js"></script>
 <link rel="stylesheet" href="../assets/css/loom-info.css">
 <style>
   body:has(.orbit-loom) {
@@ -757,6 +758,17 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       input.addEventListener("input", update);
       input.addEventListener("change", update);
     });
+    if (document.documentElement.classList.contains("toy-embedded")) {
+      window.addEventListener("message", event => {
+        const data = event.data;
+        if (event.origin !== location.origin || event.source !== window.parent ||
+            data?.protocol !== "toybench-v1" || data.type !== "life:generation" ||
+            !Number.isSafeInteger(data.population) || !Number.isSafeInteger(data.capacity) ||
+            data.capacity < 1 || data.population < 0 || data.population > data.capacity) return;
+        inputs.multiplier.value = (0.25 + 31.75 * data.population / data.capacity).toFixed(2);
+        update();
+      });
+    }
     toggleControls.addEventListener("click", () => {
       const expanded = toggleControls.getAttribute("aria-expanded") === "true";
       const nextExpanded = !expanded;

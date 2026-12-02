@@ -36,7 +36,12 @@ body:has(.harmonic-loom) :is(#title-block-header, .quarto-title-block, #quarto-m
 .studio-pane h3 { font-size: .85rem; margin: 1rem 0 .5rem; }
 .studio-pane p { color: var(--role-muted); font-size: .8rem; line-height: 1.45; margin: .5rem 0 .75rem; }
 .studio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.studio-display { display: flex; align-items: center; gap: .5rem; margin-bottom: .6rem; font-size: .73rem; }
+.studio-display select { background: var(--role-background); color: var(--role-ink); border: 1px solid var(--role-rule); padding: .3rem; }
+#lifeMusic { margin-bottom: .6rem; }
+#lifeMusic[hidden] { display: none; }
 .studio-grid label, .studio-file { display: block; min-width: 0; font-size: .73rem; font-weight: 500; }
+.studio-grid label[hidden] { display: none; }
 .studio-grid output { color: var(--role-muted); float: right; font-weight: 400; }
 .studio-grid :is(input[type="range"], select) { display: block; width: 100%; margin-top: .25rem; }
 .studio-grid input[type="range"] { height: 30px; accent-color: var(--role-accent); touch-action: pan-y; }

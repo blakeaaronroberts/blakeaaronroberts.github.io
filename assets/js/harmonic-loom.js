@@ -1,5 +1,6 @@
 import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "./harmonic-engine.js";
 import { spectrumBands, surfaceDisplacement } from "./harmonic-surface.js";
+import { TOY_PROTOCOL, lifeNote } from "./toy-protocol.js";
 
 const $ = id => document.getElementById(id);
 const status = $("studioStatus");
@@ -41,6 +42,8 @@ let nextStepTime = 0;
 let sequencePlaying = false;
 let sequenceRequest = 0;
 let audioEpoch = 0;
+let lifeMusicEnabled = false;
+let lastLifeNote = -Infinity;
 
 const value = id => Number($(id).value);
 const noteName = note => `${noteNames[note % 12]}${Math.floor(note / 12) - 1}`;
@@ -124,6 +127,10 @@ function drawFilter() {
 }
 
 function drawSurface(time = 0) {
+  if ($("visualMode").value === "loom") {
+    drawLoom(time);
+    return;
+  }
   const size = sizeCanvas(surface, surfaceContext);
   if (!size) return;
   const { width, height } = size;
@@ -178,6 +185,46 @@ function drawSurface(time = 0) {
     surfaceContext.stroke();
   }
   surfaceContext.globalAlpha = 1;
+}
+
+function drawLoom(time = 0) {
+  const size = sizeCanvas(surface, surfaceContext);
+  if (!size) return;
+  const { width, height } = size;
+  const colors = colorRoles();
+  const cx = width / 2, cy = height / 2;
+  const radius = Math.max(1, Math.min(width, height) * 0.4);
+  const sampleRate = context?.sampleRate || 48000;
+  const binWidth = sampleRate / (analyser?.fftSize || 4096);
+  const maxFrequency = Math.min(12000, sampleRate / 2);
+  const phase = $("surfaceMotion").checked ? time / 1000 * value("surfaceSpeed") : 0;
+  surfaceContext.clearRect(0, 0, width, height);
+  surfaceContext.strokeStyle = colors.grid;
+  surfaceContext.lineWidth = 1;
+  for (let ring = 1; ring <= 4; ring++) {
+    surfaceContext.beginPath();
+    surfaceContext.arc(cx, cy, radius * ring / 4, 0, 2 * Math.PI);
+    surfaceContext.stroke();
+  }
+  const gradient = surfaceContext.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+  gradient.addColorStop(0, colors.accent);
+  gradient.addColorStop(0.52, colors.high);
+  gradient.addColorStop(1, colors.highlight);
+  surfaceContext.beginPath();
+  for (let index = 0; index < 900; index++) {
+    const position = index / 899;
+    const bin = Math.min(frequencyData ? frequencyData.length - 1 : 0, Math.round(32 * (maxFrequency / 32) ** position / binWidth));
+    const db = frequencyData ? frequencyData[bin] : -Infinity;
+    const amplitude = Math.max(0, Math.min(1, (db + 96) / 78));
+    const wave = timeData ? timeData[Math.floor(position * (timeData.length - 1))] : 0;
+    const r = radius * (0.08 + position * 0.64 + amplitude * value("surfaceGain") / 100 + wave * value("surfaceWave") / 100);
+    const angle = position * 5 * Math.PI * 2 + phase - Math.PI / 2;
+    const x = cx + Math.cos(angle) * r, y = cy + Math.sin(angle) * r;
+    if (index === 0) surfaceContext.moveTo(x, y); else surfaceContext.lineTo(x, y);
+  }
+  surfaceContext.strokeStyle = gradient;
+  surfaceContext.lineWidth = value("surfaceWidth");
+  surfaceContext.stroke();
 }
 
 function animate(time) {
@@ -452,6 +499,9 @@ function stopPad() {
 
 function stopAll() {
   audioEpoch++;
+  lifeMusicEnabled = false;
+  $("lifeMusic").textContent = "Enable Life music";
+  $("lifeMusic").setAttribute("aria-pressed", "false");
   stopSequence();
   $("seqTransport").disabled = false;
   stopNoise();
@@ -556,6 +606,41 @@ document.querySelectorAll(".studio-pane input, .studio-pane select").forEach(con
 $("studioInfoButton").addEventListener("click", () => $("studioInfo").showModal());
 $("studioInfoClose").addEventListener("click", () => $("studioInfo").close());
 $("studioStopAll").addEventListener("click", stopAll);
+$("visualMode").addEventListener("change", () => {
+  const loom = $("visualMode").value === "loom";
+  surface.setAttribute("aria-label", loom ? "Audio spectrum harmonic loom" : "Speaker-like audio spectrum surface");
+  $("surfaceRingsControl").hidden = loom;
+  $("visualLegend").textContent = loom ? "MAGNITUDE → RADIUS" : "MAGNITUDE → BRIGHTNESS + HEIGHT";
+  if (animationFrame === null) drawSurface();
+});
+if (document.documentElement.classList.contains("toy-embedded")) {
+  $("lifeMusic").hidden = false;
+  $("lifeMusic").addEventListener("click", async () => {
+    if (lifeMusicEnabled) {
+      lifeMusicEnabled = false;
+      $("lifeMusic").textContent = "Enable Life music";
+      $("lifeMusic").setAttribute("aria-pressed", "false");
+      setStatus("Life music stopped.");
+      return;
+    }
+    await withAudio(() => {
+      lifeMusicEnabled = true;
+      $("lifeMusic").textContent = "Disable Life music";
+      $("lifeMusic").setAttribute("aria-pressed", "true");
+      setStatus("Life music enabled; waiting for a generation.");
+    });
+  });
+  window.addEventListener("message", event => {
+    if (event.origin !== location.origin || event.source !== window.parent ||
+        event.data?.protocol !== TOY_PROTOCOL || event.data.type !== "life:generation" ||
+        !lifeMusicEnabled || !context || context.state !== "running") return;
+    const note = lifeNote(event.data.bands);
+    if (note === null || context.currentTime - lastLifeNote < 1 / 12) return;
+    lastLifeNote = context.currentTime;
+    playNote(note, context.currentTime, 0.1);
+    setStatus(`Life generation ${event.data.generation}: ${noteName(note)}.`);
+  });
+}
 $("surfaceReset").addEventListener("click", () => {
   for (const [id, initial] of Object.entries({ surfaceRings: 36, surfaceGain: 20, surfaceWidth: 1.8, surfaceSpeed: 0.08, surfaceSmoothing: 0.72, surfaceWave: 1.2 })) $(id).value = initial;
   $("surfaceMotion").checked = true;

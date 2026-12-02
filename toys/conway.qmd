@@ -5,6 +5,7 @@ toc: false
 ---
 
 ```{=html}
+<script src="../assets/js/toy-embed.js"></script>
 <style>
   html:has(.gol), body:has(.gol) { overflow: hidden; }
   body:has(.gol) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
@@ -375,36 +376,42 @@ toc: false
 
   .pattern-list {
     display: grid;
-    gap: 0.4rem;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .pattern-list h3 {
+    grid-column: 1 / -1;
   }
 
   .gol .pattern-list button {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
+    display: grid;
+    gap: 0.4rem;
     width: 100%;
     text-align: left;
+    align-content: start;
   }
 
   .pattern-count {
     color: var(--gol-muted);
-    text-align: right;
+    font-size: 0.7rem;
   }
 
   .pattern-entry {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
+    display: grid;
+    gap: 0.4rem;
   }
 
   .pattern-entry canvas {
-    width: 48px;
-    height: 36px;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
     border: 1px solid var(--gol-grid);
   }
 
-  .pattern-entry canvas[hidden] {
-    display: none;
+  .pattern-star {
+    color: var(--gol-accent);
+    font-size: 1rem;
   }
 
   .pattern-detail[hidden],
@@ -786,7 +793,7 @@ toc: false
       <div class="pattern-list-view" id="patternListView">
         <p id="patternStatus"></p>
         <p>Matches are isolated shapes, not tracked individuals or proof of future behavior. Nearby cells, emissions and edges can hide a match or change its evolution. Methuselahs are recognized only in their starting form; guns are matched during their first emission cycle.</p>
-        <p>Sightings add the number of matches observed in each generation of this run. An automaton that persists is counted again; sightings are not counts of distinct individuals. Thumbnails show the most recent matched cells.</p>
+        <p>A star marks a type observed in this run. Sightings count matches in each generation, not distinct individuals. Thumbnails show the latest match, or the reference shape if not yet observed.</p>
         <p>The 19 named examples follow the <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life#Pattern_taxonomy">Game of Life reference</a>.</p>
         <div class="pattern-list" id="patternList"></div>
       </div>
@@ -844,6 +851,7 @@ toc: false
 import { findAutomata, nextPhase, patterns, removeAgedAutomata } from '../assets/js/life-patterns.js';
 import { agingDeathProbability, formatOscillationChance, nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
 import { automataTimeline, populationHistogram, recordSighting } from '../assets/js/life-observer.js';
+import { TOY_PROTOCOL, lifeBands } from '../assets/js/toy-protocol.js';
 
 class GameOfLife {
   constructor(canvas, gridSize, agingFactor, neighborhood, oscillationFactor) {
@@ -1126,6 +1134,7 @@ const patternKind = document.getElementById('patternKind');
 const patternDescription = document.getElementById('patternDescription');
 const patternCounts = new Map();
 const patternThumbnails = new Map();
+const patternStars = new Map();
 const guideTab = document.getElementById('guideTab');
 const worldTab = document.getElementById('worldTab');
 const guidePanel = document.getElementById('guidePanel');
@@ -1234,19 +1243,22 @@ for (const kind of ['Still life', 'Oscillator', 'Spaceship', 'Methuselah', 'Gun'
     const count = document.createElement('span');
     const entry = document.createElement('span');
     const thumbnail = document.createElement('canvas');
+    const star = document.createElement('span');
     button.type = 'button';
     entry.className = 'pattern-entry';
     thumbnail.width = 64;
     thumbnail.height = 48;
-    thumbnail.hidden = true;
     thumbnail.setAttribute('aria-hidden', 'true');
+    star.className = 'pattern-star';
+    star.setAttribute('aria-hidden', 'true');
     name.textContent = item.name;
     count.className = 'pattern-count';
     entry.append(thumbnail, name);
-    button.append(entry, count);
+    button.append(entry, star, count);
     button.addEventListener('click', () => showAutomaton(item, button));
     patternCounts.set(item.id, count);
     patternThumbnails.set(item.id, thumbnail);
+    patternStars.set(item.id, star);
     patternList.append(button);
   }
 }
@@ -1268,10 +1280,11 @@ function refreshPatterns() {
   for (const item of patterns) {
     const seen = currentRun?.automataSeen?.[item.id];
     const current = counts ? `${counts[item.id]} now` : 'Unavailable now';
-    patternCounts.get(item.id).textContent = `${current} · ${seen?.sightings ?? 0} sightings`;
+    patternCounts.get(item.id).textContent = `${seen ? 'Observed' : 'Not observed'} · ${current} · ${seen?.sightings ?? 0} sightings`;
+    patternStars.get(item.id).textContent = seen ? '★' : '☆';
+    patternCounts.get(item.id).setAttribute('aria-label', `${seen ? 'Observed' : 'Not observed'}; ${current}; ${seen?.sightings ?? 0} sightings`);
     const thumbnail = patternThumbnails.get(item.id);
-    thumbnail.hidden = !seen;
-    if (seen) drawCells(thumbnail, seen.cells);
+    drawCells(thumbnail, seen?.cells || item.cells);
   }
   saveHistory();
   game.patternDirty = false;
@@ -1805,6 +1818,13 @@ function animate(currentTime) {
 
       if (currentTime - game.lastFrameTime >= speedMs) {
         const liveCount = game.step();
+        if (document.documentElement.classList.contains('toy-embedded')) {
+          window.parent.postMessage({
+            protocol: TOY_PROTOCOL, type: 'life:generation',
+            generation: game.generation, population: liveCount, capacity: game.gridRows * game.gridCols,
+            bands: lifeBands(game.grid, game.gridCols),
+          }, location.origin);
+        }
         generationDisplay.textContent = game.generation;
         cellCountDisplay.textContent = liveCount;
 

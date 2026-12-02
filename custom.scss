@@ -82,6 +82,14 @@ a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 2px solid $primary; outline-offset: 2px; }
 
+// Keep scrolling available while hiding the browser's scrollbar chrome.
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+html.toy-embedded #quarto-header,
+html.toy-embedded footer.footer { display: none; }
+html.toy-embedded :is(.gol, .orbit-loom, .harmonic-loom) { top: 0; }
+
 code:not(pre code) { padding: .1em .3em; font-size: .9em; }
 pre { border: 1px solid $border-color; }
 
