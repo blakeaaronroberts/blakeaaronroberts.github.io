@@ -1,0 +1,23 @@
+---
+title: "Weekly routine"
+doc-type: reference
+updated: 2026-12-02
+---
+
+# Weekly routine
+
+Things done every time that are cheaper once a week. Blake starts it by typing
+`weekly`; the Steward runs it, the local runner does the commands. Results go
+in Messages in five lines.
+
+| Check | Why weekly, not per batch | Who |
+|---|---|---|
+| Full comparison: light and dark, maths and equation numbering, references, 1280 and 375 px, every tool and toy page | Per-batch screenshots cover only changed pages (CLAUDE.md cadence) | local runner |
+| Branch and worktree sweep: delete branches merged into `main`, list unmerged ones with last commit date | Stale branches grew to 120 | Steward |
+| Archive: move finished rows and Messages older than two weeks to `docs/handoff-archive.md`; keep the handoff under 50 KB | Every builder reads it | Steward |
+| Reconcile batch row statuses against `main` | Rows went stale | Steward |
+| Dependabot pull requests and pinned copies (`symbols`, `model`, marp) against their tags | Drift | Steward |
+| Reviewer run before a milestone (not weekly): security, engineer, code review, aesthetic, IP | Blake's call | Blake |
+
+Still per batch, never skipped: tests, the privacy scan before any push, one
+screenshot of each changed page.

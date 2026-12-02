@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3.2cm" height="3.536cm" viewBox="-3.2 -3.37199 6.4 7.07199" version="1.1">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3.2cm" height="3.20007cm" viewBox="-3.2 -2.70013 6.4 6.40013" version="1.1">
   <defs>
     <g>
       <g id="counter--bits32--load-on--reset-async-low-glyph-0-0">
@@ -44,82 +44,52 @@
       <g id="counter--bits32--load-on--reset-async-low-glyph-1-3">
         <path d="M 1.46875 0.0625 C 2.40625 0.0625 2.796875 -0.875 2.796875 -1.890625 C 2.796875 -3.125 2.25 -3.828125 1.484375 -3.828125 C 0.625 -3.828125 0.15625 -3.046875 0.15625 -1.90625 C 0.15625 -0.859375 0.515625 0.0625 1.46875 0.0625 Z M 1.46875 -0.15625 C 1 -0.15625 0.734375 -0.71875 0.734375 -1.875 C 0.734375 -3.0625 1 -3.625 1.46875 -3.625 C 1.953125 -3.625 2.21875 -3.0625 2.21875 -1.859375 C 2.21875 -0.703125 1.953125 -0.15625 1.46875 -0.15625 Z M 1.46875 -0.15625 " />
       </g>
-      <g id="counter--bits32--load-on--reset-async-low-glyph-2-0">
-        <path d="M 3.03125 -0.546875 C 2.21875 -0.546875 1.625 -1.078125 1.625 -2.34375 C 1.625 -3.578125 2.21875 -4.1875 3.03125 -4.1875 C 3.453125 -4.1875 3.84375 -4.03125 4.25 -3.765625 L 4.609375 -4.265625 C 4.171875 -4.625 3.640625 -4.8125 3.03125 -4.8125 C 1.625 -4.8125 0.8125 -3.75 0.8125 -2.34375 C 0.8125 -0.859375 1.625 0.09375 3.03125 0.09375 C 3.578125 0.09375 4.21875 -0.109375 4.625 -0.46875 L 4.265625 -0.953125 C 3.90625 -0.71875 3.515625 -0.546875 3.03125 -0.546875 Z M 3.03125 -0.546875 " />
-      </g>
-      <g id="counter--bits32--load-on--reset-async-low-glyph-2-1">
-        <path d="M 2.6875 -4.8125 C 1.375 -4.8125 0.65625 -3.8125 0.65625 -2.359375 C 0.65625 -0.875 1.359375 0.09375 2.6875 0.09375 C 4 0.09375 4.71875 -0.90625 4.71875 -2.359375 C 4.71875 -3.84375 4.015625 -4.8125 2.6875 -4.8125 Z M 2.6875 -4.203125 C 3.5 -4.203125 3.90625 -3.609375 3.90625 -2.359375 C 3.90625 -1.09375 3.5 -0.515625 2.6875 -0.515625 C 1.875 -0.515625 1.46875 -1.09375 1.46875 -2.359375 C 1.46875 -3.609375 1.875 -4.203125 2.6875 -4.203125 Z M 2.6875 -4.203125 " />
-      </g>
-      <g id="counter--bits32--load-on--reset-async-low-glyph-2-2">
-        <path d="M 1.640625 -4.71875 L 0.890625 -4.71875 L 0.890625 -1.296875 C 0.890625 -0.40625 1.34375 0.09375 2.25 0.09375 C 2.8125 0.09375 3.390625 -0.15625 3.765625 -0.640625 L 3.828125 0 L 4.46875 0 L 4.46875 -4.71875 L 3.71875 -4.71875 L 3.71875 -1.25 C 3.46875 -0.84375 2.96875 -0.5 2.4375 -0.5 C 1.890625 -0.5 1.640625 -0.765625 1.640625 -1.375 Z M 1.640625 -4.71875 " />
-      </g>
-      <g id="counter--bits32--load-on--reset-async-low-glyph-2-3">
-        <path d="M 0.890625 0 L 1.640625 0 L 1.640625 -3.421875 C 1.890625 -3.8125 2.375 -4.21875 2.921875 -4.21875 C 3.640625 -4.21875 3.734375 -3.828125 3.734375 -2.859375 L 3.734375 0 L 4.484375 0 L 4.484375 -3.421875 C 4.484375 -4.296875 4.078125 -4.8125 3.15625 -4.8125 C 2.609375 -4.8125 1.984375 -4.546875 1.609375 -4.0625 L 1.546875 -4.71875 L 0.890625 -4.71875 Z M 0.890625 0 " />
-      </g>
-      <g id="counter--bits32--load-on--reset-async-low-glyph-2-4">
-        <path d="M 4.640625 -0.234375 L 4.34375 -0.75 C 4.09375 -0.625 3.796875 -0.53125 3.453125 -0.53125 C 2.796875 -0.53125 2.546875 -0.8125 2.546875 -1.328125 L 2.546875 -4.125 L 4.078125 -4.125 L 4.1875 -4.71875 L 2.546875 -4.71875 L 2.546875 -5.875 L 1.796875 -5.78125 L 1.796875 -4.71875 L 0.703125 -4.71875 L 0.703125 -4.125 L 1.796875 -4.125 L 1.796875 -1.3125 C 1.796875 -0.5 2.359375 0.09375 3.375 0.09375 C 3.828125 0.09375 4.3125 -0.03125 4.640625 -0.234375 Z M 4.640625 -0.234375 " />
-      </g>
-      <g id="counter--bits32--load-on--reset-async-low-glyph-2-5">
-        <path d="M 1.5 -2.09375 L 4.671875 -2.09375 C 4.671875 -2.1875 4.6875 -2.34375 4.6875 -2.5 C 4.6875 -3.9375 3.953125 -4.8125 2.75 -4.8125 C 1.5 -4.8125 0.703125 -3.78125 0.703125 -2.359375 C 0.703125 -0.890625 1.484375 0.09375 2.859375 0.09375 C 3.453125 0.09375 4.03125 -0.109375 4.46875 -0.453125 L 4.125 -0.953125 C 3.703125 -0.671875 3.34375 -0.53125 2.859375 -0.53125 C 2.140625 -0.53125 1.53125 -1 1.5 -2.09375 Z M 2.765625 -4.203125 C 3.484375 -4.203125 3.9375 -3.6875 3.953125 -2.671875 L 1.5 -2.671875 C 1.5625 -3.703125 2.0625 -4.203125 2.765625 -4.203125 Z M 2.765625 -4.203125 " />
-      </g>
-      <g id="counter--bits32--load-on--reset-async-low-glyph-2-6">
-        <path d="M 4.078125 -4.8125 C 3.234375 -4.8125 2.75 -4.375 2.390625 -3.59375 L 2.25 -4.71875 L 0.9375 -4.71875 L 0.9375 -4.140625 L 1.6875 -4.140625 L 1.6875 -0.578125 L 0.9375 -0.578125 L 0.9375 0 L 3.390625 0 L 3.390625 -0.578125 L 2.4375 -0.578125 L 2.4375 -2.5625 C 2.734375 -3.609375 3.265625 -4.125 3.984375 -4.125 L 4.03125 -4.125 L 4.03125 -3.109375 L 4.640625 -3.109375 L 4.75 -4.71875 C 4.546875 -4.765625 4.34375 -4.8125 4.078125 -4.8125 Z M 4.078125 -4.8125 " />
-      </g>
     </g>
   </defs>
   <g class="body">
-    <g transform="matrix(0.070722 0 0 0.070722 -3.09973755 -3.38707088)">
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.34592 -35.433452 L -28.34592 35.434708 L 28.344693 35.434708 L 28.344693 -35.433452 Z M -28.34592 -35.433452 " transform="matrix(0.997671,0,0,-0.997671,43.83069,47.895158)" />
+    <g transform="matrix(0.070722 0 0 0.070722 -3.09973755 -2.54363251)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.34592 -35.433792 L -28.34592 35.434368 L 28.344693 35.434368 L 28.344693 -35.433792 Z M -28.34592 -35.433792 " transform="matrix(0.997671,0,0,-0.997671,43.83069,35.969037)" />
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-0" x="18.084786" y="28.541334" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-0" x="18.084786" y="16.615213" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-0" x="24.615542" y="30.628462" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-1" x="27.567564" y="30.628462" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-2" x="30.519585" y="30.628462" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-3" x="31.980687" y="30.628462" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-0" x="24.615542" y="18.702341" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-1" x="27.567564" y="18.702341" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-2" x="30.519585" y="18.702341" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-3" x="31.980687" y="18.702341" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-1" x="18.084786" y="43.763801" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-1" x="18.084786" y="31.837681" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-2" x="23.237406" y="43.763801" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-2" x="23.237406" y="31.837681" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-3" x="29.472433" y="43.763801" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-0" x="35.895315" y="43.763801" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-3" x="29.472433" y="31.837681" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-0" x="35.895315" y="31.837681" />
       </g>
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.34592 -7.086188 C -28.34592 -5.520041 -29.614499 -4.251462 -31.180646 -4.251462 C -32.746794 -4.251462 -34.015373 -5.520041 -34.015373 -7.086188 C -34.015373 -8.652335 -32.746794 -9.920914 -31.180646 -9.920914 C -29.614499 -9.920914 -28.34592 -8.652335 -28.34592 -7.086188 Z M -28.34592 -7.086188 " transform="matrix(0.997671,0,0,-0.997671,43.83069,47.895158)" />
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.34592 -7.086528 C -28.34592 -5.520381 -29.614499 -4.251802 -31.180646 -4.251802 C -32.746794 -4.251802 -34.015373 -5.520381 -34.015373 -7.086528 C -34.015373 -8.652675 -32.746794 -9.921255 -31.180646 -9.921255 C -29.614499 -9.921255 -28.34592 -8.652675 -28.34592 -7.086528 Z M -28.34592 -7.086528 " transform="matrix(0.997671,0,0,-0.997671,43.83069,35.969037)" />
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-4" x="18.084786" y="57.890826" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-5" x="23.979884" y="57.890826" />
-      </g>
-      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-6" x="28.407916" y="57.890826" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-4" x="18.084786" y="45.964705" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-5" x="23.979884" y="45.964705" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-7" x="18.084786" y="72.007874" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-8" x="23.684682" y="72.007874" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-6" x="28.407916" y="45.964705" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-9" x="52.169226" y="28.595208" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-7" x="18.084786" y="60.081753" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-8" x="23.684682" y="60.081753" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-0" x="58.762836" y="30.682336" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-1" x="61.714857" y="30.682336" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-2" x="64.666878" y="30.682336" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-3" x="66.12798" y="30.682336" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-0-9" x="52.169226" y="16.669087" />
       </g>
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -5.668109 -35.433452 L 0.00134411 -29.763999 L 5.670797 -35.433452 " transform="matrix(0.997671,0,0,-0.997671,43.83069,47.895158)" />
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-2-0" x="25.045539" y="8.918138" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-2-1" x="30.41285" y="8.918138" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-2-2" x="35.780162" y="8.918138" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-2-3" x="41.147473" y="8.918138" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-2-4" x="46.514785" y="8.918138" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-2-5" x="51.882097" y="8.918138" />
-        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-2-6" x="57.249408" y="8.918138" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-0" x="58.762836" y="18.756215" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-1" x="61.714857" y="18.756215" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-2" x="64.666878" y="18.756215" />
+        <use xlink:href="#counter--bits32--load-on--reset-async-low-glyph-1-3" x="66.12798" y="18.756215" />
       </g>
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -5.668109 -35.433792 L 0.00134411 -29.764339 L 5.670797 -35.433792 " transform="matrix(0.997671,0,0,-0.997671,43.83069,35.969037)" />
     </g>
   </g>
   <g class="leads">

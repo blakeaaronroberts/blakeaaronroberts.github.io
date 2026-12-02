@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3.2cm" height="3.04986cm" viewBox="-3.2 -3.39953 6.4 6.09972" version="1.1">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3.2cm" height="2.70008cm" viewBox="-3.2 -2.70008 6.4 5.40016" version="1.1">
   <defs>
     <g>
       <g id="sram--bits16-glyph-0-0">
@@ -32,62 +32,44 @@
       <g id="sram--bits16-glyph-1-4">
         <path d="M 1.03125 0.078125 C 1.96875 0.078125 2.609375 -0.390625 2.609375 -1.296875 C 2.609375 -2.21875 1.890625 -2.5 0.921875 -2.5625 L 1.078125 -3.25 L 2.46875 -3.25 L 2.5625 -3.71875 L 0.9375 -3.71875 L 0.578125 -2.171875 L 0.640625 -2.09375 C 1.421875 -2.078125 2.1875 -1.9375 2.1875 -1.0625 C 2.1875 -0.4375 1.8125 -0.21875 1.390625 -0.21875 C 1.015625 -0.21875 0.828125 -0.515625 0.578125 -0.515625 C 0.4375 -0.515625 0.34375 -0.390625 0.34375 -0.25 C 0.34375 -0.03125 0.578125 0.078125 1.03125 0.078125 Z M 1.03125 0.078125 " />
       </g>
-      <g id="sram--bits16-glyph-2-0">
-        <path d="M 4.75 -1.6875 C 4.75 -2.859375 3.921875 -3.25 2.96875 -3.53125 C 1.8125 -3.859375 1.4375 -4.125 1.4375 -4.65625 C 1.4375 -5.265625 1.984375 -5.5625 2.65625 -5.5625 C 3.171875 -5.5625 3.6875 -5.390625 4.125 -5 L 4.578125 -5.5 C 4.0625 -5.9375 3.46875 -6.203125 2.625 -6.203125 C 1.46875 -6.203125 0.65625 -5.546875 0.65625 -4.625 C 0.65625 -3.65625 1.40625 -3.21875 2.625 -2.859375 C 3.671875 -2.5625 3.953125 -2.265625 3.953125 -1.671875 C 3.953125 -0.90625 3.28125 -0.546875 2.53125 -0.546875 C 1.796875 -0.546875 1.265625 -0.796875 0.84375 -1.203125 L 0.375 -0.671875 C 0.890625 -0.171875 1.625 0.09375 2.53125 0.09375 C 3.9375 0.09375 4.75 -0.640625 4.75 -1.6875 Z M 4.75 -1.6875 " />
-      </g>
-      <g id="sram--bits16-glyph-2-1">
-        <path d="M 4.75 -4.390625 C 4.75 -5.515625 3.96875 -6.109375 2.46875 -6.109375 L 0.90625 -6.109375 L 0.90625 0 L 1.671875 0 L 1.671875 -2.609375 L 2.484375 -2.609375 L 4.15625 0 L 5.078125 0 L 3.265625 -2.703125 C 4.109375 -2.921875 4.75 -3.46875 4.75 -4.390625 Z M 3.9375 -4.390625 C 3.9375 -3.546875 3.4375 -3.21875 2.5625 -3.21875 L 1.671875 -3.21875 L 1.671875 -5.484375 L 2.546875 -5.484375 C 3.484375 -5.484375 3.9375 -5.171875 3.9375 -4.390625 Z M 3.9375 -4.390625 " />
-      </g>
-      <g id="sram--bits16-glyph-2-2">
-        <path d="M 3.84375 -1.5625 L 4.328125 0 L 5.125 0 L 3.140625 -6.109375 L 2.171875 -6.109375 L 0.171875 0 L 0.9375 0 L 1.421875 -1.5625 Z M 1.625 -2.203125 L 2.640625 -5.453125 L 3.640625 -2.203125 Z M 1.625 -2.203125 " />
-      </g>
-      <g id="sram--bits16-glyph-2-3">
-        <path d="M 4.703125 -6.109375 L 3.625 -6.109375 L 2.671875 -1.921875 L 1.6875 -6.109375 L 0.609375 -6.109375 L 0.265625 0 L 1 0 L 1.15625 -3.1875 C 1.203125 -3.953125 1.1875 -5.0625 1.171875 -5.390625 L 2.265625 -1.09375 L 3.03125 -1.09375 L 4.0625 -5.390625 C 4.0625 -5.09375 4.0625 -4.03125 4.125 -3.1875 L 4.3125 0 L 5.046875 0 Z M 4.703125 -6.109375 " />
-      </g>
     </g>
   </defs>
   <g class="body">
-    <g transform="matrix(0.07143887 0 0 0.07143887 -2.69974932 -3.42332526)">
-      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.344591 -35.433747 L -28.344591 35.433864 L 28.347916 35.433864 L 28.347916 -35.433747 Z M -28.344591 -35.433747 " transform="matrix(0.987647,0,0,-0.987647,37.791327,47.921933)" />
+    <g transform="matrix(0.07143887 0 0 0.07143887 -2.69974932 -2.56963491)">
+      <path style="fill:none;stroke-width:1.0959;stroke-linecap:butt;stroke-linejoin:round;stroke:rgb(0%,0%,0%);stroke-opacity:1;stroke-miterlimit:10;" d="M -28.344591 -35.433352 L -28.344591 35.434259 L 28.347916 35.434259 L 28.347916 -35.433352 Z M -28.344591 -35.433352 " transform="matrix(0.987647,0,0,-0.987647,37.791327,35.969198)" />
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-0-0" x="12.304107" y="28.784296" />
+        <use xlink:href="#sram--bits16-glyph-0-0" x="12.304107" y="16.831561" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-1-0" x="18.662579" y="30.850454" />
-        <use xlink:href="#sram--bits16-glyph-1-1" x="21.58494" y="30.850454" />
-        <use xlink:href="#sram--bits16-glyph-1-2" x="23.031361" y="30.850454" />
+        <use xlink:href="#sram--bits16-glyph-1-0" x="18.662579" y="18.897718" />
+        <use xlink:href="#sram--bits16-glyph-1-1" x="21.58494" y="18.897718" />
+        <use xlink:href="#sram--bits16-glyph-1-2" x="23.031361" y="18.897718" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-0-1" x="12.304107" y="42.760489" />
+        <use xlink:href="#sram--bits16-glyph-0-1" x="12.304107" y="30.807754" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-1-3" x="18.769245" y="44.826647" />
-        <use xlink:href="#sram--bits16-glyph-1-4" x="21.691605" y="44.826647" />
-        <use xlink:href="#sram--bits16-glyph-1-1" x="24.613966" y="44.826647" />
-        <use xlink:href="#sram--bits16-glyph-1-2" x="26.060387" y="44.826647" />
+        <use xlink:href="#sram--bits16-glyph-1-3" x="18.769245" y="32.873912" />
+        <use xlink:href="#sram--bits16-glyph-1-4" x="21.691605" y="32.873912" />
+        <use xlink:href="#sram--bits16-glyph-1-1" x="24.613966" y="32.873912" />
+        <use xlink:href="#sram--bits16-glyph-1-2" x="26.060387" y="32.873912" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-0-2" x="12.304107" y="57.803342" />
-        <use xlink:href="#sram--bits16-glyph-0-3" x="20.66383" y="57.803342" />
+        <use xlink:href="#sram--bits16-glyph-0-2" x="12.304107" y="45.850606" />
+        <use xlink:href="#sram--bits16-glyph-0-3" x="20.66383" y="45.850606" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-0-4" x="12.304107" y="71.832868" />
-        <use xlink:href="#sram--bits16-glyph-0-3" x="18.237385" y="71.832868" />
+        <use xlink:href="#sram--bits16-glyph-0-4" x="12.304107" y="59.880133" />
+        <use xlink:href="#sram--bits16-glyph-0-3" x="18.237385" y="59.880133" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-0-1" x="46.108303" y="28.762568" />
+        <use xlink:href="#sram--bits16-glyph-0-1" x="46.108303" y="16.809832" />
       </g>
       <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-1-3" x="52.573441" y="30.828725" />
-        <use xlink:href="#sram--bits16-glyph-1-4" x="55.495801" y="30.828725" />
-        <use xlink:href="#sram--bits16-glyph-1-1" x="58.418162" y="30.828725" />
-        <use xlink:href="#sram--bits16-glyph-1-2" x="59.864583" y="30.828725" />
-      </g>
-      <g style="fill:rgb(0%,0%,0%);fill-opacity:1;">
-        <use xlink:href="#sram--bits16-glyph-2-0" x="27.164245" y="9.336538" />
-        <use xlink:href="#sram--bits16-glyph-2-1" x="32.477628" y="9.336538" />
-        <use xlink:href="#sram--bits16-glyph-2-2" x="37.791011" y="9.336538" />
-        <use xlink:href="#sram--bits16-glyph-2-3" x="43.104394" y="9.336538" />
+        <use xlink:href="#sram--bits16-glyph-1-3" x="52.573441" y="18.87599" />
+        <use xlink:href="#sram--bits16-glyph-1-4" x="55.495801" y="18.87599" />
+        <use xlink:href="#sram--bits16-glyph-1-1" x="58.418162" y="18.87599" />
+        <use xlink:href="#sram--bits16-glyph-1-2" x="59.864583" y="18.87599" />
       </g>
     </g>
   </g>

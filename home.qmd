@@ -12,28 +12,6 @@ include-in-header:
   - text: "<style>.navbar-brand { display: none; }</style>"   # name is already in the title block
 date-modified: last-modified
 date-format: "YYYY-MM"       # feeds the REV stamp
-listing:
-  - id: featured
-    contents: projects
-    type: grid
-    grid-columns: 3
-    max-items: 3
-    sort: "priority"
-    fields: [image, title, subtitle]
 ---
 
 {{< include _title-block.qmd >}}
-
-I'm an instructor in Electrical and Computer Engineering at Oregon State University,
-with industry, research, and teaching experience in analog and mixed-signal circuits.
-Analog IC design is my real passion. I lead undergraduate teams through Oregon
-State's Junior Design sequence, guiding students through iterative, project-based
-learning, and I enjoy mentoring future engineers through hands-on instruction and
-real-world design challenges.
-
----
-
-[Featured]{.label-mono}
-
-::: {#featured}
-:::

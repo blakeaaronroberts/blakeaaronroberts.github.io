@@ -1,0 +1,147 @@
+---
+title: "Resonance Studio"
+title-block-style: none
+page-layout: full
+toc: false
+---
+
+```{=html}
+<script src="../assets/js/toy-embed.js"></script>
+<link rel="stylesheet" href="../assets/css/loom-info.css">
+<link rel="stylesheet" href="../assets/css/harmonic-loom.css">
+
+<section class="harmonic-loom" aria-labelledby="studioTitle">
+  <div class="studio-layout">
+    <div class="studio-sidebar" role="complementary" aria-label="Instrument controls">
+      <header class="studio-header">
+        <div><span class="studio-kicker">Audio instrument / 03</span><h1 id="studioTitle">Resonance Studio</h1></div>
+        <div class="studio-header-actions">
+          <button class="loom-info-button" id="studioStopAll" type="button">Stop all</button>
+          <button class="loom-info-button" id="studioInfoButton" type="button" aria-haspopup="dialog" aria-controls="studioInfo">Info</button>
+        </div>
+      </header>
+      <div class="studio-tabs" role="tablist" aria-label="Instrument modules">
+        <button type="button" role="tab" id="tabSurface" aria-controls="panelSurface" aria-selected="true">Surface</button>
+        <button type="button" role="tab" id="tabSynth" aria-controls="panelSynth" aria-selected="false" tabindex="-1">Synth</button>
+        <button type="button" role="tab" id="tabSequence" aria-controls="panelSequence" aria-selected="false" tabindex="-1">Sequencer</button>
+        <button type="button" role="tab" id="tabNoise" aria-controls="panelNoise" aria-selected="false" tabindex="-1">Noise</button>
+        <button type="button" role="tab" id="tabPad" aria-controls="panelPad" aria-selected="false" tabindex="-1">Pad</button>
+        <button type="button" role="tab" id="tabSampler" aria-controls="panelSampler" aria-selected="false" tabindex="-1">Sampler</button>
+      </div>
+      <div class="studio-panes">
+        <section class="studio-pane" id="panelSurface" role="tabpanel" aria-labelledby="tabSurface">
+          <h2>Audio visualization</h2>
+          <p>These controls change the display, not the sound.</p>
+          <label class="studio-display">Display
+            <select id="visualMode"><option value="speaker">Speaker surface</option><option value="loom">Harmonic loom</option></select>
+          </label>
+          <button type="button" id="lifeMusic" aria-pressed="false" hidden>Enable Life music</button>
+          <div class="studio-grid">
+            <label id="surfaceRingsControl">Frequency rings <output for="surfaceRings" id="surfaceRingsValue">36</output><input id="surfaceRings" type="range" min="12" max="64" step="4" value="36"></label>
+            <label>Peak height <output for="surfaceGain" id="surfaceGainValue">20%</output><input id="surfaceGain" type="range" min="0" max="40" step="1" value="20"></label>
+            <label>Line weight <output for="surfaceWidth" id="surfaceWidthValue">1.8</output><input id="surfaceWidth" type="range" min="0.5" max="4" step="0.1" value="1.8"></label>
+            <label>Rotation speed <output for="surfaceSpeed" id="surfaceSpeedValue">0.08 rad/s</output><input id="surfaceSpeed" type="range" min="-0.5" max="0.5" step="0.01" value="0.08"></label>
+            <label>Smoothing <output for="surfaceSmoothing" id="surfaceSmoothingValue">0.72</output><input id="surfaceSmoothing" type="range" min="0" max="0.95" step="0.01" value="0.72"></label>
+            <label>Waveform motion <output for="surfaceWave" id="surfaceWaveValue">1.2%</output><input id="surfaceWave" type="range" min="0" max="5" step="0.1" value="1.2"></label>
+          </div>
+          <label class="studio-check"><input id="surfaceMotion" type="checkbox" checked> Rotate mesh while audio is active</label>
+          <button type="button" id="surfaceReset">Reset display</button>
+        </section>
+
+        <section class="studio-pane" id="panelSynth" role="tabpanel" aria-labelledby="tabSynth" hidden>
+          <h2>Synthesizer</h2>
+          <p>The sequencer plays this voice. Envelope times are in seconds.</p>
+          <div class="studio-grid">
+            <label>Waveform <select id="synthWaveform"><option value="sine">Sine</option><option value="triangle">Triangle</option><option value="sawtooth" selected>Sawtooth</option><option value="square">Square</option></select></label>
+            <label>Level <output for="synthLevel" id="synthLevelValue">18%</output><input id="synthLevel" type="range" min="0" max="50" value="18"></label>
+            <label>Attack <output for="synthAttack" id="synthAttackValue">0.01 s</output><input id="synthAttack" type="range" min="0.005" max="2" step="0.005" value="0.01"></label>
+            <label>Decay <output for="synthDecay" id="synthDecayValue">0.08 s</output><input id="synthDecay" type="range" min="0.005" max="2" step="0.005" value="0.08"></label>
+            <label>Sustain <output for="synthSustain" id="synthSustainValue">35%</output><input id="synthSustain" type="range" min="0" max="100" value="35"></label>
+            <label>Release <output for="synthRelease" id="synthReleaseValue">0.10 s</output><input id="synthRelease" type="range" min="0.01" max="3" step="0.01" value="0.10"></label>
+          </div>
+          <h3>Filter</h3>
+          <div class="studio-grid">
+            <label>Type <select id="synthFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
+            <label>Cutoff <output for="synthCutoff" id="synthCutoffValue">2400 Hz</output><input id="synthCutoff" type="range" min="80" max="10000" step="10" value="2400"></label>
+            <label>Resonance (Q) <output for="synthQ" id="synthQValue">1.2</output><input id="synthQ" type="range" min="0.1" max="15" step="0.1" value="1.2"></label>
+          </div>
+          <canvas id="filterCanvas" class="studio-filter" role="img" aria-label="Synthesizer filter gain response across frequency"></canvas>
+        </section>
+
+        <section class="studio-pane" id="panelSequence" role="tabpanel" aria-labelledby="tabSequence" hidden>
+          <h2>Sequencer <span class="studio-readout" id="sequencePosition">Ready</span></h2>
+          <div class="studio-grid">
+            <label>Tempo <output for="seqTempo" id="seqTempoValue">112 BPM</output><input id="seqTempo" type="range" min="60" max="180" value="112"></label>
+            <label>Length <output for="seqLength" id="seqLengthValue">16 steps</output><input id="seqLength" type="range" min="1" max="16" value="16"></label>
+            <label>Swing <output for="seqSwing" id="seqSwingValue">0%</output><input id="seqSwing" type="range" min="0" max="50" value="0"></label>
+            <label>Gate <output for="seqGate" id="seqGateValue">80%</output><input id="seqGate" type="range" min="10" max="100" value="80"></label>
+            <label>Transpose <output for="seqTranspose" id="seqTransposeValue">0 semitones</output><input id="seqTranspose" type="range" min="-12" max="12" value="0"></label>
+          </div>
+          <div class="studio-actions">
+            <button type="button" id="seqTransport" aria-pressed="false">Start</button>
+            <button type="button" id="seqRandom">Randomize</button>
+            <button type="button" id="seqClear">Clear</button>
+            <button type="button" id="seqReset">Reset</button>
+          </div>
+          <p>Turn steps on or off; choose each note below its button.</p>
+          <div class="studio-steps" id="sequenceSteps" aria-label="Sequence steps"></div>
+        </section>
+
+        <section class="studio-pane" id="panelNoise" role="tabpanel" aria-labelledby="tabNoise" hidden>
+          <h2>Noise</h2>
+          <p>A continuous filtered noise layer, independent of the sequencer.</p>
+          <div class="studio-grid">
+            <label>Color <select id="noiseColor"><option value="white">White</option><option value="pink">Pink (approximate)</option><option value="brown">Brown (approximate)</option></select></label>
+            <label>Filter <select id="noiseFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
+            <label>Cutoff <output for="noiseCutoff" id="noiseCutoffValue">1800 Hz</output><input id="noiseCutoff" type="range" min="80" max="10000" step="10" value="1800"></label>
+            <label>Resonance (Q) <output for="noiseQ" id="noiseQValue">0.7</output><input id="noiseQ" type="range" min="0.1" max="15" step="0.1" value="0.7"></label>
+            <label>Level <output for="noiseLevel" id="noiseLevelValue">8%</output><input id="noiseLevel" type="range" min="0" max="35" value="8"></label>
+          </div>
+          <button type="button" id="noiseToggle" aria-pressed="false">Start noise</button>
+        </section>
+
+        <section class="studio-pane" id="panelPad" role="tabpanel" aria-labelledby="tabPad" hidden>
+          <h2>Ambient pad</h2>
+          <p>A sustained, detuned three-note chord. Combine it with the noise layer for background texture.</p>
+          <div class="studio-grid">
+            <label>Root <select id="padRoot"><option value="45">A2</option><option value="48" selected>C3</option><option value="50">D3</option><option value="52">E3</option><option value="53">F3</option><option value="55">G3</option></select></label>
+            <label>Chord <select id="padChord"><option value="minor">Minor</option><option value="major">Major</option><option value="suspended">Suspended</option></select></label>
+            <label>Waveform <select id="padWave"><option value="sine">Sine</option><option value="triangle" selected>Triangle</option><option value="sawtooth">Sawtooth</option></select></label>
+            <label>Detune <output for="padDetune" id="padDetuneValue">8 cents</output><input id="padDetune" type="range" min="0" max="30" value="8"></label>
+            <label>Level <output for="padLevel" id="padLevelValue">12%</output><input id="padLevel" type="range" min="0" max="40" value="12"></label>
+          </div>
+          <button type="button" id="padToggle" aria-pressed="false">Start pad</button>
+        </section>
+
+        <section class="studio-pane" id="panelSampler" role="tabpanel" aria-labelledby="tabSampler" hidden>
+          <h2>Sampler</h2>
+          <p>Play the pads by click or with the keys shown. Load an audio file into any pad; files stay in this tab.</p>
+          <div class="studio-grid">
+            <label>Level <output for="sampleLevel" id="sampleLevelValue">25%</output><input id="sampleLevel" type="range" min="0" max="60" value="25"></label>
+            <label>Load to <select id="sampleTarget" aria-label="Pad to receive audio file"></select></label>
+          </div>
+          <label class="studio-file">Choose audio file <input id="sampleFile" type="file" accept="audio/*"></label>
+          <button type="button" id="sampleRestore">Restore selected factory sound</button>
+          <div class="studio-pads" id="samplePads" aria-label="Sampler pads"></div>
+        </section>
+      </div>
+      <p class="studio-status" id="studioStatus" role="status" aria-live="polite">Ready. Start a source to hear audio.</p>
+    </div>
+
+    <section class="studio-visual" aria-label="Fourier visualization">
+      <canvas id="surfaceCanvas" role="img" aria-label="Speaker-like audio spectrum surface: frequency increases from center to edge; brightness and height show magnitude"></canvas>
+      <div class="studio-visual-label">FFT · LOG FREQUENCY: <span class="frequency-low">LOW</span> / <span class="frequency-mid">MID</span> / <span class="frequency-high">HIGH</span> · <span id="visualLegend">MAGNITUDE → BRIGHTNESS + HEIGHT</span></div>
+    </section>
+  </div>
+  <dialog class="loom-info" id="studioInfo" aria-labelledby="studioInfoTitle">
+    <header class="loom-info-heading"><h2 id="studioInfoTitle" tabindex="-1" autofocus>About Resonance Studio</h2><button class="loom-info-close" id="studioInfoClose" type="button">Close</button></header>
+    <p>The surface shows the spectrum of the combined output from all active sources. Frequency increases logarithmically from 32 Hz at the center to 12 kHz at the edge (or Nyquist, if lower); color marks low, middle, and high frequency ranges. A 4096-sample FFT supplies smoothed decibel values: stronger bands are brighter and rise higher. The audio waveform adds motion. This is a stylized visualization, not a physical speaker simulation; surface controls affect only the display.</p>
+    <p><strong>Synth and sequencer:</strong> The sequencer triggers the synth voice. Select each step's note and enable it with its button; length, tempo, swing, gate, and transpose shape playback. Attack, decay, sustain, and release shape each note; the filter plot shows the synth filter's gain response.</p>
+    <p><strong>Life music:</strong> In Playbench, enable Life music to play notes through the synth, up to 12 per second. The most populated of eight left-to-right bands selects a note in a C major scale; an empty world is silent. Ties use the leftmost band.</p>
+    <p><strong>Noise and pad:</strong> Start each layer independently. Noise can be white or approximately pink or brown, with its own filter and level. The pad sustains a three-note chord until stopped.</p>
+    <p><strong>Sampler:</strong> The 16 pads play generated factory sounds or locally loaded audio files. Use the displayed keys, or click a pad. Keyboard shortcuts do not fire while typing in a control. Loaded audio remains in this browser tab and is not uploaded.</p>
+    <p>All levels feed a shared output, so begin quietly when layering sounds. <strong>Stop all</strong> stops the sequencer, layers, and playing samples. The display is not a calibrated sound-level meter.</p>
+  </dialog>
+</section>
+<script type="module" src="../assets/js/harmonic-loom.js"></script>
+```

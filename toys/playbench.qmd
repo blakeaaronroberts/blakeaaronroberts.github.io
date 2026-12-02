@@ -1,0 +1,55 @@
+---
+title: "Playbench"
+title-block-style: none
+page-layout: full
+toc: false
+---
+
+```{=html}
+<style>
+  body:has(.playbench) #title-block-header { display: none; }
+  .playbench { color: var(--role-ink); padding: 1rem; }
+  .playbench-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; margin-bottom: .8rem; }
+  .playbench-header h1 { margin: 0; font-size: 1.6rem; }
+  .playbench-kicker, .playbench-status { font-family: var(--bs-font-monospace); color: var(--role-muted); font-size: .75rem; }
+  .playbench-header p { margin: .25rem 0 0; }
+  .playbench-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+  .playbench-panel { min-width: 0; border: 1px solid var(--role-rule); background: var(--role-background); }
+  .playbench-panel header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem .75rem; border-bottom: 1px solid var(--role-rule); }
+  .playbench-panel h2 { margin: 0; padding: 0; border: 0; font-size: .9rem; }
+  .playbench-panel iframe { display: block; width: 100%; height: min(72vh, 760px); min-height: 480px; border: 0; }
+  .playbench-panel iframe[hidden] { display: none; }
+  .playbench-switch { display: flex; gap: .35rem; }
+  .playbench-switch button { border: 1px solid var(--role-rule); color: var(--role-ink); background: var(--role-background); padding: .35rem .55rem; font-size: .75rem; }
+  .playbench-switch button[aria-pressed="true"] { border-color: var(--role-accent); color: var(--role-accent); }
+  .playbench-help { color: var(--role-muted); font-size: .8rem; margin: .75rem 0; }
+  @media (max-width: 900px) { .playbench-layout { grid-template-columns: minmax(0, 1fr); } .playbench-panel iframe { height: 65vh; } }
+</style>
+<main class="playbench">
+  <header class="playbench-header">
+    <div><span class="playbench-kicker">CONNECTED TOYS</span><h1>Playbench</h1>
+      <p class="playbench-help">Life drives the synth. Open each toy on its own for more room.</p></div>
+    <div class="playbench-status" id="benchStatus" role="status">Waiting for Life…</div>
+  </header>
+  <div class="playbench-layout">
+    <section class="playbench-panel">
+      <header><h2>Conway’s Game of Life</h2><a href="conway.html">Open standalone</a></header>
+      <iframe id="lifeFrame" title="Conway’s Game of Life" src="conway.html?embed=1"></iframe>
+    </section>
+    <section class="playbench-panel">
+      <header><h2 id="benchInstrumentTitle">Resonance Studio</h2>
+        <div class="playbench-switch" aria-label="Choose toy">
+          <button type="button" id="showStudio" aria-pressed="true">Studio</button>
+          <button type="button" id="showOrbit" aria-pressed="false">Orbit</button>
+        </div>
+      </header>
+      <iframe id="studioFrame" title="Resonance Studio" src="harmonic-loom.html?embed=1" allow="autoplay"></iframe>
+      <iframe id="orbitFrame" title="Orbit Loom" src="orbit-loom.html?embed=1" hidden></iframe>
+    </section>
+  </div>
+  <p class="playbench-help">In Studio, select <strong>Enable Life music</strong>. The busiest of eight vertical bands selects a C-major note; silence means no live cells. Choose Speaker surface or Harmonic loom in the Studio display controls.</p>
+  <label class="playbench-help"><input type="checkbox" id="driveOrbit"> Drive Orbit’s multiplier from Life population density</label>
+  <p class="playbench-help"><a href="harmonic-loom.html">Open Resonance Studio</a> · <a href="orbit-loom.html">Open Orbit Loom</a></p>
+</main>
+<script type="module" src="../assets/js/playbench.js"></script>
+```

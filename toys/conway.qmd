@@ -1,0 +1,1893 @@
+---
+title: "Conway's Game of Life"
+page-layout: full
+toc: false
+---
+
+```{=html}
+<script src="../assets/js/toy-embed.js"></script>
+<style>
+  html:has(.gol), body:has(.gol) { overflow: hidden; }
+  body:has(.gol) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
+
+  body:has(.gol) {
+    --gol-background: var(--role-background);
+    --gol-grid: var(--role-rule);
+    --gol-ink: var(--role-ink);
+    --gol-muted: var(--role-muted);
+    --gol-accent: var(--role-accent);
+    --gol-figure-background: var(--fig-dark-background);
+    --gol-figure-accent: var(--fig-dark-accent);
+    --gol-figure-flow: var(--fig-dark-flow);
+    --gol-figure-highlight: var(--fig-dark-highlight);
+    --gol-figure-high: var(--fig-dark-high);
+    --gol-figure-unknown: var(--fig-dark-unknown);
+  }
+
+  body.quarto-light:has(.gol) {
+    --gol-figure-background: var(--fig-background);
+    --gol-figure-accent: var(--fig-accent);
+    --gol-figure-flow: var(--fig-flow);
+    --gol-figure-highlight: var(--fig-highlight);
+    --gol-figure-high: var(--fig-high);
+    --gol-figure-unknown: var(--fig-unknown);
+  }
+
+  .gol {
+    position: fixed;
+    top: 66px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 9;
+    display: flex;
+    flex-direction: column;
+    background: var(--gol-background);
+    color: var(--gol-ink);
+  }
+
+  .gol-navbar-spacer {
+    display: none;
+  }
+
+  .gol-canvas-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background: var(--gol-figure-background);
+    border-left: 1px solid var(--gol-grid);
+  }
+
+  .gol canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .gol-overlay {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    right: 1rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .gol-controls {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .gol-controls-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .gol-controls.is-collapsed .gol-controls-content {
+    display: none;
+  }
+
+  .gol-controls-heading {
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: all;
+  }
+
+  .gol-controls-toggle {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0 !important;
+    font-size: 1.25rem !important;
+    line-height: 1;
+    pointer-events: all;
+  }
+
+  .gol-control-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1px;
+    padding: 1px;
+    background: var(--gol-grid);
+    border: 1px solid var(--gol-grid);
+    border-radius: 0;
+    pointer-events: all;
+    max-width: 1000px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--gol-background);
+  }
+
+  .control-group label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--gol-ink);
+    font-family: var(--bs-font-monospace);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .control-group input[type="range"] {
+    width: 100%;
+    height: 4px;
+    border-radius: 0;
+    background: var(--gol-grid);
+    outline: none;
+    -webkit-appearance: none;
+  }
+
+  .control-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    background: var(--role-accent);
+    border: 1px solid var(--gol-ink);
+    cursor: pointer;
+    box-shadow: none;
+  }
+
+  .control-group input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    background: var(--role-accent);
+    cursor: pointer;
+    border: 1px solid var(--gol-ink);
+    box-shadow: none;
+  }
+
+  .control-value {
+    font-size: 0.7rem;
+    color: var(--gol-muted);
+    font-family: var(--bs-font-monospace);
+  }
+
+  .control-group select {
+    width: 100%;
+    padding: 0.4rem;
+    border: 1px solid var(--gol-grid);
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    border-radius: 0;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 0.25rem;
+    pointer-events: all;
+  }
+
+  .history-storage-notice {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gol-accent);
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.7rem;
+    pointer-events: all;
+  }
+
+  .history-storage-notice[hidden] {
+    display: none;
+  }
+
+  .automaton-notice {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 19;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: min(22rem, calc(100% - 2rem));
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gol-accent);
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    font: 0.75rem var(--bs-font-monospace);
+    pointer-events: none;
+  }
+
+  .automaton-notice[hidden] {
+    display: none;
+  }
+
+  .gol .automaton-notice canvas {
+    width: 64px;
+    height: 48px;
+    flex: none;
+  }
+
+  .automaton-notice strong {
+    display: block;
+    color: var(--gol-accent);
+  }
+
+  .life-color-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .life-color-key li {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .life-color-swatch {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--gol-grid);
+  }
+
+  .gol button {
+    padding: 0.5rem 1rem;
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    border: 1px solid var(--gol-grid);
+    border-radius: 0;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    box-shadow: none;
+  }
+
+  .gol button:hover {
+    background: color-mix(in srgb, var(--gol-accent) 12%, var(--gol-background));
+    border-color: var(--gol-accent);
+  }
+
+  .gol button:active {
+    background: color-mix(in srgb, var(--gol-accent) 22%, var(--gol-background));
+  }
+
+  .info-panel {
+    position: absolute;
+    bottom: 1rem;
+    left: 1rem;
+    display: flex;
+    justify-content: flex-start;
+    gap: 2rem;
+    padding: 0.75rem 1rem;
+    background: var(--gol-background);
+    border: 1px solid var(--gol-grid);
+    border-radius: 0;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+    color: var(--gol-ink);
+    pointer-events: all;
+  }
+
+  .info-stat {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .info-label {
+    color: var(--gol-muted);
+  }
+
+  .info-value {
+    color: var(--gol-accent);
+    font-weight: 500;
+  }
+
+  .gol-info-dialog {
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    padding: 1.5rem;
+    border: 1px solid var(--gol-grid);
+    width: min(42rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    font-family: inherit;
+  }
+
+  .gol-info-dialog::backdrop {
+    background: color-mix(in srgb, var(--gol-background) 80%, transparent);
+  }
+
+  .gol-info-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .gol-info-dialog .anchorjs-link {
+    display: none;
+  }
+
+  .gol-info-dialog h2 {
+    margin: 0 0 1rem 0;
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--gol-accent);
+  }
+
+  .gol-info-dialog h3 {
+    margin: 1.25rem 0 0.5rem;
+    font-size: 0.9rem;
+    color: var(--gol-accent);
+    text-transform: uppercase;
+  }
+
+  .gol-info-dialog p,
+  .gol-info-dialog li {
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--gol-muted);
+  }
+
+  .gol-info-dialog ul {
+    margin: 0.5rem 0;
+    padding-left: 1.5rem;
+  }
+
+  .gol .gol-info-close {
+    flex-shrink: 0;
+  }
+
+  .pattern-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.6rem;
+  }
+
+  .pattern-list h3 {
+    grid-column: 1 / -1;
+  }
+
+  .gol .pattern-list button {
+    display: grid;
+    gap: 0.4rem;
+    width: 100%;
+    text-align: left;
+    align-content: start;
+  }
+
+  .pattern-count {
+    color: var(--gol-muted);
+    font-size: 0.7rem;
+  }
+
+  .pattern-entry {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .pattern-entry canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--gol-grid);
+  }
+
+  .pattern-star {
+    color: var(--gol-accent);
+    font-size: 1rem;
+  }
+
+  .pattern-detail[hidden],
+  .pattern-list-view[hidden] {
+    display: none;
+  }
+
+  .automata-tabs, .world-log-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .gol .automata-tabs [aria-selected="true"] {
+    border-color: var(--gol-accent);
+    color: var(--gol-accent);
+  }
+
+  .automata-views {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .automata-view {
+    min-width: 0;
+  }
+
+  .automata-view canvas, #populationChart {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--gol-grid);
+  }
+
+  .automata-view canvas {
+    aspect-ratio: 4 / 3;
+  }
+
+  .world-bars {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .world-bar-row {
+    display: grid;
+    grid-template-columns: minmax(5rem, auto) minmax(3rem, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .world-bar-track {
+    height: 0.7rem;
+    border: 1px solid var(--gol-grid);
+    background: var(--gol-figure-background);
+  }
+
+  .world-bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--gol-figure-accent);
+  }
+
+  .world-timeline-row {
+    margin-bottom: 0.75rem;
+  }
+
+  .world-timeline-row canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--gol-grid);
+  }
+
+  .automata-view p {
+    margin: 0.4rem 0;
+  }
+
+  #worldRun {
+    max-width: 100%;
+    padding: 0.4rem;
+    background: var(--gol-background);
+    color: var(--gol-ink);
+    border: 1px solid var(--gol-grid);
+    font-family: var(--bs-font-monospace);
+  }
+
+  .world-log {
+    padding-left: 1.5rem;
+  }
+
+  .world-log li {
+    margin: 0.25rem 0;
+  }
+
+  .world-panel[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    .gol-overlay {
+      top: 0.5rem;
+      left: 0.5rem;
+      right: 0.5rem;
+      gap: 0.5rem;
+    }
+
+    .gol-controls {
+      width: 100%;
+    }
+
+    .gol-controls-toggle {
+      width: 44px;
+      height: 44px;
+    }
+
+    .gol-controls-content {
+      display: grid;
+      width: 100%;
+      max-height: 65vh;
+      max-height: 65dvh;
+      gap: 0.5rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: 0.25rem;
+    }
+
+    .gol-control-panel {
+      width: 100%;
+      max-width: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .control-group {
+      min-width: 0;
+      padding: 0.5rem;
+    }
+
+    .control-group label {
+      font-size: 0.68rem;
+    }
+
+    .control-group input[type="range"] {
+      height: 36px;
+      background: transparent;
+      touch-action: pan-y;
+    }
+
+    .control-group input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      background: var(--gol-grid);
+    }
+
+    .control-group input[type="range"]::-moz-range-track {
+      height: 4px;
+      background: var(--gol-grid);
+    }
+
+    .control-group input[type="range"]::-webkit-slider-thumb {
+      width: 22px;
+      height: 22px;
+      margin-top: -9px;
+    }
+
+    .control-group input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+    }
+
+    .control-group select {
+      min-height: 44px;
+    }
+
+    .button-group {
+      display: grid;
+      width: 100%;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .button-group > * {
+      width: 100%;
+      min-height: 44px;
+    }
+
+    .info-panel {
+      right: 0.5rem;
+      bottom: 0.5rem;
+      left: 0.5rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      padding: 0.5rem;
+      font-size: 0.65rem;
+    }
+
+    .info-stat {
+      min-width: 0;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .info-label {
+      font-size: 0.6rem;
+      white-space: nowrap;
+    }
+
+    .gol-info-dialog {
+      padding: 1.25rem;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .gol-control-panel {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 700px) and (max-height: 520px) {
+    .gol-controls-content {
+      max-height: calc(100vh - 9rem);
+      max-height: calc(100dvh - 9rem);
+    }
+  }
+</style>
+
+<div class="gol">
+  <div class="gol-navbar-spacer"></div>
+  <div class="gol-canvas-container">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="gol-overlay">
+      <div class="gol-controls" id="gameControls">
+        <div class="gol-controls-heading">
+          <button
+            class="gol-controls-toggle"
+            id="toggleControls"
+            type="button"
+            aria-controls="controlsContent"
+            aria-expanded="true"
+            aria-label="Minimize controls"
+            title="Minimize controls"
+          >−</button>
+          <button id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="gameInfo">Info</button>
+          <button id="patternsBtn" type="button" aria-haspopup="dialog" aria-controls="patternInfo">Automata: <span id="patternTotal">0</span></button>
+        </div>
+        <div class="gol-controls-content" id="controlsContent">
+          <div class="gol-control-panel">
+        <div class="control-group">
+          <label for="gridSize">Grid Size</label>
+          <input type="range" id="gridSize" min="4" max="128" value="32" step="2">
+          <div class="control-value"><span id="gridSizeValue">32</span> cells per side</div>
+        </div>
+
+        <div class="control-group">
+          <label for="speed">Speed</label>
+          <input type="range" id="speed" min="1" max="32" value="6" step="1">
+          <div class="control-value"><span id="speedValue">6</span> gen/sec</div>
+        </div>
+
+        <div class="control-group">
+          <label for="density">Initial Density</label>
+          <input type="range" id="density" min="0" max="100" value="30" step="5">
+          <div class="control-value"><span id="densityValue">30</span>%</div>
+        </div>
+
+        <div class="control-group">
+          <label for="aging">Aging Factor</label>
+          <input type="range" id="aging" min="0" max="100" value="0" step="5">
+          <div class="control-value"><span id="agingValue">0</span>% setting · <span id="agingChance">0%</span> automaton death chance</div>
+        </div>
+
+        <div class="control-group">
+          <label for="neighborhood">Neighborhood</label>
+          <select id="neighborhood">
+            <option value="moore">Moore (8-way)</option>
+            <option value="von-neumann">Von Neumann (4-way)</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="oscillation">Oscillation</label>
+          <input type="range" id="oscillation" min="0" max="100" value="0" step="1" aria-describedby="oscillationDescription">
+          <div class="control-value" id="oscillationDescription"><span id="oscillationValue">0</span>% setting · <span id="oscillationChance">0%</span> flip chance</div>
+        </div>
+          </div>
+
+          <div class="history-storage-notice" id="historyStorageNotice" role="status" hidden></div>
+
+          <div class="button-group">
+            <button id="resetBtn">Reset</button>
+            <button id="pauseBtn">Pause</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="automaton-notice" id="automatonNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <canvas id="automatonNoticeImage" width="64" height="48" aria-hidden="true"></canvas>
+      <div><strong>Automaton discovered</strong><span id="automatonNoticeText"></span></div>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-stat">
+        <span class="info-label">Generation:</span>
+        <span class="info-value" id="generation">0</span>
+      </div>
+      <div class="info-stat">
+        <span class="info-label">Living cells:</span>
+        <span class="info-value" id="cellCount">0</span>
+      </div>
+      <div class="info-stat">
+        <span class="info-label">Stability:</span>
+        <span class="info-value" id="stability">—</span>
+      </div>
+    </div>
+
+    <dialog class="gol-info-dialog" id="gameInfo" aria-labelledby="gameInfoTitle">
+      <div class="gol-info-heading">
+        <h2 id="gameInfoTitle" tabindex="-1" autofocus>Conway's Game of Life</h2>
+        <button class="gol-info-close" id="closeInfo" type="button">Close</button>
+      </div>
+      <h3>Rules</h3>
+      <p>In standard Life, all cells update simultaneously using their eight surrounding neighbors (<a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life#Rules">Wikipedia</a>):</p>
+      <ol>
+        <li>A live cell with fewer than two live neighbors dies from underpopulation.</li>
+        <li>A live cell with two or three live neighbors survives.</li>
+        <li>A live cell with more than three live neighbors dies from overpopulation.</li>
+        <li>A dead cell with exactly three live neighbors becomes alive. Other dead cells stay dead.</li>
+      </ol>
+      <p>Wikipedia describes an infinite grid. Here, the grid is finite: cells beyond its edges are treated as dead, and the edges do not wrap. Selecting another neighborhood or adding oscillation modifies standard Life.</p>
+
+      <h3>Controls</h3>
+      <ul>
+        <li><strong>Grid size:</strong> Sets the number of cells along the canvas's shorter side and starts a new random simulation.</li>
+        <li><strong>Speed:</strong> Sets the target number of generations per second while running.</li>
+        <li><strong>Initial density:</strong> Sets each cell's chance of starting alive and starts a new random simulation.</li>
+        <li><strong>Aging factor:</strong> Sets cell fading and the chance of removing each recognized automaton before an update, from 0% to 1% per generation.</li>
+        <li><strong>Neighborhood:</strong> Selects the counted neighbors: eight surrounding cells (Moore), four orthogonal cells (Von Neumann), or those four plus the upper-left and lower-right cells (Hybrid).</li>
+        <li><strong>Oscillation:</strong> Sets each cell's independent chance of flipping after an update to (setting / 300)%.</li>
+      </ul>
+
+      <h3>Cell color key</h3>
+      <p>Colors show individual cells' display ages, not automaton types. Colors repeat every 40 age units; initially living cells start with a random age offset, while newly born cells start at age 1.</p>
+      <ul class="life-color-key">
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-accent)" aria-hidden="true"></span>0–&lt;8</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-flow)" aria-hidden="true"></span>8–&lt;16</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-highlight)" aria-hidden="true"></span>16–&lt;24</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-high)" aria-hidden="true"></span>24–&lt;32</li>
+        <li><span class="life-color-swatch" style="background: var(--gol-figure-unknown)" aria-hidden="true"></span>32–&lt;40</li>
+      </ul>
+      <p>Aging fades cells over 40 age units, with opacity never below 30%. Before each update, each isolated recognized automaton has an independent removal chance of (aging setting / 100)% in any neighborhood; unrecognized shapes are not removed by aging.</p>
+
+      <h3>Buttons</h3>
+      <ul>
+        <li><strong>Pause / Resume:</strong> Stops or resumes generations. The simulation continues while this info dialog is open unless paused.</li>
+        <li><strong>Reset:</strong> Creates a new random grid at the selected density, resets the generation count and resumes the simulation.</li>
+        <li><strong>Automata:</strong> Shows the current number of recognized automata and opens the field guide and world statistics. A notification shows each type first observed in the current run. Recognition is available with the Moore neighborhood and 0% oscillation.</li>
+        <li><strong>− / +:</strong> Hides or shows the controls. Info remains available when controls are hidden.</li>
+      </ul>
+
+      <h3>Readouts</h3>
+      <ul>
+        <li><strong>Generation:</strong> The number of updates since the last randomization.</li>
+        <li><strong>Living cells:</strong> The number of live cells after the latest update.</li>
+        <li><strong>Stability:</strong> A population-count indicator, not a check that the pattern is unchanged. It shows Settling after more than five consecutive updates with the same living-cell count and Stable after more than twenty; otherwise it shows Chaotic.</li>
+      </ul>
+    </dialog>
+
+    <dialog class="gol-info-dialog" id="patternInfo" aria-labelledby="patternInfoTitle">
+      <div class="gol-info-heading">
+        <h2 id="patternInfoTitle" tabindex="-1" autofocus>World observer</h2>
+        <button class="gol-info-close" id="closePatterns" type="button">Close</button>
+      </div>
+      <div class="automata-tabs" role="tablist" aria-label="World observer">
+        <button id="guideTab" type="button" role="tab" aria-selected="true" aria-controls="guidePanel">Automata</button>
+        <button id="worldTab" type="button" role="tab" aria-selected="false" aria-controls="worldPanel" tabindex="-1">World stats</button>
+      </div>
+      <div id="guidePanel" class="world-panel" role="tabpanel" aria-labelledby="guideTab">
+      <div class="pattern-list-view" id="patternListView">
+        <p id="patternStatus"></p>
+        <p>Matches are isolated shapes, not tracked individuals or proof of future behavior. Nearby cells, emissions and edges can hide a match or change its evolution. Methuselahs are recognized only in their starting form; guns are matched during their first emission cycle.</p>
+        <p>A star marks a type observed in this run. Sightings count matches in each generation, not distinct individuals. Thumbnails show the latest match, or the reference shape if not yet observed.</p>
+        <p>The 19 named examples follow the <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life#Pattern_taxonomy">Game of Life reference</a>.</p>
+        <div class="pattern-list" id="patternList"></div>
+      </div>
+      <div class="pattern-detail" id="patternDetail" hidden>
+        <button id="backToPatterns" type="button">Back to automata</button>
+        <h3 id="patternName" tabindex="-1"></h3>
+        <p id="patternKind"></p>
+        <p id="patternDescription"></p>
+        <div class="automata-views">
+          <div class="automata-view">
+            <p><strong>Reference evolution</strong></p>
+            <canvas id="referenceAutomaton" width="240" height="180" aria-label="Animated reference automaton"></canvas>
+            <p>Computed from the Life rules; the view follows the cells and loops.</p>
+          </div>
+          <div class="automata-view">
+            <p><strong>Observed in this run</strong></p>
+            <canvas id="observedAutomaton" width="240" height="180" aria-label="Most recent observed automaton"></canvas>
+            <p id="observedDescription"></p>
+          </div>
+        </div>
+      </div>
+      </div>
+      <div id="worldPanel" class="world-panel" role="tabpanel" aria-labelledby="worldTab" hidden>
+        <label for="worldRun">Simulation</label>
+        <select id="worldRun"></select>
+        <p id="worldSummary"></p>
+        <h3>Population over time</h3>
+        <canvas id="populationChart" width="600" height="180" aria-label="Living-cell population over generations"></canvas>
+        <p id="populationNote"></p>
+        <h3>Population distribution</h3>
+        <p>Histogram of recorded population samples, not time-weighted; the latest population is included if it was not sampled. Downsampling can hide short-lived changes.</p>
+        <div class="world-bars" id="populationHistogram"></div>
+        <h3>Peak automata matches</h3>
+        <p>Largest number of matches seen at once for each type. Matches are not tracked individuals.</p>
+        <div class="world-bars" id="automataPeaks"></div>
+        <p id="automataPeaksNote"></p>
+        <h3>Automata through time</h3>
+        <p>Each row shows the matched count by generation on its own scale. Breaks indicate unavailable or unknown history; the event log below gives exact changes. Changes within one generation show the last recorded state.</p>
+        <div id="automataTimeline"></div>
+        <p id="automataTimelineNote"></p>
+        <h3>Automata observed</h3>
+        <p>Entries record count changes by type and generation, not the identity of individual automata. History stays in this browser tab.</p>
+        <p id="worldLogNote"></p>
+        <ol class="world-log" id="worldLog"></ol>
+        <div class="world-log-nav">
+          <button id="olderEvents" type="button">Older</button>
+          <button id="newerEvents" type="button">Newer</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+</div>
+
+<script type="module">
+import { findAutomata, nextPhase, patterns, removeAgedAutomata } from '../assets/js/life-patterns.js';
+import { agingDeathProbability, formatOscillationChance, nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
+import { automataTimeline, populationHistogram, recordSighting } from '../assets/js/life-observer.js';
+import { TOY_PROTOCOL, lifeBands } from '../assets/js/toy-protocol.js';
+
+class GameOfLife {
+  constructor(canvas, gridSize, agingFactor, neighborhood, oscillationFactor) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.gridSize = gridSize;
+    this.gridRows = gridSize;
+    this.gridCols = gridSize;
+    this.agingFactor = agingFactor;
+    this.neighborhood = neighborhood;
+    this.oscillationFactor = oscillationFactor;
+    this.generation = 0;
+    this.isPaused = false;
+    this.lastStableCount = -1;
+    this.stableFrames = 0;
+    this.lastFrameTime = 0;
+    this.colorAgeBand = 8;
+    this.patternDirty = true;
+
+    this.grid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
+    this.ageGrid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
+    this.palette = this.readPalette();
+    this.updateCanvasSize();
+    this.resizeObserver = new ResizeObserver(() => this.updateCanvasSize());
+    this.resizeObserver.observe(this.canvas.parentElement);
+  }
+
+  readPalette() {
+    const styles = getComputedStyle(document.querySelector('.gol'));
+    const role = name => {
+      const value = styles.getPropertyValue(`--gol-${name}`).trim();
+      if (!value) throw new Error(`Missing game color role: --gol-${name}`);
+      return value;
+    };
+
+    return {
+      background: role('figure-background'),
+      cells: ['accent', 'flow', 'highlight', 'high', 'unknown'].map(name => role(`figure-${name}`)),
+    };
+  }
+
+  updatePalette() {
+    this.palette = this.readPalette();
+  }
+
+  resizeGrid(rows, columns) {
+    const grid = Array(rows).fill().map(() => Array(columns).fill(0));
+    const ageGrid = Array(rows).fill().map(() => Array(columns).fill(0));
+
+    for (let y = 0; y < Math.min(rows, this.gridRows); y++) {
+      for (let x = 0; x < Math.min(columns, this.gridCols); x++) {
+        grid[y][x] = this.grid[y][x];
+        ageGrid[y][x] = this.ageGrid[y][x];
+      }
+    }
+
+    this.gridRows = rows;
+    this.gridCols = columns;
+    this.grid = grid;
+    this.ageGrid = ageGrid;
+    this.patternDirty = true;
+  }
+
+  updateCanvasSize() {
+    const bounds = this.canvas.parentElement.getBoundingClientRect();
+    const width = Math.max(1, bounds.width);
+    const height = Math.max(1, bounds.height);
+    const pixelRatio = Math.max(1, window.devicePixelRatio || 1);
+    const pixelWidth = Math.round(width * pixelRatio);
+    const pixelHeight = Math.round(height * pixelRatio);
+
+    if (this.canvas.width !== pixelWidth) this.canvas.width = pixelWidth;
+    if (this.canvas.height !== pixelHeight) this.canvas.height = pixelHeight;
+    this.scaleX = pixelWidth / width;
+    this.scaleY = pixelHeight / height;
+    this.ctx.setTransform(this.scaleX, 0, 0, this.scaleY, 0, 0);
+
+    this.width = width;
+    this.height = height;
+    this.cellSize = Math.min(width / this.gridSize, height / this.gridSize);
+    const columns = Math.max(1, Math.round(width / this.cellSize));
+    const rows = Math.max(1, Math.round(height / this.cellSize));
+    this.offsetX = (width - columns * this.cellSize) / 2;
+    this.offsetY = (height - rows * this.cellSize) / 2;
+    this.resizeGrid(rows, columns);
+  }
+
+  randomize(density) {
+    let liveCount = 0;
+    for (let y = 0; y < this.gridRows; y++) {
+      for (let x = 0; x < this.gridCols; x++) {
+        const alive = Math.random() < density / 100;
+        this.grid[y][x] = alive ? 1 : 0;
+        this.ageGrid[y][x] = this.grid[y][x]
+          ? Math.random() * this.palette.cells.length * this.colorAgeBand
+          : 0;
+        if (alive) liveCount++;
+      }
+    }
+    this.generation = 0;
+    this.lastStableCount = -1;
+    this.stableFrames = 0;
+    this.patternDirty = true;
+    return liveCount;
+  }
+
+  countLiveCells() {
+    let count = 0;
+    for (let y = 0; y < this.gridRows; y++) {
+      for (let x = 0; x < this.gridCols; x++) {
+        count += this.grid[y][x];
+      }
+    }
+    return count;
+  }
+
+  reset() {
+    this.grid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
+    this.ageGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
+    this.generation = 0;
+    this.lastStableCount = -1;
+    this.stableFrames = 0;
+  }
+
+  updateParams(gridSize, agingFactor, neighborhood, oscillationFactor) {
+    if (gridSize !== this.gridSize) {
+      this.gridSize = gridSize;
+      this.updateCanvasSize();
+    }
+    this.agingFactor = agingFactor;
+    this.neighborhood = neighborhood;
+    this.oscillationFactor = oscillationFactor;
+    this.patternDirty = true;
+  }
+
+  countNeighbors(x, y) {
+    let count = 0;
+    if (this.neighborhood === 'von-neumann') {
+      const neighbors = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+      for (const [dx, dy] of neighbors) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (ny >= 0 && ny < this.gridRows && nx >= 0 && nx < this.gridCols) {
+          count += this.grid[ny][nx];
+        }
+      }
+    } else if (this.neighborhood === 'hybrid') {
+      const neighbors = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, 1]];
+      for (const [dx, dy] of neighbors) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (ny >= 0 && ny < this.gridRows && nx >= 0 && nx < this.gridCols) {
+          count += this.grid[ny][nx];
+        }
+      }
+    } else {
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx;
+          const ny = y + dy;
+          if (ny >= 0 && ny < this.gridRows && nx >= 0 && nx < this.gridCols) {
+            count += this.grid[ny][nx];
+          }
+        }
+      }
+    }
+    return count;
+  }
+
+  step() {
+    this.grid = removeAgedAutomata(this.grid, agingDeathProbability(this.agingFactor));
+    const newGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
+    const newAgeGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
+    const flipProbability = oscillationFlipChance(this.oscillationFactor) / 100;
+    let liveCount = 0;
+
+    for (let y = 0; y < this.gridRows; y++) {
+      for (let x = 0; x < this.gridCols; x++) {
+        const neighbors = this.countNeighbors(x, y);
+        const cell = this.grid[y][x];
+        const alive = nextLifeCell(cell === 1, neighbors, flipProbability, Math.random());
+
+        newGrid[y][x] = alive ? 1 : 0;
+        newAgeGrid[y][x] = alive ? (cell ? this.ageGrid[y][x] + 1 : 1) : 0;
+        if (alive) liveCount++;
+      }
+    }
+
+    this.grid = newGrid;
+    this.ageGrid = newAgeGrid;
+    this.generation++;
+    this.patternDirty = true;
+
+    if (this.lastStableCount === liveCount) {
+      this.stableFrames++;
+    } else {
+      this.stableFrames = 0;
+    }
+    this.lastStableCount = liveCount;
+
+    return liveCount;
+  }
+
+  draw() {
+    this.ctx.fillStyle = this.palette.background;
+    this.ctx.fillRect(0, 0, this.width, this.height);
+
+    const gapX = 1 / this.scaleX;
+    const gapY = 1 / this.scaleY;
+    for (let y = 0; y < this.gridRows; y++) {
+      for (let x = 0; x < this.gridCols; x++) {
+        if (this.grid[y][x] === 1) {
+          const age = this.ageGrid[y][x];
+          const colorIndex = Math.floor(age / this.colorAgeBand) % this.palette.cells.length;
+          const brightness = Math.max(0.3, 1 - this.agingFactor / 100 * Math.min(1, age / 40));
+          const left = this.offsetX + x * this.cellSize;
+          const top = this.offsetY + y * this.cellSize;
+          const x0 = Math.round(left * this.scaleX) / this.scaleX;
+          const y0 = Math.round(top * this.scaleY) / this.scaleY;
+          const x1 = Math.round((left + this.cellSize) * this.scaleX) / this.scaleX;
+          const y1 = Math.round((top + this.cellSize) * this.scaleY) / this.scaleY;
+
+          this.ctx.globalAlpha = brightness;
+          this.ctx.fillStyle = this.palette.cells[colorIndex];
+          this.ctx.fillRect(
+            x0,
+            y0,
+            Math.max(0, x1 - x0 - gapX),
+            Math.max(0, y1 - y0 - gapY)
+          );
+        }
+      }
+    }
+    this.ctx.globalAlpha = 1;
+  }
+}
+
+const canvas = document.getElementById('gameCanvas');
+const game = new GameOfLife(canvas, 32, 0, 'moore', 0);
+
+window.addEventListener('resize', () => game.updatePalette());
+
+const initialPopulation = game.randomize(30);
+game.updateCanvasSize();
+game.draw();
+
+const gridSizeSlider = document.getElementById('gridSize');
+const speedSlider = document.getElementById('speed');
+const densitySlider = document.getElementById('density');
+const agingSlider = document.getElementById('aging');
+const neighborhoodSelect = document.getElementById('neighborhood');
+const oscillationSlider = document.getElementById('oscillation');
+
+const gridSizeValue = document.getElementById('gridSizeValue');
+const speedValue = document.getElementById('speedValue');
+const densityValue = document.getElementById('densityValue');
+const agingValue = document.getElementById('agingValue');
+const agingChance = document.getElementById('agingChance');
+const oscillationValue = document.getElementById('oscillationValue');
+const oscillationChance = document.getElementById('oscillationChance');
+
+const resetBtn = document.getElementById('resetBtn');
+const pauseBtn = document.getElementById('pauseBtn');
+const controls = document.getElementById('gameControls');
+const toggleControlsBtn = document.getElementById('toggleControls');
+
+const generationDisplay = document.getElementById('generation');
+const cellCountDisplay = document.getElementById('cellCount');
+const stabilityDisplay = document.getElementById('stability');
+const patternsBtn = document.getElementById('patternsBtn');
+const patternInfo = document.getElementById('patternInfo');
+const patternTotal = document.getElementById('patternTotal');
+const patternStatus = document.getElementById('patternStatus');
+const patternList = document.getElementById('patternList');
+const patternListView = document.getElementById('patternListView');
+const patternDetail = document.getElementById('patternDetail');
+const patternName = document.getElementById('patternName');
+const patternKind = document.getElementById('patternKind');
+const patternDescription = document.getElementById('patternDescription');
+const patternCounts = new Map();
+const patternThumbnails = new Map();
+const patternStars = new Map();
+const guideTab = document.getElementById('guideTab');
+const worldTab = document.getElementById('worldTab');
+const guidePanel = document.getElementById('guidePanel');
+const worldPanel = document.getElementById('worldPanel');
+const worldRun = document.getElementById('worldRun');
+const worldLog = document.getElementById('worldLog');
+const olderEvents = document.getElementById('olderEvents');
+const newerEvents = document.getElementById('newerEvents');
+const referenceCanvas = document.getElementById('referenceAutomaton');
+const observedCanvas = document.getElementById('observedAutomaton');
+const observedDescription = document.getElementById('observedDescription');
+const automatonNotice = document.getElementById('automatonNotice');
+const automatonNoticeImage = document.getElementById('automatonNoticeImage');
+const automatonNoticeText = document.getElementById('automatonNoticeText');
+const discoveryQueue = [];
+const byId = new Map(patterns.map(item => [item.id, item]));
+let selectedPatternButton = null;
+let selectedAutomaton = null;
+let referenceTimer = null;
+let worldLogOffset = 0;
+let lastWorldRender = 0;
+let discoveryTimer = null;
+const cellRenders = new Map();
+const cellResizeObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    if (cellRenders.has(target)) drawCells(target, cellRenders.get(target));
+  }
+});
+for (const canvas of [referenceCanvas, observedCanvas, automatonNoticeImage]) cellResizeObserver.observe(canvas);
+window.addEventListener('resize', () => {
+  for (const [canvas, cells] of cellRenders) drawCells(canvas, cells);
+});
+
+function drawCells(canvas, cells) {
+  cellRenders.set(canvas, cells);
+  const displayWidth = canvas.clientWidth;
+  const displayHeight = canvas.clientHeight;
+  if (!displayWidth || !displayHeight) return;
+  const pixelRatio = window.devicePixelRatio || 1;
+  const pixelWidth = Math.max(1, Math.round(displayWidth * pixelRatio));
+  const pixelHeight = Math.max(1, Math.round(displayHeight * pixelRatio));
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(pixelWidth / displayWidth, 0, 0, pixelHeight / displayHeight, 0, 0);
+  ctx.fillStyle = game.palette.background;
+  ctx.fillRect(0, 0, displayWidth, displayHeight);
+  if (!cells || !cells.length) return;
+  const minX = Math.min(...cells.map(([x]) => x));
+  const minY = Math.min(...cells.map(([, y]) => y));
+  const width = Math.max(...cells.map(([x]) => x)) - minX + 1;
+  const height = Math.max(...cells.map(([, y]) => y)) - minY + 1;
+  const size = Math.min((displayWidth - 16) / width, (displayHeight - 16) / height);
+  const left = (displayWidth - width * size) / 2;
+  const top = (displayHeight - height * size) / 2;
+  ctx.fillStyle = game.palette.cells[0];
+  for (const [x, y] of cells) {
+    ctx.fillRect(left + (x - minX) * size, top + (y - minY) * size, Math.max(1, size - 1), Math.max(1, size - 1));
+  }
+}
+
+function showNextDiscovery() {
+  const discovery = discoveryQueue.shift();
+  if (!discovery) {
+    automatonNotice.hidden = true;
+    discoveryTimer = null;
+    return;
+  }
+  drawCells(automatonNoticeImage, discovery.cells);
+  automatonNotice.hidden = false;
+  automatonNoticeText.textContent = `${discovery.name} · generation ${discovery.generation}`;
+  discoveryTimer = setTimeout(showNextDiscovery, 3500);
+}
+
+function clearDiscoveries() {
+  if (discoveryTimer !== null) clearTimeout(discoveryTimer);
+  discoveryTimer = null;
+  discoveryQueue.length = 0;
+  automatonNotice.hidden = true;
+}
+
+function updateObserved() {
+  const seen = currentRun?.automataSeen?.[selectedAutomaton?.id];
+  drawCells(observedCanvas, seen?.cells);
+  observedDescription.textContent = seen
+    ? `First matched at generation ${seen.firstGeneration}; last matched at generation ${seen.lastGeneration}, near row ${seen.row + 1}, column ${seen.column + 1}. ${seen.sightings ?? 'Unknown'} sightings in this run.`
+    : 'Not observed in this simulation.';
+}
+
+function stopReference() {
+  if (referenceTimer !== null) clearInterval(referenceTimer);
+  referenceTimer = null;
+}
+
+function showAutomaton(item, button) {
+  selectedPatternButton = button;
+  selectedAutomaton = item;
+  patternName.textContent = item.name;
+  patternKind.textContent = item.period ? `${item.kind} · Period ${item.period}` : `${item.kind} · Starting form`;
+  patternDescription.textContent = item.description;
+  patternListView.hidden = true;
+  patternDetail.hidden = false;
+  patternName.focus();
+  stopReference();
+  let cells = item.cells;
+  let frame = 0;
+  const frames = item.kind === 'Gun' || !item.period ? 140 : item.period;
+  const draw = () => {
+    drawCells(referenceCanvas, cells);
+    updateObserved();
+    frame++;
+    cells = frame >= frames ? item.cells : nextPhase(cells);
+    if (frame >= frames) frame = 0;
+  };
+  draw();
+  referenceTimer = setInterval(draw, 350);
+}
+
+for (const kind of ['Still life', 'Oscillator', 'Spaceship', 'Methuselah', 'Gun']) {
+  const heading = document.createElement('h3');
+  heading.textContent = kind === 'Still life' ? 'Still lifes' : `${kind}s`;
+  patternList.append(heading);
+  for (const item of patterns.filter(entry => entry.kind === kind)) {
+    const button = document.createElement('button');
+    const name = document.createElement('span');
+    const count = document.createElement('span');
+    const entry = document.createElement('span');
+    const thumbnail = document.createElement('canvas');
+    const star = document.createElement('span');
+    button.type = 'button';
+    entry.className = 'pattern-entry';
+    thumbnail.width = 64;
+    thumbnail.height = 48;
+    thumbnail.setAttribute('aria-hidden', 'true');
+    cellResizeObserver.observe(thumbnail);
+    star.className = 'pattern-star';
+    star.setAttribute('aria-hidden', 'true');
+    name.textContent = item.name;
+    count.className = 'pattern-count';
+    entry.append(thumbnail, name);
+    button.append(entry, star, count);
+    button.addEventListener('click', () => showAutomaton(item, button));
+    patternCounts.set(item.id, count);
+    patternThumbnails.set(item.id, thumbnail);
+    patternStars.set(item.id, star);
+    patternList.append(button);
+  }
+}
+
+function refreshPatterns() {
+  const available = game.neighborhood === 'moore' && game.oscillationFactor === 0;
+  const result = available ? findAutomata(game.grid) : null;
+  const counts = result?.counts;
+  const liveCount = game.countLiveCells();
+  if (currentRun && liveCount !== currentRun.finalPopulation) {
+    cellCountDisplay.textContent = liveCount;
+    updateCurrentRun(liveCount);
+  }
+  recordObservations(result);
+  patternTotal.textContent = counts ? Object.values(counts).reduce((sum, count) => sum + count, 0) : '—';
+  patternStatus.textContent = available
+    ? 'Matches in the current generation:'
+    : 'Automata recognition requires the Moore neighborhood and 0% oscillation.';
+  for (const item of patterns) {
+    const seen = currentRun?.automataSeen?.[item.id];
+    const current = counts ? `${counts[item.id]} now` : 'Unavailable now';
+    patternCounts.get(item.id).textContent = `${seen ? 'Observed' : 'Not observed'} · ${current} · ${seen?.sightings ?? 0} sightings`;
+    patternStars.get(item.id).textContent = seen ? '★' : '☆';
+    patternCounts.get(item.id).setAttribute('aria-label', `${seen ? 'Observed' : 'Not observed'}; ${current}; ${seen?.sightings ?? 0} sightings`);
+    const thumbnail = patternThumbnails.get(item.id);
+    drawCells(thumbnail, seen?.cells || item.cells);
+  }
+  saveHistory();
+  game.patternDirty = false;
+}
+
+function populationSamples(run) {
+  const samples = [...(run.populationSamples || [])];
+  if (samples.length && samples[samples.length - 1][0] !== run.generations) {
+    samples.push([run.generations, run.finalPopulation]);
+  }
+  return samples;
+}
+
+function drawPopulation(run, samples) {
+  const canvas = document.getElementById('populationChart');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = game.palette.background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!samples.length) {
+    document.getElementById('populationNote').textContent = 'Population history is not available for this older run.';
+    canvas.setAttribute('aria-label', 'Population history unavailable');
+    return;
+  }
+  const maxGeneration = Math.max(1, run.generations);
+  const maxPopulation = Math.max(1, ...samples.map(sample => sample[1]));
+  ctx.strokeStyle = game.palette.cells[0];
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  samples.forEach(([generation, population], index) => {
+    const x = 8 + generation / maxGeneration * (canvas.width - 16);
+    const y = canvas.height - 8 - population / maxPopulation * (canvas.height - 16);
+    if (index === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  if (samples.length === 1) ctx.lineTo(9, canvas.height - 8 - samples[0][1] / maxPopulation * (canvas.height - 16));
+  ctx.stroke();
+  document.getElementById('populationNote').textContent =
+    `Generations 0–${run.generations}; population 0–${maxPopulation}. Sampling interval: ${run.populationStride || 1} generation(s).`;
+  canvas.setAttribute('aria-label', `Population over generations 0 to ${run.generations}, from 0 to ${maxPopulation} living cells`);
+}
+
+function drawBars(container, rows) {
+  container.replaceChildren();
+  const max = Math.max(1, ...rows.map(row => row.value));
+  for (const row of rows) {
+    const wrapper = document.createElement('div');
+    const label = document.createElement('span');
+    const track = document.createElement('span');
+    const fill = document.createElement('span');
+    const value = document.createElement('span');
+    wrapper.className = 'world-bar-row';
+    label.textContent = row.label;
+    track.className = 'world-bar-track';
+    track.setAttribute('aria-hidden', 'true');
+    fill.className = 'world-bar-fill';
+    fill.style.width = `${row.value / max * 100}%`;
+    value.textContent = row.display ?? String(row.value);
+    track.append(fill);
+    wrapper.append(label, track, value);
+    container.append(wrapper);
+  }
+}
+
+function drawAutomataHistory(run) {
+  const seen = run.automataSeen || {};
+  const observed = patterns.filter(item => seen[item.id]);
+  const peaks = observed.map(item => {
+    const peak = seen[item.id].peakCount;
+    const recorded = (run.automataEvents || []).filter(event => event.id === item.id)
+      .reduce((max, event) => Math.max(max, event.count), 1);
+    return { label: item.name, value: peak ?? recorded, display: peak == null ? `≥${recorded}` : String(peak) };
+  });
+  drawBars(document.getElementById('automataPeaks'), peaks);
+  document.getElementById('automataPeaksNote').textContent = !run.automataSeen
+    ? 'Automata history is not available for this older run.'
+    : !observed.length ? 'No automata have been observed in this run.'
+    : peaks.some(row => row.display.startsWith('≥'))
+      ? 'For older runs, ≥ marks a lower bound from retained events and snapshots.'
+      : '';
+
+  const container = document.getElementById('automataTimeline');
+  container.replaceChildren();
+  const note = document.getElementById('automataTimelineNote');
+  if (!run.automataEvents) {
+    note.textContent = 'Automata history is not available for this older run.';
+    return;
+  }
+  if (!observed.length) {
+    note.textContent = 'No automata have been observed in this run.';
+    return;
+  }
+  note.textContent = `Generations 0–${run.generations}.${run.automataLogTruncated ? ' Earlier events were discarded; unknown intervals are blank.' : ''}`;
+  for (const item of observed) {
+    const segments = automataTimeline(run.automataEvents, item.id, run.generations, run.automataLogTruncated);
+    const max = Math.max(1, ...segments.map(segment => segment.count ?? 0));
+    const row = document.createElement('div');
+    const label = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    row.className = 'world-timeline-row';
+    label.textContent = `${item.name} · scale 0–${max}`;
+    canvas.width = 600;
+    canvas.height = 60;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', `${item.name} matches over generations 0 to ${run.generations}; scale 0 to ${max}. Exact recorded changes follow in the event log.`);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = game.palette.background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = game.palette.cells[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let previous = null;
+    for (const segment of segments) {
+      if (segment.count === null) {
+        previous = null;
+        continue;
+      }
+      const x1 = 6 + segment.start / (run.generations + 1) * (canvas.width - 12);
+      const x2 = 6 + segment.end / (run.generations + 1) * (canvas.width - 12);
+      const y = canvas.height - 6 - segment.count / max * (canvas.height - 12);
+      if (previous !== null) {
+        ctx.moveTo(x1, previous);
+        ctx.lineTo(x1, y);
+      }
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      previous = y;
+    }
+    ctx.stroke();
+    row.append(label, canvas);
+    container.append(row);
+  }
+}
+
+function renderWorld() {
+  const selected = worldRun.value || 'current';
+  const options = [{ value: 'current', label: `Current run (${currentRun.number})` },
+    ...historyRecords.filter(run => run !== currentRun).map(run => ({ value: run.id, label: `Run ${run.number}` }))];
+  if (worldRun.options.length !== options.length ||
+      [...worldRun.options].some((option, i) => option.value !== options[i].value || option.textContent !== options[i].label)) {
+    worldRun.replaceChildren();
+    for (const option of options) {
+      const element = document.createElement('option');
+      element.value = option.value;
+      element.textContent = option.label;
+      worldRun.append(element);
+    }
+    worldRun.value = options.some(option => option.value === selected) ? selected : 'current';
+  }
+  const run = worldRun.value === 'current' ? currentRun : historyRecords.find(item => item.id === worldRun.value);
+  if (!run) return;
+  const seen = run.automataSeen ? `${Object.keys(run.automataSeen).length} automata types observed` : 'Automata history unavailable';
+  document.getElementById('worldSummary').textContent =
+    `Generation ${run.generations} · Living cells ${run.finalPopulation} · Peak ${run.peakPopulation} · ${seen}`;
+  const samples = populationSamples(run);
+  drawPopulation(run, samples);
+  const bins = populationHistogram(samples);
+  drawBars(document.getElementById('populationHistogram'), bins.map(bin => ({
+    label: bin.min === bin.max ? String(bin.min) : `${bin.min}–${bin.max}`, value: bin.count,
+  })));
+  if (!bins.length) document.getElementById('populationHistogram').textContent = 'Population history is not available for this older run.';
+  drawAutomataHistory(run);
+  const events = run.automataEvents || [];
+  const end = Math.max(0, events.length - worldLogOffset);
+  const start = Math.max(0, end - 12);
+  worldLog.replaceChildren();
+  for (const event of events.slice(start, end).reverse()) {
+    const item = document.createElement('li');
+    const name = byId.get(event.id)?.name || 'Automata recognition';
+    item.textContent = event.id
+      ? `Generation ${event.generation}: ${name} · ${event.count} matched`
+      : `Generation ${event.generation}: recognition ${event.available ? 'resumed' : 'unavailable'}`;
+    worldLog.append(item);
+  }
+  document.getElementById('worldLogNote').textContent = events.length
+    ? `Showing ${start + 1}–${end} of ${events.length} changes.${run.automataLogTruncated ? ' Earlier changes were discarded to limit storage.' : ''}`
+    : run.automataEvents ? 'No automata changes recorded for this run.' : 'Automata history is not available for this older run.';
+  olderEvents.disabled = start === 0;
+  newerEvents.disabled = worldLogOffset === 0;
+  lastWorldRender = Date.now();
+}
+
+function selectTab(tab) {
+  const guide = tab === guideTab;
+  guideTab.setAttribute('aria-selected', String(guide));
+  worldTab.setAttribute('aria-selected', String(!guide));
+  guideTab.tabIndex = guide ? 0 : -1;
+  worldTab.tabIndex = guide ? -1 : 0;
+  guidePanel.hidden = !guide;
+  worldPanel.hidden = guide;
+  if (!guide) {
+    stopReference();
+    renderWorld();
+  } else if (selectedAutomaton && !patternDetail.hidden) {
+    showAutomaton(selectedAutomaton, selectedPatternButton);
+  }
+}
+
+guideTab.addEventListener('click', () => selectTab(guideTab));
+worldTab.addEventListener('click', () => selectTab(worldTab));
+for (const tab of [guideTab, worldTab]) {
+  tab.addEventListener('keydown', event => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const next = tab === guideTab ? worldTab : guideTab;
+      selectTab(next);
+      next.focus();
+    }
+  });
+}
+worldRun.addEventListener('change', () => { worldLogOffset = 0; renderWorld(); });
+olderEvents.addEventListener('click', () => { worldLogOffset += 12; renderWorld(); });
+newerEvents.addEventListener('click', () => { worldLogOffset = Math.max(0, worldLogOffset - 12); renderWorld(); });
+
+patternsBtn.addEventListener('click', () => {
+  patternListView.hidden = false;
+  patternDetail.hidden = true;
+  selectedAutomaton = null;
+  worldLogOffset = 0;
+  selectTab(guideTab);
+  patternInfo.showModal();
+});
+document.getElementById('closePatterns').addEventListener('click', () => patternInfo.close());
+patternInfo.addEventListener('close', stopReference);
+document.getElementById('backToPatterns').addEventListener('click', () => {
+  stopReference();
+  selectedAutomaton = null;
+  patternDetail.hidden = true;
+  patternListView.hidden = false;
+  selectedPatternButton.focus();
+});
+const historyStorageKey = 'toys-simulations-v1';
+const historyStorageNotice = document.getElementById('historyStorageNotice');
+
+let historyAvailable = true;
+let historyRecords = [];
+let currentRun = null;
+let nextRunNumber = 1;
+let lastHistorySave = 0;
+let lastAutomataCounts = null;
+let recognitionAvailable = null;
+
+function recordObservations(result) {
+  if (!currentRun) return;
+  const available = result !== null;
+  const events = currentRun.automataEvents;
+  const addEvent = event => {
+    events.push(event);
+    if (events.length > 2048) {
+      events.splice(0, 256);
+      currentRun.automataLogTruncated = true;
+    }
+  };
+  if ((recognitionAvailable === null && !available) ||
+      (recognitionAvailable !== null && available !== recognitionAvailable)) {
+    addEvent({ generation: game.generation, available });
+  }
+  recognitionAvailable = available;
+  if (!available) {
+    lastAutomataCounts = null;
+    return;
+  }
+  const discoveries = [];
+  for (const item of patterns) {
+    const count = result.counts[item.id];
+    if (count !== (lastAutomataCounts?.[item.id] || 0)) {
+      addEvent({ generation: game.generation, id: item.id, count });
+    }
+    if (count) {
+      const cells = result.examples[item.id];
+      const prior = currentRun.automataSeen[item.id];
+      if (!prior) discoveries.push({ name: item.name, cells, generation: game.generation });
+      currentRun.automataSeen[item.id] = recordSighting(prior, game.generation, count, cells);
+    }
+  }
+  discoveryQueue.push(...discoveries);
+  if (discoveryTimer === null && discoveryQueue.length) showNextDiscovery();
+  lastAutomataCounts = result.counts;
+}
+
+function recordPopulation(liveCount) {
+  const samples = currentRun.populationSamples;
+  const last = samples[samples.length - 1];
+  if (last[0] === game.generation) {
+    last[1] = liveCount;
+  } else if (game.generation % currentRun.populationStride === 0) {
+    samples.push([game.generation, liveCount]);
+    if (samples.length > 2048) {
+      currentRun.populationStride *= 2;
+      currentRun.populationSamples = samples.filter(([generation]) => generation % currentRun.populationStride === 0);
+    }
+  }
+}
+
+function showHistoryStorageIssue() {
+  historyAvailable = false;
+  historyStorageNotice.hidden = false;
+  historyStorageNotice.textContent = 'Session history unavailable.';
+}
+
+try {
+  const savedHistory = sessionStorage.getItem(historyStorageKey);
+  if (savedHistory !== null) {
+    const parsedHistory = JSON.parse(savedHistory);
+    if (!Array.isArray(parsedHistory) || parsedHistory.some(run => !run || typeof run.id !== 'string')) {
+      throw new TypeError('Invalid simulation history');
+    }
+    historyRecords = parsedHistory;
+    nextRunNumber = historyRecords.reduce((max, run) => Math.max(max, Number(run.number) || 0), 0) + 1;
+  }
+} catch (error) {
+  if (error instanceof DOMException || error instanceof SyntaxError || error instanceof TypeError) {
+    showHistoryStorageIssue();
+  } else {
+    throw error;
+  }
+}
+
+function getRunSettings() {
+  return {
+    gridSize: Number(gridSizeSlider.value),
+    rows: game.gridRows,
+    columns: game.gridCols,
+    density: Number(densitySlider.value),
+    speed: Number(speedSlider.value),
+    aging: Number(agingSlider.value),
+    neighborhood: neighborhoodSelect.value,
+    oscillation: oscillationFlipChance(Number(oscillationSlider.value)),
+  };
+}
+
+function saveHistory(force = false) {
+  const now = Date.now();
+  if (!historyAvailable || (!force && now - lastHistorySave < 1000)) return;
+
+  try {
+    sessionStorage.setItem(historyStorageKey, JSON.stringify(historyRecords));
+    lastHistorySave = now;
+  } catch (error) {
+    if (error instanceof DOMException) {
+      showHistoryStorageIssue();
+    } else {
+      throw error;
+    }
+  }
+}
+
+function updateCurrentRun(liveCount, force = false) {
+  if (!currentRun) return;
+
+  const now = Date.now();
+  currentRun.generations = game.generation;
+  currentRun.finalPopulation = liveCount;
+  currentRun.peakPopulation = Math.max(currentRun.peakPopulation, liveCount);
+  currentRun.stability = stabilityDisplay.textContent;
+  currentRun.durationMs = Math.max(0, now - Date.parse(currentRun.startedAt));
+  currentRun.updatedAt = new Date(now).toISOString();
+  recordPopulation(liveCount);
+  saveHistory(force);
+}
+
+function finishCurrentRun(reason, persist = true) {
+  if (!currentRun) return;
+
+  updateCurrentRun(game.countLiveCells());
+  currentRun.status = 'Ended';
+  currentRun.endedBy = reason;
+  currentRun.endedAt = new Date().toISOString();
+  if (persist) saveHistory(true);
+  currentRun = null;
+}
+
+function beginCurrentRun(reason, initialPopulation, persist = true) {
+  clearDiscoveries();
+  const now = Date.now();
+  const settings = getRunSettings();
+  currentRun = {
+    id: `${now}-${nextRunNumber}`,
+    number: nextRunNumber++,
+    startedAt: new Date(now).toISOString(),
+    updatedAt: new Date(now).toISOString(),
+    endedAt: null,
+    startedBy: reason,
+    endedBy: null,
+    status: 'Running',
+    generations: game.generation,
+    initialPopulation,
+    peakPopulation: initialPopulation,
+    finalPopulation: initialPopulation,
+    durationMs: 0,
+    stability: 'Chaotic',
+    initialSettings: settings,
+    latestSettings: { ...settings },
+    populationSamples: [[game.generation, initialPopulation]],
+    populationStride: 1,
+    automataEvents: [],
+    automataSeen: {},
+    automataLogTruncated: false,
+  };
+  lastAutomataCounts = null;
+  recognitionAvailable = null;
+  historyRecords.push(currentRun);
+  if (persist) saveHistory(true);
+}
+
+function startNewSimulation(reason, initialize) {
+  finishCurrentRun(reason, false);
+  const initialPopulation = initialize();
+  generationDisplay.textContent = game.generation;
+  cellCountDisplay.textContent = initialPopulation;
+  stabilityDisplay.textContent = 'Chaotic';
+  game.isPaused = false;
+  game.lastFrameTime = 0;
+  pauseBtn.textContent = 'Pause';
+  beginCurrentRun(reason, initialPopulation, false);
+  refreshPatterns();
+  saveHistory(true);
+}
+
+function saveCurrentSettings() {
+  if (!currentRun) return;
+  currentRun.latestSettings = getRunSettings();
+  currentRun.updatedAt = new Date().toISOString();
+  saveHistory();
+}
+
+function setCurrentRunStatus(status) {
+  if (!currentRun) return;
+  updateCurrentRun(game.countLiveCells());
+  currentRun.status = status;
+  saveHistory(true);
+}
+
+const previousRun = historyRecords[historyRecords.length - 1];
+if (previousRun && ['Running', 'Paused', 'Away'].includes(previousRun.status)) {
+  previousRun.status = 'Ended';
+  previousRun.endedBy = 'Page reopened';
+  previousRun.endedAt = previousRun.updatedAt || new Date().toISOString();
+  const elapsedAtEnd = Date.parse(previousRun.endedAt) - Date.parse(previousRun.startedAt);
+  if (Number.isFinite(elapsedAtEnd)) previousRun.durationMs = Math.max(previousRun.durationMs, elapsedAtEnd);
+  saveHistory(true);
+}
+
+generationDisplay.textContent = game.generation;
+cellCountDisplay.textContent = initialPopulation;
+stabilityDisplay.textContent = 'Chaotic';
+beginCurrentRun('Page open', initialPopulation);
+
+window.addEventListener('pagehide', () => {
+  if (!currentRun) return;
+  updateCurrentRun(game.countLiveCells());
+  if (currentRun.status === 'Running') currentRun.status = 'Away';
+  saveHistory(true);
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && currentRun && currentRun.status === 'Away') {
+    currentRun.status = 'Running';
+    updateCurrentRun(game.countLiveCells(), true);
+  }
+});
+
+toggleControlsBtn.addEventListener('click', () => {
+  const expanded = toggleControlsBtn.getAttribute('aria-expanded') === 'true';
+  const nextExpanded = !expanded;
+  const label = nextExpanded ? 'Minimize controls' : 'Show controls';
+
+  controls.classList.toggle('is-collapsed', !nextExpanded);
+  toggleControlsBtn.setAttribute('aria-expanded', String(nextExpanded));
+  toggleControlsBtn.setAttribute('aria-label', label);
+  toggleControlsBtn.title = label;
+  toggleControlsBtn.textContent = nextExpanded ? '−' : '+';
+});
+
+gridSizeSlider.addEventListener('input', (e) => {
+  gridSizeValue.textContent = e.target.value;
+  startNewSimulation('Grid size', () => {
+    game.updateParams(parseInt(e.target.value), game.agingFactor, game.neighborhood, game.oscillationFactor);
+    return game.randomize(parseInt(densitySlider.value));
+  });
+});
+
+speedSlider.addEventListener('input', (e) => {
+  speedValue.textContent = e.target.value;
+  saveCurrentSettings();
+});
+
+densitySlider.addEventListener('input', (e) => {
+  densityValue.textContent = e.target.value;
+  startNewSimulation('Initial density', () => game.randomize(parseInt(e.target.value)));
+});
+
+agingSlider.addEventListener('input', (e) => {
+  agingValue.textContent = e.target.value;
+  agingChance.textContent = formatOscillationChance(agingDeathProbability(Number(e.target.value)) * 100);
+  game.updateParams(game.gridSize, parseInt(e.target.value), game.neighborhood, game.oscillationFactor);
+  saveCurrentSettings();
+});
+
+oscillationSlider.addEventListener('input', (e) => {
+  oscillationValue.textContent = e.target.value;
+  oscillationChance.textContent = formatOscillationChance(oscillationFlipChance(Number(e.target.value)));
+  game.updateParams(game.gridSize, game.agingFactor, game.neighborhood, parseInt(e.target.value));
+  saveCurrentSettings();
+});
+
+neighborhoodSelect.addEventListener('change', (e) => {
+  game.updateParams(game.gridSize, game.agingFactor, e.target.value, game.oscillationFactor);
+  saveCurrentSettings();
+});
+
+resetBtn.addEventListener('click', () => {
+  startNewSimulation('Reset', () => {
+    game.reset();
+    return game.randomize(parseInt(densitySlider.value));
+  });
+});
+
+pauseBtn.addEventListener('click', () => {
+  game.isPaused = !game.isPaused;
+  pauseBtn.textContent = game.isPaused ? 'Resume' : 'Pause';
+  setCurrentRunStatus(game.isPaused ? 'Paused' : 'Running');
+});
+
+let lastUpdateTime = 0;
+const minFrameInterval = 1000 / 60;
+
+function animate(currentTime) {
+  if (currentTime - lastUpdateTime >= minFrameInterval) {
+    if (!game.isPaused) {
+      const speedMs = 1000 / parseInt(speedSlider.value);
+      if (!game.lastFrameTime) game.lastFrameTime = currentTime;
+
+      if (currentTime - game.lastFrameTime >= speedMs) {
+        const liveCount = game.step();
+        if (document.documentElement.classList.contains('toy-embedded')) {
+          window.parent.postMessage({
+            protocol: TOY_PROTOCOL, type: 'life:generation',
+            generation: game.generation, population: liveCount, capacity: game.gridRows * game.gridCols,
+            bands: lifeBands(game.grid, game.gridCols),
+          }, location.origin);
+        }
+        generationDisplay.textContent = game.generation;
+        cellCountDisplay.textContent = liveCount;
+
+        if (game.stableFrames > 20) {
+          stabilityDisplay.textContent = 'Stable';
+        } else if (game.stableFrames > 5) {
+          stabilityDisplay.textContent = 'Settling';
+        } else {
+          stabilityDisplay.textContent = 'Chaotic';
+        }
+
+        updateCurrentRun(liveCount);
+        game.lastFrameTime = currentTime;
+      }
+    }
+
+    if (game.patternDirty) refreshPatterns();
+    if (patternInfo.open && !worldPanel.hidden && Date.now() - lastWorldRender >= 500) renderWorld();
+    game.draw();
+    lastUpdateTime = currentTime;
+  }
+
+  requestAnimationFrame(animate);
+}
+
+const gameInfo = document.getElementById('gameInfo');
+document.getElementById('infoBtn').addEventListener('click', () => gameInfo.showModal());
+document.getElementById('closeInfo').addEventListener('click', () => gameInfo.close());
+for (const dialog of [gameInfo, patternInfo]) {
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+}
+
+refreshPatterns();
+requestAnimationFrame(animate);
+</script>
+```

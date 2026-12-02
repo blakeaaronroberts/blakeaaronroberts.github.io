@@ -92,8 +92,12 @@ export function createView(svg, basePack, { onCamera } = {}) {
     const r = svg.getBoundingClientRect();
     const bb = b ?? { min: [-20, -12], max: [20, 12] };
     const w = bb.max[0] - bb.min[0] + 4, h = bb.max[1] - bb.min[1] + 4;
-    cam.cx = (bb.min[0] + bb.max[0]) / 2; cam.cy = (bb.min[1] + bb.max[1]) / 2;
-    cam.scale = Math.max(w / Math.max(r.width, 1), h / Math.max(r.height, 1));
+    // The controls pane floats over the left of the canvas: fit into what it leaves clear.
+    const pane = svg.closest?.(".fe")?.querySelector(".fe-left")?.getBoundingClientRect();
+    let covered = pane?.width ? Math.max(0, pane.right - r.left) : 0;
+    if (covered > r.width * 0.7) covered = 0;
+    cam.scale = Math.max(w / Math.max(r.width - covered, 1), h / Math.max(r.height, 1));
+    cam.cx = (bb.min[0] + bb.max[0]) / 2 - (covered / 2) * cam.scale; cam.cy = (bb.min[1] + bb.max[1]) / 2;
     applyCamera();
   }
 

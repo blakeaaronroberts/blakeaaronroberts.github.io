@@ -156,7 +156,7 @@ export function toolbarGroups() {
     inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };
 }
-const group = (label, html, end = false) => `<div class="fe-group${end ? " fe-group-end" : ""}" role="group" aria-label="${label}">${html}</div>`;
+const toolbarGroup = (label, html, end = false) => `<div class="fe-group${end ? " fe-group-end" : ""}" role="group" aria-label="${label}">${html}</div>`;
 
 export async function mount(root, options = {}) {
   const prefix = options.storage ?? "schematic-editor/", tprefix = options.timingStorage ?? `${prefix}timing-`;
@@ -369,8 +369,8 @@ export async function mount(root, options = {}) {
     root.innerHTML = `
   <div class="fe">
     <div class="fe-toolbar" role="toolbar" aria-label="Schematic Editor">
-      ${tg.name}${group("Tool", tg.tool)}${group("Edit", tg.edit)}${group("History", tg.history)}${group("Clipboard", tg.clipboard)}${group("View", tg.view)}${group("Part grid: snap step for parts", tg.grid)}${group("File", tg.file)}
-      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frameexport}${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}
+      ${tg.name}${toolbarGroup("Tool", tg.tool)}${toolbarGroup("Edit", tg.edit)}${toolbarGroup("History", tg.history)}${toolbarGroup("Clipboard", tg.clipboard)}${toolbarGroup("View", tg.view)}${toolbarGroup("Part grid: snap step for parts", tg.grid)}${toolbarGroup("File", tg.file)}
+      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frameexport}${tg.frames}</div>${toolbarGroup("Help", tg.help)}${toolbarGroup("Open, save and export", tg.fileend)}
       ${tg.inputs}
     </div>${leftHtml}
     ${resizerHtml}

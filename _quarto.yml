@@ -17,6 +17,7 @@ project:
     - "!docs/templates/"    # page templates full of placeholders, not pages
     - "tools/*/index.qmd"   # web tools (unlisted, noindex via tools/_metadata.yml)
     - "tools/logic/*/index.qmd"   # logic tools, one folder deeper (draft until Blake approves)
+    - "toys/*.qmd"          # Toys hub subpages
   resources:
     - "assets/**"           # static files referenced from includes (e.g. WaveDrom lecture skin)
     - "tools/*/src/**"      # web tools' ES modules, loaded by the page at run time
@@ -40,12 +41,6 @@ website:
     left:
       - href: home.qmd
         text: Home
-      - href: explorations.qmd
-        text: Explorations
-      - href: projects.qmd
-        text: Projects
-      - href: about.qmd
-        text: About / CV
       - text: Tools
         menu:
           - text: Workbench
@@ -65,8 +60,18 @@ website:
             href: tools/logic/analyze/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd
-      - href: toys.qmd
-        text: Toys
+      - text: Toys
+        menu:
+          - text: Conway's Game of Life
+            href: toys/conway.qmd
+          - text: Orbit Loom
+            href: toys/orbit-loom.qmd
+          - text: Resonance Studio
+            href: toys/harmonic-loom.qmd
+          - text: Playbench
+            href: toys/playbench.qmd
+          - text: Still Point
+            href: toys/still-point.qmd
     right:
       - icon: github
         href: https://github.com/blakeaaronroberts
