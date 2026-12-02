@@ -21,7 +21,7 @@ without Blake approving the batch; "approve" in his words counts.
   `scribe` (docs); `local-runner` (commands); `reviewer-*` (reports). If the work
   spans two owners, split it into two batches or have the Steward decide the
   boundary; never give one agent two cards.
-- **Model and effort:** the table in `docs/vision/README.md`. Pass `model` is
+- **Model and effort:** the table in `docs/vision/README.md`. `model` is
   from the role file; pass `effort` explicitly on the Agent call (this skill and
   that table are the instruction to set it).
 - **Skills:** the card(s) in `docs/skills/` the batch needs, plus `checks.md`.
