@@ -1,9 +1,13 @@
 # CLAUDE.md
 
-Read [`VISION.md`](VISION.md) first. It is the shared charter for every repository
-in this project, and this repository holds the canonical copy. **Do not edit
-`VISION.md`.** If anything below disagrees with it, stop and tell Blake.
-Before starting work, read `docs/STEWARD_HANDOFF.md`. Blake starts each batch there by name.
+[`VISION.md`](VISION.md) is the shared charter for every repository in this
+project; this repository holds the canonical copy. **Do not edit `VISION.md`.**
+Blake and the Steward read it. **Builders do not:** each builder role reads
+`docs/vision/_core.md` and its own card in `docs/vision/` (see
+`docs/vision/README.md`), which the Steward keeps current. If anything below or on
+a card disagrees with `VISION.md`, stop and tell Blake.
+Before starting work, read your batch in `docs/STEWARD_HANDOFF.md` (row, Messages and
+`docs/batches/<ID>.md`). Blake starts each batch there by name.
 
 This file adds only rules specific to this repository: the Quarto site that is the
 suite's public home.

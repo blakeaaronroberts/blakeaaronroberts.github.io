@@ -6,7 +6,7 @@ updated: 2026-12-02
 
 # Skill cards
 
-One short card per area of work. A builder reads `CLAUDE.md`, `VISION.md`,
+One short card per area of work. A builder reads `CLAUDE.md`, `docs/vision/_core.md` and its own vision card,
 its batch in `docs/STEWARD_HANDOFF.md`, and **only the cards the batch names**.
 Cards hold facts about the area, not batch steps. If a card disagrees with the
 code, the code wins: add a line under "Notes for the Scribe" in the handoff.
