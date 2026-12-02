@@ -10,10 +10,6 @@
 [M.S., B.S. Electrical & Computer Engineering]{.tb-cred}
 :::
 
-::: {.tb-photo}
-![](images/headshot.jpg){fig-alt="Blake Roberts"}
-:::
-
 ::: {.tb-focus}
 [Areas of focus]{.tb-key}
 

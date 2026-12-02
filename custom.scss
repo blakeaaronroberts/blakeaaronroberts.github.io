@@ -130,7 +130,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
 // ---------- Title block (home page) ----------
 .title-block {
   display: grid;
-  grid-template-columns: 1.4fr 1fr 160px;   // focus cell gets the extra width
+  grid-template-columns: 1.4fr 1fr;   // focus cell gets the extra width
   grid-template-rows: auto auto;
   gap: 1px;
   background: $border-color;          // 1px gaps show through as ruled lines
@@ -141,7 +141,6 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   > div { background: $body-bg; padding: 1rem 1.25rem; }
 
   .tb-id      { grid-column: 1 / 3; grid-row: 1; }
-  .tb-photo   { grid-column: 3; grid-row: 1 / 3; padding: 0; display: flex; }
   .tb-focus   { grid-column: 1; grid-row: 2; }
   .tb-rev     { grid-column: 2; grid-row: 2; }
 
@@ -153,7 +152,6 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   // Focus areas as a datasheet "features" list: one item per line; long items wrap with a hanging indent
   .tb-focus ul { list-style: none; padding: 0; margin: 0; }
   .tb-focus li { margin: 0 0 .3rem; line-height: 1.4; padding-left: .9rem; text-indent: -.9rem; }
-  .tb-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .tb-stamp {
     @include label-mono; color: $primary; display: inline-block;
     border: 1px solid $primary; padding: .15rem .5rem; margin-bottom: .7rem;
@@ -164,8 +162,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   @media (max-width: 700px) {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
-    .tb-id, .tb-photo, .tb-focus, .tb-rev { grid-column: 1; grid-row: auto; }
-    .tb-photo { max-height: 220px; order: -1; }
+    .tb-id, .tb-focus, .tb-rev { grid-column: 1; grid-row: auto; }
   }
 }
 
