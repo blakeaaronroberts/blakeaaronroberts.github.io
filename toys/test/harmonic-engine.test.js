@@ -1,4 +1,5 @@
 import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "../../assets/js/harmonic-engine.js";
+import { spectrumBands, surfaceDisplacement } from "../../assets/js/harmonic-surface.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const close = (a, b) => Math.abs(a - b) < 1e-8;
@@ -43,4 +44,25 @@ Deno.test("noise colors and factory pads produce bounded, distinct audio", () =>
   }
   const first = factorySample(0, 8000), second = factorySample(0, 8000);
   assert(first.every((sample, index) => sample === second[index]), "factory pad is not repeatable");
+});
+
+Deno.test("surface bands capture FFT peaks and remain quiet without a signal", () => {
+  const sampleRate = 48000, fftSize = 4096;
+  const data = new Float32Array(fftSize / 2).fill(-Infinity);
+  const silent = spectrumBands(data, sampleRate, fftSize, 36);
+  assert(silent.every(band => band === 0), "silent FFT created a peak");
+  data[Math.round(440 * fftSize / sampleRate)] = -18;
+  const bands = spectrumBands(data, sampleRate, fftSize, 36);
+  const index = Math.floor(Math.log(440 / 32) / Math.log(12000 / 32) * 36);
+  assert(bands[index] === 1, "440 Hz peak was missed");
+  assert(bands[0] === 0 && bands.at(-1) === 0, "peak appeared at unrelated frequencies");
+  const quiet = spectrumBands(null, sampleRate, fftSize, 36);
+  assert(quiet.every(band => band === 0), "uninitialized FFT created a peak");
+});
+
+Deno.test("surface height follows magnitude and real waveform motion", () => {
+  assert(surfaceDisplacement(0, 0, 0.2, 0.05) === 0, "silence moved the surface");
+  assert(surfaceDisplacement(1, 0, 0.2, 0.05) > surfaceDisplacement(0.5, 0, 0.2, 0.05), "stronger spectrum did not rise higher");
+  assert(surfaceDisplacement(1, 1, 0.2, 0.05) > surfaceDisplacement(1, -1, 0.2, 0.05), "waveform did not move the surface");
+  assert(surfaceDisplacement(1, 0, 0, 0) === 0, "zero display gains did not remove displacement");
 });

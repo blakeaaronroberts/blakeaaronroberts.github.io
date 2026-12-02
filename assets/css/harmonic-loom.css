@@ -68,6 +68,12 @@ body.quarto-light .studio-visual { background: var(--fig-background); }
 .studio-visual canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .studio-visual-label { position: absolute; left: .75rem; bottom: .6rem; color: var(--fig-dark-low); font-size: .62rem; pointer-events: none; }
 body.quarto-light .studio-visual-label { color: var(--fig-muted); }
+.frequency-low { color: var(--fig-dark-accent); }
+.frequency-mid { color: var(--fig-dark-high); }
+.frequency-high { color: var(--fig-dark-highlight); }
+body.quarto-light .frequency-low { color: var(--fig-accent); }
+body.quarto-light .frequency-mid { color: var(--fig-high); }
+body.quarto-light .frequency-high { color: var(--fig-highlight); }
 @media (max-width: 700px) {
   .studio-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(160px, 40%) minmax(0, 1fr); }
   .studio-visual { grid-row: 1; }

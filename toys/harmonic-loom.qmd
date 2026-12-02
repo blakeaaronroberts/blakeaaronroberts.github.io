@@ -20,7 +20,7 @@ toc: false
         </div>
       </header>
       <div class="studio-tabs" role="tablist" aria-label="Instrument modules">
-        <button type="button" role="tab" id="tabSpiral" aria-controls="panelSpiral" aria-selected="true">Spiral</button>
+        <button type="button" role="tab" id="tabSurface" aria-controls="panelSurface" aria-selected="true">Surface</button>
         <button type="button" role="tab" id="tabSynth" aria-controls="panelSynth" aria-selected="false" tabindex="-1">Synth</button>
         <button type="button" role="tab" id="tabSequence" aria-controls="panelSequence" aria-selected="false" tabindex="-1">Sequencer</button>
         <button type="button" role="tab" id="tabNoise" aria-controls="panelNoise" aria-selected="false" tabindex="-1">Noise</button>
@@ -28,19 +28,19 @@ toc: false
         <button type="button" role="tab" id="tabSampler" aria-controls="panelSampler" aria-selected="false" tabindex="-1">Sampler</button>
       </div>
       <div class="studio-panes">
-        <section class="studio-pane" id="panelSpiral" role="tabpanel" aria-labelledby="tabSpiral">
-          <h2>Fourier spiral</h2>
+        <section class="studio-pane" id="panelSurface" role="tabpanel" aria-labelledby="tabSurface">
+          <h2>Harmonic surface</h2>
           <p>These controls change the display, not the sound.</p>
           <div class="studio-grid">
-            <label>Turns <output for="spiralTurns" id="spiralTurnsValue">7.0</output><input id="spiralTurns" type="range" min="1" max="12" step="0.5" value="7"></label>
-            <label>Peak height <output for="spiralGain" id="spiralGainValue">20%</output><input id="spiralGain" type="range" min="0" max="40" step="1" value="20"></label>
-            <label>Line weight <output for="spiralWidth" id="spiralWidthValue">1.8</output><input id="spiralWidth" type="range" min="0.5" max="4" step="0.1" value="1.8"></label>
-            <label>Rotation speed <output for="spiralSpeed" id="spiralSpeedValue">0.08</output><input id="spiralSpeed" type="range" min="-0.5" max="0.5" step="0.01" value="0.08"></label>
-            <label>Smoothing <output for="spiralSmoothing" id="spiralSmoothingValue">0.72</output><input id="spiralSmoothing" type="range" min="0" max="0.95" step="0.01" value="0.72"></label>
-            <label>Waveform motion <output for="spiralWave" id="spiralWaveValue">1.2%</output><input id="spiralWave" type="range" min="0" max="5" step="0.1" value="1.2"></label>
+            <label>Frequency rings <output for="surfaceRings" id="surfaceRingsValue">36</output><input id="surfaceRings" type="range" min="12" max="64" step="4" value="36"></label>
+            <label>Peak height <output for="surfaceGain" id="surfaceGainValue">20%</output><input id="surfaceGain" type="range" min="0" max="40" step="1" value="20"></label>
+            <label>Line weight <output for="surfaceWidth" id="surfaceWidthValue">1.8</output><input id="surfaceWidth" type="range" min="0.5" max="4" step="0.1" value="1.8"></label>
+            <label>Rotation speed <output for="surfaceSpeed" id="surfaceSpeedValue">0.08 rad/s</output><input id="surfaceSpeed" type="range" min="-0.5" max="0.5" step="0.01" value="0.08"></label>
+            <label>Smoothing <output for="surfaceSmoothing" id="surfaceSmoothingValue">0.72</output><input id="surfaceSmoothing" type="range" min="0" max="0.95" step="0.01" value="0.72"></label>
+            <label>Waveform motion <output for="surfaceWave" id="surfaceWaveValue">1.2%</output><input id="surfaceWave" type="range" min="0" max="5" step="0.1" value="1.2"></label>
           </div>
-          <label class="studio-check"><input id="spiralMotion" type="checkbox" checked> Rotate while audio is active</label>
-          <button type="button" id="spiralReset">Reset display</button>
+          <label class="studio-check"><input id="surfaceMotion" type="checkbox" checked> Rotate mesh while audio is active</label>
+          <button type="button" id="surfaceReset">Reset display</button>
         </section>
 
         <section class="studio-pane" id="panelSynth" role="tabpanel" aria-labelledby="tabSynth" hidden>
@@ -124,13 +124,13 @@ toc: false
     </div>
 
     <section class="studio-visual" aria-label="Fourier visualization">
-      <canvas id="coilCanvas" role="img" aria-label="Audio spectrum on a logarithmic frequency spiral"></canvas>
-      <div class="studio-visual-label">FFT · LOG FREQUENCY · MAGNITUDE → RADIUS</div>
+      <canvas id="surfaceCanvas" role="img" aria-label="Speaker-like audio spectrum surface: frequency increases from center to edge; brightness and height show magnitude"></canvas>
+      <div class="studio-visual-label">FFT · LOG FREQUENCY: <span class="frequency-low">LOW</span> / <span class="frequency-mid">MID</span> / <span class="frequency-high">HIGH</span> · MAGNITUDE → BRIGHTNESS + HEIGHT</div>
     </section>
   </div>
   <dialog class="loom-info" id="studioInfo" aria-labelledby="studioInfoTitle">
     <header class="loom-info-heading"><h2 id="studioInfoTitle" tabindex="-1" autofocus>About Harmonic Loom</h2><button class="loom-info-close" id="studioInfoClose" type="button">Close</button></header>
-    <p>The spiral shows the spectrum of the combined output from all active sources. Frequency increases logarithmically from 32 Hz to 12 kHz (or Nyquist, if lower). A 4096-sample FFT supplies smoothed decibel values; stronger bins move the trace outward. The waveform adds a small motion, and the spiral controls affect only the visualization.</p>
+    <p>The surface shows the spectrum of the combined output from all active sources. Frequency increases logarithmically from 32 Hz at the center to 12 kHz at the edge (or Nyquist, if lower); color marks low, middle, and high frequency ranges. A 4096-sample FFT supplies smoothed decibel values: stronger bands are brighter and rise higher. The audio waveform adds motion. This is a stylized visualization, not a physical speaker simulation; surface controls affect only the display.</p>
     <p><strong>Synth and sequencer:</strong> The sequencer triggers the synth voice. Select each step's note and enable it with its button; length, tempo, swing, gate, and transpose shape playback. Attack, decay, sustain, and release shape each note; the filter plot shows the synth filter's gain response.</p>
     <p><strong>Noise and pad:</strong> Start each layer independently. Noise can be white or approximately pink or brown, with its own filter and level. The pad sustains a three-note chord until stopped.</p>
     <p><strong>Sampler:</strong> The 16 pads play generated factory sounds or locally loaded audio files. Use the displayed keys, or click a pad. Keyboard shortcuts do not fire while typing in a control. Loaded audio remains in this browser tab and is not uploaded.</p>

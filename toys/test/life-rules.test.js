@@ -1,4 +1,4 @@
-import { nextLifeCell, oscillationFlipChance } from "../../assets/js/life-rules.js";
+import { formatOscillationChance, nextLifeCell, oscillationFlipChance } from "../../assets/js/life-rules.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 
@@ -11,9 +11,9 @@ Deno.test("Life applies B3/S23 to each possible Moore neighbor count", () => {
   }
 });
 
-Deno.test("oscillation scales from zero to a five-percent flip chance", () => {
-  for (const [level, chance] of [[0, 0], [5, 0.25], [50, 2.5], [100, 5]]) {
-    assert(oscillationFlipChance(level) === chance, `incorrect chance at ${level}%`);
+Deno.test("oscillation maps the old 5% setting to 75% with finer steps", () => {
+  for (const [level, chance] of [[0, 0], [1, 1 / 300], [5, 1 / 60], [75, 0.25], [100, 1 / 3]]) {
+    assert(Math.abs(oscillationFlipChance(level) - chance) < 1e-12, `incorrect chance at ${level}%`);
     const probability = oscillationFlipChance(level) / 100;
     for (const alive of [false, true]) {
       const standard = nextLifeCell(alive, 2);
@@ -27,4 +27,7 @@ Deno.test("oscillation scales from zero to a five-percent flip chance", () => {
       }
     }
   }
+  assert(formatOscillationChance(0.25) === '0.25%', "exact chance was rounded");
+  assert(formatOscillationChance(oscillationFlipChance(100)) === '≈0.3333%', "repeating chance was not labeled as approximate");
+  assert(formatOscillationChance(oscillationFlipChance(1)) === '≈0.0033%', "smallest setting displayed incorrectly");
 });

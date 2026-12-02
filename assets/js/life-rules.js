@@ -1,5 +1,10 @@
 export function oscillationFlipChance(level) {
-  return level / 20;
+  return level / 300;
+}
+
+export function formatOscillationChance(chance) {
+  const rounded = Number(chance.toFixed(4));
+  return `${rounded === chance ? '' : '≈'}${rounded}%`;
 }
 
 export function nextLifeCell(alive, neighbors, flipProbability = 0, randomValue = 1) {

@@ -251,7 +251,9 @@ toc: false
   </section>
 </div>
 
-<script>
+<script type="module">
+import { formatOscillationChance } from '../assets/js/life-rules.js';
+
 const historyKey = 'toys-simulations-v1';
 const historyError = document.getElementById('historyError');
 const historySummary = document.getElementById('historySummary');
@@ -360,7 +362,8 @@ function renderRun(run) {
   addRunMetric(metrics, 'Speed', setting(latest, 'speed', ' gen/sec'));
   addRunMetric(metrics, 'Neighborhood', setting(latest, 'neighborhood'));
   addRunMetric(metrics, 'Aging', setting(latest, 'aging', '%'));
-  addRunMetric(metrics, 'Oscillation', setting(latest, 'oscillation', '%'));
+  addRunMetric(metrics, 'Oscillation', Number.isFinite(latest.oscillation)
+    ? formatOscillationChance(latest.oscillation) : setting(latest, 'oscillation', '%'));
   item.append(header, metrics);
   simulationRuns.append(item);
 }

@@ -656,8 +656,8 @@ toc: false
 
         <div class="control-group">
           <label for="oscillation">Oscillation</label>
-          <input type="range" id="oscillation" min="0" max="100" value="0" step="5" aria-describedby="oscillationDescription">
-          <div class="control-value" id="oscillationDescription"><span id="oscillationValue">0</span>% setting · <span id="oscillationChance">0</span>% flip chance</div>
+          <input type="range" id="oscillation" min="0" max="100" value="0" step="1" aria-describedby="oscillationDescription">
+          <div class="control-value" id="oscillationDescription"><span id="oscillationValue">0</span>% setting · <span id="oscillationChance">0%</span> flip chance</div>
         </div>
           </div>
 
@@ -710,7 +710,7 @@ toc: false
         <li><strong>Initial density:</strong> Sets the chance that each cell starts alive when the grid is randomized. Moving this slider immediately starts a new random simulation.</li>
         <li><strong>Aging factor:</strong> Controls how much living cells fade as they age. At 0% there is no fading; at higher values older cells become more transparent. Cells also cycle through colors with age. Aging does not affect the rules.</li>
         <li><strong>Neighborhood:</strong> Chooses which cells count as neighbors. Moore uses all eight surrounding cells; Von Neumann uses the four above, below, left and right; Hybrid adds the upper-left and lower-right diagonals to those four. The same survival and birth counts apply to each choice.</li>
-        <li><strong>Oscillation:</strong> After applying the rules, each cell independently may flip its resulting state in every generation. The slider sets the intensity: 100% gives a 5% flip chance, 50% gives 2.5%, and 0% gives no random flips. History records the actual flip chance.</li>
+        <li><strong>Oscillation:</strong> After applying the rules, each cell independently may flip its resulting state in every generation. The slider sets the intensity: 75% gives a 0.25% flip chance (the previous 5% setting), 100% gives approximately 0.3333%, and 0% gives no random flips. History records the actual flip chance; displayed chances are rounded to four decimal places when needed.</li>
       </ul>
 
       <h3>Buttons</h3>
@@ -799,7 +799,7 @@ toc: false
 
 <script type="module">
 import { findAutomata, nextPhase, patterns } from '../assets/js/life-patterns.js';
-import { nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
+import { formatOscillationChance, nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
 import { automataTimeline, populationHistogram, recordSighting } from '../assets/js/life-observer.js';
 
 class GameOfLife {
@@ -1696,7 +1696,7 @@ agingSlider.addEventListener('input', (e) => {
 
 oscillationSlider.addEventListener('input', (e) => {
   oscillationValue.textContent = e.target.value;
-  oscillationChance.textContent = oscillationFlipChance(Number(e.target.value));
+  oscillationChance.textContent = formatOscillationChance(oscillationFlipChance(Number(e.target.value)));
   game.updateParams(game.gridSize, game.agingFactor, game.neighborhood, parseInt(e.target.value));
   saveCurrentSettings();
 });

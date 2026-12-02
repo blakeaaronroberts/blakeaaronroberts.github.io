@@ -1,9 +1,10 @@
 import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "./harmonic-engine.js";
+import { spectrumBands, surfaceDisplacement } from "./harmonic-surface.js";
 
 const $ = id => document.getElementById(id);
 const status = $("studioStatus");
-const coil = $("coilCanvas");
-const coilContext = coil.getContext("2d");
+const surface = $("surfaceCanvas");
+const surfaceContext = surface.getContext("2d");
 const filterCanvas = $("filterCanvas");
 const filterContext = filterCanvas.getContext("2d");
 const OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
@@ -122,49 +123,61 @@ function drawFilter() {
   filterContext.stroke();
 }
 
-function drawCoil(time = 0) {
-  const size = sizeCanvas(coil, coilContext);
+function drawSurface(time = 0) {
+  const size = sizeCanvas(surface, surfaceContext);
   if (!size) return;
   const { width, height } = size;
   const colors = colorRoles();
-  const cx = width / 2, cy = height / 2;
-  const radius = Math.max(1, Math.min(width, height) * 0.40);
+  const radius = Math.max(1, Math.min(width * 0.42, height * 0.62));
+  const cx = width / 2, cy = height / 2 - radius * 0.06;
   const sampleRate = context?.sampleRate || 48000;
-  const binWidth = sampleRate / (analyser?.fftSize || 4096);
-  const maxFrequency = Math.min(12000, sampleRate / 2);
-  const phase = $("spiralMotion").checked ? time / 1000 * value("spiralSpeed") : 0;
-  const turns = value("spiralTurns");
-  const peakGain = value("spiralGain") / 100;
-  const waveGain = value("spiralWave") / 100;
-  coilContext.clearRect(0, 0, width, height);
-  coilContext.lineWidth = 1;
-  coilContext.strokeStyle = colors.grid;
-  for (let ring = 1; ring <= 4; ring++) {
-    coilContext.beginPath();
-    coilContext.arc(cx, cy, radius * ring / 4, 0, 2 * Math.PI);
-    coilContext.stroke();
+  const phase = $("surfaceMotion").checked ? time / 1000 * value("surfaceSpeed") : 0;
+  const peakGain = value("surfaceGain") / 100;
+  const waveGain = value("surfaceWave") / 100;
+  const bands = spectrumBands(frequencyData, sampleRate, analyser?.fftSize || 4096, value("surfaceRings"));
+  const segments = 80;
+  const bandColors = [colors.accent, colors.high, colors.highlight];
+  const rings = bands.map((magnitude, index) => {
+    const position = (index + 1) / bands.length;
+    const r = radius * (0.04 + 0.88 * position);
+    return Array.from({ length: segments }, (_, point) => {
+      const angle = point / segments * 2 * Math.PI + phase;
+      const sample = Math.floor(((point / segments + position * 0.12) % 1) * (timeData?.length || 1));
+      const wave = timeData ? timeData[sample] : 0;
+      const height = radius * surfaceDisplacement(magnitude, wave, peakGain, waveGain);
+      return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r * 0.56 + radius * 0.14 * (1 - position) - height];
+    });
+  });
+  surfaceContext.clearRect(0, 0, width, height);
+  for (let index = 0; index < rings.length; index++) {
+    const ring = rings[index];
+    const color = bandColors[Math.min(2, Math.floor(index * 3 / rings.length))];
+    if (index > 0) {
+      surfaceContext.beginPath();
+      ring.forEach(([x, y], point) => point ? surfaceContext.lineTo(x, y) : surfaceContext.moveTo(x, y));
+      for (let point = segments - 1; point >= 0; point--) surfaceContext.lineTo(...rings[index - 1][point]);
+      surfaceContext.closePath();
+      surfaceContext.fillStyle = color;
+      surfaceContext.globalAlpha = 0.04 + bands[index] * 0.16;
+      surfaceContext.fill();
+    }
+    surfaceContext.beginPath();
+    ring.forEach(([x, y], point) => point ? surfaceContext.lineTo(x, y) : surfaceContext.moveTo(x, y));
+    surfaceContext.closePath();
+    surfaceContext.strokeStyle = color;
+    surfaceContext.globalAlpha = 0.25 + bands[index] * 0.75;
+    surfaceContext.lineWidth = value("surfaceWidth");
+    surfaceContext.stroke();
   }
-  const gradient = coilContext.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
-  gradient.addColorStop(0, colors.accent);
-  gradient.addColorStop(0.52, colors.high);
-  gradient.addColorStop(1, colors.highlight);
-  coilContext.beginPath();
-  for (let index = 0; index < 900; index++) {
-    const position = index / 899;
-    const frequency = 32 * (maxFrequency / 32) ** position;
-    const bin = Math.min(frequencyData ? frequencyData.length - 1 : 0, Math.round(frequency / binWidth));
-    const db = frequencyData ? frequencyData[bin] : -Infinity;
-    const amplitude = Math.max(0, Math.min(1, (db + 96) / 78));
-    const wave = timeData ? timeData[Math.floor(position * (timeData.length - 1))] : 0;
-    const r = radius * (0.08 + position * 0.64 + amplitude * peakGain + wave * waveGain);
-    const angle = position * turns * Math.PI * 2 + phase - Math.PI / 2;
-    const x = cx + Math.cos(angle) * r;
-    const y = cy + Math.sin(angle) * r;
-    if (index === 0) coilContext.moveTo(x, y); else coilContext.lineTo(x, y);
+  surfaceContext.strokeStyle = colors.grid;
+  surfaceContext.globalAlpha = 0.7;
+  surfaceContext.lineWidth = 1;
+  for (let point = 0; point < segments; point += 5) {
+    surfaceContext.beginPath();
+    rings.forEach((ring, index) => index ? surfaceContext.lineTo(...ring[point]) : surfaceContext.moveTo(...ring[point]));
+    surfaceContext.stroke();
   }
-  coilContext.strokeStyle = gradient;
-  coilContext.lineWidth = value("spiralWidth");
-  coilContext.stroke();
+  surfaceContext.globalAlpha = 1;
 }
 
 function animate(time) {
@@ -174,7 +187,7 @@ function animate(time) {
   }
   analyser.getFloatFrequencyData(frequencyData);
   analyser.getFloatTimeDomainData(timeData);
-  drawCoil(time);
+  drawSurface(time);
   animationFrame = requestAnimationFrame(animate);
 }
 
@@ -196,7 +209,7 @@ function createGraph() {
   compressor.ratio.value = 12;
   analyser = context.createAnalyser();
   analyser.fftSize = 4096;
-  analyser.smoothingTimeConstant = value("spiralSmoothing");
+  analyser.smoothingTimeConstant = value("surfaceSmoothing");
   frequencyData = new Float32Array(analyser.frequencyBinCount);
   frequencyData.fill(-Infinity);
   timeData = new Float32Array(analyser.fftSize);
@@ -484,8 +497,8 @@ function buildPads() {
 }
 
 const outputs = {
-  spiralTurns: n => n.toFixed(1), spiralGain: n => `${n}%`, spiralWidth: n => n.toFixed(1),
-  spiralSpeed: n => `${n.toFixed(2)} rad/s`, spiralSmoothing: n => n.toFixed(2), spiralWave: n => `${n.toFixed(1)}%`,
+  surfaceRings: n => String(n), surfaceGain: n => `${n}%`, surfaceWidth: n => n.toFixed(1),
+  surfaceSpeed: n => `${n.toFixed(2)} rad/s`, surfaceSmoothing: n => n.toFixed(2), surfaceWave: n => `${n.toFixed(1)}%`,
   synthLevel: n => `${n}%`, synthAttack: n => `${n.toFixed(3)} s`, synthDecay: n => `${n.toFixed(3)} s`,
   synthSustain: n => `${n}%`, synthRelease: n => `${n.toFixed(2)} s`, synthCutoff: n => `${n} Hz`, synthQ: n => n.toFixed(1),
   seqTempo: n => `${n} BPM`, seqLength: n => `${n} steps`, seqSwing: n => `${n}%`, seqGate: n => `${n}%`,
@@ -495,7 +508,7 @@ const outputs = {
 
 function syncControls() {
   for (const [id, format] of Object.entries(outputs)) $(`${id}Value`).textContent = format(value(id));
-  if (analyser) analyser.smoothingTimeConstant = value("spiralSmoothing");
+  if (analyser) analyser.smoothingTimeConstant = value("surfaceSmoothing");
   if (synthBus) synthBus.gain.setTargetAtTime(value("synthLevel") / 100, context.currentTime, 0.015);
   if (sampleBus) sampleBus.gain.setTargetAtTime(value("sampleLevel") / 100, context.currentTime, 0.015);
   if (noiseChain) {
@@ -513,7 +526,7 @@ function syncControls() {
   stepButtons.forEach((_, index) => setStep(index));
   if (nextStep >= value("seqLength")) nextStep = 0;
   drawFilter();
-  if (animationFrame === null) drawCoil();
+  if (animationFrame === null) drawSurface();
 }
 
 const tabs = [...document.querySelectorAll(".studio-tabs [role=tab]")];
@@ -543,9 +556,9 @@ document.querySelectorAll(".studio-pane input, .studio-pane select").forEach(con
 $("studioInfoButton").addEventListener("click", () => $("studioInfo").showModal());
 $("studioInfoClose").addEventListener("click", () => $("studioInfo").close());
 $("studioStopAll").addEventListener("click", stopAll);
-$("spiralReset").addEventListener("click", () => {
-  for (const [id, initial] of Object.entries({ spiralTurns: 7, spiralGain: 20, spiralWidth: 1.8, spiralSpeed: 0.08, spiralSmoothing: 0.72, spiralWave: 1.2 })) $(id).value = initial;
-  $("spiralMotion").checked = true;
+$("surfaceReset").addEventListener("click", () => {
+  for (const [id, initial] of Object.entries({ surfaceRings: 36, surfaceGain: 20, surfaceWidth: 1.8, surfaceSpeed: 0.08, surfaceSmoothing: 0.72, surfaceWave: 1.2 })) $(id).value = initial;
+  $("surfaceMotion").checked = true;
   syncControls();
 });
 $("seqTransport").addEventListener("click", () => {
@@ -620,8 +633,8 @@ document.addEventListener("keydown", event => {
   event.preventDefault();
   withAudio(() => playSample(index));
 });
-window.addEventListener("resize", () => { drawFilter(); if (animationFrame === null) drawCoil(); });
-new MutationObserver(() => { drawFilter(); if (animationFrame === null) drawCoil(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+window.addEventListener("resize", () => { drawFilter(); if (animationFrame === null) drawSurface(); });
+new MutationObserver(() => { drawFilter(); if (animationFrame === null) drawSurface(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 window.addEventListener("pagehide", () => {
   stopAll();
   if (animationFrame !== null) cancelAnimationFrame(animationFrame);
@@ -642,4 +655,4 @@ window.addEventListener("pagehide", () => {
 buildSteps();
 buildPads();
 syncControls();
-drawCoil();
+drawSurface();
