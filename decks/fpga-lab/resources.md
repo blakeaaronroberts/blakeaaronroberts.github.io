@@ -25,4 +25,4 @@ Compiled from memory of well-known sources; I could not check them online in thi
 - Open-source tools worth knowing for a remote bench: Yosys, nextpnr, Verilator, cocotb (see each project's documentation; I did not check versions).
 
 ## Open question
-"Full RTL in a matrix configuration" is not a term I can map to a specific source. Blake to define it; then I can suggest readings.
+Blake (2026-12-02): "matrix configuration" means an array of FPGAs. Readings on multi-FPGA arrays and partitioning a design across boards are still to be sourced.

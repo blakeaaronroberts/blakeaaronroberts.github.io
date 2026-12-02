@@ -11,6 +11,6 @@ Open Tools, Slides, paste the contents of `deck.md` into the Markdown editor, th
 
 ## Still `[TO FILL]`
 
-Everything numeric and descriptive: lab description and location; per-use course names and student counts; what "matrix configuration" means; tool status; current board and equipment costs; live-verification hours; all cost, option and plan table cells; the funding request; contact details. Evidence for the pedagogy slide is not yet chosen (see `resources.md`).
+Everything numeric and descriptive: lab description and location; per-use course names and student counts; the array of FPGAs (size, connections, sharing); tool status; current board and equipment costs; live-verification hours; all cost, option and plan table cells; the funding request; contact details. Evidence for the pedagogy slide is not yet chosen (see `resources.md`).
 
 Mockups (live feed, scope vs. simulation) are labelled "mockup" and are not screenshots.

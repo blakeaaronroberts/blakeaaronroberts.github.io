@@ -75,7 +75,8 @@ Presenter: Blake Roberts, Instructor
 
 # Use 4: Full RTL in a matrix configuration
 
-- [TO FILL: Blake to describe "matrix configuration" in his words, for example how boards are arranged and shared]
+- Full RTL design run on an array of FPGAs
+- [TO FILL: Blake to describe the array in his words: how many boards, how they are connected, how students share it]
 - [TO FILL: what a student can do here that a single board does not allow]
 
 ---
