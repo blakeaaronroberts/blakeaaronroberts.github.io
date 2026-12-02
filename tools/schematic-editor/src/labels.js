@@ -36,15 +36,31 @@ const TEXT_ESCAPES = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "%": "
 const escapeText = (s) => s.replace(/[\\{}%#&_^~]/g, (c) => TEXT_ESCAPES[c]);
 
 /**
+ * Whether text with no "$" is maths (SE2). It is words, set upright as text, if it holds `% & # ~` (not maths), a
+ * dangling or unbalanced brace, `_` or `^` or `\` at its end, or a word: two letters in a row once the TeX commands and
+ * the braced groups ({out} in C_{out}) are taken out. Otherwise it is TeX: A_0, \overline{A}, A+B, \alpha, Y.
+ */
+function readsAsMaths(t) {
+  if (/[%&#~]/.test(t) || /[\\_^]$/.test(t) || /^[\d.,]+$/.test(t)) return false;   // a plain number is set as text, as before (bus widths)
+  let depth = 0;
+  for (const c of t) { if (c === "{") depth++; else if (c === "}" && --depth < 0) return false; }
+  if (depth !== 0) return false;
+  let rest = t.replace(/\\[A-Za-z]+/g, " ");
+  for (let before = ""; before !== rest;) { before = rest; rest = rest.replace(/\{[^{}]*\}/g, " "); }
+  return !/[A-Za-z]{2}/.test(rest);
+}
+
+/**
  * The TeX MathJax is given for a label's text. The schema stores TeX maths such as "$A_0$"; text
- * with no "$" is plain words (a title or note), and text mixing both is words with maths inside.
+ * with no "$" is maths too when it reads as maths (readsAsMaths, SE2), else plain words (a title or note), and
+ * text mixing both is words with maths inside.
  */
 export function texOf(text) {
   const t = String(text).trim();
   if (!t) throw new Error("the label is empty");
   const whole = /^\$([^$]+)\$$/.exec(t);
   if (whole) return whole[1].trim();
-  if (!t.includes("$")) return `\\text{${escapeText(t)}}`;
+  if (!t.includes("$")) return readsAsMaths(t) ? t : `\\text{${escapeText(t)}}`;
   const parts = t.split("$");
   if (parts.length % 2 === 0) throw new Error(`a "$" in "${t}" is not closed`);
   return `\\text{${parts.map((s, i) => (i % 2 ? `$${s}$` : escapeText(s))).join("")}}`;

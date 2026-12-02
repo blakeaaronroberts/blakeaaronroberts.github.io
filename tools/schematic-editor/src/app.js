@@ -20,7 +20,7 @@ import { junctionCounts } from "./junctions.js";
 import { connectTouching } from "./connect.js";
 import { BLOCK, formatPins, handlesOf, parsePins, SHAPES, geometryOf } from "./block.js";
 import { PRESETS, presetById } from "./presets.js";
-import { paletteSections } from "./categories.js";
+import { openSection, paletteSections, toggled } from "./categories.js";
 import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./svgimport.js";
 import { orient } from "./geometry.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
@@ -695,19 +695,21 @@ export async function mount(root, options = {}) {
       const tip = ok ? `${name}: a block for this module. Double-click a placed block to open it.` : name === inside ? "A module cannot contain itself." : `${name} contains ${inside}, so it cannot go inside it.`;
       return `<li><button type="button" class="fe-part" data-module="${esc(name)}"${ok ? "" : " disabled"} title="${esc(tip)}">${blockThumbnail(pack, instanceParams(name, doc.modules[name]))}<span>${esc(name)}</span></button></li>`;
     };
+    const sectionList = paletteSections(pack, paletteUsed);   // SE2: an accordion, every section closed until one is opened
+    const shown = openSection(opt.cats, [...(names.length ? ["modules"] : []), ...sectionList.map((s) => s.id)]);
     const modulesHtml = names.length
-      ? `<details class="fe-cat" data-cat="modules"${opt.cats?.modules ?? true ? " open" : ""}><summary class="fe-cat-head label-mono">Modules <span class="fe-count">${names.length}</span></summary><nav aria-label="Modules"><ul class="fe-blocks">${names.map(moduleTile).join("")}</ul></nav></details>`
+      ? `<details class="fe-cat" name="fe-cats" data-cat="modules"${shown === "modules" ? " open" : ""}><summary class="fe-cat-head label-mono">Modules <span class="fe-count">${names.length}</span></summary><nav aria-label="Modules"><ul class="fe-blocks">${names.map(moduleTile).join("")}</ul></nav></details>`
       : "";
-    $(".fe-palette .fe-cats").innerHTML = modulesHtml + paletteSections(pack, paletteUsed).map((s) => {
-      const open = opt.cats?.[s.id] ?? false;
+    $(".fe-palette .fe-cats").innerHTML = modulesHtml + sectionList.map((s) => {
+      const open = shown === s.id;
       const items = s.presets ? PRESETS.map(preset) : s.types.map(tile);
-      return `<details class="fe-cat" data-cat="${esc(s.id)}"${open ? " open" : ""}><summary class="fe-cat-head label-mono">${esc(s.title)} <span class="fe-count">${items.length}</span></summary><nav aria-label="${esc(s.title)}"><ul class="${s.presets ? "fe-blocks" : "fe-parts"}">${items.join("")}</ul></nav></details>`;
+      return `<details class="fe-cat" name="fe-cats" data-cat="${esc(s.id)}"${open ? " open" : ""}><summary class="fe-cat-head label-mono">${esc(s.title)} <span class="fe-count">${items.length}</span></summary><nav aria-label="${esc(s.title)}"><ul class="${s.presets ? "fe-blocks" : "fe-parts"}">${items.join("")}</ul></nav></details>`;
     }).join("");
   }
   // which sections are open is a per-viewer convenience, kept with the other options
   root.querySelector(".fe-palette").addEventListener("toggle", (e) => {
     const id = e.target.dataset?.cat;
-    if (id) { opt.cats = { ...opt.cats, [id]: e.target.open }; saveOptions(); }
+    if (id) { opt.cats = toggled(opt.cats, id, e.target.open); saveOptions(); }
   }, true);
 
   // ---- families: a popover chooses the size or count before placing (F21.1) ----

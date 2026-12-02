@@ -194,3 +194,17 @@ Deno.test("TeX with \\overline draws: the latch example's Sn and Rn port labels 
   assertEquals(d.problems, []);
   assertEquals(d.labels.length, 2);
 });
+
+// SE2: a label with no "$" is read as maths unless it reads as words.
+Deno.test("texOf: text with no $ is maths unless it holds a word, a % & # ~, or unbalanced braces", () => {
+  for (const [typed, tex] of [
+    ["A_0", "A_0"], ["C_{out}", "C_{out}"], ["\\overline{A}", "\\overline{A}"], ["A+B", "A+B"], ["x^2", "x^2"],
+    ["\\alpha", "\\alpha"], ["V_{DD}", "V_{DD}"], ["Y", "Y"], ["\\text{carry} + 1", "\\text{carry} + 1"], ["\\sin x", "\\sin x"],
+  ]) assertEquals(texOf(typed), tex, `${typed} is maths`);
+  for (const typed of ["Clk", "Carry out", "bit_0_fa", "4-bit adder", "50% & more_", "A_{", "A_"]) {
+    assertEquals(texOf(typed).startsWith("\\text{"), true, `${typed} is words`);
+  }
+  assertEquals(texOf("bit_0_fa"), "\\text{bit\\_0\\_fa}");
+  assertEquals(texOf("$A_0$"), "A_0");   // typed $...$ keeps working
+  assertEquals(texOf("Value $x$ here"), "\\text{Value $x$ here}");
+});
