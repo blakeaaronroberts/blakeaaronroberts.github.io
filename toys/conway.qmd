@@ -448,6 +448,10 @@ toc: false
     border: 1px solid var(--gol-grid);
   }
 
+  .automata-view canvas {
+    aspect-ratio: 4 / 3;
+  }
+
   .world-bars {
     display: grid;
     gap: 0.35rem;
@@ -1157,19 +1161,39 @@ let referenceTimer = null;
 let worldLogOffset = 0;
 let lastWorldRender = 0;
 let discoveryTimer = null;
+const cellRenders = new Map();
+const cellResizeObserver = new ResizeObserver(entries => {
+  for (const { target } of entries) {
+    if (cellRenders.has(target)) drawCells(target, cellRenders.get(target));
+  }
+});
+for (const canvas of [referenceCanvas, observedCanvas, automatonNoticeImage]) cellResizeObserver.observe(canvas);
+window.addEventListener('resize', () => {
+  for (const [canvas, cells] of cellRenders) drawCells(canvas, cells);
+});
 
 function drawCells(canvas, cells) {
+  cellRenders.set(canvas, cells);
+  const displayWidth = canvas.clientWidth;
+  const displayHeight = canvas.clientHeight;
+  if (!displayWidth || !displayHeight) return;
+  const pixelRatio = window.devicePixelRatio || 1;
+  const pixelWidth = Math.max(1, Math.round(displayWidth * pixelRatio));
+  const pixelHeight = Math.max(1, Math.round(displayHeight * pixelRatio));
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
   const ctx = canvas.getContext('2d');
+  ctx.setTransform(pixelWidth / displayWidth, 0, 0, pixelHeight / displayHeight, 0, 0);
   ctx.fillStyle = game.palette.background;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 0, displayWidth, displayHeight);
   if (!cells || !cells.length) return;
   const minX = Math.min(...cells.map(([x]) => x));
   const minY = Math.min(...cells.map(([, y]) => y));
   const width = Math.max(...cells.map(([x]) => x)) - minX + 1;
   const height = Math.max(...cells.map(([, y]) => y)) - minY + 1;
-  const size = Math.min((canvas.width - 16) / width, (canvas.height - 16) / height);
-  const left = (canvas.width - width * size) / 2;
-  const top = (canvas.height - height * size) / 2;
+  const size = Math.min((displayWidth - 16) / width, (displayHeight - 16) / height);
+  const left = (displayWidth - width * size) / 2;
+  const top = (displayHeight - height * size) / 2;
   ctx.fillStyle = game.palette.cells[0];
   for (const [x, y] of cells) {
     ctx.fillRect(left + (x - minX) * size, top + (y - minY) * size, Math.max(1, size - 1), Math.max(1, size - 1));
@@ -1249,6 +1273,7 @@ for (const kind of ['Still life', 'Oscillator', 'Spaceship', 'Methuselah', 'Gun'
     thumbnail.width = 64;
     thumbnail.height = 48;
     thumbnail.setAttribute('aria-hidden', 'true');
+    cellResizeObserver.observe(thumbnail);
     star.className = 'pattern-star';
     star.setAttribute('aria-hidden', 'true');
     name.textContent = item.name;
