@@ -358,7 +358,23 @@ toc: false
 
   .pattern-count {
     color: var(--gol-muted);
-    white-space: nowrap;
+    text-align: right;
+  }
+
+  .pattern-entry {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .pattern-entry canvas {
+    width: 48px;
+    height: 36px;
+    border: 1px solid var(--gol-grid);
+  }
+
+  .pattern-entry canvas[hidden] {
+    display: none;
   }
 
   .pattern-detail[hidden],
@@ -389,6 +405,42 @@ toc: false
   }
 
   .automata-view canvas, #populationChart {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--gol-grid);
+  }
+
+  .world-bars {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .world-bar-row {
+    display: grid;
+    grid-template-columns: minmax(5rem, auto) minmax(3rem, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .world-bar-track {
+    height: 0.7rem;
+    border: 1px solid var(--gol-grid);
+    background: var(--gol-figure-background);
+  }
+
+  .world-bar-fill {
+    display: block;
+    height: 100%;
+    background: var(--gol-figure-accent);
+  }
+
+  .world-timeline-row {
+    margin-bottom: 0.75rem;
+  }
+
+  .world-timeline-row canvas {
     display: block;
     width: 100%;
     height: auto;
@@ -691,6 +743,7 @@ toc: false
       <div class="pattern-list-view" id="patternListView">
         <p id="patternStatus"></p>
         <p>Matches are isolated shapes, not tracked individuals or proof of future behavior. Nearby cells, emissions and edges can hide a match or change its evolution. Methuselahs are recognized only in their starting form; guns are matched during their first emission cycle.</p>
+        <p>Sightings add the number of matches observed in each generation of this run. An automaton that persists is counted again; sightings are not counts of distinct individuals. Thumbnails show the most recent matched cells.</p>
         <p>The 19 named examples follow the <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life#Pattern_taxonomy">Game of Life reference</a>.</p>
         <div class="pattern-list" id="patternList"></div>
       </div>
@@ -720,6 +773,17 @@ toc: false
         <h3>Population over time</h3>
         <canvas id="populationChart" width="600" height="180" aria-label="Living-cell population over generations"></canvas>
         <p id="populationNote"></p>
+        <h3>Population distribution</h3>
+        <p>Histogram of recorded population samples, not time-weighted; the latest population is included if it was not sampled. Downsampling can hide short-lived changes.</p>
+        <div class="world-bars" id="populationHistogram"></div>
+        <h3>Peak automata matches</h3>
+        <p>Largest number of matches seen at once for each type. Matches are not tracked individuals.</p>
+        <div class="world-bars" id="automataPeaks"></div>
+        <p id="automataPeaksNote"></p>
+        <h3>Automata through time</h3>
+        <p>Each row shows the matched count by generation on its own scale. Breaks indicate unavailable or unknown history; the event log below gives exact changes. Changes within one generation show the last recorded state.</p>
+        <div id="automataTimeline"></div>
+        <p id="automataTimelineNote"></p>
         <h3>Automata observed</h3>
         <p>Entries record count changes by type and generation, not the identity of individual automata. History stays in this browser tab.</p>
         <p id="worldLogNote"></p>
@@ -736,6 +800,7 @@ toc: false
 <script type="module">
 import { findAutomata, nextPhase, patterns } from '../assets/js/life-patterns.js';
 import { nextLifeCell, oscillationFlipChance } from '../assets/js/life-rules.js';
+import { automataTimeline, populationHistogram, recordSighting } from '../assets/js/life-observer.js';
 
 class GameOfLife {
   constructor(canvas, gridSize, agingFactor, neighborhood, oscillationFactor) {
@@ -1016,6 +1081,7 @@ const patternName = document.getElementById('patternName');
 const patternKind = document.getElementById('patternKind');
 const patternDescription = document.getElementById('patternDescription');
 const patternCounts = new Map();
+const patternThumbnails = new Map();
 const guideTab = document.getElementById('guideTab');
 const worldTab = document.getElementById('worldTab');
 const guidePanel = document.getElementById('guidePanel');
@@ -1056,7 +1122,7 @@ function updateObserved() {
   const seen = currentRun?.automataSeen?.[selectedAutomaton?.id];
   drawCells(observedCanvas, seen?.cells);
   observedDescription.textContent = seen
-    ? `First matched at generation ${seen.firstGeneration}; last matched at generation ${seen.lastGeneration}, near row ${seen.row + 1}, column ${seen.column + 1}.`
+    ? `First matched at generation ${seen.firstGeneration}; last matched at generation ${seen.lastGeneration}, near row ${seen.row + 1}, column ${seen.column + 1}. ${seen.sightings ?? 'Unknown'} sightings in this run.`
     : 'Not observed in this simulation.';
 }
 
@@ -1097,12 +1163,21 @@ for (const kind of ['Still life', 'Oscillator', 'Spaceship', 'Methuselah', 'Gun'
     const button = document.createElement('button');
     const name = document.createElement('span');
     const count = document.createElement('span');
+    const entry = document.createElement('span');
+    const thumbnail = document.createElement('canvas');
     button.type = 'button';
+    entry.className = 'pattern-entry';
+    thumbnail.width = 64;
+    thumbnail.height = 48;
+    thumbnail.hidden = true;
+    thumbnail.setAttribute('aria-hidden', 'true');
     name.textContent = item.name;
     count.className = 'pattern-count';
-    button.append(name, count);
+    entry.append(thumbnail, name);
+    button.append(entry, count);
     button.addEventListener('click', () => showAutomaton(item, button));
     patternCounts.set(item.id, count);
+    patternThumbnails.set(item.id, thumbnail);
     patternList.append(button);
   }
 }
@@ -1122,24 +1197,35 @@ function refreshPatterns() {
     ? 'Matches in the current generation:'
     : 'Automata recognition requires the Moore neighborhood and 0% oscillation.';
   for (const item of patterns) {
-    patternCounts.get(item.id).textContent = counts ? `${counts[item.id]} now` : 'Unavailable';
+    const seen = currentRun?.automataSeen?.[item.id];
+    const current = counts ? `${counts[item.id]} now` : 'Unavailable now';
+    patternCounts.get(item.id).textContent = `${current} · ${seen?.sightings ?? 0} sightings`;
+    const thumbnail = patternThumbnails.get(item.id);
+    thumbnail.hidden = !seen;
+    if (seen) drawCells(thumbnail, seen.cells);
   }
   saveHistory();
   game.patternDirty = false;
 }
 
-function drawPopulation(run) {
+function populationSamples(run) {
+  const samples = [...(run.populationSamples || [])];
+  if (samples.length && samples[samples.length - 1][0] !== run.generations) {
+    samples.push([run.generations, run.finalPopulation]);
+  }
+  return samples;
+}
+
+function drawPopulation(run, samples) {
   const canvas = document.getElementById('populationChart');
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = game.palette.background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const samples = [...(run.populationSamples || [])];
   if (!samples.length) {
     document.getElementById('populationNote').textContent = 'Population history is not available for this older run.';
     canvas.setAttribute('aria-label', 'Population history unavailable');
     return;
   }
-  if (samples[samples.length - 1][0] !== run.generations) samples.push([run.generations, run.finalPopulation]);
   const maxGeneration = Math.max(1, run.generations);
   const maxPopulation = Math.max(1, ...samples.map(sample => sample[1]));
   ctx.strokeStyle = game.palette.cells[0];
@@ -1155,6 +1241,98 @@ function drawPopulation(run) {
   document.getElementById('populationNote').textContent =
     `Generations 0–${run.generations}; population 0–${maxPopulation}. Sampling interval: ${run.populationStride || 1} generation(s).`;
   canvas.setAttribute('aria-label', `Population over generations 0 to ${run.generations}, from 0 to ${maxPopulation} living cells`);
+}
+
+function drawBars(container, rows) {
+  container.replaceChildren();
+  const max = Math.max(1, ...rows.map(row => row.value));
+  for (const row of rows) {
+    const wrapper = document.createElement('div');
+    const label = document.createElement('span');
+    const track = document.createElement('span');
+    const fill = document.createElement('span');
+    const value = document.createElement('span');
+    wrapper.className = 'world-bar-row';
+    label.textContent = row.label;
+    track.className = 'world-bar-track';
+    track.setAttribute('aria-hidden', 'true');
+    fill.className = 'world-bar-fill';
+    fill.style.width = `${row.value / max * 100}%`;
+    value.textContent = row.display ?? String(row.value);
+    track.append(fill);
+    wrapper.append(label, track, value);
+    container.append(wrapper);
+  }
+}
+
+function drawAutomataHistory(run) {
+  const seen = run.automataSeen || {};
+  const observed = patterns.filter(item => seen[item.id]);
+  const peaks = observed.map(item => {
+    const peak = seen[item.id].peakCount;
+    const recorded = (run.automataEvents || []).filter(event => event.id === item.id)
+      .reduce((max, event) => Math.max(max, event.count), 1);
+    return { label: item.name, value: peak ?? recorded, display: peak == null ? `≥${recorded}` : String(peak) };
+  });
+  drawBars(document.getElementById('automataPeaks'), peaks);
+  document.getElementById('automataPeaksNote').textContent = !run.automataSeen
+    ? 'Automata history is not available for this older run.'
+    : !observed.length ? 'No automata have been observed in this run.'
+    : peaks.some(row => row.display.startsWith('≥'))
+      ? 'For older runs, ≥ marks a lower bound from retained events and snapshots.'
+      : '';
+
+  const container = document.getElementById('automataTimeline');
+  container.replaceChildren();
+  const note = document.getElementById('automataTimelineNote');
+  if (!run.automataEvents) {
+    note.textContent = 'Automata history is not available for this older run.';
+    return;
+  }
+  if (!observed.length) {
+    note.textContent = 'No automata have been observed in this run.';
+    return;
+  }
+  note.textContent = `Generations 0–${run.generations}.${run.automataLogTruncated ? ' Earlier events were discarded; unknown intervals are blank.' : ''}`;
+  for (const item of observed) {
+    const segments = automataTimeline(run.automataEvents, item.id, run.generations, run.automataLogTruncated);
+    const max = Math.max(1, ...segments.map(segment => segment.count ?? 0));
+    const row = document.createElement('div');
+    const label = document.createElement('div');
+    const canvas = document.createElement('canvas');
+    row.className = 'world-timeline-row';
+    label.textContent = `${item.name} · scale 0–${max}`;
+    canvas.width = 600;
+    canvas.height = 60;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', `${item.name} matches over generations 0 to ${run.generations}; scale 0 to ${max}. Exact recorded changes follow in the event log.`);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = game.palette.background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = game.palette.cells[0];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let previous = null;
+    for (const segment of segments) {
+      if (segment.count === null) {
+        previous = null;
+        continue;
+      }
+      const x1 = 6 + segment.start / (run.generations + 1) * (canvas.width - 12);
+      const x2 = 6 + segment.end / (run.generations + 1) * (canvas.width - 12);
+      const y = canvas.height - 6 - segment.count / max * (canvas.height - 12);
+      if (previous !== null) {
+        ctx.moveTo(x1, previous);
+        ctx.lineTo(x1, y);
+      }
+      ctx.moveTo(x1, y);
+      ctx.lineTo(x2, y);
+      previous = y;
+    }
+    ctx.stroke();
+    row.append(label, canvas);
+    container.append(row);
+  }
 }
 
 function renderWorld() {
@@ -1177,7 +1355,14 @@ function renderWorld() {
   const seen = run.automataSeen ? `${Object.keys(run.automataSeen).length} automata types observed` : 'Automata history unavailable';
   document.getElementById('worldSummary').textContent =
     `Generation ${run.generations} · Living cells ${run.finalPopulation} · Peak ${run.peakPopulation} · ${seen}`;
-  drawPopulation(run);
+  const samples = populationSamples(run);
+  drawPopulation(run, samples);
+  const bins = populationHistogram(samples);
+  drawBars(document.getElementById('populationHistogram'), bins.map(bin => ({
+    label: bin.min === bin.max ? String(bin.min) : `${bin.min}–${bin.max}`, value: bin.count,
+  })));
+  if (!bins.length) document.getElementById('populationHistogram').textContent = 'Population history is not available for this older run.';
+  drawAutomataHistory(run);
   const events = run.automataEvents || [];
   const end = Math.max(0, events.length - worldLogOffset);
   const start = Math.max(0, end - 12);
@@ -1286,13 +1471,7 @@ function recordObservations(result) {
     if (count) {
       const cells = result.examples[item.id];
       const prior = currentRun.automataSeen[item.id];
-      currentRun.automataSeen[item.id] = {
-        firstGeneration: prior?.firstGeneration ?? game.generation,
-        lastGeneration: game.generation,
-        column: Math.min(...cells.map(([x]) => x)),
-        row: Math.min(...cells.map(([, y]) => y)),
-        cells,
-      };
+      currentRun.automataSeen[item.id] = recordSighting(prior, game.generation, count, cells);
     }
   }
   lastAutomataCounts = result.counts;
