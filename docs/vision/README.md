@@ -29,3 +29,17 @@ and checks.
 | [toys.md](toys.md) | builder-toys | Toys pages |
 | [site.md](site.md) | builder-site | Pages, theme wiring, navigation, CI, scripts |
 | [model.md](model.md) | builder-model | The `circuit-model` repository |
+
+## Model and effort for subagents (Blake, 2026-12-02)
+
+The role file sets the model; the Steward sets effort when launching (the model
+never changes inside a session).
+
+| Work | Model | Effort |
+|---|---|---|
+| `builder-model` (the circuit-model repository) | opus | high |
+| Other builders and `deck`, routine batches | sonnet | medium |
+| Plan-only runs (design plans, architecture memos), `ux-designer` and reviewers | opus | high |
+| `local-runner`, `scribe` | sonnet | low to medium |
+
+A prompt may override this for one launch when Blake asks.
