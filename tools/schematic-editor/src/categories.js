@@ -3,7 +3,7 @@
 // `presets: true` marks the section that holds the block presets.
 
 export const CATEGORIES = [
-  { id: "logic", title: "Logic gates", types: ["and_gate", "or_gate", "not_gate", "nand_gate", "nor_gate", "xor_gate", "xnor_gate", "schmitt_inverter", "open_drain_buffer", "bus_transceiver"], open: true },
+  { id: "logic", title: "Logic gates", types: ["and_gate", "or_gate", "not_gate", "nand_gate", "nor_gate", "xor_gate", "xnor_gate", "schmitt_inverter", "open_drain_buffer", "bus_transceiver"] },
   { id: "sequential", title: "Sequential", types: ["d_flipflop", "d_flipflop_sr", "d_latch", "jk_flipflop", "t_flipflop", "sr_latch", "register", "shift_register", "counter", "register_file", "sram", "rom"] },
   { id: "arithmetic", title: "Arithmetic and selection", types: ["half_adder", "full_adder", "adder", "adder_chevron", "cla_adder", "prefix_adder", "alu", "comparator", "mux", "demux", "decoder", "encoder", "mux2", "decoder2to4"] },
   { id: "converters", title: "Data converters", types: ["adc", "dac"] },
@@ -34,4 +34,17 @@ export function paletteSections(pack, inUse = []) {
   const have = new Set(current);
   const extra = [...new Set(inUse)].filter((t) => !have.has(t) && pack.allTypes().includes(t));
   return sections([...current, ...extra]).map((s) => ({ ...s, draft: s.types.filter((t) => pack.statusOf(t) !== "approved") }));
+}
+
+/**
+ * The Elements pane is an accordion (SE2): every section starts closed, and opening one closes the others.
+ * `state` is the saved map of section id to open; returns the new map after `id` is opened or closed.
+ */
+export function toggled(state, id, open) {
+  return open ? { [id]: true } : { ...(state ?? {}), [id]: false };
+}
+
+/** The one section that is open: the first whose saved state is open and which is still in the pane, else none. */
+export function openSection(state, ids) {
+  return ids.find((id) => state?.[id] === true) ?? null;
 }

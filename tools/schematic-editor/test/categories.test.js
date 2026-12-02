@@ -1,5 +1,5 @@
 // F16: the Elements pane's sections come from one data file.
-import { CATEGORIES, sections } from "../src/categories.js";
+import { CATEGORIES, openSection, sections, toggled } from "../src/categories.js";
 import { assert, assertEquals } from "./helpers.js";
 
 Deno.test("every type is in exactly one section, unlisted ones under Other", () => {
@@ -13,4 +13,22 @@ Deno.test("empty sections are dropped; no type is listed twice in the data", () 
   assert(!sections(["and_gate"]).some((x) => x.id === "sequential"));
   const all = CATEGORIES.flatMap((c) => c.types ?? []);
   assertEquals(new Set(all).size, all.length);
+});
+
+// SE2: the Elements pane is an accordion, closed by default.
+
+Deno.test("no section is open by default, and opening one closes the others", () => {
+  assert(!CATEGORIES.some((c) => c.open), "no section is marked open in the data");
+  assertEquals(sections(["and_gate", "resistor"]).some((s) => s.open), false);
+  assertEquals(openSection({}, ["logic", "passive"]), null);
+  assertEquals(openSection(undefined, ["logic"]), null);
+  let state = toggled({}, "logic", true);
+  state = toggled(state, "passive", true);
+  assertEquals(state, { passive: true });
+  assertEquals(openSection(state, ["logic", "passive"]), "passive");
+  assertEquals(openSection(toggled(state, "passive", false), ["logic", "passive"]), null);
+});
+Deno.test("an old saved state with several sections open shows only the first that exists", () => {
+  assertEquals(openSection({ logic: true, passive: true }, ["passive", "logic"]), "passive");
+  assertEquals(openSection({ gone: true }, ["logic"]), null);
 });
