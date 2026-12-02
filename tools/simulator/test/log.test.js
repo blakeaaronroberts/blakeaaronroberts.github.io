@@ -35,12 +35,12 @@ Deno.test("a third example: the full adder's log has one line per net change and
 
 Deno.test("elements without a model are named in the log, never skipped silently", () => {
   const c = circuit("d_flipflop");
-  c.elements.push({ id: "x1", type: "adder", at: [20, 0] });
+  c.elements.push({ id: "x1", type: "alu", at: [20, 0] });
   const d = describe(c);
-  assertEquals(d.notSimulated, [{ id: "x1", type: "adder" }]);
+  assertEquals(d.notSimulated, [{ id: "x1", type: "alu" }]);
   const lines = logLines(ff(), { notSimulated: d.notSimulated });
   assertEquals(lines.filter((l) => l.kind === "note").map((l) => l.text), [noModelNote(d.notSimulated[0])]);
-  assertEquals(noModelNote({ id: "x1", type: "adder" }), "note: x1 (adder) has no simulation model; nothing drives its outputs.");
+  assertEquals(noModelNote({ id: "x1", type: "alu" }), "note: x1 (alu) has no simulation model; nothing drives its outputs.");
 });
 
 Deno.test("the log grows with the cursor, and the filter narrows it by name", () => {

@@ -40,11 +40,11 @@ const logicFiles = [
 const svFiles = [
   "import/sv/index.mjs", "import/sv/engines-browser.mjs", "import/sv/engine-core.mjs", "import/sv/map.mjs", "import/sv/races.mjs", "import/sv/stimulus.mjs", "export/sv.mjs",
   "import/layout.mjs", "analyze/combinational.mjs", "logic/expr.mjs", "logic/function.mjs", "logic/qm.mjs",
-  "sim/flatten.mjs", "sim/logic.mjs", "sim/simulate.mjs", "validate/jsonschema.mjs",
+  "sim/flatten.mjs", "sim/logic.mjs", "sim/simulate.mjs", "sim/levels.mjs", "sim/words.mjs", "sim/wordmodels.mjs", "sim/statemodels.mjs", "validate/jsonschema.mjs",
   "third_party/slang/slang.mjs", "third_party/slang/slang.wasm.gz", "third_party/slang/README.md", "third_party/NOTICES.md",
 ];
 const sets = [
-  { ref, dir: new URL("../src/sim/", here), files: ["sim/simulate.mjs", "sim/logic.mjs", "sim/flatten.mjs", "sim/README.md"] },
+  { ref, dir: new URL("../src/sim/", here), files: ["sim/simulate.mjs", "sim/logic.mjs", "sim/flatten.mjs", "sim/levels.mjs", "sim/words.mjs", "sim/wordmodels.mjs", "sim/statemodels.mjs", "sim/README.md"] },
   { ref, dir: new URL("../test/model/", here), files: ["validate/jsonschema.mjs", "validate/formats.mjs", "schema/circuit.schema.json", "schema/scenario.schema.json", "schema/trace.schema.json", "examples/nand_sr_latch.json", "examples/sv_demo.json", "examples/sv/demo.sv", ["examples/scenarios/sv_demo.json", "sv_demo.scenario.json"], ["examples/traces/sv_demo.json", "sv_demo.trace.json"]] },
   { ref, keepPaths: true, dir: new URL("../src/sv/", here), files: svFiles },
   { ref: logicRef, keepPaths: true, dir: new URL("../src/logic/model/", here), files: logicFiles },

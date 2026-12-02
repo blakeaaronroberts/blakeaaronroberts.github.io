@@ -1,20 +1,20 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.16.0",
-  "commit": "077711a5aed36ae350feb2372a0ec7d7c581b2ba",
+  "ref": "model-v0.18.0",
+  "commit": "2a182175dd56d63ae8237ff34bd2dfb2161d2769",
   "files": [
     {
       "name": "simulate.mjs",
       "from": "sim/simulate.mjs",
-      "bytes": 19521,
-      "sha256": "4ef2553b55a1039bb9f0e67d62ccd32f56feef939cee0939ea9f65a9564e6673"
+      "bytes": 20409,
+      "sha256": "49d02d8a79c05ef3c030f6e79c7ef6e4b37f9516fe152ab921210371a9e6fc93"
     },
     {
       "name": "logic.mjs",
       "from": "sim/logic.mjs",
-      "bytes": 16191,
-      "sha256": "e334af281bd1eb8c49133a599d7210548adc6a9ce76cdb3198e4ca33594962ab"
+      "bytes": 11269,
+      "sha256": "3263b92bb99747d974fa1a51c93121c67cc1f3209e983b7cf618c9c88f021a47"
     },
     {
       "name": "flatten.mjs",
@@ -23,10 +23,34 @@
       "sha256": "cd89d9426e7165ccd0c3072466ea07f8efe96aec98809a01bd8832354487b91a"
     },
     {
+      "name": "levels.mjs",
+      "from": "sim/levels.mjs",
+      "bytes": 3504,
+      "sha256": "fb38657323e272e533d5a7ef8b416a41ca6208474bd7de30be65aeaaf6ac211a"
+    },
+    {
+      "name": "words.mjs",
+      "from": "sim/words.mjs",
+      "bytes": 6659,
+      "sha256": "4a9b054dfde3df7c47b5a5bf261979dcf1ffe9e158a0d4905714c0a297053908"
+    },
+    {
+      "name": "wordmodels.mjs",
+      "from": "sim/wordmodels.mjs",
+      "bytes": 18582,
+      "sha256": "38d65fc042ba84be23e78522cf8b9923b0f471f575d3c55f2ad843924eda4378"
+    },
+    {
+      "name": "statemodels.mjs",
+      "from": "sim/statemodels.mjs",
+      "bytes": 18503,
+      "sha256": "4f9670464d4cdeeaead09cc2cb1caeadbcff3fdc8d767b07d112e1c74c9473ab"
+    },
+    {
       "name": "README.md",
       "from": "sim/README.md",
-      "bytes": 4939,
-      "sha256": "c121f3039c32ba41de5e1be1708c1357d681269d4573a86c6206004ae04627ae"
+      "bytes": 6570,
+      "sha256": "ecc92ed898c51cb65fc6cfae805fbfdb5934c7f190959b1f0c7b6123ee5ee0f9"
     }
   ]
 }

@@ -62,6 +62,30 @@
       "scenario": "d_latch_transparent.scenario.json"
     },
     {
+      "id": "ripple_adder_4bit",
+      "name": "4-bit ripple adder",
+      "circuit": "ripple_adder_4bit.json",
+      "scenario": "ripple_adder_4bit.scenario.json"
+    },
+    {
+      "id": "register_4bit_enable_reset",
+      "name": "4-bit register with enable and reset",
+      "circuit": "register_4bit_enable_reset.json",
+      "scenario": "register_4bit_enable_reset.scenario.json"
+    },
+    {
+      "id": "counter_4bit",
+      "name": "4-bit counter",
+      "circuit": "counter_4bit.json",
+      "scenario": "counter_4bit.scenario.json"
+    },
+    {
+      "id": "rom_squares_lookup",
+      "name": "ROM lookup table: squares",
+      "circuit": "rom_squares_lookup.json",
+      "scenario": "rom_squares_lookup.scenario.json"
+    },
+    {
       "id": "nand_sr_latch",
       "name": "SR latch from two NAND gates",
       "circuit": "../../shared/src/logic/model/examples/nand_sr_latch.json",

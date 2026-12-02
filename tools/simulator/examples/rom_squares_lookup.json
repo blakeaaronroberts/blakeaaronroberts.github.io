@@ -1,0 +1,51 @@
+{
+  "schema": "circuit/0.2",
+  "id": "rom_squares_lookup",
+  "title": "ROM lookup table: squares",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "rom1", "type": "rom", "at": [0, 0], "params": { "bits": 4, "addr_bits": 2, "contents": [0, 1, 4, 9] } },
+    { "id": "bus_concat1", "type": "bus_concat", "at": [-20, 3], "params": { "n": 2 } },
+    { "id": "bus_slice1", "type": "bus_slice", "at": [25, 1], "params": { "hi": 0, "lo": 0, "in_bits": 4 } },
+    { "id": "bus_slice2", "type": "bus_slice", "at": [25, 9], "params": { "hi": 1, "lo": 1, "in_bits": 4 } },
+    { "id": "bus_slice3", "type": "bus_slice", "at": [25, 17], "params": { "hi": 2, "lo": 2, "in_bits": 4 } },
+    { "id": "bus_slice4", "type": "bus_slice", "at": [25, 25], "params": { "hi": 3, "lo": 3, "in_bits": 4 } }
+  ],
+  "ports": [
+    { "id": "ADDR_0", "dir": "in", "at": [-40, 1] },
+    { "id": "ADDR_1", "dir": "in", "at": [-40, 5] },
+    { "id": "EN", "dir": "in", "at": [-13, 0] },
+    { "id": "DATA_0", "dir": "out", "at": [36, 2] },
+    { "id": "DATA_1", "dir": "out", "at": [36, 10] },
+    { "id": "DATA_2", "dir": "out", "at": [36, 18] },
+    { "id": "DATA_3", "dir": "out", "at": [36, 26] }
+  ],
+  "nets": {
+    "ADDR_0": ["ADDR_0", "bus_concat1.A1"],
+    "ADDR_1": ["ADDR_1", "bus_concat1.A0"],
+    "DATA_0": ["DATA_0", "bus_slice1.Y"],
+    "DATA_1": ["DATA_1", "bus_slice2.Y"],
+    "DATA_2": ["DATA_2", "bus_slice3.Y"],
+    "DATA_3": ["DATA_3", "bus_slice4.Y"],
+    "EN": ["EN", "rom1.EN"],
+    "n1": ["bus_concat1.Y", "rom1.ADDR"],
+    "n2": ["bus_slice1.A", "bus_slice2.A", "bus_slice3.A", "bus_slice4.A", "rom1.DATA"]
+  },
+  "wires": [
+    { "id": "w1", "from": "ADDR_0", "to": "bus_concat1.A1", "via": [[-29, 1], [-29, 2]] },
+    { "id": "w2", "from": "ADDR_1", "to": "bus_concat1.A0", "via": [[-29, 5], [-29, 4]] },
+    { "id": "w3", "from": "bus_concat1.Y", "to": "rom1.ADDR", "via": [[-8, 4], [-8, 2]] },
+    { "id": "w4", "from": "EN", "to": "rom1.EN" },
+    { "id": "w5", "from": "rom1.DATA", "to": "bus_slice1.A" },
+    { "id": "w6", "from": "j1", "to": "bus_slice2.A", "via": [[8, 10]] },
+    { "id": "w7", "from": "j1", "to": "bus_slice3.A", "via": [[8, 18]] },
+    { "id": "w8", "from": "j1", "to": "bus_slice4.A", "via": [[8, 26]] },
+    { "id": "w9", "from": "DATA_0", "to": "bus_slice1.Y" },
+    { "id": "w10", "from": "DATA_1", "to": "bus_slice2.Y" },
+    { "id": "w11", "from": "DATA_2", "to": "bus_slice3.Y" },
+    { "id": "w12", "from": "DATA_3", "to": "bus_slice4.Y" }
+  ],
+  "junctions": [
+    { "id": "j1", "on": "w5", "at": [8, 2] }
+  ]
+}

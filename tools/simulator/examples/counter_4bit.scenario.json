@@ -1,0 +1,115 @@
+{
+  "schema": "scenario/0.2",
+  "id": "counter_4bit_run",
+  "circuit": "counter_4bit",
+  "inputs": [
+    "RST",
+    "EN",
+    "CLK"
+  ],
+  "steps": [
+    {
+      "label": "count starts at 15 (set in the start state)",
+      "duration": 1,
+      "values": {
+        "RST": "0",
+        "EN": "1",
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "rising edge: wraps to 0",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "rising edge: 1",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "rising edge: 2",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "rising edge: 3",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "enable low",
+      "duration": 1,
+      "values": {
+        "CLK": "0",
+        "EN": "0"
+      }
+    },
+    {
+      "label": "rising edge: holds 3",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "enable high",
+      "duration": 1,
+      "values": {
+        "CLK": "0",
+        "EN": "1"
+      }
+    },
+    {
+      "label": "rising edge: 4",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "reset asserted",
+      "duration": 1,
+      "values": {
+        "CLK": "0",
+        "RST": "1"
+      }
+    },
+    {
+      "label": "rising edge: reset beats enable",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    }
+  ],
+  "initial": {
+    "counter1": "1"
+  }
+}

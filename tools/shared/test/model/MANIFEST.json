@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.16.0",
-  "commit": "077711a5aed36ae350feb2372a0ec7d7c581b2ba",
+  "ref": "model-v0.18.0",
+  "commit": "2a182175dd56d63ae8237ff34bd2dfb2161d2769",
   "files": [
     {
       "name": "jsonschema.mjs",
@@ -13,8 +13,8 @@
     {
       "name": "formats.mjs",
       "from": "validate/formats.mjs",
-      "bytes": 13885,
-      "sha256": "77cf4dbca4057479ae771f0bb29c6ead4521132538bb0c937660c72b97b4638a"
+      "bytes": 13959,
+      "sha256": "2e93881d2d8279f97e6859997cf8e262dd974afb82e97397295341695569493b"
     },
     {
       "name": "circuit.schema.json",

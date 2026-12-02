@@ -4,7 +4,8 @@
 // index.js wraps this in the shared tool interface; the Workbench and the standalone page both mount that.
 
 import { describe } from "../../shared/src/sim/simulate.mjs";
-import { bugReport, coverageText, logLines, logText, shownAt } from "./log.js";
+import { bugReport, coverageText, logLines, logText, notYetText, shownAt } from "./log.js";
+import { inputWords, isOutputSignal, showWord, wordText } from "./words.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
 import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
@@ -64,6 +65,7 @@ export function createPane(element, options = {}, hooks = {}) {
     make("label", { className: "sim-inline" }, delaysBox, document.createTextNode(S.delays)));
   const status = make("p", { className: "sim-status", role: "status" });
   const coverage = make("p", { className: "sim-coverage" });
+  const notYet = make("p", { className: "sim-coverage", dataset: { sim: "not-yet" }, textContent: notYetText() });
 
   const circuitRow = make("div", { className: "sim-circuit", hidden: true });
   const gridBox = make("div", { className: "sim-gridbox" });
@@ -82,7 +84,7 @@ export function createPane(element, options = {}, hooks = {}) {
     make("label", { className: "sim-inline" }, reportBox, document.createTextNode(S.withCircuit)));
   const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: "Log" }), logBar, logPre);
 
-  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, make("div", { className: "sim-body" }, stim, logSec));
+  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec));
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
 
@@ -109,7 +111,7 @@ export function createPane(element, options = {}, hooks = {}) {
 
   // ---- helpers ----
   function say(text, error = false) { status.textContent = text; status.dataset.error = error ? "true" : "false"; }
-  const signals = () => (result?.ok ? result.trace.signals.filter((s) => !s.includes(".")) : []);
+  const signals = () => (result?.ok ? result.trace.signals.filter((s) => !isOutputSignal(s)) : []);
   function report() { return result?.ok ? bugReport({ scenario, trace: result.trace, circuit: withCircuit ? circuit : undefined, engine: options.engine, delays }) : ""; }
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); say(S.copied); }
@@ -206,6 +208,10 @@ export function createPane(element, options = {}, hooks = {}) {
     const at = Math.min(Math.max(pb ? pb.stepIndex : 0, 0), scenario.steps.length - 1), now = {};
     scenario.steps.slice(0, at + 1).forEach((st) => Object.assign(now, st.values));
     for (const c of cells) { const level = now[c.dataset.input] ?? "0"; c.textContent = level; c.dataset.level = level; }
+    for (const w of inputWords(scenario.inputs)) {
+      const cell = gridBox.querySelector(`.sim-pokeword[data-word="${w.last}"]`);
+      if (cell) cell.textContent = showWord(wordText(w.bits.map((b) => now[b] ?? "0")));
+    }
   }
   function renderLog() {
     if (!circuit) { logPre.textContent = S.noCircuit; return; }
@@ -224,21 +230,24 @@ export function createPane(element, options = {}, hooks = {}) {
     gridBox.replaceChildren();
     if (!circuit) { gridBox.append(make("p", { className: "sim-note", textContent: S.noCircuit })); return; }
     if (!scenario.inputs.length) { gridBox.append(make("p", { className: "sim-note", textContent: S.noInputs })); }
-    const head = make("tr", {}, make("th", { textContent: "#" }), make("th", { textContent: "Label" }), make("th", { textContent: "Dur" }), ...scenario.inputs.map((n) => make("th", { textContent: n, className: "sim-in" })), make("th", {}));
+    const words = inputWords(scenario.inputs), wordAfter = new Map(words.map((w) => [w.last, w]));
+    const head = make("tr", {}, make("th", { textContent: "#" }), make("th", { textContent: "Label" }), make("th", { textContent: "Dur" }),
+      ...scenario.inputs.flatMap((n, k) => [make("th", { textContent: n, className: "sim-in" }), ...(wordAfter.has(k) ? [make("th", { textContent: wordAfter.get(k).label, className: "sim-in sim-wordcol" })] : [])]), make("th", {}));
     const body = make("tbody");
     const grid = (function () { const cells = {}; return scenario.steps.map((st) => { for (const n of scenario.inputs) if (Object.hasOwn(st.values ?? {}, n)) cells[n] = st.values[n]; return { ...cells }; }); })();
     scenario.steps.forEach((st, i) => {
       const tr = make("tr", { dataset: { step: String(i) } }, make("td", { className: "sim-idx", textContent: String(i) }));
       tr.append(make("td", {}, make("input", { type: "text", className: "sim-field sim-label", value: st.label ?? "", ariaLabel: `Label of step ${i}`, onchange: (e) => apply((s) => setLabel(s, i, e.target.value)) })));
       tr.append(make("td", {}, make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: String(st.duration), ariaLabel: `Duration of step ${i}`, onchange: (e) => apply((s) => setDuration(s, i, Number(e.target.value))) })));
-      for (const n of scenario.inputs) {
+      scenario.inputs.forEach((n, k) => {
         const level = grid[i][n] ?? "0";
         const inherited = i > 0 && grid[i - 1][n] === level;
         const cell = make("button", { type: "button", className: "sim-cell", textContent: level, ariaLabel: `${n}, step ${i}: ${level}`, dataset: { level, inherited: String(inherited) },
           onclick: (e) => apply((s) => setCell(s, i, n, (e.shiftKey ? PREV : NEXT)[level])),
           onkeydown: (e) => { const k = e.key.toUpperCase(); if (LEVELS.includes(k) && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); apply((s) => setCell(s, i, n, k)); } } });
         tr.append(make("td", {}, cell));
-      }
+        if (wordAfter.has(k)) tr.append(make("td", { className: "sim-wordcell", textContent: showWord(wordText(wordAfter.get(k).bits.map((b) => grid[i][b] ?? "0"))) }));
+      });
       tr.append(make("td", { className: "sim-rowbtns" },
         make("button", { type: "button", className: "sim-btn sim-mini", textContent: "+", ariaLabel: `Add a step after step ${i}`, title: "Add a step after this one", onclick: () => apply((s) => addStep(s, i)) }),
         make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Delete step ${i}`, title: "Delete this step", disabled: scenario.steps.length < 2, onclick: () => apply((s) => removeStep(s, i)) })));
@@ -246,8 +255,10 @@ export function createPane(element, options = {}, hooks = {}) {
     });
     if (scenario.inputs.length) {
       const poke = make("tr", { className: "sim-pokerow" }, make("td", { className: "sim-idx" }), make("td", { colSpan: 2, className: "sim-pokelabel", textContent: S.poke }));
-      for (const n of scenario.inputs) poke.append(make("td", {}, make("button", { type: "button", className: "sim-cell sim-poke", title: S.pokeTip, dataset: { input: n, level: "0", inherited: "false" }, ariaLabel: `${S.poke} ${n}`,
+      scenario.inputs.forEach((n, k) => { poke.append(make("td", {}, make("button", { type: "button", className: "sim-cell sim-poke", title: S.pokeTip, dataset: { input: n, level: "0", inherited: "false" }, ariaLabel: `${S.poke} ${n}`,
         onclick: () => apply((s) => pokeInput(s, n, pb ? pb.stepIndex : 0), () => { if (result?.ok && pb) { pb.runTo(result.trace.steps[result.trace.steps.length - 1].start); cursorMoved(); } }) })));
+        if (wordAfter.has(k)) poke.append(make("td", { className: "sim-wordcell sim-pokeword", dataset: { word: String(k) } }));
+      });
       poke.append(make("td", {}));
       body.append(poke);
     }

@@ -10,12 +10,17 @@ separate from the Timing Diagram and draws no waveform. Plan: [proposals/sim1-si
 - **State.** The page holds UI state only (cursor, speed, filter, breakpoints). The trace is the single source, so any edit
   of the circuit or the scenario simulates again and the cursor stays at the same time.
 - **Coverage.** Whatever `describe(circuit)` lists as not simulated is named in the log ("has no simulation model"),
-  never skipped silently. Wide (`bits`) pins need a word model in circuit-model first (see the plan).
+  never skipped silently. The pane also keeps one standing line (`notYetText`, `NOT_YET` in `log.js`; a test checks it against `describe()`).
+- **Words (SIM1.5, model-v0.18.0).** The engine simulates one signal per bit (`net.0`, `U1.S_0`; the scenario drives one-bit ports).
+  `words.js` finds each run of bits, and ports or nets named `X_0`, `X_1` ..., and the log shows it as one line,
+  `t=4  sum[3:0]  0011 -> 0101  (0x3 -> 0x5)`; the grid adds a word column after a run of input bits. Display only: the trace and the
+  scenario stay per bit. A memory's words are in the trace only with `params.trace: "words"`.
 
 | File | What | DOM |
 |---|---|---|
 | `src/playback.js` | Cursor over a trace: step, back, reset, seek, run to a time, step by scenario step, breakpoints | none |
-| `src/log.js` | Trace to terminal-style lines; filter; the bug report (scenario and trace as JSON) | none |
+| `src/log.js` | Trace to terminal-style lines (a word's bits as one line); filter; the bug report (scenario and trace as JSON); what does not simulate | none |
+| `src/words.js` | Finding words among signals and inputs; binary and hex text | none |
 | `src/scenario.js` | Stimulus grid model: new scenario, cells, steps, generators (clock, hold, count), start state (`initial`), forces (`force`), poking an input, fit to a circuit, run | none |
 | `src/history.js` | Undo and redo of whole scenarios for the grid (bounded) | none |
 | `src/pane.js` | The pane: transport, stimulus grid, log view | browser |
@@ -24,6 +29,7 @@ separate from the Timing Diagram and draws no waveform. Plan: [proposals/sim1-si
 | `examples/` | Example circuits (drawn with the editor's own edit functions, so the Workbench opens them laid out), a scenario for each, and `index.json` (the list) | data |
 | `scripts/build-examples.js` | The only writer of `examples/*.json` except the two scenarios for pinned-model circuits | script |
 
+Word examples (`ripple_adder_4bit`, `register_4bit_enable_reset`, `counter_4bit`, `rom_squares_lookup`) gather one-bit ports with `bus_concat` and read the result with one `bus_slice` per bit.
 Examples are named by what they are ("XNOR equality check", "2:1 multiplexer"), not by a textbook figure. The standalone page
 lists them in its circuit picker (a circuit and its scenario load together) and links each to the Workbench
 (`workbench/?open=sim-examples/<id>`). The pane also prints which element types in the circuit have no model

@@ -159,6 +159,102 @@ const sweep = (names) => Array.from({ length: 2 ** names.length }, (_, k) => ste
     step("open again", 1, { CLK: "1" }),
   ]);
 }
+// ---- Word-level examples (SIM1.5, model-v0.17.0 and v0.18.0) ----
+// The scenario drives one-bit ports `X_0` (least significant) ... `X_3`; a bus_concat gathers them into a 4-bit word net, the
+// word block works on it, and a bus_slice per bit takes the result back to one-bit ports `Y_0` ... The pane shows each run
+// of bits as one word. A bus_concat's A0 is its most significant part, so the port for bit i goes to pin A(n-1-i).
+const at = (b, ref) => endpoint(b.doc, pack, ref).at;
+/** Ports for pins listed top to bottom, 4 grid steps apart and centred on the pins, joined by a jog at one x so no two wires cross. */
+function fanIn(b, el, pins, ids, gap = 14) {
+  const ys = pins.map((p) => at(b, `${el}.${p}`)[1]), x = at(b, `${el}.${pins[0]}`)[0];
+  const mid = ys.reduce((a, y) => a + y, 0) / ys.length;
+  pins.forEach((p, i) => {
+    const y = mid + (i - (pins.length - 1) / 2) * 4;
+    b.doc.ports.push({ id: ids[i], dir: "in", at: [x - gap, y] });
+    b.wire({ kind: "port", id: ids[i] }, { kind: "pin", ref: `${el}.${p}` }, [[x - 3, y], [x - 3, ys[i]]]);
+  });
+}
+/** A bus_concat of `prefix_0` ... `prefix_(n-1)` ports, its output wired to `pin`: the jog is at `jogX`, the concat's output y is `y`. */
+function wordIn(b, prefix, n, pin, y, jogX) {
+  const c = b.put("bus_concat", [jogX - 12, y - 3], { n });
+  fanIn(b, c, Array.from({ length: n }, (_, i) => `A${n - 1 - i}`), Array.from({ length: n }, (_, i) => `${prefix}_${i}`), 14);   // pins run A(n-1) at the top to A0 at the bottom
+  const [, py] = at(b, pin), [cx, cy] = at(b, `${c}.Y`);
+  b.wire({ kind: "pin", ref: `${c}.Y` }, { kind: "pin", ref: pin }, [[jogX, cy], [jogX, py]]);
+  return c;
+}
+/** One bus_slice per bit of the word on `src`, each to an output port `prefix_i`; the first is straight out, the others branch from a jog. */
+function wordOut(b, src, n, prefix) {
+  const [px, py] = at(b, src);
+  const slices = Array.from({ length: n }, (_, j) => b.put("bus_slice", [px + 20, py - 1 + 8 * j], { hi: j, lo: j, in_bits: n }));
+  const main = b.wire({ kind: "pin", ref: src }, { kind: "pin", ref: `${slices[0]}.A` });
+  for (let j = 1; j < n; j++) b.wire({ kind: "wire", id: main, at: [px + 3, py] }, { kind: "pin", ref: `${slices[j]}.A` }, [[px + 3, py + 8 * j]]);
+  slices.forEach((s, j) => b.port(`${s}.Y`, `${prefix}_${j}`, "out", 5));
+}
+/** The bits of a word as scenario values: `name_0` is the least significant. */
+const bitsOf = (name, value, width = 4) => Object.fromEntries(Array.from({ length: width }, (_, i) => [`${name}_${i}`, String((value >> i) & 1)]));
+
+// ---- 4-bit ripple adder (the wide adder block) ----
+{
+  const b = builder("ripple_adder_4bit", "4-bit ripple adder");
+  const a = b.put("adder", [0, 0], { bits: 4 });
+  wordIn(b, "A", 4, `${a}.A`, 19, -8);
+  wordIn(b, "B", 4, `${a}.B`, 5, -9);
+  b.port(`${a}.Cin`, "Cin", "in", 8); b.port(`${a}.Cout`, "Cout", "out", 6);
+  wordOut(b, `${a}.S`, 4, "S");
+  const add = (label, x, y, cin) => step(label, 1, { ...bitsOf("A", x), ...bitsOf("B", y), Cin: String(cin) });
+  await finish(b, "4-bit ripple adder", [
+    add("3 + 4", 3, 4, 0), add("9 + 6", 9, 6, 0), add("9 + 7: carry out", 9, 7, 0), add("15 + 15 + 1", 15, 15, 1), add("5 + 10 + 1: carry out", 5, 10, 1),
+  ]);
+}
+// ---- 4-bit register with enable and synchronous reset ----
+{
+  const b = builder("register_4bit_enable_reset", "4-bit register with enable and reset");
+  const r = b.put("register", [0, 0], { bits: 4, reset: "sync", ce: "on" });
+  wordIn(b, "D", 4, `${r}.D`, 8, -8);
+  b.port(`${r}.EN`, "EN", "in", 8); b.port(`${r}.RST`, "RST", "in", 8); b.port(`${r}.CLK`, "CLK", "in", 5);
+  wordOut(b, `${r}.Q`, 4, "Q");
+  const s = (label, v) => step(label, 1, v);
+  await finish(b, "4-bit register with enable and reset", [
+    s("reset asserted, clock low", { ...bitsOf("D", 10), EN: "1", RST: "1", CLK: "0" }), s("rising edge: reset to 0", { CLK: "1" }),
+    s("reset released", { CLK: "0", RST: "0" }), s("rising edge: loads 1010", { CLK: "1" }),
+    s("D changes to 0101", { CLK: "0", ...bitsOf("D", 5) }), s("enable low, rising edge: holds", { EN: "0", CLK: "1" }),
+    s("enable high", { CLK: "0", EN: "1" }), s("rising edge: loads 0101", { CLK: "1" }),
+    s("reset asserted, no edge: holds", { CLK: "0", RST: "1" }), s("rising edge: reset beats enable", { CLK: "1" }),
+  ]);
+}
+// ---- 4-bit counter ----
+{
+  const b = builder("counter_4bit", "4-bit counter");
+  const c = b.put("counter", [0, 0], { bits: 4, reset: "sync" });
+  b.port(`${c}.RST`, "RST", "in", 8); b.port(`${c}.EN`, "EN", "in", 8); b.port(`${c}.CLK`, "CLK", "in", 5);
+  wordOut(b, `${c}.Q`, 4, "Q");
+  await finish(b, "4-bit counter", [
+    step("count starts at 15 (set in the start state)", 1, { RST: "0", EN: "1", CLK: "0" }), step("rising edge: wraps to 0", 1, { CLK: "1" }),
+    step(null, 1, { CLK: "0" }), step("rising edge: 1", 1, { CLK: "1" }), step(null, 1, { CLK: "0" }), step("rising edge: 2", 1, { CLK: "1" }),
+    step(null, 1, { CLK: "0" }), step("rising edge: 3", 1, { CLK: "1" }),
+    step("enable low", 1, { CLK: "0", EN: "0" }), step("rising edge: holds 3", 1, { CLK: "1" }),
+    step("enable high", 1, { CLK: "0", EN: "1" }), step("rising edge: 4", 1, { CLK: "1" }),
+    step("reset asserted", 1, { CLK: "0", RST: "1" }), step("rising edge: reset beats enable", 1, { CLK: "1" }),
+  ]);
+  const last = examples.at(-1);
+  const file = new URL(last.scenario, out);
+  const sc = JSON.parse(await Deno.readTextFile(file));
+  sc.initial = { [c]: "1" };   // every bit 1: the first enabled edge wraps 15 to 0
+  await Deno.writeTextFile(file, JSON.stringify(sc, null, 2) + "\n");
+}
+// ---- ROM lookup: the square of a 2-bit address ----
+{
+  const b = builder("rom_squares_lookup", "ROM lookup table: squares");
+  const r = b.put("rom", [0, 0], { bits: 4, addr_bits: 2, contents: [0, 1, 4, 9] });
+  wordIn(b, "ADDR", 2, `${r}.ADDR`, 6, -8);
+  b.port(`${r}.EN`, "EN", "in", 8);
+  wordOut(b, `${r}.DATA`, 4, "DATA");
+  await finish(b, "ROM lookup table: squares", [
+    step("address 0", 1, { ADDR_0: "0", ADDR_1: "0", EN: "1" }), step("address 1", 1, { ADDR_0: "1" }),
+    step("address 2", 1, { ADDR_0: "0", ADDR_1: "1" }), step("address 3", 1, { ADDR_0: "1" }),
+    step("address bit 0 unknown", 1, { ADDR_0: "X", ADDR_1: "1" }), step("disabled: output floats", 1, { ADDR_0: "0", EN: "0" }),
+  ]);
+}
 // ---- Existing circuits from the pinned model, with scenarios of their own ----
 const shared = "../../shared/src/logic/model/examples/";
 const extra = [

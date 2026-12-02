@@ -1,0 +1,59 @@
+{
+  "schema": "scenario/0.2",
+  "id": "rom_squares_lookup_run",
+  "circuit": "rom_squares_lookup",
+  "inputs": [
+    "ADDR_0",
+    "ADDR_1",
+    "EN"
+  ],
+  "steps": [
+    {
+      "label": "address 0",
+      "duration": 1,
+      "values": {
+        "ADDR_0": "0",
+        "ADDR_1": "0",
+        "EN": "1"
+      }
+    },
+    {
+      "label": "address 1",
+      "duration": 1,
+      "values": {
+        "ADDR_0": "1"
+      }
+    },
+    {
+      "label": "address 2",
+      "duration": 1,
+      "values": {
+        "ADDR_0": "0",
+        "ADDR_1": "1"
+      }
+    },
+    {
+      "label": "address 3",
+      "duration": 1,
+      "values": {
+        "ADDR_0": "1"
+      }
+    },
+    {
+      "label": "address bit 0 unknown",
+      "duration": 1,
+      "values": {
+        "ADDR_0": "X",
+        "ADDR_1": "1"
+      }
+    },
+    {
+      "label": "disabled: output floats",
+      "duration": 1,
+      "values": {
+        "ADDR_0": "0",
+        "EN": "0"
+      }
+    }
+  ]
+}

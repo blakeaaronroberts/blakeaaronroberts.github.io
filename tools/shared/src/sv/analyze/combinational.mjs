@@ -20,6 +20,7 @@
 import { MODELS, CONNECTORS, outputPins } from "../sim/logic.mjs";
 import { simulate as realSimulate } from "../sim/simulate.mjs";
 import { flatten } from "../sim/flatten.mjs";
+import { isWide } from "../sim/words.mjs";
 import { fromTable } from "../logic/function.mjs";
 import { isVariableName } from "../logic/expr.mjs";
 
@@ -77,11 +78,12 @@ function connectivity(circuit) {
   for (const e of circuit.elements ?? []) {
     if (CONNECTORS.has(e.type)) continue;
     const model = MODELS[e.type];
-    if (!model || model.tristate || TRISTATE_TYPES.has(e.type)) {
+    if (!model || model.tristate || TRISTATE_TYPES.has(e.type) || (model.words && model.sequential)) { // a stateful word: reported as sequential, never read inside
       for (const [ref, net] of netOfRef) if (ref.startsWith(`${e.id}.`)) opaque.add(find(net));
       continue;
     }
     model.check?.(e);
+    if (isWide(model, e)) throw new Error(`${e.id}: a ${e.type} with word pins (wider than 1 bit) is not analysed yet; the analysis reads one bit per pin`);
     const inputs = {};
     for (const pin of inputPinsOf(model, e)) inputs[pin] = groupOfRef(`${e.id}.${pin}`);
     const outputs = {};
