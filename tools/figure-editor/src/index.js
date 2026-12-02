@@ -21,7 +21,7 @@ import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
 import { layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
-export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open"] };
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open", "openScenario"] };
 
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {

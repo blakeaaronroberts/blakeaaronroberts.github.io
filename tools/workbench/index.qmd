@@ -23,19 +23,20 @@ css:
   // The samples ship with the Schematic Editor: ?open=examples/... means its examples.
   const open = new URLSearchParams(location.search).get("open");
   // ?open=sim-examples/<id> opens one of the Simulator's examples (listed in ../simulator/examples/index.json).
-  const simExample = await (async () => {
+  const simExample = await (async () => {   // { circuit, scenario } URLs, or null
     if (!open || !open.startsWith("sim-examples/")) return null;
     try {
       const index = new URL("../simulator/examples/index.json", location.href);
       const found = (await (await fetch(index)).json()).examples.find((x) => x.id === open.slice(13).replace(/\.json$/, ""));
-      return found ? new URL(found.circuit, index).href : null;
+      return found ? { circuit: new URL(found.circuit, index).href, scenario: found.scenario ? new URL(found.scenario, index).href : undefined } : null;
     } catch { return null; }
   })();
   const embedded = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
   const tool = await mount(document.getElementById("figure-editor"), {
     ...(embedded ? { storage: "embed/figure-editor/", timingStorage: "embed/timing-diagram/", migrate: false } : {}),
     pack: "../schematic-editor/symbol-pack/",
-    open: open && open.startsWith("examples/") ? `../schematic-editor/${open}` : simExample ?? open,
+    open: open && open.startsWith("examples/") ? `../schematic-editor/${open}` : simExample?.circuit ?? open,
+    ...(simExample?.scenario ? { openScenario: simExample.scenario } : {}),   // the Simulator section opens it with the circuit
   });
   window.figureEditorTool = tool;   // the shared interface (load, save, on, command, ...)
   window.figureEditor = tool.app;   // the editor's own API, for the page and its browser checks

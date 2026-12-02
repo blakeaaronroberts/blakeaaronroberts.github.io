@@ -5,8 +5,9 @@
 
 import { describe } from "../../shared/src/sim/simulate.mjs";
 import { bugReport, coverageText, logLines, logText, shownAt } from "./log.js";
+import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
-import { LEVELS, addStep, fit, generate, inputsOf, newScenario, parse, removeStep, run, setCell, setDuration, setLabel, stringify } from "./scenario.js";
+import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
 
 /** Every string the pane shows (unapproved until Blake approves them; listed in the batch's Status cell). */
 export const STRINGS = {
@@ -20,6 +21,9 @@ export const STRINGS = {
   noCircuit: "No circuit loaded.", noInputs: "The circuit has no input ports.",
   beforeRun: "Before the run. Press Step or Run.", copied: "Copied.", copyFailed: "Could not copy. Select the log and copy it by hand.",
   atEnd: "End of the run.",
+  undo: "Undo", redo: "Redo", state: "Start state and forces", startState: "Start state", stateOf: "of", force: "Force", forceAt: "at", forceFrom: "from step", forceTo: "to step", addForce: "Add", clearState: "Not set",
+  noState: "No start state or force set.", poke: "Poke", pokeTip: "Append a step with this input flipped, from the values at the playhead",
+  noStateElements: "The circuit has no flip-flop or latch with stored state.",
   gridLabel: "Stimulus grid: one row per step, one column per input",
   logLabel: "Simulation log",
 };
@@ -38,6 +42,7 @@ export function createPane(element, options = {}, hooks = {}) {
   const S = STRINGS;
   let circuit = null, scenario = null, result = null, pb = null, notSimulated = [];
   let delays = false, speedIndex = 1, timer = null, outputs = false, match = "", withCircuit = false, lines = [];
+  const history = createHistory();
   let breakpoints = [];   // { signal, level? }: the page's list; playback numbers them again after each run
   const store = {
     get(k) { try { return options.storage ? localStorage.getItem(options.storage + k) : null; } catch { return null; } },
@@ -63,8 +68,9 @@ export function createPane(element, options = {}, hooks = {}) {
   const circuitRow = make("div", { className: "sim-circuit", hidden: true });
   const gridBox = make("div", { className: "sim-gridbox" });
   const fillBox = make("div", { className: "sim-fill" });
+  const stateBox = make("div", { className: "sim-state" });
   const bpBox = make("div", { className: "sim-bp" });
-  const stim = make("section", { className: "sim-stim", ariaLabel: S.stimulus }, make("h3", { className: "sim-h", textContent: S.stimulus }), fillBox, gridBox, bpBox);
+  const stim = make("section", { className: "sim-stim", ariaLabel: S.stimulus }, make("h3", { className: "sim-h", textContent: S.stimulus }), fillBox, stateBox, gridBox, bpBox);
 
   const filterInput = make("input", { type: "search", className: "sim-field", placeholder: S.filter, ariaLabel: S.filter, oninput: () => { match = filterInput.value; relog(); } });
   const outBox = make("input", { type: "checkbox", onchange: () => { outputs = outBox.checked; relog(); } });
@@ -161,8 +167,23 @@ export function createPane(element, options = {}, hooks = {}) {
     stop(); pb.runTo(t); cursorMoved();
   }
 
+  // Every edit of the scenario goes through here: one undo step, then the run again at the same time.
+  function apply(fn, after) {
+    try {
+      const next = fn(scenario);
+      history.push(scenario); scenario = next;
+      persist(); recompute(true); hooks.scenario?.(scenario);
+      after?.();
+    } catch (e) { say(e.message, true); }
+  }
+  function undoRedo(direction) {
+    const prev = direction === "undo" ? history.undo(scenario) : history.redo(scenario);
+    if (!prev) return;
+    scenario = prev; persist(); recompute(true); hooks.scenario?.(scenario);
+  }
+
   // ---- drawing ----
-  function renderAll() { renderGrid(); renderFill(); renderBreakpoints(); renderLog(); renderButtons(); cursorMoved(true); }
+  function renderAll() { renderGrid(); renderFill(); renderState(); renderBreakpoints(); renderLog(); renderButtons(); cursorMoved(true); }
   function renderButtons() {
     const ok = !!pb, running = timer !== null;
     bRun.disabled = !ok || running; bPause.disabled = !running;
@@ -172,10 +193,19 @@ export function createPane(element, options = {}, hooks = {}) {
   function cursorMoved(quiet) {
     renderLog(); renderButtons();
     for (const tr of gridBox.querySelectorAll("tbody tr")) { if (pb && Number(tr.dataset.step) === pb.stepIndex) tr.setAttribute("aria-current", "step"); else tr.removeAttribute("aria-current"); }
+    renderPoke();
     if (quiet) return;
     if (!pb) return;
     if (pb.atStart) say(S.beforeRun);
     else say(`t=${pb.t}   step ${pb.stepIndex} of ${result.trace.steps.length - 1}   instant ${pb.index + 1} of ${pb.length}`);
+  }
+  // The poke row shows each input's level at the playhead (the step it is in; step 0 before the run).
+  function renderPoke() {
+    const cells = gridBox.querySelectorAll(".sim-poke");
+    if (!cells.length || !scenario) return;
+    const at = Math.min(Math.max(pb ? pb.stepIndex : 0, 0), scenario.steps.length - 1), now = {};
+    scenario.steps.slice(0, at + 1).forEach((st) => Object.assign(now, st.values));
+    for (const c of cells) { const level = now[c.dataset.input] ?? "0"; c.textContent = level; c.dataset.level = level; }
   }
   function renderLog() {
     if (!circuit) { logPre.textContent = S.noCircuit; return; }
@@ -194,7 +224,6 @@ export function createPane(element, options = {}, hooks = {}) {
     gridBox.replaceChildren();
     if (!circuit) { gridBox.append(make("p", { className: "sim-note", textContent: S.noCircuit })); return; }
     if (!scenario.inputs.length) { gridBox.append(make("p", { className: "sim-note", textContent: S.noInputs })); }
-    const apply = (fn) => { try { const next = fn(scenario); scenario = next; persist(); recompute(true); hooks.scenario?.(scenario); } catch (e) { say(e.message, true); } };
     const head = make("tr", {}, make("th", { textContent: "#" }), make("th", { textContent: "Label" }), make("th", { textContent: "Dur" }), ...scenario.inputs.map((n) => make("th", { textContent: n, className: "sim-in" })), make("th", {}));
     const body = make("tbody");
     const grid = (function () { const cells = {}; return scenario.steps.map((st) => { for (const n of scenario.inputs) if (Object.hasOwn(st.values ?? {}, n)) cells[n] = st.values[n]; return { ...cells }; }); })();
@@ -215,6 +244,13 @@ export function createPane(element, options = {}, hooks = {}) {
         make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Delete step ${i}`, title: "Delete this step", disabled: scenario.steps.length < 2, onclick: () => apply((s) => removeStep(s, i)) })));
       body.append(tr);
     });
+    if (scenario.inputs.length) {
+      const poke = make("tr", { className: "sim-pokerow" }, make("td", { className: "sim-idx" }), make("td", { colSpan: 2, className: "sim-pokelabel", textContent: S.poke }));
+      for (const n of scenario.inputs) poke.append(make("td", {}, make("button", { type: "button", className: "sim-cell sim-poke", title: S.pokeTip, dataset: { input: n, level: "0", inherited: "false" }, ariaLabel: `${S.poke} ${n}`,
+        onclick: () => apply((s) => pokeInput(s, n, pb ? pb.stepIndex : 0), () => { if (result?.ok && pb) { pb.runTo(result.trace.steps[result.trace.steps.length - 1].start); cursorMoved(); } }) })));
+      poke.append(make("td", {}));
+      body.append(poke);
+    }
     gridBox.append(make("table", { className: "sim-grid", ariaLabel: S.gridLabel }, make("thead", {}, head), body));
   }
   function renderFill() {
@@ -225,18 +261,50 @@ export function createPane(element, options = {}, hooks = {}) {
     const period = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: "2", ariaLabel: "Clock period in steps" });
     const go = btn(S.apply, () => {
       try {
-        scenario = kind.value === "clock" ? generate(scenario, "clock", { input: input.value, period: Number(period.value), high: Math.floor(Number(period.value) / 2) }) : generate(scenario, "hold", { input: input.value, level: kind.value });
-        persist(); recompute(true); hooks.scenario?.(scenario);
+        apply((s) => kind.value === "clock" ? generate(s, "clock", { input: input.value, period: Number(period.value), high: Math.floor(Number(period.value) / 2) }) : generate(s, "hold", { input: input.value, level: kind.value }));
       } catch (e) { say(e.message, true); }
     });
     const open = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
       const f = open.files[0]; open.value = "";
       if (!f) return;
-      try { scenario = parse(await f.text()); persist(); recompute(false); hooks.scenario?.(scenario); } catch (e) { say(`Could not open that scenario: ${e.message}`, true); }
+      try { const next = parse(await f.text()); history.push(scenario); scenario = next; persist(); recompute(false); hooks.scenario?.(scenario); } catch (e) { say(`Could not open that scenario: ${e.message}`, true); }
     } });
     fillBox.append(make("span", { className: "sim-inline", textContent: S.fill }), input, make("span", { className: "sim-inline", textContent: S.fillWith }), kind,
       make("label", { className: "sim-inline" }, document.createTextNode(S.period), period), go,
+      btn(S.undo, () => undoRedo("undo"), "", "undo"), btn(S.redo, () => undoRedo("redo"), "", "redo"),
       btn(S.openScenario, () => open.click()), btn(S.saveScenario, () => save(`${scenario.id}.json`, stringify(scenario), "application/json"), "", "save-scenario"), open);
+  }
+  // Start state (the stored state of each flip-flop or latch before step 0) and forces (a net held at a level over steps).
+  function renderState() {
+    stateBox.replaceChildren();
+    if (!circuit) return;
+    const last = scenario.steps.length - 1;
+    const els = stateElements(circuit), nets = forceNets(circuit);
+    const initial = scenario.initial ?? {}, forces = scenario.force ?? [];
+    const rows = [];
+    if (els.length) {
+      const el = make("select", { className: "sim-field", ariaLabel: S.startState }, ...els.map((e) => make("option", { value: e.id, textContent: `${e.id} (${e.type})` })));
+      const lev = make("select", { className: "sim-field", ariaLabel: "Start level" }, make("option", { value: "", textContent: S.clearState }), ...["0", "1", "X"].map((l) => make("option", { value: l, textContent: l })));
+      const sync = () => { lev.value = initial[el.value] ?? ""; };
+      el.onchange = sync; sync();
+      lev.onchange = () => apply((s) => setInitial(s, el.value, lev.value === "" ? null : lev.value));
+      rows.push(make("div", { className: "sim-staterow" }, make("span", { className: "sim-inline", textContent: S.startState }), el, make("span", { className: "sim-inline", textContent: "=" }), lev));
+    } else rows.push(make("p", { className: "sim-note", textContent: S.noStateElements }));
+    if (nets.length) {
+      const net = make("select", { className: "sim-field", ariaLabel: S.force }, ...nets.map((n) => make("option", { textContent: n })));
+      const lev = make("select", { className: "sim-field", ariaLabel: "Force level" }, ...LEVELS.map((l) => make("option", { textContent: l })));
+      const from = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: "0", ariaLabel: S.forceFrom });
+      const to = make("input", { type: "text", inputMode: "numeric", className: "sim-field sim-num", size: 3, value: String(last), ariaLabel: S.forceTo });
+      rows.push(make("div", { className: "sim-staterow" }, make("span", { className: "sim-inline", textContent: S.force }), net, make("span", { className: "sim-inline", textContent: "=" }), lev,
+        make("label", { className: "sim-inline" }, document.createTextNode(S.forceFrom), from), make("label", { className: "sim-inline" }, document.createTextNode(S.forceTo), to),
+        btn(S.addForce, () => apply((s) => setForce(s, { net: net.value, level: lev.value, from: Number(from.value), to: Number(to.value) })), "", "add-force")));
+    }
+    const list = make("ul", { className: "sim-bplist" });
+    const entries = [...Object.entries(initial).map(([id, l]) => ({ text: `${id} starts at ${l}`, label: `start state of ${id}`, remove: () => apply((s) => setInitial(s, id, null)) })),
+      ...forces.map((f, i) => ({ text: `${f.net} forced to ${f.level}, steps ${f.from} to ${f.to ?? last}`, label: `force on ${f.net}`, remove: () => apply((s) => removeForce(s, i)) }))];
+    if (!entries.length) list.append(make("li", { className: "sim-note", textContent: S.noState }));
+    for (const e of entries) list.append(make("li", {}, document.createTextNode(e.text + " "), make("button", { type: "button", className: "sim-btn sim-mini", textContent: "−", ariaLabel: `Remove the ${e.label}`, onclick: e.remove })));
+    stateBox.append(make("h3", { className: "sim-h sim-h2", textContent: S.state }), ...rows, list);
   }
   function renderBreakpoints() {
     bpBox.replaceChildren();
@@ -256,6 +324,9 @@ export function createPane(element, options = {}, hooks = {}) {
   function persist() { if (circuit && scenario) store.set(keyOf(), stringify(scenario)); }
 
   root.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !(e.target instanceof HTMLInputElement && e.target.type === "text") && ["z", "y"].includes(e.key.toLowerCase())) {
+      e.preventDefault(); undoRedo(e.key.toLowerCase() === "y" || e.shiftKey ? "redo" : "undo"); return;
+    }
     if (e.target.closest("input, select, textarea, button") || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === " ") { e.preventDefault(); if (timer !== null) stop(); else start(); }
     else if (e.key === "ArrowRight") { e.preventDefault(); step(); }
@@ -273,10 +344,10 @@ export function createPane(element, options = {}, hooks = {}) {
       let saved = null;
       if (!sameCircuit || !scenario) { try { const t = store.get(keyOf()); saved = t ? parse(t) : null; } catch { saved = null; } }
       scenario = fit(c, sameCircuit && scenario ? scenario : saved ?? newScenario(c));
-      if (!sameCircuit) breakpoints = [];
+      if (!sameCircuit) { breakpoints = []; history.clear(); }
       recompute(sameCircuit);
     },
-    setScenario(s) { scenario = circuit ? fit(circuit, s) : s; persist(); recompute(false); },
+    setScenario(s) { if (scenario) history.push(scenario); scenario = circuit ? fit(circuit, s) : s; persist(); recompute(false); },
     get scenario() { return scenario; },
     get trace() { return result?.ok ? result.trace : null; },
     get error() { return result && !result.ok ? result.error : null; },
