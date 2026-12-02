@@ -1,0 +1,38 @@
+{
+  "schema": "scenario/0.2",
+  "id": "tristate_buffer_run",
+  "circuit": "tristate_buffer",
+  "inputs": [
+    "A",
+    "EN"
+  ],
+  "steps": [
+    {
+      "label": "enabled, A = 0",
+      "duration": 1,
+      "values": {
+        "A": "0",
+        "EN": "1"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "A": "1"
+      }
+    },
+    {
+      "label": "disabled: output floats (Z)",
+      "duration": 1,
+      "values": {
+        "EN": "0"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "A": "0"
+      }
+    }
+  ]
+}

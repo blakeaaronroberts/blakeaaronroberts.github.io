@@ -1,0 +1,24 @@
+{
+  "schema": "circuit/0.2",
+  "id": "equality_comparator_1bit",
+  "title": "1-bit equality comparator",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "equality_comparator1", "type": "equality_comparator", "at": [0, 0], "params": { "bits": 1 } }
+  ],
+  "ports": [
+    { "id": "A", "dir": "in", "at": [-14, 1] },
+    { "id": "B", "dir": "in", "at": [-14, -1] },
+    { "id": "EQ", "dir": "out", "at": [14, 1] }
+  ],
+  "nets": {
+    "A": ["A", "equality_comparator1.A"],
+    "B": ["B", "equality_comparator1.B"],
+    "EQ": ["EQ", "equality_comparator1.EQ"]
+  },
+  "wires": [
+    { "id": "w1", "from": "A", "to": "equality_comparator1.A" },
+    { "id": "w2", "from": "B", "to": "equality_comparator1.B" },
+    { "id": "w3", "from": "EQ", "to": "equality_comparator1.EQ" }
+  ]
+}

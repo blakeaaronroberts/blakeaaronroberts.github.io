@@ -1,0 +1,47 @@
+{
+  "schema": "scenario/0.2",
+  "id": "d_flipflop_run",
+  "circuit": "d_flipflop_demo",
+  "inputs": [
+    "D",
+    "CLK"
+  ],
+  "steps": [
+    {
+      "label": "D = 1, clock low",
+      "duration": 1,
+      "values": {
+        "D": "1",
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "rising edge: Q takes 1",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "D = 0, no edge: Q holds",
+      "duration": 1,
+      "values": {
+        "D": "0"
+      }
+    },
+    {
+      "label": "falling edge: Q holds",
+      "duration": 1,
+      "values": {
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "rising edge: Q takes 0",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    }
+  ]
+}

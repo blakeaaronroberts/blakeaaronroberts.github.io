@@ -1,0 +1,36 @@
+{
+  "schema": "circuit/0.2",
+  "id": "decoder_2to4_enable",
+  "title": "2-to-4 decoder with enable",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "decoder1", "type": "decoder", "at": [0, 0], "params": { "en": "on" } }
+  ],
+  "ports": [
+    { "id": "A1", "dir": "in", "at": [-13, 3] },
+    { "id": "A0", "dir": "in", "at": [-13, 1] },
+    { "id": "EN", "dir": "in", "at": [-13, -1] },
+    { "id": "Y0", "dir": "out", "at": [13, 3] },
+    { "id": "Y1", "dir": "out", "at": [13, 1] },
+    { "id": "Y2", "dir": "out", "at": [13, -1] },
+    { "id": "Y3", "dir": "out", "at": [13, -3] }
+  ],
+  "nets": {
+    "A0": ["A0", "decoder1.A0"],
+    "A1": ["A1", "decoder1.A1"],
+    "EN": ["EN", "decoder1.EN"],
+    "Y0": ["Y0", "decoder1.Y0"],
+    "Y1": ["Y1", "decoder1.Y1"],
+    "Y2": ["Y2", "decoder1.Y2"],
+    "Y3": ["Y3", "decoder1.Y3"]
+  },
+  "wires": [
+    { "id": "w1", "from": "A1", "to": "decoder1.A1" },
+    { "id": "w2", "from": "A0", "to": "decoder1.A0" },
+    { "id": "w3", "from": "EN", "to": "decoder1.EN" },
+    { "id": "w4", "from": "Y0", "to": "decoder1.Y0" },
+    { "id": "w5", "from": "Y1", "to": "decoder1.Y1" },
+    { "id": "w6", "from": "Y2", "to": "decoder1.Y2" },
+    { "id": "w7", "from": "Y3", "to": "decoder1.Y3" }
+  ]
+}

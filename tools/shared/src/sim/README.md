@@ -31,8 +31,8 @@ describe(circuit); // { simulated: [...], notSimulated: [...] }
   broken, so it can be called without the validators. Steps times nets may be
   at most 1,000,000 (`STEP_NET_BUDGET`).
 - Gates: `and_gate`, `or_gate`, `nand_gate`, `nor_gate`, `xor_gate` (each
-  with `params.n`, 2 to 8 inputs A, B, C, ...), `not_gate`, `mux2`,
-  `decoder2to4`, `full_adder`, `vdd` and `ground` (a constant 1 and 0 on pin
+  with `params.n`, 2 to 8 inputs A, B, C, ...), `xnor_gate` (same), `not_gate`, `mux2`,
+  `decoder2to4`, `half_adder`, `full_adder`, `vdd` and `ground` (a constant 1 and 0 on pin
   1), and `switch` (`params.closed: true` joins its two nets). Anything else, including `block`, is drawn but not simulated;
   `describe()` lists them.
 - Latches: `sr_latch` (S, R; `params.active` `"high"` for NOR or `"low"` for

@@ -1,4 +1,4 @@
-import { bugReport, logLines, logText, noModelNote, shownAt } from "../src/log.js";
+import { bugReport, coverageText, logLines, logText, noModelNote, shownAt } from "../src/log.js";
 import { createPlayback } from "../src/playback.js";
 import { run } from "../src/scenario.js";
 import { describe } from "../../shared/src/sim/simulate.mjs";
@@ -35,12 +35,12 @@ Deno.test("a third example: the full adder's log has one line per net change and
 
 Deno.test("elements without a model are named in the log, never skipped silently", () => {
   const c = circuit("d_flipflop");
-  c.elements.push({ id: "x1", type: "xnor_gate", at: [20, 0] });
+  c.elements.push({ id: "x1", type: "adder", at: [20, 0] });
   const d = describe(c);
-  assertEquals(d.notSimulated, [{ id: "x1", type: "xnor_gate" }]);
+  assertEquals(d.notSimulated, [{ id: "x1", type: "adder" }]);
   const lines = logLines(ff(), { notSimulated: d.notSimulated });
   assertEquals(lines.filter((l) => l.kind === "note").map((l) => l.text), [noModelNote(d.notSimulated[0])]);
-  assertEquals(noModelNote({ id: "x1", type: "xnor_gate" }), "note: x1 (xnor_gate) has no simulation model; nothing drives its outputs.");
+  assertEquals(noModelNote({ id: "x1", type: "adder" }), "note: x1 (adder) has no simulation model; nothing drives its outputs.");
 });
 
 Deno.test("the log grows with the cursor, and the filter narrows it by name", () => {
@@ -70,4 +70,10 @@ Deno.test("the bug report holds the scenario and the trace (and the circuit when
   assertEquals(JSON.parse(t), trace);
   assert(!/\ncircuit:\n/.test(text));
   assert(/\ncircuit:\n/.test(bugReport({ scenario, trace, circuit: circuit("nand_sr_latch") })));
+});
+
+Deno.test("the coverage line names each type with no model and its count, or says everything simulates", () => {
+  assertEquals(coverageText([]), "Every element in this circuit simulates.");
+  assertEquals(coverageText([{ id: "u2", type: "register" }, { id: "u1", type: "adder" }, { id: "u3", type: "register" }]),
+    "Not simulated: adder (1), register (2). Nothing drives their outputs.");
 });

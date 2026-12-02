@@ -1,0 +1,53 @@
+{
+  "schema": "scenario/0.2",
+  "id": "d_latch_transparent_run",
+  "circuit": "d_latch_transparent",
+  "inputs": [
+    "D",
+    "CLK"
+  ],
+  "steps": [
+    {
+      "label": "closed, state unknown",
+      "duration": 1,
+      "values": {
+        "D": "0",
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "open: follows D",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "D": "1"
+      }
+    },
+    {
+      "label": "closed: holds 1",
+      "duration": 1,
+      "values": {
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "D changes, latch holds",
+      "duration": 1,
+      "values": {
+        "D": "0"
+      }
+    },
+    {
+      "label": "open again",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    }
+  ]
+}

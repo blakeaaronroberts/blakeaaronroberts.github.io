@@ -1,0 +1,83 @@
+{
+  "note": "Written by scripts/build-examples.js. Paths are relative to this file.",
+  "examples": [
+    {
+      "id": "xnor_equality",
+      "name": "XNOR equality check",
+      "circuit": "xnor_equality.json",
+      "scenario": "xnor_equality.scenario.json"
+    },
+    {
+      "id": "half_adder",
+      "name": "Half adder",
+      "circuit": "half_adder.json",
+      "scenario": "half_adder.scenario.json"
+    },
+    {
+      "id": "mux_2to1",
+      "name": "2:1 multiplexer",
+      "circuit": "mux_2to1.json",
+      "scenario": "mux_2to1.scenario.json"
+    },
+    {
+      "id": "mux_4to1_enable",
+      "name": "4:1 multiplexer with enable",
+      "circuit": "mux_4to1_enable.json",
+      "scenario": "mux_4to1_enable.scenario.json"
+    },
+    {
+      "id": "decoder_2to4_enable",
+      "name": "2-to-4 decoder with enable",
+      "circuit": "decoder_2to4_enable.json",
+      "scenario": "decoder_2to4_enable.scenario.json"
+    },
+    {
+      "id": "tristate_buffer",
+      "name": "Tristate buffer",
+      "circuit": "tristate_buffer.json",
+      "scenario": "tristate_buffer.scenario.json"
+    },
+    {
+      "id": "mux_from_tristates",
+      "name": "2:1 multiplexer from tristate buffers",
+      "circuit": "mux_from_tristates.json",
+      "scenario": "mux_from_tristates.scenario.json"
+    },
+    {
+      "id": "equality_comparator_1bit",
+      "name": "1-bit equality comparator",
+      "circuit": "equality_comparator_1bit.json",
+      "scenario": "equality_comparator_1bit.scenario.json"
+    },
+    {
+      "id": "magnitude_comparator_1bit",
+      "name": "1-bit magnitude comparator",
+      "circuit": "magnitude_comparator_1bit.json",
+      "scenario": "magnitude_comparator_1bit.scenario.json"
+    },
+    {
+      "id": "d_latch_transparent",
+      "name": "D latch",
+      "circuit": "d_latch_transparent.json",
+      "scenario": "d_latch_transparent.scenario.json"
+    },
+    {
+      "id": "nand_sr_latch",
+      "name": "SR latch from two NAND gates",
+      "circuit": "../../shared/src/logic/model/examples/nand_sr_latch.json",
+      "scenario": "nand_sr_latch.scenario.json"
+    },
+    {
+      "id": "d_flipflop",
+      "name": "D flip-flop (rising edge)",
+      "circuit": "../../shared/src/logic/model/examples/d_flipflop.json",
+      "scenario": "d_flipflop.scenario.json"
+    },
+    {
+      "id": "full_adder_gates",
+      "name": "Full adder from gates",
+      "circuit": "../../shared/src/logic/model/examples/full_adder_gates.json",
+      "scenario": "full_adder_gates.scenario.json"
+    }
+  ]
+}

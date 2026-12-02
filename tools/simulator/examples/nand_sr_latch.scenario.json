@@ -1,0 +1,40 @@
+{
+  "schema": "scenario/0.2",
+  "id": "nand_sr_latch_run",
+  "circuit": "nand_sr_latch",
+  "inputs": [
+    "Sn",
+    "Rn"
+  ],
+  "steps": [
+    {
+      "label": "set (active low)",
+      "duration": 1,
+      "values": {
+        "Sn": "0",
+        "Rn": "1"
+      }
+    },
+    {
+      "label": "hold",
+      "duration": 1,
+      "values": {
+        "Sn": "1"
+      }
+    },
+    {
+      "label": "reset (active low)",
+      "duration": 1,
+      "values": {
+        "Rn": "0"
+      }
+    },
+    {
+      "label": "hold",
+      "duration": 1,
+      "values": {
+        "Rn": "1"
+      }
+    }
+  ]
+}

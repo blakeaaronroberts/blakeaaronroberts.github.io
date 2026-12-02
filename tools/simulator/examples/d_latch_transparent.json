@@ -1,0 +1,27 @@
+{
+  "schema": "circuit/0.2",
+  "id": "d_latch_transparent",
+  "title": "D latch",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "latch1", "type": "d_latch", "at": [0, 0] }
+  ],
+  "ports": [
+    { "id": "D", "dir": "in", "at": [-12, 2] },
+    { "id": "CLK", "dir": "in", "at": [0, -11] },
+    { "id": "Q", "dir": "out", "at": [12, 2] },
+    { "id": "Qn", "dir": "out", "at": [12, 0] }
+  ],
+  "nets": {
+    "CLK": ["CLK", "latch1.CLK"],
+    "D": ["D", "latch1.D"],
+    "Q": ["Q", "latch1.Q"],
+    "Qn": ["Qn", "latch1.Qn"]
+  },
+  "wires": [
+    { "id": "w1", "from": "D", "to": "latch1.D" },
+    { "id": "w2", "from": "CLK", "to": "latch1.CLK" },
+    { "id": "w3", "from": "Q", "to": "latch1.Q" },
+    { "id": "w4", "from": "Qn", "to": "latch1.Qn" }
+  ]
+}

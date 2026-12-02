@@ -20,11 +20,19 @@ separate from the Timing Diagram and draws no waveform. Plan: [proposals/sim1-si
 | `src/pane.js` | The pane: transport, stimulus grid, log view | browser |
 | `src/index.js` | `meta` and `mount` (formats read: circuit, scenario; written: scenario, trace) | none at import |
 | `src/simulator.css` | Theme roles only | |
+| `examples/` | Example circuits (drawn with the editor's own edit functions, so the Workbench opens them laid out), a scenario for each, and `index.json` (the list) | data |
+| `scripts/build-examples.js` | The only writer of `examples/*.json` except the two scenarios for pinned-model circuits | script |
+
+Examples are named by what they are ("XNOR equality check", "2:1 multiplexer"), not by a textbook figure. The standalone page
+lists them in its circuit picker (a circuit and its scenario load together) and links each to the Workbench
+(`workbench/?open=sim-examples/<id>`). The pane also prints which element types in the circuit have no model
+(`coverageText`, from `describe()`).
 
 **Commands** (repository root, Quarto's bundled Deno)
 
 ```
 quarto run tools/simulator/test/run.js
+quarto run tools/simulator/scripts/build-examples.js     # after the symbol pack or the pinned model changes
 ```
 
 Not yet: initial state and forces in the grid, poking an input to append a step, export to the Timing Diagram,

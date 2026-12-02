@@ -17,7 +17,7 @@
 //
 // JavaScript only: the simulator is JavaScript only (DECISIONS.md, 2026-11-23).
 
-import { MODELS, CONNECTORS } from "../sim/logic.mjs";
+import { MODELS, CONNECTORS, outputPins } from "../sim/logic.mjs";
 import { simulate as realSimulate } from "../sim/simulate.mjs";
 import { flatten } from "../sim/flatten.mjs";
 import { fromTable } from "../logic/function.mjs";
@@ -85,7 +85,7 @@ function connectivity(circuit) {
     const inputs = {};
     for (const pin of inputPinsOf(model, e)) inputs[pin] = groupOfRef(`${e.id}.${pin}`);
     const outputs = {};
-    for (const pin of model.outputs) {
+    for (const pin of outputPins(model, e)) {
       outputs[pin] = groupOfRef(`${e.id}.${pin}`);
       addDriver(outputs[pin], `${e.id}.${pin}`);
     }

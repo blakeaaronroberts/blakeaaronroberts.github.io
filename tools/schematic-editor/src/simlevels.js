@@ -15,7 +15,7 @@
 //   or `force`, and the simulator applies it; the trace's `forced` says which nets were held in which frames.
 
 import { simulate } from "../../shared/src/sim/simulate.mjs";
-import { MODELS } from "../../shared/src/sim/logic.mjs";
+import { MODELS, outputPins } from "../../shared/src/sim/logic.mjs";
 import { clone, deriveNets, wiresForRefs } from "./doc.js";
 import { liveScenario } from "./scenario.js";
 
@@ -103,7 +103,7 @@ export function circuitOf(doc, pack, net = networkOf(doc, pack)) {
     const model = modelOf(doc, el);
     const pins = model.instance ? [...model.inputs, ...model.outputs] : Object.keys(pack.defFor(el)?.pins ?? {});
     const inputs = typeof model.inputs === "function" ? model.inputs(el) : model.inputs;
-    drives.set(el.id, model.outputs.map((pin) => net.keyForRef(`${el.id}.${pin}`)).filter((k) => k !== null));
+    drives.set(el.id, outputPins(model, el).map((pin) => net.keyForRef(`${el.id}.${pin}`)).filter((k) => k !== null));
     reads.set(el.id, inputs.filter((pin) => pins.includes(pin)).map((pin) => net.keyForRef(`${el.id}.${pin}`)).filter((k) => k !== null));
     for (const key of drives.get(el.id)) driven.add(key);
   }
@@ -320,7 +320,9 @@ export function calculateSteps(doc, pack, frames, pulses = []) {
 export function drivenWireIds(doc, pack) {
   const { keyForRef, wiresByKey } = networkOf(doc, pack), out = new Set();
   for (const el of doc.elements) {
-    for (const pin of ["Y", "Q", "Qn"]) {
+    // The model's own output pins (a decoder has Y0 to Y3, a comparator GT, EQ and LT), else the gate and latch pins as before.
+    const model = MODELS[el.type];
+    for (const pin of model ? outputPins(model, el) : ["Y", "Q", "Qn"]) {
       if (!pack.defFor(el)?.pins?.[pin]) continue;
       const key = keyForRef(`${el.id}.${pin}`);
       for (const id of (key === null ? [] : wiresByKey.get(key) ?? [])) out.add(id);

@@ -64,3 +64,12 @@ export function bugReport({ scenario, trace, circuit, engine, delays = false }) 
   const block = (name, value) => `${name}:\n${JSON.stringify(value, null, 2)}`;
   return [head.join("\n"), block("scenario", scenario), block("trace", trace), ...(circuit ? [block("circuit", circuit)] : [])].join("\n\n") + "\n";
 }
+
+/** One plain line on which element types in this circuit have no simulation model (from describe().notSimulated), with counts. */
+export function coverageText(notSimulated = []) {
+  if (!notSimulated.length) return "Every element in this circuit simulates.";
+  const count = new Map();
+  for (const e of notSimulated) count.set(e.type, (count.get(e.type) ?? 0) + 1);
+  const list = [...count].sort((a, b) => a[0].localeCompare(b[0])).map(([type, n]) => `${type} (${n})`).join(", ");
+  return `Not simulated: ${list}. Nothing drives their outputs.`;
+}

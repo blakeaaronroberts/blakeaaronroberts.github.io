@@ -20,6 +20,19 @@ import { validate } from "./jsonschema.mjs";
  */
 export const STATEFUL_TYPES = ["sr_latch", "d_latch", "d_flipflop", "d_flipflop_sr", "jk_flipflop", "t_flipflop"];
 
+/**
+ * File stem of a symbol-pack variant (the twin of pack_stem in formats.py).
+ * One suffix per entry of `variant`, in the order written: "--<name><value>"
+ * for a whole number and a name without digits (and_gate--n3, the only form
+ * before symbol-pack/0.2), otherwise "--<name>-<value>" (d_flipflop--edge-falling,
+ * summing_junction--s1-minus). Names never hold "-", so the two forms cannot collide.
+ */
+export function packStem(type, variant = {}) {
+  const suffix = (name, value) =>
+    Number.isInteger(value) && !/[0-9]/.test(name) ? `--${name}${value}` : `--${name}-${value}`;
+  return type + Object.entries(variant).map(([k, v]) => suffix(k, v)).join("");
+}
+
 function structural(schema, data) {
   return validate(schema, data).map((e) => `${e.path || "(top level)"} ${e.message}`);
 }

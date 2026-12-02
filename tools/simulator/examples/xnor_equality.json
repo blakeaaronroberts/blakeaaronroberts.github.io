@@ -1,0 +1,24 @@
+{
+  "schema": "circuit/0.2",
+  "id": "xnor_equality",
+  "title": "XNOR equality check",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "xnor_gate1", "type": "xnor_gate", "at": [0, 0] }
+  ],
+  "ports": [
+    { "id": "A", "dir": "in", "at": [-13, 1] },
+    { "id": "B", "dir": "in", "at": [-13, -1] },
+    { "id": "Y", "dir": "out", "at": [14, 0] }
+  ],
+  "nets": {
+    "A": ["A", "xnor_gate1.A"],
+    "B": ["B", "xnor_gate1.B"],
+    "Y": ["Y", "xnor_gate1.Y"]
+  },
+  "wires": [
+    { "id": "w1", "from": "A", "to": "xnor_gate1.A" },
+    { "id": "w2", "from": "B", "to": "xnor_gate1.B" },
+    { "id": "w3", "from": "Y", "to": "xnor_gate1.Y" }
+  ]
+}

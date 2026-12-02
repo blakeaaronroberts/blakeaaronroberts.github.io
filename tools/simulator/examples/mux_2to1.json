@@ -1,0 +1,27 @@
+{
+  "schema": "circuit/0.2",
+  "id": "mux_2to1",
+  "title": "2:1 multiplexer",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "mux1", "type": "mux", "at": [0, 0] }
+  ],
+  "ports": [
+    { "id": "I0", "dir": "in", "at": [-12, 2] },
+    { "id": "I1", "dir": "in", "at": [-12, -2] },
+    { "id": "S", "dir": "in", "at": [0, -11] },
+    { "id": "Y", "dir": "out", "at": [12, 0] }
+  ],
+  "nets": {
+    "I0": ["I0", "mux1.I0"],
+    "I1": ["I1", "mux1.I1"],
+    "S": ["S", "mux1.S0"],
+    "Y": ["Y", "mux1.Y"]
+  },
+  "wires": [
+    { "id": "w1", "from": "I0", "to": "mux1.I0" },
+    { "id": "w2", "from": "I1", "to": "mux1.I1" },
+    { "id": "w3", "from": "S", "to": "mux1.S0" },
+    { "id": "w4", "from": "Y", "to": "mux1.Y" }
+  ]
+}

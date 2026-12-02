@@ -1,0 +1,39 @@
+{
+  "schema": "scenario/0.2",
+  "id": "half_adder_run",
+  "circuit": "half_adder",
+  "inputs": [
+    "A",
+    "B"
+  ],
+  "steps": [
+    {
+      "duration": 1,
+      "values": {
+        "A": "0",
+        "B": "0"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "A": "0",
+        "B": "1"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "A": "1",
+        "B": "0"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "A": "1",
+        "B": "1"
+      }
+    }
+  ]
+}

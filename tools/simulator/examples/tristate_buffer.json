@@ -1,0 +1,24 @@
+{
+  "schema": "circuit/0.2",
+  "id": "tristate_buffer",
+  "title": "Tristate buffer",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "tristate_buffer1", "type": "tristate_buffer", "at": [0, 0] }
+  ],
+  "ports": [
+    { "id": "A", "dir": "in", "at": [-12, 0] },
+    { "id": "EN", "dir": "in", "at": [0, 8] },
+    { "id": "Y", "dir": "out", "at": [12, 0] }
+  ],
+  "nets": {
+    "A": ["A", "tristate_buffer1.A"],
+    "EN": ["EN", "tristate_buffer1.EN"],
+    "Y": ["Y", "tristate_buffer1.Y"]
+  },
+  "wires": [
+    { "id": "w1", "from": "A", "to": "tristate_buffer1.A" },
+    { "id": "w2", "from": "EN", "to": "tristate_buffer1.EN" },
+    { "id": "w3", "from": "Y", "to": "tristate_buffer1.Y" }
+  ]
+}
