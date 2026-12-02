@@ -14,3 +14,8 @@ Playback is limited to 12 notes per second. No browser storage or server is
 used to transmit the messages. When selected in Playbench, the same event drives
 Orbit Loom's base multiplier linearly from 0.25 at zero population to 32 at
 full capacity. Orbit accepts the event only from its same-origin parent.
+
+Still Point accepts `{ protocol: "toybench-v1", type: "still-point:impulse",
+x, y }` from its same-origin parent, with normalized coordinates from 0 to 1.
+It sends `still-point:change` events to the parent for impulses, pause, resume
+and clear; impulse events include `x` and `y`.

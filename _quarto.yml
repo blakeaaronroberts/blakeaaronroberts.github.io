@@ -70,6 +70,8 @@ website:
             href: toys/harmonic-loom.qmd
           - text: Playbench
             href: toys/playbench.qmd
+          - text: Still Point
+            href: toys/still-point.qmd
     right:
       - icon: github
         href: https://github.com/blakeaaronroberts

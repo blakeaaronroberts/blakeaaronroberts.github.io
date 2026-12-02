@@ -1,0 +1,35 @@
+---
+title: "Still Point"
+title-block-style: none
+page-layout: full
+toc: false
+---
+
+```{=html}
+<script src="../assets/js/toy-embed.js"></script>
+<link rel="stylesheet" href="../assets/css/loom-info.css">
+<link rel="stylesheet" href="../assets/css/still-point.css">
+<section class="still-point" aria-labelledby="stillTitle">
+  <canvas id="stillCanvas" tabindex="0" role="application" aria-label="Interactive wave field" aria-describedby="stillInstructions"></canvas>
+  <header class="still-header">
+    <div><span class="still-kicker">INTERACTIVE FIELD / 04</span><h1 id="stillTitle">Still Point</h1></div>
+    <div class="still-actions">
+      <button class="loom-info-button" id="stillPause" type="button" aria-pressed="false">Pause</button>
+      <button class="loom-info-button" id="stillClear" type="button">Clear</button>
+      <button class="loom-info-button" id="stillSound" type="button" aria-pressed="false">Sound off</button>
+      <button class="loom-info-button" id="stillInfoButton" type="button" aria-haspopup="dialog" aria-controls="stillInfo">Info</button>
+    </div>
+  </header>
+  <div class="still-footer">
+    <span id="stillInstructions">Touch or click to disturb · Arrow keys and Space</span>
+    <span id="stillStatus" role="status" aria-live="polite">Field active</span>
+  </div>
+  <dialog class="loom-info" id="stillInfo" aria-labelledby="stillInfoTitle">
+    <header class="loom-info-heading"><h2 id="stillInfoTitle" tabindex="-1" autofocus>Still Point</h2><button class="loom-info-close" id="stillInfoClose" type="button">Close</button></header>
+    <p>A damped two-dimensional wave field. Touch or click to add a disturbance; waves travel, reflect, overlap and fade, moving the chamber and its dust. Drag to add more.</p>
+    <p>Focus the field and use the arrow keys to move the marker. Press Space or Enter to add a disturbance. Pause stops the field; Clear removes its waves.</p>
+    <p>Sound is off until enabled. Each disturbance then produces a synthesized tone with fading echoes. The field and sound are stylized, not models of a particular material or room. They stay in this browser tab.</p>
+  </dialog>
+</section>
+<script type="module" src="../assets/js/still-point.js"></script>
+```
