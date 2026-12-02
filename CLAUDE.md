@@ -62,6 +62,7 @@ suite's public home.
   Steward commits VISION.md and `docs/STEWARD_HANDOFF.md` to `main`; builders commit
   their Status updates and Messages in this handoff file. Everything else on a
   builder's own branch needs Blake's go-ahead to merge.
+- Batch detail files are in `docs/batches/<ID>.md`; the handoff keeps one row per batch.
 - Role files are in `.claude/agents/`; per-area facts are in `docs/skills/` (a builder reads only
   the cards its batch names). `docs/WEEKLY.md` lists the checks done once a week, not every batch.
 - Look at your own render before handing work over, using headless Chrome screenshots of the
