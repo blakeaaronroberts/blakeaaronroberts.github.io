@@ -681,7 +681,7 @@ export async function mount(root, options = {}) {
   function renderPalette() {
     const tile = (t) => {
       const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t, doc.elements);
-      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} title="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
+      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} title="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
     };
     const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" title="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
     paletteUsed = supersededInUse();
@@ -694,12 +694,12 @@ export async function mount(root, options = {}) {
       return `<li><button type="button" class="fe-part" data-module="${esc(name)}"${ok ? "" : " disabled"} title="${esc(tip)}">${blockThumbnail(pack, instanceParams(name, doc.modules[name]))}<span>${esc(name)}</span></button></li>`;
     };
     const modulesHtml = names.length
-      ? `<details class="fe-cat" data-cat="modules"${opt.cats?.modules ?? true ? " open" : ""}><summary class="fe-cat-head label-mono">Modules <span class="fe-count">${names.length}</span></summary><nav aria-label="Modules"><ul class="fe-blocks">${names.map(moduleTile).join("")}</ul></nav></details>`
+      ? `<section class="fe-cat" data-cat="modules"><h3 class="fe-cat-head">Modules</h3><nav aria-label="Modules"><ul class="fe-blocks">${names.map(moduleTile).join("")}</ul></nav></section>`
       : "";
     $(".fe-palette .fe-cats").innerHTML = modulesHtml + paletteSections(pack, paletteUsed).map((s) => {
       const open = opt.cats?.[s.id] ?? false;
       const items = s.presets ? PRESETS.map(preset) : s.types.map(tile);
-      return `<details class="fe-cat" data-cat="${esc(s.id)}"${open ? " open" : ""}><summary class="fe-cat-head label-mono">${esc(s.title)} <span class="fe-count">${items.length}</span></summary><nav aria-label="${esc(s.title)}"><ul class="${s.presets ? "fe-blocks" : "fe-parts"}">${items.join("")}</ul></nav></details>`;
+      return `<section class="fe-cat" data-cat="${esc(s.id)}"><h3 class="fe-cat-head">${esc(s.title)}</h3><nav aria-label="${esc(s.title)}"><ul class="${s.presets ? "fe-blocks" : "fe-parts"}">${items.join("")}</ul></nav></section>`;
     }).join("");
   }
   // which sections are open is a per-viewer convenience, kept with the other options
