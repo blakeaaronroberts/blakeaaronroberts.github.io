@@ -60,6 +60,8 @@ website:
             href: tools/logic/analyze/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd
+          - text: Slides
+            href: tools/slides/index.qmd
       - text: Toys
         menu:
           - text: Conway's Game of Life

@@ -55,6 +55,19 @@ export function createDeck(Marp, theme) {
   marp.themeSet.clear();                       // Marp's own themes set their own colours and fonts
   marp.themeSet.default = marp.themeSet.add(theme);
 
+  // Attached pictures: a name used as an image source becomes its data URL, before Marp reads backgrounds and sizes.
+  marp.markdown.core.ruler.after("inline", "slide_images", (state) => {
+    const images = state.env.slides.images;
+    for (const block of state.tokens) {
+      if (block.type !== "inline") continue;
+      for (const t of block.children ?? []) {
+        if (t.type !== "image") continue;
+        const hit = images.get(t.attrGet("src"));
+        if (hit) t.attrSet("src", hit);
+      }
+    }
+  });
+
   const show = (env, key, missing) => {
     const done = env.slides.drawn.get(key);
     if (!done) { env.slides.needs.add(key); return `<code>${esc(missing)}</code>`; }
@@ -73,10 +86,79 @@ export function createDeck(Marp, theme) {
   };
 
   return {
-    render(markdown, drawn = new Map()) {
+    render(markdown, drawn = new Map(), images = new Map()) {
       const needs = new Set();
-      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs } });
+      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images } });
       return { html, css, needs: [...needs] };
     },
   };
+}
+
+/** Image types that may be attached; each is shown as a picture, so nothing in it can act in the page. */
+export const IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
+export const imageType = (name) => IMAGE_TYPES[String(name).split(".").pop().toLowerCase()] ?? null;
+
+/** Page CSS for the preview and the downloaded file: a list of slides, or one slide fitted to the window. */
+export const VIEW_CSS = `@media screen {
+  body { margin: 0; background: var(--role-surface); }
+  body:not(.single) { padding: 8px; }
+  body:not(.single) div.marpit > svg { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+  html:has(body.single) { height: 100%; }
+  body.single { height: 100%; overflow: hidden; }
+  body.single div.marpit { height: 100%; }
+  body.single div.marpit > svg { display: none; width: 100%; height: 100%; }
+  body.single div.marpit > svg.current { display: block; }
+}`;
+
+/**
+ * Slide navigation, installed in a document that holds a Marp deck. It is serialised into the downloaded file, so it
+ * refers to nothing outside itself. Keys: arrows, PageUp/PageDown, space, Home, End, F (full screen), L (list or slide).
+ * Returns { go, next, prev, refresh, mode, full, count, index }; onchange(index, count) runs when either changes.
+ */
+export function installNav(doc, onchange = () => {}) {
+  const win = doc.defaultView;
+  let i = 0;
+  const slides = () => [...doc.querySelectorAll("div.marpit > svg")];
+  const show = () => {
+    const all = slides();
+    i = Math.max(0, Math.min(i, all.length - 1));
+    all.forEach((s, n) => s.classList.toggle("current", n === i));
+    onchange(i, all.length);
+  };
+  const single = () => doc.body.classList.contains("single");
+  const go = (n) => { i = n; show(); if (!single()) slides()[i]?.scrollIntoView({ block: "nearest" }); };
+  const mode = (on) => { doc.body.classList.toggle("single", on); show(); };
+  const full = () => { if (doc.fullscreenElement) doc.exitFullscreen(); else doc.documentElement.requestFullscreen?.(); };
+  doc.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, last = slides().length - 1;
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, PageDown: i + 1, " ": i + 1, Enter: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, PageUp: i - 1, Backspace: i - 1, Home: 0, End: last }[k];
+    if (to !== undefined) { mode(true); go(to); e.preventDefault(); }
+    else if (k === "f" || k === "F") { mode(true); full(); }
+    else if (k === "l" || k === "L") mode(!single());
+  });
+  doc.addEventListener("click", (e) => { if (single() && !e.target.closest("a")) go(i + (e.shiftKey ? -1 : 1)); });
+  win.addEventListener("resize", show);
+  show();
+  return { go, next: () => go(i + 1), prev: () => go(i - 1), refresh: show, mode, full, get count() { return slides().length; }, get index() { return i; } };
+}
+
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** A stand-alone HTML file: one slide at a time, keys to move. Fonts are linked (they need a connection); pictures and maths are inside. */
+export function exportHtml({ title = "Slides", html, css, roles = "", fonts = [] }) {
+  const links = fonts.filter((h) => /^https:\/\/fonts\.googleapis\.com\//.test(h)).map((h) => `<link rel="stylesheet" href="${escHtml(h)}">`).join("\n");
+  const csp = "default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<title>${escHtml(title)}</title>
+${links}
+<style>:root{${roles}}
+${VIEW_CSS}
+${css.replace(/<\/style/gi, "<\/style")}</style></head>
+<body class="single">${html}
+<script>(${installNav.toString()})(document);</script>
+</body></html>
+`;
 }

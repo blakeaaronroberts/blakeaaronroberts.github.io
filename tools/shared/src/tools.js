@@ -13,6 +13,7 @@ export const TOOLS = [
   { id: "solver", name: "Boolean Solver", path: "logic/solver/", group: "Module pages" },
   { id: "analyze", name: "Circuit Analyser", path: "logic/analyze/", group: "Module pages" },
   { id: "number-systems", name: "Number Systems", path: "logic/number-systems/", group: "Module pages" },
+  { id: "slides", name: "Slides", path: "slides/", group: "Module pages" },
 ];
 
 /** The folder that holds every tool, as an absolute URL: this module sits in tools/shared/src/. */

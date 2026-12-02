@@ -1,9 +1,11 @@
-/* The Slides page: the Markdown box beside the preview. Roles only. */
-#slides { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(24rem, calc(100vh - 12rem)); gap: .75rem; padding: .75rem 16px; }
-.slides-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.slides-attach { font-size: .85rem; }
-.slides-status { margin: 0 0 0 auto; font-size: .85rem; color: var(--role-muted); }
-.slides-bar .fe-btn { border: 1px solid var(--role-edge); padding: 0 .75rem; }
-.slides-source { resize: none; padding: .6rem; background: var(--role-surface); color: var(--role-ink); border: 1px solid var(--role-edge); font-family: var(--bs-font-monospace); font-size: .8rem; }
+/* The Slides page: the Markdown box beside the preview, which is a slide fitted to its pane. Roles only. */
+#slides { display: grid; grid-template-columns: minmax(16rem, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(24rem, calc(100vh - 9rem)); gap: .75rem; padding: .75rem 16px; }
+.slides-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.slides-gap { flex: 1 1 0; }
+.slides-bar .fe-btn { border: 1px solid var(--role-edge); padding: 0 .75rem; font-size: .85rem; cursor: pointer; }
+.slides-bar .fe-btn:disabled { opacity: .5; cursor: default; }
+.slides-status { margin: 0; font-size: .85rem; color: var(--role-muted); }
+.slides-count { font-size: .85rem; min-width: 3.5rem; text-align: center; }
+.slides-source { resize: none; padding: .6rem; background: var(--role-surface); color: var(--role-ink); border: 1px solid var(--role-edge); font-family: var(--bs-font-monospace); font-size: .8rem; tab-size: 2; }
 .slides-preview { width: 100%; height: 100%; border: 1px solid var(--role-rule); background: var(--role-surface); }
 @media (max-width: 767.98px) { #slides { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 18rem 18rem; } }

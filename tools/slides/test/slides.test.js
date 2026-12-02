@@ -48,3 +48,48 @@ Deno.test("the theme and the page style set no colour or font by value", async (
     for (const m of css.matchAll(/font-family:\s*([^;]+);/g)) assert(m[1].startsWith("var("), m[1]);
   }
 });
+
+// MARP M1: pictures by name, a long deck, and the downloaded file.
+import { exportHtml, imageType, VIEW_CSS } from "../src/deck.js";
+
+const PNG = "data:image/png;base64,iVBORw0KGgo=";
+
+Deno.test("an attached picture is used by its file name, as an image and as a background", () => {
+  const images = new Map([["logo.png", PNG]]);
+  const { html, css } = deck.render("# T\n\n![w:200](logo.png)\n\n---\n\n![bg right](logo.png)\n\n![](missing.png)\n", new Map(), images);
+  assert(html.includes(PNG) || css.includes(PNG), "the data URL is used");
+  assert(/missing\.png/.test(html), "an unknown name is left as written");
+  assert(imageType("a.PNG") === "image/png" && imageType("a.svg") === "image/svg+xml" && imageType("a.exe") === null, "types");
+});
+
+Deno.test("a deck of fourteen slides with every kind of content renders, one section each", () => {
+  const slides = [];
+  for (let n = 1; n <= 14; n++) {
+    slides.push([
+      `# Slide ${n}`, "", `- point *${n}*`, "- `code`", "",
+      n % 3 === 0 ? "| a | b |\n|---|---|\n| 1 | 2 |\n" : "",
+      n % 4 === 0 ? `$$x_{${n}}=\frac{1}{2}$$\n` : `Inline $y_${n}$ maths.\n`,
+      n % 5 === 0 ? "```circuit\nfull-adder\n```\n" : "",
+      n % 7 === 0 ? "<!-- _class: lead -->\n\n> a quotation\n" : "",
+    ].join("\n"));
+  }
+  const md = `---\nmarp: true\npaginate: true\nheader: head\nfooter: foot\n---\n\n${slides.join("\n---\n\n")}`;
+  const r = deck.render(md);
+  assert((r.html.match(/<svg data-marpit-svg/g) ?? []).length === 14, "fourteen slides");
+  assert(r.needs.includes("C:full-adder") && r.needs.some((k) => k.startsWith("D:")) && r.needs.some((k) => k.startsWith("I:")), r.needs.join());
+  // Editing must not break it: every prefix of the source renders without throwing.
+  for (let at = 0; at < md.length; at += 37) deck.render(md.slice(0, at));
+  deck.render("---\n---\n---\n");
+  deck.render("");
+});
+
+Deno.test("the downloaded HTML is one file with the deck, its theme, navigation, and a locked-down policy", () => {
+  const { html, css } = deck.render("# A\n\n---\n\n# B\n");
+  const out = exportHtml({ title: 'A "title" <x>', html, css, roles: "--fig-ink:currentcolor", fonts: ["https://fonts.googleapis.com/css2?family=X", "https://evil.example/x.css"] });
+  assert(out.startsWith("<!doctype html>") && out.includes("Content-Security-Policy"), "doctype and policy");
+  assert(out.includes("&lt;x&gt;") && !out.includes("<x>"), "title escaped");
+  assert(out.includes("fonts.googleapis.com/css2?family=X") && !out.includes("evil.example"), "only the font service");
+  assert(out.includes("<script>(function installNav(") && out.includes("addEventListener(\"keydown\""), "navigation is inlined");
+  assert((out.match(/<script/g) ?? []).length === 1 && out.includes(VIEW_CSS), "one script, the view CSS");
+  assert(!/<script[^>]*\bsrc=/i.test(out) && !/\bhttps?:\/\/(?!fonts\.)/.test(out.replace(/xmlns="[^"]*"/g, "")), "no other host");
+});
