@@ -71,3 +71,19 @@ a.sim-btn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* the standalone page */
 .sim-page { height: calc(100vh - 9rem); min-height: 34rem; border: 1px solid var(--role-rule); }
+
+/* SIM1.4: start state and forces, the poke row */
+.sim-state { border-bottom: 1px solid var(--role-rule); }
+.sim-h2 { border-bottom: 0; padding-bottom: .15rem; }
+.sim-staterow { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .25rem .75rem; }
+.sim-state .sim-bplist { padding-bottom: .4rem; }
+.sim-state .sim-note { margin: .25rem .75rem; }
+.sim-pokerow td { border-top: 1px solid var(--role-edge); }
+.sim-pokelabel { color: var(--role-muted); font-weight: 600; white-space: nowrap; }
+.sim-poke { border-style: dashed; border-color: var(--role-edge); }
+.sim-poke:hover { border-style: solid; }
+@media (max-width: 760px) {
+  .sim-staterow .sim-field:not(.sim-num) { max-width: 9rem; }
+  .sim-fill { gap: .3rem .4rem; }
+  .sim-circuit .sim-field { max-width: 100%; min-width: 0; }
+}

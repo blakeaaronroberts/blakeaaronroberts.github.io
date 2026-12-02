@@ -5,7 +5,7 @@ cadence"): edit first, render once, screenshot only changed pages.
 
 **Tests** (each is a `quarto run` of a Deno script; CI runs them all):
 `tools/schematic-editor`, `tools/timing`, `tools/figure-editor`,
-`tools/shared`, `tools/logic/{number-systems,truth-table,analyze,kmap,solver}`,
+`tools/shared`, `tools/simulator`, `tools/logic/{number-systems,truth-table,analyze,kmap,solver}`,
 each as `quarto run <dir>/test/run.js`. Toys: `quarto run toys/test/run.js`.
 
 **Privacy scan** before any push: `quarto run scripts/privacy-scan.js`

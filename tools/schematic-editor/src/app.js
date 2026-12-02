@@ -2510,10 +2510,18 @@ export async function mount(root, options = {}) {
     status("Built the circuit from the function.");
   }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
-  let simSection = null, simMounting = null;
+  let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
   async function mountSim() {
     simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, storage: `${prefix}simulator/` }); })();
-    try { await simMounting; simSection.load("circuit", D.serialize(designDoc(), pack)); }
+    try {
+      await simMounting; simSection.load("circuit", D.serialize(designDoc(), pack));
+      // An opened example brings its scenario (?open=sim-examples/<id>): loaded once, after its circuit.
+      if (simScenarioUrl) {
+        const checked = openableUrl(simScenarioUrl, document.baseURI, location.origin);
+        simScenarioUrl = null;
+        if (!checked.error) { const r = await fetch(checked.url, { credentials: "omit", redirect: "error" }); if (r.ok) simSection.load("scenario", await r.text()); }
+      }
+    }
     catch (e) { simMounting = null; status(`Could not open the Simulator section: ${e.message}`, true); }
   }
   // ---- the SystemVerilog section: the host's side of parts.sv -------------------------------------------

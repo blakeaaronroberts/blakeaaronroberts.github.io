@@ -8,10 +8,12 @@
 //   fit(circuit, scenario)                  the scenario for this circuit: new inputs added (0), gone ones dropped
 //   toGrid(scenario) / fromGrid(grid, base) { inputs, rows: [{ label, duration, cells }] } and back
 //   setCell, setDuration, setLabel, addStep, removeStep, generate
+//   setInitial, setForce, removeForce, pokeInput, stateElements, forceNets   (SIM1.4: start state, forces, poking)
 //   parse(text) / stringify(scenario)
 //   run(circuit, scenario, { delays })      { ok: true, trace } or { ok: false, error }
 
-import { simulate } from "../../shared/src/sim/simulate.mjs";
+import { describe, simulate } from "../../shared/src/sim/simulate.mjs";
+import { MODELS } from "../../shared/src/sim/logic.mjs";
 
 export const LEVELS = ["0", "1", "X", "Z"];
 const MAX_STEPS = 10000;
@@ -60,7 +62,13 @@ const inRange = (g, i) => { if (!Number.isInteger(i) || i < 0 || i >= g.rows.len
 export function fit(circuit, scenario) {
   const inputs = inputsOf(circuit), g = toGrid(scenario);
   const rows = g.rows.map((r) => ({ ...r, cells: Object.fromEntries(inputs.map((n) => [n, r.cells[n] ?? "0"])) }));
-  return fromGrid({ inputs, rows }, { ...scenario, circuit: circuit.id ?? scenario.circuit });
+  let out = fromGrid({ inputs, rows }, { ...scenario, circuit: circuit.id ?? scenario.circuit });
+  // An initial state or force whose element or net is gone from the circuit goes with it (kept when the circuit cannot be read at all).
+  let state = null;
+  try { state = new Set(describe(circuit).simulated.filter((e) => MODELS[e.type]?.sequential).map((e) => e.id)); } catch { /* keep what is there */ }
+  if (state && out.initial) { const keep = Object.entries(out.initial).filter(([id]) => state.has(id)); out = keep.length ? { ...out, initial: Object.fromEntries(keep) } : (({ initial, ...rest }) => rest)(out); }
+  if (out.force) { const nets = new Set(forceNets(circuit)), keep = out.force.filter((f) => nets.has(f.net)); out = keep.length ? { ...out, force: keep } : (({ force, ...rest }) => rest)(out); }
+  return out;
 }
 
 export function setCell(scenario, step, input, level) {
@@ -140,4 +148,58 @@ export function parse(text) {
 export function run(circuit, scenario, { delays = false } = {}) {
   try { return { ok: true, trace: simulate(circuit, scenario, delays ? { delays: true } : {}) }; }
   catch (e) { return { ok: false, error: e.message }; }
+}
+
+// ---- initial state, forces and poking (SIM1.4) ----------------------------------------------------------------------
+// scenario/0.2 `initial` is { element id: "0" | "1" | "X" }, the stored state of a flip-flop or latch before step 0;
+// `force` is [{ net, level, from, to }], a net held at a level over steps from..to. The engine judges whether the element
+// has state and the net exists (run() reports it); the edits here check only what they can see in the scenario itself.
+
+
+/** The elements with stored state (the ones `initial` may name), in circuit order. */
+export const stateElements = (circuit) => {
+  try { return describe(circuit).simulated.filter((e) => MODELS[e.type]?.sequential); } catch { return []; }
+};
+
+/** The nets a force may name, in circuit order. */
+export const forceNets = (circuit) => Object.keys(circuit?.nets ?? {});
+
+const without = (o, key) => { const { [key]: _drop, ...rest } = o; return rest; };
+
+/** Set (level "0", "1" or "X") or clear (level null) the initial state of one element. */
+export function setInitial(scenario, id, level) {
+  if (level !== null && !["0", "1", "X"].includes(level)) throw new Error(`an initial state must be 0, 1 or X, not ${JSON.stringify(level)}`);
+  const initial = { ...(scenario.initial ?? {}) };
+  if (level === null) delete initial[id]; else initial[id] = level;
+  return Object.keys(initial).length ? { ...scenario, initial } : without(scenario, "initial");
+}
+
+/** Add a force. It replaces nothing: overlapping forces on one net are the engine's to refuse. */
+export function setForce(scenario, { net, level, from, to }) {
+  if (!LEVELS.includes(level)) throw new Error(`level must be 0, 1, X or Z, not ${JSON.stringify(level)}`);
+  const last = scenario.steps.length - 1;
+  for (const [k, v] of [["from", from], ["to", to]]) if (!Number.isInteger(v) || v < 0 || v > last) throw new Error(`${k} must be a step from 0 to ${last}, not ${JSON.stringify(v)}`);
+  if (to < from) throw new Error(`the force ends (step ${to}) before it starts (step ${from})`);
+  return { ...scenario, force: [...(scenario.force ?? []), { net, level, from, to }] };
+}
+
+export function removeForce(scenario, index) {
+  const force = scenario.force ?? [];
+  if (!Number.isInteger(index) || index < 0 || index >= force.length) throw new Error(`there is no force number ${index}`);
+  const rest = force.filter((_, i) => i !== index);
+  return rest.length ? { ...scenario, force: rest } : without(scenario, "force");
+}
+
+/**
+ * Poke an input: append one step that holds every input at its value in step `at` (the playhead's step), with `input`
+ * flipped (0 to 1, 1 to 0, X or Z to 0). Appended, so the scenario so far is untouched and the edit is one undo.
+ */
+export function pokeInput(scenario, input, at) {
+  if (scenario.steps.length >= MAX_STEPS) throw new Error(`a scenario has at most ${MAX_STEPS} steps`);
+  return edit(scenario, (g) => {
+    if (!g.inputs.includes(input)) throw new Error(`"${input}" is not an input of the scenario`);
+    const here = g.rows[Math.min(Math.max(Number.isInteger(at) ? at : 0, 0), g.rows.length - 1)].cells;
+    const cells = { ...here, [input]: here[input] === "0" ? "1" : "0" };
+    g.rows.push({ label: "", duration: g.rows[g.rows.length - 1].duration, cells });
+  });
 }

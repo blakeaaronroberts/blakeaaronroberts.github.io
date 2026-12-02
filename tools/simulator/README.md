@@ -16,7 +16,8 @@ separate from the Timing Diagram and draws no waveform. Plan: [proposals/sim1-si
 |---|---|---|
 | `src/playback.js` | Cursor over a trace: step, back, reset, seek, run to a time, step by scenario step, breakpoints | none |
 | `src/log.js` | Trace to terminal-style lines; filter; the bug report (scenario and trace as JSON) | none |
-| `src/scenario.js` | Stimulus grid model: new scenario, cells, steps, generators (clock, hold, count), fit to a circuit, run | none |
+| `src/scenario.js` | Stimulus grid model: new scenario, cells, steps, generators (clock, hold, count), start state (`initial`), forces (`force`), poking an input, fit to a circuit, run | none |
+| `src/history.js` | Undo and redo of whole scenarios for the grid (bounded) | none |
 | `src/pane.js` | The pane: transport, stimulus grid, log view | browser |
 | `src/index.js` | `meta` and `mount` (formats read: circuit, scenario; written: scenario, trace) | none at import |
 | `src/simulator.css` | Theme roles only | |
@@ -35,5 +36,11 @@ quarto run tools/simulator/test/run.js
 quarto run tools/simulator/scripts/build-examples.js     # after the symbol pack or the pinned model changes
 ```
 
-Not yet: initial state and forces in the grid, poking an input to append a step, export to the Timing Diagram,
+**Start state, forces, poking, undo (SIM1.4).** The grid header sets `initial` (the stored state of a flip-flop or latch before step 0)
+and `force` (a net held at a level over steps); the engine judges them, and the pane drops ones whose element or net has left the
+circuit. The Poke row shows each input's level at the playhead; clicking one appends a step that holds those values with that
+input flipped, and moves the playhead to it. Every scenario edit is one undo step (Undo, Redo, Ctrl+Z, Ctrl+Y); changing the circuit clears the history.
+The Workbench opens an example's scenario with its circuit (`?open=sim-examples/<id>`; the editor's `openScenario` option).
+
+Not yet: export to the Timing Diagram,
 elements the engine does not model (see the plan's coverage audit).
