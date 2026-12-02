@@ -242,7 +242,6 @@ Existing strings reused unchanged:
 
 | Asset | Source in repo |
 |---|---|
-| Headshot | `images/headshot.jpg` |
 | Project thumbnails | `projects/csnn/`, `projects/pll/`, `projects/sc-filter/`, `projects/touchsynth/` `thumbnail.png` |
 | Exploration thumbnail | `explorations/kmaps/kmap.svg` |
 | Toolbar icons | `ICONS` in `tools/schematic-editor/src/app.js` (no new icons) |
