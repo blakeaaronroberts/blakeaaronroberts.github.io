@@ -7,1099 +7,135 @@ toc: false
 
 ```{=html}
 <link rel="stylesheet" href="../assets/css/loom-info.css">
-<style>
-  body:has(.harmonic-loom) {
-    --synth-background: var(--fig-dark-background);
-    --synth-grid: var(--fig-dark-grid);
-    --synth-ink: var(--fig-dark-ink);
-    --synth-muted: var(--fig-dark-low);
-    --synth-accent: var(--fig-dark-accent);
-    --synth-high: var(--fig-dark-high);
-    --synth-highlight: var(--fig-dark-highlight);
-  }
-
-  body.quarto-light:has(.harmonic-loom) {
-    --synth-background: var(--fig-background);
-    --synth-grid: var(--fig-grid);
-    --synth-ink: var(--fig-ink);
-    --synth-muted: var(--fig-muted);
-    --synth-accent: var(--fig-accent);
-    --synth-high: var(--fig-high);
-    --synth-highlight: var(--fig-highlight);
-  }
-
-  html:has(.harmonic-loom),
-  body:has(.harmonic-loom) {
-    background: var(--synth-background);
-    color: var(--synth-ink);
-    overflow: hidden;
-  }
-
-  body:has(.harmonic-loom) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) {
-    display: none;
-  }
-
-  .harmonic-loom {
-    background: var(--synth-background);
-    bottom: 0;
-    color: var(--synth-ink);
-    left: 0;
-    overflow: hidden;
-    position: fixed;
-    right: 0;
-    top: 66px;
-    z-index: 9;
-  }
-
-  .synth-stage,
-  .synth-stage canvas {
-    inset: 0;
-    position: absolute;
-  }
-
-  .synth-stage canvas {
-    display: block;
-    height: 100%;
-    width: 100%;
-  }
-
-  .synth-overlay {
-    inset: 1rem;
-    pointer-events: none;
-    position: absolute;
-    z-index: 20;
-  }
-
-  .synth-controls {
-    display: grid;
-    gap: 0.5rem;
-    justify-items: start;
-    left: 0;
-    max-width: min(100%, 940px);
-    pointer-events: none;
-    position: absolute;
-    top: 0;
-  }
-
-  .synth-toggle,
-  .synth-actions button {
-    align-items: center;
-    background: var(--synth-background);
-    border: 1px solid var(--synth-grid);
-    border-radius: 0;
-    box-shadow: none;
-    color: var(--synth-ink);
-    cursor: pointer;
-    display: inline-flex;
-    font-family: "IBM Plex Mono", monospace;
-    justify-content: center;
-    pointer-events: all;
-  }
-
-  .synth-toggle {
-    font-size: 1.25rem;
-    height: 2.25rem;
-    padding: 0;
-    width: 2.25rem;
-  }
-
-  .synth-controls-content {
-    background: var(--synth-background);
-    border: 1px solid var(--synth-grid);
-    max-height: calc(100dvh - 11rem);
-    max-width: 940px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 0.75rem;
-    pointer-events: all;
-  }
-
-  .synth-controls.is-collapsed .synth-controls-content {
-    display: none;
-  }
-
-  .synth-header {
-    align-items: end;
-    border-bottom: 1px solid var(--synth-grid);
-    display: flex;
-    gap: 1rem;
-    justify-content: space-between;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.65rem;
-  }
-
-  .synth-kicker,
-  .synth-header p,
-  .synth-panel-label,
-  .synth-control label,
-  .synth-control output,
-  .synth-status,
-  .coil-readout,
-  .filter-caption {
-    font-family: "IBM Plex Mono", monospace;
-  }
-
-  .synth-kicker {
-    color: var(--synth-muted);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .synth-header h1 {
-    font-size: 1.2rem;
-    margin: 0.2rem 0 0;
-  }
-
-  .synth-header p {
-    color: var(--synth-accent);
-    font-size: 0.7rem;
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  .synth-panel-label {
-    color: var(--synth-ink);
-    font-size: 0.7rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    margin: 0 0 0.45rem;
-    text-transform: uppercase;
-  }
-
-  .synth-control-grid {
-    background: var(--synth-grid);
-    border: 1px solid var(--synth-grid);
-    display: grid;
-    gap: 1px;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    padding: 1px;
-  }
-
-  .synth-control {
-    background: var(--synth-background);
-    min-width: 0;
-    padding: 0.55rem 0.65rem;
-  }
-
-  .synth-control-head {
-    align-items: baseline;
-    display: flex;
-    gap: 0.5rem;
-    justify-content: space-between;
-    margin-bottom: 0.25rem;
-  }
-
-  .synth-control label,
-  .synth-control output {
-    font-size: 0.68rem;
-  }
-
-  .synth-control label {
-    color: var(--synth-ink);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .synth-control output {
-    color: var(--synth-muted);
-    white-space: nowrap;
-  }
-
-  .synth-control input[type="range"] {
-    accent-color: var(--role-accent);
-    background: transparent;
-    display: block;
-    height: 30px;
-    touch-action: pan-y;
-    width: 100%;
-  }
-
-  .synth-control input[type="range"]::-webkit-slider-runnable-track {
-    background: var(--synth-grid);
-    height: 4px;
-  }
-
-  .synth-control input[type="range"]::-moz-range-track {
-    background: var(--synth-grid);
-    height: 4px;
-  }
-
-  .synth-control input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    background: var(--role-accent);
-    border: 1px solid var(--synth-ink);
-    border-radius: 0;
-    height: 14px;
-    margin-top: -5px;
-    width: 14px;
-  }
-
-  .synth-control input[type="range"]::-moz-range-thumb {
-    background: var(--role-accent);
-    border: 1px solid var(--synth-ink);
-    border-radius: 0;
-    height: 14px;
-    width: 14px;
-  }
-
-  .synth-control select {
-    background: var(--synth-background);
-    border: 1px solid var(--synth-grid);
-    border-radius: 0;
-    color: var(--synth-ink);
-    font: 0.73rem "IBM Plex Mono", monospace;
-    min-height: 40px;
-    padding: 0.4rem;
-    width: 100%;
-  }
-
-  .synth-sequencer {
-    margin-top: 0.75rem;
-  }
-
-  .synth-sequencer-header {
-    align-items: baseline;
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .synth-sequencer-header .synth-step-readout {
-    color: var(--synth-accent);
-    font: 0.68rem "IBM Plex Mono", monospace;
-  }
-
-  .synth-steps {
-    display: grid;
-    gap: 0.25rem;
-    grid-template-columns: repeat(16, minmax(0, 1fr));
-  }
-
-  .synth-step {
-    background: transparent;
-    border: 1px solid var(--synth-grid);
-    border-radius: 0;
-    color: var(--synth-muted);
-    cursor: pointer;
-    display: grid;
-    font: 0.62rem "IBM Plex Mono", monospace;
-    gap: 0.2rem;
-    min-height: 44px;
-    min-width: 0;
-    padding: 0.3rem 0.1rem;
-    place-content: center;
-    text-align: center;
-  }
-
-  .synth-step[aria-pressed="true"] {
-    background: color-mix(in srgb, var(--role-accent) 15%, var(--synth-background));
-    border-color: var(--role-accent);
-    color: var(--synth-ink);
-  }
-
-  .synth-step.is-current {
-    outline: 2px solid var(--synth-highlight);
-    outline-offset: 1px;
-  }
-
-  .synth-step:focus-visible,
-  .synth-toggle:focus-visible,
-  .synth-actions button:focus-visible,
-  .synth-control :focus-visible {
-    outline: 2px solid var(--synth-accent);
-    outline-offset: 2px;
-  }
-
-  .synth-step-number {
-    color: var(--synth-muted);
-    font-size: 0.55rem;
-  }
-
-  .synth-step[aria-pressed="true"] .synth-step-number {
-    color: var(--synth-accent);
-  }
-
-  .synth-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.7rem;
-  }
-
-  .synth-actions button {
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    min-height: 42px;
-    padding: 0.5rem 0.85rem;
-    text-transform: uppercase;
-  }
-
-  .synth-actions button:hover,
-  .synth-toggle:hover {
-    background: color-mix(in srgb, var(--synth-accent) 12%, var(--synth-background));
-    border-color: var(--synth-accent);
-  }
-
-  .synth-actions #synthTransport {
-    border-color: var(--role-accent);
-    color: var(--role-accent);
-  }
-
-  .synth-status {
-    color: var(--synth-muted);
-    font-size: 0.67rem;
-    margin: 0.65rem 0 0;
-    min-height: 1em;
-  }
-
-  .filter-window {
-    background: var(--synth-background);
-    border: 1px solid var(--synth-grid);
-    bottom: 1rem;
-    height: 174px;
-    padding: 0.5rem;
-    pointer-events: none;
-    position: absolute;
-    right: 1rem;
-    width: clamp(14rem, 25vw, 22rem);
-    z-index: 22;
-  }
-
-  .filter-window header {
-    align-items: baseline;
-    color: var(--synth-muted);
-    display: flex;
-    font: 0.62rem "IBM Plex Mono", monospace;
-    justify-content: space-between;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .filter-window header span {
-    color: var(--synth-accent);
-  }
-
-  .filter-window canvas {
-    display: block;
-    height: calc(100% - 1rem);
-    width: 100%;
-  }
-
-  .coil-readout {
-    background: var(--synth-background);
-    border: 1px solid var(--synth-grid);
-    bottom: 1rem;
-    color: var(--synth-muted);
-    font-size: 0.65rem;
-    left: 1rem;
-    padding: 0.6rem 0.75rem;
-    pointer-events: none;
-    position: absolute;
-    z-index: 20;
-  }
-
-  @media (max-width: 700px) {
-    .synth-overlay {
-      inset: 0.5rem;
-    }
-
-    .synth-controls {
-      left: 0;
-      max-width: none;
-      right: 0;
-    }
-
-    .synth-toggle {
-      height: 44px;
-      width: 44px;
-    }
-
-    .synth-controls-content {
-      max-height: 58dvh;
-      max-width: none;
-      padding: 0.5rem;
-      width: min(100%, 560px);
-    }
-
-    .synth-control-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .synth-control {
-      padding: 0.45rem;
-    }
-
-    .synth-control input[type="range"] {
-      height: 36px;
-    }
-
-    .synth-control input[type="range"]::-webkit-slider-thumb {
-      height: 22px;
-      margin-top: -9px;
-      width: 22px;
-    }
-
-    .synth-control input[type="range"]::-moz-range-thumb {
-      height: 22px;
-      width: 22px;
-    }
-
-    .synth-steps {
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-    }
-
-    .synth-actions button {
-      flex: 1;
-      min-height: 44px;
-    }
-
-    .filter-window {
-      bottom: 0.5rem;
-      height: 138px;
-      right: 0.5rem;
-      width: min(14rem, calc(100vw - 1rem));
-    }
-
-    .coil-readout {
-      bottom: calc(138px + 0.8rem);
-      left: 0.5rem;
-    }
-  }
-</style>
-
-<section class="harmonic-loom" aria-labelledby="synth-title">
-  <div class="synth-stage">
-    <canvas id="coilCanvas" role="img" aria-label="Fourier magnitudes wound around a logarithmic frequency spiral"></canvas>
-  </div>
-
-  <div class="synth-overlay">
-    <section class="synth-controls" id="synthControls" aria-labelledby="synth-title">
-      <div class="loom-toolbar">
-      <button
-        class="synth-toggle"
-        id="synthToggle"
-        type="button"
-        aria-controls="synthControlsContent"
-        aria-expanded="true"
-        aria-label="Minimize controls"
-        title="Minimize controls"
-      >−</button>
-      <button class="loom-info-button" id="synthInfoButton" type="button" aria-haspopup="dialog" aria-controls="synthInfo">Info</button>
-      </div>
-
-      <div class="synth-controls-content" id="synthControlsContent">
-        <header class="synth-header">
-          <div>
-            <span class="synth-kicker">16-step audio instrument / 03</span>
-            <h1 id="synth-title">Harmonic Loom</h1>
-          </div>
-          <p>TIME → FOURIER</p>
-        </header>
-
-        <div class="synth-control-grid">
-          <div class="synth-control">
-            <div class="synth-control-head">
-              <label for="synthTempo">Tempo</label>
-              <output id="synthTempoValue" for="synthTempo">112 BPM</output>
-            </div>
-            <input id="synthTempo" type="range" min="60" max="180" step="1" value="112">
-          </div>
-
-          <div class="synth-control">
-            <div class="synth-control-head">
-              <label for="synthTranspose">Transpose</label>
-              <output id="synthTransposeValue" for="synthTranspose">A2</output>
-            </div>
-            <input id="synthTranspose" type="range" min="-12" max="12" step="1" value="0">
-          </div>
-
-          <div class="synth-control">
-            <div class="synth-control-head">
-              <label for="synthWaveform">Waveform</label>
-            </div>
-            <select id="synthWaveform">
-              <option value="sine">Sine</option>
-              <option value="triangle">Triangle</option>
-              <option value="sawtooth" selected>Sawtooth</option>
-              <option value="square">Square</option>
-            </select>
-          </div>
-
-          <div class="synth-control">
-            <div class="synth-control-head">
-              <label for="synthFilterType">Filter</label>
-            </div>
-            <select id="synthFilterType">
-              <option value="lowpass" selected>Low-pass</option>
-              <option value="highpass">High-pass</option>
-              <option value="bandpass">Band-pass</option>
-            </select>
-          </div>
-
-          <div class="synth-control">
-            <div class="synth-control-head">
-              <label for="synthCutoff">Cutoff</label>
-              <output id="synthCutoffValue" for="synthCutoff">2400 Hz</output>
-            </div>
-            <input id="synthCutoff" type="range" min="80" max="10000" step="10" value="2400">
-          </div>
-
-          <div class="synth-control">
-            <div class="synth-control-head">
-              <label for="synthResonance">Resonance</label>
-              <output id="synthResonanceValue" for="synthResonance">1.2</output>
-            </div>
-            <input id="synthResonance" type="range" min="0.1" max="15" step="0.1" value="1.2">
-          </div>
-
-          <div class="synth-control">
-            <div class="synth-control-head">
-              <label for="synthLevel">Level</label>
-              <output id="synthLevelValue" for="synthLevel">18%</output>
-            </div>
-            <input id="synthLevel" type="range" min="2" max="45" step="1" value="18">
-          </div>
+<link rel="stylesheet" href="../assets/css/harmonic-loom.css">
+
+<section class="harmonic-loom" aria-labelledby="studioTitle">
+  <div class="studio-layout">
+    <div class="studio-sidebar" role="complementary" aria-label="Instrument controls">
+      <header class="studio-header">
+        <div><span class="studio-kicker">Audio instrument / 03</span><h1 id="studioTitle">Harmonic Loom</h1></div>
+        <div class="studio-header-actions">
+          <button class="loom-info-button" id="studioStopAll" type="button">Stop all</button>
+          <button class="loom-info-button" id="studioInfoButton" type="button" aria-haspopup="dialog" aria-controls="studioInfo">Info</button>
         </div>
-
-        <section class="synth-sequencer" aria-labelledby="sequencer-title">
-          <div class="synth-sequencer-header">
-            <h2 class="synth-panel-label" id="sequencer-title">16-step sequencer</h2>
-            <span class="synth-step-readout" id="synthStepReadout">READY</span>
+      </header>
+      <div class="studio-tabs" role="tablist" aria-label="Instrument modules">
+        <button type="button" role="tab" id="tabSpiral" aria-controls="panelSpiral" aria-selected="true">Spiral</button>
+        <button type="button" role="tab" id="tabSynth" aria-controls="panelSynth" aria-selected="false" tabindex="-1">Synth</button>
+        <button type="button" role="tab" id="tabSequence" aria-controls="panelSequence" aria-selected="false" tabindex="-1">Sequencer</button>
+        <button type="button" role="tab" id="tabNoise" aria-controls="panelNoise" aria-selected="false" tabindex="-1">Noise</button>
+        <button type="button" role="tab" id="tabPad" aria-controls="panelPad" aria-selected="false" tabindex="-1">Pad</button>
+        <button type="button" role="tab" id="tabSampler" aria-controls="panelSampler" aria-selected="false" tabindex="-1">Sampler</button>
+      </div>
+      <div class="studio-panes">
+        <section class="studio-pane" id="panelSpiral" role="tabpanel" aria-labelledby="tabSpiral">
+          <h2>Fourier spiral</h2>
+          <p>These controls change the display, not the sound.</p>
+          <div class="studio-grid">
+            <label>Turns <output for="spiralTurns" id="spiralTurnsValue">7.0</output><input id="spiralTurns" type="range" min="1" max="12" step="0.5" value="7"></label>
+            <label>Peak height <output for="spiralGain" id="spiralGainValue">20%</output><input id="spiralGain" type="range" min="0" max="40" step="1" value="20"></label>
+            <label>Line weight <output for="spiralWidth" id="spiralWidthValue">1.8</output><input id="spiralWidth" type="range" min="0.5" max="4" step="0.1" value="1.8"></label>
+            <label>Rotation speed <output for="spiralSpeed" id="spiralSpeedValue">0.08</output><input id="spiralSpeed" type="range" min="-0.5" max="0.5" step="0.01" value="0.08"></label>
+            <label>Smoothing <output for="spiralSmoothing" id="spiralSmoothingValue">0.72</output><input id="spiralSmoothing" type="range" min="0" max="0.95" step="0.01" value="0.72"></label>
+            <label>Waveform motion <output for="spiralWave" id="spiralWaveValue">1.2%</output><input id="spiralWave" type="range" min="0" max="5" step="0.1" value="1.2"></label>
           </div>
-          <div class="synth-steps" id="synthSteps" role="group" aria-label="Toggle notes in the 16-step sequence"></div>
+          <label class="studio-check"><input id="spiralMotion" type="checkbox" checked> Rotate while audio is active</label>
+          <button type="button" id="spiralReset">Reset display</button>
         </section>
 
-        <div class="synth-actions">
-          <button type="button" id="synthTransport" aria-pressed="false">Start</button>
-          <button type="button" id="synthRandomize">Randomize</button>
-          <button type="button" id="synthReset">Reset</button>
-        </div>
-        <p class="synth-status" id="synthStatus" role="status" aria-live="polite">Stopped / audio starts with transport</p>
+        <section class="studio-pane" id="panelSynth" role="tabpanel" aria-labelledby="tabSynth" hidden>
+          <h2>Synthesizer</h2>
+          <p>The sequencer plays this voice. Envelope times are in seconds.</p>
+          <div class="studio-grid">
+            <label>Waveform <select id="synthWaveform"><option value="sine">Sine</option><option value="triangle">Triangle</option><option value="sawtooth" selected>Sawtooth</option><option value="square">Square</option></select></label>
+            <label>Level <output for="synthLevel" id="synthLevelValue">18%</output><input id="synthLevel" type="range" min="0" max="50" value="18"></label>
+            <label>Attack <output for="synthAttack" id="synthAttackValue">0.01 s</output><input id="synthAttack" type="range" min="0.005" max="2" step="0.005" value="0.01"></label>
+            <label>Decay <output for="synthDecay" id="synthDecayValue">0.08 s</output><input id="synthDecay" type="range" min="0.005" max="2" step="0.005" value="0.08"></label>
+            <label>Sustain <output for="synthSustain" id="synthSustainValue">35%</output><input id="synthSustain" type="range" min="0" max="100" value="35"></label>
+            <label>Release <output for="synthRelease" id="synthReleaseValue">0.10 s</output><input id="synthRelease" type="range" min="0.01" max="3" step="0.01" value="0.10"></label>
+          </div>
+          <h3>Filter</h3>
+          <div class="studio-grid">
+            <label>Type <select id="synthFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
+            <label>Cutoff <output for="synthCutoff" id="synthCutoffValue">2400 Hz</output><input id="synthCutoff" type="range" min="80" max="10000" step="10" value="2400"></label>
+            <label>Resonance (Q) <output for="synthQ" id="synthQValue">1.2</output><input id="synthQ" type="range" min="0.1" max="15" step="0.1" value="1.2"></label>
+          </div>
+          <canvas id="filterCanvas" class="studio-filter" role="img" aria-label="Synthesizer filter gain response across frequency"></canvas>
+        </section>
+
+        <section class="studio-pane" id="panelSequence" role="tabpanel" aria-labelledby="tabSequence" hidden>
+          <h2>Sequencer <span class="studio-readout" id="sequencePosition">Ready</span></h2>
+          <div class="studio-grid">
+            <label>Tempo <output for="seqTempo" id="seqTempoValue">112 BPM</output><input id="seqTempo" type="range" min="60" max="180" value="112"></label>
+            <label>Length <output for="seqLength" id="seqLengthValue">16 steps</output><input id="seqLength" type="range" min="1" max="16" value="16"></label>
+            <label>Swing <output for="seqSwing" id="seqSwingValue">0%</output><input id="seqSwing" type="range" min="0" max="50" value="0"></label>
+            <label>Gate <output for="seqGate" id="seqGateValue">80%</output><input id="seqGate" type="range" min="10" max="100" value="80"></label>
+            <label>Transpose <output for="seqTranspose" id="seqTransposeValue">0 semitones</output><input id="seqTranspose" type="range" min="-12" max="12" value="0"></label>
+          </div>
+          <div class="studio-actions">
+            <button type="button" id="seqTransport" aria-pressed="false">Start</button>
+            <button type="button" id="seqRandom">Randomize</button>
+            <button type="button" id="seqClear">Clear</button>
+            <button type="button" id="seqReset">Reset</button>
+          </div>
+          <p>Turn steps on or off; choose each note below its button.</p>
+          <div class="studio-steps" id="sequenceSteps" aria-label="Sequence steps"></div>
+        </section>
+
+        <section class="studio-pane" id="panelNoise" role="tabpanel" aria-labelledby="tabNoise" hidden>
+          <h2>Noise</h2>
+          <p>A continuous filtered noise layer, independent of the sequencer.</p>
+          <div class="studio-grid">
+            <label>Color <select id="noiseColor"><option value="white">White</option><option value="pink">Pink (approximate)</option><option value="brown">Brown (approximate)</option></select></label>
+            <label>Filter <select id="noiseFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
+            <label>Cutoff <output for="noiseCutoff" id="noiseCutoffValue">1800 Hz</output><input id="noiseCutoff" type="range" min="80" max="10000" step="10" value="1800"></label>
+            <label>Resonance (Q) <output for="noiseQ" id="noiseQValue">0.7</output><input id="noiseQ" type="range" min="0.1" max="15" step="0.1" value="0.7"></label>
+            <label>Level <output for="noiseLevel" id="noiseLevelValue">8%</output><input id="noiseLevel" type="range" min="0" max="35" value="8"></label>
+          </div>
+          <button type="button" id="noiseToggle" aria-pressed="false">Start noise</button>
+        </section>
+
+        <section class="studio-pane" id="panelPad" role="tabpanel" aria-labelledby="tabPad" hidden>
+          <h2>Ambient pad</h2>
+          <p>A sustained, detuned three-note chord. Combine it with the noise layer for background texture.</p>
+          <div class="studio-grid">
+            <label>Root <select id="padRoot"><option value="45">A2</option><option value="48" selected>C3</option><option value="50">D3</option><option value="52">E3</option><option value="53">F3</option><option value="55">G3</option></select></label>
+            <label>Chord <select id="padChord"><option value="minor">Minor</option><option value="major">Major</option><option value="suspended">Suspended</option></select></label>
+            <label>Waveform <select id="padWave"><option value="sine">Sine</option><option value="triangle" selected>Triangle</option><option value="sawtooth">Sawtooth</option></select></label>
+            <label>Detune <output for="padDetune" id="padDetuneValue">8 cents</output><input id="padDetune" type="range" min="0" max="30" value="8"></label>
+            <label>Level <output for="padLevel" id="padLevelValue">12%</output><input id="padLevel" type="range" min="0" max="40" value="12"></label>
+          </div>
+          <button type="button" id="padToggle" aria-pressed="false">Start pad</button>
+        </section>
+
+        <section class="studio-pane" id="panelSampler" role="tabpanel" aria-labelledby="tabSampler" hidden>
+          <h2>Sampler</h2>
+          <p>Play the pads by click or with the keys shown. Load an audio file into any pad; files stay in this tab.</p>
+          <div class="studio-grid">
+            <label>Level <output for="sampleLevel" id="sampleLevelValue">25%</output><input id="sampleLevel" type="range" min="0" max="60" value="25"></label>
+            <label>Load to <select id="sampleTarget" aria-label="Pad to receive audio file"></select></label>
+          </div>
+          <label class="studio-file">Choose audio file <input id="sampleFile" type="file" accept="audio/*"></label>
+          <button type="button" id="sampleRestore">Restore selected factory sound</button>
+          <div class="studio-pads" id="samplePads" aria-label="Sampler pads"></div>
+        </section>
       </div>
-    </section>
+      <p class="studio-status" id="studioStatus" role="status" aria-live="polite">Ready. Start a source to hear audio.</p>
+    </div>
 
-    <section class="filter-window" aria-labelledby="filter-title">
-      <header id="filter-title">Filter response <span id="filterReadout">LP / 2400 Hz</span></header>
-      <canvas id="filterCanvas" role="img" aria-label="Biquad filter gain response across frequency"></canvas>
+    <section class="studio-visual" aria-label="Fourier visualization">
+      <canvas id="coilCanvas" role="img" aria-label="Audio spectrum on a logarithmic frequency spiral"></canvas>
+      <div class="studio-visual-label">FFT · LOG FREQUENCY · MAGNITUDE → RADIUS</div>
     </section>
-
-    <div class="coil-readout" id="coilReadout">FFT / LOG f / MAGNITUDE → RADIUS</div>
   </div>
-  <dialog class="loom-info" id="synthInfo" aria-labelledby="synthInfoTitle">
-    <header class="loom-info-heading">
-      <h2 id="synthInfoTitle" tabindex="-1" autofocus>About Harmonic Loom</h2>
-      <button class="loom-info-close" id="synthInfoClose" type="button">Close</button>
-    </header>
-    <p>A 16-step sequence plays an oscillator through a filter. The spiral shows the measured frequency content of the resulting audio; the smaller plot shows the filter's gain response.</p>
-    <ul>
-      <li><strong>Tempo</strong> sets beats per minute; each step is one sixteenth note. <strong>Transpose</strong> shifts all notes in semitones, with the first step's note shown.</li>
-      <li><strong>Waveform</strong> selects the oscillator shape. <strong>Filter</strong> selects low-pass, high-pass, or band-pass filtering; <strong>Cutoff</strong> sets its frequency and <strong>Resonance</strong> its Q.</li>
-      <li><strong>Level</strong> sets the note envelope's peak, before the filter and output gain. Each step button enables or silences its displayed note. The outlined step is the one being scheduled.</li>
-      <li><strong>Start / Stop</strong> controls playback. <strong>Randomize</strong> changes the enabled steps, and <strong>Reset</strong> stops playback and restores the defaults.</li>
-    </ul>
-    <p>The spiral runs from low to high frequency on a logarithmic scale, from 32 Hz up to 12 kHz or the Nyquist frequency, whichever is lower. The analyzer uses a 4096-sample FFT; its smoothed decibel values are clamped and mapped to outward displacement. Stronger frequency content produces larger outward peaks. A small modulation also follows the sampled waveform. The rotation and colors are visual aids, not additional frequency measurements.</p>
-    <p>The filter plot shows gain in decibels against logarithmic frequency. Audio starts only after pressing Start; the display returns to its unmodulated spiral when stopped.</p>
+  <dialog class="loom-info" id="studioInfo" aria-labelledby="studioInfoTitle">
+    <header class="loom-info-heading"><h2 id="studioInfoTitle" tabindex="-1" autofocus>About Harmonic Loom</h2><button class="loom-info-close" id="studioInfoClose" type="button">Close</button></header>
+    <p>The spiral shows the spectrum of the combined output from all active sources. Frequency increases logarithmically from 32 Hz to 12 kHz (or Nyquist, if lower). A 4096-sample FFT supplies smoothed decibel values; stronger bins move the trace outward. The waveform adds a small motion, and the spiral controls affect only the visualization.</p>
+    <p><strong>Synth and sequencer:</strong> The sequencer triggers the synth voice. Select each step's note and enable it with its button; length, tempo, swing, gate, and transpose shape playback. Attack, decay, sustain, and release shape each note; the filter plot shows the synth filter's gain response.</p>
+    <p><strong>Noise and pad:</strong> Start each layer independently. Noise can be white or approximately pink or brown, with its own filter and level. The pad sustains a three-note chord until stopped.</p>
+    <p><strong>Sampler:</strong> The 16 pads play generated factory sounds or locally loaded audio files. Use the displayed keys, or click a pad. Keyboard shortcuts do not fire while typing in a control. Loaded audio remains in this browser tab and is not uploaded.</p>
+    <p>All levels feed a shared output, so begin quietly when layering sounds. <strong>Stop all</strong> stops the sequencer, layers, and playing samples. The display is not a calibrated sound-level meter.</p>
   </dialog>
 </section>
-
-<script>
-  (() => {
-    const defaultSteps = [0, 3, 4, 7, 8, 11, 12, 15];
-    const offsets = [0, 3, 5, 7, 10, 12, 15, 17, 19, 17, 15, 12, 10, 7, 5, 3];
-    const noteNames = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
-    const filterAbbreviations = { lowpass: "LP", highpass: "HP", bandpass: "BP" };
-    const controls = {
-      tempo: document.getElementById("synthTempo"),
-      transpose: document.getElementById("synthTranspose"),
-      waveform: document.getElementById("synthWaveform"),
-      filterType: document.getElementById("synthFilterType"),
-      cutoff: document.getElementById("synthCutoff"),
-      resonance: document.getElementById("synthResonance"),
-      level: document.getElementById("synthLevel")
-    };
-    const outputs = {
-      tempo: document.getElementById("synthTempoValue"),
-      transpose: document.getElementById("synthTransposeValue"),
-      cutoff: document.getElementById("synthCutoffValue"),
-      resonance: document.getElementById("synthResonanceValue"),
-      level: document.getElementById("synthLevelValue")
-    };
-    const stepGrid = document.getElementById("synthSteps");
-    const stepReadout = document.getElementById("synthStepReadout");
-    const status = document.getElementById("synthStatus");
-    const transport = document.getElementById("synthTransport");
-    const filterCanvas = document.getElementById("filterCanvas");
-    const coilCanvas = document.getElementById("coilCanvas");
-    const filterContext = filterCanvas.getContext("2d");
-    const coilContext = coilCanvas.getContext("2d");
-    const OfflineContext = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    const previewContext = OfflineContext ? new OfflineContext(1, 1, 48000) : null;
-    const previewFilter = previewContext ? previewContext.createBiquadFilter() : null;
-    const activeSteps = new Set(defaultSteps);
-    const stepButtons = [];
-    let audioContext = null;
-    let oscillator = null;
-    let envelope = null;
-    let filterNode = null;
-    let masterGain = null;
-    let analyser = null;
-    let frequencyData = null;
-    let timeData = null;
-    let schedulerTimer = null;
-    let animationFrame = null;
-    let suspendTimer = null;
-    let suspendPromise = null;
-    let nextStep = 0;
-    let nextStepTime = 0;
-    let playing = false;
-    let starting = false;
-    let transportRequest = 0;
-
-    function themeColors() {
-      const style = getComputedStyle(document.body);
-      return {
-        background: style.getPropertyValue("--synth-background").trim(),
-        grid: style.getPropertyValue("--synth-grid").trim(),
-        ink: style.getPropertyValue("--synth-ink").trim(),
-        muted: style.getPropertyValue("--synth-muted").trim(),
-        accent: style.getPropertyValue("--synth-accent").trim(),
-        high: style.getPropertyValue("--synth-high").trim(),
-        highlight: style.getPropertyValue("--synth-highlight").trim(),
-        font: style.getPropertyValue("--fig-font-mono").trim()
-      };
-    }
-
-    function resizeCanvas(canvas, context) {
-      const bounds = canvas.getBoundingClientRect();
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.max(1, bounds.width);
-      const height = Math.max(1, bounds.height);
-      const pixelWidth = Math.round(width * ratio);
-      const pixelHeight = Math.round(height * ratio);
-      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-        canvas.width = pixelWidth;
-        canvas.height = pixelHeight;
-      }
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      return { width, height };
-    }
-
-    function noteForStep(index) {
-      const midi = 45 + Number(controls.transpose.value) + offsets[index];
-      return `${noteNames[midi % 12]}${Math.floor(midi / 12) - 1}`;
-    }
-
-    function frequencyForStep(index) {
-      const midi = 45 + Number(controls.transpose.value) + offsets[index];
-      return 440 * Math.pow(2, (midi - 69) / 12);
-    }
-
-    function createSteps() {
-      for (let index = 0; index < 16; index += 1) {
-        const button = document.createElement("button");
-        const number = document.createElement("span");
-        const note = document.createElement("span");
-        button.type = "button";
-        button.className = "synth-step";
-        button.dataset.step = String(index);
-        number.className = "synth-step-number";
-        number.textContent = String(index + 1).padStart(2, "0");
-        note.textContent = noteForStep(index);
-        button.append(number, note);
-        button.addEventListener("click", () => {
-          if (activeSteps.has(index)) activeSteps.delete(index);
-          else activeSteps.add(index);
-          updateStepButton(index);
-        });
-        stepGrid.appendChild(button);
-        stepButtons.push(button);
-        updateStepButton(index);
-      }
-    }
-
-    function updateStepButton(index) {
-      const button = stepButtons[index];
-      const active = activeSteps.has(index);
-      button.setAttribute("aria-pressed", String(active));
-      button.setAttribute("aria-label", `Step ${index + 1}, ${noteForStep(index)}${active ? ", on" : ", off"}`);
-      button.classList.toggle("is-active", active);
-      button.querySelector("span:last-child").textContent = noteForStep(index);
-    }
-
-    function syncOutputs() {
-      outputs.tempo.textContent = `${controls.tempo.value} BPM`;
-      outputs.transpose.textContent = noteForStep(0);
-      outputs.cutoff.textContent = `${controls.cutoff.value} Hz`;
-      outputs.resonance.textContent = Number(controls.resonance.value).toFixed(1);
-      outputs.level.textContent = `${controls.level.value}%`;
-      document.getElementById("filterReadout").textContent =
-        `${filterAbbreviations[controls.filterType.value]} / ${controls.cutoff.value} Hz`;
-      stepButtons.forEach((_, index) => updateStepButton(index));
-      if (filterNode) updateFilterParameters(audioContext.currentTime);
-      drawFilter();
-      drawCoil(0);
-    }
-
-    function updateFilterParameters(time) {
-      const frequency = Number(controls.cutoff.value);
-      const resonance = Number(controls.resonance.value);
-      filterNode.type = controls.filterType.value;
-      filterNode.frequency.setTargetAtTime(frequency, time, 0.015);
-      filterNode.Q.setTargetAtTime(resonance, time, 0.015);
-    }
-
-    function drawFilter() {
-      const { width, height } = resizeCanvas(filterCanvas, filterContext);
-      const colors = themeColors();
-      const left = 35;
-      const right = width - 7;
-      const top = 7;
-      const bottom = height - 19;
-      const plotWidth = right - left;
-      const plotHeight = bottom - top;
-      const minFrequency = 20;
-      const maxFrequency = 12000;
-      const minDecibels = -60;
-      const maxDecibels = 12;
-      const count = 320;
-      const frequencies = new Float32Array(count);
-      const magnitudes = new Float32Array(count);
-      const phases = new Float32Array(count);
-      const responseNode = filterNode || previewFilter;
-
-      filterContext.clearRect(0, 0, width, height);
-      filterContext.font = `9px ${colors.font}`;
-      filterContext.textBaseline = "middle";
-      filterContext.lineWidth = 1;
-      filterContext.strokeStyle = colors.grid;
-      filterContext.fillStyle = colors.muted;
-
-      for (let index = 0; index <= 3; index += 1) {
-        const y = top + plotHeight * index / 3;
-        filterContext.beginPath();
-        filterContext.moveTo(left, y);
-        filterContext.lineTo(right, y);
-        filterContext.stroke();
-        filterContext.fillText(`${-20 * index} dB`, 1, y);
-      }
-
-      for (let index = 0; index <= 3; index += 1) {
-        const x = left + plotWidth * index / 3;
-        filterContext.beginPath();
-        filterContext.moveTo(x, top);
-        filterContext.lineTo(x, bottom);
-        filterContext.stroke();
-      }
-
-      filterContext.fillText("20", left, height - 7);
-      filterContext.fillText("12k Hz", right - 35, height - 7);
-
-      if (responseNode) {
-        responseNode.type = controls.filterType.value;
-        responseNode.frequency.value = Number(controls.cutoff.value);
-        responseNode.Q.value = Number(controls.resonance.value);
-        for (let index = 0; index < count; index += 1) {
-          frequencies[index] = minFrequency * Math.pow(maxFrequency / minFrequency, index / (count - 1));
-        }
-        responseNode.getFrequencyResponse(frequencies, magnitudes, phases);
-
-        filterContext.beginPath();
-        for (let index = 0; index < count; index += 1) {
-          const decibels = Math.max(minDecibels, Math.min(maxDecibels, 20 * Math.log10(Math.max(magnitudes[index], 0.001))));
-          const x = left + plotWidth * index / (count - 1);
-          const y = top + (maxDecibels - decibels) / (maxDecibels - minDecibels) * plotHeight;
-          if (index === 0) filterContext.moveTo(x, y);
-          else filterContext.lineTo(x, y);
-        }
-        filterContext.strokeStyle = colors.accent;
-        filterContext.lineWidth = 2;
-        filterContext.stroke();
-      } else {
-        filterContext.fillStyle = colors.muted;
-        filterContext.fillText("FILTER RESPONSE UNAVAILABLE", left, top + plotHeight / 2);
-      }
-    }
-
-    function drawCoil(time) {
-      const { width, height } = resizeCanvas(coilCanvas, coilContext);
-      const colors = themeColors();
-      const centerX = width * 0.57;
-      const centerY = height * 0.53;
-      const radius = Math.max(20, Math.min(width * 0.43, height * 0.43));
-      const turns = 7;
-      const sampleCount = 900;
-      const sampleRate = audioContext ? audioContext.sampleRate : 48000;
-      const fftSize = analyser ? analyser.fftSize : 4096;
-      const binWidth = sampleRate / fftSize;
-      const minFrequency = 32;
-      const maxFrequency = Math.min(12000, sampleRate / 2);
-      const phase = playing ? time * 0.00008 : 0;
-
-      coilContext.clearRect(0, 0, width, height);
-      coilContext.lineWidth = 1;
-      coilContext.strokeStyle = colors.grid;
-      coilContext.globalAlpha = 0.75;
-      for (let ring = 1; ring <= 4; ring += 1) {
-        coilContext.beginPath();
-        coilContext.arc(centerX, centerY, radius * ring / 4, 0, Math.PI * 2);
-        coilContext.stroke();
-      }
-      coilContext.globalAlpha = 1;
-
-      const gradient = coilContext.createLinearGradient(centerX - radius, centerY - radius, centerX + radius, centerY + radius);
-      gradient.addColorStop(0, colors.accent);
-      gradient.addColorStop(0.52, colors.high);
-      gradient.addColorStop(1, colors.highlight);
-      coilContext.beginPath();
-      for (let index = 0; index < sampleCount; index += 1) {
-        const position = index / (sampleCount - 1);
-        const frequency = minFrequency * Math.pow(maxFrequency / minFrequency, position);
-        const bin = Math.min(frequencyData ? frequencyData.length - 1 : 0, Math.max(0, Math.round(frequency / binWidth)));
-        const decibels = playing && frequencyData ? frequencyData[bin] : -100;
-        const amplitude = Math.max(0, Math.min(1, (decibels + 96) / 78));
-        const waveform = playing && timeData ? timeData[Math.floor(position * (timeData.length - 1))] : 0;
-        const baseRadius = radius * (0.08 + position * 0.82);
-        const woundRadius = baseRadius + amplitude * radius * 0.20 + waveform * radius * 0.012;
-        const angle = position * turns * Math.PI * 2 + phase + waveform * 0.08 - Math.PI / 2;
-        const x = centerX + Math.cos(angle) * woundRadius;
-        const y = centerY + Math.sin(angle) * woundRadius;
-        if (index === 0) coilContext.moveTo(x, y);
-        else coilContext.lineTo(x, y);
-      }
-      coilContext.strokeStyle = gradient;
-      coilContext.lineWidth = Math.max(1.3, Math.min(2.5, width / 500));
-      coilContext.stroke();
-
-      if (playing && frequencyData) {
-        for (let index = 12; index < sampleCount; index += 18) {
-          const position = index / (sampleCount - 1);
-          const frequency = minFrequency * Math.pow(maxFrequency / minFrequency, position);
-          const bin = Math.min(frequencyData.length - 1, Math.max(0, Math.round(frequency / binWidth)));
-          const amplitude = Math.max(0, Math.min(1, (frequencyData[bin] + 96) / 78));
-          if (amplitude < 0.06) continue;
-          const baseRadius = radius * (0.08 + position * 0.82) + amplitude * radius * 0.20;
-          const angle = position * turns * Math.PI * 2 + phase - Math.PI / 2;
-          coilContext.beginPath();
-          coilContext.arc(centerX + Math.cos(angle) * baseRadius, centerY + Math.sin(angle) * baseRadius, 1 + amplitude * 2.2, 0, Math.PI * 2);
-          coilContext.fillStyle = amplitude > 0.62 ? colors.highlight : colors.high;
-          coilContext.globalAlpha = 0.25 + amplitude * 0.65;
-          coilContext.fill();
-        }
-        coilContext.globalAlpha = 1;
-      }
-
-      coilContext.fillStyle = colors.muted;
-      coilContext.font = `10px ${colors.font}`;
-      coilContext.fillText("LOG f  /  32 Hz — 12 kHz", 18, height - 18);
-      coilContext.fillText("MAGNITUDE → RADIUS", Math.max(18, width - 190), height - 18);
-    }
-
-    function scheduleStep(index, time, duration) {
-      stepButtons.forEach((button, buttonIndex) => button.classList.toggle("is-current", buttonIndex === index));
-      stepReadout.textContent = `${String(index + 1).padStart(2, "0")} / 16`;
-      if (!activeSteps.has(index)) return;
-
-      oscillator.type = controls.waveform.value;
-      oscillator.frequency.setValueAtTime(frequencyForStep(index), time);
-      updateFilterParameters(time);
-      envelope.gain.cancelScheduledValues(time);
-      envelope.gain.setValueAtTime(0.0001, time);
-      envelope.gain.exponentialRampToValueAtTime(Number(controls.level.value) / 100, time + 0.008);
-      envelope.gain.exponentialRampToValueAtTime(0.0001, time + duration * 0.88);
-    }
-
-    function scheduler() {
-      const duration = 60 / Number(controls.tempo.value) / 4;
-      while (nextStepTime < audioContext.currentTime + 0.1) {
-        scheduleStep(nextStep, nextStepTime, duration);
-        nextStep = (nextStep + 1) % 16;
-        nextStepTime += duration;
-      }
-    }
-
-    function createAudioGraph() {
-      const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextConstructor) {
-        status.textContent = "Web Audio is not available in this browser";
-        return false;
-      }
-
-      audioContext = new AudioContextConstructor();
-      oscillator = audioContext.createOscillator();
-      envelope = audioContext.createGain();
-      filterNode = audioContext.createBiquadFilter();
-      masterGain = audioContext.createGain();
-      analyser = audioContext.createAnalyser();
-      analyser.fftSize = 4096;
-      analyser.minDecibels = -100;
-      analyser.maxDecibels = -18;
-      analyser.smoothingTimeConstant = 0.72;
-      frequencyData = new Float32Array(analyser.frequencyBinCount);
-      timeData = new Float32Array(analyser.fftSize);
-      envelope.gain.value = 0.0001;
-      masterGain.gain.value = 0.8;
-      oscillator.connect(envelope);
-      envelope.connect(filterNode);
-      filterNode.connect(masterGain);
-      masterGain.connect(analyser);
-      analyser.connect(audioContext.destination);
-      oscillator.start();
-      updateFilterParameters(audioContext.currentTime);
-      drawFilter();
-      return true;
-    }
-
-    async function startTransport() {
-      if (starting) return;
-      starting = true;
-      transport.disabled = true;
-      const request = ++transportRequest;
-
-      try {
-        if (!audioContext && !createAudioGraph()) return;
-        if (suspendTimer !== null) {
-          window.clearTimeout(suspendTimer);
-          suspendTimer = null;
-        }
-        if (suspendPromise) await suspendPromise;
-        await audioContext.resume();
-      } catch (error) {
-        if (request === transportRequest) {
-          status.textContent = error instanceof Error ? `Audio unavailable: ${error.message}` : "Audio unavailable";
-        }
-        return;
-      } finally {
-        if (request === transportRequest) {
-          starting = false;
-          transport.disabled = false;
-        }
-      }
-
-      if (request !== transportRequest) return;
-      playing = true;
-      nextStep = 0;
-      nextStepTime = audioContext.currentTime + 0.04;
-      transport.textContent = "Stop";
-      transport.setAttribute("aria-pressed", "true");
-      status.textContent = "Running / 16-step sequence";
-      scheduler();
-      schedulerTimer = window.setInterval(scheduler, 25);
-      animationFrame = requestAnimationFrame(animate);
-    }
-
-    function stopTransport() {
-      transportRequest += 1;
-      starting = false;
-      transport.disabled = false;
-      playing = false;
-      if (schedulerTimer !== null) {
-        window.clearInterval(schedulerTimer);
-        schedulerTimer = null;
-      }
-      if (audioContext && envelope) {
-        const context = audioContext;
-        const now = context.currentTime;
-        envelope.gain.cancelScheduledValues(now);
-        envelope.gain.setTargetAtTime(0.0001, now, 0.01);
-        if (suspendTimer !== null) window.clearTimeout(suspendTimer);
-        suspendTimer = window.setTimeout(() => {
-          suspendTimer = null;
-          if (playing || context.state !== "running") return;
-          suspendPromise = context.suspend()
-            .catch((error) => {
-              status.textContent = error instanceof Error ? `Audio pause failed: ${error.message}` : "Audio pause failed";
-            })
-            .then(() => {
-              suspendPromise = null;
-            });
-        }, 70);
-      }
-      if (animationFrame !== null) {
-        cancelAnimationFrame(animationFrame);
-        animationFrame = null;
-      }
-      stepButtons.forEach((button) => button.classList.remove("is-current"));
-      transport.textContent = "Start";
-      transport.setAttribute("aria-pressed", "false");
-      stepReadout.textContent = "READY";
-      status.textContent = "Stopped";
-      drawCoil(0);
-    }
-
-    function animate(time) {
-      if (!playing) {
-        animationFrame = null;
-        return;
-      }
-      analyser.getFloatFrequencyData(frequencyData);
-      analyser.getFloatTimeDomainData(timeData);
-      drawCoil(time);
-      animationFrame = requestAnimationFrame(animate);
-    }
-
-    function reset() {
-      if (playing || starting) stopTransport();
-      controls.tempo.value = "112";
-      controls.transpose.value = "0";
-      controls.waveform.value = "sawtooth";
-      controls.filterType.value = "lowpass";
-      controls.cutoff.value = "2400";
-      controls.resonance.value = "1.2";
-      controls.level.value = "18";
-      activeSteps.clear();
-      defaultSteps.forEach((index) => activeSteps.add(index));
-      syncOutputs();
-      status.textContent = "Stopped / audio starts with transport";
-    }
-
-    document.getElementById("synthToggle").addEventListener("click", (event) => {
-      const button = event.currentTarget;
-      const expanded = button.getAttribute("aria-expanded") === "true";
-      const nextExpanded = !expanded;
-      const label = nextExpanded ? "Minimize controls" : "Show controls";
-      document.getElementById("synthControls").classList.toggle("is-collapsed", !nextExpanded);
-      button.setAttribute("aria-expanded", String(nextExpanded));
-      button.setAttribute("aria-label", label);
-      button.title = label;
-      button.textContent = nextExpanded ? "−" : "+";
-    });
-    const info = document.getElementById("synthInfo");
-    document.getElementById("synthInfoButton").addEventListener("click", () => info.showModal());
-    document.getElementById("synthInfoClose").addEventListener("click", () => info.close());
-
-    Object.values(controls).forEach((input) => {
-      input.addEventListener("input", syncOutputs);
-      input.addEventListener("change", syncOutputs);
-    });
-    transport.addEventListener("click", () => {
-      if (playing) stopTransport();
-      else startTransport();
-    });
-    document.getElementById("synthRandomize").addEventListener("click", () => {
-      activeSteps.clear();
-      for (let index = 0; index < 16; index += 1) {
-        if (Math.random() < 0.48) activeSteps.add(index);
-      }
-      if (activeSteps.size < 4) {
-        [0, 4, 8, 12].forEach((index) => activeSteps.add(index));
-      }
-      syncOutputs();
-    });
-    document.getElementById("synthReset").addEventListener("click", reset);
-    window.addEventListener("resize", () => {
-      drawFilter();
-      drawCoil(0);
-    });
-    new MutationObserver(() => {
-      drawFilter();
-      drawCoil(0);
-    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    window.addEventListener("pagehide", stopTransport, { once: true });
-
-    createSteps();
-    syncOutputs();
-  })();
-</script>
+<script type="module" src="../assets/js/harmonic-loom.js"></script>
 ```
