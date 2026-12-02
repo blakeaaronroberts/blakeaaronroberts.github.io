@@ -17,6 +17,7 @@ import { typesetAll } from "./mathjax.js";
 import { nearestOnPolyline, route, snapAngle } from "./router.js";
 import { createView, thumbnail, blockThumbnail } from "./view.js";
 import { junctionCounts } from "./junctions.js";
+import { connectTouching } from "./connect.js";
 import { BLOCK, formatPins, handlesOf, parsePins, SHAPES, geometryOf } from "./block.js";
 import { PRESETS, presetById } from "./presets.js";
 import { paletteSections } from "./categories.js";
@@ -1116,6 +1117,9 @@ export async function mount(root, options = {}) {
   }
 
   /** Make `next` the document, recorded as one undo step. */
+  /** SE1: wire ends, ports and pins that touch are connected (connect.js). */
+  const touch = (d, scope = {}) => connectTouching(d, pack, scope);
+
   function commit(next, msg, { preserveLevels = false } = {}) {
     next = ensureFrameZero(preserveLevels ? next : resolveLogic(next, pack));
     if (JSON.stringify(next) === JSON.stringify(doc)) return false;
@@ -1305,7 +1309,7 @@ export async function mount(root, options = {}) {
       // No pointer: place at the middle of the view and select it, so arrow keys can move it.
       const c = view.cam, at = snapPart([c.cx * 2, -c.cy * 2]);
       const r = D.addElement(doc, pack, type, at, 0, params);
-      commit(r.doc, `Placed ${r.id}. Arrow keys move it; R rotates.`);
+      commit(touch(r.doc, { elements: [r.id] }), `Placed ${r.id}. Arrow keys move it; R rotates.`);
       selection = { ...none(), elements: [r.id] };
       setTool("select");
       svg.focus();
@@ -1371,7 +1375,7 @@ export async function mount(root, options = {}) {
       if (t.kind === "point" && via.length && same(t.at, via.at(-1))) via.pop();
       else routes.push(e.shiftKey ? "straight" : "auto");
       const r = D.addWire(doc, pack, wiring.from, t, via, routes);
-      if (r.id) commit(r.doc, `Added wire ${r.id}.`);
+      if (r.id) commit(touch(r.doc), `Added wire ${r.id}.`);
       else status("A wire needs some length.");
     } catch (e) {
       status(`Could not add the wire: ${e.message}`);
@@ -1437,7 +1441,7 @@ export async function mount(root, options = {}) {
     const label = connectedWires.map((id) => wireLabelOf(doc, id)).find(Boolean) ?? netName;
     const r = D.addPort(doc, pack, at, dir, wire?.id ?? null);
     const named = D.setPort(r.doc, pack, r.id, { side: side ?? (dir === "in" ? "left" : "right"), ...(label ? { label } : {}) });
-    commit(named, `Placed port ${r.id}${label ? ` on net ${label}` : ""}.`);
+    commit(touch(named, { ports: [r.id] }), `Placed port ${r.id}${label ? ` on net ${label}` : ""}.`);
     selection = { ...none(), ports: [r.id] };
     selectionPane.open = true;
     setTool("select");
@@ -1489,7 +1493,7 @@ export async function mount(root, options = {}) {
     solder: () => { setTool("solder"); status("Solder dot: click the crossing to connect its wires."); },
     rotate() {
       if (placing) { placing.rotation = (placing.rotation + 90) % 360; if (ghost) ghost.rotation = placing.rotation; render(); return; }
-      if (selection.elements.length) commit(D.rotateElements(doc, pack, selection.elements), `Rotated ${selection.elements.join(", ")}.`);
+      if (selection.elements.length) commit(touch(D.rotateElements(doc, pack, selection.elements), selection), `Rotated ${selection.elements.join(", ")}.`);
     },
     mirror() {
       if (!selection.elements.length) return;
@@ -1517,7 +1521,7 @@ export async function mount(root, options = {}) {
       if (!clipboard) return;
       pasteCount++;
       const r = D.pasteFragment(doc, pack, clipboard, [4 * pasteCount, -4 * pasteCount]);
-      commit(r.doc, "Pasted.");
+      commit(touch(r.doc, r.selection), "Pasted.");
       selection = r.selection;
       render();
     },
@@ -2965,7 +2969,7 @@ export async function mount(root, options = {}) {
     if (e.button !== 0) return;
     if (tool === "place" && placing) {
       const r = D.addElement(doc, pack, placing.type, snapPart(p), placing.rotation, placing.params);
-      commit(r.doc, `Placed ${r.id}.`);
+      commit(touch(r.doc, { elements: [r.id] }), `Placed ${r.id}.`);
       selection = { ...none(), elements: [r.id] };
       if (!e.shiftKey) setTool("select"); else render();
       return;
@@ -3046,7 +3050,7 @@ export async function mount(root, options = {}) {
         (item.kind !== "wire" || (item.id !== drag.id && item.tap)));
       const target = hit ? hit.kind === "pin" ? { kind: "pin", ref: hit.ref, at: hit.at }
         : { kind: hit.kind, id: hit.id, at: hit.at } : { kind: "point", at };
-      try { doc = D.moveWireEnd(drag.base, pack, drag.id, drag.side, target); drag.moved = true; }
+      try { doc = touch(D.moveWireEnd(drag.base, pack, drag.id, drag.side, target)); drag.moved = true; }
       catch (err) { doc = drag.base; drag.moved = false; status(err.message, true); }
       render();
       return;
@@ -3076,7 +3080,7 @@ export async function mount(root, options = {}) {
       const delta = drag.sel.elements.length ? snapPart(raw) : snapStep(raw);
       if (!same(delta, drag.delta)) {
         drag.delta = delta;
-        doc = same(delta, [0, 0]) ? drag.base : D.moveSelection(drag.base, pack, drag.sel, delta);
+        doc = same(delta, [0, 0]) ? drag.base : touch(D.moveSelection(drag.base, pack, drag.sel, delta), drag.sel);
         render();
       }
       return;
@@ -3199,7 +3203,7 @@ export async function mount(root, options = {}) {
       const [dx, dy] = arrows[e.key];
       if (total(selection)) {
         const step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
-        commit(D.moveSelection(doc, pack, selection, [dx * step, dy * step]), "Moved.");
+        commit(touch(D.moveSelection(doc, pack, selection, [dx * step, dy * step]), selection), "Moved.");
       } else view.panBy(-dx * 40, dy * 40);
     }
   });

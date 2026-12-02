@@ -288,6 +288,13 @@ export function deleteSelection(doc, pack, sel) {
     }
     if (!Object.keys(doc.groups.port_taps).length) delete doc.groups.port_taps;
   }
+  if (doc.groups?.pin_taps) {
+    for (const [ref, wire] of Object.entries(doc.groups.pin_taps)) {
+      if (els.has(ref.slice(0, ref.indexOf("."))) || ws.has(wire)) delete doc.groups.pin_taps[ref];
+    }
+    if (!Object.keys(doc.groups.pin_taps).length) delete doc.groups.pin_taps;
+    if (!Object.keys(doc.groups).length) delete doc.groups;
+  }
   if (doc.groups?.solder_crossings) {
     for (const crossing of doc.groups.solder_crossings) crossing.wires = crossing.wires.filter((id) => !ws.has(id));
     doc.groups.solder_crossings = doc.groups.solder_crossings.filter((crossing) => crossing.wires.length >= 2);
@@ -680,6 +687,10 @@ function netGraph(doc, pack) {
     const id = doc.groups?.port_taps?.[p.id], wire = doc.wires.find((w) => w.id === id);
     const corners = wire && wireCorners(doc, pack, wire);
     if (corners && onPolyline(p.at, corners)) union(`#${p.id}`, `~${id}`);
+  }
+  for (const [ref, id] of Object.entries(doc.groups?.pin_taps ?? {})) {   // SE1: a pin laid on a wire's run
+    const wire = doc.wires.find((w) => w.id === id), corners = wire && wireCorners(doc, pack, wire), at = endpoint(doc, pack, ref)?.at;
+    if (corners && at && onPolyline(at, corners)) union(`#${ref}`, `~${id}`);
   }
   for (const crossing of doc.groups?.solder_crossings ?? []) {
     const ids = crossing.wires.filter((id) => {
