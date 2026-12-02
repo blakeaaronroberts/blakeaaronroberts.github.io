@@ -5,7 +5,7 @@ reads a small file and a fixed prompt instead of exploring. Created through the
 dispatch skill, with Blake's approval. Each recipe: inputs, steps, minimal context
 files, checks, stop point, report format.
 
-Candidates already seen (2026-12-02), not yet approved:
+Approved by Blake 2026-12-02 (files in this folder): model-release-repin, merge-reviewed-branch, tool-feature-build, handoff-hygiene. Candidates already seen:
 
 | Candidate | Seen | What repeats |
 |---|---|---|
