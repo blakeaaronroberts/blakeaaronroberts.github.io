@@ -1,8 +1,8 @@
 {
   "note": "The one place the circuit-model tags are written (VISION.md: formats are pinned by tag): tag and commit for the editors, logic_tag and logic_commit for the logic tools. tools/shared/scripts/copy-model.js reads them; tools/schematic-editor/test/manifests.test.js checks the copies against them. The simulator, validator and schemas are copied from the same tag by tools/shared/scripts/copy-model.js.",
   "source": "circuit-model",
-  "tag": "model-v0.15.2",
-  "commit": "caacc394ec3f6541c675ed419659ecf35d3dcfa4",
+  "tag": "model-v0.16.0",
+  "commit": "077711a5aed36ae350feb2372a0ec7d7c581b2ba",
   "schema": "circuit/0.4",
   "reads": ["circuit/0.2", "circuit/0.3", "circuit/0.4"],
   "logic_tag": "model-v0.10.0",

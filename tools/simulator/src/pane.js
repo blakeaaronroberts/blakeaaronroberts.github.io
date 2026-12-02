@@ -4,7 +4,7 @@
 // index.js wraps this in the shared tool interface; the Workbench and the standalone page both mount that.
 
 import { describe } from "../../shared/src/sim/simulate.mjs";
-import { bugReport, logLines, logText, shownAt } from "./log.js";
+import { bugReport, coverageText, logLines, logText, shownAt } from "./log.js";
 import { createPlayback } from "./playback.js";
 import { LEVELS, addStep, fit, generate, inputsOf, newScenario, parse, removeStep, run, setCell, setDuration, setLabel, stringify } from "./scenario.js";
 
@@ -15,7 +15,7 @@ export const STRINGS = {
   delays: "Unit delays", filter: "Filter", outputs: "Show element outputs", copyLog: "Copy log", copyReport: "Copy report", saveLog: "Save log",
   withCircuit: "Include circuit in report",
   stimulus: "Stimulus", fill: "Fill", fillWith: "with", period: "period", apply: "Apply", clock: "Clock", hold: "Hold",
-  openScenario: "Open scenario", saveScenario: "Save scenario", circuit: "Circuit", openCircuit: "Open circuit",
+  openScenario: "Open scenario", saveScenario: "Save scenario", circuit: "Circuit", openCircuit: "Open circuit", inWorkbench: "Open in the Workbench",
   breakpoints: "Breakpoints", breakOn: "Break on", anyChange: "any change", set: "Set", none: "None set.",
   noCircuit: "No circuit loaded.", noInputs: "The circuit has no input ports.",
   beforeRun: "Before the run. Press Step or Run.", copied: "Copied.", copyFailed: "Could not copy. Select the log and copy it by hand.",
@@ -58,6 +58,7 @@ export function createPane(element, options = {}, hooks = {}) {
     make("label", { className: "sim-inline" }, document.createTextNode(S.goto), gotoInput), bGo,
     make("label", { className: "sim-inline" }, delaysBox, document.createTextNode(S.delays)));
   const status = make("p", { className: "sim-status", role: "status" });
+  const coverage = make("p", { className: "sim-coverage" });
 
   const circuitRow = make("div", { className: "sim-circuit", hidden: true });
   const gridBox = make("div", { className: "sim-gridbox" });
@@ -75,22 +76,29 @@ export function createPane(element, options = {}, hooks = {}) {
     make("label", { className: "sim-inline" }, reportBox, document.createTextNode(S.withCircuit)));
   const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: "Log" }), logBar, logPre);
 
-  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, make("div", { className: "sim-body" }, stim, logSec));
+  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, make("div", { className: "sim-body" }, stim, logSec));
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
 
   // ---- circuit picker (standalone page only) ----
   if (!options.embedded && options.examples?.length) {
+    const workbench = make("a", { className: "sim-btn", hidden: true, textContent: S.inWorkbench });
     const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: async () => {
       if (!pick.value) return;
-      try { api.setCircuit(JSON.parse(await (await fetch(pick.value)).text())); } catch (e) { say(`Could not open that circuit: ${e.message}`, true); }
-    } }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x) => make("option", { value: x.url, textContent: x.name })));
+      const x = options.examples[Number(pick.value)];
+      workbench.hidden = !(options.workbench && x.id);
+      if (!workbench.hidden) workbench.href = options.workbench(x);
+      try {
+        api.setCircuit(JSON.parse(await (await fetch(x.url)).text()));
+        if (x.scenario) api.setScenario(parse(await (await fetch(x.scenario)).text()));   // an example brings a scenario that exercises it
+      } catch (e) { say(`Could not open that circuit: ${e.message}`, true); }
+    } }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x, i) => make("option", { value: String(i), textContent: x.name })));
     const file = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
       const f = file.files[0]; file.value = "";
       if (f) try { api.setCircuit(JSON.parse(await f.text())); } catch (e) { say(`Could not read that circuit: ${e.message}`, true); }
     } });
     circuitRow.hidden = false;
-    circuitRow.append(make("span", { className: "sim-inline", textContent: S.circuit }), pick, btn(S.openCircuit, () => file.click()), file);
+    circuitRow.append(make("span", { className: "sim-inline", textContent: S.circuit }), pick, btn(S.openCircuit, () => file.click()), file, workbench);
   }
 
   // ---- helpers ----
@@ -261,6 +269,7 @@ export function createPane(element, options = {}, hooks = {}) {
       const sameCircuit = circuit && circuit.id === c.id;
       circuit = c;
       try { notSimulated = describe(c).notSimulated; } catch { notSimulated = []; }
+      coverage.textContent = coverageText(notSimulated);
       let saved = null;
       if (!sameCircuit || !scenario) { try { const t = store.get(keyOf()); saved = t ? parse(t) : null; } catch { saved = null; } }
       scenario = fit(c, sameCircuit && scenario ? scenario : saved ?? newScenario(c));

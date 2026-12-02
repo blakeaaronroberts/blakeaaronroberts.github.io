@@ -1,0 +1,39 @@
+{
+  "schema": "circuit/0.2",
+  "id": "mux_4to1_enable",
+  "title": "4:1 multiplexer with enable",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "mux1", "type": "mux", "at": [0, 0], "params": { "n": 4, "en": "on" } }
+  ],
+  "ports": [
+    { "id": "I0", "dir": "in", "at": [-12, 3] },
+    { "id": "I1", "dir": "in", "at": [-12, 1] },
+    { "id": "I2", "dir": "in", "at": [-12, -1] },
+    { "id": "I3", "dir": "in", "at": [-12, -3] },
+    { "id": "S0", "dir": "in", "at": [1, -10] },
+    { "id": "S1", "dir": "in", "at": [-1, -11] },
+    { "id": "EN", "dir": "in", "at": [0, 10] },
+    { "id": "Y", "dir": "out", "at": [12, 0] }
+  ],
+  "nets": {
+    "EN": ["EN", "mux1.EN"],
+    "I0": ["I0", "mux1.I0"],
+    "I1": ["I1", "mux1.I1"],
+    "I2": ["I2", "mux1.I2"],
+    "I3": ["I3", "mux1.I3"],
+    "S0": ["S0", "mux1.S0"],
+    "S1": ["S1", "mux1.S1"],
+    "Y": ["Y", "mux1.Y"]
+  },
+  "wires": [
+    { "id": "w1", "from": "I0", "to": "mux1.I0" },
+    { "id": "w2", "from": "I1", "to": "mux1.I1" },
+    { "id": "w3", "from": "I2", "to": "mux1.I2" },
+    { "id": "w4", "from": "I3", "to": "mux1.I3" },
+    { "id": "w5", "from": "S0", "to": "mux1.S0" },
+    { "id": "w6", "from": "S1", "to": "mux1.S1" },
+    { "id": "w7", "from": "EN", "to": "mux1.EN" },
+    { "id": "w8", "from": "Y", "to": "mux1.Y" }
+  ]
+}

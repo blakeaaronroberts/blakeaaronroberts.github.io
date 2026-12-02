@@ -1,7 +1,8 @@
 /* The Simulator pane. Roles only: colours come from --role-* and the figure levels from --fig-*; type from the
    theme's monospace. Square corners, hairline rules, no shadows. */
 
-.sim { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); height: 100%; min-height: 0; background: var(--role-background); color: var(--role-ink); font-size: .85rem; }
+.sim { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--role-background); color: var(--role-ink); font-size: .85rem; }
+.sim > .sim-body { flex: 1 1 0; }
 .sim:focus { outline: 0; }
 .sim-circuit, .sim-transport, .sim-fill, .sim-bprow, .sim-logbar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
 .sim-circuit { padding: .35rem .75rem; border-bottom: 1px solid var(--role-rule); }
@@ -11,6 +12,7 @@
 .sim-status[data-error="true"] { color: var(--role-accent); }
 
 .sim-btn { padding: 0 .55rem; height: 1.6rem; border: 1px solid var(--role-edge); border-radius: 0; background: transparent; color: var(--role-ink); font-family: var(--bs-font-monospace); font-size: .75rem; cursor: pointer; white-space: nowrap; }
+a.sim-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sim-btn:hover:not(:disabled) { background: var(--role-background); border-color: var(--role-accent); }
 .sim-btn:disabled { opacity: .4; cursor: default; }
 .sim-mini { min-width: 1.5rem; height: 1.4rem; padding: 0 .3rem; }
@@ -24,6 +26,8 @@
 .sim-stim { border-right: 1px solid var(--role-rule); overflow: auto; }
 .sim-h { margin: 0; padding: .35rem .75rem; border-bottom: 1px solid var(--role-rule); font-family: var(--bs-font-monospace); font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
 .sim-fill, .sim-bprow, .sim-logbar { padding: .4rem .75rem; border-bottom: 1px solid var(--role-rule); }
+.sim-coverage { margin: 0; padding: .25rem .75rem; border-bottom: 1px solid var(--role-rule); font-size: .75rem; color: var(--role-muted); }
+.sim-coverage:empty { display: none; }
 .sim-note { margin: .5rem .75rem; color: var(--role-muted); }
 
 .sim-gridbox { overflow: auto; }
@@ -55,7 +59,8 @@
 /* in the Workbench: a section, so the pane fills it */
 [data-embedded] { overflow: hidden; }
 @media (max-width: 760px) {
-  .sim { grid-template-rows: auto auto auto auto; height: auto; }
+  .sim { height: auto; }
+  .sim > .sim-body { flex: none; }
   .sim-body { grid-template-columns: minmax(0, 1fr); }
   .sim-stim { border-right: 0; border-bottom: 1px solid var(--role-rule); }
   .sim-log { max-height: 20rem; }

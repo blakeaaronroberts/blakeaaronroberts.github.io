@@ -1,0 +1,40 @@
+{
+  "schema": "scenario/0.2",
+  "id": "mux_from_tristates_run",
+  "circuit": "mux_from_tristates",
+  "inputs": [
+    "I0",
+    "I1",
+    "S"
+  ],
+  "steps": [
+    {
+      "label": "select I0",
+      "duration": 1,
+      "values": {
+        "I0": "0",
+        "I1": "1",
+        "S": "0"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "I0": "1"
+      }
+    },
+    {
+      "label": "select I1",
+      "duration": 1,
+      "values": {
+        "S": "1"
+      }
+    },
+    {
+      "duration": 1,
+      "values": {
+        "I1": "0"
+      }
+    }
+  ]
+}

@@ -7,6 +7,10 @@ versioned yet; suite modules documented here will carry their own versions.
 
 ## [Unreleased]
 
+### Changed (2026-12-02, SIM1.3)
+- Simulator, validator and importer copies re-pinned to circuit-model `model-v0.16.0` (was `model-v0.15.2`); the logic tools stay on `model-v0.10.0`. New narrow models: XNOR, half adder, tristate buffer, 2/4/8:1 multiplexer and 1 to 3 bit decoder (each with optional EN), 1-bit equality and magnitude comparators. A model's `outputs` may now be a function (`outputPins`); `simlevels.js` and `scenario.js` use it, and `drivenWireIds` counts every model output pin.
+- Simulator: 13 example circuits with scenarios in `tools/simulator/examples/` (built by `scripts/build-examples.js`), a picker that loads a scenario with the circuit, an "Open in the Workbench" link, and a line naming the element types in the circuit that do not simulate.
+
 ### Added (2026-11-25 documentation pass)
 - `docs/ARCHITECTURE.md`: module map, key classes and data, four Mermaid diagrams, design principles with how each
   is enforced, extension points and known weaknesses. Checked against `main` at `d3f94ae`.

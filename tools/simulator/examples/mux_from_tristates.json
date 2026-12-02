@@ -1,0 +1,37 @@
+{
+  "schema": "circuit/0.2",
+  "id": "mux_from_tristates",
+  "title": "2:1 multiplexer from tristate buffers",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "tristate_buffer1", "type": "tristate_buffer", "at": [0, 8] },
+    { "id": "tristate_buffer2", "type": "tristate_buffer", "at": [0, -8] },
+    { "id": "not1", "type": "not_gate", "at": [-14, 16] }
+  ],
+  "ports": [
+    { "id": "I0", "dir": "in", "at": [-12, 8] },
+    { "id": "I1", "dir": "in", "at": [-12, -8] },
+    { "id": "S", "dir": "in", "at": [-24, 0] },
+    { "id": "Y", "dir": "out", "at": [16, 0] }
+  ],
+  "nets": {
+    "I0": ["I0", "tristate_buffer1.A"],
+    "I1": ["I1", "tristate_buffer2.A"],
+    "S": ["S", "not1.A", "tristate_buffer2.EN"],
+    "Y": ["Y", "tristate_buffer1.Y", "tristate_buffer2.Y"],
+    "n1": ["not1.Y", "tristate_buffer1.EN"]
+  },
+  "wires": [
+    { "id": "w1", "from": "I0", "to": "tristate_buffer1.A" },
+    { "id": "w2", "from": "I1", "to": "tristate_buffer2.A" },
+    { "id": "w3", "from": "S", "to": "tristate_buffer2.EN", "via": [[0, 0]] },
+    { "id": "w4", "from": "j1", "to": "not1.A", "via": [[-22, 16]] },
+    { "id": "w5", "from": "not1.Y", "to": "tristate_buffer1.EN", "via": [[0, 16]] },
+    { "id": "w6", "from": "tristate_buffer1.Y", "to": "Y", "via": [[10, 8], [10, 0]] },
+    { "id": "w7", "from": "tristate_buffer2.Y", "to": "j2", "via": [[10, -8]] }
+  ],
+  "junctions": [
+    { "id": "j1", "on": "w3", "at": [-22, 0] },
+    { "id": "j2", "on": "w6", "at": [10, 0] }
+  ]
+}

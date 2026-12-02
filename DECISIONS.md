@@ -2,6 +2,14 @@
 
 Notable choices for this repository (VISION.md §7): date, decision, reason. Newest first.
 
+## 2026-12-02: Re-pin to model-v0.16.0 (SIM1.3)
+
+**Decision.** `tools/schematic-editor/MODEL_PIN.json` now pins `model-v0.16.0` (077711a); `copy-model.js` rewrote `tools/shared/src/sim/`, `src/sv/` and `test/model/`. The logic tools keep `model-v0.10.0`. A disabled decoder outputs 0 and a disabled tristate buffer outputs Z (Blake). Models refuse `params.bits` above 1 until the word model exists.
+
+**Why.** The Chapter 2 and 3 combinational examples (XNOR, half adder, multiplexers, decoder, comparators, tristates) need these models. Call sites that read `model.outputs` now use `outputPins(model, element)`.
+
+**Noted.** The pack's default `bits` for the equality and magnitude comparators is 4, but the model's default is 1: a comparator placed without a `bits` parameter draws as 4-bit and simulates as 1-bit. The examples set `bits: 1` explicitly.
+
 ## 2026-11-30: Marp slides spike (MARP M0)
 
 **Decision (spike, not approved for publication).**

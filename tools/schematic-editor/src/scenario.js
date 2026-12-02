@@ -11,7 +11,7 @@
 // saved in annotations["schematic-editor"]. A force names its net by a wire or port id on it (net ids are made per
 // run). Files saved before F24 kept such levels only in their frames; convertHandLevels() rebuilds the record from them.
 
-import { MODELS } from "../../shared/src/sim/logic.mjs";
+import { MODELS, outputPins } from "../../shared/src/sim/logic.mjs";
 import { framesOf } from "./levelframes.js";
 import { clone } from "./doc.js";
 import { networkOf } from "./simlevels.js";
@@ -44,7 +44,7 @@ function drivers(doc, pack, net) {
   for (const el of doc.elements) {
     const model = MODELS[el.type];
     if (!model) continue;
-    for (const pin of model.outputs) {
+    for (const pin of outputPins(model, el)) {
       const key = net.keyForRef(`${el.id}.${pin}`);
       if (key === null) continue;
       const holds = model.sequential && (pin === "Q" || pin === "Qn");

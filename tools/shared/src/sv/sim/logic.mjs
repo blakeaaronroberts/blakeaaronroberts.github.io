@@ -188,12 +188,96 @@ function flipflop(dataPins, next, controls = LOW_CONTROLS) {
   };
 }
 
+// ---- narrow (single-bit) combinational blocks (CM1) -------------------------
+//
+// These follow the symbol pack's variants at bits 1: the pins are the pack's
+// pins exactly. A per-bit word model (later) will use one element per bit
+// signal, so `bits` above 1 is refused here instead of guessed.
+
+function bitsOne(e) {
+  const bits = e.params?.bits ?? 1;
+  if (bits !== 1) throw new Error(`${e.id}: params.bits ${JSON.stringify(bits)} is not simulated yet; only 1 bit is`);
+}
+
+/** The inputs a select value could take, given select bits S0 (low) up, each 0, 1 or X. */
+function candidates(count, sel) {
+  let idx = [0];
+  sel.forEach((s, bit) => {
+    const v = read(s);
+    idx = idx.flatMap((i) => (v === "0" ? [i] : v === "1" ? [i | (1 << bit)] : [i, i | (1 << bit)]));
+  });
+  return idx.filter((i) => i < count);
+}
+
+const MUX_SIZES = [2, 4, 8];
+const selBits = (n) => Math.log2(n);
+
+/** N:1 multiplexer (params.n 2, 4 or 8; params.en "on" adds EN, active-high). */
+const muxN = {
+  inputs: (e) => {
+    const n = e.params?.n ?? 2;
+    return [
+      ...Array.from({ length: n }, (_, i) => `I${i}`),
+      ...Array.from({ length: selBits(n) }, (_, i) => `S${i}`),
+      ...(e.params?.en === "on" ? ["EN"] : []),
+    ];
+  },
+  outputs: ["Y"],
+  optional: { EN: "1" },
+  check: (e) => {
+    bitsOne(e);
+    const n = e.params?.n ?? 2;
+    if (!MUX_SIZES.includes(n)) throw new Error(`${e.id}: params.n must be 2, 4 or 8, not ${JSON.stringify(n)}`);
+    oneOf(e, "en", ["off", "on"]);
+  },
+  // An unknown select bit leaves several inputs possible; the output is known only if they agree.
+  // A disabled mux (EN = 0) outputs 0, as a disabled decoder does; EN unknown is X unless the choice is 0.
+  evaluate: (inputs, _state, params) => {
+    const n = params.n ?? 2;
+    const sel = Array.from({ length: selBits(n) }, (_, i) => inputs[`S${i}`]);
+    const vals = candidates(n, sel).map((i) => read(inputs[`I${i}`]));
+    const y = vals.every((v) => v === vals[0]) ? vals[0] : "X";
+    return { Y: and(params.en === "on" ? inputs.EN : "1", y) };
+  },
+};
+
+/** k-to-2^k decoder (params.k 1 to 3, default 2; params.en "on" adds EN, active-high; disabled outputs are 0). */
+const decoderK = {
+  inputs: (e) => {
+    const k = e.params?.k ?? 2;
+    return [...Array.from({ length: k }, (_, i) => `A${k - 1 - i}`), ...(e.params?.en === "on" ? ["EN"] : [])];
+  },
+  outputs: (e) => Array.from({ length: 2 ** (e.params?.k ?? 2) }, (_, i) => `Y${i}`),
+  optional: { EN: "1" },
+  check: (e) => {
+    bitsOne(e);
+    const k = e.params?.k ?? 2;
+    if (![1, 2, 3].includes(k)) throw new Error(`${e.id}: params.k must be 1, 2 or 3, not ${JSON.stringify(k)}`);
+    oneOf(e, "en", ["off", "on"]);
+  },
+  evaluate: (inputs, _state, params) => {
+    const k = params.k ?? 2;
+    const out = {};
+    for (let n = 0; n < 2 ** k; n++) {
+      const terms = [params.en === "on" ? inputs.EN : "1"];
+      for (let b = 0; b < k; b++) terms.push((n >> b) & 1 ? inputs[`A${b}`] : not(inputs[`A${b}`]));
+      out[`Y${n}`] = and(...terms);
+    }
+    return out;
+  },
+};
+
+/** A model's output pins for one element (a model may list them or compute them from the element). */
+export const outputPins = (model, e) => (typeof model.outputs === "function" ? model.outputs(e) : model.outputs);
+
 export const MODELS = {
   and_gate: gateN(and),
   or_gate: gateN(or),
   nand_gate: gateN((...v) => not(and(...v))),
   nor_gate: gateN((...v) => not(or(...v))),
   xor_gate: gateN(xor),
+  // XNOR of n inputs is NOT of the n-input XOR (1 when an even number of inputs are 1).
+  xnor_gate: gateN((...v) => not(xor(...v))),
   not_gate: { inputs: ["A"], outputs: ["Y"], evaluate: ({ A }) => ({ Y: not(A) }) },
 
   mux2: {
@@ -215,6 +299,48 @@ export const MODELS = {
         out[`Y${n}`] = and(bit1, bit0);
       }
       return out;
+    },
+  },
+
+  mux: muxN,
+  decoder: decoderK,
+
+  half_adder: {
+    inputs: ["A", "B"],
+    outputs: ["S", "Cout"],
+    evaluate: ({ A, B }) => ({ S: xor(A, B), Cout: and(A, B) }),
+  },
+
+  // Output Y follows A while EN is active (params.active "high", default, or
+  // "low"), else floats (Z). An unknown enable gives X: Y is either A or Z.
+  // A Z on A is read as X when driven through. A tri-state output is not combinational.
+  tristate_buffer: {
+    inputs: ["A", "EN"],
+    outputs: ["Y"],
+    tristate: true,
+    check: (e) => { bitsOne(e); oneOf(e, "active", ["high", "low"]); },
+    evaluate: ({ A, EN }, _state, params) => {
+      const en = read(EN);
+      if (en === "X") return { Y: "X" };
+      return { Y: (en === "1") === (params.active !== "low") ? read(A) : "Z" };
+    },
+  },
+
+  // Single-bit comparators (the pack's bits 1). Unsigned: A = 1 is greater.
+  // params.signed "on": a one-bit two's-complement 1 is -1, so the order flips.
+  equality_comparator: {
+    inputs: ["A", "B"],
+    outputs: ["EQ"],
+    check: bitsOne,
+    evaluate: ({ A, B }) => ({ EQ: not(xor(A, B)) }),
+  },
+  magnitude_comparator: {
+    inputs: ["A", "B"],
+    outputs: ["GT", "EQ", "LT"],
+    check: (e) => { bitsOne(e); oneOf(e, "signed", ["off", "on"]); },
+    evaluate: ({ A, B }, _state, params) => {
+      const [a, b] = params.signed === "on" ? [B, A] : [A, B];
+      return { GT: and(a, not(b)), EQ: not(xor(A, B)), LT: and(not(a), b) };
     },
   },
 

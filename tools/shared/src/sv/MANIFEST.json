@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.15.2",
-  "commit": "caacc394ec3f6541c675ed419659ecf35d3dcfa4",
+  "ref": "model-v0.16.0",
+  "commit": "077711a5aed36ae350feb2372a0ec7d7c581b2ba",
   "files": [
     {
       "name": "import/sv/index.mjs",
@@ -31,8 +31,8 @@
     {
       "name": "import/sv/races.mjs",
       "from": "import/sv/races.mjs",
-      "bytes": 4179,
-      "sha256": "2b25267345fc425bf7037098fab5653f355036f0dc41c27302e25f29696419d4"
+      "bytes": 4213,
+      "sha256": "5a1c2f7cf69aa19f7c54e17bbd40f7a2c9c57a74cf98436fe6241608174f2a53"
     },
     {
       "name": "import/sv/stimulus.mjs",
@@ -55,8 +55,8 @@
     {
       "name": "analyze/combinational.mjs",
       "from": "analyze/combinational.mjs",
-      "bytes": 15515,
-      "sha256": "87e3a840cb4a7908594bdbb41cfad7bc1cf3b4a4f945b0f8a141ef29632de5fa"
+      "bytes": 15534,
+      "sha256": "bc3266c26c8579a0e1c131650316112e9d043067508740ef3436ff46d693f015"
     },
     {
       "name": "logic/expr.mjs",
@@ -85,14 +85,14 @@
     {
       "name": "sim/logic.mjs",
       "from": "sim/logic.mjs",
-      "bytes": 11342,
-      "sha256": "b2b76b566772ff89ad2ebba1f24aacd36de588fe2b8504806405573f9ee0453b"
+      "bytes": 16191,
+      "sha256": "e334af281bd1eb8c49133a599d7210548adc6a9ce76cdb3198e4ca33594962ab"
     },
     {
       "name": "sim/simulate.mjs",
       "from": "sim/simulate.mjs",
-      "bytes": 19502,
-      "sha256": "664893c226ebf36e9888613059693c659be79ee30ae2e16c368e55170d6ba40d"
+      "bytes": 19521,
+      "sha256": "4ef2553b55a1039bb9f0e67d62ccd32f56feef939cee0939ea9f65a9564e6673"
     },
     {
       "name": "validate/jsonschema.mjs",

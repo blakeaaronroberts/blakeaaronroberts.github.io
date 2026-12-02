@@ -24,7 +24,7 @@
 //   level over a range of steps, beating every driver; the trace lists the
 //   forced stretches in `forced`.
 
-import { MODELS, CONNECTORS } from "./logic.mjs";
+import { MODELS, CONNECTORS, outputPins } from "./logic.mjs";
 import { flatten } from "./flatten.mjs";
 
 const LEVELS = new Set(["0", "1", "X", "Z"]);
@@ -172,7 +172,7 @@ export function simulate(circuit, scenario, options = {}) {
         readers.get(inputGroups[pin]).add(index);
       }
     }
-    const outputs = model.outputs.map((pin) => {
+    const outputs = outputPins(model, e).map((pin) => {
       const net = netOfRef.get(`${e.id}.${pin}`);
       const key = `${e.id}.${pin}`;
       if (net) addDriver(groupOf(net), key);

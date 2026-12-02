@@ -1,0 +1,27 @@
+{
+  "schema": "circuit/0.2",
+  "id": "half_adder",
+  "title": "Half adder",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "half_adder1", "type": "half_adder", "at": [0, 0] }
+  ],
+  "ports": [
+    { "id": "A", "dir": "in", "at": [-13, 2] },
+    { "id": "B", "dir": "in", "at": [-13, 0] },
+    { "id": "S", "dir": "out", "at": [13, 2] },
+    { "id": "Cout", "dir": "out", "at": [13, 0] }
+  ],
+  "nets": {
+    "A": ["A", "half_adder1.A"],
+    "B": ["B", "half_adder1.B"],
+    "Cout": ["Cout", "half_adder1.Cout"],
+    "S": ["S", "half_adder1.S"]
+  },
+  "wires": [
+    { "id": "w1", "from": "A", "to": "half_adder1.A" },
+    { "id": "w2", "from": "B", "to": "half_adder1.B" },
+    { "id": "w3", "from": "S", "to": "half_adder1.S" },
+    { "id": "w4", "from": "Cout", "to": "half_adder1.Cout" }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": "circuit/0.2",
+  "id": "magnitude_comparator_1bit",
+  "title": "1-bit magnitude comparator",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "magnitude_comparator1", "type": "magnitude_comparator", "at": [0, 0], "params": { "bits": 1 } }
+  ],
+  "ports": [
+    { "id": "A", "dir": "in", "at": [-14, 3] },
+    { "id": "B", "dir": "in", "at": [-14, 1] },
+    { "id": "GT", "dir": "out", "at": [14, 3] },
+    { "id": "EQ", "dir": "out", "at": [14, 1] },
+    { "id": "LT", "dir": "out", "at": [14, -1] }
+  ],
+  "nets": {
+    "A": ["A", "magnitude_comparator1.A"],
+    "B": ["B", "magnitude_comparator1.B"],
+    "EQ": ["EQ", "magnitude_comparator1.EQ"],
+    "GT": ["GT", "magnitude_comparator1.GT"],
+    "LT": ["LT", "magnitude_comparator1.LT"]
+  },
+  "wires": [
+    { "id": "w1", "from": "A", "to": "magnitude_comparator1.A" },
+    { "id": "w2", "from": "B", "to": "magnitude_comparator1.B" },
+    { "id": "w3", "from": "GT", "to": "magnitude_comparator1.GT" },
+    { "id": "w4", "from": "EQ", "to": "magnitude_comparator1.EQ" },
+    { "id": "w5", "from": "LT", "to": "magnitude_comparator1.LT" }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "schema": "scenario/0.2",
+  "id": "mux_4to1_enable_run",
+  "circuit": "mux_4to1_enable",
+  "inputs": [
+    "I0",
+    "I1",
+    "I2",
+    "I3",
+    "S0",
+    "S1",
+    "EN"
+  ],
+  "steps": [
+    {
+      "label": "enabled, input 0",
+      "duration": 1,
+      "values": {
+        "I0": "0",
+        "I1": "1",
+        "I2": "0",
+        "I3": "1",
+        "S0": "0",
+        "S1": "0",
+        "EN": "1"
+      }
+    },
+    {
+      "label": "input 1",
+      "duration": 1,
+      "values": {
+        "S0": "1"
+      }
+    },
+    {
+      "label": "input 2",
+      "duration": 1,
+      "values": {
+        "S0": "0",
+        "S1": "1"
+      }
+    },
+    {
+      "label": "input 3",
+      "duration": 1,
+      "values": {
+        "S0": "1"
+      }
+    },
+    {
+      "label": "disabled: output 0",
+      "duration": 1,
+      "values": {
+        "EN": "0"
+      }
+    }
+  ]
+}

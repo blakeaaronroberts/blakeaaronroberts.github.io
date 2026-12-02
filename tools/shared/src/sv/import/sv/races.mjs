@@ -5,7 +5,7 @@
 // clock and data pin, and the trace says when the clock had an edge.
 
 import { flatten } from "../../sim/flatten.mjs";
-import { MODELS } from "../../sim/logic.mjs";
+import { MODELS, outputPins } from "../../sim/logic.mjs";
 
 /**
  * Returns { races, notes }: each race { step, time, element, clock, data } with
@@ -19,7 +19,7 @@ export function findRaces(circuit, scenario, trace) {
   const drivers = new Map(); // net -> [{ port } or { element, model }]
   const drive = (net, d) => { if (net !== undefined) (drivers.get(net) ?? drivers.set(net, []).get(net)).push(d); };
   for (const id of scenario.inputs) drive(netOf.get(id), { port: id });
-  for (const e of flat.elements) for (const pin of MODELS[e.type]?.outputs ?? []) drive(netOf.get(`${e.id}.${pin}`), { element: e });
+  for (const e of flat.elements) for (const pin of MODELS[e.type] ? outputPins(MODELS[e.type], e) : []) drive(netOf.get(`${e.id}.${pin}`), { element: e });
 
   const pinsOf = (e) => (typeof MODELS[e.type].inputs === "function" ? MODELS[e.type].inputs(e) : MODELS[e.type].inputs);
   /** The scenario inputs that can change a net at once: through gates and transparent latches, and through a flip-flop's clock. */

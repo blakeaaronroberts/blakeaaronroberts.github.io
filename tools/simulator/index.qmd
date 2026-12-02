@@ -13,7 +13,11 @@ css:
 <script type="module">
   import { mount } from "./src/index.js";
   const base = "../shared/src/logic/model/examples/";
-  const examples = ["nand_sr_latch", "d_flipflop", "full_adder_gates", "bcd_to_7seg", "comparator_2bit"].map((n) => ({ name: n, url: `${base}${n}.json` }));
-  window.simulator = await mount(document.getElementById("sim-app"), { storage: "simulator/", examples });
+  // The simulator's own examples (a circuit and a scenario that exercises it), then two more from the pinned model.
+  const index = new URL("examples/index.json", location.href);
+  const own = (await (await fetch(index)).json()).examples.map((x) => ({ name: x.name, url: new URL(x.circuit, index).href, id: x.id, scenario: new URL(x.scenario, index).href }));
+  const more = ["bcd_to_7seg", "comparator_2bit"].map((n) => ({ name: n, url: `${base}${n}.json` }));
+  const examples = [...own, ...more];
+  window.simulator = await mount(document.getElementById("sim-app"), { storage: "simulator/", examples, workbench: (x) => `../workbench/?open=sim-examples/${x.id}` });
 </script>
 ```
