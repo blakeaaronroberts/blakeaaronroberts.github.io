@@ -16,6 +16,7 @@ in Messages in five lines.
 | Branch and worktree sweep: delete branches merged into `main`, list unmerged ones with last commit date | Stale branches grew to 120 | Steward |
 | Archive: move finished rows and Messages older than two weeks to `docs/handoff-archive.md`; keep the handoff under 50 KB | Every builder reads it | Steward |
 | Reconcile batch row statuses against `main` | Rows went stale | Steward |
+| Review `docs/dispatch-log.md` for recurring work; propose recipes (dispatch skill) | Recurring tasks get a small context and a fixed prompt | Steward |
 | Review each `docs/vision/` card against VISION.md, the code layout and pinned tags | Cards must stay accurate and minimal | Steward |
 | Dependabot pull requests and pinned copies (`symbols`, `model`, marp) against their tags | Drift | Steward |
 | Reviewer run before a milestone (not weekly): security, engineer, code review, aesthetic, IP | Blake's call | Blake |
