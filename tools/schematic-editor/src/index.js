@@ -55,3 +55,20 @@ export { exportSvg, drawing } from "./export.js";
 export { applyFrame, framesOf } from "./levelframes.js";
 export { fmt, MODULE_CM } from "./geometry.js";
 export { editorDataOf } from "./annotations.js";
+
+/**
+ * A circuit file's text as a standalone SVG drawing, with no editor mounted: what Export gives, for a host that shows
+ * figures (tools/slides). `pack` is loadPack's result. Browser only when a label needs typesetting. Throws if the text
+ * is not a circuit file or a label cannot be drawn.
+ */
+export async function figureSvg(text, pack) {
+  const [{ parse }, { texNeeded }, { typesetAll }, { convertHandLevels }, { resolveLogic }, { exportSvg: draw }] = await Promise.all(
+    ["./doc.js", "./labels.js", "./mathjax.js", "./scenario.js", "./simlevels.js", "./export.js"].map((m) => import(m)));
+  const doc = resolveLogic(convertHandLevels(parse(String(text)).doc, pack), pack);
+  const typeset = new Map();
+  await typesetAll(texNeeded(doc, pack), typeset);
+  return draw(doc, pack, { typeset, preserveLevels: true });
+}
+export { loadPack } from "./pack.js";
+/** The page's MathJax (the site's pinned MathJax 4, SVG output), loaded on first use. Browser only. */
+export { loadMathJax } from "./mathjax.js";

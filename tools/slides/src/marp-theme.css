@@ -1,0 +1,25 @@
+/* @theme suite */
+/* The one slide theme: figure roles only (themes/, published by custom.scss), so a deck matches the suite's figures and
+   prints on a light ground. No colour or font is set by value here. */
+section {
+  width: 1280px; height: 720px; box-sizing: border-box; padding: 60px 70px;
+  display: flex; flex-direction: column; justify-content: center;
+  background: var(--fig-background); color: var(--fig-ink);
+  font-family: var(--fig-font); font-size: 30px; line-height: 1.4;
+}
+h1, h2, h3 { margin: 0 0 .6em; font-family: var(--fig-font); font-weight: 600; }
+h1 { font-size: 1.7em; color: var(--fig-accent); }
+h2 { font-size: 1.35em; color: var(--fig-accent); }
+h3 { font-size: 1.1em; }
+a { color: var(--fig-accent); }
+code, pre { font-family: var(--fig-font-mono); }
+pre { background: var(--fig-shade); padding: .6em .8em; font-size: .75em; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid var(--fig-rule); padding: .25em .7em; }
+blockquote { margin: 0; padding-left: .8em; border-left: 4px solid var(--fig-rule); color: var(--fig-muted); }
+img { max-width: 100%; }
+.slide-math { text-align: center; margin: .5em 0; }
+.slide-circuit { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.slide-circuit img { width: 100%; height: 100%; object-fit: contain; }
+.slide-error { color: var(--fig-high); }
+section::after { color: var(--fig-muted); font-size: .6em; }

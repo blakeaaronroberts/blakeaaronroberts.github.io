@@ -1,0 +1,164 @@
+// Markdown to slides. No DOM: the page gives the Marp class, and the pictures it has drawn so far.
+//
+// Two things are added to Marp's own Markdown. Maths ($...$ and $$...$$) is left for the page to typeset with the site's
+// MathJax (Marp's own maths is off, and its libraries are not in the bundle). A fenced `circuit` block names a circuit
+// file: its drawing is shown as a picture. render() is synchronous, so what is not drawn yet is listed in `needs`; the
+// page draws it into `drawn` and renders again. Raw HTML stays at Marp's default allow-list: no `html` option is set.
+
+/** Examples a `circuit` block may name, as files beside the Schematic Editor's page. */
+export const EXAMPLES = ["full-adder", "full-adder-levels", "ripple-carry-blocks", "cla-chevron"];
+
+export const mathKey = (tex, display) => `${display ? "D" : "I"}:${tex}`;
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** markdown-it rules for $...$ (the opening $ before a non-space, the closing one after a non-space and not before a digit). */
+function inlineMath(state, silent) {
+  const { src, pos, posMax } = state;
+  if (src[pos] !== "$" || src[pos + 1] === "$" || /\s/.test(src[pos + 1] ?? " ")) return false;
+  for (let i = pos + 1; i < posMax; i++) {
+    if (src[i] === "\\") { i++; continue; }
+    if (src[i] !== "$") continue;
+    if (/\s/.test(src[i - 1]) || /\d/.test(src[i + 1] ?? "")) return false;
+    if (!silent) state.push("slide_math", "", 0).content = src.slice(pos + 1, i);
+    state.pos = i + 1;
+    return true;
+  }
+  return false;
+}
+
+/** A block that starts with $$ and ends at the next line ending in $$. Unclosed, it is ordinary text. */
+function blockMath(state, start, end, silent) {
+  const line = (n) => state.src.slice(state.bMarks[n] + state.tShift[n], state.eMarks[n]).trimEnd();
+  if (state.sCount[start] - state.blkIndent >= 4 || !line(start).startsWith("$$")) return false;
+  const lines = [line(start).slice(2)];
+  let n = start;
+  while (!(lines.at(-1).endsWith("$$"))) {
+    if (++n >= end) return false;
+    lines.push(line(n));
+  }
+  lines[lines.length - 1] = lines.at(-1).slice(0, -2);
+  if (silent) return true;
+  const token = state.push("slide_math_block", "", 0);
+  token.content = lines.join("\n").trim();
+  token.map = [start, n + 1];
+  state.line = n + 1;
+  return true;
+}
+
+/**
+ * A renderer: render(markdown, drawn) gives { html, css, needs }. `drawn` maps a key to { html } or { error }; a key is
+ * mathKey(tex, display) or "C:<name>". `theme` is the Marp theme CSS (`@theme suite`), the only one offered.
+ */
+export function createDeck(Marp, theme) {
+  const marp = new Marp({ math: false, script: false, emoji: { shortcode: false, unicode: false } });
+  marp.themeSet.clear();                       // Marp's own themes set their own colours and fonts
+  marp.themeSet.default = marp.themeSet.add(theme);
+
+  // Attached pictures: a name used as an image source becomes its data URL, before Marp reads backgrounds and sizes.
+  marp.markdown.core.ruler.after("inline", "slide_images", (state) => {
+    const images = state.env.slides.images;
+    for (const block of state.tokens) {
+      if (block.type !== "inline") continue;
+      for (const t of block.children ?? []) {
+        if (t.type !== "image") continue;
+        const hit = images.get(t.attrGet("src"));
+        if (hit) t.attrSet("src", hit);
+      }
+    }
+  });
+
+  const show = (env, key, missing) => {
+    const done = env.slides.drawn.get(key);
+    if (!done) { env.slides.needs.add(key); return `<code>${esc(missing)}</code>`; }
+    return done.error ? `<code class="slide-error">${esc(done.error)}</code>` : done.html;
+  };
+  const md = marp.markdown;
+  md.inline.ruler.after("escape", "slide_math", inlineMath);
+  md.block.ruler.before("fence", "slide_math_block", blockMath, { alt: ["paragraph", "blockquote", "list"] });
+  md.renderer.rules.slide_math = (t, i, _o, env) => show(env, mathKey(t[i].content, false), t[i].content);
+  md.renderer.rules.slide_math_block = (t, i, _o, env) => `<div class="slide-math">${show(env, mathKey(t[i].content, true), t[i].content)}</div>\n`;
+  const fence = md.renderer.rules.fence;
+  md.renderer.rules.fence = (t, i, o, env, self) => {
+    if (t[i].info.trim() !== "circuit") return fence(t, i, o, env, self);
+    const name = t[i].content.trim();
+    return `<div class="slide-circuit">${show(env, `C:${name}`, name)}</div>\n`;
+  };
+
+  return {
+    render(markdown, drawn = new Map(), images = new Map()) {
+      const needs = new Set();
+      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images } });
+      return { html, css, needs: [...needs] };
+    },
+  };
+}
+
+/** Image types that may be attached; each is shown as a picture, so nothing in it can act in the page. */
+export const IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
+export const imageType = (name) => IMAGE_TYPES[String(name).split(".").pop().toLowerCase()] ?? null;
+
+/** Page CSS for the preview and the downloaded file: a list of slides, or one slide fitted to the window. */
+export const VIEW_CSS = `@media screen {
+  body { margin: 0; background: var(--role-surface); }
+  body:not(.single) { padding: 8px; }
+  body:not(.single) div.marpit > svg { display: block; width: 100%; height: auto; margin: 0 0 8px; }
+  html:has(body.single) { height: 100%; }
+  body.single { height: 100%; overflow: hidden; }
+  body.single div.marpit { height: 100%; }
+  body.single div.marpit > svg { display: none; width: 100%; height: 100%; }
+  body.single div.marpit > svg.current { display: block; }
+}`;
+
+/**
+ * Slide navigation, installed in a document that holds a Marp deck. It is serialised into the downloaded file, so it
+ * refers to nothing outside itself. Keys: arrows, PageUp/PageDown, space, Home, End, F (full screen), L (list or slide).
+ * Returns { go, next, prev, refresh, mode, full, count, index }; onchange(index, count) runs when either changes.
+ */
+export function installNav(doc, onchange = () => {}) {
+  const win = doc.defaultView;
+  let i = 0;
+  const slides = () => [...doc.querySelectorAll("div.marpit > svg")];
+  const show = () => {
+    const all = slides();
+    i = Math.max(0, Math.min(i, all.length - 1));
+    all.forEach((s, n) => s.classList.toggle("current", n === i));
+    onchange(i, all.length);
+  };
+  const single = () => doc.body.classList.contains("single");
+  const go = (n) => { i = n; show(); if (!single()) slides()[i]?.scrollIntoView({ block: "nearest" }); };
+  const mode = (on) => { doc.body.classList.toggle("single", on); show(); };
+  const full = () => { if (doc.fullscreenElement) doc.exitFullscreen(); else doc.documentElement.requestFullscreen?.(); };
+  doc.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key, last = slides().length - 1;
+    const to = { ArrowRight: i + 1, ArrowDown: i + 1, PageDown: i + 1, " ": i + 1, Enter: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, PageUp: i - 1, Backspace: i - 1, Home: 0, End: last }[k];
+    if (to !== undefined) { mode(true); go(to); e.preventDefault(); }
+    else if (k === "f" || k === "F") { mode(true); full(); }
+    else if (k === "l" || k === "L") mode(!single());
+  });
+  doc.addEventListener("click", (e) => { if (single() && !e.target.closest("a")) go(i + (e.shiftKey ? -1 : 1)); });
+  win.addEventListener("resize", show);
+  show();
+  return { go, next: () => go(i + 1), prev: () => go(i - 1), refresh: show, mode, full, get count() { return slides().length; }, get index() { return i; } };
+}
+
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/** A stand-alone HTML file: one slide at a time, keys to move. Fonts are linked (they need a connection); pictures and maths are inside. */
+export function exportHtml({ title = "Slides", html, css, roles = "", fonts = [] }) {
+  const links = fonts.filter((h) => /^https:\/\/fonts\.googleapis\.com\//.test(h)).map((h) => `<link rel="stylesheet" href="${escHtml(h)}">`).join("\n");
+  const csp = "default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+<title>${escHtml(title)}</title>
+${links}
+<style>:root{${roles}}
+${VIEW_CSS}
+${css.replace(/<\/style/gi, "<\/style")}</style></head>
+<body class="single">${html}
+<script>(${installNav.toString()})(document);</script>
+</body></html>
+`;
+}
