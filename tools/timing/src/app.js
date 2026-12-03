@@ -7,7 +7,7 @@ import { stepLevels } from "./steplevels.js";
 import { fitSize } from "./fit.js";
 import { nodesOf, unknownNames, framesIn } from "./nodes.js";
 import { editorDataOf } from "../../schematic-editor/src/index.js";
-import { addEdge, addSignal, addSpacer, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, setBand, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
+import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, setBand, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
 import { dockSettings, dockShell, pageShell } from "./shell.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory } from "../../shared/src/history.js";
@@ -72,7 +72,7 @@ export function mount(root, {
   const commit = (next, msg, { record = true } = {}) => { if (record) history.record(value, next); value = next; store.set(storageKey, tidy(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
   const load = (next, msg) => { commit(next, msg, { record: false }); history.clear(); canvas?.update(); };
   let geometry = null;   // the drawing on screen, for the canvas's hit testing
-  const canvas = betaFeatures ? mountCanvas(view.parentElement, { value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say }) : null;
+  const canvas = betaFeatures ? mountCanvas(view.parentElement, { value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say, nodes: () => nodes.map((nd) => nd.name) }) : null;
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {
@@ -143,21 +143,23 @@ export function mount(root, {
   root.addEventListener("click", (e) => { const t = e.target.closest("[data-view]"); if (t && root.contains(t)) showView(t.dataset.view); });   // only this tool's own tabs
 
   /** Redraw everything; if one part fails, say so and keep the rest (the pane must never go blank). */
-  function render() {
-    status.removeAttribute("data-error");
+  function render(o) {   // {quiet}: a redraw for a new size keeps the status line (what the last edit said stays readable)
+    const quiet = o?.quiet === true;
+    if (!quiet) status.removeAttribute("data-error");
     for (const step of [drawDiagram, renderBrushes, renderGrid, renderEdges, renderBands, renderChips]) {
       try { step(); } catch (e) { console.error(e); say(`Could not redraw (${e.message}).`, true); }
     }
     const n = value.signal.filter((s) => s.name || s.wave).length;
-    if (!status.hasAttribute("data-error")) say(n ? `${n} signal${n === 1 ? "" : "s"}, ${stepCount(value)} steps.` : "Empty: add a node from the circuit to start.");
+    if (!quiet && !status.hasAttribute("data-error")) say(n ? `${n} signal${n === 1 ? "" : "s"}, ${stepCount(value)} steps.` : "Empty: add a node from the circuit to start.");
   }
   function drawDiagram() {
     natural = naturalSize(toWaveDrom(value), Number(value.config?.hscale) || 1, betaFeatures ? { nameTypeset: nameTypesets, showNames: showNamesOf(value), fontSize: textSizeOf(value), signalNameSize: signalNameSizeOf(value), arrowLabelSize: arrowLabelSizeOf(value), fitText: true } : {});
     if (!custom) {   // on screen the diagram fits the view window in both directions (laid out again, not stretched); Natural size gives WaveDrom's own proportions
-      const p = view.parentElement, cs = getComputedStyle(p), bar = p.querySelector(".td-canvas-bar");
+      const p = view.parentElement, cs = getComputedStyle(p), gap = parseFloat(cs.rowGap) || 0;
+      const above = [...p.querySelectorAll(":scope > .td-canvas-bar, :scope > .td-strip")].filter((el) => !el.hidden).reduce((h, el) => h + el.offsetHeight + gap, 0);
       const room = {
         w: p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
-        h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - (bar ? bar.offsetHeight + (parseFloat(cs.rowGap) || 0) : 0),
+        h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - above,
       };
       const largeText = betaFeatures && Math.max(textSizeOf(value), signalNameSizeOf(value), arrowLabelSizeOf(value)) > 24;
       const f = fitSize(natural, room, { steps: stepCount(value), hscale: Number(value.config?.hscale) || 1, largeText });
@@ -236,7 +238,7 @@ export function mount(root, {
   }
   if (!docked) new MutationObserver(() => render()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", () => { if (!custom) render(); });
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (!custom) render(); }).observe(root);
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (!custom) render({ quiet: true }); }).observe(root);
 
   // ---- Edit: the brushes (what a click sets) ----
   const brushes = $(".td-brushes");
@@ -642,20 +644,11 @@ export function mount(root, {
   if (docked) autoSend();
   function setSignalLevels(step, levels) {
     if (!Number.isInteger(step) || step < 0 || step >= 64) return { updated: false, error: "Choose a timing step from 1 to 64." };
-    const entries = Object.entries(levels ?? {}).filter(([, level]) => ["0", "1", "X", "Z"].includes(level));
-    if (!entries.length) return { updated: false, error: "The schematic has no named logic levels." };
-    let next = step >= stepCount(value) ? setSteps(value, step + 1) : value;
-    const waveLevel = { "0": "0", "1": "1", X: "x", Z: "z" };
-    const missing = [];
-    let updated = 0;
-    for (const [name, level] of entries) {
-      const index = next.signal.findIndex((signal) => signal?.name === name);
-      if (index < 0) { missing.push(name); continue; }
-      next = setCell(next, index, step, waveLevel[level]);
-      updated++;
-    }
-    if (updated) commit(next, null);
-    return { updated, missing, error: updated ? null : "No timing signal matched the schematic's net labels." };
+    if (!Object.values(levels ?? {}).some((level) => ["0", "1", "X", "Z"].includes(level))) return { updated: false, error: "The schematic has no named logic levels." };
+    // A frame the schematic pushes is one Undo step in this pane's history (Blake, E3 plan): commit records it.
+    const r = setLevelsAt(value, step, levels);
+    if (r.updated) commit(r.value, null);
+    return { updated: r.updated, missing: r.missing, error: r.updated ? null : "No timing signal matched the schematic's net labels." };
   }
   return { render, setCircuit, clear, fit: fitToView, exportSvg, exportFrame,
     /** W3: show the names again from the host's labels (a port label or a signal label changed). */
@@ -665,7 +658,7 @@ export function mount(root, {
     setFrame(i) {
       frame = Number.isInteger(i) && i >= 0 && i < frameNames.length ? i : -1;
       frameSel.value = frame >= 0 ? String(frame) : "";
-      render();
+      render({ quiet: true });   // the host's frame, after an edit synced: the edit's status line stays
     },
     setSelectedNodes(names) {
       const next = new Set(Array.isArray(names) ? names.filter((name) => typeof name === "string") : []);

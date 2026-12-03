@@ -50,6 +50,27 @@ Deno.test("E3.2: the beta Diagram view is the editor (Undo, Redo, the grid); the
   }
 });
 
+Deno.test("E3.3: + Signal and the context strip sit above the drawing in the beta Diagram view only", () => {
+  for (const html of [dockShell("test-button", true), dockShell("test-button", true, true)]) {
+    const view = html.slice(html.indexOf('class="td-view"'), html.indexOf('class="td-source"'));
+    const bar = view.slice(view.indexOf('class="td-canvas-bar"'), view.indexOf('class="td-strip"'));
+    assert(bar.includes('data-signal-menu') && bar.includes('aria-haspopup="menu"') && bar.includes('aria-expanded="false"') && bar.includes(">+ Signal</button>"), "+ Signal is a menu button in the bar");
+    const strip = view.slice(view.indexOf('class="td-strip"'), view.indexOf('id="WaveDrom_Display_0"'));
+    assert(strip.includes('role="group"') && strip.includes('aria-label="Signal options"') && / hidden[ >]/.test(strip.slice(0, 120)), "the strip is a labelled group, hidden until a lane is chosen");
+    assert(strip.includes('<select') && strip.includes('data-strip="lane"'), "the strip names its lane in a list of every lane");
+    for (const [act, label] of [["rename", "Rename"], ["label", "Label"], ["up", "Move up"], ["down", "Move down"], ["remove", "Remove"]]) {
+      assert(strip.includes(`data-strip-do="${act}"`) && strip.includes(`>${label}</button>`), `the strip has ${label}`);
+    }
+    assert(strip.includes('aria-keyshortcuts="F2"') && strip.includes('aria-keyshortcuts="Alt+ArrowUp"') && strip.includes('aria-keyshortcuts="Alt+ArrowDown"'), "the strip's buttons name their keys");
+    for (const key of ["clock", "period", "phase", "group", "delay", "hidden", "hideName"]) assert(strip.includes(`data-strip="${key}"`), `the strip sets ${key}`);
+    assert(!/#[\da-f]{3,6}\b|style="[^"]*colou?r/i.test(strip + bar), "no colours in the markup: the CSS uses roles");
+    assert(view.indexOf('class="td-strip"') < view.indexOf('role="grid"'), "the strip comes before the grid in the tab order");
+  }
+  for (const html of [pageShell("test-button"), dockShell("test-button")]) {
+    assert(!html.includes("td-strip") && !html.includes("data-signal-menu"), "without betaFeatures there is no strip and no + Signal");
+  }
+});
+
 Deno.test("external beta controls can live outside the timing drawing pane", () => {
   const dock = dockShell("test-button", true, true);
   const controls = dockSettings("test-button");

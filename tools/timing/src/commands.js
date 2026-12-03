@@ -8,7 +8,10 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
-import { connect, deleteSteps, insertSteps, LABEL, moveSignal, moveTransition, nextValue, paintRange, renameSignal, segmentAt, setDataLabel, setDelay, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
+import { addSignal, addSpacer, connect, deleteSteps, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, setProp, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
+
+/** A node named like a clock is added as one (the step editor's rule, app.js). */
+const CLOCK_NAME = /^(clk|clock|ck|phi\d?)$/i;
 
 /** The right-click menu for a step: every WaveDrom character, with what it means. */
 export const LEVEL_MENU = WAVE.map(([value, label]) => ({ value, label }));
@@ -73,6 +76,7 @@ export function intentForPointer(hit, { button = 0, detail = 1 } = {}) {
 
 const lanesOf = (v) => (Array.isArray(v?.signal) ? v.signal : []);
 const nameOf = (v, i) => lanesOf(v)[i]?.name || `lane ${i + 1}`;
+const spacer = (s) => !!s && !s.name && !s.wave;
 const steps = (k) => `${k} step${k === 1 ? "" : "s"}`;
 const fmt = (x) => String(Math.round(x * 100) / 100);
 
@@ -118,11 +122,24 @@ export function apply(value, intent) {
       if (next === value && used.size >= 52) return { value, status: "No node letters left (52 in use)." };
       return done(next, `Added an arrow from ${nameOf(value, i.from?.lane)} to ${nameOf(value, i.to?.lane)}.`);
     }
-    case "reorder": {
-      const j = i.lane + (i.by ?? 0);
-      if (!sig || !i.by || j < 0 || j >= lanesOf(value).length) return { value, status: "" };
-      return { value: moveSignal(value, i.lane, i.by), status: `Moved ${name} ${i.by < 0 ? "up" : "down"}.` };
+    case "reorder": {   // by: one place (Alt+Up, Alt+Down); to: the place a grip drag dropped it
+      const j = Number.isInteger(i.to) ? i.to : i.lane + (i.by ?? 0);
+      return done(moveLane(value, i.lane, j), `Moved ${spacer(sig) ? "the spacer" : name} ${j < i.lane ? "up" : "down"}.`);
     }
+    case "add": {   // the + Signal menu: one node, or every node (all)
+      const names = [...new Set((i.names ?? []).map((x) => String(x ?? "").trim()).filter(Boolean))];
+      const fresh = names.filter((x) => !lanesOf(value).some((s) => s?.name === x));
+      if (!fresh.length) return { value, status: names.length === 1 && !i.all ? `${names[0]} is already a signal.` : "" };
+      const next = fresh.reduce((v, x) => addSignal(v, x, { clock: CLOCK_NAME.test(x) }), value);
+      return { value: next, status: i.all ? "Added every node." : `Added ${fresh.join(", ")}.` };
+    }
+    case "add-spacer":
+      return { value: addSpacer(value), status: "Added a spacer." };
+    case "remove":
+      if (!lanesOf(value)[i.lane]) return { value, status: "" };
+      return { value: removeSignal(value, i.lane), status: spacer(sig) ? "Removed the spacer." : `Removed ${name}.` };
+    case "prop":
+      return prop(value, i, sig, name);
     case "delay": {
       if (!sig) return { value, status: "" };
       const d = Math.round(((Number(sig.delay) || 0) + (i.by ?? 0)) * 20) / 20;
@@ -132,6 +149,97 @@ export function apply(value, intent) {
     default:
       return { value, status: "" };   // focus, select, menu, cancel and the *-start intents are the canvas's own
   }
+}
+
+/** One lane option from the context strip: clock, period, phase, group, delay, hidden (the wave) or hideName. */
+function prop(value, i, sig, name) {
+  const same = { value, status: "" };
+  if (!sig || spacer(sig)) return same;
+  if (i.key === "clock") {
+    const on = !!i.value;
+    return on === isClock(sig) ? same : { value: setClock(value, i.lane, on), status: on ? `Made ${name} a clock.` : `Made ${name} a plain signal.` };
+  }
+  if (!["period", "phase", "group", "delay", "hidden", "hideName"].includes(i.key)) return same;
+  const next = setProp(value, i.lane, i.key, i.value), now = lanesOf(next)[i.lane][i.key];
+  if (now === sig[i.key]) return same;
+  const status = {
+    period: () => `Period of ${name}: ${fmt(now ?? 1)}.`,
+    phase: () => `Phase of ${name}: ${fmt(now ?? 0)}.`,
+    delay: () => `Delay of ${name}: ${fmt(now ?? 0)} steps.`,
+    group: () => `Group of ${name}: ${now ?? "none"}.`,
+    hidden: () => `${now ? "Hid" : "Showed"} the wave of ${name}.`,
+    hideName: () => `${now ? "Hid" : "Showed"} the name of ${name}.`,
+  }[i.key]();
+  return { value: next, status };
+}
+
+// ---- E3.3: text typed on the drawing, the + Signal menu and the context strip, kept here so they are tested without a browser ----
+
+/** The box of a lane's step, in the drawing's units, cut to the plot (null when it falls outside). */
+export function stepBox(g, lane, step) {
+  const l = g?.lanes?.[lane];
+  if (!l) return null;
+  const x = g.x0 + (step - l.phase + l.delay) * l.w, a = Math.max(g.x0, x), b = Math.min(g.plotEnd, x + l.w);
+  return b - a > 0.5 ? { x: a, y: l.top, w: b - a, h: l.bottom - l.top } : null;
+}
+
+/**
+ * The text field a rename-start or label-start intent opens on the drawing: over the name column for a name, over the
+ * whole data value (from its first step to its last) for a label. {kind, lane, step, text, box}; step is where the data
+ * value starts. Null when there is nothing to type: no drawing, no such lane, a spacer, or a step that is not a data value.
+ */
+export function textField(value, g, intent) {
+  const sig = lanesOf(value)[intent?.lane], l = g?.lanes?.[intent?.lane];
+  if (!sig || !l || spacer(sig)) return null;
+  if (intent.op === "rename-start") {
+    const x = g.groupWidth ?? 0;
+    return { kind: "name", lane: intent.lane, step: null, text: sig.name ?? "", box: { x, y: l.top, w: g.x0 - x, h: l.bottom - l.top } };
+  }
+  if (intent.op !== "label-start" || !Number.isInteger(intent.step)) return null;
+  const seg = segmentAt(sig, intent.step);
+  if (!/^[=2-9]$/.test(seg.ch)) return null;
+  const a = stepBox(g, intent.lane, seg.start), b = stepBox(g, intent.lane, seg.end) ?? a;
+  if (!a) return null;
+  return { kind: "label", lane: intent.lane, step: seg.start, text: seg.label, box: { x: a.x, y: a.y, w: b.x + b.w - a.x, h: a.h } };
+}
+
+/** What a text field's typed text does: a rename (an empty name cancels) or a label (empty is allowed). */
+export function fieldIntent(field, text) {
+  if (!field) return null;
+  const t = String(text ?? "");
+  if (field.kind === "name") return t.trim() ? { op: "rename", lane: field.lane, name: t } : null;
+  if (field.kind === "label") return { op: "label", lane: field.lane, step: field.step, label: t };
+  return null;
+}
+
+/** The lane under a point's y on the drawing, held to the first and last lanes. */
+export function laneAtY(g, y) {
+  const ls = g?.lanes ?? [];
+  if (!ls.length) return null;
+  const k = ls.findIndex((l) => y >= l.top && y < l.bottom);
+  return k >= 0 ? k : y < ls[0].top ? 0 : ls.length - 1;
+}
+
+/** The context strip's state for a lane: its options and whether it is first or last. A spacer has only move and remove. */
+export function laneOptions(value, lane) {
+  const ls = lanesOf(value), s = ls[lane];
+  if (!s || !Number.isInteger(lane)) return null;
+  const ends = { first: lane === 0, last: lane === ls.length - 1 };
+  if (spacer(s)) return { lane, kind: "spacer", name: "", ...ends };
+  return {
+    lane, kind: "signal", name: s.name ?? "", clock: isClock(s),
+    period: Number(s.period) || 1, phase: Number(s.phase) || 0, group: s.group ?? "", delay: Number(s.delay) || 0,
+    hidden: s.hidden === true, hideName: s.hideName === true, data: /[=2-9]/.test(s.wave ?? ""), ...ends,
+  };
+}
+
+/** The strip's list of lanes: "1: D", "2: spacer". */
+export const laneChoices = (value) => lanesOf(value).map((s, lane) => ({ lane, label: `${lane + 1}: ${spacer(s) ? "spacer" : s?.name || `lane ${lane + 1}`}` }));
+
+/** The + Signal menu: the circuit's node names once each, marked when the diagram already has them. */
+export function signalMenu(value, names) {
+  const have = new Set(lanesOf(value).map((s) => s?.name).filter(Boolean));
+  return [...new Set((names ?? []).filter((n) => typeof n === "string" && n))].map((name) => ({ name, present: have.has(name) }));
 }
 
 // ---- E3.2: the canvas's grid (lanes are rows, steps are cells), kept here so it is tested without a browser ----
