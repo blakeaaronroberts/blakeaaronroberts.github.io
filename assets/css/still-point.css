@@ -1,7 +1,7 @@
 html:has(.still-point), body:has(.still-point) { overflow: hidden; }
 body:has(.still-point) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
 .still-point {
-  position: fixed; inset: 66px 0 0; z-index: 9;
+  position: fixed; inset: var(--ui-top, var(--ui-navbar)) 0 0; z-index: 9;
   background: var(--fig-dark-background); color: var(--fig-dark-ink);
 }
 body.quarto-light .still-point { background: var(--fig-background); color: var(--fig-ink); }

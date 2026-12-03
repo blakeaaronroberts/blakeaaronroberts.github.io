@@ -43,6 +43,7 @@ import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
 import { DONE_TOAST, SKIP_TOAST, createTour, keyChips, shouldStartTour, tourSteps } from "./tour.js";
 import { createToast, createTourUi, tooltips } from "./tourui.js";
+import { startFrame } from "../../shared/src/frame.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -156,7 +157,7 @@ export async function mount(root, options = {}) {
     <div class="fe-left fe-sk-left" aria-hidden="true"><i class="fe-sk" style="height:1.6rem"></i><i class="fe-sk" style="height:2rem"></i><i class="fe-sk" style="height:2rem"></i><i class="fe-sk" style="height:2rem"></i><i class="fe-sk" style="height:2rem"></i></div>
     <div class="fe-sk-centre"><p role="status">Loading the symbol pack…</p></div>
     <div class="fe-statusbar" aria-hidden="true"><p class="fe-sk-status">Loading the symbol pack…</p></div>`;
-  { const header = document.querySelector("#quarto-header"); root.style.setProperty("--fe-top", `${header ? Math.round(header.getBoundingClientRect().bottom) : 0}px`); }
+  startFrame();   // --ui-top: the navbar's bottom edge, so the skeleton and the editor sit below it (shared/src/frame.js)
   if (options.host) root.append(skeleton); else root.replaceChildren(skeleton);
   let loaded;
   try {
@@ -362,10 +363,6 @@ export async function mount(root, options = {}) {
   const scaleInput = $('[name="fe-scale"]'), ptInput = $('[name="fe-labelpt"]'), tagPtInput = $('[name="fe-tagpt"]'), tagsInput = $('[name="fe-tags"]'), tagColourInput = $('[name="fe-tagcolour"]'), netNamesInput = $('[name="fe-netnames"]'), draftsInput = { checked: false }, canvasInput = $('[name="fe-canvas"]'), exportDarkInput = $('[name="fe-exportdark"]');
   // U1.5: zoom in the status bar; 100% is the opening view, 20 screen pixels to the module
   const view = createView(svg, loaded, { onCamera: (cam) => { const z = $(".fe-sb-zoom"); if (z) z.textContent = zoomText(cam.scale); } });
-  // The editor fills the window below the site header; measure the header so the two never overlap.
-  const header = document.querySelector("#quarto-header");
-  const fit = () => root.style.setProperty("--fe-top", `${header ? Math.round(header.getBoundingClientRect().bottom) : 0}px`);
-  fit(); window.addEventListener("resize", fit);
 
   // ---- state ---------------------------------------------------------------------------
   let doc = ensureFrameZero(D.newDoc());

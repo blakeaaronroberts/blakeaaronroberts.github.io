@@ -1,3 +1,5 @@
+// The page frame: --ui-top is the navbar's measured height, which the toys' fixed roots sit below (tools/shared/src/frame.js).
+import("../../tools/shared/src/frame.js").then(({ startFrame }) => startFrame()).catch(() => {});   // without it the roots keep the compact navbar's height
 if (window.parent !== window && new URLSearchParams(location.search).get("embed") === "1") {
   document.documentElement.classList.add("toy-embedded");
   window.addEventListener("storage", event => {

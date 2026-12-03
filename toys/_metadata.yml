@@ -1,1 +1,2 @@
 include-in-header: ../_includes/noindex.html   # pre-launch: reachable by URL, kept out of search (remove at launch)
+css: ../tools/shared/frame.css   # the compact navbar and the page frame (E2.3)

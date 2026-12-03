@@ -80,7 +80,7 @@ $site-dark: lightness($role-background) < 50%;
   --ui-font-mono: #{inspect($role-font-mono)};
   --ui-text-micro: .6875rem; --ui-text-control: .75rem; --ui-text-body: .8125rem; --ui-text-lead: .875rem; --ui-text-title: 1.0625rem;
   --ui-space-1: 2px; --ui-space-2: 4px; --ui-space-3: 8px; --ui-space-4: 12px; --ui-space-5: 16px; --ui-space-6: 24px; --ui-space-7: 32px;
-  --ui-h-dense: 24px; --ui-h: 30px; --ui-h-bar: 32px; --ui-h-status: 28px; --ui-h-toolbar: 44px; --ui-h-touch: 44px;
+  --ui-h-dense: 24px; --ui-h: 30px; --ui-h-bar: 32px; --ui-h-status: 28px; --ui-h-toolbar: 44px; --ui-h-touch: 44px; --ui-navbar: 48px;
   --ui-dur-fast: 120ms; --ui-dur: 200ms; --ui-ease: cubic-bezier(.2, 0, 0, 1);
 }
 

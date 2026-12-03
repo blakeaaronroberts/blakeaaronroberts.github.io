@@ -2,7 +2,7 @@ html:has(.harmonic-loom), body:has(.harmonic-loom) { overflow: hidden; }
 body:has(.harmonic-loom) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
 .harmonic-loom {
   position: fixed;
-  inset: 66px 0 0;
+  inset: var(--ui-top, var(--ui-navbar)) 0 0;
   z-index: 9;
   background: var(--role-background);
   color: var(--role-ink);
