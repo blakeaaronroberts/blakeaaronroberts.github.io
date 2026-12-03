@@ -15,6 +15,7 @@ in Messages in five lines.
 | Full comparison: light and dark, maths and equation numbering, references, 1280 and 375 px, every tool and toy page | Per-batch screenshots cover only changed pages (CLAUDE.md cadence) | local runner |
 | Branch and worktree sweep: delete branches merged into `main`, list unmerged ones with last commit date | Stale branches grew to 120 | Steward |
 | Archive: move finished rows and Messages older than two weeks to `docs/handoff-archive.md`; keep the handoff under 50 KB | Every builder reads it | Steward |
+| Size: warn Blake if `docs/STEWARD_HANDOFF.md` exceeds 20 KB | Every builder reads it | Steward |
 | Reconcile batch row statuses against `main` | Rows went stale | Steward |
 | Review `docs/dispatch-log.md` for recurring work; propose recipes (dispatch skill) | Recurring tasks get a small context and a fixed prompt | Steward |
 | Review each `docs/vision/` card against VISION.md, the code layout and pinned tags | Cards must stay accurate and minimal | Steward |
