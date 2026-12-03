@@ -1,0 +1,63 @@
+{
+  "schema": "circuit/0.2",
+  "id": "register_4bit_enable_reset",
+  "title": "4-bit register with enable and reset",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "register1", "type": "register", "at": [0, 0], "params": { "bits": 4, "reset": "sync", "ce": "on" } },
+    { "id": "bus_concat1", "type": "bus_concat", "at": [-20, 5], "params": { "n": 4 } },
+    { "id": "bus_slice1", "type": "bus_slice", "at": [25, 1], "params": { "hi": 0, "lo": 0, "in_bits": 4 } },
+    { "id": "bus_slice2", "type": "bus_slice", "at": [25, 9], "params": { "hi": 1, "lo": 1, "in_bits": 4 } },
+    { "id": "bus_slice3", "type": "bus_slice", "at": [25, 17], "params": { "hi": 2, "lo": 2, "in_bits": 4 } },
+    { "id": "bus_slice4", "type": "bus_slice", "at": [25, 25], "params": { "hi": 3, "lo": 3, "in_bits": 4 } }
+  ],
+  "ports": [
+    { "id": "D_0", "dir": "in", "at": [-40, -1] },
+    { "id": "D_1", "dir": "in", "at": [-40, 3] },
+    { "id": "D_2", "dir": "in", "at": [-40, 7] },
+    { "id": "D_3", "dir": "in", "at": [-40, 11] },
+    { "id": "EN", "dir": "in", "at": [-13, 0] },
+    { "id": "RST", "dir": "in", "at": [-13, -2] },
+    { "id": "CLK", "dir": "in", "at": [0, -11] },
+    { "id": "Q_0", "dir": "out", "at": [36, 2] },
+    { "id": "Q_1", "dir": "out", "at": [36, 10] },
+    { "id": "Q_2", "dir": "out", "at": [36, 18] },
+    { "id": "Q_3", "dir": "out", "at": [36, 26] }
+  ],
+  "nets": {
+    "CLK": ["CLK", "register1.CLK"],
+    "D_0": ["D_0", "bus_concat1.A3"],
+    "D_1": ["D_1", "bus_concat1.A2"],
+    "D_2": ["D_2", "bus_concat1.A1"],
+    "D_3": ["D_3", "bus_concat1.A0"],
+    "EN": ["EN", "register1.EN"],
+    "Q_0": ["Q_0", "bus_slice1.Y"],
+    "Q_1": ["Q_1", "bus_slice2.Y"],
+    "Q_2": ["Q_2", "bus_slice3.Y"],
+    "Q_3": ["Q_3", "bus_slice4.Y"],
+    "RST": ["RST", "register1.RST"],
+    "n1": ["bus_concat1.Y", "register1.D"],
+    "n2": ["bus_slice1.A", "bus_slice2.A", "bus_slice3.A", "bus_slice4.A", "register1.Q"]
+  },
+  "wires": [
+    { "id": "w1", "from": "D_0", "to": "bus_concat1.A3", "via": [[-29, -1], [-29, 2]] },
+    { "id": "w2", "from": "D_1", "to": "bus_concat1.A2", "via": [[-29, 3], [-29, 4]] },
+    { "id": "w3", "from": "D_2", "to": "bus_concat1.A1", "via": [[-29, 7], [-29, 6]] },
+    { "id": "w4", "from": "D_3", "to": "bus_concat1.A0", "via": [[-29, 11], [-29, 8]] },
+    { "id": "w5", "from": "bus_concat1.Y", "to": "register1.D", "via": [[-8, 8], [-8, 2]] },
+    { "id": "w6", "from": "EN", "to": "register1.EN" },
+    { "id": "w7", "from": "RST", "to": "register1.RST" },
+    { "id": "w8", "from": "CLK", "to": "register1.CLK" },
+    { "id": "w9", "from": "register1.Q", "to": "bus_slice1.A" },
+    { "id": "w10", "from": "j1", "to": "bus_slice2.A", "via": [[8, 10]] },
+    { "id": "w11", "from": "j1", "to": "bus_slice3.A", "via": [[8, 18]] },
+    { "id": "w12", "from": "j1", "to": "bus_slice4.A", "via": [[8, 26]] },
+    { "id": "w13", "from": "Q_0", "to": "bus_slice1.Y" },
+    { "id": "w14", "from": "Q_1", "to": "bus_slice2.Y" },
+    { "id": "w15", "from": "Q_2", "to": "bus_slice3.Y" },
+    { "id": "w16", "from": "Q_3", "to": "bus_slice4.Y" }
+  ],
+  "junctions": [
+    { "id": "j1", "on": "w9", "at": [8, 2] }
+  ]
+}

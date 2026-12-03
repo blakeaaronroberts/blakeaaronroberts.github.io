@@ -1,0 +1,48 @@
+{
+  "schema": "circuit/0.2",
+  "id": "counter_4bit",
+  "title": "4-bit counter",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "counter1", "type": "counter", "at": [0, 0], "params": { "bits": 4, "reset": "sync" } },
+    { "id": "bus_slice1", "type": "bus_slice", "at": [25, 1], "params": { "hi": 0, "lo": 0, "in_bits": 4 } },
+    { "id": "bus_slice2", "type": "bus_slice", "at": [25, 9], "params": { "hi": 1, "lo": 1, "in_bits": 4 } },
+    { "id": "bus_slice3", "type": "bus_slice", "at": [25, 17], "params": { "hi": 2, "lo": 2, "in_bits": 4 } },
+    { "id": "bus_slice4", "type": "bus_slice", "at": [25, 25], "params": { "hi": 3, "lo": 3, "in_bits": 4 } }
+  ],
+  "ports": [
+    { "id": "RST", "dir": "in", "at": [-13, 2] },
+    { "id": "EN", "dir": "in", "at": [-13, 0] },
+    { "id": "CLK", "dir": "in", "at": [0, -11] },
+    { "id": "Q_0", "dir": "out", "at": [36, 2] },
+    { "id": "Q_1", "dir": "out", "at": [36, 10] },
+    { "id": "Q_2", "dir": "out", "at": [36, 18] },
+    { "id": "Q_3", "dir": "out", "at": [36, 26] }
+  ],
+  "nets": {
+    "CLK": ["CLK", "counter1.CLK"],
+    "EN": ["EN", "counter1.EN"],
+    "Q_0": ["Q_0", "bus_slice1.Y"],
+    "Q_1": ["Q_1", "bus_slice2.Y"],
+    "Q_2": ["Q_2", "bus_slice3.Y"],
+    "Q_3": ["Q_3", "bus_slice4.Y"],
+    "RST": ["RST", "counter1.RST"],
+    "n1": ["bus_slice1.A", "bus_slice2.A", "bus_slice3.A", "bus_slice4.A", "counter1.Q"]
+  },
+  "wires": [
+    { "id": "w1", "from": "RST", "to": "counter1.RST" },
+    { "id": "w2", "from": "EN", "to": "counter1.EN" },
+    { "id": "w3", "from": "CLK", "to": "counter1.CLK" },
+    { "id": "w4", "from": "counter1.Q", "to": "bus_slice1.A" },
+    { "id": "w5", "from": "j1", "to": "bus_slice2.A", "via": [[8, 10]] },
+    { "id": "w6", "from": "j1", "to": "bus_slice3.A", "via": [[8, 18]] },
+    { "id": "w7", "from": "j1", "to": "bus_slice4.A", "via": [[8, 26]] },
+    { "id": "w8", "from": "Q_0", "to": "bus_slice1.Y" },
+    { "id": "w9", "from": "Q_1", "to": "bus_slice2.Y" },
+    { "id": "w10", "from": "Q_2", "to": "bus_slice3.Y" },
+    { "id": "w11", "from": "Q_3", "to": "bus_slice4.Y" }
+  ],
+  "junctions": [
+    { "id": "j1", "on": "w4", "at": [8, 2] }
+  ]
+}

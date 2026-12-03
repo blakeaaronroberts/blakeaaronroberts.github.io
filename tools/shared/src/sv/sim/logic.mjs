@@ -1,53 +1,14 @@
-// Four-valued logic and the logic model of each element type.
+// The logic model of each element type.
 //
-// Levels are the strings "0", "1", "X" (unknown) and "Z" (floating), as in the
-// circuit, scenario and trace formats. Gates read Z on an input as X, and never
-// drive Z themselves. X spreads only where the output really is unknown:
-// AND with a 0 is 0 whatever the other input is; AND with an X and a 1 is X.
+// The four-valued functions (read, not, and, or, xor, majority, choose) live in
+// levels.mjs and are re-exported here. Word models (mux, demux, adders,
+// comparators, shifter, bus helpers) are in wordmodels.mjs and join MODELS below.
 
-/** Z on an input reads as X. */
-export const read = (v) => (v === "Z" ? "X" : v);
+import { read, not, and, or, xor, majority, choose, lift, edgeOf } from "./levels.mjs";
+import { WORD_MODELS, oneOf } from "./wordmodels.mjs";
+import { STATE_MODELS } from "./statemodels.mjs";
+export { read, not, and, or, xor, majority, choose, lift, edgeOf };
 
-export function not(a) {
-  a = read(a);
-  return a === "0" ? "1" : a === "1" ? "0" : "X";
-}
-
-export function and(...inputs) {
-  const v = inputs.map(read);
-  if (v.includes("0")) return "0";
-  return v.every((x) => x === "1") ? "1" : "X";
-}
-
-export function or(...inputs) {
-  const v = inputs.map(read);
-  if (v.includes("1")) return "1";
-  return v.every((x) => x === "0") ? "0" : "X";
-}
-
-export function xor(...inputs) {
-  const v = inputs.map(read);
-  if (v.includes("X")) return "X";
-  return v.filter((x) => x === "1").length % 2 === 1 ? "1" : "0";
-}
-
-/** Majority of three: the carry of a full adder. Known as soon as two inputs agree. */
-export function majority(a, b, c) {
-  const v = [a, b, c].map(read);
-  const ones = v.filter((x) => x === "1").length;
-  const zeros = v.filter((x) => x === "0").length;
-  return ones >= 2 ? "1" : zeros >= 2 ? "0" : "X";
-}
-
-/** Two-way choice by `s`. With s unknown, the output is known only if both inputs agree. */
-export function choose(s, i0, i1) {
-  s = read(s);
-  i0 = read(i0);
-  i1 = read(i1);
-  if (s === "0") return i0;
-  if (s === "1") return i1;
-  return i0 === i1 && i0 !== "X" ? i0 : "X";
-}
 
 // An element model says which pins are inputs and outputs and how outputs
 // follow from inputs. `evaluate(inputs, state, params)` gets { pin: level },
@@ -83,50 +44,9 @@ const gateN = (fn) => ({
 // every try agrees. So an uncertain clock edge, enable or control gives X
 // exactly when the result depends on it, and never otherwise.
 
-const BIT = ["0", "1"];
-
-export function lift(rule, levels) {
-  const names = Object.keys(levels);
-  let merged = null;
-  const tryAll = (i, bits) => {
-    if (i === names.length) {
-      const out = rule(bits);
-      if (merged === null) merged = { ...out };
-      else for (const k of Object.keys(out)) if (merged[k] !== out[k]) merged[k] = "X";
-      return;
-    }
-    const v = read(levels[names[i]]);
-    for (const b of v === "X" ? BIT : [v]) tryAll(i + 1, { ...bits, [names[i]]: b });
-  };
-  tryAll(0, {});
-  return merged;
-}
-
 const inv = (b) => (b === "0" ? "1" : "0");
 const qOut = (q) => ({ q, Q: q, Qn: inv(q) });
 const UNKNOWN = { q: "X", Q: "X", Qn: "X" };
-
-/**
- * The clock edge since the last evaluation: "1" for an edge, "0" for none,
- * "X" when the change might be an edge (for rising: 0 to X, or X to 1). A clock
- * that has not changed is never an edge, so re-evaluating at one instant is safe.
- * The first known level (0 or 1) is the baseline, never an edge, whenever it
- * arrives (a clock may reach the flip-flop late, through gates with delays).
- */
-function edgeOf(state, clk, falling) {
-  const before = state.clk;
-  const now = read(clk);
-  if (before === null) { // no known level yet
-    if (now !== "X") state.clk = now;
-    return "0";
-  }
-  state.clk = now;
-  const [from, to] = falling ? ["1", "0"] : ["0", "1"];
-  if (before === now) return "0";
-  if (before === from && now === to) return "1";
-  if ((before === from && now === "X") || (before === "X" && now === to)) return "X";
-  return "0";
-}
 
 /** Asynchronous active-low PREn and CLRn first (both active gives X), else `otherwise()`. */
 function asyncLow(b, otherwise) {
@@ -142,13 +62,6 @@ function asyncHigh(b, otherwise) {
   if (b.RST === "1") return qOut("0");
   if (b.SET === "1") return qOut("1");
   return otherwise();
-}
-
-function oneOf(e, name, allowed) {
-  const v = e.params?.[name] ?? allowed[0];
-  if (!allowed.includes(v)) {
-    throw new Error(`${e.id}: params.${name} must be ${allowed.map((a) => JSON.stringify(a)).join(" or ")}, not ${JSON.stringify(v)}`);
-  }
 }
 
 /** Store the state a lifted rule gave (a merged "X" state stays X) and return the outputs. */
@@ -188,58 +101,16 @@ function flipflop(dataPins, next, controls = LOW_CONTROLS) {
   };
 }
 
-// ---- narrow (single-bit) combinational blocks (CM1) -------------------------
+// ---- narrow (single-bit) blocks (CM1) ----------------------------------------
 //
-// These follow the symbol pack's variants at bits 1: the pins are the pack's
-// pins exactly. A per-bit word model (later) will use one element per bit
-// signal, so `bits` above 1 is refused here instead of guessed.
+// These follow the symbol pack's variants at bits 1 (pins are the pack's pins
+// exactly). Types with word versions (mux, comparators) are in wordmodels.mjs;
+// these two have no word model yet, so `bits` above 1 is refused.
 
 function bitsOne(e) {
   const bits = e.params?.bits ?? 1;
   if (bits !== 1) throw new Error(`${e.id}: params.bits ${JSON.stringify(bits)} is not simulated yet; only 1 bit is`);
 }
-
-/** The inputs a select value could take, given select bits S0 (low) up, each 0, 1 or X. */
-function candidates(count, sel) {
-  let idx = [0];
-  sel.forEach((s, bit) => {
-    const v = read(s);
-    idx = idx.flatMap((i) => (v === "0" ? [i] : v === "1" ? [i | (1 << bit)] : [i, i | (1 << bit)]));
-  });
-  return idx.filter((i) => i < count);
-}
-
-const MUX_SIZES = [2, 4, 8];
-const selBits = (n) => Math.log2(n);
-
-/** N:1 multiplexer (params.n 2, 4 or 8; params.en "on" adds EN, active-high). */
-const muxN = {
-  inputs: (e) => {
-    const n = e.params?.n ?? 2;
-    return [
-      ...Array.from({ length: n }, (_, i) => `I${i}`),
-      ...Array.from({ length: selBits(n) }, (_, i) => `S${i}`),
-      ...(e.params?.en === "on" ? ["EN"] : []),
-    ];
-  },
-  outputs: ["Y"],
-  optional: { EN: "1" },
-  check: (e) => {
-    bitsOne(e);
-    const n = e.params?.n ?? 2;
-    if (!MUX_SIZES.includes(n)) throw new Error(`${e.id}: params.n must be 2, 4 or 8, not ${JSON.stringify(n)}`);
-    oneOf(e, "en", ["off", "on"]);
-  },
-  // An unknown select bit leaves several inputs possible; the output is known only if they agree.
-  // A disabled mux (EN = 0) outputs 0, as a disabled decoder does; EN unknown is X unless the choice is 0.
-  evaluate: (inputs, _state, params) => {
-    const n = params.n ?? 2;
-    const sel = Array.from({ length: selBits(n) }, (_, i) => inputs[`S${i}`]);
-    const vals = candidates(n, sel).map((i) => read(inputs[`I${i}`]));
-    const y = vals.every((v) => v === vals[0]) ? vals[0] : "X";
-    return { Y: and(params.en === "on" ? inputs.EN : "1", y) };
-  },
-};
 
 /** k-to-2^k decoder (params.k 1 to 3, default 2; params.en "on" adds EN, active-high; disabled outputs are 0). */
 const decoderK = {
@@ -302,7 +173,6 @@ export const MODELS = {
     },
   },
 
-  mux: muxN,
   decoder: decoderK,
 
   half_adder: {
@@ -326,23 +196,8 @@ export const MODELS = {
     },
   },
 
-  // Single-bit comparators (the pack's bits 1). Unsigned: A = 1 is greater.
-  // params.signed "on": a one-bit two's-complement 1 is -1, so the order flips.
-  equality_comparator: {
-    inputs: ["A", "B"],
-    outputs: ["EQ"],
-    check: bitsOne,
-    evaluate: ({ A, B }) => ({ EQ: not(xor(A, B)) }),
-  },
-  magnitude_comparator: {
-    inputs: ["A", "B"],
-    outputs: ["GT", "EQ", "LT"],
-    check: (e) => { bitsOne(e); oneOf(e, "signed", ["off", "on"]); },
-    evaluate: ({ A, B }, _state, params) => {
-      const [a, b] = params.signed === "on" ? [B, A] : [A, B];
-      return { GT: and(a, not(b)), EQ: not(xor(A, B)), LT: and(not(a), b) };
-    },
-  },
+  ...WORD_MODELS,
+  ...STATE_MODELS,
 
   full_adder: {
     inputs: ["A", "B", "Cin"],

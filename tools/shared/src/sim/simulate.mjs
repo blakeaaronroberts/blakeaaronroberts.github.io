@@ -5,6 +5,8 @@
 // first, see flatten.mjs) and scenario/0.1 or 0.2, and returns a trace/0.1.
 //
 // How it works, in brief:
+// - Word pins (params.bits above 1) are simulated one signal per bit: see words.mjs.
+//   The nets are rewritten to one bit each (`bus` becomes `bus.0` ...) before the run.
 // - Nets come from circuit.nets. A closed switch joins its two nets into one
 //   group; every net in a group has the same level.
 // - A group's level is resolved from its drivers (input ports and element
@@ -26,6 +28,7 @@
 
 import { MODELS, CONNECTORS, outputPins } from "./logic.mjs";
 import { flatten } from "./flatten.mjs";
+import { expandWords } from "./words.mjs";
 
 const LEVELS = new Set(["0", "1", "X", "Z"]);
 /** Rounds at one instant before a loop is declared unsettled (scaled by circuit size). */
@@ -53,10 +56,12 @@ export function describe(circuit) {
 }
 
 function delayFor(element, pin, options) {
-  if (!options.delays) return 0;
+  if (!options.delays || MODELS[element.type]?.noDelay) return 0; // a bus helper is a wire: no delay
   const fallback = options.delays === true ? 1 : options.delays.default ?? 1;
   const p = element.params?.delay;
-  const d = typeof p === "number" ? p : p && typeof p === "object" && pin in p ? p[pin] : fallback;
+  // A word pin's bits (S_0, S_1 ...) take the delay given for the pin (S) unless a bit is named.
+  const base = pin.replace(/_[0-9]+$/, "");
+  const d = typeof p === "number" ? p : p && typeof p === "object" && pin in p ? p[pin] : p && typeof p === "object" && base in p ? p[base] : fallback;
   if (!Number.isInteger(d) || d < 0) {
     throw new Error(`${element.id}.${pin}: delay must be a whole number of at least 0, not ${JSON.stringify(d)}`);
   }
@@ -70,6 +75,7 @@ function delayFor(element, pin, options) {
  */
 function checkRun(circuit, scenario) {
   const nets = circuit.nets ?? {};
+  const wordNets = circuit.wordNets ?? new Map();
   const netCount = Object.keys(nets).length;
   const stepCount = scenario.steps.length;
   if (stepCount === 0) throw new Error("scenario has no steps");
@@ -95,6 +101,7 @@ function checkRun(circuit, scenario) {
     if (!Object.hasOwn(scenario.steps[0].values, name)) throw new Error(`scenario step 0 must set every input, but "${name}" is missing`);
   }
   for (const f of scenario.force ?? []) {
+    if (wordNets.has(f.net)) throw new Error(`scenario force names "${f.net}", a ${wordNets.get(f.net)}-bit word; forcing words is not supported yet`);
     if (!Object.hasOwn(nets, f.net)) throw new Error(`scenario force names "${f.net}", which is not a net of the circuit`);
     if (!LEVELS.has(f.level)) throw new Error(`scenario force on "${f.net}" has level ${JSON.stringify(f.level)}`);
     for (const key of ["from", "to"]) {
@@ -116,6 +123,7 @@ function checkRun(circuit, scenario) {
  */
 export function simulate(circuit, scenario, options = {}) {
   circuit = flatten(circuit); // circuit/0.4 instances become their modules' elements
+  circuit = expandWords(circuit, MODELS); // word nets become one net per bit
   checkRun(circuit, scenario);
   // ---- nets and groups --------------------------------------------------
   const netIds = Object.keys(circuit.nets ?? {});
@@ -190,7 +198,7 @@ export function simulate(circuit, scenario, options = {}) {
     }
     if (!el.model.sequential) throw new Error(`scenario initial names "${id}", a ${el.element.type}, which has no stored state`);
     if (!["0", "1", "X"].includes(level)) throw new Error(`scenario initial "${id}" must be "0", "1" or "X", not ${JSON.stringify(level)}`);
-    el.state.q = level;
+    (el.model.setInitial ?? ((state, l) => { state.q = l; }))(el.state, level);
   }
   const lastStep = scenario.steps.length - 1;
   const forces = (scenario.force ?? []).map((f) => {
@@ -226,8 +234,9 @@ export function simulate(circuit, scenario, options = {}) {
     return level ?? "Z";
   }
   const levelOfGroup = (g) => (g === null ? "Z" : groupLevel.get(g));
-  // Net ids never contain a dot; element outputs are "element.pin".
-  const signalLevel = (s) => (s.includes(".") ? driven.get(s) : levelOfGroup(groupOf(s)));
+  // A signal is a net (a bare id, or "bus.3" for a bit of a word net) or an element output ("element.pin").
+  const netSet = new Set(netIds);
+  const signalLevel = (s) => (netSet.has(s) ? levelOfGroup(groupOf(s)) : driven.get(s));
 
   const warnings = [];
 

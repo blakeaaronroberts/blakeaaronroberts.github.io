@@ -45,6 +45,8 @@ a.sim-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sim-cell[data-level="X"] { color: var(--fig-unknown); font-weight: 600; }
 .sim-cell[data-level="Z"] { color: var(--fig-floating); font-weight: 600; }
 .sim-cell:hover { border-color: var(--role-accent); }
+.sim-wordcell { color: var(--role-muted); white-space: nowrap; border-left: 1px solid var(--role-rule); }
+.sim-grid .sim-wordcol { text-align: left; border-left: 1px solid var(--role-rule); }
 .sim-rowbtns { white-space: nowrap; text-align: right; }
 .sim-bp { padding-bottom: .5rem; }
 .sim-bplist { margin: 0; padding: .3rem .75rem 0; list-style: none; font-family: var(--bs-font-monospace); font-size: .75rem; }

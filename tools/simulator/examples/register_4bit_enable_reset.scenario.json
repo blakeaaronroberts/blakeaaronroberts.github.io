@@ -1,0 +1,100 @@
+{
+  "schema": "scenario/0.2",
+  "id": "register_4bit_enable_reset_run",
+  "circuit": "register_4bit_enable_reset",
+  "inputs": [
+    "D_0",
+    "D_1",
+    "D_2",
+    "D_3",
+    "EN",
+    "RST",
+    "CLK"
+  ],
+  "steps": [
+    {
+      "label": "reset asserted, clock low",
+      "duration": 1,
+      "values": {
+        "D_0": "0",
+        "D_1": "1",
+        "D_2": "0",
+        "D_3": "1",
+        "EN": "1",
+        "RST": "1",
+        "CLK": "0"
+      }
+    },
+    {
+      "label": "rising edge: reset to 0",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "reset released",
+      "duration": 1,
+      "values": {
+        "CLK": "0",
+        "RST": "0"
+      }
+    },
+    {
+      "label": "rising edge: loads 1010",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "D changes to 0101",
+      "duration": 1,
+      "values": {
+        "CLK": "0",
+        "D_0": "1",
+        "D_1": "0",
+        "D_2": "1",
+        "D_3": "0"
+      }
+    },
+    {
+      "label": "enable low, rising edge: holds",
+      "duration": 1,
+      "values": {
+        "EN": "0",
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "enable high",
+      "duration": 1,
+      "values": {
+        "CLK": "0",
+        "EN": "1"
+      }
+    },
+    {
+      "label": "rising edge: loads 0101",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    },
+    {
+      "label": "reset asserted, no edge: holds",
+      "duration": 1,
+      "values": {
+        "CLK": "0",
+        "RST": "1"
+      }
+    },
+    {
+      "label": "rising edge: reset beats enable",
+      "duration": 1,
+      "values": {
+        "CLK": "1"
+      }
+    }
+  ]
+}

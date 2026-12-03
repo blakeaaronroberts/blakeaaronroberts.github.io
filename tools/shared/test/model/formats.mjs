@@ -18,7 +18,7 @@ import { validate } from "./jsonschema.mjs";
  * Element types that store state, the only ones a scenario's `initial` may
  * name. Must equal the simulator's sequential models (tests/sim.test.mjs checks).
  */
-export const STATEFUL_TYPES = ["sr_latch", "d_latch", "d_flipflop", "d_flipflop_sr", "jk_flipflop", "t_flipflop"];
+export const STATEFUL_TYPES = ["sr_latch", "d_latch", "d_flipflop", "d_flipflop_sr", "jk_flipflop", "t_flipflop", "register", "shift_register", "counter", "lfsr", "register_file", "sram"];
 
 /**
  * File stem of a symbol-pack variant (the twin of pack_stem in formats.py).

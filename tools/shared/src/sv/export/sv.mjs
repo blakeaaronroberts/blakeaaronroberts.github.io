@@ -11,6 +11,7 @@
 import { findRaces } from "../import/sv/races.mjs";
 import { isInstance } from "../sim/flatten.mjs";
 import { MODELS } from "../sim/logic.mjs";
+import { isWide } from "../sim/words.mjs";
 import { simulate } from "../sim/simulate.mjs";
 
 const KEYWORDS = new Set(`accept_on alias always always_comb always_ff always_latch and assert assign assume automatic before begin bind bins binsof bit
@@ -122,10 +123,13 @@ function exportBody(name, body, modules, helper, report) {
   for (const e of elements) {
     if (isInstance(e)) {
       if (!modules.all[e.params.module]) { report(at(e.id), "element block", `module "${e.params.module}" is not in the circuit`); continue; }
-    } else if (!MODELS[e.type] || e.type === "switch" || e.type === "sr_latch") {
+    } else if (!MODELS[e.type] || e.type === "switch" || e.type === "sr_latch" || MODELS[e.type].noExport) {
       const why = e.type === "sr_latch" ? "an SR latch's unknown state after S and R are released together has no SystemVerilog form; draw it with gates"
         : e.type === "block" ? "this block is not an instance of a module, so it has no logic" : `${e.type} has no SystemVerilog form here`;
       report(at(e.id), `element ${e.type}`, why);
+      continue;
+    } else if (isWide(MODELS[e.type], e)) {
+      report(at(e.id), `element ${e.type}`, `${e.id} has word pins (wider than 1 bit), which have no SystemVerilog export yet`);
       continue;
     } else {
       if (e.params?.delay !== undefined) report(at(e.id), "delay", `${e.id} has a delay; exported logic has none`);
