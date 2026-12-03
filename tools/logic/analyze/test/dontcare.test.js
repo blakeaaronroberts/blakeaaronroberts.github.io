@@ -18,9 +18,9 @@ Deno.test("LaTeX, CSV and Markdown show X for a don't care, never – or $-$", (
 });
 
 import { checkAnswer } from "../src/check.js";
-import { analyseText } from "../src/analyze.js";
+import { analyzeText } from "../src/analyze.js";
 Deno.test("an expected table may write a don't care as X or -, and either matches anything", () => {
-  const last = analyseText("Y = A ^ B\n");
+  const last = analyzeText("Y = A ^ B\n");
   for (const t of ["Y(A,B) = 0X10", "Y(A,B) = 0x10", "Y(A,B) = 0-10"]) {
     const c = checkAnswer(last, t);
     assert(!c.error && c.results[0].equal, `${t}: ${JSON.stringify(c).slice(0, 200)}`);

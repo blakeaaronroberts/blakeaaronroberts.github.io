@@ -1,5 +1,5 @@
 // The Workbench's Function section: the Truth Table, K-map and Boolean Solver (Algebra) modules (through their index.js,
-// tool interface 1), kept on one function. The function either follows the circuit (the Circuit Analyser computes it) or was written by hand, and
+// tool interface 1), kept on one function. The function either follows the circuit (the Circuit Analyzer computes it) or was written by hand, and
 // then it is saved with the figure; the host (the Schematic Editor) holds both, so Undo covers either.
 //
 //   const section = await mount(element, { circuit, written, write, build, status }); section.refresh()
@@ -29,7 +29,7 @@ export function circuitFunctions(circuitText) {
 
 /**
  * The display names of what the functions call their inputs and outputs: `ports` is the design's { portId: { text, tex,
- * label } } (the label rule, names.js). The analyser calls an input by a variable of its own when the port's name is not
+ * label } } (the label rule, names.js). The analyzer calls an input by a variable of its own when the port's name is not
  * one, and says in `names` which port that is (a bus member as "A[3]", found through the circuit's groups).
  */
 export function namesFor(circuitText, ports) {
@@ -180,6 +180,8 @@ export async function mount(element, host) {
     const m = written ? matchOf(circuit, written, host.names?.()) : found.message ? { state: "unknown", text: found.message } : { state: "follows", text: FOLLOWS };
     state.textContent = namedMessage(problem ?? m.text, names);
     state.dataset.state = m.state;
+    // No function (a sequential circuit, a loop, too many inputs): the views would keep the last circuit's tables, so hide them.
+    tabs.hidden = body.hidden = !shownList;
     build.disabled = !shownList;
     follow.disabled = !written;
   }

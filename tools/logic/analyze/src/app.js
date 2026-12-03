@@ -1,7 +1,7 @@
-// L5.2: the analyser's page. A text editor (type or paste a circuit, or one `output = expression` per line), a verdict,
+// L5.2: the analyzer's page. A text editor (type or paste a circuit, or one `output = expression` per line), a verdict,
 // and the truth table. All text from the person typing goes in with textContent, never as HTML.
 
-import { analyseText, CAP } from "./analyze.js";
+import { analyzeText, CAP, sequentialMessage } from "./analyze.js";
 import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -39,12 +39,13 @@ function verdictView(r) {
   box.append(el("h2", {}, el("span", { className: "an-mark", textContent: mark }), ` ${word}`));
   if (v.from === "expressions") box.append(el("p", { textContent: "An expression has no memory and no loops, so what you typed is combinational." }));
   if (v.combinational && v.from !== "expressions") box.append(el("p", { textContent: "No memory, no feedback loop, no tri-state, and every input and output is connected. Every input combination was simulated." }));
-  if (v.reasons.length) {
+  const reasons = v.reasons.filter((x) => x.kind !== "sequential");   // the note below says it
+  if (reasons.length) {
     const list = el("ul", { className: "an-reasons" });
-    for (const x of v.reasons) list.append(el("li", {}, el("code", { textContent: x.kind }), ` ${x.message}`));
+    for (const x of reasons) list.append(el("li", {}, el("code", { textContent: x.kind }), ` ${x.message}`));
     box.append(list);
   }
-  if (v.sequential) box.append(el("p", { className: "an-note", textContent: "This is a clocked circuit, a state machine. Analysing those is planned for the FSM tool, which is not built yet." }));
+  if (v.sequential) box.append(el("p", { className: "an-note", textContent: sequentialMessage(r) }));
   if (!r.groups.length && !v.combinational) box.append(el("p", { className: "an-note", textContent: "No table is shown for this circuit." }));
   if (r.groups.length && !v.combinational) box.append(el("p", { className: "an-note", textContent: "The table below is the simulator's answer for reference; the reasons above say why it does not describe a combinational circuit." }));
   return box;
@@ -232,12 +233,12 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   let ctimer = 0;
   expected.addEventListener("input", () => { clearTimeout(ctimer); ctimer = setTimeout(check, 150); });
   const run = () => {
-    const r = analyseText(editor.value);
+    const r = analyzeText(editor.value);
     last = r;
     results.replaceChildren(resultView(r, can("export")));
     check();
     status.textContent = r.error ? "" : r.empty ? "" : `${r.mode === "circuit" ? "Circuit" : "Expressions"}${r.title ? `: ${r.title}` : ""}`;
-    root.dispatchEvent(new CustomEvent("analysed", { detail: r }));
+    root.dispatchEvent(new CustomEvent("analyzed", { detail: r }));
     onResult?.(r);
   };
   const soon = () => { clearTimeout(timer); timer = setTimeout(run, 150); };

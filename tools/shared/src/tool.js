@@ -24,7 +24,7 @@
 // A format or event a tool does not support throws (load, save) or never fires (on); it is never silently ignored.
 // Text a tool cannot read at all (not JSON, not a function file) also throws, with the reason.
 // A load never echoes: loading a format does not emit a change of that format (a tool may emit a change of a
-// format it derives, as the analyser emits the function of a circuit it was given).
+// format it derives, as the analyzer emits the function of a circuit it was given).
 //
 // The `function` format, as text: one function/0.1 object, or a JSON array of them (one per output, same inputs).
 
@@ -34,7 +34,7 @@ export const FORMATS = ["circuit", "scenario", "trace", "function", "wavedrom"];
 /** Mount options any tool may be given (each tool lists the ones it honours in meta.options). */
 export const COMMON_OPTIONS = ["embedded", "storage", "theme", "readonly", "initial", "features", "links"];
 /** Why a tool cannot show a design. More come with later tools (too-many-states for the FSM tool, board-unavailable). */
-export const CANNOT_SHOW = ["not-combinational", "too-many-inputs", "source-errors", "dont-care-rows"];
+export const CANNOT_SHOW = ["sequential", "not-combinational", "too-many-inputs", "source-errors", "dont-care-rows"];
 
 /** Whether a mount shows `module.name`: `features` lists the ones to show; without it, all of them. */
 export const shows = (features, module) => (name) => !features || features.includes(`${module}.${name}`);

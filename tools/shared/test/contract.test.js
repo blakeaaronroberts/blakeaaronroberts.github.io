@@ -44,7 +44,7 @@ const MODULES = [
     trips: [majority, halfAdder, withDontCares, fiveInputs] },
   { mod: solver, shows: [["function", majority], ["function", halfAdder]], cannot: { "too-many-inputs": ["function", nineInputs] }, trips: [] },
   { mod: analyze, shows: [["circuit", example("full_adder_gates")], ["circuit", example("comparator_2bit")]],
-    cannot: { "not-combinational": ["circuit", example("nand_sr_latch")], "too-many-inputs": ["circuit", nineInputCircuit] }, trips: [] },
+    cannot: { "sequential": ["circuit", example("d_flipflop")], "not-combinational": ["circuit", example("nand_sr_latch")], "too-many-inputs": ["circuit", nineInputCircuit] }, trips: [] },
 ];
 const ALL = [truthTable, kmap, solver, analyze, schematic, timing, figureEditor, numberSystems];
 
@@ -85,12 +85,12 @@ Deno.test("each cannot-show code a module declares comes with a message, and no 
   }
 });
 
-Deno.test("the analyser names the nets and the reason when a circuit is not combinational", () => {
+Deno.test("the analyzer names the nets and the reason when a circuit is not combinational", () => {
   const r = analyze.formats.read("circuit", example("nand_sr_latch")).result;
   assert(/^Not combinational: /.test(r.message), r.message);
   assert(r.detail.nets.length > 0 && r.detail.reasons.length > 0, JSON.stringify(r.detail));
   const ff = analyze.formats.read("circuit", example("d_flipflop")).result;
-  assertEquals([ff.code, ff.detail.reasons[0].kind], ["not-combinational", "sequential"]);
+  assertEquals([ff.code, ff.detail.reasons[0].kind], ["sequential", "sequential"]);
 });
 
 Deno.test("each format a module both reads and writes loads back to the same state", () => {
@@ -109,7 +109,7 @@ Deno.test("each format a module both reads and writes loads back to the same sta
   }
 });
 
-Deno.test("the analyser writes the function of the circuit it was given; the K-map writes what it could not map", () => {
+Deno.test("the analyzer writes the function of the circuit it was given; the K-map writes what it could not map", () => {
   const { state } = analyze.formats.read("circuit", example("full_adder_gates"));
   const fns = JSON.parse(analyze.formats.write("function", state));
   assert(Array.isArray(fns) && fns.length === 2, "two outputs");
@@ -155,7 +155,7 @@ Deno.test("load results and meta checks", () => {
   assertEquals(cannotShow("source-errors", "Line 3.", { lines: [3] }).detail, { lines: [3] });
   assertThrows(() => cannotShow("too-big", "x"), /unknown cannot-show code/);
   assertThrows(() => cannotShow("too-many-inputs", " "), /needs a message/);
-  assertEquals(CANNOT_SHOW, ["not-combinational", "too-many-inputs", "source-errors", "dont-care-rows"]);
+  assertEquals(CANNOT_SHOW, ["sequential", "not-combinational", "too-many-inputs", "source-errors", "dont-care-rows"]);
   const good = { id: "x", name: "X", interface: INTERFACE, reads: ["circuit"], writes: [], options: [], cannotShow: [] };
   assertEquals(metaProblems(good), []);
   assertEquals(metaProblems({ ...good, interface: 0 }).length, 1);

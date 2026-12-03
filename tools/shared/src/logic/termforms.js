@@ -1,6 +1,6 @@
 // HF4.2: the truth table's minterms, maxterms, canonical and minimal SOP and POS, and the exports that carry them. No DOM.
-// The forms are made by ./forms.js (formsOf) and formatted by the analyser's own LaTeX and Verilog writers; this file
-// is the glue the truth table needs, kept in a shared module so the analyser can use it too when the two tools meet.
+// The forms are made by ./forms.js (formsOf) and formatted by the analyzer's own LaTeX and Verilog writers; this file
+// is the glue the truth table needs, kept in a shared module so the analyzer can use it too when the two tools meet.
 //
 // EXPORTS lists every export the truth table page has, in its order, then the new ones. `buildExport(id, state)` returns the
 // files it makes ([{ file, text }]) or { error }. The page decides whether a file is copied or downloaded.
@@ -89,7 +89,7 @@ export function termsCsv(outputs) {
   return rows.map((r) => r.map(q).join(",")).join("\n") + "\n";
 }
 
-/** The analyser's LaTeX equations: one aligned block per output, or (all) one block for every output. */
+/** The analyzer's LaTeX equations: one aligned block per output, or (all) one block for every output. */
 export const termsLatex = (outputs, { all = false } = {}) => latexEquations(outputs.map((o) => o.forms), { all });
 
 /** `assign` lines from the cheapest minimal form of each output. */

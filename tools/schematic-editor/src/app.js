@@ -1619,7 +1619,7 @@ export async function mount(root, options = {}) {
     viewslide: () => setView("slide"),
     // The two layout presets (Workbench): two sections open at once.
     layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
-    layoutanalyse: () => setLayout({ figure: 45, function: 55 }),
+    layoutanalyze: () => setLayout({ figure: 45, function: 55 }),
     navframes() {
       if (!framesOf(doc).length) { status("No frames yet.", true); return; }
       framesWhat.value = opt.view === "timing" ? "timing" : opt.view === "slide" ? "slide" : "schematic";

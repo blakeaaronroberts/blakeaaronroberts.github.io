@@ -1,4 +1,4 @@
-// The Circuit Analyser, as a tool (W2, interface 1 in tools/shared/src/tool.js). Its own page is tools/logic/analyze/;
+// The Circuit Analyzer, as a tool (W2, interface 1 in tools/shared/src/tool.js). Its own page is tools/logic/analyze/;
 // a composite mounts it through this file only. The exports below have no DOM; mount loads the page code on demand.
 //
 //   const tool = await mount(element, { params, initial, examples })
@@ -9,23 +9,25 @@
 
 import { cannotShow, changes, emitter, requireFormat, shown } from "../../../shared/src/tool.js";
 import { functionText } from "../../../shared/src/logic/functions.js";
-import { analyseText, detect } from "./analyze.js";
+import { analyzeText, detect, sequentialMessage } from "./analyze.js";
 
 export const meta = {
   id: "analyze",
-  name: "Circuit Analyser",
+  name: "Circuit Analyzer",
   interface: 1,
   reads: ["circuit"],
   writes: ["function"],
   options: ["initial", "params", "examples", "features", "links"],   // it draws no link, whatever links says
-  cannotShow: ["not-combinational", "too-many-inputs"],
+  cannotShow: ["sequential", "not-combinational", "too-many-inputs"],
 };
 
-/** What load returns for an analysis (from analyseText). Throws when the text could not be read as a circuit. */
+/** What load returns for an analysis (from analyzeText). Throws when the text could not be read as a circuit. */
 export function resultOf(r) {
   if (r.empty) throw new Error("There is no circuit.");
   if (r.error) throw new Error(r.error);
   const reasons = r.verdict.reasons, tooMany = reasons.filter((x) => x.kind === "too_many_inputs"), other = reasons.filter((x) => x.kind !== "too_many_inputs");
+  const stores = sequentialMessage(r);
+  if (stores) return cannotShow("sequential", stores, { reasons: other.filter((x) => x.kind === "sequential"), elements: other.flatMap((x) => (x.kind === "sequential" && x.element ? [x.element] : [])) });
   if (!r.verdict.combinational && other.length) {
     return cannotShow("not-combinational", `Not combinational: ${other[0].message}.`,
       { reasons: other, nets: [...new Set(other.flatMap((x) => x.nets ?? []))], undecided: r.verdict.undecided });
@@ -46,12 +48,12 @@ export const formats = {
   read(format, text) {
     requireFormat(meta, "load", format);
     if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
-    const state = analyseText(String(text));
+    const state = analyzeText(String(text));
     return { state, result: resultOf(state) };
   },
   write(format, state) {
     requireFormat(meta, "save", format);
-    if (!gives(state)) throw new Error("There is no function: the circuit is not analysed, or it is not combinational.");
+    if (!gives(state)) throw new Error("There is no function: the circuit is not analyzed, or it is not combinational.");
     return functionText(state.functions);
   },
 };

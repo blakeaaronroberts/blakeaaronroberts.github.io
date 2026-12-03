@@ -1,19 +1,19 @@
 // HF5.2: SystemVerilog input (tools/shared/src/svinput.js) with the real engines (slang, and Yosys for always blocks),
-// loaded as the import Worker loads them. SystemVerilog versions of the analyser's hand-drawn sample circuits give the same
+// loaded as the import Worker loads them. SystemVerilog versions of the analyzer's hand-drawn sample circuits give the same
 // truth tables; sequential, looping and broken modules are refused with a file and line.
 
 import { importSystemVerilog } from "../src/sv/import/sv/index.mjs";
 import { createBrowserEngines } from "../src/sv/import/sv/engines-browser.mjs";
 import { installYowaspFetch } from "../src/yowasp-fetch.js";
 import { lineRange, loadCombinational, scanModules } from "../src/svinput.js";
-import { analyseText } from "../../logic/analyze/src/analyze.js";
+import { analyzeText } from "../../logic/analyze/src/analyze.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const equal = (a, b, m) => assert(JSON.stringify(a) === JSON.stringify(b), `${m ?? "not equal"}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
 
 const here = new URL(".", import.meta.url);
 const source = async (name) => ({ name, text: await Deno.readTextFile(new URL(`sv/${name}`, here)) });
-const drawn = async (name) => analyseText(await Deno.readTextFile(new URL(`../src/logic/model/examples/${name}.json`, here)));
+const drawn = async (name) => analyzeText(await Deno.readTextFile(new URL(`../src/logic/model/examples/${name}.json`, here)));
 
 // bundle.js takes the Node branch of its own fetch when it sees `process` (Deno has one); the Worker has none.
 const savedProcess = Object.getOwnPropertyDescriptor(globalThis, "process");
@@ -28,10 +28,10 @@ const engines = createBrowserEngines({
 const run = (files, { top }) => importSystemVerilog(files, { top, engines });
 const load = async (name, top) => loadCombinational([await source(name)], { top }, { run });
 
-/** The output tables, in port order, of an analysed result (inputs most significant first in both). */
+/** The output tables, in port order, of an analyzed result (inputs most significant first in both). */
 const tables = (r) => r.groups.flatMap((g) => g.functions.map((f) => f.table));
-/** What the analyser page shows for a loaded module: it gets the flat circuit as text. */
-const shown = (r) => analyseText(JSON.stringify(r.circuit));
+/** What the analyzer page shows for a loaded module: it gets the flat circuit as text. */
+const shown = (r) => analyzeText(JSON.stringify(r.circuit));
 
 for (const [file, circuit, rows] of [
   ["full_adder_assign.sv", "full_adder_gates", 8],
@@ -46,7 +46,7 @@ for (const [file, circuit, rows] of [
     const mine = shown(r), theirs = await drawn(circuit);
     assert(mine.verdict.combinational && theirs.verdict.combinational, JSON.stringify(mine.verdict));
     equal(tables(mine).map((t) => t.slice(0, rows)), tables(theirs).map((t) => t.slice(0, rows)));
-    equal(r.functions.map((f) => f.table), tables(mine), "the module's own check agrees with the analyser");
+    equal(r.functions.map((f) => f.table), tables(mine), "the module's own check agrees with the analyzer");
   });
 }
 

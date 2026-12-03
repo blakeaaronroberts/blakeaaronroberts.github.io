@@ -1,9 +1,9 @@
 // "The label should always supercede the node name" (Blake, 2026-11-29): the Function section and its exports. The
 // earlier tests (names.test.js) covered the canvas, timing and slide names; nothing checked what the Function section was
-// given, which was the analyser's port ids and stand-in variables, nor a label that sits on a port's net.
+// given, which was the analyzer's port ids and stand-in variables, nor a label that sits on a port's net.
 
 import { exportFiles, matchOf, namesFor, writtenFits } from "../src/function.js";
-import { analyseText } from "../../logic/analyze/src/analyze.js";
+import { analyzeText } from "../../logic/analyze/src/analyze.js";
 import { verilogAssign } from "../../shared/src/logic/export.js";
 import { latexTable } from "../src/latex-table.js";
 import { parse, serialize } from "../../schematic-editor/src/doc.js";
@@ -92,9 +92,9 @@ Deno.test("a written function stays with a circuit only when it is about it", ()
   assert(!writtenFits(text, fn("s", ["A", "p"]), names), "an input the circuit lacks");
 });
 
-Deno.test("the Circuit Analyser shows a circuit file's labels, and its Verilog keeps the file's names", () => {
+Deno.test("the Circuit Analyzer shows a circuit file's labels, and its Verilog keeps the file's names", () => {
   const d = adder(["in1", "in2", "n_s", "n_c"], { ports: { in1: { label: "$x$" }, n_c: { label: "$c_{out}$" } }, wireLabels: { w5: "total" } });
-  const r = analyseText(serialize(d, pack)), g = r.groups[0];
+  const r = analyzeText(serialize(d, pack)), g = r.groups[0];
   assertEquals(g.outputs.map((o) => o.shown).sort(), ["c_out", "total"]);
   assertEquals(g.inputs.map((c) => c.shown), ["x", "in2"]);
   const i = g.outputs.findIndex((o) => o.shown === "c_out"), f = g.forms[i];

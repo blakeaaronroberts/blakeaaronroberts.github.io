@@ -68,7 +68,7 @@ search engines skip it (VISION.md section 6).
 | `about.qmd`, `explorations.qmd`, `projects.qmd` | Top-level pages |
 | `explorations/` | Interactive essays; `kmaps/` is the feature template |
 | `projects/` | Project pages, with figures computed in the browser |
-| `tools/` | The browser tools: `schematic-editor/`, `timing/` (and its page `timing-diagram/`), `figure-editor/`, `logic/` (truth table, K-map, Boolean solver, circuit analyser, number systems), `shared/` |
+| `tools/` | The browser tools: `schematic-editor/`, `timing/` (and its page `timing-diagram/`), `figure-editor/`, `logic/` (truth table, K-map, Boolean solver, circuit analyzer, number systems), `shared/` |
 | `themes/`, `custom.scss` | The only places colours and fonts are set |
 | `assets/js/figtools.js` | Shared plotting and numerics for the pages' code cells |
 | `scripts/` | The privacy scan and the third-party script integrity check |

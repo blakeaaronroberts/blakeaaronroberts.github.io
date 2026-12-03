@@ -1,4 +1,4 @@
-// L5.2: the analyser's core. No DOM. Turns what was typed (a circuit, or Boolean expressions) into a verdict and
+// L5.2: the analyzer's core. No DOM. Turns what was typed (a circuit, or Boolean expressions) into a verdict and
 // truth tables, using the pinned circuit-model library (tools/shared/src/logic/model, tag in its MANIFEST.json):
 // analyze/ (C17: verdict and one function per output bit) and logic/ (expressions, tables, minimal forms).
 // This file only reshapes their output for display; it computes no logic of its own.
@@ -11,6 +11,17 @@ import { portLabels } from "../../../shared/src/portlabels.js";
 
 /** Most inputs a table holds. The pinned model's limit (the `function` format allows 8 variables); circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;
+
+const STORAGE = { d_flipflop: "D flip-flop", d_flipflop_sr: "D flip-flop with set and reset", jk_flipflop: "JK flip-flop", t_flipflop: "T flip-flop" };
+
+/** The plain message for a circuit that stores state (WB1.1), or null when the analysis has no such reason. */
+export function sequentialMessage(r) {
+  const why = r?.verdict?.reasons?.find((x) => x.kind === "sequential");
+  if (!why) return null;
+  const type = r.circuit?.elements?.find((e) => e.id === why.element)?.type;
+  const named = type ? (STORAGE[type] ?? type.replace(/_/g, " ")) : "storage element";
+  return `This circuit stores state (${why.element ?? "an element"} is ${/^[aeiou]/i.test(named) ? "an" : "a"} ${named}), so it has no truth table. The state machine view comes later.`;
+}
 
 /** What the text is: a circuit (JSON) or lines of `output = expression`. */
 export const detect = (text) => (/^\s*[{[]/.test(text) ? "circuit" : "expressions");
@@ -46,7 +57,7 @@ function fromCircuit(text, cap) {
   try { circuit = JSON.parse(text); } catch (e) { return { mode: "circuit", error: `This is not valid JSON: ${e.message}` }; }
   if (!circuit || typeof circuit !== "object" || !Array.isArray(circuit.elements)) return { mode: "circuit", error: "This is JSON, but not a circuit (it needs an \"elements\" list)." };
   let r;
-  try { r = circuitToFunctions(circuit); } catch (e) { return { mode: "circuit", error: `The circuit could not be analysed: ${e.message}` }; }
+  try { r = circuitToFunctions(circuit); } catch (e) { return { mode: "circuit", error: `The circuit could not be analyzed: ${e.message}` }; }
   const reasons = reasonsText(r.verdict.reasons);
   const undecided = reasons.some((x) => x.kind === "not_simulated");
   const sequential = reasons.some((x) => x.kind === "sequential");
@@ -89,8 +100,8 @@ function fromExpressions(text, cap) {
   };
 }
 
-/** Analyse what was typed. Always returns an object; `error` is a message for the person typing, never a throw. */
-export function analyseText(text, { cap = CAP } = {}) {
+/** Analyze what was typed. Always returns an object; `error` is a message for the person typing, never a throw. */
+export function analyzeText(text, { cap = CAP } = {}) {
   if (!String(text).trim()) return { mode: detect(text), empty: true };
   return detect(text) === "circuit" ? fromCircuit(text, cap) : fromExpressions(text, cap);
 }

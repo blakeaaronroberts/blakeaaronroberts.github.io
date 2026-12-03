@@ -15,7 +15,7 @@ const adder = fromExpressions("S = A ^ B ^ C\nCout = AB + AC + BC").state;
 const cout = { variables: adder.variables, outputs: [adder.outputs[1]] };
 const dc = { variables: ["A", "B"], outputs: [{ name: "F", table: "01-1" }] };   // rows 00 01 10 11 -> 0 1 X 1
 
-Deno.test("the forms are the analyser's own, one set per output, in the table's order", () => {
+Deno.test("the forms are the analyzer's own, one set per output, in the table's order", () => {
   const r = formsForState(adder, schema);
   eq(r.outputs.map((o) => o.name), ["S", "Cout"]);
   const fns = toFunctions(adder, schema);
@@ -87,7 +87,7 @@ Deno.test("CSV adds a don't-care row only when there are don't cares", () => {
   assert(!termsCsv(formsForState(cout, schema).outputs).includes("don't cares"), "none for Cout");
 });
 
-Deno.test("LaTeX: the analyser's own aligned block, and its first rows written out", () => {
+Deno.test("LaTeX: the analyzer's own aligned block, and its first rows written out", () => {
   const o = formsForState(cout, schema).outputs;
   eq(termsLatex(o), latexEquations(o.map((x) => x.forms)));
   eq(termsLatex(o, { all: true }), latexEquations(o.map((x) => x.forms), { all: true }));

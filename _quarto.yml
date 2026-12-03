@@ -56,7 +56,7 @@ website:
             href: tools/logic/kmap/index.qmd
           - text: Boolean Solver
             href: tools/logic/solver/index.qmd
-          - text: Circuit Analyser
+          - text: Circuit Analyzer
             href: tools/logic/analyze/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd

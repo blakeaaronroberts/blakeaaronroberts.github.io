@@ -1,5 +1,5 @@
 ---
-title: "Circuit analyser"
+title: "Circuit analyzer"
 page-layout: full
 css:
   - ../../shared/shell.css
@@ -10,7 +10,7 @@ css:
 
 ```{=html}
 <div id="analyzer"><p class="ts-intro">Type a circuit or Boolean expressions. The tool says whether it is combinational and shows the truth table.</p></div>
-<noscript><p>The analyser needs JavaScript.</p></noscript>
+<noscript><p>The analyzer needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/index.js";
   window.analyzer = await mount(document.getElementById("analyzer"), { params: new URLSearchParams(location.search) });

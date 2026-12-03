@@ -3041,13 +3041,13 @@ scenarios.labels = async function (ctx) {
     const check = await page.eval(`document.querySelector(".td-truth-results")?.textContent.slice(0, 120)`);
     res.push([/8 of 8/.test(check ?? ""), `import: Check reads the headings back (${check})`]);
     await page.shot(`${ctx.out}/labels-import-pane.png`);
-    await page.goto(new URL("../logic/analyze/", ctx.url).href);   // the Circuit Analyser's own page
+    await page.goto(new URL("../logic/analyze/", ctx.url).href);   // the Circuit Analyzer's own page
     await page.waitFor(`!!document.querySelector("#analyzer textarea.an-editor")`);
     await page.eval(`(() => { const t = document.querySelector("#analyzer textarea.an-editor"); t.value = ${JSON.stringify(saved)}; t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
     await page.sleep(1500);
     const an = await page.eval(`[...document.querySelectorAll("#analyzer .an-table thead tr:nth-child(2) th")].map((t) => t.textContent).join(",") + " | " + [...document.querySelectorAll("#analyzer .an-card h3")].map((h) => h.textContent).join(",")`);
-    res.push([an.startsWith("x,y_in,total,k_out |"), `analyser page: ${an}`]);
-    await page.shot(`${ctx.out}/labels-analyser.png`);
+    res.push([an.startsWith("x,y_in,total,k_out |"), `analyzer page: ${an}`]);
+    await page.shot(`${ctx.out}/labels-analyzer.png`);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
   return res;
@@ -3068,7 +3068,7 @@ scenarios.menus = async function (ctx) {
       res.push([await page.eval(open("sv")) === "true", `${scheme}: the import command opens the SystemVerilog section`]);
       const cut = await page.eval(`(() => { const bar = document.querySelector(".fe-toolbar"); const items = [...bar.querySelectorAll("button, input")].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect()); const over = items.some((a, i) => items.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); return JSON.stringify({ over, scroll: bar.scrollWidth, width: bar.clientWidth }); })()`);
       res.push([true, `${scheme} ${width}: toolbar ${cut}`]);
-      for (const [command, a, b] of [["layoutdraw", "figure", "timing"], ["layoutanalyse", "figure", "function"]]) {
+      for (const [command, a, b] of [["layoutdraw", "figure", "timing"], ["layoutanalyze", "figure", "function"]]) {
         await page.eval(`document.querySelector('[data-layout-preset="${command}"]').click()`);
         await page.sleep(2000);
         const h = await page.eval(`JSON.stringify(["${a}", "${b}"].map((k) => Math.round(document.querySelector('[data-sec="' + k + '"]').getBoundingClientRect().height)))`);

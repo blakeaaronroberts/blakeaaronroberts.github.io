@@ -1,4 +1,4 @@
-/* The logic modules' shared layout (an-*), moved from tools/logic/analyze/src/analyze.css in W2. L5 analyser. Colours are roles only (--role-*); nothing here sets a colour or a font by value.
+/* The logic modules' shared layout (an-*), moved from tools/logic/analyze/src/analyze.css in W2. L5 analyzer. Colours are roles only (--role-*); nothing here sets a colour or a font by value.
    HF3.2: outputs are centred and grow the page. Nothing here scrolls inside a box (the page scrolls), so no max-height and no overflow. */
 .an-layout { display: grid; grid-template-columns: minmax(18rem, 2fr) 3fr; gap: 1.25rem; align-items: start; }
 @media (max-width: 900px) { .an-layout { grid-template-columns: 1fr; } }

@@ -41,7 +41,7 @@ jobs:
         run: quarto run tools/logic/number-systems/test/run.js
       - name: Truth table tests
         run: quarto run tools/logic/truth-table/test/run.js
-      - name: Circuit analyser tests
+      - name: Circuit analyzer tests
         run: quarto run tools/logic/analyze/test/run.js
       - name: K-map tests
         run: quarto run tools/logic/kmap/test/run.js

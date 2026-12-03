@@ -1,4 +1,4 @@
-# L5.1 Plan: Circuit analyser (draft until Blake approves)
+# L5.1 Plan: Circuit analyzer (draft until Blake approves)
 
 Folder `tools/logic/analyze/`. Pinned to circuit-model `model-v0.10.0` (C17: `analyze/`, `logic/`). No new minimiser, no new format.
 

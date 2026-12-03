@@ -1,6 +1,6 @@
 // L5.6: check my answer. The person types what the circuit should do, as expressions (`Y = A'B + C`) or as a compact
 // table (`Y(A,B,C) = 01101001`, first variable the most significant bit, - or X for a don't care); the first rows where the
-// analysed circuit differs are listed. A circuit is compared with circuit-model's compareCircuit (C17.5); typed
+// analyzed circuit differs are listed. A circuit is compared with circuit-model's compareCircuit (C17.5); typed
 // expressions with logic/compare.mjs. A don't care on either side matches anything. No DOM.
 
 import { compareCircuit } from "../../../shared/src/logic/model/analyze/index.mjs";
@@ -38,7 +38,7 @@ export function parseExpected(text) {
 
 const MAX_SHOWN = 8;
 
-/** Compare each expected output with the analysed result `r`. Returns [{ output, equal, rows, total, problem }]. */
+/** Compare each expected output with the analyzed result `r`. Returns [{ output, equal, rows, total, problem }]. */
 export function checkAnswer(r, expectedText) {
   const parsed = parseExpected(expectedText);
   if (parsed.empty || parsed.error) return parsed;

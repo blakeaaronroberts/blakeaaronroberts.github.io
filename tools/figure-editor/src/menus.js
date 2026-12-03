@@ -3,7 +3,7 @@
 // (the module through its index.js; it converts numbers, so it is a utility and not a section).
 //
 //   sectionMenus(element, tool)    after the editor has mounted
-//   layoutPresets(element, tool)   the same: Draw (Schematic, Timing) and Analyse (Schematic, Function), on the first bar
+//   layoutPresets(element, tool)   the same: Draw (Schematic, Timing) and Analyze (Schematic, Function), on the first bar
 //   numberPanel(element)           the same; its button is in the shell's Help group
 
 import * as numberSystems from "../../logic/number-systems/src/index.js";
@@ -82,7 +82,7 @@ export function sectionMenus(element, tool) {
   }, true);
 }
 
-const LAYOUTS = [["Draw", "layoutdraw", "Schematic Editor and Timing Diagram"], ["Analyse", "layoutanalyse", "Schematic Editor and Function"]];
+const LAYOUTS = [["Draw", "layoutdraw", "Schematic Editor and Timing Diagram"], ["Analyze", "layoutanalyze", "Schematic Editor and Function"]];
 export function layoutPresets(element, tool) {
   const bar = element.querySelector('.fe-stack [data-sec-bar="figure"]');
   if (!bar) return;

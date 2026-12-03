@@ -1,5 +1,5 @@
 // Port labels for imported SystemVerilog (tools/shared/src/svlabels.js): the label made from a name, and proof that
-// names are not touched. The circuit goes through runImport, as the editor panel and the analyser get it.
+// names are not touched. The circuit goes through runImport, as the editor panel and the analyzer get it.
 
 import { loadCombinational } from "../../shared/src/svinput.js";
 import { labelSvPorts, namingLabel, svPortLabel } from "../../shared/src/svlabels.js";
@@ -140,7 +140,7 @@ Deno.test("a label typed by hand still names its signal; a made one does not", (
   assertEquals(namingLabel({ id: "in1" }), undefined);
 });
 
-Deno.test("the analyser's variables are the SystemVerilog names", async () => {
+Deno.test("the analyzer's variables are the SystemVerilog names", async () => {
   const { circuit, raw } = await imported(COMB, "carry");
   const load = (c) => loadCombinational([{ name: "carry.sv", text: COMB }], { top: "carry" }, { run: () => ({ circuit: structuredClone(c), problems: [] }) });
   const labelled = await load(circuit), plain = await load(raw);

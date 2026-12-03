@@ -17,7 +17,7 @@ Tests: `../schematic-editor/test/svlabels.test.js` and `svlayout.test.js`.
 
 `onCircuit` receives a combinational module only: `circuit` (flat `circuit/0.3`), `imported` (as the importer
 returned it), `verdict`, `functions`, `names`, `top`. `onRefused` is called when a module is refused or has problems,
-so the host can take down an earlier result. The circuit analyser (`../logic/analyze/`) is the first host.
+so the host can take down an earlier result. The circuit analyzer (`../logic/analyze/`) is the first host.
 
 Known limit of the pinned importer: a large constant `case` table whose default sits inside the `case` is synthesised
 as a ROM and refused.
@@ -70,7 +70,7 @@ Tests: `test/logic/`, run with the rest of `quarto run tools/shared/test/run.js`
 Draft. `src/tool.js` is the contract every module's `src/index.js` offers (W2): `meta` (id, formats read and written,
 options, cannot-show codes), `mount`, `load` returning `{ shown }` or `{ shown: false, code, message, detail }`, and
 `change` events with `origin`, never echoing a load (`changes()`). The truth table, K-map, Boolean solver and circuit
-analyser each also export `formats`, their reading and writing with no DOM. Pages read the address bar and pass `params`.
+analyzer each also export `formats`, their reading and writing with no DOM. Pages read the address bar and pass `params`.
 
 Tests: `test/contract.test.js` (every module the same way) and `test/boundary.test.js` (a module imports only its own
 folder, `tools/shared/`, or another module's `src/index.js`).

@@ -54,7 +54,7 @@ export function manifestProblems(m, folder) {
   if (m.features !== undefined && !Array.isArray(m.features)) out.push("features is not a list");
   const read = Array.isArray(m.modules) ? m.modules.map((x) => READS[x]) : [];
   if (m.start && (!read.includes(m.start.format) || !/^[\w.-]+$/.test(m.start.file ?? ""))) out.push("start needs a format one of its modules reads, and a file beside the manifest");
-  // The analyser's SystemVerilog input needs the synthesis engine, which an embed does not carry; the editors draw all their controls.
+  // The analyzer's SystemVerilog input needs the synthesis engine, which an embed does not carry; the editors draw all their controls.
   if (m.modules?.includes?.("analyze") && (!Array.isArray(m.features) || m.features.includes("analyze.sv"))) out.push("with analyze, list the features, without \"analyze.sv\"");
   if (m.height !== undefined && !(Number.isFinite(m.height) && m.height > 0)) out.push("height is a number of pixels");
   if (m.keep !== undefined && !["tab", "none"].includes(m.keep)) out.push("keep is \"tab\" or \"none\"");

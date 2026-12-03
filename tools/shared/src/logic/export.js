@@ -1,4 +1,4 @@
-// Moved from tools/logic/analyze/src/ in W2 (shared by the logic modules). L5.4: copy and export text. No DOM. Everything here formats what analyse.js and forms.js already hold.
+// Moved from tools/logic/analyze/src/ in W2 (shared by the logic modules). L5.4: copy and export text. No DOM. Everything here formats what analyze.js and forms.js already hold.
 
 import { toCircuit } from "./model/logic/index.mjs";
 import { texName } from "./forms.js";

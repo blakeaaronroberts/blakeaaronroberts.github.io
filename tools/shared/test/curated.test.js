@@ -26,7 +26,7 @@ Deno.test("every manifest can be built, and its page has no link and keeps its o
     assert(page.includes('"embed/" + config.id') && !page.includes("localStorage"));
   }
   assert(manifestProblems({ id: "x", title: "t", modules: ["figure-editor"] }, "x").length);
-  assert(manifestProblems({ id: "x", title: "t", modules: ["analyze"] }, "x").length, "the analyser's features are listed, without SystemVerilog");
+  assert(manifestProblems({ id: "x", title: "t", modules: ["analyze"] }, "x").length, "the analyzer's features are listed, without SystemVerilog");
   assert(manifestProblems({ id: "x", title: "t", modules: ["kmap"], start: { format: "circuit", file: "a.json" } }, "x").length, "no module reads the start format");
   for (const modules of [["schematic-editor", "timing"], ["analyze", "truth-table"]]) {
     const m = { id: "x", title: "t", modules, features: ["analyze.export"], start: { format: "circuit", file: "a.json" } };

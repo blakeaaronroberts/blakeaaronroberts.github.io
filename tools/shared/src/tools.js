@@ -11,7 +11,7 @@ export const TOOLS = [
   { id: "truth-table", name: "Truth Table", path: "logic/truth-table/", group: "Module pages" },
   { id: "kmap", name: "K-map", path: "logic/kmap/", group: "Module pages" },
   { id: "solver", name: "Boolean Solver", path: "logic/solver/", group: "Module pages" },
-  { id: "analyze", name: "Circuit Analyser", path: "logic/analyze/", group: "Module pages" },
+  { id: "analyze", name: "Circuit Analyzer", path: "logic/analyze/", group: "Module pages" },
   { id: "number-systems", name: "Number Systems", path: "logic/number-systems/", group: "Module pages" },
   { id: "slides", name: "Slides", path: "slides/", group: "Module pages" },
 ];

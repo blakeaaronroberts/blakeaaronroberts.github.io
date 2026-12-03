@@ -142,7 +142,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     else if (r.kind === "input") { problems.replaceChildren(); say(r.problems[0].message, true); }
     else if (r.kind === "engine") say(`The synthesis engine could not be loaded (${reasonOf(r.problems.find((p) => p.construct === "engine" || /synthesis engine/.test(p.message)))}). Structural code still loads; code with always_comb needs it. Try again.`, true);
     else if (r.kind === "top") { fillTops(r.tops, null); say("More than one module could be the top. Choose one, then load again.", true); }
-    else if (r.sequential) say("Refused: this is a sequential module. It has state, so it has no truth table; the analyser takes combinational logic only.", true);
+    else if (r.sequential) say("Refused: this is a sequential module. It has state, so it has no truth table; the analyzer takes combinational logic only.", true);
     else if (r.kind === "refused") say("Refused: this module is not combinational.", true);
     else say(`${plural(r.problems.length, "problem")}; nothing was loaded.`, true);
   }

@@ -30,7 +30,7 @@ const line = (label, pieces, cost) => el("li", {}, el("span", { className: "an-l
   ...pieces.flatMap((p) => [el("span", { className: "an-math", textContent: `\\(${p}\\)` }), " "]),
   cost ? el("span", { className: "an-cost", textContent: cost }) : "");
 
-/** One output's minterm and maxterm lists, canonical forms, every smallest form and the cheapest, as the analyser shows them. */
+/** One output's minterm and maxterm lists, canonical forms, every smallest form and the cheapest, as the analyzer shows them. */
 function formCard(f) {
   const card = el("section", { className: "an-card tt-forms" }, el("h3", { textContent: f.name }));
   if (f.error) { card.append(el("p", { className: "an-error", role: "alert", textContent: f.error })); return card; }
@@ -94,7 +94,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
   const file = el("input", { type: "file", accept: ".json,application/json", multiple: true, hidden: true });
-  const upload = toolButton("Open function file(s)…", () => file.click(), "Read function/0.1 files, for example from the analyser or the Boolean solver");
+  const upload = toolButton("Open function file(s)…", () => file.click(), "Read function/0.1 files, for example from the analyzer or the Boolean solver");
   const shell = mountShell(root, { current: "truth-table" });
   const EXPR = "From expressions", ROWS = "Enter rows";
   const modeTabs = shell.tabs("Input", [[EXPR, () => setMode("expr")], [ROWS, () => setMode("rows")]]);
@@ -166,7 +166,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     }
     box.append(bar, formsBar, ...MISSING_EXPORTS.map((m) => el("p", { className: "an-hint", textContent: `${m.label}: not available. ${m.reason}` })));
     try { toFunctions(state, schema); } catch (e) { box.append(el("p", { className: "an-error", role: "alert", textContent: `Could not make the function files: ${e.message}` })); }
-    box.append(el("p", { className: "an-hint", textContent: "Function files made here open in the K-map tool and the analyser." }));
+    box.append(el("p", { className: "an-hint", textContent: "Function files made here open in the K-map tool and the analyzer." }));
     return box;
   }
 
