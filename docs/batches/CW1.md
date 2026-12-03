@@ -17,7 +17,7 @@ protocol.
 |---|---|---|---|---|
 | CW1.1 | Add wrapping board state and pan controls; verify desktop/mobile behavior | Blake, 2026-12-03 | Merged | Toroidal edge behavior and labels remain for Blake's review |
 | CW1.2 | Move the transparent controls to the top right; make panning smooth and continuous on hold | Blake, 2026-12-03 | Complete | Branch `cw1-smooth-pan`; Blake requested deployment without another approval |
-| CW1.3 | Place the discovery notice at the bottom right and give directional arrows translucent trapezoid backings | Blake, 2026-12-03 | In review | Branch `cw1-dpad`; no new on-screen strings |
+| CW1.3 | Place the discovery notice at the bottom right and give directional arrows translucent trapezoid backings | Blake, 2026-12-03 | Complete | Blake requested deployment; no new on-screen strings |
 
 ### Status
 
