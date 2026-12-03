@@ -18,6 +18,7 @@ import { figureRole } from "../../shared/src/roles.js";   // colours are roles (
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n2 = (v) => String(Math.round(v * 100) / 100);
 const n4 = (v) => String(Math.round(v * 10000) / 10000);
+const r2 = (v) => Math.round(v * 100) / 100;
 const FONT = 12, FAMILY = "'STIX Two Text', 'Times New Roman', serif";
 const GROUP_W = 18;
 
@@ -187,7 +188,10 @@ export function parseEdge(s) {
  * paper (behind edge labels; none if not given), centerTransitions (align transitions to step boundaries),
  * and idPrefix (isolate SVG definitions when embedding several diagrams).
  * A source's config.dataColours can override the seven data fills.
- * Returns {svg, natural, geometry: {x0, stepW, laneH, steps, top}}.
+ * Returns {svg, natural, geometry: {x0, stepW, laneH, steps, top, ...}}. For hit testing (E3.1) the geometry also has
+ * plotEnd, lanesTop, lanesBottom, slope, centered, lanes (per lane: top, bottom, yh, yl, ym, w, xs = each step's x after
+ * period, phase and delay, slope, wave, data, node, spacer, hidden), nodes (letter to [x, y]) and edges (index, from, to,
+ * op, type, points, label box). Coordinates are rounded to 0.01 px; the SVG does not change.
  */
 export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "currentColor", accent = figureRole("accent") ?? "currentColor", marker = null, levelColour = null, dataFills = [], levelFills = {}, signalLineColour = ink, paper = null, fontSize = FONT, signalNameSize = fontSize, arrowLabelSize = fontSize * 10 / FONT, fitText = false, lineWidth = 1.6, edgeLineWidth = lineWidth / 1.6, edgeLineColour = null, arrowHeadSize = 6, arrowHeadMax = 16, arrowHeadColour = null, edgeStyles = value?.config?.edgeStyles ?? {}, nameTypeset = null, edgeLabelTypeset = nameTypeset, showNames = true, centerTransitions = false, idPrefix = "" } = {}) {
   if (typeof idPrefix !== "string" || !/^[A-Za-z0-9_-]*$/.test(idPrefix)) throw new Error("invalid timing diagram ID prefix");
@@ -261,10 +265,20 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     }
   }
 
+  const geoLanes = [];   // E3.1: what the editing overlay hit-tests against, computed here once so it cannot drift from the drawing
   lanes.forEach((lane, li) => {
     const top = top0 + li * laneH, yh = top + laneH * 0.17, yl = top + laneH * 0.83, ym = (yh + yl) / 2;
     const bottom = top + laneH;
     const yOf = { hi: yh, lo: yl, mid: ym };
+    {
+      const w = stepW * lane.period;
+      geoLanes.push({
+        top: r2(top), bottom: r2(bottom), yh: r2(yh), yl: r2(yl), ym: r2(ym), w: r2(w), period: lane.period, phase: lane.phase, delay: lane.delay,
+        xs: Array.from({ length: lane.wave.length + 1 }, (_, i) => r2(x0 + (i - lane.phase + lane.delay) * w)),
+        slope: r2(centerTransitions ? Math.min(baseSlope, w / 4) : baseSlope),
+        name: lane.name, wave: lane.wave, data: lane.data, node: lane.node, spacer: lane.spacer, hidden: lane.hidden,
+      });
+    }
     if (showNames && lane.name && !lane.hideName) {
       const parsed = nameTypeset?.get(lane.name);
       out.push(parsed?.ok ? mathText(labelW, ym + signalNameSize * 0.35, parsed, "end", signalNameSize) : text(labelW, ym + signalNameSize * 0.35, lane.name, "end", signalNameSize));
@@ -420,8 +434,8 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     const dx = p[0] - q[0], dy = p[1] - q[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, s = headSize;
     return `<path d="M ${n2(p[0])} ${n2(p[1])} L ${n2(p[0] - ux * s - uy * s * 0.45)} ${n2(p[1] - uy * s + ux * s * 0.45)} L ${n2(p[0] - ux * s + uy * s * 0.45)} ${n2(p[1] - uy * s - ux * s * 0.45)} Z" fill="${colour}"/>`;
   };
-  const pendingLabels = [];
-  for (const raw of Array.isArray(value?.edge) ? value.edge : []) {
+  const pendingLabels = [], geoEdges = [];
+  for (const [edgeIndex, raw] of (Array.isArray(value?.edge) ? value.edge : []).entries()) {
     const e = parseEdge(raw), a = e && nodes.get(e.from), b = e && nodes.get(e.to);
     if (!a || !b) continue;
     if (!inPlot(a[0]) || !inPlot(b[0])) continue;   // an arrow never leaves the plot: a node cut off by the edge draws no arrow
@@ -453,18 +467,30 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
       mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     }
     out.push(`<path d="${dpath}" fill="none" stroke="${edgeColour}" stroke-width="${n2(edgeWidth)}"${dash}/>`);
+    {   // E3.1: the arrow as a polyline for hit testing (a curve sampled at 17 points)
+      let points;
+      if (op.includes("~")) {
+        const dx = Math.max(20, Math.abs(b[0] - a[0]) * 0.5), c1 = [a[0] + dx, a[1]], c2 = [b[0] - dx, b[1]];
+        points = Array.from({ length: 17 }, (_, k) => { const t = k / 16, s = 1 - t; return [0, 1].map((j) => s * s * s * a[j] + 3 * s * s * t * c1[j] + 3 * s * t * t * c2[j] + t * t * t * b[j]); });
+      } else if (op === "-|-") { const mx = (a[0] + b[0]) / 2; points = [a, [mx, a[1]], [mx, b[1]], b]; }
+      else if (op === "-|") points = [a, [b[0], a[1]], b];
+      else if (op === "|-") points = [a, [a[0], b[1]], b];
+      else points = [a, b];
+      geoEdges.push({ index: edgeIndex, from: e.from, to: e.to, op: e.op, type, points: points.map((p) => p.map(r2)), label: null });
+    }
     if (e.op.endsWith(">")) out.push(head(b, bDir, headColour));
     if (e.op.startsWith("<")) out.push(head(a, aDir, headColour));
     if (e.label) {   // placed after all the arrows, nudged clear of the other labels
       const parsed = edgeLabelTypeset?.get(e.label);
       const tw = (parsed?.ok ? parsed.width * arrowLabelSize : e.label.length * arrowLabelSize * 0.55) + 4;
-      pendingLabels.push({ e, parsed, mid, x: mid[0], y: mid[1] - 2.5 - arrowLabelSize / 2, w: tw, h: arrowLabelSize + 3 });
+      pendingLabels.push({ e, parsed, mid, x: mid[0], y: mid[1] - 2.5 - arrowLabelSize / 2, w: tw, h: arrowLabelSize + 3, geo: geoEdges.at(-1) });
     }
   }
   // Labels never overlap (hotfix): overlapping labels push each other apart, each moving half the overlap, so every label stays as near as it can to where its arrow put it.
   const placed = spreadLabels(pendingLabels, { x0: 0, y0: 0, x1: W, y1: H });
   pendingLabels.forEach((l, i) => {
     const { e, parsed } = l, p = placed[i], mx = p.x, my = p.y + 2.5 + arrowLabelSize / 2;   // the label's base point, as `mid` was
+    l.geo.label = { x: r2(p.x), y: r2(p.y), w: r2(p.w), h: r2(p.h) };
     if (paper) out.push(`<rect x="${n2(p.x - p.w / 2)}" y="${n2(p.y - p.h / 2)}" width="${n2(p.w)}" height="${n2(p.h)}" fill="${paper}"/>`);   // a small patch of the paper colour, so it reads over the lines
     out.push(parsed?.ok
       ? mathText(mx, my - 4, parsed, "middle", arrowLabelSize, "td-edge-label-math", e.label)
@@ -476,7 +502,15 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
   }
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n2(W)}" height="${n2(H)}" viewBox="0 0 ${n2(W)} ${n2(H)}">` +
     out.join("") + `</svg>`;
-  return { svg, natural: nat, geometry: { x0, stepW, laneH, steps, top: top0, groupWidth: gw, width: W, height: H } };
+  return {
+    svg, natural: nat,
+    geometry: {
+      x0, stepW, laneH, steps, top: top0, groupWidth: gw, width: W, height: H,
+      // E3.1, for hit.js: where the plot ends, the lanes' band, the slope of a change, each lane's y and step x, arrows.
+      labelW, plotEnd: r2(clipX1), lanesTop: r2(top0), lanesBottom: r2(lanesBottom), slope: r2(baseSlope), centered: centerTransitions,
+      lanes: geoLanes, nodes: Object.fromEntries([...nodes].map(([k, p]) => [k, p.map(r2)])), edges: geoEdges,
+    },
+  };
 }
 
 /**

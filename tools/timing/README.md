@@ -40,3 +40,8 @@ quarto run tools/timing/test/run.js
 **Files:** `model.js` (the data and every edit), `draw.js` (SVG), `wave.js`
 (parse and tidy WaveDrom source), `shell.js` (the two layouts), `app.js` (wiring),
 `nav.js` (the tool list in every toolbar).
+
+Draft, E3.1 (not used by the page yet): `hit.js` (a point on the drawing to a
+target, from `drawTiming`'s geometry), `commands.js` (pointer targets and keys to
+intents, intents to the next value and a status line). Undo and redo come from
+`tools/shared/src/history.js`.
