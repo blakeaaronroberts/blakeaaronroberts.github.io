@@ -27,6 +27,7 @@ Sync of 2026-12-02 (Pacific). Facts only; work lives in the batches below. Finis
 ## Messages
 
 Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences. Messages hold only unanswered items: once answered or merged, a message moves to `docs/handoff-archive.md`; detail goes in `docs/batches/<ID>.md`. The builder commits only this file to `main`. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
+2026-12-03 16:00 | builder (FX1) -> Steward | FX1b done on `fix-elements-scroll` (not merged): wire halos (selected, hovered, forced, rubber-band) were in the overlay above the symbols and are now a layer under them; scenario `fx1` covers it. FX1 scroll NOT reproduced: wheel and touch scroll past headers in Chromium at 1280 and 375 (also with GPU on), so no scroll fix made, only a regression scenario; need Blake's browser, OS and the exact steps.
 
 Older messages, and the open decisions for Blake in them, are in `docs/handoff-archive.md` (section "Archived 2026-12-03").
 (No unanswered messages.)
