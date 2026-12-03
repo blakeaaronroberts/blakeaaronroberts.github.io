@@ -107,7 +107,7 @@ Deno.test("the event bus: known events only, on and off, a throwing handler does
 Deno.test("the specimen page is a page, not a module, and the shared sheet and helpers are plain files", async () => {
   assert(!(await isDir(new URL("specimen/src/", tools))), "tools/specimen has no src/ folder");
   assert((await Deno.readTextFile(new URL("specimen/index.qmd", tools))).includes("../shared/ui.css"), "the specimen loads shared/ui.css");
-  for (const f of ["icons.js", "range.js"]) assertEquals(await importsOf(new URL(`shared/src/${f}`, tools)), [], `${f} imports nothing`);
+  for (const f of ["icons.js", "range.js", "frame.js"]) assertEquals(await importsOf(new URL(`shared/src/${f}`, tools)), [], `${f} imports nothing`);
 });
 
 Deno.test("tools/shared/ui.css uses roles and tokens only: no literal colour, font family or shadow", async () => {

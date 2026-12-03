@@ -4,11 +4,9 @@ This is a list of features (to add), bugs (to fix), and small tasks that must be
 
 ## Features
 
-
 ## Bugs
 
-## Other small taks
-
+## Other small tasks
 
 ## Triaged
 

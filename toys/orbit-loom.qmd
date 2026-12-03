@@ -48,7 +48,7 @@ toc: false
     overflow: hidden;
     position: fixed;
     right: 0;
-    top: 66px;
+    top: var(--ui-top, var(--ui-navbar));
     z-index: 9;
   }
 

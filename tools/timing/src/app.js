@@ -11,6 +11,7 @@ import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHea
 import { dockSettings, dockShell, pageShell } from "./shell.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory } from "../../shared/src/history.js";
+import { startFrame } from "../../shared/src/frame.js";
 
 const MIN_STEP = 32;   // E3.2: on screen a step of the canvas is at least this wide (px); the view scrolls instead. Exports keep their own size.
 
@@ -32,9 +33,7 @@ export function mount(root, {
 } = {}) {
   root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Workbench's shell (editor.css); docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
-  const header = document.querySelector("#quarto-header");
-  const fit = () => root.style.setProperty("--fe-top", `${header ? Math.round(header.getBoundingClientRect().bottom) : 0}px`);
-  if (!docked) { fit(); window.addEventListener("resize", fit); }
+  if (!docked) startFrame();   // --ui-top: the standalone page sits below the navbar (shared/src/frame.js)
   const B = "btn btn-sm fe-btn";
   const externalControls = docked && betaFeatures && controlsRoot;
   root.innerHTML = docked ? dockShell(B, betaFeatures, !!externalControls) : pageShell(B);

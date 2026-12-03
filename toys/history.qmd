@@ -6,6 +6,7 @@ toc: false
 ---
 
 ```{=html}
+<script src="../assets/js/toy-embed.js"></script>
 <style>
   body:has(.simulation-history) {
     --history-background: var(--fig-dark-background);
@@ -38,7 +39,7 @@ toc: false
 
   .simulation-history {
     box-sizing: border-box;
-    min-height: calc(100vh - 66px);
+    min-height: calc(100vh - var(--ui-top, var(--ui-navbar)));
     padding: clamp(1rem, 3vw, 2rem);
     background: var(--history-background);
     color: var(--history-ink);

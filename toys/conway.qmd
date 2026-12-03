@@ -35,7 +35,7 @@ toc: false
 
   .gol {
     position: fixed;
-    top: 66px;
+    top: var(--ui-top, var(--ui-navbar));
     right: 0;
     bottom: 0;
     left: 0;

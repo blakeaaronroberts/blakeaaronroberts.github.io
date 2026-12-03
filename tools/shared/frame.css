@@ -1,0 +1,7 @@
+/* The page frame, shared by every tool and toy page (E2.3): the compact site navbar. Tools and toys load it from their folder's
+   _metadata.yml. The offset a full-window page needs below the navbar is --ui-top, written by src/frame.js; until that runs,
+   pages use --ui-navbar. Roles and tokens only: no colour or font of its own. */
+#quarto-header .navbar { box-sizing: border-box; min-height: var(--ui-navbar); padding-top: 0; padding-bottom: 0; border-bottom-color: var(--role-rule); }
+#quarto-header .navbar > .container-fluid { min-height: calc(var(--ui-navbar) - 1px); }
+#quarto-header .navbar-brand { padding-top: 0; padding-bottom: 0; }
+#quarto-header #quarto-search .aa-Autocomplete .aa-DetachedSearchButton { border-color: transparent; background: transparent; }
