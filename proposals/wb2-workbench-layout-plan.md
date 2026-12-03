@@ -136,3 +136,9 @@ editor suite, and the full browser run against a baseline taken before WB2.1 (8 
 - **D4.** Schematic toolbar groups only on the Schematic tab (recommended); or the same toolbar on every tab.
 - **D5.** Order: WB2.1 after E2.2 (`ui.css`, `icons.js`, specimen) and before E2.5, so E2.5 restyles one layout (recommended); or
   WB2 after E2.5.
+
+## Blake's decisions (2026-12-03)
+
+D1 split limited to two modules; D2 icon rail with a flyout that pushes the drawing when kept open; D3 Selection stays in the rail;
+D4 schematic toolbar groups appear only on the Schematic tab; D5 order: E2.1-E2.2, then WB2.1 (tabs), then E2.5, with a baseline
+fix of the 8 failing Workbench browser scenarios first. All as recommended.
