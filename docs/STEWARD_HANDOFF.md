@@ -14,15 +14,15 @@ file.
 
 ## Current state
 
-Sync of 2026-12-02 (Pacific). Facts only; work lives in the batches below. Finished rows and Messages older than 2026-11-30 are in `docs/handoff-archive.md`.
+Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction. Facts only; work lives in the batches below and in `docs/batches/<ID>.md`. Dispatch history: `docs/dispatch-log.md`. Blake's inbox: `docs/NOTES_FROM_BLAKE.md` (read at session start, triage into batches). Strings waiting: none (`docs/STRINGS_TO_APPROVE.md`).
 
-- `main` is at `62eb290` (Toys: Still Point, Harmonic Loom, Orbit Loom, Conway). Workbench, the logic modules, F22.1 to F22.3 (SystemVerilog import, hierarchy, export) and W1 to W5 are merged and deployed. Pins: `symbols-v0.5.2`, `model-v0.15.2`.
-- Not approved: all new on-screen strings since HF4, and slide layout names. Rows E1 (Waiting, `e1`, not merged), F22.1c, F22.4, T-fix and HF1 to HF3 may show a stale status: not reconciled with the code.
-- Repository cleaned 2026-12-02: 115 merged local branches and 10 worktrees removed. Kept: `marp-m0` (MARP spike, `21f736b`), `u1-2-3-wip` (Blake's U1.2/U1.3 edits, not reviewed), `w5-wip`, `sliding-sections`, `copilot-wip`, `gh-pages`, and `archive/dirty-f22-1c-3-2026-12-02`. A Quarto process still holds the folder `blakeaaronroberts.github.io-conway`; delete it after stopping that preview.
-- Blake's priorities (2026-12-02, from `UPDATE.md`): MARP live and a funding deck for the remote FPGA lab (meeting 2026-12-03, STSF project members); a working simulator with modern transport controls and a terminal output, through Harris and Harris chapter 5; Workbench stays one circuit and the Function analyzer is disabled for sequential circuits (or upgraded later); Schematic Editor connection and drag behaviour; timing diagram as WYSIWYG (E3); one design language (E2); photo off the title card everywhere.
-- Roles audited 2026-12-02: skill cards in `docs/skills/`, reviewer and deck roles in `.claude/agents/`, weekly routine in `docs/WEEKLY.md`.
-- Proposed rows M1, D1, SIM1, WB1, SE1, SE2, B1, N1, SV2, P1 come from Blake's `UPDATE.md` and await his approval and order. E1 to E3 stay queued.
-- No builder batch is recorded as running.
+- `main` includes: M1 (Marp Slides page), D1 (FPGA lab deck), SIM1.1 to SIM1.5 (simulator on `model-v0.18.0`, words and stateful elements), SE1 to SE3, P1, SV2 to SV5 (SystemVerilog view: colour, error marks, bracket matching, auto-close), B1 (solver steps), E3.1 to E3.3 (timing canvas, beta), WB1.1 (Analyzer spelling, sequential message), FX1b, FX2 (wire layer, lane rename to net label), N1.1 (conversion steps model, no UI), HF4 (handoff slimmed), E2.1 (tokens) and E2.2 (components sheet, icons, specimen page `tools/specimen/`, look approved 2026-12-03). Pins: `symbols-v0.5.2`, `model-v0.18.0`.
+- Running now (two at once at most): E2.3 (page frames, `e2-3`, builder-site) and FX4 (browser-test baseline, `fx4`, builder-editor). Worktrees `site-e23`, `site-fx4`.
+- Order, decided: FX4 and E2.3 merge, then WB2.1 (Workbench tabs), E2.4 (logic tools), E2.5 (editors; E1 element menu folds into it), E2.6 to E2.9. In parallel as slots free: N1.2 to N1.6 (number systems steps), M2.1 to M2.7 (Marp with figures, layouts and the Edit-figure drawer), WB2.2 to WB2.4, E3.4 to E3.6, FX3 (one Undo for lane rename and net label), a circuit-model batch `circuitToFsm` (builder-model) before WB1.2 to WB1.4 (FSM generator), SIM1.6 (word editing, deferred by Blake).
+- Plans merged with Blake's decisions recorded: E2 (D1 to D5), E3, N1, M2 and WB1 (Steward chose recommended options as Blake delegated), WB2. Blake can overturn any of them.
+- Blake owes: review the specimen page was approved; nothing else waiting. The Dec 3 meeting deck is handled by Blake.
+- Known: `sri.js --check` needs a render; some builder worktrees (`site-sim14`, `site-wb11`) may remain locked on Windows; `sv_crosscheck` cannot run locally (needs Verilator, CI only). Push to `main` is allowed by Blake with his notes file included; merges are made by the Steward after Blake approves them in a prompt. Rebase pulls flatten merge commits; check `git status` for a conflict before pushing.
+- Other items: stale rows F10, F18, F19 (batch files say finished), E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
 
