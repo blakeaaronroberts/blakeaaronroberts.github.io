@@ -36,4 +36,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | ux-designer | Workbench tabs and side pane plan | WB2 | opus/high | merged
 2026-12-03 | builder-site | design tokens (roles, plate, ui metrics) | E2.1 | sonnet/medium | merged
 2026-12-03 | builder-editor | wires click regression, lane rename to net label | FX2 | sonnet/medium | running (branch fx2)
-2026-12-03 | builder-editor | components sheet, icons, specimen page | E2.2 | sonnet/medium | running (branch e2-2)
+2026-12-03 | builder-editor | components sheet, icons, specimen page | E2.2 | sonnet/medium | merged
