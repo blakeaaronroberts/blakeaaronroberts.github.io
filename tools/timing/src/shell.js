@@ -55,7 +55,8 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
         </section>`}
       </div>
       <div class="td-view" role="tabpanel" aria-label="Diagram" hidden>
-        <div id="WaveDrom_Display_0"></div>
+        ${betaFeatures ? canvasBar(B) : ""}
+        <div id="WaveDrom_Display_0">${betaFeatures ? canvasLayer : ""}</div>
         ${betaFeatures && !externalControls ? `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
           <details class="td-view-look"><summary>Look and size</summary>
           <div class="td-view-look-controls">
@@ -121,6 +122,15 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
         <div class="td-truth-results" role="status" aria-live="polite"></div>
       </div>` : ""}
       </div>`;
+
+// E3.2 (beta): the drawn diagram is the editor. The grid is an overlay after the drawing, never inside its SVG, so exports
+// are unchanged; canvas.js fills it with one row per lane and one cell per step and moves the focus box.
+const canvasBar = (B) => `<div class="td-canvas-bar" role="toolbar" aria-label="Undo and redo">
+          <button type="button" class="${B}" data-do="undo" aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)">Undo</button>
+          <button type="button" class="${B}" data-do="redo" aria-keyshortcuts="Control+Y Control+Shift+Z" title="Redo (Ctrl+Y)">Redo</button>
+          <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, right-click to pick any level.</span>
+        </div>`;
+const canvasLayer = `<div class="td-canvas-wrap"><div class="td-drawing"></div><div class="td-canvas" role="grid" tabindex="0" aria-label="Timing diagram editor"><div class="td-canvas-focus" aria-hidden="true"></div><div class="td-canvas-rows" role="rowgroup"></div></div></div>`;
 
 const bandFields = () => ["head", "foot"].map((b) => `<fieldset class="td-band"><legend class="label-mono">${b === "head" ? "Title above the signals (head)" : "Title below the signals (foot)"}</legend>
             <label class="form-label">Text <input class="form-control form-control-sm" data-band="${b}" data-key="text"></label>

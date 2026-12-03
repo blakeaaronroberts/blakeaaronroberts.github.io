@@ -36,6 +36,20 @@ Deno.test("the beta dock includes a truth-table panel without changing the stand
   assert(!page.includes('data-view="truth"'), "the standalone timing page is unchanged");
 });
 
+Deno.test("E3.2: the beta Diagram view is the editor (Undo, Redo, the grid); the Edit tab stays; the standalone page is unchanged", () => {
+  for (const html of [dockShell("test-button", true), dockShell("test-button", true, true)]) {
+    const view = html.slice(html.indexOf('class="td-view"'), html.indexOf('class="td-source"'));
+    assert(view.includes('data-do="undo"') && view.includes('data-do="redo"'), "Undo and Redo sit above the drawing");
+    assert(view.includes('aria-keyshortcuts="Control+Z"') && view.includes('aria-keyshortcuts="Control+Y Control+Shift+Z"'), "the buttons name their keys");
+    assert(view.includes('role="grid"') && view.includes('aria-label="Timing diagram editor"') && view.includes('tabindex="0"'), "the drawing carries one focusable grid");
+    assert(view.indexOf('class="td-drawing"') < view.indexOf('role="grid"'), "the grid is an overlay after the drawing, never inside its SVG");
+    assert(html.includes('data-view="edit"'), "the step-grid Edit tab is kept until E3.5");
+  }
+  for (const html of [pageShell("test-button"), dockShell("test-button")]) {
+    assert(!html.includes('role="grid"') && !html.includes('data-do="undo"'), "without betaFeatures there is no canvas");
+  }
+});
+
 Deno.test("external beta controls can live outside the timing drawing pane", () => {
   const dock = dockShell("test-button", true, true);
   const controls = dockSettings("test-button");

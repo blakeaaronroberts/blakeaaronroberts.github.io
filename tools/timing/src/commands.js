@@ -8,7 +8,7 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
-import { connect, deleteSteps, insertSteps, LABEL, moveSignal, moveTransition, nextValue, paintRange, renameSignal, segmentAt, setDataLabel, setDelay, stepCount, transitionLimits, WAVE } from "./model.js";
+import { connect, deleteSteps, insertSteps, LABEL, moveSignal, moveTransition, nextValue, paintRange, renameSignal, segmentAt, setDataLabel, setDelay, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
 
 /** The right-click menu for a step: every WaveDrom character, with what it means. */
 export const LEVEL_MENU = WAVE.map(([value, label]) => ({ value, label }));
@@ -83,7 +83,7 @@ export function apply(value, intent) {
   switch (i.op) {
     case "cycle": {
       if (!sig) return { value, status: "" };
-      const cur = segmentAt(sig, i.step).ch, next = nextValue(cur === "2" ? "=" : cur);
+      const next = clickLevel(value, i.lane, i.step);
       return done(paintRange(value, i.lane, i.step, i.step, next), `Set ${name} to ${LABEL[next] ?? next} at step ${i.step + 1}.`);
     }
     case "set":
@@ -132,6 +132,78 @@ export function apply(value, intent) {
     default:
       return { value, status: "" };   // focus, select, menu, cancel and the *-start intents are the canvas's own
   }
+}
+
+// ---- E3.2: the canvas's grid (lanes are rows, steps are cells), kept here so it is tested without a browser ----
+
+/** The rows of the canvas's grid, as indices into value.signal: the lanes with a wave to edit (no spacers, no hidden waves). */
+export function editableLanes(value) {
+  return lanesOf(value).flatMap((s, i) => (s && (s.name || s.wave) && s.hidden !== true ? [i] : []));
+}
+
+/** The level a left click sets on a step: the next in the cycle 0, 1, X, Z, data (a level outside it goes to 0). */
+export function clickLevel(value, lane, step) {
+  const sig = lanesOf(value)[lane];
+  if (!sig) return null;
+  const cur = segmentAt(sig, step).ch;
+  return nextValue(cur === "2" ? "=" : cur);
+}
+
+/**
+ * A press and drag along a lane, from step `from` to step `to`, computed from the value when the press began: no drag
+ * is the click (the clicked step cycles, the step after keeps its value); a drag paints the level that click would set
+ * over every step passed. The canvas previews it with apply() and records it once (history begin and end).
+ */
+export function dragIntent(value, lane, from, to) {
+  if (from === to) return { op: "cycle", lane, step: from };
+  const level = clickLevel(value, lane, from);
+  return level === null ? null : { op: "paint", lane, from, to, value: level };
+}
+
+/**
+ * Where the keyboard focus goes: focus is {lane, step, anchor} (anchor: where a Shift range began, or null), intent a
+ * "focus" intent from the key table. Arrows move one step or one row, Ctrl+Left and Ctrl+Right jump to the lane's next
+ * change (else to the end), Ctrl+Up and Ctrl+Down to the first or last row, Shift extends a range. With no intent the
+ * focus is only brought back onto the grid (after an undo, say). Null when no lane has a wave to edit.
+ */
+export function moveFocus(value, focus, intent = null) {
+  const rows = editableLanes(value);
+  if (!rows.length) return null;
+  const n = stepCount(value), clamp = (k) => Math.max(0, Math.min(n - 1, Math.round(Number(k) || 0)));
+  let lane = rows.includes(focus?.lane) ? focus.lane : rows.find((r) => r >= (Number(focus?.lane) || 0)) ?? rows[rows.length - 1];
+  let step = clamp(focus?.step);
+  const from = step, dx = Math.sign(intent?.dx || 0), dy = Math.sign(intent?.dy || 0);
+  if (dy) {
+    const r = rows.indexOf(lane);
+    lane = rows[intent.jump ? (dy < 0 ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, r + dy))];
+  }
+  if (dx) {
+    if (intent.jump) {
+      const ts = transitionsOf(lanesOf(value)[lane]);
+      step = dx > 0 ? ts.find((t) => t > step) ?? n - 1 : [...ts].reverse().find((t) => t < step) ?? 0;
+    } else step = clamp(step + dx);
+  }
+  const kept = focus?.anchor === null || focus?.anchor === undefined ? null : clamp(focus.anchor);
+  const anchor = intent ? (intent.extend ? kept ?? from : null) : kept;
+  return { lane, step, anchor };
+}
+
+/** A key's intent at the focus: a level sets the focused step (or paints the Shift range), Space cycles it, the menu key opens the level menu. */
+export function atFocus(intent, focus) {
+  if (!intent || !focus) return intent ?? null;
+  const { lane, step, anchor } = focus, ranged = Number.isInteger(anchor) && anchor !== step;
+  if (intent.op === "set") return ranged ? { op: "paint", lane, from: Math.min(anchor, step), to: Math.max(anchor, step), value: intent.value } : { op: "set", lane, step, value: intent.value };
+  if (intent.op === "cycle") return { op: "cycle", lane, step };
+  if (intent.op === "menu") return { op: "menu", lane, step, items: LEVEL_MENU };
+  return intent;
+}
+
+/** A step's name for a screen reader: "D, step 4, high", with the data label and ", held" when it continues the step before. */
+export function cellName(value, lane, step) {
+  const sig = lanesOf(value)[lane];
+  if (!sig) return "";
+  const seg = segmentAt(sig, step), ch = seg.ch === "2" ? "=" : seg.ch;
+  return `${nameOf(value, lane)}, step ${step + 1}, ${DESCRIBE[ch] ?? ch}${seg.label ? ` ${seg.label}` : ""}${seg.held ? ", held" : ""}`;
 }
 
 /** apply() with the history: undo and redo, and one entry for an intent that changed the value. */
