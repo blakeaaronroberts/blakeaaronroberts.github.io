@@ -21,7 +21,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | ux-designer | WYSIWYG timing diagram design plan | E3 | opus/high | merged
 2026-12-03 | builder-editor | model and hit-testing for timing diagram | E3.1 | opus/high | merged
 2026-12-03 | builder-editor | error line marks in SV view | SV3 | sonnet/medium | merged
-2026-12-03 | builder-editor | canvas overlay for timing diagram | E3.2 | opus/high | running (branch e3-2)
+2026-12-03 | builder-editor | canvas overlay for timing diagram | E3.2 | opus/high | merged
 2026-12-03 | builder-editor | bracket matching in SV view | SV4 | sonnet/medium | running (branch sv4)
 2026-12-03 | scribe | slim the handoff only (no other docs) | HF4 | sonnet/low | merged
 2026-12-03 | builder-editor | wires under elements (FX1b); Elements scroll (FX1) not reproduced, Blake says it stopped | FX1 | sonnet/medium | FX1b merged, FX1 closed
+2026-12-03 | builder-editor | auto-close brackets in SV view | SV5 | sonnet/medium | running (branch sv5)
