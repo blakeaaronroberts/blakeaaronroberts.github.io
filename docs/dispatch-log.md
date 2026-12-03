@@ -16,3 +16,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-02 | ux-designer | design plan | E2 | opus/default | running
 2026-12-02 | builder-model | model additions in circuit-model | CM3 | opus/default | merged and tagged v0.18.0
 2026-12-02 | builder-sim | re-pin to v0.18.0, word and stateful examples | SIM1.5 | sonnet/medium | merged
+2026-12-02 | ux-designer | WYSIWYG timing diagram design plan | E3 | opus/high | running (branch e3-plan)
+2026-12-02 | builder-editor | SystemVerilog editor IDE look | SV2 | sonnet/medium | running (branch sv2)
