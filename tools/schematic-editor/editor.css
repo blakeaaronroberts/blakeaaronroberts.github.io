@@ -524,6 +524,9 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .svc-line { box-sizing: border-box; }
 .svc-line.svc-problem { background: color-mix(in srgb, var(--role-problem) 11%, transparent); border-bottom: 1px dotted var(--role-problem); }
 .svc-line.svc-current { background: color-mix(in srgb, var(--role-accent) 14%, transparent); box-shadow: inset 2px 0 0 var(--role-accent); }
+/* SV4: matching partners are boxed (a hairline in the accent); a bracket or word with no partner is tinted and underlined in the problem role. Neither changes glyph widths, so the layer stays aligned with the text. */
+.svc-pair { background: color-mix(in srgb, var(--role-accent) 28%, transparent); box-shadow: 0 0 0 1px var(--role-accent); }
+.svc-unmatched { background: color-mix(in srgb, var(--role-problem) 22%, transparent); box-shadow: 0 0 0 1px var(--role-problem); text-decoration: underline dotted 2px var(--role-problem); text-underline-offset: 2px; }
 .svc-keyword { color: var(--role-syn-keyword); font-weight: 700; }
 .svc-type { color: var(--role-syn-type); }
 .svc-number { color: var(--role-syn-number); }
