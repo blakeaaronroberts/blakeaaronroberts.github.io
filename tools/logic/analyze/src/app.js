@@ -5,6 +5,8 @@ import { analyseText, CAP } from "./analyze.js";
 import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { stepsOf } from "../../../shared/src/logic/steps.js";
+import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 import { SV_FILE, mountSvInput } from "../../../shared/src/svinput-panel.js";
@@ -130,6 +132,16 @@ function exportView(r) {
 const line = (label, latex, cost) => el("li", {}, el("span", { className: "an-label", textContent: label }), " ", el("span", { className: "an-math", textContent: `\\(${latex}\\)` }), cost ? el("span", { className: "an-cost", textContent: ` ${cost}` }) : "");
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
+/** B1: the steps to the minimal SOP and to the minimal POS, each folded under its own heading. */
+function stepsFor(fn) {
+  return ["sop", "pos"].map((kind) => {
+    const s = stepsOf(fn.variables, fn.table, kind, 0);
+    const box = el("details", { className: "st-fold" }, el("summary", { textContent: `Steps to the minimal ${kind === "sop" ? "SOP" : "POS"}` }));
+    box.append(stepsView(s, { heading: false }));
+    return box;
+  });
+}
+
 function formCard(f, fn, r) {
   const card = el("section", { className: "an-card" }, el("h3", { textContent: f.name }));
   if (f.error) { card.append(el("p", { className: "an-error", role: "alert", textContent: f.error })); return card; }
@@ -142,6 +154,7 @@ function formCard(f, fn, r) {
     covers.forEach((x, i) => list.append(line(covers.length > 1 ? `Minimal ${kind}, form ${i + 1} of ${covers.length}` : `Minimal ${kind}`, x.latex, cost(x))));
   }
   card.append(list);
+  card.append(...stepsFor(fn));
   if (f.minimal.sop.length > 1 || f.minimal.pos.length > 1) card.append(el("p", { className: "an-note", textContent: "More than one form is equally small, so all are listed. None of them can be reduced further." }));
   card.append(el("p", { className: "an-best" }, el("strong", { textContent: "Cheapest: " }), bestText(f)));
   const bar = el("div", { className: "an-bar" });

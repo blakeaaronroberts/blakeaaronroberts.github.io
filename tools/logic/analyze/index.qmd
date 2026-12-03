@@ -5,6 +5,7 @@ css:
   - ../../shared/shell.css
   - ../../shared/svinput.css
   - ../../shared/logic.css
+  - ../kmap/src/kmap.css
 ---
 
 ```{=html}

@@ -6,6 +6,7 @@
 // 4x4 layers) needs circuit-model to add that layout, so it is out of scope here.
 
 import { latexExpr, plainExpr, shownName } from "../../../shared/src/logic/forms.js";
+import { stepsOf } from "../../../shared/src/logic/steps.js";
 import { kmap, minimize, parse, truthTable, toLatex } from "../../../shared/src/logic/model/logic/index.mjs";
 
 export const MAX_VARS = 4;
@@ -73,8 +74,16 @@ export function mapOf(state, output, kind = "sop", cover = 0) {
     wraps: g.wraps,
     dontCaresUsed: g.minterms.filter((r) => o.table[r] === "-"),
   }));
+  const steps = stepsOf(variables, o.table, kind, cover, state.names);
+  if (steps.error) return { error: steps.error };
+  // The chosen primes are the drawn groups, in the same order: each group is told which step it came from.
+  groups.forEach((g, i) => {
+    const p = steps.primes.find((x) => x.group === i + 1);
+    if (p?.cube !== g.cube) throw new Error("the steps and the groups disagree");
+    g.status = p.status;
+  });
   return {
-    variables, rowVariables: m.rowVariables, colVariables: m.colVariables, rowCodes: m.rowCodes, colCodes: m.colCodes, rows, cols,
+    steps, variables, rowVariables: m.rowVariables, colVariables: m.colVariables, rowCodes: m.rowCodes, colCodes: m.colCodes, rows, cols,
     cells: m.cells, kind, covers: covers.length, coverIndex: Math.min(cover, covers.length - 1),
     expression: state.names ? plainExpr(parse(c.expression), state.names) : c.expression, expressionLatex: latexExpr(parse(c.expression), state.names),
     shownVariables: { row: m.rowVariables.map((v) => shownName(state.names, v)), col: m.colVariables.map((v) => shownName(state.names, v)) },
