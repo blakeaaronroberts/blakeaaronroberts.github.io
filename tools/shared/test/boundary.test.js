@@ -101,3 +101,22 @@ Deno.test("the event bus: known events only, on and off, a throwing handler does
   assertThrows(() => bus.on("chnage", () => {}), /unknown event/);
   assertEquals(EVENTS, ["change", "status", "frame", "levels", "nodes", "selection"]);
 });
+
+// E2.2: the shared component sheet and the specimen page. The specimen is a page that reads shared/ui.css and shared/src; it has no
+// src/ folder, so it is not a module (the first test above would otherwise list it).
+Deno.test("the specimen page is a page, not a module, and the shared sheet and helpers are plain files", async () => {
+  assert(!(await isDir(new URL("specimen/src/", tools))), "tools/specimen has no src/ folder");
+  assert((await Deno.readTextFile(new URL("specimen/index.qmd", tools))).includes("../shared/ui.css"), "the specimen loads shared/ui.css");
+  for (const f of ["icons.js", "range.js"]) assertEquals(await importsOf(new URL(`shared/src/${f}`, tools)), [], `${f} imports nothing`);
+});
+
+Deno.test("tools/shared/ui.css uses roles and tokens only: no literal colour, font family or shadow", async () => {
+  const css = (await Deno.readTextFile(new URL("shared/ui.css", tools))).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert(!/#[0-9a-fA-F]{3,8}\b/.test(css), "no hex colour");
+  assert(!/\b(rgb|rgba|hsl|hsla)\(/.test(css), "no rgb or hsl colour");
+  assert(!/box-shadow|text-shadow|drop-shadow/.test(css), "no shadow");
+  assert(!/font(-family)?:[^;]*["']/.test(css), "no named font");
+  const names = new Set([...css.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1]));
+  const bad = [...names].filter((n) => n !== "p" && !/^(role|plate|ui)-/.test(n));
+  assertEquals(bad, [], "custom properties used");
+});

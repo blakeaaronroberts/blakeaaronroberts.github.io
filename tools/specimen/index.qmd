@@ -1,0 +1,244 @@
+---
+title: "Component specimen"
+page-layout: full
+toc: false
+css:
+  - ../shared/ui.css
+---
+
+```{=html}
+<style>
+  /* The specimen's own layout. Roles and tokens only; the components come from tools/shared/ui.css. */
+  .sp-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--role-rule); border: 1px solid var(--role-rule); margin: 1rem 0; }
+  .sp-top iframe { display: block; width: 100%; height: 60rem; border: 0; background: var(--role-background); }
+  @media (max-width: 820px) { .sp-top { grid-template-columns: minmax(0, 1fr); } }
+  .sp-intro { font: 450 var(--ui-text-body)/1.5 var(--ui-font-text); color: var(--role-muted); max-width: 52rem; }
+  html.sp-frame :is(#quarto-header, footer.footer, .nav-footer, .quarto-title-block, header#title-block-header) { display: none !important; }
+  html.sp-frame body { padding-top: 0 !important; }
+  html.sp-frame #quarto-content, html.sp-frame #quarto-document-content, html.sp-frame main.content { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  html.sp-frame body { background: var(--role-background); color: var(--role-ink); }
+  html.sp-top-mode #spec { display: none; }
+  #spec { padding: 16px; font-family: var(--ui-font-text); }
+  #spec > section { margin: 0 0 24px; }
+  #spec .sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; margin: 0 0 12px; border-bottom: 1px solid var(--role-ink); }
+  #spec .sp-head h2 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); letter-spacing: -.01em; }
+  #spec .sp-mode { font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
+  #spec .states { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+  #spec .st { display: grid; gap: 4px; justify-items: start; }
+  #spec .st > i { font: 400 var(--ui-text-micro)/1 var(--ui-font-mono); font-style: normal; color: var(--role-muted); }
+  #spec .stack { display: grid; gap: 12px; }
+  #spec .row { display: flex; gap: 2px; }
+  #spec .frame { border: 1px solid var(--role-rule); }
+  #loom { position: absolute; right: -2rem; top: 50%; width: 22rem; height: 22rem; transform: translateY(-50%); fill: none; stroke: var(--plate-ink); stroke-width: .004; }
+  #loom .pt { fill: var(--plate-accent); stroke: none; }
+  #loom .ring { stroke: var(--plate-grid); }
+  #spec .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: 1px; background: var(--role-rule); border: 1px solid var(--role-rule); }
+  #spec .swatches div { background: var(--plate-background); color: var(--plate-ink); padding: 6px 8px; font: 400 var(--ui-text-micro)/1.3 var(--ui-font-mono); }
+  #spec .swatches b { display: block; height: 10px; margin-bottom: 4px; }
+  #spec .ui-seg-wrap { display: grid; gap: 4px; justify-items: start; }
+</style>
+
+<div id="top" hidden>
+  <p class="sp-intro">Every shared control in every state, drawn from <code>tools/shared/ui.css</code> in the site's light and dark roles. Draft, for approval. The states hover, focus and active are shown fixed; the live controls also respond.</p>
+  <div class="sp-top">
+    <iframe title="Light" loading="lazy"></iframe>
+    <iframe title="Dark" loading="lazy"></iframe>
+  </div>
+</div>
+
+<div id="spec">
+
+<section>
+  <div class="sp-head"><h2>Button</h2><span class="sp-mode" data-mode></span></div>
+  <div class="states">
+    <div class="st"><button class="ui-btn">Reset</button><i>rest</i></div>
+    <div class="st"><button class="ui-btn st-hover">Reset</button><i>hover</i></div>
+    <div class="st"><button class="ui-btn st-focus">Reset</button><i>focus</i></div>
+    <div class="st"><button class="ui-btn st-active">Reset</button><i>active</i></div>
+    <div class="st"><button class="ui-btn" aria-pressed="true">Unit delays</button><i>on</i></div>
+    <div class="st"><button class="ui-btn" disabled>Go</button><i>disabled</i></div>
+    <div class="st"><button class="ui-btn is-primary"><i data-icon="export"></i>Export</button><i>primary</i></div>
+    <div class="st"><button class="ui-btn is-primary st-hover">Export</button><i>primary hover</i></div>
+    <div class="st"><button class="ui-btn is-primary" disabled>Export</button><i>primary disabled</i></div>
+    <div class="st"><span class="row"><button class="ui-btn is-quiet is-icon" aria-label="Run"><i data-icon="play"></i></button><button class="ui-btn is-quiet is-icon st-hover" aria-label="Pause"><i data-icon="pause"></i></button><button class="ui-btn is-quiet is-icon" aria-pressed="true" aria-label="Step"><i data-icon="step"></i></button><button class="ui-btn is-quiet is-icon" disabled aria-label="Back"><i data-icon="back"></i></button></span><i>quiet icon: rest, hover, on, disabled</i></div>
+    <div class="st"><span class="row"><button class="ui-btn is-icon" aria-label="Info"><i data-icon="info"></i></button><button class="ui-btn is-icon" aria-label="Close"><i data-icon="close"></i></button></span><i>icon, framed</i></div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Segmented choice and tabs</h2><span class="sp-mode" data-mode></span></div>
+  <div class="stack">
+    <div class="ui-label"><span>Group</span><div class="ui-seg" role="radiogroup" aria-label="Group"><button class="ui-btn" role="radio" aria-checked="true">Sum of products</button><button class="ui-btn" role="radio" aria-checked="false">Product of sums</button></div></div>
+    <div class="ui-tabs" role="tablist" aria-label="Tabs, with hover"><button class="ui-tab" role="tab" aria-selected="true">Surface</button><button class="ui-tab st-hover" role="tab" aria-selected="false">Synth</button><button class="ui-tab" role="tab" aria-selected="false">Sequencer</button><button class="ui-tab" role="tab" aria-selected="false">Noise</button><button class="ui-tab" role="tab" aria-selected="false">Pad</button><button class="ui-tab" role="tab" aria-selected="false">Sampler</button></div>
+    <div class="ui-tabs" role="tablist" aria-label="Tabs, numbered, with focus"><button class="ui-tab" role="tab" aria-selected="true"><span class="n">1</span>Signals</button><button class="ui-tab" role="tab" aria-selected="false"><span class="n">2</span>Arrows</button><button class="ui-tab st-focus" role="tab" aria-selected="false"><span class="n">3</span>Title and ticks</button><button class="ui-tab" role="tab" aria-selected="false"><span class="n">4</span>Look</button></div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Field, select, editor, checkbox</h2><span class="sp-mode" data-mode></span></div>
+  <div class="stack">
+    <div class="states">
+      <label class="ui-label st"><span>Go to t</span><input class="ui-field" value="40" style="width:5rem;text-align:right"></label>
+      <label class="ui-label st"><span>Hover</span><input class="ui-field st-hover" value="40" style="width:5rem;text-align:right"></label>
+      <label class="ui-label st"><span>Focus</span><input class="ui-field st-focus" value="40" style="width:5rem;text-align:right"></label>
+      <label class="ui-label st"><span>Disabled</span><input class="ui-field" value="40" disabled style="width:5rem;text-align:right"></label>
+      <label class="ui-label st"><span>Circuit</span><select class="ui-select"><option>Full adder from gates</option><option>Half adder</option></select></label>
+    </div>
+    <label class="ui-label"><span>Expression</span><textarea class="ui-editor" spellcheck="false">F = AB + A'C</textarea></label>
+    <label class="ui-label"><span>Inputs</span><input class="ui-field" aria-invalid="true" value="A B B"></label>
+    <p class="ui-err" style="margin:-6px 0 0"><b>Error:</b> B is listed twice.</p>
+    <div class="states"><label class="ui-check"><input type="checkbox" checked> Unit delays</label><label class="ui-check"><input type="checkbox"> Show element outputs</label><label class="ui-check"><input type="checkbox" disabled> Include circuit in report</label></div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Fader in a ruled control grid</h2><span class="sp-mode" data-mode></span></div>
+  <div class="ui-cells">
+    <div class="ui-cell"><div class="ui-range-head"><span class="ui-micro">Points</span><span class="ui-readout">144</span></div><input class="ui-range" type="range" min="12" max="360" value="144" aria-label="Points"></div>
+    <div class="ui-cell"><div class="ui-range-head"><span class="ui-micro">Multiplier</span><span class="ui-readout">2.40</span></div><input class="ui-range st-hover" type="range" min="1" max="10" step=".01" value="2.4" aria-label="Multiplier"></div>
+    <div class="ui-cell"><div class="ui-range-head"><span class="ui-micro">Cutoff</span><span class="ui-readout">2400 <u>Hz</u></span></div><input class="ui-range st-focus" type="range" min="80" max="10000" value="2400" aria-label="Cutoff"></div>
+    <div class="ui-cell"><div class="ui-range-head"><span class="ui-micro">Swing</span><span class="ui-readout">0 <u>%</u></span></div><input class="ui-range" type="range" min="0" max="50" value="0" disabled aria-label="Swing"></div>
+  </div>
+  <p class="sp-intro" style="margin:.5rem 0 0">rest, hover, focus, disabled</p>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Disclosure, section bar, status bar</h2><span class="sp-mode" data-mode></span></div>
+  <div class="frame">
+    <details class="ui-disc" name="pane" open><summary>Elements <span class="count">(34)</span><span class="ui-chev"></span></summary><div class="body">Gates, flip-flops and blocks from the pinned symbol pack.</div></details>
+    <details class="ui-disc" name="pane"><summary>Selection<span class="ui-chev"></span></summary><div class="body">Nothing selected.</div></details>
+    <details class="ui-disc" name="pane" style="border-bottom:0"><summary>Figure<span class="ui-chev"></span></summary><div class="body">Size and margins.</div></details>
+    <button class="ui-secbar" aria-expanded="true">Simulator<span class="ui-chev"></span></button>
+    <div class="ui-secrow"><button class="ui-secbar" aria-expanded="false">Timing diagram<span class="ui-chev"></span></button><button class="ui-btn is-quiet is-icon more" aria-label="More"><i data-icon="more"></i></button></div>
+    <div class="ui-status"><span class="msg"><span class="ui-lamp"></span>Autosaved in this browser</span><span class="ro">Grid <b>&frac12;</b></span><span class="ro"><b>70</b>%</span><span class="ro">Frame <b>0/8</b></span></div>
+    <div class="ui-status" style="border-top:1px solid var(--role-rule-soft)"><span class="msg err">Error: Could not load the symbol pack: HTTP 503</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Toolbar</h2><span class="sp-mode" data-mode></span></div>
+  <div class="frame">
+    <div class="ui-toolbar" role="toolbar" aria-label="Toolbar">
+      <div class="name"><b>Editor</b><span class="ui-micro">circuit</span></div>
+      <div class="group"><button class="ui-btn is-quiet is-icon" aria-label="Undo"><i data-icon="undo"></i></button><button class="ui-btn is-quiet is-icon" aria-label="Redo" disabled><i data-icon="redo"></i></button></div>
+      <div class="group"><button class="ui-btn is-quiet is-icon" aria-pressed="true" aria-label="Select"><i data-icon="select"></i></button><button class="ui-btn is-quiet is-icon" aria-label="Wire"><i data-icon="wire"></i></button><button class="ui-btn is-quiet is-icon" aria-label="Port"><i data-icon="port"></i></button></div>
+      <div class="group end"><button class="ui-btn is-primary"><i data-icon="export"></i>Export</button></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Tables</h2><span class="sp-mode" data-mode></span></div>
+  <table class="ui-table" aria-label="Half adder"><thead><tr><th>#</th><th>A</th><th>B</th><th class="io">S</th><th>C</th></tr></thead>
+  <tbody><tr><td class="idx">0</td><td>0</td><td>0</td><td class="io">0</td><td>0</td></tr><tr class="now"><td class="idx">1</td><td>0</td><td>1</td><td class="io">1</td><td>0</td></tr><tr><td class="idx">2</td><td>1</td><td>0</td><td class="io">1</td><td>0</td></tr><tr><td class="idx">3</td><td>1</td><td>1</td><td class="io">0</td><td>1</td></tr></tbody></table>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Overlay panel on a canvas</h2><span class="sp-mode" data-mode></span></div>
+  <div class="ui-canvas">
+    <svg id="loom" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"></svg>
+    <section class="ui-panel" aria-label="Panel">
+      <div class="ui-panel-head"><div><span class="ui-micro">Chords</span><h5>Orbit</h5></div><div class="ui-panel-actions"><button class="ui-btn is-icon" aria-label="Info"><i data-icon="info"></i></button><button class="ui-btn is-icon" aria-label="Hide controls"><i data-icon="collapse"></i></button></div></div>
+      <div class="ui-panel-body">
+        <div class="ui-cells">
+          <div class="ui-cell"><div class="ui-range-head"><span class="ui-micro">Points</span><span class="ui-readout" id="n-out">72</span></div><input class="ui-range" id="n" type="range" min="12" max="360" value="72" aria-label="Points"></div>
+          <div class="ui-cell"><div class="ui-range-head"><span class="ui-micro">Multiplier</span><span class="ui-readout" id="m-out">2.00</span></div><input class="ui-range" id="m" type="range" min="1" max="10" step=".01" value="2" aria-label="Multiplier"></div>
+        </div>
+        <div class="ui-panel-actions"><button class="ui-btn" id="rand">Randomize</button><button class="ui-btn" id="reset">Reset</button></div>
+      </div>
+    </section>
+    <div class="ui-status"><span class="ro"><b id="n-ro">72</b> points</span><span class="ro">multiplier <b id="m-ro">2.00</b></span></div>
+  </div>
+  <p class="sp-intro" style="margin:.5rem 0 0">The chords join point <i>i</i> to point <i>m i</i> mod <i>n</i>, computed here and drawn in the plate roles.</p>
+  <div class="swatches" style="margin-top:12px" aria-label="Plate roles"></div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Notes</h2><span class="sp-mode" data-mode></span></div>
+  <div class="stack">
+    <div class="ui-note"><b>Note.</b> A plain note, accent bar.</div>
+    <div class="ui-note no"><b>Warning.</b> A double ink bar.</div>
+    <div class="ui-note unsure"><b>Unsure.</b> A dashed muted bar.</div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Menu, tooltip, keys, dialog</h2><span class="sp-mode" data-mode></span></div>
+  <div class="stack">
+    <div class="states" style="align-items:flex-start">
+      <div class="ui-menu" role="menu"><button role="menuitem">Copy</button><button role="menuitem" class="st-hover">Save</button><hr><button role="menuitem">Export</button><button role="menuitem">Open</button></div>
+      <span class="ui-tip">Save <span class="ui-kbd">Ctrl S</span></span>
+    </div>
+    <div class="ui-scrim"><div class="ui-dialog" role="dialog" aria-label="Dialog"><header><h5>Dialog</h5><button class="ui-btn is-quiet is-icon" aria-label="Close"><i data-icon="close"></i></button></header><div class="b">Body text of a dialog, muted, on the scrim.</div><footer><button class="ui-btn">Close</button><button class="ui-btn is-primary">Save</button></footer></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Icons</h2><span class="sp-mode" data-mode></span></div>
+  <div class="states" id="icons"></div>
+</section>
+
+</div>
+
+<script type="module">
+  import { ICONS, iconSvg } from "../shared/src/icons.js";
+  import { bindRanges, fillRange } from "../shared/src/range.js";
+
+  const q = new URLSearchParams(location.search), frame = q.get("frame"), root = document.documentElement;
+
+  if (!frame) {
+    // The page itself: the same specimen twice, one in the light roles and one in the dark, side by side.
+    root.classList.add("sp-top-mode");
+    const top = document.getElementById("top"); top.hidden = false;
+    const frames = [...top.querySelectorAll("iframe")];
+    frames[0].src = "./?embed&frame=light"; frames[1].src = "./?embed&frame=dark";
+    addEventListener("message", (e) => {
+      const i = frames.findIndex((f) => f.contentWindow === e.source);
+      if (i >= 0 && e.data?.type === "tool-size") frames[i].style.height = Math.ceil(e.data.height) + "px";
+    });
+  } else {
+    // One frame: force this frame's colour mode without touching the saved choice, so the other frame keeps its own.
+    root.classList.add("sp-frame");
+    const dark = frame === "dark";
+    const apply = () => {
+      document.querySelectorAll("link.quarto-color-scheme").forEach((l) => { l.rel = l.classList.contains("quarto-color-alternate") === dark ? "stylesheet" : "disabled-stylesheet"; });
+      document.body.classList.toggle("quarto-dark", dark); document.body.classList.toggle("quarto-light", !dark);
+      document.querySelectorAll("[data-mode]").forEach((m) => { m.textContent = dark ? "Dark" : "Light"; });
+    };
+    apply(); addEventListener("load", () => { apply(); send(); });
+    const send = () => parent.postMessage({ type: "tool-size", tool: "specimen", height: document.getElementById("spec").getBoundingClientRect().height + 32 }, location.origin);
+    new ResizeObserver(send).observe(document.getElementById("spec"));
+  }
+
+  // Icons.
+  document.querySelectorAll("i[data-icon]").forEach((el) => { el.outerHTML = iconSvg(el.dataset.icon); });
+  const sheet = document.getElementById("icons");
+  for (const id of Object.keys(ICONS)) sheet.insertAdjacentHTML("beforeend", `<div class="st"><span class="ui-btn is-icon" style="cursor:default">${iconSvg(id)}</span><i>${id}</i></div>`);
+
+  // Faders: the ink fill follows the value.
+  const spec = document.getElementById("spec");
+  bindRanges(spec);
+
+  // The overlay specimen: point i joined to point round(m i) mod n, in the plate roles.
+  const svg = document.getElementById("loom"), nIn = document.getElementById("n"), mIn = document.getElementById("m");
+  const NS = "http://www.w3.org/2000/svg", at = (i, n) => [Math.cos(2 * Math.PI * i / n - Math.PI / 2), Math.sin(2 * Math.PI * i / n - Math.PI / 2)];
+  function draw() {
+    const n = +nIn.value, m = +mIn.value;
+    document.getElementById("n-out").textContent = document.getElementById("n-ro").textContent = n;
+    document.getElementById("m-out").textContent = document.getElementById("m-ro").textContent = m.toFixed(2);
+    let d = "";
+    for (let i = 0; i < n; i++) { const [x1, y1] = at(i, n), [x2, y2] = at(Math.round(m * i) % n, n); d += `M${x1.toFixed(4)} ${y1.toFixed(4)}L${x2.toFixed(4)} ${y2.toFixed(4)}`; }
+    svg.innerHTML = `<circle class="ring" r="1"/><path d="${d}"/>` + Array.from({ length: n }, (_, i) => { const [x, y] = at(i, n); return `<circle class="pt" cx="${x.toFixed(4)}" cy="${y.toFixed(4)}" r=".012"/>`; }).join("");
+  }
+  for (const el of [nIn, mIn]) el.addEventListener("input", draw);
+  document.getElementById("rand").addEventListener("click", () => { nIn.value = 12 + Math.floor(Math.random() * 349); mIn.value = (1 + Math.random() * 9).toFixed(2); fillRange(nIn); fillRange(mIn); draw(); });
+  document.getElementById("reset").addEventListener("click", () => { nIn.value = 72; mIn.value = 2; fillRange(nIn); fillRange(mIn); draw(); });
+  draw();
+
+  // The plate roles, read from the page, as swatches.
+  const swatches = document.querySelector(".swatches");
+  for (const r of ["background", "ink", "muted", "grid", "rule", "accent", "high", "flow", "unknown", "floating", "highlight"]) {
+    swatches.insertAdjacentHTML("beforeend", `<div><b style="background:var(--plate-${r});border:1px solid var(--plate-rule)"></b>${r}</div>`);
+  }
+</script>
+```
