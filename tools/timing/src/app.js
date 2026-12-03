@@ -28,6 +28,7 @@ export function mount(root, {
   docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = false,
   controlsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
   signalLabel = null, onSignalLabel = null,   // W3: the label a signal is shown with (the host's), and saving an edit of it
+  onRenameNode = null,   // FX2: the host renames a circuit net (old, new) -> { ok } or { error }; a renamed lane that is a node goes through it
 } = {}) {
   root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Workbench's shell (editor.css); docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
@@ -72,7 +73,7 @@ export function mount(root, {
   const commit = (next, msg, { record = true } = {}) => { if (record) history.record(value, next); value = next; store.set(storageKey, tidy(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
   const load = (next, msg) => { commit(next, msg, { record: false }); history.clear(); canvas?.update(); };
   let geometry = null;   // the drawing on screen, for the canvas's hit testing
-  const canvas = betaFeatures ? mountCanvas(view.parentElement, { value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say, nodes: () => nodes.map((nd) => nd.name) }) : null;
+  const canvas = betaFeatures ? mountCanvas(view.parentElement, { value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say, nodes: () => nodes.map((nd) => nd.name), renameNode: onRenameNode }) : null;
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {

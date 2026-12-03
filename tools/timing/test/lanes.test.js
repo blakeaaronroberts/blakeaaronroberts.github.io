@@ -168,3 +168,41 @@ Deno.test("levels pushed from the schematic (a frame's levels, calculated levels
   eq(setLevelsAt(v0, 1, { Nope: "1" }), { value: v0, updated: 0, missing: ["Nope"] }, "nothing matched: the same value");
   eq(setLevelsAt(v0, 5, { D: "1" }).value.signal[0].wave, "0....1", "a step past the end adds steps");
 });
+
+// ---- FX2: renaming a lane that is a circuit node renames the circuit's net label (one name everywhere) ----
+
+// A stand-in for the editor's net rename: it records the calls, refuses a name the circuit already has.
+const circuit = (names) => {
+  const calls = [];
+  return { calls, nodes: names, rename: (from, to) => { calls.push([from, to]); if (names.includes(to)) return { error: `${to} is already a signal name.` }; names.splice(names.indexOf(from), 1, to); return { ok: true }; } };
+};
+
+Deno.test("linked rename: a lane that is a circuit node asks the circuit to rename its net, then renames the lane, one Undo step", () => {
+  const h = appHistory(), c = circuit(["D", "C", "Q"]), v0 = V();
+  const r = perform(h, v0, fieldIntent({ kind: "name", lane: 0 }, " X "), c);
+  eq([r.value.signal[0].name, r.status, h.size, c.calls], ["X", "Renamed D to X.", 1, [["D", "X"]]]);
+  eq(c.nodes, ["X", "C", "Q"], "the circuit has the new name and not the old one");
+});
+
+Deno.test("linked rename round trip: renamed and renamed back is byte-identical in the diagram and the circuit's names", () => {
+  const h = appHistory(), c = circuit(["D", "C", "Q"]), v0 = V(), before = json(v0);
+  const r = perform(h, v0, fieldIntent({ kind: "name", lane: 0 }, "X"), c);
+  const back = perform(h, r.value, fieldIntent({ kind: "name", lane: 0 }, "D"), c);
+  eq([json(back.value), c.nodes, c.calls], [before, ["D", "C", "Q"], [["D", "X"], ["X", "D"]]]);
+});
+
+Deno.test("linked rename: a name the circuit already has is refused with a status, and nothing changes or records", () => {
+  const h = appHistory(), c = circuit(["D", "C", "Q", "Z"]), v0 = V();
+  const used = perform(h, v0, fieldIntent({ kind: "name", lane: 0 }, "Z"), c);   // Z is a circuit node with no lane yet
+  eq([used.value === v0, used.status, h.size, c.nodes], [true, "Z is already a signal name.", 0, ["D", "C", "Q", "Z"]]);
+  const lane = perform(h, v0, fieldIntent({ kind: "name", lane: 0 }, "C"), c);   // C is another lane: refused by the diagram, the circuit is not asked
+  eq([lane.value === v0, lane.status, c.calls.length], [true, "C is already a signal name.", 1]);
+});
+
+Deno.test("rename of a lane that is not a circuit node, or with no circuit linked, only renames the lane", () => {
+  const c = circuit(["C", "Q"]);
+  const r = perform(appHistory(), V(), fieldIntent({ kind: "name", lane: 0 }, "X"), c);
+  eq([r.value.signal[0].name, c.calls], ["X", []]);
+  const plain = perform(appHistory(), V(), fieldIntent({ kind: "name", lane: 0 }, "X"));
+  eq(plain.value.signal[0].name, "X");
+});

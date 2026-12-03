@@ -418,6 +418,7 @@ export async function mount(root, options = {}) {
   let lastDrawing = null;
   let selectedFrame = 0;             // the frame chosen in the Frames list (level frames, F11.2)
   let timingTool = null, fitTimingWhenReady = false, refreshFramesWhenTimingReady = false;
+  let foldTimingSync = false;        // FX2: the frame sync that follows a lane rename joins the rename's undo step
   let loadingDesign = false, quietTiming = false, lastNamesKey = null;   // W3: a file is being opened; the host is setting the Timing Diagram itself
   const pendingTimingSteps = new Set();
   let refreshTruthPortList = () => {};
@@ -2096,6 +2097,16 @@ export async function mount(root, options = {}) {
     if (levels.length) { status("Go back to the top level to edit a signal's label.", true); return; }
     commit(N.withSignalLabel(doc, name, text), text ? `Label of ${name} set.` : `Label of ${name} cleared.`);
   }
+  /** FX2: a timing lane that is a circuit node was renamed: rename the net's label here (one undo step), so there is one name. */
+  function renameNode(from, to) {
+    if (levels.length) return { error: "Go back to the top level to rename a net." };
+    const r = N.renameNet(doc, pack, from, to);
+    if (r.error) return { error: r.error };
+    commit(r.doc, `Renamed the net ${from} to ${to}.`);
+    foldTimingSync = true;   // the lane is renamed right after this returns; its sync is part of the same step
+    queueMicrotask(() => { foldTimingSync = false; });
+    return { ok: true };
+  }
   /**
    * The diagram a design needs, or null to keep the one there: a diagram naming signals the circuit lacks (left over from
    * another design) is replaced, and so is an empty one when a file is opened or imported. The replacement steps through
@@ -2178,10 +2189,16 @@ export async function mount(root, options = {}) {
       },
       texSignalName: (name) => shownTex(name),
       signalLabel: (name) => signalLabelText(name), onSignalLabel: (name, text) => setSignalLabel(name, text),
+      onRenameNode: (from, to) => renameNode(from, to),
       onStatus: (m, err) => { if (opt.view === "timing") status(m, err); },
       onFrameChange: selectTimingFrame,
       onChange: () => {
-        if (!quietTiming) populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
+        if (!quietTiming) {
+          const steps = history.past.length, fold = foldTimingSync;
+          foldTimingSync = false;
+          populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
+          if (fold && history.past.length === steps + 1) history.past.pop();   // FX2: one Undo step for the rename and its frame sync
+        }
         if (opt.slideView) syncSlide();
       },
     });
