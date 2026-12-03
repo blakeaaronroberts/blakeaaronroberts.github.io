@@ -57,7 +57,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | SE2 | Elements pane accordion, closed by default; tags read as LaTeX without typed `$`. | Merged (598fb98); no new strings. [Detail](batches/SE2.md) | 2026-12-02 |
 | SE3 | Vertical mirror; element labels always upright. | Merged (07e2cdf); strings unapproved: see batch file. [Detail](batches/SE3.md) | 2026-12-02 |
 | B1 | Boolean solver output: canonical form to minimal form, shown step by step, under the K-map and in the Function analyzer for each form | In review on `b1`, not merged; strings unapproved: see batch file. [Detail](batches/B1.md) | 2026-12-03 |
-| N1 | Number systems: redesign interface and output; worked, pedagogical steps a student would write, guided by course resources | Proposed |
+| N1 | Number systems: redesign interface and output; worked, pedagogical steps a student would write, guided by course resources | N1.1 (positional.js, Convert steps, strings) in review on `n1-1`, not merged; strings unapproved. [Detail](batches/N1.md) | 2026-12-03 |
 | SV2 | SystemVerilog view looks like an IDE: colour, line numbers, line shading. | Merged; no new strings; further aids listed in batch file. [Detail](batches/SV2.md) | 2026-12-03 |
 | SV3 | SystemVerilog view marks lines that have a problem (Blake's choice 2026-12-03). | Merged; strings unapproved: see batch file. [Detail](batches/SV3.md) | 2026-12-03 |
 | SV4 | SystemVerilog view matches brackets and block words at the caret (Blake's choice 2026-12-03). | Merged (a2fb1fd); strings unapproved: see batch file. [Detail](batches/SV4.md) | 2026-12-03 |
