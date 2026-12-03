@@ -106,3 +106,11 @@ double-click to type."
    copy inside `tools/timing/`? Recommended: shared.
 5. Is E3.6 (trace import, one character per trace step, word buses as per-bit lanes for now) in scope for E3, or wait
    for the simulator's export batch?
+
+## Blake's decisions (2026-12-03)
+
+1. Click: left click cycles levels; right click opens a menu to pick any level.
+2. The step-grid Edit tab is retired once the canvas is done (E3.5).
+3. Literal colour pickers and hex colour keys are dropped (theme roles only).
+4. History is a shared module, `tools/shared/src/history.js`.
+5. E3.6 (simulator trace import) is a later stretch batch.
