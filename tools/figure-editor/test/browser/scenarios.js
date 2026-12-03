@@ -3110,3 +3110,49 @@ scenarios.svmatch = async function (ctx) {
   }
   return res;
 };
+
+/** FX1: the Elements list scrolls by wheel and by touch past its pane headers, and (FX1b) every wire mark is drawn beneath the element symbols. */
+scenarios.fx1 = async (ctx) => {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", port: nextPort++, motion: "no-preference" });
+  try {
+    await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await page.waitFor(ready);
+    await page.sleep(1200);
+    await page.eval(`(() => { for (const p of document.querySelectorAll(".fe-left > .fe-pane")) p.open = true; document.querySelector('.fe-cat[data-cat="logic"]').open = true; })()`);
+    await page.sleep(500);
+    const top = () => page.eval(`document.querySelector(".fe-left").scrollTop`);
+    const max = await page.eval(`(() => { const l = document.querySelector(".fe-left"); return l.scrollHeight - l.clientHeight; })()`);
+    res.push([max > 400, `the Elements column is taller than its pane (${max}px to scroll)`]);
+    // over a tile, over a category header and over the sticky pane header; each wheel moves the column
+    for (const [what, y] of [["a tile", 300], ["a category or pane header", 110]]) {
+      await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
+      let last = 0, moved = true;
+      for (let i = 0; i < 6; i++) { await page.wheel(100, y, 100); await page.sleep(120); const t = await top(); if (t <= last) moved = false; last = t; }
+      res.push([moved && last >= 500, `wheel over ${what} scrolls the column past the headers (scrollTop ${last})`]);
+    }
+    await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
+    await page.touch(100, 400, -300); await page.sleep(500);
+    res.push([await top() > 100, `touch-drag over the list scrolls it (scrollTop ${await top()})`]);
+    await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
+
+    // FX1b: wires, with their selection, hover and forced marks, sit beneath every element symbol
+    const order = `(() => {
+      const scene = document.querySelector(".fe-scene"), kids = [...scene.children];
+      const firstEl = kids.findIndex((k) => k.matches("[data-el]")), at = (sel) => kids.map((k, i) => (k.matches(sel) || k.querySelector(sel) ? i : -1)).filter((i) => i >= 0);
+      const wires = at("[data-wire]"), marks = [...scene.querySelectorAll(".fe-wire-marks > *")].length;
+      return { firstEl, lastWire: Math.max(...wires), marks, overlayMarks: document.querySelectorAll(".fe-overlay path[stroke-opacity]").length };
+    })()`;
+    let o = await page.eval(order);
+    res.push([o.firstEl > 0 && o.lastWire < o.firstEl, `wires are drawn before the first element (wire layer ${o.lastWire}, first element ${o.firstEl})`]);
+    const pt = await page.eval(`(() => { const p = document.querySelector("path[data-wire]"); const m = p.getPointAtLength(p.getTotalLength() / 2), c = p.getScreenCTM(); return [c.a * m.x + c.c * m.y + c.e, c.b * m.x + c.d * m.y + c.f]; })()`);
+    await page.click(pt[0], pt[1]);
+    await page.sleep(300);
+    o = await page.eval(order);
+    res.push([o.marks > 0 && o.overlayMarks === 0, `a selected wire's highlight is in the layer under the symbols (${o.marks} marks, ${o.overlayMarks} above them)`]);
+    res.push([o.lastWire < o.firstEl, "the order still holds with a wire selected"]);
+    await page.shot(`${ctx.out}/fx1-wire-selected.png`);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } finally { await page.close(); }
+  return res;
+};

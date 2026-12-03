@@ -134,16 +134,14 @@ export function createView(svg, basePack, { onCamera } = {}) {
     for (const c of [...d.joints, ...d.dots]) parts.push(`<circle cx="${fmt(c.at[0])}" cy="${fmt(c.at[1])}" r="${fmt(c.r)}"${same(c.colour, roles.ink) ? "" : ` fill="${c.colour}"`}/>`);
     parts.push("</g>");
     for (const l of d.labels) parts.push(`<g data-label="${l.key}" transform="${l.transform}">${l.nodes.map((n) => writeXml(n)).join("")}</g>`);
-    scene.innerHTML = parts.join("");
-
-    const o = [];
+    const o = [], under = [];   // `under`: every wire mark (selected, hovered, forced, being drawn); drawn beneath the element symbols
     const sel = state.selection;
     const accent = `stroke="${roles.accent}" stroke-width="${fmt(lw)}"`;
     const dash = `stroke-dasharray="${fmt(lw * 3)} ${fmt(lw * 2)}"`;
     const rect = (b, extra = "") => `<rect ${accent} ${extra} x="${fmt(b.min[0])}" y="${fmt(b.min[1])}" width="${fmt(b.max[0] - b.min[0])}" height="${fmt(b.max[1] - b.min[1])}"/>`;
     for (const e of d.elements) if (sel.elements.includes(e.el.id)) o.push(rect(e.box, dash));
     for (const w of d.wires) {
-      if (sel.wires.includes(w.id)) o.push(`<path stroke="${roles.accent}" stroke-opacity="0.45" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" d="${pathData(w.points)}"/>`);
+      if (sel.wires.includes(w.id)) under.push(`<path stroke="${roles.accent}" stroke-opacity="0.45" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" d="${pathData(w.points)}"/>`);
     }
     if (sel.wires.length === 1 && total(sel) === 1) {
       const wire = state.doc.wires.find((item) => item.id === sel.wires[0]);
@@ -156,12 +154,12 @@ export function createView(svg, basePack, { onCamera } = {}) {
     }
     if (state.hoverWire && !sel.wires.includes(state.hoverWire)) {
       const w = d.wires.find((x) => x.id === state.hoverWire);
-      if (w) o.push(`<path stroke="${roles.accent}" stroke-opacity="0.22" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" d="${pathData(w.points)}"/>`);
+      if (w) under.push(`<path stroke="${roles.accent}" stroke-opacity="0.22" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" d="${pathData(w.points)}"/>`);
     }
     // Wires the simulator held by a scenario force in this frame (F24): a dashed halo, so the mark is a pattern, not only a colour.
     for (const id of state.forced ?? []) {
       const w = d.wires.find((x) => x.id === id);
-      if (w) o.push(`<path data-forced="${w.id}" stroke="${roles.accent}" stroke-opacity="0.6" stroke-width="${fmt(lw * 3)}" stroke-dasharray="${fmt(lw * 1.5)} ${fmt(lw * 1.5)}" stroke-linecap="butt" fill="none" d="${pathData(w.points)}"><title>Forced by the scenario in this frame</title></path>`);
+      if (w) under.push(`<path data-forced="${w.id}" stroke="${roles.accent}" stroke-opacity="0.6" stroke-width="${fmt(lw * 3)}" stroke-dasharray="${fmt(lw * 1.5)} ${fmt(lw * 1.5)}" stroke-linecap="butt" fill="none" d="${pathData(w.points)}"><title>Forced by the scenario in this frame</title></path>`);
     }
     // Ports have no symbol of their own: the editor marks them (never exported) so they can be found and selected.
     for (const p of state.doc.ports) {
@@ -199,7 +197,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
       else o.push(`<g opacity="0.55"><use href="#${symbolId(pack.drawStem(el))}" transform="${svgTransform(el)}"/></g>`);
     }
     if (state.rubber && state.rubber.length > 1) {
-      o.push(`<path stroke="${roles.accent}" stroke-width="${fmt(lw)}" ${dash} d="${pathData(state.rubber.map(toSvg))}"/>`);
+      under.push(`<path stroke="${roles.accent}" stroke-width="${fmt(lw)}" ${dash} d="${pathData(state.rubber.map(toSvg))}"/>`);
     }
     if (state.hover) {
       const [x, y] = toSvg(state.hover);
@@ -209,6 +207,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
       const [a, b] = [toSvg(state.box.min), toSvg(state.box.max)];
       o.push(`<rect ${accent} stroke-dasharray="${fmt(lw * 2)} ${fmt(lw * 2)}" x="${fmt(Math.min(a[0], b[0]))}" y="${fmt(Math.min(a[1], b[1]))}" width="${fmt(Math.abs(b[0] - a[0]))}" height="${fmt(Math.abs(b[1] - a[1]))}"/>`);
     }
+    scene.innerHTML = `<g class="fe-wire-marks" fill="none">${under.join("")}</g>` + parts.join("");
     overlay.innerHTML = o.join("");
     return d;
   }
