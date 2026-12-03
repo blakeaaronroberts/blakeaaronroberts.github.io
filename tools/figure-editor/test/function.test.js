@@ -1,7 +1,7 @@
 // The Function section's DOM-free parts: building a circuit from functions and matching it against them.
-import { circuitFunctions, exportFiles, matchOf } from "../src/function.js";
+import { circuitFunctions, exportFiles, matchOf, STARTER } from "../src/function.js";
 import { buildCircuit } from "../../shared/src/logic/build.js";
-import { fromTable } from "../../shared/src/logic/model/logic/index.mjs";
+import { fromExpression, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const fn = (output, variables, table) => fromTable({ id: output, output, variables, table });
@@ -33,6 +33,45 @@ Deno.test("a constant output cannot be built", () => {
   let message = "";
   try { buildCircuit([fn("F", ["A"], "11")]); } catch (e) { message = e.message; }
   assert(/constant/.test(message), message);
+});
+
+// INT1: the three gate styles, each checked by the Circuit Analyzer (circuitFunctions) against the function's table.
+const styled = [fn("F", ["A", "B", "C"], "10101011"), fn("G", ["A", "B", "C"], "0110100-"), fn("H", ["A", "B"], "0111"), fn("K", ["A", "B"], "1000"), fn("L", ["A", "B"], "0011")];
+for (const style of ["sop", "pos", "nand"]) {
+  Deno.test(`style ${style}: every function builds to an equivalent circuit, from the gates of that style`, () => {
+    const allowed = { sop: /^(and|or|not)_gate$/, pos: /^(and|or|not)_gate$/, nand: /^nand_gate$/ }[style];
+    for (const f of styled) {
+      const c = buildCircuit([f], { style });
+      assert(c.elements.every((e) => allowed.test(e.type)), `${style} ${f.output}: ${c.elements.map((e) => e.type)}`);
+      assert(matchOf(JSON.stringify(c), [f]).state === "matches", `${style} ${f.output}: ${matchOf(JSON.stringify(c), [f]).text}`);
+    }
+    const list = [fn("S", ["A", "B"], "0110"), fn("C", ["A", "B"], "0001")];
+    const both = buildCircuit(list, { style });
+    assert(new Set(both.elements.map((e) => e.id)).size === both.elements.length, `${style}: element ids are unique`);
+    assert(matchOf(JSON.stringify(both), list).state === "matches", `${style}: two outputs`);
+    assert(JSON.stringify(buildCircuit(list, { style })) === JSON.stringify(both), `${style}: building again gives the same circuit`);
+  });
+}
+
+Deno.test("an expression such as A&B | ~C builds, in each style, to a circuit the Analyzer reads back as the same function", () => {
+  const f = fromExpression("A&B | ~C", { id: "F", output: "F" });
+  for (const style of ["sop", "pos", "nand"]) {
+    const text = JSON.stringify(buildCircuit([f], { style }));
+    assert(circuitFunctions(text).functions[0].table === f.table, `${style}: ${circuitFunctions(text).functions?.[0]?.table} vs ${f.table}`);
+  }
+  // AB + C' as NAND-NAND: (AB)' and ((AB)' C)'; the complemented single literal needs no inverter.
+  assert(buildCircuit([f], { style: "nand" }).elements.length === 2, `NAND: ${buildCircuit([f], { style: "nand" }).elements.length} gates`);
+});
+
+Deno.test("an unknown style is refused", () => {
+  let message = "";
+  try { buildCircuit([fn("F", ["A", "B"], "0001")], { style: "nor" }); } catch (e) { message = e.message; }
+  assert(/style/.test(message), message);
+});
+
+Deno.test("a circuit with no function still gets a starter function to write over", () => {
+  assert(circuitFunctions(JSON.stringify({ schema: "circuit/0.3", id: "e", elements: [], ports: [], wires: [], nets: {} })).message);
+  assert(STARTER.length === 1 && STARTER[0].variables.join() === "A,B" && STARTER[0].table === "0000");
 });
 
 Deno.test("the Export menu's function files come from the written function, else the circuit", () => {
