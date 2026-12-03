@@ -23,4 +23,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | builder-editor | error line marks in SV view | SV3 | sonnet/medium | merged
 2026-12-03 | builder-editor | canvas overlay for timing diagram | E3.2 | opus/high | running (branch e3-2)
 2026-12-03 | builder-editor | bracket matching in SV view | SV4 | sonnet/medium | running (branch sv4)
-2026-12-03 | scribe | slim the handoff only (no other docs) | HF4 | sonnet/low | running (branch scribe-handoff)
+2026-12-03 | scribe | slim the handoff only (no other docs) | HF4 | sonnet/low | merged
