@@ -124,3 +124,10 @@ gate are not analyzed yet."; "Registers, counters and memories are not analyzed 
   read-only (recommended), or are hidden.
 - **D5.** Equations keep the circuit's real values on unreachable codes, with a switch to make them don't cares
   (recommended), or no switch.
+
+## Decisions (2026-12-03)
+
+Blake delegated decisions to the Steward ("you choose"); the Steward chose every recommended option: D1 derivation lives in
+circuit-model (`circuitToFsm`); D2 no reset: start from all zeros with a chooser, unreachable codes listed; D3 latches and gate-loop
+memories get a "not yet" message; D4 Truth table, K-map and Algebra show next-state and output functions read-only for sequential
+circuits; D5 equations keep real values on unreachable codes, with a don't-care switch. Blake can overturn any of these.
