@@ -112,6 +112,15 @@ export function removeInput(state) {
 /** The table a person starts from when there is none yet: F of A and B, every row 0, as function/0.1 objects. */
 export const starterFunctions = (schema) => toFunctions(blank(["A", "B"], ["F"]), schema);
 
+/**
+ * The id behind a name shown with a host's display names ({ id: { text } }). Several ids can share a text (a port and
+ * the variable a function calls it): one in `current` (the table's own ids) wins, then one that is a variable name.
+ */
+export function idOfShown(names, shown, current = []) {
+  const ids = Object.keys(names ?? {}).filter((id) => names[id]?.text === shown);
+  return ids.find((id) => current.includes(id)) ?? ids.find((id) => !parseVariableList(id).error) ?? ids[0] ?? shown;
+}
+
 const cellsOf = (line) => {
   if (line.includes("|")) return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
   return (line.includes("\t") ? line.split("\t") : line.includes(",") ? line.split(",") : line.trim().split(/\s+/)).map((c) => c.trim());
@@ -120,13 +129,14 @@ const cellsOf = (line) => {
 /**
  * A table pasted as CSV, tab-separated, Markdown or spaced text: a heading row of names, then one row per input
  * combination (in any order). The inputs are the first n columns, where the table has 2^n rows; the rest are outputs.
- * Returns { state } or { error }.
+ * `idOf` turns a heading name into an id (a host's display name back to its signal). Returns { state } or { error }.
  */
-export function fromPasted(text) {
+export function fromPasted(text, idOf = (name) => name) {
   const rows = String(text ?? "").split(/\r?\n/).filter((l) => l.trim()).map(cellsOf)
     .filter((cells) => !cells.every((c) => /^:?-+:?$/.test(c)));   // a Markdown rule line
   if (!rows.length) return { error: "Paste a table: a heading row of names, then one row per input combination." };
-  const [head, ...data] = rows;
+  const [shownHead, ...data] = rows;
+  const head = shownHead.map(idOf);
   if (head.every((c) => /^[01xX-]$/.test(c))) return { error: "Start the table with a heading row of names, for example  A B F ." };
   const n = Math.log2(data.length);
   if (!Number.isInteger(n) || n < 1) return { error: `${plural(data.length, "row was", "rows were")} pasted. A truth table has one row per combination of its inputs: 2, 4, 8, 16 ... rows.` };

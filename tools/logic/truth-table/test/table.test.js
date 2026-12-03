@@ -1,5 +1,5 @@
 // L1.1: truth table generator core. Run: quarto run tools/logic/truth-table/test/run.js
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, starterFunctions } from "../../../shared/src/logic/table.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, starterFunctions, idOfShown } from "../../../shared/src/logic/table.js";
 import { evaluate, parse } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -156,6 +156,21 @@ Deno.test("pasted rows may come in any order, but every input combination must b
   assert(/output/.test(fromPasted("A,B\n0,0\n0,1\n1,0\n1,1").error), "no output column");
   assert(/same name/.test(fromPasted("A,A,F\n0,0,1\n0,1,0\n1,0,0\n1,1,0").error), "two columns with one name");
   assert(fromPasted("").error, "nothing pasted");
+});
+Deno.test("a table copied with a host's display names pastes back: the heading names map to the ids", () => {
+  const shown = { C: "Cin", Y: "Cout" };
+  const idOf = (t) => Object.keys(shown).find((id) => shown[id] === t) ?? t;
+  const s = fromPasted("A,B,Cin,Cout\n0,0,0,0\n0,0,1,0\n0,1,0,0\n0,1,1,1\n1,0,0,0\n1,0,1,1\n1,1,0,1\n1,1,1,1", idOf).state;
+  assertEquals(s.variables, ["A", "B", "C"]);
+  assertEquals(s.outputs.map((o) => [o.name, o.table]), [["Y", "00010111"]]);
+});
+Deno.test("a display name maps back to the id the table uses, not to the port it was named after", () => {
+  // The Workbench's names hold both the port (Cin) and the variable the analyzer gave it (C), with one text.
+  const names = { A: { text: "A" }, Cin: { text: "Cin" }, C: { text: "Cin" }, S: { text: "S" } };
+  assertEquals(idOfShown(names, "Cin", ["A", "B", "C"]), "C");
+  assertEquals(idOfShown(names, "Cin", []), "C", "a name that is not an input name gives way to one that is");
+  assertEquals(idOfShown(names, "S", ["S"]), "S");
+  assertEquals(idOfShown(null, "Q", []), "Q");
 });
 Deno.test("the starter table is one function F of A and B, all 0, that the schema accepts", () => {
   const list = starterFunctions(schema);

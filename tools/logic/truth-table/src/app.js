@@ -2,7 +2,7 @@
 // minterms, maxterms and forms (from ../../../shared/src/logic/termforms.js), copy and export.
 // All text from the person typing goes in with textContent, never as HTML.
 
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted } from "../../../shared/src/logic/table.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, idOfShown } from "../../../shared/src/logic/table.js";
 import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../../shared/src/logic/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -92,7 +92,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   /** The state as shown and copied: with the host's display names, if it gave any. */
   const view = () => (names && state ? { ...state, names } : state);
   /** What was typed in a names field, as ids. */
-  const idsIn = (text) => text.split(/[\s,;]+/).filter(Boolean).map((t) => Object.keys(names ?? {}).find((id) => names[id].text === t) ?? t).join(" ");
+  const idOf = (t) => idOfShown(names, t, state ? [...state.variables, ...state.outputs.map((o) => o.name)] : []);
+  const idsIn = (text) => text.split(/[\s,;]+/).filter(Boolean).map(idOf).join(" ");
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => { notice = "Could not load the function schema, so function files are not checked."; });
 
   // --- inputs ---
@@ -120,7 +121,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const pasteBox = el("textarea", { className: "an-editor tt-paste", spellcheck: false, rows: 5, ariaLabel: "Pasted table", placeholder: "A B F\n0 0 0\n0 1 1\n1 0 1\n1 1 0" });
   pasteBox.setAttribute("autocapitalize", "off");
   const usePasted = () => {
-    const r = fromPasted(pasteBox.value);
+    const r = fromPasted(pasteBox.value, idOf);   // a table copied here carries the display names
     if (r.error) { say(r.error, true); return; }
     state = r.state; syncRowsFields(); say(""); draw();
   };
