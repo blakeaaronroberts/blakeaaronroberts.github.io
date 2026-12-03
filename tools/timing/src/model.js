@@ -45,6 +45,33 @@ export function addSignal(v, name, { clock = false } = {}) {
 
 export const removeSignal = (v, i) => { const d = clone(v); d.signal = lanes(d).filter((_, k) => k !== i); return d; };
 
+/** Move lane i to place `to` (the others close up behind it). Out of range or in place: the same value. */
+export function moveLane(v, i, to) {
+  const s = lanes(v), j = Math.round(Number(to));
+  if (!Number.isInteger(i) || i < 0 || i >= s.length || !(j >= 0 && j < s.length) || j === i) return v;
+  const d = clone(v), [lane] = d.signal.splice(i, 1);
+  d.signal.splice(j, 0, lane);
+  return d;
+}
+
+/**
+ * The levels a schematic frame pushes into the diagram: step `step` of each named signal set to 0, 1, X or Z (as the
+ * Workbench's frames have always set them, setCell). A step past the end adds steps. Names with no lane are `missing`;
+ * levels that are not 0, 1, X or Z are skipped. Nothing matched: the same value.
+ */
+export function setLevelsAt(v, step, levels) {
+  const entries = Object.entries(levels ?? {}).filter(([, level]) => ["0", "1", "X", "Z"].includes(level));
+  const missing = [], wave = { "0": "0", "1": "1", X: "x", Z: "z" };
+  let next = step >= stepCount(v) ? setSteps(v, step + 1) : v, updated = 0;
+  for (const [name, level] of entries) {
+    const index = lanes(next).findIndex((signal) => signal?.name === name);
+    if (index < 0) { missing.push(name); continue; }
+    next = setCell(next, index, step, wave[level]);
+    updated++;
+  }
+  return { value: updated ? next : v, updated, missing };
+}
+
 export function moveSignal(v, i, by) {
   const d = clone(v), s = lanes(d), j = i + by;
   if (s[i] && j >= 0 && j < s.length) [s[i], s[j]] = [s[j], s[i]];

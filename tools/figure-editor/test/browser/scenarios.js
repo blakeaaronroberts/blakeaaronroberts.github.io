@@ -1476,6 +1476,190 @@ scenarios.timingCanvas = async (ctx) => {
   return res;
 };
 
+/** E3.3: text typed on the drawing, + Signal, reorder, remove and the context strip, keyboard first. */
+scenarios.timingText = async (ctx) => {
+  const res = [];
+  const SOURCE = { signal: [{ name: "D", wave: "0......." }, { name: "Q", wave: "0..1...." }, { name: "B", wave: "=..=....", data: ["a", "b"] }] };
+  const useSource = (src) => `(() => {
+    document.querySelector('[data-view="source"]').click();
+    document.querySelector(".td-srctext").value = ${JSON.stringify(JSON.stringify(src))};
+    document.querySelector('[data-do="src-apply"]').click();
+    document.querySelector('[data-view="diagram"]').click();
+  })()`;
+  const lanes = `JSON.parse(localStorage.getItem("timing-diagram/source")).signal`;
+  const names = `${lanes}.map((s) => s.name ?? "(spacer)").join(" ")`;
+  const status = `document.querySelector(".fe-statusbar .fe-status").textContent`;
+  const center = (page, sel) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "nearest", inline: "nearest" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  const cell = (page, lane, step) => center(page, `.td-canvas [data-lane="${lane}"] [aria-colindex="${step + 1}"]`);
+  const type = (page, text) => page.send("Input.insertText", { text });
+  const ctrl = 2, alt = 1;
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 812], ["dark", 375, 812]]) {
+    const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    try {
+      await page.goto(`${ctx.url}?view=timing&open=examples/full-adder.json`);
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0 && !!document.querySelector(".td-tabs")`);
+      await page.eval(useSource(SOURCE));
+      await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 24`);
+      const strip = await page.eval(`(() => { const s = document.querySelector(".td-strip"); return { shown: !s.hidden, lanes: [...s.querySelectorAll("[data-strip=lane] option")].map((o) => o.textContent), add: document.querySelector("[data-signal-menu]")?.textContent }; })()`);
+      res.push([strip.shown && strip.lanes.join("|") === "1: D|2: Q|3: B" && strip.add === "+ Signal", `${tag}: the strip lists every lane; + Signal sits in the bar (${JSON.stringify(strip)})`]);
+
+      // F2 renames the focused lane on the drawing; Enter keeps it; one Undo step.
+      await page.eval(`document.querySelector(".td-canvas").focus()`);
+      await page.key("F2", "F2", 113);
+      await page.waitFor(`document.activeElement?.classList.contains("td-inplace")`, 5000);
+      const field = await page.eval(`(() => { const f = document.activeElement, r = f.getBoundingClientRect(); return { value: f.value, label: f.getAttribute("aria-label"), inside: r.left >= 0 && r.right <= innerWidth + 1 }; })()`);
+      res.push([field.value === "D" && field.label === "Name of D", `${tag}: F2 opens the name on the drawing (${JSON.stringify(field)})`]);
+      await type(page, "Data");
+      await page.key("Enter", "Enter", 13);
+      await page.sleep(200);
+      res.push([await page.eval(names) === "Data Q B" && await page.eval(status) === "Renamed D to Data." && await page.eval(`document.activeElement === document.querySelector(".td-canvas") && !document.querySelector(".td-inplace")`), `${tag}: Enter renames D to Data and gives the keys back to the grid (${await page.eval(names)}; ${await page.eval(status)})`]);
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(200);
+      const undone = await page.eval(names);
+      await page.key("y", "KeyY", 89, ctrl);
+      await page.sleep(200);
+      res.push([undone === "D Q B" && await page.eval(names) === "Data Q B", `${tag}: the rename is one Undo step (${undone})`]);
+
+      // Enter on a data value types its label.
+      await page.key("ArrowDown", "ArrowDown", 40);
+      await page.key("ArrowDown", "ArrowDown", 40);
+      await page.key("Enter", "Enter", 13);
+      await page.waitFor(`document.activeElement?.classList.contains("td-inplace")`, 5000);
+      const label = await page.eval(`[document.activeElement.value, document.activeElement.getAttribute("aria-label")]`);
+      await type(page, "x0");
+      await page.key("Enter", "Enter", 13);
+      await page.sleep(200);
+      const data = await page.eval(`${lanes}[2].data`);
+      res.push([label[0] === "a" && label[1] === "Label of the value on B at step 1" && JSON.stringify(data) === '["x0","b"]' && await page.eval(status) === "Labelled the value on B at step 1.", `${tag}: Enter types a data label on the drawing (${JSON.stringify(label)} -> ${JSON.stringify(data)})`]);
+
+      // A double click on a data value types its label and leaves the level as it was; Escape cancels.
+      const before = await page.eval(`JSON.stringify(${lanes}[2])`);
+      const at = await cell(page, 2, 4);
+      await page.mouse("mouseMoved", at[0], at[1], { buttons: 0 });
+      await page.mouse("mousePressed", at[0], at[1], { clickCount: 1 });
+      await page.mouse("mouseReleased", at[0], at[1], { clickCount: 1 });
+      await page.mouse("mousePressed", at[0], at[1], { clickCount: 2 });
+      await page.mouse("mouseReleased", at[0], at[1], { clickCount: 2 });
+      await page.waitFor(`document.activeElement?.classList.contains("td-inplace")`, 5000);
+      const dbl = await page.eval(`document.activeElement.value`);
+      await page.key("Escape", "Escape", 27);
+      await page.sleep(200);
+      res.push([dbl === "b" && await page.eval(`JSON.stringify(${lanes}[2])`) === before && !(await page.eval(`!!document.querySelector(".td-inplace")`)), `${tag}: a double click on a value types its label; the level is unchanged; Escape cancels (${dbl})`]);
+
+      // Alt+Up moves the focused lane; the strip follows it and its Move down moves it back.
+      await page.eval(`document.querySelector(".td-canvas").focus()`);
+      await page.key("ArrowUp", "ArrowUp", 38, alt);
+      await page.sleep(200);
+      res.push([await page.eval(names) === "Data B Q" && await page.eval(status) === "Moved B up." && await page.eval(`document.querySelector("[data-strip=lane]").value`) === "1", `${tag}: Alt+Up moves B up; the strip follows it (${await page.eval(names)})`]);
+      let b = await center(page, '[data-strip-do="down"]');
+      await page.click(b[0], b[1]);
+      await page.sleep(200);
+      res.push([await page.eval(names) === "Data Q B" && await page.eval(status) === "Moved B down.", `${tag}: the strip's Move down moves it back (${await page.eval(names)})`]);
+      await page.eval(`(() => { const g = document.querySelector('[data-strip="group"]'); g.value = "bus"; g.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+      await page.sleep(200);
+      res.push([await page.eval(`${lanes}[2].group`) === "bus" && await page.eval(status) === "Group of B: bus.", `${tag}: the strip sets B's group (${await page.eval(status)})`]);
+
+      // + Signal: a menu of the circuit's nodes, then Other… for a name of one's own.
+      b = await center(page, "[data-signal-menu]");
+      await page.click(b[0], b[1]);
+      await page.waitFor(`!!document.querySelector(".td-signal-menu")`, 5000);
+      const menu = await page.eval(`(() => { const m = document.querySelector(".td-signal-menu"), r = m.getBoundingClientRect(); return { nodes: [...m.querySelectorAll("[data-add]")].map((x) => x.dataset.add), expanded: document.querySelector("[data-signal-menu]").getAttribute("aria-expanded"), focused: m.contains(document.activeElement), inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0 }; })()`);
+      res.push([menu.nodes.length > 0 && menu.expanded === "true" && menu.focused && menu.inside, `${tag}: + Signal opens the circuit's nodes as a menu, inside the window (${JSON.stringify(menu)})`]);
+      if (width === 375) await page.shot(`${ctx.out}/timing-text-menu-${scheme}-${width}.png`);
+      await page.key("ArrowDown", "ArrowDown", 40);
+      await page.key("Escape", "Escape", 27);
+      await page.sleep(100);
+      res.push([await page.eval(`!document.querySelector(".td-signal-menu") && document.activeElement === document.querySelector("[data-signal-menu]")`), `${tag}: Escape closes the menu and gives the focus back to + Signal`]);
+      await page.click(b[0], b[1]);
+      await page.waitFor(`!!document.querySelector(".td-signal-menu")`, 5000);
+      const first = menu.nodes[0];
+      await page.eval(`document.querySelector('.td-signal-menu [data-add="${first}"]').click()`);
+      await page.sleep(200);
+      res.push([await page.eval(names) === `Data Q B ${first}` && await page.eval(status) === `Added ${first}.`, `${tag}: picking a node adds it (${await page.eval(names)})`]);
+      await page.click(b[0], b[1]);
+      await page.waitFor(`!!document.querySelector(".td-signal-menu")`, 5000);
+      await page.eval(`document.querySelector(".td-signal-menu [data-add-other]").click()`);
+      await page.waitFor(`document.activeElement?.hasAttribute("data-signal-name")`, 5000);
+      await type(page, "EN");
+      await page.key("Enter", "Enter", 13);
+      await page.sleep(200);
+      res.push([await page.eval(names) === `Data Q B ${first} EN` && await page.eval(`document.querySelector("[data-strip=lane]").value`) === "4", `${tag}: Other… adds a name of one's own, and the strip shows it (${await page.eval(names)})`]);
+
+      // Remove, then Undo brings it back.
+      b = await center(page, '[data-strip-do="remove"]');
+      await page.click(b[0], b[1]);
+      await page.sleep(200);
+      res.push([await page.eval(names) === `Data Q B ${first}` && await page.eval(status) === "Removed EN.", `${tag}: the strip's Remove removes EN (${await page.eval(status)})`]);
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(200);
+      res.push([await page.eval(names) === `Data Q B ${first} EN`, `${tag}: Ctrl+Z from the strip brings EN back (${await page.eval(names)})`]);
+
+      await page.eval(`document.querySelector(".td-canvas").focus()`);
+      await page.key("ArrowUp", "ArrowUp", 38);
+      await page.key("F2", "F2", 113);
+      await page.waitFor(`document.activeElement?.classList.contains("td-inplace")`, 5000);
+      await page.shot(`${ctx.out}/timing-text-${scheme}-${width}.png`);
+      await page.key("Escape", "Escape", 27);
+      res.push([await page.eval(`document.documentElement.scrollWidth <= innerWidth`), `${tag}: the page does not scroll sideways`]);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
+
+/** E3.3 (Blake's decision): levels the schematic pushes into the diagram (calculated levels, frame edits) are Undo steps in the timing pane. */
+scenarios.timingPushUndo = async (ctx) => {
+  const res = [], page = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await page.goto(`${ctx.url}?view=figure`);
+    await page.waitFor(ready);
+    await startExample(page);
+    await page.eval(`window.figureEditor.load(JSON.stringify({
+      schema: "circuit/0.2", id: "push_undo", grid_cm: 0.25,
+      elements: [{ id: "ff", type: "d_flipflop", at: [0, 0] }],
+      ports: [{ id: "D", dir: "in", at: [-12, 2], side: "left" }, { id: "CLK", dir: "in", at: [0, -12], side: "down" }, { id: "Q", dir: "out", at: [12, 2], side: "right" }, { id: "Qn", dir: "out", at: [12, 0], side: "right" }],
+      wires: [{ id: "wd", from: "D", to: "ff.D" }, { id: "wc", from: "CLK", to: "ff.CLK" }, { id: "wq", from: "ff.Q", to: "Q" }, { id: "wn", from: "ff.Qn", to: "Qn" }],
+      groups: { frames: [{ name: "Frame 0", levels: { wq: "0", wn: "1", Q: "0", Qn: "1" } }] }
+    }))`);
+    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.waitFor(`!!document.querySelector('[data-do="calculate-timing"]')`, 10000);
+    await page.eval(`(() => {
+      document.querySelector('[data-view="source"]').click();
+      document.querySelector(".td-srctext").value = ${JSON.stringify(JSON.stringify({ signal: [{ name: "D", wave: "1111" }, { name: "CLK", wave: "0101" }] }))};
+      document.querySelector('[data-do="src-apply"]').click();
+      document.querySelector('[data-view="diagram"]').click();
+    })()`);
+    const signals = `JSON.stringify(JSON.parse(localStorage.getItem("timing-diagram/source")).signal.map((s) => [s.name, s.wave]))`;
+    const Q = `JSON.parse(localStorage.getItem("timing-diagram/source")).signal.find((s) => s.name === "Q")?.wave ?? ""`;
+    const undo = `document.querySelector('[data-do="undo"]').click()`;
+    const start = await page.eval(signals);
+    await page.eval(`document.querySelector('[data-do="calculate-timing"]').click()`);
+    await page.sleep(300);
+    const calculated = await page.eval(Q);
+    let undos = 0;
+    while (undos < 5 && await page.eval(signals) !== start) { await page.eval(undo); await page.sleep(150); undos++; }
+    res.push([calculated === "0111" && undos === 1, `Calculate's levels are one Undo step in the timing pane (Q ${calculated}; back to ${start} after ${undos} undo)`]);
+    await page.eval(`document.querySelector('[data-do="redo"]').click()`);
+    await page.sleep(200);
+    res.push([await page.eval(Q) === "0111", `Redo puts them back (${await page.eval(Q)})`]);
+
+    // A level set on a frame in the schematic is pushed into the diagram, and Undo in the timing pane takes it back.
+    await page.eval(`(() => { document.querySelector('[data-sec-bar="figure"]').click(); document.querySelector('[data-cmd="framenext"]').click(); document.querySelector('[data-cmd="framenext"]').click(); })()`);
+    const wire = await page.eval(`(() => { const r = document.querySelector('[data-wire="wq"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await page.click(...wire);
+    await page.key("0", "Digit0", 48);
+    await page.sleep(300);
+    const pushed = await page.eval(Q);
+    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(undo);
+    await page.sleep(200);
+    const pulled = await page.eval(Q);
+    res.push([pushed[1] === "0" && pulled === "0111", `a frame edit pushed from the schematic is one Undo step in the timing pane (${pushed} -> ${pulled})`]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } finally { await page.close(); }
+  return res;
+};
+
 scenarios.timingAlignment = async (ctx) => {
   const res = [], page = await ctx.launch({ scheme: "light", port: nextPort++ });
   try {

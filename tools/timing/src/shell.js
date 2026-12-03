@@ -55,7 +55,7 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
         </section>`}
       </div>
       <div class="td-view" role="tabpanel" aria-label="Diagram" hidden>
-        ${betaFeatures ? canvasBar(B) : ""}
+        ${betaFeatures ? canvasBar(B) + canvasStrip(B) : ""}
         <div id="WaveDrom_Display_0">${betaFeatures ? canvasLayer : ""}</div>
         ${betaFeatures && !externalControls ? `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
           <details class="td-view-look"><summary>Look and size</summary>
@@ -125,10 +125,31 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
 
 // E3.2 (beta): the drawn diagram is the editor. The grid is an overlay after the drawing, never inside its SVG, so exports
 // are unchanged; canvas.js fills it with one row per lane and one cell per step and moves the focus box.
-const canvasBar = (B) => `<div class="td-canvas-bar" role="toolbar" aria-label="Undo and redo">
+// E3.3: + Signal opens a menu of the circuit's nodes (Other… shows the name field beside it); the strip shows the options
+// of the lane chosen (a name clicked, or the lane of the focused step), so nothing about a lane needs the Edit tab.
+const canvasBar = (B) => `<div class="td-canvas-bar" role="toolbar" aria-label="Edit the diagram">
           <button type="button" class="${B}" data-do="undo" aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)">Undo</button>
           <button type="button" class="${B}" data-do="redo" aria-keyshortcuts="Control+Y Control+Shift+Z" title="Redo (Ctrl+Y)">Redo</button>
+          <button type="button" class="${B}" data-signal-menu aria-haspopup="menu" aria-expanded="false">+ Signal</button>
+          <input class="form-control form-control-sm td-add-name" data-signal-name aria-label="Name of the signal" autocomplete="off" spellcheck="false" hidden>
           <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, right-click to pick any level.</span>
+        </div>`;
+const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signal options" hidden>
+          <label class="td-strip-lane">Signal <select class="form-select form-select-sm" data-strip="lane"></select></label>
+          <button type="button" class="${B}" data-strip-do="rename" aria-keyshortcuts="F2">Rename</button>
+          <button type="button" class="${B}" data-strip-do="label" aria-keyshortcuts="Enter" hidden>Label</button>
+          <button type="button" class="${B}" data-strip-do="up" aria-keyshortcuts="Alt+ArrowUp">Move up</button>
+          <button type="button" class="${B}" data-strip-do="down" aria-keyshortcuts="Alt+ArrowDown">Move down</button>
+          <button type="button" class="${B}" data-strip-do="remove">Remove</button>
+          <span class="td-strip-props">
+            <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="clock"> Clock</label>
+            <label>Period <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-strip="period"></label>
+            <label>Phase <input class="form-control form-control-sm" type="number" step="0.05" data-strip="phase"></label>
+            <label>Group <input class="form-control form-control-sm" data-strip="group" placeholder="none" autocomplete="off"></label>
+            <label>Delay <input class="form-control form-control-sm" type="number" step="0.05" data-strip="delay"></label>
+            <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="hidden"> Hide wave</label>
+            <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="hideName"> Hide name</label>
+          </span>
         </div>`;
 const canvasLayer = `<div class="td-canvas-wrap"><div class="td-drawing"></div><div class="td-canvas" role="grid" tabindex="0" aria-label="Timing diagram editor"><div class="td-canvas-focus" aria-hidden="true"></div><div class="td-canvas-rows" role="rowgroup"></div></div></div>`;
 
