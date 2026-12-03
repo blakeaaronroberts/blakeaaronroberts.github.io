@@ -8,6 +8,10 @@
 //   view.setMarks(marks, text)        // SV3: lines with a problem (svmarks.js), true of `text`; edits move or clear them
 //   view.destroy()
 //
+// SV4: with the caret next to a bracket or a begin/end, case/endcase, module/endmodule word, both partners are boxed
+// (.svc-pair); one with no partner is underlined and tinted as a problem (.svc-unmatched). A hidden status line says it
+// in words. Only while the textarea has focus.
+//
 // A marked line has a button in the gutter (a square with "!", its message as the tooltip and the accessible name), a
 // tint and a dotted underline in the code, so colour is not the only sign. Focusing or clicking the button puts the caret
 // at the start of that line. Text assigned from code (a file opened, the circuit changed) drops the marks; the owner
@@ -15,6 +19,7 @@
 
 import { tokenizeLines } from "./svtokens.js";
 import { describe, lineOffset, remapMarks, summary } from "./svmarks.js";
+import { matchAt } from "./svmatch.js";
 
 let counter = 0;
 
@@ -23,17 +28,30 @@ export function codeView(textarea) {
   const wrap = make("div", "svc");
   const gutter = make("div", "svc-gutter"), numbers = make("div", "svc-numbers");
   const stack = make("div", "svc-stack"), layer = make("div", "svc-layer"), lines = make("div", "svc-lines");
-  const said = make("p", "visually-hidden");
+  const said = make("p", "visually-hidden"), paired = make("p", "visually-hidden");
+  paired.setAttribute("role", "status");
   said.id = `svc-said-${++counter}`;
   layer.setAttribute("aria-hidden", "true");
   gutter.append(numbers); layer.append(lines);
   textarea.before(wrap);
   stack.append(layer, textarea);
-  wrap.append(gutter, stack, said);
+  wrap.append(gutter, stack, said, paired);
   textarea.classList.add("svc-text");
 
   const described = textarea.getAttribute("aria-describedby");
-  let current = -1, frame = 0, marks = [], snapshot = "";
+  let current = -1, frame = 0, marks = [], snapshot = "", focused = document.activeElement === textarea, matchKey = "";
+
+  /** The bracket or block match at the caret, if the textarea has focus. */
+  const matchNow = () => (focused ? matchAt(textarea.value, textarea.selectionStart, textarea.selectionEnd) : null);
+  const keyOf = (m) => (m ? `${m.matched}:${m.ranges.map((r) => r.start).join(",")}` : "");
+  const lineAt = (text, i) => text.slice(0, i).split("\n").length;
+  function say(m) {
+    if (!m) { paired.textContent = ""; return; }
+    const text = textarea.value, word = text.slice(m.ranges[0].start, m.ranges[0].end);
+    paired.textContent = m.matched
+      ? `${word} pairs with ${text.slice(m.partner.start, m.partner.end)} on line ${lineAt(text, m.partner.start)}.`
+      : `${word} has no match.`;
+  }
 
   /** The caret to the start of a marked line, and that line scrolled into the box. */
   function goTo(line, focus) {
@@ -62,12 +80,19 @@ export function codeView(textarea) {
     wrap.style.setProperty("--svc-digits", String(Math.max(2, digits)));
     const shown = remapMarks(marks, snapshot, textarea.value), at = new Map(shown.map((m) => [m.line, m]));
     const body = document.createDocumentFragment(), nums = document.createDocumentFragment();
+    const found = matchNow(), hits = new Map((found?.ranges ?? []).map((r) => [r.start, found.matched ? "svc-pair" : "svc-unmatched"]));
+    matchKey = keyOf(found); say(found);
+    let offset = 0;
     rows.forEach((tokens, i) => {
+      const lineStart = offset; offset += tokens.reduce((n, t) => n + t.text.length, 0) + 1;
+      let col = 0;
       const bad = at.get(i + 1);
       const row = make("div", bad ? "svc-line svc-problem" : "svc-line");
       for (const t of tokens) {
-        if (t.type === "space" || t.type === "ident" || t.type === "punct") { row.append(t.text); continue; }
-        const s = make("span", `svc-${t.type}`); s.textContent = t.text; row.append(s);
+        const hit = hits.get(lineStart + col); col += t.text.length;
+        const plain = t.type === "space" || t.type === "ident" || t.type === "punct";
+        if (plain && !hit) { row.append(t.text); continue; }
+        const s = make("span", [hit, plain ? "" : `svc-${t.type}`].filter(Boolean).join(" ")); s.textContent = t.text; row.append(s);
       }
       body.append(row);
       const n = make("div", bad ? "svc-n svc-problem" : "svc-n"), num = make("span", "svc-digits");
@@ -89,6 +114,7 @@ export function codeView(textarea) {
 
   /** The line the caret is on, shaded in both the layer and the gutter. */
   function mark() {
+    if (keyOf(matchNow()) !== matchKey) { draw(); return; }   // draw calls mark again, with the key now equal
     const at = textarea.value.slice(0, textarea.selectionStart).split("\n").length - 1;
     if (at === current) return;
     lines.children[current]?.classList.remove("svc-current");
@@ -112,7 +138,8 @@ export function codeView(textarea) {
   textarea.addEventListener("scroll", follow);
   textarea.addEventListener("keyup", mark);
   textarea.addEventListener("pointerup", mark);
-  textarea.addEventListener("focus", mark);
+  textarea.addEventListener("focus", () => { focused = true; mark(); });
+  textarea.addEventListener("blur", () => { focused = false; mark(); });
   document.addEventListener("selectionchange", onSelection);
   draw();
 

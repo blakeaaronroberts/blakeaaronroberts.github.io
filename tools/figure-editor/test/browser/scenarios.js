@@ -3060,3 +3060,53 @@ scenarios.svmarks = async function (ctx) {
   }
   return res;
 };
+
+// SV4: bracket and block matching in the SystemVerilog view.
+scenarios.svmatch = async function (ctx) {
+  const res = [], sec = '[data-sec="sv"]', area = `${sec} .svin textarea`;
+  const text = `module m(input logic a, output logic y);\n  always_comb begin\n    y = (a) + b[0]; // )\n    x = (a;\n  end\nendmodule\n`;
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 800], ["dark", 375, 800]]) {
+    const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.waitFor(`!!document.querySelector('${area}')`);
+      await page.eval(`(() => { const t = document.querySelector('${area}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(text)}); t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      await page.sleep(300);
+      // headless Chrome has no page focus, so send the focus event by hand, then move the caret and send keyup
+      const caretAt = async (index) => {
+        await page.eval(`(() => { const t = document.querySelector('${area}'); t.dispatchEvent(new FocusEvent("focus")); t.setSelectionRange(${index}, ${index}); t.dispatchEvent(new KeyboardEvent("keyup")); })()`);
+        await page.sleep(150);
+      };
+      const spans = (cls) => page.eval(`JSON.stringify([...document.querySelectorAll('${sec} .${cls}')].map((s) => s.textContent))`).then(JSON.parse);
+      await caretAt(text.indexOf("(a)"));
+      let pair = await spans("svc-pair");
+      res.push([JSON.stringify(pair) === '["(",")"]', `${tag}: caret before ( boxes both brackets ${JSON.stringify(pair)}`]);
+      await caretAt(text.indexOf("(a)") + 3);
+      pair = await spans("svc-pair");
+      res.push([JSON.stringify(pair) === '["(",")"]', `${tag}: caret after ) boxes both brackets`]);
+      await caretAt(text.indexOf("begin") + 2);
+      pair = await spans("svc-pair");
+      res.push([JSON.stringify(pair) === '["begin","end"]', `${tag}: caret in begin boxes begin and end ${JSON.stringify(pair)}`]);
+      res.push([await page.eval(`/pairs with end on line 5/.test(document.querySelector('${sec} .svc [role=status]').textContent)`), `${tag}: the status line says where the partner is`]);
+      await page.shot(`${ctx.out}/svmatch-pair-${scheme}-${width}.png`);
+      await caretAt(text.indexOf("(a;"));
+      const lone = await spans("svc-unmatched");
+      res.push([JSON.stringify(lone) === '["("]' && (await spans("svc-pair")).length === 0, `${tag}: an unmatched ( gets the problem look ${JSON.stringify(lone)}`]);
+      res.push([await page.eval(`getComputedStyle(document.querySelector('${sec} .svc-unmatched')).textDecorationLine.includes("underline") && /no match/.test(document.querySelector('${sec} .svc [role=status]').textContent)`), `${tag}: the problem look is an underline and words, not colour alone`]);
+      await page.shot(`${ctx.out}/svmatch-unmatched-${scheme}-${width}.png`);
+      await caretAt(text.indexOf("// )") + 3);
+      res.push([(await spans("svc-pair")).length + (await spans("svc-unmatched")).length === 0, `${tag}: a bracket in a comment is not matched`]);
+      await page.eval(`document.querySelector('${area}').dispatchEvent(new FocusEvent("blur"))`);
+      await caretAt(0);
+      await page.eval(`document.querySelector('${area}').dispatchEvent(new FocusEvent("blur"))`);
+      await page.sleep(150);
+      res.push([(await spans("svc-pair")).length + (await spans("svc-unmatched")).length === 0, `${tag}: nothing is highlighted when the text is not focused`]);
+      res.push([await page.eval(`(() => { const t = document.querySelector('${area}'); return !t.readOnly && !t.disabled && t.value === ${JSON.stringify(text)} })()`), `${tag}: the textarea text is untouched and still the editor`]);
+      res.push([await page.eval(`document.documentElement.scrollWidth <= window.innerWidth`), `${tag}: the page does not scroll sideways`]);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
