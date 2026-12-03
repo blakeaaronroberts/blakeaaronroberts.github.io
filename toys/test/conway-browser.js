@@ -9,7 +9,7 @@ const assert = (condition, message) => {
 };
 
 try {
-  for (const [width, height, scheme] of [[1280, 800, "light"], [1280, 800, "dark"], [375, 812, "light"], [375, 812, "dark"]]) {
+  for (const [width, height, scheme] of [[1280, 800, "light"], [1280, 800, "dark"], [701, 800, "light"], [375, 812, "light"], [375, 812, "dark"], [320, 700, "light"]]) {
     const page = await launch({ port: 9341, width, height, scheme });
     try {
       await page.goto("http://127.0.0.1:4188/toys/conway.html");
@@ -21,11 +21,21 @@ try {
       const layout = await page.eval(`(() => {
         const nav = document.querySelector('.gol-navigation');
         const panel = document.querySelector('.gol-control-panel');
+        const notice = document.querySelector('#automatonNotice');
+        notice.hidden = false;
+        if (!document.querySelector('#automatonNoticeText').textContent) document.querySelector('#automatonNoticeText').textContent = 'Blinker · generation 0';
         const r = e => { const b = e.getBoundingClientRect(); return { left: b.left, top: b.top, right: b.right, bottom: b.bottom }; };
         const n = r(nav), p = r(panel), b = nav.querySelector('button'), s = getComputedStyle(b);
+        const shapes = [...nav.querySelectorAll('button')].map(e => getComputedStyle(e, '::before'));
         return {
           nav: n, panel: p,
           transparent: s.backgroundColor === 'rgba(0, 0, 0, 0)' && s.borderTopWidth === '0px',
+          trapezoids: shapes.every(s => s.clipPath.startsWith('polygon(') && Number(s.opacity) > 0 && Number(s.opacity) < 1)
+            && new Set(shapes.map(s => s.transform)).size === 4,
+          notice: r(notice), info: r(document.querySelector('.info-panel')),
+          container: r(document.querySelector('.gol-canvas-container')),
+          status: r(document.querySelector('.gol-status-overlay')),
+          content: r(document.querySelector('.gol-controls-content')),
           hits: [...nav.querySelectorAll('button')].every(e => {
             const b = e.getBoundingClientRect();
             return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === e;
@@ -34,10 +44,32 @@ try {
         };
       })()`);
       assert(layout.transparent && layout.hits && layout.scrollHidden, `${width} ${scheme}: transparent controls are reachable without page scrollbars`);
+      assert(layout.trapezoids, `${width} ${scheme}: each arrow has a translucent directional trapezoid`);
       assert(layout.nav.right <= width && layout.nav.top < 100, `${width} ${scheme}: navigation is in the top right`);
       assert(layout.panel.right <= layout.nav.left || layout.panel.top >= layout.nav.bottom,
         `${width} ${scheme}: expanded panel does not overlap navigation`);
+      const inset = width <= 700 ? 8.5 : 17;
+      assert(Math.abs(layout.container.right - layout.notice.right - inset) < 1
+        && Math.abs(layout.container.bottom - layout.notice.bottom - inset) < 1,
+        `${width} ${scheme}: discovery notice is anchored at the bottom right`);
+      assert(layout.info.right <= layout.notice.left || layout.info.bottom <= layout.notice.top,
+        `${width} ${scheme}: notice and status do not overlap`);
+      if (width <= 700) {
+        assert(layout.content.bottom <= layout.status.top,
+          `${width} ${scheme}: expanded controls leave the status and notice visible`);
+      }
       if (output) await page.shot(`${output}/conway-${width}-${scheme}.png`);
+
+      if (width === 320) {
+        const reachable = await page.eval(`(() => {
+          const content = document.querySelector('.gol-controls-content');
+          content.scrollTop = content.scrollHeight;
+          const area = content.getBoundingClientRect();
+          const button = document.querySelector('#pauseBtn').getBoundingClientRect();
+          return button.top >= area.top && button.bottom <= area.bottom;
+        })()`);
+        assert(reachable, "narrow-screen settings remain scrollable to the bottom");
+      }
 
       if (width === 375 && scheme === "light") {
         const target = await page.eval(`(() => {

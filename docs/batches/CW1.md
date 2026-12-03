@@ -17,6 +17,7 @@ protocol.
 |---|---|---|---|---|
 | CW1.1 | Add wrapping board state and pan controls; verify desktop/mobile behavior | Blake, 2026-12-03 | Merged | Toroidal edge behavior and labels remain for Blake's review |
 | CW1.2 | Move the transparent controls to the top right; make panning smooth and continuous on hold | Blake, 2026-12-03 | Complete | Branch `cw1-smooth-pan`; Blake requested deployment without another approval |
+| CW1.3 | Place the discovery notice at the bottom right and give directional arrows translucent trapezoid backings | Blake, 2026-12-03 | In review | Branch `cw1-dpad`; no new on-screen strings |
 
 ### Status
 
@@ -27,6 +28,8 @@ pending for toroidal edge behavior and the new accessible labels.
 The unboxed directional arrows are at the upper right; holding them pans
 continuously, while taps animate a short movement. Canvas arrow keys, dragging
 and wheel input also move the view at fractional-cell resolution.
+CW1.3 adds directional D-pad-style backings and anchors discoveries at the
+bottom right; on narrow screens, the status panel sits above an active notice.
 
 ### Checks
 
@@ -40,6 +43,8 @@ and wheel input also move the view at fractional-cell resolution.
 - CW1.2: `quarto run toys/test/conway-browser.js` checks the actual rendered
   page at 1280 and 375 pixels in both themes, including hold, release, tap,
   keyboard, drag, wheel, control layout and hidden page scrollbars.
+- CW1.3 extends those checks to directional backing shapes, notice placement and
+  status-panel separation, including a 320-pixel viewport.
 
 ### New on-screen strings (unapproved)
 
