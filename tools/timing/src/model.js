@@ -211,6 +211,210 @@ export function removeEdge(v, i) { const d = clone(v); d.edge = (d.edge ?? []).f
 /** Add an empty lane (a spacer). */
 export function addSpacer(v) { const d = clone(v ?? empty()); d.signal = [...lanes(d), {}]; return d; }
 
+// ---- E3.1: the edits the drawn diagram makes ----------------------------------------------------------------------
+// Each takes a value and returns the next one; one call is one Undo step. They write only WaveDrom characters and keys
+// (wave, data, node, edge, config.steps), always as compact waves ("1..." not "1111"), and an edit that would change
+// nothing returns the same value it was given, so an unchanged diagram saves byte-identical. Steps are wave characters,
+// as setSteps counts them (a lane's period stretches its characters when drawn, not here).
+
+const DATA = /^[=2-9]$/, CLOCK = /^[pPnN]$/, HOLD = /^[.|]$/;
+const WAVE_CHARS = new Set(WAVE.map(([c]) => c).concat("2"));
+const labelsOf = (sig) => (Array.isArray(sig?.data) ? [...sig.data] : typeof sig?.data === "string" ? sig.data.split(/\s+/).filter(Boolean) : []);
+
+/** A lane as cells: {ch, start, label}; start is false for "." and "|" (they hold). Labels beyond the data cells are `extras`. */
+function cellsFor(sig, minLength = 0) {
+  const labels = labelsOf(sig);
+  let k = 0;
+  const w = typeof sig?.wave === "string" ? sig.wave : "";
+  const cells = [...w.padEnd(minLength, ".")].map((ch) => (HOLD.test(ch) ? { ch, start: false } : DATA.test(ch) ? { ch, start: true, label: labels[k++] ?? "" } : { ch, start: true }));
+  return { cells, extras: labels.slice(k) };
+}
+const startOf = (cells, i) => { for (let j = Math.min(i, cells.length - 1); j >= 0; j--) if (cells[j].start) return j; return -1; };
+const charAt = (cells, i) => { const j = startOf(cells, i); return j < 0 ? "x" : cells[j].ch; };
+function writeBack(sig, cells, extras) {
+  sig.wave = cells.map((c) => c.ch).join("");
+  const labels = [...cells.filter((c) => c.start && DATA.test(c.ch)).map((c) => c.label ?? ""), ...extras];
+  if (!labels.some((x) => x !== "" && x !== null && x !== undefined)) delete sig.data;
+  else if (typeof sig.data === "string" && labels.every((x) => typeof x === "string" && x && !/\s/.test(x))) sig.data = labels.join(" ");   // WaveDrom's one-string form stays one string
+  else sig.data = labels;
+}
+function dropCalculated(sig, keep) {
+  if (!sig.calculated) return;
+  sig.calculated = Object.fromEntries(Object.entries(sig.calculated).flatMap(([k, c]) => { const m = keep(Number(k)); return m === null ? [] : [[m, c]]; }));
+  if (!Object.keys(sig.calculated).length) delete sig.calculated;
+}
+
+/** Where a new value starts and differs from the one before, or a new data or X value starts; never inside a clock. */
+export function transitionsOf(sig) {
+  const w = typeof sig?.wave === "string" ? sig.wave : "", out = [];
+  let prev = "x";
+  for (let i = 0; i < w.length; i++) {
+    const c = w[i];
+    if (HOLD.test(c)) continue;
+    if (i > 0 && (c !== prev || /^[=2-9x]$/.test(c)) && !(CLOCK.test(c) && c === prev)) out.push(i);
+    prev = c;
+  }
+  return out;
+}
+
+/** The value step `step` shows: {start, end, ch, held, dataIndex, label}. Past the end of the wave the last value holds. */
+export function segmentAt(sig, step) {
+  const { cells } = cellsFor(sig), labels = labelsOf(sig);
+  const start = startOf(cells, step), ch = start < 0 ? "x" : cells[start].ch;
+  let end = step;
+  while (end + 1 < cells.length && !cells[end + 1].start) end++;
+  const dataIndex = DATA.test(ch) ? cells.slice(0, start + 1).filter((c) => c.start && DATA.test(c.ch)).length - 1 : -1;
+  return { start, end, ch, held: start !== step, dataIndex, label: dataIndex >= 0 ? String(labels[dataIndex] ?? "") : "" };
+}
+
+/** How far the change at `step` may move: it stays after the change before it and before the one after it. */
+export function transitionLimits(sig, step) {
+  const ts = transitionsOf(sig), k = ts.indexOf(step), len = typeof sig?.wave === "string" ? sig.wave.length : 0;
+  if (k < 0) return null;
+  return { min: (k > 0 ? ts[k - 1] : 0) + 1, max: (k + 1 < ts.length ? ts[k + 1] : len) - 1 };
+}
+
+/**
+ * Paint `value` (any wave character, or "." to hold) over steps from..to of a lane. The step after the range keeps the
+ * value it had (written out if it was held); a data value painted gets `label` (or ""); painting inside one data value
+ * with a new label relabels it. Next to the same level the paint merges into it.
+ */
+export function paintRange(v, si, from, to, value, label) {
+  const sig = lanes(v)[si];
+  if (!sig || (!sig.name && !sig.wave) || !WAVE_CHARS.has(value)) return v;
+  const n = stepCount(v);
+  const a = Math.max(0, Math.round(Math.min(from, to))), b = Math.min(n - 1, Math.round(Math.max(from, to)));
+  if (a > b) return v;
+  const { cells } = cellsFor(sig, b + 1), range = cells.slice(a, b + 1);
+  const hold = HOLD.test(value), data = DATA.test(value);
+  const unchanged = hold
+    ? range.every((c) => !c.start && c.ch === value)
+    : range.every((_, k) => charAt(cells, a + k) === value) && !(data && range.some((c, k) => k > 0 && c.start));
+  if (unchanged) return data && label !== undefined ? setDataLabel(v, si, a, label) : v;
+  const d = clone(v), s = lanes(d)[si], { cells: c, extras } = cellsFor(s, b + 1);
+  const next = b + 1 < c.length && !c[b + 1].start ? { j: startOf(c, b + 1) } : null;
+  if (next) { next.ch = next.j < 0 ? "x" : c[next.j].ch; next.label = next.j < 0 ? undefined : c[next.j].label; }
+  for (let i = a; i <= b; i++) c[i] = hold ? { ch: value, start: false } : i === a ? (data ? { ch: value, start: true, label: label ?? "" } : { ch: value, start: true }) : { ch: ".", start: false };
+  if (!hold && !data && a > 0 && charAt(c, a - 1) === value) c[a] = { ch: ".", start: false };   // merge with the same level before
+  if (next) {   // the held step after the range keeps its value
+    if (DATA.test(next.ch)) c[b + 1] = { ch: next.ch, start: true, label: next.label ?? "" };
+    else if (charAt(c, b + 1) !== next.ch) c[b + 1] = { ch: next.ch, start: true };
+  } else if (b + 1 < c.length && !DATA.test(c[b + 1].ch) && c[b + 1].ch === charAt(c, b) && !isCalculatedCell(s, b + 1)) {
+    c[b + 1] = { ch: ".", start: false };   // the same level written again after the range: compact it
+  }
+  dropCalculated(s, (k) => (k >= a && k <= b ? null : k));
+  writeBack(s, c, extras);
+  return d;
+}
+
+/** Move the change at `step` of a lane to step `to`, kept between its neighbours. A node letter on it moves with it. */
+export function moveTransition(v, si, step, to) {
+  const sig = lanes(v)[si], lim = sig && transitionLimits(sig, step);
+  if (!lim) return v;
+  const t = Math.max(lim.min, Math.min(lim.max, Math.round(to)));
+  if (t === step) return v;
+  const d = clone(v), s = lanes(d)[si], { cells: c, extras } = cellsFor(s), moved = c[step];
+  const held = { ch: ".", start: false };
+  if (t > step) { c[step] = held; for (let i = step + 1; i < t; i++) if (c[i].start) c[i] = held; c[t] = moved; }
+  else { c[t] = moved; for (let i = t + 1; i <= step; i++) if (c[i].start || i === step) c[i] = held; }
+  const lo = Math.min(step, t), hi = Math.max(step, t);
+  dropCalculated(s, (k) => (k >= lo && k <= hi ? null : k));
+  writeBack(s, c, extras);
+  const letter = s.node?.[step];
+  if (letter && letter !== "." && letter !== " " && !/[^. ]/.test(s.node[t] ?? ".")) {
+    const node = s.node.padEnd(t + 1, ".").split("");
+    node[step] = "."; node[t] = letter;
+    s.node = node.join("").replace(/\.+$/, "");
+  }
+  return d;
+}
+
+/** Insert `count` held steps at step `at` in every lane (at 0: after the first step, holding its value). 64 steps at most. */
+export function insertSteps(v, at, count = 1) {
+  const n = stepCount(v), k = Math.min(Math.round(count), 64 - n);
+  if (!(k > 0)) return v;
+  const p = Math.max(1, Math.min(n, Math.round(at))), d = clone(v);
+  for (const s of lanes(d)) {
+    if (typeof s.wave !== "string" || !s.wave.length || p > s.wave.length) continue;
+    s.wave = s.wave.slice(0, p) + ".".repeat(k) + s.wave.slice(p);
+    if (typeof s.node === "string" && s.node.length > p) s.node = s.node.slice(0, p) + ".".repeat(k) + s.node.slice(p);
+    dropCalculated(s, (i) => (i >= p ? i + k : i));
+  }
+  if (d.config && "steps" in d.config) d.config.steps = Math.min(64, (Number(d.config.steps) || n) + k);
+  return d;
+}
+
+/** Remove `count` steps from step `at` in every lane. Later steps keep their values; the node letters removed lose their arrows. */
+export function deleteSteps(v, at, count = 1) {
+  const n = stepCount(v), p = Math.max(0, Math.round(at)), k = Math.min(Math.round(count), n - p, n - 1);
+  if (!(k > 0) || p >= n) return v;
+  const d = clone(v), e = p + k, gone = new Set();
+  for (const s of lanes(d)) {
+    if (typeof s.wave !== "string" || p >= s.wave.length) continue;
+    const { cells: c, extras } = cellsFor(s);
+    if (e < c.length && !c[e].start) {
+      const j = startOf(c, e);
+      if (j >= p && (DATA.test(c[j].ch) || p === 0 || charAt(c, p - 1) !== c[j].ch)) c[e] = { ...c[j] };
+    }
+    c.splice(p, k);
+    writeBack(s, c, extras);
+    if (typeof s.node === "string" && s.node.length > p) {
+      for (const ch of s.node.slice(p, e)) if (ch !== "." && ch !== " ") gone.add(ch);
+      const node = (s.node.slice(0, p) + s.node.slice(e)).replace(/\.+$/, "");
+      if (node) s.node = node; else delete s.node;
+    }
+    dropCalculated(s, (i) => (i < p ? i : i < e ? null : i - k));
+  }
+  if (gone.size && Array.isArray(d.edge)) {
+    d.edge = d.edge.filter((raw) => { const x = edgesOf({ edge: [raw] })[0]; return !gone.has(x.from) && !gone.has(x.to); });
+    if (!d.edge.length) delete d.edge;
+  }
+  if (d.config && "steps" in d.config) d.config.steps = Math.max(1, (Number(d.config.steps) || n) - k);
+  return d;
+}
+
+/** Rename a lane (trimmed). A name another lane already has is refused: the value comes back unchanged. */
+export function renameSignal(v, si, name) {
+  const sig = lanes(v)[si], s = String(name ?? "").trim();
+  if (!sig || (sig.name ?? "") === s || (s && lanes(v).some((x, k) => k !== si && x?.name === s))) return v;
+  const d = clone(v), t = lanes(d)[si];
+  if (s) t.name = s; else delete t.name;
+  return d;
+}
+
+/** Set the label of the data value that step `step` of a lane shows. */
+export function setDataLabel(v, si, step, label) {
+  const sig = lanes(v)[si];
+  if (!sig) return v;
+  const { cells } = cellsFor(sig), j = startOf(cells, step), text = String(label ?? "");
+  if (j < 0 || !DATA.test(cells[j].ch) || (cells[j].label ?? "") === text) return v;
+  const d = clone(v), s = lanes(d)[si], { cells: c, extras } = cellsFor(s);
+  c[j] = { ...c[j], label: text };
+  writeBack(s, c, extras);
+  return d;
+}
+
+/**
+ * Draw an arrow from {lane, step} to {lane, step}: a node letter already on a step is used, otherwise the next free one
+ * (a to z, then A to Z). With all 52 letters in use, or from a spacer, the value comes back unchanged.
+ */
+export function connect(v, from, to, { op = "->", label = "" } = {}) {
+  const ok = (p) => { const s = lanes(v)[p?.lane]; return s && (s.name || s.wave) && Number.isInteger(p.step) && p.step >= 0; };
+  if (!ok(from) || !ok(to) || (from.lane === to.lane && from.step === to.step)) return v;
+  const letterAt = (d, p) => { const c = lanes(d)[p.lane].node?.[p.step]; return c && c !== "." && c !== " " ? c : null; };
+  let d = v;
+  const place = (p) => {
+    const have = letterAt(d, p);
+    if (have) return have;
+    const l = nextLetter(d);
+    if (l) d = setNode(d, p.lane, p.step, l);
+    return l;
+  };
+  const a = place(from), b = a && place(to);
+  if (!a || !b) return v;
+  return addEdge(d, { from: a, op: OP_DRAW[op] ? op : "->", to: b, label: String(label ?? "").trim() });
+}
+
 /** Set the head or the foot: text, tick (the first step-edge number, or blank for none), tock (yes or no), every. */
 export function setBand(v, which, patch) {
   const d = clone(v), b = { ...(d[which] ?? {}), ...patch };
