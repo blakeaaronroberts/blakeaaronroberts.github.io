@@ -1363,6 +1363,119 @@ scenarios.timing = async (ctx) => {
   return res;
 };
 
+/** E3.2: the drawn timing diagram is the editor (beta). Click, paint, undo and redo, keys and the level menu, in light
+ * and dark at 1280 and 375 px; steps at least 32 px on screen and no sideways page scroll. */
+scenarios.timingCanvas = async (ctx) => {
+  const res = [];
+  const SOURCE = { signal: [{ name: "D", wave: "0......." }, { name: "Q", wave: "0..1...." }] };
+  const useSource = (src) => `(() => {
+    document.querySelector('[data-view="source"]').click();
+    document.querySelector(".td-srctext").value = ${JSON.stringify(JSON.stringify(src))};
+    document.querySelector('[data-do="src-apply"]').click();
+    document.querySelector('[data-view="diagram"]').click();
+  })()`;
+  const waves = `JSON.parse(localStorage.getItem("timing-diagram/source")).signal.map((s) => s.wave).join(" ")`;
+  const status = `document.querySelector(".fe-statusbar .fe-status").textContent`;
+  /** The centre of a step's cell on screen (scrolled into view first), and its width. */
+  const cell = (page, lane, step) => page.eval(`(() => {
+    const c = document.querySelector('.td-canvas [data-lane="${lane}"] [aria-colindex="${step + 1}"]');
+    if (!c) return null;
+    c.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const r = c.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2, r.width];
+  })()`);
+  const ctrl = 2;   // CDP modifier bit
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 812], ["dark", 375, 812]]) {
+    const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    try {
+      await page.goto(`${ctx.url}?view=timing&open=examples/full-adder.json`);
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0 && !!document.querySelector(".td-tabs")`);
+      await page.eval(useSource(SOURCE));
+      await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
+      const shape = await page.eval(`(() => {
+        const g = document.querySelector(".td-canvas"), svg = document.querySelector("#WaveDrom_Display_0 svg");
+        return { role: g.getAttribute("role"), label: g.getAttribute("aria-label"), rows: g.querySelectorAll("[role=row]").length, svgs: document.querySelectorAll("#WaveDrom_Display_0 svg").length,
+          inSvg: !!svg.querySelector(".td-canvas, [role=gridcell]"), edit: !!document.querySelector('[data-view="edit"]'), undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
+      })()`);
+      res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && shape.edit && shape.undo === "true", `${tag}: one grid over the drawing, outside its SVG; the Edit tab stays; nothing to undo after a load (${JSON.stringify(shape)})`]);
+
+      // A click cycles the clicked step only.
+      let at = await cell(page, 0, 3);
+      await page.click(at[0], at[1]);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..10... 0..1...." && await page.eval(status) === "Set D to 1 at step 4.", `${tag}: a click sets D to 1 at step 4 only (${await page.eval(waves)}; ${await page.eval(status)})`]);
+      res.push([await page.eval(`document.activeElement === document.querySelector(".td-canvas") && document.querySelector(".td-canvas").getAttribute("aria-activedescendant").endsWith("-0-3")`), `${tag}: the grid has the focus, on D step 4`]);
+
+      // A drag along Q paints the level the click would set, as one Undo step.
+      const a = await cell(page, 1, 0), b = await cell(page, 1, 2);
+      await page.drag([a[0], a[1]], [b[0], b[1] - 4], 6);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..10... 1......." && await page.eval(status) === "Painted Q high over steps 1 to 3.", `${tag}: a drag paints Q high over steps 1 to 3 (${await page.eval(waves)}; ${await page.eval(status)})`]);
+
+      // Ctrl+Z undoes the whole drag, and reaches only the timing pane.
+      await page.eval(`window.__hostKeys = 0; document.querySelector(".fe-mount").addEventListener("keydown", (e) => { if (e.ctrlKey) window.__hostKeys++; })`);
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..10... 0..1...." && await page.eval(status) === "Undid the last change." && await page.eval(`window.__hostKeys`) === 0, `${tag}: Ctrl+Z undoes the drag in one step, and the host never sees it (${await page.eval(waves)})`]);
+      const undoAt = await page.eval(`(() => { const r = document.querySelector('[data-do="undo"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+      await page.click(undoAt[0], undoAt[1]);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0....... 0..1...." && await page.eval(`document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") === "true"`), `${tag}: the Undo button undoes the click; nothing is left to undo (${await page.eval(waves)})`]);
+      await page.eval(`document.querySelector(".td-canvas").focus()`);
+      await page.key("y", "KeyY", 89, ctrl);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..10... 0..1...." && await page.eval(status) === "Redid the change.", `${tag}: Ctrl+Y redoes it (${await page.eval(waves)})`]);
+
+      // Keys: arrows move the focus, a level key sets the focused step.
+      at = await cell(page, 0, 2);
+      await page.click(at[0], at[1]);   // D step 3: 0 to 1
+      await page.key("ArrowRight", "ArrowRight", 39);
+      await page.key("ArrowRight", "ArrowRight", 39);
+      await page.key("ArrowDown", "ArrowDown", 40);
+      await page.key("z", "KeyZ", 90);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0.1.0... 0..1z1.." && await page.eval(status) === "Set Q to Z at step 5.", `${tag}: arrows and Z set Q to Z at step 5 (${await page.eval(waves)}; ${await page.eval(status)})`]);
+      res.push([await page.eval(`document.getElementById(document.querySelector(".td-canvas").getAttribute("aria-activedescendant"))?.getAttribute("aria-label")`) === "Q, step 5, high impedance", `${tag}: the focused step is named for a screen reader`]);
+
+      // A right click opens the menu of every level; picking one sets it.
+      at = await cell(page, 0, 6);
+      await page.mouse("mouseMoved", at[0], at[1], { buttons: 0 });
+      await page.mouse("mousePressed", at[0], at[1], { button: "right", buttons: 2 });
+      await page.mouse("mouseReleased", at[0], at[1], { button: "right", buttons: 0 });
+      await page.waitFor(`!!document.querySelector(".td-level-menu")`, 5000);
+      const menu = await page.eval(`(() => { const m = document.querySelector(".td-level-menu"), r = m.getBoundingClientRect(); return { items: m.querySelectorAll("[role=menuitemradio]").length, checked: m.querySelector('[aria-checked="true"]')?.dataset.level, inside: r.left >= 0 && r.right <= innerWidth && r.top >= 0, focused: m.contains(document.activeElement) }; })()`);
+      res.push([menu.items === 22 && menu.checked === "0" && menu.inside && menu.focused, `${tag}: a right click opens all 22 levels, the current one checked, inside the window (${JSON.stringify(menu)})`]);
+      if (width === 375) await page.shot(`${ctx.out}/timing-canvas-menu-${scheme}-${width}.png`);
+      await page.eval(`document.querySelector('.td-level-menu [data-level="x"]').click()`);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0.1.0.x0 0..1z1.." && !(await page.eval(`!!document.querySelector(".td-level-menu")`)), `${tag}: picking X sets D step 7 only and closes the menu (${await page.eval(waves)})`]);
+
+      // On screen a step is at least 32 px wide; the view scrolls, never the page.
+      await page.eval(useSource({ signal: [{ name: "D", wave: "0" + ".".repeat(39) }, { name: "Q", wave: "1" + ".".repeat(39) }] }));
+      await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 80`);
+      const wide = await page.eval(`(() => {
+        const ws = [...document.querySelectorAll(".td-canvas [role=gridcell]")].map((c) => c.getBoundingClientRect().width);
+        return { min: Math.min(...ws), pageFits: document.documentElement.scrollWidth <= innerWidth, undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
+      })()`);
+      res.push([wide.min >= 31.9 && wide.pageFits && wide.undo === "true", `${tag}: 40 steps are each at least 32 px, the page does not scroll sideways, a load clears the history (${JSON.stringify(wide)})`]);
+      at = await cell(page, 1, 35);
+      await page.click(at[0], at[1]);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === `0${".".repeat(39)} 1${".".repeat(34)}x1...`, `${tag}: a step scrolled into view is still hit exactly (${await page.eval(waves)})`]);
+      await page.eval(useSource(SOURCE));
+      await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
+      at = await cell(page, 0, 2);
+      await page.click(at[0], at[1]);
+      await page.key("ArrowRight", "ArrowRight", 39, 8);   // Shift: a range
+      await page.sleep(200);
+      await page.shot(`${ctx.out}/timing-canvas-${scheme}-${width}.png`);
+      res.push([await page.eval(`document.documentElement.scrollWidth <= innerWidth`), `${tag}: the page does not scroll sideways`]);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
+
 scenarios.timingAlignment = async (ctx) => {
   const res = [], page = await ctx.launch({ scheme: "light", port: nextPort++ });
   try {

@@ -9,6 +9,10 @@ import { nodesOf, unknownNames, framesIn } from "./nodes.js";
 import { editorDataOf } from "../../schematic-editor/src/index.js";
 import { addEdge, addSignal, addSpacer, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, setBand, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
 import { dockSettings, dockShell, pageShell } from "./shell.js";
+import { mountCanvas } from "./canvas.js";
+import { createHistory } from "../../shared/src/history.js";
+
+const MIN_STEP = 32;   // E3.2: on screen a step of the canvas is at least this wide (px); the view scrolls instead. Exports keep their own size.
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -62,7 +66,13 @@ export function mount(root, {
   let nameTypesetting = false;
   let brush = "cycle";                  // what a click on a step sets: "cycle", a wave character, or "node"
   const open = new Set();               // signals whose period, phase and group settings are shown
-  const commit = (next, msg) => { value = next; store.set(storageKey, tidy(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
+  // E3.2: every edit is one Undo step (the canvas, the Edit tab and the look controls alike); a load clears the history.
+  // `record: false` is for the canvas, which records its own intents and gestures (commands.perform, history begin/end).
+  const history = createHistory({ same: (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b) });
+  const commit = (next, msg, { record = true } = {}) => { if (record) history.record(value, next); value = next; store.set(storageKey, tidy(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
+  const load = (next, msg) => { commit(next, msg, { record: false }); history.clear(); canvas?.update(); };
+  let geometry = null;   // the drawing on screen, for the canvas's hit testing
+  const canvas = betaFeatures ? mountCanvas(view.parentElement, { value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say }) : null;
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {
@@ -86,7 +96,9 @@ export function mount(root, {
     return `<svg class="td-inline-math" role="img" aria-label="${esc(text)}" viewBox="${x} ${y} ${width} ${height}" width="${parsed.width * size}" height="${(parsed.height + parsed.depth) * size}" style="vertical-align:-${parsed.depth * size}px"><g color="currentColor">${nodesMarkup(parsed.nodes)}</g></svg>`;
   };
   /** The diagram as SVG text in the figure roles: light unless `dark` (exports always ask for light). */
-  const drawNow = (dark, exporting = false) => {   // exporting: without a set size, an export is the natural size, not the window's
+  const drawNow = (dark, exporting = false) => drawResult(dark, exporting).svg;
+  /** drawTiming's whole result: the SVG, and the geometry the canvas hit-tests against. */
+  const drawResult = (dark, exporting = false) => {   // exporting: without a set size, an export is the natural size, not the window's
     const role = figureRole, ink = role(dark ? "--fig-dark-ink" : "--fig-ink"), accent = role(dark ? "--fig-dark-accent" : "--fig-accent");
     return drawTiming(toWaveDrom(value), {
       width: exporting && !custom ? natural.w : Number(wIn.value) || natural.w, height: exporting && !custom ? natural.h : Number(hIn.value) || natural.h,
@@ -102,7 +114,7 @@ export function mount(root, {
         edgeLineWidth: edgeLineWidthOf(value), edgeLineColour: edgeLineColourOf(value, ink),
         arrowHeadSize: arrowHeadSizeOf(value), arrowHeadMax: 32, arrowHeadColour: arrowHeadColourOf(value, ink),
       } : {}),
-    }).svg;
+    });
   };
 
   // ---- the three views: Edit, Diagram, WaveDrom source ----
@@ -142,10 +154,10 @@ export function mount(root, {
   function drawDiagram() {
     natural = naturalSize(toWaveDrom(value), Number(value.config?.hscale) || 1, betaFeatures ? { nameTypeset: nameTypesets, showNames: showNamesOf(value), fontSize: textSizeOf(value), signalNameSize: signalNameSizeOf(value), arrowLabelSize: arrowLabelSizeOf(value), fitText: true } : {});
     if (!custom) {   // on screen the diagram fits the view window in both directions (laid out again, not stretched); Natural size gives WaveDrom's own proportions
-      const p = view.parentElement, cs = getComputedStyle(p);
+      const p = view.parentElement, cs = getComputedStyle(p), bar = p.querySelector(".td-canvas-bar");
       const room = {
         w: p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
-        h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0),
+        h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - (bar ? bar.offsetHeight + (parseFloat(cs.rowGap) || 0) : 0),
       };
       const largeText = betaFeatures && Math.max(textSizeOf(value), signalNameSizeOf(value), arrowLabelSizeOf(value)) > 24;
       const f = fitSize(natural, room, { steps: stepCount(value), hscale: Number(value.config?.hscale) || 1, largeText });
@@ -182,12 +194,20 @@ export function mount(root, {
     for (const p of $$("[data-slant]")) p.setAttribute("aria-pressed", String(Number(p.dataset.slant) === slantOf(value)));
     if (!docked) root.dataset.canvas = siteIsDark() ? "dark" : "light";   // standalone: follow the site's look, as the editor's canvas does
     // The size is a layout input: steps and lanes are re-spaced to fit it, nothing is stretched.
-    view.innerHTML = value.signal.length ? drawNow(!!root.closest('[data-canvas="dark"]')) : `<p class="fe-hint td-emptynote">No signals yet: add a node in the Edit view.</p>`;
+    const darkNow = !!root.closest('[data-canvas="dark"]');
+    let drawn = value.signal.length ? drawResult(darkNow) : null;
+    if (drawn && canvas && !custom && drawn.geometry.steps && drawn.geometry.stepW < MIN_STEP) {   // the canvas: steps wide enough to hit; the view scrolls sideways
+      wIn.value = String(Math.ceil(drawn.geometry.width + (MIN_STEP - drawn.geometry.stepW) * drawn.geometry.steps));
+      drawn = drawResult(darkNow);
+    }
+    geometry = drawn?.geometry ?? null;
+    (canvas ? view.querySelector(".td-drawing") : view).innerHTML = drawn ? drawn.svg : `<p class="fe-hint td-emptynote">No signals yet: add a node in the Edit view.</p>`;
     const svg = betaFeatures ? view.querySelector("svg") : null;
     if (svg) {
       wIn.value = svg.getAttribute("width");
       hIn.value = svg.getAttribute("height");
     }
+    canvas?.update();
     ensureNameTypesets();
   }
   async function ensureNameTypesets() {
@@ -414,7 +434,7 @@ export function mount(root, {
     if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name) }); commit(v, "Added every node."); }
     if (act === "add-custom") { const name = window.prompt("Name of the signal"); if (name?.trim()) commit(addSignal(value, name.trim(), { clock: CLOCK.test(name.trim()) })); }
     if (act === "add-spacer") commit(addSpacer(value), "Added a spacer.");
-    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); commit(resetTimingLook(fromWaveDrom(r.value)), "Using the source; the look is back to the defaults."); showView("edit"); }
+    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); load(resetTimingLook(fromWaveDrom(r.value)), "Using the source; the look is back to the defaults."); showView("edit"); }
     if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say("Source editor cleared; the diagram is unchanged until you use this source."); }
     if (act === "src-upload" && betaFeatures) srcFile.click();
     if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), "timing-diagram.json"); say("Saved WaveDrom source as timing-diagram.json."); }
@@ -569,7 +589,7 @@ export function mount(root, {
 
   /** Start over: no signals, no frames, nothing sent to the slide. The Workbench's New calls this too. */
   function clear() {
-    value = empty(); custom = false; frame = -1; open.clear();
+    value = empty(); custom = false; frame = -1; open.clear(); history.clear();
     store.set(storageKey, tidy(value));
     try { localStorage.removeItem(sendKey); } catch { /* storage unavailable */ }
     setFrames([]);
@@ -658,6 +678,6 @@ export function mount(root, {
     setCalculatedLevels(updates) { commit(setCalculatedLevels(value, updates), null); },
     get frame() { return frame; },
     get source() { return tidy(toWaveDrom(value)); },
-    set source(v) { const r = parseSource(v); if (r.ok) commit(resetTimingLook(fromWaveDrom(r.value))); },   // a source loaded by a host also starts from the default look
+    set source(v) { const r = parseSource(v); if (r.ok) load(resetTimingLook(fromWaveDrom(r.value))); },   // a source loaded by a host also starts from the default look
     get value() { return value; } };
 }

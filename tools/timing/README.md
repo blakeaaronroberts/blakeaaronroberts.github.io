@@ -41,7 +41,11 @@ quarto run tools/timing/test/run.js
 (parse and tidy WaveDrom source), `shell.js` (the two layouts), `app.js` (wiring),
 `nav.js` (the tool list in every toolbar).
 
-Draft, E3.1 (not used by the page yet): `hit.js` (a point on the drawing to a
+Draft, E3 (the drawn diagram as the editor): `hit.js` (a point on the drawing to a
 target, from `drawTiming`'s geometry), `commands.js` (pointer targets and keys to
-intents, intents to the next value and a status line). Undo and redo come from
-`tools/shared/src/history.js`.
+intents, intents to the next value and a status line, and the grid's focus rules),
+`canvas.js` (E3.2, beta only: the overlay on the Diagram view; a click cycles a step,
+a drag paints, a right click picks any level, a keyboard grid, Undo and Redo).
+Undo and redo come from `tools/shared/src/history.js`; every edit is one Undo step
+and a load clears the history. The overlay is never part of the SVG, so exports are
+unchanged. The Edit tab stays until E3.5.

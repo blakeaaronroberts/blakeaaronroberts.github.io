@@ -121,6 +121,28 @@
 /* The source editor fills its entire pane. */
 .td-beta .td-view { display: flex; flex-direction: column; gap: .5rem; }
 .td-beta #WaveDrom_Display_0 { flex: 1 1 0; min-width: 0; min-height: 0; overflow: auto; line-height: 1.4; }
+/* E3.2 (beta): the drawn diagram is the editor. The grid is an overlay over the drawing (never part of its SVG): one
+   transparent cell per step, and a focus box, a hairline in the accent role with a dashed inset (not colour alone). */
+.td-canvas-bar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; min-width: 0; line-height: 1.4; }
+.td-canvas-bar [aria-disabled="true"] { opacity: .45; cursor: default; }
+.td-canvas-hint { min-width: 0; margin: 0; font-size: .8rem; color: var(--role-muted); }
+.td-canvas-wrap { position: relative; width: max-content; line-height: 0; }
+.td-drawing > svg { display: block; }
+.td-drawing > .td-emptynote { line-height: 1.4; }
+.td-canvas { position: absolute; inset: 0; touch-action: pan-x pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.td-canvas[hidden] { display: none; }
+.td-canvas:focus { outline: 0; }
+.td-canvas:focus-visible { outline: 1px dotted var(--role-accent); outline-offset: -1px; }
+.td-canvas-cell { position: absolute; cursor: pointer; }
+.td-canvas-focus { position: absolute; border: 1px solid var(--role-accent); pointer-events: none; }
+.td-canvas-focus::after { content: ""; position: absolute; inset: 2px; border: 1px dashed var(--role-accent); }
+.td-canvas:not(:focus) > .td-canvas-focus, .td-canvas-focus[hidden] { display: none; }
+.td-level-menu { position: fixed; z-index: 1090; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); width: min(24rem, calc(100vw - 8px)); max-height: calc(100vh - 8px); overflow: auto; padding: 2px; border: 1px solid var(--role-edge); background: var(--role-background); color: var(--role-ink); font-size: .85rem; line-height: 1.3; }
+.td-level-menu button { display: flex; align-items: baseline; gap: .4rem; min-height: 2rem; padding: .2rem .45rem; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.td-level-menu button:hover, .td-level-menu button:focus { border-color: var(--role-accent); outline: 0; }
+.td-level-menu button[aria-checked="true"] { font-weight: 700; }
+.td-level-menu button[aria-checked="true"] .td-level-key { text-decoration: underline; }
+.td-level-key { flex: 0 0 1.6em; font-family: var(--bs-font-monospace); }
 .td-view-split { flex: 0 0 5px; width: 100%; padding: 0; border: 0; background: transparent; touch-action: none; cursor: row-resize; }
 .td-view-split::after { content: ""; display: block; height: 1px; background: var(--role-rule); }
 .td-view-split:hover::after, .td-view-split:focus-visible::after { height: 2px; background: var(--role-accent); }
