@@ -33,4 +33,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | builder-editor | in-place text and signals in timing canvas | E3.3 | opus/high | running (branch e3-3)
 2026-12-03 | ux-designer | WB1 with FSM generator plan | WB1 | opus/high | merged
 2026-12-03 | builder-logic | Analyzer spelling and sequential gating | WB1.1 | sonnet/medium | merged
-2026-12-03 | ux-designer | Workbench tabs and side pane plan | WB2 | opus/high | running (branch wb2-plan)
+2026-12-03 | ux-designer | Workbench tabs and side pane plan | WB2 | opus/high | merged
+2026-12-03 | builder-site | design tokens (roles, plate, ui metrics) | E2.1 | sonnet/medium | running (branch e2-1)
