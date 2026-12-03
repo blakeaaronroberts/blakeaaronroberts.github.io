@@ -3563,3 +3563,56 @@ scenarios.timingRename = async (ctx) => {
   finally { await page.close(); }
   return res;
 };
+
+/**
+ * INT1: the Function section on a circuit with no function (empty, sequential) shows its views on a starter table, and
+ * an expression typed there builds the circuit (AND-OR, NAND only, OR-AND): one Undo step, no doubled parts when built
+ * twice, and the Circuit Analyzer reads the built circuit back as the same function.
+ */
+scenarios.fnbuild = async function (ctx) {
+  const res = [], fn = '[data-sec="function"]', want = "10101011";   // A&B | ~C over A, B, C
+  for (const [scheme, width, open] of [["light", 1280, ""], ["dark", 375, "?open=sim-examples/counter_4bit"]]) {
+    const tag = `${scheme} ${width}${open ? " sequential" : " empty"}`;
+    const page = await ctx.launch({ scheme, width, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + open);
+      await page.waitFor(`!!window.figureEditor`);
+      if (open) await page.waitFor(`window.figureEditor.doc.elements.length > 0`);
+      await page.sleep(1000);
+      await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+      await page.waitFor(`!!document.querySelector('${fn} .fe-fn-state')?.textContent`);
+      await page.sleep(1500);
+      const shown = await page.eval(`JSON.stringify({ state: document.querySelector('${fn} .fe-fn-state').textContent, tabs: !document.querySelector('${fn} .fe-fn-tabs').hidden, body: !document.querySelector('${fn} .fe-fn-body').hidden, table: !!document.querySelector('${fn} [data-fn="truth-table"] textarea'), build: !document.querySelector('${fn} .fe-fn-build').disabled })`);
+      const s = JSON.parse(shown);
+      res.push([s.tabs && s.body && s.table && s.build, `${tag}: the views show on a circuit with no function (${shown})`]);
+      // Type the expression in the truth table's "From expressions" mode.
+      await page.eval(`(() => { const v = document.querySelector('${fn} [data-fn="truth-table"]'); [...v.querySelectorAll("button")].find((b) => b.textContent === "From expressions").click(); const t = v.querySelector("textarea"); t.value = "F = A&B | ~C"; t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      await page.waitFor(`window.figureEditor.doc.groups?.function?.[0]?.table === "${want}"`, 10000);
+      const before = await page.eval(`window.figureEditor.doc.elements.length`);
+      for (const style of ["sop", "nand", "pos"]) {
+        await page.eval(`(() => { const s = document.querySelector('${fn} .fe-fn-style'); s.value = "${style}"; s.dispatchEvent(new Event("change", { bubbles: true })); document.querySelector('${fn} .fe-fn-build').click(); })()`);
+        await page.sleep(800);
+        const first = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
+        await page.eval(`document.querySelector('${fn} .fe-fn-build').click()`);   // twice: the circuit is replaced, not added to
+        await page.sleep(1200);
+        const types = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
+        const ok = { sop: /^((and|or|not)_gate ?)+$/, nand: /^(nand_gate ?)+$/, pos: /^((and|or|not)_gate ?)+$/ }[style].test(types);
+        res.push([ok && types === first, `${tag}: ${style} builds ${first}, and again the same (${types}: no doubled parts)`]);
+        const status = await page.eval(`document.querySelector(".fe-status").textContent`);
+        res.push([/^Built the circuit from the function: \d+ gates?, .+\. Undo \(Ctrl\+Z\) brings the figure back\.$/.test(status), `${tag}: ${style}: status "${status}"`]);
+        const state = await page.eval(`document.querySelector('${fn} .fe-fn-state').textContent`);
+        const read = await page.eval(`(async () => { const m = await import(new URL("../figure-editor/src/function.js", location.href).href); return m.circuitFunctions(window.figureEditor.save()).functions?.[0]?.table ?? "none"; })()`);
+        res.push([state === "Circuit matches the function" && read === want, `${tag}: ${style}: the Analyzer reads the built circuit as ${read} (${state})`]);
+        if (style === "nand") await page.shot(`${ctx.out}/fnbuild-nand-${scheme}-${width}.png`);
+      }
+      // Each build is one Undo step, so six undos (three styles, built twice each) go back to the circuit before the first.
+      for (let k = 0; k < 6; k++) { await page.eval(`(window.figureEditor.command("undo"), true)`); await page.sleep(150); }
+      const back = await page.eval(`window.figureEditor.doc.elements.length`);
+      res.push([back === before, `${tag}: six undos (three styles, built twice each) bring back the circuit before (${back} parts, was ${before})`]);
+      await page.shot(`${ctx.out}/fnbuild-${scheme}-${width}.png`);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } catch (e) { res.push([false, `${tag}: fnbuild crashed: ${e.message}`]); }
+    finally { await page.close(); }
+  }
+  return res;
+};

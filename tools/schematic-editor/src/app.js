@@ -2484,7 +2484,7 @@ export async function mount(root, options = {}) {
     fitOnFigure = opt.view !== "figure";   // the canvas has no size while its section is closed
   }
   /** Replace the circuit with the one built from the function. */
-  function buildFromFunction(text, list, names) {
+  function buildFromFunction(text, list, names, said = "Built the circuit from the function.") {
     exitToTop();
     const next = D.parse(text).doc;
     // The new ports keep the labels the signals were shown with.
@@ -2493,7 +2493,7 @@ export async function mount(root, options = {}) {
     if (doc.title !== undefined) next.title = doc.title;
     if (doc.style) next.style = doc.style;
     replaceCircuit(next, list);
-    status("Built the circuit from the function.");
+    status(said);
   }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;

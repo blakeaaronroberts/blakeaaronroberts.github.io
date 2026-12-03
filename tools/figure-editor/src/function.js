@@ -11,11 +11,15 @@ import * as truthTable from "../../logic/truth-table/src/index.js";
 import * as kmap from "../../logic/kmap/src/index.js";
 import * as solver from "../../logic/solver/src/index.js";
 import { functionsOf, functionText } from "../../shared/src/logic/functions.js";
-import { compareFunctions } from "../../shared/src/logic/model/logic/index.mjs";
+import { compareFunctions, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 import { buildCircuit, shareVariables } from "../../shared/src/logic/build.js";
 import { buildExport } from "../../shared/src/logic/termforms.js";
 
 const MOST_ROWS = 8;
+/** What the views hold while the circuit has no function and none is written: a table to write over (A, B to F, all 0). */
+export const STARTER = [fromTable({ id: "F", output: "F", variables: ["A", "B"], table: "0000" })];
+/** The gate styles of Build (build.js STYLES), as the menu names them. */
+const STYLE_NAMES = [["sop", "AND-OR (sum of products)"], ["nand", "NAND only"], ["pos", "OR-AND (product of sums)"]];
 const FOLLOWS = "Function follows the circuit";
 
 /** { functions } of a circuit (one per output), or { message } saying why it has none. */
@@ -100,9 +104,18 @@ export async function mount(element, host) {
   const state = make("p", { className: "fe-fn-state" });
   state.setAttribute("role", "status");
   let shownList = null;
+  const style = make("select", { className: "fe-fn-style" });
+  style.setAttribute("aria-label", "Gates to build with");
+  style.append(...STYLE_NAMES.map(([value, text]) => make("option", { value, textContent: text })));
   const build = button("Build circuit from function", () => {
-    if (!shownList) return;
-    try { host.build(JSON.stringify(buildCircuit(shownList)), shownList, namesFor(host.circuit(), host.names?.())); }
+    // What was written last, even before the refresh that follows it has run (the host refreshes 150 ms after a change).
+    const list = host.written() ?? shownList;
+    if (!list) return;
+    try {
+      const circuit = buildCircuit(list, { style: style.value }), gates = circuit.elements.length;
+      const said = `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${style.selectedOptions[0].textContent}. Undo (Ctrl+Z) brings the figure back.`;
+      host.build(JSON.stringify(circuit), list, namesFor(host.circuit(), host.names?.()), said);
+    }
     catch (e) { host.status(`Could not build the circuit: ${e.message}`, true); }
   });
   build.classList.add("fe-fn-build");
@@ -111,7 +124,7 @@ export async function mount(element, host) {
   const tabs = make("span", { className: "fe-seg ts-tabs fe-fn-tabs" });
   tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Function views");
   const bar = make("div", { className: "fe-fn-bar" });
-  bar.append(tabs, state, build, follow);
+  bar.append(tabs, state, style, build, follow);
   const body = make("div", { className: "fe-fn-body" });
   element.replaceChildren(bar, body);
 
@@ -155,8 +168,10 @@ export async function mount(element, host) {
     const circuit = host.circuit(), written = host.written();
     const found = written ? null : circuitFunctions(circuit);
     let problem = null;
-    try { shownList = written ?? (found.functions ? shareVariables(found.functions) : null); }
-    catch (e) { shownList = null; problem = e.message; }
+    // A circuit with no function (empty, sequential, or parts the Analyzer cannot read) still shows the views, on a
+    // starter table: writing a function there is how a circuit is built from one (WB1.1 hid them, leaving nothing to write in).
+    try { shownList = written ?? (found.functions ? shareVariables(found.functions) : STARTER); }
+    catch (e) { shownList = STARTER; problem = e.message; }
     const names = namesFor(circuit, host.names?.());
     if (shownList) {
       const ids = shownList.map(nameOf), chosen = ids.includes(output.value) ? output.value : ids[0];
@@ -180,8 +195,6 @@ export async function mount(element, host) {
     const m = written ? matchOf(circuit, written, host.names?.()) : found.message ? { state: "unknown", text: found.message } : { state: "follows", text: FOLLOWS };
     state.textContent = namedMessage(problem ?? m.text, names);
     state.dataset.state = m.state;
-    // No function (a sequential circuit, a loop, too many inputs): the views would keep the last circuit's tables, so hide them.
-    tabs.hidden = body.hidden = !shownList;
     build.disabled = !shownList;
     follow.disabled = !written;
   }

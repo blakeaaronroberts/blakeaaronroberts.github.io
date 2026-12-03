@@ -290,6 +290,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-fn-bar .fe-seg { display: inline-flex; border: 1px solid var(--role-edge); }
 .fe-fn-bar .fe-seg .fe-btn { height: 26px; border: 0; }
 .fe-fn-bar .fe-seg .fe-btn[aria-selected="true"] { color: var(--role-background); background: var(--role-ink); }
+.fe-fn-bar .fe-fn-style { height: 28px; font-size: 12px; max-width: 100%; }
 .fe-fn-pick { display: inline-flex; align-items: center; gap: 6px; margin: .5rem .75rem 0; }
 .fe-fn-cannot { margin: .5rem .75rem; }
 .fe-fn-state { margin: 0; flex: 1 1 14rem; font-size: .85rem; }
