@@ -88,3 +88,9 @@ Deployed, unlisted (also at the same paths under a local `quarto preview`):
 3. **Deck storage:** folder in the repository (`decks/<name>/sources/`) plus a ZIP for download (recommended), or ZIP only?
 4. **Dark:** decks stay light on screen and in print (recommended), or add a dark deck class from `--fig-dark-*` for screen only?
 5. **Edit figure:** Workbench in a drawer inside Slides with live update (recommended), or open the Workbench in a new tab and re-attach the file?
+
+## Blake's decisions (2026-12-03)
+
+Blake delegated the decisions to the Steward, who chose every recommended option:
+(1) a fenced `figure` block; (2) all 73 layouts by the same ids; (3) deck folder in the repository plus a ZIP;
+(4) decks stay light on screen and in print; (5) Edit figure opens the Workbench in a drawer with live update.
