@@ -82,6 +82,9 @@ export async function launch({ port = 9333, width = 1366, height = 768, scheme =
       for (let i = 1; i <= steps; i++) await page.mouse("mouseMoved", from[0] + ((to[0] - from[0]) * i) / steps, from[1] + ((to[1] - from[1]) * i) / steps);
       await page.mouse("mouseReleased", to[0], to[1]);
     },
+    async touch(x, y, dy, steps = 12) { const t = (type, yy) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: yy, id: 1 }] }); await t("touchStart", y); for (let i = 1; i <= steps; i++) { await t("touchMove", y + (dy * i) / steps); await sleep(16); } await t("touchEnd", y + dy); },
+    send,
+    async wheel(x, y, deltaY) { await send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y, deltaX: 0, deltaY }); },
     async click(x, y) { await page.mouse("mouseMoved", x, y, { buttons: 0 }); await page.mouse("mousePressed", x, y); await page.mouse("mouseReleased", x, y); },
     async key(key, code = key, vk = 0, modifiers = 0) {
       await send("Input.dispatchKeyEvent", { type: "keyDown", key, code, windowsVirtualKeyCode: vk, modifiers });
