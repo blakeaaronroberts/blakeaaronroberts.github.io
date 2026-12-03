@@ -36,7 +36,7 @@ website:
   site-url: https://blakeaaronroberts.github.io
   open-graph: true
   draft-mode: gone              # backstop for `draft: true` pages: hidden, but Quarto still writes an empty file at their address (use docs/_drafts/)
-  search: true
+  search: false                 # Blake, 2026-12-03: no search box; it also took the F key (fit to window) in the editors
   navbar:                       # hidden on the landing page (index.qmd), which keeps only the dark-mode toggle
     left:
       - href: home.qmd
