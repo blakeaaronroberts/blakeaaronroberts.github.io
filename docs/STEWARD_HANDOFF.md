@@ -34,7 +34,7 @@ Two-way channel between the Steward and this repository's builder, so Blake does
 2026-12-03 16:00 | builder (FX1) -> Steward | FX1b done on `fix-elements-scroll` (not merged): wire halos (selected, hovered, forced, rubber-band) were in the overlay above the symbols and are now a layer under them; scenario `fx1` covers it. FX1 scroll NOT reproduced: wheel and touch scroll past headers in Chromium at 1280 and 375 (also with GPU on), so no scroll fix made, only a regression scenario; need Blake's browser, OS and the exact steps.
 
 Older messages, and the open decisions for Blake in them, are in `docs/handoff-archive.md` (section "Archived 2026-12-03").
-(No unanswered messages.)
+2026-12-03 10:59 | builder (CW1) -> Steward | CW1 implementation and verification complete on `cw1-conway-wrap`; 22 toy tests pass, render/privacy/SRI checks pass, and desktop/mobile browser checks confirm navigation. New accessible labels are unapproved and listed in `docs/batches/CW1.md`. Decision for Blake: confirm toroidal edge behavior.
 
 ## How builders use this file
 
@@ -68,6 +68,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | E1 | Element menu: draw elements from the symbol pack at pane size, not square tiles. | Waiting: 801a790, CSS-only restyle, not on main; tests and render not run. [Detail](batches/E1.md) | 2026-12-02 |
 | E2 | One design language across all tools and toys: shared panels, controls, spacing, type and icons in `tools/shared/` and `themes/`; Toys and every tool use it. Queued after E1 (Blake, 2026-12-02) | Plan approved 2026-12-03 (D1-D5 as recommended); build not started. [Detail](batches/E2.md) | 2026-12-02 |
 | E3 | Timing Diagram as a WYSIWYG diagram maker; plan merged, built in steps E3.1 to E3.6. | E3.1 merged (661bc23, no UI change). **E3.2 in review on `e3-2` (3636895, worktree `site-e32`, not merged); stop: Blake tries it.** Strings unapproved: see batch file. [Detail](batches/E3.md) | 2026-12-03 |
+| CW1 | Conway: a panable, wrapping world with floating navigation and no native scrollbars. | In review on `cw1-conway-wrap`; strings unapproved: see batch file. [Detail](batches/CW1.md) | 2026-12-03 |
 | F4 | Figure editor options before launch: grid, whole-figure line weight (thin, regular, bold) and a dark theme, saved with the figure | Open | 2026-11-13 |
 | F8 | Figure editor: box select, copy and paste, align and distribute, label editing, shortcuts | Open | 2026-11-13 |
 | F10 | Figure editor: slide frame for arranging the schematic and timing diagram | Open | 2026-11-13 |

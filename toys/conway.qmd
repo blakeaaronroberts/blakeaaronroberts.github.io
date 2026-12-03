@@ -62,6 +62,59 @@ toc: false
     display: block;
     width: 100%;
     height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .gol canvas:focus-visible {
+    outline: 1px solid var(--gol-accent);
+    outline-offset: -2px;
+  }
+
+  .gol canvas.is-panning {
+    cursor: grabbing;
+  }
+
+  .gol-navigation {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 21;
+    display: grid;
+    grid-template-columns: repeat(3, 2.5rem);
+    grid-template-rows: repeat(3, 2.5rem);
+    gap: 1px;
+    padding: 1px;
+    border: 1px solid var(--gol-grid);
+    background: var(--gol-grid);
+  }
+
+  .gol .gol-navigation button {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  .gol-navigation-up {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .gol-navigation-left {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .gol-navigation-right {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .gol-navigation-down {
+    grid-column: 2;
+    grid-row: 3;
   }
 
   .gol-overlay {
@@ -73,7 +126,7 @@ toc: false
     gap: 1rem;
     flex-wrap: wrap;
     align-items: flex-start;
-    z-index: 20;
+    z-index: 22;
     pointer-events: none;
   }
 
@@ -210,7 +263,7 @@ toc: false
   .automaton-notice {
     position: absolute;
     right: 1rem;
-    bottom: 1rem;
+    bottom: 9rem;
     z-index: 19;
     display: flex;
     align-items: center;
@@ -600,20 +653,21 @@ toc: false
     }
 
     .info-panel {
-      right: 0.5rem;
+      right: 10rem;
       bottom: 0.5rem;
       left: 0.5rem;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.5rem;
-      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      padding: 0.35rem 0.5rem;
       font-size: 0.65rem;
     }
 
     .info-stat {
       min-width: 0;
-      flex-direction: column;
-      gap: 0.15rem;
+      flex-direction: row;
+      justify-content: space-between;
+      gap: 0.3rem;
     }
 
     .info-label {
@@ -643,7 +697,19 @@ toc: false
 <div class="gol">
   <div class="gol-navbar-spacer"></div>
   <div class="gol-canvas-container">
-    <canvas id="gameCanvas"></canvas>
+    <canvas
+      id="gameCanvas"
+      tabindex="0"
+      aria-label="Game of Life board. Drag or use the arrow keys to move around the wrapping grid."
+      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+    ></canvas>
+
+    <div class="gol-navigation" role="group" aria-label="Move around the grid">
+      <button class="gol-navigation-up" id="moveViewUp" type="button" aria-label="Move view up" title="Move view up">↑</button>
+      <button class="gol-navigation-left" id="moveViewLeft" type="button" aria-label="Move view left" title="Move view left">←</button>
+      <button class="gol-navigation-right" id="moveViewRight" type="button" aria-label="Move view right" title="Move view right">→</button>
+      <button class="gol-navigation-down" id="moveViewDown" type="button" aria-label="Move view down" title="Move view down">↓</button>
+    </div>
 
     <div class="gol-overlay">
       <div class="gol-controls" id="gameControls">
@@ -864,6 +930,8 @@ class GameOfLife {
     this.gridSize = gridSize;
     this.gridRows = gridSize;
     this.gridCols = gridSize;
+    this.viewOffsetX = null;
+    this.viewOffsetY = null;
     this.agingFactor = agingFactor;
     this.neighborhood = neighborhood;
     this.oscillationFactor = oscillationFactor;
@@ -916,7 +984,27 @@ class GameOfLife {
     this.gridCols = columns;
     this.grid = grid;
     this.ageGrid = ageGrid;
+    this.viewOffsetX = this.viewOffsetX === null
+      ? Math.floor((columns - this.visibleCols) / 2)
+      : this.wrapIndex(this.viewOffsetX, columns);
+    this.viewOffsetY = this.viewOffsetY === null
+      ? Math.floor((rows - this.visibleRows) / 2)
+      : this.wrapIndex(this.viewOffsetY, rows);
     this.patternDirty = true;
+  }
+
+  wrapIndex(index, size) {
+    return ((index % size) + size) % size;
+  }
+
+  setViewOffset(x, y) {
+    this.viewOffsetX = this.wrapIndex(x, this.gridCols);
+    this.viewOffsetY = this.wrapIndex(y, this.gridRows);
+  }
+
+  moveView(dx, dy) {
+    this.setViewOffset(this.viewOffsetX + dx, this.viewOffsetY + dy);
+    this.draw();
   }
 
   updateCanvasSize() {
@@ -936,11 +1024,11 @@ class GameOfLife {
     this.width = width;
     this.height = height;
     this.cellSize = Math.min(width / this.gridSize, height / this.gridSize);
-    const columns = Math.max(1, Math.round(width / this.cellSize));
-    const rows = Math.max(1, Math.round(height / this.cellSize));
-    this.offsetX = (width - columns * this.cellSize) / 2;
-    this.offsetY = (height - rows * this.cellSize) / 2;
-    this.resizeGrid(rows, columns);
+    this.visibleCols = Math.max(1, Math.round(width / this.cellSize));
+    this.visibleRows = Math.max(1, Math.round(height / this.cellSize));
+    this.offsetX = (width - this.visibleCols * this.cellSize) / 2;
+    this.offsetY = (height - this.visibleRows * this.cellSize) / 2;
+    this.resizeGrid(this.visibleRows * 2, this.visibleCols * 2);
   }
 
   randomize(density) {
@@ -996,30 +1084,24 @@ class GameOfLife {
     if (this.neighborhood === 'von-neumann') {
       const neighbors = [[0, -1], [0, 1], [-1, 0], [1, 0]];
       for (const [dx, dy] of neighbors) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (ny >= 0 && ny < this.gridRows && nx >= 0 && nx < this.gridCols) {
-          count += this.grid[ny][nx];
-        }
+        const nx = this.wrapIndex(x + dx, this.gridCols);
+        const ny = this.wrapIndex(y + dy, this.gridRows);
+        count += this.grid[ny][nx];
       }
     } else if (this.neighborhood === 'hybrid') {
       const neighbors = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, 1]];
       for (const [dx, dy] of neighbors) {
-        const nx = x + dx;
-        const ny = y + dy;
-        if (ny >= 0 && ny < this.gridRows && nx >= 0 && nx < this.gridCols) {
-          count += this.grid[ny][nx];
-        }
+        const nx = this.wrapIndex(x + dx, this.gridCols);
+        const ny = this.wrapIndex(y + dy, this.gridRows);
+        count += this.grid[ny][nx];
       }
     } else {
       for (let dx = -1; dx <= 1; dx++) {
         for (let dy = -1; dy <= 1; dy++) {
           if (dx === 0 && dy === 0) continue;
-          const nx = x + dx;
-          const ny = y + dy;
-          if (ny >= 0 && ny < this.gridRows && nx >= 0 && nx < this.gridCols) {
-            count += this.grid[ny][nx];
-          }
+          const nx = this.wrapIndex(x + dx, this.gridCols);
+          const ny = this.wrapIndex(y + dy, this.gridRows);
+          count += this.grid[ny][nx];
         }
       }
     }
@@ -1066,10 +1148,12 @@ class GameOfLife {
 
     const gapX = 1 / this.scaleX;
     const gapY = 1 / this.scaleY;
-    for (let y = 0; y < this.gridRows; y++) {
-      for (let x = 0; x < this.gridCols; x++) {
-        if (this.grid[y][x] === 1) {
-          const age = this.ageGrid[y][x];
+    for (let y = 0; y < this.visibleRows; y++) {
+      const gridY = this.wrapIndex(this.viewOffsetY + y, this.gridRows);
+      for (let x = 0; x < this.visibleCols; x++) {
+        const gridX = this.wrapIndex(this.viewOffsetX + x, this.gridCols);
+        if (this.grid[gridY][gridX] === 1) {
+          const age = this.ageGrid[gridY][gridX];
           const colorIndex = Math.floor(age / this.colorAgeBand) % this.palette.cells.length;
           const brightness = Math.max(0.3, 1 - this.agingFactor / 100 * Math.min(1, age / 40));
           const left = this.offsetX + x * this.cellSize;
@@ -1097,6 +1181,76 @@ class GameOfLife {
 const canvas = document.getElementById('gameCanvas');
 const game = new GameOfLife(canvas, 32, 0, 'moore', 0);
 
+const viewStep = () => Math.max(1, Math.floor(Math.min(game.visibleCols, game.visibleRows) / 4));
+for (const [id, dx, dy] of [
+  ['moveViewUp', 0, -1],
+  ['moveViewLeft', -1, 0],
+  ['moveViewRight', 1, 0],
+  ['moveViewDown', 0, 1],
+]) {
+  document.getElementById(id).addEventListener('click', () => {
+    game.moveView(dx * viewStep(), dy * viewStep());
+  });
+}
+
+canvas.addEventListener('keydown', event => {
+  const directions = {
+    ArrowUp: [0, -1],
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowDown: [0, 1],
+  };
+  const direction = directions[event.key];
+  if (!direction) return;
+  event.preventDefault();
+  game.moveView(direction[0] * viewStep(), direction[1] * viewStep());
+});
+
+let pointerPan = null;
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0) return;
+  pointerPan = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    viewX: game.viewOffsetX,
+    viewY: game.viewOffsetY,
+  };
+  canvas.setPointerCapture(event.pointerId);
+  canvas.focus({ preventScroll: true });
+});
+
+canvas.addEventListener('pointermove', event => {
+  if (!pointerPan || pointerPan.pointerId !== event.pointerId) return;
+  const dx = Math.round((pointerPan.startX - event.clientX) / game.cellSize);
+  const dy = Math.round((pointerPan.startY - event.clientY) / game.cellSize);
+  if (dx || dy) canvas.classList.add('is-panning');
+  game.setViewOffset(pointerPan.viewX + dx, pointerPan.viewY + dy);
+});
+
+const endPointerPan = event => {
+  if (!pointerPan || pointerPan.pointerId !== event.pointerId) return;
+  pointerPan = null;
+  canvas.classList.remove('is-panning');
+};
+canvas.addEventListener('pointerup', endPointerPan);
+canvas.addEventListener('pointercancel', endPointerPan);
+canvas.addEventListener('lostpointercapture', endPointerPan);
+
+let wheelRemainderX = 0;
+let wheelRemainderY = 0;
+canvas.addEventListener('wheel', event => {
+  if (event.ctrlKey) return;
+  event.preventDefault();
+  wheelRemainderX += event.deltaX;
+  wheelRemainderY += event.deltaY;
+  const dx = Math.trunc(wheelRemainderX / game.cellSize);
+  const dy = Math.trunc(wheelRemainderY / game.cellSize);
+  wheelRemainderX -= dx * game.cellSize;
+  wheelRemainderY -= dy * game.cellSize;
+  if (dx || dy) game.moveView(dx, dy);
+}, { passive: false });
+
 window.addEventListener('resize', () => game.updatePalette());
 
 const initialPopulation = game.randomize(30);
@@ -1122,6 +1276,14 @@ const resetBtn = document.getElementById('resetBtn');
 const pauseBtn = document.getElementById('pauseBtn');
 const controls = document.getElementById('gameControls');
 const toggleControlsBtn = document.getElementById('toggleControls');
+
+if (window.matchMedia('(max-width: 600px)').matches) {
+  controls.classList.add('is-collapsed');
+  toggleControlsBtn.setAttribute('aria-expanded', 'false');
+  toggleControlsBtn.setAttribute('aria-label', 'Show controls');
+  toggleControlsBtn.title = 'Show controls';
+  toggleControlsBtn.textContent = '+';
+}
 
 const generationDisplay = document.getElementById('generation');
 const cellCountDisplay = document.getElementById('cellCount');
