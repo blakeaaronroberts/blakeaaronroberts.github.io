@@ -9,6 +9,7 @@
 import { mountSvInput } from "../../shared/src/svinput-panel.js";
 import { loadModule } from "../../shared/src/svinput.js";
 import { MAX_INPUT_BYTES } from "../../shared/src/svjob.js";
+import { codeView } from "./codeview.js";
 
 const NOTE = `The import runs in this browser; nothing is uploaded. Code with always_comb or always_ff loads a synthesis engine (18 MB, once) when you load it. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.`;
 
@@ -48,6 +49,7 @@ export async function mount(element, host) {
     },
   });
   const text = panel.el.querySelector("textarea");
+  const views = [codeView(text), codeView(bench)];
   const typed = () => { edited = true; refresh(); };
   text.addEventListener("input", typed);
   panel.el.querySelector('input[type="file"]').addEventListener("change", () => { edited = true; });
@@ -72,5 +74,5 @@ export async function mount(element, host) {
       : m.text === undefined ? notExported(m.problems) : "SystemVerilog follows the circuit";
     follow.disabled = !edited && !loaded;
   }
-  return { refresh, destroy() { panel.destroy(); element.replaceChildren(); } };
+  return { refresh, destroy() { for (const v of views) v.destroy(); panel.destroy(); element.replaceChildren(); } };
 }

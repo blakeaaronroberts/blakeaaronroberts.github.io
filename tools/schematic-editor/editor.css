@@ -503,3 +503,31 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 }
 
 @media (min-width: 601px) { .fe:has(.fe-stack) .fe-stack > .fe-sec-bar { width: auto; } }
+
+/* ---- SystemVerilog source view (SV2): codeview.js wraps a textarea; the coloured layer sits behind its transparent text ---- */
+.svc { --svc-lh: 1.3rem; display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; border: 1px solid var(--role-edge); background: var(--role-background);
+  font-family: var(--bs-font-monospace); font-size: .85rem; line-height: var(--svc-lh); tab-size: 2; }
+.svc:focus-within { outline: 2px solid var(--role-accent); outline-offset: 1px; }
+.svc-gutter { overflow: hidden; box-sizing: content-box; width: calc(var(--svc-digits, 2) * 1ch + 1.2rem); border-right: 1px solid var(--role-rule); background: var(--role-surface); color: var(--role-muted); text-align: right; user-select: none; }
+.svc-numbers { padding: .6rem 0; will-change: transform; }
+.svc-n { height: var(--svc-lh); padding: 0 .5rem 0 .4rem; }
+.svc-n.svc-current { color: var(--role-ink); font-weight: 700; }
+.svc-stack { position: relative; min-width: 0; }
+.svc-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--role-ink); }
+.svc-lines { display: inline-block; min-width: 100%; padding: .6rem 0; white-space: pre; will-change: transform; }
+.svc-line { height: var(--svc-lh); padding: 0 .6rem; }
+.svc-line:nth-child(even) { background: color-mix(in srgb, var(--role-surface) 55%, transparent); }
+.svc-line.svc-current { background: color-mix(in srgb, var(--role-accent) 14%, transparent); box-shadow: inset 2px 0 0 var(--role-accent); }
+.svc-keyword { color: var(--role-syn-keyword); font-weight: 700; }
+.svc-type { color: var(--role-syn-type); }
+.svc-number { color: var(--role-syn-number); }
+.svc-string { color: var(--role-syn-string); }
+.svc-directive { color: var(--role-syn-directive); }
+.svc-comment { color: var(--role-muted); font-style: italic; }
+.svc-operator { font-weight: 700; }
+/* the textarea is the real editor: same font and line height, text transparent so the layer shows through, caret and selection kept */
+.svc .svc-text { position: relative; display: block; width: 100%; box-sizing: border-box; margin: 0; padding: .6rem; border: 0; outline: 0; resize: vertical; overflow: auto;
+  font: inherit; line-height: var(--svc-lh); white-space: pre; background: transparent; color: transparent; caret-color: var(--role-ink); }
+.svc .svc-text::selection { background: color-mix(in srgb, var(--role-accent) 35%, transparent); color: transparent; }
+.svc .svc-text::placeholder { color: var(--role-muted); }
+@media (forced-colors: active) { .svc .svc-text { color: CanvasText; background: Canvas; } .svc-layer { visibility: hidden; } }

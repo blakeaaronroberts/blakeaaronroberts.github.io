@@ -48,6 +48,13 @@ $fig-dark-grid: mix($fig-dark-ink, $fig-dark-background, 22%);
   --fig-highlight: #{$fig-highlight};
   --fig-font: #{inspect($fig-font-text)};
   --fig-font-mono: #{inspect($fig-font-mono)};
+  // Source-code colours (SV2): the figure hues, darkened toward the ink on a light page and the dark-figure set on a dark one,
+  // so each token class reads against the page. Comments use the muted role and are also italic: colour is not the only cue.
+  --role-syn-keyword: #{if(lightness($role-background) < 50%, $fig-dark-accent, mix($fig-accent, $role-ink, 80%))};
+  --role-syn-type: #{if(lightness($role-background) < 50%, $fig-dark-flow, mix($fig-flow, $role-ink, 72%))};
+  --role-syn-number: #{if(lightness($role-background) < 50%, $fig-dark-high, mix($fig-high, $role-ink, 72%))};
+  --role-syn-string: #{if(lightness($role-background) < 50%, $fig-dark-unknown, mix($fig-unknown, $role-ink, 65%))};
+  --role-syn-directive: #{if(lightness($role-background) < 50%, $fig-dark-highlight, mix($fig-highlight, $role-ink, 50%))};
 }
 
 @mixin label-mono {
