@@ -95,11 +95,25 @@ toc: false
     border: 0;
     background: transparent;
     color: var(--gol-ink);
-    font-size: 1.5rem;
-    line-height: 1;
-    text-shadow: 0 0 2px var(--gol-background), 0 0 5px var(--gol-background);
     pointer-events: auto;
     touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gol .gol-navigation svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    margin: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    pointer-events: none;
+    filter: drop-shadow(0 0 2px var(--gol-background));
   }
 
   .gol .gol-navigation button::before {
@@ -112,15 +126,18 @@ toc: false
     opacity: 0.72;
   }
 
-  .gol .gol-navigation button:hover,
   .gol .gol-navigation button:focus-visible {
     color: var(--gol-accent);
     background: transparent;
   }
 
-  .gol .gol-navigation button:hover::before,
   .gol .gol-navigation button:focus-visible::before {
     opacity: 0.9;
+  }
+
+  @media (hover: hover) {
+    .gol .gol-navigation button:hover { color: var(--gol-accent); background: transparent; }
+    .gol .gol-navigation button:hover::before { opacity: 0.9; }
   }
 
   .gol .gol-navigation button:focus-visible {
@@ -130,6 +147,7 @@ toc: false
 
   .gol .gol-navigation button:active {
     color: var(--gol-accent);
+    background: transparent;
   }
 
   .gol-navigation-up {
@@ -155,6 +173,9 @@ toc: false
   .gol-navigation-left::before { transform: rotate(-90deg); }
   .gol-navigation-right::before { transform: rotate(90deg); }
   .gol-navigation-down::before { transform: rotate(180deg); }
+  .gol-navigation-left svg { transform: rotate(-90deg); }
+  .gol-navigation-right svg { transform: rotate(90deg); }
+  .gol-navigation-down svg { transform: rotate(180deg); }
 
   .gol-overlay {
     position: absolute;
@@ -317,17 +338,38 @@ toc: false
   }
 
   .automaton-notice {
-    order: 1;
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
     max-width: min(22rem, 100%);
-    padding: 0.5rem 0.75rem;
     border: 1px solid var(--gol-accent);
     background: var(--gol-background);
     color: var(--gol-ink);
     font: 0.75rem var(--bs-font-monospace);
-    pointer-events: none;
+  }
+
+  .gol .automaton-notice button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    pointer-events: auto;
+  }
+
+  .gol .automaton-notice button:focus-visible {
+    outline: 1px solid var(--gol-accent);
+    outline-offset: -2px;
+  }
+
+  .automaton-notice button > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .automaton-notice[hidden] {
@@ -343,6 +385,11 @@ toc: false
   .automaton-notice strong {
     display: block;
     color: var(--gol-accent);
+  }
+
+  .automaton-notice-action {
+    display: block;
+    color: var(--gol-muted);
   }
 
   .life-color-key {
@@ -626,17 +673,18 @@ toc: false
       top: 0.5rem;
       left: 0.5rem;
       right: 0.5rem;
-      bottom: 11rem;
+      bottom: 6rem;
       gap: 0.5rem;
     }
 
     .gol-controls {
       width: 100%;
       max-height: 100%;
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
     }
 
     .gol-controls-heading {
+      grid-row: 1;
       width: 100%;
       padding-right: 140px;
       flex-wrap: wrap;
@@ -646,12 +694,26 @@ toc: false
       min-height: 132px;
     }
 
+    .gol-controls.is-collapsed .automaton-notice {
+      max-width: calc(100% - 140px);
+    }
+
+    .automaton-notice {
+      grid-row: 2;
+    }
+
+    .gol .automaton-notice canvas {
+      width: 48px;
+      height: 36px;
+    }
+
     .gol-controls-toggle {
       width: 44px;
       height: 44px;
     }
 
     .gol-controls-content {
+      grid-row: 3;
       display: grid;
       width: 100%;
       min-height: 0;
@@ -779,10 +841,10 @@ toc: false
     ></canvas>
 
     <div class="gol-navigation" role="group" aria-label="Move around the grid">
-      <button class="gol-navigation-up" id="moveViewUp" type="button" aria-label="Move view up" title="Move view up">↑</button>
-      <button class="gol-navigation-left" id="moveViewLeft" type="button" aria-label="Move view left" title="Move view left">←</button>
-      <button class="gol-navigation-right" id="moveViewRight" type="button" aria-label="Move view right" title="Move view right">→</button>
-      <button class="gol-navigation-down" id="moveViewDown" type="button" aria-label="Move view down" title="Move view down">↓</button>
+      <button class="gol-navigation-up" id="moveViewUp" type="button" aria-label="Move view up" title="Move view up"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="gol-navigation-left" id="moveViewLeft" type="button" aria-label="Move view left" title="Move view left"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="gol-navigation-right" id="moveViewRight" type="button" aria-label="Move view right" title="Move view right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="gol-navigation-down" id="moveViewDown" type="button" aria-label="Move view down" title="Move view down"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
 
     <div class="gol-overlay">
@@ -799,6 +861,12 @@ toc: false
           >−</button>
           <button id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="gameInfo">Info</button>
           <button id="patternsBtn" type="button" aria-haspopup="dialog" aria-controls="patternInfo">Automata: <span id="patternTotal">0</span></button>
+        </div>
+        <div class="automaton-notice" id="automatonNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <button id="showDiscovery" type="button">
+            <canvas id="automatonNoticeImage" width="64" height="48" aria-hidden="true"></canvas>
+            <span><strong>Automaton discovered</strong><span id="automatonNoticeText"></span><span class="automaton-notice-action" id="discoveryAction">Show on board</span></span>
+          </button>
         </div>
         <div class="gol-controls-content" id="controlsContent">
           <div class="gol-control-panel">
@@ -853,11 +921,6 @@ toc: false
     </div>
 
     <div class="gol-status-overlay">
-      <div class="automaton-notice" id="automatonNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
-        <canvas id="automatonNoticeImage" width="64" height="48" aria-hidden="true"></canvas>
-        <div><strong>Automaton discovered</strong><span id="automatonNoticeText"></span></div>
-      </div>
-
       <div class="info-panel">
         <div class="info-stat">
           <span class="info-label">Generation:</span>
@@ -887,7 +950,7 @@ toc: false
         <li>A live cell with more than three live neighbors dies from overpopulation.</li>
         <li>A dead cell with exactly three live neighbors becomes alive. Other dead cells stay dead.</li>
       </ol>
-      <p>Wikipedia describes an infinite grid. Here, the grid is finite: cells beyond its edges are treated as dead, and the edges do not wrap. Selecting another neighborhood or adding oscillation modifies standard Life.</p>
+      <p>Wikipedia describes an infinite grid. Here, the grid is finite and wraps: cells at opposite edges are neighbors. Selecting another neighborhood or adding oscillation modifies standard Life.</p>
 
       <h3>Controls</h3>
       <ul>
@@ -1018,6 +1081,7 @@ class GameOfLife {
     this.lastFrameTime = 0;
     this.colorAgeBand = 8;
     this.patternDirty = true;
+    this.discoveryHighlight = null;
 
     this.grid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
     this.ageGrid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
@@ -1046,6 +1110,7 @@ class GameOfLife {
   }
 
   resizeGrid(rows, columns) {
+    if (rows !== this.gridRows || columns !== this.gridCols) this.discoveryHighlight = null;
     const grid = Array(rows).fill().map(() => Array(columns).fill(0));
     const ageGrid = Array(rows).fill().map(() => Array(columns).fill(0));
 
@@ -1104,7 +1169,7 @@ class GameOfLife {
     this.visibleRows = Math.max(1, Math.round(height / this.cellSize));
     this.offsetX = (width - this.visibleCols * this.cellSize) / 2;
     this.offsetY = (height - this.visibleRows * this.cellSize) / 2;
-    this.resizeGrid(this.visibleRows * 2, this.visibleCols * 2);
+    this.resizeGrid(this.visibleRows * 4, this.visibleCols * 4);
   }
 
   randomize(density) {
@@ -1255,6 +1320,30 @@ class GameOfLife {
       }
     }
     this.ctx.globalAlpha = 1;
+    if (this.discoveryHighlight) {
+      const { x, y, width, height, until } = this.discoveryHighlight;
+      if (performance.now() >= until) {
+        this.discoveryHighlight = null;
+      } else {
+        const xOffset = this.wrapIndex(x - this.viewOffsetX, this.gridCols);
+        const yOffset = this.wrapIndex(y - this.viewOffsetY, this.gridRows);
+        this.ctx.save();
+        this.ctx.strokeStyle = this.palette.cells[3];
+        this.ctx.lineWidth = 2;
+        this.ctx.setLineDash([6, 3]);
+        for (const dx of [xOffset, xOffset - this.gridCols]) {
+          for (const dy of [yOffset, yOffset - this.gridRows]) {
+            const left = this.offsetX + dx * this.cellSize;
+            const top = this.offsetY + dy * this.cellSize;
+            if (left < this.width && top < this.height &&
+                left + width * this.cellSize > 0 && top + height * this.cellSize > 0) {
+              this.ctx.strokeRect(left, top, width * this.cellSize, height * this.cellSize);
+            }
+          }
+        }
+        this.ctx.restore();
+      }
+    }
   }
 }
 
@@ -1265,6 +1354,7 @@ const panSpeed = 240;
 const minimumPan = 36;
 let heldPan = null;
 let finishingPan = null;
+let discoveryPan = null;
 let panFrame = 0;
 let lastPanTime = null;
 
@@ -1281,14 +1371,28 @@ function animatePan(time) {
     game.moveView(finishingPan.dx * step / game.cellSize, finishingPan.dy * step / game.cellSize);
     finishingPan.remaining -= step;
     if (finishingPan.remaining <= 0) finishingPan = null;
+  } else if (discoveryPan) {
+    if (discoveryPan.rows !== game.gridRows || discoveryPan.columns !== game.gridCols) {
+      discoveryPan = null;
+      lastPanTime = null;
+      return;
+    }
+    discoveryPan.elapsed += Math.min((time - discoveryPan.lastTime) / 1000, 0.05);
+    discoveryPan.lastTime = time;
+    const progress = Math.min(1, discoveryPan.elapsed / 0.55);
+    const eased = 1 - (1 - progress) ** 3;
+    game.setViewOffset(discoveryPan.x + discoveryPan.dx * eased, discoveryPan.y + discoveryPan.dy * eased);
+    game.draw();
+    if (progress === 1) discoveryPan = null;
   }
-  if (heldPan || finishingPan) panFrame = requestAnimationFrame(animatePan);
+  if (heldPan || finishingPan || discoveryPan) panFrame = requestAnimationFrame(animatePan);
   else lastPanTime = null;
 }
 
 function startPan(source, dx, dy) {
   if (heldPan) return false;
   finishingPan = null;
+  discoveryPan = null;
   heldPan = { source, dx, dy, distance: 0 };
   if (!panFrame) {
     lastPanTime = null;
@@ -1314,6 +1418,7 @@ for (const [id, dx, dy] of [
   const button = document.getElementById(id);
   button.addEventListener('pointerdown', event => {
     if (event.button !== 0 || !startPan(event.pointerId, dx, dy)) return;
+    if (event.pointerType === 'touch') event.preventDefault();
     button.setPointerCapture(event.pointerId);
   });
   button.addEventListener('pointerup', event => stopPan(event.pointerId));
@@ -1359,11 +1464,13 @@ canvas.addEventListener('blur', () => {
 window.addEventListener('blur', () => {
   if (heldPan) stopPan(heldPan.source, true);
   finishingPan = null;
+  discoveryPan = null;
 });
 
 let pointerPan = null;
 canvas.addEventListener('pointerdown', event => {
   if (event.button !== 0) return;
+  discoveryPan = null;
   pointerPan = {
     pointerId: event.pointerId,
     startX: event.clientX,
@@ -1396,6 +1503,7 @@ canvas.addEventListener('lostpointercapture', endPointerPan);
 canvas.addEventListener('wheel', event => {
   if (event.ctrlKey) return;
   event.preventDefault();
+  discoveryPan = null;
   const scale = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
     : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? game.height : 1;
   game.moveView(event.deltaX * scale / game.cellSize, event.deltaY * scale / game.cellSize);
@@ -1465,6 +1573,8 @@ const observedDescription = document.getElementById('observedDescription');
 const automatonNotice = document.getElementById('automatonNotice');
 const automatonNoticeImage = document.getElementById('automatonNoticeImage');
 const automatonNoticeText = document.getElementById('automatonNoticeText');
+const showDiscovery = document.getElementById('showDiscovery');
+const discoveryAction = document.getElementById('discoveryAction');
 const discoveryQueue = [];
 const byId = new Map(patterns.map(item => [item.id, item]));
 let selectedPatternButton = null;
@@ -1473,6 +1583,8 @@ let referenceTimer = null;
 let worldLogOffset = 0;
 let lastWorldRender = 0;
 let discoveryTimer = null;
+let currentDiscovery = null;
+let pausedForDiscovery = false;
 const cellRenders = new Map();
 const cellResizeObserver = new ResizeObserver(entries => {
   for (const { target } of entries) {
@@ -1514,6 +1626,8 @@ function drawCells(canvas, cells) {
 
 function showNextDiscovery() {
   const discovery = discoveryQueue.shift();
+  currentDiscovery = discovery || null;
+  discoveryAction.textContent = 'Show on board';
   if (!discovery) {
     automatonNotice.hidden = true;
     discoveryTimer = null;
@@ -1529,8 +1643,63 @@ function clearDiscoveries() {
   if (discoveryTimer !== null) clearTimeout(discoveryTimer);
   discoveryTimer = null;
   discoveryQueue.length = 0;
+  currentDiscovery = null;
+  pausedForDiscovery = false;
+  discoveryAction.textContent = 'Show on board';
   automatonNotice.hidden = true;
 }
+
+showDiscovery.addEventListener('click', () => {
+  if (!currentDiscovery) return;
+  if (pausedForDiscovery) {
+    pauseBtn.click();
+    return;
+  }
+  const { id, name } = currentDiscovery;
+  const seen = currentRun?.automataSeen[id];
+  const isCurrent = !game.patternDirty && game.neighborhood === 'moore' && game.oscillationFactor === 0
+    && lastAutomataCounts?.[id] > 0 && seen?.lastGeneration === game.generation;
+  const cells = isCurrent ? seen.cells : currentDiscovery.cells;
+  const generation = isCurrent ? game.generation : currentDiscovery.generation;
+  if (cells.some(([x, y]) => x >= game.gridCols || y >= game.gridRows)) {
+    automatonNoticeText.textContent = `${name} · last-seen location unavailable after resize`;
+    return;
+  }
+  currentDiscovery.shownGeneration = generation;
+  const wasRunning = !game.isPaused;
+  if (wasRunning) {
+    pauseBtn.click();
+    pausedForDiscovery = true;
+    discoveryAction.textContent = 'Resume';
+  }
+  const minX = Math.min(...cells.map(([x]) => x));
+  const minY = Math.min(...cells.map(([, y]) => y));
+  const width = Math.max(...cells.map(([x]) => x)) - minX + 1;
+  const height = Math.max(...cells.map(([, y]) => y)) - minY + 1;
+  const targetX = minX + width / 2 - game.visibleCols / 2;
+  const targetY = minY + height / 2 - game.visibleRows / 2;
+  const shortest = (delta, size) => game.wrapIndex(delta + size / 2, size) - size / 2;
+  if (heldPan) stopPan(heldPan.source, true);
+  finishingPan = null;
+  discoveryPan = {
+    x: game.viewOffsetX, y: game.viewOffsetY,
+    dx: shortest(targetX - game.viewOffsetX, game.gridCols),
+    dy: shortest(targetY - game.viewOffsetY, game.gridRows),
+    rows: game.gridRows, columns: game.gridCols,
+    elapsed: 0, lastTime: performance.now(),
+  };
+  game.discoveryHighlight = { x: minX, y: minY, width, height, until: game.isPaused ? Infinity : performance.now() + 8000 };
+  if (!panFrame) {
+    lastPanTime = null;
+    panFrame = requestAnimationFrame(animatePan);
+  }
+  if (!controls.classList.contains('is-collapsed')) toggleControlsBtn.click();
+  automatonNoticeText.textContent = isCurrent
+    ? `${name} · current match, generation ${generation}`
+    : `${name} · last seen in generation ${generation}`;
+  if (discoveryTimer !== null) clearTimeout(discoveryTimer);
+  discoveryTimer = wasRunning ? null : setTimeout(showNextDiscovery, 5000);
+});
 
 function updateObserved() {
   const seen = currentRun?.automataSeen?.[selectedAutomaton?.id];
@@ -1891,12 +2060,12 @@ function recordObservations(result) {
     if (count) {
       const cells = result.examples[item.id];
       const prior = currentRun.automataSeen[item.id];
-      if (!prior) discoveries.push({ name: item.name, cells, generation: game.generation });
+      if (!prior) discoveries.push({ id: item.id, name: item.name, cells, generation: game.generation });
       currentRun.automataSeen[item.id] = recordSighting(prior, game.generation, count, cells);
     }
   }
   discoveryQueue.push(...discoveries);
-  if (discoveryTimer === null && discoveryQueue.length) showNextDiscovery();
+  if (discoveryTimer === null && !pausedForDiscovery && discoveryQueue.length) showNextDiscovery();
   lastAutomataCounts = result.counts;
 }
 
@@ -2027,6 +2196,8 @@ function beginCurrentRun(reason, initialPopulation, persist = true) {
 
 function startNewSimulation(reason, initialize) {
   finishCurrentRun(reason, false);
+  discoveryPan = null;
+  game.discoveryHighlight = null;
   const initialPopulation = initialize();
   generationDisplay.textContent = game.generation;
   cellCountDisplay.textContent = initialPopulation;
@@ -2142,6 +2313,15 @@ pauseBtn.addEventListener('click', () => {
   game.isPaused = !game.isPaused;
   pauseBtn.textContent = game.isPaused ? 'Resume' : 'Pause';
   setCurrentRunStatus(game.isPaused ? 'Paused' : 'Running');
+  if (!game.isPaused && game.discoveryHighlight?.until === Infinity) {
+    game.discoveryHighlight.until = performance.now() + 8000;
+  }
+  if (!game.isPaused && pausedForDiscovery) {
+    pausedForDiscovery = false;
+    discoveryAction.textContent = 'Show on board';
+    automatonNoticeText.textContent = `${currentDiscovery.name} · last seen in generation ${currentDiscovery.shownGeneration}`;
+    if (currentDiscovery && discoveryTimer === null) discoveryTimer = setTimeout(showNextDiscovery, 3500);
+  }
 });
 
 let lastUpdateTime = 0;
