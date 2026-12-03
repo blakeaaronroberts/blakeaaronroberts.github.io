@@ -7,6 +7,9 @@
 $fig-dark-base: if(lightness($role-background) < 50%, $role-background, $role-ink);
 $fig-dark-background: darken($fig-dark-base, 3%);
 $fig-dark-grid: mix($fig-dark-ink, $fig-dark-background, 22%);
+$fig-dark-muted: mix($fig-dark-ink, $fig-dark-background, 62%);   // same mixes as the light plate's muted and rule roles
+$fig-dark-rule: mix($fig-dark-ink, $fig-dark-background, 22%);
+$site-dark: lightness($role-background) < 50%;
 
 // ---------- Figure roles for scripts ----------
 // Charts (assets/js/figtools.js) read these, so computed figures follow the theme too.
@@ -57,6 +60,28 @@ $fig-dark-grid: mix($fig-dark-ink, $fig-dark-background, 22%);
   --role-syn-directive: #{if(lightness($role-background) < 50%, $fig-dark-highlight, mix($fig-highlight, $role-ink, 50%))};
   // A line with a problem (SV3): the "high" hue, darkened toward the ink on a light page. Always paired with a glyph and a dotted underline.
   --role-problem: #{if(lightness($role-background) < 50%, $fig-dark-high, mix($fig-high, $role-ink, 62%))};
+  // E2.1 derived roles: mixed only from the roles above, no new colour values.
+  --role-press: color-mix(in srgb, var(--role-ink) 8%, var(--role-surface));   // pointer-down fill
+  --role-scrim: color-mix(in srgb, var(--role-ink) 40%, transparent);   // modal backdrop
+  // Plate set: live canvases that follow the site mode (the light plate in light mode, the dark plate in dark).
+  --plate-background: #{if($site-dark, $fig-dark-background, $fig-background)};
+  --plate-ink: #{if($site-dark, $fig-dark-ink, $fig-ink)};
+  --plate-muted: #{if($site-dark, $fig-dark-muted, $fig-muted)};
+  --plate-grid: #{if($site-dark, $fig-dark-grid, $fig-grid)};
+  --plate-rule: #{if($site-dark, $fig-dark-rule, $fig-rule)};
+  --plate-accent: #{if($site-dark, $fig-dark-accent, $fig-accent)};
+  --plate-high: #{if($site-dark, $fig-dark-high, $fig-high)};
+  --plate-flow: #{if($site-dark, $fig-dark-flow, $fig-flow)};
+  --plate-unknown: #{if($site-dark, $fig-dark-unknown, $fig-unknown)};
+  --plate-floating: #{if($site-dark, $fig-dark-floating, $fig-floating)};
+  --plate-highlight: #{if($site-dark, $fig-dark-highlight, $fig-highlight)};
+  // UI metrics (non-colour) and the two UI font families.
+  --ui-font-text: #{inspect($role-font-text)};
+  --ui-font-mono: #{inspect($role-font-mono)};
+  --ui-text-micro: .6875rem; --ui-text-control: .75rem; --ui-text-body: .8125rem; --ui-text-lead: .875rem; --ui-text-title: 1.0625rem;
+  --ui-space-1: 2px; --ui-space-2: 4px; --ui-space-3: 8px; --ui-space-4: 12px; --ui-space-5: 16px; --ui-space-6: 24px; --ui-space-7: 32px;
+  --ui-h-dense: 24px; --ui-h: 30px; --ui-h-bar: 32px; --ui-h-status: 28px; --ui-h-toolbar: 44px; --ui-h-touch: 44px;
+  --ui-dur-fast: 120ms; --ui-dur: 200ms; --ui-ease: cubic-bezier(.2, 0, 0, 1);
 }
 
 @mixin label-mono {
