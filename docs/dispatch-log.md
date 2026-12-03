@@ -39,3 +39,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | builder-editor | components sheet, icons, specimen page | E2.2 | sonnet/medium | merged
 2026-12-03 | builder-site | page frames and navbar offset | E2.3 | sonnet/medium | merged
 2026-12-03 | builder-editor | browser-test baseline fixes | FX4 | sonnet/medium | running (branch fx4)
+2026-12-03 | builder-editor | Function section crash, generate circuit from function | INT1 | opus/high | running (branch int1) TOP PRIORITY
+2026-12-03 | builder-logic | manual truth table entry, integration matrix and fixes | INT2 | opus/high | running (branch int2) TOP PRIORITY
