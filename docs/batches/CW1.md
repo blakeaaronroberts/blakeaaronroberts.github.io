@@ -15,15 +15,18 @@ protocol.
 
 | Step | What | Source | Status | Note |
 |---|---|---|---|---|
-| CW1.1 | Add wrapping board state and pan controls; verify desktop/mobile behavior | Blake, 2026-12-03 | In review | Branch `cw1-conway-wrap`; details and checks below |
+| CW1.1 | Add wrapping board state and pan controls; verify desktop/mobile behavior | Blake, 2026-12-03 | Merged | Toroidal edge behavior and labels remain for Blake's review |
+| CW1.2 | Move the transparent controls to the top right; make panning smooth and continuous on hold | Blake, 2026-12-03 | Complete | Branch `cw1-smooth-pan`; Blake requested deployment without another approval |
 
 ### Status
 
-In review. The board is twice the visible row and column count, wraps at its
+The board is twice the visible row and column count, wraps at its
 edges, and can be panned by dragging, wheel, arrow keys or the floating
-directional pad. Native document scrolling remains disabled. Implementation and
-verification are complete; Blake's review is pending for toroidal edge behavior
-and the new accessible labels.
+directional pad. Native document scrolling remains disabled. Blake's review is
+pending for toroidal edge behavior and the new accessible labels.
+The unboxed directional arrows are at the upper right; holding them pans
+continuously, while taps animate a short movement. Canvas arrow keys, dragging
+and wheel input also move the view at fractional-cell resolution.
 
 ### Checks
 
@@ -34,6 +37,9 @@ and the new accessible labels.
 - Browser checks passed at desktop and mobile widths in light and dark themes.
   At desktop, the screenshot capture crops the right edge; browser layout and
   hit-testing confirm the navigation pad is visible in the full viewport.
+- CW1.2: `quarto run toys/test/conway-browser.js` checks the actual rendered
+  page at 1280 and 375 pixels in both themes, including hold, release, tap,
+  keyboard, drag, wheel, control layout and hidden page scrollbars.
 
 ### New on-screen strings (unapproved)
 

@@ -78,23 +78,41 @@ toc: false
   .gol-navigation {
     position: absolute;
     right: 1rem;
-    bottom: 1rem;
-    z-index: 21;
+    top: 1rem;
+    z-index: 23;
     display: grid;
-    grid-template-columns: repeat(3, 2.5rem);
-    grid-template-rows: repeat(3, 2.5rem);
-    gap: 1px;
-    padding: 1px;
-    border: 1px solid var(--gol-grid);
-    background: var(--gol-grid);
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 44px);
+    pointer-events: none;
   }
 
   .gol .gol-navigation button {
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 44px;
+    height: 44px;
     padding: 0;
-    font-size: 1.15rem;
+    border: 0;
+    background: transparent;
+    color: var(--gol-ink);
+    font-size: 1.5rem;
     line-height: 1;
+    text-shadow: 0 0 2px var(--gol-background), 0 0 5px var(--gol-background);
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .gol .gol-navigation button:hover,
+  .gol .gol-navigation button:focus-visible {
+    color: var(--gol-accent);
+    background: color-mix(in srgb, var(--gol-background) 70%, transparent);
+  }
+
+  .gol .gol-navigation button:focus-visible {
+    outline: 1px solid var(--gol-accent);
+    outline-offset: -2px;
+  }
+
+  .gol .gol-navigation button:active {
+    color: var(--gol-accent);
   }
 
   .gol-navigation-up {
@@ -121,7 +139,7 @@ toc: false
     position: absolute;
     top: 1rem;
     left: 1rem;
-    right: 1rem;
+    right: 10rem;
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
@@ -132,6 +150,8 @@ toc: false
 
   .gol-controls {
     display: grid;
+    width: 100%;
+    min-width: 0;
     justify-items: start;
     gap: 0.5rem;
     pointer-events: none;
@@ -139,6 +159,8 @@ toc: false
 
   .gol-controls-content {
     display: flex;
+    width: 100%;
+    min-width: 0;
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 1rem;
@@ -172,7 +194,7 @@ toc: false
     border: 1px solid var(--gol-grid);
     border-radius: 0;
     pointer-events: all;
-    max-width: 1000px;
+    width: min(100%, 1000px);
   }
 
   .control-group {
@@ -567,6 +589,11 @@ toc: false
   }
 
   @media (max-width: 700px) {
+    .gol-navigation {
+      top: 0.5rem;
+      right: 0.5rem;
+    }
+
     .gol-overlay {
       top: 0.5rem;
       left: 0.5rem;
@@ -576,6 +603,16 @@ toc: false
 
     .gol-controls {
       width: 100%;
+    }
+
+    .gol-controls-heading {
+      width: 100%;
+      padding-right: 140px;
+      flex-wrap: wrap;
+    }
+
+    .gol-controls:not(.is-collapsed) .gol-controls-heading {
+      min-height: 132px;
     }
 
     .gol-controls-toggle {
@@ -653,7 +690,7 @@ toc: false
     }
 
     .info-panel {
-      right: 10rem;
+      right: 0.5rem;
       bottom: 0.5rem;
       left: 0.5rem;
       display: flex;
@@ -1148,16 +1185,20 @@ class GameOfLife {
 
     const gapX = 1 / this.scaleX;
     const gapY = 1 / this.scaleY;
-    for (let y = 0; y < this.visibleRows; y++) {
-      const gridY = this.wrapIndex(this.viewOffsetY + y, this.gridRows);
-      for (let x = 0; x < this.visibleCols; x++) {
-        const gridX = this.wrapIndex(this.viewOffsetX + x, this.gridCols);
+    const firstX = Math.floor(this.viewOffsetX - this.offsetX / this.cellSize);
+    const firstY = Math.floor(this.viewOffsetY - this.offsetY / this.cellSize);
+    const endX = Math.ceil(this.viewOffsetX + (this.width - this.offsetX) / this.cellSize);
+    const endY = Math.ceil(this.viewOffsetY + (this.height - this.offsetY) / this.cellSize);
+    for (let y = firstY; y < endY; y++) {
+      const gridY = this.wrapIndex(y, this.gridRows);
+      for (let x = firstX; x < endX; x++) {
+        const gridX = this.wrapIndex(x, this.gridCols);
         if (this.grid[gridY][gridX] === 1) {
           const age = this.ageGrid[gridY][gridX];
           const colorIndex = Math.floor(age / this.colorAgeBand) % this.palette.cells.length;
           const brightness = Math.max(0.3, 1 - this.agingFactor / 100 * Math.min(1, age / 40));
-          const left = this.offsetX + x * this.cellSize;
-          const top = this.offsetY + y * this.cellSize;
+          const left = this.offsetX + (x - this.viewOffsetX) * this.cellSize;
+          const top = this.offsetY + (y - this.viewOffsetY) * this.cellSize;
           const x0 = Math.round(left * this.scaleX) / this.scaleX;
           const y0 = Math.round(top * this.scaleY) / this.scaleY;
           const x1 = Math.round((left + this.cellSize) * this.scaleX) / this.scaleX;
@@ -1181,29 +1222,104 @@ class GameOfLife {
 const canvas = document.getElementById('gameCanvas');
 const game = new GameOfLife(canvas, 32, 0, 'moore', 0);
 
-const viewStep = () => Math.max(1, Math.floor(Math.min(game.visibleCols, game.visibleRows) / 4));
+const panSpeed = 240;
+const minimumPan = 36;
+let heldPan = null;
+let finishingPan = null;
+let panFrame = 0;
+let lastPanTime = null;
+
+function animatePan(time) {
+  panFrame = 0;
+  if (lastPanTime === null) lastPanTime = time;
+  const distance = Math.min((time - lastPanTime) / 1000, 0.05) * panSpeed;
+  lastPanTime = time;
+  if (heldPan) {
+    heldPan.distance += distance;
+    game.moveView(heldPan.dx * distance / game.cellSize, heldPan.dy * distance / game.cellSize);
+  } else if (finishingPan) {
+    const step = Math.min(distance, finishingPan.remaining);
+    game.moveView(finishingPan.dx * step / game.cellSize, finishingPan.dy * step / game.cellSize);
+    finishingPan.remaining -= step;
+    if (finishingPan.remaining <= 0) finishingPan = null;
+  }
+  if (heldPan || finishingPan) panFrame = requestAnimationFrame(animatePan);
+  else lastPanTime = null;
+}
+
+function startPan(source, dx, dy) {
+  if (heldPan) return false;
+  finishingPan = null;
+  heldPan = { source, dx, dy, distance: 0 };
+  if (!panFrame) {
+    lastPanTime = null;
+    panFrame = requestAnimationFrame(animatePan);
+  }
+  return true;
+}
+
+function stopPan(source, cancelled = false) {
+  if (!heldPan || heldPan.source !== source) return;
+  const { dx, dy, distance } = heldPan;
+  heldPan = null;
+  const remaining = minimumPan - distance;
+  finishingPan = !cancelled && remaining > 0 ? { dx, dy, remaining } : null;
+}
+
 for (const [id, dx, dy] of [
   ['moveViewUp', 0, -1],
   ['moveViewLeft', -1, 0],
   ['moveViewRight', 1, 0],
   ['moveViewDown', 0, 1],
 ]) {
-  document.getElementById(id).addEventListener('click', () => {
-    game.moveView(dx * viewStep(), dy * viewStep());
+  const button = document.getElementById(id);
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !startPan(event.pointerId, dx, dy)) return;
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointerup', event => stopPan(event.pointerId));
+  button.addEventListener('pointercancel', event => stopPan(event.pointerId, true));
+  button.addEventListener('lostpointercapture', event => stopPan(event.pointerId, true));
+  button.addEventListener('keydown', event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (!event.repeat) startPan(button, dx, dy);
+  });
+  button.addEventListener('keyup', event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    stopPan(button);
+  });
+  button.addEventListener('blur', () => stopPan(button, true));
+  button.addEventListener('click', event => {
+    if (event.detail !== 0 || !startPan(button, dx, dy)) return;
+    stopPan(button);
   });
 }
 
+const directions = {
+  ArrowUp: [0, -1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowDown: [0, 1],
+};
 canvas.addEventListener('keydown', event => {
-  const directions = {
-    ArrowUp: [0, -1],
-    ArrowLeft: [-1, 0],
-    ArrowRight: [1, 0],
-    ArrowDown: [0, 1],
-  };
   const direction = directions[event.key];
   if (!direction) return;
   event.preventDefault();
-  game.moveView(direction[0] * viewStep(), direction[1] * viewStep());
+  if (!event.repeat) startPan(event.key, direction[0], direction[1]);
+});
+canvas.addEventListener('keyup', event => {
+  if (!directions[event.key]) return;
+  event.preventDefault();
+  stopPan(event.key);
+});
+canvas.addEventListener('blur', () => {
+  if (heldPan && typeof heldPan.source === 'string') stopPan(heldPan.source, true);
+});
+window.addEventListener('blur', () => {
+  if (heldPan) stopPan(heldPan.source, true);
+  finishingPan = null;
 });
 
 let pointerPan = null;
@@ -1222,10 +1338,11 @@ canvas.addEventListener('pointerdown', event => {
 
 canvas.addEventListener('pointermove', event => {
   if (!pointerPan || pointerPan.pointerId !== event.pointerId) return;
-  const dx = Math.round((pointerPan.startX - event.clientX) / game.cellSize);
-  const dy = Math.round((pointerPan.startY - event.clientY) / game.cellSize);
+  const dx = (pointerPan.startX - event.clientX) / game.cellSize;
+  const dy = (pointerPan.startY - event.clientY) / game.cellSize;
   if (dx || dy) canvas.classList.add('is-panning');
   game.setViewOffset(pointerPan.viewX + dx, pointerPan.viewY + dy);
+  game.draw();
 });
 
 const endPointerPan = event => {
@@ -1237,18 +1354,12 @@ canvas.addEventListener('pointerup', endPointerPan);
 canvas.addEventListener('pointercancel', endPointerPan);
 canvas.addEventListener('lostpointercapture', endPointerPan);
 
-let wheelRemainderX = 0;
-let wheelRemainderY = 0;
 canvas.addEventListener('wheel', event => {
   if (event.ctrlKey) return;
   event.preventDefault();
-  wheelRemainderX += event.deltaX;
-  wheelRemainderY += event.deltaY;
-  const dx = Math.trunc(wheelRemainderX / game.cellSize);
-  const dy = Math.trunc(wheelRemainderY / game.cellSize);
-  wheelRemainderX -= dx * game.cellSize;
-  wheelRemainderY -= dy * game.cellSize;
-  if (dx || dy) game.moveView(dx, dy);
+  const scale = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+    : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? game.height : 1;
+  game.moveView(event.deltaX * scale / game.cellSize, event.deltaY * scale / game.cellSize);
 }, { passive: false });
 
 window.addEventListener('resize', () => game.updatePalette());
