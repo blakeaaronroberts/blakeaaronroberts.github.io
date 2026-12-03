@@ -508,15 +508,21 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .svc { --svc-lh: 1.3rem; display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; border: 1px solid var(--role-edge); background: var(--role-background);
   font-family: var(--bs-font-monospace); font-size: .85rem; line-height: var(--svc-lh); tab-size: 2; }
 .svc:focus-within { outline: 2px solid var(--role-accent); outline-offset: 1px; }
-.svc-gutter { overflow: hidden; box-sizing: content-box; width: calc(var(--svc-digits, 2) * 1ch + 1.2rem); border-right: 1px solid var(--role-rule); background: var(--role-surface); color: var(--role-muted); text-align: right; user-select: none; }
+.svc-gutter { overflow: hidden; box-sizing: content-box; width: calc(var(--svc-digits, 2) * 1ch + 2.4rem); border-right: 1px solid var(--role-rule); background: var(--role-surface); color: var(--role-muted); text-align: right; user-select: none; }
 .svc-numbers { padding: .6rem 0; will-change: transform; }
-.svc-n { height: var(--svc-lh); padding: 0 .5rem 0 .4rem; }
+.svc-n { position: relative; height: var(--svc-lh); padding: 0 .5rem 0 1.5rem; }
+.svc-mark { position: absolute; left: .35rem; top: 50%; transform: translateY(-50%); box-sizing: border-box; width: 1rem; height: 1rem; padding: 0; border: 1px solid var(--role-problem); border-radius: 0; background: var(--role-background); color: var(--role-problem); font: 700 .7rem/1 var(--bs-font-monospace); cursor: pointer; }
+.svc-mark:hover, .svc-mark:focus-visible { background: var(--role-problem); color: var(--role-background); }
+.svc-mark:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 1px; }
+.svc-n.svc-problem .svc-digits { color: var(--role-ink); }
 .svc-n.svc-current { color: var(--role-ink); font-weight: 700; }
 .svc-stack { position: relative; min-width: 0; }
 .svc-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; color: var(--role-ink); }
 .svc-lines { display: inline-block; min-width: 100%; padding: .6rem 0; white-space: pre; will-change: transform; }
 .svc-line { height: var(--svc-lh); padding: 0 .6rem; }
 .svc-line:nth-child(even) { background: color-mix(in srgb, var(--role-surface) 55%, transparent); }
+.svc-line { box-sizing: border-box; }
+.svc-line.svc-problem { background: color-mix(in srgb, var(--role-problem) 11%, transparent); border-bottom: 1px dotted var(--role-problem); }
 .svc-line.svc-current { background: color-mix(in srgb, var(--role-accent) 14%, transparent); box-shadow: inset 2px 0 0 var(--role-accent); }
 .svc-keyword { color: var(--role-syn-keyword); font-weight: 700; }
 .svc-type { color: var(--role-syn-type); }

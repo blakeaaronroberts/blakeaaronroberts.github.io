@@ -10,6 +10,7 @@ import { mountSvInput } from "../../shared/src/svinput-panel.js";
 import { loadModule } from "../../shared/src/svinput.js";
 import { MAX_INPUT_BYTES } from "../../shared/src/svjob.js";
 import { codeView } from "./codeview.js";
+import { marksFor } from "./svmarks.js";
 
 const NOTE = `The import runs in this browser; nothing is uploaded. Code with always_comb or always_ff loads a synthesis engine (18 MB, once) when you load it. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.`;
 
@@ -39,8 +40,24 @@ export async function mount(element, host) {
   element.replaceChildren(bar, body);
 
   let edited = false, kept = null, shown = null, loaded = false;
+  // The import's problems, each with its file and line (SV3): marks in the code view. The file shown is the panel's chosen one.
+  let last = null, runs = 0, views = [];
+  const applyMarks = () => {
+    const view = views[0];
+    if (!view) return;
+    const files = last ? Object.entries(last.files) : [];
+    const [name, snapshot] = files[panel.el.querySelector("select").selectedIndex] ?? [];
+    view.setMarks(name === undefined ? [] : marksFor(last.problems, name, snapshot).marks, snapshot ?? "");
+  };
+  const loadMarked = async (items, options, run) => {
+    const mine = ++runs;
+    last = null; applyMarks();
+    const r = await loadModule(items, options, run);
+    if (mine === runs) { last = { files: r.files ?? {}, problems: r.problems ?? [] }; applyMarks(); }
+    return r;
+  };
   const panel = mountSvInput(source, {
-    load: loadModule, note: NOTE,
+    load: loadMarked, note: NOTE,
     onCircuit: (r) => {
       host.load(r.imported);
       const m = host.module();
@@ -49,7 +66,8 @@ export async function mount(element, host) {
     },
   });
   const text = panel.el.querySelector("textarea");
-  const views = [codeView(text), codeView(bench)];
+  views = [codeView(text), codeView(bench)];
+  panel.el.querySelector("select").addEventListener("change", applyMarks);   // another file of an opened set
   const typed = () => { edited = true; refresh(); };
   text.addEventListener("input", typed);
   panel.el.querySelector('input[type="file"]').addEventListener("change", () => { edited = true; });
@@ -68,7 +86,7 @@ export async function mount(element, host) {
     const m = host.module(), tb = host.testbench();
     bench.value = tb.text ?? notExported(tb.problems);
     if (loaded && m.text !== kept) { loaded = false; kept = null; }   // the circuit has moved on from what was loaded
-    if (!edited && !loaded && m.text !== undefined && m.text !== shown) { panel.set(m.text, m.name); shown = m.text; }
+    if (!edited && !loaded && m.text !== undefined && m.text !== shown) { last = null; panel.set(m.text, m.name); shown = m.text; }
     if (loaded) shown = null;
     state.textContent = edited ? "Edited here; not loaded into the circuit" : loaded ? "The circuit was loaded from this source"
       : m.text === undefined ? notExported(m.problems) : "SystemVerilog follows the circuit";

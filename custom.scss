@@ -55,6 +55,8 @@ $fig-dark-grid: mix($fig-dark-ink, $fig-dark-background, 22%);
   --role-syn-number: #{if(lightness($role-background) < 50%, $fig-dark-high, mix($fig-high, $role-ink, 72%))};
   --role-syn-string: #{if(lightness($role-background) < 50%, $fig-dark-unknown, mix($fig-unknown, $role-ink, 65%))};
   --role-syn-directive: #{if(lightness($role-background) < 50%, $fig-dark-highlight, mix($fig-highlight, $role-ink, 50%))};
+  // A line with a problem (SV3): the "high" hue, darkened toward the ink on a light page. Always paired with a glyph and a dotted underline.
+  --role-problem: #{if(lightness($role-background) < 50%, $fig-dark-high, mix($fig-high, $role-ink, 62%))};
 }
 
 @mixin label-mono {

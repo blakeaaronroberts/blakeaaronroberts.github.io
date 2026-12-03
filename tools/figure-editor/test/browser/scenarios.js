@@ -2998,3 +2998,65 @@ scenarios.menus = async function (ctx) {
   }
   return res;
 };
+
+/** SV3: the problems the import reports are marked on their lines; the marks follow edits; and edited code loads back into the circuit. */
+scenarios.svmarks = async function (ctx) {
+  const res = [], sec = '[data-sec="sv"]', area = `${sec} .svin textarea`;
+  const broken = `// a syntax error on line 3\nmodule broken(input logic a, output logic y);\n  assign y = a &;\nendmodule\n`;
+  const good = (op) => `module two(input logic a, b, output logic y);\n  assign y = a ${op} b;\nendmodule\n`;
+  // a user's edit: the native setter, so the code view does not take it for text set from code, then "input"
+  const type = (text) => page_eval(`(() => { const t = document.querySelector('${area}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(text)}); t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+  let page_eval;
+  const load = async (page, name) => {
+    await page.eval(`[...document.querySelectorAll('${sec} button')].find((b) => b.textContent === "Load module").click()`);
+    await page.waitFor(`/^(Loaded module|[0-9]+ problem|Refused)/.test(document.querySelector('${sec} .svin-status').textContent)`, 120000);
+  };
+  const marks = (page) => page.eval(`JSON.stringify([...document.querySelectorAll('${sec} .svc-mark')].map((b) => ({ label: b.getAttribute("aria-label"), title: b.title, row: [...b.closest(".svc-numbers").children].indexOf(b.parentElement) + 1 })))`).then(JSON.parse);
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 800], ["dark", 375, 800]]) {
+    const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    page_eval = (s) => page.eval(s);
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.waitFor(`!!document.querySelector('${area}')`);
+      await type(broken);
+      await load(page);
+      await page.sleep(300);
+      let m = await marks(page);
+      res.push([m.length === 1 && m[0].row === 3 && /^Line 3: /.test(m[0].label) && m[0].title.length > 3, `${tag}: one mark, on line 3, with its message as name and tooltip ${JSON.stringify(m)}`]);
+      res.push([await page.eval(`document.querySelectorAll('${sec} .svc-line.svc-problem').length === 1 && document.querySelector('${sec} .svc-lines').children[2].classList.contains("svc-problem")`), `${tag}: line 3 is tinted`]);
+      res.push([await page.eval(`/line has a problem: 3/.test(document.querySelector('${sec} .svc .visually-hidden').textContent) && document.querySelector('${area}').getAttribute("aria-describedby").includes("svc-said")`), `${tag}: the textarea is described as having a problem on line 3`]);
+      await page.shot(`${ctx.out}/svmarks-marked-${scheme}-${width}.png`);
+      // focus moves the caret; click also focuses the text
+      const caret = `(() => { const t = document.querySelector('${area}'); return t.value.slice(0, t.selectionStart).split(String.fromCharCode(10)).length })()`;
+      await page.eval(`(() => { const t = document.querySelector('${area}'); t.setSelectionRange(0, 0); const b = document.querySelector('${sec} .svc-mark'); b.focus(); if (document.activeElement !== b || !document.hasFocus()) b.dispatchEvent(new FocusEvent('focus')); })()`);
+      res.push([await page.eval(caret) === 3, `${tag}: focusing the mark puts the caret on line 3`]);
+      await page.eval(`(() => { document.querySelector('${area}').setSelectionRange(0, 0); document.querySelector('${sec} .svc-mark').click(); })()`);
+      res.push([await page.eval(`${caret} === 3 && document.activeElement === document.querySelector('${area}')`), `${tag}: clicking the mark puts the caret on line 3 and focus in the text`]);
+      res.push([await page.eval(`(() => { const t = document.querySelector('${area}'); return !t.readOnly && !t.disabled && t.value.includes("assign y = a &;") })()`), `${tag}: the textarea is still the editor`]);
+      // a line added above moves the mark; typing in the line clears it
+      await type("// new\n" + broken);
+      await page.sleep(300);
+      m = await marks(page);
+      res.push([m.length === 1 && m[0].row === 4, `${tag}: a line added above moves the mark to line 4 ${JSON.stringify(m.map((x) => x.row))}`]);
+      await type("// new\n" + broken.replace("a &;", "a & b;"));
+      await page.sleep(300);
+      res.push([(await marks(page)).length === 0 && await page.eval(`!document.querySelector('${sec} .svc-problem')`), `${tag}: editing the marked line clears the mark and the tint`]);
+      // load-back: fixed code, applied, then edited and applied again; the circuit follows each time
+      const types = () => page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
+      await type(good("&"));
+      await load(page);
+      const first = await types();
+      res.push([/and/.test(first) && await page.eval(`document.querySelector('${sec} .svin-status').textContent.startsWith("Loaded module two")`) && (await marks(page)).length === 0, `${tag}: edited code loads into the circuit (${first})`]);
+      await type(good("|"));
+      await load(page);
+      const second = await types();
+      res.push([/or/.test(second) && !/and/.test(second), `${tag}: editing again and applying updates the circuit (${second})`]);
+      await page.shot(`${ctx.out}/svmarks-loaded-${scheme}-${width}.png`);
+      res.push([await page.eval(`document.documentElement.scrollWidth <= window.innerWidth`), `${tag}: the page does not scroll sideways`]);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
