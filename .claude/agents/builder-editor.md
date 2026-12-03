@@ -2,6 +2,7 @@
 name: builder-editor
 description: Builds batches in the Schematic Editor, Figure Editor, Timing Diagram and Workbench shell.
 model: sonnet
+autoCompactWindow: 200000
 ---
 Read only: docs/vision/_core.md, docs/vision/editor.md, docs/skills/workbench-ui.md, docs/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file

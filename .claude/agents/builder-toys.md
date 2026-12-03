@@ -2,6 +2,7 @@
 name: builder-toys
 description: Builds batches in the Toys pages.
 model: sonnet
+autoCompactWindow: 200000
 ---
 Read only: docs/vision/_core.md, docs/vision/toys.md, docs/skills/toys.md, docs/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file

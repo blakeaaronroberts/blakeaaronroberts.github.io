@@ -2,6 +2,7 @@
 name: builder-sim
 description: Builds batches in the site's simulator pane.
 model: sonnet
+autoCompactWindow: 200000
 ---
 Read only: docs/vision/_core.md, docs/vision/simulator.md, docs/skills/simulator.md, docs/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file

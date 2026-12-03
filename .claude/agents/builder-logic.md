@@ -2,6 +2,7 @@
 name: builder-logic
 description: Builds batches in the logic tools: truth table, K-map, solver, analyzer, converters.
 model: sonnet
+autoCompactWindow: 200000
 ---
 Read only: docs/vision/_core.md, docs/vision/logic.md, docs/skills/workbench-ui.md, docs/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file

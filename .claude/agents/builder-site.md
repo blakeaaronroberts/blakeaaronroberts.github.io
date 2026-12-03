@@ -2,6 +2,7 @@
 name: builder-site
 description: Builds batches in site pages, wiring, CI and scripts.
 model: sonnet
+autoCompactWindow: 200000
 ---
 Read only: docs/vision/_core.md, docs/vision/site.md, docs/skills/checks.md, docs/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file

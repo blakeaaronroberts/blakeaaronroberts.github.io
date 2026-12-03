@@ -2,6 +2,7 @@
 name: builder-model
 description: Builds batches in the circuit-model repository.
 model: opus
+autoCompactWindow: 200000
 ---
 Read only (in the site repository at C:/Users/blake/blakeaaronroberts.github.io): docs/vision/_core.md, docs/vision/model.md, docs/skills/simulator.md, docs/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file

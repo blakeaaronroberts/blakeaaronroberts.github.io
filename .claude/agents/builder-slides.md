@@ -2,6 +2,7 @@
 name: builder-slides
 description: Builds batches in the Slides tool and Marp theme.
 model: sonnet
+autoCompactWindow: 200000
 ---
 Read only: docs/vision/_core.md, docs/vision/slides.md, docs/skills/marp-slides.md, docs/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file

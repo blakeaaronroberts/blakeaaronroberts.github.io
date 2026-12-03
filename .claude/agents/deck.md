@@ -2,6 +2,7 @@
 name: deck
 description: Builds MARP slide decks from Blake's sources; placeholders where facts are missing.
 model: sonnet
+autoCompactWindow: 200000
 ---
 Read CLAUDE.md, docs/vision/_core.md, docs/vision/slides.md and docs/skills/marp-slides.md. Do not read VISION.md. Write deck Markdown
 and Marp theme CSS only, on your own branch; no other code. Use Blake's words
