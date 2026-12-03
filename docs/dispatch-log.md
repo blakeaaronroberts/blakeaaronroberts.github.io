@@ -26,6 +26,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | scribe | slim the handoff only (no other docs) | HF4 | sonnet/low | merged
 2026-12-03 | builder-editor | wires under elements (FX1b); Elements scroll (FX1) not reproduced, Blake says it stopped | FX1 | sonnet/medium | FX1b merged, FX1 closed
 2026-12-03 | builder-editor | auto-close brackets in SV view | SV5 | sonnet/medium | merged
-2026-12-03 | builder-logic | solver steps under K-map and Analyzer | B1 | sonnet/medium | running (branch b1)
+2026-12-03 | builder-logic | solver steps under K-map and Analyzer | B1 | sonnet/medium | merged
 2026-12-03 | ux-designer | number systems worked-steps plan | N1 | opus/high | merged
 2026-12-03 | ux-designer | Marp integration design plan | M2 | opus/high | running (branch m2-plan)
+2026-12-03 | builder-logic | number systems positional steps model | N1.1 | sonnet/medium | running (branch n1-1)
