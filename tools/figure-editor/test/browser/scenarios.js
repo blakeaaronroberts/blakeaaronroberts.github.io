@@ -3269,3 +3269,56 @@ scenarios.fx1 = async (ctx) => {
   } finally { await page.close(); }
   return res;
 };
+
+// SV5: auto-closing brackets and quotes in the SystemVerilog view, typed with real key events, and native undo.
+scenarios.svedit = async function (ctx) {
+  const res = [], sec = '[data-sec="sv"]', area = `${sec} .svin textarea`;
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 800], ["dark", 375, 800]]) {
+    const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.waitFor(`!!document.querySelector('${area}')`);
+      const set = (text, a, b = a) => page.eval(`(() => { const t = document.querySelector('${area}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(text)}); t.dispatchEvent(new Event("input", { bubbles: true })); t.focus(); t.setSelectionRange(${a}, ${b}); })()`);
+      const type = async (s) => { for (const ch of s) { await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: ch, text: ch }); await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: ch }); } await page.sleep(60); };
+      const backspace = async () => { await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 }); await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Backspace", code: "Backspace", windowsVirtualKeyCode: 8 }); await page.sleep(60); };
+      const undo = async () => { await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "z", code: "KeyZ", windowsVirtualKeyCode: 90, modifiers: 2, commands: ["undo"] }); await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "z", code: "KeyZ", windowsVirtualKeyCode: 90, modifiers: 2 }); await page.sleep(80); };
+      const state = () => page.eval(`(() => { const t = document.querySelector('${area}'); return t.value.slice(0, t.selectionStart) + "|" + t.value.slice(t.selectionStart, t.selectionEnd) + "|" + t.value.slice(t.selectionEnd); })()`);
+      const is = async (want, label) => { const got = await state(); res.push([got === want, `${tag}: ${label} (${JSON.stringify(got)})`]); };
+      await set("", 0); await type("(");
+      await is("(||)", "typing ( inserts the pair with the caret between");
+      await type("a)");
+      await is("(a)||", "typing ) steps over the closer");
+      await undo();
+      await is("(||)", "Ctrl+Z after the step-over undoes the typed letter only, one step");
+      await set("", 0); await type("[{\"");
+      await is('[{"||"}]', "nested [ { \" all close");
+      await backspace();
+      await is("[{||}]", "Backspace between an empty pair deletes both");
+      await undo();
+      res.push([await page.eval(`document.querySelector('${area}').value`) === '[{""}]', `${tag}: Ctrl+Z restores the deleted pair in one step`]);
+      await set("", 0); await type("("); await undo();
+      await is("||", "Ctrl+Z removes the opener and its partner together");
+      await set("a + b;", 4, 5); await type("(");
+      await is("a + (|b|);", "an opener over a selection wraps it");
+      await undo();
+      await is("a + |b|;", "Ctrl+Z unwraps in one step");
+      await set("// x ", 5); await type("(");
+      await is("// x (||", "no pair in a comment");
+      await set("s = \"a", 6); await type("(");
+      await is('s = "a(||', "no pair in a string");
+      await set("x = 4", 5); await type("'");
+      await is("x = 4'||", "the apostrophe of a based number is plain");
+      await type("b1010;");
+      await set("x = 4'b1010 ", 12); await type('"');
+      await is('x = 4\'b1010 "||"', "a quote after a based number opens a string");
+      res.push([await page.eval(`document.querySelectorAll('${sec} .svc-line').length > 0 && !!document.querySelector('${sec} .svc-string')`), `${tag}: the coloured layer follows the typed text`]);
+      await set("f(a) = (b", 9); await type(")");
+      await page.shot(`${ctx.out}/svedit-${scheme}-${width}.png`);
+      res.push([await page.eval(`document.documentElement.scrollWidth <= window.innerWidth`), `${tag}: the page does not scroll sideways`]);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};

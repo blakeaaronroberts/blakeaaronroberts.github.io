@@ -60,6 +60,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | SV2 | SystemVerilog view looks like an IDE: colour, line numbers, line shading. | Merged; no new strings; further aids listed in batch file. [Detail](batches/SV2.md) | 2026-12-03 |
 | SV3 | SystemVerilog view marks lines that have a problem (Blake's choice 2026-12-03). | Merged; strings unapproved: see batch file. [Detail](batches/SV3.md) | 2026-12-03 |
 | SV4 | SystemVerilog view matches brackets and block words at the caret (Blake's choice 2026-12-03). | Merged (a2fb1fd); strings unapproved: see batch file. [Detail](batches/SV4.md) | 2026-12-03 |
+| SV5 | SystemVerilog view closes brackets and quotes as you type (Blake's choice 2026-12-03). | In review on `sv5` (not merged); no new strings. [Detail](batches/SV5.md) | 2026-12-03 |
 | P1 | Remove Blake's photo from every page for now (title card and any other place) | Done. Merged; photo and both image files removed from site and proposals (Blake, 2026-12-02) | 2026-12-02 |
 | E1 | Element menu: draw elements from the symbol pack at pane size, not square tiles. | Waiting: 801a790, CSS-only restyle, not on main; tests and render not run. [Detail](batches/E1.md) | 2026-12-02 |
 | E2 | One design language across all tools and toys: shared panels, controls, spacing, type and icons in `tools/shared/` and `themes/`; Toys and every tool use it. Queued after E1 (Blake, 2026-12-02) | In progress: design plan only (ux-designer), no build until Blake approves | 2026-12-02 |

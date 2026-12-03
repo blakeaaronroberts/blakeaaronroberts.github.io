@@ -12,6 +12,9 @@
 // (.svc-pair); one with no partner is underlined and tinted as a problem (.svc-unmatched). A hidden status line says it
 // in words. Only while the textarea has focus.
 //
+// SV5: typing ( [ { or " inserts the partner with the caret between, a closer typed before the same closer steps over it,
+// Backspace between an empty pair deletes both, and an opener over a selection wraps it (svedit.js; not in comments or strings).
+//
 // A marked line has a button in the gutter (a square with "!", its message as the tooltip and the accessible name), a
 // tint and a dotted underline in the code, so colour is not the only sign. Focusing or clicking the button puts the caret
 // at the start of that line. Text assigned from code (a file opened, the circuit changed) drops the marks; the owner
@@ -20,6 +23,7 @@
 import { tokenizeLines } from "./svtokens.js";
 import { describe, lineOffset, remapMarks, summary } from "./svmarks.js";
 import { matchAt } from "./svmatch.js";
+import { backspaced, typed } from "./svedit.js";
 
 let counter = 0;
 
@@ -133,6 +137,32 @@ export function codeView(textarea) {
   const own = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
   Object.defineProperty(textarea, "value", { configurable: true, get() { return own.get.call(this); }, set(v) { own.set.call(this, v); marks = []; draw(); } });
 
+  // SV5: auto-close brackets and quotes. The logic is svedit.js; here each edit goes through the textarea's own edit path
+  // (execCommand, falling back to setRangeText plus an input event) so one Ctrl+Z undoes one typed opener with its partner.
+  let applying = false;
+  function apply(e) {
+    textarea.setSelectionRange(e.from, e.to);
+    if (e.insert || e.from !== e.to) {
+      applying = true;
+      try {
+        const done = document.execCommand(e.insert ? "insertText" : "delete", false, e.insert || undefined);
+        if (!done) {
+          textarea.setRangeText(e.insert, e.from, e.to, "end");
+          textarea.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: e.insert ? "insertText" : "deleteContentBackward" }));
+        }
+      } finally { applying = false; }
+    }
+    textarea.setSelectionRange(e.selStart, e.selEnd);
+  }
+  textarea.addEventListener("beforeinput", (ev) => {
+    if (applying || ev.isComposing || textarea.readOnly || textarea.disabled) return;
+    const { value: text, selectionStart: a, selectionEnd: b } = textarea;
+    const e = ev.inputType === "insertText" && ev.data ? typed(text, a, b, ev.data) : ev.inputType === "deleteContentBackward" ? backspaced(text, a, b) : null;
+    if (!e) return;
+    ev.preventDefault();
+    apply(e);
+    mark();
+  });
   gutter.addEventListener("scroll", () => { gutter.scrollTop = 0; gutter.scrollLeft = 0; });   // focus on a mark must not scroll the gutter by itself
   textarea.addEventListener("input", later);
   textarea.addEventListener("scroll", follow);
