@@ -4,6 +4,7 @@
 import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
 import { shownName } from "../../../shared/src/logic/forms.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
+import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
@@ -126,11 +127,12 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     results.append(el("p", { className: "an-info", textContent: `${plural(m.groups.length, "group")}, ${plural(m.groups.reduce((k, g) => k + g.cube.replace(/-/g, "").length, 0), "literal")} in the ${kind === "sop" ? "sum of products" : "product of sums"}.` + (m.dontCaresUsed.length ? ` X cells used as ${want}: ${m.dontCaresUsed.map((r) => `m${r}`).join(", ")}.` : "") }));
     const list = el("ul", { className: "km-legend" });
     for (const g of m.groups) {
-      list.append(el("li", {}, legendSwatch(g.number), el("span", { textContent: `\\(${g.termLatex}\\)` }), el("span", { className: "km-cells", textContent: `group ${g.number}: ${plural(g.size, "cell")} (${g.minterms.map((r) => `m${r}`).join(", ")})${g.wraps ? ", wraps round the edge" : ""}${g.dontCaresUsed.length ? `, uses X at ${g.dontCaresUsed.map((r) => `m${r}`).join(", ")}` : ""}` })));
+      list.append(el("li", {}, legendSwatch(g.number), el("span", { textContent: `\\(${g.termLatex}\\)` }), el("span", { className: "km-cells", textContent: `group ${g.number}: ${plural(g.size, "cell")} (${g.minterms.map((r) => `m${r}`).join(", ")})${g.wraps ? ", wraps round the edge" : ""}${g.dontCaresUsed.length ? `, uses X at ${g.dontCaresUsed.map((r) => `m${r}`).join(", ")}` : ""}, ${g.status}` })));
     }
     if (!m.groups.length) list.append(el("li", {}, el("span"), el("span", { textContent: kind === "sop" ? "No 1s: the function is 0." : "No 0s: the function is 1." })));
     results.append(list);
     results.append(el("div", { className: "km-eq", textContent: `\\[${names?.[id]?.tex ?? (name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`)} = ${m.expressionLatex}\\]` }));
+    if (can("steps")) results.append(stepsView(m.steps, { mark: (p) => (p.group ? legendSwatch(p.group) : null) }));
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: `${plural(m.covers, "form")} are equally small; choose between them under Form. None can be reduced further.` }));
     if (can("export")) results.append(exportBar(m, name));
   }

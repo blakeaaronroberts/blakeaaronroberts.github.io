@@ -25,3 +25,33 @@
 .an-side [hidden], .an-results [hidden] { display: none; }
 .an-link { align-self: center; color: var(--role-accent); font-size: 0.9rem; }
 .km-ctl[hidden] { display: none; }
+
+/* B1: the steps from the canonical form to the minimal form (shared/src/logic/stepsview.js). Roles only. */
+.st-steps { margin: 0.8rem 0; }
+.st-steps h3 { font-size: 1.05rem; margin: 0.4rem 0; border: 0; }
+.st-fold { border: 1px solid var(--role-rule); border-radius: 0; padding: 0.3rem 1rem; margin: 0.6rem 0; }
+.st-fold[open] { padding-bottom: 0.7rem; }
+.st-fold summary { cursor: pointer; font-size: 0.9rem; }
+.st-list { list-style: none; padding: 0; margin: 0.3rem 0; }
+.st-step { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.6rem; align-items: baseline; padding: 0.4rem 0; border-bottom: 1px dotted var(--role-rule); }
+.st-label { color: var(--role-muted); font-size: 0.85rem; }
+.st-body p { margin: 0.15rem 0; }
+.st-body h4 { font-size: 0.85rem; font-weight: 600; margin: 0.4rem 0 0.2rem; color: var(--role-muted); }
+.st-note, .st-cost { color: var(--role-muted); font-size: 0.85rem; }
+.st-wrap { overflow-x: auto; max-width: 100%; }
+.st-table { border-collapse: collapse; font-family: var(--bs-font-monospace); font-size: 0.8rem; border: 1px solid var(--role-rule); margin: 0.2rem 0 0.4rem; }
+.st-table th, .st-table td { border: 1px solid var(--role-rule); padding: 0.15rem 0.5rem; text-align: left; font-weight: normal; white-space: nowrap; }
+.st-table thead th { color: var(--role-muted); }
+.st-table tr.st-first td { border-top: 2px solid var(--role-rule); }
+.st-cube { letter-spacing: 0.08em; }
+.st-chart td.st-only { font-weight: 700; }
+.st-primes { list-style: none; padding: 0; margin: 0; }
+.st-primes li { display: grid; grid-template-columns: 3rem minmax(7rem, auto) minmax(0, 1fr); gap: 0.2rem 0.6rem; align-items: baseline; padding: 0.15rem 0; }
+.st-primes svg { width: 2.6rem; height: 0.9rem; }
+.st-primes .st-cells, .st-primes .st-status { color: var(--role-muted); font-size: 0.85rem; }
+.st-primes .st-status { grid-column: 2 / -1; }
+@media (max-width: 600px) {
+  .st-step { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .st-primes li { grid-template-columns: 3rem minmax(0, 1fr); }
+  .st-primes .st-cells { grid-column: 2; }
+}
