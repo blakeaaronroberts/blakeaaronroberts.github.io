@@ -24,3 +24,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | builder-editor | canvas overlay for timing diagram | E3.2 | opus/high | running (branch e3-2)
 2026-12-03 | builder-editor | bracket matching in SV view | SV4 | sonnet/medium | running (branch sv4)
 2026-12-03 | scribe | slim the handoff only (no other docs) | HF4 | sonnet/low | merged
+2026-12-03 | builder-editor | wires under elements (FX1b); Elements scroll (FX1) not reproduced, Blake says it stopped | FX1 | sonnet/medium | FX1b merged, FX1 closed
