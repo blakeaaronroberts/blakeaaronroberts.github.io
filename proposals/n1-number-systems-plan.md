@@ -100,3 +100,9 @@ digits", "Group the bits in {k}s from the point", "Pad with zeros", "Check the r
 3. **D3 Scope**: are BCD addition and ones' complement in the course? Keep or drop each.
 4. **D4 Step-through**: offer a mode that hides the answer until the last step, or always show everything.
 5. **D5 Fraction stop**: stop when the fraction ends or repeats (marked with an overline), else after 16 digits.
+
+## Blake's decisions (2026-12-03)
+
+1. D1: six task tabs. 2. D2: base subscripts in steps (input also accepts 0x and 0b prefixes).
+3. D3: keep both BCD addition and ones' complement. 4. D4: step-through mode that hides the answer until the last step.
+5. D5: a fraction stops when it ends or repeats (overline), else after 16 digits.
