@@ -60,6 +60,38 @@ export function withSignalLabel(doc, name, text) {
   return out;
 }
 
+/**
+ * FX2: rename a net everywhere (the timing lane that is this node, the circuit's net label). The net is found by its name
+ * (a net label, a port's name or the name the net is derived with); the new name is written as the net label on its wires
+ * (every wire already labelled with the old name, else the net's first wire), a free label with the old text is renamed,
+ * and an edited signal label follows the name. Returns { doc } or { error }; a name already in use is refused.
+ */
+export function renameNet(doc, pack, from, to) {
+  const old = String(from ?? "").trim(), name = String(to ?? "").trim();
+  if (!old || !name || old === name) return { error: "" };
+  const wl = doc.groups?.wire_labels ?? {}, text = (v) => (typeof v === "string" ? v.trim() : "");
+  const nets = deriveNets(doc, pack), named = (p) => p.id === old || namingLabel(p) === old;
+  let ids = doc.wires.filter((w) => text(wl[w.id]) === old).map((w) => w.id);
+  const free = (doc.labels ?? []).filter((l) => text(l?.text) === old);
+  // The net the old name is on: a name of the net, of one of its ports, or the label on one of its wires.
+  const own = Object.entries(nets).find(([key, refs]) => key === old || doc.ports.some((p) => refs.includes(p.id) && named(p)) || wiresForRefs(doc, pack, refs).some((id) => ids.includes(id)));
+  if (!own && !ids.length && !free.length) return { error: doc.ports.some(named) ? `${old} has no wire to carry a label.` : `${old} is not a net of the circuit.` };
+  const mine = new Set(own ? [own[0], ...doc.ports.filter((p) => own[1].includes(p.id)).flatMap((p) => [p.id, namingLabel(p)])] : []);   // a net may be given back the name of its own port
+  const taken = new Set([...Object.keys(nets), ...doc.ports.flatMap((p) => [p.id, namingLabel(p)]), ...Object.values(wl).map(text), ...(doc.labels ?? []).map((l) => text(l?.text))].filter((n) => n && !mine.has(n)));
+  if (taken.has(name)) return { error: `${name} is already a signal name.` };
+  if (!ids.length && !free.length) {
+    const wires = wiresForRefs(doc, pack, own[1]);
+    if (!wires.length) return { error: `${old} has no wire to carry a label.` };
+    ids = [wires[0]];
+  }
+  const out = { ...doc, groups: { ...(doc.groups ?? {}) } };
+  if (ids.length) out.groups.wire_labels = { ...wl, ...Object.fromEntries(ids.map((id) => [id, name])) };
+  if (free.length) out.labels = doc.labels.map((l) => (free.includes(l) ? { ...l, text: name } : l));
+  const sl = doc.groups?.signal_labels;
+  if (sl && old in sl) { const { [old]: kept, ...rest } = sl; out.groups.signal_labels = { ...rest, [name]: kept }; }
+  return { doc: out };
+}
+
 /** What every view's names depend on: the ports' labels and the edited labels. */
 export const namesKey = (doc) => JSON.stringify([doc.ports.map((p) => [p.id, p.label ?? ""]), doc.groups?.signal_labels ?? {}, doc.groups?.wire_labels ?? {}]);
 

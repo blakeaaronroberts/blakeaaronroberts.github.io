@@ -510,7 +510,7 @@ scenarios.wires = async (ctx) => {
     // Click selects; the highlight is drawn and the panel names the wire.
     await page.click(mid[0], mid[1]);
     await page.sleep(200);
-    const sel = await page.eval(`({ band: document.querySelectorAll('.fe-overlay path[stroke-opacity="0.45"]').length, text: document.querySelector(".fe-props").textContent })`);
+    const sel = await page.eval(`({ band: document.querySelectorAll('.fe-scene .fe-wire-marks path[stroke-opacity="0.45"]').length, text: document.querySelector(".fe-props").textContent })`);
     res.push([sel.band === 1 && /Wire/.test(sel.text) && /w3/.test(sel.text), `clicking a wire selects it: ${sel.band} highlight band, panel says "${sel.text.slice(0, 40)}"`]);
 
     // Drag the run one module (two steps) to the right.
@@ -3504,5 +3504,62 @@ scenarios.svedit = async function (ctx) {
       res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } finally { await page.close(); }
   }
+  return res;
+};
+
+// FX2: renaming a timing lane that is a circuit node renames the circuit's net label (one name everywhere); a name in use is refused.
+scenarios.timingRename = async (ctx) => {
+  const res = [], page = await ctx.launch({ scheme: "light", width: 1280, height: 900, port: nextPort++ });
+  const SOURCE = { signal: [{ name: "A", wave: "0..1...." }, { name: "S", wave: "0.....1." }] };
+  const lanes = `JSON.parse(localStorage.getItem("timing-diagram/source")).signal.map((s) => s.name).join(" ")`;
+  const labels = `JSON.stringify(window.figureEditor.doc.groups?.wire_labels ?? {})`;
+  const chips = `[...document.querySelectorAll(".td-chips [data-node]")].map((b) => b.dataset.node).join(" ")`;
+  const status = `document.querySelector(".fe-statusbar .fe-status").textContent`;
+  const type = (text) => page.send("Input.insertText", { text });
+  const rename = async (name) => {
+    await page.eval(`document.querySelector(".td-canvas").focus()`);
+    await page.key("F2", "F2", 113);
+    await page.waitFor(`document.activeElement?.classList.contains("td-inplace")`, 5000);
+    await page.key("a", "KeyA", 65, 2);
+    await type(name);
+    await page.key("Enter", "Enter", 13);
+    await page.sleep(300);
+  };
+  try {
+    await page.goto(`${ctx.url}?view=timing&open=examples/full-adder.json`);
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0 && !!document.querySelector(".td-tabs")`);
+    await page.eval(`(() => {
+      document.querySelector('[data-view="source"]').click();
+      document.querySelector(".td-srctext").value = ${JSON.stringify(JSON.stringify(SOURCE))};
+      document.querySelector('[data-do="src-apply"]').click();
+      document.querySelector('[data-view="diagram"]').click();
+    })()`);
+    await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
+    const nets = await page.eval(chips), none = await page.eval(labels);
+    res.push([/(^| )Cin( |$)/.test(nets) && none === "{}", `the circuit's nodes are listed (${nets}) and it has no net labels yet`]);
+
+    await rename("X");
+    res.push([await page.eval(lanes) === "X S" && JSON.parse(await page.eval(labels)).hasOwnProperty(Object.keys(JSON.parse(await page.eval(labels)))[0]) && Object.values(JSON.parse(await page.eval(labels))).join() === "X", `renaming lane A to X puts X on the circuit's net (${await page.eval(labels)}), lane ${await page.eval(lanes)}`]);
+    const linked = await page.eval(chips);
+    res.push([/(^| )X( |$)/.test(linked) && !/(^| )A( |$)/.test(linked) && !(await page.eval(`document.querySelector(".td-flag").textContent`)), `the lane stays linked: nodes are now "${linked}", no "Not in the circuit" flag`]);
+    res.push([await page.eval(status) === "Renamed A to X.", `status: ${await page.eval(status)}`]);
+
+    // One Undo step in each history: the editor's Undo gives the net its name back (the frame sync is part of the step); the diagram's Undo gives the lane its name.
+    await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);
+    await page.sleep(300);
+    const netBack = await page.eval(labels);
+    await page.eval(`document.querySelector(".td-canvas").focus()`);
+    await page.key("z", "KeyZ", 90, 2);
+    await page.sleep(300);
+    res.push([netBack === "{}" && await page.eval(lanes) === "A S" && /(^| )A( |$)/.test(await page.eval(chips)), `one Undo in the editor restores the net (${netBack}); Ctrl+Z in the diagram restores the lane (${await page.eval(lanes)}, nodes ${await page.eval(chips)})`]);
+
+    // A name another node already has is refused, with a status; nothing changes.
+    await page.eval(`document.querySelector(".td-canvas").focus()`);
+    await rename("Cin");
+    res.push([await page.eval(lanes) === "A S" && await page.eval(labels) === "{}" && await page.eval(status) === "Cin is already a signal name.", `a name in use is refused (${await page.eval(status)}), lanes ${await page.eval(lanes)}`]);
+    await rename("S");
+    res.push([await page.eval(lanes) === "A S" && await page.eval(status) === "S is already a signal name.", `a name another lane has is refused (${await page.eval(status)})`]);
+  } catch (e) { res.push([false, `timingRename crashed: ${e.message}`]); }
+  finally { await page.close(); }
   return res;
 };
