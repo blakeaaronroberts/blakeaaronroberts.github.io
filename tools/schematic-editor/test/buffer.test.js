@@ -5,7 +5,9 @@ import { deriveBuffer } from "../src/buffer.js";
 import { sections, paletteSections } from "../src/categories.js";
 import { addElement, addWire, deriveNets, lint, newDoc, parse, serialize } from "../src/doc.js";
 import { exportSvg } from "../src/export.js";
-import { moduleFile, testbenchFile } from "../src/svexport.js";
+import { exportCircuitOf, moduleFile, testbenchFile } from "../src/svexport.js";
+import { calculateSteps } from "../src/simlevels.js";
+import { describe } from "../../shared/src/sim/simulate.mjs";
 import { pinOf } from "../src/geometry.js";
 import { attr, walk } from "../src/xml.js";
 import { analyzeText } from "../../logic/analyze/src/analyze.js";
@@ -75,7 +77,7 @@ Deno.test("buffer: exports to SVG without a bubble", () => {
 });
 
 
-Deno.test("buffer: SystemVerilog export writes assign Y = A; and a testbench says why it cannot", () => {
+Deno.test("buffer: SystemVerilog export writes the model's buf form and a testbench is made", () => {
   let doc = newDoc("bufonly");
   doc = addElement(doc, pack, "buffer", [10, 10]).doc;
   doc.ports.push({ id: "a", at: [-2, 10], dir: "in" }, { id: "y", at: [22, 10], dir: "out" });
@@ -83,9 +85,9 @@ Deno.test("buffer: SystemVerilog export writes assign Y = A; and a testbench say
   const w2 = addWire(doc, pack, { kind: "pin", ref: "buf1.Y" }, { kind: "port", id: "y" }); doc = w2.doc ?? w2;
   const m = moduleFile(doc, pack);
   assert(m.text, `module: ${JSON.stringify(m.problems)}`);
-  assert(/assign y = a;/.test(m.text) && !/\bnot\b\s+buf1/.test(m.text), m.text);
+  assert(/\bbuf\s+buf1\(y, a\);/.test(m.text) && !/\bnot\b\s+buf1/.test(m.text), m.text);
   const t = testbenchFile(doc, pack);
-  assert(t.problems && /buffer/.test(t.problems[0].message), JSON.stringify(t));
+  assert(t.text && !t.problems, JSON.stringify(t));
 });
 
 Deno.test("buffer: the Analyzer and the net derivation do not crash on it", () => {
@@ -93,4 +95,15 @@ Deno.test("buffer: the Analyzer and the net derivation do not crash on it", () =
   deriveNets(doc, pack);
   const r = analyzeText(serialize(doc, pack));
   assert(r.mode === "circuit" && (r.error || r.verdict), JSON.stringify(r).slice(0, 200));
+});
+
+Deno.test("buffer: the editor calculates it (model-v0.19.0): 0 and 1 pass, an undriven input gives X, and nothing is left unmodelled", () => {
+  let doc = newDoc("bufsim");
+  doc = addElement(doc, pack, "buffer", [10, 10]).doc;
+  doc.ports.push({ id: "A", at: [-2, 10], dir: "in" }, { id: "Y", at: [22, 10], dir: "out" });
+  const w1 = addWire(doc, pack, { kind: "port", id: "A" }, { kind: "pin", ref: "buf1.A" }); doc = w1.doc ?? w1;
+  const w2 = addWire(doc, pack, { kind: "pin", ref: "buf1.Y" }, { kind: "port", id: "Y" }); doc = w2.doc ?? w2;
+  const { results } = calculateSteps(doc, pack, [{ A: "0" }, { A: "0" }, { A: "1" }, { A: "X" }, { A: "Z" }]);
+  assertEquals(results.map((r) => r.Y).join(""), "01XX");
+  assertEquals(describe(exportCircuitOf(doc, pack)).notSimulated, []);
 });

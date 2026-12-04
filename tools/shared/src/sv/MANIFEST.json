@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.18.0",
-  "commit": "2a182175dd56d63ae8237ff34bd2dfb2161d2769",
+  "ref": "model-v0.19.0",
+  "commit": "35a73b3ebcd23a9fce95e4437763a4de9dc7bc56",
   "files": [
     {
       "name": "import/sv/index.mjs",
@@ -25,8 +25,8 @@
     {
       "name": "import/sv/map.mjs",
       "from": "import/sv/map.mjs",
-      "bytes": 35769,
-      "sha256": "e9ee3edda34d8e847d831840a089723c2f7bca50919afc6c67af12331678cf8b"
+      "bytes": 35716,
+      "sha256": "17a67a3c95a5c3baa9e7e09cdaa75c72d364fd3b2a229c68391bfff8465f48aa"
     },
     {
       "name": "import/sv/races.mjs",
@@ -43,14 +43,14 @@
     {
       "name": "export/sv.mjs",
       "from": "export/sv.mjs",
-      "bytes": 20076,
-      "sha256": "7fbc415ff7e6a674d5fe85453f8232ecac7df9efbded0321e3f860b3278dbe4b"
+      "bytes": 20153,
+      "sha256": "2f0d00001b9e9e1472c8c4d7db0bc13f98ccf6bddaadcdcf0f87fed888bd029b"
     },
     {
       "name": "import/layout.mjs",
       "from": "import/layout.mjs",
-      "bytes": 11529,
-      "sha256": "9257b6a6b35922a5a0d9048805372ddc72468a4d7e872ae66a47543609491021"
+      "bytes": 11713,
+      "sha256": "8d24d1241d964bc3327535c93499141edce708932d5428087ba47adf94fbe35f"
     },
     {
       "name": "analyze/combinational.mjs",
@@ -109,8 +109,8 @@
     {
       "name": "sim/wordmodels.mjs",
       "from": "sim/wordmodels.mjs",
-      "bytes": 18582,
-      "sha256": "38d65fc042ba84be23e78522cf8b9923b0f471f575d3c55f2ad843924eda4378"
+      "bytes": 19079,
+      "sha256": "278b9689647951e4f693430dc0bed3f1eb12542a620aabf75264b39c83597fe0"
     },
     {
       "name": "sim/statemodels.mjs",

@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.18.0",
-  "commit": "2a182175dd56d63ae8237ff34bd2dfb2161d2769",
+  "ref": "model-v0.19.0",
+  "commit": "35a73b3ebcd23a9fce95e4437763a4de9dc7bc56",
   "files": [
     {
       "name": "jsonschema.mjs",

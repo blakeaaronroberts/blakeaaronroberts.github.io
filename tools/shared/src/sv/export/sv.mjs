@@ -10,7 +10,7 @@
 
 import { findRaces } from "../import/sv/races.mjs";
 import { isInstance } from "../sim/flatten.mjs";
-import { MODELS } from "../sim/logic.mjs";
+import { MODELS, outputPins } from "../sim/logic.mjs";
 import { isWide } from "../sim/words.mjs";
 import { simulate } from "../sim/simulate.mjs";
 
@@ -108,7 +108,7 @@ function exportBody(name, body, modules, helper, report) {
       return { inputs: ports.filter((p) => p.dir === "in").map((p) => p.id), outputs: ports.filter((p) => p.dir === "out").map((p) => p.id), optional: {} };
     }
     const m = MODELS[e.type];
-    return { inputs: typeof m.inputs === "function" ? m.inputs(e) : m.inputs, outputs: m.outputs, optional: m.optional ?? {} };
+    return { inputs: typeof m.inputs === "function" ? m.inputs(e) : m.inputs, outputs: outputPins(m, e), optional: m.optional ?? {} };
   };
   const drivers = new Map();
   const readers = new Map();
@@ -205,8 +205,8 @@ function exportBody(name, body, modules, helper, report) {
       lines.push(`${e.params.module} ${id}(${args.join(", ")});`);
     } else if (GATES[e.type]) {
       lines.push(`${GATES[e.type]} ${id}(${[out("Y") ?? spare(e, "Y"), ...pinsOf(e).inputs.map(out)].join(", ")});`);
-    } else if (e.type === "not_gate") {
-      lines.push(`not ${id}(${out("Y") ?? spare(e, "Y")}, ${out("A")});`);
+    } else if (e.type === "not_gate" || e.type === "buffer") {
+      lines.push(`${e.type === "buffer" ? "buf" : "not"} ${id}(${out("Y") ?? spare(e, "Y")}, ${out("A")});`);
     } else if (e.type === "vdd" || e.type === "ground") {
       if (out("1")) assigns.push(`assign ${out("1")} = 1'b${e.type === "vdd" ? 1 : 0};`);
     } else if (e.type === "mux2") {

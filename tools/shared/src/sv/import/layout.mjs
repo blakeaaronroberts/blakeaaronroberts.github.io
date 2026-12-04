@@ -26,6 +26,8 @@ export const PINS = {
   vdd: { 1: [0, -1] },
   ground: { 1: [0, 1] },
 };
+/** Types the pack lacks, drawn from another symbol (CM4: the site draws `buffer` from `not_gate`). */
+const DRAWN_AS = { buffer: "not_gate" };
 const HALF_HEIGHT = { mux2: 5, d_flipflop: 5, d_latch: 5, vdd: 2, ground: 2 };
 
 /** Block pins: one module (2 steps) apart, centred on their side; w and h in modules. */
@@ -48,7 +50,7 @@ const rotate = ([x, y], deg) => ({ 0: [x, y], 90: [-y, x], 180: [-x, -y], 270: [
 
 /** Where a pin of a placed element ends, in grid steps (null if unknown). */
 export function pinTip(e, pin) {
-  const t = e.type === "block" ? blockGeometry(e).tips[pin] : PINS[e.type]?.[pin];
+  const t = e.type === "block" ? blockGeometry(e).tips[pin] : PINS[DRAWN_AS[e.type] ?? e.type]?.[pin];
   if (!t) return null;
   const [dx, dy] = rotate(t, e.rotation);
   return [e.at[0] + dx, e.at[1] + dy];
@@ -215,7 +217,7 @@ function array(body) {
         const pin = r.slice(e.id.length + 1);
         if (isOutput(e, pin)) continue;
         const tip = pinTip(e, pin);
-        const facesLeft = e.type !== "block" && (PINS[e.type]?.[pin]?.[0] ?? 0) < 0 && !e.rotation;
+        const facesLeft = e.type !== "block" && (PINS[DRAWN_AS[e.type] ?? e.type]?.[pin]?.[0] ?? 0) < 0 && !e.rotation;
         rail.taps.push({ y: tip[1], to: r, straight: facesLeft });
       }
     }

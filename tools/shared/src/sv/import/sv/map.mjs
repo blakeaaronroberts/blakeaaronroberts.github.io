@@ -121,7 +121,7 @@ class Netlist {
     return out;
   }
   gate(type, inputs, at, id) {
-    const pins = type === "not_gate" ? ["A"] : ["A", "B"];
+    const pins = type === "not_gate" || type === "buffer" ? ["A"] : ["A", "B"];
     const gid = id ?? this.fresh(type.replace(/_gate$/, ""));
     return this.element(gid, type, Object.fromEntries(pins.map((p, i) => [p, inputs[i]])), ["Y"], at).Y;
   }
@@ -474,8 +474,7 @@ export async function mapDesign(ast, { synthesize, instance, files }) {
             const input = terms[terms.length - 1].in?.[0];
             const outs = terms.slice(0, -1).map((t) => t.out?.[0]);
             outs.forEach((o, i) => {
-              if (kind === "buf") net.union(o, input); // a buffer is a wire in zero-delay logic
-              else net.union(o, net.gate("not_gate", [input], m, i === 0 ? id : undefined));
+              net.union(o, net.gate(kind === "buf" ? "buffer" : "not_gate", [input], m, i === 0 ? id : undefined));
             });
           } else {
             const out = terms[0].out?.[0];
