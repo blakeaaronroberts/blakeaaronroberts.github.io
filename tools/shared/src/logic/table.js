@@ -57,6 +57,17 @@ export function fromExpressions(text, { variables } = {}) {
   return { state: { variables: vars, outputs } };
 }
 
+/**
+ * INT5: the functions written as expressions (`F = A&B | ~C`, one per line or separated by `;`): { functions } (function/0.1 objects
+ * sharing their inputs), { empty: true } for no text, or { error } saying what is wrong. `schema` (optional) is checked too.
+ */
+export function functionsFromExpressions(text, schema) {
+  const r = fromExpressions(String(text).replace(/;/g, "\n"));
+  if (r.empty) return { empty: true };
+  if (r.error) return { error: r.error };
+  try { return { functions: toFunctions(r.state, schema) }; } catch (e) { return { error: e.message }; }
+}
+
 /** A blank table (every row 0) for hand entry. */
 export function blank(variables, outputNames = ["F"]) {
   return { variables, outputs: outputNames.map((name) => ({ name, table: "0".repeat(rowsOf(variables.length)) })) };

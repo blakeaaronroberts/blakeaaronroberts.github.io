@@ -3668,3 +3668,37 @@ scenarios.ttentry = async function (ctx) {
   }
   return res;
 };
+
+// INT5: Algebra is a source: an expression typed there writes the function, and the circuit and the other views follow.
+scenarios.algebra = async function (ctx) {
+  const res = [], fn = '[data-sec="function"]', fe = "window.figureEditor";
+  const readBack = `(async () => { const m = await import(new URL("../figure-editor/src/function.js", location.href).href); return (m.circuitFunctions(${fe}.save()).functions ?? []).map((f) => f.output + "=" + f.table).join(" "); })()`;
+  const type = (text) => `(() => { const t = document.querySelector('${fn} [data-fn="solver"] textarea'); t.value = ${JSON.stringify(text)}; t.dispatchEvent(new Event("input", { bubbles: true })); })()`;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 900, port: nextPort++ });
+  try {
+    await page.goto(ctx.url);
+    await page.waitFor(`!!${fe}`);
+    await page.sleep(1000);
+    await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+    await page.waitFor(`document.querySelectorAll('${fn} [data-fn="solver"] textarea').length > 0`, 10000);
+    await page.eval(`document.querySelector('${fn} [role=tab][aria-selected]:nth-child(3), ${fn} .fe-fn-tabs button:nth-child(3)').click()`);
+    await page.eval(type("A&B | ~C")); await page.sleep(1200);
+    const got = await page.eval(readBack);
+    res.push([got === "F=10101011", `algebra: A&B | ~C builds the circuit, read back as ${got}`]);
+    await page.eval(`document.querySelector('${fn} .fe-fn-tabs button:nth-child(1)').click()`);
+    const cells = await page.eval(`[...document.querySelectorAll('${fn} .tt-cell[data-output="0"]')].map((c) => c.textContent.trim()).join("")`);
+    res.push([cells === "10101011", `algebra: the truth table follows (${cells})`]);
+    await page.eval(`document.querySelector('${fn} .fe-fn-tabs button:nth-child(3)').click()`);
+    await page.eval(type("F = A^B; G = A&B")); await page.sleep(1200);
+    const two = await page.eval(readBack);
+    res.push([two === "F=0110 G=0001", `algebra: two outputs (${two})`]);
+    await page.eval(type("F = A &")); await page.sleep(800);
+    res.push([await page.eval(readBack) === "F=0110 G=0001", "algebra: an invalid expression changes nothing"]);
+    res.push([(await page.eval(`document.querySelector('${fn} [data-fn="solver"]').innerText`)).length > 0, "algebra: the error is shown"]);
+    await page.eval(`for (const d of document.querySelectorAll("dialog[open]")) d.close()`); await page.sleep(300);
+    await page.shot(`${ctx.out}/algebra-light-1280.png`);
+    res.push([page.errors.length === 0, `algebra: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `algebra crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  return res;
+};

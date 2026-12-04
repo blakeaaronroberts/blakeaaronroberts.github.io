@@ -6,6 +6,8 @@ import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.j
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
+import { functionsFromExpressions } from "../../../shared/src/logic/table.js";
+import { functionText } from "../../../shared/src/logic/functions.js";
 import { expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 import { fromExpression, checkFunction, RULES } from "../../../shared/src/logic/model/logic/index.mjs";
 
@@ -20,8 +22,10 @@ const SAMPLES = {
 };
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`).
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), features = null } = {}) {
-  const can = shows(features, "solver"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), features = null, bus = null } = {}) {
+  // INT5: with "solver.input" the expression box is a source: typing writes the function (every line; `;` also separates) as a change.
+  const input = !!features?.includes("solver.input");
+  const can0 = shows(features, "solver"), can = (name) => can0(name) || (input && name === "expression"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let schema = null, current = null, names = null;
   /** The working in the host's display names (labels), when it gave any; the work itself stays in the variables. */
   const named = (lines) => (names ? lines.map((l) => ({ ...l, expression: plainExpr(l.tree, names), latex: latexExpr(l.tree, names),
@@ -153,7 +157,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   function draw() {
     secondBox.hidden = !isProve();
     results.replaceChildren();
-    const text = first.value;
+    const text = input ? first.value.split(/;|\r?\n/).find((l) => l.trim()) ?? "" : first.value;   // the working is of the first line
     if (!text.trim() || (isProve() && !second.value.trim())) { results.append(el("p", { className: "an-note", textContent: isProve() ? "Type two expressions, or choose a sample." : "Type an expression, or choose a sample." })); current = null; return; }
     if (isProve()) {
       const r = prove(text, second.value);
@@ -186,7 +190,14 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   }
 
   let timer = 0;
-  const soon = () => { clearTimeout(timer); timer = setTimeout(draw, 200); };
+  const soon = () => { clearTimeout(timer); timer = setTimeout(() => { draw(); if (input) announce(); }, 200); };
+  /** Input mode: the typed expressions as a function change; an invalid one says why and changes nothing. */
+  function announce() {
+    if (isProve() || !first.value.trim()) return;
+    const r = functionsFromExpressions(first.value, schema);
+    if (r.error) { if (!current?.error) say(r.error, true); return; }
+    if (r.functions) { say(""); bus?.emit("change", { format: "function", text: functionText(r.functions) }); }
+  }
   first.addEventListener("input", soon); second.addEventListener("input", soon);
   goal.addEventListener("change", draw); turn.addEventListener("change", draw);
   sample.addEventListener("change", () => {
