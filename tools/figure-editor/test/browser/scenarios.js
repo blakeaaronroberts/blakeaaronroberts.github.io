@@ -2880,7 +2880,7 @@ scenarios.interface = async (ctx) => {
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 6, `Workbench: one toolbar, its own, and the six module tabs (Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 7, `Workbench: one toolbar, its own, and the seven module tabs (Schematic Editor, Timing Diagram, Simulator, Function, State machine, SystemVerilog, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
@@ -3176,7 +3176,7 @@ scenarios.svsection = async function (ctx) {
         const types = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
         res.push([id === "reg1" ? /d_flipflop/.test(types) : /gate/.test(types), `${scheme}: ${id} is placed (${types})`]);
         await page.eval(`document.querySelector('[data-tab="function"]').click()`);
-        const want = id === "reg1" ? /^This circuit stores state/ : /^Function follows the circuit$/;
+        const want = id === "reg1" ? /^Next-state and output functions of the state machine .read only.$/ : /^Function follows the circuit$/;
         await page.waitFor(`!!document.querySelector('[data-sec="function"] .fe-fn-state')?.textContent`);
         await page.sleep(800);
         const said = await page.eval(`document.querySelector('[data-sec="function"] .fe-fn-state').textContent`);
@@ -3187,6 +3187,72 @@ scenarios.svsection = async function (ctx) {
       res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } finally { await page.close(); }
   }
+  return res;
+};
+
+/**
+ * WB1.4: the State machine tab. A SystemVerilog module with always_ff goes to the schematic and the tab shows the same state
+ * table as the Circuit Analyzer's page does for that circuit; the Function tab shows its functions read-only; a circuit that
+ * stores no state is refused with the reason.
+ */
+scenarios.wbmachine = async function (ctx) {
+  const res = [], ms = '[data-sec="machine"]', fn = '[data-sec="function"]';
+  const tog = `module tog(input logic clk, t, output logic q);\n  always_ff @(posedge clk) q <= q ^ t;\nendmodule\n`;
+  const rows = (root) => `[...document.querySelectorAll('${root} .an-states tr')].map((r) => [...r.children].map((c) => c.textContent.trim()).join(" ")).join(" | ")`;
+  for (const scheme of ["light", "dark"]) {
+    const page = await ctx.launch({ scheme, width: 1280, height: 800, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      // a circuit with no stored state is refused, with the reason
+      await page.eval(`document.querySelector('[data-tab="machine"]').click()`);
+      await page.waitFor(`/stores no state/.test(document.querySelector('${ms}')?.textContent ?? "")`);
+      res.push([await page.eval(`!document.querySelector('${ms} .an-states')`), `${scheme}: a combinational circuit has no state table, and the tab says why`]);
+      // the SystemVerilog section, then the machine
+      await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
+      await page.waitFor(`!!document.querySelector('[data-sec="sv"] .svin textarea')`);
+      await page.eval(`(() => { const t = document.querySelector('[data-sec="sv"] .svin textarea'); t.value = ${JSON.stringify(tog)}; t.dispatchEvent(new Event("input", { bubbles: true })); [...document.querySelectorAll('[data-sec="sv"] button')].find((b) => b.textContent === "Load module").click(); })()`);
+      await page.waitFor(`document.querySelector('[data-sec="sv"] .svin-status').textContent.startsWith("Loaded module tog")`, 180000);
+      res.push([await page.eval(`/d_flipflop/.test(window.figureEditor.doc.elements.map((e) => e.type).join(" "))`), `${scheme}: the always_ff module is a flip-flop in the schematic`]);
+      await page.eval(`document.querySelector('[data-tab="machine"]').click()`);
+      await page.waitFor(`!!document.querySelector('${ms} .an-states')`, 20000);
+      await page.sleep(1500);
+      const here = await page.eval(rows(ms));
+      res.push([here.length > 20, `${scheme}: the State machine tab shows a state table (${here})`]);
+      res.push([await page.eval(`!!document.querySelector('${ms} .an-diagram svg') && !document.querySelector('${ms} textarea')`), `${scheme}: and the state diagram, with no editor of its own`]);
+      await page.shot(`${ctx.out}/wbmachine-${scheme}-1280.png`);
+      // the Function tab: the next-state and output functions, read only
+      await page.eval(`document.querySelector('[data-tab="function"]').click()`);
+      await page.waitFor(`/read only/.test(document.querySelector('${fn} .fe-fn-state')?.textContent ?? "")`, 20000);
+      await page.sleep(800);
+      const edit = await page.eval(`(() => { const first = document.querySelector('${fn} [data-fn="truth-table"] tbody tr'); return JSON.stringify({ rows: document.querySelectorAll('${fn} [data-fn="truth-table"] tbody tr').length, build: document.querySelector('${fn} .fe-fn-build').disabled }); })()`);
+      res.push([/"rows":[1-9]/.test(edit) && /"build":true/.test(edit), `${scheme}: the Function tab lists the next-state function, read only, with Build off (${edit})`]);
+      // the same circuit on the Analyzer's own page
+      const saved = await page.eval(`window.figureEditor.save()`);
+      await page.goto(new URL("../logic/analyze/", ctx.url).href);
+      await page.waitFor(`!!document.querySelector("#analyzer textarea.an-editor")`);
+      await page.eval(`(() => { const t = document.querySelector("#analyzer textarea.an-editor"); t.value = ${JSON.stringify(saved)}; t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+      await page.waitFor(`!!document.querySelector('#analyzer .an-states')`, 20000);
+      await page.sleep(1000);
+      const there = await page.eval(rows("#analyzer"));
+      res.push([there === here, `${scheme}: the same state table as the Analyzer page (${there})`]);
+      res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } catch (e) { res.push([false, `${scheme}: wbmachine crashed: ${e.message}`]); }
+    finally { await page.close(); }
+  }
+  const phone = await ctx.launch({ scheme: "dark", width: 375, height: 812, port: nextPort++ });
+  try {
+    await phone.goto(ctx.url + "?open=examples/full-adder.json");
+    await phone.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await phone.eval(`window.figureEditor.load(${JSON.stringify(JSON.stringify({ schema: "circuit/0.2", id: "t", grid_cm: 0.25, nets: {}, elements: [] }))})`);
+    await phone.eval(`document.querySelector('[data-tab="machine"]').click()`);
+    await phone.sleep(1200);
+    const row = await phone.eval(`JSON.stringify({ page: document.documentElement.scrollWidth <= innerWidth, sel: document.querySelector('[data-tab][aria-selected="true"]').dataset.tab })`);
+    res.push([/"page":true,"sel":"machine"/.test(row), `375: the State machine tab opens and the page does not scroll sideways (${row})`]);
+    await phone.shot(`${ctx.out}/wbmachine-dark-375.png`);
+    res.push([phone.errors.length === 0, `375: no page errors${phone.errors.length ? ": " + phone.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbmachine phone crashed: ${e.message}`]); }
+  finally { await phone.close(); }
   return res;
 };
 
@@ -3883,7 +3949,7 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "SystemVerilog", "Slide"];
+  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Slide"];
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
@@ -3898,7 +3964,7 @@ scenarios.wbtabs = async function (ctx) {
         bars: document.querySelectorAll("[data-sec-bar], [data-stack-resize]").length, figure: Math.round(document.querySelector('[data-sec="figure"]').getBoundingClientRect().height) };
     })())`));
     res.push([bar.gapAbove === 0 && bar.gapBelow >= 0 && bar.gapBelow <= 1, `the tab bar sits right under the navbar, above the toolbar (${bar.gapAbove}, ${bar.gapBelow} px)`]);
-    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `six tabs in order: ${bar.names.join(" | ")}`]);
+    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `seven tabs in order: ${bar.names.join(" | ")}`]);
     res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
     res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
     res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);

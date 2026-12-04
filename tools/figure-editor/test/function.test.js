@@ -1,5 +1,5 @@
 // The Function section's DOM-free parts: building a circuit from functions and matching it against them.
-import { circuitFunctions, exportFiles, matchOf, STARTER } from "../src/function.js";
+import { circuitFunctions, exportFiles, machineFunctions, matchOf, STARTER } from "../src/function.js";
 import { buildCircuit } from "../../shared/src/logic/build.js";
 import { fromExpression, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 
@@ -78,4 +78,15 @@ Deno.test("the Export menu's function files come from the written function, else
   assert(/A.*B.*F/.test(exportFiles("table-markdown", text, null).files[0].text));
   assert(exportFiles("forms-verilog", text, [fn("G", ["A", "B"], "0111")]).files[0].text.includes("assign G"));
   assert(exportFiles("function-files", text, null).files[0].file === "F.function.json");
+});
+
+// WB1.4 (D4): a state machine's next-state and output functions, for the read-only views.
+Deno.test("a state machine gives its next-state and output functions; a combinational circuit does not", () => {
+  const ff = Deno.readTextFileSync(new URL("../../shared/src/logic/model/examples/d_flipflop.json", import.meta.url));
+  const m = machineFunctions(ff);
+  assert(m.functions?.length > 0, JSON.stringify(m));
+  assert(m.functions.some((f) => /_next$/.test(f.output)), m.functions.map((f) => f.output).join());
+  assert(circuitFunctions(ff).message, "a flip-flop has no combinational function");
+  const gates = JSON.stringify(buildCircuit([fn("F", ["A", "B"], "0001")]));
+  assert(/not a state machine/.test(machineFunctions(gates).message), machineFunctions(gates).message);
 });

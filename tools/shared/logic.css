@@ -2,6 +2,8 @@
    HF3.2: outputs are centred and grow the page. Nothing here scrolls inside a box (the page scrolls), so no max-height and no overflow. */
 .an-layout { display: grid; grid-template-columns: minmax(18rem, 2fr) 3fr; gap: 1.25rem; align-items: start; }
 @media (max-width: 900px) { .an-layout { grid-template-columns: 1fr; } }
+.an-layout.an-wide { grid-template-columns: 1fr; }   /* WB1.4: the Workbench tab has no editor of its own; the circuit comes from the schematic */
+.an-layout.an-wide > .an-side { display: none; }
 .an-side, .an-results { min-width: 0; }
 .an-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
 .an-bar select, .an-bar button { box-sizing: border-box; font: inherit; line-height: 1.3; padding: 0 0.6rem; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }

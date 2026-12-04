@@ -5,11 +5,11 @@ import { keyChips } from "../../schematic-editor/src/tour.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const eq = (a, b, message) => assert(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
-const KEYS = ["figure", "timing", "sim", "function", "sv", "slide"];
+const KEYS = ["figure", "timing", "sim", "function", "machine", "sv", "slide"];
 
-Deno.test("the six modules, in today's order and names", () => {
+Deno.test("the seven modules, in order, with the State machine after Function", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "SystemVerilog", "Slide"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Slide"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {
