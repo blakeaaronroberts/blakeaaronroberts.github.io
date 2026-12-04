@@ -1,7 +1,7 @@
 // PX1.1: the project file. A ZIP holding `project.json` (the manifest) and the files it lists. DOM-free; no storage access.
 // Build: buildProject({ name, files }) -> { manifest, bytes }.  Read and check: openProject(bytes) -> a result with problems.
 // Nothing here loads a part into a tool: each part keeps its own format and its own loader (PX1.3).
-import { readZip, ZipError, ZIP_LIMITS, unsafeNameReason } from "./zip-read.js";
+import { readZip, ZipError, ZIP_LIMITS, unsafeNameReason, nameKey } from "./zip-read.js";
 import { zipStore } from "./zip-write.js";
 
 export const FORMAT = "project/0.1";
@@ -67,8 +67,8 @@ export async function buildProject({ name, files, author, date, tool = "workbenc
     if (bad || f.path.endsWith("/")) throw new Error(`Unsafe file name: ${f.path}.`);
     if (f.path === MANIFEST) throw new Error(`${MANIFEST} is written by the builder.`);
     if (!ROLES.includes(f.role)) throw new Error(`Unknown role "${f.role}" for ${f.path}.`);
-    if (seen.has(f.path.toLowerCase())) throw new Error(`Duplicate file name: ${f.path}.`);
-    seen.add(f.path.toLowerCase());
+    if (seen.has(nameKey(f.path))) throw new Error(`Duplicate file name: ${f.path}.`);
+    seen.add(nameKey(f.path));
     const data = await toBytes(f.data);
     listed.push({ path: f.path, role: f.role, bytes: data.length, sha256: await sha256Hex(data) });
     entries.push({ name: f.path, data });
@@ -108,9 +108,15 @@ export function versionStatus(format) {
  */
 export async function checkProject(files) {
   const out = { ok: false, manifest: null, version: null, parts: [], files: new Map(), unlisted: [], problems: [] };
-  const byName = new Map(files.map((f) => [f.name, f.data]));
+  // Names are compared by nameKey (NFC, lower case), here and in readZip. `project.json` itself must match exactly.
+  const byName = new Map();
+  for (const f of files) {
+    const k = nameKey(f.name);
+    if (byName.has(k)) return { ...out, problems: [fatal("duplicate", `Two files have the same name: ${f.name}.`, f.name)] };
+    byName.set(k, f.data);
+  }
   const fail = (...p) => { out.problems.push(fatal(...p)); return out; };
-  const raw = byName.get(MANIFEST);
+  const raw = files.find((f) => f.name === MANIFEST)?.data;
   if (!raw) return fail("no-manifest", `Not a project: no ${MANIFEST} (found: ${files.slice(0, 8).map((f) => f.name).join(", ") || "nothing"}).`);
   let m;
   try { m = JSON.parse(dec.decode(raw)); } catch { return fail("bad-manifest", `${MANIFEST} is not readable.`); }
@@ -120,6 +126,11 @@ export async function checkProject(files) {
   if (v.status === "newer") return fail("format-newer", `Format ${m.format} is newer than this tool reads.`);
   if (!Array.isArray(m.files)) return fail("bad-manifest", `${MANIFEST} lists no files.`);
   if (m.files.length > ZIP_LIMITS.entries) return fail("bad-manifest", "Over the size limits.");
+  // These text fields are copied into a later Save, so they must pass what buildProject checks, or the project could not be saved.
+  for (const k of ["name", "tool", "author", "date"]) {
+    if (!(k in m)) continue;
+    if (typeof m[k] !== "string" || LOCAL_PATH.test(m[k])) return fail("bad-manifest", `The project ${k} is not usable (it must be plain text, not a file path).`);
+  }
   out.manifest = m;
 
   const listed = new Set();
@@ -129,10 +140,10 @@ export async function checkProject(files) {
     const bad = unsafeNameReason(path);
     if (bad || path.endsWith("/")) return fail("unsafe-name", `Unsafe file name: ${path}.`, path);
     if (path === MANIFEST) return fail("bad-manifest", `${MANIFEST} lists itself.`, path);
-    if (listed.has(path.toLowerCase())) return fail("duplicate", `Two files have the same name: ${path}.`, path);
-    listed.add(path.toLowerCase());
+    if (listed.has(nameKey(path))) return fail("duplicate", `Two files have the same name: ${path}.`, path);
+    listed.add(nameKey(path));
     if (!Number.isInteger(f.bytes) || f.bytes < 0 || typeof f.sha256 !== "string" || !HEX.test(f.sha256)) return fail("bad-manifest", `The entry for ${path} is not readable.`, path);
-    const data = byName.get(path);
+    const data = byName.get(nameKey(path));
     if (!data) return fail("missing-file", `File ${path} is listed but missing.`, path);
     if (data.length !== f.bytes) return fail("hash-mismatch", `File ${path} changed since it was written.`, path);
     if (await sha256Hex(data) !== f.sha256) return fail("hash-mismatch", `File ${path} changed since it was written.`, path);
@@ -141,7 +152,7 @@ export async function checkProject(files) {
     out.parts.push({ path, role: f.role, status: "ready", bytes: data.length });
     out.files.set(path, data);
   }
-  out.unlisted = files.map((f) => f.name).filter((n) => n !== MANIFEST && !listed.has(n.toLowerCase()));
+  out.unlisted = files.map((f) => f.name).filter((n) => n !== MANIFEST && !listed.has(nameKey(n)));
   out.ok = true;
   return out;
 }
