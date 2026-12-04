@@ -1520,6 +1520,13 @@ export async function mount(root, options = {}) {
     // PX1.3: Open project (the Workbench only).
     openproject: () => projectInput.click(),
     exportwindow: () => exportWin.open({ mode: "view" }),
+    /** The Workbench's ⋯ menu: one Function or Hardware file straight to a download, as the old Export menu did. */
+    exportfunction(item) {
+      const r = textFiles(item);
+      if (r.error) { status(r.error, true); return; }
+      for (const f of r.files) download(f.text, f.name, "text/plain");
+      status(`Exported ${r.files.map((f) => f.name).join(", ")}.`);
+    },
     viewfigure: () => setView("figure"),
     viewtiming: () => setView("timing"),
     viewfunction: () => setView("function"),

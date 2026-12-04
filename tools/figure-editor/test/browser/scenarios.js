@@ -2833,7 +2833,7 @@ scenarios.projectZip = async (ctx) => {
         pngsOk: pngs.every(png), svgsOk: [...files.keys()].filter((n) => n.endsWith(".svg")).every((n) => text(n).includes("<svg")),
         report: text("report.tex"), csv: text("data/truth-table.csv"), circuit: text([...files.keys()].find((n) => /^data\/.*\.json$/.test(n) && !n.endsWith("timing-diagram.json")) ?? "") };
     })()`;
-    await page.eval(`document.querySelector('[data-cmd="projectzip"]').click()`);
+    await page.eval(`document.querySelector('[data-cmd="export"]').click()`);
     await page.waitFor(`document.querySelector(".fe-xw")?.open === true && !!document.querySelector('[data-option="title"]')`);
     const id = await page.eval("window.figureEditor.doc.id");
     const form = JSON.parse(await page.eval(`JSON.stringify(Object.fromEntries([...document.querySelectorAll(".fe-xw [data-option], .fe-xw [data-item]")].filter((e) => e.type !== "radio").map((e) => [e.dataset.option ?? "inc-" + e.dataset.item, e.type === "checkbox" ? e.checked : e.value])))`));

@@ -12,7 +12,7 @@ import * as numberSystems from "../../logic/number-systems/src/index.js";
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
 const PICTURES = [["SVG", { picture: "svg" }], ["PNG", { picture: "png" }], ["Frames", { command: "navframes" }]];
-const fn = (name, id) => [name, { click: `[data-export-function="${id}"]` }];
+const fn = (name, id) => [name, { command: "exportfunction", picture: id }];
 const mb = (text) => [text, { within: ".fe-machine", text }];   // a button of the State machine section, by its text
 export const SECTION_ITEMS = {
   figure: PICTURES,
