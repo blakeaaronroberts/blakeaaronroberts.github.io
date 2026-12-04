@@ -8,7 +8,7 @@
 //   migrateLayout(saved, keys)          { view, panes } from saved options with any number of open sections
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["sv", "SystemVerilog"], ["slide", "Slide"]];
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["slide", "Slide"]];
 
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */
 export const NEXT_KEY = "Alt+PageDown", PREVIOUS_KEY = "Alt+PageUp";

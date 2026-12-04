@@ -282,8 +282,10 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-sec .fe-slideview { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; }
 .fe-sec .fe-timing-body { min-height: 0; }
 /* the Function section: its bar, then one logic module at a time, which scrolls inside the section */
-.fe-sec[data-sec="function"], .fe-sec[data-sec="sv"], .fe-sec[data-sec="sim"] { grid-template-rows: minmax(0, 1fr); }
+.fe-sec[data-sec="function"], .fe-sec[data-sec="machine"], .fe-sec[data-sec="sv"], .fe-sec[data-sec="sim"] { grid-template-rows: minmax(0, 1fr); }
 .fe-function { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.fe-machine { min-height: 0; overflow: auto; padding: .75rem; }
+.fe-machine .an-link, .fe-machine .ts-toolbar, .fe-machine .ts-sr { display: none; }
 .fe-fn-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .35rem .75rem; border-bottom: 1px solid var(--role-rule); }
 .fe-fn-bar .fe-btn { height: 28px; padding: 0 .7rem; font-size: 12px; border: 1px solid var(--role-edge); }
 .fe-fn-bar .fe-seg { display: inline-flex; border: 1px solid var(--role-edge); }

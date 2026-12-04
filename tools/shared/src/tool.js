@@ -30,11 +30,11 @@
 
 export const INTERFACE = 1;
 export const EVENTS = ["change", "status", "frame", "levels", "nodes", "selection"];
-export const FORMATS = ["circuit", "scenario", "trace", "function", "wavedrom"];
+export const FORMATS = ["circuit", "scenario", "trace", "function", "fsm", "wavedrom"];
 /** Mount options any tool may be given (each tool lists the ones it honours in meta.options). */
 export const COMMON_OPTIONS = ["embedded", "storage", "theme", "readonly", "initial", "features", "links"];
 /** Why a tool cannot show a design. More come with later tools (too-many-states for the FSM tool, board-unavailable). */
-export const CANNOT_SHOW = ["sequential", "not-combinational", "too-many-inputs", "source-errors", "dont-care-rows"];
+export const CANNOT_SHOW = ["sequential", "not-combinational", "not-a-state-machine", "too-many-inputs", "source-errors", "dont-care-rows"];
 
 /** Whether a mount shows `module.name`: `features` lists the ones to show; without it, all of them. */
 export const shows = (features, module) => (name) => !features || features.includes(`${module}.${name}`);

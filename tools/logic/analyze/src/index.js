@@ -3,29 +3,36 @@
 //
 //   const tool = await mount(element, { params, initial, examples })
 //
-// Formats: load "circuit"; save "function" (the circuit's function: one function/0.1 file, or an array, one per output).
+// Formats: load "circuit"; save "function" (the circuit's function: one function/0.1 file, or an array, one per output) and
+// "fsm" (the state machine of a sequential circuit). Option machineOnly (WB1.4): show state machines only; any other circuit
+// is refused with the code not-a-state-machine.
 // Events: change, with the function, after every analysis that gives one, including the analysis of a loaded circuit
 // (a derived format, so not an echo of the load).
 
 import { cannotShow, changes, emitter, requireFormat, shown } from "../../../shared/src/tool.js";
 import { functionText } from "../../../shared/src/logic/functions.js";
 import { fsmText } from "../../../shared/src/logic/machine.js";
-import { analyzeText, detect, sequentialMessage } from "./analyze.js";
+import { analyzeText, detect, machineOnlyMessage, sequentialMessage } from "./analyze.js";
 
 export const meta = {
   id: "analyze",
   name: "Circuit Analyzer",
   interface: 1,
   reads: ["circuit"],
-  writes: ["function"],
-  options: ["initial", "params", "examples", "features", "links"],   // it draws no link, whatever links says
-  cannotShow: ["sequential", "not-combinational", "too-many-inputs"],
+  writes: ["function", "fsm"],
+  options: ["initial", "params", "examples", "features", "links", "machineOnly"],   // it draws no link, whatever links says
+  cannotShow: ["sequential", "not-combinational", "not-a-state-machine", "too-many-inputs"],
 };
 
 /** What load returns for an analysis (from analyzeText). Throws when the text could not be read as a circuit. */
-export function resultOf(r) {
+export function resultOf(r, { machineOnly = false } = {}) {
   if (r.empty) throw new Error("There is no circuit.");
   if (r.error) throw new Error(r.error);
+  // WB1.4: the Workbench's State machine tab shows state machines only; anything else is refused with the reason.
+  if (machineOnly) {
+    return r.verdict.stateMachine ? shown()
+      : cannotShow("not-a-state-machine", machineOnlyMessage(r), { sequential: !!r.verdict.sequential, reasons: r.verdict.reasons.filter((x) => x.kind === "sequential") });
+  }
   const reasons = r.verdict.reasons, tooMany = reasons.filter((x) => x.kind === "too_many_inputs"), other = reasons.filter((x) => x.kind !== "too_many_inputs");
   const stores = sequentialMessage(r);
   if (stores) return cannotShow("sequential", stores, { machine: !!r.verdict.stateMachine, reasons: other.filter((x) => x.kind === "sequential"), elements: other.flatMap((x) => (x.kind === "sequential" && x.element ? [x.element] : [])) });
@@ -46,22 +53,20 @@ const keyOf = (r) => r.functions.map((f) => `${f.output ?? f.id}(${f.variables.j
 /** Reading and writing the formats, with no DOM. */
 export const formats = {
   /** { state, result }: the analysis and what load returns. Throws on text that is not a circuit. */
-  read(format, text) {
+  read(format, text, opts = {}) {
     requireFormat(meta, "load", format);
     if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
     const state = analyzeText(String(text));
-    return { state, result: resultOf(state) };
+    return { state, result: resultOf(state, { machineOnly: !!opts.machineOnly }) };
   },
-  /**
-   * The state machine of a sequential circuit as an fsm/0.1 file (text). "fsm" is not yet in the shared FORMATS (tools/shared/src/tool.js),
-   * so meta.writes cannot list it and save() cannot take it; hosts call this, and tool.app.fsm().
-   */
+  /** The state machine of a sequential circuit as an fsm/0.1 file (text). Throws when there is none. */
   fsm(state) {
     if (!state?.machine?.verdict.stateMachine) throw new Error("There is no state machine: the circuit is not analyzed, or it is not a state machine.");
     return fsmText(state.machine);
   },
   write(format, state) {
     requireFormat(meta, "save", format);
+    if (format === "fsm") return formats.fsm(state);
     if (!gives(state)) throw new Error("There is no function: the circuit is not analyzed, or it is not combinational.");
     return functionText(state.functions);
   },
@@ -71,13 +76,17 @@ export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id });
   const events = changes(bus, meta.id);
   const { mount: mountApp } = await import("./app.js");
-  const report = (r) => { if (gives(r)) events.report("function", keyOf(r), () => formats.write("function", r)); };
+  const machineOnly = !!options.machineOnly;
+  const report = (r) => {
+    if (machineOnly) { if (r?.machine?.verdict.stateMachine) events.report("fsm", fsmText(r.machine), () => formats.fsm(r)); }
+    else if (gives(r)) events.report("function", keyOf(r), () => formats.write("function", r));
+  };
   const app = mountApp(element, { ...options, onResult: report });
   const tool = {
     load(format, text) {
       requireFormat(meta, "load", format);
       if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
-      return resultOf(app.load(String(text)));
+      return resultOf(app.load(String(text)), { machineOnly });
     },
     save(format) { return formats.write(format, app.result()); },
     on: bus.on,

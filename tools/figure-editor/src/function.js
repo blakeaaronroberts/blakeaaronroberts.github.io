@@ -4,13 +4,15 @@
 //
 //   const section = await mount(element, { circuit, written, write, build, status }); section.refresh()
 //
-// matchOf and circuitFunctions have no DOM.
+// A state machine's next-state and output functions are shown read-only (WB1.4, D4). matchOf, circuitFunctions and
+// machineFunctions have no DOM.
 
 import * as analyzer from "../../logic/analyze/src/index.js";
 import * as truthTable from "../../logic/truth-table/src/index.js";
 import * as kmap from "../../logic/kmap/src/index.js";
 import * as solver from "../../logic/solver/src/index.js";
 import { functionsOf, functionText } from "../../shared/src/logic/functions.js";
+import { equationsOf } from "../../shared/src/logic/machine.js";
 import { compareFunctions, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 import { buildCircuit, shareVariables } from "../../shared/src/logic/build.js";
 import { buildExport } from "../../shared/src/logic/termforms.js";
@@ -21,6 +23,7 @@ export const STARTER = [fromTable({ id: "F", output: "F", variables: ["A", "B"],
 /** The gate styles of Build (build.js STYLES), as the menu names them. */
 const STYLE_NAMES = [["sop", "AND-OR (sum of products)"], ["nand", "NAND only"], ["pos", "OR-AND (product of sums)"]];
 const FOLLOWS = "Function follows the circuit";
+const READONLY = "Next-state and output functions of the state machine (read only)";
 
 /** { functions } of a circuit (one per output), or { message } saying why it has none. */
 export function circuitFunctions(circuitText) {
@@ -28,6 +31,19 @@ export function circuitFunctions(circuitText) {
     const r = analyzer.formats.read("circuit", circuitText);
     if (!r.result.shown) return { message: r.result.message };
     return r.state.functions?.length ? { functions: r.state.functions, names: r.state.names } : { message: "The circuit has no function." };
+  } catch (e) { return { message: e.message }; }
+}
+
+/**
+ * { functions } of a state machine's next-state and output functions (the excitation equations are not shown, D4), all on the
+ * same inputs, or { message } saying why the circuit is not a state machine.
+ */
+export function machineFunctions(circuitText) {
+  try {
+    const r = analyzer.formats.read("circuit", circuitText, { machineOnly: true });
+    if (!r.result.shown) return { message: r.result.message };
+    const list = equationsOf(r.state.machine).filter((e) => e.section !== "excitation").map((e) => e.fn);
+    return list.length ? { functions: shareVariables(list) } : { message: "The state machine has no next-state or output functions." };
   } catch (e) { return { message: e.message }; }
 }
 
@@ -103,7 +119,7 @@ export async function mount(element, host) {
   const button = (text, onclick) => make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: text, onclick });
   const state = make("p", { className: "fe-fn-state" });
   state.setAttribute("role", "status");
-  let shownList = null;
+  let shownList = null, readonly = false;   // readonly: the views hold a state machine's functions (D4)
   const style = make("select", { className: "fe-fn-style" });
   style.setAttribute("aria-label", "Gates to build with");
   style.append(...STYLE_NAMES.map(([value, text]) => make("option", { value, textContent: text })));
@@ -160,6 +176,7 @@ export async function mount(element, host) {
     view.tool.on("change", (change) => {
       const list = functionsOf(change.text), key = keyOf(list);
       if (shownList && keyOf(shownList) === key) return;
+      if (readonly) { for (const x of views) x.key = null; refresh(); return; }   // the views have no read-only option: an edit is put back
       view.key = keyOf(givenTo(view, list)) + JSON.stringify(namesFor(host.circuit(), host.names?.()));
       if (!autoBuild(list)) host.write(list);
     });
@@ -183,8 +200,12 @@ export async function mount(element, host) {
 
   function refresh() {
     const circuit = host.circuit(), written = host.written();
-    const found = written ? null : circuitFunctions(circuit);
+    let found = written ? null : circuitFunctions(circuit);
     let problem = null;
+    const machine = found?.message ? machineFunctions(circuit) : null;
+    if (machine?.functions) found = machine;
+    readonly = !!machine?.functions;
+    body.classList.toggle("fe-fn-ro", readonly);
     // A circuit with no function (empty, sequential, or parts the Analyzer cannot read) still shows the views, on a
     // starter table: writing a function there is how a circuit is built from one (WB1.1 hid them, leaving nothing to write in).
     try { shownList = written ?? (found.functions ? shareVariables(found.functions) : STARTER); }
@@ -209,11 +230,12 @@ export async function mount(element, host) {
         }
       }
     }
-    const m = written ? matchOf(circuit, written, host.names?.()) : found.message ? { state: "unknown", text: found.message } : { state: "follows", text: FOLLOWS };
+    const m = readonly ? { state: "follows", text: READONLY } : written ? matchOf(circuit, written, host.names?.()) : found.message ? { state: "unknown", text: found.message } : { state: "follows", text: FOLLOWS };
     state.textContent = namedMessage(problem ?? m.text, names);
     state.dataset.state = m.state;
-    build.disabled = !shownList;
-    follow.disabled = !written;
+    build.disabled = !shownList || readonly;
+    follow.disabled = !written || readonly;
+    style.disabled = readonly;
   }
   /** INT3: a function written from outside (the timing pane's truth grid), as the views write one: the circuit builds itself if it follows. */
   const write = (list) => { if (!autoBuild(list)) host.write(list); };

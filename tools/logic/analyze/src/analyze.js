@@ -25,6 +25,13 @@ export function sequentialMessage(r) {
   return r.machine?.refusal ? `${stores} ${r.machine.refusal}` : stores;
 }
 
+/** The plain message for a circuit that is not a state machine, when a state machine is what was asked for (WB1.4). */
+export function machineOnlyMessage(r) {
+  const stores = sequentialMessage(r);
+  if (stores) return stores;
+  return "This circuit stores no state, so it is not a state machine. The Function tab shows its truth table.";
+}
+
 /** What the text is: a circuit (JSON) or lines of `output = expression`. */
 export const detect = (text) => (/^\s*[{[]/.test(text) ? "circuit" : "expressions");
 

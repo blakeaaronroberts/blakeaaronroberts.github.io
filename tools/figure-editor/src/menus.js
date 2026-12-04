@@ -13,12 +13,14 @@ const make = (tag, props = {}) => Object.assign(document.createElement(tag), pro
 
 const PICTURES = [["SVG", { picture: "svg" }], ["PNG", { picture: "png" }], ["Frames", { command: "navframes" }]];
 const fn = (name, id) => [name, { click: `[data-export-function="${id}"]` }];
+const mb = (text) => [text, { within: ".fe-machine", text }];   // a button of the State machine section, by its text
 export const SECTION_ITEMS = {
   figure: PICTURES,
   timing: PICTURES,
   sim: [["Copy log", { click: ".sim [data-sim=\"copy-log\"]" }], ["Save log", { click: ".sim [data-sim=\"save-log\"]" }], ["Copy report", { click: ".sim [data-sim=\"copy-report\"]" }], ["Save scenario", { click: ".sim [data-sim=\"save-scenario\"]" }]],
   function: [fn("Markdown table", "table-markdown"), fn("LaTeX table", "table-latex"), fn("LaTeX equations", "forms-latex"),
     fn("CSV table", "table-csv"), fn("Verilog assign", "forms-verilog"), fn("Function file", "function-files")],
+  machine: [mb("Download fsm file"), mb("Copy Markdown"), mb("Download function files"), mb("Download state diagram (SVG)")],
   sv: [["SystemVerilog", { picture: "sv" }], ["Testbench", { picture: "tb" }]],
   slide: PICTURES,
 };
@@ -36,6 +38,11 @@ export function sectionMenus(element, tool) {
     open = null;
   };
   async function run(section, item) {
+    if (item.within) {
+      await tool.command(`view${section}`);
+      [...element.querySelectorAll(`${item.within} button`)].find((b) => b.textContent.trim() === item.text)?.click();
+      return;
+    }
     if (item.click) { if (section === "sim") await tool.command("viewsim"); element.querySelector(item.click)?.click(); return; }
     // A picture is of the section in view, so that section comes first.
     if (item.picture !== "sv" && item.picture !== "tb") await tool.command(`view${section}`);
