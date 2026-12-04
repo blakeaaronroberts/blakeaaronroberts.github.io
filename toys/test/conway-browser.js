@@ -23,6 +23,8 @@ try {
       const layout = await page.eval(`(() => {
         const nav = document.querySelector('.gol-navigation');
         const panel = document.querySelector('.gol-control-panel');
+        const container = document.querySelector('.gol-canvas-container');
+        const depth = getComputedStyle(container, '::after');
         const notice = document.querySelector('#automatonNotice');
         notice.hidden = false;
         if (!document.querySelector('#automatonNoticeText').textContent) document.querySelector('#automatonNoticeText').textContent = 'Blinker · generation 0';
@@ -36,7 +38,9 @@ try {
             && new Set(shapes.map(s => s.transform)).size === 4,
           notice: r(notice), info: r(document.querySelector('.info-panel')),
           heading: r(document.querySelector('.gol-controls-heading')),
-          container: r(document.querySelector('.gol-canvas-container')),
+          container: r(container),
+          depth: depth.content !== 'none' && depth.backgroundImage.includes('radial-gradient')
+            && depth.mixBlendMode === 'multiply' && depth.pointerEvents === 'none',
           status: r(document.querySelector('.gol-status-overlay')),
           content: r(document.querySelector('.gol-controls-content')),
           images: [...nav.querySelectorAll('button')].every(e =>
@@ -53,6 +57,7 @@ try {
       assert(layout.transparent && layout.hits && layout.scrollHidden, `${width} ${scheme}: transparent controls are reachable without page scrollbars`);
       assert(layout.trapezoids, `${width} ${scheme}: each arrow has a translucent directional trapezoid`);
       assert(layout.images, `${width} ${scheme}: arrows are non-selectable graphics without tap highlighting`);
+      assert(layout.depth, `${width} ${scheme}: subtle convex shading uses a non-interactive theme-role overlay`);
       assert(layout.nav.right <= width && layout.nav.top < 100, `${width} ${scheme}: navigation is in the top right`);
       assert(layout.panel.right <= layout.nav.left || layout.panel.top >= layout.nav.bottom,
         `${width} ${scheme}: expanded panel does not overlap navigation`);

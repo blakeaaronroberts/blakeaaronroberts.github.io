@@ -60,6 +60,17 @@ toc: false
     border-left: 1px solid var(--gol-grid);
   }
 
+  .gol-canvas-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 44%, transparent 56%, var(--gol-figure-grid) 100%);
+    mix-blend-mode: multiply;
+    opacity: 0.14;
+  }
+
   .gol canvas {
     display: block;
     width: 100%;
