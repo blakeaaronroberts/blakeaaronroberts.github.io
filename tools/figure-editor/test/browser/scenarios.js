@@ -59,7 +59,7 @@ const menuNodes = async (page) => {
   await page.eval(`document.querySelector("[data-signal-menu]").click()`);
   await page.waitFor(`!!document.querySelector(".td-signal-menu [data-add], .td-signal-menu [data-add-none]")`, 10000);
   const names = await page.eval(`[...document.querySelectorAll(".td-signal-menu [data-add]")].map((b) => b.dataset.add)`);
-  await page.key("Escape", "Escape", 27);
+  await page.eval(`document.querySelector("[data-signal-menu]").click()`);
   await page.waitFor(`!document.querySelector(".td-signal-menu")`, 5000);
   return names;
 };
@@ -1302,7 +1302,7 @@ scenarios.timing = async (ctx) => {
     res.push([connectedNames.length === 1 && connectedNames[0] === "$Q_{0}$", `connected and disconnected wires with the same TeX label share one timing node (${JSON.stringify(connectedNames)})`]);
     await page.eval(`document.querySelector("[data-signal-menu]").click()`);
     await page.waitFor(`!!document.querySelector(".td-signal-menu [data-add] mjx-container")`, 30000);
-    await page.key("Escape", "Escape", 27);
+    await page.eval(`document.querySelector("[data-signal-menu]").click()`);
     res.push([true, "timing node buttons typeset TeX labels"]);
 
     await page.eval(`(() => {
@@ -2817,11 +2817,9 @@ scenarios.sequentialTiming = async (ctx) => {
     res.push([lane("Q")?.wave === "0111" && lane("Qn")?.wave === "1000", `0/1 clocks calculate the expected Q and complement (${JSON.stringify(level)})`]);
     res.push([level.frames.slice(1).map((frame) => frame.levels.wq).join("") === "0111", "calculated values populate the schematic frames"]);
 
-    await page.eval(`(() => {
-      const cell = document.querySelector('[data-s="2"] [data-step="1"]');
-      cell.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-      document.querySelector('[data-do="calculate-timing"]').click();
-    })()`);
+    const q1 = await page.eval(`(() => { const r = document.querySelector('.td-canvas [data-lane="2"] [aria-colindex="2"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await page.click(q1[0], q1[1]);   // E3.5: a click on the drawing sets the step (the Edit grid is retired)
+    await page.eval(`document.querySelector('[data-do="calculate-timing"]').click()`);
     const manual = await page.eval(`JSON.parse(localStorage.getItem("timing-diagram/source")).signal.find((s) => s.name === "Q")`);
     res.push([manual.wave[1] !== "1" && !Object.hasOwn(manual.calculated ?? {}, "1"), "manual output edits remain manual after recalculation"]);
 
@@ -4491,7 +4489,7 @@ scenarios.wbtabs = async function (ctx) {
     await short.sleep(1500);
     await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await short.sleep(2000);
-    const scrolled = await short.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
+    const scrolled = await short.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => /auto|scroll/.test(getComputedStyle(x).overflow) && (x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20)); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
     await short.eval(`document.querySelector('[data-tab="sv"]').click()`);
     await short.sleep(800);
     await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
