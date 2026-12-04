@@ -6,7 +6,7 @@ one slide fitted to the pane (Slide view) or all stacked (List view). Marp is ve
 | Control | What it does |
 |---|---|
 | Open .md / Save .md | Read or download the Markdown. The text is also kept in this browser (local storage) as you type |
-| Add images | PNG, JPEG, GIF, WebP or SVG, used by file name: `![w:300](photo.png)`, `![bg right](photo.png)`. Pasting or dropping a picture in the box adds it and inserts the line. Pictures are not kept across a reload |
+| Add images | PNG, JPEG, GIF, WebP or SVG, used by file name: `![w:300](photo.png)`, `![bg right](photo.png)`. Pasting or dropping a picture in the box adds it and inserts the line. Pictures are not kept across a reload. A JPEG is added without its location and camera data. Only pictures inside the deck are shown: a web address in an image or background is not loaded (preview and downloaded HTML) |
 | Attach circuit | A Schematic Editor `.json` for a `circuit` block to name |
 | Attach timing diagram | A WaveDrom `.json` (a `signal` list). A `.json` dropped or attached is sorted by that. The diagram belongs to the circuit of the same name |
 | Figures (list below the preview) | Each `figure` block that drew, with Download SVG and Download PNG (300 dpi) |
@@ -19,6 +19,7 @@ one slide fitted to the pane (Slide view) or all stacked (List view). Marp is ve
 | `src/index.js` | `meta` and `mount` (interface 1; no shared format is read or written yet) |
 | `src/app.js` | The page: preview iframe (no scripts run in it), circuit drawing, MathJax, files, printing |
 | `src/deck.js` | No DOM except `installNav`: Marp set-up, `$` maths, `circuit` block, pictures, HTML export |
+| `src/jpeg.js` | No DOM: removes EXIF (GPS), XMP, IPTC and comments from a JPEG when it is added; keeps only the orientation |
 | `src/layout.js` | No DOM: region boxes in px from the shared layouts, which block goes to which region, overflow report |
 | `src/figures.js` | No DOM: draws a `figure` reference with the Figure Editor's `parts.figures` (its `index.js`), says why when it cannot |
 | `src/marp-theme.css` | The one slide theme, figure roles only |

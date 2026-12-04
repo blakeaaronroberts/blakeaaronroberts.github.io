@@ -11,6 +11,34 @@ import { formatOf, plan, regionBoxes } from "./layout.js";
 /** Examples a `circuit` block may name, as files beside the Schematic Editor's page. */
 export const EXAMPLES = ["full-adder", "full-adder-levels", "ripple-carry-blocks", "cla-chevron"];
 
+/**
+ * Opening a deck must not contact anyone: a picture is shown only if it is inside the deck (a data URL). Marp passes an
+ * image address through to `src` and to `background-image:url(...)`, so every network address (http, https, ftp, file, //) is replaced by
+ * an empty one, in the markup and the CSS. Returns { text, blocked } (blocked: how many were replaced). The page's policy
+ * (`img-src data:`) is the second layer, for anything this does not see.
+ */
+export function blockRemote(text) {
+  let blocked = 0;
+  const hit = (to) => () => { blocked++; return to; };
+  const out = String(text)
+    .replace(/\bsrcset\s*=\s*("[^"]*"|'[^']*')/gi, hit('srcset=""'))
+    .replace(/\bsrc\s*=\s*(["'])\s*(?:https?:|ftp:|file:|\/\/)[^"']*\1/gi, (_m, q) => { blocked++; return `src=${q}${q}`; })
+    .replace(/url\(\s*(?:&quot;|["'])?\s*(?:https?:|ftp:|file:|\/\/)[^)]*\)/gi, hit("url()"))
+    .replace(/@import\b[^;]*;?/gi, hit(""));
+  return { text: out, blocked };
+}
+
+/** Maths output is drawn SVG, so it keeps no link, script or handler, whatever MathJax wrote. */
+export function cleanMath(svg) {
+  return String(svg)
+    .replace(/<script\b[\s\S]*?<\/script\s*>/gi, "")
+    .replace(/<\/?a\b[^>]*>/gi, "")
+    .replace(/\s(?:on[\w:-]+|(?:xlink:)?href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+}
+
+/** Maths macros that make a link, a class, a style or load an extension; maths here is a picture, so they are refused. */
+const MATH_DENIED = /\\(?:href|url|class|style|cssId|require|unicode|mathbox|data)(?![A-Za-z])/;
+
 export const mathKey = (tex, display) => `${display ? "D" : "I"}:${tex}`;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -133,13 +161,16 @@ export function createDeck(Marp, theme) {
   const show = (env, key, missing) => {
     const done = env.slides.drawn.get(key);
     if (!done) { env.slides.needs.add(key); return `<code>${esc(missing)}</code>`; }
-    return done.error ? `<code class="slide-error">${esc(done.error)}</code>` : done.html;
+    return done.error ? `<code class="slide-error">${esc(done.error)}</code>` : key[0] === "I" || key[0] === "D" ? cleanMath(done.html) : done.html;
   };
   const md = marp.markdown;
   md.inline.ruler.after("escape", "slide_math", inlineMath);
   md.block.ruler.before("fence", "slide_math_block", blockMath, { alt: ["paragraph", "blockquote", "list"] });
-  md.renderer.rules.slide_math = (t, i, _o, env) => show(env, mathKey(t[i].content, false), t[i].content);
-  md.renderer.rules.slide_math_block = (t, i, _o, env) => `<div class="slide-math">${show(env, mathKey(t[i].content, true), t[i].content)}</div>\n`;
+  const math = (env, tex, display) => MATH_DENIED.test(tex)
+    ? `<code class="slide-error">${esc(`Not allowed in slide maths: ${tex.match(MATH_DENIED)[0]}`)}</code>`
+    : show(env, mathKey(tex, display), tex);
+  md.renderer.rules.slide_math = (t, i, _o, env) => math(env, t[i].content, false);
+  md.renderer.rules.slide_math_block = (t, i, _o, env) => `<div class="slide-math">${math(env, t[i].content, true)}</div>\n`;
   const fence = md.renderer.rules.fence;
   md.renderer.rules.fence = (t, i, o, env, self) => {
     const info = t[i].info.trim();
@@ -161,7 +192,8 @@ export function createDeck(Marp, theme) {
     render(markdown, drawn = new Map(), images = new Map()) {
       const needs = new Set(), figures = [], layouts = [];
       const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts } });
-      return { html, css, needs: [...needs], figures, layouts };
+      const h = blockRemote(html), c = blockRemote(css);
+      return { html: h.text, css: c.text, needs: [...needs], figures, layouts, blocked: h.blocked + c.blocked };
     },
   };
 }
@@ -220,12 +252,15 @@ export function installNav(doc, onchange = () => {}) {
   return { go, next: () => go(i + 1), prev: () => go(i - 1), refresh: show, mode, full, get count() { return slides().length; }, get index() { return i; } };
 }
 
+/** The policy of the preview frame: no script, and pictures only from inside the deck. Fonts come from the font service. */
+export const PREVIEW_CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com";
+
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** A stand-alone HTML file: one slide at a time, keys to move. Fonts are linked (they need a connection); pictures and maths are inside. */
 export function exportHtml({ title = "Slides", html, css, roles = "", fonts = [] }) {
   const links = fonts.filter((h) => /^https:\/\/fonts\.googleapis\.com\//.test(h)).map((h) => `<link rel="stylesheet" href="${escHtml(h)}">`).join("\n");
-  const csp = "default-src 'none'; img-src data: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'";
+  const csp = "default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${csp}">

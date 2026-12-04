@@ -2,11 +2,12 @@
 
 import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
-import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, refOfKey, VIEW_CSS } from "./deck.js";
+import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, VIEW_CSS } from "./deck.js";
+import { stripJpegMetadata } from "./jpeg.js";
 import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
 import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { applyEdit, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
-import { buildDeckZip, deckFiles, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
+import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
 import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
 import { defaultSlide, layoutThumb, LAYOUTS } from "../../shared/src/slide-layout.js";
@@ -108,7 +109,7 @@ export async function mount(element, options = {}) {
 
   // The iframe: the site's font stylesheets, the theme roles, then the deck's CSS.
   const inner = frame.contentDocument;
-  inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Slides</title></head><body class="single"></body></html>'); inner.close();
+  inner.open(); inner.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}"><title>Slides</title></head><body class="single"></body></html>`); inner.close();
   const fonts = [...document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]')].map((l) => l.href);
   for (const link of document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]')) inner.head.append(inner.importNode(link));
   const roleStyle = inner.head.appendChild(inner.createElement("style"));
@@ -124,7 +125,7 @@ export async function mount(element, options = {}) {
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
 
   const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
-  let figs = null, layouts = [];
+  let figs = null, layouts = [], blocked = 0, notice = "";
   let pack = null, last = null;
 
   async function drawCircuit(name) {
@@ -174,8 +175,8 @@ export async function mount(element, options = {}) {
     bPrint.disabled = bHtml.disabled = true;
     try {
       for (let pass = 0; pass < 3; pass++) {
-        const { html, css, needs, figures, layouts: used } = deck.render(source.value, drawn, images);
-        layouts = used;
+        const { html, css, needs, figures, layouts: used, blocked: refused } = deck.render(source.value, drawn, images);
+        layouts = used; blocked = refused;
         last = { html, css };
         showFigures(figures);
         deckStyle.textContent = css;
@@ -189,9 +190,9 @@ export async function mount(element, options = {}) {
       await Promise.all([...inner.images].map((i) => i.decode().catch(() => {})));
       if (run !== latest) return;
       // What does not fit is reported, not shrunk (Marp's auto-scaling script does not run in the preview).
-      const notes = [...layouts.flatMap((l) => l.problems.map((p) => `Slide ${l.slide}: ${p}`)), ...describeOverflow(overflowOf(measured()))];
+      const notes = [...(notice ? [notice] : []), ...(blocked ? [`${blocked} picture address(es) outside the deck were not loaded.`] : []), ...layouts.flatMap((l) => l.problems.map((p) => `Slide ${l.slide}: ${p}`)), ...describeOverflow(overflowOf(measured()))];
       status.textContent = notes.join(" ");
-      status.title = notes.join("\n");
+      status.title = notes.join("\n"); notice = "";
       bPrint.disabled = bHtml.disabled = false;
     } catch (e) { status.textContent = String(e.message ?? e); }
   }
@@ -231,7 +232,14 @@ export async function mount(element, options = {}) {
   async function addImage(file, insert = false) {
     const type = imageType(file.name);
     if (!type) { status.textContent = `Not an image type: ${file.name}`; return; }
-    images.set(file.name, await dataUrl(file, type));
+    if (type === "image/jpeg") {
+      // The camera's location, time and device are not kept: the picture is added without its metadata.
+      try {
+        const { bytes, removed } = stripJpegMetadata(new Uint8Array(await file.arrayBuffer()));
+        images.set(file.name, imageDataUrl(bytes, type));
+        if (removed) { notice = `Removed location and camera data from ${file.name}.`; status.textContent = notice; }
+      } catch (e) { status.textContent = `Not added: ${file.name}. ${e.message}`; return; }
+    } else images.set(file.name, await dataUrl(file, type));
     if (insert) {
       const at = source.selectionStart ?? source.value.length;
       source.setRangeText(`![${file.name.replace(/\.[^.]+$/, "")}](${file.name})`, at, source.selectionEnd ?? at, "end");
