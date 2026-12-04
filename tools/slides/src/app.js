@@ -357,7 +357,8 @@ export async function mount(element, options = {}) {
   q("[data-sample]").addEventListener("click", () => applyToBox({ from: 0, to: source.value.length, insert: SAMPLE_DECK }));
 
   // ---- the deck as a folder or ZIP (M2.6) ----
-  const deckState = () => ({ markdown: source.value, circuits: stemsOf(attached), waves: stemsOf(waves), images });
+  let project = null;   // an opened project's other files and details (PX1.5); a save writes them back unchanged
+  const deckState = () => ({ markdown: source.value, circuits: stemsOf(attached), waves: stemsOf(waves), images, project });
   /** Replace the whole deck: the text, the attached sources and the pictures. */
   async function useDeck(d, from) {
     closeEditor();
@@ -365,9 +366,11 @@ export async function mount(element, options = {}) {
     for (const [n, t] of d.circuits) for (const k of namesOf(n)) attached.set(k, t);
     for (const [n, t] of d.waves) for (const k of namesOf(n)) waves.set(k, t);
     for (const [n, u] of d.images) images.set(n, u);
+    project = d.project ?? null;
     source.value = d.markdown; store.set(source.value);
     await update();
-    const note = `Opened ${from}: ${d.circuits.size} circuit(s), ${d.waves.size} timing diagram(s), ${d.images.size} picture(s).`;
+    const kept = (d.project?.before.length ?? 0) + (d.project?.after.length ?? 0);
+    const note = `Opened ${from}: ${d.circuits.size} circuit(s), ${d.waves.size} timing diagram(s), ${d.images.size} picture(s).${kept ? ` The other ${kept} file(s) of the project are kept when you save.` : ""}`;
     status.textContent = [note, ...d.problems].join(" ");
     status.title = status.textContent;
   }
