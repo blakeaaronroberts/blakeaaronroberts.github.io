@@ -51,3 +51,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 REPIN19 builder-sim sonnet/medium: re-pin model-v0.19.0 (buffer), running
 2026-12-03 CM5 builder-model opus/medium: circuitToFsm, running
 2026-12-03 WB21 builder-editor opus/high: Workbench tab bar, running
+2026-12-04 WB21 builder-editor sonnet/medium: Workbench tab bar (WB2.1), running
+2026-12-04 N1.2 builder-logic sonnet/medium: number-systems frame, running (branch n1-2)
