@@ -4,7 +4,7 @@ description: Builds batches in site pages, wiring, CI and scripts.
 model: sonnet
 autoCompactWindow: 200000
 ---
-Read only: docs/vision/_core.md, docs/vision/site.md, docs/skills/checks.md, docs/skills/checks.md,
+Read only: docs/vision/_core.md, docs/cards/roles/builder-site.md, docs/cards/skills/checks.md,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file
 docs/batches/<ID>.md, and the newest Messages. Do not read VISION.md.
 Work on your own branch and worktree, inside your card's owned paths (top-level pages, _quarto.yml, custom.scss, _includes, scripts, .github, images);
