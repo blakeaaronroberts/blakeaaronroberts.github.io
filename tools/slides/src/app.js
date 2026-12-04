@@ -1,7 +1,9 @@
 // The Slides page: a Markdown box, and the deck in an iframe that runs no script. Browser only.
 
 import { figureSvg, loadMathJax, loadPack } from "../../schematic-editor/src/index.js";
-import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, VIEW_CSS } from "./deck.js";
+import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
+import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, refOfKey, VIEW_CSS } from "./deck.js";
+import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 
 const EDITOR = new URL("../../schematic-editor/", import.meta.url);
 /** The theme roles the deck uses (custom.scss publishes them); their values are copied into the iframe. */
@@ -54,6 +56,7 @@ export async function mount(element, options = {}) {
       <button type="button" class="btn fe-btn" data-save>Save .md</button>
       <label class="slides-attach btn fe-btn">Add images <input type="file" data-images accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" multiple hidden></label>
       <label class="slides-attach btn fe-btn">Attach circuit <input type="file" data-circuit accept=".json,application/json" multiple hidden></label>
+      <label class="slides-attach btn fe-btn">Attach timing diagram <input type="file" data-wavedrom accept=".json,application/json" multiple hidden></label>
       <input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden>
       <span class="slides-gap"></span>
       <p role="status" class="slides-status">Loading…</p>
@@ -66,7 +69,8 @@ export async function mount(element, options = {}) {
       <button type="button" class="btn fe-btn" data-print disabled>Print / PDF</button>
     </div>
     <textarea class="slides-source" spellcheck="false" aria-label="Markdown"></textarea>
-    <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>`;
+    <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
+    <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>`;
   const q = (s) => element.querySelector(s);
   const source = q("textarea"), frame = q("iframe"), status = q(".slides-status"), count = q(".slides-count");
   const [bPrint, bHtml, bView] = [q("[data-print]"), q("[data-html]"), q("[data-view]")];
@@ -92,7 +96,8 @@ export async function mount(element, options = {}) {
   const nav = installNav(inner, (i, n) => { count.textContent = n ? `${i + 1} / ${n}` : "–"; });
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
 
-  const drawn = new Map(), attached = new Map(), images = new Map();
+  const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
+  let figs = null;
   let pack = null, last = null;
 
   async function drawCircuit(name) {
@@ -114,8 +119,21 @@ export async function mount(element, options = {}) {
     svg.setAttribute("aria-label", tex);
     return new XMLSerializer().serializeToString(svg);
   }
+  /** A `figure` block: the source's circuit text (attached, or an example), its WaveDrom text of the same name, drawn by the Workbench's own code. */
+  async function drawFig(key) {
+    const ref = refOfKey(key);
+    let circuit = attached.get(ref.source);
+    if (circuit === undefined && EXAMPLES.includes(ref.source)) circuit = await text(new URL(`examples/${ref.source}.json`, EDITOR));
+    pack ??= loadPack((p) => text(new URL(`symbol-pack/${p}`, EDITOR))).catch((e) => { pack = null; throw e; });
+    figs ??= loadFigures();
+    const root = getComputedStyle(document.documentElement);
+    const r = await drawFigure(ref, { circuit, wavedrom: waves.get(ref.source), pack: await pack, figures: await figs, typeset, figureRoles: figureRolesOf((n) => root.getPropertyValue(n)) });
+    if (r.svg) return { html: figureImg(r.svg, ref), svg: r.svg, ref };
+    return { error: r.error ?? r.cannot.message, ref };
+  }
   async function draw(key) {
     try {
+      if (key.startsWith("F:")) { drawn.set(key, await drawFig(key)); return; }
       const html = key.startsWith("C:") ? await drawCircuit(key.slice(2)) : await drawMath(key.slice(2), key.startsWith("D:"));
       drawn.set(key, { html });
     } catch (e) { drawn.set(key, { error: String(e.message ?? e) }); }
@@ -127,8 +145,9 @@ export async function mount(element, options = {}) {
     bPrint.disabled = bHtml.disabled = true;
     try {
       for (let pass = 0; pass < 3; pass++) {
-        const { html, css, needs } = deck.render(source.value, drawn, images);
+        const { html, css, needs, figures } = deck.render(source.value, drawn, images);
         last = { html, css };
+        showFigures(figures);
         deckStyle.textContent = css;
         inner.body.innerHTML = html;
         nav.refresh();
@@ -144,12 +163,32 @@ export async function mount(element, options = {}) {
     } catch (e) { status.textContent = String(e.message ?? e); }
   }
 
+  /** The Figures list: each `figure` block that drew, with its SVG and its PNG (300 dpi). */
+  const figBox = q(".slides-figures"), figList = q(".slides-figure-list");
+  function showFigures(blocks) {
+    const seen = new Set(), items = [];
+    for (const b of blocks) { const d = drawn.get(b.key); if (!seen.has(b.key) && d?.svg) { seen.add(b.key); items.push({ ref: b.ref, svg: d.svg }); } }
+    figBox.hidden = !items.length;
+    figList.replaceChildren(...items.map(({ ref, svg }) => {
+      const li = document.createElement("li"), stem = stemOf(ref);
+      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button>`;
+      li.querySelector(".slides-figure-name").textContent = [ref.source, ref.show.view, ref.show.arg, Number.isInteger(ref.frame) ? `frame ${ref.frame}` : null].filter(Boolean).join(", ");
+      li.querySelector("[data-svg]").addEventListener("click", () => save(`${stem}.svg`, svg, "image/svg+xml"));
+      li.querySelector("[data-png]").addEventListener("click", async () => {
+        try { save(`${stem}.png`, await (unitOf(svg) === "cm" ? pngOf(svg) : pngOfPx(svg)), "image/png"); } catch (e) { status.textContent = String(e.message ?? e); }
+      });
+      return li;
+    }));
+  }
+
   let timer = 0;
   source.addEventListener("input", () => { clearTimeout(timer); bPrint.disabled = bHtml.disabled = true; timer = setTimeout(() => { store.set(source.value); update(); }, 250); });
 
   /** A circuit block names an attached file by its name, with or without .json. */
   async function attach(name, content) {
-    for (const key of [name, name.replace(/\.json$/i, "")]) { attached.set(key, content); drawn.delete(`C:${key}`); }
+    const into = kindOfJson(content) === "wavedrom" ? waves : attached;
+    for (const key of namesOf(name)) { into.set(key, content); drawn.delete(`C:${key}`); }
+    for (const key of [...drawn.keys()]) if (key.startsWith("F:")) drawn.delete(key);
   }
   /** A picture is used in Markdown by its file name: ![](name.png). */
   async function addImage(file, insert = false) {
@@ -174,6 +213,7 @@ export async function mount(element, options = {}) {
   }
   q("[data-images]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-circuit]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
+  q("[data-wavedrom]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-md]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-open]").addEventListener("click", () => q("[data-md]").click());
   q("[data-save]").addEventListener("click", () => save("slides.md", source.value, "text/markdown"));
@@ -193,5 +233,5 @@ export async function mount(element, options = {}) {
   bPrint.addEventListener("click", print);
   await update();
 
-  return { print, present, download, attach, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); latest++; themeWatch.disconnect(); element.replaceChildren(); } };
+  return { print, present, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); latest++; themeWatch.disconnect(); element.replaceChildren(); } };
 }
