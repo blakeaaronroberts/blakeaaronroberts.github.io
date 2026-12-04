@@ -29,10 +29,9 @@ Deno.test("a differing function names the rows; none written follows the circuit
   assert(matchOf(text, null).state === "follows");
 });
 
-Deno.test("a constant output cannot be built", () => {
-  let message = "";
-  try { buildCircuit([fn("F", ["A"], "11")]); } catch (e) { message = e.message; }
-  assert(/constant/.test(message), message);
+Deno.test("a constant output builds as a supply symbol, not an error (INT6)", () => {
+  const c = buildCircuit([fn("F", ["A"], "11")]);
+  assert(c.elements.length === 1 && c.elements[0].type === "vdd", JSON.stringify(c.elements));
 });
 
 // INT1: the three gate styles, each checked by the Circuit Analyzer (circuitFunctions) against the function's table.

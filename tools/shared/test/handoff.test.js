@@ -27,13 +27,14 @@ Deno.test("the Workbench address, from any tool page", () => {
   assert(workbenchUrl("https://x.org/site/tools/timing-diagram/", { view: "timing", handoff: false }).href === "https://x.org/site/tools/workbench/?view=timing");
 });
 
-Deno.test("a function becomes a circuit that keeps the function; a constant gives a message", () => {
+Deno.test("a function becomes a circuit that keeps the function; a constant ties to a supply symbol (INT6)", () => {
   const fn = fromExpression("AB + C", { id: "F" });
   const r = circuitOf({ format: "function", text: JSON.stringify(fn) });
   const doc = JSON.parse(r.text);
   assert(doc.elements.length > 0 && doc.groups.function[0].table === fn.table);
   assert(circuitOf({ format: "circuit", text: "abc" }).text === "abc");
-  assert(circuitOf({ format: "function", text: JSON.stringify(fromExpression("A + A'", { id: "F" })) }).error);
+  const one = circuitOf({ format: "function", text: JSON.stringify(fromExpression("A + A'", { id: "F" })) });
+  assert(!one.error && JSON.parse(one.text).elements.some((e) => e.type === "vdd"), one.error);
 });
 
 // A minimal page: just enough DOM for the helper.

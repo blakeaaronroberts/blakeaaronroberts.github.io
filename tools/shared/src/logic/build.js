@@ -49,7 +49,8 @@ export function buildCircuit(functions, { id = "f", title, style = "sop" } = {})
     const full = fromTable({ id: f.id ?? f.output, output: f.output ?? f.id, variables: f.variables, table: f.table });
     const name = full.output ?? full.id;
     if (variables.includes(name)) throw new Error(`the output name ${name} is also a variable; choose another`);
-    if (!full.table.includes("1") || !full.table.includes("0")) throw new Error(`${name} is constant, so it has no gates to build.`);
+    // A constant output has no gates: its net is tied to a VDD (1) or ground (0) symbol (INT6).
+    if (!full.table.includes("1") || !full.table.includes("0")) return { name, constant: full.table.includes("1") ? 1 : 0, terms: [] };
     const form = style === "pos" ? "pos" : "sop";
     return { name, terms: termsOf(full.minimal?.[form]?.[0] ?? full[form], variables, form) };
   });

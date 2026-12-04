@@ -72,6 +72,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | INT2 | Manual truth-table entry in the Workbench; integration matrix and fixes. | In review on `int2` (9de9da4), not merged; strings unapproved: see batch file. [Detail](batches/INT2.md) | Requested 2026-12-03 |
 | WIRE1 | Wiring fixes: drag the middle, stay connected, stretch, tees, one net highlight; diagonals by D. | In review on `wire1` (dd62901), not merged; strings unapproved: see batch file. [Detail](batches/WIRE1.md) | Requested 2026-12-03 (top priority bug) |
 | REPIN19 | Re-pin the model copy to model-v0.19.0 (buffer element); editor drops its buffer workaround. | In review on `repin19`, not merged; no new strings. All suites, privacy, sri and one render pass. | Requested 2026-12-03 |
+| INT6 | Build from function ties a constant output to a VDD or ground symbol instead of refusing. | In review on `int6`, not merged; old refusal string removed, no new strings. All suites and privacy scan pass; no render. | Requested 2026-12-03 |
 | SE1 | Schematic Editor connections: touching ports, pins and wire ends connect; four-way does not. | Merged (5fb3949). [Detail](batches/SE1.md) | 2026-12-02 |
 | SE2 | Elements pane accordion, closed by default; tags read as LaTeX without typed `$`. | Merged (598fb98); no new strings. [Detail](batches/SE2.md) | 2026-12-02 |
 | SE3 | Vertical mirror; element labels always upright. | Merged (07e2cdf); strings unapproved: see batch file. [Detail](batches/SE3.md) | 2026-12-02 |
