@@ -12,6 +12,7 @@ import * as schematic from "../../schematic-editor/src/index.js";
 import * as timing from "../../timing/src/index.js";
 import * as slide from "./slide.js";
 import * as func from "./function.js";
+import * as machine from "./machine.js";
 import * as sv from "./systemverilog.js";
 import * as simulator from "../../simulator/src/index.js";
 import { FORMATS } from "./frame.js";
@@ -29,6 +30,7 @@ export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench",
 export const parts = {
   slide: { ...slide, FORMATS },
   func,
+  machine,
   sv,
   sim: simulator,
   timing,

@@ -144,7 +144,7 @@ export async function mount(root, options = {}) {
   AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; THEME = `${prefix}private-theme`;
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
   const parts = options.parts ?? {};
-  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim };
+  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim, machine: !!parts.machine };
   if (parts.slide) ({ FORMATS, KINDS, LAYOUTS: SLIDE_LAYOUTS, SPLITS, MIX_KINDS, MIX_NAMES, mixArrangements, mixId, mixOf, contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf, slideSize, slideSvg, splitsOf, withLayout, withSlide, withSplit } = parts.slide);
   if (parts.timing) ({ drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf } = parts.timing);
   if (parts.zip) ({ zipStore } = parts.zip);
@@ -339,6 +339,7 @@ export async function mount(root, options = {}) {
     timing: `<div class="fe-timing-body"></div>`,
     sim: `<div class="fe-simsec"></div>`,
     function: `<div class="fe-function"></div>`,
+    machine: `<div class="fe-machine"></div>`,
     sv: `<div class="fe-function fe-svsec"></div>`,
     slide: `<div class="fe-slidebar" role="toolbar" aria-label="Slide layouts"></div>
         <svg class="fe-slideview" role="img" aria-label="Slide view: drag a region to move it, drag its corner to resize it" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>`,
@@ -466,7 +467,7 @@ export async function mount(root, options = {}) {
       }
     });
   }
-  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), "slide"];
+  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   /**
    * WB2.1: the sections share one cell of the stack. The one in view (opt.view) is on screen, with at most one more beside it
@@ -1568,6 +1569,7 @@ export async function mount(root, options = {}) {
     viewfigure: () => setView("figure"),
     viewtiming: () => setView("timing"),
     viewfunction: () => setView("function"),
+    viewmachine: () => setView("machine"),
     viewsv: () => setView("sv"),
     viewsim: () => setView("sim"),
     viewslide: () => setView("slide"),
@@ -2536,9 +2538,10 @@ export async function mount(root, options = {}) {
   }
   /** After any change, a moment later: the status bar's match line (for a written function) and the open section. */
   function followFunction() {
-    if (!PARTS.func && !PARTS.sv && !PARTS.sim) return;
+    if (!PARTS.func && !PARTS.sv && !PARTS.sim && !PARTS.machine) return;
     clearTimeout(funcTimer);
     funcTimer = setTimeout(() => {
+      if (opt.workspacePanes.machine > 0) machineSection?.refresh();
       if (opt.workspacePanes.sv > 0) svSection?.refresh();
       if (opt.workspacePanes.sim > 0) simSection?.load("circuit", D.serialize(designDoc(), pack));
       const chip = $(".fe-sb-match"), written = PARTS.func ? writtenFunction() : null;
@@ -2548,6 +2551,16 @@ export async function mount(root, options = {}) {
       }
       if (opt.workspacePanes.function > 0) funcSection?.refresh();
     }, 150);
+  }
+  // ---- the State machine section (WB1.4): the Circuit Analyzer's state machine views of the circuit ----
+  let machineSection = null, machineMounting = null;
+  async function mountMachine() {
+    machineMounting ??= (async () => {
+      await typesetAll(["x"], typeset);   // the editor's MathJax loads first; the analyzer's equations use it
+      machineSection = await parts.machine.mount($(".fe-machine"), { circuit: () => D.serialize(designDoc(), pack) });
+    })();
+    try { await machineMounting; machineSection.refresh(); }
+    catch (e) { machineMounting = null; status(`Could not open the State machine section: ${e.message}`, true); }
   }
   async function mountFunction() {
     funcMounting ??= (async () => {
@@ -2582,6 +2595,7 @@ export async function mount(root, options = {}) {
     }
     mountTiming(); syncSlide();
     if (v === "function") mountFunction();
+    if (v === "machine") mountMachine();
     if (v === "sv") mountSv();
     if (v === "sim") mountSim();
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
@@ -2594,6 +2608,7 @@ export async function mount(root, options = {}) {
     setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, shares[key] ?? 0])));
     saveOptions();
     if ("function" in shares) mountFunction();
+    if ("machine" in shares) mountMachine();
     if ("sv" in shares) mountSv();
     if ("sim" in shares) mountSim();
     setTimeout(() => {   // after the sections have taken their sizes

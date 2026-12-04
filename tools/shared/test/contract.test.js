@@ -44,7 +44,7 @@ const MODULES = [
     trips: [majority, halfAdder, withDontCares, fiveInputs] },
   { mod: solver, shows: [["function", majority], ["function", halfAdder]], cannot: { "too-many-inputs": ["function", nineInputs] }, trips: [] },
   { mod: analyze, shows: [["circuit", example("full_adder_gates")], ["circuit", example("comparator_2bit")]],
-    cannot: { "sequential": ["circuit", example("d_flipflop")], "not-combinational": ["circuit", example("nand_sr_latch")], "too-many-inputs": ["circuit", nineInputCircuit] }, trips: [] },
+    cannot: { "sequential": ["circuit", example("d_flipflop")], "not-combinational": ["circuit", example("nand_sr_latch")], "not-a-state-machine": ["circuit", example("full_adder_gates"), { machineOnly: true }], "too-many-inputs": ["circuit", nineInputCircuit] }, trips: [] },
 ];
 const ALL = [truthTable, kmap, solver, analyze, schematic, timing, figureEditor, numberSystems];
 
@@ -76,8 +76,8 @@ Deno.test("each module shows what it is given, and text it cannot read throws wi
 Deno.test("each cannot-show code a module declares comes with a message, and no other code is returned", () => {
   for (const { mod, shows, cannot } of MODULES) {
     assertEquals(Object.keys(cannot).sort(), [...mod.meta.cannotShow].sort(), `${mod.meta.id} has a fixture for each code it declares:`);
-    for (const [code, [format, text]] of Object.entries(cannot)) {
-      const r = mod.formats.read(format, text, ctx).result;
+    for (const [code, [format, text, opts]] of Object.entries(cannot)) {
+      const r = mod.formats.read(format, text, { ...ctx, ...opts }).result;
       assertEquals([r.shown, r.code], [false, code], `${mod.meta.id} ${code}:`);
       assert(typeof r.message === "string" && r.message.length > 10, `${mod.meta.id} ${code} has a message (${r.message})`);
     }
@@ -91,6 +91,16 @@ Deno.test("the analyzer names the nets and the reason when a circuit is not comb
   assert(r.detail.nets.length > 0 && r.detail.reasons.length > 0, JSON.stringify(r.detail));
   const ff = analyze.formats.read("circuit", example("d_flipflop")).result;
   assertEquals([ff.code, ff.detail.reasons[0].kind], ["sequential", "sequential"]);
+});
+
+Deno.test("the analyzer writes a state machine as an fsm file, shows one when machineOnly, and refuses what is not one", () => {
+  const ff = analyze.formats.read("circuit", example("d_flipflop"), { machineOnly: true });
+  assertEquals(ff.result, shown());
+  const file = JSON.parse(analyze.formats.write("fsm", ff.state));
+  assertEquals(file.schema, "fsm/0.1");
+  assertThrows(() => analyze.formats.write("fsm", analyze.formats.read("circuit", example("full_adder_gates")).state), /no state machine/);
+  const plain = analyze.formats.read("circuit", example("d_flipflop")).result;   // without machineOnly it is the same refusal as before
+  assertEquals(plain.code, "sequential");
 });
 
 Deno.test("each format a module both reads and writes loads back to the same state", () => {
@@ -155,7 +165,7 @@ Deno.test("load results and meta checks", () => {
   assertEquals(cannotShow("source-errors", "Line 3.", { lines: [3] }).detail, { lines: [3] });
   assertThrows(() => cannotShow("too-big", "x"), /unknown cannot-show code/);
   assertThrows(() => cannotShow("too-many-inputs", " "), /needs a message/);
-  assertEquals(CANNOT_SHOW, ["sequential", "not-combinational", "too-many-inputs", "source-errors", "dont-care-rows"]);
+  assertEquals(CANNOT_SHOW, ["sequential", "not-combinational", "not-a-state-machine", "too-many-inputs", "source-errors", "dont-care-rows"]);
   const good = { id: "x", name: "X", interface: INTERFACE, reads: ["circuit"], writes: [], options: [], cannotShow: [] };
   assertEquals(metaProblems(good), []);
   assertEquals(metaProblems({ ...good, interface: 0 }).length, 1);

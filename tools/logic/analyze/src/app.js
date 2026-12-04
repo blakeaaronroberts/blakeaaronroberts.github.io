@@ -1,7 +1,7 @@
 // L5.2: the analyzer's page. A text editor (type or paste a circuit, or one `output = expression` per line), a verdict,
 // and the truth table. All text from the person typing goes in with textContent, never as HTML.
 
-import { analyzeText, CAP, sequentialMessage } from "./analyze.js";
+import { analyzeText, CAP, machineOnlyMessage, sequentialMessage } from "./analyze.js";
 import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -63,7 +63,7 @@ function verdictView(r) {
     const stored = m.verdict.reasons.map((x) => x.message);
     if (stored.length) box.append(el("ul", { className: "an-reasons" }, ...stored.map((t) => el("li", { textContent: t }))));
   } else if (v.sequential) box.append(el("p", { className: "an-note", textContent: sequentialMessage(r) }));
-  if (!r.groups.length && !v.combinational) box.append(el("p", { className: "an-note", textContent: "No table is shown for this circuit." }));
+  if (!r.groups.length && !v.combinational && !v.stateMachine) box.append(el("p", { className: "an-note", textContent: "No table is shown for this circuit." }));
   if (r.groups.length && !v.combinational) box.append(el("p", { className: "an-note", textContent: "The table below is the simulator's answer for reference; the reasons above say why it does not describe a combinational circuit." }));
   return box;
 }
@@ -213,7 +213,7 @@ function checkView(c) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and hears each analysis (`onResult`).
-export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null } = {}) {
+export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null, machineOnly = false } = {}) {
   const can = shows(features, "analyze"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
   editor.setAttribute("autocapitalize", "off");
@@ -250,7 +250,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   side.append(...when("check", el("section", { className: "an-check" }, el("h3", { textContent: "Check my answer" }),
     el("p", { className: "an-hint", textContent: "Type what the circuit should do, as an expression or a compact table (first input is the most significant bit, X is a don't care). The first rows where it differs are listed." }),
     expected, checkOut)));
-  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  shell.main.append(el("div", { className: machineOnly ? "an-layout an-wide" : "an-layout" }, side, results));
   const typesetting = typesetWhenDrawn(shell.main);   // the equations, and the check's, are typeset after every run
 
   let timer = 0, last = null, start, dontCare = false;   // start: the start code chosen when there is no reset (D2); dontCare: D5
@@ -258,7 +258,9 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   let ctimer = 0;
   expected.addEventListener("input", () => { clearTimeout(ctimer); ctimer = setTimeout(check, 150); });
   const ctx = { get dontCare() { return dontCare; }, setDontCare: (on) => { dontCare = on; drawResult(); }, setStart: (code) => { start = code; run(); } };
-  const drawResult = () => results.replaceChildren(resultView(last, can("export"), ctx));
+  const drawResult = () => results.replaceChildren(machineOnly && last && !last.empty && !last.error && !last.verdict.stateMachine
+    ? el("p", { className: "an-note", textContent: machineOnlyMessage(last) })
+    : resultView(last, can("export"), ctx));
   const run = () => {
     const r = analyzeText(editor.value, { start });
     last = r;
