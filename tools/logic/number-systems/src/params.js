@@ -1,0 +1,24 @@
+// N1.2: which task the page opens on, and the Convert entries, from the address. No DOM.
+//
+// New addresses: task = convert | signed | add | bcd | fixed | float; for Convert also n (the number), from and to (bases 2 to 16).
+// Old addresses still work: mode=fixed and mode=ieee open Fixed point and Floating point; n, base, w or sys with no task
+// open Signed, which is the old Integers view (it reads n, base, w, sys as before). No address opens Convert.
+
+export const TASKS = ["convert", "signed", "add", "bcd", "fixed", "float"];
+const MODES = { fixed: "fixed", ieee: "float", float: "float" };
+
+const base = (v, fallback) => {
+  if (v === null || !/^\d{1,2}$/.test(v)) return fallback;
+  const b = Number(v);
+  return b >= 2 && b <= 16 ? b : fallback;
+};
+
+/** { task, legacy, convert: { n, from, to } } from a URLSearchParams. */
+export function readParams(q = new URLSearchParams()) {
+  let task = TASKS.includes(q.get("task")) ? q.get("task") : null;
+  let legacy = false;
+  if (!task && Object.hasOwn(MODES, q.get("mode") ?? "")) { task = MODES[q.get("mode")]; legacy = true; }
+  if (!task && ["n", "base", "w", "sys"].some((k) => q.has(k))) { task = "signed"; legacy = true; }
+  task ??= "convert";
+  return { task, legacy, convert: { n: q.get("n") ?? "", from: base(q.get("from"), 10), to: base(q.get("to"), 2) } };
+}

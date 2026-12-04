@@ -1,4 +1,5 @@
-// L2.1 and HF4.1: number systems converter page: integers here, fixed point and IEEE 754 in realview.js.
+// L2.1, HF4.1 and N1.2: number systems page. Six tasks (tabs): Convert is the new frame (view/convert.js, worked steps);
+// Signed is the earlier Integers view (here); Fixed point and Floating point are realview.js; Add and subtract and BCD come later.
 // Nothing is stored or sent anywhere. Text from the person typing goes in with textContent.
 // Equations and symbols are TeX typeset by MathJax (loaded and run by ../../../shared/src/logic/ui.js, after every redraw).
 
@@ -6,8 +7,12 @@ import { convert, rangeFor, SYSTEMS, SYSTEM_NAMES, BASES, MAX_WIDTH } from "./nu
 import { el, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell } from "../../../shared/src/shell.js";
 import { realView, sumLine } from "./realview.js";
+import { convertView } from "./view/convert.js";
+import { readParams, TASKS } from "./params.js";
+import { UI, FRAME } from "./strings.js";
 
-const KINDS = { integers: "Integers", fixed: "Fixed point", ieee: "IEEE 754" };
+const TASK_NAMES = Object.fromEntries(TASKS.map((t, i) => [t, UI.tasks[i]]));
+const KIND_OF = { fixed: "fixed", float: "ieee" };   // the task's name in realview.js
 
 const SAMPLES = {
   "-3 as 4-bit two's complement": { text: "-3", base: 10, width: 4, system: "twos" },
@@ -104,8 +109,11 @@ export function mount(root, { params } = {}) {
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
 
   const shell = mountShell(root, { current: "number-systems" });
-  const kindTabs = shell.tabs("Number kind", Object.entries(KINDS).map(([k, name]) => [name, () => setKind(k)]));
-  shell.group("Number kind", kindTabs.el);
+  const q = params ?? new URLSearchParams();   // the page passes its address; a host passes nothing
+  const p = readParams(q);
+  const taskTabs = shell.tabs(UI.task, TASKS.map((t) => [TASK_NAMES[t], () => setTask(t)]), TASK_NAMES[p.task]);
+  shell.group(UI.task, taskTabs.el);
+  const convertPane = convertView(shell, p.convert);
   const sampleGroup = shell.group("Sample", sample);
   const valueGroup = shell.group("Value", shell.labelled("Number", text), shell.labelled("Entered as", base), shell.labelled("Width in bits", width), shell.labelled("Representation", system));
   const results = el("div", { className: "an-results", "aria-live": "polite" });
@@ -159,27 +167,31 @@ export function mount(root, { params } = {}) {
     text.value = s.text; base.value = String(s.base); width.value = String(s.width); system.value = s.system;
     sample.value = ""; draw();
   });
-  const q = params ?? new URLSearchParams();   // the page passes its address; a host passes nothing
-  if (q.has("n")) text.value = q.get("n");
-  if ([...Object.keys(BASES)].includes(q.get("base"))) base.value = q.get("base");
-  if (q.has("w")) width.value = q.get("w");
-  if (SYSTEMS.includes(q.get("sys"))) system.value = q.get("sys");
+  if (p.task === "signed") {   // old addresses and task=signed; Convert and Fixed point use n for other things
+    if (q.has("n")) text.value = q.get("n");
+    if ([...Object.keys(BASES)].includes(q.get("base"))) base.value = q.get("base");
+    if (q.has("w")) width.value = q.get("w");
+    if (SYSTEMS.includes(q.get("sys"))) system.value = q.get("sys");
+  }
   draw();
 
-  // Fixed point and IEEE 754 are built the first time they are chosen; each keeps its entries while another is shown.
-  const views = { integers: { groups: [sampleGroup, valueGroup], pane } };
-  function setKind(kind) {
-    if (!views[kind]) {
-      views[kind] = realView(kind, shell, q.get("mode") === kind ? q : undefined);
-      shell.main.append(views[kind].pane);
+  // Each task is a view: toolbar groups and a pane. Fixed and floating point are built the first time they are chosen;
+  // each keeps its entries while another task is shown. Add and subtract and BCD are not built yet.
+  const later = () => ({ groups: [], pane: el("p", { className: "an-note", textContent: FRAME.later }) });
+  const views = { convert: { groups: convertPane.groups, pane: convertPane.pane }, signed: { groups: [sampleGroup, valueGroup], pane } };
+  function setTask(task) {
+    if (!views[task]) {
+      views[task] = KIND_OF[task] ? realView(KIND_OF[task], shell, p.task === task ? q : undefined) : later();
+      shell.main.append(views[task].pane);
     }
     for (const [k, v] of Object.entries(views)) {
-      v.pane.hidden = k !== kind;
-      for (const g of v.groups) g.hidden = k !== kind;
+      v.pane.hidden = k !== task;
+      for (const g of v.groups) g.hidden = k !== task;
     }
-    kindTabs.select(KINDS[kind]);
-    return views[kind];
+    taskTabs.select(TASK_NAMES[task]);
+    return views[task];
   }
-  if (Object.hasOwn(KINDS, q.get("mode") ?? "")) setKind(q.get("mode"));
-  return { text, base, width, system, sample, draw, setKind };
+  shell.main.append(convertPane.pane);
+  setTask(p.task);
+  return { text, base, width, system, sample, draw, setTask, convert: convertPane, task: () => p.task };
 }

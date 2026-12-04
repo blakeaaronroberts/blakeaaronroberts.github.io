@@ -39,3 +39,36 @@ export const UI = {
   nextStep: "Next step",
   previousStep: "Previous step",
 };
+
+// N1.2: the frame's strings (all unapproved).
+export const COLS = {
+  divide: "Divide", quotient: "Quotient", remainder: "Remainder", digit: "Digit",
+  multiply: "Multiply", product: "Product", wholePart: "Whole part",
+  bits: "Bits", decimal: "Decimal", binary: "Binary", hex: "Hexadecimal", bcd: "BCD", system: "System",
+};
+
+export const FRAME = {
+  empty: "Type a number, or choose a sample.",
+  later: "This task is built in a later step. It is not available yet.",
+  refDigits: "Digits",
+  refRanges: "Ranges",
+  refSame: "The same bits in each system",
+  noBcd: "none",
+  rangeFor: "{n} bits",
+  stepOf: "Step {i} of {n}",
+  sample: "Choose a sample…",
+  checkFailed: "The check does not match the answer.",
+  cut: "cut after {k} digits",
+};
+
+/** Samples for Convert: our own examples, each [label, number, from, to]. */
+export const CONVERT_SAMPLES = [
+  ["2A.C hexadecimal to decimal", "2A.C", 16, 10],
+  ["156 decimal to hexadecimal", "156", 10, 16],
+  ["0.3 decimal to binary", "0.3", 10, 2],
+  ["10110110.1 binary to hexadecimal", "10110110.1", 2, 16],
+  ["45.25 decimal to binary", "45.25", 10, 2],
+];
+
+/** Fill the {name} slots of `text` from `params`. */
+export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
