@@ -83,3 +83,8 @@
 .ns-carries td { color: var(--role-muted); }
 .ns-sumrow td, .ns-sumrow th { border-top: 2px solid var(--role-ink); }
 .ns-over code { color: var(--role-problem); font-weight: 700; }
+/* N1.5: BCD. The digit rows are mono and centred; a row that needed the 0110 correction is marked by its "yes" and the extra bits, not by colour alone. */
+.ns-bcdcols td, .ns-bcdcols th, .ns-nibbles td { text-align: center; font-family: var(--bs-font-monospace, monospace); }
+.ns-bcdcols tbody th { text-align: left; }
+.ns-bcdcols thead th { font-family: inherit; }
+.ns-fixrow td { font-weight: 600; }
