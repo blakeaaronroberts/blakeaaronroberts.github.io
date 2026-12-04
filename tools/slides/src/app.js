@@ -1,33 +1,25 @@
 // The Slides page: a Markdown box, and the deck in an iframe that runs no script. Browser only.
 
-import { figureSvg, loadMathJax, loadPack } from "../../schematic-editor/src/index.js";
+import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
-import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, refOfKey, VIEW_CSS } from "./deck.js";
-import { describeOverflow, measureRegions, overflowOf } from "./layout.js";
+import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, VIEW_CSS } from "./deck.js";
+import { stripJpegMetadata } from "./jpeg.js";
+import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
 import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
+import { applyEdit, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
+import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
+import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
+import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
+import { defaultSlide, layoutThumb, LAYOUTS } from "../../shared/src/slide-layout.js";
 
 const EDITOR = new URL("../../schematic-editor/", import.meta.url);
 /** The theme roles the deck uses (custom.scss publishes them); their values are copied into the iframe. */
 const ROLES = ["--fig-background", "--fig-ink", "--fig-muted", "--fig-rule", "--fig-shade", "--fig-accent", "--fig-high", "--fig-font", "--fig-font-mono", "--role-surface"];
 const DRAFT = "slides-draft-v1";
+/** The Workbench's own stylesheets (its page lists the same), loaded the first time the Edit drawer opens. */
+const EDITOR_CSS = ["../../schematic-editor/editor.css", "../../timing/src/timing.css", "../../shared/logic.css", "../../logic/truth-table/src/table.css", "../../logic/kmap/src/kmap.css", "../../logic/solver/src/solver.css", "../../logic/number-systems/src/numbers.css", "../../shared/svinput.css", "../../simulator/src/simulator.css"];
 
-export const SAMPLE = `---
-marp: true
-paginate: true
----
-
-# Full adder
-
-\`\`\`circuit
-full-adder
-\`\`\`
-
----
-
-$$S = A \\oplus B \\oplus C_{in}$$
-
-$C_{out} = AB + C_{in}(A \\oplus B)$
-`;
+export const SAMPLE = SAMPLE_DECK;
 
 const text = async (url) => {
   const r = await fetch(url);
@@ -55,10 +47,19 @@ export async function mount(element, options = {}) {
     <div class="slides-bar ts">
       <button type="button" class="btn fe-btn" data-open>Open .md</button>
       <button type="button" class="btn fe-btn" data-save>Save .md</button>
+      <button type="button" class="btn fe-btn" data-open-deck>Open deck</button>
+      <button type="button" class="btn fe-btn" data-save-deck>Save deck</button>
+      <button type="button" class="btn fe-btn" data-open-folder>Open deck folder</button>
+      <button type="button" class="btn fe-btn" data-save-folder hidden>Save deck folder</button>
+      <button type="button" class="btn fe-btn" data-insert aria-haspopup="dialog">Insert figure</button>
+      <button type="button" class="btn fe-btn" data-layout aria-haspopup="dialog">Layout</button>
+      <button type="button" class="btn fe-btn" data-sample>Sample deck</button>
       <label class="slides-attach btn fe-btn">Add images <input type="file" data-images accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" multiple hidden></label>
       <label class="slides-attach btn fe-btn">Attach circuit <input type="file" data-circuit accept=".json,application/json" multiple hidden></label>
       <label class="slides-attach btn fe-btn">Attach timing diagram <input type="file" data-wavedrom accept=".json,application/json" multiple hidden></label>
       <input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden>
+      <input type="file" data-zip accept=".zip,application/zip" hidden>
+      <input type="file" data-folder webkitdirectory hidden>
       <span class="slides-gap"></span>
       <p role="status" class="slides-status">Loading…</p>
       <button type="button" class="btn fe-btn" data-view aria-pressed="true">Slide view</button>
@@ -71,7 +72,33 @@ export async function mount(element, options = {}) {
     </div>
     <textarea class="slides-source" spellcheck="false" aria-label="Markdown"></textarea>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
-    <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>`;
+    <section class="slides-drawer" data-drawer aria-labelledby="slides-drawer-title" hidden>
+      <div class="slides-drawer-head"><h2 id="slides-drawer-title" tabindex="-1">Edit figure</h2><p role="status" class="slides-note" data-drawer-note></p><button type="button" class="btn fe-btn" data-drawer-close>Close</button></div>
+      <div class="slides-drawer-mount fe-mount"></div>
+    </section>
+    <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>
+    <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
+      <form method="dialog" class="slides-form">
+        <h2 id="slides-insert-title">Insert figure</h2>
+        <label>Source <select name="source"></select></label>
+        <label>View <select name="view"><option value="circuit">Circuit</option><option value="timing">Timing diagram</option><option value="truth">Truth table</option><option value="kmap">K-map</option></select></label>
+        <label data-output>Output <select name="output"></select></label>
+        <label>Frame (optional) <input type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
+        <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>
+        <pre class="slides-block" aria-label="Text to insert"></pre>
+        <p class="slides-note" role="status"></p>
+        <div class="slides-actions"><button type="submit" value="ok" class="btn fe-btn">Insert</button><button type="button" value="cancel" class="btn fe-btn" data-cancel>Cancel</button></div>
+      </form>
+    </dialog>
+    <dialog class="slides-dialog" data-layout-dialog aria-labelledby="slides-layout-title">
+      <form method="dialog" class="slides-form">
+        <h2 id="slides-layout-title">Layout</h2>
+        <p class="slides-note" role="status"></p>
+        <label>Filter <input type="search" name="filter" autocomplete="off"></label>
+        <div class="slides-layouts" role="group" aria-label="Layouts"></div>
+        <div class="slides-actions"><button type="button" class="btn fe-btn" data-remove>No layout</button><button type="button" class="btn fe-btn" data-cancel>Close</button></div>
+      </form>
+    </dialog>`;
   const q = (s) => element.querySelector(s);
   const source = q("textarea"), frame = q("iframe"), status = q(".slides-status"), count = q(".slides-count");
   const [bPrint, bHtml, bView] = [q("[data-print]"), q("[data-html]"), q("[data-view]")];
@@ -82,7 +109,7 @@ export async function mount(element, options = {}) {
 
   // The iframe: the site's font stylesheets, the theme roles, then the deck's CSS.
   const inner = frame.contentDocument;
-  inner.open(); inner.write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Slides</title></head><body class="single"></body></html>'); inner.close();
+  inner.open(); inner.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}"><title>Slides</title></head><body class="single"></body></html>`); inner.close();
   const fonts = [...document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]')].map((l) => l.href);
   for (const link of document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]')) inner.head.append(inner.importNode(link));
   const roleStyle = inner.head.appendChild(inner.createElement("style"));
@@ -98,7 +125,7 @@ export async function mount(element, options = {}) {
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
 
   const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
-  let figs = null, layouts = [];
+  let figs = null, layouts = [], blocked = 0, notice = "";
   let pack = null, last = null;
 
   async function drawCircuit(name) {
@@ -148,8 +175,8 @@ export async function mount(element, options = {}) {
     bPrint.disabled = bHtml.disabled = true;
     try {
       for (let pass = 0; pass < 3; pass++) {
-        const { html, css, needs, figures, layouts: used } = deck.render(source.value, drawn, images);
-        layouts = used;
+        const { html, css, needs, figures, layouts: used, blocked: refused } = deck.render(source.value, drawn, images);
+        layouts = used; blocked = refused;
         last = { html, css };
         showFigures(figures);
         deckStyle.textContent = css;
@@ -163,9 +190,9 @@ export async function mount(element, options = {}) {
       await Promise.all([...inner.images].map((i) => i.decode().catch(() => {})));
       if (run !== latest) return;
       // What does not fit is reported, not shrunk (Marp's auto-scaling script does not run in the preview).
-      const notes = [...layouts.flatMap((l) => l.problems.map((p) => `Slide ${l.slide}: ${p}`)), ...describeOverflow(overflowOf(measured()))];
+      const notes = [...(notice ? [notice] : []), ...(blocked ? [`${blocked} picture address(es) outside the deck were not loaded.`] : []), ...layouts.flatMap((l) => l.problems.map((p) => `Slide ${l.slide}: ${p}`)), ...describeOverflow(overflowOf(measured()))];
       status.textContent = notes.join(" ");
-      status.title = notes.join("\n");
+      status.title = notes.join("\n"); notice = "";
       bPrint.disabled = bHtml.disabled = false;
     } catch (e) { status.textContent = String(e.message ?? e); }
   }
@@ -174,11 +201,15 @@ export async function mount(element, options = {}) {
   const figBox = q(".slides-figures"), figList = q(".slides-figure-list");
   function showFigures(blocks) {
     const seen = new Set(), items = [];
-    for (const b of blocks) { const d = drawn.get(b.key); if (!seen.has(b.key) && d?.svg) { seen.add(b.key); items.push({ ref: b.ref, svg: d.svg }); } }
+    for (const b of blocks) { if (!seen.has(b.key)) { seen.add(b.key); items.push({ ref: b.ref, svg: drawn.get(b.key)?.svg ?? null }); } }
     figBox.hidden = !items.length;
     figList.replaceChildren(...items.map(({ ref, svg }) => {
       const li = document.createElement("li"), stem = stemOf(ref);
-      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button>`;
+      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button>`;
+      li.querySelector("[data-svg]").hidden = li.querySelector("[data-png]").hidden = !svg;
+      li.querySelector("[data-edit]").hidden = !hasSource(ref.source);
+      li.querySelector("[data-edit]").addEventListener("click", (e) => openEditor(ref, e.currentTarget));
+      li.querySelector("[data-replace]").addEventListener("click", () => replaceFile(ref.source));
       li.querySelector(".slides-figure-name").textContent = [ref.source, ref.show.view, ref.show.arg, Number.isInteger(ref.frame) ? `frame ${ref.frame}` : null].filter(Boolean).join(", ");
       li.querySelector("[data-svg]").addEventListener("click", () => save(`${stem}.svg`, svg, "image/svg+xml"));
       li.querySelector("[data-png]").addEventListener("click", async () => {
@@ -194,14 +225,21 @@ export async function mount(element, options = {}) {
   /** A circuit block names an attached file by its name, with or without .json. */
   async function attach(name, content) {
     const into = kindOfJson(content) === "wavedrom" ? waves : attached;
-    for (const key of namesOf(name)) { into.set(key, content); drawn.delete(`C:${key}`); }
-    for (const key of [...drawn.keys()]) if (key.startsWith("F:")) drawn.delete(key);
+    for (const key of namesOf(name)) into.set(key, content);
+    invalidate(drawn, name);   // M2.6: only the blocks that name this source are drawn again
   }
   /** A picture is used in Markdown by its file name: ![](name.png). */
   async function addImage(file, insert = false) {
     const type = imageType(file.name);
     if (!type) { status.textContent = `Not an image type: ${file.name}`; return; }
-    images.set(file.name, await dataUrl(file, type));
+    if (type === "image/jpeg") {
+      // The camera's location, time and device are not kept: the picture is added without its metadata.
+      try {
+        const { bytes, removed } = stripJpegMetadata(new Uint8Array(await file.arrayBuffer()));
+        images.set(file.name, imageDataUrl(bytes, type));
+        if (removed) { notice = `Removed location and camera data from ${file.name}.`; status.textContent = notice; }
+      } catch (e) { status.textContent = `Not added: ${file.name}. ${e.message}`; return; }
+    } else images.set(file.name, await dataUrl(file, type));
     if (insert) {
       const at = source.selectionStart ?? source.value.length;
       source.setRangeText(`![${file.name.replace(/\.[^.]+$/, "")}](${file.name})`, at, source.selectionEnd ?? at, "end");
@@ -228,6 +266,226 @@ export async function mount(element, options = {}) {
   source.addEventListener("drop", (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); take([...e.dataTransfer.files], true); } });
   source.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length) { e.preventDefault(); take(f.map((x) => (x.name ? x : new File([x], `pasted-${Date.now()}.${x.type.split("/")[1]?.replace("svg+xml", "svg") ?? "png"}`, { type: x.type }))), true); } });
 
+  /** An edit from insert.js applied to the box as typing, so the browser's own undo still works. */
+  function applyToBox(edit) {
+    const before = source.value, want = applyEdit(before, edit);
+    source.focus();
+    source.setSelectionRange(edit.from, edit.to);
+    let done = false;
+    try { done = document.execCommand("insertText", false, edit.insert) && source.value === want; } catch { /* not offered: set the text below */ }
+    if (!done) { source.value = want; source.setSelectionRange(edit.from + edit.insert.length, edit.from + edit.insert.length); source.dispatchEvent(new Event("input", { bubbles: true })); }
+  }
+
+  // Insert figure: the form writes a `figure` block, shown as it will be inserted.
+  const insDialog = q("[data-insert-dialog]"), insForm = insDialog.querySelector("form"), insNote = insDialog.querySelector(".slides-note"), insBlock = insDialog.querySelector(".slides-block");
+  const field = (n) => insForm.elements[n];
+  const circuitNames = () => [...new Set([...EXAMPLES, ...[...attached.keys()].filter((k) => !/\.json$/i.test(k))])];
+  let caretAt = 0;
+  const formRef = () => refOfForm({ source: field("source").value, view: field("view").value, output: field("output").value, frame: field("frame").value });
+  const showBlock = () => {
+    const ref = formRef(), kmap = ref.show.view === "kmap";
+    insForm.querySelector("[data-output]").hidden = !kmap;
+    const { ref: back, errors } = parseFigure(fencedFigure(ref).split("\n").slice(1, -1).join("\n"));
+    insBlock.textContent = fencedFigure(ref);
+    const note = errors.length ? errors.join(" ") : ref.show.view === "timing" && !waves.has(ref.source) ? `No timing diagram is attached for ${ref.source}.` : "";
+    insNote.textContent = note;
+    insForm.querySelector('[type="submit"]').disabled = !back;
+  };
+  async function fillOutputs() {
+    const name = field("source").value, out = field("output");
+    out.replaceChildren();
+    field("view").querySelector('[value="timing"]').disabled = !waves.has(name);
+    if (field("view").value === "timing" && !waves.has(name)) field("view").value = "circuit";
+    try {
+      let circuit = attached.get(name);
+      if (circuit === undefined && EXAMPLES.includes(name)) circuit = await text(new URL(`examples/${name}.json`, EDITOR));
+      pack ??= loadPack((p) => text(new URL(`symbol-pack/${p}`, EDITOR))).catch((e) => { pack = null; throw e; });
+      figs ??= loadFigures();
+      const { outputs } = portsOf((await figs).designOf(circuit, await pack));
+      out.append(...outputs.map((o) => Object.assign(document.createElement("option"), { value: o, textContent: o })));
+    } catch { /* an unreadable circuit: the figure itself says so when drawn */ }
+    showBlock();
+  }
+  q("[data-insert]").addEventListener("click", async () => {
+    caretAt = source.selectionStart ?? source.value.length;
+    const names = circuitNames(), src = field("source");
+    src.replaceChildren(...names.map((n) => Object.assign(document.createElement("option"), { value: n, textContent: n })));
+    const last = deck.render(source.value).figures.at(-1)?.ref.source;
+    if (names.includes(last)) src.value = last;
+    insDialog.showModal();
+    await fillOutputs();
+    src.focus();
+  });
+  insForm.addEventListener("change", (e) => (e.target === field("source") ? fillOutputs() : showBlock()));
+  insForm.addEventListener("input", showBlock);
+  insForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ref = formRef();
+    if (!parseFigure(fencedFigure(ref).split("\n").slice(1, -1).join("\n")).ref) return;
+    applyToBox(insertFigure(source.value, caretAt, ref, { caption: field("caption").checked }));
+    insDialog.close();
+  });
+
+  // Layout: a button for each of the shared layouts, drawn by layoutThumb from the figure roles.
+  const layDialog = q("[data-layout-dialog]"), layForm = layDialog.querySelector("form"), layList = layDialog.querySelector(".slides-layouts"), layNote = layDialog.querySelector(".slides-note");
+  const sizeOf = (md) => formatOf(/^size:\s*(\S+)\s*$/m.exec(md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "")?.[1]);
+  function listLayouts() {
+    const root = getComputedStyle(document.documentElement), roles = figureRolesOf((n) => root.getPropertyValue(n));
+    const slide = { ...defaultSlide(), format: sizeOf(source.value) }, current = layoutAt(source.value, caretAt), want = layForm.elements.filter.value.trim().toLowerCase();
+    layNote.textContent = current ? `Current: ${LAYOUTS[current]?.name ?? current}` : "No layout is set for this slide.";
+    layList.replaceChildren(...Object.entries(LAYOUTS).filter(([id, l]) => !want || `${id} ${l.name}`.toLowerCase().includes(want)).map(([id, l]) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "slides-layout" });
+      b.dataset.id = id;
+      b.setAttribute("aria-pressed", String(id === current));
+      b.innerHTML = `${layoutThumb(id, slide, roles)}<span></span>`;
+      b.lastChild.textContent = l.name;
+      return b;
+    }));
+  }
+  q("[data-layout]").addEventListener("click", () => {
+    caretAt = source.selectionStart ?? 0;
+    layForm.elements.filter.value = "";
+    listLayouts();
+    layDialog.showModal();
+    (layList.querySelector('[aria-pressed="true"]') ?? layForm.elements.filter).focus();
+  });
+  layForm.addEventListener("input", listLayouts);
+  layForm.addEventListener("submit", (e) => e.preventDefault());
+  layList.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]");
+    if (!b) return;
+    applyToBox(setLayout(source.value, caretAt, b.dataset.id));
+    layDialog.close();
+  });
+  layDialog.querySelector("[data-remove]").addEventListener("click", () => { applyToBox(setLayout(source.value, caretAt, null)); layDialog.close(); });
+  for (const d of [insDialog, layDialog]) {
+    d.querySelector("[data-cancel]").addEventListener("click", () => d.close());
+    d.addEventListener("close", () => source.focus());
+  }
+  q("[data-sample]").addEventListener("click", () => applyToBox({ from: 0, to: source.value.length, insert: SAMPLE_DECK }));
+
+  // ---- the deck as a folder or ZIP (M2.6) ----
+  let project = null;   // an opened project's other files and details (PX1.5); a save writes them back unchanged
+  const deckState = () => ({ markdown: source.value, circuits: stemsOf(attached), waves: stemsOf(waves), images, project });
+  /** Replace the whole deck: the text, the attached sources and the pictures. */
+  async function useDeck(d, from) {
+    closeEditor();
+    attached.clear(); waves.clear(); images.clear(); drawn.clear();
+    for (const [n, t] of d.circuits) for (const k of namesOf(n)) attached.set(k, t);
+    for (const [n, t] of d.waves) for (const k of namesOf(n)) waves.set(k, t);
+    for (const [n, u] of d.images) images.set(n, u);
+    project = d.project ?? null;
+    source.value = d.markdown; store.set(source.value);
+    await update();
+    const kept = (d.project?.before.length ?? 0) + (d.project?.after.length ?? 0);
+    const note = `Opened ${from}: ${d.circuits.size} circuit(s), ${d.waves.size} timing diagram(s), ${d.images.size} picture(s).${kept ? ` The other ${kept} file(s) of the project are kept when you save.` : ""}`;
+    status.textContent = [note, ...d.problems].join(" ");
+    status.title = status.textContent;
+  }
+  const failed = (e) => { status.textContent = e?.code ? `Could not open the ZIP: ${e.message}` : String(e?.message ?? e); };
+  q("[data-open-deck]").addEventListener("click", () => q("[data-zip]").click());
+  q("[data-zip]").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (f) try { await useDeck(await openDeckZip(new Uint8Array(await f.arrayBuffer())), f.name); } catch (err) { failed(err); }
+  });
+  q("[data-open-folder]").addEventListener("click", () => q("[data-folder]").click());
+  q("[data-folder]").addEventListener("change", async (e) => {
+    const list = [...e.target.files]; e.target.value = "";
+    if (!list.length) return;
+    try {
+      const files = await Promise.all(list.map(async (f) => ({ name: f.webkitRelativePath || f.name, data: new Uint8Array(await f.arrayBuffer()) })));
+      await useDeck(await openDeckFiles(files), (list[0].webkitRelativePath || "").split("/")[0] || "the folder");
+    } catch (err) { failed(err); }
+  });
+  q("[data-save-deck]").addEventListener("click", async () => {
+    drawerLink?.flush();
+    try { save("deck.zip", await buildDeckZip(deckState()), "application/zip"); } catch (err) { failed(err); }
+  });
+  const bFolder = q("[data-save-folder]");
+  bFolder.hidden = typeof window.showDirectoryPicker !== "function";   // the browser's folder picker is not in every browser
+  bFolder.addEventListener("click", async () => {
+    drawerLink?.flush();
+    try {
+      const root = await window.showDirectoryPicker({ mode: "readwrite" });
+      for (const f of deckFiles(deckState())) {
+        const parts = f.path.replace(/^deck\//, "").split("/");
+        let dir = root;
+        for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d, { create: true });
+        const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
+        await w.write(f.data); await w.close();
+      }
+      status.textContent = "Saved the deck folder.";
+    } catch (err) { if (err?.name !== "AbortError") failed(err); }
+  });
+
+  // ---- Edit figure: the Workbench in a drawer, through interface 1 only (M2.6) ----
+  const drawer = q("[data-drawer]"), drawerNote = q("[data-drawer-note]"), drawerMount = q(".slides-drawer-mount"), host = element;
+  let editor = null, drawerLink = null, drawerOpener = null, pushTimer = 0;
+  const hasSource = (name) => attached.has(name) || EXAMPLES.includes(name);
+  /** The source text under a name: an attached file, else the example. */
+  const circuitText = async (name) => attached.get(name) ?? (EXAMPLES.includes(name) ? text(new URL(`examples/${name}.json`, EDITOR)) : undefined);
+  /** The drawer's change reaches the deck: the named blocks are drawn again, the others stay. */
+  function setSource(name, kind, content) {
+    for (const k of namesOf(name)) (kind === "wavedrom" ? waves : attached).set(k, content);
+    invalidate(drawn, name);
+    clearTimeout(pushTimer); pushTimer = setTimeout(update, 250);
+  }
+  /** Mounted with the circuit to open, so the Workbench's start dialog never shows; later sources go in by load(). */
+  async function mountEditor(circuit) {
+    for (const href of EDITOR_CSS) {
+      const url = new URL(href, import.meta.url).href;
+      if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => l.href === url)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: url }));
+    }
+    const { mount: mountWorkbench } = await import("../../figure-editor/src/index.js");
+    return mountWorkbench(drawerMount, { ...EDIT_STORAGE, migrate: false, open: URL.createObjectURL(new Blob([circuit], { type: "application/json" })), pack: new URL("../../schematic-editor/symbol-pack/", import.meta.url).href });
+  }
+  async function openEditor(ref, opener) {
+    const name = ref.source;
+    drawerLink?.flush(); drawerLink?.stop(); drawerLink = null;
+    drawerOpener = opener ?? null;
+    host.classList.add("slides-editing");
+    drawer.hidden = false;
+    drawer.querySelector("h2").textContent = `Edit figure: ${name}`;
+    drawerNote.textContent = "Loading…";
+    drawer.querySelector("h2").focus();
+    try {
+      const circuit = await circuitText(name);
+      if (circuit === undefined) throw new Error(`Source not found: ${name}`);
+      const wave = waves.get(name);
+      if (editor) editor.load("circuit", circuit); else editor = await mountEditor(circuit);
+      if (wave !== undefined) editor.load("wavedrom", wave);
+      drawerLink = connectEdit(editor, { wavedrom: wave !== undefined, onSource: (kind, t) => setSource(name, kind, t) });
+      drawerNote.textContent = "Changes reach the deck as you make them.";
+    } catch (e) { drawerNote.textContent = String(e?.message ?? e); }
+  }
+  function closeEditor() {
+    if (drawer.hidden) return;
+    drawerLink?.flush(); drawerLink?.stop(); drawerLink = null;
+    drawer.hidden = true;
+    host.classList.remove("slides-editing");
+    const back = drawerOpener?.isConnected && !drawerOpener.hidden ? drawerOpener : source;
+    back.focus();
+    drawerOpener = null;
+  }
+  q("[data-drawer-close]").addEventListener("click", closeEditor);
+  drawer.addEventListener("keydown", (e) => { if (e.key === "Escape" && e.target.matches("[data-drawer-close], .slides-drawer-head *")) closeEditor(); });
+
+  /** Replace source: a circuit or timing diagram saved elsewhere takes the place of the one this name has in the deck. */
+  function replaceFile(name) {
+    const input = Object.assign(document.createElement("input"), { type: "file", accept: ".json,application/json" });
+    input.addEventListener("change", async () => {
+      const f = input.files[0];
+      if (!f) return;
+      const r = replaceSource(await f.text());
+      if (r.error) { status.textContent = r.error; return; }
+      if (!drawer.hidden && drawer.querySelector("h2").textContent.endsWith(`: ${name}`)) closeEditor();
+      await attach(`${name}.json`, r.text);
+      await update();
+      status.textContent = `Replaced the ${r.kind === "wavedrom" ? "timing diagram" : "circuit"} of ${name} with ${f.name}.`;
+    });
+    input.click();
+  }
+
   const print = () => { setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
   const present = () => { setView(true); frame.contentWindow.focus(); nav.full(); };
   const title = () => (/^#{1,2}\s+(.+)$/m.exec(source.value)?.[1] ?? "Slides").replace(/[*_`$]/g, "");
@@ -240,5 +498,5 @@ export async function mount(element, options = {}) {
   bPrint.addEventListener("click", print);
   await update();
 
-  return { print, present, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); latest++; themeWatch.disconnect(); element.replaceChildren(); } };
+  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; themeWatch.disconnect(); element.replaceChildren(); } };
 }

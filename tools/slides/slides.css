@@ -14,3 +14,35 @@
 .slides-figures-title { font-size: .9rem; margin: 0 0 .3rem; }
 .slides-figure-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .25rem; font-size: .85rem; }
 .slides-figures .fe-btn { border: 1px solid var(--role-edge); padding: 0 .6rem; font-size: .8rem; cursor: pointer; }
+/* M2.5: the Insert figure and Layout dialogs. Roles only. */
+.slides-dialog { width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 1.5rem); padding: 0; background: var(--role-surface); color: var(--role-ink); border: 1px solid var(--role-edge); }
+.slides-dialog::backdrop { background: var(--role-ink); opacity: .35; }
+.slides-form { display: flex; flex-direction: column; gap: .6rem; padding: .9rem 1rem; max-height: calc(100vh - 1.5rem); box-sizing: border-box; }
+.slides-form h2 { font-size: 1.05rem; margin: 0; border: 0; padding: 0; }
+.slides-form label { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .9rem; }
+.slides-form label[hidden] { display: none; }
+.slides-form select, .slides-form input[type="number"], .slides-form input[type="search"] { flex: 1 1 10rem; min-width: 0; min-height: 2.25rem; background: var(--role-surface); color: var(--role-ink); border: 1px solid var(--role-edge); padding: 0 .4rem; font: inherit; }
+.slides-check { min-height: 2.25rem; }
+.slides-block { margin: 0; padding: .5rem .6rem; font-size: .8rem; overflow: auto; border: 1px solid var(--role-rule); white-space: pre; }
+.slides-note { margin: 0; min-height: 1.2em; font-size: .85rem; color: var(--role-muted); }
+.slides-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+.slides-dialog .fe-btn { border: 1px solid var(--role-edge); padding: 0 .9rem; min-height: 2.25rem; font-size: .85rem; cursor: pointer; }
+.slides-dialog .fe-btn:disabled { opacity: .5; cursor: default; }
+.slides-layouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .5rem; overflow: auto; min-height: 6rem; max-height: 22rem; padding: .1rem; }
+.slides-layout { display: flex; flex-direction: column; gap: .3rem; align-items: stretch; padding: .4rem; text-align: left; font-size: .75rem; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-rule); cursor: pointer; }
+.slides-layout[aria-pressed="true"] { border: 2px solid var(--role-ink); padding: calc(.4rem - 1px); }
+.slides-layout svg { width: 100%; height: auto; }
+/* M2.6: the Edit figure drawer takes the Markdown box's place beside the preview. Roles only. */
+.slides-drawer { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--role-edge); background: var(--role-surface); color: var(--role-ink); }
+.slides-drawer[hidden] { display: none; }
+.slides-drawer-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .4rem .6rem; border-bottom: 1px solid var(--role-rule); }
+.slides-drawer-head h2 { font-size: .95rem; margin: 0; border: 0; padding: 0; }
+.slides-drawer-head .slides-note { flex: 1 1 8rem; min-height: 0; }
+.slides-drawer-head .fe-btn { border: 1px solid var(--role-edge); padding: 0 .75rem; min-height: 2.25rem; font-size: .85rem; cursor: pointer; }
+.slides-drawer-mount { flex: 1 1 0; min-height: 0; overflow: auto; position: relative; }
+#slides.slides-editing { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+#slides.slides-editing .slides-source { display: none; }
+@media (max-width: 767.98px) { #slides.slides-editing { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 34rem 14rem auto; } }
+#slides.slides-editing .slides-preview { grid-column: 2; grid-row: 2; }
+@media (max-width: 767.98px) { #slides.slides-editing .slides-preview { grid-column: 1; grid-row: 3; } }
+.slides-drawer-mount .fe { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: auto; }
