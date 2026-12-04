@@ -58,10 +58,11 @@ toc: false
     overflow: hidden;
     background-color: var(--gol-figure-background);
     background-image:
-      radial-gradient(ellipse at 18% 22%, color-mix(in srgb, var(--gol-figure-accent) 8%, var(--gol-figure-background)) 0%, transparent 62%),
-      radial-gradient(ellipse at 82% 28%, color-mix(in srgb, var(--gol-figure-unknown) 7%, var(--gol-figure-background)) 0%, transparent 60%),
-      radial-gradient(ellipse at 74% 82%, color-mix(in srgb, var(--gol-figure-flow) 6%, var(--gol-figure-background)) 0%, transparent 58%),
-      radial-gradient(ellipse at 26% 76%, color-mix(in srgb, var(--gol-figure-highlight) 5%, var(--gol-figure-background)) 0%, transparent 56%);
+      radial-gradient(ellipse at 18% 22%, color-mix(in srgb, var(--gol-figure-accent) 4%, var(--gol-figure-background)) 0%, transparent 62%),
+      radial-gradient(ellipse at 82% 28%, color-mix(in srgb, var(--gol-figure-unknown) 3%, var(--gol-figure-background)) 0%, transparent 60%),
+      radial-gradient(ellipse at 74% 82%, color-mix(in srgb, var(--gol-figure-flow) 3%, var(--gol-figure-background)) 0%, transparent 58%),
+      radial-gradient(ellipse at 26% 76%, color-mix(in srgb, var(--gol-figure-highlight) 2%, var(--gol-figure-background)) 0%, transparent 56%);
+    background-blend-mode: multiply;
     border-left: 1px solid var(--gol-grid);
   }
 
@@ -1083,6 +1084,30 @@ import { TOY_PROTOCOL, lifeBands } from '../assets/js/toy-protocol.js';
 
 const snapToPixelCenter = (position, scale) => (Math.round(position * scale - 0.5) + 0.5) / scale;
 
+function adjacentDarkColor(color) {
+  const sample = document.createElement('canvas');
+  sample.width = sample.height = 1;
+  const context = sample.getContext('2d', { willReadFrequently: true });
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+  const r = red / 255, g = green / 255, b = blue / 255;
+  const maximum = Math.max(r, g, b), minimum = Math.min(r, g, b);
+  const delta = maximum - minimum;
+  let hue = 0;
+  if (delta) {
+    if (maximum === r) hue = ((g - b) / delta) % 6;
+    else if (maximum === g) hue = (b - r) / delta + 2;
+    else hue = (r - g) / delta + 4;
+    hue = ((hue * 60) + 360) % 360;
+  }
+  const lightness = (maximum + minimum) / 2;
+  const saturation = delta ? delta / (1 - Math.abs(2 * lightness - 1)) : 0;
+  const adjacentHue = Math.round((hue + 28) % 360);
+  const darkerLightness = Math.round(Math.min(0.4, lightness * 0.72) * 100);
+  return `hsl(${adjacentHue} ${Math.round(saturation * 100)}% ${darkerLightness}%)`;
+}
+
 class GameOfLife {
   constructor(canvas, gridSize, agingFactor, neighborhood, oscillationFactor) {
     this.canvas = canvas;
@@ -1123,10 +1148,12 @@ class GameOfLife {
       return value;
     };
 
+    const cells = ['accent', 'flow', 'highlight', 'high', 'unknown'].map(name => role(`figure-${name}`));
     return {
       background: role('figure-background'),
       grid: role('figure-grid'),
-      cells: ['accent', 'flow', 'highlight', 'high', 'unknown'].map(name => role(`figure-${name}`)),
+      cells,
+      ambientCells: cells.map(adjacentDarkColor),
     };
   }
 
@@ -1138,7 +1165,10 @@ class GameOfLife {
   createAmbientTiles() {
     const columns = Math.ceil(this.gridCols / this.ambientTileSize);
     const rows = Math.ceil(this.gridRows / this.ambientTileSize);
-    return Array.from({ length: rows }, () => Array(columns).fill(0));
+    return Array.from({ length: rows }, () => Array.from({ length: columns }, () => ({
+      count: 0,
+      bands: Array(this.palette.cells.length).fill(0),
+    })));
   }
 
   countAmbientTiles() {
@@ -1146,7 +1176,10 @@ class GameOfLife {
     for (let y = 0; y < this.gridRows; y++) {
       for (let x = 0; x < this.gridCols; x++) {
         if (!this.grid[y][x]) continue;
-        tiles[Math.floor(y / this.ambientTileSize)][Math.floor(x / this.ambientTileSize)]++;
+        const tile = tiles[Math.floor(y / this.ambientTileSize)][Math.floor(x / this.ambientTileSize)];
+        const color = Math.floor(this.ageGrid[y][x] / this.colorAgeBand) % this.palette.cells.length;
+        tile.count++;
+        tile.bands[color]++;
       }
     }
     return tiles;
@@ -1161,16 +1194,16 @@ class GameOfLife {
 
     for (let tileY = 0; tileY < tiles.length; tileY++) {
       for (let tileX = 0; tileX < tiles[tileY].length; tileX++) {
-        const count = tiles[tileY][tileX];
-        if (!count) continue;
+        const tile = tiles[tileY][tileX];
+        if (!tile.count) continue;
         const left = tileX * this.ambientTileSize;
         const top = tileY * this.ambientTileSize;
         const width = Math.min(this.ambientTileSize, this.gridCols - left);
         const height = Math.min(this.ambientTileSize, this.gridRows - top);
-        const density = count / (width * height);
-        const opacity = Math.min(0.045, density * 0.08);
-        const colorIndex = Math.min(this.palette.cells.length - 1, Math.floor(density * this.palette.cells.length));
-        const color = this.palette.cells[colorIndex];
+        const density = tile.count / (width * height);
+        const opacity = Math.min(0.065, density * 0.12);
+        const colorIndex = tile.bands.indexOf(Math.max(...tile.bands));
+        const color = this.palette.ambientCells[colorIndex];
         const centerX = left + width / 2;
         const centerY = top + height / 2;
         const xCopies = [centerX];
@@ -1379,7 +1412,10 @@ class GameOfLife {
         newAgeGrid[y][x] = age;
         if (alive) {
           liveCount++;
-          ambientTiles[Math.floor(y / this.ambientTileSize)][Math.floor(x / this.ambientTileSize)]++;
+          const tile = ambientTiles[Math.floor(y / this.ambientTileSize)][Math.floor(x / this.ambientTileSize)];
+          const color = Math.floor(age / this.colorAgeBand) % this.palette.cells.length;
+          tile.count++;
+          tile.bands[color]++;
         }
       }
     }
