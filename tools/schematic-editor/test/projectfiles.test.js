@@ -110,3 +110,11 @@ Deno.test("privacy scan over every entry: no phone, email, local path or CV", as
     for (const re of rules) assert(!re.test(t), `${name} matches ${re}`);
   }
 });
+
+Deno.test("a PNG given as a Blob (what the page makes) is written as its bytes", async () => {
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 5, 6]);
+  const { bytes } = await projectZip({ name: id, files: [{ name: "figures/circuit.png", data: new Blob([png], { type: "image/png" }) }], parts: [] });
+  const z = new Map((await readZip(bytes)).files.map((e) => [e.name, e.data]));
+  assertEquals(Array.from(z.get("figures/circuit.png")), Array.from(png));
+  assert((await openProject(bytes)).ok);
+});
