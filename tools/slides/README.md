@@ -70,3 +70,5 @@ Not supported: Marp's built-in themes, emoji shortcodes, auto-scaling and `<!-- 
 Marp's own maths (the site's MathJax 4 is used), PowerPoint, project ZIP files, presenter notes view.
 
 Tests: `quarto run tools/slides/test/run.js`. Rebuild the bundle: `quarto run tools/slides/scripts/build-marp.js`.
+
+M2.5 (`src/insert.js`, no DOM): the Insert figure dialog writes a `figure` block (source, view, output, frame, optional caption) at the caret, on lines of its own, never inside a fence or the front matter; the Layout picker (a button per shared layout, drawn by `layoutThumb`, with a filter) sets `<!-- _layout: id -->` on the caret's slide, changes an existing comment in place, or removes it. Both are native dialogs: keyboard only works (Tab, Enter, Esc). Edits go in as typing, so the box's undo works. "Sample deck" loads a deck built from `full-adder`. Captions are factual: `Fig. n. <view>, <source>.`

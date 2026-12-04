@@ -1,33 +1,20 @@
 // The Slides page: a Markdown box, and the deck in an iframe that runs no script. Browser only.
 
-import { figureSvg, loadMathJax, loadPack } from "../../schematic-editor/src/index.js";
+import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
 import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, refOfKey, VIEW_CSS } from "./deck.js";
-import { describeOverflow, measureRegions, overflowOf } from "./layout.js";
+import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
 import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
+import { applyEdit, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
+import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
+import { defaultSlide, layoutThumb, LAYOUTS } from "../../shared/src/slide-layout.js";
 
 const EDITOR = new URL("../../schematic-editor/", import.meta.url);
 /** The theme roles the deck uses (custom.scss publishes them); their values are copied into the iframe. */
 const ROLES = ["--fig-background", "--fig-ink", "--fig-muted", "--fig-rule", "--fig-shade", "--fig-accent", "--fig-high", "--fig-font", "--fig-font-mono", "--role-surface"];
 const DRAFT = "slides-draft-v1";
 
-export const SAMPLE = `---
-marp: true
-paginate: true
----
-
-# Full adder
-
-\`\`\`circuit
-full-adder
-\`\`\`
-
----
-
-$$S = A \\oplus B \\oplus C_{in}$$
-
-$C_{out} = AB + C_{in}(A \\oplus B)$
-`;
+export const SAMPLE = SAMPLE_DECK;
 
 const text = async (url) => {
   const r = await fetch(url);
@@ -55,6 +42,9 @@ export async function mount(element, options = {}) {
     <div class="slides-bar ts">
       <button type="button" class="btn fe-btn" data-open>Open .md</button>
       <button type="button" class="btn fe-btn" data-save>Save .md</button>
+      <button type="button" class="btn fe-btn" data-insert aria-haspopup="dialog">Insert figure</button>
+      <button type="button" class="btn fe-btn" data-layout aria-haspopup="dialog">Layout</button>
+      <button type="button" class="btn fe-btn" data-sample>Sample deck</button>
       <label class="slides-attach btn fe-btn">Add images <input type="file" data-images accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" multiple hidden></label>
       <label class="slides-attach btn fe-btn">Attach circuit <input type="file" data-circuit accept=".json,application/json" multiple hidden></label>
       <label class="slides-attach btn fe-btn">Attach timing diagram <input type="file" data-wavedrom accept=".json,application/json" multiple hidden></label>
@@ -71,7 +61,29 @@ export async function mount(element, options = {}) {
     </div>
     <textarea class="slides-source" spellcheck="false" aria-label="Markdown"></textarea>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
-    <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>`;
+    <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>
+    <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
+      <form method="dialog" class="slides-form">
+        <h2 id="slides-insert-title">Insert figure</h2>
+        <label>Source <select name="source"></select></label>
+        <label>View <select name="view"><option value="circuit">Circuit</option><option value="timing">Timing diagram</option><option value="truth">Truth table</option><option value="kmap">K-map</option></select></label>
+        <label data-output>Output <select name="output"></select></label>
+        <label>Frame (optional) <input type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
+        <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>
+        <pre class="slides-block" aria-label="Text to insert"></pre>
+        <p class="slides-note" role="status"></p>
+        <div class="slides-actions"><button type="submit" value="ok" class="btn fe-btn">Insert</button><button type="button" value="cancel" class="btn fe-btn" data-cancel>Cancel</button></div>
+      </form>
+    </dialog>
+    <dialog class="slides-dialog" data-layout-dialog aria-labelledby="slides-layout-title">
+      <form method="dialog" class="slides-form">
+        <h2 id="slides-layout-title">Layout</h2>
+        <p class="slides-note" role="status"></p>
+        <label>Filter <input type="search" name="filter" autocomplete="off"></label>
+        <div class="slides-layouts" role="group" aria-label="Layouts"></div>
+        <div class="slides-actions"><button type="button" class="btn fe-btn" data-remove>No layout</button><button type="button" class="btn fe-btn" data-cancel>Close</button></div>
+      </form>
+    </dialog>`;
   const q = (s) => element.querySelector(s);
   const source = q("textarea"), frame = q("iframe"), status = q(".slides-status"), count = q(".slides-count");
   const [bPrint, bHtml, bView] = [q("[data-print]"), q("[data-html]"), q("[data-view]")];
@@ -227,6 +239,104 @@ export async function mount(element, options = {}) {
   source.addEventListener("dragover", (e) => e.preventDefault());
   source.addEventListener("drop", (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); take([...e.dataTransfer.files], true); } });
   source.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length) { e.preventDefault(); take(f.map((x) => (x.name ? x : new File([x], `pasted-${Date.now()}.${x.type.split("/")[1]?.replace("svg+xml", "svg") ?? "png"}`, { type: x.type }))), true); } });
+
+  /** An edit from insert.js applied to the box as typing, so the browser's own undo still works. */
+  function applyToBox(edit) {
+    const before = source.value, want = applyEdit(before, edit);
+    source.focus();
+    source.setSelectionRange(edit.from, edit.to);
+    let done = false;
+    try { done = document.execCommand("insertText", false, edit.insert) && source.value === want; } catch { /* not offered: set the text below */ }
+    if (!done) { source.value = want; source.setSelectionRange(edit.from + edit.insert.length, edit.from + edit.insert.length); source.dispatchEvent(new Event("input", { bubbles: true })); }
+  }
+
+  // Insert figure: the form writes a `figure` block, shown as it will be inserted.
+  const insDialog = q("[data-insert-dialog]"), insForm = insDialog.querySelector("form"), insNote = insDialog.querySelector(".slides-note"), insBlock = insDialog.querySelector(".slides-block");
+  const field = (n) => insForm.elements[n];
+  const circuitNames = () => [...new Set([...EXAMPLES, ...[...attached.keys()].filter((k) => !/\.json$/i.test(k))])];
+  let caretAt = 0;
+  const formRef = () => refOfForm({ source: field("source").value, view: field("view").value, output: field("output").value, frame: field("frame").value });
+  const showBlock = () => {
+    const ref = formRef(), kmap = ref.show.view === "kmap";
+    insForm.querySelector("[data-output]").hidden = !kmap;
+    const { ref: back, errors } = parseFigure(fencedFigure(ref).split("\n").slice(1, -1).join("\n"));
+    insBlock.textContent = fencedFigure(ref);
+    const note = errors.length ? errors.join(" ") : ref.show.view === "timing" && !waves.has(ref.source) ? `No timing diagram is attached for ${ref.source}.` : "";
+    insNote.textContent = note;
+    insForm.querySelector('[type="submit"]').disabled = !back;
+  };
+  async function fillOutputs() {
+    const name = field("source").value, out = field("output");
+    out.replaceChildren();
+    field("view").querySelector('[value="timing"]').disabled = !waves.has(name);
+    if (field("view").value === "timing" && !waves.has(name)) field("view").value = "circuit";
+    try {
+      let circuit = attached.get(name);
+      if (circuit === undefined && EXAMPLES.includes(name)) circuit = await text(new URL(`examples/${name}.json`, EDITOR));
+      pack ??= loadPack((p) => text(new URL(`symbol-pack/${p}`, EDITOR))).catch((e) => { pack = null; throw e; });
+      figs ??= loadFigures();
+      const { outputs } = portsOf((await figs).designOf(circuit, await pack));
+      out.append(...outputs.map((o) => Object.assign(document.createElement("option"), { value: o, textContent: o })));
+    } catch { /* an unreadable circuit: the figure itself says so when drawn */ }
+    showBlock();
+  }
+  q("[data-insert]").addEventListener("click", async () => {
+    caretAt = source.selectionStart ?? source.value.length;
+    const names = circuitNames(), src = field("source");
+    src.replaceChildren(...names.map((n) => Object.assign(document.createElement("option"), { value: n, textContent: n })));
+    const last = deck.render(source.value).figures.at(-1)?.ref.source;
+    if (names.includes(last)) src.value = last;
+    insDialog.showModal();
+    await fillOutputs();
+    src.focus();
+  });
+  insForm.addEventListener("change", (e) => (e.target === field("source") ? fillOutputs() : showBlock()));
+  insForm.addEventListener("input", showBlock);
+  insForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const ref = formRef();
+    if (!parseFigure(fencedFigure(ref).split("\n").slice(1, -1).join("\n")).ref) return;
+    applyToBox(insertFigure(source.value, caretAt, ref, { caption: field("caption").checked }));
+    insDialog.close();
+  });
+
+  // Layout: a button for each of the shared layouts, drawn by layoutThumb from the figure roles.
+  const layDialog = q("[data-layout-dialog]"), layForm = layDialog.querySelector("form"), layList = layDialog.querySelector(".slides-layouts"), layNote = layDialog.querySelector(".slides-note");
+  const sizeOf = (md) => formatOf(/^size:\s*(\S+)\s*$/m.exec(md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "")?.[1]);
+  function listLayouts() {
+    const root = getComputedStyle(document.documentElement), roles = figureRolesOf((n) => root.getPropertyValue(n));
+    const slide = { ...defaultSlide(), format: sizeOf(source.value) }, current = layoutAt(source.value, caretAt), want = layForm.elements.filter.value.trim().toLowerCase();
+    layNote.textContent = current ? `Current: ${LAYOUTS[current]?.name ?? current}` : "No layout is set for this slide.";
+    layList.replaceChildren(...Object.entries(LAYOUTS).filter(([id, l]) => !want || `${id} ${l.name}`.toLowerCase().includes(want)).map(([id, l]) => {
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "slides-layout" });
+      b.dataset.id = id;
+      b.setAttribute("aria-pressed", String(id === current));
+      b.innerHTML = `${layoutThumb(id, slide, roles)}<span></span>`;
+      b.lastChild.textContent = l.name;
+      return b;
+    }));
+  }
+  q("[data-layout]").addEventListener("click", () => {
+    caretAt = source.selectionStart ?? 0;
+    layForm.elements.filter.value = "";
+    listLayouts();
+    layDialog.showModal();
+    (layList.querySelector('[aria-pressed="true"]') ?? layForm.elements.filter).focus();
+  });
+  layForm.addEventListener("input", listLayouts);
+  layForm.addEventListener("submit", (e) => e.preventDefault());
+  layList.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]");
+    if (!b) return;
+    applyToBox(setLayout(source.value, caretAt, b.dataset.id));
+    layDialog.close();
+  });
+  layDialog.querySelector("[data-remove]").addEventListener("click", () => { applyToBox(setLayout(source.value, caretAt, null)); layDialog.close(); });
+  for (const d of [insDialog, layDialog]) {
+    d.querySelector("[data-cancel]").addEventListener("click", () => d.close());
+    d.addEventListener("close", () => source.focus());
+  }
+  q("[data-sample]").addEventListener("click", () => applyToBox({ from: 0, to: source.value.length, insert: SAMPLE_DECK }));
 
   const print = () => { setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
   const present = () => { setView(true); frame.contentWindow.focus(); nav.full(); };
