@@ -1,5 +1,5 @@
 // The simulator's examples (SIM1.3): each circuit in examples/ simulates its own scenario to the answers worked out by hand
-// here (not read back from the engine), through the pinned model-v0.18.0. Also what the engine refuses and what it still does
+// here (not read back from the engine), through the pinned model-v0.19.0. Also what the engine refuses and what it still does
 // not model. The circuits are built by scripts/build-examples.js; the tests read the committed files.
 import { describe, simulate } from "../../shared/src/sim/simulate.mjs";
 import { NOT_YET, logLines } from "../src/log.js";
@@ -121,4 +121,16 @@ Deno.test("what still does not simulate is listed by type, and the pane's standi
   const { circuit, scenario } = example("xnor_equality");
   const notes = logLines(run(circuit, scenario).trace, { notSimulated: describe(c).notSimulated }).filter((l) => l.kind === "note");
   assertEquals(notes.length, NOT_YET.length);
+});
+
+Deno.test("buffer (model-v0.19.0): passes 0, 1 and X, turns Z into X, and the simulator pane runs it with nothing unmodelled", () => {
+  const circuit = { schema: "circuit/0.2", id: "buf", elements: [{ id: "buf1", type: "buffer", params: {} }],
+    ports: [{ id: "A", dir: "in" }, { id: "Y", dir: "out" }],
+    nets: { A: ["A", "buf1.A"], Y: ["buf1.Y", "Y"] } };
+  const scenario = { schema: "scenario/0.2", id: "buf_tb", circuit: "buf", inputs: ["A"],
+    steps: ["0", "1", "X", "Z"].map((v) => ({ duration: 10, values: { A: v } })) };
+  assertEquals(describe(circuit).notSimulated, []);
+  const r = run(circuit, scenario);
+  assert(r.ok, r.error);
+  assertEquals(table(r.trace, ["Y"]), ["0", "1", "X", "X"]);
 });

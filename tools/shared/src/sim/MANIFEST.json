@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.18.0",
-  "commit": "2a182175dd56d63ae8237ff34bd2dfb2161d2769",
+  "ref": "model-v0.19.0",
+  "commit": "35a73b3ebcd23a9fce95e4437763a4de9dc7bc56",
   "files": [
     {
       "name": "simulate.mjs",
@@ -37,8 +37,8 @@
     {
       "name": "wordmodels.mjs",
       "from": "sim/wordmodels.mjs",
-      "bytes": 18582,
-      "sha256": "38d65fc042ba84be23e78522cf8b9923b0f471f575d3c55f2ad843924eda4378"
+      "bytes": 19079,
+      "sha256": "278b9689647951e4f693430dc0bed3f1eb12542a620aabf75264b39c83597fe0"
     },
     {
       "name": "statemodels.mjs",
@@ -49,8 +49,8 @@
     {
       "name": "README.md",
       "from": "sim/README.md",
-      "bytes": 6570,
-      "sha256": "ecc92ed898c51cb65fc6cfae805fbfdb5934c7f190959b1f0c7b6123ee5ee0f9"
+      "bytes": 6646,
+      "sha256": "3dc4b17178a8f8dd3936d94a8a6f44e67575b511ab03438b3e41fb0654106b0f"
     }
   ]
 }

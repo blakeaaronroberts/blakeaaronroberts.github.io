@@ -452,7 +452,20 @@ const extender = (type, fill) => wordModel(
 const sign_extend = extender("sign_extend", (a) => a[a.length - 1]);
 const zero_extend = extender("zero_extend", () => "0");
 
+/**
+ * A plain buffer (CM4): Y is A, bit by bit. It drives, so a floating (Z) input
+ * gives X, as a not_gate does. The symbol pack has no `buffer` (the site draws
+ * it from not_gate), so an absent params.bits is 1, not a pack default.
+ */
+const bufferBits = (p) => p.bits ?? 1;
+const buffer = wordModel(
+  "buffer",
+  (p) => ({ in: { A: bufferBits(p) }, out: { Y: bufferBits(p) } }),
+  { check: (e) => whole(e, "bits", bufferBits(e.params ?? {})) },
+  (w) => ({ Y: w.A.map(read) }),
+);
+
 export const WORD_MODELS = {
   mux, demux, adder, subtractor, adder_subtractor, incrementer, shifter, equality_comparator, magnitude_comparator,
-  constant, bus_slice, bus_concat, bus_replicate, sign_extend, zero_extend,
+  constant, bus_slice, bus_concat, bus_replicate, sign_extend, zero_extend, buffer,
 };
