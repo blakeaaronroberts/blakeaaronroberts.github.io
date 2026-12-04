@@ -78,3 +78,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-slides | SEC3 Open deck passes File to reader | sonnet/medium
 2026-12-04 | builder-editor | M2.7 Workbench Export slides (Markdown) | sonnet/medium
 2026-12-04 | scribe | CARDS0 pilot cards + PX1.6 docs | sonnet/medium
+2026-12-04 | builder-site | CARDS1 cards-check and cards-matrix scripts | sonnet/medium
