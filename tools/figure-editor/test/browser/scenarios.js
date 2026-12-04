@@ -3616,3 +3616,55 @@ scenarios.fnbuild = async function (ctx) {
   }
   return res;
 };
+
+/**
+ * INT2: a truth table entered by hand in the Workbench (cells, typed 0/1/X, Add input, a pasted table) builds the
+ * circuit on an empty canvas and every view follows: the Analyzer reads the circuit back as the table, and the
+ * SystemVerilog section shows its ports. Screenshots of the entry in light and dark at 1280 and 375 px.
+ */
+scenarios.ttentry = async function (ctx) {
+  const res = [], fn = '[data-sec="function"]', fe = "window.figureEditor";
+  const cell = (k, r) => `${fn} .tt-cell[data-output="${k}"][data-row="${r}"]`;
+  const press = (label) => `[...document.querySelectorAll('${fn} button')].find((b) => b.textContent === ${JSON.stringify(label)}).click()`;
+  const readBack = `(async () => { const m = await import(new URL("../figure-editor/src/function.js", location.href).href); return (m.circuitFunctions(${fe}.save()).functions ?? []).map((f) => f.output + "=" + f.table).join(" "); })()`;
+  const fa = "A B C S Cout\n0 0 0 0 0\n0 0 1 1 0\n0 1 0 1 0\n0 1 1 0 1\n1 0 0 1 0\n1 0 1 0 1\n1 1 0 0 1\n1 1 1 1 1";
+  for (const [scheme, width] of [["light", 1280], ["dark", 1280], ["light", 375], ["dark", 375]]) {
+    const tag = `${scheme} ${width}`;
+    const page = await ctx.launch({ scheme, width, height: 900, port: nextPort++ });
+    try {
+      await page.goto(ctx.url);
+      await page.waitFor(`!!${fe}`);
+      await page.sleep(1000);
+      await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+      await page.waitFor(`document.querySelectorAll('${cell(0, 0)}').length === 1`, 10000);
+      // XOR by pressing two cells: the empty canvas is built from the table.
+      await page.eval(`document.querySelector('${cell(0, 1)}').click()`); await page.sleep(500);
+      await page.eval(`document.querySelector('${cell(0, 2)}').click()`); await page.sleep(800);
+      res.push([await page.eval(readBack) === "F=0110", `${tag}: two pressed cells build the circuit, read back as ${await page.eval(readBack)}`]);
+      // Typed values: X on row 3, then focus moves to the next row.
+      await page.eval(`(() => { const b = document.querySelector('${cell(0, 3)}'); b.focus(); b.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true })); })()`);
+      await page.sleep(800);
+      res.push([await page.eval(`${fe}.doc.groups?.function?.[0]?.table`) === "011-", `${tag}: typing X sets a don't care (${await page.eval(`${fe}.doc.groups?.function?.[0]?.table`)})`]);
+      await page.eval(press("Add input")); await page.sleep(800);
+      const grown = await page.eval(`${fe}.doc.groups?.function?.[0]?.variables.join() + ":" + ${fe}.doc.groups?.function?.[0]?.table`);
+      res.push([grown === "A,B,C:001111--", `${tag}: Add input keeps the rows (${grown})`]);
+      await page.eval(`(() => { const t = document.querySelector('${fn} .tt-paste'); t.closest("details").open = true; t.value = ${JSON.stringify(fa)}; })()`);
+      await page.eval(press("Use this table")); await page.sleep(1200);
+      res.push([await page.eval(readBack) === "S=01101001 Cout=00010111", `${tag}: a pasted full adder builds the circuit (${await page.eval(readBack)})`]);
+      const state = await page.eval(`document.querySelector('${fn} .fe-fn-state').textContent`);
+      res.push([state === "Circuit matches the function", `${tag}: ${state}`]);
+      await page.eval(`(() => { const e = document.querySelector('${cell(0, 0)}'); e.scrollIntoView({ block: "start" }); window.scrollBy(0, -200); for (const d of document.querySelectorAll("dialog[open]")) d.close(); })()`);
+      await page.sleep(400);
+      await page.shot(`${ctx.out}/ttentry-${scheme}-${width}.png`);
+      if (width === 1280 && scheme === "light") {
+        await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+        await page.waitFor(`/output\s+wire\s+Cout/.test(document.querySelector('[data-sec="sv"]').innerText)`, 20000).catch(() => {});
+        const sv = await page.eval(`document.querySelector('[data-sec="sv"]').innerText`);
+        res.push([/input\s+logic C,/.test(sv) && /output\s+wire\s+S,/.test(sv) && /output\s+wire\s+Cout/.test(sv), `${tag}: the SystemVerilog module has the table's ports`]);
+      }
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } catch (e) { res.push([false, `${tag}: ttentry crashed: ${e.message}`]); }
+    finally { await page.close(); }
+  }
+  return res;
+};
