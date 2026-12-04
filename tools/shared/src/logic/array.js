@@ -132,6 +132,17 @@ export function logicArray({ variables, outputs, style }) {
   let top = (inverters.length ? Math.min(...inverters.map((e) => outOf(e, 2)[1])) : 0) - 3;
   outputs.forEach((o, k) => {
     const pre = outputs.length > 1 ? `o${k + 1}_` : "";
+    if (o.constant !== undefined) {
+      // A constant: a VDD above its port (its wire leaves the symbol downward) or a ground below it (its wire leaves upward).
+      const one = o.constant === 1, id = `${pre}${one ? "vdd" : "gnd"}`;
+      place(id, one ? "vdd" : "ground", [inX, top - (one ? 2 : 6)], 2);
+      const pin = [inX, top - (one ? 3 : 5)], port = { id: o.name, dir: "out", label: `$${latexName(o.name)}$`, at: [inX, top - (one ? 6 : 2)], side: one ? "down" : "up" };
+      ports.push(port);
+      reads(`${id}.1`, port.id);
+      if (one) wire(`${id}.1`, port.id, pin, [], port.at); else wire(port.id, `${id}.1`, port.at, [], pin);
+      top -= 9;
+      return;
+    }
     const m = o.terms.length;
     const rows = o.terms.map((lits, r) => {
       const n = lits.length, half = n > 1 ? n : 1, y = top - half;
@@ -232,6 +243,6 @@ export function logicArray({ variables, outputs, style }) {
       t.then?.(w);
     }
   }
-  for (const v of variables) if (!nets.has(v)) nets.set(v, [v]);
+  // (An input no output uses has no wire, so it has no net: the editor reads none either.)
   return { elements, ports, wires, junctions, nets: Object.fromEntries(nets), solder };
 }

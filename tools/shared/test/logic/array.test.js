@@ -120,3 +120,23 @@ Deno.test("wide gates: a 4-literal term is one 4-input AND; parity of 5 gathers 
   const p = buildCircuit([cases[9]]);
   eq(p.elements.filter((e) => e.type === "or_gate").map((e) => [e.id, e.params?.n]), [["s2", 8], ["s1", 8], ["out", undefined]], "groups of 8, then one OR");
 });
+
+// INT6: a constant output is a net tied to a VDD (1) or ground (0) symbol, not a refusal.
+Deno.test("constant outputs: tied to VDD or ground, read back as the same constant, alone or beside a real output", () => {
+  for (const style of ["sop", "pos", "nand"]) {
+    for (const [table, type] of [["11", "vdd"], ["00", "ground"]]) {
+      const c = buildCircuit([fn("F", ["A"], table)], { style }), what = `${style} ${table}`;
+      eq(c.elements.map((e) => e.type), [type], `${what}: one supply symbol, no gates`);
+      eq(circuitFunctions(JSON.stringify(c)).functions.map((f) => [f.output ?? f.id, f.table]), [["F", table]], `${what}: read back`);
+      checkDrawing(c, what);
+    }
+    const four = buildCircuit([fn("F", ["A", "B"], "1111")], { style });
+    eq(circuitFunctions(JSON.stringify(four)).functions.map((f) => f.table), ["1111"], `${style}: two inputs, constant 1`);
+    checkDrawing(four, `${style} two inputs`);
+    const mixed = [fn("S", ["A", "B"], "0110"), fn("K", ["A", "B"], "0000"), fn("V", ["A", "B"], "1111"), fn("G", ["A", "B"], "0001")];
+    const m = buildCircuit(mixed, { style });
+    eq(circuitFunctions(JSON.stringify(m)).functions.map((f) => [f.output ?? f.id, f.table]), [["S", "0110"], ["K", "0000"], ["V", "1111"], ["G", "0001"]], `${style}: mixed`);
+    eq(m.elements.filter((e) => e.type === "vdd" || e.type === "ground").map((e) => e.type), ["ground", "vdd"], `${style}: one symbol per constant`);
+    checkDrawing(m, `${style} mixed`);
+  }
+});
