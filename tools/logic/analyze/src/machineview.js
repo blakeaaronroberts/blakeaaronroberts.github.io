@@ -3,6 +3,10 @@
 
 import { SECTIONS, cellText, equationsOf, fsmText, machineMarkdown, resetText, stateBits, stateTable } from "../../../shared/src/logic/machine.js";
 import { functionFile } from "../../../shared/src/logic/export.js";
+import { layoutFsm } from "../../../shared/src/logic/fsmdiagram.js";
+import { diagramFileName, diagramSvg, outputLegend } from "../../../shared/src/logic/fsmview.js";
+import { figureRole } from "../../../shared/src/roles.js";
+import { texName } from "../../../shared/src/logic/forms.js";
 import { combinations } from "../../../shared/src/logic/model/fsm/fsm.mjs";
 
 const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
@@ -35,6 +39,33 @@ function tableView(m, el) {
   return el("div", { className: "an-table-wrap" }, table);
 }
 
+/** The circuit's labels in the shape the diagram takes: { id: { text, tex } }. */
+const displayNames = (m) => Object.fromEntries(Object.entries(m.names ?? {}).map(([id, name]) => [id, { text: name, tex: texName(name) }]));
+
+/** WB1.3: the state diagram on a figure plate (figure roles only), its output legend, and the SVG download. */
+function diagramSection(m, ctx, { el, button, download }) {
+  const sec = el("section", { className: "an-diagram" }, el("h3", { textContent: "State diagram" }));
+  const names = displayNames(m), layout = layoutFsm(m.fsm, { names });
+  if (layout.tooMany) {
+    sec.append(el("p", { className: "an-note", textContent: `This machine has ${layout.count} states; the diagram is drawn up to ${layout.max}.` }));
+    return sec;
+  }
+  const plate = el("div", { className: "an-plate", role: "group", ariaLabel: "State diagram" });
+  plate.style.cssText = "background:var(--fig-background);border:1px solid var(--fig-rule);padding:0.5rem;overflow-x:auto;color:var(--fig-ink)";
+  plate.innerHTML = diagramSvg(layout, { mode: "page" });   // every string from the machine is escaped inside diagramSvg
+  sec.append(plate);
+  const legend = outputLegend(m.fsm, names);
+  if (legend) sec.append(el("p", { className: "an-note", textContent: legend }));
+  if (ctx.exporting) {
+    const svg = () => {
+      const font = getComputedStyle(document.documentElement).getPropertyValue("--fig-font").trim().replace(/^["']|["']$/g, "");
+      return diagramSvg(layout, { mode: "file", roles: { ink: figureRole("ink"), muted: figureRole("muted"), background: figureRole("background"), font: font || undefined } });
+    };
+    sec.append(el("div", { className: "an-bar" }, button("Download state diagram (SVG)", () => download(diagramFileName(m.fsm), svg(), "image/svg+xml"), "The diagram as a self-contained SVG in the figure colours")));
+  }
+  return sec;
+}
+
 /**
  * ctx: { dontCare, start, setDontCare(on), setStart(code), exporting }. kit: the page's helpers { el, button, copyText, download, formCard }.
  * Returns the sections below the verdict.
@@ -57,6 +88,7 @@ export function machineView(r, ctx, kit) {
   box.append(startBox);
 
   box.append(el("h3", { textContent: "State table" }), tableView(m, el));
+  box.append(diagramSection(m, ctx, { el, button, download }));
 
   // Equations, with the B1 steps folded (built when opened).
   const eqs = equationsOf(m, { dontCare: ctx.dontCare });
