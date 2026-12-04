@@ -24,6 +24,7 @@ import { openSection, paletteSections, toggled } from "./categories.js";
 import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./svgimport.js";
 import { orient } from "./geometry.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
+import { functionsFromRows, rowsFromFunctions } from "./truthfn.js";
 import { framesFromSignals, levelTagStyleOf, setCalculatedFrames, setLevelTagStyle, setWireLabelStyle, wireLabelStyleOf, setWireLabels, wireLabelOf, applyFrame, captureFrame, ensureFrameZero, frameTex, framesOf, moveFrame, numbered, recaptureFrame, removeFrame, renameFrame, targetsOf } from "./levelframes.js";
 import { calculateSteps, drivenWireIds, logicModeOf, resolveLogic, setLogicMode } from "./simlevels.js";
 import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenario.js";
@@ -2225,8 +2226,23 @@ export async function mount(root, options = {}) {
     let lastDefaultOutputs = "";
     // W3: the table fills itself from the circuit (sweep.js) until someone types in it or opens a saved copy
     let autoTable = true;
+    // INT3: in the Workbench the grid is a view of the one function: it shows the written function (else the circuit's, below)
+    // and an edited cell writes it back (writeGrid), so the Function section, the K-map and the circuit follow.
+    const linked = () => PARTS.func && tableMode.value === "circuit";
     const autoFill = () => {
       if (!autoTable || tableMode.value !== "circuit") return;
+      const written = linked() ? writtenFunction() : null;
+      if (written?.length) {
+        try {
+          const rows = rowsFromFunctions(written, headingFor);
+          inputNames.value = lastDefaultInputs = plainNames(written[0].variables);
+          outputNames.value = lastDefaultOutputs = plainNames(written.map((f) => f.output ?? f.id));
+          tableInput.value = rows.map((r) => r.map(csvCell).join(",")).join("\n");
+          lastDefaultHeader = defaultHeader();
+          refreshLatex(); renderTableGrid();
+          return;
+        } catch { /* a function the grid cannot show: the circuit's table below */ }
+      }
       const inputs = parseNames(inputNames), outputs = parseNames(outputNames);
       const s = inputs.length && outputs.length ? sweep(doc, pack, { inputs, outputs }) : {};
       if (!s.rows) return;
@@ -2392,9 +2408,25 @@ export async function mount(root, options = {}) {
     });
     for (const field of [inputNames, outputNames]) field.addEventListener("input", () => { refreshTableHeader(); autoFill(); });
     tableInput.addEventListener("input", () => { autoTable = false; refreshLatex(); renderTableGrid(); });
+    /** INT3: the edited grid becomes the written function (the circuit builds itself if it still follows it). */
+    const writeGrid = async () => {
+      let r;
+      try { r = functionsFromRows(parseTable(tableInput.value).map((row, i) => (i ? row : row.map(realName))), parseNames(inputNames).length); }
+      catch (error) { displayError(error); return; }
+      if (r.error) { displayError(new Error(r.error)); status(r.error, true); return; }
+      const before = writtenFunction();
+      if (before && parts.func.keyOf(before) === parts.func.keyOf(r.functions)) return;
+      await mountFunction();
+      if (funcSection) funcSection.write(r.functions); else setWrittenFunction(r.functions);
+    };
+    tableGrid.addEventListener("change", (event) => { if (linked() && event.target.closest("[data-table-row]")) writeGrid(); });
     tableGrid.addEventListener("input", (event) => {
       const input = event.target.closest("[data-table-row]");
       if (!input) return;
+      if (linked()) {   // the cell is typed into the text now; the function is written when the cell is left
+        try { const rows = parseTable(tableInput.value); rows[Number(input.dataset.tableRow)][Number(input.dataset.tableCol)] = input.value; tableInput.value = rows.map((row) => row.map(csvCell).join(",")).join("\n"); refreshLatex(); } catch (error) { displayError(error); }
+        return;
+      }
       autoTable = false;
       try {
         const rows = parseTable(tableInput.value);
