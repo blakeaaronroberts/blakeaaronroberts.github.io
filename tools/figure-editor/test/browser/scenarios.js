@@ -2249,14 +2249,13 @@ scenarios.exports = async (ctx) => {
     })()`);
     await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
     await page.eval(`document.querySelector('[data-cmd="export"]').click()`);
-    await page.waitFor(`document.querySelector(".fe-export-dialog").open`, 10000);
+    await page.waitFor(`document.querySelector(".fe-xw").open`, 10000);
     const dialog = await page.eval(`({
       title: document.querySelector("#fe-export-title").textContent,
-      formats: Array.from(document.querySelectorAll("[data-export-format]")).filter((button) => button.offsetParent).map((button) => button.dataset.exportFormat),
-      groups: Array.from(document.querySelectorAll(".fe-export-dialog h3")).filter((h) => h.offsetParent).map((h) => h.textContent),
+      targets: Array.from(document.querySelectorAll(".fe-xw-tab")).map((b) => b.textContent),
     })`);
-    res.push([dialog.title === "Export" && dialog.formats.join(",") === "svg,png,sv,tb" && dialog.groups.join(",") === "Picture of this view,Tables and maths,Hardware,Project", `Export is one menu in four named groups (${JSON.stringify(dialog)})`]);
-    await page.eval(`document.querySelector('[data-export-format="png"]').click()`);
+    res.push([dialog.title === "Export" && dialog.targets.join(",") === "Project,Figures,Hardware,Data", `Export is one window with four targets (${JSON.stringify(dialog)})`]);
+    await page.eval(`(() => { document.querySelector('[data-target="figures"]').click(); document.querySelector('[data-option="format"][value="png"]').click(); document.querySelector(".fe-xw-go").click(); })()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported")`, 15000);
     const slide = await page.eval(`window.__downloads[0]`);
     res.push([slide.type === "image/png" && slide.name.endsWith("-slide.png"), `the active slide exports as the selected PNG format (${JSON.stringify(slide)})`]);
@@ -2272,13 +2271,13 @@ scenarios.exports = async (ctx) => {
     await page.sleep(300);
     await page.shot(`${ctx.out}/beta-frame-zero.png`);
     await page.eval(`document.querySelector('[data-cmd="framesexport"]').click()`);
-    await page.waitFor(`document.querySelector(".fe-export-dialog").open`, 10000);
+    await page.waitFor(`document.querySelector(".fe-xw").open`, 10000);
     const frames = await page.eval(`({
       timingOption: !!document.querySelector('[name="fe-frames-what"] option[value="timing"]'),
       title: document.querySelector("#fe-export-title").textContent,
     })`);
     res.push([frames.timingOption && frames.title === "Export frames", `frame export offers timing diagrams and prompts for a format (${JSON.stringify(frames)})`]);
-    await page.eval(`document.querySelector('[data-export-format="svg"]').click()`);
+    await page.eval(`document.querySelector(".fe-xw-go").click()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported 3 schematics as SVG")`, 15000);
     const frameExports = await page.eval(`Promise.all(window.__downloads.slice(1).map(async (file) => ({
       name: file.name,
@@ -2834,13 +2833,13 @@ scenarios.projectZip = async (ctx) => {
         pngsOk: pngs.every(png), svgsOk: [...files.keys()].filter((n) => n.endsWith(".svg")).every((n) => text(n).includes("<svg")),
         report: text("report.tex"), csv: text("data/truth-table.csv"), circuit: text([...files.keys()].find((n) => /^data\/.*\.json$/.test(n) && !n.endsWith("timing-diagram.json")) ?? "") };
     })()`;
-    await page.eval(`document.querySelector('[data-cmd="projectzip"]').click()`);
-    await page.waitFor(`document.querySelector(".fe-project-dialog")?.open === true`);
+    await page.eval(`document.querySelector('[data-cmd="export"]').click()`);
+    await page.waitFor(`document.querySelector(".fe-xw")?.open === true && !!document.querySelector('[data-option="title"]')`);
     const id = await page.eval("window.figureEditor.doc.id");
-    const form = JSON.parse(await page.eval(`JSON.stringify(Object.fromEntries([...document.querySelector(".fe-project-form").elements].filter((e) => e.name).map((e) => [e.name, e.type === "checkbox" ? e.checked : e.value])))`));
+    const form = JSON.parse(await page.eval(`JSON.stringify(Object.fromEntries([...document.querySelectorAll(".fe-xw [data-option], .fe-xw [data-item]")].filter((e) => e.type !== "radio").map((e) => [e.dataset.option ?? "inc-" + e.dataset.item, e.type === "checkbox" ? e.checked : e.value])))`));
     res.push([form.title === id && /^\d{4}-\d\d-\d\d$/.test(form.date) && form["inc-truth"] && form["inc-kmaps"], `the form starts with the module's name, today's date and everything included (${JSON.stringify(form)})`]);
-    await page.eval(`(() => { const F = document.querySelector(".fe-project-form").elements; F.author.value = "A_B & C"; document.querySelector(".fe-project-go").click(); return true; })()`);
-    await page.waitFor(`/Exported .*[.]zip with [0-9]+ files/.test(document.querySelector(".fe-status").textContent)`, 30000);
+    await page.eval(`(() => { document.querySelector('[data-option="author"]').value = "A_B & C"; document.querySelector(".fe-xw-go").click(); return true; })()`);
+    await page.waitFor(`/Wrote .*[.]zip, [0-9]+ files/.test(document.querySelector(".fe-status").textContent)`, 30000);
     const contents = JSON.parse(await page.eval(`(async () => JSON.stringify(await ${unzip}))()`));
     const want = ["report.tex", "figures/circuit.svg", "figures/circuit.png", "figures/timing.svg", "figures/timing.png", "figures/truth-table.svg", "figures/truth-table.png", "figures/kmap-S.svg", "figures/kmap-Cout.svg", "figures/slide.svg", `code/${id}.sv`, "data/truth-table.csv", "data/timing-diagram.json"];
     res.push([contents.name === `${id}.zip` && want.every((f) => contents.files.includes(f)) && contents.zipEnd, `Download project: report, figures, code and data (${contents.files.join(", ")})`]);
@@ -2930,6 +2929,113 @@ scenarios.projectimport = async (ctx) => {
     } finally { await page.close(); }
   }
   await Deno.remove(dir, { recursive: true });
+  return res;
+};
+
+/** PX1.4: the Export window. Targets by arrows, Ctrl+Enter, focus return, no sideways scroll, the file tree equals the written ZIP; light 1280 and dark 375. */
+scenarios.exportwin = async (ctx) => {
+  const res = [];
+  const unzip = String.raw`(async (blob) => {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const view = new DataView(bytes.buffer), decoder = new TextDecoder(), names = [];
+    let offset = 0;
+    while (view.getUint32(offset, true) === 0x04034b50) {
+      const size = view.getUint32(offset + 18, true), n = view.getUint16(offset + 26, true), extra = view.getUint16(offset + 28, true);
+      names.push(decoder.decode(bytes.subarray(offset + 30, offset + 30 + n)));
+      offset += 30 + n + extra + size;
+    }
+    return names;
+  })`;
+  const ctrlEnter = (page) => page.key("Enter", "Enter", 13, 2);
+  const esc = (page) => page.key("Escape", "Escape", 27);
+  const open = `document.querySelector(".fe-xw")?.open === true`;
+  const selected = (page) => page.eval(`document.querySelector('.fe-xw-tab[aria-selected="true"]')?.dataset.target`);
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 375, 800]]) {
+    const page = await ctx.launch({ scheme, port: nextPort++, width, height });
+    const tag = `${scheme} ${width}`;
+    try {
+      await page.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+      await page.waitFor(ready);
+      await page.sleep(1500);
+      await page.eval(`(() => {
+        window.__zips = [];
+        const objects = [], create = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = (blob) => { const url = create(blob); objects.push({ url, blob }); return url; };
+        HTMLAnchorElement.prototype.click = function() { const o = objects.find((x) => x.url === this.href); if (o?.blob.type === "application/zip") window.__zips.push({ name: this.download, blob: o.blob }); };
+        localStorage.removeItem("figure-editor/report-author");
+      })()`);
+      const openIt = async () => {
+        await page.eval(`document.querySelector('[data-cmd="export"]').focus(); document.querySelector('[data-cmd="export"]').click()`);
+        await page.waitFor(open);
+        await page.waitFor(`document.querySelectorAll(".fe-xw-pick").length > 3`, 30000);
+      };
+      await openIt();
+      res.push([(await selected(page)) === "project", `${tag}: Project is the first target and the default`]);
+      // targets by arrows: Down, Down, Up; focus stays on the chosen tab, and the panel follows
+      await page.eval(`document.querySelector('.fe-xw-tab[aria-selected="true"]').focus()`);
+      await page.key("ArrowDown", "ArrowDown", 40);
+      const a = await selected(page);
+      await page.key("ArrowDown", "ArrowDown", 40);
+      const b = await selected(page);
+      await page.key("ArrowUp", "ArrowUp", 38);
+      const c = await selected(page);
+      res.push([a === "figures" && b === "hardware" && c === "figures", `${tag}: Up and Down choose the target (${a}, ${b}, ${c})`]);
+      const foc = await page.eval(`JSON.stringify([document.activeElement?.className, document.activeElement?.dataset?.target, document.querySelector('.fe-xw-main').getAttribute("aria-labelledby")])`);
+      res.push([foc.includes('"figures","fe-xw-tab-figures"'), `${tag}: focus stays on the chosen tab; the panel is labelled by it (${foc})`]);
+      await page.key("ArrowUp", "ArrowUp", 38);
+      await page.waitFor(`document.querySelectorAll(".fe-xw-pick").length > 3`, 30000);
+      // no sideways scroll, light or dark
+      const fits = await page.eval(`(() => { const d = document.querySelector(".fe-xw"), r = d.getBoundingClientRect(), b = d.querySelector(".fe-xw-body"); return r.left >= 0 && r.right <= innerWidth + 1 && d.scrollWidth <= d.clientWidth + 1 && b.scrollWidth <= b.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; })()`);
+      res.push([fits, `${tag}: the window fits the page with no sideways scroll`]);
+      res.push([await page.eval(`!/null|undefined/.test(document.querySelector(".fe-xw-contents").textContent)`), `${tag}: no stray "null" or "undefined" in the contents`]);
+      if (width === 375) {
+        const tabs = await page.eval(`[...document.querySelectorAll(".fe-xw-tab")].map((t) => Math.round(t.getBoundingClientRect().height)).join()`);
+        const row = await page.eval(`(() => { const t = [...document.querySelectorAll(".fe-xw-tab")].map((x) => x.getBoundingClientRect().top); return t.every((y) => Math.abs(y - t[0]) < 2); })()`);
+        res.push([row && tabs.split(",").every((h) => Number(h) >= 44), `${tag}: targets are a row of tabs, 44 px high (${tabs})`]);
+        res.push([await page.eval(`!document.querySelector(".fe-xw-files").open`), `${tag}: the Files tree starts as a disclosure`]);
+        await page.eval(`document.querySelector(".fe-xw-files summary").click()`);
+        const s = await page.eval(`document.querySelector(".fe-xw-files summary").textContent`);
+        res.push([/^Files \(\d+, [\d.]+ [kM]?B\)$/.test(s), `${tag}: the disclosure names the count and size (${s})`]);
+      }
+      await page.shot(`${ctx.out}/exportwin-${scheme}-${width}-project.png`);
+      // the tree equals the names the ZIP writes; Ctrl+Enter exports from a field
+      const tree = JSON.parse(await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-xw-pick")].map((b) => b.dataset.path).sort())`));
+      await page.eval(`document.querySelector('[data-option="author"]').focus()`);
+      await ctrlEnter(page);
+      await page.waitFor(`window.__zips.length === 1`, 30000);
+      const names = JSON.parse(await page.eval(`(async () => JSON.stringify((await ${unzip}(window.__zips[0].blob)).sort()))()`));
+      res.push([JSON.stringify(names) === JSON.stringify(tree), `${tag}: the file tree equals the ZIP's names (${names.length} files)`]);
+      res.push([names.includes("project.json") && names.includes("circuit.json") && names.includes("report.tex"), `${tag}: the ZIP is a project`]);
+      await page.waitFor(`!(${open})`);
+      res.push([await page.eval(`document.activeElement === document.querySelector('[data-cmd="export"]')`), `${tag}: focus returns to the Export button after Export`]);
+      res.push([/^Wrote .*\.zip, \d+ files/.test(await page.eval(`document.querySelector(".fe-status").textContent`)), `${tag}: the status line reports the file`]);
+      // the author: not kept unless ticked
+      res.push([(await page.eval(`localStorage.getItem("figure-editor/report-author")`)) === null, `${tag}: the author is not kept without the tick`]);
+      // Esc closes and returns focus; Enter alone inside a field does not export
+      await openIt();
+      await page.eval(`document.querySelector('[data-option="author"]').focus()`);
+      await page.key("Enter", "Enter", 13);
+      await page.sleep(300);
+      res.push([(await page.eval(`window.__zips.length`)) === 1 && await page.eval(open), `${tag}: Enter alone in a field does not export`]);
+      await esc(page);
+      await page.waitFor(`!(${open})`);
+      res.push([await page.eval(`document.activeElement === document.querySelector('[data-cmd="export"]')`), `${tag}: Esc closes and focus returns to the Export button`]);
+      // remembered when ticked
+      await openIt();
+      await page.eval(`(() => { document.querySelector('[data-option="author"]').value = "Test Author"; document.querySelector('[data-option="remember"]').click(); document.querySelector('[data-option="author"]').focus(); })()`);
+      await ctrlEnter(page);
+      await page.waitFor(`window.__zips.length === 2`, 30000);
+      res.push([(await page.eval(`localStorage.getItem("figure-editor/report-author")`)) === "Test Author", `${tag}: the author is kept when Remember on this device is ticked`]);
+      // Figures and Hardware list their files too
+      await openIt();
+      await page.eval(`document.querySelector('[data-target="hardware"]').click()`);
+      await page.waitFor(`document.querySelector(".fe-xw-pick")?.dataset.path.endsWith(".sv")`);
+      res.push([true, `${tag}: Hardware lists the SystemVerilog file`]);
+      await page.shot(`${ctx.out}/exportwin-${scheme}-${width}-hardware.png`);
+      await esc(page);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
   return res;
 };
 
