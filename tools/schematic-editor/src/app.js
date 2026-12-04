@@ -47,6 +47,8 @@ import { DONE_TOAST, SKIP_TOAST, createTour, keyChips, shouldStartTour, tourStep
 import { createToast, createTourUi, tooltips } from "./tourui.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { projectKeys, projectParts, projectZip } from "./projectfiles.js";
+import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
+import { createProjectImport } from "./projectimport-ui.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -125,7 +127,7 @@ export function toolbarGroups() {
     grid: `<span class="fe-grouplabel label-mono" aria-hidden="true">Grid</span><span class="fe-seg">${btn("gridhalf", "½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
     file: `${btn("new", "New")}${btn("importsv", "Import SystemVerilog", "", "", "Import SystemVerilog: paste or open a .sv file")}`,
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
-    fileend: `${btn("open", "Open…")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
+    fileend: `${btn("open", "Open…")}${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
     frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous frame")}<span class="fe-stepword" aria-hidden="true">Frame</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to frame" title="Type a frame number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next frame")}</span>`,
     frameexport: btn("navframes", "Export frames", "", "", "Export each frame in the active workspace as SVG or PNG"),
@@ -135,7 +137,7 @@ export function toolbarGroups() {
     // buttons that act on the Figure Editor's parts (the Timing Diagram, ZIP); a host that lends those parts adds them
     projectzip: `${btn("projectzip", "Download project", "", "", "Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP")}`,
     frametosignal: `${btn("frametosignal", "Set timing step from this frame", "", "", "Set a timing step from the current schematic state")}`,
-    inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
+    inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-project-file" accept=".zip,application/zip" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };
 }
 const toolbarGroup = (label, html, end = false) => `<div class="fe-group${end ? " fe-group-end" : ""}" role="group" aria-label="${label}">${html}</div>`;
@@ -365,7 +367,7 @@ export async function mount(root, options = {}) {
   }
 
   const $ = (s) => root.querySelector(s);
-  const svg = $(".fe-canvas"), statusEl = $(".fe-status"), fileInput = $(".fe-file"), themeInput = $(".fe-theme-file");
+  const svg = $(".fe-canvas"), statusEl = $(".fe-status"), fileInput = $(".fe-file"), projectInput = $(".fe-project-file"), themeInput = $(".fe-theme-file");
   const idInput = $('[name="fe-id"]'), titleInput = $('[name="fe-title"]'), logicCalculationInput = $('[name="fe-logic-calculation"]'), propsEl = $(".fe-props"), selectionPane = $(".fe-selection-pane"), helpEl = $(".fe-help"), exportDialog = $(".fe-export-dialog");
   const scaleInput = $('[name="fe-scale"]'), ptInput = $('[name="fe-labelpt"]'), tagPtInput = $('[name="fe-tagpt"]'), tagsInput = $('[name="fe-tags"]'), tagColourInput = $('[name="fe-tagcolour"]'), netNamesInput = $('[name="fe-netnames"]'), draftsInput = { checked: false }, canvasInput = $('[name="fe-canvas"]'), exportDarkInput = $('[name="fe-exportdark"]');
   // U1.5: zoom in the status bar; 100% is the opening view, 20 screen pixels to the module
@@ -1567,8 +1569,8 @@ export async function mount(root, options = {}) {
       }
       projectDialog.showModal();
     },
-    // PX1.2: empty hooks. PX1.3 fills in Open project and PX1.4 the Export window; no UI refers to them yet.
-    openproject() {},
+    // PX1.3: Open project (the Workbench only). PX1.4 fills in the Export window; nothing refers to it yet.
+    openproject: () => projectInput.click(),
     exportwindow() {},
     viewfigure: () => setView("figure"),
     viewtiming: () => setView("timing"),
@@ -2932,6 +2934,53 @@ export async function mount(root, options = {}) {
       } else load(text);
     } catch (e) { status(`Could not open ${f.name}: ${e.message}. The figure on the canvas is unchanged.`, true); }
   }
+  // ---- PX1.3: Open project (the Workbench). Review in a window, then stage the chosen parts; storage is all-or-nothing (projectimport.js).
+  const projectImport = PARTS.zip ? (() => {
+    const keysFor = (id) => projectKeys({ prefix, tprefix, id });
+    const liveDoc = () => { const d = topDoc(); return d.elements.length || d.wires.length ? D.serialize(d, pack) : null; };
+    const currentParts = () => {
+      const k = keysFor(designDoc().id);
+      const get = (key) => { try { return store.get(key); } catch { return null; } };
+      return { circuit: liveDoc(), timing: timingTool?.source ?? get(k.timing), truth: get(k.truth), simulator: get(k.simulator), settings: get(k.settings), history: get(k.history) };
+    };
+    const checkCircuit = (text) => {
+      const c = circuitChecker(D, pack)(text);
+      const { doc: parsed } = D.parse(text);
+      const next = ensureFrameZero(resolveLogic(convertHandLevels(parsed, pack), pack));
+      try { drawing(next, pack, { typeset }); } catch (e) { throw new Error(`the figure could not be drawn (${e.message})`); }
+      return c;
+    };
+    const SIMPLE = { grid: (v) => v === 1 || v === 2, canvas: (v) => ["auto", "light", "dark"].includes(v), exportDark: (v) => typeof v === "boolean", netNames: (v) => typeof v === "boolean", levelTags: (v) => typeof v === "boolean", levelTagColour: (v) => typeof v === "boolean", timingMarker: (v) => typeof v === "boolean", timingColour: (v) => typeof v === "boolean" };
+    return createProjectImport({
+      root, buttonClass: BUTTON, status,
+      pick: () => projectInput.click(),
+      review: (bytes) => reviewProject(bytes, { checkCircuit, current: currentParts() }),
+      apply: (review, take) => applyProject({ review, take, store, keysFor, now: new Date().toISOString(), currentId: designDoc().id, liveCircuit: liveDoc() }),
+      done(result, review) {
+        const text = (part) => review.parts.find((p) => p.part === part)?.text;
+        const taken = new Set(result.written);
+        try {
+          if (taken.has("circuit")) load(text("circuit"), false);   // clean Undo history: the opened project is the starting point
+          if (taken.has("timing")) setTimingSource(text("timing"));
+          if (taken.has("truth")) truthTableProjectChanged();
+          if (taken.has("simulator") && simSection) simSection.load("scenario", text("simulator"));
+          if (taken.has("settings")) {
+            const s = JSON.parse(text("settings"));
+            for (const [k, ok] of Object.entries(SIMPLE)) if (k in s && ok(s[k])) opt[k] = s[k];
+            if (typeof s.view === "string") setView(s.view);
+            saveOptions();
+          }
+        } catch (e) { status(`Opened the project, but ${e.message}.`, true); return; }
+        status(`Opened project ${review.name ?? ""}: ${result.written.join(", ")}.${result.savedPrevious ? " The earlier circuit is in Restore." : ""}`);
+      },
+    });
+  })() : null;
+  projectInput.addEventListener("change", () => {
+    const f = projectInput.files[0];
+    projectInput.value = "";
+    if (f && projectImport) { startUi?.close(); projectImport.open(f); }
+  });
+
   themeInput.addEventListener("change", async () => {
     const f = themeInput.files[0];
     themeInput.value = "";
@@ -3187,7 +3236,7 @@ export async function mount(root, options = {}) {
     if (!helpEl.open && !startUi?.isOpen) commands.fit();
   }, true);
   root.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select")) return;
+    if (e.target.closest("input, textarea, select, .fe-import-dialog")) return;
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
@@ -3324,6 +3373,7 @@ export async function mount(root, options = {}) {
 
   // A host with a SystemVerilog section imports there: the dialog's toolbar button is for the editor's own page.
   if (PARTS.sv) root.querySelector('[data-cmd="importsv"]')?.remove();
+  if (!PARTS.zip) root.querySelector('[data-cmd="openproject"]')?.remove();
 
   root.dataset.parts = Object.entries(PARTS).filter(([, v]) => v).map(([k]) => k).join(" ") || "schematic";
 

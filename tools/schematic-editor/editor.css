@@ -232,6 +232,19 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-export-dialog h3 { margin: .75rem 0 .35rem; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--role-muted); }
 .fe-export-end { margin-top: 1rem; justify-content: flex-end; }
 
+/* ---- PX1.3: Open project window and the drop target ---- */
+.fe-import-dialog { max-height: 92vh; overflow: auto; width: min(32rem, 94vw); }
+.fe-import-dialog p, .fe-import-dialog li { overflow-wrap: anywhere; font-size: .85rem; }
+.fe-import-parts, .fe-import-reasons { list-style: none; margin: .5rem 0; padding: 0; display: grid; gap: .3rem; }
+.fe-import-part { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem; align-items: start; border-bottom: 1px solid var(--role-rule); padding-bottom: .3rem; }
+.fe-import-part[data-status="skipped"] { color: var(--role-muted); }
+.fe-import-title { font-weight: 600; }
+.fe-import-detail { color: var(--role-muted); }
+.fe-import-reasons li { border-left: 3px solid var(--role-edge); padding-left: .5rem; }
+.fe-import-error { border-left: 3px solid var(--role-edge); padding-left: .5rem; }
+.fe-import-dialog .fe-btn:focus-visible, .fe-import-dialog input:focus-visible { outline: 2px solid var(--role-edge); outline-offset: 2px; }
+.fe-dropping { outline: 2px dashed var(--role-edge); outline-offset: -4px; }
+
 /* ---- drafts and families in the Elements pane (F21.1) ---- */
 .fe-part { position: relative; }
 .fe-part .fe-draft { position: absolute; top: 2px; right: 4px; font-style: normal; font-size: .5rem; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }

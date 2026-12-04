@@ -225,3 +225,21 @@ Deno.test("the writer and the reader agree on stored entries with many files", a
   const z = await readZip(await zipStore(files));
   eq(z.files.map((f) => f.name), files.map((f) => f.name));
 });
+
+// PX1.3: a Blob (what the page makes for a PNG) was turned into empty bytes; buildProject now reads it.
+Deno.test("buildProject: a Blob, an ArrayBuffer and a typed-array view keep their bytes", async () => {
+  const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 7, 8, 9]);
+  const view = new Uint8Array([0, 0, ...png, 0]).subarray(2, 2 + png.length);
+  const { bytes, manifest } = await buildProject({ name: "p", files: [
+    { path: "a.png", role: "derived", data: new Blob([png], { type: "image/png" }) },
+    { path: "b.png", role: "derived", data: png.buffer.slice(0) },
+    { path: "c.png", role: "derived", data: view },
+  ] });
+  const z = new Map((await readZip(bytes)).files.map((f) => [f.name, f.data]));
+  for (const n of ["a.png", "b.png", "c.png"]) eq(Array.from(z.get(n)), Array.from(png), n);
+  for (const f of manifest.files) { eq(f.bytes, png.length, f.path); eq(f.sha256, await sha256Hex(png), f.path); }
+  assert((await openProject(bytes)).ok, "opens");
+  let threw = false;
+  try { await buildProject({ name: "p", files: [{ path: "x", role: "derived", data: 5 }] }); } catch (e) { threw = e instanceof TypeError; }
+  assert(threw, "a number is refused");
+});

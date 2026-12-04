@@ -87,3 +87,8 @@ hold. Browser checks for the editor live in
 **Labels** need the network the first time: MathJax 4 and its STIX2 font data
 load from jsDelivr (the version the site pins), and nothing is drawn with a
 font.
+
+**Open project (Workbench only).** `src/projectimport.js` (DOM-free) reads a project ZIP written by Download project and checks each part:
+`reviewProject(bytes, { checkCircuit, current })` returns the parts and the reasons; `applyProject({ review, take, store, keysFor, now })` writes the
+chosen parts all or none (a storage failure puts every key back; the replaced circuit goes into `saves`). `src/projectimport-ui.js` is the review window
+and the ZIP drop target. Inputs: a `.zip` from the Open project button or a drop. Output: the opened parts and a status line. Tests: `test/projectimport.test.js`.

@@ -40,16 +40,8 @@ export function projectParts({ store, keys, given = {}, include = {} }) {
  * Build the project ZIP. `files`: the export's own [{ name, data }]. `name` is the circuit id; `author` and `date` only if typed.
  * @returns {Promise<{ bytes: Uint8Array, manifest: object, names: string[] }>}
  */
-/** Bytes of a file the export made: text stays text, a Blob (the PNGs) or a view is read into a Uint8Array (project.js takes text or bytes only). */
-async function plain(data) {
-  if (typeof data === "string" || data instanceof Uint8Array) return data;
-  if (data instanceof ArrayBuffer) return new Uint8Array(data);
-  if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-  if (typeof data?.arrayBuffer === "function") return new Uint8Array(await data.arrayBuffer());
-  throw new TypeError("Project file data must be text, bytes, or a Blob.");
-}
 export async function projectZip({ name, files, parts, author, date }) {
-  const listed = [...parts, ...await Promise.all(files.map(async (f) => ({ path: f.name, role: "derived", data: await plain(f.data) })))];
+  const listed = [...parts, ...files.map((f) => ({ path: f.name, role: "derived", data: f.data }))];   // data: text, bytes or a Blob (buildProject reads it)
   const { bytes, manifest } = await buildProject({ name, files: listed, ...(author ? { author } : {}), ...(date ? { date } : {}) });
   return { bytes, manifest, names: ["project.json", ...listed.map((f) => f.path)] };
 }
