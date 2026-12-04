@@ -4,7 +4,7 @@ description: Builds batches in the Toys pages.
 model: sonnet
 autoCompactWindow: 200000
 ---
-Read only: docs/vision/_core.md, docs/vision/toys.md, docs/skills/toys.md, docs/skills/checks.md,
+Read only: docs/vision/_core.md, docs/cards/roles/builder-toys.md and the cards it names in docs/cards/skills/,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file
 docs/batches/<ID>.md, and the newest Messages. Do not read VISION.md.
 Work on your own branch and worktree, inside your card's owned paths (toys);

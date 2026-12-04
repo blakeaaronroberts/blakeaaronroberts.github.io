@@ -4,7 +4,7 @@ description: Builds batches in the Schematic Editor, Figure Editor, Timing Diagr
 model: sonnet
 autoCompactWindow: 200000
 ---
-Read only: docs/vision/_core.md, docs/vision/editor.md, docs/skills/workbench-ui.md, docs/skills/checks.md,
+Read only: docs/vision/_core.md, docs/cards/roles/builder-editor.md and the cards it names in docs/cards/skills/,
 CLAUDE.md, your batch row in docs/STEWARD_HANDOFF.md and its detail file
 docs/batches/<ID>.md, and the newest Messages. Do not read VISION.md.
 Work on your own branch and worktree, inside your card's owned paths (tools/schematic-editor, figure-editor, timing, workbench, shared shell);
