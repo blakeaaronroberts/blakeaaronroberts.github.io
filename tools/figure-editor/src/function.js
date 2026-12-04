@@ -215,5 +215,7 @@ export async function mount(element, host) {
     build.disabled = !shownList;
     follow.disabled = !written;
   }
-  return { refresh, destroy() { for (const v of views) v.tool.destroy(); element.replaceChildren(); } };
+  /** INT3: a function written from outside (the timing pane's truth grid), as the views write one: the circuit builds itself if it follows. */
+  const write = (list) => { if (!autoBuild(list)) host.write(list); };
+  return { refresh, write, destroy() { for (const v of views) v.tool.destroy(); element.replaceChildren(); } };
 }

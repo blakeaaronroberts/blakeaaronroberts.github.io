@@ -3702,3 +3702,44 @@ scenarios.algebra = async function (ctx) {
   finally { await page.close(); }
   return res;
 };
+
+/**
+ * INT3: the timing pane's truth grid is a view of the one function. Press two Function cells (XOR builds the circuit); the grid
+ * shows 0110. Edit a grid cell: the Function table, the K-map and the circuit follow. Press a Function cell: the grid follows.
+ */
+scenarios.ttlink = async function (ctx) {
+  const res = [], fn = '[data-sec="function"]', fe = "window.figureEditor";
+  const cell = (k, r) => `${fn} .tt-cell[data-output="${k}"][data-row="${r}"]`;
+  const readBack = `(async () => { const m = await import(new URL("../figure-editor/src/function.js", location.href).href); return (m.circuitFunctions(${fe}.save()).functions ?? []).map((f) => f.output + "=" + f.table).join(" "); })()`;
+  const grid = `[...document.querySelectorAll('[data-truth-grid] [data-table-col="2"]')].map((i) => i.value).join("")`;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 900, port: nextPort++ });
+  try {
+    await page.goto(ctx.url);
+    await page.waitFor(`!!${fe}`);
+    await page.sleep(1000);
+    await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+    await page.waitFor(`document.querySelectorAll('${cell(0, 0)}').length === 1`, 10000);
+    await page.eval(`document.querySelector('${cell(0, 1)}').click()`); await page.sleep(500);
+    await page.eval(`document.querySelector('${cell(0, 2)}').click()`); await page.sleep(1000);
+    await page.eval(`document.querySelector('[data-view="truth"]').click()`);
+    await page.waitFor(`document.querySelectorAll("[data-truth-grid] [data-table-row]").length === 12`, 10000);
+    res.push([await page.eval(grid) === "0110", `the timing truth grid shows the Function table (${await page.eval(grid)})`]);
+    await page.eval(`(() => { const c = document.querySelector('[data-table-row="2"][data-table-col="2"]'); c.value = "0"; c.dispatchEvent(new Event("input", { bubbles: true })); c.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    await page.sleep(1500);
+    res.push([await page.eval(`${fe}.doc.groups?.function?.[0]?.table`) === "0010", `a grid cell writes the function (${await page.eval(`${fe}.doc.groups?.function?.[0]?.table`)})`]);
+    res.push([await page.eval(readBack) === "F=0010", `the circuit follows (${await page.eval(readBack)})`]);
+    const cls = await page.eval(`[...document.querySelectorAll('${fn} .tt-cell[data-output="0"]')].map((c) => c.textContent.trim()).join("")`);
+    res.push([cls === "0010", `the Function table follows (${cls})`]);
+    await page.eval(`document.querySelector('${fn} [data-fn="kmap"]') && [...document.querySelectorAll('${fn} .fe-fn-tabs button')].find((b) => b.textContent === "K-map").click()`);
+    await page.sleep(500);
+    const km = await page.eval(`document.querySelector('${fn} [data-fn="kmap"]').innerText.replace(/\s+/g, "")`);
+    res.push([/1/.test(km), `the K-map follows (${km.slice(0, 30)})`]);
+    await page.eval(`[...document.querySelectorAll('${fn} .fe-fn-tabs button')].find((b) => b.textContent === "Truth table").click(); document.querySelector('${cell(0, 0)}').click()`);
+    await page.sleep(1500);
+    res.push([await page.eval(grid) === "1010", `a Function cell updates the grid (${await page.eval(grid)})`]);
+    await page.shot(`${ctx.out}/ttlink-light-1280.png`);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `ttlink crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  return res;
+};
