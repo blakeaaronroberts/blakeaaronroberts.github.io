@@ -65,3 +65,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-editor | M2.2 figures.js + Workbench wavedrom | sonnet/medium
 2026-12-04 | ux-designer | PX1 plan: project import and export window | sonnet/medium
 2026-12-04 | builder-editor | PX1.1 project.js + zip-read.js | sonnet/medium
+2026-12-04 | builder-editor | PX1.2 downloadProject writes project | sonnet/medium
+2026-12-04 | builder-slides | M2.3 figure block, WaveDrom attach, Figures list | sonnet/medium
