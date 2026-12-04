@@ -83,3 +83,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-site | CARDS3 cards-check requires a card per tool | sonnet/low
 2026-12-04 | builder-editor | WB2.2 divider and Split menu | sonnet/medium
 2026-12-04 | scribe | CARDS4 redirect stubs for docs/vision and docs/skills | sonnet/low
+2026-12-04 | builder-editor | WB2.2 resume | sonnet/medium
+2026-12-04 | scribe | CARDS4 resume | sonnet/low
