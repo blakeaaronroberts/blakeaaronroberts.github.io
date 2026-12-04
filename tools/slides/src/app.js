@@ -6,6 +6,8 @@ import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, refOf
 import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
 import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { applyEdit, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
+import { buildDeckZip, deckFiles, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
+import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
 import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
 import { defaultSlide, layoutThumb, LAYOUTS } from "../../shared/src/slide-layout.js";
 
@@ -13,6 +15,8 @@ const EDITOR = new URL("../../schematic-editor/", import.meta.url);
 /** The theme roles the deck uses (custom.scss publishes them); their values are copied into the iframe. */
 const ROLES = ["--fig-background", "--fig-ink", "--fig-muted", "--fig-rule", "--fig-shade", "--fig-accent", "--fig-high", "--fig-font", "--fig-font-mono", "--role-surface"];
 const DRAFT = "slides-draft-v1";
+/** The Workbench's own stylesheets (its page lists the same), loaded the first time the Edit drawer opens. */
+const EDITOR_CSS = ["../../schematic-editor/editor.css", "../../timing/src/timing.css", "../../shared/logic.css", "../../logic/truth-table/src/table.css", "../../logic/kmap/src/kmap.css", "../../logic/solver/src/solver.css", "../../logic/number-systems/src/numbers.css", "../../shared/svinput.css", "../../simulator/src/simulator.css"];
 
 export const SAMPLE = SAMPLE_DECK;
 
@@ -42,6 +46,10 @@ export async function mount(element, options = {}) {
     <div class="slides-bar ts">
       <button type="button" class="btn fe-btn" data-open>Open .md</button>
       <button type="button" class="btn fe-btn" data-save>Save .md</button>
+      <button type="button" class="btn fe-btn" data-open-deck>Open deck</button>
+      <button type="button" class="btn fe-btn" data-save-deck>Save deck</button>
+      <button type="button" class="btn fe-btn" data-open-folder>Open deck folder</button>
+      <button type="button" class="btn fe-btn" data-save-folder hidden>Save deck folder</button>
       <button type="button" class="btn fe-btn" data-insert aria-haspopup="dialog">Insert figure</button>
       <button type="button" class="btn fe-btn" data-layout aria-haspopup="dialog">Layout</button>
       <button type="button" class="btn fe-btn" data-sample>Sample deck</button>
@@ -49,6 +57,8 @@ export async function mount(element, options = {}) {
       <label class="slides-attach btn fe-btn">Attach circuit <input type="file" data-circuit accept=".json,application/json" multiple hidden></label>
       <label class="slides-attach btn fe-btn">Attach timing diagram <input type="file" data-wavedrom accept=".json,application/json" multiple hidden></label>
       <input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden>
+      <input type="file" data-zip accept=".zip,application/zip" hidden>
+      <input type="file" data-folder webkitdirectory hidden>
       <span class="slides-gap"></span>
       <p role="status" class="slides-status">Loading…</p>
       <button type="button" class="btn fe-btn" data-view aria-pressed="true">Slide view</button>
@@ -61,6 +71,10 @@ export async function mount(element, options = {}) {
     </div>
     <textarea class="slides-source" spellcheck="false" aria-label="Markdown"></textarea>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
+    <section class="slides-drawer" data-drawer aria-labelledby="slides-drawer-title" hidden>
+      <div class="slides-drawer-head"><h2 id="slides-drawer-title" tabindex="-1">Edit figure</h2><p role="status" class="slides-note" data-drawer-note></p><button type="button" class="btn fe-btn" data-drawer-close>Close</button></div>
+      <div class="slides-drawer-mount fe-mount"></div>
+    </section>
     <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>
     <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
       <form method="dialog" class="slides-form">
@@ -186,11 +200,15 @@ export async function mount(element, options = {}) {
   const figBox = q(".slides-figures"), figList = q(".slides-figure-list");
   function showFigures(blocks) {
     const seen = new Set(), items = [];
-    for (const b of blocks) { const d = drawn.get(b.key); if (!seen.has(b.key) && d?.svg) { seen.add(b.key); items.push({ ref: b.ref, svg: d.svg }); } }
+    for (const b of blocks) { if (!seen.has(b.key)) { seen.add(b.key); items.push({ ref: b.ref, svg: drawn.get(b.key)?.svg ?? null }); } }
     figBox.hidden = !items.length;
     figList.replaceChildren(...items.map(({ ref, svg }) => {
       const li = document.createElement("li"), stem = stemOf(ref);
-      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button>`;
+      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button>`;
+      li.querySelector("[data-svg]").hidden = li.querySelector("[data-png]").hidden = !svg;
+      li.querySelector("[data-edit]").hidden = !hasSource(ref.source);
+      li.querySelector("[data-edit]").addEventListener("click", (e) => openEditor(ref, e.currentTarget));
+      li.querySelector("[data-replace]").addEventListener("click", () => replaceFile(ref.source));
       li.querySelector(".slides-figure-name").textContent = [ref.source, ref.show.view, ref.show.arg, Number.isInteger(ref.frame) ? `frame ${ref.frame}` : null].filter(Boolean).join(", ");
       li.querySelector("[data-svg]").addEventListener("click", () => save(`${stem}.svg`, svg, "image/svg+xml"));
       li.querySelector("[data-png]").addEventListener("click", async () => {
@@ -206,8 +224,8 @@ export async function mount(element, options = {}) {
   /** A circuit block names an attached file by its name, with or without .json. */
   async function attach(name, content) {
     const into = kindOfJson(content) === "wavedrom" ? waves : attached;
-    for (const key of namesOf(name)) { into.set(key, content); drawn.delete(`C:${key}`); }
-    for (const key of [...drawn.keys()]) if (key.startsWith("F:")) drawn.delete(key);
+    for (const key of namesOf(name)) into.set(key, content);
+    invalidate(drawn, name);   // M2.6: only the blocks that name this source are drawn again
   }
   /** A picture is used in Markdown by its file name: ![](name.png). */
   async function addImage(file, insert = false) {
@@ -338,6 +356,125 @@ export async function mount(element, options = {}) {
   }
   q("[data-sample]").addEventListener("click", () => applyToBox({ from: 0, to: source.value.length, insert: SAMPLE_DECK }));
 
+  // ---- the deck as a folder or ZIP (M2.6) ----
+  const deckState = () => ({ markdown: source.value, circuits: stemsOf(attached), waves: stemsOf(waves), images });
+  /** Replace the whole deck: the text, the attached sources and the pictures. */
+  async function useDeck(d, from) {
+    closeEditor();
+    attached.clear(); waves.clear(); images.clear(); drawn.clear();
+    for (const [n, t] of d.circuits) for (const k of namesOf(n)) attached.set(k, t);
+    for (const [n, t] of d.waves) for (const k of namesOf(n)) waves.set(k, t);
+    for (const [n, u] of d.images) images.set(n, u);
+    source.value = d.markdown; store.set(source.value);
+    await update();
+    const note = `Opened ${from}: ${d.circuits.size} circuit(s), ${d.waves.size} timing diagram(s), ${d.images.size} picture(s).`;
+    status.textContent = [note, ...d.problems].join(" ");
+    status.title = status.textContent;
+  }
+  const failed = (e) => { status.textContent = e?.code ? `Could not open the ZIP: ${e.message}` : String(e?.message ?? e); };
+  q("[data-open-deck]").addEventListener("click", () => q("[data-zip]").click());
+  q("[data-zip]").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (f) try { await useDeck(await openDeckZip(new Uint8Array(await f.arrayBuffer())), f.name); } catch (err) { failed(err); }
+  });
+  q("[data-open-folder]").addEventListener("click", () => q("[data-folder]").click());
+  q("[data-folder]").addEventListener("change", async (e) => {
+    const list = [...e.target.files]; e.target.value = "";
+    if (!list.length) return;
+    try {
+      const files = await Promise.all(list.map(async (f) => ({ name: f.webkitRelativePath || f.name, data: new Uint8Array(await f.arrayBuffer()) })));
+      await useDeck(await openDeckFiles(files), (list[0].webkitRelativePath || "").split("/")[0] || "the folder");
+    } catch (err) { failed(err); }
+  });
+  q("[data-save-deck]").addEventListener("click", async () => {
+    drawerLink?.flush();
+    try { save("deck.zip", await buildDeckZip(deckState()), "application/zip"); } catch (err) { failed(err); }
+  });
+  const bFolder = q("[data-save-folder]");
+  bFolder.hidden = typeof window.showDirectoryPicker !== "function";   // the browser's folder picker is not in every browser
+  bFolder.addEventListener("click", async () => {
+    drawerLink?.flush();
+    try {
+      const root = await window.showDirectoryPicker({ mode: "readwrite" });
+      for (const f of deckFiles(deckState())) {
+        const parts = f.path.replace(/^deck\//, "").split("/");
+        let dir = root;
+        for (const d of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(d, { create: true });
+        const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
+        await w.write(f.data); await w.close();
+      }
+      status.textContent = "Saved the deck folder.";
+    } catch (err) { if (err?.name !== "AbortError") failed(err); }
+  });
+
+  // ---- Edit figure: the Workbench in a drawer, through interface 1 only (M2.6) ----
+  const drawer = q("[data-drawer]"), drawerNote = q("[data-drawer-note]"), drawerMount = q(".slides-drawer-mount"), host = element;
+  let editor = null, drawerLink = null, drawerOpener = null, pushTimer = 0;
+  const hasSource = (name) => attached.has(name) || EXAMPLES.includes(name);
+  /** The source text under a name: an attached file, else the example. */
+  const circuitText = async (name) => attached.get(name) ?? (EXAMPLES.includes(name) ? text(new URL(`examples/${name}.json`, EDITOR)) : undefined);
+  /** The drawer's change reaches the deck: the named blocks are drawn again, the others stay. */
+  function setSource(name, kind, content) {
+    for (const k of namesOf(name)) (kind === "wavedrom" ? waves : attached).set(k, content);
+    invalidate(drawn, name);
+    clearTimeout(pushTimer); pushTimer = setTimeout(update, 250);
+  }
+  /** Mounted with the circuit to open, so the Workbench's start dialog never shows; later sources go in by load(). */
+  async function mountEditor(circuit) {
+    for (const href of EDITOR_CSS) {
+      const url = new URL(href, import.meta.url).href;
+      if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => l.href === url)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: url }));
+    }
+    const { mount: mountWorkbench } = await import("../../figure-editor/src/index.js");
+    return mountWorkbench(drawerMount, { ...EDIT_STORAGE, migrate: false, open: URL.createObjectURL(new Blob([circuit], { type: "application/json" })), pack: new URL("../../schematic-editor/symbol-pack/", import.meta.url).href });
+  }
+  async function openEditor(ref, opener) {
+    const name = ref.source;
+    drawerLink?.flush(); drawerLink?.stop(); drawerLink = null;
+    drawerOpener = opener ?? null;
+    host.classList.add("slides-editing");
+    drawer.hidden = false;
+    drawer.querySelector("h2").textContent = `Edit figure: ${name}`;
+    drawerNote.textContent = "Loading…";
+    drawer.querySelector("h2").focus();
+    try {
+      const circuit = await circuitText(name);
+      if (circuit === undefined) throw new Error(`Source not found: ${name}`);
+      const wave = waves.get(name);
+      if (editor) editor.load("circuit", circuit); else editor = await mountEditor(circuit);
+      if (wave !== undefined) editor.load("wavedrom", wave);
+      drawerLink = connectEdit(editor, { wavedrom: wave !== undefined, onSource: (kind, t) => setSource(name, kind, t) });
+      drawerNote.textContent = "Changes reach the deck as you make them.";
+    } catch (e) { drawerNote.textContent = String(e?.message ?? e); }
+  }
+  function closeEditor() {
+    if (drawer.hidden) return;
+    drawerLink?.flush(); drawerLink?.stop(); drawerLink = null;
+    drawer.hidden = true;
+    host.classList.remove("slides-editing");
+    const back = drawerOpener?.isConnected && !drawerOpener.hidden ? drawerOpener : source;
+    back.focus();
+    drawerOpener = null;
+  }
+  q("[data-drawer-close]").addEventListener("click", closeEditor);
+  drawer.addEventListener("keydown", (e) => { if (e.key === "Escape" && e.target.matches("[data-drawer-close], .slides-drawer-head *")) closeEditor(); });
+
+  /** Replace source: a circuit or timing diagram saved elsewhere takes the place of the one this name has in the deck. */
+  function replaceFile(name) {
+    const input = Object.assign(document.createElement("input"), { type: "file", accept: ".json,application/json" });
+    input.addEventListener("change", async () => {
+      const f = input.files[0];
+      if (!f) return;
+      const r = replaceSource(await f.text());
+      if (r.error) { status.textContent = r.error; return; }
+      if (!drawer.hidden && drawer.querySelector("h2").textContent.endsWith(`: ${name}`)) closeEditor();
+      await attach(`${name}.json`, r.text);
+      await update();
+      status.textContent = `Replaced the ${r.kind === "wavedrom" ? "timing diagram" : "circuit"} of ${name} with ${f.name}.`;
+    });
+    input.click();
+  }
+
   const print = () => { setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
   const present = () => { setView(true); frame.contentWindow.focus(); nav.full(); };
   const title = () => (/^#{1,2}\s+(.+)$/m.exec(source.value)?.[1] ?? "Slides").replace(/[*_`$]/g, "");
@@ -350,5 +487,5 @@ export async function mount(element, options = {}) {
   bPrint.addEventListener("click", print);
   await update();
 
-  return { print, present, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); latest++; themeWatch.disconnect(); element.replaceChildren(); } };
+  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; themeWatch.disconnect(); element.replaceChildren(); } };
 }
