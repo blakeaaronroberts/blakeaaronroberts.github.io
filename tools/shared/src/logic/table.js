@@ -93,6 +93,76 @@ export function addOutput(state, name) {
 }
 export const removeOutput = (state, i) => (state.outputs.length < 2 ? state : { ...state, outputs: state.outputs.filter((_, k) => k !== i) });
 
+/** One more input, the least significant (`name`, else the first free letter). Every row is kept: no output depends on it yet. */
+export function addInput(state, name) {
+  if (state.variables.length >= CAP) return state;
+  const used = new Set([...state.variables, ...state.outputs.map((o) => o.name)]);
+  const pick = name || [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find((l) => !used.has(l));
+  const twice = (t) => [...t].map((c) => c + c).join("");
+  return { ...state, variables: [...state.variables, pick], outputs: state.outputs.map((o) => ({ name: o.name, table: twice(o.table) })) };
+}
+
+/** Without the last input: the rows where it is 0 are kept. One input always stays. */
+export function removeInput(state) {
+  if (state.variables.length < 2) return state;
+  const half = (t) => [...t].filter((_, r) => r % 2 === 0).join("");
+  return { ...state, variables: state.variables.slice(0, -1), outputs: state.outputs.map((o) => ({ name: o.name, table: half(o.table) })) };
+}
+
+/** The table a person starts from when there is none yet: F of A and B, every row 0, as function/0.1 objects. */
+export const starterFunctions = (schema) => toFunctions(blank(["A", "B"], ["F"]), schema);
+
+/**
+ * The id behind a name shown with a host's display names ({ id: { text } }). Several ids can share a text (a port and
+ * the variable a function calls it): one in `current` (the table's own ids) wins, then one that is a variable name.
+ */
+export function idOfShown(names, shown, current = []) {
+  const ids = Object.keys(names ?? {}).filter((id) => names[id]?.text === shown);
+  return ids.find((id) => current.includes(id)) ?? ids.find((id) => !parseVariableList(id).error) ?? ids[0] ?? shown;
+}
+
+const cellsOf = (line) => {
+  if (line.includes("|")) return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+  return (line.includes("\t") ? line.split("\t") : line.includes(",") ? line.split(",") : line.trim().split(/\s+/)).map((c) => c.trim());
+};
+
+/**
+ * A table pasted as CSV, tab-separated, Markdown or spaced text: a heading row of names, then one row per input
+ * combination (in any order). The inputs are the first n columns, where the table has 2^n rows; the rest are outputs.
+ * `idOf` turns a heading name into an id (a host's display name back to its signal). Returns { state } or { error }.
+ */
+export function fromPasted(text, idOf = (name) => name) {
+  const rows = String(text ?? "").split(/\r?\n/).filter((l) => l.trim()).map(cellsOf)
+    .filter((cells) => !cells.every((c) => /^:?-+:?$/.test(c)));   // a Markdown rule line
+  if (!rows.length) return { error: "Paste a table: a heading row of names, then one row per input combination." };
+  const [shownHead, ...data] = rows;
+  const head = shownHead.map(idOf);
+  if (head.every((c) => /^[01xX-]$/.test(c))) return { error: "Start the table with a heading row of names, for example  A B F ." };
+  const n = Math.log2(data.length);
+  if (!Number.isInteger(n) || n < 1) return { error: `${plural(data.length, "row was", "rows were")} pasted. A truth table has one row per combination of its inputs: 2, 4, 8, 16 ... rows.` };
+  if (n >= head.length) return { error: `${data.length} rows means ${n} inputs, so the table needs at least one output column after them.` };
+  const v = parseVariableList(head.slice(0, n).join(" "));
+  if (v.error) return v;
+  const names = head.slice(n);
+  for (const name of names) if (!OUTPUT_NAME.test(name)) return { error: `"${name}" is not an output name (letters, digits and _).` };
+  if (new Set(head).size !== head.length) return { error: "Two columns have the same name." };
+  const tables = names.map(() => Array(data.length).fill(null));
+  for (const [i, cells] of data.entries()) {
+    if (cells.length !== head.length) return { error: `Row ${i + 1} has ${cells.length} values; the heading has ${head.length}.` };
+    const bits = cells.slice(0, n);
+    const bad = bits.find((c) => c !== "0" && c !== "1");
+    if (bad !== undefined) return { error: `Row ${i + 1}: an input is "${bad}"; inputs are 0 or 1.` };
+    const r = parseInt(bits.join(""), 2);
+    if (tables[0][r] !== null) return { error: `The inputs ${bits.join(" ")} appear twice (row ${i + 1}).` };
+    for (const [k, c] of cells.slice(n).entries()) {
+      if (!/^[01xX-]$/.test(c)) return { error: `Row ${i + 1}: "${c}" is not 0, 1 or X.` };
+      tables[k][r] = /[xX-]/.test(c) ? "-" : c;
+    }
+  }
+  return { state: { variables: v.variables, outputs: names.map((name, k) => ({ name, table: tables[k].join("") })) } };
+}
+const plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+
 /** The rows of the table as the page and export.js use them. */
 export function groupOf(state) {
   const n = state.variables.length, rows = [];

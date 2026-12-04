@@ -2,7 +2,7 @@
 // minterms, maxterms and forms (from ../../../shared/src/logic/termforms.js), copy and export.
 // All text from the person typing goes in with textContent, never as HTML.
 
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "../../../shared/src/logic/table.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, idOfShown } from "../../../shared/src/logic/table.js";
 import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../../shared/src/logic/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -48,7 +48,8 @@ function formCard(f) {
   return card;
 }
 
-/** The table. `onCell(output, row)` makes the output cells clickable (hand entry); without it they are plain text. */
+/** The table. `onCell(output, row, button, value)` makes the output cells clickable (hand entry); without it they are plain text.
+ *  A press steps the cell (no value); typing 0, 1, X or - on it sets that value. */
 function tableView(state, onCell) {
   // A host's label is maths and is typeset; a name of the tool's own stays as text.
   const heading = (c, className = "") => el("th", { textContent: state.names?.[c.id] ? `\\(${c.tex}\\)` : c.shown, title: state.names?.[c.id] ? c.shown : "", scope: "col", className });
@@ -69,6 +70,10 @@ function tableView(state, onCell) {
         const b = el("button", { type: "button", className: "tt-cell", textContent: shown, ariaLabel: `Row ${row.index}, ${g.outputs[k].shown}: ${o === "-" ? "don't care" : o}. Press to change.` });
         b.dataset.output = k; b.dataset.row = row.index;
         b.addEventListener("click", () => onCell(k, row.index, b));
+        b.addEventListener("keydown", (e) => {
+          const value = { 0: "0", 1: "1", x: "-", X: "-", "-": "-" }[e.key];
+          if (value && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); onCell(k, row.index, b, value); }
+        });
         td.append(b);
       } else td.textContent = shown;
       tr.append(td);
@@ -87,7 +92,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   /** The state as shown and copied: with the host's display names, if it gave any. */
   const view = () => (names && state ? { ...state, names } : state);
   /** What was typed in a names field, as ids. */
-  const idsIn = (text) => text.split(/[\s,;]+/).filter(Boolean).map((t) => Object.keys(names ?? {}).find((id) => names[id].text === t) ?? t).join(" ");
+  const idOf = (t) => idOfShown(names, t, state ? [...state.variables, ...state.outputs.map((o) => o.name)] : []);
+  const idsIn = (text) => text.split(/[\s,;]+/).filter(Boolean).map(idOf).join(" ");
   const schemaReady = fetch(schemaUrl).then((r) => r.json()).then((s) => { schema = s; }).catch(() => { notice = "Could not load the function schema, so function files are not checked."; });
 
   // --- inputs ---
@@ -112,13 +118,28 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     el("label", { className: "tt-label" }, "Inputs (optional, most significant first) ", inputsField),
   );
   const rowsInputs = el("input", { type: "text", className: "tt-field", ariaLabel: "Inputs, most significant first", value: "A B C" });
+  const pasteBox = el("textarea", { className: "an-editor tt-paste", spellcheck: false, rows: 5, ariaLabel: "Pasted table", placeholder: "A B F\n0 0 0\n0 1 1\n1 0 1\n1 1 0" });
+  pasteBox.setAttribute("autocapitalize", "off");
+  const usePasted = () => {
+    const r = fromPasted(pasteBox.value, idOf);   // a table copied here carries the display names
+    if (r.error) { say(r.error, true); return; }
+    state = r.state; syncRowsFields(); say(""); draw();
+  };
   const rowsPane = el("div", {},
-    el("p", { className: "an-hint", textContent: "Press a cell in the table to step it through 0, 1 and X (don't care). The first input is the most significant bit." }),
+    el("p", { className: "an-hint", textContent: "Press a cell in the table to step it through 0, 1 and X (don't care), or type 0, 1 or X on it. The first input is the most significant bit." }),
     el("label", { className: "tt-label" }, "Inputs ", rowsInputs),
     el("label", { className: "tt-label" }, "Outputs ", outputsField),
-    el("div", { className: "an-bar" }, button("Add output", () => { state = addOutput(state, ""); draw(); }), button("Remove last output", () => { state = removeOutput(state, state.outputs.length - 1); draw(); }), button("All 0", () => fill("0")), button("All 1", () => fill("1"))),
+    el("div", { className: "an-bar" }, button("Add input", () => change(addInput(now()))), button("Remove last input", () => change(removeInput(now())), "Keeps the rows where the last input is 0")),
+    el("div", { className: "an-bar" }, button("Add output", () => change(addOutput(now(), ""))), button("Remove last output", () => change(removeOutput(now(), now().outputs.length - 1))), button("All 0", () => fill("0")), button("All 1", () => fill("1"))),
+    el("details", { className: "tt-paste-box" }, el("summary", { textContent: "Paste a table" }),
+      el("p", { className: "an-hint", textContent: "A heading row of names, then one row per input combination; columns split by commas, tabs, spaces or |. The first columns are the inputs: 4 rows means 2 inputs, 8 rows 3." }),
+      pasteBox, el("div", { className: "an-bar" }, button("Use this table", usePasted))),
   );
-  const fill = (ch) => { state = { ...state, outputs: state.outputs.map((o) => ({ name: o.name, table: ch.repeat(o.table.length) })) }; draw(); };
+  /** The table the row buttons act on: a blank one when nothing is shown yet. */
+  const now = () => state ?? blank(["A", "B"], ["F"]);
+  /** A new table state from a button: the fields follow it. */
+  const change = (s) => { state = s; syncRowsFields(); say(""); draw(); };
+  const fill = (ch) => { state = { ...now(), outputs: now().outputs.map((o) => ({ name: o.name, table: ch.repeat(o.table.length) })) }; draw(); };
   const status = el("p", { className: "an-status", role: "status" });
   const side = el("div", { className: "an-side" }, ...when("expression", exprPane), ...when("rows", rowsPane), status);
   const results = el("div", { className: "an-results" });
@@ -135,7 +156,12 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     if (!state) { results.append(el("p", { className: "an-note", textContent: mode === "expr" ? "Type one or more expressions, or choose a sample." : "Name the inputs and press cells." })); return; }
     const g = groupOf(view());
     results.append(el("p", { className: "an-info", textContent: `${plural(g.inputs.length, "input")}, ${plural(g.outputs.length, "output")}, ${g.rows.length} rows${g.dontCares ? `, ${plural(g.dontCares, "don't-care cell")} (shown as X)` : ""}` }));
-    results.append(tableView(view(), mode === "rows" && can("rows") ? (k, r, b) => { state = setCell(state, k, r, nextCell(state.outputs[k].table[r])); draw(); document.querySelector(`.tt-cell[data-output="${k}"][data-row="${r}"]`)?.focus(); } : null));
+    results.append(tableView(view(), mode === "rows" && can("rows") ? (k, r, b, value) => {
+      state = setCell(state, k, r, value ?? nextCell(state.outputs[k].table[r])); draw();
+      // A typed value moves on to the next row, so a column can be typed from the keyboard.
+      const next = value === undefined ? r : Math.min(r + 1, state.outputs[k].table.length - 1);
+      results.querySelector(`.tt-cell[data-output="${k}"][data-row="${next}"]`)?.focus();
+    } : null));
     if (mode === "expr" && can("rows")) results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
     if (can("export")) results.append(exportView());
     const forms = can("forms") ? formsForState(view(), schema) : { outputs: [] };
@@ -197,7 +223,11 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const applyRowsFields = () => {
     const v = parseVariableList(idsIn(rowsInputs.value));
     if (v.error) { say(v.error, true); return; }
-    state = setVariables(state, v.variables);
+    // A new count adds or drops inputs at the end, keeping the rows (addInput, removeInput); then the names are set.
+    let grown = now();
+    while (grown.variables.length < v.variables.length) grown = addInput(grown, v.variables[grown.variables.length]);
+    while (grown.variables.length > v.variables.length) grown = removeInput(grown);
+    state = setVariables(grown, v.variables);
     const names = idsIn(outputsField.value).split(" ").filter(Boolean);
     if (names.length !== state.outputs.length) {
       // More or fewer names than columns: add or drop columns to match.

@@ -1,5 +1,5 @@
 // L1.1: truth table generator core. Run: quarto run tools/logic/truth-table/test/run.js
-import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell } from "../../../shared/src/logic/table.js";
+import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, listsOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, starterFunctions, idOfShown } from "../../../shared/src/logic/table.js";
 import { evaluate, parse } from "../../../shared/src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -121,4 +121,58 @@ Deno.test("a don't care is stored as - (the function format) and shown as X ever
   assert(latexTable(s).includes("0 & 0 & X \\\\"), latexTable(s));
   assert(csvTable(s).includes("0,0,X"));
   assertEquals(toFunctions(s, schema)[0].table, "-110");
+});
+
+// INT2: hand entry in the Workbench (add or remove an input, paste a table, the starter table). Values hand-checked.
+Deno.test("adding an input keeps every row: the new input is the least significant and the outputs do not depend on it", () => {
+  const s = addInput({ variables: ["A", "B"], outputs: [{ name: "F", table: "0110" }] }, "C");
+  assertEquals(s.variables, ["A", "B", "C"]);
+  assertEquals(s.outputs[0].table, "00111100");
+  assertEquals(addInput(s).variables, ["A", "B", "C", "D"], "a free letter is picked when no name is given");
+});
+Deno.test("removing the last input keeps the rows where it is 0", () => {
+  const s = removeInput({ variables: ["A", "B", "C"], outputs: [{ name: "P", table: "01101001" }, { name: "Q", table: "0-010111" }] });
+  assertEquals(s.variables, ["A", "B"]);
+  assertEquals(s.outputs.map((o) => o.table), ["0110", "0001"]);
+  const one = { variables: ["A"], outputs: [{ name: "F", table: "01" }] };
+  assertEquals(removeInput(one), one, "the last input stays");
+});
+Deno.test("a pasted CSV, tab, Markdown or spaced table becomes the state; X, x and - are don't cares", () => {
+  const xor = { variables: ["A", "B"], outputs: [{ name: "F", table: "0110" }] };
+  assertEquals(fromPasted("A,B,F\n0,0,0\n0,1,1\n1,0,1\n1,1,0\n").state, xor);
+  assertEquals(fromPasted("A\tB\tF\r\n0\t0\t0\r\n0\t1\t1\r\n1\t0\t1\r\n1\t1\t0").state, xor);
+  assertEquals(fromPasted("| A | B | F |\n|:-:|:-:|:-:|\n| 0 | 0 | X |\n| 0 | 1 | 1 |\n| 1 | 0 | x |\n| 1 | 1 | - |\n").state.outputs[0].table, "-1--");
+  const fa = fromPasted("A B C S Cout\n0 0 0 0 0\n0 0 1 1 0\n0 1 0 1 0\n0 1 1 0 1\n1 0 0 1 0\n1 0 1 0 1\n1 1 0 0 1\n1 1 1 1 1\n").state;
+  assertEquals(fa.variables, ["A", "B", "C"]);
+  assert(/"Cin" is not an input name/.test(fromPasted("A B Cin S\n0 0 0 0\n0 0 1 1\n0 1 0 1\n0 1 1 0\n1 0 0 1\n1 0 1 0\n1 1 0 0\n1 1 1 1").error), "input names are a letter, then digits");
+  assertEquals(fa.outputs.map((o) => [o.name, o.table]), [["S", "01101001"], ["Cout", "00010111"]]);
+});
+Deno.test("pasted rows may come in any order, but every input combination must be there once", () => {
+  assertEquals(fromPasted("A,B,F\n1,1,0\n0,0,1\n1,0,0\n0,1,0").state.outputs[0].table, "1000");
+  assert(/one row per combination/.test(fromPasted("A,B,F\n0,0,1\n0,1,0\n1,0,0").error), "three rows");
+  assert(/twice/.test(fromPasted("A,B,F\n0,0,1\n0,0,0\n1,0,0\n1,1,0").error), "a row twice");
+  assert(/"2"/.test(fromPasted("A,B,F\n0,0,2\n0,1,0\n1,0,0\n1,1,0").error), "a cell that is not 0, 1 or X");
+  assert(/heading/.test(fromPasted("0,0,1\n0,1,0\n1,0,0\n1,1,0").error), "no heading row");
+  assert(/output/.test(fromPasted("A,B\n0,0\n0,1\n1,0\n1,1").error), "no output column");
+  assert(/same name/.test(fromPasted("A,A,F\n0,0,1\n0,1,0\n1,0,0\n1,1,0").error), "two columns with one name");
+  assert(fromPasted("").error, "nothing pasted");
+});
+Deno.test("a table copied with a host's display names pastes back: the heading names map to the ids", () => {
+  const shown = { C: "Cin", Y: "Cout" };
+  const idOf = (t) => Object.keys(shown).find((id) => shown[id] === t) ?? t;
+  const s = fromPasted("A,B,Cin,Cout\n0,0,0,0\n0,0,1,0\n0,1,0,0\n0,1,1,1\n1,0,0,0\n1,0,1,1\n1,1,0,1\n1,1,1,1", idOf).state;
+  assertEquals(s.variables, ["A", "B", "C"]);
+  assertEquals(s.outputs.map((o) => [o.name, o.table]), [["Y", "00010111"]]);
+});
+Deno.test("a display name maps back to the id the table uses, not to the port it was named after", () => {
+  // The Workbench's names hold both the port (Cin) and the variable the analyzer gave it (C), with one text.
+  const names = { A: { text: "A" }, Cin: { text: "Cin" }, C: { text: "Cin" }, S: { text: "S" } };
+  assertEquals(idOfShown(names, "Cin", ["A", "B", "C"]), "C");
+  assertEquals(idOfShown(names, "Cin", []), "C", "a name that is not an input name gives way to one that is");
+  assertEquals(idOfShown(names, "S", ["S"]), "S");
+  assertEquals(idOfShown(null, "Q", []), "Q");
+});
+Deno.test("the starter table is one function F of A and B, all 0, that the schema accepts", () => {
+  const list = starterFunctions(schema);
+  assertEquals(list.map((f) => [f.output, f.variables, f.table]), [["F", ["A", "B"], "0000"]]);
 });

@@ -128,8 +128,25 @@ export async function mount(element, host) {
   const body = make("div", { className: "fe-fn-body" });
   element.replaceChildren(bar, body);
 
+  // INT2: a function written on an empty circuit builds it, and the circuit keeps following the function while it is
+  // the one built here; once it is edited by hand, a write only sets the function (and the status bar says where they differ).
+  let builtText = null;
+  const isEmpty = (text) => { try { return !JSON.parse(text).elements?.length; } catch { return false; } };
+  /** Build the circuit from a written list, if the circuit follows it; false when it does not (or a constant cannot be built). */
+  function autoBuild(list) {
+    const circuit = host.circuit();
+    if (!isEmpty(circuit) && circuit !== builtText) return false;
+    let built;
+    try { built = buildCircuit(list, { style: style.value }); }
+    catch (e) { host.write(list); host.status(`The circuit was not rebuilt: ${e.message}`, true); return true; }
+    const gates = built.elements.length;
+    host.build(JSON.stringify(built), list, namesFor(circuit, host.names?.()), `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${style.selectedOptions[0].textContent}. Undo (Ctrl+Z) brings the figure back.`);
+    builtText = host.circuit();
+    return true;
+  }
+
   const views = [];
-  const select = (id) => { for (const v of views) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
+  const select =(id) => { for (const v of views) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
   const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
   for (const [id, label, module] of VIEWS) {
     const el = make("div", { className: "fe-fn-view" });
@@ -144,7 +161,7 @@ export async function mount(element, host) {
       const list = functionsOf(change.text), key = keyOf(list);
       if (shownList && keyOf(shownList) === key) return;
       view.key = keyOf(givenTo(view, list)) + JSON.stringify(namesFor(host.circuit(), host.names?.()));
-      host.write(list);
+      if (!autoBuild(list)) host.write(list);
     });
   }
   select("truth-table");
