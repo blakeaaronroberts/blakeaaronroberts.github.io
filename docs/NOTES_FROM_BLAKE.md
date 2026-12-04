@@ -12,9 +12,9 @@ This is a list of features (to add), bugs (to fix), and small tasks that must be
 ### Bugs
 
 This circuit render like this when I generated from the function tool as and AND-OR implementation
-![alt text](image.png)
+(image removed after use; copies for builders in the session scratchpad)
 But I want it to render in a logic array configuration like this
-![alt text](image-1.png)
+(image removed after use; copies for builders in the session scratchpad)
 Use bigger gates when possible. This is rendering for academic figures, not actual synthesis.
 
 #### Wires
@@ -26,7 +26,7 @@ Something changed with the wiring.
 - Wires should automatically extend or shrink when a connection moves.
 - Three way junctions don't seem to be consistently attaching and functioning.
 - There is some strange net highlighting happening in the editor. See below
-![alt text](image-2.png)
+(image removed after use; copies for builders in the session scratchpad)
 
 ## Other small tasks
 
