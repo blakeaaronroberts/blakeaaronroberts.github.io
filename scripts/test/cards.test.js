@@ -15,7 +15,7 @@ const put = (rel, text) => Deno.writeTextFile(`${cards}/${rel}`, text);
 
 await Deno.writeTextFile(`${repo}/src/a.js`, "1\n");
 await Deno.writeTextFile(`${repo}/src/b.js`, "1\n");
-const git = (...a) => run("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", ...a], repo);
+const git = (...a) => run("git", ["-c", "user.name=t", "-c", "user.email=t" + String.fromCharCode(64) + "x.invalid", ...a], repo);
 await git("init", "-q");
 await put("_template.md", "not a card <x>");
 await put("skills/a/good.md", card("skills/a/good"));

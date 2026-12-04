@@ -1,7 +1,7 @@
 ---
 id: skills/<area>/<name>
 kind: skill
-parent: skills/<area>
+
 owner: builder-<role>
 covers:
   - <path>

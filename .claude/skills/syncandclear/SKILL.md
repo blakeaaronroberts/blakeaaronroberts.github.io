@@ -1,0 +1,34 @@
+---
+name: syncandclear
+description: Save state, then clear the session. Use when Blake says "syncandclear". Same procedure for the Steward, every builder, the Scribe and any other agent. Steward runs it across all agents in a fixed order.
+---
+
+# Sync and clear
+
+Purpose: nothing lives only in a context window. Write state to the repo, then
+clear. Never clear with unsaved work.
+
+## Any agent (builder, Scribe, deck, reviewer)
+1. Finish or park the step in hand. Commit to your own branch (builders) or
+   docs (Scribe); never merge or push other branches.
+2. Write your state: Status cell and Messages line in `docs/STEWARD_HANDOFF.md`,
+   and your batch file `docs/batches/<ID>.md`: done, in progress (exact next
+   step), blocked (one decision for Blake), files touched, unapproved strings.
+3. Reply in at most three lines: `Saved: <ID>. Next: <step>. Blocked: <none|decision>.`
+4. Stop. Then the session is cleared (Steward does it, or Blake).
+
+## Steward
+Order, always:
+1. Ask each running agent to syncandclear (`SendMessage`); wait for each
+   "Saved" reply. Do not clear an agent that has not replied; report it.
+2. Verify and merge anything finished and verified (checks, privacy scan).
+3. Write own state: handoff rows, `docs/dispatch-log.md`, memory notes, and a
+   `Resume:` line in Messages (running batches, merges done, open defaults,
+   next three dispatches).
+4. Clear the builders' sessions (`clear_session`), then your own last.
+5. Reply in five lines or fewer: merged, running (none), Resume line, defaults taken.
+
+## Weekly card refresh (Blake deploys the Scribe after the Steward clears)
+Steward leaves a `Gameplan change:` line in Messages (what moved this week:
+batches merged, areas changed, modules added or retired). The Scribe then runs
+`docs/recipes/card-refresh.md`, and is syncandcleared last.

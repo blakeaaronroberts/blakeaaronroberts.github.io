@@ -19,6 +19,7 @@ in Messages in five lines.
 | Reconcile batch row statuses against `main` | Rows went stale | Steward |
 | Review `docs/dispatch-log.md` for recurring work; propose recipes (dispatch skill) | Recurring tasks get a small context and a fixed prompt | Steward |
 | Review each `docs/vision/` card against VISION.md, the code layout and pinned tags | Cards must stay accurate and minimal | Steward |
+| Card refresh: run `cards-check`, Steward writes a `Gameplan change:` line, Scribe runs `docs/recipes/card-refresh.md` after syncandclear | Cards must match the code and the plan | Steward, Scribe |
 | Dependabot pull requests and pinned copies (`symbols`, `model`, marp) against their tags | Drift | Steward |
 | Reviewer run before a milestone (not weekly): security, engineer, code review, aesthetic, IP | Blake's call | Blake |
 

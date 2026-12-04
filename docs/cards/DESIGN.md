@@ -57,3 +57,9 @@ covered file changed after `verified`; a path in the matrix with no card.
 Batch touches paths > matrix lookup > walk the role tree top to bottom > brief
 says "Read only: <card IDs>, CLAUDE.md, your batch file". Every brief also says
 "Never spawn subagents".
+
+## Pilot decisions (2026-12-04, taken by the Steward)
+- `parent` is optional for area folders; no near-empty area cards.
+- `owner: steward` is allowed for shared code with no builder role.
+- A card's `verified` is bumped by the Scribe in the weekly refresh
+  (`docs/recipes/card-refresh.md`); cards-check flags any covered file changed since.
