@@ -15,7 +15,7 @@ import { h } from "./vnode.js";
 import { say, COLS, FRAME, UI, fill } from "../strings.js";
 import { SYSTEM_NAMES } from "../numbers.js";
 import { grp } from "../worked/signed.js";
-import { sub } from "../../../../shared/src/logic/positional.js";
+import { sub, DIGITS } from "../../../../shared/src/logic/positional.js";
 
 /** A repeating block is drawn with an overline on each digit: "0.0(1001)" -> "0.0" + digits each followed by U+0305. */
 export const drawRepeat = (s) => String(s).replace(/\(([0-9A-F]+)\)/g, (m, b) => [...b].map((c) => c + "\u0305").join(""));
@@ -75,6 +75,23 @@ function weightsBody(s) {
   return table("ns-weighted", h("tbody", {}, s.rows.map((r) => h("tr", {}, h("th", { scope: "row" }, r.label ?? SYSTEM_NAMES[r.system]), h("td", {}, grp(r.bits)), h("td", {}, r.text)))));
 }
 
+/** N1.4: one text line per row, in mono. */
+const linesBody = (s) => (s.rows.length ? h("div", { class: "ns-bitlines" }, s.rows.map((t) => h("p", { class: "ns-bits" }, h("code", {}, t)))) : null);
+
+/** N1.4: the column grid: a column-number row, then Carry, the two numbers and the sum; an extra left column holds the carry out. */
+function columnsBody(s) {
+  const g = s.grid, cols = [...s.rows].reverse();   // left to right
+  const hd = h("thead", {}, h("tr", {}, h("th", { scope: "col" }, UI.column), h("th", { scope: "col", class: "ns-out" }, UI.carryOutHead), cols.map((c) => h("th", { scope: "col" }, String(c.i)))));
+  const carryOut = s.rows[s.rows.length - 1].carryOut;
+  const row = (label, out, f, cls) => h("tr", { class: cls }, h("th", { scope: "row" }, label), h("td", { class: "ns-out" }, out), cols.map((c) => h("td", {}, f(c))));
+  const mark = (v) => (v ? hit(String(v)) : String(v));
+  return table("ns-columns", hd, h("tbody", {},
+    row(UI.carry, "", (c) => mark(c.carryIn), "ns-carries"),
+    row("A", "", (c) => DIGITS[c.a], false),
+    row(g.bRow, "", (c) => DIGITS[c.b], false),
+    row(UI.sumRow, mark(carryOut), (c) => DIGITS[c.digit], "ns-sumrow")));
+}
+
 /** The working block of one step (or null). */
 export function stepBody(s, all = [s]) {
   if (s.layout === "expansion") return expansionBody(s);
@@ -87,6 +104,8 @@ export function stepBody(s, all = [s]) {
   if (s.layout === "range") return rangeBody(s);
   if (s.layout === "bits") return bitsBody(s);
   if (s.layout === "sums") return weightsBody(s);
+  if (s.layout === "lines") return linesBody(s);
+  if (s.layout === "columns") return columnsBody(s);
   throw new Error(`no drawing for layout "${s.layout}"`);
 }
 
@@ -115,7 +134,7 @@ export function answerNode(source, r) {
 
 /** The line under a step: "= result", the terms then "= result" for a sum, or the bare list for a division or multiplication. */
 function resultLine(s) {
-  if (s.layout === "range" || s.layout === "bits" || s.layout === "sums") return s.result;   // Signed: the model writes the whole line
+  if (["range", "bits", "sums", "lines", "columns"].includes(s.layout)) return s.result;   // Signed: the model writes the whole line
   if (s.key === "sum" && s.rows.length) return drawRepeat(`${s.rows.map((r) => r.term).join(" + ")} = ${s.result}`);
   return (LIST.has(s.key) ? "" : "= ") + drawRepeat(s.result);
 }
@@ -127,4 +146,12 @@ export function signedAnswerNode(r) {
   const lines = r.answer.lines.map((l) => h("p", { class: "ns-answer" }, h("span", { class: "ns-label" }, l.label), " ", h("code", {}, l.fits === false ? FRAME.doesNotFit : l.text)));
   return h("div", { class: "ns-strip", "data-tone": ok && !none ? "yes" : "no" }, lines,
     r.check ? h("p", { class: "ns-checkline" }, ok ? `${UI.readBack}: ${r.check.text}` : FRAME.checkFailed) : null);
+}
+
+/** N1.4: the Add and subtract answer strip: one line per result (a flagged line starts with "!" and says "overflow"), then the check line. */
+export function addAnswerNode(r) {
+  const bad = r.answer.lines.some((l) => l.flag);
+  return h("div", { class: "ns-strip", "data-tone": r.check.ok && !bad ? "yes" : "no" },
+    r.answer.lines.map((l) => h("p", { class: l.flag ? "ns-answer ns-over" : "ns-answer" }, h("span", { class: "ns-label" }, l.label), " ", h("code", {}, l.text))),
+    h("p", { class: "ns-checkline" }, r.check.ok ? `${UI.checkedByValue}: ${r.check.text}` : FRAME.checkFailed));
 }

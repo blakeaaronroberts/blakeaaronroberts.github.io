@@ -76,3 +76,10 @@
   .ns-weighted tr { display: block; border-bottom: 1px solid var(--role-rule); padding: 0.15rem 0; }
   .ns-weighted th, .ns-weighted td { display: block; border: 0; padding: 0; min-width: 0; }
 }
+/* N1.4: Add and subtract. The carry-out column is set off by a rule; a flagged result line is bold with its "!" and the word. */
+.ns-columns td, .ns-columns th { text-align: center; }
+.ns-columns tbody th { text-align: left; }
+.ns-columns .ns-out { border-left: 1px solid var(--role-rule); border-right: 1px solid var(--role-rule); }
+.ns-carries td { color: var(--role-muted); }
+.ns-sumrow td, .ns-sumrow th { border-top: 2px solid var(--role-ink); }
+.ns-over code { color: var(--role-problem); font-weight: 700; }
