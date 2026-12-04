@@ -19,3 +19,12 @@ Status: in review (not merged).
 - Not done (WB2.2 to WB2.4): divider and Split menu, rail and flyout, toolbar per tab, container queries. On a phone a saved pair would still show two modules.
 - Result: unit 90 (figure-editor) and 456 (schematic-editor) pass. Full browser run: 7 fails, 3 fixed since (tour focus, wheel y offset by the 32 px tab bar, algebra flake). Still failing, not caused by tabs as far as seen: `menus` Algebra (`!box`, stale since INT5 made Algebra a source) and `fnbuild` light empty undo count (0, was 3). Timing scroll check in `wbtabs` skips when nothing scrolls. Privacy scan and SRI clean. Screenshots at 1280 and 375, light and dark, show the tab bar over a 648 px module area.
 - Unapproved text: the Timing tour step body "Open it here, in its own tab." is new and not approved by Blake.
+
+## WB2.2 (2026-12-04): divider and Split menu, branch `wb2-2`
+
+Status: in review (not merged).
+
+- Pure state in `tabs.js`: `clampRatio` (20 to 80), `orientationFor` (side from 1024 px, stacked below or by choice, single under 600), `dividerKey`, `ratioOf`, `SPLIT_KEY`; `migrateLayout` now returns `ratio`. Unit tests in `tabs.test.js`.
+- Workbench: draggable divider (`role="separator"`, arrows, Home/End, double click resets to 50), Split menu on the tab bar (Automatic, Side by side, Stacked, Close split, Open beside each module, Simulate preset), Ctrl+\ toggles and is in Keys. Pair and ratio saved and restored; under 600 px one module shows and the saved pair returns when the window widens. Scenario `wbsplit`.
+- Not done: "Step in the simulator changes a wire's level in the schematic pane". The simulator does not drive the schematic's wire levels today (separate feature); the scenario checks the two panels, divider, orientation, reload and 375 instead.
+- Unapproved text: "Split", "Split view", "Automatic", "Side by side", "Stacked", "Close split", "Open beside", "Layouts", "Simulate", "Divider between X and Y", "Split the workspace", "There is room for one module at this width."

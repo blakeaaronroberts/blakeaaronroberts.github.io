@@ -89,6 +89,10 @@ function tabKeys(element, tool) {
     e.preventDefault(); e.stopPropagation();   // the editor's arrow keys pan the canvas; here they move along the tabs
     all[to].focus();
   });
+  window.addEventListener("keydown", (e) => {   // Ctrl+\ splits the workspace, or closes the split
+    if (e.key !== "\\" || !(e.ctrlKey || e.metaKey) || e.altKey || !element.isConnected || element.querySelector("dialog[open]")) return;
+    e.preventDefault(); tool.command("split");
+  });
   window.addEventListener("keydown", (e) => {
     if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== "PageDown" && e.key !== "PageUp")) return;
     if (!element.isConnected || element.querySelector("dialog[open]")) return;

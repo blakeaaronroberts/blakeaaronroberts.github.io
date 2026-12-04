@@ -4377,3 +4377,113 @@ scenarios.wbtabs = async function (ctx) {
   finally { await phone.close(); }
   return res;
 };
+
+/** WB2.2: two modules side by side with a draggable divider and the Split menu. Side by side at 1280, stacked at 900 or by
+ * choice, one module at 375; the divider keeps 20 to 80 and moves by drag and by keys; a reload restores the pair. */
+scenarios.wbsplit = async function (ctx) {
+  const res = [];
+  const shown = `JSON.stringify([...document.querySelectorAll(".fe-stack > .fe-sec")].filter((s) => !s.hasAttribute("data-off")).map((s) => { const r = s.getBoundingClientRect(); return { sec: s.dataset.sec, left: Math.round(r.left), top: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }; }))`;
+  const div = `(() => { const d = document.querySelector(".fe-divider"); return d && !d.hidden ? { now: Number(d.getAttribute("aria-valuenow")), o: d.getAttribute("aria-orientation"), role: d.getAttribute("role"), label: d.getAttribute("aria-label"), box: (() => { const r = d.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })() } : null; })()`;
+  const menuItem = (text) => `[...document.querySelectorAll(".fe-sec-menu button")].find((b) => b.textContent.trim() === ${JSON.stringify(text)}).click()`;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await page.sleep(1500);
+    res.push([await page.eval(`!!document.querySelector("[data-split-menu]") && document.querySelector(".fe-divider")?.hidden === true`), "one module: a Split button, and the divider is hidden"]);
+    await page.eval(`document.querySelector("[data-split-menu]").click()`);
+    await page.sleep(200);
+    const items = await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-sec-menu [role^=menuitem]")].map((b) => b.textContent.trim()))`);
+    res.push([/Side by side/.test(items) && /Stacked/.test(items) && /Close split/.test(items) && /Simulator/.test(items) && /Simulate/.test(items), `the Split menu lists the orientations, Close split, Open beside and Simulate (${items})`]);
+    await page.eval(menuItem("Simulate"));
+    await page.sleep(1800);
+    const two = JSON.parse(await page.eval(shown)), d0 = JSON.parse(await page.eval(`JSON.stringify(${div})`));
+    res.push([two.length === 2 && two.every((s) => s.w >= 600) && two[0].top === two[1].top && two[0].left < two[1].left, `Simulate at 1280: two panels side by side, each at least 600 px wide (${JSON.stringify(two)})`]);
+    res.push([d0 && d0.role === "separator" && d0.o === "vertical" && d0.now === 50 && /Divider between/.test(d0.label), `the divider is a vertical separator at 50 (${JSON.stringify(d0)})`]);
+    // drag it to about 30 percent of the stack
+    const stack = JSON.parse(await page.eval(`JSON.stringify((() => { const r = document.querySelector(".fe-stack").getBoundingClientRect(); return [r.left, r.width]; })())`));
+    await page.drag(d0.box, [stack[0] + stack[1] * 0.3, d0.box[1]]);
+    await page.sleep(500);
+    const d1 = JSON.parse(await page.eval(`JSON.stringify(${div})`)), two1 = JSON.parse(await page.eval(shown));
+    res.push([d1 && Math.abs(d1.now - 30) <= 2 && two1[0].w < two[0].w, `dragging the divider to 30 percent narrows the left panel (${d1?.now}, ${two[0].w} to ${two1[0].w} px)`]);
+    await page.drag([stack[0] + stack[1] * 0.3, d0.box[1]], [stack[0] + 2, d0.box[1]]);
+    await page.sleep(300);
+    res.push([(JSON.parse(await page.eval(`JSON.stringify(${div})`)))?.now === 20, "dragging past the end stops at 20"]);
+    // keys on the divider
+    await page.eval(`document.querySelector(".fe-divider").focus()`);
+    await page.key("ArrowRight", "ArrowRight", 39);
+    const afterRight = (JSON.parse(await page.eval(`JSON.stringify(${div})`)))?.now;
+    await page.key("End", "End", 35);
+    const afterEnd = (JSON.parse(await page.eval(`JSON.stringify(${div})`)))?.now;
+    await page.key("ArrowRight", "ArrowRight", 39);
+    const clamp = (JSON.parse(await page.eval(`JSON.stringify(${div})`)))?.now;
+    await page.key("Home", "Home", 36);
+    const afterHome = (JSON.parse(await page.eval(`JSON.stringify(${div})`)))?.now;
+    res.push([afterRight === 25 && afterEnd === 80 && clamp === 80 && afterHome === 20, `divider keys: Right 25, End 80, Right stays 80, Home 20 (${afterRight}, ${afterEnd}, ${clamp}, ${afterHome})`]);
+    await page.key("End", "End", 35); await page.key("ArrowLeft", "ArrowLeft", 37); await page.key("ArrowLeft", "ArrowLeft", 37);   // 70
+    // stacked by choice
+    await page.eval(`document.querySelector("[data-split-menu]").click()`);
+    await page.sleep(200);
+    await page.eval(menuItem("Stacked"));
+    await page.sleep(1200);
+    const st = JSON.parse(await page.eval(shown)), dst = JSON.parse(await page.eval(`JSON.stringify(${div})`));
+    res.push([st.length === 2 && st[0].top + st[0].h <= st[1].top && dst?.o === "horizontal" && dst.now === 70, `Stacked: one panel above the other, a horizontal divider, ratio kept (${JSON.stringify(st)}, ${dst?.now})`]);
+    // reload restores the pair, orientation and ratio
+    await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await page.sleep(2000);
+    const back = JSON.parse(await page.eval(shown)), dback = JSON.parse(await page.eval(`JSON.stringify(${div})`));
+    res.push([back.length === 2 && back[0].sec === "figure" && back[1].sec === "sim" && dback?.o === "horizontal" && dback.now === 70, `a reload restores the pair, stacked, at 70 (${JSON.stringify(back.map((s) => s.sec))}, ${dback?.now})`]);
+    // Ctrl+\ closes the split, then opens one beside the Schematic Editor
+    await page.key("\\", "Backslash", 220, 2);
+    await page.sleep(600);
+    const one = JSON.parse(await page.eval(shown));
+    res.push([one.length === 1 && await page.eval(`document.querySelector(".fe-divider").hidden`), `Ctrl+\\ closes the split (${one.length} panel)`]);
+    await page.key("\\", "Backslash", 220, 2);
+    await page.sleep(800);
+    res.push([JSON.parse(await page.eval(shown)).length === 2, "Ctrl+\\ again opens a pair"]);
+    await page.eval(`document.querySelector("[data-split-menu]").click()`);
+    await page.sleep(200);
+    await page.eval(menuItem("Close split"));
+    await page.sleep(600);
+    res.push([JSON.parse(await page.eval(shown)).length === 1, "Close split in the menu leaves one panel"]);
+    await page.eval(`window.figureEditor.command("layoutsimulate")`);
+    await page.sleep(1500);
+    await page.eval(`window.figureEditor.command("splitorient", "side")`);
+    await page.sleep(1000);
+    await page.shot(`${ctx.out}/wbsplit-light-1280.png`);
+    res.push([page.errors.length === 0, `light 1280: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbsplit crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  // 900: automatic is stacked, and Side by side is not offered by width
+  const mid = await ctx.launch({ scheme: "light", width: 900, height: 800, port: nextPort++ });
+  try {
+    await mid.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await mid.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await mid.sleep(1500);
+    await mid.eval(`window.figureEditor.command("layoutdraw")`);
+    await mid.sleep(1500);
+    const s = JSON.parse(await mid.eval(shown));
+    res.push([s.length === 2 && s[0].top + s[0].h <= s[1].top, `900: a pair is stacked (${JSON.stringify(s)})`]);
+    await mid.eval(`window.figureEditor.command("splitorient", "side")`);
+    await mid.sleep(600);
+    const s2 = JSON.parse(await mid.eval(shown));
+    res.push([s2.length === 2 && s2[0].top + s2[0].h <= s2[1].top, "900: Side by side by choice still stacks (it does not fit)"]);
+  } catch (e) { res.push([false, `wbsplit 900 crashed: ${e.message}`]); }
+  finally { await mid.close(); }
+  // 375: one module only
+  const phone = await ctx.launch({ scheme: "dark", width: 375, height: 812, port: nextPort++ });
+  try {
+    await phone.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await phone.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await phone.sleep(1500);
+    await phone.eval(`window.figureEditor.command("layoutdraw")`);
+    await phone.sleep(1000);
+    const p = JSON.parse(await phone.eval(shown));
+    res.push([p.length === 1 && await phone.eval(`getComputedStyle(document.querySelector(".fe-divider")).display === "none"`), `375: one panel and no divider (${JSON.stringify(p)})`]);
+    await phone.shot(`${ctx.out}/wbsplit-dark-375.png`);
+    res.push([phone.errors.length === 0, `dark 375: no page errors${phone.errors.length ? ": " + phone.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbsplit phone crashed: ${e.message}`]); }
+  finally { await phone.close(); }
+  return res;
+};
