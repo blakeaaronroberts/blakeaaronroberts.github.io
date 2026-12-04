@@ -24,3 +24,5 @@ verified: 3179310
 - An embed (`?embed`) uses `embed/*` storage.
 
 **Tests.** `quarto run tools/figure-editor/test/run.js`; `quarto run tools/shared/test/run.js`
+
+**Split view (WB2.2).** One module is in view (the tab); a layout preset or the Split menu on the tab bar adds a second, never more. Pure state is in `tools/figure-editor/src/tabs.js` (`orientationFor`: side by side from 1024 px, stacked below or by choice, one module under 600 px; `clampRatio` 20 to 80; `dividerKey`; `migrateLayout` also returns `ratio`). The editor (`app.js`, `setWorkspacePanes`) lays the pair out in `.fe-stack` with `--fe-stack-cols` or `--fe-stack-rows` and a `.fe-divider` (role `separator`; drag, arrows, Home and End, double click for 50). Shares stay in `workspacePanes`, the choice in `opt.splitChoice`; `data-split` and `data-split-choice` on `.fe` say what is shown. Commands: `split`, `closesplit`, `openbeside <key>`, `splitorient auto|side|stacked`, `layoutsimulate`; Ctrl+\ toggles. Browser scenario `wbsplit`.

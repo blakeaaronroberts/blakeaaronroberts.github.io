@@ -1,5 +1,5 @@
 // WB2.1: the tab bar's pure state (tabs.js) and its keys in the Keys list.
-import { migrateLayout, NEXT_KEY, PREVIOUS_KEY, rovingIndex, SECTIONS, shownPair, stepTab } from "../src/tabs.js";
+import { clampRatio, dividerKey, migrateLayout, NEXT_KEY, orientationFor, PREVIOUS_KEY, ratioOf, rovingIndex, SECTIONS, shownPair, SPLIT_KEY, stepTab } from "../src/tabs.js";
 import { MODULE_KEYS } from "../../schematic-editor/src/app.js";
 import { keyChips } from "../../schematic-editor/src/tour.js";
 
@@ -60,7 +60,37 @@ Deno.test("migrateLayout: old workspacePanes become one module or a pair, summin
 });
 
 Deno.test("the module keys are in the Keys list as chips, and match the keys the shell handles", () => {
-  eq(MODULE_KEYS.map(([k]) => k), [NEXT_KEY, PREVIOUS_KEY], "keys");
-  eq(MODULE_KEYS.map(([, what]) => what), ["Next module", "Previous module"], "words");
+  eq(MODULE_KEYS.map(([k]) => k), [NEXT_KEY, PREVIOUS_KEY, SPLIT_KEY], "keys");
+  eq(MODULE_KEYS.map(([, what]) => what), ["Next module", "Previous module", "Split the workspace"], "words");
   for (const [k] of MODULE_KEYS) eq(keyChips(k), [k], `${k} is one chip`);
+});
+
+Deno.test("clampRatio: the divider keeps each module at 20 to 80 percent", () => {
+  eq([clampRatio(50), clampRatio(10), clampRatio(95), clampRatio(20), clampRatio(80)], [50, 20, 80, 20, 80], "clamped");
+  eq([clampRatio("x"), clampRatio(NaN), clampRatio(undefined)], [50, 50, 50], "nonsense is the middle");
+});
+
+Deno.test("orientationFor: side by side from 1024 px, stacked below, one module under 600 px, or by choice", () => {
+  eq([orientationFor(1280), orientationFor(1024), orientationFor(1023), orientationFor(600), orientationFor(599), orientationFor(375)], ["side", "side", "stacked", "stacked", "single", "single"], "by width");
+  eq([orientationFor(1280, "stacked"), orientationFor(1280, "side"), orientationFor(800, "side"), orientationFor(375, "side")], ["stacked", "side", "stacked", "single"], "by choice, never past what fits");
+  eq(orientationFor(1280, "junk"), "side", "an unknown choice is automatic");
+});
+
+Deno.test("dividerKey: arrows along the divider's axis move 5, Home and End go to the ends", () => {
+  eq([dividerKey("ArrowRight", 50, "side"), dividerKey("ArrowLeft", 50, "side"), dividerKey("ArrowDown", 50, "side")], [55, 45, null], "side by side: left and right");
+  eq([dividerKey("ArrowDown", 50, "stacked"), dividerKey("ArrowUp", 50, "stacked"), dividerKey("ArrowRight", 50, "stacked")], [55, 45, null], "stacked: up and down");
+  eq([dividerKey("Home", 50, "side"), dividerKey("End", 50, "side"), dividerKey("ArrowRight", 80, "side"), dividerKey("ArrowLeft", 22, "side"), dividerKey("a", 50, "side")], [20, 80, 80, 20, null], "ends and clamp");
+});
+
+Deno.test("ratioOf: the first module's share of the pair", () => {
+  eq(ratioOf({ figure: 55, timing: 45 }, "figure", "timing"), 55, "Draw");
+  eq(ratioOf({ figure: 1, timing: 99 }, "figure", "timing"), 20, "clamped");
+  eq(ratioOf({ figure: 0, timing: 0 }, "figure", "timing"), 50, "no shares");
+});
+
+Deno.test("migrateLayout also returns the divider ratio", () => {
+  eq(migrateLayout({ view: "figure", workspacePanes: { figure: 55, timing: 45 } }, KEYS).ratio, 55, "Draw");
+  eq(migrateLayout({ view: "timing", workspacePanes: { figure: 70, timing: 30 } }, KEYS).ratio, 30, "the view's own share");
+  eq(migrateLayout({ view: "figure", workspacePanes: { figure: 95, timing: 5 } }, KEYS).ratio, 80, "clamped");
+  eq(migrateLayout({ view: "sim", workspacePanes: { sim: 100 } }, KEYS).ratio, 50, "one module: the middle");
 });

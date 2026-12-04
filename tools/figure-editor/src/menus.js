@@ -4,7 +4,7 @@
 // not a section).
 //
 //   sectionMenus(element, tool)    after the editor has mounted
-//   layoutPresets(element, tool)   the same: Draw (Schematic, Timing) and Analyze (Schematic, Function), on the tab bar
+//   layoutPresets(element, tool)   the same: Draw, Analyze and the Split menu, on the tab bar
 //   numberPanel(element)           the same; its button is in the shell's Help group
 
 import * as numberSystems from "../../logic/number-systems/src/index.js";
@@ -100,9 +100,14 @@ export function sectionMenus(element, tool) {
 }
 
 const LAYOUTS = [["Draw", "layoutdraw", "Schematic Editor and Timing Diagram"], ["Analyze", "layoutanalyze", "Schematic Editor and Function"]];
-/** The layout presets, at the end of the tab bar before the ⋯ (WB2.1). */
+const MORE_LAYOUTS = [["Simulate", "layoutsimulate", "Schematic Editor and Simulator"]];
+/**
+ * The layout presets and the Split menu, at the end of the tab bar before the ⋯ (WB2.1, WB2.2). Split opens a menu: Side by
+ * side, Stacked (and Automatic, by width), Close split, "Open beside" each other module, and the Simulate preset. The editor
+ * (.fe) says what is shown: data-split ("side" or "stacked" while two modules are) and data-split-choice.
+ */
 export function layoutPresets(element, tool) {
-  const end = element.querySelector(".fe-tabs-end");
+  const end = element.querySelector(".fe-tabs-end"), editor = element.querySelector(".fe");
   if (!end) return;
   const group = make("span", { className: "fe-layouts" });
   group.setAttribute("role", "group"); group.setAttribute("aria-label", "Layout");
@@ -112,7 +117,50 @@ export function layoutPresets(element, tool) {
     b.addEventListener("click", () => tool.command(command));
     group.append(b);
   }
+  const split = make("button", { type: "button", textContent: "Split", title: "Split view" });
+  split.dataset.splitMenu = ""; split.setAttribute("aria-haspopup", "menu"); split.setAttribute("aria-expanded", "false");
+  group.append(split);
   end.prepend(group);
+
+  let menu = null;
+  const close = (focus = false) => { if (!menu) return; menu.remove(); menu = null; split.setAttribute("aria-expanded", "false"); if (focus) split.focus(); };
+  const item = (parent, text, run, props = {}) => {
+    const b = make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: text });
+    b.setAttribute("role", props.role ?? "menuitem");
+    if (props.checked !== undefined) b.setAttribute("aria-checked", String(props.checked));
+    if (props.disabled) b.disabled = true;
+    b.addEventListener("click", () => { close(true); run(); });
+    parent.append(b);
+  };
+  const heading = (text) => { const h = make("div", { className: "fe-sec-menu-head label-mono", textContent: text }); h.setAttribute("role", "presentation"); menu.append(h); };
+  split.addEventListener("click", () => {
+    if (menu) { close(true); return; }
+    const paired = Boolean(editor.dataset.split), choice = editor.dataset.splitChoice || "auto";
+    const here = element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
+    menu = make("div", { className: "fe-sec-menu" });
+    menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Split view");
+    for (const [name, value] of [["Automatic", "auto"], ["Side by side", "side"], ["Stacked", "stacked"]]) item(menu, name, () => tool.command("splitorient", value), { role: "menuitemradio", checked: choice === value });
+    item(menu, "Close split", () => tool.command("closesplit"), { disabled: !paired });
+    heading("Open beside");
+    for (const tab of element.querySelectorAll(".fe-tabs [data-tab]")) if (tab.dataset.tab !== here) item(menu, tab.textContent.trim(), () => tool.command("openbeside", tab.dataset.tab));
+    heading("Layouts");
+    for (const [name, command] of MORE_LAYOUTS) item(menu, name, () => tool.command(command));
+    editor.append(menu);
+    const at = split.getBoundingClientRect(), box = menu.getBoundingClientRect();
+    menu.style.left = `${Math.max(4, Math.min(innerWidth - box.width - 4, at.left))}px`;
+    menu.style.top = `${at.bottom + box.height > innerHeight ? Math.max(4, at.top - box.height) : at.bottom}px`;
+    split.setAttribute("aria-expanded", "true");
+    menu.querySelector("button:not([disabled])")?.focus();
+  });
+  document.addEventListener("pointerdown", (e) => { if (menu && !menu.contains(e.target) && e.target !== split) close(); });
+  element.addEventListener("keydown", (e) => {
+    if (!menu) return;
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const items = [...menu.querySelectorAll("button:not([disabled])")], at = items.indexOf(document.activeElement);
+    e.preventDefault(); e.stopPropagation();
+    items[(at + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+  }, true);
 }
 export function numberPanel(element) {
   const button = element.querySelector("[data-numbers]");

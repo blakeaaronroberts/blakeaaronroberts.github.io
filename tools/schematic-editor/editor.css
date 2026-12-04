@@ -594,3 +594,25 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .svc .svc-text::selection { background: color-mix(in srgb, var(--role-accent) 35%, transparent); color: transparent; }
 .svc .svc-text::placeholder { color: var(--role-muted); }
 @media (forced-colors: active) { .svc .svc-text { color: CanvasText; background: Canvas; } .svc-layer { visibility: hidden; } }
+
+/* WB2.2: a pair of modules side by side or stacked, with a divider (role separator) in the track between them. */
+.fe-stack { grid-template-columns: var(--fe-stack-cols, minmax(0, 1fr)); }
+.fe-divider { position: relative; z-index: 3; display: flex; justify-content: center; align-items: stretch; background: var(--role-background); touch-action: none; }
+.fe-divider[hidden] { display: none; }
+.fe-divider::after { content: ""; width: 1px; background: var(--role-rule); }
+.fe-divider[aria-orientation="vertical"] { cursor: col-resize; }
+.fe-divider[aria-orientation="horizontal"] { cursor: row-resize; flex-direction: column; }
+.fe-divider[aria-orientation="horizontal"]::after { width: auto; height: 1px; }
+.fe-divider:hover::after, .fe-divider:focus-visible::after, .fe-divider[data-dragging]::after { width: 2px; background: var(--role-accent); }
+.fe-divider[aria-orientation="horizontal"]:hover::after, .fe-divider[aria-orientation="horizontal"]:focus-visible::after, .fe-divider[aria-orientation="horizontal"][data-dragging]::after { width: auto; height: 2px; }
+.fe-divider:focus-visible { outline: 0; }
+.fe-sec-menu-head { padding: 4px .75rem 2px; font-size: .7rem; color: var(--role-muted); border-top: 1px solid var(--role-rule); margin-top: 4px; }
+.fe-sec-menu [aria-checked="true"]::before { content: "\2713\00a0"; }
+.fe-sec-menu [aria-checked="false"]::before { content: "\00a0\00a0\00a0"; }
+.fe-sec-menu .fe-btn:disabled { color: var(--role-muted); }
+/* in a side-by-side pair only the left module sits beside the controls pane; the right one has the whole of its column */
+@media (min-width: 601px) {
+  .fe[data-split="side"]:has(.fe-stack) .fe-stack > :is(.fe-sec[data-slot="2"], .fe-divider) { margin-left: 0; }
+  .fe[data-split="stacked"]:has(.fe-stack) .fe-stack > .fe-divider { margin-left: calc(var(--fe-left-width, 15rem) + 6px); }
+}
+@media (max-width: 600px) { .fe-divider { display: none; } }

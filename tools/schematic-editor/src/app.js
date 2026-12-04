@@ -111,7 +111,7 @@ export const KEYS = [
   ["?", "Show or hide this list"],
 ];
 /** WB2.1: in the Workbench (a host with module tabs) the Keys list adds these; the shell (figure-editor/src/index.js) handles them. */
-export const MODULE_KEYS = [["Alt+PageDown", "Next module"], ["Alt+PageUp", "Previous module"]];
+export const MODULE_KEYS = [["Alt+PageDown", "Next module"], ["Alt+PageUp", "Previous module"], ["Ctrl+\\", "Split the workspace"]];
 
 const BUTTON = "btn btn-sm fe-btn";
 /** A button for a command: an icon (named for assistive tech and in its tooltip) or, with no icon, its text. */
@@ -448,14 +448,28 @@ export async function mount(root, options = {}) {
     const sum = values.reduce((total, value) => total + value, 0);
     opt.workspacePanes = Object.fromEntries(workspaceViews.map((key, i) => [key, values[i] * 100 / sum]));
     const active = workspaceViews.includes(opt.view) ? opt.view : "figure";
-    const shown = parts.tabs?.shownPair(opt.workspacePanes, workspaceViews, active) ?? [active];
-    editor.style.setProperty("--fe-stack-rows", shown.map((k) => `minmax(0, ${Math.max(1, opt.workspacePanes[k] || 0)}fr)`).join(" "));
+    let shown = parts.tabs?.shownPair(opt.workspacePanes, workspaceViews, active) ?? [active];
+    // WB2.2: two modules sit side by side (1024 px and up) or stacked, with a divider between; under 600 px one shows. The
+    // shares stay as saved, so a window made wide again brings the pair back.
+    const how = parts.tabs ? parts.tabs.orientationFor(editor.clientWidth || 1280, opt.splitChoice) : "single";
+    if (how === "single") shown = shown.slice(0, 1);
+    shownNow = shown;
+    const pair = shown.length === 2, side = pair && how === "side";
+    const ratio = pair ? parts.tabs.ratioOf(opt.workspacePanes, shown[0], shown[1]) : 50;
+    const tracks = `minmax(0, ${ratio}fr) 6px minmax(0, ${100 - ratio}fr)`, one = "minmax(0, 1fr)";
+    editor.style.setProperty("--fe-stack-cols", side ? tracks : one);
+    editor.style.setProperty("--fe-stack-rows", pair && !side ? tracks : one);
+    if (pair) editor.dataset.split = how; else delete editor.dataset.split;
+    editor.dataset.splitChoice = opt.splitChoice || "auto";
     for (const sec of root.querySelectorAll(".fe-stack > .fe-sec")) {
-      const at = shown.indexOf(sec.dataset.sec);
-      sec.style.gridRow = at < 0 ? "1 / -1" : String(at + 1);
+      const at = shown.indexOf(sec.dataset.sec), track = String(at * 2 + 1);
+      sec.style.gridColumn = side && at >= 0 ? track : "1 / -1";
+      sec.style.gridRow = !side && at >= 0 ? track : "1 / -1";
+      sec.dataset.slot = String(at + 1);
       sec.toggleAttribute("data-off", at < 0);
       sec.inert = at < 0;
     }
+    placeDivider(pair, side, ratio);
     for (const tab of root.querySelectorAll("[data-tab]")) {
       const on = tab.dataset.tab === active;
       tab.setAttribute("aria-selected", String(on));
@@ -463,7 +477,69 @@ export async function mount(root, options = {}) {
       tab.toggleAttribute("data-shown", !on && shown.includes(tab.dataset.tab));
     }
   }
+  let shownNow = [];   // the modules on screen, first one left or top
+  /** WB2.2: the divider between a pair (a separator: drag it, or arrows, Home and End); made once, in the stack. */
+  let divider = null;
+  function placeDivider(pair, side, ratio) {
+    const stack = root.querySelector(".fe-stack");
+    if (!parts.tabs || !stack) return;
+    if (!divider) {
+      divider = document.createElement("div");
+      divider.className = "fe-divider"; divider.tabIndex = 0;
+      divider.setAttribute("role", "separator");
+      divider.setAttribute("aria-valuemin", String(parts.tabs.RATIO_MIN)); divider.setAttribute("aria-valuemax", String(parts.tabs.RATIO_MAX));
+      stack.append(divider);
+      const setRatio = (r) => {
+        if (shownNow.length !== 2) return;
+        setWorkspacePanes(Object.fromEntries(workspaceViews.map((k) => [k, k === shownNow[0] ? r : k === shownNow[1] ? 100 - r : 0])));
+      };
+      const settle = () => { saveOptions(); setTimeout(() => { window.dispatchEvent(new Event("resize")); timingTool?.render(); }, 50); };
+      divider.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0 || shownNow.length !== 2) return;
+        e.preventDefault(); divider.focus();
+        divider.setPointerCapture(e.pointerId);
+        divider.dataset.dragging = "";
+        const move = (event) => {
+          const box = stack.getBoundingClientRect(), side = editor.dataset.split === "side";
+          setRatio(parts.tabs.clampRatio(side ? (event.clientX - box.left) * 100 / box.width : (event.clientY - box.top) * 100 / box.height));
+        };
+        const done = () => {
+          delete divider.dataset.dragging;
+          divider.removeEventListener("pointermove", move);
+          settle();
+        };
+        divider.addEventListener("pointermove", move);
+        divider.addEventListener("pointerup", done, { once: true });
+        divider.addEventListener("pointercancel", done, { once: true });
+      });
+      divider.addEventListener("dblclick", () => { setRatio(50); settle(); });
+      divider.addEventListener("keydown", (e) => {
+        if (e.ctrlKey || e.altKey || e.metaKey) return;
+        const next = parts.tabs.dividerKey(e.key, parts.tabs.ratioOf(opt.workspacePanes, shownNow[0], shownNow[1]), editor.dataset.split);
+        if (next === null) return;
+        e.preventDefault(); e.stopPropagation();   // the editor's arrow keys pan the canvas
+        setRatio(next); settle();
+      });
+    }
+    divider.hidden = !pair;
+    if (!pair) return;
+    divider.style.gridColumn = side ? "2" : "1 / -1";
+    divider.style.gridRow = side ? "1 / -1" : "2";
+    divider.setAttribute("aria-orientation", side ? "vertical" : "horizontal");
+    divider.setAttribute("aria-valuenow", String(Math.round(ratio)));
+    const name = (k) => root.querySelector(`[data-tab="${k}"]`)?.textContent.trim() ?? k;
+    divider.setAttribute("aria-label", `Divider between ${name(shownNow[0])} and ${name(shownNow[1])}`);
+  }
   setWorkspacePanes(savedPanes);
+  // the Workbench changing width can change how a pair is laid out (side by side, stacked, one module)
+  if (parts.tabs && typeof ResizeObserver !== "undefined") {
+    let lastHow = null;
+    new ResizeObserver(() => {
+      const how = parts.tabs.orientationFor(editor.clientWidth || 1280, opt.splitChoice);
+      if (lastHow !== null && how !== lastHow) setWorkspacePanes(opt.workspacePanes);
+      lastHow = how;
+    }).observe(editor);
+  }
   const drawOpts = () => ({
     typeset, labelPt: opt.labelPt ?? undefined, levelTags: opt.levelTags,
     levelTagPt: opt.levelTagPt ?? undefined, levelTagColour: opt.levelTagColour,
@@ -1551,6 +1627,21 @@ export async function mount(root, options = {}) {
     // The two layout presets (Workbench): two sections open at once.
     layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
     layoutanalyze: () => setLayout({ figure: 45, function: 55 }),
+    layoutsimulate: () => setLayout({ figure: 50, sim: 50 }),
+    // WB2.2: the Split menu. split toggles; openbeside takes the module's key; splitorient takes "auto", "side" or "stacked".
+    split: () => (shownNow.length > 1 ? commands.closesplit() : commands.openbeside(opt.view === "figure" ? "timing" : "figure")),
+    closesplit: () => setView(opt.view),
+    openbeside(key) {
+      if (!parts.tabs || !workspaceViews.includes(key) || key === opt.view) return;
+      if (editor.clientWidth && parts.tabs.orientationFor(editor.clientWidth, opt.splitChoice) === "single") { status("There is room for one module at this width.", true); return; }
+      const r = shownNow.length === 2 ? parts.tabs.ratioOf(opt.workspacePanes, shownNow[0], shownNow[1]) : 50;
+      setLayout({ [opt.view]: r, [key]: 100 - r });
+    },
+    splitorient(choice) {
+      opt.splitChoice = choice === "side" || choice === "stacked" ? choice : "auto";
+      setWorkspacePanes(opt.workspacePanes); saveOptions();
+      setTimeout(() => { window.dispatchEvent(new Event("resize")); timingTool?.render(); }, 50);
+    },
     navframes() {
       if (!framesOf(doc).length) { status("No frames yet.", true); return; }
       framesWhat.value = opt.view === "timing" ? "timing" : opt.view === "slide" ? "slide" : "schematic";

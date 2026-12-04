@@ -5,13 +5,21 @@
 //   stepTab(keys, current, delta)       the next (1) or previous (-1) module, wrapping round
 //   rovingIndex(count, at, key)         the tab to focus for Left, Right, Home, End; null for any other key
 //   shownPair(shares, keys, active)     the modules on screen: the active one, then at most one more
-//   migrateLayout(saved, keys)          { view, panes } from saved options with any number of open sections
+//   migrateLayout(saved, keys)          { view, panes, ratio } from saved options with any number of open sections
+//   clampRatio(r)                       the divider's share for the first module: 20 to 80
+//   orientationFor(width, choice)       "side", "stacked" or "single" for the Workbench's width (WB2.2)
+//   dividerKey(key, ratio, orientation) the ratio after an arrow, Home or End on the divider; null for other keys
+//   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
 export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["slide", "Slide"]];
 
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */
-export const NEXT_KEY = "Alt+PageDown", PREVIOUS_KEY = "Alt+PageUp";
+export const NEXT_KEY = "Alt+PageDown", PREVIOUS_KEY = "Alt+PageUp", SPLIT_KEY = "Ctrl+\\";
+
+export const RATIO_MIN = 20, RATIO_MAX = 80, RATIO_STEP = 5;
+/** Side by side needs this much width; under SINGLE_BELOW only one module shows. */
+export const SIDE_FROM = 1024, SINGLE_BELOW = 600;
 
 /** The module after (delta 1) or before (delta -1) `current` in `keys`, wrapping round; the first when `current` is not one. */
 export function stepTab(keys, current, delta) {
@@ -40,6 +48,34 @@ export function shownPair(shares, keys, active) {
   return rest.length ? [first, rest[0]] : [first];
 }
 
+/** The divider's share for the first module, kept between RATIO_MIN and RATIO_MAX; the middle for anything that is not a number. */
+export function clampRatio(r) {
+  const v = typeof r === "number" ? r : Number.NaN;
+  return Number.isFinite(v) ? Math.min(RATIO_MAX, Math.max(RATIO_MIN, v)) : 50;
+}
+
+/** How a pair is laid out in `width` px: "single" under 600, "side" from 1024 unless `choice` is "stacked", else "stacked". */
+export function orientationFor(width, choice) {
+  if (width < SINGLE_BELOW) return "single";
+  return width >= SIDE_FROM && choice !== "stacked" ? "side" : "stacked";
+}
+
+/** The ratio after a key on the divider (Left and Right side by side, Up and Down stacked; Home and End to the ends). */
+export function dividerKey(key, ratio, orientation) {
+  const [less, more] = orientation === "side" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+  if (key === "Home") return RATIO_MIN;
+  if (key === "End") return RATIO_MAX;
+  if (key === less) return clampRatio(ratio - RATIO_STEP);
+  if (key === more) return clampRatio(ratio + RATIO_STEP);
+  return null;
+}
+
+/** The first module's share of the two, from saved shares. */
+export function ratioOf(panes, first, second) {
+  const a = share(panes, first), b = share(panes, second);
+  return a + b > 0 ? clampRatio(a * 100 / (a + b)) : 50;
+}
+
 /**
  * Saved options to { view, panes }. Before WB2.1 the stack's resizers could leave any number of sections open at any sizes,
  * and the view could be closed. Now: the saved view (or the largest open section) is in view; when it was open, the largest
@@ -50,7 +86,7 @@ export function migrateLayout(saved, keys) {
   const largest = keys.filter((k) => share(panes, k) > 0).sort((a, b) => share(panes, b) - share(panes, a))[0];
   const view = keys.includes(saved?.view) ? saved.view : largest ?? keys[0];
   const pair = share(panes, view) > 0 ? shownPair(panes, keys, view) : [view];
-  if (pair.length === 1) return { view, panes: Object.fromEntries(keys.map((k) => [k, k === view ? 100 : 0])) };
+  if (pair.length === 1) return { view, ratio: 50, panes: Object.fromEntries(keys.map((k) => [k, k === view ? 100 : 0])) };
   const [a, b] = pair, sum = share(panes, a) + share(panes, b);
-  return { view, panes: Object.fromEntries(keys.map((k) => [k, k === a ? share(panes, a) * 100 / sum : k === b ? share(panes, b) * 100 / sum : 0])) };
+  return { view, ratio: ratioOf(panes, a, b), panes: Object.fromEntries(keys.map((k) => [k, k === a ? share(panes, a) * 100 / sum : k === b ? share(panes, b) * 100 / sum : 0])) };
 }
