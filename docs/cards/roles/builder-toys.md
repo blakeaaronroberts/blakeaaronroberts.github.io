@@ -7,7 +7,7 @@ covers:
   - docs/vision/toys.md
   - toys
 needs: [skills/toys/protocol, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Builder: toys

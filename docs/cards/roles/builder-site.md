@@ -11,7 +11,7 @@ covers:
   - scripts
   - .github/workflows
 needs: [skills/checks]
-verified: 2cae857
+verified: fa696c6
 ---
 
 # Builder: site

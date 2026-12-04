@@ -19,7 +19,7 @@ covers:
   - tools/shared/src/logic/ieee754.js
   - tools/shared/logic.css
 needs: [skills/shared/tool-interface, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Logic library
@@ -36,3 +36,4 @@ verified: 3179310
 - Hand-check test values against the standard definition.
 
 **Tests.** `quarto run tools/shared/test/run.js` (`test/logic/`)
+- E2.4: `logic.css` and the tool pages moved onto the shared components and tokens. Open for Blake: card and solver labels in micro caps mono.

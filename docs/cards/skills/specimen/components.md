@@ -11,7 +11,7 @@ covers:
   - tools/shared/src/icons.js
   - tools/shared/src/range.js
 needs: [skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Component specimen and UI kit
@@ -23,6 +23,7 @@ verified: 3179310
 **Rules and gotchas.**
 - Roles and tokens only, never a colour. Square corners, hairlines.
 - A full-window page sits at `top: var(--ui-top, var(--ui-navbar))`; nothing else measures the navbar.
+- Logic tools, number systems and the SystemVerilog panel use these components and tokens (E2.4); `logic.css` and `svinput.css` hold only their own layout.
 - A new control gets a specimen entry.
 - The page is `noindex` like every non-landing page.
 

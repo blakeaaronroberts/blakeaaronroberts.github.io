@@ -12,7 +12,7 @@ covers:
   - tools/logic/number-systems/src/numbers.css
   - tools/logic/number-systems/test/run.js
 needs: [skills/logic/library, skills/shared/tool-interface, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Number systems converter

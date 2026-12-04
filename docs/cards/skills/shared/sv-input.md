@@ -15,7 +15,7 @@ covers:
   - tools/shared/scripts/copy-yowasp.js
   - tools/shared/src/sv/MANIFEST.json
 needs: [skills/simulator/engine-pin, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # SystemVerilog input

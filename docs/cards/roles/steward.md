@@ -8,7 +8,7 @@ covers:
   - docs/recipes/README.md
   - docs/cards/DESIGN.md
 needs: [skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Steward

@@ -8,7 +8,7 @@ covers:
   - tools/schematic-editor/test
   - tools/schematic-editor/symbol-pack
 needs: [roles/builder-editor, skills/schematic/architecture, skills/checks]
-verified: e1e18b5
+verified: fa696c6
 ---
 
 # Builder: editor, schematic

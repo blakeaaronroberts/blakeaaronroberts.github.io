@@ -7,7 +7,7 @@ covers:
   - docs/vision/simulator.md
   - tools/simulator
 needs: [skills/simulator/pane, skills/simulator/engine-pin, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Builder: simulator

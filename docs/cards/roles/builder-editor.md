@@ -11,7 +11,7 @@ covers:
   - tools/shared/src/shell.js
   - tools/shared/src/tool.js
 needs: [skills/checks]
-verified: 9f8cbfe
+verified: fa696c6
 ---
 
 # Builder: editor

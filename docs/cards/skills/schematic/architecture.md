@@ -10,7 +10,7 @@ covers:
   - tools/schematic-editor/src/index.js
   - docs/ARCHITECTURE.md
 needs: [skills/checks]
-verified: e1e18b5
+verified: fa696c6
 ---
 
 # Schematic Editor architecture
@@ -25,10 +25,12 @@ verified: e1e18b5
 - `export.js` `drawing()` and SVG export; `view.js` canvas from the same scene.
 - `levelframes.js`, `scenario.js`, `simlevels.js` (adapter to the pinned simulator), `sweep.js`.
 - `svpanel.js`, `svexport.js`, `svgimport.js` SystemVerilog and SVG in and out; `labels.js` TeX labels.
+- `rail.js` icon rail, flyout and `fitFor` (pure; WB2.3, WB2.4); `filenames.js` `exportName` (`<id>_<kind>[_<part>].<ext>`, NB1); `edit.js` pop-up editing of ports, tags and block labels.
 - `index.js` tool interface 1 (`mount`, `load`, `save`); `app.js` the page.
 - Export path: see `skills/workbench/export-window`.
 
 **Rules and gotchas.**
+- Layout keys on `data-fit` from the editor's own width, not window media queries (see `skills/workbench/layout`).
 - Edits are pure functions returning a new document; derived data (corners, junctions, nets) is never stored.
 - Other tools import the editor only through `src/index.js`.
 - The simulator copy (`tools/shared/src/sim/`) and `symbol-pack/` are pinned: never edit by hand.

@@ -7,7 +7,7 @@ covers:
   - docs/vision/slides.md
   - tools/slides
 needs: [skills/slides/marp, skills/slides/figure-blocks, skills/slides/deck-export, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Builder: slides

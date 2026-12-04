@@ -10,7 +10,7 @@ covers:
   - tools/logic/kmap/src/kmap.css
   - tools/logic/kmap/test/run.js
 needs: [skills/logic/library, skills/shared/tool-interface, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # K-map

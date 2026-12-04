@@ -10,7 +10,7 @@ covers:
   - tools/logic/solver/src/solver.css
   - tools/logic/solver/test/run.js
 needs: [skills/logic/library, skills/shared/tool-interface, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Boolean solver

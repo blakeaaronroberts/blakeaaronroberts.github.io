@@ -6,7 +6,7 @@ covers:
   - .claude/agents/builder-model.md
   - docs/vision/model.md
 needs: [skills/simulator/engine-pin, skills/checks]
-verified: 3179310
+verified: fa696c6
 ---
 
 # Builder: model

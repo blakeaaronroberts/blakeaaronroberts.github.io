@@ -8,7 +8,7 @@ covers:
   - tools/schematic-editor/src/projectimport.js
   - tools/schematic-editor/src/app.js
 needs: [skills/shared/project-zip, skills/checks]
-verified: e1e18b5
+verified: fa696c6
 ---
 
 # Export window
@@ -26,6 +26,7 @@ Styles: the `.fe-xw*` block in `editor.css`.
 - The Files tree is read back from `readZip` of the bytes Export would write; the preview and the click share one build.
 - Frames mode shows Figures only. Project and Slides show only where the host lends the ZIP.
 - Author is remembered only when "Remember on this device" is ticked (Blake's default of PX1.4, to confirm).
+- Figure files are named `<id>_schematic`, `<id>_slide`, `<id>_timing_03` etc. (`filenames.js`, NB1); ZIP names are unchanged.
 - Ctrl+Enter exports; Enter in a field does not. Focus returns to the Export button.
 - `ui.css` is not loaded on editor pages, so style in `editor.css`. Keep `.fe-export-*`: the import window uses it.
 - Changing the DOM breaks old browser scenarios (`exportwin`, `projectZip`, `menus`, `exports`, `frames`): update them.
