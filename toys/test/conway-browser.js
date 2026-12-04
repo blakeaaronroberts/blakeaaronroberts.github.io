@@ -40,7 +40,7 @@ try {
           heading: r(document.querySelector('.gol-controls-heading')),
           container: r(container),
           depth: depth.content !== 'none' && depth.backgroundImage.includes('radial-gradient')
-            && depth.mixBlendMode === 'multiply' && depth.pointerEvents === 'none',
+            && depth.mixBlendMode === 'multiply' && Number(depth.opacity) >= 0.28 && depth.pointerEvents === 'none',
           status: r(document.querySelector('.gol-status-overlay')),
           content: r(document.querySelector('.gol-controls-content')),
           images: [...nav.querySelectorAll('button')].every(e =>

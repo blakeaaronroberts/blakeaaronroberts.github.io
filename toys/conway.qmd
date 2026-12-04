@@ -68,7 +68,7 @@ toc: false
     pointer-events: none;
     background: radial-gradient(ellipse at 50% 44%, transparent 56%, var(--gol-figure-grid) 100%);
     mix-blend-mode: multiply;
-    opacity: 0.14;
+    opacity: 0.28;
   }
 
   .gol canvas {
