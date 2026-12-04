@@ -5,6 +5,8 @@
 // file: its drawing is shown as a picture. render() is synchronous, so what is not drawn yet is listed in `needs`; the
 // page draws it into `drawn` and renders again. Raw HTML stays at Marp's default allow-list: no `html` option is set.
 
+import { parseFigure, writeFigure } from "../../shared/src/figure-ref.js";
+
 /** Examples a `circuit` block may name, as files beside the Schematic Editor's page. */
 export const EXAMPLES = ["full-adder", "full-adder-levels", "ripple-carry-blocks", "cla-chevron"];
 
@@ -80,19 +82,33 @@ export function createDeck(Marp, theme) {
   md.renderer.rules.slide_math_block = (t, i, _o, env) => `<div class="slide-math">${show(env, mathKey(t[i].content, true), t[i].content)}</div>\n`;
   const fence = md.renderer.rules.fence;
   md.renderer.rules.fence = (t, i, o, env, self) => {
-    if (t[i].info.trim() !== "circuit") return fence(t, i, o, env, self);
+    const info = t[i].info.trim();
+    if (info === "figure") {
+      // M2.3: the block of shared/figure-ref.js. A block that does not parse is shown as its errors; one that does is
+      // listed in `figures` and drawn by the page under its key.
+      const { ref, errors } = parseFigure(t[i].content);
+      if (!ref) return `<div class="slide-figure"><code class="slide-error">${esc(errors.join(" "))}</code></div>\n`;
+      const key = figureKey(ref);
+      env.slides.figures.push({ key, ref, line: t[i].map?.[0] ?? null });
+      return `<div class="slide-figure">${show(env, key, ref.source)}</div>\n`;
+    }
+    if (info !== "circuit") return fence(t, i, o, env, self);
     const name = t[i].content.trim();
     return `<div class="slide-circuit">${show(env, `C:${name}`, name)}</div>\n`;
   };
 
   return {
     render(markdown, drawn = new Map(), images = new Map()) {
-      const needs = new Set();
-      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images } });
-      return { html, css, needs: [...needs] };
+      const needs = new Set(), figures = [];
+      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures } });
+      return { html, css, needs: [...needs], figures };
     },
   };
 }
+
+/** The key a `figure` block is drawn under, and the reference back from a key. */
+export const figureKey = (ref) => `F:${writeFigure(ref).replace(/\n/g, "|")}`;
+export const refOfKey = (key) => parseFigure(key.slice(2).replace(/\|/g, "\n")).ref;
 
 /** Image types that may be attached; each is shown as a picture, so nothing in it can act in the page. */
 export const IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
