@@ -119,6 +119,9 @@ function freeEndsAt(doc, ref, at) {
 
 // ---- edits (each returns a new document) ---------------------------------------------
 
+/** Options a placed element gets when none is given: the model will not guess a register file's address width, and its symbol lists no such option. */
+const DEFAULT_PARAMS = { register_file: { addr_bits: 2 } };
+
 export function addElement(doc, pack, type, at, rotation = 0, params = null) {
   if (type === BLOCK) { if (!params) throw new Error("a block needs params: { shape, w, h }"); }
   else if (!pack.def(type)) throw new Error(`no element "${type}" in the symbol pack`);
@@ -128,6 +131,7 @@ export function addElement(doc, pack, type, at, rotation = 0, params = null) {
   if (rotation) el.rotation = rotation;
   if (type === BLOCK) el.params = canonicalParams(params);   // throws, readably, on a bad shape, size or pin
   else if (params && Object.keys(params).length) el.params = { ...params };   // a variant of a family: {"n": 4} for a 4-input gate
+  if (DEFAULT_PARAMS[type]) el.params = { ...DEFAULT_PARAMS[type], ...el.params };
   doc.elements.push(el);
   return { doc, id };
 }

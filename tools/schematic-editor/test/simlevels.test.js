@@ -224,3 +224,14 @@ Deno.test("limit lifted: a clock pulse through a gate (Copilot's evaluator refus
   assertEquals(results.map((r) => r[wires.q]), ["1", "1", "0"]);
 });
 
+
+Deno.test("FX5: a register file placed from the pack gets addr_bits 2 and simulates; one saved without it still loads and does not throw", () => {
+  const placed = addElement(newDoc(), pack, "register_file", [0, 0]);
+  assertEquals(placed.doc.elements[0].params, { addr_bits: 2 });
+  assertEquals(addElement(newDoc(), pack, "register_file", [0, 0], 0, { addr_bits: 3 }).doc.elements[0].params, { addr_bits: 3 });
+  resolveLogic(placed.doc, pack);
+  const old = parse(serialize(placed.doc, pack)).doc;
+  delete old.elements[0].params;
+  resolveLogic(old, pack);   // unconfigured: drawn, not simulated, no throw
+  assertEquals(parse(serialize(placed.doc, pack)).doc.elements[0].params, { addr_bits: 2 });
+});
