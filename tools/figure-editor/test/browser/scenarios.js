@@ -3176,7 +3176,7 @@ scenarios.svsection = async function (ctx) {
         const types = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
         res.push([id === "reg1" ? /d_flipflop/.test(types) : /gate/.test(types), `${scheme}: ${id} is placed (${types})`]);
         await page.eval(`document.querySelector('[data-tab="function"]').click()`);
-        const want = id === "reg1" ? /^This circuit stores state/ : /^Function follows the circuit$/;
+        const want = id === "reg1" ? /^Next-state and output functions of the state machine .read only.$/ : /^Function follows the circuit$/;
         await page.waitFor(`!!document.querySelector('[data-sec="function"] .fe-fn-state')?.textContent`);
         await page.sleep(800);
         const said = await page.eval(`document.querySelector('[data-sec="function"] .fe-fn-state').textContent`);
