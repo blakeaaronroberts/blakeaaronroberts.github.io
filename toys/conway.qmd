@@ -17,6 +17,7 @@ toc: false
     --gol-muted: var(--role-muted);
     --gol-accent: var(--role-accent);
     --gol-figure-background: var(--fig-dark-background);
+    --gol-figure-grid: var(--fig-dark-grid);
     --gol-figure-accent: var(--fig-dark-accent);
     --gol-figure-flow: var(--fig-dark-flow);
     --gol-figure-highlight: var(--fig-dark-highlight);
@@ -26,6 +27,7 @@ toc: false
 
   body.quarto-light:has(.gol) {
     --gol-figure-background: var(--fig-background);
+    --gol-figure-grid: var(--fig-grid);
     --gol-figure-accent: var(--fig-accent);
     --gol-figure-flow: var(--fig-flow);
     --gol-figure-highlight: var(--fig-highlight);
@@ -1063,6 +1065,8 @@ import { agingDeathProbability, formatOscillationChance, nextLifeCell, oscillati
 import { automataTimeline, populationHistogram, recordSighting } from '../assets/js/life-observer.js';
 import { TOY_PROTOCOL, lifeBands } from '../assets/js/toy-protocol.js';
 
+const snapToPixelCenter = (position, scale) => (Math.round(position * scale - 0.5) + 0.5) / scale;
+
 class GameOfLife {
   constructor(canvas, gridSize, agingFactor, neighborhood, oscillationFactor) {
     this.canvas = canvas;
@@ -1102,6 +1106,7 @@ class GameOfLife {
 
     return {
       background: role('figure-background'),
+      grid: role('figure-grid'),
       cells: ['accent', 'flow', 'highlight', 'high', 'unknown'].map(name => role(`figure-${name}`)),
     };
   }
@@ -1320,6 +1325,28 @@ class GameOfLife {
         }
       }
     }
+    this.ctx.globalAlpha = 1;
+    this.ctx.beginPath();
+    for (let x = firstX; x <= endX; x++) {
+      const gridX = this.wrapIndex(x, this.gridCols);
+      if (gridX !== 0 && gridX % 8 !== 0) continue;
+      const left = this.offsetX + (x - this.viewOffsetX) * this.cellSize;
+      const aligned = snapToPixelCenter(left, this.scaleX);
+      this.ctx.moveTo(aligned, 0);
+      this.ctx.lineTo(aligned, this.height);
+    }
+    for (let y = firstY; y <= endY; y++) {
+      const gridY = this.wrapIndex(y, this.gridRows);
+      if (gridY !== 0 && gridY % 8 !== 0) continue;
+      const top = this.offsetY + (y - this.viewOffsetY) * this.cellSize;
+      const aligned = snapToPixelCenter(top, this.scaleY);
+      this.ctx.moveTo(0, aligned);
+      this.ctx.lineTo(this.width, aligned);
+    }
+    this.ctx.strokeStyle = this.palette.grid;
+    this.ctx.lineWidth = 1 / Math.max(this.scaleX, this.scaleY);
+    this.ctx.globalAlpha = 0.72;
+    this.ctx.stroke();
     this.ctx.globalAlpha = 1;
     if (this.discoveryHighlight) {
       const { x, y, width, height, until } = this.discoveryHighlight;

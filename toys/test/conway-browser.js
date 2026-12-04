@@ -57,8 +57,8 @@ try {
       assert(layout.panel.right <= layout.nav.left || layout.panel.top >= layout.nav.bottom,
         `${width} ${scheme}: expanded panel does not overlap navigation`);
       assert(Math.abs(layout.notice.left - layout.heading.left) < 1 && layout.notice.top >= layout.heading.bottom
-        && layout.notice.bottom <= layout.content.top,
-        `${width} ${scheme}: discovery notice is below the upper-left controls`);
+        && layout.notice.top >= layout.content.bottom,
+        `${width} ${scheme}: discovery notice floats below the controls on the left`);
       assert(layout.notice.right <= layout.nav.left || layout.notice.top >= layout.nav.bottom,
         `${width} ${scheme}: notice and navigation do not overlap`);
       if (width <= 700) {
@@ -173,7 +173,7 @@ try {
           "the highlighted current match uses the latest observed shape");
       }
       await page.eval("document.querySelector('#showDiscovery').click()");
-      await page.send("Emulation.setDeviceMetricsOverride", { width: 1270, height, deviceScaleFactor: 1, mobile: false });
+      await page.send("Emulation.setDeviceMetricsOverride", { width: 1270, height: height - 40, deviceScaleFactor: 1, mobile: false });
       await page.sleep(200);
       const afterResize = await page.eval("window.discoveryRects.length");
       await page.sleep(200);
@@ -218,6 +218,7 @@ try {
         const bounds = canvas.parentElement.getBoundingClientRect();
         const cell = Math.min(bounds.width / 32, bounds.height / 32);
         const columns = Math.round(bounds.width / cell), rows = Math.round(bounds.height / cell);
+        const gridCols = Math.ceil(columns * 1.5), gridRows = Math.ceil(rows * 1.5);
         const compare = () => {
           const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
           let changed = 0;
@@ -229,16 +230,16 @@ try {
         const move = (dx, dy) => canvas.dispatchEvent(new PointerEvent('pointermove', {
           pointerId: window.testPointerId, clientX: 500 - dx * cell, clientY: 500 - dy * cell,
         }));
-        move(columns * 2, 0); const halfX = compare();
-        move(columns * 4, 0); const fullX = compare();
-        move(0, rows * 2); const halfY = compare();
-        move(0, rows * 4); const fullY = compare();
-        return { halfX, fullX, halfY, fullY };
+        move(gridCols / 2, 0); const halfX = compare();
+        move(gridCols, 0); const fullX = compare();
+        move(0, gridRows / 2); const halfY = compare();
+        move(0, gridRows); const fullY = compare();
+        return { halfX, fullX, halfY, fullY, gridCols, gridRows };
       })()`);
       await page.mouse("mouseReleased", 500, 500);
       assert(differences.halfX > 0.02 && differences.halfY > 0.02
         && differences.fullX < 0.001 && differences.fullY < 0.001,
-        `world wraps after four visible widths and heights, not two: ${JSON.stringify(differences)}`);
+        `world and major guides wrap after 1.5 visible widths and heights: ${JSON.stringify(differences)}`);
       await page.eval(`(() => {
         const ctx = document.querySelector('#gameCanvas').getContext('2d');
         const fill = ctx.fillRect;
