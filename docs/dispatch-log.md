@@ -55,3 +55,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 N1.2 builder-logic sonnet/medium: number-systems frame, running (branch n1-2)
 2026-12-04 M2.1 builder-slides sonnet/medium: Marp figure block, running (branch m2-1)
 2026-12-04 WB1.2 builder-logic sonnet/medium: Analyzer FSM text views, pin v0.20.0, running (branch wb1-2)
+2026-12-04 WB1.3 builder-logic sonnet/medium: FSM diagram view, running (branch wb1-3)
