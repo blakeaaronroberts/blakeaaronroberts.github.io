@@ -2,6 +2,7 @@
 title: "Circuit analyzer"
 page-layout: full
 css:
+  - ../../shared/ui.css
   - ../../shared/shell.css
   - ../../shared/svinput.css
   - ../../shared/logic.css

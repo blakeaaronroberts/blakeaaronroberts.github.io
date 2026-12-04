@@ -1,22 +1,24 @@
-/* The SystemVerilog input panel (src/svinput-panel.js, HF5.1). Roles only: colours and fonts come from --role-* and
-   --bs-font-monospace. A page that mounts the panel loads this file beside shell.css. */
-.svin { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+/* The SystemVerilog input panel (src/svinput-panel.js, HF5.1). E2.4: the shared components' look (ui.css), roles and --ui-* tokens only.
+   A page that mounts the panel loads this file beside shell.css. */
+.svin { display: flex; flex-direction: column; gap: var(--ui-space-3); min-width: 0; }
 .svin p { margin: 0; }
 .svin [hidden] { display: none !important; }
-.svin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.svin-bar label { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.85rem; }
-.svin button, .svin select { box-sizing: border-box; font: inherit; font-size: 0.85rem; line-height: 1.3; padding: 0 0.6rem; max-width: 100%; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }
-.svin select { height: 28px; }
-.svin button { min-height: 30px; }
-.svin button:hover { border-color: var(--role-accent); }
-.svin button:disabled { opacity: 0.5; }
-.svin-text { width: 100%; box-sizing: border-box; font-family: var(--bs-font-monospace); font-size: 0.85rem; line-height: 1.4; tab-size: 2; padding: 0.6rem; color: var(--role-ink); background: var(--role-background); border: 1px solid var(--role-edge); border-radius: 0; resize: vertical; white-space: pre; overflow: auto; }
-.svin-text:focus { outline: 2px solid var(--role-accent); outline-offset: 1px; }
-.svin-hint { color: var(--role-muted); font-size: 0.85rem; }
+.svin-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); }
+.svin-bar label { display: inline-flex; align-items: center; gap: var(--ui-space-2); margin: 0; font: 450 var(--ui-text-body)/1.3 var(--ui-font-text); }
+.svin button, .svin select { box-sizing: border-box; height: var(--ui-h); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); padding: 0 var(--ui-space-3); max-width: 100%; color: var(--role-ink); background: transparent; border: 1px solid var(--role-edge); border-radius: 0; cursor: pointer; transition: background-color var(--ui-dur-fast) var(--ui-ease); }
+.svin select { background: var(--role-surface); }
+.svin button:hover { background: var(--role-surface); }
+.svin button:active { background: var(--role-press); }
+.svin button:focus-visible, .svin select:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.svin button:disabled { color: var(--role-muted); border-color: var(--role-rule-soft); cursor: default; }
+.svin-text { width: 100%; box-sizing: border-box; font: 400 var(--ui-text-control)/1.5 var(--ui-font-mono); tab-size: 2; padding: var(--ui-space-3); color: var(--role-ink); background: var(--role-background); border: 1px solid var(--role-edge); border-radius: 0; resize: vertical; white-space: pre; overflow: auto; }
+.svin-text:focus { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.svin-hint { color: var(--role-muted); font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); }
 .svin-status:empty { display: none; }
-.svin-status { font-size: 0.9rem; }
-.svin-status.svin-error { color: var(--role-ink); border-left: 4px solid var(--role-accent); padding: 0.4rem 0.8rem; background: var(--role-surface); }
-.svin-problems { margin: 0; padding-left: 1.5rem; font-family: var(--bs-font-monospace); font-size: 0.8rem; overflow-wrap: anywhere; }
+.svin-status { font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); }
+.svin-status.svin-error { color: var(--role-ink); border-left: 4px double var(--role-ink); padding: var(--ui-space-2) var(--ui-space-4); background: var(--role-surface); }
+.svin-problems { margin: 0; padding-left: var(--ui-space-5); font: 400 var(--ui-text-control)/1.45 var(--ui-font-mono); overflow-wrap: anywhere; }
 .svin-problems:empty { display: none; }
-.svin .svin-problems button { vertical-align: top; font-family: inherit; font-size: inherit; text-align: left; padding: 0.1rem 0.3rem; background: transparent; border-color: transparent; text-decoration: underline; overflow-wrap: anywhere; }
-.svin .svin-problems button:hover { border-color: var(--role-rule); }
+.svin .svin-problems button { height: auto; vertical-align: top; font: inherit; text-align: left; padding: var(--ui-space-1) var(--ui-space-2); background: transparent; border-color: transparent; text-decoration: underline; overflow-wrap: anywhere; white-space: normal; }
+.svin .svin-problems button:hover { background: var(--role-surface); }
+@media (prefers-reduced-motion: reduce) { .svin button { transition: none !important; } }

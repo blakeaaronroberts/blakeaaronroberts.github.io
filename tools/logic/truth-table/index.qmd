@@ -2,6 +2,7 @@
 title: "Truth table generator"
 page-layout: full
 css:
+  - ../../shared/ui.css
   - ../../shared/shell.css
   - ../../shared/logic.css
   - src/table.css
