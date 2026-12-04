@@ -1,0 +1,90 @@
+// WB2.3: the Workbench's icon rail and flyout as pure state (no DOM): which panes the rail lists, which are open per module,
+// Keep open, docking, Ctrl+B and the flyout's width keys.
+import { KEEP_FROM, RAIL_ICONS, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "../src/rail.js";
+import { assertEquals } from "./helpers.js";
+
+const P = (key, views, group = false) => ({ key, title: key, views, group });
+const PANES = [P("elements", ["figure"]), P("selection", ["figure"]), P("figure", ["figure", "timing", "function", "sv", "slide"], true), P("export", ["figure", "slide"], true), P("slide", ["slide"], true), { key: "warnings", title: "Warnings", views: null, present: false }];
+
+Deno.test("a pane's key is its title in lower case, one word", () => {
+  assertEquals(paneKey("Node levels"), "node-levels");
+  assertEquals(paneKey("  Elements "), "elements");
+});
+
+Deno.test("the rail lists the panes of the module in view, Warnings only when there are warnings, none for a module with no panes", () => {
+  assertEquals(railPanes(PANES, "figure").map((p) => p.key), ["elements", "selection", "figure", "export"]);
+  assertEquals(railPanes(PANES, "timing").map((p) => p.key), ["figure"]);
+  assertEquals(railPanes(PANES, "sim"), []);
+  assertEquals(railPanes(PANES.map((p) => (p.key === "warnings" ? { ...p, present: true } : p)), "figure").map((p) => p.key).at(-1), "warnings");
+  assertEquals(railPanes(PANES.map((p) => (p.key === "warnings" ? { ...p, present: true } : p)), "sim").map((p) => p.key), [], "no rail for a module with no panes, even with warnings");
+});
+
+Deno.test("opening a document pane closes the other document panes; Elements and Selection stack", () => {
+  const p = railPanes(PANES, "figure");
+  assertEquals(togglePane(["elements"], "selection", p), ["elements", "selection"]);
+  assertEquals(togglePane(["elements", "figure"], "export", p), ["elements", "export"]);
+  assertEquals(togglePane(["elements", "export"], "export", p), ["elements"]);
+  assertEquals(togglePane([], "elements", p), ["elements"]);
+});
+
+Deno.test("Elements is open on a first visit to the Schematic tab, nothing is open elsewhere; saved lists win, unknown panes drop", () => {
+  const s = normalizeRail(undefined);
+  assertEquals(s.open.figure, ["elements"]);
+  assertEquals(s.open.timing, []);
+  assertEquals(s.keep, null);
+  assertEquals(s.dock, "left");
+  const t = normalizeRail({ open: { figure: [], timing: ["figure", 3, "figure"] }, keep: false, dock: "right", junk: 1 });
+  assertEquals(t.open.figure, [], "closed stays closed");
+  assertEquals(t.open.timing, ["figure"]);
+  assertEquals(t.keep, false);
+  assertEquals(t.dock, "right");
+  assertEquals(normalizeRail({ dock: "top", keep: "yes" }).dock, "left");
+  assertEquals(normalizeRail({ dock: "top", keep: "yes" }).keep, null);
+});
+
+Deno.test("the rail and flyout: no rail without panes or under 600 px; the flyout pushes only when kept open at 1024 px or more", () => {
+  const L = (o) => flyoutLayout({ width: 1280, keep: null, dock: "left", panes: 9, open: 0, ...o });
+  assertEquals(L({}), { rail: true, flyout: false, push: false, dock: "left" });
+  assertEquals(L({ open: 1 }), { rail: true, flyout: true, push: true, dock: "left" }, "kept open by default from 1024 px");
+  assertEquals(L({ open: 1, keep: false }).push, false);
+  assertEquals(L({ open: 1, width: 900 }), { rail: true, flyout: true, push: false, dock: "left" }, "narrower: over the module");
+  assertEquals(L({ open: 1, width: 900, keep: true }).push, false, "keep open does not squeeze a narrow module");
+  assertEquals(L({ open: 1, width: 1024 }).push, true);
+  assertEquals(L({ panes: 0, open: 1 }), { rail: false, flyout: false, push: false, dock: "left" }, "Simulator: no rail, module at the edge");
+  assertEquals(L({ open: 1, width: 599 }), { rail: false, flyout: false, push: false, dock: "left" }, "phone: ⋯ keeps its sheet");
+  assertEquals(L({ open: 2, dock: "right" }).dock, "right");
+  assertEquals(KEEP_FROM, 1024);
+});
+
+Deno.test("Ctrl+B hides what is open and brings the same panes back; with none remembered it opens the first", () => {
+  const p = railPanes(PANES, "figure");
+  assertEquals(hideOrRestore(["elements", "selection"], [], p), { open: [], last: ["elements", "selection"] });
+  assertEquals(hideOrRestore([], ["selection", "gone"], p), { open: ["selection"], last: ["selection", "gone"] });
+  assertEquals(hideOrRestore([], [], p).open, ["elements"]);
+  assertEquals(hideOrRestore([], [], []).open, []);
+});
+
+Deno.test("the flyout's width keys follow the dock: Left widens toward the module on the left dock, Right on the right; 160 to 480", () => {
+  assertEquals(resizeKey("ArrowRight", 240, "left"), 256);
+  assertEquals(resizeKey("ArrowLeft", 240, "left"), 224);
+  assertEquals(resizeKey("ArrowLeft", 240, "right"), 256);
+  assertEquals(resizeKey("ArrowRight", 240, "right"), 224);
+  assertEquals(resizeKey("Home", 300, "left"), WIDTH_MIN);
+  assertEquals(resizeKey("End", 300, "right"), WIDTH_MAX);
+  assertEquals(resizeKey("ArrowLeft", 160, "left"), 160);
+  assertEquals(resizeKey("ArrowRight", 480, "left"), 480);
+  assertEquals(resizeKey("a", 240, "left"), null);
+});
+
+Deno.test("every rail icon is a run of path, circle or rect in the 16-unit box with no literal colour, and each pane has one", () => {
+  for (const key of ["elements", "selection", "figure", "logic", "export", "theme", "frames", "backdrop", "node-levels", "slide", "warnings", "timing-controls"]) assertEquals(typeof RAIL_ICONS[key], "string", key);
+  for (const [id, markup] of Object.entries(RAIL_ICONS)) {
+    const tags = [...markup.matchAll(/<(\w+)((?:\s+[\w-]+="[^"]*")*)\s*\/>/g)];
+    assertEquals(tags.map((t) => t[0]).join(""), markup, `${id}: self-closed elements only`);
+    for (const [, name, attrs] of tags) {
+      assertEquals(["path", "circle", "rect"].includes(name), true, `${id}: <${name}>`);
+      assertEquals(/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i.test(attrs), false, `${id}: literal colour`);
+      for (const n of (/ d="([^"]*)"/.exec(attrs)?.[1] ?? "").match(/-?\d*\.?\d+/g) ?? []) assertEquals(Math.abs(+n) <= 16, true, `${id}: ${n}`);
+    }
+  }
+});

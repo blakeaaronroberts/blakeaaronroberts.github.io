@@ -551,11 +551,11 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
    toolbar stay solid. Only the figure goes under the pane; the other sections and every section bar start beside it. */
 @media (min-width: 601px) {
   .fe:has(.fe-stack) .fe-stack { grid-column: 1 / -1; }
-  .fe:has(.fe-stack) :is(.fe-left, .fe-resizer[data-resize="left"]) { position: relative; z-index: 6; }
-  .fe:has(.fe-stack) .fe-left { background: color-mix(in srgb, var(--role-background) 76%, transparent); backdrop-filter: blur(3px); }
-  .fe:has(.fe-stack) .fe-left .fe-pane > summary { background: color-mix(in srgb, var(--role-background) 84%, transparent); }
-  .fe:has(.fe-stack) .fe-stack > :not([data-sec="figure"]) { margin-left: calc(var(--fe-left-width, 15rem) + 6px); }
-  .fe:has(.fe-stack) .fe-hier { left: calc(var(--fe-left-width, 15rem) + 6px + .5rem); }
+  .fe:not([data-rail]):has(.fe-stack) :is(.fe-left, .fe-resizer[data-resize="left"]) { position: relative; z-index: 6; }
+  .fe:not([data-rail]):has(.fe-stack) .fe-left { background: color-mix(in srgb, var(--role-background) 76%, transparent); backdrop-filter: blur(3px); }
+  .fe:not([data-rail]):has(.fe-stack) .fe-left .fe-pane > summary { background: color-mix(in srgb, var(--role-background) 84%, transparent); }
+  .fe:not([data-rail]):has(.fe-stack) .fe-stack > :not([data-sec="figure"]) { margin-left: calc(var(--fe-left-width, 15rem) + 6px); }
+  .fe:not([data-rail]):has(.fe-stack) .fe-hier { left: calc(var(--fe-left-width, 15rem) + 6px + .5rem); }
 }
 
 /* ---- SystemVerilog source view (SV2): codeview.js wraps a textarea; the coloured layer sits behind its transparent text ---- */
@@ -612,7 +612,40 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-sec-menu .fe-btn:disabled { color: var(--role-muted); }
 /* in a side-by-side pair only the left module sits beside the controls pane; the right one has the whole of its column */
 @media (min-width: 601px) {
-  .fe[data-split="side"]:has(.fe-stack) .fe-stack > :is(.fe-sec[data-slot="2"], .fe-divider) { margin-left: 0; }
-  .fe[data-split="stacked"]:has(.fe-stack) .fe-stack > .fe-divider { margin-left: calc(var(--fe-left-width, 15rem) + 6px); }
+  .fe:not([data-rail])[data-split="side"]:has(.fe-stack) .fe-stack > :is(.fe-sec[data-slot="2"], .fe-divider) { margin-left: 0; }
+  .fe:not([data-rail])[data-split="stacked"]:has(.fe-stack) .fe-stack > .fe-divider { margin-left: calc(var(--fe-left-width, 15rem) + 6px); }
 }
 @media (max-width: 600px) { .fe-divider { display: none; } }
+
+/* WB2.3: the Workbench's icon rail and flyout. Columns: the rail, the flyout, the flyout's resizer, the modules; docked right they
+   run the other way. The modules take everything after the rail, or after the flyout too when it is kept open (it pushes);
+   an unkept flyout lies over them (opaque, with a hairline). No rail on a module with no panes, and none under 600 px (the ⋯ sheet). */
+@media (min-width: 601px) {
+  .fe[data-rail] { --fe-rail-w: 0px; --fe-fly: 0px; --fe-grip: 0px; grid-template-columns: var(--fe-rail-w) var(--fe-fly) var(--fe-grip) minmax(0, 1fr); }
+  .fe[data-rail="on"] { --fe-rail-w: var(--ui-h-toolbar, 44px); }
+  .fe[data-rail][data-fly="open"] { --fe-fly: var(--fe-left-width, 15rem); --fe-grip: 6px; }
+  .fe[data-rail] .fe-rail { grid-column: 1; grid-row: 2; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; overflow-y: auto; background: var(--role-background); border-right: 1px solid var(--role-rule); }
+  .fe[data-rail] .fe-rail-btn { width: 36px; min-width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .fe[data-rail] .fe-rail-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); border-color: var(--role-ink); }
+  .fe[data-rail] .fe-left { grid-column: 2; position: relative; z-index: 6; background: var(--role-background); border-right: 0; }   /* the resizer draws the hairline */
+  .fe[data-rail] .fe-resizer[data-resize="left"] { grid-column: 3; position: relative; z-index: 6; }
+  .fe[data-rail] .fe-stack { grid-column: 2 / -1; }
+  .fe[data-rail][data-push="yes"] .fe-stack { grid-column: 4 / -1; }
+  .fe[data-rail] .fe-hier { left: .5rem; }
+  .fe[data-rail][data-dock="right"] { grid-template-columns: minmax(0, 1fr) var(--fe-grip) var(--fe-fly) var(--fe-rail-w); }
+  .fe[data-rail][data-dock="right"] .fe-rail { grid-column: 4; border-right: 0; border-left: 1px solid var(--role-rule); }
+  .fe[data-rail][data-dock="right"] .fe-left { grid-column: 3; }
+  .fe[data-rail][data-dock="right"] .fe-resizer[data-resize="left"] { grid-column: 2; }
+  .fe[data-rail][data-dock="right"] .fe-stack { grid-column: 1 / 4; }
+  .fe[data-rail][data-dock="right"][data-push="yes"] .fe-stack { grid-column: 1 / 2; }
+  /* the flyout shows only the panes that are open; a closed one has no row (its rail button is its switch) */
+  .fe[data-rail="on"] .fe-left > :is(details, [data-views]):not([open], [data-open]) { display: none; }
+  .fe[data-rail][data-fly="closed"] :is(.fe-left, .fe-resizer[data-resize="left"]) { display: none; }
+  .fe[data-rail] .fe-left > details > summary { top: 32px; }
+  .fe-fly-head { position: sticky; top: 0; z-index: 2; box-sizing: border-box; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 4px; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
+  .fe-fly-head .fe-btn { height: 26px; padding: 0 6px; font-size: .75rem; }
+  .fe-fly-head .fe-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); border-color: var(--role-ink); }
+  .fe-fly-head .fe-fly-close { margin-left: auto; padding: 0 4px; }
+  .fe-fly-head .fe-btn:disabled { color: var(--role-muted); }
+}
+@media (max-width: 600px) { .fe-rail, .fe-fly-head { display: none; } }

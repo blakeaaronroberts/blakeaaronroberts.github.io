@@ -92,12 +92,13 @@ export function createView(svg, basePack, { onCamera } = {}) {
     const r = svg.getBoundingClientRect();
     const bb = b ?? { min: [-20, -12], max: [20, 12] };
     const w = bb.max[0] - bb.min[0] + 4, h = bb.max[1] - bb.min[1] + 4;
-    // The controls pane floats over the left of the canvas: fit into what it leaves clear.
+    // The controls pane (the flyout) may lie over the left or, docked right, the right of the canvas: fit into what it leaves clear.
     const pane = svg.closest?.(".fe")?.querySelector(".fe-left")?.getBoundingClientRect();
-    let covered = pane?.width ? Math.max(0, pane.right - r.left) : 0;
-    if (covered > r.width * 0.7) covered = 0;
-    cam.scale = Math.max(w / Math.max(r.width - covered, 1), h / Math.max(r.height, 1));
-    cam.cx = (bb.min[0] + bb.max[0]) / 2 - (covered / 2) * cam.scale; cam.cy = (bb.min[1] + bb.max[1]) / 2;
+    let covered = pane?.width ? Math.max(0, Math.min(pane.right, r.right) - r.left) : 0, coveredRight = 0;
+    if (pane?.width && pane.left > r.left + r.width / 2) { covered = 0; coveredRight = Math.max(0, r.right - Math.max(pane.left, r.left)); }
+    if (covered + coveredRight > r.width * 0.7) covered = coveredRight = 0;
+    cam.scale = Math.max(w / Math.max(r.width - covered - coveredRight, 1), h / Math.max(r.height, 1));
+    cam.cx = (bb.min[0] + bb.max[0]) / 2 - ((covered - coveredRight) / 2) * cam.scale; cam.cy = (bb.min[1] + bb.max[1]) / 2;
     applyCamera();
   }
 

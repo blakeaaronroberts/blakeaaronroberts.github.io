@@ -15,7 +15,7 @@
 export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["slide", "Slide"]];
 
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */
-export const NEXT_KEY = "Alt+PageDown", PREVIOUS_KEY = "Alt+PageUp", SPLIT_KEY = "Ctrl+\\";
+export const NEXT_KEY = "Alt+PageDown", PREVIOUS_KEY = "Alt+PageUp", SPLIT_KEY = "Ctrl+\\", PANE_KEY = "Ctrl+B";
 
 export const RATIO_MIN = 20, RATIO_MAX = 80, RATIO_STEP = 5;
 /** Side by side needs this much width; under SINGLE_BELOW only one module shows. */

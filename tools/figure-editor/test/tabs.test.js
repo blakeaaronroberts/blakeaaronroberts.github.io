@@ -1,5 +1,5 @@
 // WB2.1: the tab bar's pure state (tabs.js) and its keys in the Keys list.
-import { clampRatio, dividerKey, migrateLayout, NEXT_KEY, orientationFor, PREVIOUS_KEY, ratioOf, rovingIndex, SECTIONS, shownPair, SPLIT_KEY, stepTab } from "../src/tabs.js";
+import { clampRatio, dividerKey, migrateLayout, NEXT_KEY, orientationFor, PANE_KEY, PREVIOUS_KEY, ratioOf, rovingIndex, SECTIONS, shownPair, SPLIT_KEY, stepTab } from "../src/tabs.js";
 import { MODULE_KEYS } from "../../schematic-editor/src/app.js";
 import { keyChips } from "../../schematic-editor/src/tour.js";
 
@@ -60,8 +60,8 @@ Deno.test("migrateLayout: old workspacePanes become one module or a pair, summin
 });
 
 Deno.test("the module keys are in the Keys list as chips, and match the keys the shell handles", () => {
-  eq(MODULE_KEYS.map(([k]) => k), [NEXT_KEY, PREVIOUS_KEY, SPLIT_KEY], "keys");
-  eq(MODULE_KEYS.map(([, what]) => what), ["Next module", "Previous module", "Split the workspace"], "words");
+  eq(MODULE_KEYS.map(([k]) => k), [NEXT_KEY, PREVIOUS_KEY, SPLIT_KEY, PANE_KEY], "keys");
+  eq(MODULE_KEYS.map(([, what]) => what), ["Next module", "Previous module", "Split the workspace", "Show or hide the side pane"], "words");
   for (const [k] of MODULE_KEYS) eq(keyChips(k), [k], `${k} is one chip`);
 });
 
