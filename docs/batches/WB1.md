@@ -41,3 +41,11 @@ Not done: the downloaded SVG draws labels as plain text in the figure font (STIX
 - "State diagram" (heading, aria-label), "Download state diagram (SVG)", "reset" (entry arrow label)
 - "Under each state: its code, then its outputs ({outputs})." and "After each slash: the outputs ({outputs})."
 - "This machine has {n} states; the diagram is drawn up to 16."
+
+## WB1.4 status (branch , 637b96c, review stop)
+
+Done: State machine tab (, Analyzer mounted with );  FORMATS gains "fsm", CANNOT_SHOW gains "not-a-state-machine"; Analyzer , , fsm change events;  ; Function views read the machine's next-state and output functions read-only (an edit is put back; Build off); export menu items for the tab. Also: the "No table is shown" note no longer appears for a state machine. Tests: contract, function, tabs units; browser ; , ,  updated. Full run: only the known  failure.
+
+### Unapproved strings (WB1.4)
+- Tab "State machine"; "This circuit stores no state, so it is not a state machine. The Function tab shows its truth table."
+- "Next-state and output functions of the state machine (read only)"
