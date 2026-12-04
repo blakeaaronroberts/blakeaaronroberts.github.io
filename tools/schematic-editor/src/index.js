@@ -15,7 +15,7 @@ export const meta = {
   interface: 1,
   reads: ["circuit"],
   writes: ["circuit"],
-  options: ["storage", "pack", "open", "openScenario", "host", "parts", "timingStorage", "migrate"],
+  options: ["storage", "pack", "open", "openScenario", "host", "parts", "timingStorage", "migrate", "view"],
   cannotShow: [],
 };
 

@@ -97,6 +97,8 @@ export const KEYS = [
   ["Esc", "Cancel what you are doing, go back to Select, or clear the selection"],
   ["?", "Show or hide this list"],
 ];
+/** WB2.1: in the Workbench (a host with module tabs) the Keys list adds these; the shell (figure-editor/src/index.js) handles them. */
+export const MODULE_KEYS = [["Alt+PageDown", "Next module"], ["Alt+PageUp", "Previous module"]];
 
 const BUTTON = "btn btn-sm fe-btn";
 /** A button for a command: an icon (named for assistive tech and in its tooltip) or, with no icon, its text. */
@@ -281,7 +283,7 @@ export async function mount(root, options = {}) {
     </div>
     <dialog class="fe-help" aria-labelledby="fe-help-title">
       <form method="dialog" class="fe-help-head"><h2 id="fe-help-title">Keys</h2><kbd aria-hidden="true">?</kbd><button class="${BUTTON} fe-help-close" aria-label="Close">✕</button></form>
-      <table><tbody>${KEYS.map(([k, what]) => { const chips = keyChips(k); return `<tr><th scope="row">${chips ? chips.map((c) => `<kbd>${esc(c)}</kbd>`).join(" ") : esc(k)}</th><td>${esc(what)}</td></tr>`; }).join("")}</tbody></table>
+      <table><tbody>${[...KEYS, ...(parts.tabs ? MODULE_KEYS : [])].map(([k, what]) => { const chips = keyChips(k); return `<tr><th scope="row">${chips ? chips.map((c) => `<kbd>${esc(c)}</kbd>`).join(" ") : esc(k)}</th><td>${esc(what)}</td></tr>`; }).join("")}</tbody></table>
     </dialog>
     <div class="fe-toast" role="status" aria-live="polite" hidden></div>
     <dialog class="fe-export-dialog" aria-labelledby="fe-export-title">
@@ -464,61 +466,33 @@ export async function mount(root, options = {}) {
   }
   const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
+  /**
+   * WB2.1: the sections share one cell of the stack. The one in view (opt.view) is on screen, with at most one more beside it
+   * (a layout preset), in rows sized by their shares. The rest stay laid out at full size but hidden and inert (data-off), so
+   * each keeps its camera, scroll, caret and selection. A host with module tabs (parts.tabs, the Workbench) has its tabs follow.
+   */
   function setWorkspacePanes(panes) {
     let values = workspaceViews.map((key) => Math.max(0, Number(panes[key]) || 0));
-    if (!values.some(Boolean)) values = [100, 0, 0];
+    if (!values.some(Boolean)) values = workspaceViews.map((key) => (key === "figure" ? 100 : 0));
     const sum = values.reduce((total, value) => total + value, 0);
     opt.workspacePanes = Object.fromEntries(workspaceViews.map((key, i) => [key, values[i] * 100 / sum]));
-    for (const key of workspaceViews) editor.style.setProperty(`--fe-${key}-pane`, `${opt.workspacePanes[key]}fr`);
+    const active = workspaceViews.includes(opt.view) ? opt.view : "figure";
+    const shown = parts.tabs?.shownPair(opt.workspacePanes, workspaceViews, active) ?? [active];
+    editor.style.setProperty("--fe-stack-rows", shown.map((k) => `minmax(0, ${Math.max(1, opt.workspacePanes[k] || 0)}fr)`).join(" "));
+    for (const sec of root.querySelectorAll(".fe-stack > .fe-sec")) {
+      const at = shown.indexOf(sec.dataset.sec);
+      sec.style.gridRow = at < 0 ? "1 / -1" : String(at + 1);
+      sec.toggleAttribute("data-off", at < 0);
+      sec.inert = at < 0;
+    }
+    for (const tab of root.querySelectorAll("[data-tab]")) {
+      const on = tab.dataset.tab === active;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      tab.toggleAttribute("data-shown", !on && shown.includes(tab.dataset.tab));
+    }
   }
   setWorkspacePanes(savedPanes);
-  for (const handle of root.querySelectorAll(".fe-stack-resizer")) {
-    const [before, after] = handle.dataset.stackResize.split("-");
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      const a = root.querySelector(`[data-sec="${before}"]`), b = root.querySelector(`[data-sec="${after}"]`);
-      const aHeight = a.getBoundingClientRect().height, bHeight = b.getBoundingClientRect().height, pairHeight = aHeight + bHeight;
-      const pairWeight = opt.workspacePanes[before] + opt.workspacePanes[after];
-      if (!pairHeight || !pairWeight) return;
-      e.preventDefault();
-      handle.setPointerCapture(e.pointerId);
-      const startY = e.clientY;
-      const move = (event) => {
-        const height = Math.max(0, Math.min(pairHeight, aHeight + event.clientY - startY));
-        setWorkspacePanes({ ...opt.workspacePanes, [before]: pairWeight * height / pairHeight, [after]: pairWeight * (1 - height / pairHeight) });
-        window.dispatchEvent(new Event("resize"));
-        timingTool?.render();
-        syncSlide();
-      };
-      const done = () => {
-        handle.removeEventListener("pointermove", move);
-        handle.removeEventListener("pointerup", done);
-        handle.removeEventListener("pointercancel", done);
-        saveOptions();
-      };
-      handle.addEventListener("pointermove", move);
-      handle.addEventListener("pointerup", done, { once: true });
-      handle.addEventListener("pointercancel", done, { once: true });
-    });
-    handle.addEventListener("keydown", (e) => {
-      const delta = e.key === "ArrowDown" ? 5 : e.key === "ArrowUp" ? -5 : 0;
-      if (delta) {
-        e.preventDefault();
-        const total = opt.workspacePanes[before] + opt.workspacePanes[after];
-        if (!total) return;
-        const next = Math.max(0, Math.min(total, opt.workspacePanes[before] + delta));
-        setWorkspacePanes({ ...opt.workspacePanes, [before]: next, [after]: total - next });
-        saveOptions();
-      } else if (e.key === "Home" || e.key === "End") {
-        e.preventDefault();
-        const total = opt.workspacePanes[before] + opt.workspacePanes[after];
-        if (!total) return;
-        const first = e.key === "Home" ? 0 : total;
-        setWorkspacePanes({ ...opt.workspacePanes, [before]: first, [after]: total - first });
-        saveOptions();
-      }
-    });
-  }
   const drawOpts = () => ({
     typeset, labelPt: opt.labelPt ?? undefined, levelTags: opt.levelTags,
     levelTagPt: opt.levelTagPt ?? undefined, levelTagColour: opt.levelTagColour,
@@ -2574,14 +2548,14 @@ export async function mount(root, options = {}) {
     catch (e) { funcMounting = null; status(`Could not open the Function section: ${e.message}`, true); }
   }
   /**
-   * The workspaces are sections of one stack: the one in view takes the whole window, the others slide away to their title bars
-   * (CSS animates the rows). The side panes follow: each pane lists the workspaces it belongs to (data-views).
+   * The workspaces are sections of one stack (WB2.1: one per tab in the Workbench): the one in view takes the whole stack, the
+   * others are put away with their state kept (setWorkspacePanes). The side panes follow: each pane lists the workspaces it
+   * belongs to (data-views).
    */
   function setView(v) {
     if (!workspaceViews.includes(v)) v = "figure";
     opt.view = v; opt.slideView = v === "slide";
     root.dataset.workspace = v;
-    for (const b of root.querySelectorAll("[data-sec-bar]")) b.setAttribute("aria-expanded", String(b.dataset.secBar === v));
     for (const p of root.querySelectorAll("[data-views]")) p.hidden = !p.dataset.views.split(" ").includes(v);
     setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, key === v ? 100 : 0])));
     saveOptions();
@@ -2599,14 +2573,16 @@ export async function mount(root, options = {}) {
     if (v === "sim") mountSim();
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
   }
-  /** Open several sections at the given shares; the first is the one in view (its side panes show). */
+  /** Open two sections at the given shares (WB2.1: never more, D1); the first is the one in view (its tab and side panes). */
   function setLayout(shares) {
     if (Object.keys(shares).some((v) => !workspaceViews.includes(v))) return;
+    shares = Object.fromEntries(Object.entries(shares).slice(0, 2));
     setView(Object.keys(shares)[0]);
     setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, shares[key] ?? 0])));
-    for (const b of root.querySelectorAll("[data-sec-bar]")) b.setAttribute("aria-expanded", String(b.dataset.secBar in shares));
     saveOptions();
     if ("function" in shares) mountFunction();
+    if ("sv" in shares) mountSv();
+    if ("sim" in shares) mountSim();
     setTimeout(() => {   // after the sections have taken their sizes
       window.dispatchEvent(new Event("resize"));
       timingTool?.render();
@@ -3239,7 +3215,7 @@ export async function mount(root, options = {}) {
   const tour = createTour({ steps: tourSteps({ timing: PARTS.timing }), get: (k) => store.get(k), set: (k, v) => store.set(k, v), key: `${prefix}tour-seen` });
   tourUi = createTourUi({
     root, tour, run: (cmd) => commands[cmd]?.(),
-    onEnd: (how) => { toast(how === "done" ? DONE_TOAST : SKIP_TOAST); svg.focus(); },   // the keys keep working once the tour is gone
+    onEnd: (how) => { toast(how === "done" ? DONE_TOAST : SKIP_TOAST); svg.focus(); if (document.activeElement !== svg) root.querySelector("[data-tab][aria-selected=true]")?.focus(); },   // the keys keep working once the tour is gone
     onChange: (t) => syncTourButton(t),
   });
   // U1.5: the Tour button lives in the status bar: "Tour 0/n" until the tour is seen, "Tour n/n" after; hidden while it runs
@@ -3304,7 +3280,13 @@ export async function mount(root, options = {}) {
 
   if (openError) status(openError, true);   // the start-up messages above must not hide why the link was not opened
 
-  setView(new URLSearchParams(location.search).get("view") ?? opt.view ?? "figure");
+  // The module to open: ?view=, then the host's view option, then the saved one. WB2.1: with module tabs, a saved layout from
+  // before (any number of open sections) opens as one module, or as a pair when its view had a partner (tabs.migrateLayout).
+  const askedView = new URLSearchParams(location.search).get("view") ?? options.view ?? null;
+  const restored = !askedView && parts.tabs ? parts.tabs.migrateLayout(opt, workspaceViews) : null;
+  const partner = restored ? workspaceViews.find((k) => k !== restored.view && restored.panes[k] > 0) : null;
+  if (partner) setLayout({ [restored.view]: restored.panes[restored.view], [partner]: restored.panes[partner] });
+  else setView(askedView ?? restored?.view ?? opt.view ?? "figure");
 
   // A host with a SystemVerilog section imports there: the dialog's toolbar button is for the editor's own page.
   if (PARTS.sv) root.querySelector('[data-cmd="importsv"]')?.remove();

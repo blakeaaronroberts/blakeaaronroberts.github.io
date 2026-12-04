@@ -1,9 +1,10 @@
-// The Workbench's own menus, laid over the editor without reaching into it: a ⋯ menu on each section bar with that
-// section's exports (the same commands and buttons the Export menu uses), and Number systems as a side panel beside Help
-// (the module through its index.js; it converts numbers, so it is a utility and not a section).
+// The Workbench's own menus, laid over the editor without reaching into it: one ⋯ menu on the tab bar with the exports of
+// the module in view (the same commands and buttons the Export menu uses; WB2.1: a tab held down offers its own), and
+// Number systems as a side panel beside Help (the module through its index.js; it converts numbers, so it is a utility and
+// not a section).
 //
 //   sectionMenus(element, tool)    after the editor has mounted
-//   layoutPresets(element, tool)   the same: Draw (Schematic, Timing) and Analyze (Schematic, Function), on the first bar
+//   layoutPresets(element, tool)   the same: Draw (Schematic, Timing) and Analyze (Schematic, Function), on the tab bar
 //   numberPanel(element)           the same; its button is in the shell's Help group
 
 import * as numberSystems from "../../logic/number-systems/src/index.js";
@@ -23,55 +24,64 @@ export const SECTION_ITEMS = {
 };
 
 export function sectionMenus(element, tool) {
-  const stack = element.querySelector(".fe-stack");
+  const list = element.querySelector(".fe-tabs"), end = element.querySelector(".fe-tabs-end");
+  if (!list || !end) return;
+  const tabOf = (section) => list.querySelector(`[data-tab="${section}"]`);
+  const active = () => list.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab ?? "figure";
   let open = null;
   const close = (focus = false) => {
     if (!open) return;
-    open.menu.remove(); open.button.setAttribute("aria-expanded", "false");
-    if (focus) open.button.focus();
+    open.menu.remove(); more.setAttribute("aria-expanded", "false");
+    if (focus) open.anchor.focus();
     open = null;
   };
   async function run(section, item) {
     if (item.click) { if (section === "sim") await tool.command("viewsim"); element.querySelector(item.click)?.click(); return; }
     // A picture is of the section in view, so that section comes first.
-    const bar = stack.querySelector(`[data-sec-bar="${section}"]`);
     if (item.picture !== "sv" && item.picture !== "tb") await tool.command(`view${section}`);
-    else if (!bar) return;
+    else if (!tabOf(section)) return;
     await tool.command(item.command ?? "export", item.picture);
   }
-  Object.keys(SECTION_ITEMS).forEach((section, i) => {
-    const bar = stack.querySelector(`[data-sec-bar="${section}"]`);
-    if (!bar) return;
-    const title = bar.textContent.trim();
-    const button = make("button", { type: "button", className: "fe-sec-more", textContent: "⋯", title: `${title}: export` });
-    button.dataset.secMore = section;
-    button.style.gridRow = `${i * 3 + 1} / ${i * 3 + 2}`;   // each section is a bar, its body and a resizer
-    button.setAttribute("aria-label", `${title}: export`);
-    button.setAttribute("aria-haspopup", "menu");
-    button.setAttribute("aria-expanded", "false");
-    button.addEventListener("click", () => {
-      const again = open?.button === button;
-      close();
-      if (again) return;
-      const menu = make("div", { className: "fe-sec-menu" });
-      menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", `${title}: export`);
-      for (const [name, item] of SECTION_ITEMS[section]) {
-        const b = make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: name });
-        b.setAttribute("role", "menuitem");
-        b.addEventListener("click", () => { close(true); run(section, item); });
-        menu.append(b);
-      }
-      element.querySelector(".fe").append(menu);
-      const at = button.getBoundingClientRect(), box = menu.getBoundingClientRect();
-      menu.style.left = `${Math.max(4, at.right - box.width)}px`;
-      menu.style.top = `${at.bottom + box.height > innerHeight ? Math.max(4, at.top - box.height) : at.bottom}px`;
-      button.setAttribute("aria-expanded", "true");
-      open = { button, menu };
-      menu.querySelector("button").focus();
-    });
-    bar.after(button);
+  /** The export menu of one module, under `anchor` (the ⋯, or a tab held down). */
+  function show(section, anchor) {
+    const again = open?.anchor === anchor && open?.section === section;
+    close();
+    if (again || !SECTION_ITEMS[section]) return;
+    const title = tabOf(section)?.textContent.trim() ?? section;
+    const menu = make("div", { className: "fe-sec-menu" });
+    menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", `${title}: export`);
+    for (const [name, item] of SECTION_ITEMS[section]) {
+      const b = make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: name });
+      b.setAttribute("role", "menuitem");
+      b.addEventListener("click", () => { close(true); run(section, item); });
+      menu.append(b);
+    }
+    element.querySelector(".fe").append(menu);
+    const at = anchor.getBoundingClientRect(), box = menu.getBoundingClientRect();
+    menu.style.left = `${Math.max(4, Math.min(innerWidth - box.width - 4, anchor === more ? at.right - box.width : at.left))}px`;
+    menu.style.top = `${at.bottom + box.height > innerHeight ? Math.max(4, at.top - box.height) : at.bottom}px`;
+    if (anchor === more) more.setAttribute("aria-expanded", "true");
+    open = { anchor, section, menu };
+    menu.querySelector("button").focus();
+  }
+  // WB2.1: one ⋯ at the end of the tab bar, for the module in view; it is renamed when the tab changes
+  const more = make("button", { type: "button", className: "fe-tab-more", textContent: "⋯" });
+  more.dataset.tabMore = "";
+  more.setAttribute("aria-haspopup", "menu");
+  more.setAttribute("aria-expanded", "false");
+  const name = () => { const t = `${tabOf(active())?.textContent.trim() ?? ""}: export`; more.setAttribute("aria-label", t); more.title = t; };
+  name();
+  new MutationObserver(name).observe(list, { subtree: true, attributeFilter: ["aria-selected"] });
+  more.addEventListener("click", () => show(active(), more));
+  end.append(more);
+  // a tab held down (a long press on a touch screen, or the context menu) offers that module's exports
+  list.addEventListener("contextmenu", (e) => {
+    const tab = e.target.closest("[data-tab]");
+    if (!tab || !SECTION_ITEMS[tab.dataset.tab]) return;
+    e.preventDefault();
+    show(tab.dataset.tab, tab);
   });
-  document.addEventListener("pointerdown", (e) => { if (open && !open.menu.contains(e.target) && e.target !== open.button) close(); });
+  document.addEventListener("pointerdown", (e) => { if (open && !open.menu.contains(e.target) && e.target !== open.anchor) close(); });
   element.addEventListener("keydown", (e) => {
     if (!open) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); return; }
@@ -83,9 +93,10 @@ export function sectionMenus(element, tool) {
 }
 
 const LAYOUTS = [["Draw", "layoutdraw", "Schematic Editor and Timing Diagram"], ["Analyze", "layoutanalyze", "Schematic Editor and Function"]];
+/** The layout presets, at the end of the tab bar before the ⋯ (WB2.1). */
 export function layoutPresets(element, tool) {
-  const bar = element.querySelector('.fe-stack [data-sec-bar="figure"]');
-  if (!bar) return;
+  const end = element.querySelector(".fe-tabs-end");
+  if (!end) return;
   const group = make("span", { className: "fe-layouts" });
   group.setAttribute("role", "group"); group.setAttribute("aria-label", "Layout");
   for (const [name, command, title] of LAYOUTS) {
@@ -94,9 +105,8 @@ export function layoutPresets(element, tool) {
     b.addEventListener("click", () => tool.command(command));
     group.append(b);
   }
-  bar.after(group);
+  end.prepend(group);
 }
-
 export function numberPanel(element) {
   const button = element.querySelector("[data-numbers]");
   if (!button) return;
