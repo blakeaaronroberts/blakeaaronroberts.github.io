@@ -2062,7 +2062,7 @@ export async function mount(root, options = {}) {
   }
   /** Give the Timing Diagram a new source without turning it back into frames (the frames came with the circuit). */
   function setTimingSource(timing) {
-    const text = JSON.stringify(timing);
+    const text = typeof timing === "string" ? timing : JSON.stringify(timing);
     if (!timingTool) { store.set(TIMING_SOURCE, text); store.remove(TIMING_SEND); return; }
     quietTiming = true;
     try { timingTool.source = text; } finally { quietTiming = false; }
@@ -3327,30 +3327,7 @@ export async function mount(root, options = {}) {
    * shown (default: all). Returns { frame, vector, row, truth, kmaps: [{ output, svg }], design, cannot, tex }.
    */
   function logicFigures({ frame = selectedFrame, pk = packFor(opt.exportDark), tableOutputs = null, kmapOutputs = null } = {}) {
-    const d = designDoc(), roles = pk.theme.roles;
-    const { inputs, outputs: all } = portsOf(d);
-    const pick = (list) => (Array.isArray(list) ? all.filter((x) => list.includes(x)) : all);
-    const tOut = pick(tableOutputs), kOut = pick(kmapOutputs);
-    const at = frame >= 0 ? framesOf(d)[frame] : null;
-    const v = at ? vectorOfFrame(d, pack, frame, inputs) : null, row = v?.row ?? null;
-    const out = { frame, vector: v?.vector ?? null, row, truth: null, kmaps: [], design: null, cannot: [], tex: [] };
-    const s = sweep(d, pack, { inputs, outputs: all });
-    if (!s.rows) { out.cannot.push({ view: "truth-table", code: s.code, message: s.error }, { view: "kmap", code: s.code, message: s.error }); return out; }
-    const tex = Object.fromEntries([...inputs, ...all].map((x) => [x, shownTex(x)]));
-    out.design = { inputs, outputs: all, rows: s.rows, tex };
-    const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
-    out.tex = texNeededFor({ names: Object.values(tex), codes: codes ? [...codes.rowCodes, ...codes.colCodes] : [] });
-    const glyph = (t) => { const g = typeset.get(t); return g?.ok ? { markup: statusNodesMarkup(g.nodes), width: g.width, height: g.height, depth: g.depth, left: g.left } : null; };
-    if (tOut.length) out.truth = truthTableSvg({
-      inputs: inputs.map((id) => ({ tex: tex[id] })), outputs: tOut.map((id) => ({ tex: tex[id] })),
-      rows: s.rows.map((r) => [...inputs.map((id) => r.inputs[id]), ...tOut.map((id) => r.outputs[id])]), highlight: row, glyph, roles,
-    });
-    if (!codes) out.cannot.push({ view: "kmap", code: "too-many-inputs", message: `A K-map shows 2 to 4 inputs; this design has ${inputs.length}.` });
-    else for (const id of kOut) {
-      const table = s.rows.map((r) => (r.outputs[id] === "0" || r.outputs[id] === "1" ? r.outputs[id] : "-")).join("");
-      out.kmaps.push({ output: id, svg: kmapSvg({ map: kmapLayout(inputs, table), varTex: (x) => tex[x], nameTex: tex[id], highlight: row, glyph, roles }) });
-    }
-    return out;
+    return parts.figures.logicFigures({ doc: designDoc(), pack, roles: pk.theme.roles, frame, typeset, tableOutputs, kmapOutputs });   // M2.2: drawn by figures.js
   }
   /** logicFigures after typesetting what it draws. */
   async function logicFiguresTypeset(options) {
@@ -3364,27 +3341,27 @@ export async function mount(root, options = {}) {
    * message }] }; a view the design cannot have (memory, too many inputs) is null and listed in `cannot`.
    */
   async function artifacts({ frame = selectedFrame, outputs = null } = {}) {
-    const d = designDoc(), pk = packFor(opt.exportDark), roles = pk.theme.roles;
-    const { inputs, outputs: all } = portsOf(d), chosen = outputs ?? all;
-    const at = frame >= 0 ? framesOf(d)[frame] : null;
-    const v = at ? vectorOfFrame(d, pack, frame, inputs) : null;
-    const row = v?.row ?? null;
-    const result = { frame, vector: v?.vector ?? null, row, circuit: null, timing: null, truthTable: null, kmaps: [], cannot: [] };
-    result.circuit = await svgNow(false, at ? applyFrame(d, at) : d, false);
-    if (PARTS.timing) {
+    if (!parts.figures) throw new Error("The parts of a design as SVG are drawn by the Workbench's figures.js.");
+    const pk = packFor(opt.exportDark);
+    const result = await parts.figures.figureParts({ circuit: designDoc(), pack, pk, frame, outputs, typeset, draw: drawOpts() });   // M2.2: no wavedrom, so no timing yet
+    if (PARTS.timing) {   // the Workbench's own live diagram (its look settings included)
       if (!timingTool) await mountTiming();
       const before = timingTool.frame ?? -1;
       timingTool.setFrame(frame > 0 ? frame - 1 : -1);
       try { result.timing = (await timingTool.exportAssets()).svg; } finally { timingTool.setFrame(before); }
     }
-    const lf = await logicFiguresTypeset({ frame, pk, tableOutputs: outputs, kmapOutputs: outputs });
-    Object.assign(result, { truthTable: lf.truth, kmaps: lf.kmaps, design: lf.design && { ...lf.design, outputs: chosen }, cannot: lf.cannot });
     return result;
   }
 
   return {
     /** W3: every view of the design as SVG at one frame (see artifacts above). */
     artifacts,
+    /** M2.2: the Timing Diagram's source as WaveDrom text (the live one, else the one kept), and a replacement for it. */
+    wavedrom: () => (timingTool ? timingTool.source : store.get(TIMING_SOURCE) ?? ""),
+    setWavedrom(text) {
+      if (!PARTS.timing) throw new Error("The Timing Diagram is part of the Workbench.");
+      setTimingSource(text);
+    },
     get doc() { return doc; },
     /** Run a toolbar command by name (the interface's command()). */
     command: (name, args) => { if (!commands[name]) throw new Error(`the Schematic Editor has no command "${name}"`); return commands[name](args); },

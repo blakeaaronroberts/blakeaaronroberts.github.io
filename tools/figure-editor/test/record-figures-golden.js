@@ -22,6 +22,11 @@ const data = await page.eval(`(async () => {
   res.figureRoles = Object.fromEntries(["ink","accent","background","high","flow","highlight","shade","muted","rule","unknown","floating"].map((k) => [k, css.getPropertyValue("--fig-" + k).trim()]));
   res.circuit = t.save();
   res.wavedrom = localStorage.getItem("timing-diagram/source");
+  const cache = new Map();   // typeset results the shared test fixture (schematic-editor/test/fixtures/mathjax.json) does not hold
+  await (await import("/tools/schematic-editor/src/mathjax.js")).typesetAll(["CIN", "COUT", "\\\\mathrm{00}", "\\\\mathrm{01}", "\\\\mathrm{11}", "\\\\mathrm{10}"], cache);
+  res.typesets = Object.fromEntries(cache);
+  t.load(res.circuit);   // a host given the saved text opens it: the golden is what the Workbench exports after opening that text
+  await new Promise((r) => setTimeout(r, 1500));
   res.frames = {};
   for (const f of [-1, 0, 2]) res.frames[f] = await t.artifacts({ frame: f });
   return JSON.stringify(res);

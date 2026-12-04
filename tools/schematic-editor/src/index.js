@@ -72,3 +72,14 @@ export async function figureSvg(text, pack) {
 export { loadPack } from "./pack.js";
 /** The page's MathJax (the site's pinned MathJax 4, SVG output), loaded on first use. Browser only. */
 export { loadMathJax } from "./mathjax.js";
+
+// M2.2: what a host needs to draw a design's parts from its text (tools/figure-editor/src/figures.js). DOM-free; typesetAll needs the browser.
+export { parse as parseCircuit } from "./doc.js";
+export { convertHandLevels } from "./scenario.js";
+export { resolveLogic } from "./simlevels.js";
+export { ensureFrameZero } from "./levelframes.js";
+export { levelRoles } from "./levelcolours.js";
+export { texNeeded } from "./labels.js";
+export { typesetAll } from "./mathjax.js";
+export { portsOf, sweep, vectorOfFrame } from "./sweep.js";
+export { shownTex } from "./names.js";

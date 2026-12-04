@@ -21,10 +21,12 @@ import { latexTable, parseTable } from "./latex-table.js";
 import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
 import { layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 import * as tabs from "./tabs.js";
+import * as figures from "./figures.js";
+import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab } from "./tabs.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
-export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open", "openScenario", "view"] };
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view"] };
 
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {
@@ -37,6 +39,7 @@ export const parts = {
   zip: { zipStore },
   latex: { latexTable, parseTable },
   report: { fileSafe, reportTex, texEscape, truthTableTex },
+  figures,   // M2.2: the parts of a design as SVG, drawn from text (artifacts() calls it)
   tabs,   // WB2.1: the modules as tabs (which are on screen; old saved layouts)
 };
 
@@ -126,7 +129,22 @@ export async function mount(element, options = {}) {
   sectionMenus(element, tool);
   layoutPresets(element, tool);
   numberPanel(element);
-  return tool;
+  // M2.2: the Workbench also loads and saves "wavedrom": the Timing Diagram's source, kept with the circuit's own.
+  const { load, save } = tool;
+  return Object.assign(tool, {
+    load(format, data) {
+      if (format !== "wavedrom") return load(format, data);
+      requireFormat(meta, "load", format);
+      tool.app.setWavedrom(String(data));
+      return shown();
+    },
+    save(format) {
+      if (format !== "wavedrom") return save(format);
+      requireFormat(meta, "save", format);
+      return tool.app.wavedrom();
+    },
+  });
 }
 
 export { SECTIONS };
+export { figureParts, drawPart, logicFigures } from "./figures.js";
