@@ -3674,16 +3674,6 @@ scenarios.algebra = async function (ctx) {
   const res = [], fn = '[data-sec="function"]', fe = "window.figureEditor";
   const readBack = `(async () => { const m = await import(new URL("../figure-editor/src/function.js", location.href).href); return (m.circuitFunctions(${fe}.save()).functions ?? []).map((f) => f.output + "=" + f.table).join(" "); })()`;
   const type = (text) => `(() => { const t = document.querySelector('${fn} [data-fn="solver"] textarea'); t.value = ${JSON.stringify(text)}; t.dispatchEvent(new Event("input", { bubbles: true })); })()`;
-
-/**
- * INT3: the timing pane's truth grid is a view of the one function. Press two Function cells (XOR builds the circuit); the grid
- * shows 0110. Edit a grid cell: the Function table, the K-map and the circuit follow. Press a Function cell: the grid follows.
- */
-scenarios.ttlink = async function (ctx) {
-  const res = [], fn = '[data-sec="function"]', fe = "window.figureEditor";
-  const cell = (k, r) => `${fn} .tt-cell[data-output="${k}"][data-row="${r}"]`;
-  const readBack = `(async () => { const m = await import(new URL("../figure-editor/src/function.js", location.href).href); return (m.circuitFunctions(${fe}.save()).functions ?? []).map((f) => f.output + "=" + f.table).join(" "); })()`;
-  const grid = `[...document.querySelectorAll('[data-truth-grid] [data-table-col="2"]')].map((i) => i.value).join("")`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 900, port: nextPort++ });
   try {
     await page.goto(ctx.url);
@@ -3709,7 +3699,25 @@ scenarios.ttlink = async function (ctx) {
     await page.shot(`${ctx.out}/algebra-light-1280.png`);
     res.push([page.errors.length === 0, `algebra: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `algebra crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  return res;
+};
 
+/**
+ * INT3: the timing pane's truth grid is a view of the one function. Press two Function cells (XOR builds the circuit); the grid
+ * shows 0110. Edit a grid cell: the Function table, the K-map and the circuit follow. Press a Function cell: the grid follows.
+ */
+scenarios.ttlink = async function (ctx) {
+  const res = [], fn = '[data-sec="function"]', fe = "window.figureEditor";
+  const cell = (k, r) => `${fn} .tt-cell[data-output="${k}"][data-row="${r}"]`;
+  const readBack = `(async () => { const m = await import(new URL("../figure-editor/src/function.js", location.href).href); return (m.circuitFunctions(${fe}.save()).functions ?? []).map((f) => f.output + "=" + f.table).join(" "); })()`;
+  const grid = `[...document.querySelectorAll('[data-truth-grid] [data-table-col="2"]')].map((i) => i.value).join("")`;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 900, port: nextPort++ });
+  try {
+    await page.goto(ctx.url);
+    await page.waitFor(`!!${fe}`);
+    await page.sleep(1000);
+    await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
     await page.waitFor(`document.querySelectorAll('${cell(0, 0)}').length === 1`, 10000);
     await page.eval(`document.querySelector('${cell(0, 1)}').click()`); await page.sleep(500);
     await page.eval(`document.querySelector('${cell(0, 2)}').click()`); await page.sleep(1000);
