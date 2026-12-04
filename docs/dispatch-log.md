@@ -62,3 +62,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 WB1.4 builder-editor sonnet/medium: Workbench State machine tab, running (branch wb1-4)
 2026-12-04 N1.6 builder-logic sonnet/medium: fixed and floating point steps, running (branch n1-6)
 2026-12-04 FX3 builder-editor sonnet/medium: one Undo for lane rename and net label, running (branch fx3)
+2026-12-04 | builder-editor | M2.2 figures.js + Workbench wavedrom | sonnet/medium
