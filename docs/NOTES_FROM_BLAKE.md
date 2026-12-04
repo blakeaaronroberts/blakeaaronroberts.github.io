@@ -46,3 +46,9 @@ Something changed with the wiring.
 (The Steward moves notes here, with the batch id, and deletes them once the batch is merged.)
 
 - WB2: Workbench tabs under the navbar and a slimmer side pane. Plan merged 2026-12-03 (`proposals/wb2-workbench-layout-plan.md`); build after E2.2.
+
+## Triaged (2026-12-03)
+
+- Wiring bugs (5 items): WIRE1, running, top priority.
+- AND-OR generated as a logic array with wide gates: ARR1, running, top priority.
+- Features, floating past this session: project import (project file) and a more professional export window: queued after the paused work; plan first (ux-designer) when a slot is free.

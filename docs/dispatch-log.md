@@ -44,3 +44,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | builder-editor | timing truth grid joins the one table | INT3 | sonnet/medium | running (branch int3)
 2026-12-03 | builder-site | Open in Workbench on standalone tools | INT4 | sonnet/medium | running (branch int4)
 2026-12-03 | builder-logic | Algebra as a source | INT5 | sonnet/medium | running (branch int5)
+2026-12-03 | builder-editor | wiring bugs (drag, junctions, highlight) | WIRE1 | opus/high | running (branch wire1) BUG
+2026-12-03 | builder-logic | AND-OR generated as logic array, wide gates | ARR1 | opus/high | running (branch arr1) BUG
