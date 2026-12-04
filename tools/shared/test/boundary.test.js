@@ -120,3 +120,24 @@ Deno.test("tools/shared/ui.css uses roles and tokens only: no literal colour, fo
   const bad = [...names].filter((n) => n !== "p" && !/^(role|plate|ui)-/.test(n));
   assertEquals(bad, [], "custom properties used");
 });
+
+// M2.1: the shared slide pieces stand alone, and the layout geometry is defined once.
+Deno.test("slide-layout.js, figure-ref.js and svg-png.js import nothing, and the 73 layouts are defined in one place", async () => {
+  for (const f of ["slide-layout.js", "figure-ref.js", "svg-png.js"]) assertEquals(await importsOf(new URL(`shared/src/${f}`, tools)), [], `${f} imports nothing`);
+  const defining = [];
+  for (const mod of await modules()) {
+    for (const file of await sources(new URL(`${mod}/src/`, tools))) if (/^export const MIX_KINDS\b/m.test(await Deno.readTextFile(file))) defining.push(rel(file));
+  }
+  assertEquals(defining, [], "no module defines the mix layouts itself");
+  assert(/^export const MIX_KINDS\b/m.test(await Deno.readTextFile(new URL("shared/src/slide-layout.js", tools))), "shared holds them");
+});
+
+Deno.test("the Slides page reads no other module's storage or internals (it may import only tools/shared and index.js files)", async () => {
+  const bad = [];
+  for (const file of await sources(new URL("slides/src/", tools))) {
+    for (const { spec, target } of await importsOf(file)) if (!target.includes("/tools/slides/") && !target.includes("/tools/shared/") && !target.endsWith("/src/index.js")) bad.push(`${rel(file)} imports ${spec}`);
+    const text = await Deno.readTextFile(file);
+    for (const m of text.matchAll(/(?:localStorage|sessionStorage)\.\w+\(\s*["'`]([^"'`]+)/g)) if (!/^(slides|marp)/i.test(m[1]) && !/DRAFT/.test(m[1])) bad.push(`${rel(file)} reads storage key ${m[1]}`);
+  }
+  assertEquals(bad, []);
+});
