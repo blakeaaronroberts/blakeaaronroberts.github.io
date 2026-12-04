@@ -91,3 +91,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-editor | E3.5 timing touch, sticky names | sonnet/medium
 2026-12-04 | builder-editor | WB2.4 toolbar per tab, container queries | sonnet/medium
 2026-12-04 | builder-editor | E3.6 timing final step | sonnet/medium
+2026-12-04 | builder-logic | E2.4 logic tools on shared design language | sonnet/medium
