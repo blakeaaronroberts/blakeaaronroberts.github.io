@@ -1,10 +1,10 @@
 // The Figure Editor: the composite of the Schematic Editor and the Timing Diagram, with slide export, ZIP export and
-// the LaTeX truth table (R1). It owns the page's shell: the toolbar (the Schematic Editor's button groups plus its own)
-// and the section stack (Schematic Editor, Timing Diagram, Slide, with their bars and resizers). The Schematic Editor runs
+// the LaTeX truth table (R1). It owns the page's shell: the modules' tab bar (WB2.1), the toolbar (the Schematic Editor's
+// button groups plus its own) and the section stack (one section per tab). The Schematic Editor runs
 // embedded inside it: it fills the slots the shell leaves and has no toolbar of its own. The composite lends the parts
 // (slide, ZIP, LaTeX table, the Timing Diagram) and reaches the other tools only through their index.js.
 //
-//   const tool = await mount(element, { pack, open })
+//   const tool = await mount(element, { pack, open, openScenario, view })   view: the module to open first (as ?view=)
 //
 // Same interface as the tools it is built from (tools/shared/src/tool.js); saved work lives under "figure-editor/".
 
@@ -19,9 +19,11 @@ import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
 import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
 import { layoutPresets, numberPanel, sectionMenus } from "./menus.js";
+import * as tabs from "./tabs.js";
+import { rovingIndex, SECTIONS, stepTab } from "./tabs.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
-export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open", "openScenario"] };
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", options: ["pack", "open", "openScenario", "view"] };
 
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {
@@ -33,17 +35,24 @@ export const parts = {
   zip: { zipStore },
   latex: { latexTable, parseTable },
   report: { fileSafe, reportTex, texEscape, truthTableTex },
+  tabs,   // WB2.1: the modules as tabs (which are on screen; old saved layouts)
 };
 
-const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["sv", "SystemVerilog"], ["slide", "Slide"]];
-
-/** The composite's shell: its toolbar and section stack, with slots the embedded Schematic Editor fills. */
+/**
+ * The composite's shell: the modules' tab bar (WB2.1), its toolbar and the section stack, with slots the embedded Schematic
+ * Editor fills. Each tab opens its module (data-cmd view<key>, which the editor handles); one module is in view at a time,
+ * or two from a layout preset. The bar's end holds the presets and one ⋯ for the module in view (menus.js).
+ */
 export function shell(tg) {
   const group = (label, html, end = false) => `<div class="fe-group${end ? " fe-group-end" : ""}" role="group" aria-label="${label}">${html}</div>`;
-  const bar = (key, title) => `<button type="button" class="fe-sec-bar" data-cmd="view${key}" data-sec-bar="${key}" aria-expanded="false"><span class="label-mono">${title}</span><span class="fe-sec-chev" aria-hidden="true"></span></button>`;
-  const resize = (a, b, A, B) => `<div class="fe-stack-resizer" data-stack-resize="${a}-${b}" role="separator" aria-label="Resize ${A} and ${B} panes" aria-orientation="horizontal" tabindex="0"></div>`;
+  const tab = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${title}</button>`;
+  const section = (key) => `<div class="fe-sec" id="fe-sec-${key}" data-sec="${key}" role="tabpanel" aria-labelledby="fe-tab-${key}"></div>`;
   return `
   <div class="fe">
+    <div class="fe-tabbar">
+      <div class="fe-tabs" role="tablist" aria-label="Modules">${SECTIONS.map(([k, t], i) => tab(k, t, i)).join("")}</div>
+      <div class="fe-tabs-end"></div>
+    </div>
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
       ${tg.name}${group("Tool", tg.tool)}${group("Edit", tg.edit)}${group("History", tg.history)}${group("Clipboard", tg.clipboard)}${group("View", tg.view)}${group("Part grid: snap step for parts", tg.grid)}
       ${group("File", tg.file)}
@@ -51,29 +60,48 @@ export function shell(tg) {
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>
-    <div class="fe-stack" role="region" aria-label="Workspace: Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog and Slide">
-      ${bar("figure", "Schematic Editor")}
-      <div class="fe-sec" data-sec="figure"></div>
-      ${resize("figure", "timing", "Schematic Editor", "Timing Diagram")}
-      ${bar("timing", "Timing Diagram")}
-      <div class="fe-sec" data-sec="timing"></div>
-      ${resize("timing", "sim", "Timing Diagram", "Simulator")}
-      ${bar("sim", "Simulator")}
-      <div class="fe-sec" data-sec="sim"></div>
-      ${resize("sim", "function", "Simulator", "Function")}
-      ${bar("function", "Function")}
-      <div class="fe-sec" data-sec="function"></div>
-      ${resize("function", "sv", "Function", "SystemVerilog")}
-      ${bar("sv", "SystemVerilog")}
-      <div class="fe-sec" data-sec="sv"></div>
-      ${resize("sv", "slide", "SystemVerilog", "Slide")}
-      ${bar("slide", "Slide")}
-      <div class="fe-sec" data-sec="slide"></div>
+    <div class="fe-stack">
+      ${SECTIONS.map(([k]) => section(k)).join("\n      ")}
     </div>
     <div data-slot="status"></div>
   </div>`;
 }
 
+/**
+ * The tabs' keys (WB2.1). In the tab list, Left and Right move focus along the tabs (wrapping), Home and End go to the ends,
+ * Enter or Space opens the focused one. Anywhere on the page, Alt+PageDown and Alt+PageUp open the next and previous module.
+ * The selected tab scrolls into view (on a phone the tabs are one row that scrolls sideways).
+ */
+function tabKeys(element, tool) {
+  const list = element.querySelector(".fe-tabs"), tabs = () => [...list.querySelectorAll("[data-tab]")];
+  list.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const all = tabs(), at = all.indexOf(document.activeElement);
+    if (at < 0) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); all[at].click(); return; }
+    const to = rovingIndex(all.length, at, e.key);
+    if (to === null) return;
+    e.preventDefault(); e.stopPropagation();   // the editor's arrow keys pan the canvas; here they move along the tabs
+    all[to].focus();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== "PageDown" && e.key !== "PageUp")) return;
+    if (!element.isConnected || element.querySelector("dialog[open]")) return;
+    const all = tabs(), keys = all.map((t) => t.dataset.tab);
+    const current = all.find((t) => t.getAttribute("aria-selected") === "true")?.dataset.tab;
+    const next = stepTab(keys, current, e.key === "PageDown" ? 1 : -1);
+    if (!next) return;
+    e.preventDefault();
+    const focused = list.contains(document.activeElement);
+    tool.command(`view${next}`);
+    if (focused) list.querySelector(`[data-tab="${next}"]`)?.focus();
+  });
+  // keep the selected tab in view when it changes (the tab row scrolls on a narrow window)
+  new MutationObserver(() => {
+    const on = list.querySelector('[aria-selected="true"]');
+    if (on && list.scrollWidth > list.clientWidth) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }).observe(list, { subtree: true, attributeFilter: ["aria-selected"] });
+}
 /**
  * On a phone the toolbar is one row (the name, Export and ⋯); ⋯ shows the other tools and the settings column as a sheet,
  * and choosing a tool or a part puts them away again (editor.css, max-width 600px).
@@ -83,7 +111,7 @@ function phoneMore(element) {
   const open = (yes) => { editor.classList.toggle("fe-more-open", yes); more.setAttribute("aria-expanded", String(yes)); };
   element.addEventListener("click", (e) => {
     if (e.target.closest(".fe-more")) open(!editor.classList.contains("fe-more-open"));
-    else if (e.target.closest(".fe-toolbar [data-cmd], .fe-left [data-type], .fe-left [data-preset], .fe-left [data-module], .fe-stack")) open(false);
+    else if (e.target.closest(".fe-toolbar [data-cmd], .fe-left [data-type], .fe-left [data-preset], .fe-left [data-module], .fe-stack, .fe-tabbar")) open(false);
   });
   element.addEventListener("keydown", (e) => { if (e.key === "Escape" && editor.classList.contains("fe-more-open")) { open(false); more.focus(); } });
 }
@@ -92,6 +120,7 @@ export async function mount(element, options = {}) {
   element.innerHTML = shell(await schematic.toolbarGroups());
   phoneMore(element);
   const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts });
+  tabKeys(element, tool);
   sectionMenus(element, tool);
   layoutPresets(element, tool);
   numberPanel(element);

@@ -7,3 +7,14 @@ Plan: `proposals/wb2-workbench-layout-plan.md` on `wb2-plan` (not merged). This 
 - Before: three full browser runs gave 6, 4 and 6 failing checks (scenarios and causes in `docs/skills/checks.md`, "Browser run"); a fourth clean baseline run gave 5.
 - Fixed at the root: `register_file` crash (editor, `simlevels.js` and `scenario.js`; pack and pinned model untouched), two stale expectations (`interface`, `svsection`), and three timer waits turned into state waits (`sequentialTiming`, `logicSync`, `blocks`).
 - No feature changed.
+
+## WB2.1 (2026-12-04): Workbench tab bar, branch `wb21`
+
+Status: in review (not merged).
+
+- Tab bar under the navbar (Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog, Slide), `role="tablist"` with manual activation (arrows move focus, Enter or Space opens), Alt+PageDown and Alt+PageUp from anywhere (added to Keys). Draw and Analyze presets and one ⋯ export menu for the module in view sit at the bar's end; a tab's context menu (long press) offers its exports.
+- Section bars and stack resizers are gone. Hidden modules keep full size (`visibility: hidden`, `inert`), so camera, selection, undo, Timing scroll, SV caret and simulator state survive a switch. At 1280x800 the schematic is 648 px tall (was about 442).
+- Pure layout state in `tools/figure-editor/src/tabs.js` (`stepTab`, `rovingIndex`, `shownPair`, `migrateLayout`), unit tested in `tools/figure-editor/test/tabs.test.js`; old saved `workspacePanes` migrate to one module or a pair. A pair is at most two modules (D1).
+- Browser: new scenario `wbtabs`; `bars`, `menus` and others rewritten for tabs. Tour step for Timing points at its tab (new body text, not approved by Blake).
+- Not done (WB2.2 to WB2.4): divider and Split menu, rail and flyout, toolbar per tab, container queries. On a phone a saved pair would still show two modules.
+- Result: unit 90 (figure-editor) and 456 (schematic-editor) pass. Full browser run: 7 fails, 3 fixed since (tour focus, wheel y offset by the 32 px tab bar, algebra flake). Still failing, not caused by tabs as far as seen: `menus` Algebra (`!box`, stale since INT5 made Algebra a source) and `fnbuild` light empty undo count (0, was 3). Timing scroll check in `wbtabs` skips when nothing scrolls. Privacy scan and SRI clean. Screenshots at 1280 and 375, light and dark, show the tab bar over a 648 px module area.
