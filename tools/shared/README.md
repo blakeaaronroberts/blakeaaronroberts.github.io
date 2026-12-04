@@ -74,3 +74,15 @@ analyzer each also export `formats`, their reading and writing with no DOM. Page
 
 Tests: `test/contract.test.js` (every module the same way) and `test/boundary.test.js` (a module imports only its own
 folder, `tools/shared/`, or another module's `src/index.js`).
+
+## Project file (PX1.1)
+
+Draft. No DOM, no storage access; the Workbench uses it from PX1.2 on.
+
+| File | What it holds |
+|---|---|
+| `src/project.js` | `buildProject` writes a ZIP of `project.json` (format `project/0.1`, files with role, size, SHA-256) plus the files; `openProject` reads and checks one and returns parts and problems (fatal or per part); `STORAGE_KEYS` names the browser-storage keys a project carries, the Simulator's included |
+| `src/zip-read.js` | `readZip`: stored and deflated entries (`DecompressionStream`), with the limits (50 MB, 500 entries, 20 MB each, 100 MB expanded, ratio 100); refuses unsafe names, duplicates, encrypted, multi-disk, nested and truncated ZIPs with a `ZipError` code |
+| `src/zip-write.js` | `zipStore`: stored entries only (a copy of the Figure Editor's `zip.js`) |
+
+Tests: `test/project.test.js`; `test/fixtures/archiver-project.zip` was made once by Info-ZIP (deflated and stored entries) and is committed.
