@@ -56,4 +56,10 @@ or A, move, Enter), a click on an arrow chooses it, and the arrow strip sets its
 shape and label, Delete removes it).
 Undo and redo come from `tools/shared/src/history.js`; every edit is one Undo step
 and a load clears the history. The overlay is never part of the SVG, so exports are
-unchanged. The Edit tab stays until E3.5.
+unchanged. E3.5: in the Workbench the Edit tab is gone; the Diagram view holds
+everything (the circuit row with the calculation checkbox and button, and a
+"Title and ticks" disclosure). The signal names stay in view when the drawing
+scrolls sideways. On a touch screen each change and the end carry a 44 px grip
+(drag to move; a tap on a grip sets the step under it); the bar and strips scroll
+sideways at 375 px; the grid points at its hint with `aria-describedby`.
+The standalone page and the non-beta dock keep the Edit tab.

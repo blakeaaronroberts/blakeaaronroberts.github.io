@@ -21,14 +21,14 @@
 // delay, hide wave, hide name. Alt+Up and Alt+Down move the focused lane; dragging a name moves it to the lane dropped
 // on. Every change is one Undo step.
 //
-// E3.4: a change is dragged along its lane (the mouse; [ and ] move the change at the focus, touch has the keys until E3.5);
+// E3.4: a change is dragged along its lane (the mouse; [ and ] move the change at the focus, touch drags a change or the end by its grip, E3.5);
 // the end of the drawing is dragged to add or remove steps, a click on the ruler picks a step, Add step and Remove step
 // (Ctrl+Insert, Ctrl+Delete) act on the chosen step or the Shift range. An arrow is drawn with the Arrow button or A: press
 // the first step and drag (or click, then click the second; from the keyboard, A, move, Enter). A click on an arrow
 // chooses it: the arrow strip sets its shape and label, Delete removes it. Every gesture is one Undo step.
 
 import { hitTest } from "./hit.js";
-import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, textField } from "./commands.js";
+import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, gripsOf, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, stickyX, textField } from "./commands.js";
 import { EDGE_OPS, edgesOf, segmentAt, stepCount, transitionLimits } from "./model.js";
 
 let instances = 0;
@@ -36,9 +36,9 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const pct = (a, b) => `${Math.round((a / b) * 1e5) / 1e3}%`;
 const menuKey = (v) => (/^[xzhlud]$/.test(v) ? v.toUpperCase() : v);
 
-export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], renameNode = null, linked = null }) {
+export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], renameNode = null, linked = null, typesetNames = null, onStep = null }) {
   const grid = area.querySelector(".td-canvas"), rows = grid.querySelector(".td-canvas-rows"), box = grid.querySelector(".td-canvas-focus");
-  const wrap = area.querySelector(".td-canvas-wrap");
+  const wrap = area.querySelector(".td-canvas-wrap"), scroller = wrap?.parentElement ?? null;   // the scroller is #WaveDrom_Display_0
   const undoBtn = area.querySelector("[data-do=undo]"), redoBtn = area.querySelector("[data-do=redo]");
   const addBtn = area.querySelector("[data-signal-menu]"), nameIn = area.querySelector("[data-signal-name]");
   const strip = area.querySelector(".td-strip"), laneSel = strip?.querySelector("[data-strip=lane]"), props = strip?.querySelector(".td-strip-props");
@@ -49,13 +49,28 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   const arrowStripEl = area.querySelector(".td-strip-arrow"), edgeSel = arrowStripEl?.querySelector("[data-arrow=edge]"), shapeSel = arrowStripEl?.querySelector("[data-arrow=shape]");
   const labelIn = arrowStripEl?.querySelector("[data-arrow=label]"), edgeRemove = arrowStripEl?.querySelector("[data-arrow-do=remove]"), arrowBtn = area.querySelector("[data-do=arrow]");
   let grab = null, armed = false, arrowFrom = null, selEdge = null, edgesKey = null;
-  const TOLERANCE = 4;   // a mouse or pen press this close to a change, an arrow or the end takes it; touch keeps 0 until E3.5
+  const TOLERANCE = 4;   // a mouse or pen press this close to a change, an arrow or the end takes it (Blake, E3.4); a touch press takes a change only by its grip
+  const TAP = 6;         // E3.5: a press on a grip that moves less than this many screen px is a tap, not a drag
   const SVG = "http://www.w3.org/2000/svg";
   const overlay = document.createElementNS(SVG, "svg");
   overlay.setAttribute("class", "td-overlay");
   overlay.setAttribute("aria-hidden", "true");
   overlay.setAttribute("preserveAspectRatio", "none");
   grid.append(overlay);
+  // E3.5: the grips (a touch handle on each change and on the end) and the name column that stays in view over a scrolled drawing
+  const gripsEl = document.createElement("div");
+  gripsEl.className = "td-grips";
+  gripsEl.setAttribute("aria-hidden", "true");
+  grid.append(gripsEl);
+  let grips = [];
+  const names = document.createElement("div");
+  names.className = "td-names";
+  names.setAttribute("aria-hidden", "true");
+  names.hidden = true;
+  wrap?.prepend(names);
+  let selNames = new Set();   // the lanes whose nets the schematic has selected
+  const hint = area.querySelector(".td-canvas-hint");
+  if (hint) { hint.id ||= `${uid}-hint`; grid.setAttribute("aria-describedby", hint.id); }   // the grid's instructions, read with its name
   if (shapeSel) shapeSel.innerHTML = EDGE_OPS.map(([op, label]) => `<option value="${esc(op)}">${esc(label)}</option>`).join("");
   const busy = () => !!(drag || grab);
 
@@ -63,15 +78,46 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   const cellBox = stepBox;
   /** A pointer event as a point on the drawing (the overlay covers the SVG exactly; any CSS scale is undone). */
   function pointOf(e, g) {
-    const r = grid.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) * g.width) / (r.width || 1), y: ((e.clientY - r.top) * g.height) / (r.height || 1) };
+    const r = grid.getBoundingClientRect(), scale = (r.width || 1) / g.width;
+    // E3.5: while the name column stays in view over a scrolled drawing, a press over it means the name column
+    const x = stickyX(g, { clientX: e.clientX, gridLeft: r.left, scrollerLeft: scroller ? scroller.getBoundingClientRect().left + scroller.clientLeft : 0, scrollLeft: names.hidden || !scroller ? 0 : scroller.scrollLeft, scale });
+    return { x, y: ((e.clientY - r.top) * g.height) / (r.height || 1) };
+  }
+
+  // ---- E3.5: the name column stays in view when the drawing scrolls sideways (a clipped copy of the drawing, shown only then) ----
+  const scaleOf = (g) => (grid.getBoundingClientRect().width || g.width) / g.width;
+  function buildNames() {
+    names.replaceChildren();
+    const svg = wrap?.querySelector(".td-drawing > svg"), g = geometry();
+    if (!svg || !g || !(g.x0 > 0)) return;
+    const clone = svg.cloneNode(true), plate = document.createElement("div");
+    clone.removeAttribute("id");
+    for (const el of clone.querySelectorAll("[id]")) el.removeAttribute("id");   // the copy is decoration: no second element with an id
+    plate.className = "td-names-plate";
+    Object.assign(plate.style, { width: `${g.x0 * scaleOf(g)}px`, height: `${grid.getBoundingClientRect().height}px`, background: getComputedStyle(area).backgroundColor });
+    plate.append(clone);
+    names.append(plate);
+  }
+  function syncNames(rebuild = false) {
+    const g = geometry(), on = !!(scroller && g && !grid.hidden && g.x0 > 0 && scroller.scrollLeft > 0);
+    if (!on) { if (!names.hidden || names.firstChild) { names.hidden = true; names.replaceChildren(); } if (scroller) scroller.style.scrollPaddingLeft = ""; return; }
+    if (scroller) scroller.style.scrollPaddingLeft = `${g.x0 * scaleOf(g)}px`;   // a step scrolled into view stays clear of the names
+    if (rebuild || names.hidden || !names.firstChild) buildNames();
+    names.hidden = false;
+  }
+  scroller?.addEventListener("scroll", () => syncNames(), { passive: true });
+
+  /** E3.5: the touch grips, one on each change and on the end handle (commands.gripsOf), as percentages of the drawing. */
+  function buildGrips(g, v) {
+    grips = gripsOf(v, g);
+    gripsEl.innerHTML = grips.map((q, i) => `<span class="td-grip td-grip-${q.kind}" data-grip="${i}" style="left:${pct(q.x, g.width)};top:${pct(q.y0, g.height)};height:${pct(q.y1 - q.y0, g.height)}"></span>`).join("");
   }
 
   function update() {
     const v = value(), g = geometry();
     const lanes = g && v.signal.length ? editableLanes(v) : [];
     grid.hidden = !g || !v.signal.length;
-    if (grid.hidden) { rows.innerHTML = ""; grid.removeAttribute("aria-activedescendant"); closeField(false); syncStrip(); syncArrows(); return syncButtons(); }
+    if (grid.hidden) { rows.innerHTML = ""; gripsEl.innerHTML = ""; grips = []; syncNames(); grid.removeAttribute("aria-activedescendant"); closeField(false); syncStrip(); syncArrows(); return syncButtons(); }
     const n = stepCount(v);
     focus = moveFocus(v, focus);
     grid.setAttribute("aria-rowcount", String(lanes.length));
@@ -86,6 +132,8 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       }
       return `<div role="row" aria-rowindex="${r + 1}" data-lane="${li}">${cells.join("")}</div>`;
     }).join("");
+    buildGrips(g, v);
+    syncNames(true);
     placeFocus();
     placeField();
     syncStrip();
@@ -196,6 +244,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   function moveGrab(e) {
     const g = geometry();
     if (!g || !grab) return;
+    if (grab.tap) { if (Math.hypot(e.clientX - grab.tap.x, e.clientY - grab.tap.y) < TAP) return; grab.tap = null; }   // a press on a grip that has not moved yet may still be a tap
     if (grab.kind === "arrow") { grab.pointer = pointOf(e, g); if (arrowFrom) arrowFrom.pointer = grab.pointer; drawOverlay(); return; }
     let intent;
     if (grab.kind === "end") intent = { op: "steps", count: stepsAfterDrag({ stepW: grab.stepPx }, grab.n, e.clientX - grab.x) };
@@ -215,6 +264,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   function releaseGrab(e) {
     const d = grab;
     grab = null;
+    if (d.tap) return tapGrip(e);
     if (d.kind === "arrow") {
       const g = geometry(), c = g && hitTest(g, pointOf(e, g), { tolerance: 0 });
       drawOverlay();
@@ -225,6 +275,24 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     history.end(value());
     if (d.status) say(d.status);
     syncButtons();
+  }
+  /** E3.5: a press on a grip (touch, or a mouse once touch has been seen): a drag moves the change or the end as for the mouse;
+   *  a press that does not move is a tap, and the step under the finger is set (the grip covers steps, so a tap must pass through). */
+  function pressGrip(e, g, i) {
+    const q = grips[i];
+    if (!q) return;
+    pressGrab(e, g, q.kind === "end" ? { kind: "end" } : { kind: "transition", lane: q.lane, step: q.step });
+    if (grab) grab.tap = { x: e.clientX, y: e.clientY };
+  }
+  function tapGrip(e) {
+    const start = history.cancel();   // nothing moved: the gesture that began on the press is dropped, and the tap is one step of its own
+    if (start !== undefined && start !== value()) show(start, null, { record: false });
+    syncButtons();
+    const g = geometry(), c = g && hitTest(g, pointOf(e, g), { tolerance: 0 });
+    if (c?.kind !== "cell" || !editableIn(c.lane)) return;
+    onStep?.(c.step);
+    setFocus({ lane: c.lane, step: c.step, anchor: null });
+    run(dragIntent(value(), c.lane, c.step, c.step));
   }
   const laneName = (lane) => value().signal[lane]?.name || `lane ${lane + 1}`;
   /** The Arrow button, the A key: arm or disarm the tool; `from` (the keyboard) names the first step at once. */
@@ -269,6 +337,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     if (!g || grid.hidden) { overlay.replaceChildren(); return; }
     overlay.setAttribute("viewBox", `0 0 ${g.width} ${g.height}`);
     let out = "";
+    if (selNames.size) value().signal.forEach((s, i) => { const l = g.lanes?.[i]; if (l && s?.name && selNames.has(s.name)) out += `<rect class="td-ov-node" x="1" y="${l.top}" width="${g.width - 2}" height="${l.bottom - l.top}"/>`; });   // the schematic's selected nets
     const e = selEdge !== null ? g.edges?.find((x) => x.index === selEdge) : null;
     if (e) out += `<polyline class="td-ov-edge" points="${e.points.map((q) => q.join(",")).join(" ")}"/>`;
     if (arrowFrom) {
@@ -327,8 +396,12 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     closeMenu();
     const g = geometry();
     if (!g) return;
-    // A mouse or pen press within TOLERANCE of a change, an arrow or the end takes it; touch keeps tolerance 0 (a tap sets a step).
+    // A mouse or pen press within TOLERANCE of a change, an arrow or the end takes it; touch keeps tolerance 0 (a tap sets a step)
+    // and takes a change or the end by its grip (E3.5).
     const touch = e.pointerType === "touch", p = pointOf(e, g);
+    if (touch) grid.dataset.touch = "";   // CSS shows the grips from the first touch
+    const grip = e.target.closest?.(".td-grip");
+    if (grip && !armed && p.x >= g.x0) return pressGrip(e, g, Number(grip.dataset.grip));   // not under the name column that stays in view
     const hit = hitTest(g, p, { tolerance: touch ? 0 : TOLERANCE }), intent = intentForPointer(hit, { button: 0 });
     if (hit && (hit.kind === "name" || hit.kind === "lane")) return pressName(e, hit);
     if (armed) return pressArrow(e, g, p);
@@ -340,6 +413,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       grid.focus({ preventScroll: true });
       cancelDrag();
       setFocus({ lane, step: hit.step, anchor: null });
+      onStep?.(hit.step);
       return;
     }
     if (intent?.op !== "cycle" || !editableLanes(value()).includes(hit.lane)) return;
@@ -348,6 +422,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     cancelDrag();
     if (selEdge !== null) { selEdge = null; syncArrows(); }
     if (sameClick(hit, 500)) return;   // the second press of a double click on a data value: dblclick types its label (a pointer event's detail is 0)
+    onStep?.(hit.step);
     drag = { lane: hit.lane, from: hit.step, to: hit.step, v0: value(), id: e.pointerId, touch: e.pointerType === "touch", data: !!hit.data, size: history.size };
     if (drag.touch) { setFocus({ lane: hit.lane, step: hit.step, anchor: null }); return; }   // a tap sets on release; a pan scrolls and cancels it
     try { grid.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
@@ -542,6 +617,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     if (!addMenu) return;
     const m = addMenu;
     addMenu = null;
+    try { window.MathJax?.typesetClear?.([m]); } catch { /* nothing typeset */ }
     m.remove();
     addBtn?.setAttribute("aria-expanded", "false");
     if (refocus) addBtn?.focus();
@@ -550,18 +626,27 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     closeAddMenu();
     closeMenu();
     const names = nodes() ?? [], items = signalMenu(value(), names), off = ' aria-disabled="true"';
-    const item = (attrs, label, disabled = false) => `<button type="button" role="menuitem" tabindex="-1" ${attrs}${disabled ? off : ""}>${esc(label)}</button>`;
+    const item = (attrs, label, disabled = false, html = null) => `<button type="button" role="menuitem" tabindex="-1" ${attrs}${disabled ? off : ""}>${html ?? esc(label)}</button>`;
     addMenu = document.createElement("div");
     addMenu.className = "td-level-menu td-signal-menu";
     addMenu.setAttribute("role", "menu");
     addMenu.setAttribute("aria-labelledby", addBtn.id);
-    addMenu.innerHTML = (items.length ? items.map((i) => item(`data-add="${esc(i.name)}"`, i.name, i.present)).join("") : item("data-add-none", "No circuit yet: draw one in the Workbench, or open a circuit file.", true))
+    // a node's name is typeset as it is on the drawing (the chips of the Edit tab did this); its accessible name stays the plain text
+    addMenu.innerHTML = (items.length ? items.map((i) => item(`data-add="${esc(i.name)}" aria-label="${esc(i.name)}"`, i.name, i.present, typesetNames ? `\\(${esc(typesetNames.tex(i.name))}\\)` : null)).join("") : item("data-add-none", "No circuit yet: draw one in the Workbench, or open a circuit file.", true))
       + '<div class="td-menu-sep" role="separator"></div>'
       + item("data-add-all", "All", !items.some((i) => !i.present)) + item("data-add-other", "Other…") + item("data-add-spacer", "Spacer");
     document.body.append(addMenu);
     addBtn.setAttribute("aria-expanded", "true");
     const r = addBtn.getBoundingClientRect(), m = addMenu.getBoundingClientRect();
     Object.assign(addMenu.style, { left: `${Math.max(4, Math.min(r.left, window.innerWidth - m.width - 4))}px`, top: `${Math.max(4, Math.min(r.bottom + 2, window.innerHeight - m.height - 4))}px` });
+    if (typesetNames && items.length) {
+      const m = addMenu;
+      typesetNames.run(m, items.map((i) => i.name)).catch((error) => {
+        if (m !== addMenu) return;
+        for (const b of m.querySelectorAll("[data-add]")) b.textContent = b.dataset.add;
+        say(`Could not typeset node names: ${error.message}`, true);
+      });
+    }
     const buttons = [...addMenu.querySelectorAll("button")];
     (buttons.find((b) => b.getAttribute("aria-disabled") !== "true") ?? buttons[0]).focus();
     addMenu.addEventListener("click", (e) => {
@@ -753,5 +838,9 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     }
   });
 
-  return { update, get focus() { return focus; } };
+  return {
+    update, get focus() { return focus; },
+    /** E3.5: outline the lanes whose nets are selected in the schematic (names), as the Edit grid's rows were. */
+    setSelectedLanes(list) { selNames = new Set((list ?? []).filter((n) => typeof n === "string")); drawOverlay(); },
+  };
 }

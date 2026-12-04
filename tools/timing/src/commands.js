@@ -175,6 +175,30 @@ export function changeTarget(g, lane, x) {
   return Math.max(0, Math.ceil(k - 0.5 - 1e-9));   // a point halfway between two steps goes to the earlier
 }
 
+/** E3.5: the touch grips, one on each change of each editable lane and one on the end handle, in the drawing's units.
+ *  A change's x is where hitTest finds it; each spans its lane, the end spans every lane. [] without a drawing. */
+export function gripsOf(value, g) {
+  if (!g?.lanes || !lanesOf(value).length) return [];
+  const out = [];
+  for (const [lane, l] of g.lanes.entries()) {
+    if (l.spacer || l.hidden) continue;
+    for (const step of transitionsOf(l)) {
+      const x = l.xs[step] + (g.centered ? 0 : l.slope / 2);
+      if (x >= g.x0 && x <= g.plotEnd) out.push({ kind: "transition", lane, step, x, y0: l.top, y1: l.bottom });
+    }
+  }
+  out.push({ kind: "end", x: g.plotEnd, y0: g.lanesTop, y1: g.lanesBottom });
+  return out;
+}
+
+/** E3.5: the drawing x of a pointer when the name column stays in view over a scrolled drawing. A press inside that column
+ *  (scrolled, and within the names' width) means the name column as drawn at scroll 0, not what is scrolled under it. */
+export function stickyX(g, { clientX, gridLeft, scrollerLeft, scrollLeft, scale = 1 }) {
+  const s = scale || 1, into = clientX - scrollerLeft;
+  if (scrollLeft > 0 && into >= 0 && into < (g?.x0 ?? 0) * s) return into / s;
+  return (clientX - gridLeft) / s;
+}
+
 /** The number of steps after the end handle is pulled dx (the drawing's units) from where n steps end: whole steps, 1 to 64. */
 export function stepsAfterDrag(g, n, dx) {
   return Math.max(1, Math.min(64, n + Math.round(dx / (g?.stepW || 40))));

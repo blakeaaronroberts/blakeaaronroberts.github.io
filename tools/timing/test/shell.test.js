@@ -36,14 +36,15 @@ Deno.test("the beta dock includes a truth-table panel without changing the stand
   assert(!page.includes('data-view="truth"'), "the standalone timing page is unchanged");
 });
 
-Deno.test("E3.2: the beta Diagram view is the editor (Undo, Redo, the grid); the Edit tab stays; the standalone page is unchanged", () => {
+Deno.test("E3.2: the beta Diagram view is the editor (Undo, Redo, the grid); the Edit tab is retired; the standalone page is unchanged", () => {
   for (const html of [dockShell("test-button", true), dockShell("test-button", true, true)]) {
     const view = html.slice(html.indexOf('class="td-view"'), html.indexOf('class="td-source"'));
     assert(view.includes('data-do="undo"') && view.includes('data-do="redo"'), "Undo and Redo sit above the drawing");
     assert(view.includes('aria-keyshortcuts="Control+Z"') && view.includes('aria-keyshortcuts="Control+Y Control+Shift+Z"'), "the buttons name their keys");
     assert(view.includes('role="grid"') && view.includes('aria-label="Timing diagram editor"') && view.includes('tabindex="0"'), "the drawing carries one focusable grid");
     assert(view.indexOf('class="td-drawing"') < view.indexOf('role="grid"'), "the grid is an overlay after the drawing, never inside its SVG");
-    assert(html.includes('data-view="edit"'), "the step-grid Edit tab is kept until E3.5");
+    assert(!html.includes('data-view="edit"') && !html.includes("td-edit") && !html.includes("td-chips"), "E3.5: no Edit tab, grid panel or chips in the beta");
+    assert(view.includes("data-logic-calculation") && view.includes('data-do="calculate-timing"') && view.includes("td-flag") && view.includes("td-titles"), "the circuit row and the title bands moved into the Diagram view");
   }
   for (const html of [pageShell("test-button"), dockShell("test-button")]) {
     assert(!html.includes('role="grid"') && !html.includes('data-do="undo"'), "without betaFeatures there is no canvas");
@@ -93,4 +94,10 @@ Deno.test("E3.4: the bar has Add step, Remove step and Arrow; the arrow strip li
     assert(view.indexOf('class="td-strip td-strip-arrow"') < view.indexOf('role="grid"'), "the arrow strip comes before the grid in the tab order");
   }
   for (const html of [pageShell("test-button"), dockShell("test-button")]) assert(!html.includes("td-strip-arrow") && !html.includes('data-do="add-step"'), "without betaFeatures neither exists");
+});
+
+Deno.test("E3.5: without betaFeatures the Edit tab and its panel stay", () => {
+  for (const html of [pageShell("test-button"), dockShell("test-button")]) {
+    assert(html.includes('data-view="edit"') && html.includes("td-edit"), "the standalone and non-beta shells keep the step grid");
+  }
 });
