@@ -55,6 +55,22 @@ ok(m1 === m2, "matrix is deterministic regardless of load order");
 ok(/\| `src\/a.js` \|/.test(m1) && /`src\/a.js`: `skills\/a\/good`/.test(m1), "matrix has part row and path lookup");
 ok(buildMatrix([]).includes("No cards yet."), "matrix of no cards");
 
+// Required coverage: tools and toys.
+for (const d of ["tools/alpha", "tools/logic/kmap", "tools/logic/solver", "toys/test", "scripts"]) await Deno.mkdir(`${repo}/${d}`, { recursive: true });
+for (const f of ["tools/_metadata.yml", "toys/_metadata.yml", "toys/README.md", "toys/one.qmd", "toys/two.qmd"]) await Deno.writeTextFile(`${repo}/${f}`, "x\n");
+await Deno.remove(`${cards}/skills/a/stale.md`);
+const need = (r) => r.filter((m) => m.startsWith("uncovered:")).map((m) => m.split(" ")[1]);
+p = need(await checkCards({ cardsDir: cards, root: repo }));
+ok(p.length === 6 && p.includes("tools/alpha") && p.includes("tools/logic/kmap") && p.includes("toys/one.qmd") && p.includes("toys/test") && !p.includes("tools/_metadata.yml"), "uncovered tools and toys fail, logic modules separate");
+await put("skills/a/all.md", card("skills/a/all", { covers: ["src/a.js", "tools/alpha", "tools/logic/kmap/", "toys/one.qmd", "toys/test"] }));
+p = need(await checkCards({ cardsDir: cards, root: repo }));
+ok(p.length === 2 && p.includes("tools/logic/solver") && p.includes("toys/two.qmd"), "covered parts pass; uncovered tool and toy remain");
+await put("skills/a/parent.md", card("skills/a/parent", { covers: ["tools/logic", "toys"] }));
+ok(need(await checkCards({ cardsDir: cards, root: repo })).length === 0, "card covering a parent path covers parts under it");
+await Deno.remove(`${cards}/skills/a/parent.md`);
+await Deno.writeTextFile(`${repo}/scripts/cards-exempt.json`, JSON.stringify([{ path: "tools/logic/solver", reason: "fixture" }, { path: "toys/two.qmd", reason: "fixture" }]));
+ok(need(await checkCards({ cardsDir: cards, root: repo })).length === 0, "exempt parts pass");
+
 await Deno.remove(tmp, { recursive: true });
 if (fails) { console.error(`${fails} failed`); Deno.exit(1); }
 console.log("all card script tests passed");
