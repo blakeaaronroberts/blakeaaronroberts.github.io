@@ -1,0 +1,196 @@
+{
+ "schema": "trace/0.1",
+ "circuit": "d_latch_transparent",
+ "scenario": "d_latch_transparent_run",
+ "signals": [
+  "CLK",
+  "D",
+  "Q",
+  "Qn",
+  "latch1.Q",
+  "latch1.Qn"
+ ],
+ "end": 6,
+ "steps": [
+  {
+   "index": 0,
+   "label": "closed, state unknown",
+   "start": 0,
+   "end": 1,
+   "values": {
+    "CLK": "0",
+    "D": "0",
+    "Q": "X",
+    "Qn": "X",
+    "latch1.Q": "X",
+    "latch1.Qn": "X"
+   }
+  },
+  {
+   "index": 1,
+   "label": "open: follows D",
+   "start": 1,
+   "end": 2,
+   "values": {
+    "CLK": "1",
+    "D": "0",
+    "Q": "0",
+    "Qn": "1",
+    "latch1.Q": "0",
+    "latch1.Qn": "1"
+   }
+  },
+  {
+   "index": 2,
+   "start": 2,
+   "end": 3,
+   "values": {
+    "CLK": "1",
+    "D": "1",
+    "Q": "1",
+    "Qn": "0",
+    "latch1.Q": "1",
+    "latch1.Qn": "0"
+   }
+  },
+  {
+   "index": 3,
+   "label": "closed: holds 1",
+   "start": 3,
+   "end": 4,
+   "values": {
+    "CLK": "0",
+    "D": "1",
+    "Q": "1",
+    "Qn": "0",
+    "latch1.Q": "1",
+    "latch1.Qn": "0"
+   }
+  },
+  {
+   "index": 4,
+   "label": "D changes, latch holds",
+   "start": 4,
+   "end": 5,
+   "values": {
+    "CLK": "0",
+    "D": "0",
+    "Q": "1",
+    "Qn": "0",
+    "latch1.Q": "1",
+    "latch1.Qn": "0"
+   }
+  },
+  {
+   "index": 5,
+   "label": "open again",
+   "start": 5,
+   "end": 6,
+   "values": {
+    "CLK": "1",
+    "D": "0",
+    "Q": "0",
+    "Qn": "1",
+    "latch1.Q": "0",
+    "latch1.Qn": "1"
+   }
+  }
+ ],
+ "changes": [
+  {
+   "t": 0,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 0,
+   "signal": "D",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 1,
+   "signal": "Q",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "Qn",
+   "value": "1"
+  },
+  {
+   "t": 1,
+   "signal": "latch1.Q",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "latch1.Qn",
+   "value": "1"
+  },
+  {
+   "t": 2,
+   "signal": "D",
+   "value": "1"
+  },
+  {
+   "t": 2,
+   "signal": "Q",
+   "value": "1"
+  },
+  {
+   "t": 2,
+   "signal": "Qn",
+   "value": "0"
+  },
+  {
+   "t": 2,
+   "signal": "latch1.Q",
+   "value": "1"
+  },
+  {
+   "t": 2,
+   "signal": "latch1.Qn",
+   "value": "0"
+  },
+  {
+   "t": 3,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 4,
+   "signal": "D",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 5,
+   "signal": "Q",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "Qn",
+   "value": "1"
+  },
+  {
+   "t": 5,
+   "signal": "latch1.Q",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "latch1.Qn",
+   "value": "1"
+  }
+ ]
+}

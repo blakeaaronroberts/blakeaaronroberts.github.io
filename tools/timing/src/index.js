@@ -3,13 +3,14 @@
 //
 //   const tool = await mount(element, { storage, embedded, ...the module's own options })
 //
-// Formats: load and save "wavedrom" (WaveDrom-format JSON text). Events: change (with the source as text, read on
+// Formats: load and save "wavedrom" (WaveDrom-format JSON text); load also reads "trace/0.1" (E3.6: a simulator trace). Events: change (with the source as text, read on
 // demand; none while a load runs), status, frame. The module's own API (setCircuit, setFrame, exportSvg, ...) stays on
 // the returned object for the composite.
 
 import { changes, emitter, requireFormat, shown } from "../../shared/src/tool.js";
 import { parseSource } from "./wave.js";
 import { nodesOf, unknownNames } from "./nodes.js";
+import { fromTrace } from "./trace.js";
 
 /**
  * W3: does this diagram belong to this circuit? True when every named signal is a node of the circuit (or the diagram
@@ -30,7 +31,7 @@ export const meta = {
   id: "timing-diagram",
   name: "Timing Diagram",
   interface: 1,
-  reads: ["wavedrom"],
+  reads: ["wavedrom", "trace/0.1"],
   writes: ["wavedrom"],
   options: ["embedded", "storage", "docked", "onSend", "onStatus", "onChange", "onFrameChange", "betaFeatures", "controlsRoot", "storageKey", "sendKey", "editorKey", "mergeConnectedNodes", "allowTexSignalNames", "typesetSignalNames", "texSignalName", "signalLabel", "onSignalLabel", "onRenameNode", "onLinkedUndo", "onLinkedRedo"],
   cannotShow: [],
@@ -53,6 +54,12 @@ export async function mount(element, options = {}) {
   return Object.assign(raw, {
     load(format, data) {
       requireFormat(meta, "load", format);
+      if (format === "trace/0.1") {   // E3.6: a simulator trace, one character a step (see trace.js); the look starts from the defaults
+        let value;
+        try { value = fromTrace(typeof data === "string" ? JSON.parse(data) : data); } catch (e) { throw new Error(e instanceof SyntaxError ? `Could not read the trace: ${e.message}` : e.message); }
+        events.loading("wavedrom", () => { raw.source = JSON.stringify(value); });
+        return shown();
+      }
       const r = parseSource(data);
       if (!r.ok) throw new Error(r.error);
       events.loading("wavedrom", () => { raw.source = String(data); });
@@ -79,3 +86,4 @@ export async function mount(element, options = {}) {
 export { drawTiming, parseEdge } from "./draw.js";
 export { arrowHeadSizeOf, arrowLabelSizeOf, edgeLineWidthOf, edgeStylesFor, lineWidthOf, signalNameSizeOf, textSizeOf } from "./model.js";
 export { labelsOf, timingSvg } from "./figure.js";
+export { fromTrace, traceSignals } from "./trace.js";
