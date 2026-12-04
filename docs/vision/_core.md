@@ -38,3 +38,8 @@ README stub with each new module. Report in Messages in at most eight lines:
 result, branch or commit, tests, one decision for Blake. Stop at the review stop.
 Do not merge, tag or approve unless the batch says so. If you need something
 from Blake, say so in the report and stop; the Steward asks him.
+
+**Hard limits (Blake, 2026-12-04).** Never spawn a subagent of your own: do all the
+work yourself, in this session. Never run Opus at high effort unless Blake has
+authorised it in this batch's brief; if you think a batch needs it, say so in
+Messages and stop. A brief that breaks either rule is wrong: stop and tell the Steward.

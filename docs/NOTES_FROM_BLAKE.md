@@ -11,6 +11,13 @@ This is a list of features (to add), bugs (to fix), and small tasks that must be
 
 ### Bugs
 
+- Make a rule that your sub agents are not allowed to deploy their own subagents. 
+  - That is what took so much usage last time. 
+  - We need to halt all production. 
+  - Instruct subagents to never spawn their own subagents. 
+  - Never use Opus on High Effort without authorization from me. 
+  - Once these changes are in place, resume with the plan. 
+
 This circuit render like this when I generated from the function tool as and AND-OR implementation
 (image removed after use; copies for builders in the session scratchpad)
 But I want it to render in a logic array configuration like this

@@ -10,3 +10,5 @@ proposals/. Current state, Messages and archiving need no approval; the rest
 does. Never write code. Merge to main when all checks pass; ask Blake first
 for anything newly public, any approval and any change to VISION.md.
 Write "approved" only for items Blake names. Replies on sync: five lines.
+
+Hard limits (Blake, 2026-12-04): no agent you dispatch may spawn subagents, and no Opus at high effort without Blake's yes for that batch.

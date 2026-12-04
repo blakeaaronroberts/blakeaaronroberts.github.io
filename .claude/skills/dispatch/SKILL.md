@@ -68,3 +68,9 @@ narrow role or skill that reads only that, and a template brief with parameters.
 Ask Blake to approve it. After that, dispatch is "run recipe X with these
 values", with a smaller context and a fixed prompt. Review the log weekly
 (`docs/WEEKLY.md`).
+
+## Hard limits (Blake, 2026-12-04)
+
+- Every brief says: "Never spawn subagents." Subagents do their own work.
+- Never dispatch Opus at high effort (or above) without Blake's explicit yes in chat for that batch. Default: sonnet/medium; opus at medium at most.
+- At most two agents at once.
