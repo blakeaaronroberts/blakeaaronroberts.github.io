@@ -1,0 +1,95 @@
+// Card tree check (docs/cards/DESIGN.md, Checks).
+//   quarto run scripts/cards-check.js [--dir docs/cards]
+// Fails (exit 1) on: a card body over 250 words; missing required frontmatter; a dead covers/needs/parent
+// target; a covered file with a commit newer than `verified` (skipped when verified is a placeholder).
+// Cards are docs/cards/**/*.md except _template.md, DESIGN.md, MATRIX.md and PILOT_NOTES.md.
+
+export const MAX_WORDS = 250;
+const SKIP = new Set(["_template.md", "DESIGN.md", "MATRIX.md", "PILOT_NOTES.md"]);
+const REQUIRED = ["id", "kind", "owner", "covers", "verified"];
+
+const unquote = (s) => s.replace(/\s+#.*$/, "").trim().replace(/^(["'])(.*)\1$/, "$2");
+
+// Simple YAML subset: `key: scalar`, `key: [a, b]`, and `key:` followed by `- item` lines.
+export function parseCard(text) {
+  const m = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) return { fm: null, body: text };
+  const fm = {};
+  let key = null;
+  for (const line of m[1].split("\n")) {
+    if (!line.trim() || /^\s*#/.test(line)) continue;
+    const item = line.match(/^\s+-\s+(.*)$/);
+    if (item && key) { (fm[key] ??= []).push(unquote(item[1])); continue; }
+    const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (!kv) continue;
+    key = kv[1];
+    const v = kv[2].replace(/\s+#.*$/, "").trim();
+    if (v === "") fm[key] = [];
+    else if (v.startsWith("[")) fm[key] = v.replace(/^\[|\]$/g, "").split(",").map(unquote).filter(Boolean);
+    else fm[key] = unquote(v);
+  }
+  return { fm, body: m[2] };
+}
+
+export const wordCount = (body) => body.split(/\s+/).filter(Boolean).length;
+export const isPlaceholder = (v) => !v || /^<.*>$|^(tbd|none|todo|-)$/i.test(String(v).trim());
+const asList = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+
+export async function loadCards(dir) {
+  const cards = [];
+  async function walk(d, rel) {
+    for await (const e of Deno.readDir(d)) {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory) await walk(`${d}/${e.name}`, r);
+      else if (e.name.endsWith(".md") && !SKIP.has(e.name)) {
+        const { fm, body } = parseCard(await Deno.readTextFile(`${d}/${e.name}`));
+        cards.push({ file: r, pathId: r.replace(/\.md$/, ""), fm, body });
+      }
+    }
+  }
+  await walk(dir, "");
+  return cards.sort((a, b) => (a.file < b.file ? -1 : 1));
+}
+
+async function exists(p) { try { await Deno.stat(p); return true; } catch { return false; } }
+
+async function gitNewer(root, verified, path) {
+  const o = await new Deno.Command("git", { args: ["-C", root, "log", "--format=%h", `${verified}..HEAD`, "--", path], stdout: "piped", stderr: "piped" }).output();
+  if (!o.success) return { error: new TextDecoder().decode(o.stderr).trim().split("\n")[0] };
+  return { commits: new TextDecoder().decode(o.stdout).trim().split("\n").filter(Boolean) };
+}
+
+// Returns a list of problem strings (empty when clean).
+export async function checkCards({ cardsDir, root, git = gitNewer }) {
+  const cards = await loadCards(cardsDir), ids = new Set(cards.map((c) => c.pathId)), problems = [];
+  for (const c of cards) {
+    const say = (m) => problems.push(`${c.file}: ${m}`);
+    if (!c.fm) { say("no frontmatter"); continue; }
+    for (const k of REQUIRED) if (isEmpty(c.fm[k])) say(`missing frontmatter "${k}"`);
+    if (c.fm.id && c.fm.id !== c.pathId) say(`id "${c.fm.id}" does not match path "${c.pathId}"`);
+    const words = wordCount(c.body);
+    if (words > MAX_WORDS) say(`body is ${words} words (max ${MAX_WORDS})`);
+    for (const k of ["needs", "parent"]) for (const t of asList(c.fm[k])) if (!ids.has(t)) say(`dead ${k} target "${t}"`);
+    const covers = asList(c.fm.covers);
+    for (const p of covers) if (!/[*?]/.test(p) && !(await exists(`${root}/${p}`))) say(`dead covers path "${p}"`);
+    if (!isPlaceholder(c.fm.verified)) {
+      for (const p of covers) {
+        if (/[*?]/.test(p) || !(await exists(`${root}/${p}`))) continue;
+        const r = await git(root, c.fm.verified, p);
+        if (r.error) { say(`cannot compare "${p}" with verified "${c.fm.verified}": ${r.error}`); break; }
+        if (r.commits.length) say(`"${p}" changed after verified ${c.fm.verified} (${r.commits.length} commit(s), newest ${r.commits[0]})`);
+      }
+    }
+  }
+  return problems;
+}
+const isEmpty = (v) => v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
+
+if (import.meta.main) {
+  const root = decodeURIComponent(new URL("../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
+  const i = Deno.args.indexOf("--dir");
+  const cardsDir = i >= 0 ? Deno.args[i + 1] : `${root}/docs/cards`;
+  const problems = await checkCards({ cardsDir, root });
+  if (problems.length) { console.error(`cards check: ${problems.length} problem(s)\n` + problems.join("\n")); Deno.exit(1); }
+  console.log(`cards check: clean (${(await loadCards(cardsDir)).length} cards)`);
+}
