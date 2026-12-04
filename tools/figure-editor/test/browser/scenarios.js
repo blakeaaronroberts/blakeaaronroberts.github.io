@@ -708,7 +708,8 @@ scenarios.blocks = async (ctx) => {
       await startExample(page);
     await startExample(page);
       const n = await page.eval(ALL_PRESETS);
-      await page.sleep(3500);   // MathJax loads from the CDN on first use
+      // State, not time: MathJax comes from the CDN on first use, so wait until the label groups are drawn and their count has stopped changing.
+      await page.waitFor(`(() => { const c = document.querySelectorAll(".fe-scene [data-label]").length, still = window.__labelCount === c; window.__labelCount = c; return c > 40 && still; })()`, 40000);
       await page.shot(`${ctx.out}/beta-blocks-${scheme}.png`);
       const scene = await page.eval(SCENE), px = await page.eval(PIXELS(await page.shotData()));
       const warn = await page.eval(`[...document.querySelectorAll(".fe-warnings li")].map((li) => li.textContent)`);
@@ -2178,7 +2179,8 @@ scenarios.logicSync = async (ctx) => {
     await page.goto(`${ctx.url}?view=slide`);
     await page.waitFor(ready);
     await startExample(page);
-    await page.sleep(500);
+    // State, not time: the slide view has drawn its two groups, the timing one with shapes.
+    await page.waitFor(`(() => { const g = [...document.querySelectorAll(".fe-slideview > g:not([data-region])")]; return g.length === 2 && g[1].querySelectorAll("path, line, rect").length > 0; })()`, 10000).catch(() => {});
     const slideTiming = await page.eval(`(() => {
       const groups = [...document.querySelectorAll(".fe-slideview > g:not([data-region])")];
       const source = JSON.parse(localStorage.getItem("timing-diagram/source") || "null");
@@ -2685,12 +2687,22 @@ scenarios.sequentialTiming = async (ctx) => {
       document.querySelector('[data-cmd="framenext"]').click();
       document.querySelector('[data-cmd="framenext"]').click();
     })()`);
+    // Wait on state, not time: the Calculate result is in the stored source, and the wire sits still (same box on two reads).
+    await page.waitFor(`JSON.parse(localStorage.getItem("timing-diagram/source") ?? "{}").signal?.find((s) => s.name === "Q")?.calculated`);
+    await page.waitFor(`(() => {
+      const r = document.querySelector('[data-wire="wq"]')?.getBoundingClientRect();
+      if (!r || r.width === 0) return false;
+      const now = [r.left, r.top, r.width, r.height].join(), still = window.__wqBox === now;
+      window.__wqBox = now;
+      return still;
+    })()`);
     const wire = await page.eval(`(() => {
       const r = document.querySelector('[data-wire="wq"]').getBoundingClientRect();
       return [r.left + r.width / 2, r.top + r.height / 2];
     })()`);
     await page.click(...wire);
     await page.key("0", "Digit0", 48);
+    await page.waitFor(`JSON.parse(localStorage.getItem("timing-diagram/source") ?? "{}").signal?.find((s) => s.name === "Q")?.wave?.[1] === "0"`);
     const editedWire = await page.eval(`(() => ({
       source: JSON.parse(localStorage.getItem("timing-diagram/source")),
       frame: JSON.parse(window.figureEditor.save()).annotations?.["schematic-editor"].frames[2]
@@ -2855,7 +2867,7 @@ scenarios.interface = async (ctx) => {
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 5, `Workbench: one toolbar, its own, and the five section bars (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 6, `Workbench: one toolbar, its own, and the six section bars (Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog, Slide) (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
@@ -3151,7 +3163,7 @@ scenarios.svsection = async function (ctx) {
         const types = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
         res.push([id === "reg1" ? /d_flipflop/.test(types) : /gate/.test(types), `${scheme}: ${id} is placed (${types})`]);
         await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
-        const want = id === "reg1" ? /^Not combinational/ : /^Function follows the circuit$/;
+        const want = id === "reg1" ? /^This circuit stores state/ : /^Function follows the circuit$/;
         await page.waitFor(`!!document.querySelector('[data-sec="function"] .fe-fn-state')?.textContent`);
         await page.sleep(800);
         const said = await page.eval(`document.querySelector('[data-sec="function"] .fe-fn-state').textContent`);

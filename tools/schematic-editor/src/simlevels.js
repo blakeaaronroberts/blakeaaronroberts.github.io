@@ -93,11 +93,23 @@ function instanceModel(doc, el) {
 }
 const modelOf = (doc, el) => MODELS[el.type] ?? instanceModel(doc, el);
 
+/**
+ * A model's output pins for an element, or [] when the element's options leave the model unconfigured (a register file
+ * from the symbol pack has no address width until the user sets one, and the model refuses to guess). Such an element
+ * is drawn but not simulated; the editor must not crash on it.
+ */
+export function pinsOf(model, el) {
+  try { return outputPins(model, el); } catch { return []; }
+}
+const configured = (model, el) => {
+  try { outputPins(model, el); if (typeof model.inputs === "function") model.inputs(el); return true; } catch { return false; }
+};
+
 export function circuitOf(doc, pack, net = networkOf(doc, pack)) {
   const keys = [...new Set([...net.refsByKey.keys(), ...net.wiresByKey.keys()])];
   const netId = new Map(keys.map((key, i) => [key, `n${i}`]));
   const keyOfNet = new Map(keys.map((key, i) => [`n${i}`, key]));
-  const elements = doc.elements.filter((el) => modelOf(doc, el));
+  const elements = doc.elements.filter((el) => modelOf(doc, el) && configured(modelOf(doc, el), el));
   const driven = new Set(), reads = new Map(), drives = new Map();
   for (const el of elements) {
     const model = modelOf(doc, el);
@@ -322,7 +334,7 @@ export function drivenWireIds(doc, pack) {
   for (const el of doc.elements) {
     // The model's own output pins (a decoder has Y0 to Y3, a comparator GT, EQ and LT), else the gate and latch pins as before.
     const model = MODELS[el.type];
-    for (const pin of model ? outputPins(model, el) : ["Y", "Q", "Qn"]) {
+    for (const pin of model ? pinsOf(model, el) : ["Y", "Q", "Qn"]) {
       if (!pack.defFor(el)?.pins?.[pin]) continue;
       const key = keyForRef(`${el.id}.${pin}`);
       for (const id of (key === null ? [] : wiresByKey.get(key) ?? [])) out.add(id);

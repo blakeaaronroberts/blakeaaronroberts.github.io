@@ -92,3 +92,12 @@ Set by Blake on 2026-11-12 (see `DECISIONS.md`).
 - Do full comparison checks (light and dark, equation numbering, references) only
   when a change touches the theme, fonts, maths or the build config, or when Blake asks.
 - The privacy scan before any push (see Privacy) stays mandatory every time.
+
+## Documentation (Scribe)
+Documentation in this repo is maintained by Scribe, a separate documentation agent.
+- When you build or change a module, ship or update a minimal README stub: what it
+  is, how to run it, its inputs and outputs. Scribe owns everything beyond that.
+- Do not edit docs/ or CHANGELOG.md; Scribe does.
+- Check docs/SCRIBE_TODO.md for items marked "Needs: Builder agent". Each includes
+  a ready-to-paste prompt; do one only when Blake hands it to you.
+- Keep docstrings accurate; Scribe generates API reference from them.

@@ -14,7 +14,7 @@
 import { MODELS, outputPins } from "../../shared/src/sim/logic.mjs";
 import { framesOf } from "./levelframes.js";
 import { clone } from "./doc.js";
-import { networkOf } from "./simlevels.js";
+import { networkOf, pinsOf } from "./simlevels.js";
 
 export const KEY = "scenario";
 const LEVELS = new Set(["0", "1", "X", "Z"]);
@@ -44,7 +44,7 @@ function drivers(doc, pack, net) {
   for (const el of doc.elements) {
     const model = MODELS[el.type];
     if (!model) continue;
-    for (const pin of outputPins(model, el)) {
+    for (const pin of pinsOf(model, el)) {
       const key = net.keyForRef(`${el.id}.${pin}`);
       if (key === null) continue;
       const holds = model.sequential && (pin === "Q" || pin === "Qn");
