@@ -42,9 +42,9 @@ Not done: the downloaded SVG draws labels as plain text in the figure font (STIX
 - "Under each state: its code, then its outputs ({outputs})." and "After each slash: the outputs ({outputs})."
 - "This machine has {n} states; the diagram is drawn up to 16."
 
-## WB1.4 status (branch , 637b96c, review stop)
+## WB1.4 status (branch `wb1-4`, 637b96c, review stop)
 
-Done: State machine tab (, Analyzer mounted with );  FORMATS gains "fsm", CANNOT_SHOW gains "not-a-state-machine"; Analyzer , , fsm change events;  ; Function views read the machine's next-state and output functions read-only (an edit is put back; Build off); export menu items for the tab. Also: the "No table is shown" note no longer appears for a state machine. Tests: contract, function, tabs units; browser ; , ,  updated. Full run: only the known  failure.
+Done: State machine tab (`tools/figure-editor/src/machine.js`, Analyzer mounted with `machineOnly`); `tool.js` FORMATS gains "fsm", CANNOT_SHOW gains "not-a-state-machine"; Analyzer `formats.write("fsm")`, `resultOf(r, {machineOnly})`, fsm change events; `logic.css` `.an-wide`; Function views read the machine's next-state and output functions read-only (an edit is put back; Build off); export menu items for the tab. Also: the "No table is shown" note no longer appears for a state machine. Tests: contract, function, tabs units; browser `wbmachine`; `svsection`, `wbtabs`, `interface` updated. Full run: only the known `fnbuild` failure.
 
 ### Unapproved strings (WB1.4)
 - Tab "State machine"; "This circuit stores no state, so it is not a state machine. The Function tab shows its truth table."
