@@ -118,3 +118,8 @@ Causes of what remains:
 
 Should the circuit keep rebuilding itself from table edits until it is edited by hand (what INT2 does now)? The
 alternative is to build only on an empty canvas and otherwise wait for the Build button.
+
+## INT4 strings (unapproved)
+
+"Open in Workbench" (one button on the Truth table, K-map, Solver, Analyzer, Schematic Editor and Timing Diagram pages; absent in embeds).
+Not applicable: Number systems (no Workbench representation), Simulator (has its own), Figure Editor (is the Workbench).

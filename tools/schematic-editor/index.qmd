@@ -19,6 +19,8 @@ css:
   });
   window.schematicEditorTool = tool;
   window.figureEditor = tool.app;
+  const { addOpenInWorkbench } = await import("../shared/src/handoff.js");
+  addOpenInWorkbench(document.getElementById("schematic-editor"), { get: () => ({ format: "circuit", text: tool.save("circuit") }) });
   const { startEmbed } = await import("../shared/src/embed.js");
   startEmbed("schematic-editor");
 </script>

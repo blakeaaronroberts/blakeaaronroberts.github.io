@@ -13,6 +13,8 @@ css:
 <script type="module">
   import { mount } from "./src/index.js";
   window.solver = await mount(document.getElementById("solver"), { params: new URLSearchParams(location.search) });
+  const { addOpenInWorkbench, functionOfLine } = await import("../../shared/src/handoff.js");
+  addOpenInWorkbench(document.getElementById("solver"), { view: "function", get: () => functionOfLine(window.solver.app.first.value) });
   const { startEmbed } = await import("../../shared/src/embed.js");
   startEmbed("solver");
 </script>
