@@ -32,3 +32,10 @@ Order, always:
 Steward leaves a `Gameplan change:` line in Messages (what moved this week:
 batches merged, areas changed, modules added or retired). The Scribe then runs
 `docs/recipes/card-refresh.md`, and is syncandcleared last.
+
+## Standing rule (Blake, 2026-12-04)
+Every time a builder, Scribe or any other agent finishes and reports, the
+Steward syncandclears it: confirm its state is saved in the handoff, then clear
+its session. Do not leave finished agents holding context. When a builder hits
+a decision only Blake can make, pause that builder (state saved), dispatch
+another batch, and prompt Blake with AskUserQuestion.
