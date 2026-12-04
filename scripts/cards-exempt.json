@@ -1,0 +1,5 @@
+[
+  { "path": "tools/_metadata.yml", "reason": "Quarto directory metadata, not a module" },
+  { "path": "toys/_metadata.yml", "reason": "Quarto directory metadata, not a page" },
+  { "path": "toys/README.md", "reason": "Folder readme, not a toy" }
+]

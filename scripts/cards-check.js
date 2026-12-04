@@ -59,6 +59,31 @@ async function gitNewer(root, verified, path) {
   return { commits: new TextDecoder().decode(o.stdout).trim().split("\n").filter(Boolean) };
 }
 
+async function listDir(d) { const out = []; try { for await (const e of Deno.readDir(d)) out.push(e); } catch { /* absent */ } return out.sort((a, b) => (a.name < b.name ? -1 : 1)); }
+
+// Parts that need a card: each dir under tools/ (tools/logic/* separately), each toys/*.qmd, and toys/test.
+export async function requiredParts(root) {
+  const parts = [];
+  for (const e of await listDir(`${root}/tools`)) {
+    if (!e.isDirectory) continue;
+    if (e.name === "logic") { for (const m of await listDir(`${root}/tools/logic`)) if (m.isDirectory) parts.push(`tools/logic/${m.name}`); }
+    else parts.push(`tools/${e.name}`);
+  }
+  for (const e of await listDir(`${root}/toys`)) {
+    if (e.isFile && e.name.endsWith(".qmd")) parts.push(`toys/${e.name}`);
+    else if (e.isDirectory && e.name === "test") parts.push("toys/test");
+  }
+  return parts;
+}
+
+// scripts/cards-exempt.json: [{ "path": ..., "reason": ... }]
+async function loadExempt(root) {
+  try { return JSON.parse(await Deno.readTextFile(`${root}/scripts/cards-exempt.json`)).map((e) => e.path); } catch { return []; }
+}
+
+const norm = (p) => p.replace(/\/\*+$/, "").replace(/\/$/, "");
+export const covered = (part, covers) => covers.some((c) => { c = norm(c); return c === part || part.startsWith(c + "/") || c.startsWith(part + "/"); });
+
 // Returns a list of problem strings (empty when clean).
 export async function checkCards({ cardsDir, root, git = gitNewer }) {
   const cards = await loadCards(cardsDir), ids = new Set(cards.map((c) => c.pathId)), problems = [];
@@ -80,6 +105,10 @@ export async function checkCards({ cardsDir, root, git = gitNewer }) {
         if (r.commits.length) say(`"${p}" changed after verified ${c.fm.verified} (${r.commits.length} commit(s), newest ${r.commits[0]})`);
       }
     }
+  }
+  const exempt = new Set(await loadExempt(root)), all = cards.flatMap((c) => asList(c.fm?.covers));
+  for (const part of await requiredParts(root)) {
+    if (!exempt.has(part) && !covered(part, all)) problems.push(`uncovered: ${part} has no card (add a card or an entry in scripts/cards-exempt.json)`);
   }
   return problems;
 }
