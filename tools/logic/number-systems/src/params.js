@@ -2,6 +2,7 @@
 //
 // New addresses: task = convert | signed | add | bcd | fixed | float; for Convert also n (the number), from and to (bases 2 to 16).
 // Add and subtract also reads a, b (the two numbers), radix (2 to 16, default 2), w (width in bits, binary only) and op (add or sub).
+// BCD (N1.5) reads mode (encode, decode or add; default encode), a and b; mode=fixed and mode=ieee still open the real-number tasks.
 // Old addresses still work: mode=fixed and mode=ieee open Fixed point and Floating point; n, base, w or sys with no task
 // open Signed, which is the old Integers view (it reads n, base, w, sys as before). No address opens Convert.
 
@@ -22,5 +23,6 @@ export function readParams(q = new URLSearchParams()) {
   if (!task && ["n", "base", "w", "sys"].some((k) => q.has(k))) { task = "signed"; legacy = true; }
   task ??= "convert";
   const add = { a: q.get("a") ?? "", b: q.get("b") ?? "", base: base(q.get("radix"), 2), w: q.get("w") ?? "", op: q.get("op") === "sub" ? "sub" : "add" };
-  return { task, legacy, convert: { n: q.get("n") ?? "", from: base(q.get("from"), 10), to: base(q.get("to"), 2) }, add };
+  const bcd = { mode: ["encode", "decode", "add"].includes(q.get("mode")) ? q.get("mode") : "encode", a: q.get("a") ?? "", b: q.get("b") ?? "" };
+  return { task, legacy, convert: { n: q.get("n") ?? "", from: base(q.get("from"), 10), to: base(q.get("to"), 2) }, add, bcd };
 }

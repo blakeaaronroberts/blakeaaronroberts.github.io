@@ -41,6 +41,14 @@ export const STEP = {
   twosFlag: "Two's complement: compare the carry into and out of the sign column",
   borrow: "Carry out 1 means no borrow; carry out 0 means a borrow",
   checkValue: "Check by value",
+  // N1.5: BCD (all unapproved)
+  bcdEncode: "Write each digit of {name} as 4 bits",
+  bcdPlain: "Compare with the number in plain binary",
+  bcdPad: "Pad on the left with {k} zero bits to make whole groups of 4",
+  bcdGroup: "Split the bits into groups of 4",
+  bcdRead: "Read each group as a decimal digit",
+  bcdAdd: "Add each pair of digits and the carry as 4-bit numbers; if the sum is more than 1001 (9), add 0110",
+  bcdJoin: "Write the corrected digits; a final carry is a new leading digit 0001",
 };
 
 export const STEP_KEYS = Object.keys(STEP);
@@ -80,12 +88,15 @@ export const UI = {
   carryOutHead: "Out",
   column: "Column",
   sumRow: "Sum",
+  bcdModes: { encode: "Decimal to BCD", decode: "BCD to decimal", add: "Add in BCD" },
+  bcdNumber: "Number",
 };
 
 // N1.2: the frame's strings (all unapproved).
 export const COLS = {
   divide: "Divide", quotient: "Quotient", remainder: "Remainder", digit: "Digit",
   multiply: "Multiply", product: "Product", wholePart: "Whole part",
+  bcdCols: ["Place", "A", "B", "Carry in", "A + B + carry", "More than 9?", "Add 0110", "Digit", "Carry out"],
   bits: "Bits", decimal: "Decimal", binary: "Binary", hex: "Hexadecimal", bcd: "BCD", system: "System",
 };
 
@@ -139,3 +150,12 @@ export const CONVERT_SAMPLES = [
 
 /** Fill the {name} slots of `text` from `params`. */
 export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
+
+/** Samples for BCD: [label, mode, a, b]. */
+export const BCD_SAMPLES = [
+  ["395 to BCD", "encode", "395", ""],
+  ["0011 1001 0101 to decimal", "decode", "0011 1001 0101", ""],
+  ["58 + 27 in BCD", "add", "58", "27"],
+  ["99 + 99 in BCD", "add", "99", "99"],
+  ["1010 is not a BCD digit", "decode", "0001 1010", ""],
+];
