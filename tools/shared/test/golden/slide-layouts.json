@@ -1,0 +1,5572 @@
+{
+ "16:9 over": {
+  "name": "Schematic over timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 24,
+    "w": 65,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"65\" height=\"12\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 side": {
+  "name": "Schematic and timing diagram side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 35,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 37,
+    "y": 6,
+    "w": 29,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"35\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"37\" y=\"6\" width=\"29\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 textover": {
+  "name": "Text and schematic on top, timing diagram across the bottom",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 25,
+    "h": 18
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 27,
+    "y": 6,
+    "w": 39,
+    "h": 18
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 25,
+    "w": 65,
+    "h": 11
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"25\" height=\"18\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"27\" y=\"6\" width=\"39\" height=\"18\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"25\" width=\"65\" height=\"11\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 schemover": {
+  "name": "Schematic and text on top, timing diagram across the bottom",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 18
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Text",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 18
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 25,
+    "w": 65,
+    "h": 11
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"18\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"18\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"1\" y=\"25\" width=\"65\" height=\"11\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 caption": {
+  "name": "Large schematic with a caption strip",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 24
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Caption",
+    "x": 1,
+    "y": 31,
+    "w": 65,
+    "h": 5
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"24\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"31\" width=\"65\" height=\"5\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "16:9 diagram": {
+  "name": "Timing diagram only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 grid": {
+  "name": "Four frames, 2 by 2",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Frame 1",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 14,
+    "frame": 0
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Frame 2",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 14,
+    "frame": 1
+   },
+   {
+    "id": "r3",
+    "kind": "schematic",
+    "label": "Frame 3",
+    "x": 1,
+    "y": 21,
+    "w": 32,
+    "h": 14,
+    "frame": 2
+   },
+   {
+    "id": "r4",
+    "kind": "schematic",
+    "label": "Frame 4",
+    "x": 34,
+    "y": 21,
+    "w": 32,
+    "h": 14,
+    "frame": 3
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"32\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"21\" width=\"32\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 textleft": {
+  "name": "Text left, figure right",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 25,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 27,
+    "y": 6,
+    "w": 39,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"25\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"27\" y=\"6\" width=\"39\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 schematicOnly": {
+  "name": "Schematic only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 textOnly": {
+  "name": "Text placeholder only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "16:9 timingOver": {
+  "name": "Timing diagram over schematic",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 13
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 20,
+    "w": 65,
+    "h": 16
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"13\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"20\" width=\"65\" height=\"16\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 figureText": {
+  "name": "Schematic left, text right",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 39,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Text",
+    "x": 41,
+    "y": 6,
+    "w": 25,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"39\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"41\" y=\"6\" width=\"25\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "16:9 timingText": {
+  "name": "Timing diagram left, text right",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 39,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Text",
+    "x": 41,
+    "y": 6,
+    "w": 25,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"39\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"41\" y=\"6\" width=\"25\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "16:9 threeColumns": {
+  "name": "Text, schematic and timing in three columns",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 23,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 45,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"21\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"23\" y=\"6\" width=\"21\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"45\" y=\"6\" width=\"21\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 threeRows": {
+  "name": "Schematic, timing and text stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 13
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 20,
+    "w": 65,
+    "h": 8
+   },
+   {
+    "id": "r3",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 29,
+    "w": 65,
+    "h": 7
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"13\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"20\" width=\"65\" height=\"8\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"29\" width=\"65\" height=\"7\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "16:9 captionTop": {
+  "name": "Caption above schematic",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Caption",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 5
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 12,
+    "w": 65,
+    "h": 24
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"5\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"1\" y=\"12\" width=\"65\" height=\"24\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 timingCaption": {
+  "name": "Timing diagram with caption",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 23
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Caption",
+    "x": 1,
+    "y": 30,
+    "w": 65,
+    "h": 6
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"23\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"30\" width=\"65\" height=\"6\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "16:9 twoSchematics": {
+  "name": "Two schematic frames side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Frame 0",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 30,
+    "frame": 0
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Frame 1",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 30,
+    "frame": 1
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic-side": {
+  "name": "Circuit only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing-side": {
+  "name": "Timing diagram only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing-side": {
+  "name": "Circuit and Timing diagram: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing-stacked": {
+  "name": "Circuit and Timing diagram: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 21,
+    "w": 65,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"65\" height=\"15\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing-large-schematic": {
+  "name": "Circuit and Timing diagram: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing-large-timing": {
+  "name": "Circuit and Timing diagram: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 65,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"65\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-truth-side": {
+  "name": "Truth table only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth-side": {
+  "name": "Circuit and Truth table: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth-stacked": {
+  "name": "Circuit and Truth table: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 21,
+    "w": 65,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"65\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth-large-schematic": {
+  "name": "Circuit and Truth table: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth-large-truth": {
+  "name": "Circuit and Truth table: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth-side": {
+  "name": "Timing diagram and Truth table: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth-stacked": {
+  "name": "Timing diagram and Truth table: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 21,
+    "w": 65,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"65\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth-large-timing": {
+  "name": "Timing diagram and Truth table: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 24,
+    "w": 65,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"65\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth-large-truth": {
+  "name": "Timing diagram and Truth table: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth-side": {
+  "name": "Circuit, Timing diagram and Truth table: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 23,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 45,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"21\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"23\" y=\"6\" width=\"21\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"45\" y=\"6\" width=\"21\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth-stacked": {
+  "name": "Circuit, Timing diagram and Truth table: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 16,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 26,
+    "w": 65,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"65\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"65\" height=\"10\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth-large-schematic": {
+  "name": "Circuit, Timing diagram and Truth table: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth-large-timing": {
+  "name": "Circuit, Timing diagram and Truth table: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 32,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 34,
+    "y": 24,
+    "w": 32,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"32\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"24\" width=\"32\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth-large-truth": {
+  "name": "Circuit, Timing diagram and Truth table: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-kmap-side": {
+  "name": "K-maps only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+kmap-side": {
+  "name": "Circuit and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+kmap-stacked": {
+  "name": "Circuit and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 21,
+    "w": 65,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"65\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+kmap-large-schematic": {
+  "name": "Circuit and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+kmap-large-kmap": {
+  "name": "Circuit and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+kmap-side": {
+  "name": "Timing diagram and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+kmap-stacked": {
+  "name": "Timing diagram and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 21,
+    "w": 65,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"65\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+kmap-large-timing": {
+  "name": "Timing diagram and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 24,
+    "w": 65,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"65\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+kmap-large-kmap": {
+  "name": "Timing diagram and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+kmap-side": {
+  "name": "Circuit, Timing diagram and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 23,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 45,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"21\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"23\" y=\"6\" width=\"21\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"45\" y=\"6\" width=\"21\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+kmap-stacked": {
+  "name": "Circuit, Timing diagram and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 16,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 26,
+    "w": 65,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"65\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"65\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+kmap-large-schematic": {
+  "name": "Circuit, Timing diagram and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+kmap-large-timing": {
+  "name": "Circuit, Timing diagram and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 32,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 34,
+    "y": 24,
+    "w": 32,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"32\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"24\" width=\"32\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+kmap-large-kmap": {
+  "name": "Circuit, Timing diagram and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-truth+kmap-side": {
+  "name": "Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-truth+kmap-stacked": {
+  "name": "Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 21,
+    "w": 65,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"14\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"65\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-truth+kmap-large-truth": {
+  "name": "Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-truth+kmap-large-kmap": {
+  "name": "Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth+kmap-side": {
+  "name": "Circuit, Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 23,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 45,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"21\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"23\" y=\"6\" width=\"21\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"45\" y=\"6\" width=\"21\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth+kmap-stacked": {
+  "name": "Circuit, Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 16,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 26,
+    "w": 65,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"65\" height=\"9\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"65\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth+kmap-large-schematic": {
+  "name": "Circuit, Truth table and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth+kmap-large-truth": {
+  "name": "Circuit, Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+truth+kmap-large-kmap": {
+  "name": "Circuit, Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth+kmap-side": {
+  "name": "Timing diagram, Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 23,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 45,
+    "y": 6,
+    "w": 21,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"21\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"23\" y=\"6\" width=\"21\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"45\" y=\"6\" width=\"21\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth+kmap-stacked": {
+  "name": "Timing diagram, Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 16,
+    "w": 65,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 26,
+    "w": 65,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"65\" height=\"9\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"65\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth+kmap-large-timing": {
+  "name": "Timing diagram, Truth table and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 24,
+    "w": 32,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 34,
+    "y": 24,
+    "w": 32,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"32\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"24\" width=\"32\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth+kmap-large-truth": {
+  "name": "Timing diagram, Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-timing+truth+kmap-large-kmap": {
+  "name": "Timing diagram, Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 21,
+    "w": 26,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"21\" width=\"26\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth+kmap-side": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 17,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 33,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 49,
+    "y": 6,
+    "w": 17,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"15\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"17\" y=\"6\" width=\"15\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"33\" y=\"6\" width=\"15\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"49\" y=\"6\" width=\"17\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth+kmap-stacked": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 6
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 13,
+    "w": 65,
+    "h": 6
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 20,
+    "w": 65,
+    "h": 6
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 27,
+    "w": 65,
+    "h": 9
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"6\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"13\" width=\"65\" height=\"6\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"20\" width=\"65\" height=\"6\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"27\" width=\"65\" height=\"9\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth+kmap-grid": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: 2 by 2",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 32,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 34,
+    "y": 6,
+    "w": 32,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 21,
+    "w": 32,
+    "h": 15
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 34,
+    "y": 21,
+    "w": 32,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"32\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"6\" width=\"32\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"32\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"34\" y=\"21\" width=\"32\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth+kmap-large-schematic": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 16,
+    "w": 26,
+    "h": 9
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 26,
+    "w": 26,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"16\" width=\"26\" height=\"9\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"26\" width=\"26\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth+kmap-large-timing": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 21,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 23,
+    "y": 24,
+    "w": 21,
+    "h": 12
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 45,
+    "y": 24,
+    "w": 21,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"65\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"21\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"23\" y=\"24\" width=\"21\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"45\" y=\"24\" width=\"21\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth+kmap-large-truth": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 16,
+    "w": 26,
+    "h": 9
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 40,
+    "y": 26,
+    "w": 26,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"16\" width=\"26\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"26\" width=\"26\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "16:9 mix-schematic+timing+truth+kmap-large-kmap": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 65,
+   "h": 30
+  },
+  "size": {
+   "w": 67.734,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 38,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 40,
+    "y": 6,
+    "w": 26,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 40,
+    "y": 16,
+    "w": 26,
+    "h": 9
+   },
+   {
+    "id": "r4",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 40,
+    "y": 26,
+    "w": 26,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 67.734 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"67.734\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"67.734\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"38\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"6\" width=\"26\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"16\" width=\"26\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"40\" y=\"26\" width=\"26\" height=\"10\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 over": {
+  "name": "Schematic over timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 24,
+    "w": 48,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"48\" height=\"12\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 side": {
+  "name": "Schematic and timing diagram side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 25,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 27,
+    "y": 6,
+    "w": 22,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"25\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"27\" y=\"6\" width=\"22\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 textover": {
+  "name": "Text and schematic on top, timing diagram across the bottom",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 18,
+    "h": 18
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 20,
+    "y": 6,
+    "w": 29,
+    "h": 18
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 25,
+    "w": 48,
+    "h": 11
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"18\" height=\"18\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"20\" y=\"6\" width=\"29\" height=\"18\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"25\" width=\"48\" height=\"11\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 schemover": {
+  "name": "Schematic and text on top, timing diagram across the bottom",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 18
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Text",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 18
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 25,
+    "w": 48,
+    "h": 11
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"18\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"18\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"1\" y=\"25\" width=\"48\" height=\"11\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 caption": {
+  "name": "Large schematic with a caption strip",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 24
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Caption",
+    "x": 1,
+    "y": 31,
+    "w": 48,
+    "h": 5
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"24\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"31\" width=\"48\" height=\"5\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "4:3 diagram": {
+  "name": "Timing diagram only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 grid": {
+  "name": "Four frames, 2 by 2",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Frame 1",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 14,
+    "frame": 0
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Frame 2",
+    "x": 25,
+    "y": 6,
+    "w": 23,
+    "h": 14,
+    "frame": 1
+   },
+   {
+    "id": "r3",
+    "kind": "schematic",
+    "label": "Frame 3",
+    "x": 1,
+    "y": 21,
+    "w": 23,
+    "h": 14,
+    "frame": 2
+   },
+   {
+    "id": "r4",
+    "kind": "schematic",
+    "label": "Frame 4",
+    "x": 25,
+    "y": 21,
+    "w": 23,
+    "h": 14,
+    "frame": 3
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"23\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"23\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"21\" width=\"23\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 textleft": {
+  "name": "Text left, figure right",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 18,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 20,
+    "y": 6,
+    "w": 29,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"18\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"20\" y=\"6\" width=\"29\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 schematicOnly": {
+  "name": "Schematic only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 textOnly": {
+  "name": "Text placeholder only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "4:3 timingOver": {
+  "name": "Timing diagram over schematic",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 13
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 20,
+    "w": 48,
+    "h": 16
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"13\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"20\" width=\"48\" height=\"16\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 figureText": {
+  "name": "Schematic left, text right",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 29,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Text",
+    "x": 31,
+    "y": 6,
+    "w": 18,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"29\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"31\" y=\"6\" width=\"18\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "4:3 timingText": {
+  "name": "Timing diagram left, text right",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 29,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Text",
+    "x": 31,
+    "y": 6,
+    "w": 18,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"29\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"31\" y=\"6\" width=\"18\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "4:3 threeColumns": {
+  "name": "Text, schematic and timing in three columns",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 17,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 33,
+    "y": 6,
+    "w": 16,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"15\" height=\"30\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"17\" y=\"6\" width=\"15\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"33\" y=\"6\" width=\"16\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 threeRows": {
+  "name": "Schematic, timing and text stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 13
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 20,
+    "w": 48,
+    "h": 8
+   },
+   {
+    "id": "r3",
+    "kind": "text",
+    "label": "Text",
+    "x": 1,
+    "y": 29,
+    "w": 48,
+    "h": 7
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"13\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"20\" width=\"48\" height=\"8\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"29\" width=\"48\" height=\"7\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "4:3 captionTop": {
+  "name": "Caption above schematic",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "text",
+    "label": "Caption",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 5
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 12,
+    "w": 48,
+    "h": 24
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"5\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/><rect x=\"1\" y=\"12\" width=\"48\" height=\"24\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 timingCaption": {
+  "name": "Timing diagram with caption",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 23
+   },
+   {
+    "id": "r2",
+    "kind": "text",
+    "label": "Caption",
+    "x": 1,
+    "y": 30,
+    "w": 48,
+    "h": 6
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"23\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"30\" width=\"48\" height=\"6\" fill=\"#555\" fill-opacity=\"0.15\" stroke=\"#555\" stroke-width=\"0.4\" stroke-dasharray=\"1 0.8\"/></svg>"
+ },
+ "4:3 twoSchematics": {
+  "name": "Two schematic frames side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Frame 0",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 30,
+    "frame": 0
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Frame 1",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 30,
+    "frame": 1
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic-side": {
+  "name": "Circuit only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing-side": {
+  "name": "Timing diagram only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing-side": {
+  "name": "Circuit and Timing diagram: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing-stacked": {
+  "name": "Circuit and Timing diagram: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 21,
+    "w": 48,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"48\" height=\"15\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing-large-schematic": {
+  "name": "Circuit and Timing diagram: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing-large-timing": {
+  "name": "Circuit and Timing diagram: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 48,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"48\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-truth-side": {
+  "name": "Truth table only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth-side": {
+  "name": "Circuit and Truth table: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth-stacked": {
+  "name": "Circuit and Truth table: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 21,
+    "w": 48,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"48\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth-large-schematic": {
+  "name": "Circuit and Truth table: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth-large-truth": {
+  "name": "Circuit and Truth table: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth-side": {
+  "name": "Timing diagram and Truth table: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth-stacked": {
+  "name": "Timing diagram and Truth table: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 21,
+    "w": 48,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"48\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth-large-timing": {
+  "name": "Timing diagram and Truth table: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 24,
+    "w": 48,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"48\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth-large-truth": {
+  "name": "Timing diagram and Truth table: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth-side": {
+  "name": "Circuit, Timing diagram and Truth table: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 17,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 33,
+    "y": 6,
+    "w": 16,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"15\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"17\" y=\"6\" width=\"15\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"33\" y=\"6\" width=\"16\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth-stacked": {
+  "name": "Circuit, Timing diagram and Truth table: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 16,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 26,
+    "w": 48,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"48\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"48\" height=\"10\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth-large-schematic": {
+  "name": "Circuit, Timing diagram and Truth table: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth-large-timing": {
+  "name": "Circuit, Timing diagram and Truth table: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 23,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 25,
+    "y": 24,
+    "w": 24,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"23\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"24\" width=\"24\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth-large-truth": {
+  "name": "Circuit, Timing diagram and Truth table: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-kmap-side": {
+  "name": "K-maps only",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+kmap-side": {
+  "name": "Circuit and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+kmap-stacked": {
+  "name": "Circuit and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 21,
+    "w": 48,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"48\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+kmap-large-schematic": {
+  "name": "Circuit and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+kmap-large-kmap": {
+  "name": "Circuit and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+kmap-side": {
+  "name": "Timing diagram and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+kmap-stacked": {
+  "name": "Timing diagram and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 21,
+    "w": 48,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"48\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+kmap-large-timing": {
+  "name": "Timing diagram and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 24,
+    "w": 48,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"48\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+kmap-large-kmap": {
+  "name": "Timing diagram and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+kmap-side": {
+  "name": "Circuit, Timing diagram and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 17,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 33,
+    "y": 6,
+    "w": 16,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"15\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"17\" y=\"6\" width=\"15\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"33\" y=\"6\" width=\"16\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+kmap-stacked": {
+  "name": "Circuit, Timing diagram and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 16,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 26,
+    "w": 48,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"48\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"48\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+kmap-large-schematic": {
+  "name": "Circuit, Timing diagram and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+kmap-large-timing": {
+  "name": "Circuit, Timing diagram and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 23,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 25,
+    "y": 24,
+    "w": 24,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"23\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"24\" width=\"24\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+kmap-large-kmap": {
+  "name": "Circuit, Timing diagram and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#222\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-truth+kmap-side": {
+  "name": "Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-truth+kmap-stacked": {
+  "name": "Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 21,
+    "w": 48,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"14\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"48\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-truth+kmap-large-truth": {
+  "name": "Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-truth+kmap-large-kmap": {
+  "name": "Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth+kmap-side": {
+  "name": "Circuit, Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 17,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 33,
+    "y": 6,
+    "w": 16,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"15\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"17\" y=\"6\" width=\"15\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"33\" y=\"6\" width=\"16\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth+kmap-stacked": {
+  "name": "Circuit, Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 16,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 26,
+    "w": 48,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"48\" height=\"9\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"48\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth+kmap-large-schematic": {
+  "name": "Circuit, Truth table and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth+kmap-large-truth": {
+  "name": "Circuit, Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+truth+kmap-large-kmap": {
+  "name": "Circuit, Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth+kmap-side": {
+  "name": "Timing diagram, Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 17,
+    "y": 6,
+    "w": 15,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 33,
+    "y": 6,
+    "w": 16,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"15\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"17\" y=\"6\" width=\"15\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"33\" y=\"6\" width=\"16\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth+kmap-stacked": {
+  "name": "Timing diagram, Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 16,
+    "w": 48,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 26,
+    "w": 48,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"16\" width=\"48\" height=\"9\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"26\" width=\"48\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth+kmap-large-timing": {
+  "name": "Timing diagram, Truth table and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 24,
+    "w": 23,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 25,
+    "y": 24,
+    "w": 24,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"23\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"24\" width=\"24\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth+kmap-large-truth": {
+  "name": "Timing diagram, Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-timing+truth+kmap-large-kmap": {
+  "name": "Timing diagram, Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 21,
+    "w": 19,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"21\" width=\"19\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth+kmap-side": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: side by side",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 11,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 13,
+    "y": 6,
+    "w": 11,
+    "h": 30
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 25,
+    "y": 6,
+    "w": 11,
+    "h": 30
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 37,
+    "y": 6,
+    "w": 12,
+    "h": 30
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"11\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"13\" y=\"6\" width=\"11\" height=\"30\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"11\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"37\" y=\"6\" width=\"12\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth+kmap-stacked": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: stacked",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 6
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 13,
+    "w": 48,
+    "h": 6
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 20,
+    "w": 48,
+    "h": 6
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 27,
+    "w": 48,
+    "h": 9
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"6\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"13\" width=\"48\" height=\"6\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"20\" width=\"48\" height=\"6\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"27\" width=\"48\" height=\"9\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth+kmap-grid": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: 2 by 2",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 23,
+    "h": 14
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 25,
+    "y": 6,
+    "w": 24,
+    "h": 14
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 21,
+    "w": 23,
+    "h": 15
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 25,
+    "y": 21,
+    "w": 24,
+    "h": 15
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"23\" height=\"14\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"6\" width=\"24\" height=\"14\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"21\" width=\"23\" height=\"15\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"25\" y=\"21\" width=\"24\" height=\"15\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth+kmap-large-schematic": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large circuit",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 16,
+    "w": 19,
+    "h": 9
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 26,
+    "w": 19,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"16\" width=\"19\" height=\"9\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"26\" width=\"19\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth+kmap-large-timing": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large timing diagram",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 1,
+    "y": 6,
+    "w": 48,
+    "h": 17
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 1,
+    "y": 24,
+    "w": 15,
+    "h": 12
+   },
+   {
+    "id": "r3",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 17,
+    "y": 24,
+    "w": 15,
+    "h": 12
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 33,
+    "y": 24,
+    "w": 16,
+    "h": 12
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"48\" height=\"17\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"1\" y=\"24\" width=\"15\" height=\"12\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"17\" y=\"24\" width=\"15\" height=\"12\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"33\" y=\"24\" width=\"16\" height=\"12\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth+kmap-large-truth": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large truth table",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 16,
+    "w": 19,
+    "h": 9
+   },
+   {
+    "id": "r4",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 30,
+    "y": 26,
+    "w": 19,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#333\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"16\" width=\"19\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"26\" width=\"19\" height=\"10\" fill=\"#444\" fill-opacity=\"0.35\"/></svg>"
+ },
+ "4:3 mix-schematic+timing+truth+kmap-large-kmap": {
+  "name": "Circuit, Timing diagram, Truth table and K-maps: large k-maps",
+  "area": {
+   "x": 1,
+   "y": 6,
+   "w": 48,
+   "h": 30
+  },
+  "size": {
+   "w": 50.8,
+   "h": 38.1
+  },
+  "regions": [
+   {
+    "id": "r1",
+    "kind": "kmap",
+    "label": "K-maps",
+    "x": 1,
+    "y": 6,
+    "w": 28,
+    "h": 30
+   },
+   {
+    "id": "r2",
+    "kind": "schematic",
+    "label": "Schematic",
+    "x": 30,
+    "y": 6,
+    "w": 19,
+    "h": 9
+   },
+   {
+    "id": "r3",
+    "kind": "timing",
+    "label": "Timing diagram",
+    "x": 30,
+    "y": 16,
+    "w": 19,
+    "h": 9
+   },
+   {
+    "id": "r4",
+    "kind": "truth",
+    "label": "Truth table",
+    "x": 30,
+    "y": 26,
+    "w": 19,
+    "h": 10
+   }
+  ],
+  "thumb": "<svg viewBox=\"0 0 50.8 38.1\" aria-hidden=\"true\" focusable=\"false\"><rect width=\"50.8\" height=\"38.1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.8\"/><rect width=\"50.8\" height=\"6\" fill=\"currentColor\" fill-opacity=\"0.12\"/><rect x=\"1\" y=\"6\" width=\"28\" height=\"30\" fill=\"#444\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"6\" width=\"19\" height=\"9\" fill=\"#111\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"16\" width=\"19\" height=\"9\" fill=\"#222\" fill-opacity=\"0.35\"/><rect x=\"30\" y=\"26\" width=\"19\" height=\"10\" fill=\"#333\" fill-opacity=\"0.35\"/></svg>"
+ }
+}

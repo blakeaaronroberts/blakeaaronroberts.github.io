@@ -23,6 +23,7 @@ import { PRESETS, presetById } from "./presets.js";
 import { openSection, paletteSections, toggled } from "./categories.js";
 import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./svgimport.js";
 import { orient } from "./geometry.js";
+import { pngOf as pngOfShared, pngOfPx as pngOfPxShared } from "../../shared/src/svg-png.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
 import { functionsFromRows, rowsFromFunctions } from "./truthfn.js";
 import { framesFromSignals, levelTagStyleOf, setCalculatedFrames, setLevelTagStyle, setWireLabelStyle, wireLabelStyleOf, setWireLabels, wireLabelOf, applyFrame, captureFrame, ensureFrameZero, frameTex, framesOf, moveFrame, numbered, recaptureFrame, removeFrame, renameFrame, targetsOf } from "./levelframes.js";
@@ -1733,16 +1734,7 @@ export async function mount(root, options = {}) {
     downloadProject(values, include);
   });
   /** A PNG at 300 dpi of an SVG sized in px (96 per inch): the truth table and K-maps. */
-  async function pngOfPx(text, scale = 300 / 96) {
-    const w = +/width="([\d.]+)"/.exec(text)[1], h = +/height="([\d.]+)"/.exec(text)[1];
-    const img = new Image();
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
-    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("could not make the PNG"))), "image/png"));
-  }
+  const pngOfPx = (text, scale) => pngOfPxShared(text, scale);   // M2.1: the code is in tools/shared/src/svg-png.js
   async function downloadProject(values, include) {
     try {
       const R = parts.report, d = designDoc(), id = d.id, files = [], figures = [], tables = [], skipped = [];
@@ -1860,25 +1852,10 @@ export async function mount(root, options = {}) {
     return slideSvg(doc, pk, s, { ...drawOpts(), only, frame, includeBackdrop, timing: timingFor(pk, frame ?? selectedFrame), logic });
   }
 
-  const DPI = 300, MAX_PIXELS = 16000;
-
   /** The figure as a PNG at 300 dpi at its exported size (scale option included), on a transparent background. */
   async function pngNow() { return pngOf(await svgNow()); }
 
-  async function pngOf(text) {
-    const cm = (name) => +new RegExp(`${name}="([\\d.]+)cm"`).exec(text)[1];
-    let dpi = DPI;
-    const longest = Math.max(cm("width"), cm("height"));
-    if ((longest / 2.54) * dpi > MAX_PIXELS) dpi = (MAX_PIXELS * 2.54) / longest;
-    const w = Math.max(1, Math.round((cm("width") / 2.54) * dpi)), h = Math.max(1, Math.round((cm("height") / 2.54) * dpi));
-    const img = new Image();
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
-    await img.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-    return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("could not make the PNG"))), "image/png"));
-  }
+  const pngOf = (text) => pngOfShared(text);   // M2.1: the code is in tools/shared/src/svg-png.js
 
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------

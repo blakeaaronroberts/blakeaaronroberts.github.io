@@ -10,11 +10,9 @@
 
 import { MODULE_CM } from "../../schematic-editor/src/index.js";
 
-/** Slide sizes in cm: PowerPoint's own 13.333 x 7.5 in (16:9) and 10 x 7.5 in (4:3). */
-export const FORMATS = {
-  "16:9": { widthCm: 33.867, heightCm: 19.05, name: "16:9 (33.87 x 19.05 cm)" },
-  "4:3": { widthCm: 25.4, heightCm: 19.05, name: "4:3 (25.4 x 19.05 cm)" },
-};
+/** Slide sizes in cm (PowerPoint's own): held in tools/shared/src/slide-layout.js since M2.1. */
+import { FORMATS } from "../../shared/src/slide-layout.js";
+export { FORMATS };
 
 /** Where the timing diagram goes, and how much of the frame the schematic keeps. */
 export const LAYOUTS = {
