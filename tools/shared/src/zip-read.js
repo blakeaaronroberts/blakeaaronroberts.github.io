@@ -22,6 +22,16 @@ const CRC = new Uint32Array(256);
 for (let i = 0; i < 256; i++) { let v = i; for (let b = 0; b < 8; b++) v = v & 1 ? 0xedb88320 ^ (v >>> 1) : v >>> 1; CRC[i] = v >>> 0; }
 export function crc32(bytes) { let v = 0xffffffff; for (let i = 0; i < bytes.length; i++) v = CRC[(v ^ bytes[i]) & 0xff] ^ (v >>> 8); return (v ^ 0xffffffff) >>> 0; }
 
+/**
+ * The one rule for comparing file names: equal when they match after Unicode NFC normalisation and lower-casing. Used for
+ * duplicate checks (zip-read, buildProject) and for matching a manifest's listed path to a ZIP entry (checkProject).
+ */
+export const nameKey = (name) => String(name).normalize("NFC").toLowerCase();
+
+const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+// C0 and C1 controls and DEL; bidi marks, embeddings, overrides and isolates (spoofing, as in "gnp.exe" shown reversed).
+const CONTROL = /[\u0000-\u001f\u007f-\u009f]/, BIDI = /[؜‎‏‪-‮⁦-⁩]/;
+
 /** Why a name is unsafe, or "" if it is fine. Directory names (trailing slash) are judged without the slash. */
 export function unsafeNameReason(name) {
   if (!name) return "empty";
@@ -29,7 +39,12 @@ export function unsafeNameReason(name) {
   if (name.includes("\\")) return "backslash";
   if (name.startsWith("/")) return "absolute";
   if (/^[A-Za-z]:/.test(name)) return "drive letter";
-  if (name.replace(/\/$/, "").split("/").some((p) => p === ".." || p === "." || p === "")) return "dot segment or empty segment";
+  if (CONTROL.test(name)) return "control character";
+  if (BIDI.test(name)) return "direction control character";
+  const parts = name.replace(/\/$/, "").split("/");
+  if (parts.some((p) => p === ".." || p === "." || p === "")) return "dot segment or empty segment";
+  if (parts.some((p) => p.endsWith(".") || p.endsWith(" "))) return "trailing dot or space";
+  if (parts.some((p) => RESERVED.test(p.split(".")[0].trimEnd()))) return "reserved Windows name";
   return "";
 }
 
@@ -58,11 +73,19 @@ async function inflateRaw(packed, cap) {
 /**
  * Read every file entry of a ZIP. Refuses, with a ZipError, anything unsafe (see the codes above). Limits can be tightened by
  * passing `limits`; they can not be loosened past ZIP_LIMITS.
- * @param {Uint8Array|ArrayBuffer} input
+ * @param {Uint8Array|ArrayBuffer|Blob} input  a File or Blob over the file limit is refused from its size, unread
  * @returns {Promise<{ files: { name: string, data: Uint8Array, method: number, packed: number }[] }>}
  */
 export async function readZip(input, limits = {}) {
-  const L = {}; for (const k of Object.keys(ZIP_LIMITS)) L[k] = Math.min(limits[k] ?? ZIP_LIMITS[k], ZIP_LIMITS[k]);
+  // A limit counts only if it is a finite number of at least 0; anything else (NaN, negative, text, null) is the default.
+  const lim = limits && typeof limits === "object" ? limits : {};
+  const L = {};
+  for (const k of Object.keys(ZIP_LIMITS)) { const v = lim[k]; L[k] = typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(v, ZIP_LIMITS[k]) : ZIP_LIMITS[k]; }
+  // A File or Blob is measured before it is read.
+  if (typeof input?.size === "number" && typeof input.arrayBuffer === "function") {
+    if (input.size > L.file) throw new ZipError("too-large", `The file is larger than ${L.file} bytes.`);
+    input = await input.arrayBuffer();
+  }
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (bytes.length > L.file) throw new ZipError("too-large", `The file is larger than ${L.file} bytes.`);
   if (bytes.length < 22) throw new ZipError(isZipMagic(bytes) ? "truncated" : "not-zip", bytes.length ? "Not a ZIP file." : "The file is empty.");
@@ -95,7 +118,7 @@ export async function readZip(input, limits = {}) {
     const bad = unsafeNameReason(name);
     if (bad) throw new ZipError("unsafe-name", `Unsafe file name (${bad}).`, name);
     if (disk !== 0) throw new ZipError("multi-disk", "Multi-disk ZIP files are not read.", name);
-    const key = name.toLowerCase();
+    const key = nameKey(name);
     if (seen.has(key)) throw new ZipError("duplicate", "Two entries have the same name.", name);
     seen.add(key);
     if (name.endsWith("/")) continue;                       // a folder entry carries no data

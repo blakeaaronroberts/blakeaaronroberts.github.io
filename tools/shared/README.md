@@ -85,4 +85,6 @@ Draft. No DOM, no storage access; the Workbench uses it from PX1.2 on.
 | `src/zip-read.js` | `readZip`: stored and deflated entries (`DecompressionStream`), with the limits (50 MB, 500 entries, 20 MB each, 100 MB expanded, ratio 100); refuses unsafe names, duplicates, encrypted, multi-disk, nested and truncated ZIPs with a `ZipError` code |
 | `src/zip-write.js` | `zipStore`: stored entries only (a copy of the Figure Editor's `zip.js`) |
 
-Tests: `test/project.test.js`; `test/fixtures/archiver-project.zip` was made once by Info-ZIP (deflated and stored entries) and is committed.
+Names are compared by `nameKey` (Unicode NFC, then lower case) everywhere: duplicates, and matching a listed path to its entry. `unsafeNameReason` also refuses control and bidi characters, Windows reserved names and a trailing dot or space. `readZip(input, limits)` ignores a limit that is not a finite number of at least 0 (the default applies) and refuses a File or Blob over the size limit before reading it. `checkProject` refuses (`bad-manifest`) a manifest whose `name`, `tool`, `author` or `date` is not text or looks like a local path.
+
+Tests: `test/project.test.js`, `test/project-names.test.js`; `test/fixtures/archiver-project.zip` was made once by Info-ZIP (deflated and stored entries) and is committed.
