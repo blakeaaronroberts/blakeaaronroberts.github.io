@@ -144,5 +144,5 @@ Deno.test("straight diagonal wires can be tapped only at grid points on the segm
 
   const noInteriorGridPoint = addWire(newDoc(), pack, point([0, 0]), point([2, 3]), [], ["straight"]).doc;
   assertEquals(hitTest(noInteriorGridPoint, pack, [1, 1.5]).find((h) => h.kind === "wire")?.tap, false);
-  assertThrows(() => moveWireSegment(noInteriorGridPoint, pack, "w1", 0, 1), /straight legs/);
+  assertThrows(() => moveWireSegment(noInteriorGridPoint, pack, "w1", 0, 1), /diagonal leg/);
 });

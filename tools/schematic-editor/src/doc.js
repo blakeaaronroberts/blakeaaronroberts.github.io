@@ -195,6 +195,7 @@ export function resizeBlock(doc, pack, id, handle, dw, dh) {
  * when the whole wire moves: it is selected, or both its ends are on moving things.
  */
 export function moveSelection(doc, pack, sel, d) {
+  const base = doc;
   doc = clone(doc);
   const els = new Set(sel.elements ?? []);
   const ports = new Set(sel.ports ?? []);
@@ -224,6 +225,85 @@ export function moveSelection(doc, pack, sel, d) {
   for (const j of doc.junctions) if (whole.has(j.on)) j.at = add(j.at, d);
   for (const crossing of doc.groups?.solder_crossings ?? []) {
     if (crossing.wires.every((id) => whole.has(id))) crossing.at = add(crossing.at, d);
+  }
+  return keepConnected(base, doc, pack, whole);
+}
+
+// ---- keeping runs orthogonal and joined (WIRE1) ------------------------------------------
+
+const axial = (c) => c.every((p, i) => i === 0 || p[0] === c[i - 1][0] || p[1] === c[i - 1][1]);
+
+/** Corners without repeats or straight-through points. */
+function tidy(c) {
+  const out = [];
+  for (const p of c) {
+    if (out.length && same(out.at(-1), p)) continue;
+    const a = out.at(-2), b = out.at(-1);
+    if (a && ((a[0] === b[0] && b[0] === p[0]) || (a[1] === b[1] && b[1] === p[1]))) out.pop();
+    out.push([...p]);
+  }
+  return out;
+}
+
+/** Does any leg of the wire run at an angle (a straight leg off the grid axes)? */
+export function hasDiagonal(doc, pack, w) {
+  const c = wireCorners(doc, pack, w);
+  return !!c && !axial(c);
+}
+
+/** Write corners `c` as the wire's own: its interior corners become `via` (auto legs), free ends move to the ends of `c`. */
+function setCorners(w, c) {
+  c = tidy(c);
+  if (isPoint(w.from)) w.from = [...c[0]];
+  if (isPoint(w.to)) w.to = [...c.at(-1)];
+  const via = c.slice(1, -1);
+  if (via.length) w.via = via.map((p) => [...p]); else delete w.via;
+  delete w.route;
+  delete w.first;
+}
+
+/**
+ * After an edit moved some wire ends: each wire whose end moved (and that the edit did not reshape itself) keeps its
+ * runs. The end's own run stretches or shrinks along itself and the corner at its far end slides across with it, so
+ * the next run stretches too and every run stays horizontal or vertical. A wire drawn with a slanted leg is left to
+ * the router. Free ends that sat on a moved wire's free end follow it, so a corner made of two wires stays joined.
+ */
+function keepConnected(base, doc, pack, reshaped) {
+  const moved = new Map();
+  for (const id of reshaped) {
+    const was = base.wires.find((x) => x.id === id), now = doc.wires.find((x) => x.id === id);
+    if (!was || !now) continue;
+    for (const side of ["from", "to"]) {
+      if (isPoint(was[side]) && isPoint(now[side]) && !same(was[side], now[side])) moved.set(`${was[side]}`, now[side]);
+    }
+  }
+  for (const w of doc.wires) {
+    if (reshaped.has(w.id)) continue;
+    for (const side of ["from", "to"]) if (isPoint(w[side]) && moved.has(`${w[side]}`)) w[side] = [...moved.get(`${w[side]}`)];
+  }
+  for (let pass = 0; pass < 3; pass++) {            // a reshaped run can move a junction on it, and the wires ending there
+    doc = normalize(doc, pack);
+    for (const w of doc.wires) {
+      const was = base.wires.find((x) => x.id === w.id);
+      if (reshaped.has(w.id) || !was || !(was.via?.length || was.route?.includes("straight"))) continue;
+      const c0 = wireCorners(base, pack, was);
+      const a = endpoint(doc, pack, w.from)?.at, b = endpoint(doc, pack, w.to)?.at;
+      if (!c0 || !a || !b || !axial(c0)) continue;
+      const c = tidy(c0), n = c.length;
+      const da = [a[0] - c[0][0], a[1] - c[0][1]], db = [b[0] - c[n - 1][0], b[1] - c[n - 1][1]];
+      if (same(da, [0, 0]) && same(db, [0, 0])) continue;
+      if (n === 2) {
+        if (a[0] === b[0] || a[1] === b[1]) setCorners(w, [a, b]);
+        else { delete w.via; delete w.route; delete w.first; }   // one run moved across: the router puts in the jog
+        continue;
+      }
+      const pts = c.map((p) => [...p]);
+      pts[0] = [...a];
+      if (c[0][1] === c[1][1]) pts[1][1] += da[1]; else pts[1][0] += da[0];
+      pts[n - 1] = [...b];
+      if (c[n - 2][1] === c[n - 1][1]) pts[n - 2][1] += db[1]; else pts[n - 2][0] += db[0];
+      setCorners(w, pts);
+    }
   }
   return normalize(doc, pack);
 }
@@ -387,7 +467,7 @@ export function moveWireEnd(doc, pack, id, side, target) {
   if (!at || !other) throw new Error("the wire endpoint does not exist");
   if (same(at, other) && !wire.via?.length) throw new Error("a wire needs some length");
   wire[side] = end;
-  return normalize(next, pack);
+  return keepConnected(doc, next, pack, new Set());
 }
 
 // ---- copy and paste --------------------------------------------------------------------
@@ -722,6 +802,17 @@ export function connectedWireIds(doc, pack, wireIds) {
   const graph = netGraph(doc, pack);
   const selected = new Set(doc.wires.filter((w) => wireIds.includes(w.id)).map((w) => graph.find(`~${w.id}`)));
   return doc.wires.filter((w) => selected.has(graph.find(`~${w.id}`))).map((w) => w.id);
+}
+
+/**
+ * What the canvas highlights (WIRE1): the selected wires, and the other wires on the nets of the selected and the
+ * hovered wire. Nothing is selected or hovered: nothing is highlighted.
+ */
+export function netHighlight(doc, pack, selectedWires = [], hoverWire = null) {
+  const selected = doc.wires.filter((w) => selectedWires.includes(w.id)).map((w) => w.id);
+  const ids = hoverWire ? [...selected, hoverWire] : selected;
+  const net = ids.length ? connectedWireIds(doc, pack, ids).filter((id) => !selected.includes(id)) : [];
+  return { selected, net };
 }
 
 /** Wires sharing an electrical connection or a non-empty net label inherit one level. */
@@ -1077,11 +1168,12 @@ export function netsMatch(a, b) {
  * The corners are written to `via`; straight-route wires cannot be reshaped one run at a time.
  */
 export function moveWireSegment(doc, pack, wireId, index, d) {
+  const base = doc;
   doc = clone(doc);
   const w = doc.wires.find((x) => x.id === wireId);
   const c = w && wireCorners(doc, pack, w);
   if (!c) throw new Error(`no wire ${wireId}`);
-  if (w.route?.includes("straight")) throw new Error("a wire with straight legs cannot be reshaped one run at a time");
+  if (!axial(c)) throw new Error("a wire with a diagonal leg cannot be reshaped one run at a time");
   if (!Number.isInteger(index) || index < 0 || index >= c.length - 1) throw new Error(`wire ${wireId} has no run ${index}`);
   if (!Number.isInteger(d)) throw new Error("the shift must be a whole number of grid steps");
   if (d === 0) return doc;
@@ -1118,7 +1210,7 @@ export function moveWireSegment(doc, pack, wireId, index, d) {
     if (j.on !== wireId || !onSegment(j.at, A, B)) continue;
     if (j.at[along] >= lo && j.at[along] <= hi) j.at = add(j.at, s);
   }
-  return normalize(doc, pack);
+  return keepConnected(base, doc, pack, new Set([wireId]));
 }
 
 /** An element's own point (grid steps) in the document frame: its origin plus the point turned by its rotation and mirror. */
