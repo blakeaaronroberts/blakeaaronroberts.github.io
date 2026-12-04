@@ -247,38 +247,37 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-pop-values button[aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
 
 /* ---- one stack, three sliding sections: Figure Editor, Timing Diagram, Slide ---- */
-.fe-stack { grid-column: 3; grid-row: 2; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, var(--fe-figure-pane, 1fr)) 6px auto minmax(0, var(--fe-timing-pane, 0fr)) 6px auto minmax(0, var(--fe-sim-pane, 0fr)) 6px auto minmax(0, var(--fe-function-pane, 0fr)) 6px auto minmax(0, var(--fe-sv-pane, 0fr)) 6px auto minmax(0, var(--fe-slide-pane, 0fr)); transition: grid-template-rows .22s ease; background: var(--role-background); }
+.fe-stack { grid-column: 3; grid-row: 2; position: relative; min-width: 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--fe-stack-rows, minmax(0, 1fr)); background: var(--role-background); }
 .fe-sec { min-height: 0; overflow: hidden; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .fe-sec[data-sec="figure"] { grid-template-rows: minmax(0, 1fr); }
 .fe-sec[data-sec="timing"] { grid-template-rows: minmax(0, 1fr); }
 .fe-sec .fe-stage { grid-column: auto; position: relative; min-height: 0; }
-.fe-sec-bar { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .35rem .75rem; border: 0; border-top: 1px solid var(--role-rule); border-bottom: 1px solid var(--role-rule); background: var(--role-surface); color: var(--role-muted); text-align: left; cursor: pointer; }
-.fe-sec-bar:first-child { border-top: 0; }
-.fe-sec-bar:hover { color: var(--role-ink); }
-/* the ⋯ of each section: laid over its bar's row, left of the chevron */
-.fe-stack { position: relative; }
-.fe-sec-more { position: absolute; grid-column: 1 / 2; top: 50%; right: 2.25rem; translate: 0 -50%; width: 30px; height: 24px; padding: 0; border: 1px solid transparent; background: transparent; color: var(--role-muted); line-height: 1; }
-.fe-sec-more:hover, .fe-sec-more[aria-expanded="true"] { color: var(--role-ink); border-color: var(--role-edge); }
-.fe-sec-more:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
-.fe-layouts { position: absolute; grid-column: 1 / 2; grid-row: 1 / 2; top: 50%; right: 4.75rem; translate: 0 -50%; display: flex; gap: 2px; }
+/* WB2.1: the modules' tab bar, laid over the top strip the grid leaves free (.fe's padding-top). Roles only. */
+.fe { --fe-tabbar-h: var(--ui-h-bar, 32px); }
+@media (pointer: coarse) { .fe { --fe-tabbar-h: var(--ui-h-touch, 44px); } }
+.fe:has(.fe-tabbar) { padding-top: var(--fe-tabbar-h); box-sizing: border-box; }
+.fe-tabbar { position: absolute; top: 0; left: 0; right: 0; height: var(--fe-tabbar-h); z-index: 8; display: flex; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
+.fe-tabs { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; }
+.fe-tab { flex: none; height: 100%; padding: 0 .9rem; border: 0; border-right: 1px solid var(--role-rule); background: transparent; color: var(--role-muted); font: 400 12px/1 var(--bs-font-monospace); white-space: nowrap; cursor: pointer; scroll-snap-align: center; }
+.fe-tab:hover { color: var(--role-ink); }
+.fe-tab[aria-selected="true"] { background: var(--role-background); color: var(--role-ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--role-accent); margin-bottom: -1px; height: calc(100% + 1px); }
+.fe-tab[data-shown] { color: var(--role-ink); box-shadow: inset 0 -1px 0 var(--role-ink); }
+.fe-tab:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.fe-tabs-end { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 .5rem; border-left: 1px solid var(--role-rule); }
+.fe-tab-more { width: 30px; height: 24px; padding: 0; border: 1px solid transparent; background: transparent; color: var(--role-muted); line-height: 1; }
+.fe-tab-more:hover, .fe-tab-more[aria-expanded="true"] { color: var(--role-ink); border-color: var(--role-edge); }
+.fe-tab-more:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.fe-layouts { display: flex; gap: 2px; }
 .fe-layouts button { height: 24px; padding: 0 .5rem; border: 1px solid var(--role-edge); background: var(--role-background); color: var(--role-ink); font-size: .75rem; line-height: 1; }
 .fe-layouts button:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
 .fe-sec-menu { position: fixed; z-index: 1040; display: grid; min-width: 11rem; padding: 4px 0; background: var(--role-background); border: 1px solid var(--role-edge); }
 .fe-sec-menu .fe-btn { width: 100%; justify-content: flex-start; text-align: left; padding: 0 .75rem; }
-.fe .fe-toolbar .fe-numbers-btn { font-family: var(--bs-font-monospace); font-size: 12px; }
-.fe-numbers { position: fixed; z-index: 1035; top: var(--quarto-header-height, 48px); right: 0; bottom: 0; width: min(34rem, 100%); overflow: auto; background: var(--role-background); border-left: 1px solid var(--role-edge); }
-.fe-numbers[hidden] { display: none; }
-.fe-numbers-head { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: .35rem .75rem; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
-@media (max-width: 600px) { .fe-sec-more, .fe-layouts { display: none; } }
-[data-parts="schematic"] .fe-sec-more, [data-parts="schematic"] .fe-layouts { display: none; }
-.fe-sec-bar[aria-expanded="true"] { color: var(--role-ink); box-shadow: inset 3px 0 0 var(--role-accent); }
-.fe-sec-chev { margin-left: auto; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform .25s ease; }
-.fe-sec-bar[aria-expanded="true"] .fe-sec-chev { transform: rotate(-135deg) translate(-1px, -1px); }
-.fe-sec-bar:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
-.fe-stack-resizer { min-height: 0; position: relative; touch-action: none; cursor: row-resize; }
-.fe-stack-resizer::after { content: ""; position: absolute; top: 2px; right: 0; bottom: 2px; left: 0; background: var(--role-rule); }
-.fe-stack-resizer:hover::after, .fe-stack-resizer:focus-visible::after { top: 1px; bottom: 1px; background: var(--role-accent); }
-.fe-stack-resizer:focus-visible { outline: 0; }
+/* a module not in view keeps its full size (camera, scroll and caret stay) but is not painted or reachable; the ones in view sit above */
+.fe-sec { z-index: 1; grid-column: 1; }
+.fe-sec[data-off] { visibility: hidden; pointer-events: none; z-index: 0; }
+@media (max-width: 600px) { .fe-layouts { display: none; } }
+[data-parts="schematic"] .fe-tabbar { display: none; }
+[data-parts="schematic"] .fe { padding-top: 0; }
 .fe-sec .fe-slidebar { position: static; }
 .fe-sec .fe-slideview { position: relative; inset: auto; width: 100%; height: 100%; min-height: 0; }
 .fe-sec .fe-timing-body { min-height: 0; }
@@ -302,10 +301,8 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-svsec .fe-fn-view { padding: .75rem; }
 .fe-svsec .fe-fn-view[hidden] { display: none; }
 .fe-pane[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .fe-stack, .fe-sec-chev { transition: none; } }
 
 /* ---- the Schematic Editor on its own page (R1): only the drawing; the composite's parts are absent ---- */
-[data-parts="schematic"] .fe-sec-bar, [data-parts="schematic"] .fe-stack-resizer,
 [data-parts="schematic"] .fe-sec:not([data-sec="figure"]),
 [data-parts="schematic"] [data-cmd="projectzip"], [data-parts="schematic"] [data-cmd="frametosignal"],
 [data-parts="schematic"] .fe-slide-pane, [data-parts="schematic"] .fe-timing-controls { display: none !important; }
@@ -467,21 +464,15 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe .fe-toolbar .fe-more { display: none; }
 @media (max-width: 600px) {
   [data-parts~="slide"] .fe { grid-template-columns: minmax(0, 1fr); }
-  [data-parts~="slide"] .fe-resizer, [data-parts~="slide"] .fe-stack-resizer, [data-parts~="slide"] .fe-left { display: none; }
+  [data-parts~="slide"] .fe-resizer, [data-parts~="slide"] .fe-left { display: none; }
   [data-parts~="slide"] .fe-toolbar { grid-column: 1; overflow: visible; padding-right: 8px; }
   [data-parts~="slide"] .fe-toolbar .fe-name { flex: 1 1 0; width: auto; border-right: 0; }
   [data-parts~="slide"] .fe-toolbar .fe-group, [data-parts~="slide"] .fe-toolbar .fe-group-end .fe-btn:not(.fe-export) { display: none; }
   [data-parts~="slide"] .fe-toolbar .fe-group:last-of-type { display: flex; margin: 0; }
   [data-parts~="slide"] .fe-toolbar .fe-group::after { display: none; }
   [data-parts~="slide"] .fe .fe-toolbar .fe-more { display: inline-flex; align-self: center; min-width: 40px; }
-  [data-parts~="slide"] .fe-stack { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: auto auto minmax(0, 1fr); transition: none; }
-  [data-parts~="slide"] .fe-sec-bar { grid-column: span 2; grid-row: 1; justify-content: center; gap: 0; padding: .5rem .2rem; border: 0; border-bottom: 1px solid var(--role-rule); text-align: center; }
-  [data-parts~="slide"] .fe-sec-bar[data-sec-bar="function"], [data-parts~="slide"] .fe-sec-bar[data-sec-bar="sv"], [data-parts~="slide"] .fe-sec-bar[data-sec-bar="slide"] { grid-column: span 2; grid-row: 2; }
-  [data-parts~="slide"] .fe-sec-bar[aria-expanded="true"] { box-shadow: inset 0 -3px 0 var(--role-accent); }
-  [data-parts~="slide"] .fe-sec-chev { display: none; }
-  [data-parts~="slide"] .fe-sec { grid-column: 1 / -1; grid-row: 3; display: none; }
-  [data-workspace="figure"] .fe-sec[data-sec="figure"], [data-workspace="timing"] .fe-sec[data-sec="timing"], [data-workspace="sim"] .fe-sec[data-sec="sim"], [data-workspace="function"] .fe-sec[data-sec="function"],
-  [data-workspace="sv"] .fe-sec[data-sec="sv"], [data-workspace="slide"] .fe-sec[data-sec="slide"] { display: grid !important; }
+  [data-parts~="slide"] .fe-stack { grid-column: 1; grid-row: 2; }
+  [data-parts~="slide"] .fe-tab { padding: 0 .8rem; }
   [data-parts~="slide"] .fe-statusbar { gap: 8px; }
   [data-parts~="slide"] .fe-sb-grid, [data-parts~="slide"] .fe-sb-zoom, [data-parts~="slide"] .fe-tourbtn { display: none; }
   /* ⋯ open: every toolbar group, wrapped, and the settings column as a sheet over the lower part of the section */
@@ -502,8 +493,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
   .fe:has(.fe-stack) .fe-stack > :not([data-sec="figure"]) { margin-left: calc(var(--fe-left-width, 15rem) + 6px); }
   .fe:has(.fe-stack) .fe-hier { left: calc(var(--fe-left-width, 15rem) + 6px + .5rem); }
 }
-
-@media (min-width: 601px) { .fe:has(.fe-stack) .fe-stack > .fe-sec-bar { width: auto; } }
 
 /* ---- SystemVerilog source view (SV2): codeview.js wraps a textarea; the coloured layer sits behind its transparent text ---- */
 .svc { --svc-lh: 1.3rem; display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; border: 1px solid var(--role-edge); background: var(--role-background);

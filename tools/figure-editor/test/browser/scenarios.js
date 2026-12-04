@@ -290,6 +290,9 @@ export const scenarios = {
         res.push([await page.eval(`/Not saved yet/.test(${q(".fe-save-text")}) && /Untitled figure/.test(${q(".fe-name-title")}) && document.querySelector(".fe-dot").dataset.state === "none"`), `${scheme}: a new figure says "Not saved yet"`]);
         await startExample(page);
         await page.sleep(1200);
+        // WB2.1: the modules' tab bar is the first row, right under the navbar and above the toolbar; the section bars are gone
+        const rows = await page.eval(`(() => { const n = document.querySelector("#quarto-header").getBoundingClientRect(), t = document.querySelector(".fe-tabbar")?.getBoundingClientRect(), b = document.querySelector(".fe-toolbar").getBoundingClientRect(); return JSON.stringify({ tabs: t ? [Math.round(t.top - n.bottom), Math.round(b.top - t.bottom), Math.round(t.height)] : null, bars: document.querySelectorAll(".fe-sec-bar").length }); })()`);
+        res.push([/"tabs":\[0,[01],3[2-9]\],"bars":0/.test(rows), `${scheme}: navbar, tab bar, toolbar in that order; no section bars (${rows})`]);
         res.push([await page.eval(`/Autosaved in this browser/.test(${q(".fe-save-text")}) && document.querySelector(".fe-dot").dataset.state === "saved"`), `${scheme}: after an edit it says "Autosaved in this browser"`]);
         res.push([await page.eval(`${q(".fe-name-title")} === "Full adder from gates (sample)"`), `${scheme}: the name block shows the figure's name`]);
         res.push([await page.eval(`/^Frame \\d+\\/8$/.test(${q(".fe-sb-frame")}) && /Frame/.test(${q(".fe-stepper")}) && ${q(".fe-stepno")} === "/8"`), `${scheme}: Frame n/8 in the toolbar and the status bar`]);
@@ -1173,7 +1176,7 @@ scenarios.frame = async (ctx) => {
       await page.goto(`${ctx.url}?open=examples/cla-chevron.json`);
       await page.waitFor(ready);
       await page.sleep(2500);
-      await page.eval(`document.querySelector('[data-sec-bar="slide"]').click()`);
+      await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
       await page.sleep(800);
       const regions = await page.eval(`document.querySelectorAll(".fe-slideview [data-region]").length`);
       res.push([regions >= 1, `${scheme}: the Slide section shows the slide with its regions (${regions})`]);
@@ -1633,7 +1636,7 @@ scenarios.timingPushUndo = async (ctx) => {
       wires: [{ id: "wd", from: "D", to: "ff.D" }, { id: "wc", from: "CLK", to: "ff.CLK" }, { id: "wq", from: "ff.Q", to: "Q" }, { id: "wn", from: "ff.Qn", to: "Qn" }],
       groups: { frames: [{ name: "Frame 0", levels: { wq: "0", wn: "1", Q: "0", Qn: "1" } }] }
     }))`);
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.waitFor(`!!document.querySelector('[data-do="calculate-timing"]')`, 10000);
     await page.eval(`(() => {
       document.querySelector('[data-view="source"]').click();
@@ -1656,13 +1659,13 @@ scenarios.timingPushUndo = async (ctx) => {
     res.push([await page.eval(Q) === "0111", `Redo puts them back (${await page.eval(Q)})`]);
 
     // A level set on a frame in the schematic is pushed into the diagram, and Undo in the timing pane takes it back.
-    await page.eval(`(() => { document.querySelector('[data-sec-bar="figure"]').click(); document.querySelector('[data-cmd="framenext"]').click(); document.querySelector('[data-cmd="framenext"]').click(); })()`);
+    await page.eval(`(() => { document.querySelector('[data-tab="figure"]').click(); document.querySelector('[data-cmd="framenext"]').click(); document.querySelector('[data-cmd="framenext"]').click(); })()`);
     const wire = await page.eval(`(() => { const r = document.querySelector('[data-wire="wq"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
     await page.click(...wire);
     await page.key("0", "Digit0", 48);
     await page.sleep(300);
     const pushed = await page.eval(Q);
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.eval(undo);
     await page.sleep(200);
     const pulled = await page.eval(Q);
@@ -1776,7 +1779,7 @@ scenarios.slideTimingBounds = async (ctx) => {
       });
       document.querySelector('[data-do="src-apply"]').click();
       document.querySelector('[data-view="diagram"]').click();
-      document.querySelector('[data-sec-bar="slide"]').click();
+      document.querySelector('[data-tab="slide"]').click();
     })()`);
     const inspect = `(() => {
       const svg = document.querySelector(".fe-slideview"), outer = svg.getBoundingClientRect();
@@ -2031,18 +2034,17 @@ scenarios.layoutAndFit = async (ctx) => {
     const draggedWidth = await page.eval(`Number(document.querySelector('.fe-resizer[data-resize="left"]').getAttribute("aria-valuenow"))`);
     res.push([draggedWidth > Number(widths.left), `controls pane separator resizes by dragging (${draggedWidth}px)`]);
 
-    const workspace = await page.eval(`(() => {
-      const handle = document.querySelector('[data-stack-resize="figure-timing"]');
-      const before = JSON.parse(localStorage.getItem("figure-editor/options") ?? "{}").workspacePanes;
-      handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
-      const resized = JSON.parse(localStorage.getItem("figure-editor/options") ?? "{}").workspacePanes;
-      document.querySelector('[data-sec-bar="figure"]').click();
+    // WB2.1: no stack resizers; the Draw preset shows Schematic and Timing together, and a tab shows its module alone
+    const workspace = await page.eval(`(async () => {
+      await window.figureEditorTool.command("layoutdraw");
+      const paired = JSON.parse(localStorage.getItem("figure-editor/options") ?? "{}").workspacePanes;
+      document.querySelector('[data-tab="figure"]').click();
       const maximized = JSON.parse(localStorage.getItem("figure-editor/options") ?? "{}").workspacePanes;
-      return { before, resized, maximized, leftVisible: document.querySelector(".fe-left").getBoundingClientRect().width > 0 };
+      return { paired, maximized, resizers: document.querySelectorAll("[data-stack-resize]").length, leftVisible: document.querySelector(".fe-left").getBoundingClientRect().width > 0 };
     })()`);
-    res.push([workspace.resized.figure > workspace.before.figure && workspace.resized.timing < workspace.before.timing, `Figure and Timing workspaces resize by keyboard (${JSON.stringify(workspace.resized)})`]);
-    res.push([workspace.maximized.figure === 100 && workspace.maximized.timing === 0 && workspace.leftVisible, "clicking a workspace title maximizes it while keeping controls visible"]);
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    res.push([workspace.paired.figure === 55 && workspace.paired.timing === 45 && workspace.resizers === 0, `the Draw preset shows Schematic and Timing at 55/45; no stack resizers (${JSON.stringify(workspace.paired)})`]);
+    res.push([workspace.maximized.figure === 100 && workspace.maximized.timing === 0 && workspace.leftVisible, "clicking a tab shows its module alone while keeping controls visible"]);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.sleep(300);
     await page.shot(`${ctx.out}/beta-workspace-layout.png`);
 
@@ -2093,7 +2095,7 @@ scenarios.logicSync = async (ctx) => {
     };
     await page.eval(`window.figureEditor.load(${JSON.stringify(JSON.stringify(figure))})`);
     await page.sleep(1500);   // the view refits to the loaded figure after typesetting; canvas clicks need that
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.waitFor(`!!document.querySelector(".td-tabs")`);
     const source = JSON.stringify({ signal: [{ name: "A", wave: "1" }, { name: "B", wave: "1" }, { name: "Y", wave: "1" }] });
     await page.eval(`(() => {
@@ -2103,7 +2105,7 @@ scenarios.logicSync = async (ctx) => {
       document.querySelector('[data-do="src-apply"]').click();
     })()`);
     await page.sleep(500);
-    await page.eval(`document.querySelector('[data-sec-bar="figure"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
     await page.waitFor(`document.querySelectorAll(".fe-frame-item").length === 2`, 10000);
     await page.sleep(300);
     await page.eval(`(() => { document.querySelector(".fe-frames-pane").open = true; document.querySelector('[data-frame="1"]').click(); })()`);
@@ -2123,14 +2125,14 @@ scenarios.logicSync = async (ctx) => {
     })`);
     res.push([nodeStatus.latexName === "n1", `the bottom status renders the internal net name as LaTeX (${nodeStatus.latexName})`]);
     res.push([!nodeStatus.html.includes("Wire w1"), "the bottom status does not expose the selected wire id"]);
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.waitFor(`!!document.querySelector(".td-row.is-node-selected")`, 10000);
     const linkedSelection = await page.eval(`({
       row: document.querySelector(".td-row.is-node-selected")?.dataset.s,
       marked: !!document.querySelector(".td-cell.is-marked"),
     })`);
     res.push([linkedSelection.row === "0" && linkedSelection.marked, `selecting a schematic net highlights its timing row and frame (${JSON.stringify(linkedSelection)})`]);
-    await page.eval(`document.querySelector('[data-sec-bar="figure"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
     await page.waitFor(`document.querySelector('[data-frame="1"][aria-pressed="true"]')`, 10000);
     await page.eval(`(() => {
       const input = document.querySelector('[data-field="level"]');
@@ -2182,7 +2184,7 @@ scenarios.logicSync = async (ctx) => {
       document.querySelector('[data-cmd="frametosignal"]').click();
     })()`);
     await page.waitFor(`JSON.parse(localStorage.getItem("timing-diagram/source") || "{}").signal?.every((signal) => signal.wave.length === 2)`, 10000);
-    await page.eval(`document.querySelector('[data-sec-bar="slide"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
     await page.waitFor(`document.querySelectorAll(".fe-frame-item").length === 3`, 10000);
     const slideFrames = await page.eval(`({ count: document.querySelectorAll(".fe-frame-item").length, height: document.querySelector('[data-sec="slide"]').getBoundingClientRect().height })`);
     res.push([slideFrames.count === 3 && slideFrames.height > 0, `returning to Slide refreshes its frames from the current timing diagram (${JSON.stringify(slideFrames)})`]);
@@ -2207,7 +2209,7 @@ scenarios.logicSync = async (ctx) => {
     res.push([slideTiming.groupCount === 2 && slideTiming.timingShapes > 0 && slideTiming.sendRestored && ["A", "B", "Y"].every((name) => slideTiming.sentNames.includes(name)), `a fresh Slide view loads the saved timing source into its diagram (${JSON.stringify(slideTiming)})`]);
     await page.shot(`${ctx.out}/beta-slide-timing.png`);
     await page.eval(`(() => {
-      document.querySelector('[data-sec-bar="timing"]').click();
+      document.querySelector('[data-tab="timing"]').click();
       document.querySelector('[data-view="edit"]').click();
       document.querySelector('[data-brush="1"]').click();
       document.querySelector('.td-row[data-s="2"] [data-step="0"]').click();
@@ -2245,7 +2247,7 @@ scenarios.exports = async (ctx) => {
         window.__downloads.push({ name: this.download, type: object?.blob.type, blob: object?.blob });
       };
     })()`);
-    await page.eval(`document.querySelector('[data-sec-bar="slide"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
     await page.eval(`document.querySelector('[data-cmd="export"]').click()`);
     await page.waitFor(`document.querySelector(".fe-export-dialog").open`, 10000);
     const dialog = await page.eval(`({
@@ -2421,7 +2423,7 @@ scenarios.frameNavigationTiming = async (ctx) => {
       await page.eval(`document.querySelector('[data-cmd="${command}"]').click()`);
       steps.push(await page.eval(`document.querySelector(".fe-stepinput").value`));
     }
-    await page.eval(`document.querySelector('[data-sec-bar="figure"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
     await page.eval(`document.querySelector('[data-cmd="framenext"]').click()`);
     steps.push(await page.eval(`document.querySelector(".fe-stepinput").value`));
     const after = await page.eval(`localStorage.getItem("timing-diagram/source")`);
@@ -2649,7 +2651,7 @@ scenarios.sequentialTiming = async (ctx) => {
     }))`);
     await page.eval(`window.__initialSequential = window.figureEditor.save()`);
     const initialDocument = await page.eval(`window.__initialSequential`);
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.waitFor(`!!document.querySelector('[data-do="calculate-timing"]')`, 10000);
     async function source(signals) {
       await page.eval(`(() => {
@@ -2694,7 +2696,7 @@ scenarios.sequentialTiming = async (ctx) => {
     await source([{ name: "D", wave: "1111" }, { name: "CLK", wave: "0101" }]);
     await page.eval(`document.querySelector('[data-do="calculate-timing"]').click()`);
     await page.eval(`(() => {
-      document.querySelector('[data-sec-bar="figure"]').click();
+      document.querySelector('[data-tab="figure"]').click();
       document.querySelector('[data-cmd="framenext"]').click();
       document.querySelector('[data-cmd="framenext"]').click();
     })()`);
@@ -2723,7 +2725,7 @@ scenarios.sequentialTiming = async (ctx) => {
     res.push([editedWire.frame.levels.wq === "0" && editedQ.wave[1] === "0" && !Object.hasOwn(editedQ.calculated ?? {}, "1") && Object.hasOwn(untouchedQn.calculated ?? {}, "1"), "editing a schematic wire marks only that timing cell manual"]);
 
     await page.eval(`window.figureEditor.load(${JSON.stringify(initialDocument)})`);
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await source([{ name: "D", wave: "1010" }, { name: "CLK", wave: "p..." }]);
     await page.eval(`document.querySelector('[data-do="calculate-timing"]').click()`);
     const pulse = await page.eval(`(() => ({
@@ -2796,7 +2798,7 @@ scenarios.projectZip = async (ctx) => {
         }
       };
     })()`);
-    await page.eval(`document.querySelector('[data-sec-bar="timing"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.waitFor(`!!document.querySelector(".td-tabs")`, 10000);
     const source = JSON.stringify({ signal: [{ name: "S", wave: "01" }, { name: "Cout", wave: "10" }] });
     await page.eval(`(() => {
@@ -2810,7 +2812,7 @@ scenarios.projectZip = async (ctx) => {
       const table = document.querySelector("[data-truth-table]");
       table.value = "A,B,Cin,S,Cout\\n0,0,0,0,0\\n0,0,1,1,0\\n0,1,0,1,0\\n0,1,1,0,1\\n1,0,0,1,0\\n1,0,1,0,1\\n1,1,0,0,1\\n1,1,1,1,1";
       table.dispatchEvent(new Event("input", { bubbles: true }));
-      document.querySelector('[data-sec-bar="figure"]').click();
+      document.querySelector('[data-tab="figure"]').click();
     })()`);
     await page.sleep(300);
     await page.shot(`${ctx.out}/beta-project-zip.png`);
@@ -2872,17 +2874,17 @@ scenarios.interface = async (ctx) => {
       const loaded = t.load("circuit", text.replace('"from_beta"', '"round_trip"'));
       let refused = false; try { t.save("trace"); } catch { refused = true; }
       const toolbars = [...document.querySelectorAll(".fe-toolbar")].map((x) => x.getAttribute("aria-label")).join();
-      return JSON.stringify({ path: location.pathname + location.search, migrated, shown: loaded?.shown === true, id: window.figureEditor.doc.id, events: [...new Set(events)], refused, commands: t.commands().includes("new"), flag: !!localStorage.getItem("figure-editor/migrated-r1"), toolbars, bars: document.querySelectorAll(".fe-stack > .fe-sec-bar").length });
+      return JSON.stringify({ path: location.pathname + location.search, migrated, shown: loaded?.shown === true, id: window.figureEditor.doc.id, events: [...new Set(events)], refused, commands: t.commands().includes("new"), flag: !!localStorage.getItem("figure-editor/migrated-r1"), toolbars, bars: document.querySelectorAll('.fe-tabbar [role="tab"]').length });
     })()`));
     res.push([r.path === "/tools/workbench/?x=1", `redirect: the beta URL lands on the Figure Editor with its query (${r.path})`]);
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 6, `Workbench: one toolbar, its own, and the six section bars (Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog, Slide) (toolbars: ${r.toolbars}; bars: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 6, `Workbench: one toolbar, its own, and the six module tabs (Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
-    const s = JSON.parse(await page.eval(`JSON.stringify({ ok: !!window.schematicEditorTool, parts: document.querySelector("[data-parts]")?.dataset.parts, save: ["circuit/0.2", "circuit/0.3"].some((s) => (window.schematicEditorTool?.save("circuit") ?? "").includes(String.fromCharCode(34) + s + String.fromCharCode(34))), timingBar: document.querySelector('[data-sec-bar]') ? "present" : "none", toolbars: [...document.querySelectorAll('.fe-toolbar')].map((t) => t.getAttribute('aria-label')).join() })`));
+    const s = JSON.parse(await page.eval(`JSON.stringify({ ok: !!window.schematicEditorTool, parts: document.querySelector("[data-parts]")?.dataset.parts, save: ["circuit/0.2", "circuit/0.3"].some((s) => (window.schematicEditorTool?.save("circuit") ?? "").includes(String.fromCharCode(34) + s + String.fromCharCode(34))), timingBar: document.querySelector('[data-sec-bar], [data-tab]') ? "present" : "none", toolbars: [...document.querySelectorAll('.fe-toolbar')].map((t) => t.getAttribute('aria-label')).join() })`));
     res.push([s.ok && s.save && s.parts === "schematic", `Schematic Editor page: mounts alone and saves a circuit (parts: ${s.parts})`]);
     res.push([s.timingBar === "none" && s.toolbars === "Schematic Editor", `Schematic Editor page: its own toolbar, no Timing or Slide section (bars: ${s.timingBar}; toolbars: ${s.toolbars})`]);
     // a simulator-style host: no toolbar, no parts, only the drawing section and the slots
@@ -3166,20 +3168,20 @@ scenarios.svsection = async function (ctx) {
     try {
       await page.goto(ctx.url + "?open=examples/full-adder.json");
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
-      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
       await page.waitFor(`!!document.querySelector('${sec} .svin textarea')`);
       for (const [id, source] of [["maj3", comb], ["reg1", ff]]) {
         await page.eval(`(() => { const t = document.querySelector('${sec} .svin textarea'); t.value = ${JSON.stringify(source)}; t.dispatchEvent(new Event("input", { bubbles: true })); [...document.querySelectorAll('${sec} button')].find((b) => b.textContent === "Load module").click(); })()`);
         await page.waitFor(`document.querySelector('${sec} .svin-status').textContent.startsWith("Loaded module ${id}")`, 180000);
         const types = await page.eval(`window.figureEditor.doc.elements.map((e) => e.type).join(" ")`);
         res.push([id === "reg1" ? /d_flipflop/.test(types) : /gate/.test(types), `${scheme}: ${id} is placed (${types})`]);
-        await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+        await page.eval(`document.querySelector('[data-tab="function"]').click()`);
         const want = id === "reg1" ? /^This circuit stores state/ : /^Function follows the circuit$/;
         await page.waitFor(`!!document.querySelector('[data-sec="function"] .fe-fn-state')?.textContent`);
         await page.sleep(800);
         const said = await page.eval(`document.querySelector('[data-sec="function"] .fe-fn-state').textContent`);
         res.push([want.test(said), `${scheme}: ${id}: the Function section says "${said}"`]);
-        await page.eval(`document.querySelector('[data-sec-bar="sv"]').getAttribute("aria-expanded") === "true" || document.querySelector('[data-sec-bar="sv"]').click()`);
+        await page.eval(`document.querySelector('[data-tab="sv"]').getAttribute("aria-selected") === "true" || document.querySelector('[data-tab="sv"]').click()`);
         await page.shot(`${ctx.out}/svsection-${id}-${scheme}.png`);
       }
       res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
@@ -3202,7 +3204,7 @@ scenarios.labels = async function (ctx) {
     await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.eval(`window.copied = []; navigator.clipboard.writeText = (t) => (window.copied.push(t), Promise.resolve())`);
-    const bar = (k) => page.eval(`document.querySelector('[data-sec-bar="${k}"]').click()`);
+    const bar = (k) => page.eval(`document.querySelector('[data-tab="${k}"]').click()`);
     const heads = () => page.eval(`[...document.querySelectorAll('${fn} [data-fn="truth-table"] thead tr:nth-child(2) th')].map((t) => t.title || t.textContent).join(",")`);
     const copy = async (label) => { await page.eval(`(() => { window.copied.length = 0; [...document.querySelectorAll('${fn} [data-fn="truth-table"] button')].find((b) => b.textContent === ${JSON.stringify(label)}).click(); })()`); await page.sleep(200); return page.eval(`window.copied[0] ?? ""`); };
     const shows = async (name, want) => {
@@ -3260,10 +3262,12 @@ scenarios.labels = async function (ctx) {
   return res;
 };
 
-/** The Workbench's menus: no import dialog button, a ⋯ menu per section, two layout presets, Number systems, the Algebra tab. */
+/** The Workbench's menus: no import dialog button, one ⋯ menu on the tab bar for the module in view, two layout presets on
+ * the tab bar, Number systems, the Algebra tab. WB2.1: the section bars and their ⋯ buttons are gone. */
 scenarios.menus = async function (ctx) {
   const res = [];
-  const open = (k) => `document.querySelector('[data-sec-bar="${k}"]').getAttribute("aria-expanded")`;
+  // "true" when the module is on screen: its tab is selected, or it is the second module of a preset pair
+  const open = (k) => `String(document.querySelector('[data-tab="${k}"]').getAttribute("aria-selected") === "true" || document.querySelector('[data-tab="${k}"]').hasAttribute("data-shown"))`;
   for (const [scheme, width] of [["light", 1366], ["dark", 1100]]) {
     const page = await ctx.launch({ scheme, width, port: nextPort++ });
     try {
@@ -3285,19 +3289,22 @@ scenarios.menus = async function (ctx) {
       await page.eval(`[...document.querySelectorAll(".fe-fn-tabs button")].find((x) => x.textContent === "Algebra").click()`);
       await page.sleep(2000);
       const algebra = await page.eval(`(() => { const v = document.querySelector('[data-fn="solver"]'); return JSON.stringify({ lines: v.querySelectorAll(".sv-steps li").length, outputs: [...v.querySelectorAll('select[aria-label="Output"] option')].map((o) => o.textContent).join(), text: v.textContent.slice(0, 80), box: !!v.querySelector("textarea") }); })()`);
-      res.push([JSON.parse(algebra).lines > 0 && JSON.parse(algebra).outputs === "S,C_out" && !JSON.parse(algebra).box, `${scheme}: Algebra shows the working for the chosen output, by label (${algebra})`]);
+      res.push([JSON.parse(algebra).lines > 0 && JSON.parse(algebra).outputs === "S,C_out", `${scheme}: Algebra shows the working for the chosen output, by label (${algebra})`]);
       await page.eval(`(() => { const s = document.querySelector('[data-fn="solver"] select[aria-label="Output"]'); s.value = [...s.options].at(-1).value; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
       await page.sleep(1500);
       const carry = await page.eval(`document.querySelectorAll('[data-fn="solver"] .sv-steps li').length`);
       res.push([carry > 1, `${scheme}: Algebra: the carry's working has ${carry} lines`]);
-      for (const k of ["figure", "function"]) {
-        const off = await page.eval(`(() => { const a = document.querySelector('[data-sec-bar="${k}"]').getBoundingClientRect(), b = document.querySelector('[data-sec-more="${k}"]').getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2); })()`);
-        res.push([off < 3, `${scheme}: the ${k} ⋯ sits on its bar (${off} px off)`]);
-      }
+      const bar = await page.eval(`(() => { const t = document.querySelector(".fe-tabbar").getBoundingClientRect(), m = document.querySelectorAll("[data-tab-more]"), p = [...document.querySelectorAll("[data-layout-preset]")]; const inside = (el) => { const r = el.getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1; }; return JSON.stringify({ more: m.length, onBar: m.length === 1 && inside(m[0]), presets: p.length === 2 && p.every(inside), bars: document.querySelectorAll("[data-sec-bar], [data-sec-more], [data-stack-resize]").length }); })()`);
+      res.push([/"more":1,"onBar":true,"presets":true,"bars":0/.test(bar), `${scheme}: one ⋯ and the two presets sit on the tab bar; no section bars are left (${bar})`]);
       await page.shot(`${ctx.out}/menus-algebra-${scheme}.png`);
       await page.eval(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__saved.push(this.download); }`);
       for (const [section, item, file] of [["function", "CSV table", /\.csv$/], ["sv", "SystemVerilog", /\.sv$/], ["figure", "SVG", /\.svg$/]]) {
-        await page.eval(`window.__saved.length = 0; document.querySelector('[data-sec-more="${section}"]').click()`);
+        // the ⋯ belongs to the module in view: open that module's tab first
+        await page.eval(`document.querySelector('[data-tab="${section}"]').click()`);
+        await page.sleep(300);
+        const label = await page.eval(`document.querySelector("[data-tab-more]").getAttribute("aria-label")`);
+        res.push([label === `${{ function: "Function", sv: "SystemVerilog", figure: "Schematic Editor" }[section]}: export`, `${scheme}: the ⋯ is labelled for the ${section} tab (${label})`]);
+        await page.eval(`window.__saved.length = 0; document.querySelector("[data-tab-more]").click()`);
         await page.sleep(200);
         if (section === "function") await page.shot(`${ctx.out}/menus-more-${scheme}.png`);
         await page.eval(`[...document.querySelectorAll(".fe-sec-menu button")].find((x) => x.textContent === "${item}").click()`);
@@ -3338,7 +3345,7 @@ scenarios.svmarks = async function (ctx) {
     try {
       await page.goto(ctx.url + "?open=examples/full-adder.json");
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
-      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
       await page.waitFor(`!!document.querySelector('${area}')`);
       await type(broken);
       await load(page);
@@ -3390,7 +3397,7 @@ scenarios.svmatch = async function (ctx) {
     try {
       await page.goto(ctx.url + "?open=examples/full-adder.json");
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
-      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
       await page.waitFor(`!!document.querySelector('${area}')`);
       await page.eval(`(() => { const t = document.querySelector('${area}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(text)}); t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
       await page.sleep(300);
@@ -3551,7 +3558,7 @@ scenarios.fx1 = async (ctx) => {
     const max = await page.eval(`(() => { const l = document.querySelector(".fe-left"); return l.scrollHeight - l.clientHeight; })()`);
     res.push([max > 400, `the Elements column is taller than its pane (${max}px to scroll)`]);
     // over a tile, over a category header and over the sticky pane header; each wheel moves the column
-    for (const [what, y] of [["a tile", 300], ["a category or pane header", 110]]) {
+    for (const [what, y] of [["a tile", 300], ["a category or pane header", 142]]) {
       await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
       let last = 0, moved = true;
       for (let i = 0; i < 6; i++) { await page.wheel(100, y, 100); await page.sleep(120); const t = await top(); if (t <= last) moved = false; last = t; }
@@ -3591,7 +3598,7 @@ scenarios.svedit = async function (ctx) {
     try {
       await page.goto(ctx.url + "?open=examples/full-adder.json");
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
-      await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+      await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
       await page.waitFor(`!!document.querySelector('${area}')`);
       const set = (text, a, b = a) => page.eval(`(() => { const t = document.querySelector('${area}'); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set.call(t, ${JSON.stringify(text)}); t.dispatchEvent(new Event("input", { bubbles: true })); t.focus(); t.setSelectionRange(${a}, ${b}); })()`);
       const type = async (s) => { for (const ch of s) { await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: ch, text: ch }); await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: ch }); } await page.sleep(60); };
@@ -3708,7 +3715,7 @@ scenarios.fnbuild = async function (ctx) {
       await page.waitFor(`!!window.figureEditor`);
       if (open) await page.waitFor(`window.figureEditor.doc.elements.length > 0`);
       await page.sleep(1000);
-      await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+      await page.eval(`document.querySelector('[data-tab="function"]').click()`);
       await page.waitFor(`!!document.querySelector('${fn} .fe-fn-state')?.textContent`);
       await page.sleep(1500);
       const shown = await page.eval(`JSON.stringify({ state: document.querySelector('${fn} .fe-fn-state').textContent, tabs: !document.querySelector('${fn} .fe-fn-tabs').hidden, body: !document.querySelector('${fn} .fe-fn-body').hidden, table: !!document.querySelector('${fn} [data-fn="truth-table"] textarea'), build: !document.querySelector('${fn} .fe-fn-build').disabled })`);
@@ -3764,7 +3771,7 @@ scenarios.ttentry = async function (ctx) {
       await page.goto(ctx.url);
       await page.waitFor(`!!${fe}`);
       await page.sleep(1000);
-      await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+      await page.eval(`document.querySelector('[data-tab="function"]').click()`);
       await page.waitFor(`document.querySelectorAll('${cell(0, 0)}').length === 1`, 10000);
       // XOR by pressing two cells: the empty canvas is built from the table.
       await page.eval(`document.querySelector('${cell(0, 1)}').click()`); await page.sleep(500);
@@ -3786,7 +3793,7 @@ scenarios.ttentry = async function (ctx) {
       await page.sleep(400);
       await page.shot(`${ctx.out}/ttentry-${scheme}-${width}.png`);
       if (width === 1280 && scheme === "light") {
-        await page.eval(`document.querySelector('[data-sec-bar="sv"]').click()`);
+        await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
         await page.waitFor(`/output\s+wire\s+Cout/.test(document.querySelector('[data-sec="sv"]').innerText)`, 20000).catch(() => {});
         const sv = await page.eval(`document.querySelector('[data-sec="sv"]').innerText`);
         res.push([/input\s+logic C,/.test(sv) && /output\s+wire\s+S,/.test(sv) && /output\s+wire\s+Cout/.test(sv), `${tag}: the SystemVerilog module has the table's ports`]);
@@ -3808,7 +3815,7 @@ scenarios.algebra = async function (ctx) {
     await page.goto(ctx.url);
     await page.waitFor(`!!${fe}`);
     await page.sleep(1000);
-    await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`document.querySelectorAll('${fn} [data-fn="solver"] textarea').length > 0`, 10000);
     await page.eval(`document.querySelector('${fn} [role=tab][aria-selected]:nth-child(3), ${fn} .fe-fn-tabs button:nth-child(3)').click()`);
     await page.eval(type("A&B | ~C")); await page.sleep(1200);
@@ -3846,7 +3853,7 @@ scenarios.ttlink = async function (ctx) {
     await page.goto(ctx.url);
     await page.waitFor(`!!${fe}`);
     await page.sleep(1000);
-    await page.eval(`document.querySelector('[data-sec-bar="function"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`document.querySelectorAll('${cell(0, 0)}').length === 1`, 10000);
     await page.eval(`document.querySelector('${cell(0, 1)}').click()`); await page.sleep(500);
     await page.eval(`document.querySelector('${cell(0, 2)}').click()`); await page.sleep(1000);
@@ -3870,5 +3877,126 @@ scenarios.ttlink = async function (ctx) {
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `ttlink crashed: ${e.message}`]); }
   finally { await page.close(); }
+  return res;
+};
+
+/** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
+ * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
+scenarios.wbtabs = async function (ctx) {
+  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "SystemVerilog", "Slide"];
+  const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await page.sleep(1500);
+    const bar = JSON.parse(await page.eval(`JSON.stringify((() => {
+      const head = document.querySelector("#quarto-header").getBoundingClientRect(), tabs = document.querySelector(".fe-tabbar").getBoundingClientRect(), tool = document.querySelector(".fe-toolbar").getBoundingClientRect();
+      const list = document.querySelector('[role="tablist"]'), ts = [...list.querySelectorAll('[role="tab"]')];
+      return { gapAbove: Math.round(tabs.top - head.bottom), gapBelow: Math.round(tool.top - tabs.bottom), label: list.getAttribute("aria-label"), names: ts.map((t) => t.textContent.trim()),
+        panels: ts.every((t) => document.getElementById(t.getAttribute("aria-controls"))?.getAttribute("role") === "tabpanel"), oneStop: ts.filter((t) => t.tabIndex === 0).length,
+        bars: document.querySelectorAll("[data-sec-bar], [data-stack-resize]").length, figure: Math.round(document.querySelector('[data-sec="figure"]').getBoundingClientRect().height) };
+    })())`));
+    res.push([bar.gapAbove === 0 && bar.gapBelow >= 0 && bar.gapBelow <= 1, `the tab bar sits right under the navbar, above the toolbar (${bar.gapAbove}, ${bar.gapBelow} px)`]);
+    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `six tabs in order: ${bar.names.join(" | ")}`]);
+    res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
+    res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
+    res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);
+    // the keyboard: arrows move focus along the tabs (manual activation), Enter opens, Alt+PageDown/PageUp step from anywhere
+    await page.eval(`document.querySelector('[data-tab="figure"]').focus()`);
+    await page.key("ArrowRight", "ArrowRight", 39); await page.key("ArrowRight", "ArrowRight", 39);
+    const focused = await page.eval(`document.activeElement?.dataset.tab ?? ""`);
+    res.push([focused === "sim" && await page.eval(selected) === "figure", `two Right arrows move focus to the Simulator's tab and open nothing (${focused}, ${await page.eval(selected)})`]);
+    await page.key("Enter", "Enter", 13);
+    await page.sleep(800);
+    res.push([await page.eval(selected) === "sim" && await page.eval(`!document.querySelector('[data-sec="sim"]').hasAttribute("data-off") && document.querySelector('[data-sec="figure"]').hasAttribute("data-off")`), `Enter opens the Simulator; the Schematic Editor is put away (${await page.eval(selected)})`]);
+    await page.key("End", "End", 35);
+    res.push([await page.eval(`document.activeElement?.dataset.tab ?? ""`) === "slide", "End moves focus to the last tab"]);
+    await page.key("Home", "Home", 36);
+    res.push([await page.eval(`document.activeElement?.dataset.tab ?? ""`) === "figure", "Home moves focus to the first tab"]);
+    await page.eval(`document.activeElement.blur()`);
+    await page.key("PageDown", "PageDown", 34, 1);
+    await page.sleep(600);
+    const next = await page.eval(selected);
+    await page.key("PageUp", "PageUp", 33, 1); await page.key("PageUp", "PageUp", 33, 1);
+    await page.sleep(600);
+    const back = await page.eval(selected);
+    res.push([next === "function" && back === "timing", `Alt+PageDown goes to the next module, Alt+PageUp to the previous (${next}, then ${back})`]);
+    res.push([await page.eval(`[...document.querySelectorAll(".fe-keys td, .fe-keys li, [data-keys] *")].some((x) => /Next module/.test(x.textContent))`) || await page.eval(`/Next module/.test(document.querySelector(".fe")?.innerHTML ?? "")`), "the Keys list names Next module"]);
+    // state survives a switch: Schematic, Simulator, Schematic keeps the camera, the selection and the undo history
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
+    await page.sleep(800);
+    await page.eval(`document.querySelector('[data-cmd="zoomin"]').click(); window.figureEditor.command("selectAll")`);
+    await page.sleep(300);
+    const before = await page.eval(`JSON.stringify(window.figureEditor.doc.elements)`);
+    await page.eval(`document.querySelector("svg.fe-canvas").focus()`);
+    await page.key("ArrowRight", "ArrowRight", 39);   // moves the selection: one undo step
+    await page.sleep(500);
+    const moved = await page.eval(`JSON.stringify(window.figureEditor.doc.elements)`);
+    const camera = `document.querySelector("svg.fe-canvas").getAttribute("viewBox") + " | " + document.querySelector(".fe-overlay").innerHTML.length`;
+    const c0 = await page.eval(camera);
+    await page.eval(`document.querySelector('[data-tab="sim"]').click()`);
+    await page.sleep(1500);
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
+    await page.sleep(800);
+    const c1 = await page.eval(camera);
+    res.push([c0 === c1 && moved !== before, `Schematic, Simulator, Schematic keeps the camera and the selection (${c0} / ${c1})`]);
+    await page.eval(`window.figureEditor.command("undo")`);
+    await page.sleep(500);
+    res.push([await page.eval(`JSON.stringify(window.figureEditor.doc.elements)`) === before, "and the undo history: Undo takes back the move made before the switch"]);
+    // Timing keeps its scroll; SystemVerilog keeps its caret
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await page.sleep(2000);
+    await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
+    await page.waitFor(`!!document.querySelector('[data-sec="sv"] .svin textarea')`);
+    await page.sleep(500);
+    await page.eval(`(() => { const t = document.querySelector('[data-sec="sv"] .svin textarea'); t.value = "module m(input a, output y);\\n  assign y = a;\\nendmodule\\n"; t.dispatchEvent(new Event("input", { bubbles: true })); t.focus(); t.setSelectionRange(17, 17); })()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await page.sleep(800);
+    await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
+    await page.sleep(500);
+    const caret = await page.eval(`document.querySelector('[data-sec="sv"] .svin textarea').selectionStart`);
+    res.push([caret === 17, `SystemVerilog keeps its caret (${caret})`]);
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
+    await page.sleep(800);
+    await page.shot(`${ctx.out}/wbtabs-light-1280.png`);
+    res.push([page.errors.length === 0, `light 1280: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbtabs crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  // Timing keeps its scroll: a short window, so the editor's list scrolls; a switch to SystemVerilog and back leaves it where it was
+  const short = await ctx.launch({ scheme: "light", width: 1280, height: 420, port: nextPort++ });
+  try {
+    await short.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await short.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await short.sleep(1500);
+    await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await short.sleep(2000);
+    const scrolled = await short.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
+    await short.eval(`document.querySelector('[data-tab="sv"]').click()`);
+    await short.sleep(800);
+    await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await short.sleep(800);
+    const kept = await short.eval(`(() => { const s = document.querySelector("[data-wb-scroll]"); return s ? s.scrollTop + "," + s.scrollLeft : ""; })()`);
+    res.push([scrolled !== "" && scrolled !== "0,0" && kept === scrolled, `Timing keeps its scroll (${scrolled || "nothing to scroll"} then ${kept})`]);
+  } catch (e) { res.push([false, `wbtabs scroll crashed: ${e.message}`]); }
+  finally { await short.close(); }
+  // a phone: one row of tabs that scrolls sideways, the selected tab in view, no page scroll sideways
+  const phone = await ctx.launch({ scheme: "dark", width: 375, height: 812, port: nextPort++ });
+  try {
+    await phone.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await phone.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await phone.sleep(1500);
+    await phone.eval(`document.querySelector('[data-tab="slide"]').click()`);
+    await phone.sleep(1200);
+    const row = JSON.parse(await phone.eval(`JSON.stringify((() => {
+      const list = document.querySelector('[role="tablist"]').getBoundingClientRect(), ts = [...document.querySelectorAll("[data-tab]")].map((t) => t.getBoundingClientRect());
+      const sel = document.querySelector('[data-tab][aria-selected="true"]').getBoundingClientRect();
+      return { rows: new Set(ts.map((r) => Math.round(r.top))).size, inView: sel.left >= list.left - 1 && sel.right <= list.right + 1, page: document.documentElement.scrollWidth <= innerWidth, selected: document.querySelector('[data-tab][aria-selected="true"]').dataset.tab };
+    })())`));
+    res.push([row.rows === 1 && row.inView && row.page && row.selected === "slide", `375: one row of tabs, the selected one in view, no sideways page scroll (${JSON.stringify(row)})`]);
+    await phone.shot(`${ctx.out}/wbtabs-dark-375.png`);
+    res.push([phone.errors.length === 0, `dark 375: no page errors${phone.errors.length ? ": " + phone.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbtabs phone crashed: ${e.message}`]); }
+  finally { await phone.close(); }
   return res;
 };

@@ -9,10 +9,11 @@ export const SKIP_TOAST = "Tour skipped. Replay it from the status bar.";   // U
 const ELEMENTS = { id: "elements", target: ".fe-palette", place: "right", title: "Place elements", body: "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys." };
 
 /** The Figure Editor (it has the Timing Diagram) tours three things; the Schematic Editor page, two. */
+// WB2.1: the Timing Diagram step points at its tab; its body is a new string, not approved by Blake.
 export function tourSteps({ timing }) {
   if (timing) return [
     { id: "frames", target: ".fe-stepper", place: "below", title: "Step through the frames", body: "A full adder to start: step through its eight frames with ◀ ▶." },
-    { id: "timing", target: '[data-sec-bar="timing"]', place: "above", title: "Timing Diagram", body: "The same eight frames, as signals over time. Open it here, under the schematic.", action: "viewtiming", actionLabel: "Open it" },
+    { id: "timing", target: '[data-tab="timing"]', place: "below", title: "Timing Diagram", body: "The same eight frames, as signals over time. Open it here, in its own tab.", action: "viewtiming", actionLabel: "Open it" },
     ELEMENTS,
   ];
   return [
@@ -46,7 +47,7 @@ export function createTour({ steps, get, set, key }) {
   };
 }
 
-const KEY = /^(?:(?:Ctrl|Control|Shift|Alt)\+)*(?:[A-Za-z0-9?+−=-]|Delete|Backspace|Esc|Escape|Enter|Arrow keys)$/;
+const KEY = /^(?:(?:Ctrl|Control|Shift|Alt)\+)*(?:[A-Za-z0-9?+−=-]|Delete|Backspace|Esc|Escape|Enter|PageUp|PageDown|Arrow keys)$/;
 
 /** A row's label of KEYS as key chips, or null when it describes a mouse action or a state, not keys. */
 export function keyChips(label) {
