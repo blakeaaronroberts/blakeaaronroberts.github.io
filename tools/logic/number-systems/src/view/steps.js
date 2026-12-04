@@ -1,0 +1,101 @@
+// N1.2: draws worked steps (from worked/*.js) as an element tree (vnode.js), and the answer strip. No DOM.
+//
+// A step is { key, params, layout, rows, result }. This file knows four layouts, the ones Convert uses:
+//   expansion  digit times place value, a TeX line (typeset by the page), then the terms
+//   ladder     division: one table row per division, the digit column is what is read upward
+//   multiply   fraction times the base: one row per product, the digit column is what is read downward; rows from the
+//              repeat on are marked (class and an overline on the digit), so colour is never the only sign
+//   groups     bit groups and digits side by side
+// A step with no rows shows only its label and result. The digit or term a step names is class "ns-hit" (accent, bold, underline).
+
+import { h } from "./vnode.js";
+import { say, COLS, FRAME, UI, fill } from "../strings.js";
+import { sub } from "../../../../shared/src/logic/positional.js";
+
+/** A repeating block is drawn with an overline on each digit: "0.0(1001)" -> "0.0" + digits each followed by U+0305. */
+export const drawRepeat = (s) => String(s).replace(/\(([0-9A-F]+)\)/g, (m, b) => [...b].map((c) => c + "\u0305").join(""));
+
+const overline = (c) => c + "\u0305";
+const head = (names) => h("thead", {}, h("tr", {}, names.map((n) => h("th", { scope: "col" }, n))));
+const table = (cls, ...kids) => h("div", { class: "ns-box" }, h("table", { class: `ns-work ${cls}` }, kids));
+const hit = (t) => h("span", { class: "ns-hit" }, t);
+
+// Steps that give a list (not one value) do not start their result with "=".
+const LIST = new Set(["divide", "multiply"]);
+
+function expansionBody(s) {
+  if (s.key === "expand" && s.rows.length) {
+    const pieces = s.rows.map((r) => `${r.value}\\cdot ${r.base}^{${r.exp}}`);
+    return h("p", { class: "ns-tex" }, pieces.map((p, i) => [i ? " + " : "", h("span", { class: "ns-term" }, `\\(${p}\\)`)]));
+  }
+  return null;
+}
+
+function ladderBody(s) {
+  if (!s.rows.length) return null;
+  return table("ns-ladder", head([COLS.divide, COLS.quotient, COLS.remainder, COLS.digit]),
+    h("tbody", {}, s.rows.map((r) => h("tr", {}, h("td", {}, `${r.dividend} ÷ ${r.divisor}`), h("td", {}, String(r.quotient)), h("td", {}, String(r.remainder)), h("td", {}, hit(r.digit))))));
+}
+
+/** `from` is the 1-based row where the repeat starts, or 0 for none. */
+function multiplyBody(s, from) {
+  if (!s.rows.length) return null;
+  return table("ns-multiply", head([COLS.multiply, COLS.product, COLS.wholePart]),
+    h("tbody", {}, s.rows.map((r, i) => {
+      const rep = from > 0 && i + 1 >= from;
+      const d = "0123456789ABCDEF"[r.digit];
+      return h("tr", { class: rep ? "ns-repeat" : false }, h("td", {}, `${r.before} × ${r.factor}`), h("td", {}, r.product), h("td", {}, hit(rep ? overline(d) : d)));
+    })));
+}
+
+function groupsBody(s) {
+  if (!s.rows.length) return null;
+  const toDigits = s.key === "group";   // bits in, digit out; the other way for "split"
+  const cell = (r) => (toDigits ? r.bits : r.digit);
+  const out = (r) => (toDigits ? r.digit : r.bits);
+  const cols = [];
+  s.rows.forEach((r, i) => { if (r.part === "frac" && (i === 0 || s.rows[i - 1].part === "int")) cols.push(null); cols.push(r); });
+  const line = (label, f, cls) => h("tr", {}, h("th", { scope: "row" }, label), cols.map((r) => h("td", { class: cls }, r ? f(r) : ".")));
+  return table("ns-groups", h("tbody", {}, line(toDigits ? COLS.bits : COLS.digit, cell, false), line(toDigits ? COLS.digit : COLS.bits, (r) => hit(out(r)), false)));
+}
+
+/** The working block of one step (or null). */
+export function stepBody(s, all = [s]) {
+  if (s.layout === "expansion") return expansionBody(s);
+  if (s.layout === "ladder") return ladderBody(s);
+  if (s.layout === "multiply") {
+    const rep = all.find((x) => x.layout === "multiply" && x.key === "repeats");
+    return multiplyBody(s, rep ? rep.params.k : 0);
+  }
+  if (s.layout === "groups") return groupsBody(s);
+  throw new Error(`no drawing for layout "${s.layout}"`);
+}
+
+/** One list item: number, label, working, result. */
+export function stepItem(s, all = [s]) {
+  return h("li", { class: `ns-step ns-${s.layout}`, "data-key": s.key },
+    h("div", { class: "ns-label" }, say(s.key, s.params)),
+    stepBody(s, all),
+    s.result ? h("p", { class: "ns-line" }, resultLine(s)) : null);
+}
+
+/** The ordered list of steps; `shown` limits it to the first steps (step-through). */
+export function stepsNode(steps, shown = steps.length) {
+  return h("ol", { class: "ns-worked" }, steps.slice(0, shown).map((s) => stepItem(s, steps)));
+}
+
+/** The answer strip: `2D.4₁₆ = 101101.01₂` in mono, then the check line. `source` is the typed number with its base, as text. */
+export function answerNode(source, r) {
+  const a = r.answer, ok = r.check.ok;
+  const sign = a.numeral.truncated ? "≈" : "=";
+  return h("div", { class: "ns-strip", "data-tone": ok ? "yes" : "no" },
+    h("p", { class: "ns-answer" }, h("span", { class: "ns-label" }, UI.answer), " ", h("code", {}, `${source} ${sign} ${a.overline}${sub(r.to)}`),
+      a.numeral.truncated ? [" ", h("span", { class: "ns-cut" }, `(${fill(FRAME.cut, { k: a.numeral.frac.length })})`)] : null),
+    h("p", { class: "ns-checkline" }, ok ? `${UI.convertedBack}: ${r.check.text}` : FRAME.checkFailed));
+}
+
+/** The line under a step: "= result", the terms then "= result" for a sum, or the bare list for a division or multiplication. */
+function resultLine(s) {
+  if (s.key === "sum" && s.rows.length) return drawRepeat(`${s.rows.map((r) => r.term).join(" + ")} = ${s.result}`);
+  return (LIST.has(s.key) ? "" : "= ") + drawRepeat(s.result);
+}

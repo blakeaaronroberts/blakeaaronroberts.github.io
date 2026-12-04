@@ -37,3 +37,32 @@
 .ns-detail { display: block; margin: 0.1rem 0 0.3rem; white-space: pre-wrap; }
 .ns-flags { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin: 0.3rem 0; }
 .ns-flag { padding: 0 0.5rem; border: 2px solid var(--role-ink); border-radius: 0; font-size: 0.85rem; }
+/* N1.2: answer strip, worked steps, Reference. Roles only. A wide table scrolls inside its own box, never the page. */
+.ns-strip { border: 1px solid var(--role-rule); border-left-width: 6px; border-radius: 0; padding: 0.4rem 1rem 0.5rem; background: var(--role-surface); margin: 0 0 0.8rem; }
+.ns-strip[data-tone="yes"] { border-left-color: var(--role-accent); }
+.ns-strip[data-tone="no"] { border-left-color: var(--role-problem); border-left-style: double; }
+.ns-answer, .ns-checkline { margin: 0.2rem 0; overflow-wrap: anywhere; }
+.ns-answer code { font-size: 1.1rem; }
+.ns-answer .ns-label, .ns-checkline { color: var(--role-muted); font-size: 0.85rem; }
+.ns-cut { color: var(--role-muted); font-size: 0.85rem; }
+.ns-stepshead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; }
+.ns-through { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; font-size: 0.85rem; }
+.ns-where { color: var(--role-muted); }
+.ns-worked { margin: 0.3rem 0; padding-left: 1.6rem; }
+.ns-step { margin: 0 0 0.9rem; padding-left: 0.2rem; }
+.ns-step > .ns-label { font-weight: 600; }
+.ns-line { margin: 0.25rem 0 0; font-family: var(--bs-font-monospace); overflow-wrap: anywhere; }
+.ns-tex { margin: 0.3rem 0; overflow-wrap: anywhere; }
+.ns-box { overflow-x: auto; max-width: 100%; margin: 0.3rem 0; }
+.ns-work, .ns-box .ns-table { border-collapse: collapse; font-size: 0.9rem; margin: 0; width: auto; }
+.ns-work th, .ns-work td { padding: 0.15rem 0.8rem 0.15rem 0; border: 0; border-bottom: 1px solid var(--role-rule); text-align: left; font-family: var(--bs-font-monospace); white-space: nowrap; }
+.ns-work thead th, .ns-work tbody th { color: var(--role-muted); font-weight: 400; }
+.ns-groups td { text-align: center; padding: 0.15rem 0.6rem; }
+.ns-hit { color: var(--role-accent); font-weight: 700; text-decoration: underline; }
+.ns-repeat td { background: var(--role-surface); }
+.ns-referencebox { margin: 0.9rem 0; border: 1px solid var(--role-rule); border-radius: 0; padding: 0.3rem 1rem; background: var(--role-background); }
+.ns-referencebox summary { cursor: pointer; font-family: var(--bs-font-monospace); font-size: 1.05rem; margin: 0.3rem 0; }
+.ns-ref h4 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
+.ns-box .ns-table th, .ns-box .ns-table td { white-space: nowrap; }
+@media (max-width: 600px) { .ns-work, .ns-box .ns-table { font-size: 0.78rem; } .ns-work th, .ns-work td { padding-right: 0.5rem; } .ns-groups td { padding: 0.15rem 0.3rem; } }
+#number-systems .ts-tabs { flex-wrap: wrap; max-width: 100%; }
