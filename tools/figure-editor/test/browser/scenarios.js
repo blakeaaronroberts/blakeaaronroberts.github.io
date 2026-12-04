@@ -2254,7 +2254,7 @@ scenarios.exports = async (ctx) => {
       title: document.querySelector("#fe-export-title").textContent,
       targets: Array.from(document.querySelectorAll(".fe-xw-tab")).map((b) => b.textContent),
     })`);
-    res.push([dialog.title === "Export" && dialog.targets.join(",") === "Project,Figures,Hardware,Data", `Export is one window with four targets (${JSON.stringify(dialog)})`]);
+    res.push([dialog.title === "Export" && dialog.targets.join(",") === "Project,Figures,Hardware,Data,Slides (Markdown)", `Export is one window with five targets (${JSON.stringify(dialog)})`]);
     await page.eval(`(() => { document.querySelector('[data-target="figures"]').click(); document.querySelector('[data-option="format"][value="png"]').click(); document.querySelector(".fe-xw-go").click(); })()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported")`, 15000);
     const slide = await page.eval(`window.__downloads[0]`);
@@ -3033,6 +3033,87 @@ scenarios.exportwin = async (ctx) => {
       res.push([true, `${tag}: Hardware lists the SystemVerilog file`]);
       await page.shot(`${ctx.out}/exportwin-${scheme}-${width}-hardware.png`);
       await esc(page);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
+
+/** M2.7: the Export window's Slides (Markdown) target: reached by keys, lists a project ZIP with deck/deck.md and the source, writes it, one slide per frame when chosen. */
+scenarios.exportslides = async (ctx) => {
+  const res = [];
+  const unzip = String.raw`(async (blob) => {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const view = new DataView(bytes.buffer), decoder = new TextDecoder(), out = [];
+    let offset = 0;
+    while (view.getUint32(offset, true) === 0x04034b50) {
+      const size = view.getUint32(offset + 18, true), n = view.getUint16(offset + 26, true), extra = view.getUint16(offset + 28, true);
+      const start = offset + 30 + n + extra;
+      out.push({ name: decoder.decode(bytes.subarray(offset + 30, offset + 30 + n)), text: decoder.decode(bytes.subarray(start, start + size)) });
+      offset = start + size;
+    }
+    return out;
+  })`;
+  const open = `document.querySelector(".fe-xw")?.open === true`;
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 375, 800]]) {
+    const page = await ctx.launch({ scheme, port: nextPort++, width, height });
+    const tag = `${scheme} ${width}`;
+    try {
+      await page.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+      await page.waitFor(ready);
+      await page.sleep(1500);
+      await page.eval(`(() => {
+        window.__zips = [];
+        const objects = [], create = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = (blob) => { const url = create(blob); objects.push({ url, blob }); return url; };
+        HTMLAnchorElement.prototype.click = function() { const o = objects.find((x) => x.url === this.href); if (o?.blob.type === "application/zip") window.__zips.push({ name: this.download, blob: o.blob }); };
+      })()`);
+      await page.eval(`document.querySelector('[data-cmd="export"]').focus(); document.querySelector('[data-cmd="export"]').click()`);
+      await page.waitFor(open);
+      await page.waitFor(`document.querySelectorAll(".fe-xw-pick").length > 3`, 30000);
+      // by keys: End goes to the last target, Slides
+      await page.eval(`document.querySelector('.fe-xw-tab[aria-selected="true"]').focus()`);
+      await page.key("End", "End", 35);
+      await page.waitFor(`document.querySelector('.fe-xw-tab[aria-selected="true"]')?.dataset.target === "slides"`);
+      await page.waitFor(`!!document.querySelector('.fe-xw-pick[data-path="deck/deck.md"]')`, 30000);
+      const tree = JSON.parse(await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-xw-pick")].map((b) => b.dataset.path).sort())`));
+      res.push([tree.includes("project.json") && tree.includes("deck/deck.md") && tree.some((n) => /^deck\/sources\/.+\.json$/.test(n)), `${tag}: Slides lists a project with deck/deck.md and the circuit source (${tree.join(", ")})`]);
+      const fits = await page.eval(`(() => { const d = document.querySelector(".fe-xw"), r = d.getBoundingClientRect(), b = d.querySelector(".fe-xw-body"); return r.left >= 0 && r.right <= innerWidth + 1 && d.scrollWidth <= d.clientWidth + 1 && b.scrollWidth <= b.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; })()`);
+      res.push([fits, `${tag}: the window fits with no sideways scroll`]);
+      if (width === 375) {
+        const tabs = await page.eval(`[...document.querySelectorAll(".fe-xw-tab")].map((t) => { const r = t.getBoundingClientRect(); return Math.round(r.height) + ":" + t.getAttribute("aria-selected") + ":" + (r.left >= 0 && r.right <= innerWidth + 1); }).join()`);
+        // the row scrolls sideways at this width; the selected tab (Slides, reached by End) must be on screen
+        res.push([tabs.split(",").length === 5 && tabs.split(",").every((t) => Number(t.split(":")[0]) >= 44) && tabs.split(",").filter((t) => t.includes(":true:")).every((t) => t.endsWith(":true")), `${tag}: five tabs, 44 px high, the selected one on screen (${tabs})`]);
+      }
+      await page.shot(`${ctx.out}/exportslides-${scheme}-${width}.png`);
+      res.push([await page.eval(`!/null|undefined/.test(document.querySelector(".fe-xw-contents").textContent + document.querySelector(".fe-xw-options").textContent)`), `${tag}: no stray "null" or "undefined"`]);
+      // write: Ctrl+Enter from the radio
+      await page.eval(`document.querySelector('[data-option="slides"]:checked').focus()`);
+      await page.key("Enter", "Enter", 13, 2);
+      await page.waitFor(`window.__zips.length === 1`, 30000);
+      const one = JSON.parse(await page.eval(`(async () => JSON.stringify(await ${unzip}(window.__zips[0].blob)))()`));
+      const deck = one.find((e) => e.name === "deck/deck.md")?.text ?? "";
+      res.push([JSON.stringify(one.map((e) => e.name).sort()) === JSON.stringify(tree), `${tag}: the file tree equals the ZIP's names`]);
+      res.push([/^---\nmarp: true\n/.test(deck) && /\`\`\`figure\nsource: [^\n]+\nshow: circuit/.test(deck) && /<!-- _layout: [^ ]+ -->/.test(deck) && !/show: slide/.test(deck), `${tag}: deck.md is a Marp deck with a layout comment and figure blocks, and no show: slide`]);
+      res.push([JSON.parse(one.find((e) => e.name === "project.json").text).files.some((f) => f.path === "deck/deck.md" && f.role === "deck"), `${tag}: project.json lists deck/deck.md with the role deck`]);
+      await page.waitFor(`!(${open})`);
+      res.push([await page.eval(`document.activeElement === document.querySelector('[data-cmd="export"]')`), `${tag}: focus returns to the Export button`]);
+      res.push([/^Wrote .*-slides\.zip, 1 slide/.test(await page.eval(`document.querySelector(".fe-status").textContent`)), `${tag}: the status line reports the deck`]);
+      // one slide per frame when chosen
+      await page.eval(`document.querySelector('[data-cmd="export"]').click()`);
+      await page.waitFor(open);
+      await page.eval(`document.querySelector('[data-target="slides"]').click()`);
+      await page.waitFor(`!!document.querySelector('[data-option="slides"][value="frames"]')`, 30000);
+      const n = Number(await page.eval(`/\\((\\d+)\\)/.exec(document.querySelector('[data-option="slides"][value="frames"]').parentElement.textContent)?.[1]`));
+      await page.eval(`document.querySelector('[data-option="slides"][value="frames"]').click()`);
+      await page.eval(`document.querySelector('[data-option="slides"]:checked').focus()`);
+      await page.key("Enter", "Enter", 13, 2);
+      await page.waitFor(`window.__zips.length === 2`, 30000);
+      const per = JSON.parse(await page.eval(`(async () => JSON.stringify(await ${unzip}(window.__zips[1].blob)))()`));
+      const text = per.find((e) => e.name === "deck/deck.md")?.text ?? "";
+      const slides = text.split(/\n---\n/).length - 1;   // the front matter's closing rule starts the first slide
+      res.push([n >= 1 && slides === n, `${tag}: one slide per frame gives ${n} slide(s) (found ${slides})`]);
+      await page.waitFor(`!(${open})`);
       res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } finally { await page.close(); }
   }
