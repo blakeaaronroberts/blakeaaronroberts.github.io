@@ -2,7 +2,7 @@
 title: "Steward handoff: site"
 repo: blakeaaronroberts.github.io
 doc-type: handoff
-updated: 2026-12-03
+updated: 2026-12-04
 ---
 
 # Steward handoff: site
@@ -67,12 +67,12 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | D1 | Deck for the remote FPGA lab funding meeting (2026-12-03); MARP, `[TO FILL]` placeholders. | Draft merged (01ff5b5), 17 slides; waits for Blake's facts. [Detail](batches/D1.md) | 2026-12-02 |
 | SIM1 | Simulator: all groups through Harris and Harris ch. 5, terminal log, modern transport controls. | SIM1.1 to SIM1.5 merged (model-v0.18.0); strings unapproved: see batch file; chapter 2 to 5 example list unconfirmed. [Detail](batches/SIM1.md) | 2026-12-02 |
 | WB1 | Workbench: Function analyzer disabled with a plain message for non-combinational circuits (sequential analysis is a later batch); Function and Circuit Analyzer sections stay instances of the one module; all entries populate each other through the one circuit (SystemVerilog, schematic, function, truth table); American spelling "Analyzer" everywhere | Approved 2026-12-03 with a change: sequential circuits get an FSM generator instead of a disabled message; plan in progress (branch wb1-plan); WB1.1 done on `wb1-1`, awaiting review (see docs/batches/WB1.md) |
-| INT1 | Function section brick fix; generate a circuit from a function in the Workbench. | In review on `int1` (bc617d5), not merged; strings unapproved: see batch file. [Detail](batches/INT1.md) | Requested 2026-12-03 |
-| ARR1 | Build circuit from function draws a logic array (rails, wide gates, one wide OR/AND), not a 2-input cascade. | In review on `arr1` (52b54da), not merged; no new strings. [Detail](batches/ARR1.md) | Requested 2026-12-03 (top priority bug) |
-| INT2 | Manual truth-table entry in the Workbench; integration matrix and fixes. | In review on `int2` (9de9da4), not merged; strings unapproved: see batch file. [Detail](batches/INT2.md) | Requested 2026-12-03 |
-| WIRE1 | Wiring fixes: drag the middle, stay connected, stretch, tees, one net highlight; diagonals by D. | In review on `wire1` (dd62901), not merged; strings unapproved: see batch file. [Detail](batches/WIRE1.md) | Requested 2026-12-03 (top priority bug) |
-| REPIN19 | Re-pin the model copy to model-v0.19.0 (buffer element); editor drops its buffer workaround. | In review on `repin19`, not merged; no new strings. All suites, privacy, sri and one render pass. | Requested 2026-12-03 |
-| INT6 | Build from function ties a constant output to a VDD or ground symbol instead of refusing. | In review on `int6`, not merged; old refusal string removed, no new strings. All suites and privacy scan pass; no render. | Requested 2026-12-03 |
+| INT1 | Function section brick fix; generate a circuit from a function in the Workbench. | Merged 2026-12-04. | Requested 2026-12-03 |
+| ARR1 | Build circuit from function draws a logic array (rails, wide gates, one wide OR/AND), not a 2-input cascade. | Merged 2026-12-04. | Requested 2026-12-03 (top priority bug) |
+| INT2 | Manual truth-table entry in the Workbench; integration matrix and fixes. | Merged 2026-12-04. | Requested 2026-12-03 |
+| WIRE1 | Wiring fixes: drag the middle, stay connected, stretch, tees, one net highlight; diagonals by D. | Merged 2026-12-04. | Requested 2026-12-03 (top priority bug) |
+| REPIN19 | Re-pin the model copy to model-v0.19.0 (buffer element); editor drops its buffer workaround. | Merged 2026-12-04. | Requested 2026-12-03 |
+| INT6 | Build from function ties a constant output to a VDD or ground symbol instead of refusing. | Merged 2026-12-04. | Requested 2026-12-03 |
 | SE1 | Schematic Editor connections: touching ports, pins and wire ends connect; four-way does not. | Merged (5fb3949). [Detail](batches/SE1.md) | 2026-12-02 |
 | SE2 | Elements pane accordion, closed by default; tags read as LaTeX without typed `$`. | Merged (598fb98); no new strings. [Detail](batches/SE2.md) | 2026-12-02 |
 | SE3 | Vertical mirror; element labels always upright. | Merged (07e2cdf); strings unapproved: see batch file. [Detail](batches/SE3.md) | 2026-12-02 |
@@ -112,7 +112,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | F27 | Figure fixes from the Aesthetic review: K-map page, DigitalJS plate, editor demo | Open | 2026-11-20 |
 | F23 | FSM tool: state diagram, transition table and equations kept in sync (waits for circuit-model C15) | Open | 2026-11-19 |
 | R1 | Reconcile the Copilot beta into modular tools: Schematic Editor (drawing pane) and Figure Editor (composite), one copy of the code, simulator from circuit-model | Open | 2026-11-19 |
-| FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | In review on `fx5`; test added in `simlevels.test.js`; no new strings. | |
+| FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | Merged 2026-12-04. | |
 
 ---
 
