@@ -4,7 +4,8 @@
 //   const tool = await mount(element, { params, initial, schemaUrl })
 //
 // Formats: load "function" (its expression, else its smallest sum of products; of an array, the first output).
-// It saves nothing, so it has no change events.
+// It saves nothing. With the feature "solver.input", typing expressions (one per line, or separated by `;`) is a change in format
+// "function"; invalid text changes nothing.
 
 import { cannotShow, emitter, requireFormat, shown } from "../../../shared/src/tool.js";
 import { functionsOf, inputsOf } from "../../../shared/src/logic/functions.js";
@@ -43,12 +44,15 @@ export const formats = {
 export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id });
   const { mount: mountApp } = await import("./app.js");
-  const app = mountApp(element, options);
+  const app = mountApp(element, { ...options, bus });
   await app.ready;
   const tool = {
     load(format, text) {
       const r = formats.read(format, text, { schema: app.schema() });
-      if (r.state) app.setExpression(r.state.text);
+      if (r.state && options.features?.includes("solver.input")) {
+        // The box holds every output, one per line, whatever was typed in it before.
+        app.setExpression(functionsOf(text).map((fn) => `${fn.output ?? fn.id} = ${expressionOfFunction(fn) ?? ""}`).join("\n"));
+      } else if (r.state) app.setExpression(r.state.text);
       return r.result;
     },
     save(format) { return formats.write(format); },

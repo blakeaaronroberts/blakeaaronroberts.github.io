@@ -123,3 +123,10 @@ alternative is to build only on an empty canvas and otherwise wait for the Build
 
 "Open in Workbench" (one button on the Truth table, K-map, Solver, Analyzer, Schematic Editor and Timing Diagram pages; absent in embeds).
 Not applicable: Number systems (no Workbench representation), Simulator (has its own), Figure Editor (is the Workbench).
+
+## INT5: Algebra as a source (strings, unapproved)
+
+- No new button or label. The expression box now shows in the Workbench's Algebra view and writes the function as you type (200 ms pause).
+- Its box holds every output, one per line (`;` also separates). The working shown is of the first line.
+- Errors are the parser's own, unchanged: "expected a variable, 0, 1 or ( at the end"; for several lines "Line 2: ..."; "Two lines are named F."; "These expressions use N inputs; this tool takes at most 8." Invalid text changes nothing.
+- Expressions have no don't cares: every row is 0 or 1. The hint "Type one expression. ..." still says one expression in the Workbench.

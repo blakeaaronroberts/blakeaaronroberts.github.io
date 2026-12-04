@@ -155,7 +155,7 @@ export async function mount(element, host) {
     const tab = button(label, () => select(id));
     tab.setAttribute("role", "tab");
     tabs.append(tab);
-    const view = { id, element: el, tab, key: null, tool: await module.mount(el, { schemaUrl, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export"] } : {}) }) };
+    const view = { id, element: el, tab, key: null, tool: await module.mount(el, { schemaUrl, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export", "solver.input"] } : {}) }) };
     views.push(view);
     view.tool.on("change", (change) => {
       const list = functionsOf(change.text), key = keyOf(list);
