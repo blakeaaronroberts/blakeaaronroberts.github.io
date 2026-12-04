@@ -1,0 +1,821 @@
+{
+ "schema": "trace/0.1",
+ "circuit": "counter_4bit",
+ "scenario": "counter_4bit_run",
+ "signals": [
+  "CLK",
+  "EN",
+  "Q_0",
+  "Q_1",
+  "Q_2",
+  "Q_3",
+  "RST",
+  "n1.0",
+  "n1.1",
+  "n1.2",
+  "n1.3",
+  "counter1.Q_0",
+  "counter1.Q_1",
+  "counter1.Q_2",
+  "counter1.Q_3",
+  "bus_slice1.Y",
+  "bus_slice2.Y",
+  "bus_slice3.Y",
+  "bus_slice4.Y"
+ ],
+ "end": 14,
+ "steps": [
+  {
+   "index": 0,
+   "label": "count starts at 15 (set in the start state)",
+   "start": 0,
+   "end": 1,
+   "values": {
+    "CLK": "0",
+    "EN": "1",
+    "Q_0": "1",
+    "Q_1": "1",
+    "Q_2": "1",
+    "Q_3": "1",
+    "RST": "0",
+    "n1.0": "1",
+    "n1.1": "1",
+    "n1.2": "1",
+    "n1.3": "1",
+    "counter1.Q_0": "1",
+    "counter1.Q_1": "1",
+    "counter1.Q_2": "1",
+    "counter1.Q_3": "1",
+    "bus_slice1.Y": "1",
+    "bus_slice2.Y": "1",
+    "bus_slice3.Y": "1",
+    "bus_slice4.Y": "1"
+   }
+  },
+  {
+   "index": 1,
+   "label": "rising edge: wraps to 0",
+   "start": 1,
+   "end": 2,
+   "values": {
+    "CLK": "1",
+    "EN": "1",
+    "Q_0": "0",
+    "Q_1": "0",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "0",
+    "n1.1": "0",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "0",
+    "counter1.Q_1": "0",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "0",
+    "bus_slice2.Y": "0",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 2,
+   "start": 2,
+   "end": 3,
+   "values": {
+    "CLK": "0",
+    "EN": "1",
+    "Q_0": "0",
+    "Q_1": "0",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "0",
+    "n1.1": "0",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "0",
+    "counter1.Q_1": "0",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "0",
+    "bus_slice2.Y": "0",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 3,
+   "label": "rising edge: 1",
+   "start": 3,
+   "end": 4,
+   "values": {
+    "CLK": "1",
+    "EN": "1",
+    "Q_0": "1",
+    "Q_1": "0",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "1",
+    "n1.1": "0",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "1",
+    "counter1.Q_1": "0",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "1",
+    "bus_slice2.Y": "0",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 4,
+   "start": 4,
+   "end": 5,
+   "values": {
+    "CLK": "0",
+    "EN": "1",
+    "Q_0": "1",
+    "Q_1": "0",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "1",
+    "n1.1": "0",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "1",
+    "counter1.Q_1": "0",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "1",
+    "bus_slice2.Y": "0",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 5,
+   "label": "rising edge: 2",
+   "start": 5,
+   "end": 6,
+   "values": {
+    "CLK": "1",
+    "EN": "1",
+    "Q_0": "0",
+    "Q_1": "1",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "0",
+    "n1.1": "1",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "0",
+    "counter1.Q_1": "1",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "0",
+    "bus_slice2.Y": "1",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 6,
+   "start": 6,
+   "end": 7,
+   "values": {
+    "CLK": "0",
+    "EN": "1",
+    "Q_0": "0",
+    "Q_1": "1",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "0",
+    "n1.1": "1",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "0",
+    "counter1.Q_1": "1",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "0",
+    "bus_slice2.Y": "1",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 7,
+   "label": "rising edge: 3",
+   "start": 7,
+   "end": 8,
+   "values": {
+    "CLK": "1",
+    "EN": "1",
+    "Q_0": "1",
+    "Q_1": "1",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "1",
+    "n1.1": "1",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "1",
+    "counter1.Q_1": "1",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "1",
+    "bus_slice2.Y": "1",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 8,
+   "label": "enable low",
+   "start": 8,
+   "end": 9,
+   "values": {
+    "CLK": "0",
+    "EN": "0",
+    "Q_0": "1",
+    "Q_1": "1",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "1",
+    "n1.1": "1",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "1",
+    "counter1.Q_1": "1",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "1",
+    "bus_slice2.Y": "1",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 9,
+   "label": "rising edge: holds 3",
+   "start": 9,
+   "end": 10,
+   "values": {
+    "CLK": "1",
+    "EN": "0",
+    "Q_0": "1",
+    "Q_1": "1",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "1",
+    "n1.1": "1",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "1",
+    "counter1.Q_1": "1",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "1",
+    "bus_slice2.Y": "1",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 10,
+   "label": "enable high",
+   "start": 10,
+   "end": 11,
+   "values": {
+    "CLK": "0",
+    "EN": "1",
+    "Q_0": "1",
+    "Q_1": "1",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "1",
+    "n1.1": "1",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "1",
+    "counter1.Q_1": "1",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "1",
+    "bus_slice2.Y": "1",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 11,
+   "label": "rising edge: 4",
+   "start": 11,
+   "end": 12,
+   "values": {
+    "CLK": "1",
+    "EN": "1",
+    "Q_0": "0",
+    "Q_1": "0",
+    "Q_2": "1",
+    "Q_3": "0",
+    "RST": "0",
+    "n1.0": "0",
+    "n1.1": "0",
+    "n1.2": "1",
+    "n1.3": "0",
+    "counter1.Q_0": "0",
+    "counter1.Q_1": "0",
+    "counter1.Q_2": "1",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "0",
+    "bus_slice2.Y": "0",
+    "bus_slice3.Y": "1",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 12,
+   "label": "reset asserted",
+   "start": 12,
+   "end": 13,
+   "values": {
+    "CLK": "0",
+    "EN": "1",
+    "Q_0": "0",
+    "Q_1": "0",
+    "Q_2": "1",
+    "Q_3": "0",
+    "RST": "1",
+    "n1.0": "0",
+    "n1.1": "0",
+    "n1.2": "1",
+    "n1.3": "0",
+    "counter1.Q_0": "0",
+    "counter1.Q_1": "0",
+    "counter1.Q_2": "1",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "0",
+    "bus_slice2.Y": "0",
+    "bus_slice3.Y": "1",
+    "bus_slice4.Y": "0"
+   }
+  },
+  {
+   "index": 13,
+   "label": "rising edge: reset beats enable",
+   "start": 13,
+   "end": 14,
+   "values": {
+    "CLK": "1",
+    "EN": "1",
+    "Q_0": "0",
+    "Q_1": "0",
+    "Q_2": "0",
+    "Q_3": "0",
+    "RST": "1",
+    "n1.0": "0",
+    "n1.1": "0",
+    "n1.2": "0",
+    "n1.3": "0",
+    "counter1.Q_0": "0",
+    "counter1.Q_1": "0",
+    "counter1.Q_2": "0",
+    "counter1.Q_3": "0",
+    "bus_slice1.Y": "0",
+    "bus_slice2.Y": "0",
+    "bus_slice3.Y": "0",
+    "bus_slice4.Y": "0"
+   }
+  }
+ ],
+ "changes": [
+  {
+   "t": 0,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 0,
+   "signal": "EN",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "Q_0",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "Q_1",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "Q_2",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "Q_3",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "RST",
+   "value": "0"
+  },
+  {
+   "t": 0,
+   "signal": "n1.0",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "n1.1",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "n1.2",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "n1.3",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "counter1.Q_0",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "counter1.Q_1",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "counter1.Q_2",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "counter1.Q_3",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "bus_slice1.Y",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "bus_slice2.Y",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "bus_slice3.Y",
+   "value": "1"
+  },
+  {
+   "t": 0,
+   "signal": "bus_slice4.Y",
+   "value": "1"
+  },
+  {
+   "t": 1,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 1,
+   "signal": "Q_0",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "Q_1",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "Q_2",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "Q_3",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "n1.0",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "n1.1",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "n1.2",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "n1.3",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "counter1.Q_0",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "counter1.Q_1",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "counter1.Q_2",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "counter1.Q_3",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "bus_slice1.Y",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "bus_slice2.Y",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "bus_slice3.Y",
+   "value": "0"
+  },
+  {
+   "t": 1,
+   "signal": "bus_slice4.Y",
+   "value": "0"
+  },
+  {
+   "t": 2,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 3,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 3,
+   "signal": "Q_0",
+   "value": "1"
+  },
+  {
+   "t": 3,
+   "signal": "n1.0",
+   "value": "1"
+  },
+  {
+   "t": 3,
+   "signal": "counter1.Q_0",
+   "value": "1"
+  },
+  {
+   "t": 3,
+   "signal": "bus_slice1.Y",
+   "value": "1"
+  },
+  {
+   "t": 4,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 5,
+   "signal": "Q_0",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "Q_1",
+   "value": "1"
+  },
+  {
+   "t": 5,
+   "signal": "n1.0",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "n1.1",
+   "value": "1"
+  },
+  {
+   "t": 5,
+   "signal": "counter1.Q_0",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "counter1.Q_1",
+   "value": "1"
+  },
+  {
+   "t": 5,
+   "signal": "bus_slice1.Y",
+   "value": "0"
+  },
+  {
+   "t": 5,
+   "signal": "bus_slice2.Y",
+   "value": "1"
+  },
+  {
+   "t": 6,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 7,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 7,
+   "signal": "Q_0",
+   "value": "1"
+  },
+  {
+   "t": 7,
+   "signal": "n1.0",
+   "value": "1"
+  },
+  {
+   "t": 7,
+   "signal": "counter1.Q_0",
+   "value": "1"
+  },
+  {
+   "t": 7,
+   "signal": "bus_slice1.Y",
+   "value": "1"
+  },
+  {
+   "t": 8,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 8,
+   "signal": "EN",
+   "value": "0"
+  },
+  {
+   "t": 9,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 10,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 10,
+   "signal": "EN",
+   "value": "1"
+  },
+  {
+   "t": 11,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 11,
+   "signal": "Q_0",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "Q_1",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "Q_2",
+   "value": "1"
+  },
+  {
+   "t": 11,
+   "signal": "n1.0",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "n1.1",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "n1.2",
+   "value": "1"
+  },
+  {
+   "t": 11,
+   "signal": "counter1.Q_0",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "counter1.Q_1",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "counter1.Q_2",
+   "value": "1"
+  },
+  {
+   "t": 11,
+   "signal": "bus_slice1.Y",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "bus_slice2.Y",
+   "value": "0"
+  },
+  {
+   "t": 11,
+   "signal": "bus_slice3.Y",
+   "value": "1"
+  },
+  {
+   "t": 12,
+   "signal": "CLK",
+   "value": "0"
+  },
+  {
+   "t": 12,
+   "signal": "RST",
+   "value": "1"
+  },
+  {
+   "t": 13,
+   "signal": "CLK",
+   "value": "1"
+  },
+  {
+   "t": 13,
+   "signal": "Q_2",
+   "value": "0"
+  },
+  {
+   "t": 13,
+   "signal": "n1.2",
+   "value": "0"
+  },
+  {
+   "t": 13,
+   "signal": "counter1.Q_2",
+   "value": "0"
+  },
+  {
+   "t": 13,
+   "signal": "bus_slice3.Y",
+   "value": "0"
+  }
+ ]
+}

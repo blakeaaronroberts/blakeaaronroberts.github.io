@@ -63,3 +63,11 @@ scrolls sideways. On a touch screen each change and the end carry a 44 px grip
 (drag to move; a tap on a grip sets the step under it); the bar and strips scroll
 sideways at 375 px; the grid points at its hint with `aria-describedby`.
 The standalone page and the non-beta dock keep the Edit tab.
+
+E3.6: `load("trace/0.1", trace)` opens a simulator trace (JSON text or object) as a
+diagram. `src/trace.js` (`fromTrace`, `traceSignals`, DOM-free, also exported from
+`index.js`): one character a trace step, repeats as dots, X and Z as x and z; the
+nets and ports become lanes (element outputs such as `U1.Q` are left out, a word's
+bits are separate lanes); step labels go to the head's tock row. Nothing here
+imports simulator code; the simulator's export button (a builder-sim batch) calls
+this `load`. Fixture traces for the tests are in `test/traces/`.
