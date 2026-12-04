@@ -3720,7 +3720,7 @@ scenarios.ttlink = async function (ctx) {
     await page.sleep(1500);
     res.push([await page.eval(`${fe}.doc.groups?.function?.[0]?.table`) === "0010", `a grid cell writes the function (${await page.eval(`${fe}.doc.groups?.function?.[0]?.table`)})`]);
     res.push([await page.eval(readBack) === "F=0010", `the circuit follows (${await page.eval(readBack)})`]);
-    const cls = await page.eval(`[0, 1, 2, 3].map((r) => document.querySelector('${cell(0, r)}').textContent.trim()).join("")`);
+    const cls = await page.eval(`[...document.querySelectorAll('${fn} .tt-cell[data-output="0"]')].map((c) => c.textContent.trim()).join("")`);
     res.push([cls === "0010", `the Function table follows (${cls})`]);
     await page.eval(`document.querySelector('${fn} [data-fn="kmap"]') && [...document.querySelectorAll('${fn} .fe-fn-tabs button')].find((b) => b.textContent === "K-map").click()`);
     await page.sleep(500);
