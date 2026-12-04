@@ -44,3 +44,29 @@ export function createHistory(options = {}) {
     limit,
   };
 }
+
+// FX3: a link between a history and another tool's history, for an edit that changes both (a timing lane renamed with its
+// circuit net label). The edit is marked as the transition before -> after; undoing or redoing exactly that transition also
+// calls the other tool's own undo or redo, so one Undo reverts both. Marks are by object identity, so a later edit that
+// reuses the same value does not trigger it. No DOM.
+//
+//   const link = linkHistory(h, { undo: () => ..., redo: () => ... })
+//   link.mark(before, after)   the edit just recorded with h.record(before, after) also changed the other tool
+//   link.undo(current), link.redo(current)   as h.undo / h.redo, plus the other tool's undo or redo for a marked step
+export function linkHistory(h, { undo = () => false, redo = () => false } = {}) {
+  const marks = new WeakMap();
+  const obj = (v) => v !== null && (typeof v === "object" || typeof v === "function");
+  return {
+    mark(before, after) { if (obj(before) && obj(after) && before !== after) marks.set(before, after); },
+    undo(current) {
+      const gesture = h.inGesture, prev = h.undo(current);
+      if (prev !== null && !gesture && obj(prev) && marks.get(prev) === current) undo();
+      return prev;
+    },
+    redo(current) {
+      const next = h.redo(current);
+      if (next !== null && obj(current) && marks.get(current) === next) redo();
+      return next;
+    },
+  };
+}
