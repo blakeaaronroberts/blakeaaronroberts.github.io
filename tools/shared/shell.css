@@ -107,3 +107,8 @@ body:has(.ts) :is(#quarto-content, #quarto-document-content) { display: block; w
 /* ================= quick embed (?embed, src/embed.js): the module alone, with nothing that leads to another page ================= */
 html.ts-embed :is(#quarto-header, footer.footer, .nav-footer, .an-link, [data-leaves]) { display: none !important; }
 html.ts-embed body { padding-top: 0 !important; }
+
+/* INT4: "Open in Workbench" (shared/src/handoff.js). Roles only; the button is the toolbar's. */
+.ts-handoff { display: flex; align-items: center; gap: .5rem; padding: .3rem 0; }
+.ts-handoff-btn { border: 1px solid var(--role-rule); }
+.ts-handoff-note { font-size: .8rem; color: var(--role-muted); }

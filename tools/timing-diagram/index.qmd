@@ -16,6 +16,8 @@ css:
   const own = new URLSearchParams(location.search).has("embed")   // an embed has its own storage
     ? { storage: "embed/timing-diagram/", editorKey: "embed/schematic-editor/autosave" } : { storage: "timing-diagram/" };
   window.timingDiagram = await mount(document.getElementById("td-app"), own);
+  const { addOpenInWorkbench } = await import("../shared/src/handoff.js");
+  addOpenInWorkbench(document.getElementById("td-app"), { view: "timing" });   // the Workbench shares this diagram's storage
   const { startEmbed } = await import("../shared/src/embed.js");
   startEmbed("timing-diagram");
 </script>

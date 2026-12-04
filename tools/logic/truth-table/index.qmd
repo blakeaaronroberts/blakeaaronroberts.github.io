@@ -13,6 +13,8 @@ css:
 <script type="module">
   import { mount } from "./src/index.js";
   window.truthTable = await mount(document.getElementById("truth-table"), { params: new URLSearchParams(location.search) });
+  const { addOpenInWorkbench } = await import("../../shared/src/handoff.js");
+  addOpenInWorkbench(document.getElementById("truth-table"), { view: "function", get: () => ({ format: "function", text: window.truthTable.save("function") }) });
   const { startEmbed } = await import("../../shared/src/embed.js");
   startEmbed("truth-table");
 </script>

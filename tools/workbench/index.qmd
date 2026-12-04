@@ -32,13 +32,20 @@ css:
     } catch { return null; }
   })();
   const embedded = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
+  // INT4: a tool page handed its state over (?handoff): read it once, before the editor mounts.
+  const handed = !embedded && new URLSearchParams(location.search).has("handoff") ? await (async () => {
+    const { take, circuitOf } = await import("../shared/src/handoff.js");
+    let entry = null; try { entry = take(localStorage); } catch {}
+    return entry ? circuitOf(entry) : null;
+  })() : null;
   const tool = await mount(document.getElementById("figure-editor"), {
     ...(embedded ? { storage: "embed/figure-editor/", timingStorage: "embed/timing-diagram/", migrate: false } : {}),
     pack: "../schematic-editor/symbol-pack/",
-    open: open && open.startsWith("examples/") ? `../schematic-editor/${open}` : simExample?.circuit ?? open,
+    open: handed?.text ? URL.createObjectURL(new Blob([handed.text], { type: "application/json" })) : open && open.startsWith("examples/") ? `../schematic-editor/${open}` : simExample?.circuit ?? open,
     ...(simExample?.scenario ? { openScenario: simExample.scenario } : {}),   // the Simulator section opens it with the circuit
   });
   window.figureEditorTool = tool;   // the shared interface (load, save, on, command, ...)
+  if (handed?.error) { const p = document.createElement("p"); p.setAttribute("role", "status"); p.textContent = handed.error; document.getElementById("figure-editor").before(p); }
   window.figureEditor = tool.app;   // the editor's own API, for the page and its browser checks
   const { startEmbed } = await import("../shared/src/embed.js");
   startEmbed("figure-editor");
