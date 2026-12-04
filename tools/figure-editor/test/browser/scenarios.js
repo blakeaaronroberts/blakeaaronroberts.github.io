@@ -2852,6 +2852,87 @@ scenarios.projectZip = async (ctx) => {
   return res;
 };
 
+/** PX1.3: Open project. Refusal, review, replace (the old circuit goes to Restore), the drop target, keyboard only; light 1280 and dark 375. */
+scenarios.projectimport = async (ctx) => {
+  const res = [];
+  const here = (p) => new URL(p, import.meta.url);
+  const { projectZip } = await import(here("../../../schematic-editor/src/projectfiles.js").href);
+  const base = await Deno.readTextFile(here("../../../schematic-editor/examples/full-adder-levels.json"));
+  const incoming = JSON.stringify({ ...JSON.parse(base), id: "imported_adder" });
+  const build = async (name, circuit) => (await projectZip({ name, files: [], parts: [{ role: "circuit", path: "circuit.json", data: circuit }, { role: "settings", path: "settings.json", data: JSON.stringify({ grid: 2, view: "figure" }) }] })).bytes;
+  const good = await build("imported_adder", incoming);
+  const dir = await Deno.makeTempDir();
+  const goodPath = `${dir}/good.zip`, badPath = `${dir}/tampered.zip`, notPath = `${dir}/not.zip`;
+  await Deno.writeFile(goodPath, good);
+  const bad = good.slice();
+  const needle = new TextEncoder().encode("imported_adder");
+  let at = -1;   // the last one is inside circuit.json (stored, not compressed); the first is the manifest name
+  for (let i = 0; i + needle.length <= bad.length; i++) if (needle.every((c, j) => bad[i + j] === c)) at = i;
+  bad[at] = "I".charCodeAt(0);
+  await Deno.writeFile(badPath, bad);
+  await Deno.writeTextFile(notPath, "this is not a zip file");
+  const b64 = btoa(String.fromCharCode(...good));
+  const keyTab = (page) => page.key("Tab", "Tab", 9), keyEnter = async (page) => { await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" }); await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }); }, keyEsc = (page) => page.key("Escape", "Escape", 27);
+  const open = (page, path) => page.setFile(".fe-project-file", path);
+  const active = (page) => page.eval(`document.activeElement?.className ?? ""`);
+  const dialogOpen = `document.querySelector(".fe-import-dialog")?.open === true`;
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 375, 800]]) {
+    const page = await ctx.launch({ scheme, port: nextPort++, width, height });
+    const tag = `${scheme} ${width}`;
+    try {
+      await page.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+      await page.waitFor(ready);
+      await page.sleep(1500);
+      const before = await page.eval("window.figureEditor.doc.id");
+      // a file that is not a ZIP, and a ZIP whose file changed: refused, with the reason, and nothing changes
+      await open(page, notPath);
+      await page.waitFor(dialogOpen);
+      const notZip = await page.eval(`document.querySelector(".fe-import-reasons")?.textContent ?? ""`);
+      res.push([/Not a ZIP file/.test(notZip) && await page.eval(`document.querySelector(".fe-import-reasons").getAttribute("role")`) === "alert", `${tag}: a file that is not a ZIP is refused with its reason (${notZip})`]);
+      await keyEsc(page);
+      await page.waitFor(`!(${dialogOpen})`);
+      await open(page, badPath);
+      await page.waitFor(dialogOpen);
+      const changed = await page.eval(`document.querySelector(".fe-import-reasons")?.textContent ?? ""`);
+      res.push([/changed since it was written|damaged/.test(changed), `${tag}: a changed file refuses the whole project (${changed})`]);
+      res.push([(await page.eval("window.figureEditor.doc.id")) === before, `${tag}: a refused project changes nothing`]);
+      if (scheme === "dark") await page.shot(`${ctx.out}/projectimport-${scheme}-${width}-refused.png`);
+      await keyEsc(page);
+      await page.waitFor(`!(${dialogOpen})`);
+      // the review: the circuit is listed, Cancel has focus because it would replace the open circuit; Tab, Enter on Replace current
+      await open(page, goodPath);
+      await page.waitFor(dialogOpen);
+      const rows = await page.eval(`[...document.querySelectorAll(".fe-import-part")].map((r) => r.querySelector(".fe-import-title").textContent + ":" + r.querySelector("input").checked)`);
+      res.push([rows.join().includes("Circuit:true"), `${tag}: the review lists the parts, ticked (${rows.join()})`]);
+      res.push([/fe-import-cancel/.test(await active(page)), `${tag}: Cancel has focus when something would be replaced`]);
+      res.push([await page.eval(`document.querySelector(".fe-import-replaces")?.textContent.startsWith("Replaces: Circuit")`), `${tag}: the window says what it replaces`]);
+      const fits = await page.eval(`(() => { const d = document.querySelector(".fe-import-dialog"); const r = d.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && d.scrollWidth <= d.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; })()`);
+      res.push([fits, `${tag}: the window fits the page with no sideways scroll`]);
+      await page.shot(`${ctx.out}/projectimport-${scheme}-${width}-review.png`);
+      await keyEsc(page);
+      await page.waitFor(`!(${dialogOpen})`);
+      res.push([(await page.eval("window.figureEditor.doc.id")) === before, `${tag}: Escape cancels and changes nothing`]);
+      // the drop target: a ZIP dropped on the editor opens the same window
+      await page.eval(`(() => { const bin = atob("${b64}"); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); const dt = new DataTransfer(); dt.items.add(new File([a], "dropped.zip", { type: "application/zip" })); document.querySelector(".fe").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true })); })()`);
+      await page.waitFor(dialogOpen);
+      res.push([true, `${tag}: a dropped ZIP opens the review`]);
+      // keyboard only: Tab to Replace current, Enter
+      await keyTab(page);
+      res.push([/fe-import-go/.test(await active(page)), `${tag}: Tab reaches Replace current (${await active(page)})`]);
+      await keyEnter(page);
+      await page.waitFor(`!(${dialogOpen})`);
+      await page.waitFor(`window.figureEditor.doc.id === "imported_adder"`, 10000).catch(() => {});
+      res.push([(await page.eval("window.figureEditor.doc.id")) === "imported_adder", `${tag}: Replace current opens the project's circuit`]);
+      const saves = JSON.parse(await page.eval(`localStorage.getItem("figure-editor/saves") ?? "[]"`));
+      res.push([saves.some((s) => s.id === before), `${tag}: the earlier circuit is in Restore (${saves.map((s) => s.id).join()})`]);
+      res.push([(await page.eval(`document.querySelector(".fe-status").textContent`)).startsWith("Opened project"), `${tag}: the status line reports it`]);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  await Deno.remove(dir, { recursive: true });
+  return res;
+};
+
 /** R1: each tool on its own page and the composite: the shared interface (load and save its format, events), redirects, migration. */
 scenarios.interface = async (ctx) => {
   const res = [];

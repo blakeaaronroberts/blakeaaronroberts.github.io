@@ -38,7 +38,15 @@ export async function sha256Hex(bytes) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return Array.from(d, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-const toBytes = (d) => typeof d === "string" ? enc.encode(d) : d instanceof Uint8Array ? d : new Uint8Array(d);
+/** Text, bytes, an ArrayBuffer, a typed-array view or a Blob (what the page makes for a PNG) as a Uint8Array. */
+async function toBytes(d) {
+  if (typeof d === "string") return enc.encode(d);
+  if (d instanceof Uint8Array) return d;
+  if (d instanceof ArrayBuffer) return new Uint8Array(d);
+  if (ArrayBuffer.isView(d)) return new Uint8Array(d.buffer, d.byteOffset, d.byteLength);
+  if (typeof d?.arrayBuffer === "function") return new Uint8Array(await d.arrayBuffer());
+  throw new TypeError("Project file data must be text, bytes, or a Blob.");
+}
 
 /**
  * Build a project ZIP. `files`: [{ path, role, data }] with data text or bytes. `name` is required; `author` and `date` only if given
@@ -61,7 +69,7 @@ export async function buildProject({ name, files, author, date, tool = "workbenc
     if (!ROLES.includes(f.role)) throw new Error(`Unknown role "${f.role}" for ${f.path}.`);
     if (seen.has(f.path.toLowerCase())) throw new Error(`Duplicate file name: ${f.path}.`);
     seen.add(f.path.toLowerCase());
-    const data = toBytes(f.data);
+    const data = await toBytes(f.data);
     listed.push({ path: f.path, role: f.role, bytes: data.length, sha256: await sha256Hex(data) });
     entries.push({ name: f.path, data });
   }
