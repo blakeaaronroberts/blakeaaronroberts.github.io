@@ -46,6 +46,7 @@ import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText
 import { DONE_TOAST, SKIP_TOAST, createTour, keyChips, shouldStartTour, tourSteps } from "./tour.js";
 import { createToast, createTourUi, tooltips } from "./tourui.js";
 import { startFrame } from "../../shared/src/frame.js";
+import { projectKeys, projectParts, projectZip } from "./projectfiles.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -1566,6 +1567,9 @@ export async function mount(root, options = {}) {
       }
       projectDialog.showModal();
     },
+    // PX1.2: empty hooks. PX1.3 fills in Open project and PX1.4 the Export window; no UI refers to them yet.
+    openproject() {},
+    exportwindow() {},
     viewfigure: () => setView("figure"),
     viewtiming: () => setView("timing"),
     viewfunction: () => setView("function"),
@@ -1758,9 +1762,11 @@ export async function mount(root, options = {}) {
         }
       }
       add("report.tex", R.reportTex({ ...values, figures, tables }));
-      const zip = await zipStore(files);
-      download(new Blob([zip], { type: "application/zip" }), `${R.fileSafe(id)}.zip`, "application/zip");
-      status(`Exported ${R.fileSafe(id)}.zip with ${files.length} files.${skipped.length ? ` Not included: ${skipped.join(", ")}.` : ""}`);
+      // PX1.2: the ZIP is a project: these files plus project.json and the data files (circuit, timing, truth table, simulator, settings).
+      const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: D.serialize(d, pack), timing: timingTool?.source } });
+      const zip = await projectZip({ name: id, files, parts: kept, author: values.author, date: values.date });
+      download(new Blob([zip.bytes], { type: "application/zip" }), `${R.fileSafe(id)}.zip`, "application/zip");
+      status(`Exported ${R.fileSafe(id)}.zip with ${zip.names.length} files.${skipped.length ? ` Not included: ${skipped.join(", ")}.` : ""}`);
     } catch (error) { status(`Project ZIP failed: ${error.message}`, true); }
   }
 
