@@ -88,3 +88,14 @@ Draft. No DOM, no storage access; the Workbench uses it from PX1.2 on.
 Names are compared by `nameKey` (Unicode NFC, then lower case) everywhere: duplicates, and matching a listed path to its entry. `unsafeNameReason` also refuses control and bidi characters, Windows reserved names and a trailing dot or space. `readZip(input, limits)` ignores a limit that is not a finite number of at least 0 (the default applies) and refuses a File or Blob over the size limit before reading it. `checkProject` refuses (`bad-manifest`) a manifest whose `name`, `tool`, `author` or `date` is not text or looks like a local path.
 
 Tests: `test/project.test.js`, `test/project-names.test.js`; `test/fixtures/archiver-project.zip` was made once by Info-ZIP (deflated and stored entries) and is committed.
+
+## Slide layout and figure blocks
+
+Draft. No DOM.
+
+| File | What it holds |
+|---|---|
+| `src/slide-layout.js` | Slide formats, 73 layouts, dividers, content area, slide save and load helpers, `layoutThumb` (moved from the Figure Editor) |
+| `src/figure-ref.js` | The `figure` block grammar: `fencedFigure`, `figureBlocks`, `writeFigure` |
+
+Tests: `test/slide-layout.test.js`, `test/figure-ref.test.js`.

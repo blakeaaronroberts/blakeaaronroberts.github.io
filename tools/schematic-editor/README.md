@@ -72,6 +72,10 @@ hold. Browser checks for the editor live in
 `tools/figure-editor/test/browser/` (see that README).
 
 **Files**
+- `src/export-dialog.js`: the Export window (targets Project, Figures, Hardware, Data, Slides (Markdown)); `createExportWindow` takes a provider from `app.js`; the helpers are DOM-free. Inputs: the provider's `describe`, `files`, `run`. Output: the files written by `run`.
+- `src/projectfiles.js`: `projectKeys`, `projectParts`, `projectZip`: the Workbench's parts and export files as a project ZIP (`../../shared/src/project.js`).
+- `src/projectimport.js`, `src/projectimport-ui.js`: open a project ZIP in the Workbench (PX1.3).
+- `src/slidedeck.js`: `slideDeck`, `deckEntries`, `deckSourceName`: the Workbench slide as a Slides deck (M2.7). Output: `deck/deck.md` and `deck/sources/`.
 - `src/upright.js`: letters and digits inside a symbol stay upright when the element is turned or mirrored (SE3); `pack.drawStem` draws from the derived copy. A vertical mirror is the horizontal one plus a half turn, so the file has no new field.
 - `src/connect.js`: what touches connects (SE1): a wire end on a pin, port, junction or another wire's run is anchored or tapped; a four-way is made unconnected; a port or pin laid on a wire is tapped onto it (`port_taps`, `pin_taps` in the editor data).
 - `src/`: ES modules. Only `app.js`, `view.js`, `mathjax.js` and the `*ui.js`

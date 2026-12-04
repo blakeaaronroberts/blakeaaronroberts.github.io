@@ -21,6 +21,9 @@ one slide fitted to the pane (Slide view) or all stacked (List view). Marp is ve
 | `src/deck.js` | No DOM except `installNav`: Marp set-up, `$` maths, `circuit` block, pictures, HTML export |
 | `src/jpeg.js` | No DOM: removes EXIF (GPS), XMP, IPTC and comments from a JPEG when it is added; keeps only the orientation |
 | `src/layout.js` | No DOM: region boxes in px from the shared layouts, which block goes to which region, overflow report |
+| `src/insert.js` | No DOM: `insertFigure`, `setLayout`, `layoutAt`, `slideAt`, `SAMPLE_DECK`; each edit is `{ from, to, insert }` |
+| `src/bundle.js` | No DOM: a deck as files or one project ZIP (`buildDeckZip`, `openDeckZip`, `openDeckFiles`, `deckFiles`); layout `deck/deck.md`, `deck/sources/`, `deck/images/` |
+| `src/edit.js` | No DOM: `connectEdit`, `invalidate`, `replaceSource`; the Edit figure drawer's storage prefix `slides/edit/` |
 | `src/figures.js` | No DOM: draws a `figure` reference with the Figure Editor's `parts.figures` (its `index.js`), says why when it cannot |
 | `src/marp-theme.css` | The one slide theme, figure roles only |
 | `src/third_party/marp/` | Vendored marp-core 4.4.0 bundle, licences (`NOTICES.md`), `MANIFEST.json` (SHA-256, verified by the tests) |
