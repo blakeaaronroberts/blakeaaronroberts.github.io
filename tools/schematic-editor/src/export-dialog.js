@@ -4,7 +4,7 @@
 // The DOM-free helpers are exported for the tests; `createExportWindow` draws the window. What each target holds, which files it
 // writes and how it writes them is the page's: it is passed in as a `provider` (see below).
 
-const TITLES = { project: "Project", figures: "Figures", hardware: "Hardware", data: "Data" };
+const TITLES = { project: "Project", figures: "Figures", hardware: "Hardware", data: "Data", slides: "Slides (Markdown)" };
 
 /** 999 B, 1.5 kB, 310 kB, 2.4 MB (decimal). */
 export function formatSize(n) {
@@ -49,9 +49,9 @@ export function nextTarget(index, key, count) {
   return null;
 }
 
-/** The targets shown: Project only where the Workbench lends the ZIP, Data only where it lends the function tables; frames: Figures alone. */
-export function targetList({ project, data, frames = false }) {
-  const ids = frames ? ["figures"] : [...(project ? ["project"] : []), "figures", "hardware", ...(data ? ["data"] : [])];
+/** The targets shown: Project and Slides only where the Workbench lends the ZIP, Data only where it lends the function tables; frames: Figures alone. */
+export function targetList({ project, data, slides = false, frames = false }) {
+  const ids = frames ? ["figures"] : [...(project ? ["project"] : []), "figures", "hardware", ...(data ? ["data"] : []), ...(slides ? ["slides"] : [])];
   return ids.map((id) => ({ id, title: TITLES[id] }));
 }
 
@@ -113,6 +113,8 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
   function renderTargets() {
     what.replaceChildren(...targets.map((t) => el("button", { type: "button", class: "fe-xw-tab", role: "tab", id: `fe-xw-tab-${t.id}`, "data-target": t.id, "aria-selected": String(t.id === current), tabindex: t.id === current ? "0" : "-1" }, t.title)));
     panel.setAttribute("aria-labelledby", `fe-xw-tab-${current}`);
+    // a narrow window scrolls the row sideways: keep the chosen tab in view
+    what.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }
 
   function renderPanel() {

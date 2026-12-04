@@ -37,11 +37,11 @@ export function projectParts({ store, keys, given = {}, include = {} }) {
 }
 
 /**
- * Build the project ZIP. `files`: the export's own [{ name, data }]. `name` is the circuit id; `author` and `date` only if typed.
+ * Build the project ZIP. `files`: the export's own [{ name, data, role? }] (role "derived" unless given; M2.7 writes `deck` and `source` files). `name` is the circuit id; `author` and `date` only if typed.
  * @returns {Promise<{ bytes: Uint8Array, manifest: object, names: string[] }>}
  */
 export async function projectZip({ name, files, parts, author, date }) {
-  const listed = [...parts, ...files.map((f) => ({ path: f.name, role: "derived", data: f.data }))];   // data: text, bytes or a Blob (buildProject reads it)
+  const listed = [...parts, ...files.map((f) => ({ path: f.name, role: f.role ?? "derived", data: f.data }))];   // data: text, bytes or a Blob (buildProject reads it)
   const { bytes, manifest } = await buildProject({ name, files: listed, ...(author ? { author } : {}), ...(date ? { date } : {}) });
   return { bytes, manifest, names: ["project.json", ...listed.map((f) => f.path)] };
 }

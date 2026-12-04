@@ -48,6 +48,7 @@ import { createToast, createTourUi, tooltips } from "./tourui.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { projectKeys, projectParts, projectZip } from "./projectfiles.js";
 import { createExportWindow, rememberedAuthor } from "./export-dialog.js";
+import { deckEntries, deckSourceName, slideDeck } from "./slidedeck.js";
 import { readZip } from "../../shared/src/zip-read.js";
 import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
 import { createProjectImport } from "./projectimport-ui.js";
@@ -1643,7 +1644,7 @@ export async function mount(root, options = {}) {
   const pngOfPx = (text, scale) => pngOfPxShared(text, scale);   // M2.1: the code is in tools/shared/src/svg-png.js
   // ---- PX1.4: the Export window. Project (the ZIP of PX1.2), Figures, Hardware and Data in one window (export-dialog.js) ----
   const AUTHOR_KEY = `${prefix}report-author`;
-  const xc = { art: null, timing: null, png: new Map(), zip: null, values: {} };   // kept while the window is open
+  const xc = { art: null, timing: null, png: new Map(), zip: null, deck: null, values: {} };   // kept while the window is open
   const cached = (key, make) => { if (!xc.png.has(key)) xc.png.set(key, make()); return xc.png.get(key); };
   const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`; };
   const textSize = (t) => new TextEncoder().encode(t).length;
@@ -1700,6 +1701,23 @@ export async function mount(root, options = {}) {
     const entries = (await readZip(zip.bytes)).files.map((e) => ({ path: e.name, size: e.data.length, data: e.data, group: group.get(e.name) }));
     return { zip, entries, skipped, fileName: `${R.fileSafe(id)}.zip` };
   }
+  /** M2.7: the Slides deck of the Workbench's slide: the project ZIP with deck/deck.md and the sources the deck names. */
+  async function collectDeck(s) {
+    const d = designDoc(), id = d.id, art = xc.art ??= await artifacts({ frame: -1 }), frames = framesOf(doc).length;
+    const source = deckSourceName(id), text = D.serialize(d, pack), wave = timingTool?.source;
+    const timing = !!timingTool && namesSignals(wave);
+    const deck = slideDeck({ source, slide: currentSlide(), frames, selected: selectedFrame, perFrame: s.values.slides === "frames", timing, truth: !!art.truthTable, kmaps: art.kmaps.map((k) => k.output) });
+    const files = deckEntries({ markdown: deck.markdown, source, circuit: text, wavedrom: timing ? wave : null });
+    const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: text, timing: timingTool?.source }, include: { settings: true, history: false } });
+    const zip = await projectZip({ name: id, files, parts: kept });
+    const entries = (await readZip(zip.bytes)).files.map((e) => ({ path: e.name, size: e.data.length }));
+    return { zip, entries, notes: deck.notes, slides: deck.slides.length, fileName: `${parts.report.fileSafe(id)}-slides.zip` };
+  }
+  async function builtDeck(s) {
+    const key = JSON.stringify(s);
+    if (xc.deck?.key !== key) xc.deck = { key, built: collectDeck(s) };
+    return xc.deck.built;
+  }
   const projectChoice = (s) => {
     const v = s.values, on = (k) => s.items.includes(k);
     return {
@@ -1739,8 +1757,8 @@ export async function mount(root, options = {}) {
   const exportWin = createExportWindow({
     root, buttonClass: BUTTON, status,
     provider: {
-      targets: { project: !!PARTS.zip, data: !!PARTS.func },
-      begin(mode) { Object.assign(xc, { art: null, timing: null, png: new Map(), zip: null, values: {} }); exportMode = mode; },
+      targets: { project: !!PARTS.zip, data: !!PARTS.func, slides: !!PARTS.zip && !!PARTS.slide },
+      begin(mode) { Object.assign(xc, { art: null, timing: null, png: new Map(), zip: null, deck: null, values: {} }); exportMode = mode; },
       describe(target) {
         if (target === "project") {
           const d = designDoc(), s = sweep(d, pack), n = portsOf(d).inputs.length, v = xc.values;
@@ -1765,6 +1783,10 @@ export async function mount(root, options = {}) {
           items.push({ id: "frames", label: `All frames (${n})`, checked: exportMode === "frames" && n > 0, disabled: !n, why: n ? "" : "No frames yet." });
           return { items, options: [{ kind: "radio", name: "format", label: "Format", value: xc.values.format ?? "svg", choices: [{ value: "svg", label: "SVG" }, { value: "png", label: "PNG, 300 dpi" }] }] };
         }
+        if (target === "slides") {
+          const n = framesOf(doc).length;
+          return { items: [], note: n ? "" : "No frames yet.", options: [{ kind: "radio", name: "slides", label: "Slides", value: xc.values.slides ?? "one", choices: [{ value: "one", label: "This slide" }, ...(n ? [{ value: "frames", label: `One slide per frame (${n})` }] : [])] }] };
+        }
         const list = target === "hardware" ? HARDWARE.filter(([, , fn]) => !fn || PARTS.func) : DATA;
         return { items: list.map(([id, label], i) => { const r = textFiles(id); return { id, label, checked: i === 0 && !r.error, disabled: !!r.error, why: r.error ?? "" }; }), options: [] };
       },
@@ -1774,6 +1796,10 @@ export async function mount(root, options = {}) {
           if (!s.items.length) return { files: [] };
           const b = await builtProject(s);
           return { files: b.entries, note: b.skipped.length ? `Not included: ${b.skipped.join(", ")}.` : "" };
+        }
+        if (target === "slides") {
+          const b = await builtDeck(s);
+          return { files: b.entries, note: b.notes.length ? `Not carried: ${b.notes.join("; ")}.` : "" };
         }
         if (target === "figures") {
           const fmt = s.values.format ?? "svg", names = [...(s.items.includes("view") ? [viewName(fmt)] : []), ...(s.items.includes("frames") ? frameNames(fmt) : [])];
@@ -1789,6 +1815,12 @@ export async function mount(root, options = {}) {
           const b = await builtProject(s);
           download(new Blob([b.zip.bytes], { type: "application/zip" }), b.fileName, "application/zip");
           return `Wrote ${b.fileName}, ${b.zip.names.length} files${b.skipped.length ? `; not included: ${b.skipped.join(", ")}` : ""}.`;
+        }
+        if (target === "slides") {
+          progress("Writing the deck...");
+          const b = await builtDeck(s);
+          download(new Blob([b.zip.bytes], { type: "application/zip" }), b.fileName, "application/zip");
+          return `Wrote ${b.fileName}, ${b.slides} slide${b.slides === 1 ? "" : "s"}${b.notes.length ? `; not carried: ${b.notes.join("; ")}` : ""}.`;
         }
         if (target === "figures") {
           const fmt = s.values.format ?? "svg";
