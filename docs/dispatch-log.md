@@ -46,3 +46,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-03 | builder-logic | Algebra as a source | INT5 | sonnet/medium | running (branch int5)
 2026-12-03 | builder-editor | wiring bugs (drag, junctions, highlight) | WIRE1 | opus/high | running (branch wire1) BUG
 2026-12-03 | builder-logic | AND-OR generated as logic array, wide gates | ARR1 | opus/high | running (branch arr1) BUG
+2026-12-03 | builder-editor | buffer symbol derived on the fly | BUF1 | sonnet/medium | running (branch buf1)
+2026-12-03 | builder-model | buffer element in circuit-model | CM4 | opus/medium | running (branch cm4-buffer)
