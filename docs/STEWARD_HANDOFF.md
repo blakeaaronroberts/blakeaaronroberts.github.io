@@ -126,6 +126,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | F23 | FSM tool: state diagram, transition table and equations kept in sync (waits for circuit-model C15) | Open | 2026-11-19 |
 | R1 | Reconcile the Copilot beta into modular tools: Schematic Editor (drawing pane) and Figure Editor (composite), one copy of the code, simulator from circuit-model | Open | 2026-11-19 |
 | FX3 | One Undo and Redo for a lane rename and its net label (timing pane linked to the editor history). | In review on `fx3`. | |
+| PX1 | Plan: import a whole project (ZIP with `project.json`) and a professional export window; PX1.1 to PX1.6. | Plan in review on `px1-plan` (`proposals/px1-project-import-export-plan.md`); one decision for Blake: container. | |
 | FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | Merged 2026-12-04. | |
 
 ---
