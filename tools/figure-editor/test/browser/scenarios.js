@@ -4734,3 +4734,55 @@ scenarios.wbrail = async function (ctx) {
   }
   return res;
 };
+
+// WB2.4: the layout follows the editor's own box. A 640 px container inside a wide window: one tab row, no side-by-side split, the flyout
+// over the module (it cannot push under 1024), no Tool group on the Simulator; the Schematic Editor's own page has the rail at every width.
+scenarios.wbcontainer = async function (ctx) {
+  const res = [];
+  const narrow = (w) => `(() => { const fe = document.querySelector(".fe"); fe.style.right = "auto"; fe.style.width = "${w}px"; })()`;
+  const state = `JSON.stringify((() => { const fe = document.querySelector(".fe"), tabs = [...fe.querySelectorAll(".fe-tab")].filter((t) => t.offsetParent), tops = new Set(tabs.map((t) => Math.round(t.getBoundingClientRect().top))), st = fe.querySelector(".fe-stack").getBoundingClientRect(), fl = fe.querySelector(".fe-left"), fr = fl.getBoundingClientRect(); return { fit: fe.dataset.fit, rows: tops.size, split: fe.dataset.split, push: fe.dataset.push, stackLeft: Math.round(st.left), flyShown: getComputedStyle(fl).display !== "none" && fr.width > 0, flyRight: Math.round(fr.right), sheet: fe.hasAttribute("data-sheet") }; })())`;
+  const tool = `(() => { const g = document.querySelector('.fe-toolbar [data-tb="tool"]'); return !!g && !g.hidden && getComputedStyle(g).display !== "none"; })()`;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await page.sleep(1500);
+    let s = JSON.parse(await page.eval(state));
+    res.push([s.fit === "wide" && s.push === "yes", `1280 window: wide, the flyout pushes (${JSON.stringify(s)})`]);
+    await page.eval(narrow(640));
+    await page.sleep(800);
+    s = JSON.parse(await page.eval(state));
+    res.push([s.fit === "compact" && s.rows === 1, `640 px container: compact, one tab row (${JSON.stringify(s)})`]);
+    res.push([s.split !== "side" && s.push !== "yes", `640 px container: no side-by-side split, the flyout does not push (${JSON.stringify(s)})`]);
+    res.push([s.flyShown && s.stackLeft === 44 && s.flyRight > 44, `640 px container: the flyout lies over the module (${JSON.stringify(s)})`]);
+    res.push([await page.eval(tool), "Schematic tab: the Tool group is shown"]);
+    await page.eval(`window.figureEditor.command("viewsim")`);
+    await page.sleep(800);
+    res.push([await page.eval(`!(${tool})`), "Simulator tab: no Tool group"]);
+    await page.eval(`window.figureEditor.command("viewfigure")`);
+    await page.sleep(600);
+    // one refit when the flyout starts pushing: widen the container to 1280 again and the fitted camera follows the canvas
+    await page.eval(narrow(1280));
+    await page.sleep(900);
+    s = JSON.parse(await page.eval(state));
+    res.push([s.fit === "wide" && s.push === "yes", `back to 1280: the flyout pushes again (${JSON.stringify(s)})`]);
+    await page.eval(`document.querySelector(".fe").style.width = ""; document.querySelector(".fe").style.right = ""`);
+    res.push([page.errors.length === 0, `container: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbcontainer crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  // the Schematic Editor's own page: the rail at 1280, and at 375 a rail with the flyout over the canvas (no ⋯ sheet there)
+  for (const [scheme, width, height] of [["light", 1280, 800], ["dark", 1280, 800], ["light", 375, 812], ["dark", 375, 812]]) {
+    const p = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    try {
+      await p.goto(ctx.url.replace(/workbench\/$/, "") + "schematic-editor/");
+      await p.waitFor(`!!window.figureEditor`);
+      await p.sleep(1500);
+      const g = JSON.parse(await p.eval(`JSON.stringify({ rail: getComputedStyle(document.querySelector(".fe-rail")).display, n: document.querySelectorAll(".fe-rail-btn").length, fit: document.querySelector(".fe").dataset.fit, sheet: document.querySelector(".fe").hasAttribute("data-sheet") })`));
+      res.push([g.rail !== "none" && g.n > 0 && !g.sheet, `Schematic Editor page ${scheme} ${width}: rail (${JSON.stringify(g)})`]);
+      await p.shot(`${ctx.out}/wbcontainer-page-${scheme}-${width}.png`);
+      res.push([p.errors.length === 0, `Schematic Editor page ${scheme} ${width}: no page errors${p.errors.length ? ": " + p.errors[0] : ""}`]);
+    } catch (e) { res.push([false, `wbcontainer page ${scheme} ${width} crashed: ${e.message}`]); }
+    finally { await p.close(); }
+  }
+  return res;
+};

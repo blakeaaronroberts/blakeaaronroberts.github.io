@@ -88,7 +88,11 @@ export function createView(svg, basePack, { onCamera } = {}) {
   function panBy(dxPx, dyPx) { cam.cx -= dxPx * cam.scale; cam.cy -= dyPx * cam.scale; applyCamera(); }
 
   /** Fit a box (modules), or a default view of 40 x 24 modules about the origin. */
+  let fitBox = null, fitCam = null;   // the last fit, so a camera still at it can be fitted again when the canvas's room changes
+  const isFitted = () => !!fitCam && cam.cx === fitCam.cx && cam.cy === fitCam.cy && cam.scale === fitCam.scale;
+  const refit = () => fit(fitBox);
   function fit(b) {
+    fitBox = b;
     const r = svg.getBoundingClientRect();
     const bb = b ?? { min: [-20, -12], max: [20, 12] };
     const w = bb.max[0] - bb.min[0] + 4, h = bb.max[1] - bb.min[1] + 4;
@@ -99,6 +103,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
     if (covered + coveredRight > r.width * 0.7) covered = coveredRight = 0;
     cam.scale = Math.max(w / Math.max(r.width - covered - coveredRight, 1), h / Math.max(r.height, 1));
     cam.cx = (bb.min[0] + bb.max[0]) / 2 - ((covered - coveredRight) / 2) * cam.scale; cam.cy = (bb.min[1] + bb.max[1]) / 2;
+    fitCam = { cx: cam.cx, cy: cam.cy, scale: cam.scale };
     applyCamera();
   }
 
@@ -232,7 +237,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
   /** Redraw the palette's symbols with a pack's colour mapping (the light or dark canvas). */
   const setSymbols = (pack) => { symbolPack = pack; svg.querySelector(".fe-symbols").innerHTML = symbolsFor(pack); };
 
-  return { render, toGrid, zoomAt, panBy, fit, applyCamera, setGrid, setSymbols, setBackdrop, cam };
+  return { render, toGrid, zoomAt, panBy, fit, isFitted, refit, applyCamera, setGrid, setSymbols, setBackdrop, cam };
 }
 
 const total = (s) => s.elements.length + s.wires.length + s.ports.length + s.labels.length;

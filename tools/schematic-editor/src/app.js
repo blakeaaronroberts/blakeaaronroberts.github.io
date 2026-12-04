@@ -9,7 +9,7 @@
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { contrast, levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
-import { KEEP_FROM, RAIL_ICONS, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "./rail.js";
+import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
 import { History } from "./history.js";
 import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
@@ -297,7 +297,7 @@ export async function mount(root, options = {}) {
     </div>
     <dialog class="fe-help" aria-labelledby="fe-help-title">
       <form method="dialog" class="fe-help-head"><h2 id="fe-help-title">Keys</h2><kbd aria-hidden="true">?</kbd><button class="${BUTTON} fe-help-close" aria-label="Close">✕</button></form>
-      <table><tbody>${[...KEYS, ...(parts.tabs ? MODULE_KEYS : [])].map(([k, what]) => { const chips = keyChips(k); return `<tr><th scope="row">${chips ? chips.map((c) => `<kbd>${esc(c)}</kbd>`).join(" ") : esc(k)}</th><td>${esc(what)}</td></tr>`; }).join("")}</tbody></table>
+      <table><tbody>${[...KEYS, ...(parts.tabs ? MODULE_KEYS : MODULE_KEYS.filter(([k]) => k === "Ctrl+B"))].map(([k, what]) => { const chips = keyChips(k); return `<tr><th scope="row">${chips ? chips.map((c) => `<kbd>${esc(c)}</kbd>`).join(" ") : esc(k)}</th><td>${esc(what)}</td></tr>`; }).join("")}</tbody></table>
     </dialog>
     <div class="fe-toast" role="status" aria-live="polite" hidden></div>`;
   const sectionHtml = {
@@ -408,8 +408,10 @@ export async function mount(root, options = {}) {
   // ---- WB2.3: the Workbench's icon rail and flyout. The side column (.fe-left) is the flyout: it shows only the panes that are
   // open (a pane's open state is its <details open>, so every older piece of code that opens a pane still works), and the rail
   // has one button per pane the module in view lists. Pure state is in rail.js; this is the DOM. Not on the Schematic Editor's own page.
-  const RAIL = !!parts.tabs;
+  const RAIL = true, SHEET = !!parts.tabs;   // WB2.4: the Schematic Editor's own page has the rail too; a page with no tabs has no ⋯ sheet, so it keeps the rail on a phone
+  const railFresh = !opt.rail;
   opt.rail = normalizeRail(opt.rail);
+  if (railFresh && !SHEET && fitFor(root.querySelector(".fe")?.clientWidth) === "narrow") opt.rail.open.figure = [];   // a first visit on a phone starts with the canvas clear
   let railLast = [];
   const leftEl = $(".fe-left"), railEl = RAIL ? document.createElement("nav") : null;
   const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));
@@ -421,7 +423,7 @@ export async function mount(root, options = {}) {
   const listedNow = () => railPanes(paneDescs(), opt.view);
   /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
   function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
-  let railSig = "", railLayoutSig = "";
+  let railSig = "", railLayoutSig = "", railPush = false;
   function railRecord() {   // the open panes of the module in view, saved
     const open = listedNow().filter((p) => isOpen(p.el)).map((p) => p.key);
     if (JSON.stringify(opt.rail.open[opt.view]) !== JSON.stringify(open)) { opt.rail.open[opt.view] = open; saveOptions(); }
@@ -431,7 +433,9 @@ export async function mount(root, options = {}) {
     if (!RAIL) return;
     const listed = listedNow(), open = listed.filter((p) => isOpen(p.el));
     const width = editor.clientWidth || 1280;
-    const L = flyoutLayout({ width, keep: opt.rail.keep, dock: opt.rail.dock, panes: listed.length, open: open.length });
+    const L = flyoutLayout({ width, keep: opt.rail.keep, dock: opt.rail.dock, panes: listed.length, open: open.length, sheet: SHEET });
+    editor.dataset.fit = fitFor(width);   // WB2.4: the layout's width class is the editor's own box (editor.css reads data-fit), not the window's
+    editor.toggleAttribute("data-sheet", SHEET && width < SINGLE_BELOW);
     const sig = listed.map((p) => p.key).join(" ");
     if (sig !== railSig) {
       railSig = sig;
@@ -449,7 +453,13 @@ export async function mount(root, options = {}) {
     keep.setAttribute("aria-pressed", String(L.push)); keep.disabled = width < KEEP_FROM;
     dock.textContent = L.dock === "right" ? "Dock left" : "Dock right";
     const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}`;
-    if (now !== railLayoutSig) { railLayoutSig = now; requestAnimationFrame(() => window.dispatchEvent(new Event("resize"))); }   // the module's room changed: canvases and the Timing Diagram re-measure
+    if (now !== railLayoutSig) {
+      const wasPush = railPush; railPush = L.push; railLayoutSig = now;
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event("resize"));
+        if (opt.view === "figure" && needsRefit(wasPush, L.push, view.isFitted())) view.refit();   // the canvas moved with the flyout: a view still at its fit is fitted again, once
+      });
+    }   // the module's room changed: canvases and the Timing Diagram re-measure
   }
   /** The module changed: its saved panes open, the others shut, and the rail follows. */
   function railShow() {
@@ -1608,7 +1618,7 @@ export async function mount(root, options = {}) {
     /** NB1: E opens the Elements pane (the Schematic view's; the other views have none). */
     elements: () => {
       const pane = root.querySelector(".fe-palette");
-      if (!pane || (parts.tabs ? pane.hidden : pane.offsetParent === null)) { status("The Elements pane belongs to the Schematic view."); return; }
+      if (!pane || pane.hidden) { status("The Elements pane belongs to the Schematic view."); return; }
       pane.open = true;
       pane.scrollIntoView?.({ block: "nearest" });
       status("Elements: choose a part to place it.");
@@ -2866,6 +2876,7 @@ export async function mount(root, options = {}) {
     opt.view = v; opt.slideView = v === "slide";
     root.dataset.workspace = v;
     for (const p of root.querySelectorAll("[data-views]")) p.hidden = !p.dataset.views.split(" ").includes(v);
+    if (parts.tabs) for (const g of root.querySelectorAll(".fe-toolbar [data-tb]")) g.hidden = !parts.tabs.toolbarShows(g.dataset.tb, v);   // WB2.4: the toolbar follows the tab
     railShow();
     setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, key === v ? 100 : 0])));
     saveOptions();

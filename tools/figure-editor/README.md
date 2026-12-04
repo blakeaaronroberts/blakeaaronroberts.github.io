@@ -7,6 +7,8 @@ only through their `src/index.js`, and hands the Schematic Editor the parts it
 lends (slide, timing, ZIP, LaTeX) when it mounts it. Architecture:
 [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
 
+Toolbar groups show per tab (`TOOLBAR_VIEWS` in `src/tabs.js`); the layout follows the Workbench's own width.
+
 **What it adds**
 - The page shell: one toolbar and a stack of sections (Schematic Editor, Timing
   Diagram, Slide) with bars and resizers (`src/index.js`).

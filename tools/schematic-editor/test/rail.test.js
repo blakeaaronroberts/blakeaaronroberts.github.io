@@ -1,6 +1,6 @@
 // WB2.3: the Workbench's icon rail and flyout as pure state (no DOM): which panes the rail lists, which are open per module,
 // Keep open, docking, Ctrl+B and the flyout's width keys.
-import { KEEP_FROM, RAIL_ICONS, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "../src/rail.js";
+import { KEEP_FROM, RAIL_ICONS, fitFor, needsRefit, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "../src/rail.js";
 import { assertEquals } from "./helpers.js";
 
 const P = (key, views, group = false) => ({ key, title: key, views, group });
@@ -87,4 +87,25 @@ Deno.test("every rail icon is a run of path, circle or rect in the 16-unit box w
       for (const n of (/ d="([^"]*)"/.exec(attrs)?.[1] ?? "").match(/-?\d*\.?\d+/g) ?? []) assertEquals(Math.abs(+n) <= 16, true, `${id}: ${n}`);
     }
   }
+});
+
+// WB2.4: the layout follows the Workbench's own width (a drawer, an embed, the Schematic Editor's page), not the window's.
+Deno.test("fitFor: narrow under 600, compact under 900, medium under 1024, wide from 1024; a zero width is wide (not measured yet)", () => {
+  assertEquals([375, 599, 600, 899, 900, 1023, 1024, 1920].map(fitFor), ["narrow", "narrow", "compact", "compact", "medium", "medium", "wide", "wide"]);
+  assertEquals([fitFor(0), fitFor(undefined), fitFor(NaN)], ["wide", "wide", "wide"]);
+});
+
+Deno.test("flyoutLayout: a page with no ⋯ sheet keeps its rail on a narrow screen, the flyout lying over the canvas", () => {
+  const L = (o) => flyoutLayout({ width: 375, keep: null, dock: "left", panes: 9, open: 1, ...o });
+  assertEquals(L({ sheet: false }), { rail: true, flyout: true, push: false, dock: "left" });
+  assertEquals(L({ sheet: true }).rail, false, "the Workbench: no rail on a phone");
+  assertEquals(L({}).rail, false, "the sheet is the default");
+  assertEquals(L({ sheet: false, panes: 0 }).rail, false, "still no rail without panes");
+});
+
+Deno.test("needsRefit: the camera is fitted again once when the flyout starts or stops pushing, only if the view was still the fitted one", () => {
+  assertEquals(needsRefit(false, true, true), true, "the flyout starts to push");
+  assertEquals(needsRefit(true, false, true), true, "it stops pushing");
+  assertEquals(needsRefit(true, true, true), false, "no change in the canvas's room");
+  assertEquals(needsRefit(false, true, false), false, "the reader has zoomed or panned: the view is left alone");
 });
