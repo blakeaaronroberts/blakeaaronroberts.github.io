@@ -31,6 +31,16 @@ export const STEP = {
   extendSign: "Sign extension: copy the leftmost bit into the {k} new bits",
   extendMag: "Sign extension: keep the sign bit leftmost and fill the {k} new bits with 0",
   extendZero: "Fill the {k} new bits with 0",
+  // N1.4: Add and subtract (all unapproved)
+  addColumns: "Add the columns from the right; a column that reaches {b} writes the rest and carries 1",
+  addInverted: "Add A, the changed B and 1 (the carry into the right column is 1)",
+  invertB: "Invert every bit of B",
+  complementB: "Replace each digit of B by {m} minus that digit",
+  columnGrid: "Carries, the two numbers and the sum",
+  unsignedOverflow: "Unsigned: a carry out of the left column means the sum does not fit in {n} bits",
+  twosFlag: "Two's complement: compare the carry into and out of the sign column",
+  borrow: "Carry out 1 means no borrow; carry out 0 means a borrow",
+  checkValue: "Check by value",
 };
 
 export const STEP_KEYS = Object.keys(STEP);
@@ -61,6 +71,15 @@ export const UI = {
   system: "System",
   extendTo: "Extend to",
   readBack: "Read back by weights",
+  checkedByValue: "Checked by value",
+  firstNumber: "First number",
+  secondNumber: "Second number",
+  operation: "Operation",
+  ops: { add: "Add", sub: "Subtract" },
+  carry: "Carry",
+  carryOutHead: "Out",
+  column: "Column",
+  sumRow: "Sum",
 };
 
 // N1.2: the frame's strings (all unapproved).
@@ -85,6 +104,7 @@ export const FRAME = {
   extendedTo: "Extended to {k} bits",
   doesNotFit: "does not fit",
   rangeHead: ["System", "Smallest", "Largest", "Fits"],
+  addOverflow: "! overflow, it does not fit in {n} bits",
   yes: "yes",
   no: "no",
 };
@@ -96,6 +116,16 @@ export const SIGNED_SAMPLES = [
   ["1011 as 4-bit two's complement, extended to 8 bits", "1011", 2, 4, "twos", 8],
   ["200 as 8 bits", "200", 10, 8, "twos", null],
   ["F0 as 8-bit sign-magnitude", "F0", 16, 8, "signmag", null],
+];
+
+/** Samples for Add and subtract: [label, a, b, base, width, op]. */
+export const ADD_SAMPLES = [
+  ["0110 + 0101 as 4 bits", "0110", "0101", 2, 4, "add"],
+  ["1001 + 1100 as 4 bits", "1001", "1100", 2, 4, "add"],
+  ["3A + 2F hexadecimal", "3A", "2F", 16, 8, "add"],
+  ["245 + 316 in base 7", "245", "316", 7, 8, "add"],
+  ["0011 − 0101 as 4 bits", "0011", "0101", 2, 4, "sub"],
+  ["5C − 2F hexadecimal", "5C", "2F", 16, 8, "sub"],
 ];
 
 /** Samples for Convert: our own examples, each [label, number, from, to]. */

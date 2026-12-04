@@ -1,5 +1,5 @@
-// L2.1, HF4.1, N1.2 and N1.3: number systems page. Six tasks (tabs): Convert (view/convert.js) and Signed (view/signed.js) show
-// worked steps; Fixed point and Floating point are realview.js; Add and subtract and BCD come later. The old Integers view is retired:
+// L2.1, HF4.1, N1.2 and N1.3: number systems page. Six tasks (tabs): Convert, Signed and Add and subtract (view/*.js) show
+// worked steps; Fixed point and Floating point are realview.js; BCD comes later. The old Integers view is retired:
 // its addresses (n, base, w, sys) open Signed. Nothing is stored or sent anywhere. Text from the person typing goes in with textContent.
 // Equations and symbols are TeX typeset by MathJax (loaded and run by ../../../shared/src/logic/ui.js, after every redraw).
 
@@ -8,6 +8,7 @@ import { mountShell } from "../../../shared/src/shell.js";
 import { realView } from "./realview.js";
 import { convertView } from "./view/convert.js";
 import { signedView } from "./view/signed.js";
+import { addView } from "./view/add.js";
 import { readParams, TASKS } from "./params.js";
 import { UI, FRAME } from "./strings.js";
 
@@ -23,12 +24,13 @@ export function mount(root, { params } = {}) {
   const convertPane = convertView(shell, p.convert);
   // Signed reads n, base, w and sys from the address (the old Integers addresses and task=signed); Convert uses n for another entry.
   const signedPane = signedView(shell, p.task === "signed" ? { n: q.get("n"), base: q.get("base"), w: q.get("w"), sys: q.get("sys") } : {});
+  const addPane = addView(shell, p.task === "add" ? p.add : {});
   typesetWhenDrawn(shell.main);
 
   // Each task is a view: toolbar groups and a pane. Fixed and floating point are built the first time they are chosen;
-  // each keeps its entries while another task is shown. Add and subtract and BCD are not built yet.
+  // each keeps its entries while another task is shown. BCD is not built yet.
   const later = () => ({ groups: [], pane: el("p", { className: "an-note", textContent: FRAME.later }) });
-  const views = { convert: { groups: convertPane.groups, pane: convertPane.pane }, signed: { groups: signedPane.groups, pane: signedPane.pane } };
+  const views = { convert: { groups: convertPane.groups, pane: convertPane.pane }, signed: { groups: signedPane.groups, pane: signedPane.pane }, add: { groups: addPane.groups, pane: addPane.pane } };
   function setTask(task) {
     if (!views[task]) {
       views[task] = KIND_OF[task] ? realView(KIND_OF[task], shell, p.task === task ? q : undefined) : later();
@@ -41,8 +43,8 @@ export function mount(root, { params } = {}) {
     taskTabs.select(TASK_NAMES[task]);
     return views[task];
   }
-  shell.main.append(convertPane.pane, signedPane.pane);
+  shell.main.append(convertPane.pane, signedPane.pane, addPane.pane);
   setTask(p.task);
   const { number: text, base, width, system, sample, draw } = signedPane;
-  return { text, base, width, system, sample, draw, setTask, convert: convertPane, signed: signedPane, task: () => p.task };
+  return { text, base, width, system, sample, draw, setTask, convert: convertPane, signed: signedPane, add: addPane, task: () => p.task };
 }
