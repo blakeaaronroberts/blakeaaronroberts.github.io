@@ -3,6 +3,7 @@
 import { figureSvg, loadMathJax, loadPack } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
 import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, refOfKey, VIEW_CSS } from "./deck.js";
+import { describeOverflow, measureRegions, overflowOf } from "./layout.js";
 import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 
 const EDITOR = new URL("../../schematic-editor/", import.meta.url);
@@ -97,7 +98,7 @@ export async function mount(element, options = {}) {
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
 
   const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
-  let figs = null;
+  let figs = null, layouts = [];
   let pack = null, last = null;
 
   async function drawCircuit(name) {
@@ -139,13 +140,16 @@ export async function mount(element, options = {}) {
     } catch (e) { drawn.set(key, { error: String(e.message ?? e) }); }
   }
 
+  /** Region sizes of every slide: all are shown for a moment, since a hidden slide measures as zero. */
+  const measured = () => { inner.body.classList.add("measuring"); const m = measureRegions(inner); inner.body.classList.remove("measuring"); return m; };
   let latest = 0;
   async function update() {
     const run = ++latest;
     bPrint.disabled = bHtml.disabled = true;
     try {
       for (let pass = 0; pass < 3; pass++) {
-        const { html, css, needs, figures } = deck.render(source.value, drawn, images);
+        const { html, css, needs, figures, layouts: used } = deck.render(source.value, drawn, images);
+        layouts = used;
         last = { html, css };
         showFigures(figures);
         deckStyle.textContent = css;
@@ -158,7 +162,10 @@ export async function mount(element, options = {}) {
       }
       await Promise.all([...inner.images].map((i) => i.decode().catch(() => {})));
       if (run !== latest) return;
-      status.textContent = "";
+      // What does not fit is reported, not shrunk (Marp's auto-scaling script does not run in the preview).
+      const notes = [...layouts.flatMap((l) => l.problems.map((p) => `Slide ${l.slide}: ${p}`)), ...describeOverflow(overflowOf(measured()))];
+      status.textContent = notes.join(" ");
+      status.title = notes.join("\n");
       bPrint.disabled = bHtml.disabled = false;
     } catch (e) { status.textContent = String(e.message ?? e); }
   }
