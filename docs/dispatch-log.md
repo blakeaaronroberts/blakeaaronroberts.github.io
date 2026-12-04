@@ -58,3 +58,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 WB1.3 builder-logic sonnet/medium: FSM diagram view, running (branch wb1-3)
 2026-12-04 N1.3 builder-logic sonnet/medium: number systems steps, running (branch n1-3)
 2026-12-04 N1.4 builder-logic sonnet/medium: number systems steps, running (branch n1-4)
+2026-12-04 N1.5 builder-logic sonnet/medium: number systems, running (branch n1-5)
+2026-12-04 WB1.4 builder-editor sonnet/medium: Workbench State machine tab, running (branch wb1-4)
