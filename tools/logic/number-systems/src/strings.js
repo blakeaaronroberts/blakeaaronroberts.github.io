@@ -49,6 +49,20 @@ export const STEP = {
   bcdRead: "Read each group as a decimal digit",
   bcdAdd: "Add each pair of digits and the carry as 4-bit numbers; if the sum is more than 1001 (9), add 0110",
   bcdJoin: "Write the corrected digits; a final carry is a new leading digit 0001",
+  // N1.6: Fixed point and Floating point (all unapproved). "text" shows a label the shared fixed-point and IEEE modules already write.
+  text: "{label}",
+  fxScale: "Multiply by 2^{n} to get the raw integer",
+  fxRange: "Check that the raw integer fits",
+  fxBits: "Write the raw integer in {w} bits",
+  fxPoint: "Put the binary point after the first {m} bits",
+  fxOperand: "Write {name} as a raw integer and as bits",
+  flSign: "Sign bit: 1 for a negative number, 0 otherwise",
+  flExponent: "Add the bias {bias} to the exponent",
+  flFraction: "Keep the bits after the leading digit as the fraction",
+  flPack: "Pack the sign, exponent and fraction",
+  flUnpack: "Split the bits into sign, exponent and fraction",
+  flRead: "Rebuild the number from the fields",
+  flOperand: "Write {name} in the format",
 };
 
 export const STEP_KEYS = Object.keys(STEP);

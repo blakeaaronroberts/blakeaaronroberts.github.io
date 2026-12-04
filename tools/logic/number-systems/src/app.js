@@ -1,11 +1,11 @@
-// L2.1, HF4.1, N1.2 and N1.3: number systems page. Six tasks (tabs): Convert, Signed, Add and subtract and BCD (view/*.js) show
-// worked steps; Fixed point and Floating point are realview.js. The old Integers view is retired:
+// L2.1, HF4.1, N1.2 to N1.6: number systems page. Six tasks (tabs), each in view/*.js with worked steps; Fixed point and Floating point are
+// view/real.js. The old Integers view is retired:
 // its addresses (n, base, w, sys) open Signed. Nothing is stored or sent anywhere. Text from the person typing goes in with textContent.
 // Equations and symbols are TeX typeset by MathJax (loaded and run by ../../../shared/src/logic/ui.js, after every redraw).
 
 import { el, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountShell } from "../../../shared/src/shell.js";
-import { realView } from "./realview.js";
+import { realView } from "./view/real.js";
 import { convertView } from "./view/convert.js";
 import { signedView } from "./view/signed.js";
 import { addView } from "./view/add.js";
@@ -14,7 +14,7 @@ import { readParams, TASKS } from "./params.js";
 import { UI, FRAME } from "./strings.js";
 
 const TASK_NAMES = Object.fromEntries(TASKS.map((t, i) => [t, UI.tasks[i]]));
-const KIND_OF = { fixed: "fixed", float: "ieee" };   // the task's name in realview.js
+const KIND_OF = { fixed: "fixed", float: "float" };   // the task name given to view/real.js
 
 export function mount(root, { params } = {}) {
   const shell = mountShell(root, { current: "number-systems" });
