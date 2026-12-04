@@ -31,3 +31,13 @@ Not done (outside owned paths): `tools/shared/src/tool.js` FORMATS has no "fsm" 
 - "Clock {port}, {edge} edge.", "Treat unreachable codes as don't cares", "Start state", "No reset found. Start state: ", "State bits", "State table"
 - "Each flip-flop's D input equals its next-state equation, so it is listed once.", "Element: {id}.", "Copy and export"
 - Refusal texts and the plan's section 8 strings; sample labels "D flip-flop (circuit, a state machine)", "1011 detector (clocked circuit, Mealy)", "Traffic light (clocked circuit, Moore)"
+
+## WB1.3 status (branch `wb1-3`, review stop)
+
+Done: `tools/shared/src/logic/fsmdiagram.js` (layout from an `fsm/0.1` object alone, no DOM: states on a circle in breadth-first order from the start at the top, one arrow per (from, to) with a label line per transition, two-way pairs as bent arcs, self-loops outside, entry arrow, up to 16 states), `fsmview.js` (SVG text; page rendering uses `var(--fig-*)` and TeX labels typeset by the page's MathJax; file rendering is self-contained with roles resolved at download), and the "State diagram" section with "Download state diagram (SVG)" in `tools/logic/analyze/src/machineview.js`, after the state table. The diagram sits on a figure plate (`--fig-background`, `--fig-rule`), so it is the same in the site's light and dark modes. Tests: `tools/logic/analyze/test/fsmdiagram.test.js` (same input same layout and SVG; no label box overlaps another label or a state on 15 machines: both fsm fixtures, their circuits read back, rings of 1 to 16 states, dense 4, 8, 12; each transition drawn once; one start double circle and entry arrow; no colour literal in the page SVG; escaping; hand-checked detector arcs and loops, Moore node lines). Analyzer 53, shared 192, number-systems 67, truth-table 24, kmap 18, solver 23 pass; privacy scan and SRI clean; one render; screenshots of the 1011 detector at 1280 and 375 in light and dark, and the traffic light at 375 light.
+Not done: the downloaded SVG draws labels as plain text in the figure font (STIX Two Text), not MathJax glyphs, because the Analyzer page loads MathJax's HTML build only (the glyph build is a second bundle); overbars show as `A'`. No style rules added (`logic.css` is outside the card; styling is inline with figure roles). Highlight for stepping (`--fig-highlight`) is not wired; no code uses it yet. Schematic and figure-editor suites not run (untouched).
+
+### Unapproved strings (WB1.3)
+- "State diagram" (heading, aria-label), "Download state diagram (SVG)", "reset" (entry arrow label)
+- "Under each state: its code, then its outputs ({outputs})." and "After each slash: the outputs ({outputs})."
+- "This machine has {n} states; the diagram is drawn up to 16."
