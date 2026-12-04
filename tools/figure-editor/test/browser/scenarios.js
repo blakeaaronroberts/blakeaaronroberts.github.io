@@ -3700,6 +3700,49 @@ scenarios.timingRename = async (ctx) => {
   return res;
 };
 
+// FX3: one Undo (and one Redo) in the diagram reverts (and restores) both the lane name and the circuit's net label.
+scenarios.timingRenameUndo = async (ctx) => {
+  const res = [], page = await ctx.launch({ scheme: "light", width: 1280, height: 900, port: nextPort++ });
+  const SOURCE = { signal: [{ name: "A", wave: "0..1...." }, { name: "S", wave: "0.....1." }] };
+  const lanes = `JSON.parse(localStorage.getItem("timing-diagram/source")).signal.map((s) => s.name).join(" ")`;
+  const labels = `Object.values(window.figureEditor.doc.groups?.wire_labels ?? {}).join()`;
+  const type = (text) => page.send("Input.insertText", { text });
+  const ctrl = async (k, code, vk) => { await page.eval(`document.querySelector(".td-canvas").focus()`); await page.key(k, code, vk, 2); await page.sleep(400); };
+  try {
+    await page.goto(`${ctx.url}?view=timing&open=examples/full-adder.json`);
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0 && !!document.querySelector(".td-tabs")`);
+    await page.eval(`(() => {
+      document.querySelector('[data-view="source"]').click();
+      document.querySelector(".td-srctext").value = ${JSON.stringify(JSON.stringify(SOURCE))};
+      document.querySelector('[data-do="src-apply"]').click();
+      document.querySelector('[data-view="diagram"]').click();
+    })()`);
+    await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
+    await page.eval(`document.querySelector(".td-canvas").focus()`);
+    await page.key("F2", "F2", 113);
+    await page.waitFor(`document.activeElement?.classList.contains("td-inplace")`, 5000);
+    await page.key("a", "KeyA", 65, 2);
+    await type("X");
+    await page.key("Enter", "Enter", 13);
+    await page.sleep(400);
+    res.push([await page.eval(lanes) === "X S" && await page.eval(labels) === "X", `renamed: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
+    await ctrl("z", "KeyZ", 90);
+    res.push([await page.eval(lanes) === "A S" && await page.eval(labels) === "", `one Undo in the diagram reverts both: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
+    await ctrl("y", "KeyY", 89);
+    res.push([await page.eval(lanes) === "X S" && await page.eval(labels) === "X", `one Redo restores both: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
+    await ctrl("z", "KeyZ", 90);
+    await ctrl("z", "KeyZ", 90);
+    res.push([await page.eval(lanes) === "A S" && await page.eval(labels) === "", `a second Undo has nothing more to revert: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
+    await ctrl("y", "KeyY", 89);
+    await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);
+    await page.sleep(400);
+    res.push([await page.eval(labels) === "", `the editor's own Undo still undoes the net label alone ("${await page.eval(labels)}", lanes ${await page.eval(lanes)})`]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `timingRenameUndo crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  return res;
+};
+
 /**
  * INT1: the Function section on a circuit with no function (empty, sequential) shows its views on a starter table, and
  * an expression typed there builds the circuit (AND-OR, NAND only, OR-AND): one Undo step, no doubled parts when built

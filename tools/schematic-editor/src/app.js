@@ -393,6 +393,8 @@ export async function mount(root, options = {}) {
   let lastDrawing = null;
   let selectedFrame = 0;             // the frame chosen in the Frames list (level frames, F11.2)
   let timingTool = null, fitTimingWhenReady = false, refreshFramesWhenTimingReady = false;
+  let linkedRenameDepth = -1;        // FX3: the length of the editor's undo stack just after a lane rename; the pane's Undo and Redo reach the net label only while that rename is the top step
+  let settlingLinked = false;        // FX3: the circuit was just undone or redone for the pane; the pane's sync must not add a step or clear Redo
   let foldTimingSync = false;        // FX2: the frame sync that follows a lane rename joins the rename's undo step
   let loadingDesign = false, quietTiming = false, lastNamesKey = null;   // W3: a file is being opened; the host is setting the Timing Diagram itself
   const pendingTimingSteps = new Set();
@@ -2031,8 +2033,17 @@ export async function mount(root, options = {}) {
     if (r.error) return { error: r.error };
     commit(r.doc, `Renamed the net ${from} to ${to}.`);
     foldTimingSync = true;   // the lane is renamed right after this returns; its sync is part of the same step
-    queueMicrotask(() => { foldTimingSync = false; });
+    queueMicrotask(() => { foldTimingSync = false; linkedRenameDepth = history.past.length; });
     return { ok: true };
+  }
+  /** FX3: the pane's Undo or Redo of a lane rename also undoes or redoes the net label (one step, Blake 2026-12-04). */
+  function linkedUndoRedo(redo) {
+    if (levels.length) return false;
+    if (redo ? !(history.past.length === linkedRenameDepth - 1 && history.future.length) : history.past.length !== linkedRenameDepth) return false;
+    settlingLinked = true;
+    queueMicrotask(() => { settlingLinked = false; });
+    commands[redo ? "redo" : "undo"]();
+    return true;
   }
   /**
    * The diagram a design needs, or null to keep the one there: a diagram naming signals the circuit lacks (left over from
@@ -2117,13 +2128,15 @@ export async function mount(root, options = {}) {
       texSignalName: (name) => shownTex(name),
       signalLabel: (name) => signalLabelText(name), onSignalLabel: (name, text) => setSignalLabel(name, text),
       onRenameNode: (from, to) => renameNode(from, to),
+      onLinkedUndo: () => linkedUndoRedo(false), onLinkedRedo: () => linkedUndoRedo(true),
       onStatus: (m, err) => { if (opt.view === "timing") status(m, err); },
       onFrameChange: selectTimingFrame,
       onChange: () => {
         if (!quietTiming) {
-          const steps = history.past.length, fold = foldTimingSync;
+          const steps = history.past.length, fold = foldTimingSync, keep = settlingLinked ? [history.past.slice(), history.future.slice()] : null;
           foldTimingSync = false;
           populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
+          if (keep) { history.past = keep[0]; history.future = keep[1]; }   // FX3: settling after a linked Undo or Redo is not a step
           if (fold && history.past.length === steps + 1) history.past.pop();   // FX2: one Undo step for the rename and its frame sync
         }
         if (opt.slideView) syncSlide();

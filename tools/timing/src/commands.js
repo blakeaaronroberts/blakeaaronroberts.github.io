@@ -315,18 +315,22 @@ export function cellName(value, lane, step) {
 }
 
 /** apply() with the history: undo and redo, and one entry for an intent that changed the value. */
-export function perform(history, value, intent, link = null) {
-  if (intent?.op === "undo") { const prev = history.undo(value); return prev === null ? { value, status: "Nothing to undo." } : { value: prev, status: "Undid the last change." }; }
-  if (intent?.op === "redo") { const next = history.redo(value); return next === null ? { value, status: "Nothing to redo." } : { value: next, status: "Redid the change." }; }
+export function perform(history, value, intent, link = null, linked = null) {
+  // FX3: `linked` (shared/src/history.js linkHistory) also undoes or redoes the circuit when the step was a lane rename that renamed a net label.
+  const stack = linked ?? history;
+  if (intent?.op === "undo") { const prev = stack.undo(value); return prev === null ? { value, status: "Nothing to undo." } : { value: prev, status: "Undid the last change." }; }
+  if (intent?.op === "redo") { const next = stack.redo(value); return next === null ? { value, status: "Nothing to redo." } : { value: next, status: "Redid the change." }; }
   const r = apply(value, intent);
+  let viaCircuit = false;
   // FX2: a lane that is a circuit node is renamed through the circuit (its net label), so the name stays one name; if the circuit refuses, nothing changes.
   if (intent?.op === "rename" && link && r.value !== value) {
     const old = lanesOf(value)[intent.lane]?.name;
     if (old && link.nodes.includes(old)) {
       const x = link.rename(old, String(intent.name).trim());
       if (x?.error) return { value, status: x.error };
+      viaCircuit = true;
     }
   }
-  history.record(value, r.value);
+  if (history.record(value, r.value) && viaCircuit) linked?.mark(value, r.value);
   return r;
 }

@@ -4,7 +4,7 @@
 
 import { apply, intentForKey, intentForPointer, KEYMAP, LEVEL_MENU, perform } from "../src/commands.js";
 import { WAVE } from "../src/model.js";
-import { createHistory } from "../../shared/src/history.js";
+import { createHistory, linkHistory } from "../../shared/src/history.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -105,4 +105,24 @@ Deno.test("a paint drag is one gesture: previews from the start value, one entry
   h.end(shown);
   eq([h.size, shown.signal[0].wave], [1, "01...0.."]);
   eq(perform(h, shown, { op: "undo" }).value === v0, true);
+});
+
+Deno.test("FX3 perform: a lane rename that went through the circuit is one Undo and one Redo for both; a plain edit or a refused rename does not touch the circuit", () => {
+  const h = createHistory({ same: (a, b) => JSON.stringify(a) === JSON.stringify(b) }), calls = [];
+  const linked = linkHistory(h, { undo: () => calls.push("u"), redo: () => calls.push("r") });
+  const net = { nodes: ["D"], rename: () => ({ ok: true }) };
+  let v = D("0.1.");
+  const step = (intent, link = null) => { const r = perform(h, v, intent, link, linked); v = r.value; return r; };
+  step({ op: "rename", lane: 0, name: "Data" }, net);
+  eq([v.signal[0].name, h.size], ["Data", 1]);
+  step({ op: "undo" });
+  eq([v.signal[0].name, calls], ["D", ["u"]], "Undo: the lane name and the circuit");
+  step({ op: "redo" });
+  eq([v.signal[0].name, calls], ["Data", ["u", "r"]], "Redo: both again");
+  step({ op: "undo" }); calls.length = 0;
+  step({ op: "rename", lane: 0, name: "E" });   // a lane that is not a node: no circuit link
+  step({ op: "undo" });
+  eq([v.signal[0].name, calls], ["D", []], "a plain rename never calls the circuit");
+  const refuse = { nodes: ["D"], rename: () => ({ error: "in use" }) };
+  eq([step({ op: "rename", lane: 0, name: "Z" }, refuse).status, h.size, calls], ["in use", 0, []]);
 });
