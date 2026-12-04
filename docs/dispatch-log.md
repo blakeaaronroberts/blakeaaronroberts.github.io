@@ -68,3 +68,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-editor | PX1.2 downloadProject writes project | sonnet/medium
 2026-12-04 | builder-slides | M2.3 figure block, WaveDrom attach, Figures list | sonnet/medium
 2026-12-04 | builder-slides | M2.4 layout directive, regions | sonnet/medium
+2026-12-04 | builder-editor | PX1.3 project import | sonnet/medium
+2026-12-04 | builder-slides | M2.5 insert figure, layout picker, sample deck | sonnet/medium
