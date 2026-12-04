@@ -1,0 +1,25 @@
+{
+  "schema": "fsm/0.1",
+  "id": "traffic_light",
+  "title": "Traffic light at a crossing of two streets",
+  "kind": "moore",
+  "inputs": ["A", "B"],
+  "outputs": ["GA", "YA", "RA", "GB", "YB", "RB"],
+  "states": [
+    { "id": "AGo", "title": "Street A green, street B red", "outputs": { "GA": "1", "YA": "0", "RA": "0", "GB": "0", "YB": "0", "RB": "1" } },
+    { "id": "AWarn", "title": "Street A yellow, street B red", "outputs": { "GA": "0", "YA": "1", "RA": "0", "GB": "0", "YB": "0", "RB": "1" } },
+    { "id": "BGo", "title": "Street A red, street B green", "outputs": { "GA": "0", "YA": "0", "RA": "1", "GB": "1", "YB": "0", "RB": "0" } },
+    { "id": "BWarn", "title": "Street A red, street B yellow", "outputs": { "GA": "0", "YA": "0", "RA": "1", "GB": "0", "YB": "1", "RB": "0" } }
+  ],
+  "reset": "AGo",
+  "transitions": [
+    { "from": "AGo", "to": "AGo", "when": "A" },
+    { "from": "AGo", "to": "AWarn", "when": "A'" },
+    { "from": "AWarn", "to": "BGo", "when": "1" },
+    { "from": "BGo", "to": "BGo", "when": "B" },
+    { "from": "BGo", "to": "BWarn", "when": "B'" },
+    { "from": "BWarn", "to": "AGo", "when": "1" }
+  ],
+  "encoding": { "type": "binary" },
+  "flipflop": "d"
+}

@@ -1,60 +1,22 @@
-// Four-valued logic and the logic model of each element type.
+// The logic model of each element type.
 //
-// Levels are the strings "0", "1", "X" (unknown) and "Z" (floating), as in the
-// circuit, scenario and trace formats. Gates read Z on an input as X, and never
-// drive Z themselves. X spreads only where the output really is unknown:
-// AND with a 0 is 0 whatever the other input is; AND with an X and a 1 is X.
+// The four-valued functions (read, not, and, or, xor, majority, choose) live in
+// levels.mjs and are re-exported here. Word models (mux, demux, adders,
+// comparators, shifter, bus helpers) are in wordmodels.mjs and join MODELS below.
 
-/** Z on an input reads as X. */
-export const read = (v) => (v === "Z" ? "X" : v);
+import { read, not, and, or, xor, majority, choose, lift, edgeOf } from "./levels.mjs";
+import { WORD_MODELS, oneOf } from "./wordmodels.mjs";
+import { STATE_MODELS } from "./statemodels.mjs";
+export { read, not, and, or, xor, majority, choose, lift, edgeOf };
 
-export function not(a) {
-  a = read(a);
-  return a === "0" ? "1" : a === "1" ? "0" : "X";
-}
-
-export function and(...inputs) {
-  const v = inputs.map(read);
-  if (v.includes("0")) return "0";
-  return v.every((x) => x === "1") ? "1" : "X";
-}
-
-export function or(...inputs) {
-  const v = inputs.map(read);
-  if (v.includes("1")) return "1";
-  return v.every((x) => x === "0") ? "0" : "X";
-}
-
-export function xor(...inputs) {
-  const v = inputs.map(read);
-  if (v.includes("X")) return "X";
-  return v.filter((x) => x === "1").length % 2 === 1 ? "1" : "0";
-}
-
-/** Majority of three: the carry of a full adder. Known as soon as two inputs agree. */
-export function majority(a, b, c) {
-  const v = [a, b, c].map(read);
-  const ones = v.filter((x) => x === "1").length;
-  const zeros = v.filter((x) => x === "0").length;
-  return ones >= 2 ? "1" : zeros >= 2 ? "0" : "X";
-}
-
-/** Two-way choice by `s`. With s unknown, the output is known only if both inputs agree. */
-export function choose(s, i0, i1) {
-  s = read(s);
-  i0 = read(i0);
-  i1 = read(i1);
-  if (s === "0") return i0;
-  if (s === "1") return i1;
-  return i0 === i1 && i0 !== "X" ? i0 : "X";
-}
 
 // An element model says which pins are inputs and outputs and how outputs
 // follow from inputs. `evaluate(inputs, state, params)` gets { pin: level },
 // the element's own state object and its params, and returns { pin: level }
 // for every output. Sequential models keep what they remember in `state`.
 //
-// Optional fields: `inputs` may be a function of the element (n-input gates);
+// Optional fields: `timingPin` and `timingRole` ("clock" or "enable") name the pin whose late arrival
+// can race with the data, for the `derived_clock` warning; `inputs` may be a function of the element (n-input gates);
 // `optional` gives the inactive level of a control pin, used when that pin is
 // not connected; `check(element)` rejects bad params before a run.
 
@@ -82,45 +44,9 @@ const gateN = (fn) => ({
 // every try agrees. So an uncertain clock edge, enable or control gives X
 // exactly when the result depends on it, and never otherwise.
 
-const BIT = ["0", "1"];
-
-export function lift(rule, levels) {
-  const names = Object.keys(levels);
-  let merged = null;
-  const tryAll = (i, bits) => {
-    if (i === names.length) {
-      const out = rule(bits);
-      if (merged === null) merged = { ...out };
-      else for (const k of Object.keys(out)) if (merged[k] !== out[k]) merged[k] = "X";
-      return;
-    }
-    const v = read(levels[names[i]]);
-    for (const b of v === "X" ? BIT : [v]) tryAll(i + 1, { ...bits, [names[i]]: b });
-  };
-  tryAll(0, {});
-  return merged;
-}
-
 const inv = (b) => (b === "0" ? "1" : "0");
 const qOut = (q) => ({ q, Q: q, Qn: inv(q) });
 const UNKNOWN = { q: "X", Q: "X", Qn: "X" };
-
-/**
- * The clock edge since the last evaluation: "1" for an edge, "0" for none,
- * "X" when the change might be an edge (for rising: 0 to X, or X to 1). A clock
- * that has not changed is never an edge, so re-evaluating at one instant is safe.
- */
-function edgeOf(state, clk, falling, start = false) {
-  const before = state.clk;
-  const now = read(clk);
-  state.clk = now;
-  if (start) return "0"; // leaving the all-X start at time 0 is not an edge
-  const [from, to] = falling ? ["1", "0"] : ["0", "1"];
-  if (before === now) return "0";
-  if (before === from && now === to) return "1";
-  if ((before === from && now === "X") || (before === "X" && now === to)) return "X";
-  return "0";
-}
 
 /** Asynchronous active-low PREn and CLRn first (both active gives X), else `otherwise()`. */
 function asyncLow(b, otherwise) {
@@ -136,13 +62,6 @@ function asyncHigh(b, otherwise) {
   if (b.RST === "1") return qOut("0");
   if (b.SET === "1") return qOut("1");
   return otherwise();
-}
-
-function oneOf(e, name, allowed) {
-  const v = e.params?.[name] ?? allowed[0];
-  if (!allowed.includes(v)) {
-    throw new Error(`${e.id}: params.${name} must be ${allowed.map((a) => JSON.stringify(a)).join(" or ")}, not ${JSON.stringify(v)}`);
-  }
 }
 
 /** Store the state a lifted rule gave (a merged "X" state stays X) and return the outputs. */
@@ -168,10 +87,12 @@ function flipflop(dataPins, next, controls = LOW_CONTROLS) {
     outputs: ["Q", "Qn"],
     optional: { CE: "1", ...controls.idle },
     sequential: true,
+    timingPin: "CLK", // its clock reacts to edges, so a late clock can race with the data
+    timingRole: "clock",
     check: (e) => oneOf(e, "edge", ["rising", "falling"]),
-    init: () => ({ q: "X", clk: "X" }),
-    evaluate: (inputs, state, params, ctx = {}) => {
-      const edge = edgeOf(state, inputs.CLK, params.edge === "falling", ctx.start === true);
+    init: () => ({ q: "X", clk: null }),
+    evaluate: (inputs, state, params) => {
+      const edge = edgeOf(state, inputs.CLK, params.edge === "falling");
       const levels = { q: state.q, edge, CE: inputs.CE };
       for (const p of [...dataPins, ...controls.pins]) levels[p] = inputs[p];
       const rule = (b) => controls.apply(b, () => qOut(b.edge === "1" && b.CE === "1" ? next(b) : b.q));
@@ -180,12 +101,54 @@ function flipflop(dataPins, next, controls = LOW_CONTROLS) {
   };
 }
 
+// ---- narrow (single-bit) blocks (CM1) ----------------------------------------
+//
+// These follow the symbol pack's variants at bits 1 (pins are the pack's pins
+// exactly). Types with word versions (mux, comparators) are in wordmodels.mjs;
+// these two have no word model yet, so `bits` above 1 is refused.
+
+function bitsOne(e) {
+  const bits = e.params?.bits ?? 1;
+  if (bits !== 1) throw new Error(`${e.id}: params.bits ${JSON.stringify(bits)} is not simulated yet; only 1 bit is`);
+}
+
+/** k-to-2^k decoder (params.k 1 to 3, default 2; params.en "on" adds EN, active-high; disabled outputs are 0). */
+const decoderK = {
+  inputs: (e) => {
+    const k = e.params?.k ?? 2;
+    return [...Array.from({ length: k }, (_, i) => `A${k - 1 - i}`), ...(e.params?.en === "on" ? ["EN"] : [])];
+  },
+  outputs: (e) => Array.from({ length: 2 ** (e.params?.k ?? 2) }, (_, i) => `Y${i}`),
+  optional: { EN: "1" },
+  check: (e) => {
+    bitsOne(e);
+    const k = e.params?.k ?? 2;
+    if (![1, 2, 3].includes(k)) throw new Error(`${e.id}: params.k must be 1, 2 or 3, not ${JSON.stringify(k)}`);
+    oneOf(e, "en", ["off", "on"]);
+  },
+  evaluate: (inputs, _state, params) => {
+    const k = params.k ?? 2;
+    const out = {};
+    for (let n = 0; n < 2 ** k; n++) {
+      const terms = [params.en === "on" ? inputs.EN : "1"];
+      for (let b = 0; b < k; b++) terms.push((n >> b) & 1 ? inputs[`A${b}`] : not(inputs[`A${b}`]));
+      out[`Y${n}`] = and(...terms);
+    }
+    return out;
+  },
+};
+
+/** A model's output pins for one element (a model may list them or compute them from the element). */
+export const outputPins = (model, e) => (typeof model.outputs === "function" ? model.outputs(e) : model.outputs);
+
 export const MODELS = {
   and_gate: gateN(and),
   or_gate: gateN(or),
   nand_gate: gateN((...v) => not(and(...v))),
   nor_gate: gateN((...v) => not(or(...v))),
   xor_gate: gateN(xor),
+  // XNOR of n inputs is NOT of the n-input XOR (1 when an even number of inputs are 1).
+  xnor_gate: gateN((...v) => not(xor(...v))),
   not_gate: { inputs: ["A"], outputs: ["Y"], evaluate: ({ A }) => ({ Y: not(A) }) },
 
   mux2: {
@@ -210,6 +173,32 @@ export const MODELS = {
     },
   },
 
+  decoder: decoderK,
+
+  half_adder: {
+    inputs: ["A", "B"],
+    outputs: ["S", "Cout"],
+    evaluate: ({ A, B }) => ({ S: xor(A, B), Cout: and(A, B) }),
+  },
+
+  // Output Y follows A while EN is active (params.active "high", default, or
+  // "low"), else floats (Z). An unknown enable gives X: Y is either A or Z.
+  // A Z on A is read as X when driven through. A tri-state output is not combinational.
+  tristate_buffer: {
+    inputs: ["A", "EN"],
+    outputs: ["Y"],
+    tristate: true,
+    check: (e) => { bitsOne(e); oneOf(e, "active", ["high", "low"]); },
+    evaluate: ({ A, EN }, _state, params) => {
+      const en = read(EN);
+      if (en === "X") return { Y: "X" };
+      return { Y: (en === "1") === (params.active !== "low") ? read(A) : "Z" };
+    },
+  },
+
+  ...WORD_MODELS,
+  ...STATE_MODELS,
+
   full_adder: {
     inputs: ["A", "B", "Cin"],
     outputs: ["S", "Cout"],
@@ -231,6 +220,8 @@ export const MODELS = {
     outputs: ["Q", "Qn"],
     optional: { EN: "1" },
     sequential: true,
+    timingPin: "EN", // its enable is level-sensitive, but a late enable can still let new data through
+    timingRole: "enable",
     check: (e) => oneOf(e, "active", ["high", "low"]),
     init: () => ({ q: "X" }),
     evaluate: ({ S, R, EN }, state, params) => {
@@ -254,6 +245,8 @@ export const MODELS = {
     outputs: ["Q", "Qn"],
     optional: { PREn: "1", CLRn: "1" },
     sequential: true,
+    timingPin: "CLK", // the enable: a late enable can let new data through
+    timingRole: "enable",
     init: () => ({ q: "X" }),
     evaluate: ({ D, CLK, PREn, CLRn }, state) => {
       const rule = (b) => asyncLow(b, () => qOut(b.CLK === "1" ? b.D : b.q));

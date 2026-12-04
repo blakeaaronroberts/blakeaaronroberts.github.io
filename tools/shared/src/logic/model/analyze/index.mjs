@@ -1,10 +1,11 @@
 // analyze/: questions about a whole circuit, answered from its structure and
-// the simulator. Depends on sim/ and logic/; nothing in either depends on it.
+// the simulator. Depends on sim/, logic/ and fsm/; nothing in them depends on it.
 
 import { circuitToFunctions } from "./combinational.mjs";
 import { compareFunctions } from "../logic/compare.mjs";
 
 export { analyze, circuitToFunctions, MAX_INPUTS, STORAGE_TYPES, TRISTATE_TYPES } from "./combinational.mjs";
+export { circuitToFsm, FLIPFLOPS, LATCHES } from "./sequential.mjs";
 
 /**
  * Compare a circuit with an expected function (a student's circuit against the

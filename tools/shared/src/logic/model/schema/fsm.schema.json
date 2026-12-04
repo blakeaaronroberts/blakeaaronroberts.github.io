@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fsm/0.1.1",
+  "title": "FSM schema v0.1",
+  "description": "A finite state machine, described once: its inputs and outputs, its states, the transitions between them with input conditions, Moore or Mealy outputs, the reset state and, optionally, a state encoding and flip-flop type. Clocked: one transition per rising clock edge. Levels in outputs are \"0\", \"1\" or \"-\" (don't care). A condition (`when`) is either an expression over the inputs in the syntax of logic/expr.mjs (\"A'B + C\", \"1\" for always) or a list of input combinations, one character per input in `inputs` order (\"0\", \"1\" or \"-\" for either). Structure only: that states exist, outputs are complete, conditions parse, and transitions are complete and do not overlap is checked by fsm/ (both languages). No layout: drawing the state diagram is the renderer's job.",
+  "type": "object",
+  "required": ["schema", "id", "kind", "inputs", "outputs", "states", "reset", "transitions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "fsm/0.1", "description": "Format and version. Readers reject an unknown major version." },
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "type": "string", "maxLength": 1000 },
+    "kind": {
+      "enum": ["moore", "mealy"],
+      "description": "moore: outputs sit on states. mealy: outputs sit on transitions (they depend on the state and the current inputs)."
+    },
+    "inputs": {
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/variable" },
+      "description": "Input names, most significant first in input combinations. Names are variables of the function format: a letter followed by digits (A, B, x1)."
+    },
+    "outputs": {
+      "type": "array",
+      "maxItems": 256,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/id" },
+      "description": "Output names."
+    },
+    "states": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": { "$ref": "#/$defs/state" },
+      "description": "States in order. Binary and Gray codes are assigned in this order (the first state gets 0)."
+    },
+    "reset": { "$ref": "#/$defs/id", "description": "Id of the reset state: the state before the first clock edge (the circuit's `initial` state)." },
+    "reset_input": {
+      "$ref": "#/$defs/variable",
+      "description": "Optional: a synchronous, active-high reset input. When it is 1 at a clock edge, the next state is the reset state whatever the other inputs are."
+    },
+    "transitions": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": { "$ref": "#/$defs/transition" }
+    },
+    "unlisted": {
+      "enum": ["error", "stay"],
+      "description": "What an input combination with no transition does. \"error\" (default): it is reported. \"stay\": the machine stays in its state (Moore machines only, since a Mealy stay would need outputs)."
+    },
+    "encoding": { "$ref": "#/$defs/encoding" },
+    "flipflop": {
+      "enum": ["d", "jk", "t"],
+      "description": "Flip-flop type for the excitation equations. Default d."
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "maxLength": 256, "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+    "variable": { "type": "string", "maxLength": 256, "pattern": "^[A-Za-z][0-9]*$" },
+    "out_level": { "enum": ["0", "1", "-"] },
+    "outputs": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/out_level" },
+      "description": "Output name to level; every output must be listed."
+    },
+    "state": {
+      "type": "object",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "maxLength": 1000, "description": "Optional longer name, e.g. \"A green\"." },
+        "outputs": { "$ref": "#/$defs/outputs", "description": "Moore only: the outputs in this state." }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "required": ["from", "to", "when"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "when": {
+          "oneOf": [
+            { "type": "string", "minLength": 1, "maxLength": 4096 },
+            { "type": "array", "minItems": 1, "maxItems": 256, "items": { "type": "string", "maxLength": 8, "pattern": "^[01-]*$" } }
+          ],
+          "description": "Input condition: an expression over the inputs, or a list of input combinations."
+        },
+        "outputs": { "$ref": "#/$defs/outputs", "description": "Mealy only: the outputs while this transition's condition holds." }
+      }
+    },
+    "encoding": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["binary", "gray", "one_hot", "user"],
+          "description": "binary and gray: the fewest bits, codes in state order. one_hot: one bit per state, the first state has the lowest bit set. user: `codes`."
+        },
+        "codes": {
+          "type": "object",
+          "propertyNames": { "$ref": "#/$defs/id" },
+          "additionalProperties": { "type": "string", "maxLength": 256, "pattern": "^[01]+$" },
+          "description": "user only: state id to code, most significant bit first; all the same length and distinct."
+        },
+        "bits": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/variable" },
+          "description": "Optional names of the state bits, most significant first. Default S(n-1) ... S0."
+        }
+      }
+    }
+  }
+}
