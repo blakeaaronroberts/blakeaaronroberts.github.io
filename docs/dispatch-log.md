@@ -71,3 +71,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-editor | PX1.3 project import | sonnet/medium
 2026-12-04 | builder-slides | M2.5 insert figure, layout picker, sample deck | sonnet/medium
 2026-12-04 | builder-slides | M2.6 deck folder and ZIP, Edit drawer | sonnet/medium
+2026-12-04 | builder-slides | PX1.5 Open/Save deck via project reader | sonnet/medium
