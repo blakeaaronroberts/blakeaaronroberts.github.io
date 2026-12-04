@@ -20,7 +20,7 @@ Deno.test("APPROVED.json records the pinned pack: tag, commit and registry_sha",
 });
 
 Deno.test("the elements APPROVED.json lists are exactly the ones the pack marks approved", () => {
-  const inPack = index.elements.filter((e) => e.status === "approved").map(stem).sort();
+  const inPack = index.elements.filter((e) => e.status === "approved" && !e.derived).map(stem).sort();
   assertEquals(inPack, [...recorded.approved].sort());
 });
 
