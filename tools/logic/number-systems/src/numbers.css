@@ -66,3 +66,13 @@
 .ns-box .ns-table th, .ns-box .ns-table td { white-space: nowrap; }
 @media (max-width: 600px) { .ns-work, .ns-box .ns-table { font-size: 0.78rem; } .ns-work th, .ns-work td { padding-right: 0.5rem; } .ns-groups td { padding: 0.15rem 0.3rem; } }
 #number-systems .ts-tabs { flex-wrap: wrap; max-width: 100%; }
+/* N1.3: Signed steps. Bit lines and weights lines; a system the value does not fit in is muted, never colour alone (the table says "no"). */
+.ns-bitlines { margin: 0.2rem 0; }
+.ns-bits { margin: 0.1rem 0; }
+.ns-nofit td, .ns-nofit th { color: var(--role-muted); }
+.ns-weighted td { white-space: normal; overflow-wrap: anywhere; min-width: 7rem; }
+@media (max-width: 600px) {
+  .ns-weighted, .ns-weighted tbody { display: block; }
+  .ns-weighted tr { display: block; border-bottom: 1px solid var(--role-rule); padding: 0.15rem 0; }
+  .ns-weighted th, .ns-weighted td { display: block; border: 0; padding: 0; min-width: 0; }
+}

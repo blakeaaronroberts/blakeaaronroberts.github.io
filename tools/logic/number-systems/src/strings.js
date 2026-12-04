@@ -14,6 +14,23 @@ export const STEP = {
   split: "Write each digit as {k} bits",
   pad: "Pad with zeros",
   group: "Group the bits in {k}s from the point",
+  // N1.3: Signed (all unapproved)
+  range: "Check the range for {n} bits",
+  magnitude: "Write the magnitude in {n} bits",
+  sameBits: "A value of 0 or more is written the same way in every system it fits",
+  signBit: "Sign-magnitude: set the leftmost bit to 1",
+  invert: "Invert every bit of the magnitude (ones' complement)",
+  addOne: "Add 1 (two's complement)",
+  weights: "Check by weights",
+  pattern: "Write the pattern in {n} bits",
+  lookSign: "Look at the leftmost bit",
+  clearSign: "Sign-magnitude: clear the leftmost bit",
+  invertAll: "Invert every bit",
+  readMagnitude: "Read the bits as the magnitude",
+  readValue: "Read the bits as a number",
+  extendSign: "Sign extension: copy the leftmost bit into the {k} new bits",
+  extendMag: "Sign extension: keep the sign bit leftmost and fill the {k} new bits with 0",
+  extendZero: "Fill the {k} new bits with 0",
 };
 
 export const STEP_KEYS = Object.keys(STEP);
@@ -38,6 +55,12 @@ export const UI = {
   stepThrough: "Step through",
   nextStep: "Next step",
   previousStep: "Previous step",
+  value: "Value",
+  width: "Width in bits",
+  enteredAs: "Entered as",
+  system: "System",
+  extendTo: "Extend to",
+  readBack: "Read back by weights",
 };
 
 // N1.2: the frame's strings (all unapproved).
@@ -59,7 +82,21 @@ export const FRAME = {
   sample: "Choose a sample…",
   checkFailed: "The check does not match the answer.",
   cut: "cut after {k} digits",
+  extendedTo: "Extended to {k} bits",
+  doesNotFit: "does not fit",
+  rangeHead: ["System", "Smallest", "Largest", "Fits"],
+  yes: "yes",
+  no: "no",
 };
+
+/** Samples for Signed: [label, text, base, width, system, extend]. */
+export const SIGNED_SAMPLES = [
+  ["-45 as 8 bits", "-45", 10, 8, "twos", null],
+  ["1011 0100 as 8-bit two's complement", "10110100", 2, 8, "twos", null],
+  ["1011 as 4-bit two's complement, extended to 8 bits", "1011", 2, 4, "twos", 8],
+  ["200 as 8 bits", "200", 10, 8, "twos", null],
+  ["F0 as 8-bit sign-magnitude", "F0", 16, 8, "signmag", null],
+];
 
 /** Samples for Convert: our own examples, each [label, number, from, to]. */
 export const CONVERT_SAMPLES = [
