@@ -20,10 +20,6 @@
 .ns-operand { width: 11rem; }
 .ns-weight-groups { flex-wrap: wrap; gap: 0.4rem; }
 .ns-weight-groups .ns-weights { margin: 0; }
-.ns-fields { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.5rem 0; }
-.ns-field { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 0; max-width: 100%; padding: 0.3rem 0.6rem; border: 1px solid var(--role-rule); border-radius: 0; background: var(--role-surface); }
-.ns-field-name { color: var(--role-muted); font-size: 0.8rem; }
-.ns-field code { max-width: 100%; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 /* A toolbar group with several controls wraps in a narrow window. */
 #number-systems .ts-toolbar .fe-group { flex-wrap: wrap; max-width: 100%; }
 .an-results code { white-space: pre-wrap; }
