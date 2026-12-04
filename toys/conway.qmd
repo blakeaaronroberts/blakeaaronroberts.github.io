@@ -1084,7 +1084,7 @@ import { TOY_PROTOCOL, lifeBands } from '../assets/js/toy-protocol.js';
 
 const snapToPixelCenter = (position, scale) => (Math.round(position * scale - 0.5) + 0.5) / scale;
 
-function adjacentDarkColor(color) {
+function complementaryDarkColor(color) {
   const sample = document.createElement('canvas');
   sample.width = sample.height = 1;
   const context = sample.getContext('2d', { willReadFrequently: true });
@@ -1103,9 +1103,9 @@ function adjacentDarkColor(color) {
   }
   const lightness = (maximum + minimum) / 2;
   const saturation = delta ? delta / (1 - Math.abs(2 * lightness - 1)) : 0;
-  const adjacentHue = Math.round((hue + 28) % 360);
+  const complementaryHue = Math.round((hue + 180) % 360);
   const darkerLightness = Math.round(Math.min(0.4, lightness * 0.72) * 100);
-  return `hsl(${adjacentHue} ${Math.round(saturation * 100)}% ${darkerLightness}%)`;
+  return `hsl(${complementaryHue} ${Math.round(saturation * 100)}% ${darkerLightness}%)`;
 }
 
 class GameOfLife {
@@ -1153,7 +1153,7 @@ class GameOfLife {
       background: role('figure-background'),
       grid: role('figure-grid'),
       cells,
-      ambientCells: cells.map(adjacentDarkColor),
+      ambientCells: cells.map(complementaryDarkColor),
     };
   }
 
@@ -1201,7 +1201,7 @@ class GameOfLife {
         const width = Math.min(this.ambientTileSize, this.gridCols - left);
         const height = Math.min(this.ambientTileSize, this.gridRows - top);
         const density = tile.count / (width * height);
-        const opacity = Math.min(0.065, density * 0.12);
+        const opacity = Math.min(0.075, density * 0.14);
         const colorIndex = tile.bands.indexOf(Math.max(...tile.bands));
         const color = this.palette.ambientCells[colorIndex];
         const centerX = left + width / 2;
