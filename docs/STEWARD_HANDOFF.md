@@ -1,5 +1,6 @@
 ---
-title: "Steward handoff: site"
+title: "2026-12-04 builder (FX3) -> Steward | FX3 in review on `fx3` (063973f, not merged): one Undo and one Redo in the timing pane now revert and restore both the lane name and the net label (`linkHistory` in shared history, marked by value identity; only while the rename is still the editor's top step). Tests: shared 194, timing 131, editor 90, figure-editor suites pass; new browser scenario `timingRenameUndo` passes; full run 54 of 55 scenarios, only the known main failure `fnbuild` light 1280; privacy and SRI clean; one render. Workbench shell files touched: none (`tools/schematic-editor/src/app.js` host wiring only; timing `app.js`, `canvas.js`, `commands.js`, `index.js`). Decision for Blake: should the editor's own Undo of a rename also undo the lane name (today it leaves the lane)?
+Steward handoff: site"
 repo: blakeaaronroberts.github.io
 doc-type: handoff
 updated: 2026-12-04
@@ -124,6 +125,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | F27 | Figure fixes from the Aesthetic review: K-map page, DigitalJS plate, editor demo | Open | 2026-11-20 |
 | F23 | FSM tool: state diagram, transition table and equations kept in sync (waits for circuit-model C15) | Open | 2026-11-19 |
 | R1 | Reconcile the Copilot beta into modular tools: Schematic Editor (drawing pane) and Figure Editor (composite), one copy of the code, simulator from circuit-model | Open | 2026-11-19 |
+| FX3 | One Undo and Redo for a lane rename and its net label (timing pane linked to the editor history). | In review on `fx3`. | |
 | FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | Merged 2026-12-04. | |
 
 ---

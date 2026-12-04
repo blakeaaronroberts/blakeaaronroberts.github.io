@@ -30,7 +30,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const pct = (a, b) => `${Math.round((a / b) * 1e5) / 1e3}%`;
 const menuKey = (v) => (/^[xzhlud]$/.test(v) ? v.toUpperCase() : v);
 
-export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], renameNode = null }) {
+export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], renameNode = null, linked = null }) {
   const grid = area.querySelector(".td-canvas"), rows = grid.querySelector(".td-canvas-rows"), box = grid.querySelector(".td-canvas-focus");
   const wrap = area.querySelector(".td-canvas-wrap");
   const undoBtn = area.querySelector("[data-do=undo]"), redoBtn = area.querySelector("[data-do=redo]");
@@ -104,7 +104,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   /** One intent, one Undo step (perform records it); undo and redo say what they did. */
   function run(intent) {
     if (!intent) return;
-    const before = value(), r = perform(history, before, intent, renameNode ? { nodes: nodes() ?? [], rename: renameNode } : null);
+    const before = value(), r = perform(history, before, intent, renameNode ? { nodes: nodes() ?? [], rename: renameNode } : null, linked);
     if (r.value !== before) show(r.value, r.status || null, { record: false });
     else if (r.status) say(r.status);
     syncButtons();
