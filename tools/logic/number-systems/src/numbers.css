@@ -20,10 +20,6 @@
 .ns-operand { width: 11rem; }
 .ns-weight-groups { flex-wrap: wrap; gap: 0.4rem; }
 .ns-weight-groups .ns-weights { margin: 0; }
-.ns-fields { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.5rem 0; }
-.ns-field { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; min-width: 0; max-width: 100%; padding: 0.3rem 0.6rem; border: 1px solid var(--role-rule); border-radius: 0; background: var(--role-surface); }
-.ns-field-name { color: var(--role-muted); font-size: 0.8rem; }
-.ns-field code { max-width: 100%; text-align: center; white-space: normal; overflow-wrap: anywhere; }
 /* A toolbar group with several controls wraps in a narrow window. */
 #number-systems .ts-toolbar .fe-group { flex-wrap: wrap; max-width: 100%; }
 .an-results code { white-space: pre-wrap; }
@@ -83,3 +79,8 @@
 .ns-carries td { color: var(--role-muted); }
 .ns-sumrow td, .ns-sumrow th { border-top: 2px solid var(--role-ink); }
 .ns-over code { color: var(--role-problem); font-weight: 700; }
+/* N1.5: BCD. The digit rows are mono and centred; a row that needed the 0110 correction is marked by its "yes" and the extra bits, not by colour alone. */
+.ns-bcdcols td, .ns-bcdcols th, .ns-nibbles td { text-align: center; font-family: var(--bs-font-monospace, monospace); }
+.ns-bcdcols tbody th { text-align: left; }
+.ns-bcdcols thead th { font-family: inherit; }
+.ns-fixrow td { font-weight: 600; }

@@ -9,6 +9,9 @@
 //   range      N1.3: a table of each system, its smallest and largest value, and whether the value fits
 //   bits       N1.3: the bits a step starts from, in mono; the model writes the whole result line
 //   sums       N1.3: one line per pattern: the system, the bits, then the weights added up
+//   nibbles    N1.5: a Digit row over a Bits row (4 bits for each decimal digit)
+//   bcdcols    N1.5: BCD addition, one row per digit place from the right, with the 0110 correction
+//   fields     N1.6: the sign, exponent and fraction bits side by side (rows { name, bits })
 // A step with no rows shows only its label and result. The digit or term a step names is class "ns-hit" (accent, bold, underline).
 
 import { h } from "./vnode.js";
@@ -92,6 +95,26 @@ function columnsBody(s) {
     row(UI.sumRow, mark(carryOut), (c) => DIGITS[c.digit], "ns-sumrow")));
 }
 
+/** N1.5: a digit row over a bits row, side by side (encode and decode). */
+function nibblesBody(s) {
+  const line = (label, f, cls) => h("tr", {}, h("th", { scope: "row" }, label), s.rows.map((r) => h("td", { class: cls }, f(r))));
+  return table("ns-groups ns-nibbles", h("tbody", {}, line(COLS.digit, (r) => r.digit, false), line(COLS.bits, (r) => hit(r.bits), false)));
+}
+
+/** N1.5: one row per digit place, from the right: the 4-bit digits, the carry, the 5-bit sum, and the 0110 correction when the sum is above 1001. */
+function bcdColsBody(s) {
+  return table("ns-bcdcols", head(COLS.bcdCols), h("tbody", {}, s.rows.map((r) =>
+    h("tr", { class: r.fix ? "ns-fixrow" : false }, h("th", { scope: "row" }, String(r.i)), h("td", {}, r.a), h("td", {}, r.b), h("td", {}, String(r.carryIn)), h("td", {}, r.raw),
+      h("td", {}, r.fix ? hit(FRAME.yes) : FRAME.no), h("td", {}, r.fix ? r.fixed : "—"), h("td", {}, hit(r.digit)), h("td", {}, String(r.carryOut))))));
+}
+
+
+/** N1.6: the sign, exponent and fraction side by side: a name row over a bits row. */
+function fieldsBody(s) {
+  const g4 = (b) => b.replace(/(.{4})(?=.)/g, "$1 ");
+  return table("ns-groups ns-fieldrow", head(s.rows.map((r) => `${r.name} (${r.bits.length})`)), h("tbody", {}, h("tr", {}, s.rows.map((r) => h("td", {}, hit(r.name === "Fraction" ? g4(r.bits) : r.bits))))));
+}
+
 /** The working block of one step (or null). */
 export function stepBody(s, all = [s]) {
   if (s.layout === "expansion") return expansionBody(s);
@@ -106,6 +129,9 @@ export function stepBody(s, all = [s]) {
   if (s.layout === "sums") return weightsBody(s);
   if (s.layout === "lines") return linesBody(s);
   if (s.layout === "columns") return columnsBody(s);
+  if (s.layout === "nibbles") return nibblesBody(s);
+  if (s.layout === "bcdcols") return bcdColsBody(s);
+  if (s.layout === "fields") return fieldsBody(s);
   throw new Error(`no drawing for layout "${s.layout}"`);
 }
 
@@ -134,7 +160,7 @@ export function answerNode(source, r) {
 
 /** The line under a step: "= result", the terms then "= result" for a sum, or the bare list for a division or multiplication. */
 function resultLine(s) {
-  if (["range", "bits", "sums", "lines", "columns"].includes(s.layout)) return s.result;   // Signed: the model writes the whole line
+  if (["range", "bits", "sums", "lines", "columns", "nibbles", "bcdcols", "fields"].includes(s.layout)) return s.result;   // Signed: the model writes the whole line
   if (s.key === "sum" && s.rows.length) return drawRepeat(`${s.rows.map((r) => r.term).join(" + ")} = ${s.result}`);
   return (LIST.has(s.key) ? "" : "= ") + drawRepeat(s.result);
 }
