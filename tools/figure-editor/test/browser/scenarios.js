@@ -2113,6 +2113,7 @@ scenarios.layoutAndFit = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(`!!document.querySelector(".td-tabs")`);
     await startExample(page);
+    await page.eval(`document.querySelector(".fe-rail-btn")?.click()`); await page.sleep(300);
     const widths = await page.eval(`(() => {
       const left = document.querySelector('.fe-resizer[data-resize="left"]');
       left.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
@@ -4483,6 +4484,7 @@ scenarios.wbsplit = async function (ctx) {
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.sleep(1500);
     res.push([await page.eval(`!!document.querySelector("[data-split-menu]") && document.querySelector(".fe-divider")?.hidden === true`), "one module: a Split button, and the divider is hidden"]);
+    await page.eval(`document.querySelectorAll(".fe-rail-btn[aria-pressed=true]").forEach((b) => b.click())`); await page.sleep(300); // WB2.3: the open Elements flyout pushes the modules; close it so the pair has the full width
     await page.eval(`document.querySelector("[data-split-menu]").click()`);
     await page.sleep(200);
     const items = await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-sec-menu [role^=menuitem]")].map((b) => b.textContent.trim()))`);
@@ -4577,5 +4579,109 @@ scenarios.wbsplit = async function (ctx) {
     res.push([phone.errors.length === 0, `dark 375: no page errors${phone.errors.length ? ": " + phone.errors[0] : ""}`]);
   } catch (e) { res.push([false, `wbsplit phone crashed: ${e.message}`]); }
   finally { await phone.close(); }
+  return res;
+};
+
+// WB2.3: the icon rail and flyout.
+scenarios.wbrail = async function (ctx) {
+  const res = [];
+  const rail = `JSON.stringify({ n: document.querySelectorAll(".fe-rail-btn").length, vis: (() => { const r = document.querySelector(".fe-rail"); return !!r && !r.hidden && r.getBoundingClientRect().width > 0; })(), w: Math.round(document.querySelector(".fe-rail").getBoundingClientRect().width) })`;
+  const stack = `JSON.stringify((() => { const r = document.querySelector(".fe-stack").getBoundingClientRect(), s = document.querySelector(".fe-sec:not([data-off]) .fe-canvas")?.getBoundingClientRect(); return { left: Math.round(r.left), w: Math.round(r.width), h: Math.round(r.height), cw: s ? Math.round(s.width) : null }; })())`;
+  const fly = `JSON.stringify((() => { const f = document.querySelector(".fe-left"), r = f.getBoundingClientRect(); return { shown: getComputedStyle(f).display !== "none" && r.width > 0, w: Math.round(r.width), left: Math.round(r.left), open: [...f.querySelectorAll(":scope > details[open]")].filter((d) => !d.hidden).map((d) => d.querySelector("summary").textContent.trim()) }; })())`;
+  const click = (pane) => `document.querySelector('.fe-rail-btn[data-pane="${pane}"]').click()`;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await page.sleep(1500);
+    let r = JSON.parse(await page.eval(rail)), f = JSON.parse(await page.eval(fly));
+    res.push([r.n === 9 && r.vis && r.w === 44, `Schematic: nine rail buttons in a 44 px rail (${JSON.stringify(r)})`]);
+    res.push([f.shown && /Elements/.test(f.open.join()), `first visit: the Elements pane is open (${JSON.stringify(f)})`]);
+    const open = JSON.parse(await page.eval(stack));
+    // Keep open (default at 1280): the flyout pushes the canvas
+    res.push([open.left >= 44 + f.w, `kept open: the modules start after the rail and flyout (${JSON.stringify(open)})`]);
+    await page.eval(click("elements"));
+    await page.sleep(400);
+    const shut = JSON.parse(await page.eval(stack)); f = JSON.parse(await page.eval(fly));
+    res.push([!f.shown && shut.left === 44, `collapsed: only the rail is left (${JSON.stringify(shut)})`]);
+    res.push([shut.h >= 640 && shut.w >= 1230, `collapsed: the module area is ${shut.w} x ${shut.h}`]);
+    // Selection and Elements stack; a document pane closes the others of its kind
+    await page.eval(click("elements")); await page.eval(click("selection")); await page.sleep(300);
+    f = JSON.parse(await page.eval(fly));
+    res.push([f.open.includes("Elements") && f.open.includes("Selection"), `Elements and Selection open together (${f.open})`]);
+    await page.eval(click("figure")); await page.eval(click("export")); await page.sleep(300);
+    f = JSON.parse(await page.eval(fly));
+    res.push([f.open.includes("Export") && !f.open.includes("Figure"), `document panes open one at a time (${f.open})`]);
+    // Ctrl+B hides and brings back
+    await page.eval(`document.querySelector(".fe-canvas").focus()`);
+    await page.key("b", "KeyB", 66, 2);
+    await page.sleep(300);
+    res.push([!JSON.parse(await page.eval(fly)).shown, "Ctrl+B hides the side pane"]);
+    await page.key("b", "KeyB", 66, 2);
+    await page.sleep(300);
+    f = JSON.parse(await page.eval(fly));
+    res.push([f.shown && f.open.includes("Export"), `Ctrl+B again brings the same panes back (${f.open})`]);
+    // unpinned: over the module, closing on a pointer-down in the canvas
+    await page.eval(`[...document.querySelectorAll(".fe-fly-head button")].find((b) => b.dataset.fly === "keep").click()`);
+    await page.sleep(400);
+    const over = JSON.parse(await page.eval(stack)); f = JSON.parse(await page.eval(fly));
+    res.push([over.left === 44 && f.shown, `Keep open off: the flyout lies over the canvas, which stays put (${JSON.stringify(over)})`]);
+    const cv = await page.eval(`(() => { const r = document.querySelector(".fe-canvas").getBoundingClientRect(); return [r.right - 60, r.top + 80]; })()`);
+    await page.click(cv[0], cv[1]);
+    await page.sleep(300);
+    res.push([!JSON.parse(await page.eval(fly)).shown, "a pointer-down in the canvas closes an unkept flyout"]);
+    // keyboard: Enter on a rail button opens it and moves focus in; Escape closes and returns focus
+    await page.eval(`document.querySelector('.fe-rail-btn[data-pane="theme"]').focus()`);
+    await page.eval(`(() => { const b = document.querySelector('.fe-rail-btn[data-pane="theme"]'); b.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 0 })); })()`);   // what Enter on a button sends
+    await page.sleep(400);
+    res.push([await page.eval(`!!document.querySelector(".fe-left").contains(document.activeElement)`), "Enter on a rail button opens the pane and focus goes into it"]);
+    await page.key("Escape", "Escape", 27);
+    await page.sleep(300);
+    res.push([await page.eval(`document.activeElement?.dataset?.pane === "theme" && getComputedStyle(document.querySelector(".fe-left")).display === "none"`), "Escape closes the flyout and returns focus to its rail button"]);
+    // Dock right mirrors rail and flyout
+    await page.eval(click("export")); await page.sleep(300);
+    await page.eval(`[...document.querySelectorAll(".fe-fly-head button")].find((b) => b.dataset.fly === "dock").click()`);
+    await page.sleep(400);
+    const dr = JSON.parse(await page.eval(`JSON.stringify({ rail: Math.round(document.querySelector(".fe-rail").getBoundingClientRect().right), fly: Math.round(document.querySelector(".fe-left").getBoundingClientRect().right), w: innerWidth })`));
+    res.push([dr.rail === dr.w && dr.fly === dr.w - 44, `Dock right: the rail is at the right edge and the flyout beside it (${JSON.stringify(dr)})`]);
+    // per-module panes, saved across reload; no rail on the Simulator
+    await page.eval(`window.figureEditor.command("viewtiming")`);
+    await page.sleep(800);
+    r = JSON.parse(await page.eval(rail));
+    res.push([r.n >= 5 && r.n <= 6, `Timing tab: its own rail (${r.n} buttons)`]);
+    await page.eval(`window.figureEditor.command("viewsim")`);
+    await page.sleep(800);
+    const sim = JSON.parse(await page.eval(`JSON.stringify({ hidden: document.querySelector(".fe-rail").hidden, left: Math.round(document.querySelector(".fe-stack").getBoundingClientRect().left) })`));
+    res.push([sim.hidden && sim.left === 0, `Simulator tab: no rail, the module starts at the edge (${JSON.stringify(sim)})`]);
+    await page.eval(`window.figureEditor.command("viewfigure")`);
+    await page.sleep(500);
+    await page.eval(`location.reload()`);
+    await page.waitFor(`!!window.figureEditor && document.querySelector(".fe-rail-btn")`);
+    await page.sleep(1500);
+    f = JSON.parse(await page.eval(fly));
+    const dock = await page.eval(`document.querySelector(".fe").dataset.dock`);
+    res.push([f.open.includes("Export") && dock === "right", `reload restores the open pane and the dock (${f.open}, ${dock})`]);
+    await page.eval(`[...document.querySelectorAll(".fe-fly-head button")].find((b) => b.dataset.fly === "dock").click()`);
+    await page.eval(click("elements"));
+    await page.sleep(500);
+    await page.shot(`${ctx.out}/wbrail-light-1280.png`);
+    res.push([page.errors.length === 0, `light 1280: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbrail crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  // the other scheme at each width: dark 1280 (rail and the open Elements pane), light 375
+  for (const [scheme, width, height] of [["dark", 1280, 800], ["light", 375, 812], ["dark", 375, 812]]) {
+    const p = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    try {
+      await p.goto(ctx.url + "?open=examples/full-adder-levels.json");
+      await p.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+      await p.sleep(1500);
+      const g = JSON.parse(await p.eval(`JSON.stringify({ rail: getComputedStyle(document.querySelector(".fe-rail")).display, stackLeft: Math.round(document.querySelector(".fe-stack").getBoundingClientRect().left), w: Math.round(document.querySelector(".fe-stack").getBoundingClientRect().width) })`));
+      if (width === 375) res.push([g.rail === "none" && g.stackLeft === 0 && g.w === 375, `${scheme} 375: no rail, the module is the full width (${JSON.stringify(g)})`]);
+      else res.push([g.rail !== "none" && g.stackLeft === 290, `${scheme} 1280: rail and the open Elements flyout, the modules after them (${JSON.stringify(g)})`]);
+      await p.shot(`${ctx.out}/wbrail-${scheme}-${width}.png`);
+      res.push([p.errors.length === 0, `${scheme} ${width}: no page errors${p.errors.length ? ": " + p.errors[0] : ""}`]);
+    } catch (e) { res.push([false, `wbrail ${scheme} ${width} crashed: ${e.message}`]); }
+    finally { await p.close(); }
+  }
   return res;
 };

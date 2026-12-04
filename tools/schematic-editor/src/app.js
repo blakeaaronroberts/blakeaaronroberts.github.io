@@ -9,6 +9,7 @@
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { contrast, levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
+import { KEEP_FROM, RAIL_ICONS, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "./rail.js";
 import { History } from "./history.js";
 import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
@@ -111,7 +112,7 @@ export const KEYS = [
   ["?", "Show or hide this list"],
 ];
 /** WB2.1: in the Workbench (a host with module tabs) the Keys list adds these; the shell (figure-editor/src/index.js) handles them. */
-export const MODULE_KEYS = [["Alt+PageDown", "Next module"], ["Alt+PageUp", "Previous module"], ["Ctrl+\\", "Split the workspace"]];
+export const MODULE_KEYS = [["Alt+PageDown", "Next module"], ["Alt+PageUp", "Previous module"], ["Ctrl+\\", "Split the workspace"], ["Ctrl+B", "Show or hide the side pane"]];
 
 const BUTTON = "btn btn-sm fe-btn";
 /** A button for a command: an icon (named for assistive tech and in its tooltip) or, with no icon, its text. */
@@ -254,7 +255,7 @@ export async function mount(root, options = {}) {
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected frame's step on the timing diagram</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>
       </details>
-      <div class="fe-timing-controls" data-views="timing"></div>
+      <div class="fe-timing-controls" data-views="timing" data-pane="timing-controls" data-title="Timing"></div>
       <details data-views="figure timing" class="fe-pane fe-node-levels">
         <summary class="label-mono">Node levels</summary>
         <p class="fe-hint">Levels apply to the selected frame.</p>
@@ -403,14 +404,129 @@ export async function mount(root, options = {}) {
     applyPaneWidths();
   }
   applyPaneWidths();
+
+  // ---- WB2.3: the Workbench's icon rail and flyout. The side column (.fe-left) is the flyout: it shows only the panes that are
+  // open (a pane's open state is its <details open>, so every older piece of code that opens a pane still works), and the rail
+  // has one button per pane the module in view lists. Pure state is in rail.js; this is the DOM. Not on the Schematic Editor's own page.
+  const RAIL = !!parts.tabs;
+  opt.rail = normalizeRail(opt.rail);
+  let railLast = [];
+  const leftEl = $(".fe-left"), railEl = RAIL ? document.createElement("nav") : null;
+  const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));
+  const setOpen = (el, yes) => { if (el.matches("details")) el.open = yes; else el.toggleAttribute("data-open", yes); };
+  const paneDescs = () => [...leftEl.children].filter((el) => el.matches("[data-views], .fe-warnings")).map((el) => {
+    const title = el.dataset.title ?? el.querySelector(":scope > summary")?.textContent.trim() ?? "";
+    return { el, key: el.dataset.pane ?? paneKey(title), title, views: el.dataset.views?.split(" ") ?? null, group: el.getAttribute("name") === "fe-doc", present: !el.hidden };
+  });
+  const listedNow = () => railPanes(paneDescs(), opt.view);
+  /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
+  function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
+  let railSig = "", railLayoutSig = "";
+  function railRecord() {   // the open panes of the module in view, saved
+    const open = listedNow().filter((p) => isOpen(p.el)).map((p) => p.key);
+    if (JSON.stringify(opt.rail.open[opt.view]) !== JSON.stringify(open)) { opt.rail.open[opt.view] = open; saveOptions(); }
+  }
+  /** Draw the rail for the module in view and size the flyout. Called on every change of module, open pane, width or warning. */
+  function railSync() {
+    if (!RAIL) return;
+    const listed = listedNow(), open = listed.filter((p) => isOpen(p.el));
+    const width = editor.clientWidth || 1280;
+    const L = flyoutLayout({ width, keep: opt.rail.keep, dock: opt.rail.dock, panes: listed.length, open: open.length });
+    const sig = listed.map((p) => p.key).join(" ");
+    if (sig !== railSig) {
+      railSig = sig;
+      railEl.replaceChildren(...listed.map((p) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = `${BUTTON} fe-rail-btn`; b.dataset.pane = p.key; b.dataset.tip = p.title; b.setAttribute("aria-label", p.title);
+        b.innerHTML = `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${RAIL_ICONS[p.key] ?? RAIL_ICONS.figure}</svg>`;
+        return b;
+      }));
+    }
+    for (const b of railEl.children) b.setAttribute("aria-pressed", String(open.some((p) => p.key === b.dataset.pane)));
+    railEl.hidden = !L.rail;
+    editor.dataset.rail = L.rail ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
+    const keep = leftEl.querySelector('[data-fly="keep"]'), dock = leftEl.querySelector('[data-fly="dock"]');
+    keep.setAttribute("aria-pressed", String(L.push)); keep.disabled = width < KEEP_FROM;
+    dock.textContent = L.dock === "right" ? "Dock left" : "Dock right";
+    const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}`;
+    if (now !== railLayoutSig) { railLayoutSig = now; requestAnimationFrame(() => window.dispatchEvent(new Event("resize"))); }   // the module's room changed: canvases and the Timing Diagram re-measure
+  }
+  /** The module changed: its saved panes open, the others shut, and the rail follows. */
+  function railShow() {
+    if (!RAIL) return;
+    for (const p of listedNow()) { const want = opt.rail.open[opt.view].includes(p.key); if (isOpen(p.el) !== want) setOpen(p.el, want); }
+    railSync();
+  }
+  function railToggle(key) {
+    const listed = listedNow(), next = togglePane(listed.filter((p) => isOpen(p.el)).map((p) => p.key), key, listed);
+    for (const p of listed) setOpen(p.el, next.includes(p.key));
+    railRecord(); railSync();
+  }
+  function railClose(returnFocus) {
+    const listed = listedNow(), at = listed.find((p) => p.el.contains(document.activeElement))?.key;
+    const open = listed.filter((p) => isOpen(p.el)).map((p) => p.key);
+    if (open.length) railLast = open;
+    for (const p of listed) setOpen(p.el, false);
+    railRecord(); railSync();
+    if (returnFocus) (railEl.querySelector(`[data-pane="${at ?? open[0]}"]`) ?? railEl.querySelector("button"))?.focus();
+  }
+  if (RAIL) {
+    railEl.className = "fe-rail"; railEl.setAttribute("aria-label", "Side panes"); railEl.hidden = true;
+    leftEl.before(railEl);
+    leftEl.insertAdjacentHTML("afterbegin", `<div class="fe-fly-head" role="group" aria-label="Side pane">
+      <button type="button" class="${BUTTON}" data-fly="keep" aria-pressed="true">Keep open</button>
+      <button type="button" class="${BUTTON}" data-fly="dock">Dock right</button>
+      <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close" data-tip="Close"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
+    </div>`);
+    editor.dataset.rail = "off"; editor.dataset.fly = "closed"; editor.dataset.push = "no"; editor.dataset.dock = opt.rail.dock;
+    for (const p of paneDescs()) p.el.addEventListener("toggle", () => { railRecord(); railSync(); });
+    new MutationObserver(railSync).observe(leftEl.querySelector(".fe-warnings"), { attributes: true, attributeFilter: ["hidden"] });
+    new ResizeObserver(railSync).observe(editor);
+    railEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pane]"); if (!b) return;
+      railToggle(b.dataset.pane);
+      if (e.detail === 0) {   // by keyboard: focus goes into the flyout, so Escape can bring it back
+        const pane = listedNow().find((p) => p.key === b.dataset.pane);
+        if (pane && isOpen(pane.el)) (pane.el.querySelector("input, select, button, summary") ?? pane.el).focus?.();
+      }
+    });
+    railEl.addEventListener("keydown", (e) => {   // Up and Down move along the rail (the buttons are also reachable by Tab)
+      const all = [...railEl.querySelectorAll("button")], at = all.indexOf(document.activeElement);
+      const to = at < 0 ? null : e.key === "ArrowDown" ? (at + 1) % all.length : e.key === "ArrowUp" ? (at - 1 + all.length) % all.length : e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : null;
+      if (to === null) return;
+      e.preventDefault(); e.stopPropagation(); all[to].focus();
+    });
+    leftEl.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-fly]"); if (!b || b.disabled) return;
+      if (b.dataset.fly === "close") railClose(true);
+      else if (b.dataset.fly === "keep") { opt.rail.keep = !(opt.rail.keep ?? true); saveOptions(); railSync(); }
+      else if (b.dataset.fly === "dock") { opt.rail.dock = opt.rail.dock === "right" ? "left" : "right"; saveOptions(); railSync(); }
+    });
+    leftEl.addEventListener("keydown", (e) => {   // Escape in the flyout shuts it and returns to the rail
+      if (e.key !== "Escape" || e.ctrlKey || e.altKey || editor.dataset.fly !== "open") return;
+      e.preventDefault(); e.stopPropagation(); railClose(true);
+    });
+    document.addEventListener("pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
+      if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
+    }, true);
+    root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
+      const listed = listedNow(); if (!listed.length) return;
+      e.preventDefault(); e.stopPropagation();
+      const r = hideOrRestore(listed.filter((p) => isOpen(p.el)).map((p) => p.key), railLast, listed);
+      railLast = r.last;
+      for (const p of listed) setOpen(p.el, r.open.includes(p.key));
+      railRecord(); railSync();
+    }, true);
+  }
   for (const handle of root.querySelectorAll(".fe-resizer")) {
     handle.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
       e.preventDefault();
       handle.setPointerCapture(e.pointerId);
       const move = (event) => {
-        const bounds = editor.getBoundingClientRect();
-        resizePane(event.clientX - bounds.left);
+        const bounds = editor.getBoundingClientRect(), edge = railEl && !railEl.hidden ? railEl.offsetWidth : 0;
+        resizePane(opt.rail?.dock === "right" && railEl ? bounds.right - event.clientX - edge : event.clientX - bounds.left - edge);
       };
       const done = () => {
         handle.removeEventListener("pointermove", move);
@@ -423,14 +539,10 @@ export async function mount(root, options = {}) {
       handle.addEventListener("pointercancel", done, { once: true });
     });
     handle.addEventListener("keydown", (e) => {
-      const delta = e.key === "ArrowRight" ? 16 : e.key === "ArrowLeft" ? -16 : 0;
-      if (delta) {
+      const width = resizeKey(e.key, opt.leftPaneWidth, railEl ? opt.rail.dock : "left");   // WB2.3: on the right dock the arrows are mirrored
+      if (width !== null) {
         e.preventDefault();
-        resizePane(opt.leftPaneWidth + delta);
-        saveOptions();
-      } else if (e.key === "Home" || e.key === "End") {
-        e.preventDefault();
-        resizePane(e.key === "Home" ? 160 : 480);
+        resizePane(width);
         saveOptions();
       }
     });
@@ -943,7 +1055,7 @@ export async function mount(root, options = {}) {
     const m = propsModel();
     if (m.key !== panelKey) {
       propsEl.innerHTML = m.html;
-      if (opensSelectionPane(selection)) selectionPane.open = true;
+      if (opensSelectionPane(selection)) openSelectionPane();
       panelKey = m.key;
     }
     for (const el of propsEl.querySelectorAll("[data-text]")) el.textContent = m.text[el.dataset.text] ?? "";
@@ -1449,7 +1561,7 @@ export async function mount(root, options = {}) {
     const named = D.setPort(r.doc, pack, r.id, { side: side ?? (dir === "in" ? "left" : "right"), ...(label ? { label } : {}) });
     commit(touch(named, { ports: [r.id] }), `Placed port ${r.id}${label ? ` on net ${label}` : ""}.`);
     selection = { ...none(), ports: [r.id] };
-    selectionPane.open = true;
+    openSelectionPane();
     setTool("select");
     typeOnCanvas(label ?? "", "Port label", (v) => commit(D.setPort(doc, pack, r.id, { label: v }), "Port changed."));
   }
@@ -1458,7 +1570,7 @@ export async function mount(root, options = {}) {
     const hit = targets(p).find((target) => ["wire", "element", "port"].includes(target.kind));
     if (hit) {
       selection = { ...none(), [hit.kind === "wire" ? "wires" : hit.kind === "port" ? "ports" : "elements"]: [hit.id] };
-      selectionPane.open = true;
+      openSelectionPane();
       panelKey = null;
       setTool("select");
       render();
@@ -1496,7 +1608,7 @@ export async function mount(root, options = {}) {
     /** NB1: E opens the Elements pane (the Schematic view's; the other views have none). */
     elements: () => {
       const pane = root.querySelector(".fe-palette");
-      if (!pane || pane.offsetParent === null) { status("The Elements pane belongs to the Schematic view."); return; }
+      if (!pane || (parts.tabs ? pane.hidden : pane.offsetParent === null)) { status("The Elements pane belongs to the Schematic view."); return; }
       pane.open = true;
       pane.scrollIntoView?.({ block: "nearest" });
       status("Elements: choose a part to place it.");
@@ -2754,6 +2866,7 @@ export async function mount(root, options = {}) {
     opt.view = v; opt.slideView = v === "slide";
     root.dataset.workspace = v;
     for (const p of root.querySelectorAll("[data-views]")) p.hidden = !p.dataset.views.split(" ").includes(v);
+    railShow();
     setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, key === v ? 100 : 0])));
     saveOptions();
     if (v === "figure" || v === "slide") {
@@ -3238,7 +3351,7 @@ export async function mount(root, options = {}) {
       selectedJunction = junction.id;
       hoverWire = null;
       drag = null;
-      const pane = root.querySelector('.fe-left details[data-views="figure"]');
+      const pane = root.querySelector('.fe-left > details[data-views="figure"]');
       if (pane) pane.open = true;
       render();
       return;
