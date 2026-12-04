@@ -27,7 +27,8 @@ Deno.test("moving one end re-routes the first and last legs but keeps the clicke
   let { doc, g1, g2 } = twoGates();
   const r = addWire(doc, pack, { kind: "pin", ref: `${g1}.A` }, { kind: "pin", ref: `${g2}.A` }, [[-8, 1], [-8, 14]]);
   doc = moveSelection(r.doc, pack, { elements: [g2] }, [4, 0]);
-  assertEquals(wireOf(doc, r.id).via, [[-8, 1], [-8, 14]]);
+  // WIRE1: the router's own corners are kept too ([4,14], [4,6]), so the last run stretches instead of jogging.
+  assertEquals(wireOf(doc, r.id).via, [[-8, 1], [-8, 14], [4, 14], [4, 6]]);
 });
 
 Deno.test("moving both ends moves the wire's corners too", () => {

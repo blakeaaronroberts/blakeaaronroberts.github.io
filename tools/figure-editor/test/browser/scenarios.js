@@ -562,12 +562,23 @@ scenarios.wires = async (ctx) => {
       await page.mouse("mousePressed", p[0], p[1], { modifiers });
       await page.mouse("mouseReleased", p[0], p[1], { modifiers });
     };
+    // WIRE1: diagonal legs only through the D toggle (off at the start); Shift no longer draws one.
     await clickAt(start);
     await clickAt(end, 8);
     await page.key("Enter", "Enter", 13);
     await page.sleep(300);
+    const plain = await page.eval(`(() => { const w = window.figureEditor.doc.wires[0]; return w && { route: w.route ?? null }; })()`);
+    res.push([plain && plain.route === null, `with D off, even Shift-click draws an orthogonal wire (route ${JSON.stringify(plain?.route)})`]);
+    await page.key(...UNDO);
+    await page.sleep(200);
+    await page.key("d", "KeyD", 68);
+    await clickAt(start);
+    await clickAt(end);
+    await page.key("Enter", "Enter", 13);
+    await page.sleep(300);
     const diagonal = await page.eval(`(() => { const w = window.figureEditor.doc.wires[0]; return w && { via: w.via, route: w.route, saved: window.figureEditor.save() }; })()`);
-    res.push([diagonal?.route?.length === 1 && diagonal.route[0] === "straight" && diagonal.saved.includes('"schema": "circuit/0.3"'), "Shift-click draws a straight diagonal and saves it as circuit/0.3"]);
+    res.push([diagonal?.route?.length === 1 && diagonal.route[0] === "straight" && diagonal.saved.includes('"schema": "circuit/0.3"'), "with D on, a click draws a straight diagonal and saves it as circuit/0.3"]);
+    await page.key("d", "KeyD", 68);
     await page.shot(`${ctx.out}/beta-diagonal-wire.png`);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
@@ -3421,6 +3432,112 @@ scenarios.svmatch = async function (ctx) {
 };
 
 /** FX1: the Elements list scrolls by wheel and by touch past its pane headers, and (FX1b) every wire mark is drawn beneath the element symbols. */
+/**
+ * WIRE1: a wire drawn the way generated circuits are (every leg straight, all horizontal or vertical) with a tee on it.
+ * Dragging its middle slides the run; the tee and the wire on it follow; a new wire ended on a run makes a tee; moving a
+ * part keeps every end on its pin or junction and every run orthogonal; the highlight is the hovered or selected net only.
+ */
+scenarios.wire1 = async (ctx) => {
+  const res = [];
+  const fixture = JSON.stringify({
+    schema: "circuit/0.3", id: "wire1_check", grid_cm: 0.25,
+    elements: [{ id: "and1", type: "and_gate", at: [0, 0] }, { id: "not1", type: "not_gate", at: [20, 6] }],
+    wires: [
+      { id: "w1", from: "and1.Y", to: "not1.A", via: [[8, 0], [8, 6]], route: ["straight", "straight", "straight"] },
+      { id: "w2", from: "j1", to: [12, 3], route: ["straight"] },
+    ],
+    junctions: [{ id: "j1", on: "w1", at: [8, 3] }],
+    nets: {},
+  });
+  const orthogonal = (c) => c.every((p, i) => i === 0 || p[0] === c[i - 1][0] || p[1] === c[i - 1][1]);
+  for (const scheme of ["light", "dark"]) {
+    const page = await ctx.launch({ scheme, width: 1280, height: 800, port: nextPort++ });
+    try {
+      await page.goto(ctx.url + "?open=examples/full-adder.json");   // an opened file skips the start panel
+      await page.waitFor(ready);
+      await page.sleep(1200);
+      await page.eval(`window.figureEditor.load(${JSON.stringify(fixture)})`);
+      await page.sleep(600);
+      if (scheme === "dark") {
+        await page.shot(`${ctx.out}/wire1-dark-1280.png`);
+        res.push([page.errors.length === 0, `dark: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+        continue;
+      }
+      const px = (gx, gy) => page.eval(`(() => { const s = document.querySelector("svg.fe-canvas"), p = s.createSVGPoint(); p.x = ${gx} / 2; p.y = -${gy} / 2; const q = p.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; })()`);
+      const geo = () => page.eval(`(() => { const d = window.figureEditor.doc; return JSON.stringify({ not1: d.elements.find((e) => e.id === "not1").at, wires: d.wires, junctions: d.junctions }); })()`).then(JSON.parse);
+      const halos = () => page.eval(`[...document.querySelectorAll("svg.fe-canvas [data-net-halo]")].map((e) => e.dataset.netHalo + ":" + e.getAttribute("stroke-opacity")).sort()`);
+      // Each drawn wire's corners, read back from its path ("M x y L x y ..."), to check every run is horizontal or vertical.
+      const drawn = () => page.eval(`JSON.stringify([...document.querySelectorAll("svg.fe-canvas [data-wire]")].map((e) => [e.dataset.wire, e.getAttribute("d").split(" ").filter((t) => t !== "M" && t !== "L").map(Number)]))`)
+        .then((t) => JSON.parse(t).map(([id, n]) => [id, n.flatMap((v, i) => (i % 2 ? [] : [[v, n[i + 1]]]))]));
+
+      // (5) Nothing highlighted at rest; hovering a wire lights its whole net in one style; the forced mark is gone.
+      res.push([(await halos()).length === 0, "nothing is highlighted when nothing is selected or hovered"]);
+      const mid = await px(8, 1);
+      await page.mouse("mouseMoved", mid[0], mid[1], { buttons: 0 });
+      await page.sleep(200);
+      const hov = await halos();
+      res.push([JSON.stringify(hov) === JSON.stringify(["w1:0.22", "w2:0.22"]), `hovering w1 lights its net, w1 and w2, in the light halo (${hov})`]);
+      res.push([(await page.eval(`document.querySelectorAll("svg.fe-canvas [data-forced]").length`)) === 0, "no forced marks on the canvas"]);
+
+      // (1) Drag the middle of the generated run two steps right: it slides, neighbours stretch, the tee follows.
+      await page.click(mid[0], mid[1]);
+      await page.sleep(200);
+      const sel = await halos();
+      res.push([JSON.stringify(sel) === JSON.stringify(["w1:0.45", "w2:0.22"]), `selecting w1: the strong halo on it, the light one on the rest of its net (${sel})`]);
+      const to = await px(10, 1);
+      await page.drag(mid, to);
+      await page.sleep(300);
+      let g = await geo();
+      const w1 = g.wires.find((w) => w.id === "w1"), w2 = g.wires.find((w) => w.id === "w2"), j1 = g.junctions.find((j) => j.id === "j1");
+      res.push([JSON.stringify(w1.via) === JSON.stringify([[10, 0], [10, 6]]) && w1.route === undefined && w1.from === "and1.Y" && w1.to === "not1.A", `the middle run slid to x=10 and stays on both pins (via ${JSON.stringify(w1.via)}, route ${JSON.stringify(w1.route)})`]);
+      res.push([JSON.stringify(j1?.at) === JSON.stringify([10, 3]) && w2.from === "j1", `the tee moved with the run (j1 at ${JSON.stringify(j1?.at)}, w2 from ${w2.from})`]);
+      await page.key("z", "KeyZ", 90, 2);
+      await page.sleep(200);
+      const undone = (await geo()).wires.find((w) => w.id === "w1");
+      res.push([JSON.stringify(undone.via) === JSON.stringify([[8, 0], [8, 6]]), "one Ctrl+Z undoes the whole drag"]);
+      await page.key("y", "KeyY", 89, 2);
+      await page.sleep(200);
+      await page.shot(`${ctx.out}/wire1-dragged-light-1280.png`);
+
+      // (4) A new wire ended on a run makes a tee on it.
+      await page.key("Escape", "Escape", 27);
+      await page.key("w", "KeyW", 87);
+      const a = await px(13, 12), b = await px(13, 6);
+      for (const p of [a, b]) {
+        await page.mouse("mouseMoved", p[0], p[1], { buttons: 0 });
+        await page.mouse("mousePressed", p[0], p[1]);
+        await page.mouse("mouseReleased", p[0], p[1]);
+        await page.sleep(150);
+      }
+      await page.sleep(300);
+      g = await geo();
+      const w3 = g.wires.at(-1), tee = g.junctions.find((j) => j.id === w3?.to);
+      res.push([tee?.on === "w1" && JSON.stringify(tee.at) === JSON.stringify([13, 6]), `a wire ended on w1's run taps it (to ${w3?.to}, on ${tee?.on} at ${JSON.stringify(tee?.at)})`]);
+
+      // (2), (3) Move not1 up: every end stays on its pin or junction, every run stays orthogonal.
+      await page.key("Escape", "Escape", 27);
+      await page.key("Escape", "Escape", 27);
+      const body = await px(21, 6);
+      const up = await px(21, 10);
+      await page.drag(body, up);
+      await page.sleep(300);
+      const after = await geo();
+      const ends = after.wires.find((w) => w.id === "w1");
+      res.push([after.not1[1] !== 6 && ends.from === "and1.Y" && ends.to === "not1.A", `not1 moved (to ${JSON.stringify(after.not1)}) and w1 still runs from and1.Y to not1.A`]);
+      res.push([after.junctions.length === 2 && after.junctions.every((j) => j.on === "w1") && after.wires.filter((w) => /^j/.test(w.from) || /^j/.test(w.to)).length === 2, `both tees are still on w1, each with its wire (${JSON.stringify(after.junctions)})`]);
+      const bent = (await drawn()).filter(([, c]) => !orthogonal(c)).map(([id]) => id);
+      res.push([bent.length === 0, `every run is still horizontal or vertical (${bent.length ? "slanted: " + bent : "all"})`]);
+      await page.mouse("mouseMoved", 5, 5, { buttons: 0 });
+      await page.key("Escape", "Escape", 27);
+      await page.sleep(200);
+      res.push([(await halos()).length === 0, "Esc clears the highlight"]);
+      await page.shot(`${ctx.out}/wire1-light-1280.png`);
+      res.push([page.errors.length === 0, `light: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
+
 scenarios.fx1 = async (ctx) => {
   const res = [];
   const page = await ctx.launch({ scheme: "light", port: nextPort++, motion: "no-preference" });
