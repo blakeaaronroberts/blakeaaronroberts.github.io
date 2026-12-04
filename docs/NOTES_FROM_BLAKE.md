@@ -52,3 +52,7 @@ Something changed with the wiring.
 - Wiring bugs (5 items): WIRE1, running, top priority.
 - AND-OR generated as a logic array with wide gates: ARR1, running, top priority.
 - Features, floating past this session: project import (project file) and a more professional export window: queued after the paused work; plan first (ux-designer) when a slot is free.
+
+## Decisions (2026-12-03, Blake)
+- Register file with no addr_bits: default addr_bits (FX5, queued).
+- Constant output: tie to VDD or ground (INT6, queued).
