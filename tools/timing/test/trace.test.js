@@ -66,7 +66,7 @@ Deno.test("a single labelled step has no head (a lone label cannot be told from 
 
 Deno.test("the tool lists trace/0.1 as a format it loads (not one it saves) and exports fromTrace", async () => {
   const m = await import("../src/index.js");
-  assert(m.meta.reads.includes("trace/0.1") && m.meta.reads.includes("wavedrom"), "reads");
-  assert(!m.meta.writes.includes("trace/0.1"), "writes");
+  assert(m.meta.reads.includes("trace") && m.meta.reads.includes("wavedrom"), "reads");
+  assert(!m.meta.writes.includes("trace"), "writes");
   assert(m.fromTrace === fromTrace, "exported");
 });

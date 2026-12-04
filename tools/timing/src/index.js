@@ -3,7 +3,7 @@
 //
 //   const tool = await mount(element, { storage, embedded, ...the module's own options })
 //
-// Formats: load and save "wavedrom" (WaveDrom-format JSON text); load also reads "trace/0.1" (E3.6: a simulator trace). Events: change (with the source as text, read on
+// Formats: load and save "wavedrom" (WaveDrom-format JSON text); load also reads "trace" (trace/0.1; E3.6: a simulator trace). Events: change (with the source as text, read on
 // demand; none while a load runs), status, frame. The module's own API (setCircuit, setFrame, exportSvg, ...) stays on
 // the returned object for the composite.
 
@@ -31,7 +31,7 @@ export const meta = {
   id: "timing-diagram",
   name: "Timing Diagram",
   interface: 1,
-  reads: ["wavedrom", "trace/0.1"],
+  reads: ["wavedrom", "trace"],
   writes: ["wavedrom"],
   options: ["embedded", "storage", "docked", "onSend", "onStatus", "onChange", "onFrameChange", "betaFeatures", "controlsRoot", "storageKey", "sendKey", "editorKey", "mergeConnectedNodes", "allowTexSignalNames", "typesetSignalNames", "texSignalName", "signalLabel", "onSignalLabel", "onRenameNode", "onLinkedUndo", "onLinkedRedo"],
   cannotShow: [],
@@ -54,7 +54,7 @@ export async function mount(element, options = {}) {
   return Object.assign(raw, {
     load(format, data) {
       requireFormat(meta, "load", format);
-      if (format === "trace/0.1") {   // E3.6: a simulator trace, one character a step (see trace.js); the look starts from the defaults
+      if (format === "trace") {   // E3.6: a simulator trace, one character a step (see trace.js); the look starts from the defaults
         let value;
         try { value = fromTrace(typeof data === "string" ? JSON.parse(data) : data); } catch (e) { throw new Error(e instanceof SyntaxError ? `Could not read the trace: ${e.message}` : e.message); }
         events.loading("wavedrom", () => { raw.source = JSON.stringify(value); });
