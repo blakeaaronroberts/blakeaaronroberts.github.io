@@ -386,7 +386,7 @@ export async function mount(element, options = {}) {
   q("[data-open-deck]").addEventListener("click", () => q("[data-zip]").click());
   q("[data-zip]").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = "";
-    if (f) try { await useDeck(await openDeckZip(new Uint8Array(await f.arrayBuffer())), f.name); } catch (err) { failed(err); }
+    if (f) try { await useDeck(await openDeckZip(f), f.name); } catch (err) { failed(err); }
   });
   q("[data-open-folder]").addEventListener("click", () => q("[data-folder]").click());
   q("[data-folder]").addEventListener("change", async (e) => {

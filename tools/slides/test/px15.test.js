@@ -110,3 +110,17 @@ Deno.test("a folder opens with no project, so a later save is a plain deck", asy
   const out = await openProject(await buildDeckZip(back));
   assertEquals(out.manifest.name, "deck");
 });
+
+Deno.test("an oversize File is refused from its size, before arrayBuffer is called", async () => {
+  let read = 0;
+  const big = { size: 10 ** 12, arrayBuffer: () => { read++; return Promise.resolve(new ArrayBuffer(0)); } };
+  try { await openDeckZip(big); assert(false, "should refuse"); }
+  catch (e) { assert(e instanceof ZipError); assertEquals(e.code, "too-large"); }
+  assertEquals(read, 0);
+});
+
+Deno.test("a File opens as a deck the same as its bytes", async () => {
+  const bytes = await buildDeckZip(deck());
+  const d = await openDeckZip(new File([bytes], "d.zip"));
+  assertEquals(d.markdown, (await openDeckZip(bytes)).markdown);
+});
