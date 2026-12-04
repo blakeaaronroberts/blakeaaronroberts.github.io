@@ -1,10 +1,12 @@
 // The four-valued logic simulator: simulate(circuit, scenario, options) -> trace.
 //
 // Plain JavaScript, no dependencies, no file access: runs in the browser, under
-// Node and under Deno. Reads circuit/0.2 or 0.3 and scenario/0.1 or 0.2 objects
-// and returns a trace/0.1 object (see schema/).
+// Node and under Deno. Reads circuit/0.2 to 0.4 (0.4 instances are flattened
+// first, see flatten.mjs) and scenario/0.1 or 0.2, and returns a trace/0.1.
 //
 // How it works, in brief:
+// - Word pins (params.bits above 1) are simulated one signal per bit: see words.mjs.
+//   The nets are rewritten to one bit each (`bus` becomes `bus.0` ...) before the run.
 // - Nets come from circuit.nets. A closed switch joins its two nets into one
 //   group; every net in a group has the same level.
 // - A group's level is resolved from its drivers (input ports and element
@@ -19,12 +21,14 @@
 //   `loop` warning: never a hang and never an error. A loop that settles is
 //   not reported; it is ordinary feedback.
 // - scenario/0.2 `initial` sets the stored state of named flip-flops and
-//   latches before step 0; the start of step 0 is never a clock edge (signals
-//   leave the all-X start without an edge). `force` holds a net's group at a
+//   latches before step 0; the first known level of a clock is where it starts,
+//   never an edge. `force` holds a net's group at a
 //   level over a range of steps, beating every driver; the trace lists the
 //   forced stretches in `forced`.
 
-import { MODELS, CONNECTORS } from "./logic.mjs";
+import { MODELS, CONNECTORS, outputPins } from "./logic.mjs";
+import { flatten } from "./flatten.mjs";
+import { expandWords } from "./words.mjs";
 
 const LEVELS = new Set(["0", "1", "X", "Z"]);
 /** Rounds at one instant before a loop is declared unsettled (scaled by circuit size). */
@@ -32,8 +36,16 @@ const ROUNDS_PER_ELEMENT = 4;
 /** Total output events in one run before a still-running loop is forced to X. */
 const EVENT_BUDGET = 200000;
 
+/** The most steps times nets in one run (a run stores every net's level at every step). */
+export const STEP_NET_BUDGET = 1000000;
+/** The formats' limits (schema/scenario and trace), so a run never returns a trace that is not valid. */
+const MAX_STEPS = 10000;
+const MAX_SIGNALS = 100000;
+const MAX_CHANGES = 1000000;
+
 /** Which elements are simulated, and which are drawn only. */
 export function describe(circuit) {
+  circuit = flatten(circuit);
   const simulated = [];
   const notSimulated = [];
   for (const e of circuit.elements ?? []) {
@@ -44,14 +56,63 @@ export function describe(circuit) {
 }
 
 function delayFor(element, pin, options) {
-  if (!options.delays) return 0;
+  if (!options.delays || MODELS[element.type]?.noDelay) return 0; // a bus helper is a wire: no delay
   const fallback = options.delays === true ? 1 : options.delays.default ?? 1;
   const p = element.params?.delay;
-  const d = typeof p === "number" ? p : p && typeof p === "object" && pin in p ? p[pin] : fallback;
+  // A word pin's bits (S_0, S_1 ...) take the delay given for the pin (S) unless a bit is named.
+  const base = pin.replace(/_[0-9]+$/, "");
+  const d = typeof p === "number" ? p : p && typeof p === "object" && pin in p ? p[pin] : p && typeof p === "object" && base in p ? p[base] : fallback;
   if (!Number.isInteger(d) || d < 0) {
     throw new Error(`${element.id}.${pin}: delay must be a whole number of at least 0, not ${JSON.stringify(d)}`);
   }
   return d;
+}
+
+/**
+ * Throw if the scenario breaks a rule the run depends on. The validators
+ * (validate/formats.*) check these too, but a caller need not have run them.
+ * Repeated here because this folder imports nothing outside itself.
+ */
+function checkRun(circuit, scenario) {
+  const nets = circuit.nets ?? {};
+  const wordNets = circuit.wordNets ?? new Map();
+  const netCount = Object.keys(nets).length;
+  const stepCount = scenario.steps.length;
+  if (stepCount === 0) throw new Error("scenario has no steps");
+  if (stepCount > MAX_STEPS) throw new Error(`scenario is too large to simulate: ${stepCount} steps is more than ${MAX_STEPS}`);
+  if (stepCount * netCount > STEP_NET_BUDGET) {
+    throw new Error(`scenario is too large to simulate: ${stepCount} steps times ${netCount} nets is more than ${STEP_NET_BUDGET}`);
+  }
+  const ports = new Map((circuit.ports ?? []).map((p) => [p.id, p]));
+  for (const name of scenario.inputs) {
+    if (ports.get(name)?.dir !== "in") throw new Error(`scenario input "${name}" is not an input port of the circuit`);
+  }
+  const inputs = new Set(scenario.inputs);
+  scenario.steps.forEach((step, i) => {
+    if (!Number.isInteger(step.duration) || step.duration < 1) {
+      throw new Error(`scenario step ${i}: duration must be a whole number of at least 1, not ${JSON.stringify(step.duration)}`);
+    }
+    for (const [name, level] of Object.entries(step.values)) {
+      if (!inputs.has(name)) throw new Error(`scenario step ${i} sets "${name}", which is not listed in inputs`);
+      if (!LEVELS.has(level)) throw new Error(`scenario step ${i} sets "${name}" to ${JSON.stringify(level)}`);
+    }
+  });
+  for (const name of inputs) {
+    if (!Object.hasOwn(scenario.steps[0].values, name)) throw new Error(`scenario step 0 must set every input, but "${name}" is missing`);
+  }
+  for (const f of scenario.force ?? []) {
+    if (wordNets.has(f.net)) throw new Error(`scenario force names "${f.net}", a ${wordNets.get(f.net)}-bit word; forcing words is not supported yet`);
+    if (!Object.hasOwn(nets, f.net)) throw new Error(`scenario force names "${f.net}", which is not a net of the circuit`);
+    if (!LEVELS.has(f.level)) throw new Error(`scenario force on "${f.net}" has level ${JSON.stringify(f.level)}`);
+    for (const key of ["from", "to"]) {
+      const step = f[key];
+      if (key === "to" && step === undefined) continue;
+      if (!Number.isInteger(step) || step < 0 || step >= stepCount) {
+        throw new Error(`scenario force on "${f.net}": ${key} is step ${JSON.stringify(step)}, but the last step is ${stepCount - 1}`);
+      }
+    }
+    if (f.to < f.from) throw new Error(`scenario force on "${f.net}": to (${f.to}) is before from (${f.from})`);
+  }
 }
 
 /**
@@ -61,13 +122,21 @@ function delayFor(element, pin, options) {
  * or { pin: number }) overrides the default when delays are on.
  */
 export function simulate(circuit, scenario, options = {}) {
+  circuit = flatten(circuit); // circuit/0.4 instances become their modules' elements
+  circuit = expandWords(circuit, MODELS); // word nets become one net per bit
+  checkRun(circuit, scenario);
   // ---- nets and groups --------------------------------------------------
   const netIds = Object.keys(circuit.nets ?? {});
   const netOfRef = new Map();
   for (const net of netIds) for (const ref of circuit.nets[net]) netOfRef.set(ref, net);
 
   const parent = new Map(netIds.map((n) => [n, n]));
-  const find = (n) => (parent.get(n) === n ? n : find(parent.get(n)));
+  const find = (n) => { // iterative, with path compression: a chain of switches can be long
+    let root = n;
+    while (parent.get(root) !== root) root = parent.get(root);
+    while (parent.get(n) !== root) { const next = parent.get(n); parent.set(n, root); n = next; }
+    return root;
+  };
   for (const e of circuit.elements ?? []) {
     if (e.type === "switch" && e.params?.closed === true) {
       const a = netOfRef.get(`${e.id}.1`);
@@ -84,10 +153,6 @@ export function simulate(circuit, scenario, options = {}) {
   }
 
   // ---- ports and elements -----------------------------------------------
-  const ports = new Map((circuit.ports ?? []).map((p) => [p.id, p]));
-  for (const name of scenario.inputs) {
-    if (ports.get(name)?.dir !== "in") throw new Error(`scenario input "${name}" is not an input port of the circuit`);
-  }
   const drivers = new Map(); // group -> [driver key]
   const addDriver = (group, key) => {
     if (!drivers.has(group)) drivers.set(group, []);
@@ -115,7 +180,7 @@ export function simulate(circuit, scenario, options = {}) {
         readers.get(inputGroups[pin]).add(index);
       }
     }
-    const outputs = model.outputs.map((pin) => {
+    const outputs = outputPins(model, e).map((pin) => {
       const net = netOfRef.get(`${e.id}.${pin}`);
       const key = `${e.id}.${pin}`;
       if (net) addDriver(groupOf(net), key);
@@ -133,12 +198,10 @@ export function simulate(circuit, scenario, options = {}) {
     }
     if (!el.model.sequential) throw new Error(`scenario initial names "${id}", a ${el.element.type}, which has no stored state`);
     if (!["0", "1", "X"].includes(level)) throw new Error(`scenario initial "${id}" must be "0", "1" or "X", not ${JSON.stringify(level)}`);
-    el.state.q = level;
+    (el.model.setInitial ?? ((state, l) => { state.q = l; }))(el.state, level);
   }
   const lastStep = scenario.steps.length - 1;
   const forces = (scenario.force ?? []).map((f) => {
-    if (!netOfRef.has(f.net) && !(f.net in (circuit.nets ?? {}))) throw new Error(`scenario force names "${f.net}", which is not a net of the circuit`);
-    if (!LEVELS.has(f.level)) throw new Error(`scenario force on "${f.net}" has level ${JSON.stringify(f.level)}`);
     return { net: f.net, group: groupOf(f.net), level: f.level, from: f.from, to: f.to ?? lastStep };
   });
   for (let i = 0; i < forces.length; i++) for (let j = i + 1; j < forces.length; j++) {
@@ -152,6 +215,7 @@ export function simulate(circuit, scenario, options = {}) {
   // ---- signals and state ------------------------------------------------
   const outputSignals = elements.flatMap((el) => el.outputs.map((o) => o.key));
   const signals = [...netIds, ...outputSignals];
+  if (signals.length > MAX_SIGNALS) throw new Error(`circuit is too large to simulate: ${signals.length} signals is more than ${MAX_SIGNALS}`);
   const driven = new Map(); // driver key -> level it drives now
   for (const name of scenario.inputs) driven.set(`port:${name}`, "X");
   for (const key of outputSignals) driven.set(key, "X");
@@ -170,10 +234,31 @@ export function simulate(circuit, scenario, options = {}) {
     return level ?? "Z";
   }
   const levelOfGroup = (g) => (g === null ? "Z" : groupLevel.get(g));
-  // Net ids never contain a dot; element outputs are "element.pin".
-  const signalLevel = (s) => (s.includes(".") ? driven.get(s) : levelOfGroup(groupOf(s)));
+  // A signal is a net (a bare id, or "bus.3" for a bit of a word net) or an element output ("element.pin").
+  const netSet = new Set(netIds);
+  const signalLevel = (s) => (netSet.has(s) ? levelOfGroup(groupOf(s)) : driven.get(s));
 
   const warnings = [];
+
+  // A flip-flop clocked, or a latch enabled, by a gate or another flip-flop with
+  // no delay in between: at one instant the clock or enable can arrive a round
+  // later than a data input that the same event changes, so the element may
+  // capture the new data.
+  const outputOf = new Map(elements.flatMap((el) => el.outputs.map((o) => [o.key, { el, o }])));
+  const raced = elements.filter((el) => el.model.timingPin && (drivers.get(el.inputGroups[el.model.timingPin]) ?? []).some((key) => {
+    const out = outputOf.get(key);
+    return out && out.el.inputPins.length > 0 && out.o.delay === 0; // vdd and ground never change
+  }));
+  if (raced.length) {
+    const pins = raced.map((el) => `${el.element.id}.${el.model.timingPin}`);
+    const what = [...new Set(raced.map((el) => el.model.timingRole))].join(" or ");
+    warnings.push({
+      kind: "derived_clock",
+      step: 0,
+      signals: [...new Set(pins.map((pin) => netOfRef.get(pin)))],
+      message: `${pins.join(", ")}: the ${what} comes from another element with zero delay, not straight from a port, so it can race with the data`,
+    });
+  }
 
   // ---- event loop -------------------------------------------------------
   const queue = new Map(); // time -> [{ key, value }]
@@ -184,7 +269,6 @@ export function simulate(circuit, scenario, options = {}) {
   const maxRounds = ROUNDS_PER_ELEMENT * elements.length + 10;
   let events = 0;
   let frozen = new Set();
-  let atStart = false; // the first instant of step 0: clocks leave X without an edge
   const changes = [];
   const lastRecorded = new Map(signals.map((s) => [s, "X"]));
   const steps = [];
@@ -198,7 +282,7 @@ export function simulate(circuit, scenario, options = {}) {
       // An optional control pin left unconnected is inactive, not floating.
       inputs[pin] = g === null && pin in optional ? optional[pin] : levelOfGroup(g);
     }
-    const out = el.model.evaluate(inputs, el.state, el.element.params ?? {}, { start: atStart });
+    const out = el.model.evaluate(inputs, el.state, el.element.params ?? {});
     for (const o of el.outputs) {
       const v = out[o.pin];
       if (!LEVELS.has(v)) throw new Error(`model ${el.element.type} gave ${JSON.stringify(v)} for ${o.pin}`);
@@ -310,6 +394,7 @@ export function simulate(circuit, scenario, options = {}) {
     for (const s of signals) {
       const v = signalLevel(s);
       if (v !== lastRecorded.get(s)) {
+        if (changes.length >= MAX_CHANGES) throw new Error(`more than ${MAX_CHANGES} changes of level by t=${t}; shorten the scenario`);
         changes.push({ t, signal: s, value: v });
         lastRecorded.set(s, v);
       }
@@ -338,9 +423,7 @@ export function simulate(circuit, scenario, options = {}) {
     for (;;) {
       const times = [...queue.keys()].filter((t) => t < end).sort((a, b) => a - b);
       if (times.length === 0) break;
-      atStart = stepIndex === 0 && times[0] === 0;
       instant(times[0], stepIndex, first);
-      atStart = false;
       first = false;
     }
     const values = {};

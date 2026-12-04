@@ -28,10 +28,11 @@ const sha256 = async (bytes) => [...new Uint8Array(await crypto.subtle.digest("S
 // ../sim and ../logic), so the editors' pin above does not move. Override with --logic-ref.
 const logicRef = arg("--logic-ref", pin.logic_tag);
 const logicFiles = [
-  "sim/simulate.mjs", "sim/logic.mjs",
+  "sim/simulate.mjs", "sim/logic.mjs", "sim/flatten.mjs", "sim/levels.mjs", "sim/words.mjs", "sim/wordmodels.mjs", "sim/statemodels.mjs",
   ...["circuit", "compare", "expr", "function", "index", "kmap", "qm", "rewrite"].map((n) => `logic/${n}.mjs`),
-  "analyze/index.mjs", "analyze/combinational.mjs",
-  "validate/jsonschema.mjs", "schema/function.schema.json", "schema/circuit.schema.json",
+  "analyze/index.mjs", "analyze/combinational.mjs", "analyze/sequential.mjs", "fsm/fsm.mjs", "fsm/circuit.mjs",
+  "validate/jsonschema.mjs", "schema/function.schema.json", "schema/circuit.schema.json", "schema/fsm.schema.json",
+  "examples/fsm/detector_1011.json", "examples/fsm/traffic_light.json",
   "examples/full_adder_gates.json", "examples/comparator_2bit.json", "examples/bcd_to_7seg.json", "examples/nand_sr_latch.json", "examples/d_flipflop.json",
 ];
 // The SystemVerilog importer for the browser (F22.1b; circuit-model C11.1b): the files import/sv/index.mjs and engines-browser.mjs

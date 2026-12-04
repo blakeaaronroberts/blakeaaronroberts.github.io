@@ -8,6 +8,7 @@ import { parse, variablesOf, truthTable, fromTable } from "../../../shared/src/l
 import { compareNames } from "../../../shared/src/logic/model/logic/expr.mjs";
 import { formsOf } from "../../../shared/src/logic/forms.js";
 import { portLabels } from "../../../shared/src/portlabels.js";
+import { readMachine } from "../../../shared/src/logic/machine.js";
 
 /** Most inputs a table holds. The pinned model's limit (the `function` format allows 8 variables); circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;
@@ -20,7 +21,8 @@ export function sequentialMessage(r) {
   if (!why) return null;
   const type = r.circuit?.elements?.find((e) => e.id === why.element)?.type;
   const named = type ? (STORAGE[type] ?? type.replace(/_/g, " ")) : "storage element";
-  return `This circuit stores state (${why.element ?? "an element"} is ${/^[aeiou]/i.test(named) ? "an" : "a"} ${named}), so it has no truth table. The state machine view comes later.`;
+  const stores = `This circuit stores state (${why.element ?? "an element"} is ${/^[aeiou]/i.test(named) ? "an" : "a"} ${named}), so it has no truth table.`;
+  return r.machine?.refusal ? `${stores} ${r.machine.refusal}` : stores;
 }
 
 /** What the text is: a circuit (JSON) or lines of `output = expression`. */
@@ -52,7 +54,7 @@ function groupsOf(functions, names, labels = {}) {
 // The page shows kind and message; the nets and elements are kept for a host (the load result's detail, W2).
 const reasonsText = (reasons) => reasons.map((r) => ({ kind: r.kind, message: r.message, ...(r.nets ? { nets: r.nets } : {}), ...(r.element ? { element: r.element } : {}), ...(r.elements ? { elements: r.elements } : {}) }));
 
-function fromCircuit(text, cap) {
+function fromCircuit(text, cap, start) {
   let circuit;
   try { circuit = JSON.parse(text); } catch (e) { return { mode: "circuit", error: `This is not valid JSON: ${e.message}` }; }
   if (!circuit || typeof circuit !== "object" || !Array.isArray(circuit.elements)) return { mode: "circuit", error: "This is JSON, but not a circuit (it needs an \"elements\" list)." };
@@ -71,9 +73,12 @@ function fromCircuit(text, cap) {
     for (const v of fn.variables) { const port = member[r.names?.[v]] ?? r.names?.[v] ?? v; if (!outputs.has(v) && byPort[port]) labels[v] = byPort[port]; }
   }
   const groups = r.functions ? groupsOf(r.functions, r.names, labels) : [];
+  // WB1.2: a circuit with stored state is read as a state machine (circuit-model's circuitToFsm), or refused with a reason.
+  const machine = sequential ? readMachine(circuit, { start }) : null;
   return {
     mode: "circuit", circuit, title: circuit.title ?? circuit.id ?? "", cap,
-    verdict: { combinational: r.verdict.combinational, undecided, sequential, reasons },
+    verdict: { combinational: r.verdict.combinational, undecided, sequential, stateMachine: !!machine?.verdict.stateMachine, reasons },
+    machine,
     groups, functions: r.functions ?? [], names: r.names,
     renames: groups.flatMap((g) => g.inputs).filter((c, i, all) => c.shown !== c.id && all.findIndex((d) => d.id === c.id) === i),
   };
@@ -101,7 +106,7 @@ function fromExpressions(text, cap) {
 }
 
 /** Analyze what was typed. Always returns an object; `error` is a message for the person typing, never a throw. */
-export function analyzeText(text, { cap = CAP } = {}) {
+export function analyzeText(text, { cap = CAP, start } = {}) {
   if (!String(text).trim()) return { mode: detect(text), empty: true };
-  return detect(text) === "circuit" ? fromCircuit(text, cap) : fromExpressions(text, cap);
+  return detect(text) === "circuit" ? fromCircuit(text, cap, start) : fromExpressions(text, cap);
 }

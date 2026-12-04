@@ -10,6 +10,11 @@ import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 import { SV_FILE, mountSvInput } from "../../../shared/src/svinput-panel.js";
+import { loadModule } from "../../../shared/src/svinput.js";
+import { flatten } from "../../../shared/src/logic/model/sim/flatten.mjs";
+import { toCircuit } from "../../../shared/src/logic/model/fsm/circuit.mjs";
+import { fsmText, kindText } from "../../../shared/src/logic/machine.js";
+import { machineView } from "./machineview.js";
 
 const EXPRESSION_SAMPLES = {
   "Half adder (expressions)": "S = A ^ B\nC = AB\n",
@@ -21,7 +26,12 @@ const CIRCUIT_SAMPLES = {
   "2-bit comparator (circuit)": "comparator_2bit",
   "BCD to 7-segment (circuit)": "bcd_to_7seg",
   "NAND SR latch (circuit, not combinational)": "nand_sr_latch",
-  "D flip-flop (circuit, not combinational)": "d_flipflop",
+  "D flip-flop (circuit, a state machine)": "d_flipflop",
+};
+// Clocked circuits that toCircuit builds from the model's fsm examples (WB1.2).
+const FSM_SAMPLES = {
+  "1011 detector (clocked circuit, Mealy)": "fsm/detector_1011",
+  "Traffic light (clocked circuit, Moore)": "fsm/traffic_light",
 };
 
 const el = (tag, props = {}, ...kids) => {
@@ -34,18 +44,25 @@ function verdictView(r) {
   const v = r.verdict;
   const box = el("section", { className: "an-verdict" });
   box.setAttribute("aria-live", "polite");
-  const [mark, word, tone] = v.undecided ? ["?", "Cannot decide", "unsure"] : v.combinational ? ["✓", "Combinational", "yes"] : ["✕", "Not combinational", "no"];
+  const [mark, word, tone] = v.stateMachine ? ["✓", "Sequential: a state machine", "yes"] : v.undecided ? ["?", "Cannot decide", "unsure"] : v.combinational ? ["✓", "Combinational", "yes"] : ["✕", "Not combinational", "no"];
   box.dataset.tone = tone;
   box.append(el("h2", {}, el("span", { className: "an-mark", textContent: mark }), ` ${word}`));
   if (v.from === "expressions") box.append(el("p", { textContent: "An expression has no memory and no loops, so what you typed is combinational." }));
   if (v.combinational && v.from !== "expressions") box.append(el("p", { textContent: "No memory, no feedback loop, no tri-state, and every input and output is connected. Every input combination was simulated." }));
-  const reasons = v.reasons.filter((x) => x.kind !== "sequential");   // the note below says it
+  const reasons = v.reasons.filter((x) => x.kind !== "sequential" && !(v.stateMachine && x.kind === "loop"));   // the note below says it
   if (reasons.length) {
     const list = el("ul", { className: "an-reasons" });
     for (const x of reasons) list.append(el("li", {}, el("code", { textContent: x.kind }), ` ${x.message}`));
     box.append(list);
   }
-  if (v.sequential) box.append(el("p", { className: "an-note", textContent: sequentialMessage(r) }));
+  if (v.stateMachine) {
+    const m = r.machine, w = m.storage.length;
+    box.append(
+      el("p", { textContent: `${w} state bit${w === 1 ? "" : "s"}: ${m.storage.map((b) => `${b.variable} (${b.element})`).join(", ")}. Clock ${m.clock.port}, ${m.clock.edge} edge.` }),
+      el("p", { textContent: kindText(m) }));
+    const stored = m.verdict.reasons.map((x) => x.message);
+    if (stored.length) box.append(el("ul", { className: "an-reasons" }, ...stored.map((t) => el("li", { textContent: t }))));
+  } else if (v.sequential) box.append(el("p", { className: "an-note", textContent: sequentialMessage(r) }));
   if (!r.groups.length && !v.combinational) box.append(el("p", { className: "an-note", textContent: "No table is shown for this circuit." }));
   if (r.groups.length && !v.combinational) box.append(el("p", { className: "an-note", textContent: "The table below is the simulator's answer for reference; the reasons above say why it does not describe a combinational circuit." }));
   return box;
@@ -71,11 +88,12 @@ function tableView(g) {
   return wrap;
 }
 
-function resultView(r, exporting = true) {
+function resultView(r, exporting = true, ctx = {}) {
   const out = el("div", { className: "an-result" });
   if (r.empty) { out.append(el("p", { className: "an-note", textContent: "Type or paste a circuit, or write one line per output such as  Y = A'B + C , or choose a sample." })); return out; }
   if (r.error) { out.append(el("p", { className: "an-error", role: "alert", textContent: r.error })); return out; }
   out.append(verdictView(r));
+  if (r.verdict.stateMachine) out.append(machineView(r, { ...ctx, exporting }, { el, button, copyText, download, formCard }));
   if (r.renames?.length) out.append(el("p", { className: "an-info", textContent: `In expressions and equations the inputs are named ${r.renames.map((c) => `${c.id} (${c.shown})`).join(", ")}.` }));
   for (const g of r.groups) {
     const cells = g.rows.length;
@@ -134,17 +152,18 @@ const line = (label, latex, cost) => el("li", {}, el("span", { className: "an-la
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /** B1: the steps to the minimal SOP and to the minimal POS, each folded under its own heading. */
-function stepsFor(fn) {
+function stepsFor(fn, lazy = false) {
   return ["sop", "pos"].map((kind) => {
-    const s = stepsOf(fn.variables, fn.table, kind, 0);
     const box = el("details", { className: "st-fold" }, el("summary", { textContent: `Steps to the minimal ${kind === "sop" ? "SOP" : "POS"}` }));
-    box.append(stepsView(s, { heading: false }));
+    const fill = () => box.append(stepsView(stepsOf(fn.variables, fn.table, kind, 0), { heading: false }));
+    if (!lazy) fill();
+    else box.addEventListener("toggle", () => { if (box.open && box.childElementCount === 1) fill(); });   // a machine has many equations: built when opened
     return box;
   });
 }
 
-function formCard(f, fn, r) {
-  const card = el("section", { className: "an-card" }, el("h3", { textContent: f.name }));
+function formCard(f, fn, r, opts = {}) {
+  const card = el("section", { className: "an-card" }, el(opts.level === 4 ? "h4" : "h3", { textContent: opts.heading ?? f.name }));
   if (f.error) { card.append(el("p", { className: "an-error", role: "alert", textContent: f.error })); return card; }
   if (f.problems.length) card.append(el("p", { className: "an-error", role: "alert", textContent: `A form did not match the table, so it is not shown as an answer: ${f.problems.join("; ")}` }));
   const cost = (x) => `(${plural(x.terms, "term")}, ${plural(x.literals, "literal")}, ${plural(x.gateInputs, "gate input")})`;
@@ -155,14 +174,14 @@ function formCard(f, fn, r) {
     covers.forEach((x, i) => list.append(line(covers.length > 1 ? `Minimal ${kind}, form ${i + 1} of ${covers.length}` : `Minimal ${kind}`, x.latex, cost(x))));
   }
   card.append(list);
-  card.append(...stepsFor(fn));
+  card.append(...stepsFor(fn, opts.lazy));
   if (f.minimal.sop.length > 1 || f.minimal.pos.length > 1) card.append(el("p", { className: "an-note", textContent: "More than one form is equally small, so all are listed. None of them can be reduced further." }));
   card.append(el("p", { className: "an-best" }, el("strong", { textContent: "Cheapest: " }), bestText(f)));
   const bar = el("div", { className: "an-bar" });
   const pos = f.best === "pos";
   bar.append(
     button("Copy LaTeX", (b) => copyText(latexEquations([f]), b)),
-    button("Copy Verilog assign", (b) => copyText(verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, r, pos ? "pos" : "sop") + "\n", b)),
+    ...(opts.verilog === false ? [] : [button("Copy Verilog assign", (b) => copyText(verilogAssign(f, (pos ? f.minimal.pos : f.minimal.sop)[0], fn, r, pos ? "pos" : "sop") + "\n", b))]),
     button("Download function file", () => download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, functionFile(fn))),
   );
   card.append(bar);
@@ -199,7 +218,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
   editor.setAttribute("autocapitalize", "off");
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
-  for (const name of [...Object.keys(EXPRESSION_SAMPLES), ...Object.keys(CIRCUIT_SAMPLES)]) sample.append(el("option", { value: name, textContent: name }));
+  for (const name of [...Object.keys(EXPRESSION_SAMPLES), ...Object.keys(CIRCUIT_SAMPLES), ...Object.keys(FSM_SAMPLES)]) sample.append(el("option", { value: name, textContent: name }));
   const file = el("input", { type: "file", accept: ".json,.txt,.sv,.svh,.v,.vh,application/json,text/plain", multiple: true, hidden: true });
   const upload = toolButton("Open file…", () => file.click(), "A circuit, expressions as text, function files, or SystemVerilog");
   const clear = toolButton("Clear", () => { editor.value = ""; sample.value = ""; run(); editor.focus(); });
@@ -211,7 +230,13 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   // HF5.1: SystemVerilog input, the shared panel. A combinational module becomes the circuit in the editor.
   const svBox = el("details", { className: "an-sv" }, el("summary", { textContent: "SystemVerilog input" }));
   const sv = mountSvInput(svBox, {
-    onCircuit: (r) => { editor.value = `${JSON.stringify(r.circuit, null, 2)}\n`; sample.value = ""; run(); },
+    load: loadModule,   // WB1.2: a sequential module is accepted too; the analysis says whether it is a combinational circuit or a state machine
+    note: "The import runs in this browser; nothing is uploaded. Code with always_comb loads a synthesis engine (18 MB, once) when you load it. Combinational modules and clocked modules (always_ff) are read.",
+    onCircuit: (r) => {
+      let circuit = r.circuit;
+      if (!circuit) { try { circuit = flatten(r.imported); } catch { circuit = r.imported; } }
+      editor.value = `${JSON.stringify(circuit, null, 2)}\n`; sample.value = ""; start = undefined; run();
+    },
     // A refused module must not sit above an earlier circuit's verdict and table; the editor's text is kept.
     onRefused: () => { clearTimeout(timer); last = null; results.replaceChildren(); status.textContent = ""; check(); },
   });
@@ -228,14 +253,16 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   shell.main.append(el("div", { className: "an-layout" }, side, results));
   const typesetting = typesetWhenDrawn(shell.main);   // the equations, and the check's, are typeset after every run
 
-  let timer = 0, last = null;
+  let timer = 0, last = null, start, dontCare = false;   // start: the start code chosen when there is no reset (D2); dontCare: D5
   const check = () => checkOut.replaceChildren(checkView(checkAnswer(last, expected.value)));
   let ctimer = 0;
   expected.addEventListener("input", () => { clearTimeout(ctimer); ctimer = setTimeout(check, 150); });
+  const ctx = { get dontCare() { return dontCare; }, setDontCare: (on) => { dontCare = on; drawResult(); }, setStart: (code) => { start = code; run(); } };
+  const drawResult = () => results.replaceChildren(resultView(last, can("export"), ctx));
   const run = () => {
-    const r = analyzeText(editor.value);
+    const r = analyzeText(editor.value, { start });
     last = r;
-    results.replaceChildren(resultView(r, can("export")));
+    drawResult();
     check();
     status.textContent = r.error ? "" : r.empty ? "" : `${r.mode === "circuit" ? "Circuit" : "Expressions"}${r.title ? `: ${r.title}` : ""}`;
     root.dispatchEvent(new CustomEvent("analyzed", { detail: r }));
@@ -247,7 +274,10 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     const name = sample.value;
     if (!name) return;
     if (name in EXPRESSION_SAMPLES) editor.value = EXPRESSION_SAMPLES[name];
-    else {
+    else if (name in FSM_SAMPLES) {
+      try { editor.value = JSON.stringify(toCircuit(await (await fetch(`${examples}${FSM_SAMPLES[name]}.json`)).json()), null, 2) + "\n"; }
+      catch { status.textContent = "Could not load the sample."; return; }
+    } else {
       try { editor.value = await (await fetch(`${examples}${CIRCUIT_SAMPLES[name]}.json`)).text(); }
       catch { status.textContent = "Could not load the sample."; return; }
     }
@@ -271,8 +301,10 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   if (first && sample.options[+first]) { sample.selectedIndex = +first; sample.dispatchEvent(new Event("change")); }
   return {
     set: (text) => { editor.value = text; run(); }, run, editor,
+    /** The state machine as an fsm/0.1 file (text), or null when the circuit is not a state machine. */
+    fsm: () => (last?.machine?.verdict.stateMachine ? fsmText(last.machine) : null),
     /** Show this text (as opening a file does) and return the analysis. */
-    load: (text) => { clearTimeout(timer); editor.value = text; sample.value = ""; run(); return last; },
+    load: (text) => { clearTimeout(timer); editor.value = text; sample.value = ""; start = undefined; run(); return last; },
     result: () => last,
     destroy: () => { clearTimeout(timer); clearTimeout(ctimer); typesetting.stop(); root.replaceChildren(); },
   };

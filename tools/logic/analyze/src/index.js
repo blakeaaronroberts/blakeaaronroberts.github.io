@@ -9,6 +9,7 @@
 
 import { cannotShow, changes, emitter, requireFormat, shown } from "../../../shared/src/tool.js";
 import { functionText } from "../../../shared/src/logic/functions.js";
+import { fsmText } from "../../../shared/src/logic/machine.js";
 import { analyzeText, detect, sequentialMessage } from "./analyze.js";
 
 export const meta = {
@@ -27,7 +28,7 @@ export function resultOf(r) {
   if (r.error) throw new Error(r.error);
   const reasons = r.verdict.reasons, tooMany = reasons.filter((x) => x.kind === "too_many_inputs"), other = reasons.filter((x) => x.kind !== "too_many_inputs");
   const stores = sequentialMessage(r);
-  if (stores) return cannotShow("sequential", stores, { reasons: other.filter((x) => x.kind === "sequential"), elements: other.flatMap((x) => (x.kind === "sequential" && x.element ? [x.element] : [])) });
+  if (stores) return cannotShow("sequential", stores, { machine: !!r.verdict.stateMachine, reasons: other.filter((x) => x.kind === "sequential"), elements: other.flatMap((x) => (x.kind === "sequential" && x.element ? [x.element] : [])) });
   if (!r.verdict.combinational && other.length) {
     return cannotShow("not-combinational", `Not combinational: ${other[0].message}.`,
       { reasons: other, nets: [...new Set(other.flatMap((x) => x.nets ?? []))], undecided: r.verdict.undecided });
@@ -50,6 +51,14 @@ export const formats = {
     if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
     const state = analyzeText(String(text));
     return { state, result: resultOf(state) };
+  },
+  /**
+   * The state machine of a sequential circuit as an fsm/0.1 file (text). "fsm" is not yet in the shared FORMATS (tools/shared/src/tool.js),
+   * so meta.writes cannot list it and save() cannot take it; hosts call this, and tool.app.fsm().
+   */
+  fsm(state) {
+    if (!state?.machine?.verdict.stateMachine) throw new Error("There is no state machine: the circuit is not analyzed, or it is not a state machine.");
+    return fsmText(state.machine);
   },
   write(format, state) {
     requireFormat(meta, "save", format);

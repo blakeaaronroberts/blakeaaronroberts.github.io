@@ -1,0 +1,25 @@
+{
+  "schema": "fsm/0.1",
+  "id": "detector_1011",
+  "title": "Detects 1011 on input A, overlaps allowed; Y is 1 while the fourth bit arrives",
+  "kind": "mealy",
+  "inputs": ["A"],
+  "outputs": ["Y"],
+  "states": [
+    { "id": "Idle", "title": "No part of 1011 seen" },
+    { "id": "Got1", "title": "Seen 1" },
+    { "id": "Got10", "title": "Seen 10" },
+    { "id": "Got101", "title": "Seen 101" }
+  ],
+  "reset": "Idle",
+  "transitions": [
+    { "from": "Idle", "to": "Idle", "when": ["0"], "outputs": { "Y": "0" } },
+    { "from": "Idle", "to": "Got1", "when": ["1"], "outputs": { "Y": "0" } },
+    { "from": "Got1", "to": "Got10", "when": "A'", "outputs": { "Y": "0" } },
+    { "from": "Got1", "to": "Got1", "when": "A", "outputs": { "Y": "0" } },
+    { "from": "Got10", "to": "Idle", "when": "A'", "outputs": { "Y": "0" } },
+    { "from": "Got10", "to": "Got101", "when": "A", "outputs": { "Y": "0" } },
+    { "from": "Got101", "to": "Got10", "when": "A'", "outputs": { "Y": "0" } },
+    { "from": "Got101", "to": "Got1", "when": "A", "outputs": { "Y": "1" } }
+  ]
+}

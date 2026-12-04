@@ -1,20 +1,50 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.10.0",
-  "commit": "a4df58d726327bb4a70341fc669e0ef4753345e1",
+  "ref": "model-v0.20.0",
+  "commit": "60adaea62a2ff906441732f04bbb69eb8fe5a65d",
   "files": [
     {
       "name": "sim/simulate.mjs",
       "from": "sim/simulate.mjs",
-      "bytes": 15547,
-      "sha256": "c34dc1455be639979a331cde6d25174ee7b82506c0ebdfbe61bcd65053daae40"
+      "bytes": 20409,
+      "sha256": "49d02d8a79c05ef3c030f6e79c7ef6e4b37f9516fe152ab921210371a9e6fc93"
     },
     {
       "name": "sim/logic.mjs",
       "from": "sim/logic.mjs",
-      "bytes": 10711,
-      "sha256": "cf85dc8a279293f072738dbc93d1cc23a05d892bf92385127fe81cd2cf592980"
+      "bytes": 11269,
+      "sha256": "3263b92bb99747d974fa1a51c93121c67cc1f3209e983b7cf618c9c88f021a47"
+    },
+    {
+      "name": "sim/flatten.mjs",
+      "from": "sim/flatten.mjs",
+      "bytes": 4381,
+      "sha256": "cd89d9426e7165ccd0c3072466ea07f8efe96aec98809a01bd8832354487b91a"
+    },
+    {
+      "name": "sim/levels.mjs",
+      "from": "sim/levels.mjs",
+      "bytes": 3504,
+      "sha256": "fb38657323e272e533d5a7ef8b416a41ca6208474bd7de30be65aeaaf6ac211a"
+    },
+    {
+      "name": "sim/words.mjs",
+      "from": "sim/words.mjs",
+      "bytes": 6659,
+      "sha256": "4a9b054dfde3df7c47b5a5bf261979dcf1ffe9e158a0d4905714c0a297053908"
+    },
+    {
+      "name": "sim/wordmodels.mjs",
+      "from": "sim/wordmodels.mjs",
+      "bytes": 19079,
+      "sha256": "278b9689647951e4f693430dc0bed3f1eb12542a620aabf75264b39c83597fe0"
+    },
+    {
+      "name": "sim/statemodels.mjs",
+      "from": "sim/statemodels.mjs",
+      "bytes": 18503,
+      "sha256": "4f9670464d4cdeeaead09cc2cb1caeadbcff3fdc8d767b07d112e1c74c9473ab"
     },
     {
       "name": "logic/circuit.mjs",
@@ -67,20 +97,38 @@
     {
       "name": "analyze/index.mjs",
       "from": "analyze/index.mjs",
-      "bytes": 1710,
-      "sha256": "16365e8a9c8d73830060a77f685e2896ce1cbff6dc58077edfceda1e0d544ee0"
+      "bytes": 1783,
+      "sha256": "4083d1c8a5a37c1c72ba62e03df1484fa6ee9a340971faf9d4fd67308df39286"
     },
     {
       "name": "analyze/combinational.mjs",
       "from": "analyze/combinational.mjs",
-      "bytes": 15368,
-      "sha256": "2c759828ef78f63683635f5956d44a538c554f9a15ff36795e5249925362f656"
+      "bytes": 15840,
+      "sha256": "f181621d59230c8a4d91af6328032dfa935cf1aff6f80e8d5217cd0af620f35f"
+    },
+    {
+      "name": "analyze/sequential.mjs",
+      "from": "analyze/sequential.mjs",
+      "bytes": 23650,
+      "sha256": "87cb42659657eb8124218485b926ca6376c0f5832167fa5086b57ad0ac178df1"
+    },
+    {
+      "name": "fsm/fsm.mjs",
+      "from": "fsm/fsm.mjs",
+      "bytes": 20844,
+      "sha256": "94836e22331b6d3d917e8f44b6f09db1ecd61886ba33fb7d23ba8f91bc967400"
+    },
+    {
+      "name": "fsm/circuit.mjs",
+      "from": "fsm/circuit.mjs",
+      "bytes": 8433,
+      "sha256": "0ecd4f22d98b1d7a2d21d982a0b5be4ea9b737750495266cc29a0be8f4df9464"
     },
     {
       "name": "validate/jsonschema.mjs",
       "from": "validate/jsonschema.mjs",
-      "bytes": 5487,
-      "sha256": "550740b1ea87d887ece50f33503686c2518bac70cbff1f3544e21d184628cf23"
+      "bytes": 6649,
+      "sha256": "53cd5b1c9833dea1af60da2ff39e7d903b0f2dc48172e90b18f6aa0750291dac"
     },
     {
       "name": "schema/function.schema.json",
@@ -91,8 +139,26 @@
     {
       "name": "schema/circuit.schema.json",
       "from": "schema/circuit.schema.json",
-      "bytes": 12567,
-      "sha256": "ead1cb7427780efc1e2ccf978ec103b4022ed0799667172d7103e89c7f0cee45"
+      "bytes": 14084,
+      "sha256": "ec734d9c1da2b36c3c43b1c2391192010e9c130f35ce8c71f0c483f7776ab0dc"
+    },
+    {
+      "name": "schema/fsm.schema.json",
+      "from": "schema/fsm.schema.json",
+      "bytes": 5819,
+      "sha256": "52eb9b953ff0df1157596d5757a891e3bf03d11729ef644030f7a8313f95cc57"
+    },
+    {
+      "name": "examples/fsm/detector_1011.json",
+      "from": "examples/fsm/detector_1011.json",
+      "bytes": 1071,
+      "sha256": "a786175b6d5aa1ddc428cd581c357c778f36f2d01bce8a446f3405cf74fa2870"
+    },
+    {
+      "name": "examples/fsm/traffic_light.json",
+      "from": "examples/fsm/traffic_light.json",
+      "bytes": 1198,
+      "sha256": "7de3a7d77c7711dbb17cedd3a905afea1e04b7d695478913dd17d4229dd17999"
     },
     {
       "name": "examples/full_adder_gates.json",

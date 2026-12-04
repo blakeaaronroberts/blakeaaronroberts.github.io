@@ -11,7 +11,7 @@ Deno.test("a D flip-flop gives cannotShow kind sequential, with a factual messag
   const { state, result } = formats.read("circuit", example("d_flipflop"));
   assertEquals(state.groups, []);
   assert(result.shown === false && result.code === "sequential", JSON.stringify(result));
-  assertEquals(result.message, "This circuit stores state (ff is a D flip-flop), so it has no truth table. The state machine view comes later.");
+  assertEquals(result.message, "This circuit stores state (ff is a D flip-flop), so it has no truth table.");
   assert(meta.cannotShow.includes("sequential"));
 });
 Deno.test("a NAND SR latch stays a loop, not sequential", () => {

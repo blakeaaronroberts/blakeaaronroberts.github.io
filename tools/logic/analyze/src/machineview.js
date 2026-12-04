@@ -1,0 +1,86 @@
+// WB1.2: the state machine's text views on the Analyzer page: state bits, start and reset, state table, equations, downloads.
+// The data comes from tools/shared/src/logic/machine.js; this file only draws it. All text goes in with textContent.
+
+import { SECTIONS, cellText, equationsOf, fsmText, machineMarkdown, resetText, stateBits, stateTable } from "../../../shared/src/logic/machine.js";
+import { functionFile } from "../../../shared/src/logic/export.js";
+import { combinations } from "../../../shared/src/logic/model/fsm/fsm.mjs";
+
+const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
+
+/** The state bits table. */
+function bitsView(m, el) {
+  const t = el("table", { className: "an-table an-bits" });
+  t.append(el("thead", {}, el("tr", {}, ...["Variable", "Element", "Type", "Label"].map((h) => el("th", { textContent: h, scope: "col" })))));
+  t.append(el("tbody", {}, ...stateBits(m).map((b) => el("tr", {}, ...[b.variable, b.element, b.type, b.label].map((x) => el("td", { textContent: x }))))));
+  return el("div", { className: "an-table-wrap" }, t);
+}
+
+/** The state table: a column per input combination, or one row per state and combination above four inputs. */
+function tableView(m, el) {
+  const t = stateTable(m), table = el("table", { className: "an-table an-states" });
+  const th = (text, extra = {}) => el("th", { textContent: text, scope: "col", ...extra });
+  const out = (cls = "an-out") => t.outputs.map((c) => th(c.shown, { className: cls }));
+  const names = t.inputs.map((i) => i.shown);
+  if (t.wide) {
+    table.append(el("thead", {}, el("tr", {}, th("Present state"), th("Code"), ...names.map((n) => th(n)), th("Next state"), ...(t.kind === "mealy" ? out() : []))));
+    table.append(el("tbody", {}, ...t.rows.map((r) => el("tr", {}, el("td", { textContent: r.state }), el("td", { textContent: r.code }), ...r.combo.split("").map((b) => el("td", { textContent: b })), el("td", { textContent: r.next }), ...(r.outputs ?? []).map((o) => el("td", { className: "an-out", textContent: o }))))));
+  } else {
+    const head = t.combos.map((c) => th(c ? `${names.join("")} = ${c}` : "Next state"));
+    table.append(el("thead", {},
+      el("tr", {}, el("th", { rowSpan: 2, textContent: "Present state", scope: "col" }), el("th", { rowSpan: 2, textContent: "Code", scope: "col" }),
+        el("th", { colSpan: t.combos.length, scope: "colgroup", textContent: t.kind === "mealy" ? "Next state / outputs" : "Next state" }), ...(t.kind === "moore" ? [el("th", { colSpan: t.outputs.length, scope: "colgroup", className: "an-out", textContent: "Outputs" })] : [])),
+      el("tr", {}, ...head.map((h) => h), ...(t.kind === "moore" ? out() : []))));
+    table.append(el("tbody", {}, ...t.rows.map((r) => el("tr", {}, el("td", { textContent: r.state }), el("td", { textContent: r.code }), ...r.cells.map((c) => el("td", { textContent: cellText(c) })), ...(r.outputs ?? []).map((o) => el("td", { className: "an-out", textContent: o }))))));
+  }
+  return el("div", { className: "an-table-wrap" }, table);
+}
+
+/**
+ * ctx: { dontCare, start, setDontCare(on), setStart(code), exporting }. kit: the page's helpers { el, button, copyText, download, formCard }.
+ * Returns the sections below the verdict.
+ */
+export function machineView(r, ctx, kit) {
+  const m = r.machine, { el, button, copyText, download, formCard } = kit;
+  const box = el("div", { className: "an-machine" });
+  box.append(el("h3", { textContent: "State bits" }), bitsView(m, el));
+
+  // Start and reset (D2).
+  const reset = resetText(m), startBox = el("section", { className: "an-start" }, el("h3", { textContent: "Start state" }));
+  if (reset) startBox.append(el("p", { textContent: reset }));
+  else {
+    const pick = el("select", { ariaLabel: "Start state" });
+    for (const code of combinations(m.storage.length)) pick.append(el("option", { value: code, textContent: code, selected: code === m.reset.code }));
+    pick.addEventListener("change", () => ctx.setStart(pick.value));
+    startBox.append(el("p", {}, "No reset found. Start state: ", pick));
+  }
+  if (m.unreachable.length) startBox.append(el("p", { className: "an-note", textContent: `Codes ${m.unreachable.join(", ")} cannot be reached from ${m.report.start}.` }));
+  box.append(startBox);
+
+  box.append(el("h3", { textContent: "State table" }), tableView(m, el));
+
+  // Equations, with the B1 steps folded (built when opened).
+  const eqs = equationsOf(m, { dontCare: ctx.dontCare });
+  const bar = el("div", { className: "an-bar" });
+  if (m.unreachable.length) {
+    const on = el("input", { type: "checkbox", checked: ctx.dontCare, id: "an-dc" });
+    on.addEventListener("change", () => ctx.setDontCare(on.checked));
+    box.append(el("label", { className: "an-dc-switch", htmlFor: "an-dc" }, on, " Treat unreachable codes as don't cares"));
+  }
+  let last = "";
+  for (const e of eqs) {
+    if (e.section !== last) { box.append(el("h3", { textContent: SECTIONS[e.section] })); last = e.section; }
+    box.append(formCard(e.forms, e.fn, r, { heading: e.heading, lazy: true, verilog: false, level: 4 }));
+  }
+  if (!eqs.some((e) => e.section === "excitation")) box.append(el("p", { className: "an-note", textContent: "Each flip-flop's D input equals its next-state equation, so it is listed once." }));
+
+  if (ctx.exporting) {
+    const title = r.title || "State machine";
+    bar.append(
+      button("Copy Markdown", (b) => copyText(machineMarkdown(m, { title, dontCare: ctx.dontCare }), b), "The verdict, the state table and every equation"),
+      button("Download fsm file", () => download(`${safe(m.fsm.id)}.fsm.json`, fsmText(m)), "An fsm/0.1 file, for the state machine tools"),
+      button("Download function files", () => eqs.forEach((e) => download(`${safe(e.fn.id)}.function.json`, functionFile(e.fn))), "One function/0.1 file per equation, state bits first, then inputs"),
+    );
+    box.append(el("section", { className: "an-export" }, el("h3", { textContent: "Copy and export" }), bar));
+  }
+  return box;
+}
