@@ -86,3 +86,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-editor | WB2.2 resume | sonnet/medium
 2026-12-04 | scribe | CARDS4 resume | sonnet/low
 2026-12-04 | builder-editor | NB1 editor small tasks (notes inbox) | sonnet/medium
+2026-12-04 | builder-editor | E3.4 timing keys and precision | sonnet/medium
