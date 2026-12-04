@@ -29,7 +29,7 @@ ok((await checkCards({ cardsDir: cards, root: repo })).length === 0, "good card 
 
 await put("skills/a/big.md", card("skills/a/big", { body: "word ".repeat(251) }));
 let p = await checkCards({ cardsDir: cards, root: repo });
-ok(p.length === 1 && /words (max 250)/.test(p[0]), "oversize body fails");
+ok(p.length === 1 && p[0].includes("253 words (max 250)"), "oversize body fails");
 await Deno.remove(`${cards}/skills/a/big.md`);
 
 await put("skills/a/dead.md", card("skills/a/dead", { covers: ["src/nope.js"], extra: "parent: skills/zzz\nneeds: [skills/qqq]\n" }));
