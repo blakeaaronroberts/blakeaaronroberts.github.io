@@ -680,7 +680,7 @@ toc: false
     .gol-controls {
       width: 100%;
       max-height: 100%;
-      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr) auto;
     }
 
     .gol-controls-heading {
@@ -696,10 +696,11 @@ toc: false
 
     .gol-controls.is-collapsed .automaton-notice {
       max-width: calc(100% - 140px);
+      grid-row: 2;
     }
 
     .automaton-notice {
-      grid-row: 2;
+      grid-row: 3;
     }
 
     .gol .automaton-notice canvas {
@@ -713,7 +714,7 @@ toc: false
     }
 
     .gol-controls-content {
-      grid-row: 3;
+      grid-row: 2;
       display: grid;
       width: 100%;
       min-height: 0;
@@ -862,12 +863,6 @@ toc: false
           <button id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="gameInfo">Info</button>
           <button id="patternsBtn" type="button" aria-haspopup="dialog" aria-controls="patternInfo">Automata: <span id="patternTotal">0</span></button>
         </div>
-        <div class="automaton-notice" id="automatonNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
-          <button id="showDiscovery" type="button">
-            <canvas id="automatonNoticeImage" width="64" height="48" aria-hidden="true"></canvas>
-            <span><strong>Automaton discovered</strong><span id="automatonNoticeText"></span><span class="automaton-notice-action" id="discoveryAction">Show on board</span></span>
-          </button>
-        </div>
         <div class="gol-controls-content" id="controlsContent">
           <div class="gol-control-panel">
         <div class="control-group">
@@ -916,6 +911,12 @@ toc: false
             <button id="resetBtn">Reset</button>
             <button id="pauseBtn">Pause</button>
           </div>
+        </div>
+        <div class="automaton-notice" id="automatonNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
+          <button id="showDiscovery" type="button">
+            <canvas id="automatonNoticeImage" width="64" height="48" aria-hidden="true"></canvas>
+            <span><strong>Automaton discovered</strong><span id="automatonNoticeText"></span><span class="automaton-notice-action" id="discoveryAction">Show on board</span></span>
+          </button>
         </div>
       </div>
     </div>
@@ -1169,7 +1170,7 @@ class GameOfLife {
     this.visibleRows = Math.max(1, Math.round(height / this.cellSize));
     this.offsetX = (width - this.visibleCols * this.cellSize) / 2;
     this.offsetY = (height - this.visibleRows * this.cellSize) / 2;
-    this.resizeGrid(this.visibleRows * 4, this.visibleCols * 4);
+    this.resizeGrid(Math.ceil(this.visibleRows * 1.5), Math.ceil(this.visibleCols * 1.5));
   }
 
   randomize(density) {
