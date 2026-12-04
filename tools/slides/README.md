@@ -67,8 +67,10 @@ and footer (1 cm) bands. Blocks are placed in this way:
 Not done: dividers (`splits`), per-slide header and footer heights, two text regions fed separately, `show: slide`.
 
 Not supported: Marp's built-in themes, emoji shortcodes, auto-scaling and `<!-- fit -->` (they need Marp's script),
-Marp's own maths (the site's MathJax 4 is used), PowerPoint, project ZIP files, presenter notes view.
+Marp's own maths (the site's MathJax 4 is used), PowerPoint, the project ZIP (PX1.5 wires it), presenter notes view.
 
 Tests: `quarto run tools/slides/test/run.js`. Rebuild the bundle: `quarto run tools/slides/scripts/build-marp.js`.
 
 M2.5 (`src/insert.js`, no DOM): the Insert figure dialog writes a `figure` block (source, view, output, frame, optional caption) at the caret, on lines of its own, never inside a fence or the front matter; the Layout picker (a button per shared layout, drawn by `layoutThumb`, with a filter) sets `<!-- _layout: id -->` on the caret's slide, changes an existing comment in place, or removes it. Both are native dialogs: keyboard only works (Tab, Enter, Esc). Edits go in as typing, so the box's undo works. "Sample deck" loads a deck built from `full-adder`. Captions are factual: `Fig. n. <view>, <source>.`
+
+M2.6 (`src/bundle.js` and `src/edit.js`, no DOM): "Save deck" and "Open deck" write and read one ZIP (shared `zipStore` and `readZip`); "Open deck folder" and, where the browser has it, "Save deck folder" do the same with a folder. Layout: `deck/deck.md`, `deck/sources/<name>.json` (circuit), `deck/sources/<name>.wavedrom.json` (timing diagram), `deck/images/<file>`, the same `deck/` folder a project ZIP uses. Opening finds the shallowest `deck.md`, so a flat folder, a named folder or a `deck/` inside a larger one all open; stray or bad files are listed and the rest opens. "Edit figure" (Figures list) mounts the Workbench in a drawer through tool interface 1 with its own storage prefix (`slides/edit/...`), so it never touches the Workbench's autosave; each circuit change redraws only the blocks that name that source. Timing edits are read when the drawer closes. "Replace source" swaps a circuit or timing JSON for a chosen file. Limits: attached sources and edits live in memory (the draft keeps only the Markdown), so save the deck to keep them; the short `circuit` block has no Edit button.
