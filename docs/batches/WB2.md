@@ -18,3 +18,4 @@ Status: in review (not merged).
 - Browser: new scenario `wbtabs`; `bars`, `menus` and others rewritten for tabs. Tour step for Timing points at its tab (new body text, not approved by Blake).
 - Not done (WB2.2 to WB2.4): divider and Split menu, rail and flyout, toolbar per tab, container queries. On a phone a saved pair would still show two modules.
 - Result: unit 90 (figure-editor) and 456 (schematic-editor) pass. Full browser run: 7 fails, 3 fixed since (tour focus, wheel y offset by the 32 px tab bar, algebra flake). Still failing, not caused by tabs as far as seen: `menus` Algebra (`!box`, stale since INT5 made Algebra a source) and `fnbuild` light empty undo count (0, was 3). Timing scroll check in `wbtabs` skips when nothing scrolls. Privacy scan and SRI clean. Screenshots at 1280 and 375, light and dark, show the tab bar over a 648 px module area.
+- Unapproved text: the Timing tour step body "Open it here, in its own tab." is new and not approved by Blake.

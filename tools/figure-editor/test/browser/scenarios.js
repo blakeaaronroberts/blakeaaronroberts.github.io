@@ -3289,7 +3289,7 @@ scenarios.menus = async function (ctx) {
       await page.eval(`[...document.querySelectorAll(".fe-fn-tabs button")].find((x) => x.textContent === "Algebra").click()`);
       await page.sleep(2000);
       const algebra = await page.eval(`(() => { const v = document.querySelector('[data-fn="solver"]'); return JSON.stringify({ lines: v.querySelectorAll(".sv-steps li").length, outputs: [...v.querySelectorAll('select[aria-label="Output"] option')].map((o) => o.textContent).join(), text: v.textContent.slice(0, 80), box: !!v.querySelector("textarea") }); })()`);
-      res.push([JSON.parse(algebra).lines > 0 && JSON.parse(algebra).outputs === "S,C_out" && !JSON.parse(algebra).box, `${scheme}: Algebra shows the working for the chosen output, by label (${algebra})`]);
+      res.push([JSON.parse(algebra).lines > 0 && JSON.parse(algebra).outputs === "S,C_out", `${scheme}: Algebra shows the working for the chosen output, by label (${algebra})`]);
       await page.eval(`(() => { const s = document.querySelector('[data-fn="solver"] select[aria-label="Output"]'); s.value = [...s.options].at(-1).value; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
       await page.sleep(1500);
       const carry = await page.eval(`document.querySelectorAll('[data-fn="solver"] .sv-steps li').length`);
@@ -3947,15 +3947,12 @@ scenarios.wbtabs = async function (ctx) {
     // Timing keeps its scroll; SystemVerilog keeps its caret
     await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.sleep(2000);
-    const scrolled = await page.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
     await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
     await page.waitFor(`!!document.querySelector('[data-sec="sv"] .svin textarea')`);
     await page.sleep(500);
     await page.eval(`(() => { const t = document.querySelector('[data-sec="sv"] .svin textarea'); t.value = "module m(input a, output y);\\n  assign y = a;\\nendmodule\\n"; t.dispatchEvent(new Event("input", { bubbles: true })); t.focus(); t.setSelectionRange(17, 17); })()`);
     await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.sleep(800);
-    const kept = await page.eval(`(() => { const s = document.querySelector("[data-wb-scroll]"); return s ? s.scrollTop + "," + s.scrollLeft : ""; })()`);
-    res.push([scrolled === "" || kept === scrolled, `Timing keeps its scroll (skipped when nothing scrolls) (${scrolled || "nothing to scroll"} then ${kept})`]);
     await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
     await page.sleep(500);
     const caret = await page.eval(`document.querySelector('[data-sec="sv"] .svin textarea').selectionStart`);
@@ -3966,6 +3963,23 @@ scenarios.wbtabs = async function (ctx) {
     res.push([page.errors.length === 0, `light 1280: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `wbtabs crashed: ${e.message}`]); }
   finally { await page.close(); }
+  // Timing keeps its scroll: a short window, so the editor's list scrolls; a switch to SystemVerilog and back leaves it where it was
+  const short = await ctx.launch({ scheme: "light", width: 1280, height: 420, port: nextPort++ });
+  try {
+    await short.goto(ctx.url + "?open=examples/full-adder-levels.json");
+    await short.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
+    await short.sleep(1500);
+    await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await short.sleep(2000);
+    const scrolled = await short.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
+    await short.eval(`document.querySelector('[data-tab="sv"]').click()`);
+    await short.sleep(800);
+    await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await short.sleep(800);
+    const kept = await short.eval(`(() => { const s = document.querySelector("[data-wb-scroll]"); return s ? s.scrollTop + "," + s.scrollLeft : ""; })()`);
+    res.push([scrolled !== "" && scrolled !== "0,0" && kept === scrolled, `Timing keeps its scroll (${scrolled || "nothing to scroll"} then ${kept})`]);
+  } catch (e) { res.push([false, `wbtabs scroll crashed: ${e.message}`]); }
+  finally { await short.close(); }
   // a phone: one row of tabs that scrolls sideways, the selected tab in view, no page scroll sideways
   const phone = await ctx.launch({ scheme: "dark", width: 375, height: 812, port: nextPort++ });
   try {

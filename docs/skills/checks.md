@@ -41,3 +41,5 @@ Baseline of 2026-12-03 (FX4), main at `c5cbfa3`, three runs on a fresh render, p
 | all others | pass | |
 
 Post-fix run (same render, one full run): all 52 scenarios pass, no known exceptions. Flaky ones were fixed by waiting on state, but only one post-fix run was made, so watch `logicSync`, `sequentialTiming` and `blocks` in the next batches.
+
+Baseline of 2026-12-04 (WB2.1), main at `206808f`, fresh render: `fnbuild` fails "light 1280 empty: six undos ... bring back the circuit before (0 parts, was 3)". It fails the same way on main, so it is not caused by the tab bar. Cause not yet investigated (the undo stack probably also holds the typed-expression step). Everything else passes on `wb21`.
