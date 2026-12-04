@@ -8,7 +8,7 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
-import { addSignal, addSpacer, connect, deleteSteps, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, setProp, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
+import { addSignal, addSpacer, connect, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, setProp, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
 
 /** A node named like a clock is added as one (the step editor's rule, app.js). */
 const CLOCK_NAME = /^(clk|clock|ck|phi\d?)$/i;
@@ -138,6 +138,12 @@ export function apply(value, intent) {
     case "remove":
       if (!lanesOf(value)[i.lane]) return { value, status: "" };
       return { value: removeSignal(value, i.lane), status: spacer(sig) ? "Removed the spacer." : `Removed ${name}.` };
+    case "steps": {   // the end handle: the diagram has this many steps
+      const n = stepCount(value), c = Math.max(1, Math.min(64, Math.round(Number(i.count) || n)));
+      return c > n ? apply(value, { op: "insert", at: n, count: c - n }) : c < n ? apply(value, { op: "delete", at: c, count: n - c }) : { value, status: "" };
+    }
+    case "edge": case "edge-remove":
+      return edit(value, i);
     case "prop":
       return prop(value, i, sig, name);
     case "delay": {
@@ -149,6 +155,70 @@ export function apply(value, intent) {
     default:
       return { value, status: "" };   // focus, select, menu, cancel and the *-start intents are the canvas's own
   }
+}
+
+// ---- E3.4: changes, steps and arrows ----
+
+/** The change that begins the value a step shows (the one a key or a drag moves), or null for the first value. */
+export function changeAt(value, lane, step) {
+  const sig = lanesOf(value)[lane];
+  if (!sig) return null;
+  const start = segmentAt(sig, step).start;
+  return transitionsOf(sig).includes(start) ? start : null;
+}
+
+/** The step a change dragged to x (the drawing's units) belongs at: its slope, the lane's period, phase and delay undone. */
+export function changeTarget(g, lane, x) {
+  const l = g?.lanes?.[lane];
+  if (!l) return null;
+  const k = (x - (g.centered ? 0 : l.slope / 2) - g.x0) / l.w + l.phase - l.delay;
+  return Math.max(0, Math.ceil(k - 0.5 - 1e-9));   // a point halfway between two steps goes to the earlier
+}
+
+/** The number of steps after the end handle is pulled dx (the drawing's units) from where n steps end: whole steps, 1 to 64. */
+export function stepsAfterDrag(g, n, dx) {
+  return Math.max(1, Math.min(64, n + Math.round(dx / (g?.stepW || 40))));
+}
+
+/** The two ends of arrow `index`, {from: {lane, step}, to: {lane, step}}, found from its node letters; null when a letter is on no lane. */
+export function edgeEnds(value, index) {
+  const e = edgesOf(value)[index];
+  if (!e) return null;
+  const find = (letter) => {
+    for (const [lane, s] of lanesOf(value).entries()) { const step = typeof s?.node === "string" && letter ? s.node.indexOf(letter) : -1; if (step >= 0) return { lane, step }; }
+    return null;
+  };
+  const from = find(e.from), to = find(e.to);
+  return from && to ? { from, to } : null;
+}
+const endNames = (value, index) => {
+  const ends = edgeEnds(value, index);
+  return ends ? `${nameOf(value, ends.from.lane)} to ${nameOf(value, ends.to.lane)}` : "?";
+};
+
+/** The arrow strip's list: "1: D to Q". */
+export const edgeChoices = (value) => edgesOf(value).map((_, edge) => ({ edge, label: `${edge + 1}: ${endNames(value, edge)}` }));
+
+/** The arrow strip's state for arrow `index`: its shape (an operator of EDGE_OPS), label and the names of its two lanes. */
+export function edgeOptions(value, index) {
+  const e = edgesOf(value)[index], ends = edgeEnds(value, index);
+  if (!e) return null;
+  return { edge: index, shape: e.op, label: e.label, from: ends ? nameOf(value, ends.from.lane) : "?", to: ends ? nameOf(value, ends.to.lane) : "?" };
+}
+
+/** An arrow's shape or label (strip), or its removal. Anything that changes nothing comes back as it was. */
+function edit(value, i) {
+  const same = { value, status: "" }, e = edgesOf(value)[i.edge];
+  if (!e) return same;
+  const ends = endNames(value, i.edge);
+  if (i.op === "edge-remove") return { value: removeEdge(value, i.edge), status: `Removed the arrow from ${ends}.` };
+  if (i.shape !== undefined) {
+    const shape = EDGE_OPS.find(([op]) => op === i.shape);
+    return shape && shape[0] !== e.op ? { value: setEdge(value, i.edge, { op: shape[0] }), status: `Arrow from ${ends}: ${shape[1]}.` } : same;
+  }
+  const text = String(i.label ?? "").trim();
+  if (text === e.label) return same;
+  return { value: setEdge(value, i.edge, { label: text }), status: text ? `Labelled the arrow from ${ends}.` : `Cleared the label of the arrow from ${ends}.` };
 }
 
 /** One lane option from the context strip: clock, period, phase, group, delay, hidden (the wave) or hideName. */
@@ -297,9 +367,17 @@ export function moveFocus(value, focus, intent = null) {
 }
 
 /** A key's intent at the focus: a level sets the focused step (or paints the Shift range), Space cycles it, the menu key opens the level menu. */
-export function atFocus(intent, focus) {
+export function atFocus(intent, focus, value = null) {
   if (!intent || !focus) return intent ?? null;
   const { lane, step, anchor } = focus, ranged = Number.isInteger(anchor) && anchor !== step;
+  const lo = ranged ? Math.min(anchor, step) : step, hi = ranged ? Math.max(anchor, step) : step;
+  if (intent.op === "move") {   // [ and ]: the change that begins the focused value, one step
+    const at = value ? changeAt(value, lane, step) : null;
+    return at === null ? null : { op: "move", lane, step: at, by: intent.by };
+  }
+  if (intent.op === "insert") return { op: "insert", at: Math.max(1, lo), count: hi - lo + 1 };
+  if (intent.op === "delete") return { op: "delete", at: lo, count: hi - lo + 1 };
+  if (intent.op === "delay") return { ...intent, lane };
   if (intent.op === "set") return ranged ? { op: "paint", lane, from: Math.min(anchor, step), to: Math.max(anchor, step), value: intent.value } : { op: "set", lane, step, value: intent.value };
   if (intent.op === "cycle") return { op: "cycle", lane, step };
   if (intent.op === "menu") return { op: "menu", lane, step, items: LEVEL_MENU };

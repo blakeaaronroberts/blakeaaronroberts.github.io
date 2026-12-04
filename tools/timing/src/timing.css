@@ -163,6 +163,19 @@
 .td-strip .form-check-input { float: none; margin: 0; border-radius: 0; }
 .td-strip-props { display: contents; }
 .td-strip-props[hidden] { display: none; }
+/* E3.4: the arrow strip, the arrow tool's button, the overlay (the chosen arrow, the first step, the line being drawn) and the cursors. Roles only. */
+.td-strip-arrow .form-select { max-width: 16rem; }
+.td-strip-arrow input[data-arrow="label"] { width: 7rem; }
+.td-strip-arrow :disabled { opacity: .45; }
+[data-do="arrow"][aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); box-shadow: none; }
+.td-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.td-ov-edge { fill: none; stroke: var(--role-accent); stroke-width: 4; stroke-opacity: .35; stroke-linejoin: round; stroke-linecap: round; }
+.td-ov-from { fill: none; stroke: var(--role-accent); stroke-width: 1; stroke-dasharray: 3 2; }
+.td-ov-rubber { stroke: var(--role-accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.td-canvas[data-over="transition"], .td-canvas[data-over="end"] { cursor: ew-resize; }
+.td-canvas[data-over="arrow"] { cursor: pointer; }
+.td-canvas[data-tool="arrow"], .td-canvas[data-over="arrow-from"] { cursor: crosshair; }
+.td-canvas[data-over="transition"] .td-canvas-cell, .td-canvas[data-over="end"] .td-canvas-cell, .td-canvas[data-tool="arrow"] .td-canvas-cell { cursor: inherit; }
 .td-inplace { position: absolute; z-index: 2; min-width: 6rem; min-height: 1.8rem; padding: 0 .3rem; border: 1px solid var(--role-accent); border-radius: 0; background: var(--role-background); color: var(--role-ink); font-family: var(--bs-font-monospace); font-size: .85rem; line-height: 1.4; box-shadow: none; }
 .td-inplace:focus { border-color: var(--role-accent); outline: 1px dashed var(--role-accent); outline-offset: 1px; box-shadow: none; }
 .td-view-split { flex: 0 0 5px; width: 100%; padding: 0; border: 0; background: transparent; touch-action: none; cursor: row-resize; }

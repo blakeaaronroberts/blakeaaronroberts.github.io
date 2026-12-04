@@ -1409,7 +1409,7 @@ scenarios.timingCanvas = async (ctx) => {
       await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
       const shape = await page.eval(`(() => {
         const g = document.querySelector(".td-canvas"), svg = document.querySelector("#WaveDrom_Display_0 svg");
-        return { role: g.getAttribute("role"), label: g.getAttribute("aria-label"), rows: g.querySelectorAll("[role=row]").length, svgs: document.querySelectorAll("#WaveDrom_Display_0 svg").length,
+        return { role: g.getAttribute("role"), label: g.getAttribute("aria-label"), rows: g.querySelectorAll("[role=row]").length, svgs: document.querySelectorAll("#WaveDrom_Display_0 svg:not(.td-overlay)").length,
           inSvg: !!svg.querySelector(".td-canvas, [role=gridcell]"), edit: !!document.querySelector('[data-view="edit"]'), undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
       })()`);
       res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && shape.edit && shape.undo === "true", `${tag}: one grid over the drawing, outside its SVG; the Edit tab stays; nothing to undo after a load (${JSON.stringify(shape)})`]);
@@ -1623,6 +1623,98 @@ scenarios.timingText = async (ctx) => {
 };
 
 /** E3.3 (Blake's decision): levels the schematic pushes into the diagram (calculated levels, frame edits) are Undo steps in the timing pane. */
+/** E3.4: a change dragged, the end handle, the ruler with Add step and Remove step, an arrow drawn, chosen, reshaped, labelled and removed; each one Undo step. */
+scenarios.timingEdit = async (ctx) => {
+  const res = [];
+  const SOURCE = { signal: [{ name: "D", wave: "0..1...." }, { name: "Q", wave: "0......." }] };
+  const useSource = (src) => `(() => {
+    document.querySelector('[data-view="source"]').click();
+    document.querySelector(".td-srctext").value = ${JSON.stringify(JSON.stringify(src))};
+    document.querySelector('[data-do="src-apply"]').click();
+    document.querySelector('[data-view="diagram"]').click();
+  })()`;
+  const src = `JSON.parse(localStorage.getItem("timing-diagram/source"))`;
+  const waves = `${src}.signal.map((s) => s.wave).join(" ")`;
+  const edges = `JSON.stringify(${src}.edge ?? [])`;
+  const status = `document.querySelector(".fe-statusbar .fe-status").textContent`;
+  const cell = (page, lane, step) => page.eval(`(() => {
+    const c = document.querySelector('.td-canvas [data-lane="${lane}"] [aria-colindex="${step + 1}"]');
+    if (!c) return null;
+    c.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const r = c.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.left, r.top];
+  })()`);
+  const press = (page, sel) => page.eval(`document.querySelector(${JSON.stringify(sel)}).click()`);
+  const change = (page, sel, v) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+  const ctrl = 2;
+  for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 812], ["dark", 375, 812]]) {
+    const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
+    try {
+      await page.goto(`${ctx.url}?view=timing&open=examples/full-adder.json`);
+      await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0 && !!document.querySelector(".td-tabs")`);
+      await page.eval(useSource(SOURCE));
+      await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
+
+      // A change dragged along its lane: one Undo step.
+      const c3 = await cell(page, 0, 3), c5 = await cell(page, 0, 5);
+      await page.drag([c3[3] + 1, c3[1]], [c5[3] + 1, c3[1]], 8);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0....1.. 0......." && await page.eval(status) === "Moved the change on D to step 6.", `${tag}: dragging the change on D from step 4 to step 6 (${await page.eval(waves)}; ${await page.eval(status)})`]);
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..1.... 0.......", `${tag}: one Ctrl+Z puts the change back (${await page.eval(waves)})`]);
+
+      // The end handle: pulled in by two steps, one Undo step.
+      const last = await cell(page, 0, 7), endX = last[3] + last[2] - 1;
+      await page.drag([endX, last[1]], [endX - 2 * last[2], last[1]], 8);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..1.. 0....." && /^Removed 2 steps/.test(await page.eval(status)), `${tag}: pulling the end handle in removes two steps (${await page.eval(waves)}; ${await page.eval(status)})`]);
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..1.... 0.......", `${tag}: one Ctrl+Z restores them (${await page.eval(waves)})`]);
+
+      // The ruler picks a step; Add step and Remove step act on it.
+      const top = await cell(page, 0, 4);
+      await page.click(top[0], top[4] - 3);
+      await page.sleep(150);
+      res.push([await page.eval(`document.querySelector(".td-canvas").getAttribute("aria-activedescendant")?.endsWith("-4")`), `${tag}: a click on the ruler picks step 5`]);
+      await press(page, '[data-do="add-step"]');
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..1..... 0........", `${tag}: Add step makes it nine steps (${await page.eval(waves)})`]);
+      await press(page, '[data-do="remove-step"]');
+      await page.sleep(200);
+      res.push([await page.eval(waves) === "0..1.... 0.......", `${tag}: Remove step makes it eight again (${await page.eval(waves)})`]);
+
+      // An arrow drawn with the tool: one Undo step; the strip lists it.
+      await press(page, '[data-do="arrow"]');
+      const armedOn = await page.eval(`document.querySelector('[data-do="arrow"]').getAttribute("aria-pressed")`);
+      const from = await cell(page, 0, 1), to = await cell(page, 1, 4);
+      await page.drag([from[0], from[1]], [to[0], to[1]], 8);
+      await page.sleep(250);
+      res.push([armedOn === "true" && JSON.parse(await page.eval(edges)).length === 1 && await page.eval(`document.querySelector('[data-do="arrow"]').getAttribute("aria-pressed")`) === "false", `${tag}: the Arrow button, then a drag from D to Q draws one arrow and puts the tool down (${await page.eval(edges)})`]);
+      res.push([await page.eval(`(() => { const s = document.querySelector(".td-strip-arrow"); return !s.hidden && s.querySelector("[data-arrow=edge]").value === "0" && !!document.querySelector(".td-overlay .td-ov-edge"); })()`), `${tag}: the arrow strip shows, the new arrow is chosen and outlined`]);
+      if (width === 375) await page.shot(`${ctx.out}/timing-edit-${scheme}-${width}.png`);
+      await change(page, '[data-arrow="shape"]', "-|>");
+      await page.sleep(200);
+      res.push([/-\|>/.test(await page.eval(edges)), `${tag}: the strip changes the shape (${await page.eval(edges)})`]);
+      await page.eval(`(() => { const e = document.querySelector('[data-arrow="label"]'); e.focus(); e.value = "setup"; e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+      await page.sleep(200);
+      res.push([/ setup"/.test(await page.eval(edges)), `${tag}: the strip labels it (${await page.eval(edges)})`]);
+      await page.eval(`document.querySelector(".td-canvas").focus()`);   // typing in the label box is the box's; Undo is the grid's
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(150);
+      res.push([!/setup/.test(await page.eval(edges)) && /-\|>/.test(await page.eval(edges)), `${tag}: Ctrl+Z undoes the label only (${await page.eval(edges)})`]);
+      await page.eval(`document.querySelector(".td-canvas").focus()`);
+      await page.key("Delete", "Delete", 46);
+      await page.sleep(200);
+      res.push([await page.eval(edges) === "[]" && await page.eval(`document.querySelector(".td-strip-arrow").hidden`), `${tag}: Delete removes the chosen arrow and hides the strip (${await page.eval(edges)})`]);
+      res.push([await page.eval(`document.documentElement.scrollWidth <= innerWidth`), `${tag}: the page does not scroll sideways`]);
+      res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+    } finally { await page.close(); }
+  }
+  return res;
+};
+
 scenarios.timingPushUndo = async (ctx) => {
   const res = [], page = await ctx.launch({ scheme: "light", port: nextPort++ });
   try {

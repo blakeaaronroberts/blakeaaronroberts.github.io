@@ -55,7 +55,7 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
         </section>`}
       </div>
       <div class="td-view" role="tabpanel" aria-label="Diagram" hidden>
-        ${betaFeatures ? canvasBar(B) + canvasStrip(B) : ""}
+        ${betaFeatures ? canvasBar(B) + canvasStrip(B) + arrowStrip(B) : ""}
         <div id="WaveDrom_Display_0">${betaFeatures ? canvasLayer : ""}</div>
         ${betaFeatures && !externalControls ? `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
           <details class="td-view-look"><summary>Look and size</summary>
@@ -131,8 +131,11 @@ const canvasBar = (B) => `<div class="td-canvas-bar" role="toolbar" aria-label="
           <button type="button" class="${B}" data-do="undo" aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)">Undo</button>
           <button type="button" class="${B}" data-do="redo" aria-keyshortcuts="Control+Y Control+Shift+Z" title="Redo (Ctrl+Y)">Redo</button>
           <button type="button" class="${B}" data-signal-menu aria-haspopup="menu" aria-expanded="false">+ Signal</button>
+          <button type="button" class="${B}" data-do="add-step" aria-keyshortcuts="Control+Insert" title="Add a step at the chosen step (Ctrl+Insert)">Add step</button>
+          <button type="button" class="${B}" data-do="remove-step" aria-keyshortcuts="Control+Delete" title="Remove the chosen step (Ctrl+Delete)">Remove step</button>
+          <button type="button" class="${B}" data-do="arrow" aria-pressed="false" aria-keyshortcuts="A" title="Draw an arrow: drag from one step to another (A)">Arrow</button>
           <input class="form-control form-control-sm td-add-name" data-signal-name aria-label="Name of the signal" autocomplete="off" spellcheck="false" hidden>
-          <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, right-click to pick any level.</span>
+          <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, drag a change to move it, right-click to pick any level.</span>
         </div>`;
 const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signal options" hidden>
           <label class="td-strip-lane">Signal <select class="form-select form-select-sm" data-strip="lane"></select></label>
@@ -150,6 +153,12 @@ const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signa
             <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="hidden"> Hide wave</label>
             <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="hideName"> Hide name</label>
           </span>
+        </div>`;
+const arrowStrip = (B) => `<div class="td-strip td-strip-arrow" role="group" aria-label="Arrow options" hidden>
+          <label>Arrow <select class="form-select form-select-sm" data-arrow="edge"></select></label>
+          <label>Shape <select class="form-select form-select-sm" data-arrow="shape"></select></label>
+          <label>Label <input class="form-control form-control-sm" data-arrow="label" autocomplete="off" spellcheck="false"></label>
+          <button type="button" class="${B}" data-arrow-do="remove" aria-keyshortcuts="Delete">Remove</button>
         </div>`;
 const canvasLayer = `<div class="td-canvas-wrap"><div class="td-drawing"></div><div class="td-canvas" role="grid" tabindex="0" aria-label="Timing diagram editor"><div class="td-canvas-focus" aria-hidden="true"></div><div class="td-canvas-rows" role="rowgroup"></div></div></div>`;
 
