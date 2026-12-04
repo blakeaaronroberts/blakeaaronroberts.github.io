@@ -5,7 +5,7 @@
 // theme's roles over it); the editor sets none of its own.
 
 import { fmt, fromSvg, STEPS_PER_MODULE, svgTransform, toSvg } from "./geometry.js";
-import { endpoint } from "./doc.js";
+import { endpoint, netHighlight } from "./doc.js";
 import { drawing, headPath, hex, pathData } from "./export.js";
 import { writeXml } from "./xml.js";
 import { BLOCK, blockDef, blockNodes, handlesOf } from "./block.js";
@@ -134,14 +134,19 @@ export function createView(svg, basePack, { onCamera } = {}) {
     for (const c of [...d.joints, ...d.dots]) parts.push(`<circle cx="${fmt(c.at[0])}" cy="${fmt(c.at[1])}" r="${fmt(c.r)}"${same(c.colour, roles.ink) ? "" : ` fill="${c.colour}"`}/>`);
     parts.push("</g>");
     for (const l of d.labels) parts.push(`<g data-label="${l.key}" transform="${l.transform}">${l.nodes.map((n) => writeXml(n)).join("")}</g>`);
-    const o = [], under = [];   // `under`: every wire mark (selected, hovered, forced, being drawn); drawn beneath the element symbols
+    const o = [], under = [];   // `under`: every wire mark (the highlighted net, the wire being drawn); drawn beneath the element symbols
     const sel = state.selection;
     const accent = `stroke="${roles.accent}" stroke-width="${fmt(lw)}"`;
     const dash = `stroke-dasharray="${fmt(lw * 3)} ${fmt(lw * 2)}"`;
     const rect = (b, extra = "") => `<rect ${accent} ${extra} x="${fmt(b.min[0])}" y="${fmt(b.min[1])}" width="${fmt(b.max[0] - b.min[0])}" height="${fmt(b.max[1] - b.min[1])}"/>`;
     for (const e of d.elements) if (sel.elements.includes(e.el.id)) o.push(rect(e.box, dash));
+    // WIRE1: one highlight, the net. The selected wires get the strong halo; the rest of the selected or hovered net the
+    // light one. Nothing selected or hovered, nothing highlighted.
+    const lit = netHighlight(state.doc, pack, sel.wires, state.hoverWire ?? null);
+    const halo = (w, opacity) => `<path data-net-halo="${w.id}" stroke="${roles.accent}" stroke-opacity="${opacity}" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" fill="none" d="${pathData(w.points)}"/>`;
     for (const w of d.wires) {
-      if (sel.wires.includes(w.id)) under.push(`<path stroke="${roles.accent}" stroke-opacity="0.45" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" d="${pathData(w.points)}"/>`);
+      if (lit.selected.includes(w.id)) under.push(halo(w, "0.45"));
+      else if (lit.net.includes(w.id)) under.push(halo(w, "0.22"));
     }
     if (sel.wires.length === 1 && total(sel) === 1) {
       const wire = state.doc.wires.find((item) => item.id === sel.wires[0]);
@@ -151,15 +156,6 @@ export function createView(svg, basePack, { onCamera } = {}) {
         const [x, y] = toSvg(end.at);
         o.push(`<circle data-wire-end="${side}" fill="${roles.background}" ${accent} cx="${fmt(x)}" cy="${fmt(y)}" r="${fmt(junction.radius_module * 2.2)}"/>`);
       }
-    }
-    if (state.hoverWire && !sel.wires.includes(state.hoverWire)) {
-      const w = d.wires.find((x) => x.id === state.hoverWire);
-      if (w) under.push(`<path stroke="${roles.accent}" stroke-opacity="0.22" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" d="${pathData(w.points)}"/>`);
-    }
-    // Wires the simulator held by a scenario force in this frame (F24): a dashed halo, so the mark is a pattern, not only a colour.
-    for (const id of state.forced ?? []) {
-      const w = d.wires.find((x) => x.id === id);
-      if (w) under.push(`<path data-forced="${w.id}" stroke="${roles.accent}" stroke-opacity="0.6" stroke-width="${fmt(lw * 3)}" stroke-dasharray="${fmt(lw * 1.5)} ${fmt(lw * 1.5)}" stroke-linecap="butt" fill="none" d="${pathData(w.points)}"><title>Forced by the scenario in this frame</title></path>`);
     }
     // Ports have no symbol of their own: the editor marks them (never exported) so they can be found and selected.
     for (const p of state.doc.ports) {

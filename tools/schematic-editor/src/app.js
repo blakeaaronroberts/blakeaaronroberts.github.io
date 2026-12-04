@@ -71,7 +71,8 @@ const total = (s) => s.elements.length + s.wires.length + s.ports.length + s.lab
 
 /** The keys, in one place: the "?" panel shows this table. */
 export const KEYS = [
-  ["W", "Wire tool: hold Shift while clicking a corner to draw the preceding leg straight (at 45-degree steps; Shift+Alt for any angle); clicks without Shift keep orthogonal routing. Click a pin, junction or wire to finish; Enter ends the wire where it is; Backspace removes a corner"],
+  ["W", "Wire tool: click to add corners; every leg is horizontal or vertical. Click a pin, junction or wire to finish; Enter ends the wire where it is; Backspace removes a corner"],
+  ["D", "Diagonal legs on or off (off at the start): while on, the wire tool draws each leg straight at 45-degree steps (Alt for any angle)"],
   ["P", "Port tool: click a point, a pin tip or a wire end to put an input or output port there"],
   ["T", "Label tool: click a point, then type the label (TeX such as $A_0$) in the panel and press Enter"],
   ["R", "Rotate the selected parts 90° counter-clockwise (or the part being placed)"],
@@ -381,6 +382,7 @@ export async function mount(root, options = {}) {
   let pointer = null;                // last pointer position, grid steps
   let hover = null, ghost = null, rubber = null, boxSel = null;
   let hoverWire = null;              // the wire under the pointer in Select, for a hover highlight and the resize cursor
+  let diagonal = false;              // WIRE1: diagonal legs only while D has turned them on
   let clipboard = null, pasteCount = 0;
   let loadWarnings = [];
   let spaceHeld = false;
@@ -629,7 +631,7 @@ export async function mount(root, options = {}) {
   function render() {
     applyLevels();
     lastDrawing = view.render({
-      doc, pack, selection, selectedJunction, ghost, rubber, hover, hoverWire, box: boxSel, forced: framesOf(doc)[selectedFrame]?.forced ?? [],
+      doc, pack, selection, selectedJunction, ghost, rubber, hover, hoverWire, box: boxSel,
       typeset, labelPt: opt.labelPt ?? undefined, levelTags: opt.levelTags,
       levelTagPt: opt.levelTagPt ?? undefined, levelTagColour: opt.levelTagColour, netNames: opt.netNames,
     });
@@ -1322,7 +1324,7 @@ export async function mount(root, options = {}) {
     const h = targets(p).find((x) => ["pin", "junction", "port", "wire"].includes(x.kind) && !x.textOnly && (x.kind !== "wire" || x.tap));
     if (h) return h.kind === "pin" ? { kind: "pin", ref: h.ref, at: h.at } : h.kind === "wire" ? { kind: "wire", id: h.id, at: h.at } : { kind: h.kind, id: h.id, at: h.at };
     let at = snapStep(p);
-    if (wiring && !e.shiftKey) {
+    if (wiring && !diagonal) {
       const last = wiring.via.at(-1) ?? wiring.fromAt;
       at = Math.abs(at[0] - last[0]) >= Math.abs(at[1] - last[1]) ? [at[0], last[1]] : [last[0], at[1]];
     } else if (wiring && !e.altKey) {
@@ -1337,14 +1339,14 @@ export async function mount(root, options = {}) {
     const t = wireTarget(p, e);
     if (!wiring) {
       wiring = { from: t, fromAt: t.at, via: [], routes: [] };
-      status("Wire: click to add orthogonal corners; hold Shift while clicking for a straight leg (45-degree steps; Shift+Alt for any angle). Click a pin, junction or wire to finish; click twice or press Enter to end here; Esc cancels.");
+      status(`Wire: click to add corners (${diagonal ? "diagonal legs on: 45-degree steps, Alt for any angle; D turns them off" : "horizontal and vertical; D turns diagonal legs on"}). Click a pin, junction or wire to finish; click twice or press Enter to end here; Esc cancels.`);
       updateRubber(p, e);
       return;
     }
     if (t.kind === "point") {
       if (same(t.at, wiring.via.at(-1) ?? wiring.fromAt)) return finishWire(t, e);
       wiring.via.push(t.at);
-      wiring.routes.push(e.shiftKey ? "straight" : "auto");
+      wiring.routes.push(diagonal ? "straight" : "auto");
       updateRubber(p, e);
       return;
     }
@@ -1355,7 +1357,7 @@ export async function mount(root, options = {}) {
     try {
       const via = [...wiring.via], routes = [...wiring.routes];
       if (t.kind === "point" && via.length && same(t.at, via.at(-1))) via.pop();
-      else routes.push(e.shiftKey ? "straight" : "auto");
+      else routes.push(diagonal ? "straight" : "auto");
       const r = D.addWire(doc, pack, wiring.from, t, via, routes);
       if (r.id) commit(touch(r.doc), `Added wire ${r.id}.`);
       else status("A wire needs some length.");
@@ -1368,9 +1370,8 @@ export async function mount(root, options = {}) {
 
   function updateRubber(p, mods = {}) {
     if (!wiring) { rubber = null; return; }
-    const shiftKey = !!mods.shiftKey;
-    const t = wireTarget(p, { shiftKey, altKey: !!mods.altKey });
-    rubber = route(endFor(wiring.from), endFor(t), wiring.via, null, [...wiring.routes, shiftKey ? "straight" : "auto"]);
+    const t = wireTarget(p, { altKey: !!mods.altKey });
+    rubber = route(endFor(wiring.from), endFor(t), wiring.via, null, [...wiring.routes, diagonal ? "straight" : "auto"]);
     hover = t.kind !== "point" ? t.at : null;
     render();
   }
@@ -1469,7 +1470,12 @@ export async function mount(root, options = {}) {
   let tourUi = null;
   const commands = {
     select: () => { setTool("select"); status("Select: click or drag a box; drag to move."); },
-    wire: () => { setTool("wire"); status("Wire: click a pin, junction, wire or empty grid point to start; hold Shift for a straight leg at 45-degree steps, Shift+Alt for any angle."); },
+    wire: () => { setTool("wire"); status(`Wire: click a pin, junction, wire or empty grid point to start; ${diagonal ? "diagonal legs are on (D turns them off)" : "legs are horizontal and vertical (D turns diagonal legs on)"}.`); },
+    diagonal: () => {
+      diagonal = !diagonal;
+      status(diagonal ? "Diagonal legs on: the wire tool draws straight legs at 45-degree steps (Alt for any angle). D turns them off." : "Diagonal legs off: every leg is horizontal or vertical.");
+      if (wiring && pointer) updateRubber(pointer);
+    },
     port: () => { setTool("port"); status("Port: click a point, a pin tip or a wire end."); },
     label: () => { setTool("label"); status("Label: click where the label goes."); },
     solder: () => { setTool("solder"); status("Solder dot: click the crossing to connect its wires."); },
@@ -3018,7 +3024,7 @@ export async function mount(root, options = {}) {
         selection = { ...none(), [list]: [k] };
       }
       const c = target.kind === "wire" && !e.shiftKey && total(selection) === 1 ? D.allCorners(doc, pack).get(k) : null;
-      if (c && !doc.wires.find((w) => w.id === k)?.route?.includes("straight")) {   // a lone orthogonal wire: drag slides the run sideways
+      if (c && c.every((q, i) => i === 0 || q[0] === c[i - 1][0] || q[1] === c[i - 1][1])) {   // a lone orthogonal wire (WIRE1: generated straight runs too): drag slides the run sideways
         const index = nearestOnPolyline(p, c).segment;
         drag = { kind: "segment", id: k, index, horizontal: c[index][1] === c[index + 1][1], start: p, base: doc, d: 0 };
         const names = internalNodesForWires(selection.wires);
@@ -3061,7 +3067,7 @@ export async function mount(root, options = {}) {
       const d = Math.round(drag.horizontal ? p[1] - drag.start[1] : p[0] - drag.start[0]);   // whole grid steps (half a module)
       if (d !== drag.d) {
         drag.d = d;
-        try { doc = d === 0 ? drag.base : D.moveWireSegment(drag.base, pack, drag.id, drag.index, d); } catch (err) { doc = drag.base; status(`${err.message}.`); }
+        try { doc = d === 0 ? drag.base : touch(D.moveWireSegment(drag.base, pack, drag.id, drag.index, d)); } catch (err) { doc = drag.base; status(`${err.message}.`); }
         render();
       }
       return;
@@ -3196,6 +3202,7 @@ export async function mount(root, options = {}) {
     if (k === "r") return run("rotate");
     if (k === "m") return run("mirror");
     if (k === "v") return run("mirrorv");
+    if (k === "d") return run("diagonal");
     if ((selection.wires.length || selection.elements.length) && ["0", "1", "x", "z"].includes(k)) { e.preventDefault(); return setLevel(k.toUpperCase()); }
     if (e.key === "Delete" || e.key === "Backspace") return run("delete");
     if (e.key === "+" || e.key === "=") return run("zoomin");

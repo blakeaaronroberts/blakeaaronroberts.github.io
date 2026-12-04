@@ -83,6 +83,16 @@ Deno.test("a tee on a generated wire follows its run, and the wire on it stays o
   assertEquals(corners(all, "w2"), [[8, 7], [12, 7]]);
 });
 
+Deno.test("a tee on the run next to a moved part moves across with the run, so the wire on it only stretches", () => {
+  let doc = generated();
+  doc = addWire(doc, pack, P([13, 12]), { kind: "wire", id: "w1", at: [13, 6] }).doc;
+  // not1 moves up 4: the last run goes from y=6 to y=10, and the tee at [13,6] with it; the wire on it shrinks to [13,12]-[13,10].
+  const moved = moveSelection(doc, pack, sel({ elements: ["not1"] }), [0, 4]);
+  assertEquals(corners(moved, "w1"), [[5, 0], [8, 0], [8, 10], [16, 10]]);
+  assertEquals(moved.junctions[0].at, [13, 10]);
+  assertEquals(corners(moved, "w2"), [[13, 12], [13, 10]]);
+});
+
 Deno.test("a wire end dropped on a run, or a run slid onto an end, makes a tee that lint and the nets agree on", () => {
   let doc = newDoc();
   doc = addWire(doc, pack, P([0, 0]), P([10, 0])).doc;

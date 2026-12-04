@@ -298,11 +298,21 @@ function keepConnected(base, doc, pack, reshaped) {
         continue;
       }
       const pts = c.map((p) => [...p]);
+      const firstH = c[0][1] === c[1][1], lastH = c[n - 2][1] === c[n - 1][1];
       pts[0] = [...a];
-      if (c[0][1] === c[1][1]) pts[1][1] += da[1]; else pts[1][0] += da[0];
+      if (firstH) pts[1][1] += da[1]; else pts[1][0] += da[0];
       pts[n - 1] = [...b];
-      if (c[n - 2][1] === c[n - 1][1]) pts[n - 2][1] += db[1]; else pts[n - 2][0] += db[0];
+      if (lastH) pts[n - 2][1] += db[1]; else pts[n - 2][0] += db[0];
       setCorners(w, pts);
+      // A tee on the first or last run moves across with it, so the wire on the tee keeps its place along the run.
+      for (const j of doc.junctions) {
+        const was = base.junctions.find((x) => x.id === j.id);
+        if (j.on !== w.id || !was) continue;
+        const at = [...was.at];
+        if (onSegment(was.at, c[0], c[1])) { if (firstH) at[1] += da[1]; else at[0] += da[0]; }
+        if (onSegment(was.at, c[n - 2], c[n - 1])) { if (lastH) at[1] += db[1]; else at[0] += db[0]; }
+        if (!same(at, was.at)) j.at = at;
+      }
     }
   }
   return normalize(doc, pack);
