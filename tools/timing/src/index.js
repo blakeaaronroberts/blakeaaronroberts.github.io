@@ -78,3 +78,4 @@ export async function mount(element, options = {}) {
 // What other tools may use from the timing code (DOM-free).
 export { drawTiming, parseEdge } from "./draw.js";
 export { arrowHeadSizeOf, arrowLabelSizeOf, edgeLineWidthOf, edgeStylesFor, lineWidthOf, signalNameSizeOf, textSizeOf } from "./model.js";
+export { labelsOf, timingSvg } from "./figure.js";
