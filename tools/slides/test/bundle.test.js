@@ -79,5 +79,5 @@ Deno.test("a deck in a project ZIP (PX1.5): the same paths, read back by the sam
   assertEquals(back.markdown, state().markdown);
   assertEquals([...back.circuits.keys(), ...back.waves.keys(), ...back.images.keys()], ["adder", "adder", "pic.png"]);
   // and a deck ZIP is read by the project reader's ZIP layer too
-  assertEquals((await readZip(await buildDeckZip(state()))).files.map((f) => f.name), files.slice(0, 4).map((f) => f.path));
+  assertEquals((await readZip(await buildDeckZip(state()))).files.map((f) => f.name), ["project.json", ...files.slice(0, 4).map((f) => f.path)]);
 });
