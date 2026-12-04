@@ -48,7 +48,12 @@ intents, intents to the next value and a status line, and the grid's focus rules
 a drag paints, a right click picks any level, a keyboard grid, Undo and Redo; E3.3:
 names and data labels typed on the drawing with F2, Enter or a double click, the
 + Signal menu of the circuit's nodes, lanes moved with Alt+Up/Down or by dragging a
-name, and the context strip of the chosen lane's options).
+name, and the context strip of the chosen lane's options; E3.4: a change dragged
+along its lane (`[` and `]` from the keyboard), the end of the drawing dragged to add
+or remove steps, Add step and Remove step (Ctrl+Insert, Ctrl+Delete), a click on the
+ruler picks a step, arrows drawn with the Arrow button or A (drag, click then click,
+or A, move, Enter), a click on an arrow chooses it, and the arrow strip sets its
+shape and label, Delete removes it).
 Undo and redo come from `tools/shared/src/history.js`; every edit is one Undo step
 and a load clears the history. The overlay is never part of the SVG, so exports are
 unchanged. The Edit tab stays until E3.5.

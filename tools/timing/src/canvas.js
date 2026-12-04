@@ -19,11 +19,17 @@
 // nodes (and All, Other…, Spacer). The strip above the drawing shows the chosen lane's options (a name clicked, the
 // lane picked in its list, or the lane of the focused step): rename, label, move, remove, clock, period, phase, group,
 // delay, hide wave, hide name. Alt+Up and Alt+Down move the focused lane; dragging a name moves it to the lane dropped
-// on. Every change is one Undo step. Changes, arrows and steps are edited in E3.4.
+// on. Every change is one Undo step.
+//
+// E3.4: a change is dragged along its lane (the mouse; [ and ] move the change at the focus, touch has the keys until E3.5);
+// the end of the drawing is dragged to add or remove steps, a click on the ruler picks a step, Add step and Remove step
+// (Ctrl+Insert, Ctrl+Delete) act on the chosen step or the Shift range. An arrow is drawn with the Arrow button or A: press
+// the first step and drag (or click, then click the second; from the keyboard, A, move, Enter). A click on an arrow
+// chooses it: the arrow strip sets its shape and label, Delete removes it. Every gesture is one Undo step.
 
 import { hitTest } from "./hit.js";
-import { apply, atFocus, cellName, dragIntent, editableLanes, fieldIntent, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, textField } from "./commands.js";
-import { segmentAt, stepCount } from "./model.js";
+import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, textField } from "./commands.js";
+import { EDGE_OPS, edgesOf, segmentAt, stepCount, transitionLimits } from "./model.js";
 
 let instances = 0;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -39,6 +45,19 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   const uid = `td-c${++instances}`;
   let focus = null, drag = null, menu = null;
   let stripLane = null, field = null, laneDrag = null, addMenu = null, lastClick = null, choicesKey = null;
+  // E3.4: a change, the end or an arrow being dragged (grab); the arrow tool (armed, and the step it began on); the chosen arrow
+  const arrowStripEl = area.querySelector(".td-strip-arrow"), edgeSel = arrowStripEl?.querySelector("[data-arrow=edge]"), shapeSel = arrowStripEl?.querySelector("[data-arrow=shape]");
+  const labelIn = arrowStripEl?.querySelector("[data-arrow=label]"), edgeRemove = arrowStripEl?.querySelector("[data-arrow-do=remove]"), arrowBtn = area.querySelector("[data-do=arrow]");
+  let grab = null, armed = false, arrowFrom = null, selEdge = null, edgesKey = null;
+  const TOLERANCE = 4;   // a mouse or pen press this close to a change, an arrow or the end takes it; touch keeps 0 until E3.5
+  const SVG = "http://www.w3.org/2000/svg";
+  const overlay = document.createElementNS(SVG, "svg");
+  overlay.setAttribute("class", "td-overlay");
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.setAttribute("preserveAspectRatio", "none");
+  grid.append(overlay);
+  if (shapeSel) shapeSel.innerHTML = EDGE_OPS.map(([op, label]) => `<option value="${esc(op)}">${esc(label)}</option>`).join("");
+  const busy = () => !!(drag || grab);
 
   const cellId = (lane, step) => `${uid}-${lane}-${step}`;
   const cellBox = stepBox;
@@ -52,7 +71,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     const v = value(), g = geometry();
     const lanes = g && v.signal.length ? editableLanes(v) : [];
     grid.hidden = !g || !v.signal.length;
-    if (grid.hidden) { rows.innerHTML = ""; grid.removeAttribute("aria-activedescendant"); closeField(false); syncStrip(); return syncButtons(); }
+    if (grid.hidden) { rows.innerHTML = ""; grid.removeAttribute("aria-activedescendant"); closeField(false); syncStrip(); syncArrows(); return syncButtons(); }
     const n = stepCount(v);
     focus = moveFocus(v, focus);
     grid.setAttribute("aria-rowcount", String(lanes.length));
@@ -70,6 +89,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     placeFocus();
     placeField();
     syncStrip();
+    syncArrows();
     syncButtons();
   }
   const inRange = (k) => {
@@ -117,6 +137,17 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     setFocus({ lane: drag.lane, step: drag.to, anchor: drag.from === drag.to ? null : drag.from });
   }
   function cancelDrag() {
+    if (grab) {   // a change, the end or a new arrow: the value goes back to where it began
+      const g0 = grab;
+      grab = null;
+      if (g0.v0 && g0.recording) {
+        const start = history.cancel();
+        if (start !== undefined && start !== value()) show(start, null, { record: false });
+      }
+      drawOverlay();
+      syncButtons();
+      return true;
+    }
     if (!drag) return false;
     if (!drag.touch) {
       const start = history.cancel();
@@ -126,18 +157,196 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     syncButtons();
     return true;
   }
+
+  // ---- E3.4: changes, the end handle and arrows dragged; the arrow tool; the chosen arrow ----
+  const editableIn = (lane) => editableLanes(value()).includes(lane);
+  /** The cursor over a change, an arrow or the end (CSS reads data-over). */
+  function hover(e) {
+    const g = geometry();
+    if (!g) return;
+    const hit = hitTest(g, pointOf(e, g), { tolerance: TOLERANCE }), k = armed ? (hit?.kind === "cell" || hit?.kind === "transition" ? "arrow-from" : "") : hit?.kind;
+    const over = ["transition", "end", "arrow", "arrow-from"].includes(k) ? k : "";
+    if ((grid.dataset.over ?? "") !== over) { if (over) grid.dataset.over = over; else delete grid.dataset.over; }
+    if (arrowFrom && !grab) { arrowFrom.pointer = pointOf(e, g); drawOverlay(); }
+  }
+  /** A press on a change (drag it), the end (drag to add or remove steps) or an arrow (choose it). */
+  function pressGrab(e, g, hit) {
+    e.preventDefault();
+    closeMenu();
+    cancelDrag();
+    grid.focus({ preventScroll: true });
+    if (hit.kind === "arrow") {
+      selEdge = hit.edge;
+      syncArrows();
+      return;
+    }
+    const v0 = value();
+    if (hit.kind === "end") {
+      const r = grid.getBoundingClientRect();
+      grab = { kind: "end", v0, n: stepCount(v0), x: e.clientX, stepPx: g.stepW * (r.width / (g.width || 1)), id: e.pointerId, recording: true, status: "" };
+    } else {
+      if (!editableIn(hit.lane)) return;
+      setFocus({ lane: hit.lane, step: hit.step, anchor: null });
+      grab = { kind: "move", v0, lane: hit.lane, step: hit.step, id: e.pointerId, recording: true, status: "" };
+    }
+    if (selEdge !== null) { selEdge = null; syncArrows(); }
+    try { grid.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+    history.begin(v0);
+  }
+  function moveGrab(e) {
+    const g = geometry();
+    if (!g || !grab) return;
+    if (grab.kind === "arrow") { grab.pointer = pointOf(e, g); if (arrowFrom) arrowFrom.pointer = grab.pointer; drawOverlay(); return; }
+    let intent;
+    if (grab.kind === "end") intent = { op: "steps", count: stepsAfterDrag({ stepW: grab.stepPx }, grab.n, e.clientX - grab.x) };
+    else {
+      const to = changeTarget(g, grab.lane, pointOf(e, g).x);
+      if (to === null) return;
+      intent = { op: "move", lane: grab.lane, step: grab.step, to };
+    }
+    const r = apply(grab.v0, intent);
+    grab.status = r.status;
+    if (r.value !== value()) show(r.value, null, { record: false });
+    if (grab.kind === "move") {
+      const lim = transitionLimits(grab.v0.signal[grab.lane], grab.step);
+      if (lim) setFocus({ lane: grab.lane, step: Math.max(lim.min, Math.min(lim.max, intent.to)), anchor: null });
+    }
+  }
+  function releaseGrab(e) {
+    const d = grab;
+    grab = null;
+    if (d.kind === "arrow") {
+      const g = geometry(), c = g && hitTest(g, pointOf(e, g), { tolerance: 0 });
+      drawOverlay();
+      if (c?.kind === "cell" && editableIn(c.lane) && (c.lane !== d.from.lane || c.step !== d.from.step)) finishArrow({ lane: c.lane, step: c.step });
+      else if (arrowFrom) { say(`Arrow from ${laneName(arrowFrom.lane)}, step ${arrowFrom.step + 1}: click where it ends.`); drawOverlay(); }
+      return;
+    }
+    history.end(value());
+    if (d.status) say(d.status);
+    syncButtons();
+  }
+  const laneName = (lane) => value().signal[lane]?.name || `lane ${lane + 1}`;
+  /** The Arrow button, the A key: arm or disarm the tool; `from` (the keyboard) names the first step at once. */
+  function setArmed(on, from = null) {
+    armed = on;
+    arrowFrom = on && from ? { ...from, pointer: null } : null;
+    arrowBtn?.setAttribute("aria-pressed", String(on));
+    if (on) { delete grid.dataset.over; grid.dataset.tool = "arrow"; } else delete grid.dataset.tool;
+    drawOverlay();
+  }
+  /** A press with the arrow tool: the first step (drag or click on), or the second. */
+  function pressArrow(e, g, p) {
+    const c = hitTest(g, p, { tolerance: 0 });
+    if (c?.kind !== "cell" || !editableIn(c.lane)) return;
+    e.preventDefault();
+    grid.focus({ preventScroll: true });
+    cancelDrag();
+    if (arrowFrom) {
+      if (c.lane === arrowFrom.lane && c.step === arrowFrom.step) return;
+      return finishArrow({ lane: c.lane, step: c.step });
+    }
+    arrowFrom = { lane: c.lane, step: c.step, pointer: p };
+    grab = { kind: "arrow", from: { lane: c.lane, step: c.step }, id: e.pointerId, pointer: p, recording: false };
+    try { grid.setPointerCapture(e.pointerId); } catch { /* the pointer is already gone */ }
+    setFocus({ lane: c.lane, step: c.step, anchor: null });
+    drawOverlay();
+  }
+  /** Draw the arrow from the first step to `to`: one Undo step; the new arrow is chosen and the tool is put down. */
+  function finishArrow(to) {
+    const from = arrowFrom && { lane: arrowFrom.lane, step: arrowFrom.step }, n = edgesOf(value()).length;
+    setArmed(false);
+    if (!from) return;
+    run({ op: "connect", from, to });
+    const m = edgesOf(value()).length;
+    selEdge = m > n ? m - 1 : null;
+    setFocus({ lane: to.lane, step: to.step, anchor: null });
+    syncArrows();
+  }
+  /** The overlay: the chosen arrow's outline, the first step of a new arrow and the line being drawn. */
+  function drawOverlay() {
+    const g = geometry();
+    if (!g || grid.hidden) { overlay.replaceChildren(); return; }
+    overlay.setAttribute("viewBox", `0 0 ${g.width} ${g.height}`);
+    let out = "";
+    const e = selEdge !== null ? g.edges?.find((x) => x.index === selEdge) : null;
+    if (e) out += `<polyline class="td-ov-edge" points="${e.points.map((q) => q.join(",")).join(" ")}"/>`;
+    if (arrowFrom) {
+      const c = cellBox(g, arrowFrom.lane, arrowFrom.step);
+      if (c) {
+        out += `<rect class="td-ov-from" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}"/>`;
+        const q = arrowFrom.pointer ?? grab?.pointer;
+        if (q) out += `<line class="td-ov-rubber" x1="${c.x + c.w / 2}" y1="${c.y + c.h / 2}" x2="${q.x}" y2="${q.y}"/>`;
+      }
+    }
+    overlay.innerHTML = out;
+  }
+  /** The arrow strip: the arrows listed, the chosen one's shape and label. It shows only when the diagram has arrows. */
+  function syncArrows() {
+    if (!arrowStripEl) return drawOverlay();
+    const v = value(), choices = edgeChoices(v);
+    if (selEdge !== null && selEdge >= choices.length) selEdge = null;
+    arrowStripEl.hidden = !choices.length || grid.hidden;
+    if (!arrowStripEl.hidden) {
+      const key = choices.map((c) => c.label).join("\u0001");
+      if (key !== edgesKey) { edgesKey = key; edgeSel.innerHTML = `<option value="">None chosen</option>` + choices.map((c) => `<option value="${c.edge}">${esc(c.label)}</option>`).join(""); }
+      edgeSel.value = selEdge === null ? "" : String(selEdge);
+      const o = selEdge === null ? null : edgeOptions(v, selEdge);
+      shapeSel.disabled = labelIn.disabled = !o;
+      edgeRemove.setAttribute("aria-disabled", String(!o));
+      if (o) {
+        shapeSel.value = o.shape;
+        if (labelIn !== document.activeElement) labelIn.value = o.label ?? "";
+      } else { shapeSel.value = EDGE_OPS[0][0]; if (labelIn !== document.activeElement) labelIn.value = ""; }
+    }
+    drawOverlay();
+  }
+  arrowStripEl?.addEventListener("change", (e) => {
+    const t = e.target.closest("[data-arrow]");
+    if (!t) return;
+    if (t.dataset.arrow === "edge") { selEdge = t.value === "" ? null : Number(t.value); return syncArrows(); }
+    if (selEdge === null) return;
+    if (t.dataset.arrow === "shape") run({ op: "edge", edge: selEdge, shape: t.value });
+    if (t.dataset.arrow === "label") run({ op: "edge", edge: selEdge, label: t.value });
+    syncArrows();
+  });
+  arrowStripEl?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-arrow-do]");
+    if (b && b.getAttribute("aria-disabled") !== "true") removeChosenArrow();
+  });
+  function removeChosenArrow() {
+    if (selEdge === null) return;
+    const at = selEdge;
+    selEdge = null;
+    run({ op: "edge-remove", edge: at });
+    syncArrows();
+    grid.focus({ preventScroll: true });
+  }
   grid.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     closeMenu();
     const g = geometry();
     if (!g) return;
-    // Tolerance 0: until changes can be dragged (E3.4), a press near a change still reaches the step under it.
-    const hit = hitTest(g, pointOf(e, g), { tolerance: 0 }), intent = intentForPointer(hit, { button: 0 });
+    // A mouse or pen press within TOLERANCE of a change, an arrow or the end takes it; touch keeps tolerance 0 (a tap sets a step).
+    const touch = e.pointerType === "touch", p = pointOf(e, g);
+    const hit = hitTest(g, p, { tolerance: touch ? 0 : TOLERANCE }), intent = intentForPointer(hit, { button: 0 });
     if (hit && (hit.kind === "name" || hit.kind === "lane")) return pressName(e, hit);
+    if (armed) return pressArrow(e, g, p);
+    if (hit && !touch && (hit.kind === "end" || hit.kind === "transition" || hit.kind === "arrow")) return pressGrab(e, g, hit);
+    if (hit?.kind === "ruler") {
+      const lane = focus?.lane ?? editableLanes(value())[0];
+      if (!Number.isInteger(lane)) return;
+      e.preventDefault();
+      grid.focus({ preventScroll: true });
+      cancelDrag();
+      setFocus({ lane, step: hit.step, anchor: null });
+      return;
+    }
     if (intent?.op !== "cycle" || !editableLanes(value()).includes(hit.lane)) return;
     e.preventDefault();
     grid.focus({ preventScroll: true });
     cancelDrag();
+    if (selEdge !== null) { selEdge = null; syncArrows(); }
     if (sameClick(hit, 500)) return;   // the second press of a double click on a data value: dblclick types its label (a pointer event's detail is 0)
     drag = { lane: hit.lane, from: hit.step, to: hit.step, v0: value(), id: e.pointerId, touch: e.pointerType === "touch", data: !!hit.data, size: history.size };
     if (drag.touch) { setFocus({ lane: hit.lane, step: hit.step, anchor: null }); return; }   // a tap sets on release; a pan scrolls and cancels it
@@ -146,6 +355,8 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     preview();
   });
   grid.addEventListener("pointermove", (e) => {
+    if (grab && e.pointerId === grab.id) return moveGrab(e);
+    if (!drag && !laneDrag && e.pointerType !== "touch") hover(e);
     if (laneDrag && e.pointerId === laneDrag.id) {   // a name dragged: outline the lane it would drop on
       const g = geometry(), over = g && laneAtY(g, pointOf(e, g).y);
       if (Number.isInteger(over) && over !== laneDrag.over) { laneDrag.over = over; showDrop(g, over); }
@@ -160,6 +371,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     preview();
   });
   grid.addEventListener("pointerup", (e) => {
+    if (grab && e.pointerId === grab.id) return releaseGrab(e);
     if (laneDrag && e.pointerId === laneDrag.id) {
       const d = laneDrag;
       laneDrag = null;
@@ -181,6 +393,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   grid.addEventListener("pointercancel", (e) => {
     if (laneDrag && e.pointerId === laneDrag.id) { laneDrag = null; placeFocus(); }
     if (drag && e.pointerId === drag.id) cancelDrag();
+    if (grab && e.pointerId === grab.id) cancelDrag();
   });
   /** A double click: on a name it renames the lane; on a data value it takes back the first click's level and types the label. */
   grid.addEventListener("dblclick", (e) => {
@@ -481,29 +694,63 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     if (!onGrid) { if (inStrip) e.stopPropagation(); return; }
     if (e.key === "Tab") return;
     e.stopPropagation();   // the canvas has the keyboard: the host's hotkeys (W, P, T, Delete, ...) do not act behind it
+    if ((e.key === "Delete" || e.key === "Backspace") && !e.ctrlKey && !e.metaKey && !e.altKey && selEdge !== null) { e.preventDefault(); return removeChosenArrow(); }
     if (!intent) return;
     const v = value();
     switch (intent.op) {
-      case "focus": e.preventDefault(); if (!drag) setFocus(moveFocus(v, focus, intent), true); return;
-      case "set": case "cycle": e.preventDefault(); if (!drag && focus) { run(atFocus(intent, focus)); setFocus({ ...focus, anchor: null }); } return;
+      case "focus": e.preventDefault(); if (!busy()) setFocus(moveFocus(v, focus, intent), true); return;
+      case "set": case "cycle": e.preventDefault(); if (!busy() && focus) { run(atFocus(intent, focus)); setFocus({ ...focus, anchor: null }); } return;
       case "menu": {
         e.preventDefault();
-        if (drag || !focus) return;
+        if (busy() || !focus) return;
         const r = document.getElementById(cellId(focus.lane, focus.step))?.getBoundingClientRect();
         if (r) openMenu(focus, r.left, r.bottom);
         return;
       }
-      case "cancel": e.preventDefault(); if (!cancelDrag() && focus?.anchor !== null) setFocus({ ...focus, anchor: null }); return;
-      case "rename-start": e.preventDefault(); if (!drag && focus) openField({ op: "rename-start", lane: focus.lane }); return;
-      case "label-start": e.preventDefault(); if (!drag && focus) openField({ op: "label-start", lane: focus.lane, step: focus.step }); return;
-      case "reorder": e.preventDefault(); if (!drag && focus) reorder(focus.lane, focus.lane + intent.by); setFocus(focus, true); return;
-      default: return;   // move, insert, delete, delay and arrow keys arrive with E3.4
+      case "cancel":
+        e.preventDefault();
+        if (cancelDrag()) { if (armed) setArmed(false); return; }
+        if (armed) { setArmed(false); say("Arrow cancelled."); return; }
+        if (selEdge !== null) { selEdge = null; syncArrows(); return; }
+        if (focus?.anchor !== null) setFocus({ ...focus, anchor: null });
+        return;
+      case "rename-start": e.preventDefault(); if (!busy() && focus) openField({ op: "rename-start", lane: focus.lane }); return;
+      case "label-start":
+        e.preventDefault();
+        if (busy() || !focus) return;
+        if (armed && arrowFrom) {   // Enter ends the arrow begun with A, at the step the focus is on
+          if (focus.lane === arrowFrom.lane && focus.step === arrowFrom.step) return say("Move to a different step first, then press Enter.");
+          return finishArrow({ lane: focus.lane, step: focus.step });
+        }
+        openField({ op: "label-start", lane: focus.lane, step: focus.step });
+        return;
+      case "reorder": e.preventDefault(); if (!busy() && focus) reorder(focus.lane, focus.lane + intent.by); setFocus(focus, true); return;
+      case "arrow-start":
+        e.preventDefault();
+        if (armed) { setArmed(false); say("Arrow cancelled."); return; }
+        if (busy() || !focus || !editableIn(focus.lane)) return;
+        setArmed(true, { lane: focus.lane, step: focus.step });
+        say(`Arrow from ${laneName(focus.lane)}, step ${focus.step + 1}: move to where it ends, then press Enter.`);
+        return;
+      case "move": case "insert": case "delete": case "delay":
+        e.preventDefault();
+        if (busy() || !focus) return;
+        run(atFocus(intent, focus, v));
+        return;
+      default: return;
     }
   });
   grid.addEventListener("focus", () => { if (!focus) { focus = moveFocus(value(), null); placeFocus(); } });
   area.addEventListener("click", (e) => {
     const act = e.target.closest("[data-do]")?.dataset.do;
     if (act === "undo" || act === "redo") { cancelDrag(); run({ op: act }); }
+    if (act === "arrow") { cancelDrag(); if (armed) setArmed(false); else { setArmed(true); say("Arrow: press the first step and drag to the second."); } }
+    if (act === "add-step" || act === "remove-step") {
+      if (!focus) return say("Choose a step first.");
+      const intent = atFocus({ op: act === "add-step" ? "insert" : "delete", count: 1 }, focus, value());
+      run(intent);
+      grid.focus({ preventScroll: true });
+    }
   });
 
   return { update, get focus() { return focus; } };

@@ -78,3 +78,19 @@ Deno.test("external beta controls can live outside the timing drawing pane", () 
   assert(!dock.includes("td-view-look"), "the diagram pane has no docked Look and Size controls");
   assert(controls.includes("td-side-look") && controls.includes("td-side-size"), "Look and Size controls render in the external sidebar");
 });
+
+Deno.test("E3.4: the bar has Add step, Remove step and Arrow; the arrow strip lists arrows, shapes and the label", () => {
+  for (const html of [dockShell("test-button", true), dockShell("test-button", true, true)]) {
+    const view = html.slice(html.indexOf('class="td-view"'), html.indexOf('class="td-source"'));
+    const bar = view.slice(view.indexOf('class="td-canvas-bar"'), view.indexOf('class="td-strip"'));
+    for (const [act, label] of [["add-step", "Add step"], ["remove-step", "Remove step"]]) assert(bar.includes(`data-do="${act}"`) && bar.includes(`>${label}</button>`), `the bar has ${label}`);
+    assert(bar.includes('aria-keyshortcuts="Control+Insert"') && bar.includes('aria-keyshortcuts="Control+Delete"'), "the step buttons name their keys");
+    assert(/data-do="arrow"[^>]*aria-pressed="false"[^>]*aria-keyshortcuts="A"|data-do="arrow"[^>]*aria-keyshortcuts="A"[^>]*aria-pressed="false"/.test(bar) && bar.includes(">Arrow</button>"), "Arrow is a toggle that names its key");
+    const strip = view.slice(view.indexOf('class="td-strip td-strip-arrow"'), view.indexOf('id="WaveDrom_Display_0"'));
+    assert(strip.includes('role="group"') && strip.includes('aria-label="Arrow options"') && / hidden[ >]/.test(strip.slice(0, 140)), "the arrow strip is a labelled group, hidden until there is an arrow");
+    assert(strip.includes('data-arrow="edge"') && strip.includes('data-arrow="shape"') && strip.includes('data-arrow="label"') && strip.includes('data-arrow-do="remove"'), "the arrow strip: list, shape, label, remove");
+    assert(!/#[\da-f]{3,6}\b|style="[^"]*colou?r/i.test(bar + strip), "no colours in the markup");
+    assert(view.indexOf('class="td-strip td-strip-arrow"') < view.indexOf('role="grid"'), "the arrow strip comes before the grid in the tab order");
+  }
+  for (const html of [pageShell("test-button"), dockShell("test-button")]) assert(!html.includes("td-strip-arrow") && !html.includes('data-do="add-step"'), "without betaFeatures neither exists");
+});
