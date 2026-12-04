@@ -49,7 +49,8 @@ export const parts = {
  * or two from a layout preset. The bar's end holds the presets and one ⋯ for the module in view (menus.js).
  */
 export function shell(tg) {
-  const group = (label, html, end = false) => `<div class="fe-group${end ? " fe-group-end" : ""}" role="group" aria-label="${label}">${html}</div>`;
+  // tb: the toolbar group's name in tabs.toolbarShows (WB2.4); the editor hides a group on a tab it does not belong to
+  const group = (label, html, end = false, tb = "") => `<div class="fe-group${end ? " fe-group-end" : ""}"${tb ? ` data-tb="${tb}"` : ""} role="group" aria-label="${label}">${html}</div>`;
   const tab = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${title}</button>`;
   const section = (key) => `<div class="fe-sec" id="fe-sec-${key}" data-sec="${key}" role="tabpanel" aria-labelledby="fe-tab-${key}"></div>`;
   return `
@@ -59,7 +60,7 @@ export function shell(tg) {
       <div class="fe-tabs-end"></div>
     </div>
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
-      ${tg.name}${group("Tool", tg.tool)}${group("Edit", tg.edit)}${group("History", tg.history)}${group("Clipboard", tg.clipboard)}${group("View", tg.view)}${group("Part grid: snap step for parts", tg.grid)}
+      ${tg.name}${group("Tool", tg.tool, false, "tool")}${group("Edit", tg.edit, false, "edit")}${group("History", tg.history, false, "history")}${group("Clipboard", tg.clipboard, false, "clipboard")}${group("View", tg.view, false, "view")}${group("Part grid: snap step for parts", tg.grid, false, "grid")}
       ${group("File", tg.file)}
       <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frametosignal}${tg.frames}</div>${group("Help", `${tg.help}<button type="button" class="btn btn-sm fe-btn fe-numbers-btn" data-numbers aria-expanded="false" aria-label="Number systems" title="Number systems">0x</button>`)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
     </div>

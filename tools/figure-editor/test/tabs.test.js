@@ -1,5 +1,5 @@
 // WB2.1: the tab bar's pure state (tabs.js) and its keys in the Keys list.
-import { clampRatio, dividerKey, migrateLayout, NEXT_KEY, orientationFor, PANE_KEY, PREVIOUS_KEY, ratioOf, rovingIndex, SECTIONS, shownPair, SPLIT_KEY, stepTab } from "../src/tabs.js";
+import { clampRatio, dividerKey, migrateLayout, NEXT_KEY, orientationFor, PANE_KEY, PREVIOUS_KEY, ratioOf, rovingIndex, SECTIONS, shownPair, SPLIT_KEY, stepTab, toolbarShows } from "../src/tabs.js";
 import { MODULE_KEYS } from "../../schematic-editor/src/app.js";
 import { keyChips } from "../../schematic-editor/src/tour.js";
 
@@ -93,4 +93,16 @@ Deno.test("migrateLayout also returns the divider ratio", () => {
   eq(migrateLayout({ view: "timing", workspacePanes: { figure: 70, timing: 30 } }, KEYS).ratio, 30, "the view's own share");
   eq(migrateLayout({ view: "figure", workspacePanes: { figure: 95, timing: 5 } }, KEYS).ratio, 80, "clamped");
   eq(migrateLayout({ view: "sim", workspacePanes: { sim: 100 } }, KEYS).ratio, 50, "one module: the middle");
+});
+
+// WB2.4: the toolbar follows the tab. Drawing tools are the Schematic tab's; name, File, Frames, Help and Open/save/export stay.
+Deno.test("toolbarShows: Tool, Edit, History, Clipboard and Grid only on the Schematic tab, View also on Slide, the rest everywhere", () => {
+  for (const g of ["tool", "edit", "history", "clipboard", "grid"]) {
+    eq(KEYS.filter((v) => toolbarShows(g, v)), ["figure"], g + " is the Schematic tab's");
+  }
+  eq(KEYS.filter((v) => toolbarShows("view", v)), ["figure", "slide"], "View: Schematic and Slide");
+  for (const g of ["name", "file", "frames", "help", "fileend", "something-new"]) {
+    eq(KEYS.filter((v) => toolbarShows(g, v)), KEYS, g + " is on every tab");
+  }
+  eq(toolbarShows("tool", "sim"), false, "no Tool group on the Simulator");
 });

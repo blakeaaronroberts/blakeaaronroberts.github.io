@@ -37,3 +37,17 @@ Status: in review (not merged).
 - Decisions (small choices): rail icons are defined in `rail.js`, because `tools/shared/src/icons.js` is outside my paths and its test pins the icon set (Steward may move them); no width animation; pane summaries stay as titles inside the flyout and the flyout head has no title text; Keep open is disabled under 1024 px; Elements is open on a first visit to the Schematic tab; Selection does not auto-open while the flyout is closed; the Timing controls are a rail pane through `data-open`; Up and Down rove along the rail; Escape closes all panes and returns focus to the rail button; the standalone Schematic Editor page keeps its old column (WB2.4); `view.js fit()` allows for a flyout over the left or, docked right, the right; orientation still uses the editor width; closed panes are hidden by CSS, not the `hidden` attribute; new Ctrl+B constant `PANE_KEY` in `tabs.js`.
 - Not done: the plan's "refit the camera once when the flyout pushes"; the camera is left alone.
 - Unapproved text: "Keep open", "Dock left", "Dock right", "Side panes" (rail label), "Show or hide the side pane" (Keys), "Close" (flyout head), "Timing" (rail pane title).
+
+## WB2.4 (2026-12-04): toolbar per tab, width from the box, Schematic Editor page, branch `wb2-4`
+
+Status: in review (not merged).
+
+- Tests first: `toolbarShows` (`tabs.js`), `fitFor`, `needsRefit` and `flyoutLayout` with `sheet` (`rail.js`). Toolbar groups carry `data-tb`; Tool, Edit, History, Clipboard and Grid show only on the Schematic tab, View on Schematic and Slide. No Tool group on Simulator.
+- Container queries (small choice): `editor.css` width rules now read `data-fit` on `.fe`, set from the editor's measured width, instead of window media queries. A true `@container` needs a wrapper around the fixed-position `.fe`; the plan's expected result is met either way. Dialog media queries (640 px, 40rem) stay. Dead `:not([data-rail])` float rules removed.
+- The standalone Schematic Editor page now has the rail at every width. Under 600 px there is no ⋯ sheet there, so the flyout starts closed and lies over the canvas (max 70% of its width). Its toolbar and Keys list are unchanged apart from the module keys the page never had.
+- Refit: when the flyout starts or stops pushing, a camera still at its fit is fitted again once (`view.refit()`); a reader's own view is never moved.
+- Flyout stays open by default from 1024 px (Steward's decision), unchanged.
+- `?embed=1` is a toys and shared feature, not on these pages; the embedded mount without a toolbar is covered by the existing scenario near line 3261. Nothing in `tools/shared` changed.
+- WB2.3's one unidentified browser failure: most likely `svyosys`. It passes alone; it looks like an engine-download race under load, not a layout bug. Not fixed.
+- Scenario `wbcontainer`: 640 px container (compact, one tab row, no push, flyout over, Tool hidden on Simulator) and the standalone page at 1280 and 375, light and dark.
+- Unapproved text: none new.

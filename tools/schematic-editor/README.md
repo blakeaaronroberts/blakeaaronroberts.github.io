@@ -8,6 +8,8 @@ export and the LaTeX truth table. Architecture:
 [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). Plan:
 `proposals/figure-editor.md`.
 
+Layout follows the editor's own width (`data-fit` on `.fe`, from `src/rail.js`); the side panes are an icon rail with a flyout at every width.
+
 **What it does**
 - Places elements from the pinned symbol pack and the built-in block (rect,
   chevron, triangle, circle, with presets in `src/presets.js`); routes wires

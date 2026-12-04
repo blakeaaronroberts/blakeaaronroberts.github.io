@@ -9,6 +9,7 @@
 //   clampRatio(r)                       the divider's share for the first module: 20 to 80
 //   orientationFor(width, choice)       "side", "stacked" or "single" for the Workbench's width (WB2.2)
 //   dividerKey(key, ratio, orientation) the ratio after an arrow, Home or End on the divider; null for other keys
+//   toolbarShows(group, view)           whether a toolbar group shows on a tab (WB2.4): drawing tools only on the Schematic tab
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
@@ -20,6 +21,10 @@ export const NEXT_KEY = "Alt+PageDown", PREVIOUS_KEY = "Alt+PageUp", SPLIT_KEY =
 export const RATIO_MIN = 20, RATIO_MAX = 80, RATIO_STEP = 5;
 /** Side by side needs this much width; under SINGLE_BELOW only one module shows. */
 export const SIDE_FROM = 1024, SINGLE_BELOW = 600;
+
+/** WB2.4: the toolbar groups that belong to some tabs only (D4); a group not listed here shows on every tab. */
+export const TOOLBAR_VIEWS = { tool: ["figure"], edit: ["figure"], history: ["figure"], clipboard: ["figure"], view: ["figure", "slide"], grid: ["figure"] };
+export const toolbarShows = (group, view) => !TOOLBAR_VIEWS[group] || TOOLBAR_VIEWS[group].includes(view);
 
 /** The module after (delta 1) or before (delta -1) `current` in `keys`, wrapping round; the first when `current` is not one. */
 export function stepTab(keys, current, delta) {

@@ -9,6 +9,8 @@
 //   flyoutLayout({ width, keep, dock, panes, open })   { rail, flyout, push, dock } for the Workbench's width
 //   hideOrRestore(open, last, panes)        Ctrl+B: { open, last } hiding what is open, or bringing the last panes back
 //   resizeKey(key, width, dock)             the flyout's width after an arrow, Home or End; null for other keys
+//   fitFor(width)                           "narrow" (under 600), "compact" (under 900), "medium" (under 1024) or "wide": the layout's width class
+//   needsRefit(wasPush, push, fitted)       whether the camera is fitted again: the flyout started or stopped pushing and the view is still the fitted one
 //   RAIL_ICONS                              key -> 16-unit line drawing (paths, circles, rects), 1.5 px stroke in currentColor
 
 /** The flyout pushes the module from this width; under SINGLE_BELOW there is no rail (the ⋯ sheet lists the panes). */
@@ -43,8 +45,21 @@ export function normalizeRail(saved) {
   return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left" };
 }
 
-export function flyoutLayout({ width, keep, dock, panes, open }) {
-  const rail = panes > 0 && width >= SINGLE_BELOW, flyout = rail && open > 0;
+/**
+ * WB2.4: the layout follows the width of the editor's own box (a drawer, an embed, the Workbench), not the window's. The class goes
+ * on `.fe` as data-fit and editor.css reads it. 0 or an unmeasured width counts as wide, so the first paint is the desktop one.
+ */
+export function fitFor(width) {
+  if (!(width > 0)) return "wide";
+  return width < SINGLE_BELOW ? "narrow" : width < 900 ? "compact" : width < KEEP_FROM ? "medium" : "wide";
+}
+
+/** The flyout pushed or stopped pushing: the canvas origin moved, so a camera still at its fit is fitted again (one refit, never a reader's own view). */
+export const needsRefit = (wasPush, push, fitted) => !!fitted && wasPush !== push;
+
+/** `sheet`: the host has a ⋯ sheet for the panes on a phone (the Workbench), so there is no rail under 600 px; a page without one keeps it. */
+export function flyoutLayout({ width, keep, dock, panes, open, sheet = true }) {
+  const rail = panes > 0 && (!sheet || width >= SINGLE_BELOW), flyout = rail && open > 0;
   const kept = typeof keep === "boolean" ? keep : true;
   return { rail, flyout, push: flyout && kept && width >= KEEP_FROM, dock: dock === "right" ? "right" : "left" };
 }
