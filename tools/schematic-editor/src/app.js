@@ -14,6 +14,9 @@ import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBox
 import { hitTest, inBox } from "./hit.js";
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
+import { exportName } from "./filenames.js";
+import { commandForKey } from "./hotkeys.js";
+import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
 import { nearestOnPolyline, route, snapAngle } from "./router.js";
 import { createView, thumbnail, blockThumbnail } from "./view.js";
 import { junctionCounts } from "./junctions.js";
@@ -73,6 +76,7 @@ const store = {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const snapStep = (p) => [Math.round(p[0]) || 0, Math.round(p[1]) || 0];
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const frameKind = (what) => (what === "slide" ? "slide" : what === "timing" ? "timing" : "schematic");   // what the Export window's "frames of" choice holds, as a file-name kind
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 const none = () => ({ elements: [], wires: [], ports: [], labels: [] });
 const total = (s) => s.elements.length + s.wires.length + s.ports.length + s.labels.length;
@@ -81,6 +85,7 @@ const total = (s) => s.elements.length + s.wires.length + s.ports.length + s.lab
 export const KEYS = [
   ["W", "Wire tool: click to add corners; every leg is horizontal or vertical. Click a pin, junction or wire to finish; Enter ends the wire where it is; Backspace removes a corner"],
   ["D", "Diagonal legs on or off (off at the start): while on, the wire tool draws each leg straight at 45-degree steps (Alt for any angle)"],
+  ["E", "Open the Elements pane"],
   ["P", "Port tool: click a point, a pin tip or a wire end to put an input or output port there"],
   ["T", "Label tool: click a point, then type the label (TeX such as $A_0$) in the panel and press Enter"],
   ["R", "Rotate the selected parts 90° counter-clockwise (or the part being placed)"],
@@ -862,7 +867,7 @@ export async function mount(root, options = {}) {
     const m = propsModel();
     if (m.key !== panelKey) {
       propsEl.innerHTML = m.html;
-      if (selection.elements.length) selectionPane.open = true;
+      if (opensSelectionPane(selection)) selectionPane.open = true;
       panelKey = m.key;
     }
     for (const el of propsEl.querySelectorAll("[data-text]")) el.textContent = m.text[el.dataset.text] ?? "";
@@ -1412,6 +1417,14 @@ export async function mount(root, options = {}) {
   let tourUi = null;
   const commands = {
     select: () => { setTool("select"); status("Select: click or drag a box; drag to move."); },
+    /** NB1: E opens the Elements pane (the Schematic view's; the other views have none). */
+    elements: () => {
+      const pane = root.querySelector(".fe-palette");
+      if (!pane || pane.offsetParent === null) { status("The Elements pane belongs to the Schematic view."); return; }
+      pane.open = true;
+      pane.scrollIntoView?.({ block: "nearest" });
+      status("Elements: choose a part to place it.");
+    },
     wire: () => { setTool("wire"); status(`Wire: click a pin, junction, wire or empty grid point to start; ${diagonal ? "diagonal legs are on (D turns them off)" : "legs are horizontal and vertical (D turns diagonal legs on)"}.`); },
     diagonal: () => {
       diagonal = !diagonal;
@@ -1507,7 +1520,7 @@ export async function mount(root, options = {}) {
       try {
         const includeBackdrop = askBackdrop();
         const slide = opt.view === "slide", text = slide ? await slideNow({ includeBackdrop }) : await svgNow(false, doc, includeBackdrop);
-        const name = `${doc.id}${slide ? "-slide" : ""}.${format}`;
+        const name = exportName(doc.id, slide ? "slide" : "schematic", format);
         if (format === "svg") download(text, name, "image/svg+xml");
         else download(await pngOf(text), name, "image/png");
         status(`Exported ${name}.`);
@@ -1604,16 +1617,16 @@ export async function mount(root, options = {}) {
         const includeBackdrop = what !== "timing" && askBackdrop();
         if (what === "timing" && !timingTool) await mountTiming();
         for (const [i, f] of frames.entries()) {
-          const at = applyFrame(doc, f), nn = numbered(i, frames.length), name = `${doc.id}-${nn}`;
+          const at = applyFrame(doc, f), nn = numbered(i, frames.length), name = exportName(doc.id, frameKind(what), format, nn);
           if (what === "timing") {
-            await timingTool.exportFrame(i - 1, format, `${name}-timing.${format}`);
+            await timingTool.exportFrame(i - 1, format, name);
           } else {
             const keepSel = selectedFrame; selectedFrame = i;
             let text;
             try { text = what === "slide" ? await slideNow({ frame: i, includeBackdrop }) : await svgNow(false, at, includeBackdrop); }
             finally { selectedFrame = keepSel; }
             const content = format === "svg" ? text : await pngOf(text);
-            download(content, `${name}.${format}`, format === "svg" ? "image/svg+xml" : "image/png");
+            download(content, name, format === "svg" ? "image/svg+xml" : "image/png");
           }
           await new Promise((r) => setTimeout(r, 200));   // so the browser takes every download
         }
@@ -1625,9 +1638,9 @@ export async function mount(root, options = {}) {
       if (!frames.length) { status("There are no frames yet: set the levels and press Capture frame."); return; }
       try {
         const text = await gridNow(frames, askBackdrop());
-        download(text, `${doc.id}-all-frames.svg`, "image/svg+xml");
-        download(await pngOf(text), `${doc.id}-all-frames.png`, "image/png");
-        status(`Exported ${doc.id}-all-frames: ${frames.length} frames on one slide, SVG and PNG.`);
+        download(text, exportName(doc.id, "frames_slide", "svg"), "image/svg+xml");
+        download(await pngOf(text), exportName(doc.id, "frames_slide", "png"), "image/png");
+        status(`Exported ${exportName(doc.id, "frames_slide", "svg")} and .png: ${frames.length} frames on one slide, SVG and PNG.`);
       } catch (e) { status(e.message, true); }
     },
     help() { if (helpEl.open) helpEl.close(); else helpEl.showModal(); },
@@ -1749,9 +1762,9 @@ export async function mount(root, options = {}) {
 
   const frameNames = (fmt) => {
     const n = framesOf(doc).length, what = framesWhat.value;
-    return Array.from({ length: n }, (_, i) => `${doc.id}-${numbered(i, n)}${what === "timing" ? "-timing" : ""}.${fmt}`);
+    return Array.from({ length: n }, (_, i) => exportName(doc.id, frameKind(what), fmt, numbered(i, n)));
   };
-  const viewName = (fmt) => opt.view === "timing" ? `timing-diagram.${fmt}` : `${doc.id}${opt.view === "slide" ? "-slide" : ""}.${fmt}`;
+  const viewName = (fmt) => opt.view === "timing" ? `timing-diagram.${fmt}` : exportName(doc.id, opt.view === "slide" ? "slide" : "schematic", fmt);
   let exportMode = "view";
 
   const exportWin = createExportWindow({
@@ -2529,7 +2542,7 @@ export async function mount(root, options = {}) {
         } else if (action === "export-copy") {
           const latex = refreshLatex();
           if (!latex) throw new Error(latexStatus.textContent || "Enter a valid truth table before exporting a copy.");
-          download(new Blob([latex], { type: "application/x-tex" }), `${doc.id}-truth-table.tex`, "application/x-tex");
+          download(new Blob([latex], { type: "application/x-tex" }), exportName(doc.id, "truth_table", "tex"), "application/x-tex");
           latexStatus.textContent = `Exported ${doc.id}-truth-table.tex.`;
           status(`Exported ${doc.id}-truth-table.tex.`);
         }
@@ -2881,7 +2894,7 @@ export async function mount(root, options = {}) {
     const id = li.dataset.r, s = currentSlide();
     if (b.dataset.part === "del") { setSlide({ ...s, layout: "custom", regions: s.regions.filter((r) => r.id !== id) }, "Region deleted."); return; }
     try {
-      const text = await slideNow({ only: id, includeBackdrop: askBackdrop() }), name = `${doc.id}-${id}`;
+      const text = await slideNow({ only: id, includeBackdrop: askBackdrop() }), name = `${doc.id}_slide_${id}`;
       if (b.dataset.part === "svg") download(text, `${name}.svg`, "image/svg+xml"); else download(await pngOf(text), `${name}.png`, "image/png");
       status(`Exported ${name}.${b.dataset.part} at the region's size.`);
     } catch (err) { status(err.message, true); }
@@ -3277,7 +3290,15 @@ export async function mount(root, options = {}) {
   // clicks): a press on a wire crossing the block, or on a node the first click re-drew, never becomes a dblclick.
   svg.addEventListener("mousedown", (e) => {
     if (e.button !== 0 || e.detail !== 2 || tool !== "select") return;
-    const hit = targets(view.toGrid(e)).find((h) => h.kind === "element" && instanceOf(doc.elements.find((x) => x.id === h.id)));
+    const hits = targets(view.toGrid(e));
+    // NB1: double-click a port, a label or an element to edit its text in a box on the canvas (Enter keeps it, Escape drops it).
+    const req = editRequest(doc, hits, instanceOf);
+    if (req) {
+      drag = null; boxSel = null; e.preventDefault();
+      typeOnCanvas(req.text, req.name, (v) => commit(applyEdit(doc, pack, req, v), `${req.name} changed.`));
+      return;
+    }
+    const hit = hits.find((h) => h.kind === "element" && instanceOf(doc.elements.find((x) => x.id === h.id)));
     if (!hit) return;
     drag = null; boxSel = null;   // the drag the second press started belongs to the level being left
     openBlock(hit.id);
@@ -3323,13 +3344,7 @@ export async function mount(root, options = {}) {
       return;
     }
     if (e.key === "Backspace" && wiring) { e.preventDefault(); wiring.via.pop(); if (pointer) updateRubber(pointer); return; }
-    if (k === "w") return run("wire");
-    if (k === "p") return run("port");
-    if (k === "t") return run("label");
-    if (k === "r") return run("rotate");
-    if (k === "m") return run("mirror");
-    if (k === "v") return run("mirrorv");
-    if (k === "d") return run("diagonal");
+    if (commandForKey(e.key)) return run(commandForKey(e.key));
     if ((selection.wires.length || selection.elements.length) && ["0", "1", "x", "z"].includes(k)) { e.preventDefault(); return setLevel(k.toUpperCase()); }
     if (e.key === "Delete" || e.key === "Backspace") return run("delete");
     if (e.key === "+" || e.key === "=") return run("zoomin");

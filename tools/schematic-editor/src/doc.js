@@ -6,7 +6,7 @@
 
 import { elementBox, orient, pinOf } from "./geometry.js";
 import { BLOCK, canonicalParams, geometryOf, minSize, normalizeBlock } from "./block.js";
-import { directionProblems, onPolyline, onSegment, route, snapOntoPolyline } from "./router.js";
+import { directionProblems, nearestOnPolyline, onPolyline, onSegment, route, snapOntoPolyline } from "./router.js";
 import { checkedBackdrop } from "./svgimport.js";
 import { annotationsFor, busesOf, editorDataOf } from "./annotations.js";
 
@@ -204,6 +204,14 @@ export function moveSelection(doc, pack, sel, d) {
   const els = new Set(sel.elements ?? []);
   const ports = new Set(sel.ports ?? []);
   const whole = new Set(sel.wires ?? []);
+  // NB1: a port is part of what it is joined to. One on a moved element's pin tip goes along (so does one tapped onto a
+  // wire that moves whole, below), and the connection survives the move.
+  const tips = new Set();
+  for (const el of base.elements) {
+    const def = els.has(el.id) && pack.defFor(el);
+    for (const name of Object.keys(def?.pins ?? {})) tips.add(pinOf(el, def, name).at.join(","));
+  }
+  for (const p of base.ports) if (tips.has(p.at.join(","))) ports.add(p.id);
   const junctionWire = new Map(doc.junctions.map((j) => [j.id, j.on]));
   const endMoves = (end) => {
     if (isPoint(end)) return false;
@@ -217,6 +225,7 @@ export function moveSelection(doc, pack, sel, d) {
       if (!whole.has(w.id) && endMoves(w.from) && endMoves(w.to)) { whole.add(w.id); grew = true; }
     }
   }
+  for (const [port, wire] of Object.entries(base.groups?.port_taps ?? {})) if (whole.has(wire)) ports.add(port);
   for (const el of doc.elements) if (els.has(el.id)) el.at = add(el.at, d);
   for (const p of doc.ports) if (ports.has(p.id)) p.at = add(p.at, d);
   for (const i of sel.labels ?? []) if (doc.labels[i]) doc.labels[i].at = add(doc.labels[i].at, d);
@@ -230,7 +239,22 @@ export function moveSelection(doc, pack, sel, d) {
   for (const crossing of doc.groups?.solder_crossings ?? []) {
     if (crossing.wires.every((id) => whole.has(id))) crossing.at = add(crossing.at, d);
   }
-  return keepConnected(base, doc, pack, whole);
+  return followPortTaps(base, keepConnected(base, doc, pack, whole), pack, ports);
+}
+
+/** NB1: a port that lay on a wire's run keeps lying on it when the wire is reshaped: it slides to the nearest point of the new run. */
+function followPortTaps(base, doc, pack, skip = new Set()) {
+  let out = null;
+  for (const [id, wid] of Object.entries(doc.groups?.port_taps ?? {})) {
+    const was = base.ports.find((p) => p.id === id), port = doc.ports.find((p) => p.id === id);
+    const wasWire = base.wires.find((w) => w.id === wid), wire = doc.wires.find((w) => w.id === wid);
+    if (skip.has(id) || !was || !port || !wasWire || !wire) continue;
+    const before = wireCorners(base, pack, wasWire), now = wireCorners(doc, pack, wire);
+    if (!before || !now || !onPolyline(was.at, before) || onPolyline(port.at, now)) continue;
+    out ??= clone(doc);
+    out.ports.find((p) => p.id === id).at = nearestOnPolyline(port.at, now).at.map(Math.round);
+  }
+  return out ? normalize(out, pack) : doc;
 }
 
 // ---- keeping runs orthogonal and joined (WIRE1) ------------------------------------------
@@ -1224,7 +1248,7 @@ export function moveWireSegment(doc, pack, wireId, index, d) {
     if (j.on !== wireId || !onSegment(j.at, A, B)) continue;
     if (j.at[along] >= lo && j.at[along] <= hi) j.at = add(j.at, s);
   }
-  return keepConnected(base, doc, pack, new Set([wireId]));
+  return followPortTaps(base, keepConnected(base, doc, pack, new Set([wireId])), pack);
 }
 
 /** An element's own point (grid steps) in the document frame: its origin plus the point turned by its rotation and mirror. */

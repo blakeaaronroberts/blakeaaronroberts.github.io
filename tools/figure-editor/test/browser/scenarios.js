@@ -2258,7 +2258,7 @@ scenarios.exports = async (ctx) => {
     await page.eval(`(() => { document.querySelector('[data-target="figures"]').click(); document.querySelector('[data-option="format"][value="png"]').click(); document.querySelector(".fe-xw-go").click(); })()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported")`, 15000);
     const slide = await page.eval(`window.__downloads[0]`);
-    res.push([slide.type === "image/png" && slide.name.endsWith("-slide.png"), `the active slide exports as the selected PNG format (${JSON.stringify(slide)})`]);
+    res.push([slide.type === "image/png" && slide.name.endsWith("_slide.png"), `the active slide exports as the selected PNG format (${JSON.stringify(slide)})`]);
 
     await page.eval(`(async () => {
       document.querySelector(".fe-frames-pane").open = true;
@@ -2283,7 +2283,7 @@ scenarios.exports = async (ctx) => {
       name: file.name,
       type: file.type,
       text: file.type === "image/svg+xml" ? await file.blob.text() : "",
-      matchesFrameZero: file.name.endsWith("-00.svg") && await file.blob.text() === window.__expectedFrameZero,
+      matchesFrameZero: file.name.endsWith("_schematic_00.svg") && await file.blob.text() === window.__expectedFrameZero,
     })))`);
     res.push([frameExports.length === 3 && frameExports.every((file) => file.type === "image/svg+xml" && file.name.endsWith(".svg")), `all frames are exported in the chosen SVG format (${JSON.stringify(frameExports)})`]);
     res.push([frameExports[0]?.matchesFrameZero, "the exported Frame 0 matches the unhighlighted schematic"]);
@@ -2355,7 +2355,7 @@ scenarios.truth = async (ctx) => {
       document.querySelector('[data-truth-action="export-copy"]').click();
     })()`);
     const exportedLatex = await page.eval(`(async () => ({ name: window.__latexFilename, text: await window.__latexBlob.text() }))()`);
-    res.push([exportedLatex.name.endsWith("-truth-table.tex") && exportedLatex.text === latex, "Export a copy downloads the generated .tex file"]);
+    res.push([exportedLatex.name.endsWith("_truth_table.tex") && exportedLatex.text === latex, "Export a copy downloads the generated .tex file"]);
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
