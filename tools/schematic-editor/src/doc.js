@@ -30,7 +30,7 @@ export function newDoc(id = "figure") {
 // ---- ids ---------------------------------------------------------------------------
 
 const PREFIX = {
-  and_gate: "and", or_gate: "or", not_gate: "not", nand_gate: "nand", nor_gate: "nor", xor_gate: "xor",
+  and_gate: "and", or_gate: "or", not_gate: "not", buffer: "buf", nand_gate: "nand", nor_gate: "nor", xor_gate: "xor",
   d_flipflop: "dff", d_latch: "latch", mux2: "mux", decoder2to4: "dec", full_adder: "fa",
   resistor: "R", capacitor: "C", inductor: "L", voltage_source: "V", switch: "SW", ground: "gnd",
   diode: "D", npn_bjt: "Q", nmos: "M", vdd: "vdd", block: "blk",

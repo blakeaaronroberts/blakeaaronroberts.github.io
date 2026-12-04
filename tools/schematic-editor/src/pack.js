@@ -3,9 +3,10 @@
 // theme.json's roles and sizes (proposal sections 5 and 10.1).
 
 import { MODULE_CM, STEPS_PER_MODULE } from "./geometry.js";
-import { attr, parseXml } from "./xml.js";
+import { attr, parseXml, writeXml } from "./xml.js";
 import { BLOCK, blockDef } from "./block.js";
 import { uprightSymbol } from "./upright.js";
+import { addBuffer } from "./buffer.js";
 
 /** The four logic levels a wire can be drawn at, and the theme role that colours each. */
 export const LEVELS = [
@@ -46,6 +47,7 @@ export async function loadPack(read) {
     svgs.set(stem, parseXml(svg));
     if (MIRROR_WITH_TEXT.has(e.type)) svgs.set(stem + MIRRORED, unmirrorText(svgs.get(stem)));
   }));
+  addBuffer({ index, defs, svgs, svgText }, writeXml);   // BUF1: a buffer derived from not_gate
   return makePack({ index, theme, defs, svgs, svgText, baseTheme: theme, remap: new Map() });
 }
 

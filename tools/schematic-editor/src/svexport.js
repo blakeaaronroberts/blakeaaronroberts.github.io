@@ -52,9 +52,30 @@ export function exportCircuitOf(doc, pack) {
 /** One line per problem, as the status bar shows it. */
 export const problemText = (p) => `${p.where}: ${p.message}`;
 
+const isBuffer = (e) => e.type === "buffer";
+
+/**
+ * exportModule for a circuit. BUF1: the pinned exporter has no `buffer` yet, so until the model has one a buffer goes out
+ * as the gate with its pins (not_gate) and that line is written back as `assign Y = A;`. The model's own form wins when it has one.
+ */
+export function exportModuleWithBuffers(circuit) {
+  const r = exportModule(circuit);
+  const bufs = circuit.elements.filter(isBuffer);
+  if (r.text !== null || !bufs.length) return r;
+  const via = exportModule({ ...circuit, elements: circuit.elements.map((e) => (isBuffer(e) ? { ...e, type: "not_gate" } : e)) });
+  if (via.text === null) return via;
+  let text = via.text;
+  for (const b of bufs) {
+    const re = new RegExp(`^(\\s*)not\\s+${b.id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\(([^,]+),\\s*([^)]+)\\);`, "m");
+    if (!re.test(text)) return { text: null, problems: [{ where: b.id, construct: "element buffer", message: `${b.id} could not be written as a buffer` }] };
+    text = text.replace(re, "$1assign $2 = $3;");
+  }
+  return { ...via, text };
+}
+
 /** The module file: { name, text } or { problems }. */
 export function moduleFile(doc, pack) {
-  const r = exportModule(exportCircuitOf(doc, pack));
+  const r = exportModuleWithBuffers(exportCircuitOf(doc, pack));
   return r.text === null ? { problems: r.problems } : { name: `${doc.id}.sv`, text: r.text };
 }
 
@@ -97,7 +118,10 @@ export function testbenchScenario(doc, pack, circuit = exportCircuitOf(doc, pack
 /** The testbench file: { name, text, steps } or { problems }. It instantiates the module moduleFile() gives. */
 export function testbenchFile(doc, pack) {
   const circuit = exportCircuitOf(doc, pack);
-  const dut = exportModule(circuit);
+  const dut = exportModuleWithBuffers(circuit);
+  // the expected levels come from the simulator, which has no buffer until the model is re-pinned (BUF1)
+  const buf = circuit.elements.find(isBuffer);
+  if (buf && dut.text !== null && exportModule(circuit).text === null) return { problems: [{ where: buf.id, construct: "testbench", message: `${buf.id} is a buffer, which the simulator does not model yet, so a testbench cannot be made` }] };
   if (dut.text === null) return { problems: dut.problems };
   const s = testbenchScenario(doc, pack, circuit);
   if (s.problems) return s;
