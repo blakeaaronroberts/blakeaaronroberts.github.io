@@ -16,6 +16,31 @@ try {
     try {
       await page.goto("http://127.0.0.1:4188/toys/conway.html");
       await page.waitFor("document.querySelector('#pauseBtn') && document.querySelector('#generation').textContent !== '0'");
+      await page.eval(`(() => {
+        const canvas = document.querySelector('#gameCanvas');
+        const context = canvas.getContext('2d');
+        const drawImage = context.drawImage;
+        window.ambientMapStats = null;
+        context.drawImage = function(source, ...args) {
+          if (!window.ambientMapStats && source instanceof HTMLCanvasElement && source !== canvas) {
+            const pixels = source.getContext('2d').getImageData(0, 0, source.width, source.height).data;
+            const channels = [0, 0, 0];
+            let alpha = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              channels[0] += pixels[i];
+              channels[1] += pixels[i + 1];
+              channels[2] += pixels[i + 2];
+              alpha += pixels[i + 3];
+            }
+            window.ambientMapStats = { channels, alpha };
+          }
+          return drawImage.call(this, source, ...args);
+        };
+      })()`);
+      await page.waitFor("window.ambientMapStats && window.ambientMapStats.alpha > 0", 5000);
+      const ambientMapStats = await page.eval("window.ambientMapStats");
+      assert(Math.max(...ambientMapStats.channels) > Math.min(...ambientMapStats.channels),
+        `${width} ${scheme}: local automata produce a colored ambient field`);
       if (width <= 700) {
         await page.eval("document.querySelector('#toggleControls').click()");
       }
@@ -24,6 +49,7 @@ try {
         const nav = document.querySelector('.gol-navigation');
         const panel = document.querySelector('.gol-control-panel');
         const container = document.querySelector('.gol-canvas-container');
+        const surface = getComputedStyle(container);
         const depth = getComputedStyle(container, '::after');
         const notice = document.querySelector('#automatonNotice');
         notice.hidden = false;
@@ -39,6 +65,7 @@ try {
           notice: r(notice), info: r(document.querySelector('.info-panel')),
           heading: r(document.querySelector('.gol-controls-heading')),
           container: r(container),
+          opalWash: (surface.backgroundImage.match(/radial-gradient/g) || []).length === 4,
           depth: depth.content !== 'none' && depth.backgroundImage.includes('radial-gradient')
             && depth.mixBlendMode === 'multiply' && Number(depth.opacity) >= 0.28 && depth.pointerEvents === 'none',
           status: r(document.querySelector('.gol-status-overlay')),
@@ -57,6 +84,7 @@ try {
       assert(layout.transparent && layout.hits && layout.scrollHidden, `${width} ${scheme}: transparent controls are reachable without page scrollbars`);
       assert(layout.trapezoids, `${width} ${scheme}: each arrow has a translucent directional trapezoid`);
       assert(layout.images, `${width} ${scheme}: arrows are non-selectable graphics without tap highlighting`);
+      assert(layout.opalWash, `${width} ${scheme}: background carries four soft, theme-role color washes`);
       assert(layout.depth, `${width} ${scheme}: subtle convex shading uses a non-interactive theme-role overlay`);
       assert(layout.nav.right <= width && layout.nav.top < 100, `${width} ${scheme}: navigation is in the top right`);
       assert(layout.panel.right <= layout.nav.left || layout.panel.top >= layout.nav.bottom,
@@ -247,12 +275,16 @@ try {
         `world and major guides wrap after 1.5 visible widths and heights: ${JSON.stringify(differences)}`);
       await page.eval(`(() => {
         const ctx = document.querySelector('#gameCanvas').getContext('2d');
+        const clear = ctx.clearRect;
         const fill = ctx.fillRect;
         window.panPositions = [];
         let nextCell = false;
+        ctx.clearRect = function(...args) {
+          nextCell = true;
+          return clear.apply(this, args);
+        };
         ctx.fillRect = function(x, y, w, h) {
-          if (w > 100 && h > 100) nextCell = true;
-          else if (nextCell) { window.panPositions.push(x); nextCell = false; }
+          if (nextCell) { window.panPositions.push(x); nextCell = false; }
           return fill.call(this, x, y, w, h);
         };
       })()`);

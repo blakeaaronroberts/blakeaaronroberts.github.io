@@ -56,7 +56,12 @@ toc: false
     flex: 1;
     position: relative;
     overflow: hidden;
-    background: var(--gol-figure-background);
+    background-color: var(--gol-figure-background);
+    background-image:
+      radial-gradient(ellipse at 18% 22%, color-mix(in srgb, var(--gol-figure-accent) 8%, var(--gol-figure-background)) 0%, transparent 62%),
+      radial-gradient(ellipse at 82% 28%, color-mix(in srgb, var(--gol-figure-unknown) 7%, var(--gol-figure-background)) 0%, transparent 60%),
+      radial-gradient(ellipse at 74% 82%, color-mix(in srgb, var(--gol-figure-flow) 6%, var(--gol-figure-background)) 0%, transparent 58%),
+      radial-gradient(ellipse at 26% 76%, color-mix(in srgb, var(--gol-figure-highlight) 5%, var(--gol-figure-background)) 0%, transparent 56%);
     border-left: 1px solid var(--gol-grid);
   }
 
@@ -1102,6 +1107,9 @@ class GameOfLife {
     this.grid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
     this.ageGrid = Array(gridSize).fill().map(() => Array(gridSize).fill(0));
     this.palette = this.readPalette();
+    this.ambientTileSize = 8;
+    this.ambientCanvas = document.createElement('canvas');
+    this.ambientCtx = this.ambientCanvas.getContext('2d');
     this.updateCanvasSize();
     this.resizeObserver = new ResizeObserver(() => this.updateCanvasSize());
     this.resizeObserver.observe(this.canvas.parentElement);
@@ -1124,6 +1132,89 @@ class GameOfLife {
 
   updatePalette() {
     this.palette = this.readPalette();
+    this.updateAmbientField();
+  }
+
+  createAmbientTiles() {
+    const columns = Math.ceil(this.gridCols / this.ambientTileSize);
+    const rows = Math.ceil(this.gridRows / this.ambientTileSize);
+    return Array.from({ length: rows }, () => Array(columns).fill(0));
+  }
+
+  countAmbientTiles() {
+    const tiles = this.createAmbientTiles();
+    for (let y = 0; y < this.gridRows; y++) {
+      for (let x = 0; x < this.gridCols; x++) {
+        if (!this.grid[y][x]) continue;
+        tiles[Math.floor(y / this.ambientTileSize)][Math.floor(x / this.ambientTileSize)]++;
+      }
+    }
+    return tiles;
+  }
+
+  updateAmbientField(tiles = this.countAmbientTiles()) {
+    if (this.ambientCanvas.width !== this.gridCols) this.ambientCanvas.width = this.gridCols;
+    if (this.ambientCanvas.height !== this.gridRows) this.ambientCanvas.height = this.gridRows;
+    const ctx = this.ambientCtx;
+    ctx.clearRect(0, 0, this.gridCols, this.gridRows);
+    const radius = this.ambientTileSize * 1.25;
+
+    for (let tileY = 0; tileY < tiles.length; tileY++) {
+      for (let tileX = 0; tileX < tiles[tileY].length; tileX++) {
+        const count = tiles[tileY][tileX];
+        if (!count) continue;
+        const left = tileX * this.ambientTileSize;
+        const top = tileY * this.ambientTileSize;
+        const width = Math.min(this.ambientTileSize, this.gridCols - left);
+        const height = Math.min(this.ambientTileSize, this.gridRows - top);
+        const density = count / (width * height);
+        const opacity = Math.min(0.045, density * 0.08);
+        const colorIndex = Math.min(this.palette.cells.length - 1, Math.floor(density * this.palette.cells.length));
+        const color = this.palette.cells[colorIndex];
+        const centerX = left + width / 2;
+        const centerY = top + height / 2;
+        const xCopies = [centerX];
+        const yCopies = [centerY];
+        if (centerX < radius) xCopies.push(centerX + this.gridCols);
+        if (centerX > this.gridCols - radius) xCopies.push(centerX - this.gridCols);
+        if (centerY < radius) yCopies.push(centerY + this.gridRows);
+        if (centerY > this.gridRows - radius) yCopies.push(centerY - this.gridRows);
+
+        for (const x of xCopies) {
+          for (const y of yCopies) {
+            const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+            gradient.addColorStop(0, color);
+            gradient.addColorStop(0.55, color);
+            gradient.addColorStop(1, 'transparent');
+            ctx.globalAlpha = opacity;
+            ctx.fillStyle = gradient;
+            ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+          }
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  drawAmbientField() {
+    const worldWidth = this.gridCols * this.cellSize;
+    const worldHeight = this.gridRows * this.cellSize;
+    const left = this.offsetX - this.viewOffsetX * this.cellSize;
+    const top = this.offsetY - this.viewOffsetY * this.cellSize;
+    const firstWorldX = Math.floor(-left / worldWidth);
+    const lastWorldX = Math.ceil((this.width - left) / worldWidth);
+    const firstWorldY = Math.floor(-top / worldHeight);
+    const lastWorldY = Math.ceil((this.height - top) / worldHeight);
+
+    for (let worldY = firstWorldY; worldY <= lastWorldY; worldY++) {
+      for (let worldX = firstWorldX; worldX <= lastWorldX; worldX++) {
+        const x = left + worldX * worldWidth;
+        const y = top + worldY * worldHeight;
+        if (x < this.width && y < this.height && x + worldWidth > 0 && y + worldHeight > 0) {
+          this.ctx.drawImage(this.ambientCanvas, x, y, worldWidth, worldHeight);
+        }
+      }
+    }
   }
 
   resizeGrid(rows, columns) {
@@ -1149,6 +1240,7 @@ class GameOfLife {
       ? Math.floor((rows - this.visibleRows) / 2)
       : this.wrapIndex(this.viewOffsetY, rows);
     this.patternDirty = true;
+    this.updateAmbientField();
   }
 
   wrapIndex(index, size) {
@@ -1205,6 +1297,7 @@ class GameOfLife {
     this.lastStableCount = -1;
     this.stableFrames = 0;
     this.patternDirty = true;
+    this.updateAmbientField();
     return liveCount;
   }
 
@@ -1224,6 +1317,7 @@ class GameOfLife {
     this.generation = 0;
     this.lastStableCount = -1;
     this.stableFrames = 0;
+    this.updateAmbientField();
   }
 
   updateParams(gridSize, agingFactor, neighborhood, oscillationFactor) {
@@ -1271,6 +1365,7 @@ class GameOfLife {
     const newGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
     const newAgeGrid = Array(this.gridRows).fill().map(() => Array(this.gridCols).fill(0));
     const flipProbability = oscillationFlipChance(this.oscillationFactor) / 100;
+    const ambientTiles = this.createAmbientTiles();
     let liveCount = 0;
 
     for (let y = 0; y < this.gridRows; y++) {
@@ -1280,13 +1375,18 @@ class GameOfLife {
         const alive = nextLifeCell(cell === 1, neighbors, flipProbability, Math.random());
 
         newGrid[y][x] = alive ? 1 : 0;
-        newAgeGrid[y][x] = alive ? (cell ? this.ageGrid[y][x] + 1 : 1) : 0;
-        if (alive) liveCount++;
+        const age = alive ? (cell ? this.ageGrid[y][x] + 1 : 1) : 0;
+        newAgeGrid[y][x] = age;
+        if (alive) {
+          liveCount++;
+          ambientTiles[Math.floor(y / this.ambientTileSize)][Math.floor(x / this.ambientTileSize)]++;
+        }
       }
     }
 
     this.grid = newGrid;
     this.ageGrid = newAgeGrid;
+    this.updateAmbientField(ambientTiles);
     this.generation++;
     this.patternDirty = true;
 
@@ -1301,8 +1401,8 @@ class GameOfLife {
   }
 
   draw() {
-    this.ctx.fillStyle = this.palette.background;
-    this.ctx.fillRect(0, 0, this.width, this.height);
+    this.ctx.clearRect(0, 0, this.width, this.height);
+    this.drawAmbientField();
 
     const gapX = Math.min(this.cellSize * 0.35, Math.min(2, Math.max(1 / this.scaleX, this.cellSize * 0.04)));
     const gapY = Math.min(this.cellSize * 0.35, Math.min(2, Math.max(1 / this.scaleY, this.cellSize * 0.04)));
