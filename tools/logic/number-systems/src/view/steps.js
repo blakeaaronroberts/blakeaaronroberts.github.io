@@ -1,15 +1,20 @@
 // N1.2: draws worked steps (from worked/*.js) as an element tree (vnode.js), and the answer strip. No DOM.
 //
-// A step is { key, params, layout, rows, result }. This file knows four layouts, the ones Convert uses:
+// A step is { key, params, layout, rows, result }. This file knows these layouts (Convert uses the first four, Signed the last three):
 //   expansion  digit times place value, a TeX line (typeset by the page), then the terms
 //   ladder     division: one table row per division, the digit column is what is read upward
 //   multiply   fraction times the base: one row per product, the digit column is what is read downward; rows from the
 //              repeat on are marked (class and an overline on the digit), so colour is never the only sign
 //   groups     bit groups and digits side by side
+//   range      N1.3: a table of each system, its smallest and largest value, and whether the value fits
+//   bits       N1.3: the bits a step starts from, in mono; the model writes the whole result line
+//   sums       N1.3: one line per pattern: the system, the bits, then the weights added up
 // A step with no rows shows only its label and result. The digit or term a step names is class "ns-hit" (accent, bold, underline).
 
 import { h } from "./vnode.js";
 import { say, COLS, FRAME, UI, fill } from "../strings.js";
+import { SYSTEM_NAMES } from "../numbers.js";
+import { grp } from "../worked/signed.js";
 import { sub } from "../../../../shared/src/logic/positional.js";
 
 /** A repeating block is drawn with an overline on each digit: "0.0(1001)" -> "0.0" + digits each followed by U+0305. */
@@ -59,6 +64,17 @@ function groupsBody(s) {
   return table("ns-groups", h("tbody", {}, line(toDigits ? COLS.bits : COLS.digit, cell, false), line(toDigits ? COLS.digit : COLS.bits, (r) => hit(out(r)), false)));
 }
 
+function rangeBody(s) {
+  return table("ns-range", head(FRAME.rangeHead), h("tbody", {}, s.rows.map((r) =>
+    h("tr", { class: r.fits ? false : "ns-nofit" }, h("th", { scope: "row" }, SYSTEM_NAMES[r.system]), h("td", {}, r.min), h("td", {}, r.max), h("td", {}, r.fits ? FRAME.yes : FRAME.no)))));
+}
+
+const bitsBody = (s) => (s.rows.length ? h("div", { class: "ns-bitlines" }, s.rows.map((r) => h("p", { class: "ns-bits" }, h("code", {}, grp(r.bits))))) : null);
+
+function weightsBody(s) {
+  return table("ns-weighted", h("tbody", {}, s.rows.map((r) => h("tr", {}, h("th", { scope: "row" }, r.label ?? SYSTEM_NAMES[r.system]), h("td", {}, grp(r.bits)), h("td", {}, r.text)))));
+}
+
 /** The working block of one step (or null). */
 export function stepBody(s, all = [s]) {
   if (s.layout === "expansion") return expansionBody(s);
@@ -68,6 +84,9 @@ export function stepBody(s, all = [s]) {
     return multiplyBody(s, rep ? rep.params.k : 0);
   }
   if (s.layout === "groups") return groupsBody(s);
+  if (s.layout === "range") return rangeBody(s);
+  if (s.layout === "bits") return bitsBody(s);
+  if (s.layout === "sums") return weightsBody(s);
   throw new Error(`no drawing for layout "${s.layout}"`);
 }
 
@@ -96,6 +115,16 @@ export function answerNode(source, r) {
 
 /** The line under a step: "= result", the terms then "= result" for a sum, or the bare list for a division or multiplication. */
 function resultLine(s) {
+  if (s.layout === "range" || s.layout === "bits" || s.layout === "sums") return s.result;   // Signed: the model writes the whole line
   if (s.key === "sum" && s.rows.length) return drawRepeat(`${s.rows.map((r) => r.term).join(" + ")} = ${s.result}`);
   return (LIST.has(s.key) ? "" : "= ") + drawRepeat(s.result);
+}
+
+/** N1.3: the Signed answer strip: one line per system (or the value), then the check line. */
+export function signedAnswerNode(r) {
+  const ok = r.check ? r.check.ok : true;
+  const none = r.mode === "encode" && r.answer.lines.every((l) => !l.fits);
+  const lines = r.answer.lines.map((l) => h("p", { class: "ns-answer" }, h("span", { class: "ns-label" }, l.label), " ", h("code", {}, l.fits === false ? FRAME.doesNotFit : l.text)));
+  return h("div", { class: "ns-strip", "data-tone": ok && !none ? "yes" : "no" }, lines,
+    r.check ? h("p", { class: "ns-checkline" }, ok ? `${UI.readBack}: ${r.check.text}` : FRAME.checkFailed) : null);
 }
