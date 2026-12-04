@@ -1293,8 +1293,8 @@ class GameOfLife {
     this.ctx.fillStyle = this.palette.background;
     this.ctx.fillRect(0, 0, this.width, this.height);
 
-    const gapX = 1 / this.scaleX;
-    const gapY = 1 / this.scaleY;
+    const gapX = Math.min(this.cellSize * 0.35, Math.min(2, Math.max(1 / this.scaleX, this.cellSize * 0.04)));
+    const gapY = Math.min(this.cellSize * 0.35, Math.min(2, Math.max(1 / this.scaleY, this.cellSize * 0.04)));
     const firstX = Math.floor(this.viewOffsetX - this.offsetX / this.cellSize);
     const firstY = Math.floor(this.viewOffsetY - this.offsetY / this.cellSize);
     const endX = Math.ceil(this.viewOffsetX + (this.width - this.offsetX) / this.cellSize);
@@ -1346,6 +1346,28 @@ class GameOfLife {
     this.ctx.strokeStyle = this.palette.grid;
     this.ctx.lineWidth = 1 / Math.max(this.scaleX, this.scaleY);
     this.ctx.globalAlpha = 0.72;
+    this.ctx.stroke();
+    this.ctx.beginPath();
+    const tickInset = 2;
+    const tickLength = 6;
+    const leftTick = snapToPixelCenter(tickInset, this.scaleX);
+    const rightTick = snapToPixelCenter(this.width - tickInset, this.scaleX);
+    const topTick = snapToPixelCenter(tickInset, this.scaleY);
+    const bottomTick = snapToPixelCenter(this.height - tickInset, this.scaleY);
+    const horizontalLength = tickLength / this.scaleX;
+    const verticalLength = tickLength / this.scaleY;
+    for (const [x, y, dx, dy] of [
+      [leftTick, topTick, 1, 1],
+      [rightTick, topTick, -1, 1],
+      [leftTick, bottomTick, 1, -1],
+      [rightTick, bottomTick, -1, -1],
+    ]) {
+      this.ctx.moveTo(x, y);
+      this.ctx.lineTo(x + dx * horizontalLength, y);
+      this.ctx.moveTo(x, y);
+      this.ctx.lineTo(x, y + dy * verticalLength);
+    }
+    this.ctx.globalAlpha = 0.85;
     this.ctx.stroke();
     this.ctx.globalAlpha = 1;
     if (this.discoveryHighlight) {
