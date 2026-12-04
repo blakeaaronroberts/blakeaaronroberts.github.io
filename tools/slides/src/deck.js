@@ -6,6 +6,7 @@
 // page draws it into `drawn` and renders again. Raw HTML stays at Marp's default allow-list: no `html` option is set.
 
 import { parseFigure, writeFigure } from "../../shared/src/figure-ref.js";
+import { formatOf, plan, regionBoxes } from "./layout.js";
 
 /** Examples a `circuit` block may name, as files beside the Schematic Editor's page. */
 export const EXAMPLES = ["full-adder", "full-adder-levels", "ripple-carry-blocks", "cla-chevron"];
@@ -70,6 +71,65 @@ export function createDeck(Marp, theme) {
     }
   });
 
+  // M2.4: the `layout` directive (a slide-local one: in the front matter, or <!-- layout: over --> / <!-- _layout: over -->).
+  marp.customDirectives.local.layout = (value) => ({ layout: String(value).trim() });
+  marp.markdown.core.ruler.push("slide_layout", (state) => {
+    const t = state.tokens, out = [], used = state.env?.slides?.layouts;
+    if (!used) return;
+    for (let i = 0; i < t.length; i++) {
+      const open = t[i];
+      if (open.type !== "marpit_slide_open") { out.push(open); continue; }
+      let close = i + 1;
+      while (t[close].type !== "marpit_slide_close") close++;
+      const d = open.meta?.marpitDirectives ?? {}, id = d.layout, number = (open.meta?.marpitSlide ?? 0) + 1;
+      out.push(open);
+      if (!id) { out.push(...t.slice(i + 1, close)); i = close - 1; continue; }
+      const format = formatOf(d.size), boxes = regionBoxes(id, format);
+      if (!boxes) {
+        used.push({ slide: number, layout: id, format, regions: [], problems: [`Unknown layout: ${id}`] });
+        out.push(...t.slice(i + 1, close)); i = close - 1; continue;
+      }
+      open.attrSet("data-layout", id);
+      // Group the slide's tokens into blocks, then sort the blocks: headings to the header band, figures and text to regions.
+      const units = [];
+      for (let k = i + 1, depth = 0; k < close; k++) {
+        if (depth === 0) units.push({ tokens: [] });
+        const u = units.at(-1);
+        u.tokens.push(t[k]);
+        depth += t[k].nesting;
+      }
+      for (const u of units) {
+        const first = u.tokens[0];
+        u.type = /^h[1-6]$/.test(first.tag) && first.type === "heading_open" ? "heading"
+          : first.type === "fence" && ["figure", "circuit"].includes(first.info.trim()) ? "figure"
+          : first.type.startsWith("marpit_") || first.type === "front_matter" || (first.type === "html_block" && /^s*<!--/.test(first.content)) ? "mark" : "text";
+        if (u.type === "figure") u.view = first.info.trim() === "circuit" ? "circuit" : parseFigure(first.content).ref?.show.view;
+      }
+      const real = units.filter((u) => u.type !== "mark"), p = plan(boxes, real);
+      const make = (type, meta) => Object.assign(new state.Token(type, "", type.endsWith("open") ? 1 : -1), { meta });
+      out.push(...units.filter((u) => u.type === "mark").flatMap((u) => u.tokens));
+      const heads = real.filter((u) => u.type === "heading");
+      if (heads.length) out.push(make("slide_header_open", {}), ...heads.flatMap((u) => u.tokens), make("slide_header_close", {}));
+      boxes.forEach((box, n) => {
+        const r = p.regions[n], inside = [];
+        if (r.text) inside.push(...real.filter((u) => u.type === "text").flatMap((u) => u.tokens));
+        if (r.figure !== null) inside.push(...real[r.figure].tokens);
+        out.push(make("slide_region_open", box), ...inside, make("slide_region_close", {}));
+      });
+      used.push({ slide: number, layout: id, format, regions: boxes.map((b, n) => ({ ...b, figure: p.regions[n].figure, text: p.regions[n].text })), problems: p.problems });
+      i = close - 1;
+    }
+    state.tokens = out;
+  });
+  const px = (v) => `${v}px`;
+  marp.markdown.renderer.rules.slide_region_open = (tokens, i) => {
+    const b = tokens[i].meta;
+    return `<div class="slide-region" data-region="${esc(b.id)}" data-kind="${b.kind}" data-label="${esc(b.label)}" style="left:${px(b.x)};top:${px(b.y)};width:${px(b.w)};height:${px(b.h)}">\n`;
+  };
+  marp.markdown.renderer.rules.slide_region_close = () => "</div>\n";
+  marp.markdown.renderer.rules.slide_header_open = () => '<div class="slide-header">\n';
+  marp.markdown.renderer.rules.slide_header_close = () => "</div>\n";
+
   const show = (env, key, missing) => {
     const done = env.slides.drawn.get(key);
     if (!done) { env.slides.needs.add(key); return `<code>${esc(missing)}</code>`; }
@@ -99,9 +159,9 @@ export function createDeck(Marp, theme) {
 
   return {
     render(markdown, drawn = new Map(), images = new Map()) {
-      const needs = new Set(), figures = [];
-      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures } });
-      return { html, css, needs: [...needs], figures };
+      const needs = new Set(), figures = [], layouts = [];
+      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts } });
+      return { html, css, needs: [...needs], figures, layouts };
     },
   };
 }
@@ -124,6 +184,7 @@ export const VIEW_CSS = `@media screen {
   body.single div.marpit { height: 100%; }
   body.single div.marpit > svg { display: none; width: 100%; height: 100%; }
   body.single div.marpit > svg.current { display: block; }
+  body.measuring div.marpit > svg { display: block; }
 }`;
 
 /**

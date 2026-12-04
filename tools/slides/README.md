@@ -19,6 +19,7 @@ one slide fitted to the pane (Slide view) or all stacked (List view). Marp is ve
 | `src/index.js` | `meta` and `mount` (interface 1; no shared format is read or written yet) |
 | `src/app.js` | The page: preview iframe (no scripts run in it), circuit drawing, MathJax, files, printing |
 | `src/deck.js` | No DOM except `installNav`: Marp set-up, `$` maths, `circuit` block, pictures, HTML export |
+| `src/layout.js` | No DOM: region boxes in px from the shared layouts, which block goes to which region, overflow report |
 | `src/figures.js` | No DOM: draws a `figure` reference with the Figure Editor's `parts.figures` (its `index.js`), says why when it cannot |
 | `src/marp-theme.css` | The one slide theme, figure roles only |
 | `src/third_party/marp/` | Vendored marp-core 4.4.0 bundle, licences (`NOTICES.md`), `MANIFEST.json` (SHA-256, verified by the tests) |
@@ -47,6 +48,23 @@ frame: 0
 ````
 
 `show`: `circuit`, `timing` (needs a WaveDrom file of the same name), `truth`, `kmap <output>`. `slide` is not drawn yet and says so.
+
+### Layouts (M2.4)
+
+`layout: <id>` is a slide-local directive (front matter, `<!-- layout: over -->`, or `<!-- _layout: over -->` for one slide). It
+takes any of the 73 ids of `tools/shared/src/slide-layout.js` (for example `over`, `textleft`, `grid`,
+`mix-schematic+timing-side`); `size: 4:3` makes the slide 960 by 720 px (16:9 is 1280 by 720). The regions are the shared
+geometry in modules times 18.9 px (0.5 cm), measured from the slide's top-left corner, with the default header (3 cm)
+and footer (1 cm) bands. Blocks are placed in this way:
+
+- headings (`#` to `######`) stay in the header band;
+- every `figure` or `circuit` block goes to the first free region of its kind (circuit, timing, truth, kmap), else to the first
+  free picture region; the rest of the slide's text, lists and pictures go to the first text region;
+- reported in the status line, never shrunk: an unknown layout, more figures than picture regions, text when the layout
+  has no text region, and a text region whose content is larger than its box (measured on the drawn preview).
+  A figure with no region is not drawn.
+
+Not done: dividers (`splits`), per-slide header and footer heights, two text regions fed separately, `show: slide`.
 
 Not supported: Marp's built-in themes, emoji shortcodes, auto-scaling and `<!-- fit -->` (they need Marp's script),
 Marp's own maths (the site's MathJax 4 is used), PowerPoint, project ZIP files, presenter notes view.
