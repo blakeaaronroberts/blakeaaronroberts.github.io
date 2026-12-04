@@ -46,7 +46,9 @@ export function mount(root, {
     root.addEventListener(type, handler);
     if (externalControls) controlRoot.addEventListener(type, handler);
   };
-  const status = $(".td-status"), view = $("#WaveDrom_Display_0"), grid = $(".td-grid");
+  // E3.5: the beta has no Edit tab (the canvas is the editor); the Edit-only parts then write to nodes that are not in the page.
+  const editing = !!root.querySelector(".td-edit");
+  const status = $(".td-status"), view = $("#WaveDrom_Display_0"), grid = $(".td-grid") ?? document.createElement("div");
   const wIn = $("[data-size=w]"), hIn = $("[data-size=h]");
   const aspectLockIn = $("[data-size=lockAspect]");
   let lockedAspectRatio = null;
@@ -74,7 +76,12 @@ export function mount(root, {
   const commit = (next, msg, { record = true } = {}) => { if (record) history.record(value, next); value = next; store.set(storageKey, tidy(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
   const load = (next, msg) => { commit(next, msg, { record: false }); history.clear(); canvas?.update(); };
   let geometry = null;   // the drawing on screen, for the canvas's hit testing
-  const canvas = betaFeatures ? mountCanvas(view.parentElement, { value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say, nodes: () => nodes.map((nd) => nd.name), renameNode: onRenameNode, linked }) : null;
+  const canvas = betaFeatures ? mountCanvas(view.parentElement, {
+    value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say, nodes: () => nodes.map((nd) => nd.name), renameNode: onRenameNode, linked,
+    // E3.5: + Signal's menu shows node names typeset (as the old buttons did); a press on a step marks that frame, as the Edit grid's click did
+    typesetNames: texSignalName && typesetSignalNames ? { tex: texSignalName, run: async (el, names) => { await typesetSignalNames(names); if (!window.MathJax?.typesetPromise) throw new Error("MathJax is unavailable"); await window.MathJax.typesetPromise([el]); } } : null,
+    onStep: (step) => selectFrameAtStep(step),
+  }) : null;
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {
@@ -135,7 +142,8 @@ export function mount(root, {
   srcText.addEventListener("scroll", () => { if (srcLineNumbers) srcLineNumbers.scrollTop = srcText.scrollTop; });
   const showView = (m) => {
     for (const t of root.querySelectorAll("[data-view]")) t.setAttribute("aria-selected", String(t.dataset.view === m));
-    $(".td-edit").hidden = m !== "edit";
+    const editPane = root.querySelector(".td-edit");
+    if (editPane) editPane.hidden = m !== "edit";
     $(".td-view").hidden = m !== "diagram";
     $(".td-source").hidden = m !== "source";
     if (truthView) truthView.hidden = m !== "truth";
@@ -148,7 +156,7 @@ export function mount(root, {
   function render(o) {   // {quiet}: a redraw for a new size keeps the status line (what the last edit said stays readable)
     const quiet = o?.quiet === true;
     if (!quiet) status.removeAttribute("data-error");
-    for (const step of [drawDiagram, renderBrushes, renderGrid, renderEdges, renderBands, renderChips]) {
+    for (const step of editing ? [drawDiagram, renderBrushes, renderGrid, renderEdges, renderBands, renderChips] : [drawDiagram, renderBands, renderChips]) {
       try { step(); } catch (e) { console.error(e); say(`Could not redraw (${e.message}).`, true); }
     }
     const n = value.signal.filter((s) => s.name || s.wave).length;
@@ -158,7 +166,7 @@ export function mount(root, {
     natural = naturalSize(toWaveDrom(value), Number(value.config?.hscale) || 1, betaFeatures ? { nameTypeset: nameTypesets, showNames: showNamesOf(value), fontSize: textSizeOf(value), signalNameSize: signalNameSizeOf(value), arrowLabelSize: arrowLabelSizeOf(value), fitText: true } : {});
     if (!custom) {   // on screen the diagram fits the view window in both directions (laid out again, not stretched); Natural size gives WaveDrom's own proportions
       const p = view.parentElement, cs = getComputedStyle(p), gap = parseFloat(cs.rowGap) || 0;
-      const above = [...p.querySelectorAll(":scope > .td-canvas-bar, :scope > .td-strip")].filter((el) => !el.hidden).reduce((h, el) => h + el.offsetHeight + gap, 0);
+      const above = [...p.querySelectorAll(":scope > .td-canvas-bar, :scope > .td-extras, :scope > .td-strip")].filter((el) => !el.hidden).reduce((h, el) => h + el.offsetHeight + gap, 0);
       const room = {
         w: p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
         h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - above,
@@ -205,7 +213,7 @@ export function mount(root, {
       drawn = drawResult(darkNow);
     }
     geometry = drawn?.geometry ?? null;
-    (canvas ? view.querySelector(".td-drawing") : view).innerHTML = drawn ? drawn.svg : `<p class="fe-hint td-emptynote">No signals yet: add a node in the Edit view.</p>`;
+    (canvas ? view.querySelector(".td-drawing") : view).innerHTML = drawn ? drawn.svg : `<p class="fe-hint td-emptynote">${editing ? "No signals yet: add a node in the Edit view." : "No signals yet: use + Signal to add one."}</p>`;
     const svg = betaFeatures ? view.querySelector("svg") : null;
     if (svg) {
       wIn.value = svg.getAttribute("width");
@@ -234,16 +242,17 @@ export function mount(root, {
       say(`Could not typeset signal names: ${e.message}`, true);
     } finally {
       nameTypesetting = false;
-      renderGrid();
+      if (editing) renderGrid();
       drawDiagram();
     }
   }
   if (!docked) new MutationObserver(() => render()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", () => { if (!custom) render(); });
+  root.addEventListener("toggle", (e) => { if (e.target.matches?.(".td-titles") && !custom) render({ quiet: true }); }, true);   // opening Title and ticks changes the room the drawing fits to
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (!custom) render({ quiet: true }); }).observe(root);
 
   // ---- Edit: the brushes (what a click sets) ----
-  const brushes = $(".td-brushes");
+  const brushes = $(".td-brushes") ?? document.createElement("div");
   const showSub = (name) => {
     for (const t of root.querySelectorAll("[data-sub-tab]")) t.setAttribute("aria-selected", String(t.dataset.subTab === name));
     for (const p of root.querySelectorAll("[data-sub]")) p.hidden = p.dataset.sub !== name;
@@ -366,7 +375,7 @@ export function mount(root, {
   });
 
   // ---- Edit: edges between nodes ----
-  const edgesEl = $(".td-edges");
+  const edgesEl = $(".td-edges") ?? document.createElement("div");
   function renderEdges() {
     if (edgesEl.contains(document.activeElement) && document.activeElement.matches("input")) return;
     const letters = nodeLetters(value), es = edgesOf(value);
@@ -438,7 +447,7 @@ export function mount(root, {
     if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name) }); commit(v, "Added every node."); }
     if (act === "add-custom") { const name = window.prompt("Name of the signal"); if (name?.trim()) commit(addSignal(value, name.trim(), { clock: CLOCK.test(name.trim()) })); }
     if (act === "add-spacer") commit(addSpacer(value), "Added a spacer.");
-    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); load(resetTimingLook(fromWaveDrom(r.value)), "Using the source; the look is back to the defaults."); showView("edit"); }
+    if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); load(resetTimingLook(fromWaveDrom(r.value)), "Using the source; the look is back to the defaults."); showView(editing ? "edit" : "diagram"); }
     if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say("Source editor cleared; the diagram is unchanged until you use this source."); }
     if (act === "src-upload" && betaFeatures) srcFile.click();
     if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), "timing-diagram.json"); say("Saved WaveDrom source as timing-diagram.json."); }
@@ -467,12 +476,12 @@ export function mount(root, {
   });
 
   // ---- the circuit's nodes: one button each, live from the Workbench ----
-  const chips = $(".td-chips"), flag = $(".td-flag");
+  const chips = $(".td-chips") ?? document.createElement("div"), flag = $(".td-flag");
   let chipNames = null, chipTypesetRun = 0;
   function renderChips() {
     const have = new Set(value.signal.map((s) => s.name));
     const key = nodes.map((nd) => nd.name).join("\u0001");
-    if (key !== chipNames) {
+    if (editing && key !== chipNames) {   // the beta has no chips: + Signal's menu lists the nodes (canvas.js)
       if (chipNames && window.MathJax?.typesetClear) window.MathJax.typesetClear([chips]);
       chipNames = key;
       chips.innerHTML = nodes.length ? nodes.map((nd) => {
@@ -499,7 +508,7 @@ export function mount(root, {
       button.disabled = active;
     }
     const bad = nodes.length ? unknownNames(value.signal.map((s) => s.name).filter(Boolean), nodes) : [];
-    flag.textContent = bad.length ? `Not in the circuit: ${bad.join(", ")}` : "";
+    if (flag) flag.textContent = bad.length ? `Not in the circuit: ${bad.join(", ")}` : "";
   }
   chips.addEventListener("click", (e) => { const b = e.target.closest("[data-node]"); if (b) commit(addSignal(value, b.dataset.node, { clock: CLOCK.test(b.dataset.node) }), `Added ${b.dataset.node}.`); });
   /** The editor hands over its circuit: node names for the buttons and its frames for the Frame list. */
@@ -636,7 +645,7 @@ export function mount(root, {
 
   const fromEditor = store.get(editorKey);
   if (fromEditor) setCircuit(fromEditor);
-  showView("edit");
+  showView(editing ? "edit" : "diagram");
   render();
   /** Docked, the slide always shows the current diagram: no Send button needed. */
   function autoSend() {
@@ -666,7 +675,8 @@ export function mount(root, {
       const next = new Set(Array.isArray(names) ? names.filter((name) => typeof name === "string") : []);
       if (next.size === selectedNodes.size && [...next].every((name) => selectedNodes.has(name))) return;
       selectedNodes = next;
-      renderGrid();
+      if (editing) renderGrid();
+      canvas?.setSelectedLanes([...next]);
     },
     setSignalLevels,
     getSignals: signalLevels,

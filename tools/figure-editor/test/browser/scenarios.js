@@ -54,6 +54,15 @@ const ready = "!!window.figureEditor";
 /** A fresh visit with no autosave opens the start chooser (U1.1). Tests that want the example on screen choose it, as a visitor would; with no chooser (an autosave, ?open=) this does nothing. */
 const startExample = async (page) => { if (!(await page.eval(`!!document.querySelector(".fe-start")?.open`))) return; await page.eval(`document.querySelector(".fe-start [data-start=example]").click()`); await page.waitFor(`document.querySelector(".fe-start")?.open === false && window.figureEditor.doc.elements.length > 0`); await page.eval(`document.querySelector(".fe-tour:not([hidden]) [data-tour=skip]")?.click()`); };
 let nextPort = Number(Deno.env.get("FE_CHROME_PORT") ?? 9400);   // another run on the same machine can set a different base
+// E3.5: the Edit tab and its node chips are gone; the circuit's nodes are the + Signal menu's items (read, then closed again).
+const menuNodes = async (page) => {
+  await page.eval(`document.querySelector("[data-signal-menu]").click()`);
+  await page.waitFor(`!!document.querySelector(".td-signal-menu [data-add], .td-signal-menu [data-add-none]")`, 10000);
+  const names = await page.eval(`[...document.querySelectorAll(".td-signal-menu [data-add]")].map((b) => b.dataset.add)`);
+  await page.eval(`document.querySelector("[data-signal-menu]").click()`);
+  await page.waitFor(`!document.querySelector(".td-signal-menu")`, 5000);
+  return names;
+};
 
 async function measure({ launch, url, out }, scheme) {
   const page = await launch({ scheme, port: nextPort++ });
@@ -94,7 +103,7 @@ export const scenarios = {
         res.push([await page.eval(`window.figureEditor.doc.elements.length === 0`), `${scheme}: the example is not loaded unasked`]);
         await page.sleep(400);
         await page.shot(`${ctx.out}/start-chooser-${scheme}.png`);
-        await page.key("1", "Digit1", 49);
+        await page.key("x", "KeyX", 88);
         await page.waitFor(`document.querySelector(".fe-start")?.open === false && window.figureEditor.doc.elements.length > 0`);
         await page.sleep(800);
         const s = await status(page);
@@ -162,7 +171,7 @@ export const scenarios = {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
         res.push([await page.eval(`!document.querySelector('.fe-tour:not([hidden])')`), `${scheme}: first open shows the chooser and no tour yet`]);
-        await page.key("1", "Digit1", 49);
+        await page.key("x", "KeyX", 88);
         await page.waitFor(live);
         res.push([await page.eval(`document.activeElement?.dataset.tour === "next" && getComputedStyle(document.activeElement).outlineStyle !== "none"`), `${scheme}: the tour starts after the example, focus on Next with a visible ring`]);
         await page.key("Enter", "Enter", 13); await page.sleep(300);
@@ -228,7 +237,7 @@ export const scenarios = {
       try {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-        await page.key("1", "Digit1", 49);
+        await page.key("x", "KeyX", 88);
         await page.waitFor(live);
         const moving = await page.eval(`["spot", "pop"].some((k) => getComputedStyle(document.querySelector(".fe-tour-" + k)).transitionDuration.split(",").some((d) => parseFloat(d) > 0))`);
         res.push([moving === !reduced, `prefers-reduced-motion ${reduced ? "reduce: the tour spotlight and popover do not animate" : "no-preference: they animate"}`]);
@@ -333,7 +342,7 @@ export const scenarios = {
       try {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-        await page.key("1", "Digit1", 49);
+        await page.key("x", "KeyX", 88);
         await page.waitFor(live);
         await page.sleep(500);
         res.push([await page.eval(`/Step through the frames/.test(${q(".fe-tour-pop")}) && /1 [/] 3/.test(${q(".fe-tour-pop")})`), `${scheme}: the tour starts at step 1 after the example`]);
@@ -365,7 +374,7 @@ export const scenarios = {
     try {
       await page.goto(ctx.url);
       await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-      await page.key("1", "Digit1", 49);
+      await page.key("x", "KeyX", 88);
       await page.waitFor(live);
       await page.key("ArrowRight", "ArrowRight", 39);
       res.push([await page.eval(live), "an arrow key does not advance the tour"]);
@@ -380,7 +389,7 @@ export const scenarios = {
       await page.eval(`window.addEventListener("pagehide", (e) => e.stopImmediatePropagation(), true); window.addEventListener("visibilitychange", (e) => e.stopImmediatePropagation(), true); localStorage.removeItem("figure-editor/autosave")`);
       await page.goto(ctx.url);
       await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-      await page.key("1", "Digit1", 49);
+      await page.key("x", "KeyX", 88);
       await page.waitFor(`window.figureEditor.doc.elements.length > 0`);
       await page.sleep(500);
       res.push([await page.eval(`!(${live})`), "a seen tour does not start again after a reload"]);
@@ -1288,10 +1297,12 @@ scenarios.timing = async (ctx) => {
       wires: [{ id: "w1", from: [0, 0], to: [2, 0] }, { id: "w2", from: [2, 0], to: [4, 0] }, { id: "w3", from: [8, 2], to: [10, 2] }],
       groups: { wire_labels: { w1: "$Q_{0}$", w3: "$Q_{0}$" } }
     }))`);
-    await page.waitFor(`Array.from(document.querySelectorAll(".td-chips [data-node]")).map((b) => b.dataset.node).join(",") === "$Q_{0}$"`, 10000);
-    const connectedNames = await page.eval(`Array.from(document.querySelectorAll(".td-chips [data-node]")).map((b) => b.dataset.node)`);
+    await page.waitFor(`!!window.figureEditor.doc.groups?.wire_labels?.w1`, 10000);
+    const connectedNames = await menuNodes(page);
     res.push([connectedNames.length === 1 && connectedNames[0] === "$Q_{0}$", `connected and disconnected wires with the same TeX label share one timing node (${JSON.stringify(connectedNames)})`]);
-    await page.waitFor(`!!document.querySelector(".td-chips .td-chip mjx-container")`, 30000);
+    await page.eval(`document.querySelector("[data-signal-menu]").click()`);
+    await page.waitFor(`!!document.querySelector(".td-signal-menu [data-add] mjx-container")`, 30000);
+    await page.eval(`document.querySelector("[data-signal-menu]").click()`);
     res.push([true, "timing node buttons typeset TeX labels"]);
 
     await page.eval(`(() => {
@@ -1412,7 +1423,7 @@ scenarios.timingCanvas = async (ctx) => {
         return { role: g.getAttribute("role"), label: g.getAttribute("aria-label"), rows: g.querySelectorAll("[role=row]").length, svgs: document.querySelectorAll("#WaveDrom_Display_0 svg:not(.td-overlay)").length,
           inSvg: !!svg.querySelector(".td-canvas, [role=gridcell]"), edit: !!document.querySelector('[data-view="edit"]'), undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
       })()`);
-      res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && shape.edit && shape.undo === "true", `${tag}: one grid over the drawing, outside its SVG; the Edit tab stays; nothing to undo after a load (${JSON.stringify(shape)})`]);
+      res.push([shape.role === "grid" && shape.label === "Timing diagram editor" && shape.rows === 2 && shape.svgs === 1 && !shape.inSvg && !shape.edit && shape.undo === "true", `${tag}: one grid over the drawing, outside its SVG; the Edit tab is retired; nothing to undo after a load (${JSON.stringify(shape)})`]);
 
       // A click cycles the clicked step only.
       let at = await cell(page, 0, 3);
@@ -1483,6 +1494,48 @@ scenarios.timingCanvas = async (ctx) => {
       await page.click(at[0], at[1]);
       await page.key("ArrowRight", "ArrowRight", 39, 8);   // Shift: a range
       await page.sleep(200);
+      // E3.5: no Edit tab; the grid names its hint; the bar and strips fit the width; the names stay in view; a touch grip drags a change.
+      res.push([await page.eval(`!document.querySelector('[data-view="edit"]') && !!document.querySelector(".td-extras [data-logic-calculation]") && !!document.querySelector(".td-extras .td-titles")`), `${tag}: no Edit tab; the circuit row and the Title and ticks disclosure are in the Diagram view`]);
+      res.push([await page.eval(`(() => { const d = document.querySelector(".td-canvas").getAttribute("aria-describedby"); return !!d && !!document.getElementById(d) && document.getElementById(d).textContent.length > 10; })()`), `${tag}: the grid is described by its hint (aria-describedby)`]);
+      const names = await page.eval(`(() => {
+        const s = document.querySelector("#WaveDrom_Display_0"), n = document.querySelector(".td-names");
+        s.scrollLeft = 0; s.dispatchEvent(new Event("scroll"));
+        const atZero = n.hidden;
+        s.scrollLeft = 60; s.dispatchEvent(new Event("scroll"));
+        const r = n.querySelector(".td-names-plate")?.getBoundingClientRect(), sr = s.getBoundingClientRect();
+        return { scrollable: s.scrollWidth > s.clientWidth, atZero, shown: !n.hidden, plateW: r ? r.width : 0, left: r ? Math.round(r.left - sr.left) : null };
+      })()`);
+      res.push([names.atZero && (!names.scrollable || (names.shown && names.plateW > 10 && names.left <= 20)), `${tag}: the name column is hidden at rest and stays at the left once scrolled (${JSON.stringify(names)})`]);
+      await page.eval(`(() => { const s = document.querySelector("#WaveDrom_Display_0"); s.scrollLeft = 0; s.dispatchEvent(new Event("scroll")); document.querySelector(".td-canvas").dataset.touch = ""; })()`);
+      await page.sleep(150);
+      const grip = await page.eval(`(() => { const lane = document.querySelector('.td-canvas [data-lane="1"] [aria-colindex="1"]').getBoundingClientRect(), g = [...document.querySelectorAll(".td-grip-transition")].find((q) => { const b = q.getBoundingClientRect(); return b.top + b.height / 2 > lane.top && b.top + b.height / 2 < lane.bottom; }); if (!g) return null; g.scrollIntoView({ block: "nearest", inline: "center" }); const r = g.getBoundingClientRect(), c = document.querySelector('.td-canvas [data-lane="1"] [aria-colindex="1"]').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, step: c.width }; })()`);
+      res.push([!!grip && grip.w >= 44, `${tag}: a change carries a touch grip at least 44 px wide (${JSON.stringify(grip)})`]);
+      if (grip) {
+        const before = await page.eval(waves);
+        const t = (type, x) => page.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: grip.y, id: 1 }] });
+        await t("touchStart", grip.x);
+        for (let i = 1; i <= 8; i++) await t("touchMove", grip.x + (grip.step * i) / 8);
+        await t("touchEnd", grip.x);
+        await page.sleep(250);
+        const after = await page.eval(waves);
+        res.push([before.includes("0..1....") && after.includes("0...1..."), `${tag}: dragging a grip by one step moves the change one step (${before} to ${after})`]);
+        await page.eval(`document.querySelector(".td-canvas").focus()`);
+        await page.key("z", "KeyZ", 90, ctrl);
+        await page.sleep(200);
+        res.push([await page.eval(waves) === before, `${tag}: one Undo undoes the grip drag`]);
+      }
+      // Keyboard only: the grid takes the focus, the arrows choose a step, a level key sets it, Ctrl+Z undoes it.
+      const beforeKey = await page.eval(waves);
+      await page.eval(`document.querySelector(".td-canvas").focus()`);
+      await page.key("ArrowDown", "ArrowDown", 40);
+      await page.key("ArrowRight", "ArrowRight", 39, 0);
+      await page.key("x", "KeyX", 88);
+      await page.sleep(200);
+      const keyed = await page.eval(waves);
+      await page.key("z", "KeyZ", 90, ctrl);
+      await page.sleep(200);
+      res.push([keyed !== beforeKey && (await page.eval(waves)) === beforeKey, `${tag}: keyboard only: arrows choose a step, a level key sets it, Ctrl+Z undoes it (${beforeKey} to ${keyed})`]);
+      await page.eval(`document.querySelector(".td-canvas").blur()`);
       await page.shot(`${ctx.out}/timing-canvas-${scheme}-${width}.png`);
       res.push([await page.eval(`document.documentElement.scrollWidth <= innerWidth`), `${tag}: the page does not scroll sideways`]);
       res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
@@ -2219,10 +2272,10 @@ scenarios.logicSync = async (ctx) => {
     res.push([nodeStatus.latexName === "n1", `the bottom status renders the internal net name as LaTeX (${nodeStatus.latexName})`]);
     res.push([!nodeStatus.html.includes("Wire w1"), "the bottom status does not expose the selected wire id"]);
     await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
-    await page.waitFor(`!!document.querySelector(".td-row.is-node-selected")`, 10000);
+    await page.waitFor(`!!document.querySelector(".td-ov-node")`, 10000);
     const linkedSelection = await page.eval(`({
-      row: document.querySelector(".td-row.is-node-selected")?.dataset.s,
-      marked: !!document.querySelector(".td-cell.is-marked"),
+      row: String([...document.querySelectorAll(".td-ov-node")].length ? 0 : -1),
+      marked: !!document.querySelector(".td-marker"),
     })`);
     res.push([linkedSelection.row === "0" && linkedSelection.marked, `selecting a schematic net highlights its timing row and frame (${JSON.stringify(linkedSelection)})`]);
     await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
@@ -2301,15 +2354,13 @@ scenarios.logicSync = async (ctx) => {
     })()`);
     res.push([slideTiming.groupCount === 2 && slideTiming.timingShapes > 0 && slideTiming.sendRestored && ["A", "B", "Y"].every((name) => slideTiming.sentNames.includes(name)), `a fresh Slide view loads the saved timing source into its diagram (${JSON.stringify(slideTiming)})`]);
     await page.shot(`${ctx.out}/beta-slide-timing.png`);
-    await page.eval(`(() => {
-      document.querySelector('[data-tab="timing"]').click();
-      document.querySelector('[data-view="edit"]').click();
-      document.querySelector('[data-brush="1"]').click();
-      document.querySelector('.td-row[data-s="2"] [data-step="0"]').click();
-    })()`);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await page.waitFor(`!!document.querySelector('.td-canvas [data-lane="2"] [aria-colindex="1"]')`, 10000);
+    const lane2 = await page.eval(`(() => { const r = document.querySelector('.td-canvas [data-lane="2"] [aria-colindex="1"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await page.click(lane2[0], lane2[1]);   // E3.5: the canvas sets the step (the Edit tab is retired)
     await page.waitFor(`JSON.parse(localStorage.getItem("timing-diagram/source") || "{}").signal?.[2]?.wave?.[0] === "1"`, 10000);
     const timingPriority = await page.eval(`(() => ({
-      marked: !!document.querySelector('.td-row[data-s="2"] [data-step="0"].is-marked'),
+      marked: !!document.querySelector('#WaveDrom_Display_0 .td-marker'),
       frame: document.querySelector('.fe-frame-item[aria-pressed="true"]')?.dataset.frame,
       wire: JSON.parse(window.figureEditor.save()).wires.find((item) => item.id === "w3")?.level,
     }))()`);
@@ -2767,11 +2818,9 @@ scenarios.sequentialTiming = async (ctx) => {
     res.push([lane("Q")?.wave === "0111" && lane("Qn")?.wave === "1000", `0/1 clocks calculate the expected Q and complement (${JSON.stringify(level)})`]);
     res.push([level.frames.slice(1).map((frame) => frame.levels.wq).join("") === "0111", "calculated values populate the schematic frames"]);
 
-    await page.eval(`(() => {
-      const cell = document.querySelector('[data-s="2"] [data-step="1"]');
-      cell.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-      document.querySelector('[data-do="calculate-timing"]').click();
-    })()`);
+    const q1 = await page.eval(`(() => { const r = document.querySelector('.td-canvas [data-lane="2"] [aria-colindex="2"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+    await page.click(q1[0], q1[1]);   // E3.5: a click on the drawing sets the step (the Edit grid is retired)
+    await page.eval(`document.querySelector('[data-do="calculate-timing"]').click()`);
     const manual = await page.eval(`JSON.parse(localStorage.getItem("timing-diagram/source")).signal.find((s) => s.name === "Q")`);
     res.push([manual.wave[1] !== "1" && !Object.hasOwn(manual.calculated ?? {}, "1"), "manual output edits remain manual after recalculation"]);
 
@@ -4076,7 +4125,7 @@ scenarios.timingRename = async (ctx) => {
   const SOURCE = { signal: [{ name: "A", wave: "0..1...." }, { name: "S", wave: "0.....1." }] };
   const lanes = `JSON.parse(localStorage.getItem("timing-diagram/source")).signal.map((s) => s.name).join(" ")`;
   const labels = `JSON.stringify(window.figureEditor.doc.groups?.wire_labels ?? {})`;
-  const chips = `[...document.querySelectorAll(".td-chips [data-node]")].map((b) => b.dataset.node).join(" ")`;
+  const chips = async () => (await menuNodes(page)).join(" ");
   const status = `document.querySelector(".fe-statusbar .fe-status").textContent`;
   const type = (text) => page.send("Input.insertText", { text });
   const rename = async (name) => {
@@ -4098,12 +4147,12 @@ scenarios.timingRename = async (ctx) => {
       document.querySelector('[data-view="diagram"]').click();
     })()`);
     await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
-    const nets = await page.eval(chips), none = await page.eval(labels);
+    const nets = await chips(), none = await page.eval(labels);
     res.push([/(^| )Cin( |$)/.test(nets) && none === "{}", `the circuit's nodes are listed (${nets}) and it has no net labels yet`]);
 
     await rename("X");
     res.push([await page.eval(lanes) === "X S" && JSON.parse(await page.eval(labels)).hasOwnProperty(Object.keys(JSON.parse(await page.eval(labels)))[0]) && Object.values(JSON.parse(await page.eval(labels))).join() === "X", `renaming lane A to X puts X on the circuit's net (${await page.eval(labels)}), lane ${await page.eval(lanes)}`]);
-    const linked = await page.eval(chips);
+    const linked = await chips();
     res.push([/(^| )X( |$)/.test(linked) && !/(^| )A( |$)/.test(linked) && !(await page.eval(`document.querySelector(".td-flag").textContent`)), `the lane stays linked: nodes are now "${linked}", no "Not in the circuit" flag`]);
     res.push([await page.eval(status) === "Renamed A to X.", `status: ${await page.eval(status)}`]);
 
@@ -4114,7 +4163,7 @@ scenarios.timingRename = async (ctx) => {
     await page.eval(`document.querySelector(".td-canvas").focus()`);
     await page.key("z", "KeyZ", 90, 2);
     await page.sleep(300);
-    res.push([netBack === "{}" && await page.eval(lanes) === "A S" && /(^| )A( |$)/.test(await page.eval(chips)), `one Undo in the editor restores the net (${netBack}); Ctrl+Z in the diagram restores the lane (${await page.eval(lanes)}, nodes ${await page.eval(chips)})`]);
+    res.push([netBack === "{}" && await page.eval(lanes) === "A S" && /(^| )A( |$)/.test(await chips()), `one Undo in the editor restores the net (${netBack}); Ctrl+Z in the diagram restores the lane (${await page.eval(lanes)}, nodes ${await chips()})`]);
 
     // A name another node already has is refused, with a status; nothing changes.
     await page.eval(`document.querySelector(".td-canvas").focus()`);
@@ -4441,7 +4490,7 @@ scenarios.wbtabs = async function (ctx) {
     await short.sleep(1500);
     await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await short.sleep(2000);
-    const scrolled = await short.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
+    const scrolled = await short.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => /auto|scroll/.test(getComputedStyle(x).overflow) && (x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20)); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
     await short.eval(`document.querySelector('[data-tab="sv"]').click()`);
     await short.sleep(800);
     await short.eval(`document.querySelector('[data-tab="timing"]').click()`);

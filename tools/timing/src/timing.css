@@ -54,10 +54,6 @@
 .td-nsteps { min-width: 1.5rem; text-align: center; font-family: var(--bs-font-monospace); }
 
 @media (max-width: 800px) { .fe { grid-template-columns: 1fr; } .td-center, .fe-side, .fe-palette { grid-column: 1; } .td-row { grid-template-columns: 7rem minmax(0, 1fr) 4rem; } }
-@media (max-width: 800px) {
-  .td-dock.td-beta .td-row { grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr) 4rem; }
-  .td-dock.td-beta .td-name > span { font-size: 1rem; }
-}
 
 /* ---- docked in the Figure Editor (F18): controls in the site's colours; the drawn diagram on the figure plate ---- */
 .td-dock { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: 100%; background: var(--role-background); color: var(--role-ink); }
@@ -200,15 +196,6 @@
 /* Larger beta controls with extra room for longer signal names. */
 .td-dock.td-beta { font-size: 1.05rem; }
 .td-dock.td-beta .td-tabs .fe-btn { min-height: 2.4rem; font-size: 1rem; }
-.td-dock.td-beta .td-subtabs button { font-size: 1rem; }
-.td-dock.td-beta .td-name > span { font-size: 1.2rem; }
-.td-dock.td-beta .td-row { grid-template-columns: 12.5rem minmax(0, 1fr) 5rem; gap: .65rem; }
-.td-dock.td-beta .td-cell { height: 2.2rem; font-size: .875rem; }
-.td-dock.td-beta .td-stepno, .td-dock.td-beta .td-clockcells { font-size: .8rem; }
-.td-dock.td-beta .td-brush { min-width: 2.1rem; height: 2rem; font-size: .85rem; }
-.td-dock.td-beta .td-chip { font-size: 1rem; padding: .15rem .55rem; }
-.td-dock.td-beta .td-addbar .label-mono { font-size: .9rem; }
-.td-dock.td-beta .td-edit { gap: .65rem; padding: .65rem .9rem; }
 
 /* ---- the Edit view in four steps ---- */
 .td-subtabs { display: flex; gap: 0; border-bottom: 1px solid var(--role-rule); margin: -.5rem -.75rem .25rem; padding: 0 .75rem; position: sticky; top: -.5rem; background: var(--role-background); z-index: 1; }
@@ -241,3 +228,40 @@
 .fe.td-page > .fe-side { grid-column: 3; grid-row: 2; }
 .fe.td-page > .fe-status { grid-column: 1 / -1; grid-row: 3; }
 .td-row.is-wave-hidden .td-cells { opacity: .45; }   /* a hidden wave stays editable, dimmed so it is not forgotten (F29) */
+
+/* ---- E3.5: the Edit tab retired, the name column kept in view, touch grips, the 375 px layout ---- */
+.td-extras { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-width: 0; }
+.td-circuit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
+.td-titles { min-width: 0; }
+.td-titles > summary { cursor: pointer; font-size: .85rem; color: var(--role-muted); }
+.td-titles[open] { flex: 1 1 100%; }
+.td-titles .td-bands { margin-top: .25rem; }
+.td-names { position: sticky; left: 0; width: 0; height: 0; z-index: 1; pointer-events: none; overflow: visible; }
+.td-names[hidden] { display: none; }
+.td-names-plate { position: absolute; top: 0; left: 0; overflow: hidden; box-shadow: 1px 0 0 var(--role-rule); }
+.td-names-plate svg { display: block; max-width: none; }
+.td-grips { position: absolute; inset: 0; pointer-events: none; }
+.td-grip { display: none; position: absolute; box-sizing: border-box; width: 44px; margin-left: -22px; touch-action: none; pointer-events: auto; cursor: ew-resize; }
+.td-grip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 2px solid var(--role-accent); background: var(--role-background); border-radius: 50%; }
+.td-grip-end::after { width: 0; height: 100%; top: 0; margin: 0; border-radius: 0; border-width: 0 0 0 2px; border-style: dashed; background: none; margin-left: -1px; }
+@media (pointer: coarse) { .td-grip { display: block; } }
+.td-canvas[data-touch] .td-grip { display: block; }
+.td-ov-node { fill: var(--role-accent); fill-opacity: .08; stroke: var(--role-accent); stroke-width: 2; }
+@media (pointer: coarse) {
+  .td-canvas-bar button, .td-canvas-bar .fe-btn, .td-strip button, .td-strip .fe-btn, .td-circuit button, .td-circuit .fe-btn { min-height: 44px; min-width: 44px; }
+  .td-strip .form-select, .td-strip .form-control { min-height: 44px; }
+  .td-circuit input[type="checkbox"], .td-strip input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+}
+@media (max-width: 600px) {
+  .td-canvas-bar, .td-strip, .td-extras { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .25rem; }
+  .td-canvas-bar > *, .td-strip > *, .td-extras > * { flex: 0 0 auto; white-space: nowrap; }
+  .td-titles[open] { flex: 0 0 auto; }
+  .td-canvas-hint { white-space: normal; flex: 0 0 16rem; }
+  .td-view { padding: .5rem; }
+}
+.td-extras { line-height: 1.5; }
+.td-circuit label { margin: 0; white-space: nowrap; line-height: 1.5; }
+@media (max-width: 600px) { .td-circuit { flex-wrap: nowrap; } .td-extras { padding-top: .1rem; } }
+.td-circuit .form-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 0; padding-left: 0; }
+.td-circuit .form-check-input { float: none; margin: 0; }
+.td-flag { font-size: .9rem; }

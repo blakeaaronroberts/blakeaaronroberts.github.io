@@ -1,6 +1,6 @@
 // The timing tool's two layouts. Both carry the same hooks (classes, data-do, data-size), so app.js drives either one.
 // pageShell: the standalone Timing Diagram page (the Workbench's shell, editor.css). dockShell: the pane docked in the
-// Workbench. In both, the middle is two swappable views: Edit (the step editor) and Diagram (the drawing).
+// Workbench. In both, the middle is two swappable views: Diagram (the drawing, and in the beta the only editor) and WaveDrom source; the standalone page and non-beta dock keep the Edit step grid.
 
 const textSizeFields = () => `
               <label class="form-label">Text size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize"></label>
@@ -9,12 +9,12 @@ const textSizeFields = () => `
 
 const views = (B, sizeInLook = false, betaFeatures = false, externalControls = false) => `
       <div class="td-tabs" role="tablist" aria-label="View">
-        <button type="button" class="${B}" role="tab" data-view="edit" aria-selected="true">Edit</button>
-        <button type="button" class="${B}" role="tab" data-view="diagram" aria-selected="false">Diagram</button>
+        ${betaFeatures ? "" : `<button type="button" class="${B}" role="tab" data-view="edit" aria-selected="true">Edit</button>`}
+        <button type="button" class="${B}" role="tab" data-view="diagram" aria-selected="${betaFeatures}">Diagram</button>
         <button type="button" class="${B}" role="tab" data-view="source" aria-selected="false" title="${betaFeatures ? "Save or copy the WaveDrom source, or paste one in" : "The diagram as WaveDrom source: copy it out, or paste one in"}">${betaFeatures ? "Source" : "WaveDrom source"}</button>
         ${betaFeatures ? `<button type="button" class="${B}" role="tab" data-view="truth" aria-selected="false">Truth table</button>` : ""}
       </div>
-      <div class="td-edit" role="tabpanel" aria-label="Edit the diagram">
+      ${betaFeatures ? "" : `<div class="td-edit" role="tabpanel" aria-label="Edit the diagram">
         <div class="td-subtabs" role="tablist" aria-label="What to edit">
           <button type="button" role="tab" data-sub-tab="signals" aria-selected="true"><b>1</b> Signals</button>
           <button type="button" role="tab" data-sub-tab="arrows" aria-selected="false"><b>2</b> Arrows</button>
@@ -53,9 +53,9 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
             <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
           </fieldset>
         </section>`}
-      </div>
-      <div class="td-view" role="tabpanel" aria-label="Diagram" hidden>
-        ${betaFeatures ? canvasBar(B) + canvasStrip(B) + arrowStrip(B) : ""}
+      </div>`}
+      <div class="td-view" role="tabpanel" aria-label="Diagram"${betaFeatures ? "" : " hidden"}>
+        ${betaFeatures ? canvasBar(B) + circuitRow(B) + canvasStrip(B) + arrowStrip(B) : ""}
         <div id="WaveDrom_Display_0">${betaFeatures ? canvasLayer : ""}</div>
         ${betaFeatures && !externalControls ? `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
           <details class="td-view-look"><summary>Look and size</summary>
@@ -136,6 +136,16 @@ const canvasBar = (B) => `<div class="td-canvas-bar" role="toolbar" aria-label="
           <button type="button" class="${B}" data-do="arrow" aria-pressed="false" aria-keyshortcuts="A" title="Draw an arrow: drag from one step to another (A)">Arrow</button>
           <input class="form-control form-control-sm td-add-name" data-signal-name aria-label="Name of the signal" autocomplete="off" spellcheck="false" hidden>
           <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, drag a change to move it, right-click to pick any level.</span>
+        </div>`;
+// E3.5: the Edit tab is gone in the beta, so what only it held lives in the Diagram view: the schematic's logic levels and the
+// "Not in the circuit" warning (the Workbench reads these by their data attributes), and the title and ticks bands.
+const circuitRow = (B) => `<div class="td-extras">
+          <div class="td-circuit" role="group" aria-label="Schematic">
+            <label class="form-check"><input class="form-check-input" type="checkbox" data-logic-calculation> <span class="form-check-label">Calculate schematic logic levels</span></label>
+            <button type="button" class="${B}" data-do="calculate-timing">Calculate timing from schematic</button>
+          </div>
+          <details class="td-titles"><summary class="label-mono">Title and ticks</summary><div class="td-bands">${bandFields()}</div></details>
+          <p class="td-flag" role="status"></p>
         </div>`;
 const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signal options" hidden>
           <label class="td-strip-lane">Signal <select class="form-select form-select-sm" data-strip="lane"></select></label>
