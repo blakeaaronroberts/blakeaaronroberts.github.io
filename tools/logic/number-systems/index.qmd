@@ -2,6 +2,7 @@
 title: "Number systems converter"
 page-layout: full
 css:
+  - ../../shared/ui.css
   - ../../shared/shell.css
   - ../../shared/logic.css
   - ../truth-table/src/table.css

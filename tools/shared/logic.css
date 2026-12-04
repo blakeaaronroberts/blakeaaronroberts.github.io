@@ -1,55 +1,62 @@
-/* The logic modules' shared layout (an-*), moved from tools/logic/analyze/src/analyze.css in W2. L5 analyzer. Colours are roles only (--role-*); nothing here sets a colour or a font by value.
+@import url("ui.css");
+/* The logic modules' shared layout (an-*), moved from tools/logic/analyze/src/analyze.css in W2. L5 analyzer.
+   E2.4: restyled onto the shared components (ui.css, imported above), the --role-* and --ui-* tokens. Nothing here sets a colour, a font or a shadow by value.
    HF3.2: outputs are centred and grow the page. Nothing here scrolls inside a box (the page scrolls), so no max-height and no overflow. */
-.an-layout { display: grid; grid-template-columns: minmax(18rem, 2fr) 3fr; gap: 1.25rem; align-items: start; }
+.an-layout { display: grid; grid-template-columns: minmax(18rem, 2fr) 3fr; gap: var(--ui-space-6); align-items: start; }
 @media (max-width: 900px) { .an-layout { grid-template-columns: 1fr; } }
 .an-layout.an-wide { grid-template-columns: 1fr; }   /* WB1.4: the Workbench tab has no editor of its own; the circuit comes from the schematic */
 .an-layout.an-wide > .an-side { display: none; }
 .an-side, .an-results { min-width: 0; }
-.an-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.5rem; }
-.an-bar select, .an-bar button { box-sizing: border-box; font: inherit; line-height: 1.3; padding: 0 0.6rem; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }
-.an-bar select { height: 28px; }
-.an-bar button { min-height: 30px; }
-.an-bar button:hover { border-color: var(--role-accent); }
-.an-editor { width: 100%; box-sizing: border-box; font-family: var(--bs-font-monospace); font-size: 0.85rem; line-height: 1.4; tab-size: 2; padding: 0.6rem; color: var(--role-ink); background: var(--role-background); border: 1px solid var(--role-edge); border-radius: 0; resize: vertical; white-space: pre; overflow: auto; }
-.an-editor:focus { outline: 2px solid var(--role-accent); outline-offset: 1px; }
-.an-hint, .an-note, .an-status, .an-info { color: var(--role-muted); font-size: 0.85rem; margin: 0.4rem 0; }
-.an-error { color: var(--role-ink); border-left: 4px solid var(--role-accent); padding: 0.4rem 0.8rem; background: var(--role-surface); }
-.an-verdict { border: 1px solid var(--role-rule); border-left-width: 6px; border-radius: 0; padding: 0.4rem 1rem 0.6rem; background: var(--role-surface); margin-bottom: 0.8rem; }
-.an-verdict[data-tone="yes"] { border-left-color: var(--role-accent); }
-.an-verdict[data-tone="no"] { border-left-style: double; }
-.an-verdict[data-tone="unsure"] { border-left-style: dashed; }
-.an-verdict h2 { font-size: 1.15rem; margin: 0.2rem 0; border: 0; }
+.an-bar { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-bottom: var(--ui-space-3); }
+.an-bar select, .an-bar button { box-sizing: border-box; height: var(--ui-h); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); padding: 0 var(--ui-space-3); color: var(--role-ink); background: transparent; border: 1px solid var(--role-edge); border-radius: 0; cursor: pointer; transition: background-color var(--ui-dur-fast) var(--ui-ease); }
+.an-bar select { background: var(--role-surface); }
+.an-bar button:hover { background: var(--role-surface); }
+.an-bar button:active { background: var(--role-press); }
+.an-bar button:disabled { color: var(--role-muted); border-color: var(--role-rule-soft); cursor: default; }
+.an-bar :is(select, button):focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.an-editor { width: 100%; box-sizing: border-box; font: 400 var(--ui-text-control)/1.5 var(--ui-font-mono); tab-size: 2; padding: var(--ui-space-3); color: var(--role-ink); background: var(--role-background); border: 1px solid var(--role-edge); border-radius: 0; resize: vertical; white-space: pre; overflow: auto; }
+.an-editor:focus { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.an-hint, .an-info, .an-status { color: var(--role-muted); font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); margin: var(--ui-space-2) 0; }
+.an-note { padding: var(--ui-space-2) var(--ui-space-4); background: var(--role-surface); border-left: 3px solid var(--role-accent); color: var(--role-ink); font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); margin: var(--ui-space-3) 0; }
+.an-error { padding: var(--ui-space-2) var(--ui-space-4); background: var(--role-surface); border-left: 4px double var(--role-ink); color: var(--role-ink); font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); margin: var(--ui-space-3) 0; }
+.an-verdict { padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-3); background: var(--role-surface); border-left: 3px solid var(--role-accent); margin-bottom: var(--ui-space-4); }
+.an-verdict[data-tone="no"] { border-left: 4px double var(--role-ink); }
+.an-verdict[data-tone="unsure"] { border-left: 3px dashed var(--role-muted); }
+.an-verdict h2 { font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); letter-spacing: -.01em; margin: var(--ui-space-1) 0; border: 0; }
 .an-mark { display: inline-block; min-width: 1.2em; font-weight: 700; }
-.an-reasons { margin: 0.3rem 0; padding-left: 1.2rem; font-size: 0.9rem; }
-.an-table-wrap { display: flex; justify-content: center; margin: 0.4rem 0; }
-.an-table { border-collapse: collapse; font-family: var(--bs-font-monospace); font-size: 0.85rem; width: auto; margin: 0 auto; border: 1px solid var(--role-rule); }
-.an-table th, .an-table td { padding: 0.15rem 0.6rem; text-align: center; border: 0; border-bottom: 1px solid var(--role-rule); }
-.an-table thead th { background: var(--role-surface); color: var(--role-ink); border-bottom: 1px solid var(--role-rule); }
-.an-table thead tr:first-child th { font-family: inherit; }
-.an-table .an-out { border-left: 1px solid var(--role-rule); }
-.an-table td:not(.an-out) + td.an-out, .an-table th.an-out:first-of-type { border-left: 2px solid var(--role-ink); }
-.an-table .an-row { color: var(--role-muted); text-align: right; border-right: 1px solid var(--role-rule); }
+.an-reasons { margin: var(--ui-space-2) 0; padding-left: var(--ui-space-5); font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); }
+.an-table-wrap { display: flex; justify-content: center; margin: var(--ui-space-3) 0; }
+
+/* Booktabs, as the specimen's .ui-table: ink rules above and below and under the heads, no vertical lines but the output rule. */
+.an-table { border-collapse: collapse; font: 400 var(--ui-text-control)/1 var(--ui-font-mono); font-variant-numeric: tabular-nums; width: auto; margin: 0 auto; border-top: 1px solid var(--role-ink); border-bottom: 1px solid var(--role-ink); }
+.an-table th { font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); color: var(--role-muted); background: none; padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-2); text-align: center; border: 0; border-bottom: 1px solid var(--role-ink); }
+.an-table thead tr:first-child:not(:last-child) th { border-bottom: 1px solid var(--role-rule); }
+.an-table td { height: var(--ui-h-dense); padding: 0 var(--ui-space-4); text-align: center; border: 0; }
+.an-table th.an-out:first-of-type, .an-table td:not(.an-out) + td.an-out { border-left: 2px solid var(--role-ink); }
+.an-table .an-row { color: var(--role-muted); text-align: right; }
 .an-table .an-dc { color: var(--role-muted); font-style: italic; }
-.an-table tbody tr:hover { background: var(--role-surface); }
+.an-table tbody tr:hover td { background: var(--role-surface); }
 
-/* HF5.1: the SystemVerilog panel's fold (the panel's own look is shared/svinput.css) */
-.an-sv { margin-bottom: 0.8rem; border: 1px solid var(--role-rule); border-radius: 0; padding: 0.3rem 0.8rem; }
-.an-sv summary { cursor: pointer; font-weight: 600; }
-.an-sv[open] { padding-bottom: 0.8rem; }
-.an-sv[open] summary { margin-bottom: 0.4rem; }
+/* The SystemVerilog panel's fold (the panel's own look is shared/svinput.css), as the specimen's disclosure */
+.an-sv { margin-bottom: var(--ui-space-4); border-bottom: 1px solid var(--role-rule); }
+.an-sv summary { list-style: none; display: flex; align-items: center; gap: var(--ui-space-3); height: var(--ui-h-bar); cursor: pointer; font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); user-select: none; }
+.an-sv summary::-webkit-details-marker { display: none; }
+.an-sv summary::after { content: ""; margin-left: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--ui-dur) var(--ui-ease); }
+.an-sv[open] summary::after { transform: rotate(45deg); }
+.an-sv summary:hover, .an-sv[open] summary { color: var(--role-ink); }
+.an-sv summary:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.an-sv[open] { padding-bottom: var(--ui-space-4); }
 
-/* L5.3 to L5.6: forms, export, check */
-.an-export, .an-card, .an-check { border: 1px solid var(--role-rule); border-radius: 0; padding: 0.3rem 1rem 0.7rem; margin: 0.9rem 0; background: var(--role-background); }
-.an-check { margin-top: 1.2rem; }
-.an-export h3, .an-card h3, .an-check h3 { font-size: 1.05rem; margin: 0.4rem 0; border: 0; }
-.an-card h3 { font-family: var(--bs-font-monospace); }
-.an-forms { list-style: none; padding: 0; margin: 0.3rem 0; }
-.an-forms li { padding: 0.25rem 0; border-bottom: 1px dotted var(--role-rule); }
-.an-label { display: inline-block; min-width: 9.5rem; color: var(--role-muted); font-size: 0.85rem; }
-.an-cost { color: var(--role-muted); font-size: 0.8rem; white-space: nowrap; }
-.an-best { margin: 0.5rem 0; }
-.an-expected { font-size: 0.85rem; }
-.an-check-out .an-verdict h4 { font-size: 1rem; margin: 0.3rem 0; }
-.an-diff { font-size: 0.8rem; }
-.an-card .an-bar button, .an-export .an-bar button { font-size: 0.85rem; }
-.an-link { align-self: center; color: var(--role-accent); font-size: 0.85rem; }
+/* forms, export, check: the specimen's panel */
+.an-export, .an-card, .an-check { border: 1px solid var(--role-rule); padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4); margin: var(--ui-space-4) 0; background: var(--role-background); }
+.an-export h3, .an-card h3, .an-check h3 { font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); letter-spacing: -.01em; margin: var(--ui-space-3) 0; border: 0; }
+.an-card h3 { font-family: var(--ui-font-mono); }
+.an-forms { list-style: none; padding: 0; margin: var(--ui-space-2) 0; }
+.an-forms li { padding: var(--ui-space-2) 0; border-bottom: 1px solid var(--role-rule-soft); }
+.an-label { display: inline-block; min-width: 9.5rem; color: var(--role-muted); font: 500 var(--ui-text-micro)/1.3 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.an-cost { color: var(--role-muted); font: 400 var(--ui-text-micro)/1.3 var(--ui-font-mono); white-space: nowrap; }
+.an-best { margin: var(--ui-space-3) 0; }
+.an-check-out .an-verdict h4 { font: 600 var(--ui-text-lead)/1.3 var(--ui-font-text); margin: var(--ui-space-2) 0; }
+.an-diff { font-size: var(--ui-text-control); }
+.an-link { align-self: center; color: var(--role-accent); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
+@media (prefers-reduced-motion: reduce) { .an-bar button, .an-sv summary::after { transition: none !important; } }

@@ -1,30 +1,30 @@
 /* L2.1 number systems. Roles only (--role-*); layout classes (an-*, tt-*) come from ../../../shared/logic.css and ../../truth-table/src/table.css. */
 .ns-text { width: 7.5rem; }
 .ns-width { width: 5rem; }
-.ns-result { display: grid; grid-template-columns: max-content 1fr; gap: 0.2rem 1rem; margin: 0.4rem 0 0; }
-.ns-result dt { color: var(--role-muted); font-size: 0.85rem; }
+.ns-result { display: grid; grid-template-columns: max-content 1fr; gap: var(--ui-space-1) var(--ui-space-4); margin: var(--ui-space-3) 0 0; }
+.ns-result dt { color: var(--role-muted); font: 500 var(--ui-text-micro)/1.4 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; }
 .ns-result dd { margin: 0; }
-.ns-table, .ns-weights { border-collapse: collapse; font-size: 0.85rem; margin: 0 auto; width: auto; }
-.ns-table th, .ns-table td, .ns-weights th, .ns-weights td { padding: 0.2rem 0.7rem; border: 0; border-bottom: 1px solid var(--role-rule); text-align: left; }
-.ns-weights td { text-align: center; font-family: var(--bs-font-monospace); }
+.ns-table, .ns-weights { border-collapse: collapse; font: 400 var(--ui-text-control)/1.3 var(--ui-font-mono); font-variant-numeric: tabular-nums; margin: 0 auto; width: auto; border-top: 1px solid var(--role-ink); border-bottom: 1px solid var(--role-ink); }
+.ns-table th, .ns-table td, .ns-weights th, .ns-weights td { padding: var(--ui-space-1) var(--ui-space-4); border: 0; text-align: left; }
+.ns-weights td { text-align: center; }
 .ns-weights th { color: var(--role-muted); font-weight: 400; white-space: nowrap; }
 .ns-bit { font-weight: 700; color: var(--role-ink); }
-.ns-table thead th { background: var(--role-surface); color: var(--role-ink); }
-.ns-current { background: var(--role-surface); box-shadow: inset 4px 0 0 var(--role-accent); }
+.ns-table thead th { background: none; color: var(--role-muted); font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); padding-top: var(--ui-space-3); border-bottom: 1px solid var(--role-ink); }
+.ns-current { background-color: var(--role-surface); background-image: linear-gradient(var(--role-accent), var(--role-accent)); background-repeat: no-repeat; background-size: 2px 100%; }
 .ns-steps { margin: 0.3rem 0; padding-left: 1.4rem; }
 .ns-sum { margin: 0.5rem 0; text-align: center; }
-.an-card h4 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
-.tt-label select { font: inherit; box-sizing: border-box; height: 28px; padding: 0 .5rem; color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }
-.tt-label select:focus { outline: 2px solid var(--role-accent); outline-offset: 1px; }
+.an-card h4 { font: 600 var(--ui-text-lead)/1.3 var(--ui-font-text); margin: var(--ui-space-4) 0 var(--ui-space-2); }
+.tt-label select { box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }
+.tt-label select:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
 /* HF4.1: fixed point and IEEE 754. Long bit patterns and exact decimals wrap, so nothing widens the page. */
 .ns-operand { width: 11rem; }
-.ns-weight-groups { flex-wrap: wrap; gap: 0.4rem; }
+.ns-weight-groups { flex-wrap: wrap; gap: var(--ui-space-3); }
 .ns-weight-groups .ns-weights { margin: 0; }
 /* A toolbar group with several controls wraps in a narrow window. */
 #number-systems .ts-toolbar .fe-group { flex-wrap: wrap; max-width: 100%; }
 .an-results code { white-space: pre-wrap; }
 @media (max-width: 600px) {
-  .ns-table, .ns-weights { font-size: 0.72rem; }
+  .ns-table, .ns-weights { font-size: var(--ui-text-micro); }
   .ns-table th, .ns-table td, .ns-weights th, .ns-weights td { padding: 0.15rem 0.25rem; }
   .ns-weights th { white-space: normal; }
 }
@@ -32,35 +32,41 @@
 .ns-result { grid-template-columns: max-content minmax(0, 1fr); }
 .ns-detail { display: block; margin: 0.1rem 0 0.3rem; white-space: pre-wrap; }
 .ns-flags { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem; margin: 0.3rem 0; }
-.ns-flag { padding: 0 0.5rem; border: 2px solid var(--role-ink); border-radius: 0; font-size: 0.85rem; }
+.ns-flag { padding: 0 var(--ui-space-3); border: 1px solid var(--role-ink); border-radius: 0; font: 500 var(--ui-text-micro)/1.8 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; }
 /* N1.2: answer strip, worked steps, Reference. Roles only. A wide table scrolls inside its own box, never the page. */
-.ns-strip { border: 1px solid var(--role-rule); border-left-width: 6px; border-radius: 0; padding: 0.4rem 1rem 0.5rem; background: var(--role-surface); margin: 0 0 0.8rem; }
+.ns-strip { padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-3); border-left: 3px solid var(--role-accent); background: var(--role-surface); margin: 0 0 var(--ui-space-4); }
 .ns-strip[data-tone="yes"] { border-left-color: var(--role-accent); }
-.ns-strip[data-tone="no"] { border-left-color: var(--role-problem); border-left-style: double; }
+.ns-strip[data-tone="no"] { border-left: 4px double var(--role-ink); }
 .ns-answer, .ns-checkline { margin: 0.2rem 0; overflow-wrap: anywhere; }
-.ns-answer code { font-size: 1.1rem; }
-.ns-answer .ns-label, .ns-checkline { color: var(--role-muted); font-size: 0.85rem; }
-.ns-cut { color: var(--role-muted); font-size: 0.85rem; }
+.ns-answer code { font-size: var(--ui-text-title); }
+.ns-answer .ns-label, .ns-checkline { color: var(--role-muted); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
+.ns-cut { color: var(--role-muted); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
 .ns-stepshead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; }
-.ns-through { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; font-size: 0.85rem; }
+.ns-through { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-3); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
 .ns-where { color: var(--role-muted); }
 .ns-worked { margin: 0.3rem 0; padding-left: 1.6rem; }
 .ns-step { margin: 0 0 0.9rem; padding-left: 0.2rem; }
 .ns-step > .ns-label { font-weight: 600; }
-.ns-line { margin: 0.25rem 0 0; font-family: var(--bs-font-monospace); overflow-wrap: anywhere; }
+.ns-line { margin: 0.25rem 0 0; font-family: var(--ui-font-mono); overflow-wrap: anywhere; }
 .ns-tex { margin: 0.3rem 0; overflow-wrap: anywhere; }
 .ns-box { overflow-x: auto; max-width: 100%; margin: 0.3rem 0; }
-.ns-work, .ns-box .ns-table { border-collapse: collapse; font-size: 0.9rem; margin: 0; width: auto; }
-.ns-work th, .ns-work td { padding: 0.15rem 0.8rem 0.15rem 0; border: 0; border-bottom: 1px solid var(--role-rule); text-align: left; font-family: var(--bs-font-monospace); white-space: nowrap; }
+.ns-work, .ns-box .ns-table { border-collapse: collapse; font: 400 var(--ui-text-control)/1.3 var(--ui-font-mono); font-variant-numeric: tabular-nums; margin: 0; width: auto; border-top: 1px solid var(--role-ink); border-bottom: 1px solid var(--role-ink); }
+.ns-work th, .ns-work td { padding: var(--ui-space-1) var(--ui-space-4) var(--ui-space-1) 0; border: 0; text-align: left; white-space: nowrap; }
 .ns-work thead th, .ns-work tbody th { color: var(--role-muted); font-weight: 400; }
-.ns-groups td { text-align: center; padding: 0.15rem 0.6rem; }
+.ns-work thead th { border-bottom: 1px solid var(--role-ink); }
+.ns-groups td { text-align: center; padding: var(--ui-space-1) var(--ui-space-3); }
 .ns-hit { color: var(--role-accent); font-weight: 700; text-decoration: underline; }
 .ns-repeat td { background: var(--role-surface); }
-.ns-referencebox { margin: 0.9rem 0; border: 1px solid var(--role-rule); border-radius: 0; padding: 0.3rem 1rem; background: var(--role-background); }
-.ns-referencebox summary { cursor: pointer; font-family: var(--bs-font-monospace); font-size: 1.05rem; margin: 0.3rem 0; }
-.ns-ref h4 { font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
+.ns-referencebox { margin: var(--ui-space-4) 0; border-bottom: 1px solid var(--role-rule); }
+.ns-referencebox summary { list-style: none; display: flex; align-items: center; height: var(--ui-h-bar); cursor: pointer; font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); user-select: none; }
+.ns-referencebox summary::-webkit-details-marker { display: none; }
+.ns-referencebox summary::after { content: ""; margin-left: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--ui-dur) var(--ui-ease); }
+.ns-referencebox[open] summary::after { transform: rotate(45deg); }
+.ns-referencebox summary:hover, .ns-referencebox[open] summary { color: var(--role-ink); }
+.ns-referencebox summary:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.ns-ref h4 { font: 600 var(--ui-text-lead)/1.3 var(--ui-font-text); margin: var(--ui-space-4) 0 var(--ui-space-2); }
 .ns-box .ns-table th, .ns-box .ns-table td { white-space: nowrap; }
-@media (max-width: 600px) { .ns-work, .ns-box .ns-table { font-size: 0.78rem; } .ns-work th, .ns-work td { padding-right: 0.5rem; } .ns-groups td { padding: 0.15rem 0.3rem; } }
+@media (max-width: 600px) { .ns-work, .ns-box .ns-table { font-size: var(--ui-text-micro); } .ns-work th, .ns-work td { padding-right: 0.5rem; } .ns-groups td { padding: 0.15rem 0.3rem; } }
 #number-systems .ts-tabs { flex-wrap: wrap; max-width: 100%; }
 /* N1.3: Signed steps. Bit lines and weights lines; a system the value does not fit in is muted, never colour alone (the table says "no"). */
 .ns-bitlines { margin: 0.2rem 0; }
@@ -69,7 +75,7 @@
 .ns-weighted td { white-space: normal; overflow-wrap: anywhere; min-width: 7rem; }
 @media (max-width: 600px) {
   .ns-weighted, .ns-weighted tbody { display: block; }
-  .ns-weighted tr { display: block; border-bottom: 1px solid var(--role-rule); padding: 0.15rem 0; }
+  .ns-weighted tr { display: block; border-bottom: 1px solid var(--role-rule-soft); padding: var(--ui-space-1) 0; }
   .ns-weighted th, .ns-weighted td { display: block; border: 0; padding: 0; min-width: 0; }
 }
 /* N1.4: Add and subtract. The carry-out column is set off by a rule; a flagged result line is bold with its "!" and the word. */
@@ -77,10 +83,10 @@
 .ns-columns tbody th { text-align: left; }
 .ns-columns .ns-out { border-left: 1px solid var(--role-rule); border-right: 1px solid var(--role-rule); }
 .ns-carries td { color: var(--role-muted); }
-.ns-sumrow td, .ns-sumrow th { border-top: 2px solid var(--role-ink); }
+.ns-sumrow td, .ns-sumrow th { border-top: 1px solid var(--role-ink); }
 .ns-over code { color: var(--role-problem); font-weight: 700; }
 /* N1.5: BCD. The digit rows are mono and centred; a row that needed the 0110 correction is marked by its "yes" and the extra bits, not by colour alone. */
-.ns-bcdcols td, .ns-bcdcols th, .ns-nibbles td { text-align: center; font-family: var(--bs-font-monospace, monospace); }
+.ns-bcdcols td, .ns-bcdcols th, .ns-nibbles td { text-align: center; font-family: var(--ui-font-mono); }
 .ns-bcdcols tbody th { text-align: left; }
 .ns-bcdcols thead th { font-family: inherit; }
 .ns-fixrow td { font-weight: 600; }
