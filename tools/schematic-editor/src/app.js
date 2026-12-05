@@ -42,6 +42,8 @@ import { MAX_SWEEP_INPUTS, portsOf, sweep, vectorOfFrame } from "./sweep.js";
 import * as N from "./names.js";
 import { kmapSvg, texNeededFor, truthTableSvg, valueTex } from "../../shared/src/logic/figures.js";
 import { kmap as kmapLayout } from "../../shared/src/logic/model/logic/kmap.mjs";
+import { mapOf as kmapOf } from "../../logic/kmap/src/kmap.js";
+import { LATEX_KINDS as KMAP_LATEX_KINDS, kmapLatex } from "../../logic/kmap/src/latex.js";
 import { moduleFile, problemText, testbenchFile } from "./svexport.js";
 import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
@@ -1918,6 +1920,12 @@ export async function mount(root, options = {}) {
       if (art.design) {
         const { inputs, outputs, rows } = art.design, cols = [...inputs, ...outputs];
         add("data/truth-table.csv", [cols.join(","), ...rows.map((r) => cols.map((c) => r.inputs[c] ?? r.outputs[c]).join(","))].join("\n") + "\n", "data");
+        // K-map LaTeX (TikZ): blank, filled, groups circled, and the final expression, one set per output.
+        if (inputs.length >= 2 && inputs.length <= 4) for (const k of art.kmaps) {
+          const m = kmapOf({ variables: inputs, outputs: [{ name: k.output, table: k.table }] }, 0, "sop", 0);
+          if (m.error) { skipped.push(`K-map LaTeX of ${k.output}`); continue; }
+          for (const kind of KMAP_LATEX_KINDS) add(`data/kmap-${R.fileSafe(k.output)}-${kind.id}.${kind.id === "answer" ? "txt" : "tex"}`, kmapLatex(m, kind.id, k.output, art.design.tex[k.output]), "data");
+        }
       }
     }
     add("report.tex", R.reportTex({ ...values, figures, tables }));

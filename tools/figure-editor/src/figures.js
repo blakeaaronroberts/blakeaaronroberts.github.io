@@ -51,7 +51,7 @@ export function logicFigures({ doc, pack, roles, frame = -1, typeset, tableOutpu
   if (!codes) out.cannot.push({ view: "kmap", code: "too-many-inputs", message: `A K-map shows 2 to 4 inputs; this design has ${inputs.length}.` });
   else for (const id of kOut) {
     const table = s.rows.map((r) => (r.outputs[id] === "0" || r.outputs[id] === "1" ? r.outputs[id] : "-")).join("");
-    out.kmaps.push({ output: id, svg: kmapSvg({ map: kmapLayout(inputs, table), varTex: (x) => tex[x], nameTex: tex[id], highlight: row, glyph, roles }) });
+    out.kmaps.push({ output: id, table, svg: kmapSvg({ map: kmapLayout(inputs, table), varTex: (x) => tex[x], nameTex: tex[id], highlight: row, glyph, roles }) });
   }
   return out;
 }
