@@ -2,6 +2,7 @@
 // covers drawn on it. Every cover shown has been checked against the table in kmap.js.
 
 import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
+import { LATEX_KINDS, kmapLatex } from "./latex.js";
 import { shownName } from "../../../shared/src/logic/forms.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
@@ -86,6 +87,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const outSel = el("select", { ariaLabel: "Output" });
   const kindSel = el("select", { ariaLabel: "What to group" }, el("option", { value: "sop", textContent: "Group the 1s (sum of products)" }), el("option", { value: "pos", textContent: "Group the 0s (product of sums)" }));
   const coverSel = el("select", { ariaLabel: "Equally small form" });
+  const latexSel = el("select", { ariaLabel: "LaTeX export" }, ...LATEX_KINDS.map((k) => el("option", { value: k.id, textContent: k.label })));
   const shell = mountShell(root, { current: "kmap" });
   const coverBox = shell.labelled("Form", coverSel);
   const outBox = shell.labelled("Output", outSel);
@@ -143,7 +145,9 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const text = `${name} = ${m.expression}`;
     bar.append(
       button("Copy expression", (b) => copyText(text, b)),
-      button("Copy LaTeX", (b) => copyText(`${names?.[state.outputs[out].name]?.tex ?? name} = ${m.expressionLatex}\n`, b)),
+      el("label", { className: "km-ctl" }, "LaTeX ", latexSel),
+      button("Copy LaTeX", (b) => copyText(kmapLatex(m, latexSel.value, name, names?.[state.outputs[out].name]?.tex ?? name), b)),
+      button("Download LaTeX", () => download(`${fileName(name)}.${latexSel.value}.${latexSel.value === "answer" ? "txt" : "tex"}`, kmapLatex(m, latexSel.value, name, names?.[state.outputs[out].name]?.tex ?? name))),
       button("Download function file", () => {
         try { const fn = toFunctions(state, schema)[out]; download(`${fileName(name)}.function.json`, JSON.stringify(fn, null, 2) + "\n"); }
         catch (e) { say(`Could not make the function file: ${e.message}`, true); }
