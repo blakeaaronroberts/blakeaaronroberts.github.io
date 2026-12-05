@@ -1922,7 +1922,7 @@ export async function mount(root, options = {}) {
         add("data/truth-table.csv", [cols.join(","), ...rows.map((r) => cols.map((c) => r.inputs[c] ?? r.outputs[c]).join(","))].join("\n") + "\n", "data");
         // K-map LaTeX (TikZ): blank, filled, groups circled, and the final expression, one set per output.
         if (inputs.length >= 2 && inputs.length <= 4) for (const k of art.kmaps) {
-          const m = kmapOf({ variables: inputs, outputs: [{ name: k.output, table: k.table }] }, 0, "sop", 0);
+          const m = kmapOf({ variables: inputs, outputs: [{ name: k.output, table: rows.map((r) => (r.outputs[k.output] === "0" || r.outputs[k.output] === "1" ? r.outputs[k.output] : "-")).join("") }] }, 0, "sop", 0);
           if (m.error) { skipped.push(`K-map LaTeX of ${k.output}`); continue; }
           for (const kind of KMAP_LATEX_KINDS) add(`data/kmap-${R.fileSafe(k.output)}-${kind.id}.${kind.id === "answer" ? "txt" : "tex"}`, kmapLatex(m, kind.id, k.output, art.design.tex[k.output]), "data");
         }
