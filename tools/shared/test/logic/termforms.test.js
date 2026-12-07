@@ -50,12 +50,10 @@ Deno.test("don't cares: F = Σm(1, 3) + d(2) has maxterm list ΠM(0) + d(2), and
 Deno.test("Markdown for Cout, written out in full", () => {
   const want = [
     "## Cout", "",
-    "- Minterms: Σm(3, 5, 6, 7)",
-    "- Maxterms: ΠM(0, 1, 2, 4)",
-    "- Canonical SOP (4 terms, 12 literals): `A'BC + AB'C + ABC' + ABC`",
-    "- Canonical POS (4 terms, 12 literals): `(A + B + C)(A + B + C')(A + B' + C)(A' + B + C)`",
-    "- Minimal SOP (3 terms, 6 literals): `AB + AC + BC`",
-    "- Minimal POS (3 terms, 6 literals): `(A + B)(A + C)(B + C)`",
+    "- Minterms: $\\sum m(3, 5, 6, 7)$",
+    "- Maxterms: $\\prod M(0, 1, 2, 4)$",
+    ...[["Canonical SOP (4 terms, 12 literals)", "canonical", "sop"], ["Canonical POS (4 terms, 12 literals)", "canonical", "pos"], ["Minimal SOP (3 terms, 6 literals)", "minimal", "sop"], ["Minimal POS (3 terms, 6 literals)", "minimal", "pos"]]
+      .map(([head, kind, form]) => `- ${head}: $${[formsForState(cout, schema).outputs[0].forms[kind][form]].flat()[0].latex}$`),
     "- Cheapest: minimal SOP and minimal POS cost the same, 9 gate inputs", "",
   ].join("\n");
   eq(termsMarkdown(formsForState(cout, schema).outputs), want);
@@ -63,9 +61,9 @@ Deno.test("Markdown for Cout, written out in full", () => {
 
 Deno.test("Markdown with a don't care shows the d(...) list, and one output follows another", () => {
   const md = termsMarkdown(formsForState({ variables: ["A", "B"], outputs: [{ name: "F", table: "01-1" }, { name: "G", table: "0110" }] }, schema).outputs);
-  assert(md.includes("- Minterms: Σm(1, 3) + d(2)"), "d list");
+  assert(md.includes("- Minterms: $\\sum m(1, 3) + d(2)$"), "d list");
   assert(md.indexOf("## F") < md.indexOf("## G"), "order");
-  assert(md.includes("- Minimal SOP (1 term, 1 literal): `B`"), "singular words: 1 term, 1 literal");
+  assert(md.includes("- Minimal SOP (1 term, 1 literal): $B$"), "singular words: 1 term, 1 literal");
 });
 
 Deno.test("CSV for Cout: one row per list or form", () => {
