@@ -31,3 +31,11 @@ Queued. Slides live result outputs and generated slide figures. Branch `ex1d`.
 ## Review gate
 
 Each builder stops on its branch and reports tests, skipped formats, changed output surfaces and any new strings. No merge or deployment until Blake reviews the resulting public controls.
+
+## Blake's decision (2026-12-07), after reconciliation
+
+Fix gaps first. On diagram formats:
+
+> Basically anything the site outputs I want in every possible format. However, this shoul dbe saved for later, like you are suggesting. Let's stick with the current export possiblities we have.
+
+So: diagram LaTeX/Markdown stay image references for now (real conversions, such as TikZ, are a later batch). Fix the lossy and wrong exports on `ex1a`.
