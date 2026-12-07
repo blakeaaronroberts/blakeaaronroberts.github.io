@@ -39,7 +39,9 @@ function button(doc, icon, label, title) {
   el.className = "btn btn-sm fe-btn fe-output-icon";
   el.setAttribute("aria-label", label);
   el.title = title;
-  el.innerHTML = iconSvg(icon, "fe-icon");
+  el.innerHTML = iconSvg(icon);
+  // Styled here: not every page that shows these controls loads ui.css.
+  el.firstElementChild?.setAttribute("style", "width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round");
   return el;
 }
 
@@ -73,21 +75,23 @@ function menu(doc, name, entries) {
 }
 
 /**
- * Mount Copy and Export icon menus immediately after a generated output.
+ * Mount Copy and Export icon menus immediately after a generated output (inside it for a list item, section or article).
  * `formats` maps `latex`, `markdown`, `svg` and `png` to strings/Blobs or current-state suppliers.
  */
 export function mountOutputActions(output, { label = "Output", formats = {} } = {}) {
   if (!output?.after || !output.ownerDocument) throw new TypeError("An output element is required.");
   const doc = output.ownerDocument;
   const currentLabel = () => String(typeof label === "function" ? label() : label);
-  const existing = output.nextElementSibling;
+  const inside = /^(li|section|article)$/i.test(output.tagName ?? "");
+  const existing = inside ? output.lastElementChild : output.nextElementSibling;
   if (existing?.classList?.contains("fe-output-actions")) return existing.outputActions;
 
   const actions = doc.createElement("div");
-  actions.className = "fe-output-actions fe-group";
+  actions.className = "fe-output-actions";
   actions.setAttribute("role", "group");
   actions.setAttribute("aria-label", `${currentLabel()} copy and export`);
-  actions.style.display = "inline-flex";
+  actions.style.display = "flex";
+  actions.style.justifyContent = "flex-end";   // the menus open leftwards, so the buttons sit at the right
   actions.style.alignItems = "center";
   actions.style.gap = "2px";
   const overlaysFigure = String(output.tagName ?? "").toLowerCase() === "svg";
@@ -106,6 +110,7 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
     list.style.top = "100%";
     list.style.right = "0";
     list.style.zIndex = "20";
+    list.style.display = "flex";
     list.style.flexDirection = "column";
     list.style.minWidth = "max-content";
     list.style.padding = ".25rem";
@@ -124,13 +129,17 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
   live.setAttribute("role", "status");
   live.setAttribute("aria-live", "polite");
   actions.append(copy.wrapper, exportMenu.wrapper, live);
-  output.after(actions);
+  if (inside) output.append(actions);
+  else output.after(actions);
 
   const closeMenus = (focus = null) => {
     for (const other of [copy, exportMenu]) { other.list.hidden = true; other.trigger.setAttribute("aria-expanded", "false"); }
     focus?.focus();
   };
-  const onOutsidePointer = (event) => { if (!actions.contains(event.target)) closeMenus(); };
+  const onOutsidePointer = (event) => {
+    if (!actions.isConnected) doc.removeEventListener("pointerdown", onOutsidePointer);   // the output was redrawn
+    else if (!actions.contains(event.target)) closeMenus();
+  };
   doc.addEventListener("pointerdown", onOutsidePointer);
   actions.addEventListener("click", async (event) => {
     const trigger = event.target.closest(".fe-output-icon");

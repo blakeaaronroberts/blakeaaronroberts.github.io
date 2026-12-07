@@ -7,7 +7,7 @@ import { shownName } from "../../../shared/src/logic/forms.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
-import { mountOutputActions } from "../../../shared/src/logic/output.js";
+import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 
@@ -127,7 +127,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     });
     results.append(figure);
     const id = state.outputs[out].name, name = shownName(names, id), texName = names?.[id]?.tex ?? (name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`);
-    mountOutputActions(figure, { label: `${name} K-map`, formats: () => ({
+    mountLogicOutput(figure, { label: `${name} K-map`, formats: () => ({
       latex: kmapLatex(m, "circled", name, texName),
       markdown: `![${name} Karnaugh map](${fileName(name)}-kmap.svg)\n\n${texName} = ${m.expressionLatex}\n`,
     }) });
@@ -141,11 +141,11 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     results.append(list);
     const equation = el("div", { className: "km-eq", textContent: `\\[${texName} = ${m.expressionLatex}\\]` });
     results.append(equation);
-    mountOutputActions(equation, { label: `${name} minimized equation`, formats: () => ({ latex: `\\[${texName} = ${m.expressionLatex}\\]\n`, markdown: `$${texName} = ${m.expressionLatex}$\n` }) });
+    mountLogicOutput(equation, { label: `${name} minimized equation`, formats: () => ({ latex: `\\[${texName} = ${m.expressionLatex}\\]\n`, markdown: `$${texName} = ${m.expressionLatex}$\n` }) });
     if (can("steps")) {
       const steps = stepsView(m.steps, { mark: (p) => (p.group ? legendSwatch(p.group) : null) });
       results.append(steps);
-      mountOutputActions(steps, { label: `${name} minimization steps` });
+      mountLogicOutput(steps, { label: `${name} minimization steps` });
     }
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: `${plural(m.covers, "form")} are equally small; choose between them under Form. None can be reduced further.` }));
     if (can("export")) results.append(exportBar(m, name));

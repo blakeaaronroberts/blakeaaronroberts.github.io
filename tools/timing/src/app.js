@@ -55,17 +55,6 @@ export function mount(root, {
   let lockedAspectRatio = null;
   const say = (msg, error = false) => { onStatus?.(msg, error); status.textContent = msg; if (error) status.setAttribute("data-error", ""); else status.removeAttribute("data-error"); };
 
-  const timingOutputLabel = () => `timing-diagram${frame >= 0 ? `-step-${frame + 1}` : ""}`;
-  const timingOutputSvg = () => svgText();
-  const timingOutputFormats = {
-    latex: () => `\\includegraphics{${outputFileName(timingOutputLabel(), "png").replace(/\.png$/, "")}}`,
-    markdown: () => `![Timing diagram](${outputFileName(timingOutputLabel(), "png")})`,
-    svg: timingOutputSvg,
-    png: async () => pngBlob(timingOutputSvg()),
-  };
-  // This container stays mounted while the SVG inside it is redrawn for each edit and selected frame.
-  mountOutputActions(view, { label: timingOutputLabel, formats: timingOutputFormats });
-
   // ---- the model: the diagram as data, kept in this browser ----
   // Opens empty. The old sample diagram (clk, D, Q) that earlier versions saved by default is not brought back.
   const LEGACY = ["p.......", "0.1..0..", "x.1..0.."];
@@ -94,6 +83,17 @@ export function mount(root, {
     typesetNames: texSignalName && typesetSignalNames ? { tex: texSignalName, run: async (el, names) => { await typesetSignalNames(names); if (!window.MathJax?.typesetPromise) throw new Error("MathJax is unavailable"); await window.MathJax.typesetPromise([el]); } } : null,
     onStep: (step) => selectFrameAtStep(step),
   }) : null;
+
+  const timingOutputLabel = () => `timing-diagram${frame >= 0 ? `-step-${frame + 1}` : ""}`;
+  const timingOutputSvg = () => svgText();
+  const timingOutputFormats = {
+    latex: () => `\\includegraphics{${outputFileName(timingOutputLabel(), "png").replace(/\.png$/, "")}}`,
+    markdown: () => `![Timing diagram](${outputFileName(timingOutputLabel(), "png")})`,
+    svg: timingOutputSvg,
+    png: async () => pngBlob(timingOutputSvg()),
+  };
+  // This container stays mounted while the SVG inside it is redrawn for each edit and selected frame.
+  mountOutputActions(view, { label: timingOutputLabel, formats: timingOutputFormats });
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {

@@ -8,7 +8,7 @@ import { diagramFileName, diagramSvg, outputLegend } from "../../../shared/src/l
 import { figureRole } from "../../../shared/src/roles.js";
 import { texName } from "../../../shared/src/logic/forms.js";
 import { combinations } from "../../../shared/src/logic/model/fsm/fsm.mjs";
-import { mountOutputActions } from "../../../shared/src/logic/output.js";
+import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 
 const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 
@@ -17,9 +17,7 @@ function bitsView(m, el) {
   const t = el("table", { className: "an-table an-bits" });
   t.append(el("thead", {}, el("tr", {}, ...["Variable", "Element", "Type", "Label"].map((h) => el("th", { textContent: h, scope: "col" })))));
   t.append(el("tbody", {}, ...stateBits(m).map((b) => el("tr", {}, ...[b.variable, b.element, b.type, b.label].map((x) => el("td", { textContent: x }))))));
-  const wrap = el("div", { className: "an-table-wrap" }, t);
-  mountOutputActions(wrap, { label: "State bits" });
-  return wrap;
+  return el("div", { className: "an-table-wrap" }, t);
 }
 
 /** The state table: a column per input combination, or one row per state and combination above four inputs. */
@@ -39,9 +37,7 @@ function tableView(m, el) {
       el("tr", {}, ...head.map((h) => h), ...(t.kind === "moore" ? out() : []))));
     table.append(el("tbody", {}, ...t.rows.map((r) => el("tr", {}, el("td", { textContent: r.state }), el("td", { textContent: r.code }), ...r.cells.map((c) => el("td", { textContent: cellText(c) })), ...(r.outputs ?? []).map((o) => el("td", { className: "an-out", textContent: o }))))));
   }
-  const wrap = el("div", { className: "an-table-wrap" }, table);
-  mountOutputActions(wrap, { label: "State table" });
-  return wrap;
+  return el("div", { className: "an-table-wrap" }, table);
 }
 
 /** The circuit's labels in the shape the diagram takes: { id: { text, tex } }. */
@@ -64,7 +60,7 @@ function diagramSection(m, ctx, { el, button, download }) {
     return diagramSvg(layout, { mode: "file", roles: { ink: figureRole("ink"), muted: figureRole("muted"), background: figureRole("background"), font: font || undefined } });
   };
   const figure = plate.querySelector("svg"), file = diagramFileName(m.fsm);
-  if (figure) mountOutputActions(figure, { label: "State diagram", formats: () => ({
+  if (figure) mountLogicOutput(figure, { label: "State diagram", formats: () => ({
     svg: svg(),
     latex: `\\includesvg{${file.replace(/\.svg$/i, "")}}\n`,
     markdown: `![State diagram](${file})\n`,
@@ -84,7 +80,9 @@ function diagramSection(m, ctx, { el, button, download }) {
 export function machineView(r, ctx, kit) {
   const m = r.machine, { el, button, copyText, download, formCard } = kit;
   const box = el("div", { className: "an-machine" });
-  box.append(el("h3", { textContent: "State bits" }), bitsView(m, el));
+  const bits = bitsView(m, el);
+  box.append(el("h3", { textContent: "State bits" }), bits);
+  mountLogicOutput(bits, { label: "State bits" });
 
   // Start and reset (D2).
   const reset = resetText(m), startBox = el("section", { className: "an-start" }, el("h3", { textContent: "Start state" }));
@@ -97,9 +95,11 @@ export function machineView(r, ctx, kit) {
   }
   if (m.unreachable.length) startBox.append(el("p", { className: "an-note", textContent: `Codes ${m.unreachable.join(", ")} cannot be reached from ${m.report.start}.` }));
   box.append(startBox);
-  mountOutputActions(startBox, { label: "Start state and reset" });
+  mountLogicOutput(startBox, { label: "Start state and reset" });
 
-  box.append(el("h3", { textContent: "State table" }), tableView(m, el));
+  const states = tableView(m, el);
+  box.append(el("h3", { textContent: "State table" }), states);
+  mountLogicOutput(states, { label: "State table" });
   box.append(diagramSection(m, ctx, { el, button, download }));
 
   // Equations, with the B1 steps folded (built when opened).

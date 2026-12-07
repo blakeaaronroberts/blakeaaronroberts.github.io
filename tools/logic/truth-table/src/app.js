@@ -6,7 +6,7 @@ import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setV
 import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS, termsMarkdown, termsLatex } from "../../../shared/src/logic/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
-import { mountOutputActions } from "../../../shared/src/logic/output.js";
+import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 
@@ -164,7 +164,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
       results.querySelector(`.tt-cell[data-output="${k}"][data-row="${next}"]`)?.focus();
     } : null);
     results.append(table);
-    mountOutputActions(table, { label: "Truth table", formats: () => ({ latex: latexTable(view()), markdown: markdownTable(view()) }) });
+    mountLogicOutput(table, { label: "Truth table", formats: () => ({ latex: latexTable(view()), markdown: markdownTable(view()) }) });
     if (mode === "expr" && can("rows")) results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
     if (can("export")) results.append(exportView());
     const forms = can("forms") ? formsForState(view(), schema) : { outputs: [] };
@@ -172,7 +172,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     else for (const o of forms.outputs) {
       const card = formCard(o.forms);
       results.append(card);
-      if (!o.forms.error) mountOutputActions(card, { label: `${o.name} Boolean forms`, formats: () => ({ latex: termsLatex([o]), markdown: termsMarkdown([o]) }) });
+      if (!o.forms.error) mountLogicOutput(card, { label: `${o.name} Boolean forms`, formats: () => ({ latex: termsLatex([o]), markdown: termsMarkdown([o]) }) });
     }
   }
 

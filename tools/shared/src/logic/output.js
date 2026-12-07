@@ -1,9 +1,7 @@
-// EX1B: copy and export the current logic result in four lecture-ready formats.
-import { iconSvg } from "../icons.js";
-import { el, fileName, download, copyText } from "./ui.js";
+// EX1B: the current logic result in four lecture-ready formats, for the shared copy and export controls.
+import { mountOutputActions } from "../output-actions.js";
 import { pngOfPx } from "../svg-png.js";
 
-const FORMATS = ["latex", "markdown", "svg", "png"];
 const escapeLatex = (text) => String(text).replace(/[\\{}#$%&_]/g, "\\$&").replace(/~/g, "\\textasciitilde{}").replace(/\^/g, "\\textasciicircum{}");
 const escapeMarkdown = (text) => String(text).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
 const xml = (text) => String(text).replace(/[&<>\"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -29,18 +27,17 @@ export function tableFormats(rows, { latexCell = escapeLatex } = {}) {
   ].join("\n") + "\n";
   const cols = Array(width).fill("l").join("");
   const latex = [`\\begin{tabular}{${cols}}`, "\\hline", `${padded[0].map(latexCell).join(" & ")} \\\\`, "\\hline",
-    ...padded.slice(1).map((r) => `${r.map(latexCell).join(" & ")} \\\\"), "\\hline", "\\end{tabular}", ""].join("\n");
+    ...padded.slice(1).map((r) => `${r.map(latexCell).join(" & ")} \\\\`), "\\hline", "\\end{tabular}", ""].join("\n");
   return { latex, markdown };
 }
 
-function replaceControls(clone) {
-  clone.querySelectorAll("[data-output-actions]").forEach((n) => n.remove());
-  clone.querySelectorAll("button, input, select, textarea").forEach((n) => {
-    if (!n.matches("button.tt-cell")) { n.remove(); return; }
-    const span = document.createElement("span");
-    span.textContent = n.value || n.textContent || "";
-    n.replaceWith(span);
-  });
+/** The output's own text: controls mounted inside a section or step are left out. */
+function visibleText(output) {
+  const bars = [...(output.querySelectorAll?.(".fe-output-actions") ?? [])];
+  bars.forEach((n) => { n.hidden = true; });
+  const text = output.innerText || output.textContent || "";
+  bars.forEach((n) => { n.hidden = false; });
+  return text.trim();
 }
 
 function inlineStyles(source, clone) {
@@ -60,16 +57,17 @@ export function svgForOutput(output, label = "Output") {
   if (glyph) return svgForOutput(glyph, label);
   if (output?.matches?.("svg")) {
     const clone = output.cloneNode(true);
-    clone.querySelectorAll("[data-output-actions]").forEach((n) => n.remove());
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     if (!clone.hasAttribute("aria-label")) clone.setAttribute("aria-label", output.getAttribute("aria-label") || label);
     inlineStyles(output, clone);
+    const view = clone.getAttribute("viewBox")?.trim().split(/[ ,]+/).map(Number), wide = parseFloat(clone.getAttribute("width"));
+    if (view && wide && !clone.hasAttribute("height")) clone.setAttribute("height", String(wide * view[3] / view[2]));
     return new XMLSerializer().serializeToString(clone);
   }
   const table = output.matches?.("table") ? output : output.querySelector?.("table");
   if (table) return tableSvg(table, label);
   const box = output.getBoundingClientRect(), style = getComputedStyle(output);
-  const lines = (output.innerText || output.textContent || label).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = (visibleText(output) || label).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const fontSize = parseFloat(style.fontSize) || 16, lineHeight = parseFloat(style.lineHeight) || fontSize * 1.35;
   const width = Math.max(1, Math.ceil(box.width), Math.ceil(Math.max(...lines.map((s) => s.length), 1) * fontSize * 0.65));
   const height = Math.max(1, Math.ceil(Math.max(box.height, lineHeight * lines.length)));
@@ -103,17 +101,8 @@ function domFormats(output, label) {
   }
   const math = output.querySelector?.("mjx-container[aria-label]");
   const semantic = math?.getAttribute("aria-label");
-  const text = semantic ?? output.textContent.trim();
+  const text = semantic ?? visibleText(output);
   return { ...textFormats(text), svg: svgForOutput(output, label) };
-}
-
-async function resolveOutput(output, label, formats) {
-  const values = typeof formats === "function" ? await formats() : { ...(formats ?? {}) };
-  const missing = FORMATS.filter((k) => values[k] == null);
-  const derived = missing.length ? domFormats(output, label) : {};
-  const resolved = { ...derived, ...values };
-  if (resolved.png == null) resolved.png = await pngOfPx(svgPngSize(resolved.svg));
-  return resolved;
 }
 
 /** Normalize SVG root dimensions for the pixel-size raster helper without changing the downloaded SVG. */
@@ -132,51 +121,30 @@ export function svgPngSize(svg) {
   return String(svg).replace(root, root.replace(/\bwidth="[^"]+"/i, `width="${Math.ceil(width)}"`).replace(/\bheight="[^"]+"/i, `height="${Math.ceil(height)}"`));
 }
 
-const toBlob = (value, mime) => value instanceof Blob ? value : new Blob([value], { type: mime });
-
-/** Add the two low-profile icon menus beside an output; format providers are read at action time. */
-export function mountOutputActions(output, { label = "Output", formats = {} } = {}) {
-  const bar = el("div", { className: "logic-output-actions" });
-  bar.dataset.outputActions = "";
-  const makeMenu = (kind, icon, name, options) => {
-    const details = el("details", { className: "logic-output-menu" });
-    const summary = el("summary", { className: "logic-output-trigger", ariaLabel: `${name} ${label}`, title: `${name} ${label}` });
-    summary.innerHTML = iconSvg(icon);
-    details.append(summary);
-    const menu = el("div", { className: "logic-output-options", role: "group", ariaLabel: `${name} ${label}` });
-    for (const [format, title] of options) {
-      const action = el("button", { type: "button", className: "logic-output-option", textContent: title });
-      action.addEventListener("click", async () => {
-        try {
-          const data = await resolveOutput(output, label, formats);
-          const value = data[format];
-          if (value == null) throw new Error(`${title} is unavailable for this output.`);
-          if (kind === "copy") copyText(String(value), action);
-          else {
-            const mime = format === "svg" ? "image/svg+xml" : "image/png";
-            const blob = format === "png" && value instanceof Blob ? value : toBlob(value, mime);
-            const a = el("a", { href: URL.createObjectURL(blob), download: `${fileName(label)}.${format}` });
-            document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-          }
-          details.open = false;
-        } catch (error) { action.textContent = String(error?.message ?? error); }
-      });
-      menu.append(action);
-    }
-    details.append(menu);
-    return details;
+/**
+ * The shared controls' format map for a logic output. `formats` (an object, or a function returning one) gives what the
+ * tool converts itself; the rest is read from the output as drawn, when the action is requested.
+ */
+export function logicFormats(output, label, formats = {}) {
+  const pick = async (kind) => {
+    const own = typeof formats === "function" ? await formats() : formats;
+    return own?.[kind] ?? domFormats(output, label)[kind];
   };
-  bar.append(makeMenu("copy", "copy", "Copy", [["latex", "LaTeX"], ["markdown", "Markdown"]]), makeMenu("export", "export", "Export", [["svg", "SVG"], ["png", "PNG"]]));
-  if (output.matches?.("li, section, article")) output.append(bar);
-  else output.after(bar);
-  return { element: bar, destroy: () => bar.remove() };
+  return {
+    latex: () => pick("latex"),
+    markdown: () => pick("markdown"),
+    svg: () => pick("svg"),
+    png: async () => pngOfPx(svgPngSize(await pick("svg"))),
+  };
 }
 
-/** Add one export control pair to every currently visible number-system step and answer. */
+/** The shared copy and export controls beside a logic output. */
+export const mountLogicOutput = (output, { label = "Output", formats } = {}) =>
+  mountOutputActions(output, { label, formats: logicFormats(output, label, formats) });
+
+/** Add one control pair to every currently visible number-system step and answer. */
 export function mountStepOutputActions(root, label) {
-  [...root.querySelectorAll(".ns-step")].forEach((step, i) => {
-    if (!step.querySelector(":scope > [data-output-actions]")) mountOutputActions(step, { label: `${label}, step ${i + 1}` });
-  });
+  [...root.querySelectorAll(".ns-step")].forEach((step, i) => mountLogicOutput(step, { label: `${label}, step ${i + 1}` }));
   const answer = root.querySelector(".ns-strip");
-  if (answer && !answer.nextElementSibling?.matches("[data-output-actions]")) mountOutputActions(answer, { label: `${label}, answer` });
+  if (answer) mountLogicOutput(answer, { label: `${label}, answer` });
 }

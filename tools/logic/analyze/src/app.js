@@ -5,7 +5,7 @@ import { analyzeText, CAP, machineOnlyMessage, sequentialMessage } from "./analy
 import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
-import { mountOutputActions } from "../../../shared/src/logic/output.js";
+import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { stepsOf } from "../../../shared/src/logic/steps.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
@@ -102,7 +102,7 @@ function resultView(r, exporting = true, ctx = {}) {
     out.append(el("p", { className: "an-info", textContent: info }));
     const table = tableView(g);
     out.append(table);
-    mountOutputActions(table, { label: "Truth table" });
+    mountLogicOutput(table, { label: "Truth table" });
   }
   if (r.groups.length) {
     if (exporting) out.append(exportView(r));
@@ -189,7 +189,7 @@ function formCard(f, fn, r, opts = {}) {
     button("Download function file", () => download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, functionFile(fn))),
   );
   card.append(bar);
-  mountOutputActions(card, { label: `${f.name} Boolean forms`, formats: () => ({ latex: latexEquations([f]) }) });
+  mountLogicOutput(card, { label: `${f.name} Boolean forms`, formats: () => ({ latex: latexEquations([f]) }) });
   return card;
 }
 
@@ -212,8 +212,8 @@ function checkView(c) {
       t.append(el("tbody", {}, ...x.rows.map((row) => el("tr", {}, ...vars.map((v) => el("td", { textContent: row.values[v] })), el("td", { textContent: row.yours, className: "an-out" }), el("td", { textContent: row.expected, className: "an-out" })))));
       box.append(el("div", { className: "an-table-wrap" }, t));
     }
-    mountOutputActions(box, { label: `${name} answer check` });
     out.append(box);
+    mountLogicOutput(box, { label: `${name} answer check` });
   }
   return out;
 }
