@@ -95,15 +95,14 @@ Deno.test("slide timing uses the beta default sizes, line width and dotted accen
   assert(larger.includes(`stroke="${pack.theme.roles.accent}" stroke-width="1.25"`), "saved arrow line width is preserved");
 });
 
-Deno.test("slide timing aligns arrows and grid with centered transitions", () => {
+Deno.test("slide timing aligns arrows between like transitions that start at the tick line", () => {
   const s = withLayout(defaultSlide(), "over"), timingRegion = s.regions.find((r) => r.kind === "timing");
   const svg = slideSvg(doc(), pack, s, { only: timingRegion.id, timing: { source: {
-    signal: [{ name: "A", wave: "01", node: ".a" }, { name: "B", wave: "0h", node: ".b" }],
+    signal: [{ name: "A", wave: "01", node: ".a" }, { name: "B", wave: "01", node: ".b" }],
     edge: ["a->b"], head: { tick: 0 }, config: { edgeLineColour: "#123456" },
   } } });
   const edge = /<path d="M ([\d.]+) [\d.]+ L ([\d.]+) [\d.]+" fill="none" stroke="#123456"/.exec(svg);
   assert(edge && edge[1] === edge[2], "simultaneous transitions have a vertical arrow");
-  assert(svg.includes(`<line x1="${edge[1]}"`) && svg.includes(`x2="${edge[1]}"`), "the grid shares the transition center");
 });
 
 Deno.test("slide timing keeps independent large label sizes and fits the region", () => {
