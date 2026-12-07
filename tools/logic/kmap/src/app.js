@@ -7,6 +7,7 @@ import { shownName } from "../../../shared/src/logic/forms.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { outputFileName } from "../../../shared/src/output-actions.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
@@ -129,7 +130,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const id = state.outputs[out].name, name = shownName(names, id), texName = names?.[id]?.tex ?? (name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`);
     mountLogicOutput(figure, { label: `${name} K-map`, formats: () => ({
       latex: kmapLatex(m, "circled", name, texName),
-      markdown: `![${name} Karnaugh map](${fileName(name)}-kmap.svg)\n\n${texName} = ${m.expressionLatex}\n`,
+      markdown: `![${name} Karnaugh map](${outputFileName(`${name} K-map`, "svg")})\n\n${texName} = ${m.expressionLatex}\n`,
     }) });
     const want = kind === "sop" ? "1" : "0";
     results.append(el("p", { className: "an-info", textContent: `${plural(m.groups.length, "group")}, ${plural(m.groups.reduce((k, g) => k + g.cube.replace(/-/g, "").length, 0), "literal")} in the ${kind === "sop" ? "sum of products" : "product of sums"}.` + (m.dontCaresUsed.length ? ` X cells used as ${want}: ${m.dontCaresUsed.map((r) => `m${r}`).join(", ")}.` : "") }));

@@ -8,6 +8,7 @@ import { diagramFileName, diagramSvg, outputLegend } from "../../../shared/src/l
 import { figureRole } from "../../../shared/src/roles.js";
 import { texName } from "../../../shared/src/logic/forms.js";
 import { combinations } from "../../../shared/src/logic/model/fsm/fsm.mjs";
+import { outputFileName } from "../../../shared/src/output-actions.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 
 const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
@@ -59,7 +60,7 @@ function diagramSection(m, ctx, { el, button, download }) {
     const font = getComputedStyle(document.documentElement).getPropertyValue("--fig-font").trim().replace(/^["']|["']$/g, "");
     return diagramSvg(layout, { mode: "file", roles: { ink: figureRole("ink"), muted: figureRole("muted"), background: figureRole("background"), font: font || undefined } });
   };
-  const figure = plate.querySelector("svg"), file = diagramFileName(m.fsm);
+  const figure = plate.querySelector("svg"), file = outputFileName("State diagram", "svg");   // the name Export gives it
   if (figure) mountLogicOutput(figure, { label: "State diagram", formats: () => ({
     svg: svg(),
     latex: `\\includesvg{${file.replace(/\.svg$/i, "")}}\n`,
