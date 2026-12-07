@@ -24,7 +24,9 @@ Order, always:
 2. Verify and merge anything finished and verified (checks, privacy scan).
 3. Write own state: handoff rows, `docs/dispatch-log.md`, memory notes, and a
    `Resume:` line in Messages (running batches, merges done, open defaults,
-   next three dispatches).
+   next three dispatches). Rewrite `docs/GAMEPLAN.md`, Blake's short between-runs
+   summary (Blake, 2026-12-07): date, where we are, next, later, known issues;
+   under one screen. Commit it with the handoff.
 4. Clear the builders' sessions (`clear_session`), then your own last.
 5. Reply in five lines or fewer: merged, running (none), Resume line, defaults taken.
 

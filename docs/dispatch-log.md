@@ -98,3 +98,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-editor | WB2.4 Workbench toolbar per tab, rail, refit | sonnet/medium
 2026-12-05 | builder-logic | K-map LaTeX export hotfix (blank, filled, circled, answer) | sonnet/default
 2026-12-07 | builder-editor | TM1 timing size controls, tick grid, X/Z transitions | sonnet/medium
+2026-12-07 | builder-editor | EX1 reconcile ex1a + ex1b onto main | sonnet/medium
+2026-12-07 | builder-logic | EX1 fix lossy logic exports on ex1a | sonnet/medium
