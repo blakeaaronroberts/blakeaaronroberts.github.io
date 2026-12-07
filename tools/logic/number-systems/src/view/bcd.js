@@ -4,6 +4,7 @@
 //   bcdView(shell, { mode, a, b }) -> { groups, pane, draw, controls }
 
 import { el } from "../../../../shared/src/logic/ui.js";
+import { mountStepOutputActions } from "../../../../shared/src/logic/output.js";
 import { bcdWorked } from "../worked/bcd.js";
 import { stepsNode, addAnswerNode } from "./steps.js";
 import { toDom } from "./vnode.js";
@@ -57,6 +58,7 @@ export function bcdView(shell, initial = {}) {
     prev.disabled = upto <= 1; next.disabled = upto >= n;
     where.textContent = stepping ? fill(FRAME.stepOf, { i: upto, n }) : "";
     results.append(el("section", { className: "an-card" }, el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls), toDom(stepsNode(r.steps, upto))));
+    mountStepOutputActions(results, "BCD conversion");
   }
 
   for (const c of [a, b, mode]) c.addEventListener("input", () => draw(true));

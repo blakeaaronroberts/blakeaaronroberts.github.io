@@ -4,6 +4,7 @@
 //   convertView(shell, { n, from, to }) -> { groups, pane, draw, controls }
 
 import { el } from "../../../../shared/src/logic/ui.js";
+import { mountStepOutputActions } from "../../../../shared/src/logic/output.js";
 import { parseNumeral, withBase } from "../../../../shared/src/logic/positional.js";
 import { convertWorked } from "../worked/convert.js";
 import { stepsNode, answerNode } from "./steps.js";
@@ -63,6 +64,7 @@ export function convertView(shell, init) {
     const head = el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls);
     results.append(el("section", { className: "an-card" }, head,
       n ? toDom(stepsNode(r.steps, upto)) : el("p", { className: "an-note", textContent: "" })));
+    mountStepOutputActions(results, "Base conversion");
   }
 
   for (const c of [number, from, to]) c.addEventListener("input", () => draw(true));
