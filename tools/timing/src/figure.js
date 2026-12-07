@@ -34,7 +34,7 @@ export function timingSvg({ source, roles = {}, typesets = new Map(), circuit = 
     width: natural.w, height: natural.h, ink, accent,
     dataFills: dataColoursOf(value, [roles.high, roles.flow, roles.accent, roles.highlight, roles.shade, roles.muted, roles.rule]),
     paper: roles.background, marker: step >= 0 && step < frames ? step : null,
-    centerTransitions: true, ...common, lineWidth: lineWidthOf(value), signalLineColour: signalLineColourOf(value, ink),
+    ...common, lineWidth: lineWidthOf(value), signalLineColour: signalLineColourOf(value, ink),
     levelFills: { unknown: roles.unknown, floating: roles.floating },
     edgeStyles: edgeStylesFor(value, accent),
     edgeLineWidth: edgeLineWidthOf(value), edgeLineColour: edgeLineColourOf(value, ink),

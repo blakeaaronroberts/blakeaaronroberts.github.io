@@ -17,10 +17,10 @@ function lane(wave, options = {}, config = {}) {
   return { svg: r.svg, g, yh, yl, ym: (yh + yl) / 2, slope: Math.min(config.slant ?? 5, g.stepW * 0.15), bars: polygons(r.svg) };
 }
 const xAt = (l, i) => l.g.x0 + i * l.g.stepW;
-// TM1: a change is centred on the step edge, or half a lean after it without centred transitions.
-const centre = (l, i, options = {}) => xAt(l, i) + (options.centerTransitions ? 0 : l.slope / 2);
+// TM1: a change starts at the step's tick line, so it is centred half a lean after it.
+const centre = (l, i) => xAt(l, i) + l.slope / 2;
 
-for (const [label, options] of [["", {}], [" (centred transitions)", { centerTransitions: true }]]) {
+for (const [label, options] of [["", {}]]) {
   Deno.test(`a bar followed by 0 ends in one slanted edge into the low level${label}`, () => {
     for (const bar of ["x", "="]) {
       const l = lane(bar + "0", options), p = l.bars[0], c = centre(l, 1, options), a = c - l.slope / 2, b = c + l.slope / 2;

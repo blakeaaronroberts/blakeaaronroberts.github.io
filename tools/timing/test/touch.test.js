@@ -21,12 +21,10 @@ Deno.test("gripsOf: one grip on each change of each editable lane, and one on th
   eq([end[0].x, end[0].y0, end[0].y1], [g.plotEnd, g.lanesTop, g.lanesBottom], "the end handle spans every lane");
 });
 
-Deno.test("gripsOf: spacers and hidden waves have none; a centred change sits on the step edge; no drawing, no grips", () => {
+Deno.test("gripsOf: spacers and hidden waves have none; no drawing, no grips", () => {
   const v = { signal: [{ name: "D", wave: "0.1." }, {}, { name: "H", wave: "0.1.", hidden: true }, { name: "Q", wave: "0.1." }] };
   const g = geo(v);
   eq(gripsOf(v, g).filter((q) => q.kind === "transition").map((q) => q.lane), [0, 3], "only lanes with a wave to edit");
-  const c = geo({ signal: [{ name: "D", wave: "0.1." }] }, { centerTransitions: true });
-  eq(gripsOf({ signal: [{ name: "D", wave: "0.1." }] }, c)[0].x, 28 + 80, "centred: no half slope");
   eq(gripsOf(V(), null), []);
   eq(gripsOf({ signal: [] }, g), []);
 });

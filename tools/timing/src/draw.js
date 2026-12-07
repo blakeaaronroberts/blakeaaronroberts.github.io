@@ -193,16 +193,16 @@ export function parseEdge(s) {
  * levelColour (lines coloured by level, like the schematic nets), dataFills (theme fills for data 3 to 9), levelFills
  * (theme backgrounds for X and Z), signalLineColour, edge-line and arrowhead styles, nameTypeset and edgeLabelTypeset
  * (outlined TeX), independent signalNameSize and arrowLabelSize, fitText (reserve room for large text),
- * paper (behind edge labels; none if not given), centerTransitions (align transitions to step boundaries),
+ * paper (behind edge labels; none if not given), 
  * idPrefix (isolate SVG definitions when embedding several diagrams), and scale (the size of the whole image: the
  * SVG's width and height are multiplied by it; the layout and the geometry are not).
  * A source's config.dataColours can override the seven data fills.
  * Returns {svg, natural, geometry: {x0, stepW, laneH, steps, top, ...}}. For hit testing (E3.1) the geometry also has
- * plotEnd, lanesTop, lanesBottom, slope, centered, lanes (per lane: top, bottom, yh, yl, ym, w, xs = each step's x after
+ * plotEnd, lanesTop, lanesBottom, slope, lanes (per lane: top, bottom, yh, yl, ym, w, xs = each step's x after
  * period, phase and delay, slope, wave, data, node, spacer, hidden), nodes (letter to [x, y]) and edges (index, from, to,
  * op, type, points, label box). Coordinates are rounded to 0.01 px; the SVG does not change.
  */
-export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "currentColor", accent = figureRole("accent") ?? "currentColor", marker = null, levelColour = null, dataFills = [], levelFills = {}, signalLineColour = ink, paper = null, fontSize = FONT, signalNameSize = fontSize, arrowLabelSize = fontSize * 10 / FONT, fitText = false, lineWidth = 1.6, edgeLineWidth = lineWidth / 1.6, edgeLineColour = null, arrowHeadSize = 6, arrowHeadMax = 16, arrowHeadColour = null, edgeStyles = value?.config?.edgeStyles ?? {}, nameTypeset = null, edgeLabelTypeset = nameTypeset, showNames = true, centerTransitions = false, idPrefix = "", scale = 1 } = {}) {
+export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "currentColor", accent = figureRole("accent") ?? "currentColor", marker = null, levelColour = null, dataFills = [], levelFills = {}, signalLineColour = ink, paper = null, fontSize = FONT, signalNameSize = fontSize, arrowLabelSize = fontSize * 10 / FONT, fitText = false, lineWidth = 1.6, edgeLineWidth = lineWidth / 1.6, edgeLineColour = null, arrowHeadSize = 6, arrowHeadMax = 16, arrowHeadColour = null, edgeStyles = value?.config?.edgeStyles ?? {}, nameTypeset = null, edgeLabelTypeset = nameTypeset, showNames = true, idPrefix = "", scale = 1 } = {}) {
   if (typeof idPrefix !== "string" || !/^[A-Za-z0-9_-]*$/.test(idPrefix)) throw new Error("invalid timing diagram ID prefix");
   const lanes = lanesOf(value);
   const textOptions = { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText };
@@ -217,8 +217,8 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
   const fillOf = (colour, alpha) => isHexColour(colour) && isHexColour(paper) ? `fill="${mixOver(colour, paper, alpha)}"` : `fill="${colour}" fill-opacity="${alpha}"`;
   const steps = stepCount(lanes);
   const stepW = Math.max(4, (W - x0 - t.right) / steps);
-  // The plot area: waves are cut exactly at the end of the last step (and a little before x0 for line caps), in code (no clipPath in the export).
-  const clipX0 = x0 - 2, clipX1 = x0 + steps * stepW;
+  // The plot area: waves are cut exactly at the end of the last step and at x0, the 0 tick, in code (no clipPath in the export).
+  const clipX0 = x0, clipX1 = x0 + steps * stepW;
   const inPlot = (x) => x >= clipX0 - 0.01 && x <= clipX1 + 0.01;
   const top0 = 5 + headH + t.topExtra;
   const laneH = Math.max(12, (H - 10 - t.topExtra - headH - footH) / Math.max(1, lanes.length));
@@ -289,7 +289,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
       geoLanes.push({
         top: r2(top), bottom: r2(bottom), yh: r2(yh), yl: r2(yl), ym: r2(ym), w: r2(w), period: lane.period, phase: lane.phase, delay: lane.delay,
         xs: Array.from({ length: lane.wave.length + 1 }, (_, i) => r2(x0 + (i - lane.phase + lane.delay) * w)),
-        slope: r2(centerTransitions ? Math.min(baseSlope, w / 4) : baseSlope),
+        slope: r2(Math.min(baseSlope, w / 4)),
         name: lane.name, wave: lane.wave, data: lane.data, node: lane.node, spacer: lane.spacer, hidden: lane.hidden,
       });
     }
@@ -299,7 +299,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     }
     if (lane.spacer) return;
     const base = stepsOf(lane.wave), w = stepW * lane.period;
-    const slope = centerTransitions ? Math.min(baseSlope, w / 4) : baseSlope;
+    const slope = Math.min(baseSlope, w / 4);   // short periods: edges stay in order
     const xAt = (i) => x0 + (i - lane.phase + lane.delay) * w;   // phase shifts left, delay (fine, in steps) shifts right
     // Always edge to edge (F29): the wave is extended by whole steps, in the same way as its ends, until it covers the plot.
     // Before the first step it repeats the first value (delay), after the last it repeats the last (phase), and one step
@@ -314,11 +314,11 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
       return i === 0 && nb ? { ...base[0], isNew: false } : base[i];
     };
     // TM1, one rule for every change: edges all lean the same way (the lean is for a whole swing, so half of it to or
-    // from Z) and are centred on one point of the boundary: the step edge itself, or half a lean after it without
-    // centerTransitions. A bar is two rails (high and low); a clock step begins at its first level.
+    // from Z) and start at the step's tick line (so they are centred half a lean after it).
+    // A bar is two rails (high and low); a clock step begins at its first level.
     const stateAt = (i) => { const c = S(i)?.c ?? ""; return LEVEL[c] ?? (/^[pP]$/.test(c) ? "hi" : /^[nN]$/.test(c) ? "lo" : BOX.test(c) ? "box" : null); };
     const leanAt = (i) => { const c = S(i)?.c; return SHARP.has(c) ? 0 : WEAK.has(c) ? slope * 2 : slope; };
-    const centreAt = (i) => xAt(i) + (centerTransitions ? 0 : leanAt(i) / 2);
+    const centreAt = (i) => xAt(i) + leanAt(i) / 2;   // an edge starts at the tick line
     const halfAt = (i, from, to) => (leanAt(i) * Math.abs(yOf[to] - yOf[from])) / (2 * (yl - yh));
     // How far each side of the centre a change between a bar and a level reaches.
     const barReach = (i, level) => leanAt(i) / (level === "mid" ? 4 : 2);
@@ -327,7 +327,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
       if (ch !== "." && ch !== " " && !nodes.has(ch)) {
         const from = i > 0 ? yOf[stateAt(i - 1)] : undefined, to = S(i)?.isNew || /^[pPnN]$/.test(S(i)?.c ?? "") ? yOf[stateAt(i)] : undefined;
         const nodeY = from !== undefined && to !== undefined && from !== to ? (from + to) / 2 : ym;   // on the edge itself
-        nodes.set(ch, [xAt(i) + (!centerTransitions && S(i)?.isNew && i > 0 ? slope / 2 : 0), nodeY]);
+        nodes.set(ch, [i > 0 && (S(i)?.isNew || /^[pn]$/i.test(S(i)?.c)) ? centreAt(i) : xAt(i), nodeY]);
       }
     }
     if (lane.hidden) return;   // the wave is not drawn; the row, its name and every node above stay where they are
@@ -394,7 +394,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
           out.push(`<path d="${shape}" ${fillOf(colour ?? signalColour, colour ? 0.35 : 0.08)} ${outline}/>`);
         }
       }
-      if (!hatch && run.label) out.push(text((start + xr) / 2 + (centerTransitions ? 0 : slope / 2), ym + dataSize * 0.35, run.label, "middle", dataSize));
+      if (!hatch && run.label) out.push(text((start + xr) / 2 + slope / 2, ym + dataSize * 0.35, run.label, "middle", dataSize));
       run = null;
     };
     const gapMark = (x) => inPlot(x - 3) && inPlot(x + 5) && out.push(`<path d="M ${n2(x - 3)} ${n2(yl + 2)} L ${n2(x + 1)} ${n2(yh - 2)} M ${n2(x + 1)} ${n2(yl + 2)} L ${n2(x + 5)} ${n2(yh - 2)}" fill="none" stroke="${ink}" stroke-width="${n2(lw / 1.6)}"/>`);
@@ -421,14 +421,14 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
         flush();
         paint(null);
         const hi = c === "p" || c === "P", first = hi ? "hi" : "lo", y1 = yOf[first], y2 = hi ? yl : yh, mid = (xl + xr) / 2;
-        const shift = centerTransitions ? slope / 2 : 0, at = centreAt(i);
+        const at = centreAt(i);
         const from = level ?? (hi ? "lo" : "hi");   // a clock that opens the wave begins with its edge
         if (wasBox) line(at + slope / 2, y1);
         else if (yOf[from] !== y1) { const h = halfAt(i, from, first); line(at - h, yOf[from]); line(at + h, y1); }
         else if (!d.length) line(a, y1);
-        line(mid - shift, y1); line(mid + slope - shift, y2); line(levelEnd(i, hi ? "lo" : "hi", xr), y2);
-        if (c === "P") arrow(xl + slope / 2 - shift, ym, true);
-        if (c === "N") arrow(xl + slope / 2 - shift, ym, false);
+        line(mid, y1); line(mid + slope, y2); line(levelEnd(i, hi ? "lo" : "hi", xr), y2);
+        if (c === "P") arrow(xl + slope / 2, ym, true);
+        if (c === "N") arrow(xl + slope / 2, ym, false);
         level = hi ? "lo" : "hi";
       } else if (LEVEL[c]) {
         flush();
@@ -533,7 +533,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     geometry: {
       x0, stepW, laneH, steps, top: top0, groupWidth: gw, width: W, height: H,
       // E3.1, for hit.js: where the plot ends, the lanes' band, the slope of a change, each lane's y and step x, arrows.
-      labelW, plotEnd: r2(clipX1), lanesTop: r2(top0), lanesBottom: r2(lanesBottom), slope: r2(baseSlope), centered: centerTransitions,
+      labelW, plotEnd: r2(clipX1), lanesTop: r2(top0), lanesBottom: r2(lanesBottom), slope: r2(baseSlope),
       lanes: geoLanes, nodes: Object.fromEntries([...nodes].map(([k, p]) => [k, p.map(r2)])), edges: geoEdges,
     },
   };

@@ -171,7 +171,7 @@ export function changeAt(value, lane, step) {
 export function changeTarget(g, lane, x) {
   const l = g?.lanes?.[lane];
   if (!l) return null;
-  const k = (x - (g.centered ? 0 : l.slope / 2) - g.x0) / l.w + l.phase - l.delay;
+  const k = (x - l.slope / 2 - g.x0) / l.w + l.phase - l.delay;
   return Math.max(0, Math.ceil(k - 0.5 - 1e-9));   // a point halfway between two steps goes to the earlier
 }
 
@@ -183,7 +183,7 @@ export function gripsOf(value, g) {
   for (const [lane, l] of g.lanes.entries()) {
     if (l.spacer || l.hidden) continue;
     for (const step of transitionsOf(l)) {
-      const x = l.xs[step] + (g.centered ? 0 : l.slope / 2);
+      const x = l.xs[step] + l.slope / 2;
       if (x >= g.x0 && x <= g.plotEnd) out.push({ kind: "transition", lane, step, x, y0: l.top, y1: l.bottom });
     }
   }

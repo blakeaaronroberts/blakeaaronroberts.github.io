@@ -1,4 +1,4 @@
-// TM1: every pair of states (0 1 X Z data, clocks) joins with one slope, centred on the step edge, with no spike, step or gap.
+// TM1: every pair of states (0 1 X Z data, clocks) joins with one slope, starting at the step's tick line, with no spike, step or gap.
 import { drawTiming } from "../src/draw.js";
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const near = (a, b) => Math.abs(a - b) < 0.03;
@@ -23,11 +23,11 @@ const onSeg = ([a, b], q) => {
 const STATES = ["0", "1", "x", "z", "=", "p", "n"];
 const BAR = (c) => c === "x" || c === "=";
 
-for (const centerTransitions of [false, true]) for (const slant of [0, 5, 12]) {
-  Deno.test(`all state pairs, slant ${slant}${centerTransitions ? ", centred" : ""}: one slope at the boundary, joined, within the rails`, () => {
+for (const slant of [0, 5, 12]) {
+  Deno.test(`all state pairs, slant ${slant}: one slope at the boundary, joined, within the rails`, () => {
     for (const a of STATES) for (const b of STATES) {
-      const wave = a + b + ".", r = drawTiming({ signal: [{ name: "S", wave, data: ["d", "e"] }], config: { slant } }, { width: 400, height: 60, centerTransitions });
-      const g = r.geometry, l = g.lanes[0], X = l.xs[1], s = l.slope, H = l.yl - l.yh, c = X + (centerTransitions ? 0 : s / 2);
+      const wave = a + b + ".", r = drawTiming({ signal: [{ name: "S", wave, data: ["d", "e"] }], config: { slant } }, { width: 400, height: 60 });
+      const g = r.geometry, l = g.lanes[0], X = l.xs[1], s = l.slope, H = l.yl - l.yh, c = X + s / 2;
       const segs = segments(r.svg), what = `${a}->${b}`;
       for (const [p, q] of segs) {
         assert(p[1] >= l.yh - 0.03 && p[1] <= l.yl + 0.03, `${what}: outside the rails`);
