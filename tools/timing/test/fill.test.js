@@ -19,15 +19,16 @@ function draw(signal, options = {}, extra = {}) {
   return { svg: r.svg, g, end: g.x0 + g.steps * g.stepW, lane: (i) => { const top = g.top + i * g.laneH; return { yh: top + g.laneH * 0.17, yl: top + g.laneH * 0.83, ym: top + g.laneH * 0.5 }; } };
 }
 
-Deno.test("nothing is drawn right of the plot end, whatever the period, delay and phase", () => {
+Deno.test("nothing is drawn left of the 0 tick or right of the plot end, whatever the period, delay and phase", () => {
   const signal = [
     { name: "A", wave: "01x=z", data: ["d"], period: 2, delay: 0.5, phase: 1, node: "a" },
     { name: "B", wave: "pPnN.", period: 2, delay: 0.5 },
     { name: "C", wave: "0.1.x.=|1", delay: 1.25 },
     { name: "D", wave: "01", period: 3, phase: 0.5 },
   ];
-  for (const options of [{}, { centerTransitions: true, levelFills: { unknown: "#CC79A7", floating: "#0072B2" }, paper: "#ffffff" }]) {
-    const { svg, end } = draw(signal, { fitText: true, ...options });
+  for (const options of [{}, { levelFills: { unknown: "#CC79A7", floating: "#0072B2" }, paper: "#ffffff" }]) {
+    const { svg, end, g } = draw(signal, { fitText: true, ...options });
+    for (const p of paths(svg)) for (const [x] of p.pts) assert(x >= g.x0 - 0.02, `x ${x} is left of the 0 tick ${g.x0}`);
     for (const p of paths(svg)) for (const [x] of p.pts) assert(x <= end + 0.02, `x ${x} is right of the plot end ${end} in ${p.d.slice(0, 60)}`);
   }
 });

@@ -238,18 +238,19 @@ Deno.test("edge nodes retain their legacy slanted positions", async () => {
   }
 });
 
-Deno.test("beta grid and arrows meet the centers of simultaneous transitions", async () => {
+Deno.test("arrows meet simultaneous transitions, which start at the tick line", async () => {
   const { drawTiming } = await import("../src/draw.js");
   const cases = ["01", "10", "0h", "1l", "0u", "1d", "0x", "1=", "x1", "=0", "0z", "1z", "z1", "z0", "p.", "n.", "P.", "N.", "zp"];
   for (const slant of [0, 5, 12]) for (const wave of cases) {
     const result = drawTiming({
       signal: [{ name: "A", wave: "01", node: ".a" }, { name: "B", wave, node: ".b" }],
       head: { tick: 0 }, edge: ["a->b"], config: { slant, edgeLineColour: "#123456" },
-    }, { width: 300, height: 100, centerTransitions: true });
+    }, { width: 300, height: 100 });
     const x = Math.round((result.geometry.x0 + result.geometry.stepW) * 100) / 100;
     const edge = /<path d="M ([\d.]+) ([\d.]+) L ([\d.]+) ([\d.]+)" fill="none" stroke="#123456"/.exec(result.svg);
     assert(edge, `${wave}: arrow exists`);
-    assertEquals([+edge[1], +edge[3]], [x, x]);
+    const half = result.geometry.lanes[0].slope / 2, lean = /[hl]/.test(wave[1]) ? 0 : /[ud]/.test(wave[1]) ? half * 2 : half;
+    assert(Math.abs(+edge[1] - x - half) < 0.02 && Math.abs(+edge[3] - x - lean) < 0.02, `${wave}: arrow at the edges`);
     assert(result.svg.includes(`<line x1="${x}"`) && result.svg.includes(`x2="${x}"`), `${wave}: grid is vertical at the transition`);
     const target = [+edge[3], +edge[4]], top = result.geometry.top + result.geometry.laneH, bottom = top + result.geometry.laneH;
     const paths = [...result.svg.matchAll(/<path\b[^>]*\bd="M [^"]*"[^>]*>/g)];
@@ -270,7 +271,7 @@ Deno.test("beta grid and arrows meet the centers of simultaneous transitions", a
   }
 });
 
-Deno.test("beta transition centers retain phase, delay, and period offsets", async () => {
+Deno.test("transitions retain phase, delay, and period offsets", async () => {
   const { drawTiming } = await import("../src/draw.js");
   const value = {
     signal: [
@@ -279,28 +280,28 @@ Deno.test("beta transition centers retain phase, delay, and period offsets", asy
     ],
     edge: ["a->b"], config: { edgeLineColour: "#123456" },
   };
-  const result = drawTiming(value, { width: 400, centerTransitions: true });
+  const result = drawTiming(value, { width: 400 });
   const edge = /<path d="M ([\d.]+) ([\d.]+) L ([\d.]+) ([\d.]+)" fill="none" stroke="#123456"/.exec(result.svg);
   assert(edge, "offset arrow exists");
   const rounded = (x) => Math.round(x * 100) / 100;
-  assertEquals([+edge[1], +edge[3]], [rounded(result.geometry.x0 + result.geometry.stepW), rounded(result.geometry.x0 + 2.5 * result.geometry.stepW)]);
+  assertEquals([+edge[1], +edge[3]], [rounded(result.geometry.x0 + result.geometry.stepW + result.geometry.lanes[0].slope / 2), rounded(result.geometry.x0 + 2.5 * result.geometry.stepW + result.geometry.lanes[1].slope / 2)]);
 });
 
-Deno.test("beta centered transitions remain ordered at short periods and near the plot edge", async () => {
+Deno.test("transitions remain ordered at short periods and near the plot edge", async () => {
   const { drawTiming } = await import("../src/draw.js");
-  const clock = drawTiming({ signal: [{ name: "C", wave: "p..", period: 0.25 }], config: { slant: 12 } }, { width: 100, centerTransitions: true });
+  const clock = drawTiming({ signal: [{ name: "C", wave: "p..", period: 0.25 }], config: { slant: 12 } }, { width: 100 });
   const path = /<path d="(M [^"]+)" fill="none"/.exec(clock.svg)[1];
   const xs = [...path.matchAll(/[ML]\s+(-?[\d.]+)\s+(-?[\d.]+)/g)].map((m) => +m[1]);
   assert(xs.every((x, i) => i === 0 || x >= xs[i - 1]), "clock edges do not run backwards");
 
-  const box = drawTiming({ signal: [{ name: "B", wave: "0x", phase: 0.9 }], config: { slant: 12 } }, { width: 100, centerTransitions: true });
+  const box = drawTiming({ signal: [{ name: "B", wave: "0x", phase: 0.9 }], config: { slant: 12 } }, { width: 100 });
   const shape = /<path d="(M [^"]+ Z)"/.exec(box.svg);
   assert(shape, "unknown-state box exists");
   const pts = [...shape[1].matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]);
   const ys = pts.map((p) => p[1]), top = Math.min(...ys), bottom = Math.max(...ys);
   const left = (y) => Math.min(...pts.filter((p) => Math.abs(p[1] - y) < 0.01).map((p) => p[0]));   // the slanted entry edge: its top and bottom ends
-  const center = box.geometry.x0 + 0.1 * box.geometry.stepW;
-  assert(Math.abs((left(top) + left(bottom)) / 2 - center) < 0.01, "partially clipped box still centers at its timing boundary");
+  const center = box.geometry.x0 + 0.1 * box.geometry.stepW + box.geometry.lanes[0].slope / 2;
+  assert(Math.abs((left(top) + left(bottom)) / 2 - center) < 0.01, "partially clipped box still starts at its timing boundary");
 });
 
 // R1.4: a signal's level in each step, as drawn (steplevels.js), for the editor's frames and calculated timing.

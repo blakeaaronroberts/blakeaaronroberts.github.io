@@ -3,6 +3,9 @@
 One line per agent launched by the Steward: date | role | task type | batch | model/effort | outcome.
 Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKILL.md`).
 
+2026-12-04 | builder-editor | shared output actions + editor exports | EX1A | sonnet/medium | running
+2026-12-04 | builder-logic | all-format serializers + logic outputs | EX1B | sonnet/medium | running
+
 2026-12-02 | deck | draft deck from stated facts | D1 | sonnet/default | merged
 2026-12-02 | builder (generic) | tool page build from a spike | M1 | sonnet/default | merged
 2026-12-02 | builder (generic) | plan memo | SIM1 plan | sonnet/default | merged
@@ -94,3 +97,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-04 | builder-logic | E2.4 logic tools on shared design language | sonnet/medium
 2026-12-04 | builder-editor | WB2.4 Workbench toolbar per tab, rail, refit | sonnet/medium
 2026-12-05 | builder-logic | K-map LaTeX export hotfix (blank, filled, circled, answer) | sonnet/default
+2026-12-07 | builder-editor | TM1 timing size controls, tick grid, X/Z transitions | sonnet/medium

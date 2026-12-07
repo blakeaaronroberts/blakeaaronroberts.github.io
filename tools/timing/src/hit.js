@@ -50,7 +50,7 @@ export function hitTest(g, { x, y }, { tolerance = 4 } = {}) {
   if (lane && !lane.spacer && !lane.hidden) {
     let best = null;
     for (const step of transitionsOf(lane)) {
-      const tx = lane.xs[step] + (g.centered ? 0 : lane.slope / 2), d = Math.abs(x - tx);
+      const tx = lane.xs[step] + lane.slope / 2, d = Math.abs(x - tx);
       if (tx >= g.x0 && tx <= g.plotEnd && d <= tol && (!best || d < best.d)) best = { step, x: tx, d };
     }
     if (best) return { kind: "transition", lane: li, step: best.step, x: best.x };
