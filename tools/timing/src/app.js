@@ -12,6 +12,7 @@ import { dockSettings, dockShell, pageShell } from "./shell.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
 import { startFrame } from "../../shared/src/frame.js";
+import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 
 const MIN_STEP = 32;   // E3.2: on screen a step of the canvas is at least this wide (px); the view scrolls instead. Exports keep their own size.
 
@@ -53,6 +54,17 @@ export function mount(root, {
   const aspectLockIn = $("[data-size=lockAspect]");
   let lockedAspectRatio = null;
   const say = (msg, error = false) => { onStatus?.(msg, error); status.textContent = msg; if (error) status.setAttribute("data-error", ""); else status.removeAttribute("data-error"); };
+
+  const timingOutputLabel = () => `timing-diagram${frame >= 0 ? `-step-${frame + 1}` : ""}`;
+  const timingOutputSvg = () => svgText();
+  const timingOutputFormats = {
+    latex: () => `\\includegraphics{${outputFileName(timingOutputLabel(), "png").replace(/\.png$/, "")}}`,
+    markdown: () => `![Timing diagram](${outputFileName(timingOutputLabel(), "png")})`,
+    svg: timingOutputSvg,
+    png: async () => pngBlob(timingOutputSvg()),
+  };
+  // This container stays mounted while the SVG inside it is redrawn for each edit and selected frame.
+  mountOutputActions(view, { label: timingOutputLabel, formats: timingOutputFormats });
 
   // ---- the model: the diagram as data, kept in this browser ----
   // Opens empty. The old sample diagram (clk, D, Q) that earlier versions saved by default is not brought back.

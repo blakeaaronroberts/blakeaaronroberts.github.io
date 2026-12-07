@@ -58,6 +58,7 @@ import { deckEntries, deckSourceName, slideDeck } from "./slidedeck.js";
 import { readZip } from "../../shared/src/zip-read.js";
 import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
 import { createProjectImport } from "./projectimport-ui.js";
+import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -2144,6 +2145,15 @@ export async function mount(root, options = {}) {
 
   const pngOf = (text) => pngOfShared(text);   // M2.1: the code is in tools/shared/src/svg-png.js
 
+  const schematicOutputLabel = () => `${doc.id}-schematic${selectedFrame > 0 ? `-frame-${selectedFrame}` : ""}`;
+  const figureReferenceFormats = (name, makeSvg) => ({
+    latex: () => `\\includegraphics{${outputFileName(name(), "png").replace(/\.png$/, "")}}`,
+    markdown: () => `![${doc.id}](${outputFileName(name(), "png")})`,
+    svg: makeSvg,
+    png: async () => pngOf(await makeSvg()),
+  });
+  mountOutputActions(svg, { label: schematicOutputLabel, formats: figureReferenceFormats(schematicOutputLabel, () => svgNow(false, doc, false)) });
+
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------
   const frameSelected = () => { if (framesOf(doc)[selectedFrame]) return true; status("Select a frame in the list first."); return false; };
@@ -2493,6 +2503,50 @@ export async function mount(root, options = {}) {
     };
     /** The LaTeX table, its headings drawn as the labels are. */
     const tableLatex = (text) => latexTable(text, tableMode.value === "circuit" ? parseTable(text)[0].map((n) => shownTex(realName(n))) : null);
+    let tableActions = null;
+    const truthLabel = () => `${doc.id}-truth-table`;
+    const truthRows = () => {
+      const table = tableGrid.querySelector("table");
+      if (!table) return [];
+      const headings = [...table.querySelectorAll("thead [data-table-name]")].map((th) => th.dataset.tableName);
+      return [headings, ...[...table.querySelectorAll("tbody tr")].map((tr) => [...tr.querySelectorAll("input")].map((input) => input.value))];
+    };
+    const truthCsv = (rows) => rows.map((row) => row.map(csvCell).join(",")).join("\n");
+    const truthMarkdown = (rows) => {
+      if (!rows.length) throw new Error("The truth table is empty.");
+      const cell = (value) => String(value).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+      return `| ${rows[0].map(cell).join(" | ")} |\n| ${rows[0].map(() => "---").join(" | ")} |\n${rows.slice(1).map((row) => `| ${row.map(cell).join(" | ")} |`).join("\n")}`;
+    };
+    const truthTableSvg = async (rows) => {
+      if (!rows.length || !rows[0].length) throw new Error("The truth table is empty.");
+      const headerTex = rows[0].map((name) => shownTex(realName(name)));
+      const bodyTex = rows.slice(1).flat().map((value) => String(value));
+      await typesetAll([...new Set([...headerTex, ...bodyTex].filter(Boolean))], typeset);
+      const cellW = 96, rowH = 34, width = rows[0].length * cellW, height = rows.length * rowH;
+      const glyph = (tex, cx, cy) => {
+        if (!tex) return "";
+        const parsed = typeset.get(tex);
+        if (!parsed?.ok) throw new Error(`Could not typeset table cell: ${parsed?.error ?? tex}`);
+        const w = parsed.width * 18, h = (parsed.height + parsed.depth) * 18;
+        return `<svg x="${cx - w / 2}" y="${cy - h / 2}" width="${w}px" height="${h}px" viewBox="${parsed.left * 1000} ${-parsed.height * 1000} ${parsed.width * 1000} ${(parsed.height + parsed.depth) * 1000}"><g color="currentColor">${statusNodesMarkup(parsed.nodes)}</g></svg>`;
+      };
+      const lines = Array.from({ length: rows.length + 1 }, (_, i) => `<path d="M0 ${i * rowH + .5}H${width}"/>`).join("");
+      const headings = headerTex.map((tex, col) => glyph(tex, col * cellW + cellW / 2, rowH / 2)).join("");
+      const body = rows.slice(1).map((row, r) => row.map((value, col) => glyph(String(value), col * cellW + cellW / 2, (r + 1.5) * rowH)).join("")).join("");
+      return `<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Truth table" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" stroke="currentColor"><g stroke-width="1">${lines}</g><g fill="currentColor" stroke="none">${headings}${body}</g></svg>`;
+    };
+    const truthFormats = {
+      latex: () => {
+        const rows = truthRows();
+        if (!rows.length) throw new Error("The truth table is empty.");
+        const csv = truthCsv(rows);
+        const headings = rows[0].map((name) => shownTex(realName(name)));
+        return tableLatex(csv, headings);
+      },
+      markdown: () => truthMarkdown(truthRows()),
+      svg: async () => truthTableSvg(truthRows()),
+      png: async () => pngOfPx(await truthTableSvg(truthRows())),
+    };
     const storageKey = () => `${TRUTH_TABLE}:${encodeURIComponent(doc.id)}`;
     let lastDefaultHeader = "";
     let lastDefaultInputs = "";
@@ -2559,7 +2613,7 @@ export async function mount(root, options = {}) {
     const renderTableGrid = () => {
       let rows;
       try { rows = parseTable(tableInput.value); }
-      catch { tableGrid.replaceChildren(); return; }
+      catch { tableGrid.replaceChildren(); if (tableActions) tableActions.element.hidden = true; return; }
       tableGrid.innerHTML = `<table><thead><tr>${rows[0].map((name) => `<th scope="col" data-table-name="${esc(name)}">${esc(name)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((row, i) => `<tr>${row.map((value, j) => `<td><input class="form-control form-control-sm" data-table-row="${i + 1}" data-table-col="${j}" aria-label="Case ${i + 1}, ${esc(rows[0][j])}" value="${esc(value)}"></td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const headings = [...tableGrid.querySelectorAll("[data-table-name]")];
       const pairs = headings.map((heading) => {
@@ -2572,6 +2626,8 @@ export async function mount(root, options = {}) {
           heading.innerHTML = `<svg role="img" aria-label="${esc(heading.dataset.tableName)}" viewBox="${parsed.left * 1000} ${-parsed.height * 1000} ${parsed.width * 1000} ${(parsed.height + parsed.depth) * 1000}" width="${parsed.width}em" height="${parsed.height + parsed.depth}em"><g color="currentColor">${statusNodesMarkup(parsed.nodes)}</g></svg>`;
         }
       }).catch((error) => { latexStatus.textContent = `Could not typeset table names: ${error.message}`; latexStatus.setAttribute("data-error", ""); });
+      if (tableActions) tableActions.element.hidden = false;
+      else tableActions = mountOutputActions(tableGrid, { label: truthLabel, formats: truthFormats });
     };
     const defaultHeader = () => [...new Set([...parseNames(inputNames), ...parseNames(outputNames)])].map((n) => csvCell(headingFor(n))).join(",");
     const refreshTableHeader = (force = false) => {
@@ -2974,6 +3030,13 @@ export async function mount(root, options = {}) {
   // ---- the slide (F19) ----
   const slideEls = { show: $('[name="fe-slide-show"]'), format: $('[name="fe-slide-format"]'), header: $('[name="fe-slide-header"]'), footer: $('[name="fe-slide-footer"]'), layout: $('[name="fe-slide-layout"]') };
   const regionsEl = $(".fe-slide-regions"), slideView = $(".fe-slideview"), slideBar = $(".fe-slidebar");
+  if (slideView) {
+    const slideOutputLabel = () => `${doc.id}-slide${selectedFrame > 0 ? `-frame-${selectedFrame}` : ""}`;
+    mountOutputActions(slideView, {
+      label: slideOutputLabel,
+      formats: figureReferenceFormats(slideOutputLabel, () => slideNow({ frame: selectedFrame > 0 ? selectedFrame : null })),
+    });
+  }
   opt.slideView = opt.slideView === true;
   let slideDraft = null;      // the slide while a region is being dragged (committed on release)
   let regionsKey = "";
