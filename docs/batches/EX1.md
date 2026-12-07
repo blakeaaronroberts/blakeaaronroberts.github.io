@@ -39,3 +39,9 @@ Fix gaps first. On diagram formats:
 > Basically anything the site outputs I want in every possible format. However, this shoul dbe saved for later, like you are suggesting. Let's stick with the current export possiblities we have.
 
 So: diagram LaTeX/Markdown stay image references for now (real conversions, such as TikZ, are a later batch). Fix the lossy and wrong exports on `ex1a`.
+
+## Markdown/TeX toggle (Blake, 2026-12-07)
+
+> Can we have a toggle on the site somewhere to switch all inputs between markdown and tex?
+
+Blake chose "Both": the copied-output toggle now, on `ex1a`; Markdown/TeX syntax for typed inputs as a later batch (EX1E, not started).
