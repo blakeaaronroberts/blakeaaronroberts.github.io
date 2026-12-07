@@ -4,6 +4,7 @@
 import { latexExpr, plainExpr } from "../../../shared/src/logic/forms.js";
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { mountOutputActions } from "../../../shared/src/logic/output.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 import { functionsFromExpressions } from "../../../shared/src/logic/table.js";
@@ -55,6 +56,12 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     status);
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, results));
+  mountOutputActions(results, { label: "Boolean working", formats: () => {
+    const lines = current?.lines ?? current?.reductions?.flat() ?? [];
+    const shown = Math.max(1, results.querySelectorAll(".sv-steps li").length);
+    const visible = named(lines.slice(0, shown));
+    return { latex: `${tex(visible)}\n`, markdown: plain(visible) };
+  } });
   const typesetting = typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
 
   const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };

@@ -4,8 +4,9 @@
 
 import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, idOfShown } from "../../../shared/src/logic/table.js";
 import { functionFile, bestText } from "../../../shared/src/logic/export.js";
-import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS } from "../../../shared/src/logic/termforms.js";
+import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS, termsMarkdown, termsLatex } from "../../../shared/src/logic/termforms.js";
 import { el, button, fileName, plural, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { mountOutputActions } from "../../../shared/src/logic/output.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 
@@ -156,17 +157,23 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     if (!state) { results.append(el("p", { className: "an-note", textContent: mode === "expr" ? "Type one or more expressions, or choose a sample." : "Name the inputs and press cells." })); return; }
     const g = groupOf(view());
     results.append(el("p", { className: "an-info", textContent: `${plural(g.inputs.length, "input")}, ${plural(g.outputs.length, "output")}, ${g.rows.length} rows${g.dontCares ? `, ${plural(g.dontCares, "don't-care cell")} (shown as X)` : ""}` }));
-    results.append(tableView(view(), mode === "rows" && can("rows") ? (k, r, b, value) => {
+    const table = tableView(view(), mode === "rows" && can("rows") ? (k, r, b, value) => {
       state = setCell(state, k, r, value ?? nextCell(state.outputs[k].table[r])); draw();
       // A typed value moves on to the next row, so a column can be typed from the keyboard.
       const next = value === undefined ? r : Math.min(r + 1, state.outputs[k].table.length - 1);
       results.querySelector(`.tt-cell[data-output="${k}"][data-row="${next}"]`)?.focus();
-    } : null));
+    } : null);
+    results.append(table);
+    mountOutputActions(table, { label: "Truth table", formats: () => ({ latex: latexTable(view()), markdown: markdownTable(view()) }) });
     if (mode === "expr" && can("rows")) results.append(el("div", { className: "an-bar" }, button("Edit as rows", () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, "Switch to hand entry with this table, so cells can be changed or set to don't care")));
     if (can("export")) results.append(exportView());
     const forms = can("forms") ? formsForState(view(), schema) : { outputs: [] };
     if (forms.error) results.append(el("p", { className: "an-error", role: "alert", textContent: forms.error }));
-    else for (const o of forms.outputs) results.append(formCard(o.forms));
+    else for (const o of forms.outputs) {
+      const card = formCard(o.forms);
+      results.append(card);
+      if (!o.forms.error) mountOutputActions(card, { label: `${o.name} Boolean forms`, formats: () => ({ latex: termsLatex([o]), markdown: termsMarkdown([o]) }) });
+    }
   }
 
   function exportView() {

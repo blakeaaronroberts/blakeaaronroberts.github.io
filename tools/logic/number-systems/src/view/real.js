@@ -5,6 +5,7 @@
 //   realView(kind, shell, params) -> { groups, pane, draw, controls, result }       kind is "fixed" or "float"; params a URLSearchParams
 
 import { el } from "../../../../shared/src/logic/ui.js";
+import { mountStepOutputActions } from "../../../../shared/src/logic/output.js";
 import { MODES, MODE_NAMES } from "../../../../shared/src/logic/rounding.js";
 import { MAX_WIDTH } from "../../../../shared/src/logic/fixedpoint.js";
 import { CUSTOM_LIMITS } from "../../../../shared/src/logic/ieee754.js";
@@ -118,6 +119,7 @@ export function realView(kind, shell, params = new URLSearchParams()) {
     prev.disabled = upto <= 1; next.disabled = upto >= n;
     where.textContent = stepping ? fill(FRAME.stepOf, { i: upto, n }) : "";
     results.append(el("section", { className: "an-card" }, el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls), toDom(stepsNode(r.steps, upto))));
+    mountStepOutputActions(results, kind === "fixed" ? "Fixed-point output" : "Floating-point output");
   }
   for (const control of Object.values(c)) control.addEventListener("input", () => draw(true));
   through.addEventListener("change", () => draw(true));

@@ -8,6 +8,7 @@ import { diagramFileName, diagramSvg, outputLegend } from "../../../shared/src/l
 import { figureRole } from "../../../shared/src/roles.js";
 import { texName } from "../../../shared/src/logic/forms.js";
 import { combinations } from "../../../shared/src/logic/model/fsm/fsm.mjs";
+import { mountOutputActions } from "../../../shared/src/logic/output.js";
 
 const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 
@@ -16,7 +17,9 @@ function bitsView(m, el) {
   const t = el("table", { className: "an-table an-bits" });
   t.append(el("thead", {}, el("tr", {}, ...["Variable", "Element", "Type", "Label"].map((h) => el("th", { textContent: h, scope: "col" })))));
   t.append(el("tbody", {}, ...stateBits(m).map((b) => el("tr", {}, ...[b.variable, b.element, b.type, b.label].map((x) => el("td", { textContent: x }))))));
-  return el("div", { className: "an-table-wrap" }, t);
+  const wrap = el("div", { className: "an-table-wrap" }, t);
+  mountOutputActions(wrap, { label: "State bits" });
+  return wrap;
 }
 
 /** The state table: a column per input combination, or one row per state and combination above four inputs. */
@@ -36,7 +39,9 @@ function tableView(m, el) {
       el("tr", {}, ...head.map((h) => h), ...(t.kind === "moore" ? out() : []))));
     table.append(el("tbody", {}, ...t.rows.map((r) => el("tr", {}, el("td", { textContent: r.state }), el("td", { textContent: r.code }), ...r.cells.map((c) => el("td", { textContent: cellText(c) })), ...(r.outputs ?? []).map((o) => el("td", { className: "an-out", textContent: o }))))));
   }
-  return el("div", { className: "an-table-wrap" }, table);
+  const wrap = el("div", { className: "an-table-wrap" }, table);
+  mountOutputActions(wrap, { label: "State table" });
+  return wrap;
 }
 
 /** The circuit's labels in the shape the diagram takes: { id: { text, tex } }. */
@@ -54,13 +59,19 @@ function diagramSection(m, ctx, { el, button, download }) {
   plate.style.cssText = "background:var(--fig-background);border:1px solid var(--fig-rule);padding:0.5rem;overflow-x:auto;color:var(--fig-ink)";
   plate.innerHTML = diagramSvg(layout, { mode: "page" });   // every string from the machine is escaped inside diagramSvg
   sec.append(plate);
+  const svg = () => {
+    const font = getComputedStyle(document.documentElement).getPropertyValue("--fig-font").trim().replace(/^["']|["']$/g, "");
+    return diagramSvg(layout, { mode: "file", roles: { ink: figureRole("ink"), muted: figureRole("muted"), background: figureRole("background"), font: font || undefined } });
+  };
+  const figure = plate.querySelector("svg"), file = diagramFileName(m.fsm);
+  if (figure) mountOutputActions(figure, { label: "State diagram", formats: () => ({
+    svg: svg(),
+    latex: `\\includesvg{${file.replace(/\.svg$/i, "")}}\n`,
+    markdown: `![State diagram](${file})\n`,
+  }) });
   const legend = outputLegend(m.fsm, names);
   if (legend) sec.append(el("p", { className: "an-note", textContent: legend }));
   if (ctx.exporting) {
-    const svg = () => {
-      const font = getComputedStyle(document.documentElement).getPropertyValue("--fig-font").trim().replace(/^["']|["']$/g, "");
-      return diagramSvg(layout, { mode: "file", roles: { ink: figureRole("ink"), muted: figureRole("muted"), background: figureRole("background"), font: font || undefined } });
-    };
     sec.append(el("div", { className: "an-bar" }, button("Download state diagram (SVG)", () => download(diagramFileName(m.fsm), svg(), "image/svg+xml"), "The diagram as a self-contained SVG in the figure colours")));
   }
   return sec;
@@ -86,6 +97,7 @@ export function machineView(r, ctx, kit) {
   }
   if (m.unreachable.length) startBox.append(el("p", { className: "an-note", textContent: `Codes ${m.unreachable.join(", ")} cannot be reached from ${m.report.start}.` }));
   box.append(startBox);
+  mountOutputActions(startBox, { label: "Start state and reset" });
 
   box.append(el("h3", { textContent: "State table" }), tableView(m, el));
   box.append(diagramSection(m, ctx, { el, button, download }));

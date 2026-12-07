@@ -4,6 +4,7 @@
 //   signedView(shell, { n, base, w, sys, extend }) -> { groups, pane, draw, controls }
 
 import { el } from "../../../../shared/src/logic/ui.js";
+import { mountStepOutputActions } from "../../../../shared/src/logic/output.js";
 import { signedWorked } from "../worked/signed.js";
 import { stepsNode, signedAnswerNode } from "./steps.js";
 import { referenceNode } from "./reference.js";
@@ -68,6 +69,7 @@ export function signedView(shell, initial = {}) {
     prev.disabled = upto <= 1; next.disabled = upto >= n;
     where.textContent = stepping ? fill(FRAME.stepOf, { i: upto, n }) : "";
     results.append(el("section", { className: "an-card" }, el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls), toDom(stepsNode(r.steps, upto))));
+    mountStepOutputActions(results, "Signed number");
   }
 
   for (const c of [number, base, width, system, extend]) c.addEventListener("input", () => draw(true));

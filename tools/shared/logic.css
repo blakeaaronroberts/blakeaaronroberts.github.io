@@ -59,4 +59,15 @@
 .an-check-out .an-verdict h4 { font: 600 var(--ui-text-lead)/1.3 var(--ui-font-text); margin: var(--ui-space-2) 0; }
 .an-diff { font-size: var(--ui-text-control); }
 .an-link { align-self: center; color: var(--role-accent); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
+.logic-output-actions { display: flex; justify-content: flex-end; gap: 2px; margin: var(--ui-space-1) 0 var(--ui-space-2); }
+.logic-output-menu { position: relative; }
+.logic-output-menu > summary { list-style: none; }
+.logic-output-menu > summary::-webkit-details-marker { display: none; }
+.logic-output-trigger { display: grid; place-items: center; box-sizing: border-box; width: 26px; height: 26px; padding: 4px; color: var(--role-muted); border: 1px solid transparent; cursor: pointer; }
+.logic-output-trigger:hover, .logic-output-menu[open] > .logic-output-trigger { color: var(--role-ink); background: var(--role-surface); border-color: var(--role-rule); }
+.logic-output-trigger:focus-visible, .logic-output-option:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.logic-output-trigger .ui-icon { width: 16px; height: 16px; }
+.logic-output-options { position: absolute; z-index: 5; top: 100%; right: 0; min-width: 112px; padding: 3px; background: var(--role-background); border: 1px solid var(--role-rule); }
+.logic-output-option { display: block; width: 100%; padding: 6px 9px; color: var(--role-ink); background: transparent; border: 0; text-align: left; font: 450 var(--ui-text-control)/1.2 var(--ui-font-text); cursor: pointer; white-space: nowrap; }
+.logic-output-option:hover { background: var(--role-surface); }
 @media (prefers-reduced-motion: reduce) { .an-bar button, .an-sv summary::after { transition: none !important; } }
