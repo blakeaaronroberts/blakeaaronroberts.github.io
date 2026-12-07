@@ -1,5 +1,6 @@
 // Copy/export controls for live outputs. The owner of each output supplies real formats; suppliers may be functions so
 // every action reflects the current stage rather than the state when the toolbar was first mounted.
+// Copy is one click, in the format of the TeX/MD switch: one setting for the whole site, kept in localStorage.
 import { iconSvg } from "./icons.js";
 
 let nextMenuId = 1;
@@ -10,6 +11,26 @@ export const OUTPUT_FORMATS = Object.freeze({
   svg: { label: "SVG", extension: "svg", mime: "image/svg+xml;charset=utf-8", action: "export" },
   png: { label: "PNG", extension: "png", mime: "image/png", action: "export" },
 });
+
+export const COPY_FORMAT_KEY = "fe-copy-format";
+const COPY_KINDS = ["latex", "markdown"];
+const CHANGED = "fe-copy-format-change";
+let chosen = null;   // the choice made on this page: it holds even when storage refuses it
+
+const siteStorage = () => { try { return globalThis.localStorage; } catch { return null; } };
+
+/** The format Copy writes: this page's choice, else the stored one, else "latex". */
+export function copyFormat(storage = siteStorage()) {
+  if (chosen) return chosen;
+  try { const kept = storage?.getItem(COPY_FORMAT_KEY); return COPY_KINDS.includes(kept) ? kept : "latex"; } catch { return "latex"; }
+}
+
+/** Remember "latex" or "markdown" as the format Copy writes. A storage that fails is ignored. */
+export function setCopyFormat(kind, storage = siteStorage()) {
+  if (!COPY_KINDS.includes(kind)) throw new Error(`Not a copy format: ${kind}`);
+  chosen = kind;
+  try { storage?.setItem(COPY_FORMAT_KEY, kind); } catch { /* private window or full: this page still remembers */ }
+}
 
 /** Resolve one current output format. A supplier can be async and is called only when that action is requested. */
 export async function resolveOutputFormat(formats, kind) {
@@ -54,11 +75,32 @@ function optionButton(doc, kind, label) {
   return el;
 }
 
+function formatSwitch(doc) {
+  const group = doc.createElement("span");
+  group.className = "fe-copy-switch";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Copy format");
+  group.style.display = "inline-flex";
+  group.style.border = "1px solid var(--role-edge)";
+  const choices = [["latex", "TeX"], ["markdown", "MD"]].map(([kind, text]) => {
+    const el = doc.createElement("button");
+    el.type = "button";
+    el.dataset.copyChoice = kind;
+    el.textContent = text;
+    el.setAttribute("aria-label", `Copy as ${OUTPUT_FORMATS[kind].label}`);
+    el.title = `Copy as ${OUTPUT_FORMATS[kind].label}`;
+    el.style.cssText = "border:0;border-radius:0;padding:0 5px;min-height:24px;font:inherit;font-size:.7rem;line-height:1;cursor:pointer";
+    group.append(el);
+    return el;
+  });
+  return { group, choices };
+}
+
 function menu(doc, name, entries) {
   const wrapper = doc.createElement("div");
   wrapper.className = "fe-output-menu";
   wrapper.style.position = "relative";
-  const trigger = button(doc, name === "Copy output" ? "copy" : "export", name, name);
+  const trigger = button(doc, "export", name, name);
   trigger.setAttribute("aria-expanded", "false");
   trigger.setAttribute("aria-haspopup", "true");
   const id = `fe-output-menu-${nextMenuId++}`;
@@ -75,7 +117,7 @@ function menu(doc, name, entries) {
 }
 
 /**
- * Mount Copy and Export icon menus immediately after a generated output (inside it for a list item, section or article).
+ * Mount a Copy button with its TeX/MD switch, and an Export icon menu, immediately after a generated output (inside it for a list item, section or article).
  * `formats` maps `latex`, `markdown`, `svg` and `png` to strings/Blobs or current-state suppliers.
  */
 export function mountOutputActions(output, { label = "Output", formats = {} } = {}) {
@@ -103,9 +145,24 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
     if (output.parentElement && getComputedStyle(output.parentElement).position === "static") output.parentElement.style.position = "relative";
   } else actions.style.marginTop = ".35rem";
 
-  const copy = menu(doc, "Copy output", [["latex", "Copy LaTeX"], ["markdown", "Copy Markdown"]]);
+  const format = formatSwitch(doc);
+  const copy = button(doc, "copy", "Copy output", "Copy output");
+  const showFormat = () => {
+    const kind = copyFormat();
+    copy.dataset.outputFormat = kind;
+    copy.title = `Copy output as ${OUTPUT_FORMATS[kind].label}`;
+    copy.setAttribute("aria-label", copy.title);
+    for (const el of format.choices) {
+      const on = el.dataset.copyChoice === kind;
+      el.setAttribute("aria-pressed", String(on));
+      el.style.background = on ? "var(--role-ink)" : "transparent";
+      el.style.color = on ? "var(--role-background)" : "var(--role-ink)";
+    }
+  };
+  showFormat();
   const exportMenu = menu(doc, "Export output", [["svg", "Download SVG"], ["png", "Download PNG"]]);
-  for (const { wrapper, trigger, list } of [copy, exportMenu]) {
+  {
+    const { trigger, list } = exportMenu;
     list.style.position = "absolute";
     list.style.top = "100%";
     list.style.right = "0";
@@ -119,7 +176,6 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
     list.hidden = true;
     trigger.addEventListener("click", () => {
       const open = list.hidden;
-      for (const other of [copy, exportMenu]) { other.list.hidden = true; other.trigger.setAttribute("aria-expanded", "false"); }
       list.hidden = !open;
       trigger.setAttribute("aria-expanded", String(open));
     });
@@ -128,12 +184,13 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
   live.className = "visually-hidden";
   live.setAttribute("role", "status");
   live.setAttribute("aria-live", "polite");
-  actions.append(copy.wrapper, exportMenu.wrapper, live);
+  actions.append(format.group, copy, exportMenu.wrapper, live);
   if (inside) output.append(actions);
   else output.after(actions);
 
   const closeMenus = (focus = null) => {
-    for (const other of [copy, exportMenu]) { other.list.hidden = true; other.trigger.setAttribute("aria-expanded", "false"); }
+    exportMenu.list.hidden = true;
+    exportMenu.trigger.setAttribute("aria-expanded", "false");
     focus?.focus();
   };
   const onOutsidePointer = (event) => {
@@ -141,9 +198,21 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
     else if (!actions.contains(event.target)) closeMenus();
   };
   doc.addEventListener("pointerdown", onOutsidePointer);
+  // Every mounted control follows the switch, on this page and (by the storage event) in other tabs and frames.
+  const view = doc.defaultView;
+  const unfollow = () => { doc.removeEventListener(CHANGED, onChanged); view?.removeEventListener("storage", onStored); };
+  const onChanged = () => { if (!actions.isConnected) unfollow(); else showFormat(); };
+  const onStored = (event) => { if (event.key === COPY_FORMAT_KEY) { chosen = null; onChanged(); } };
+  doc.addEventListener(CHANGED, onChanged);
+  view?.addEventListener("storage", onStored);
   actions.addEventListener("click", async (event) => {
-    const trigger = event.target.closest(".fe-output-icon");
-    if (trigger) return;
+    const choice = event.target.closest("[data-copy-choice]");
+    if (choice) {
+      setCopyFormat(choice.dataset.copyChoice);
+      doc.dispatchEvent(new view.Event(CHANGED));
+      live.textContent = `Copy now writes ${OUTPUT_FORMATS[choice.dataset.copyChoice].label}.`;
+      return;
+    }
     const item = event.target.closest("[data-output-format]");
     if (!item) return;
     const kind = item.dataset.outputFormat;
@@ -180,7 +249,7 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
     closeMenus(open);
   });
 
-  const controller = { element: actions, refresh() {}, destroy() { doc.removeEventListener("pointerdown", onOutsidePointer); actions.remove(); } };
+  const controller = { element: actions, refresh() {}, destroy() { doc.removeEventListener("pointerdown", onOutsidePointer); unfollow(); actions.remove(); } };
   actions.outputActions = controller;
   return controller;
 }

@@ -1,4 +1,4 @@
-import { OUTPUT_FORMATS, outputFileName, resolveOutputFormat } from "../src/output-actions.js";
+import { COPY_FORMAT_KEY, OUTPUT_FORMATS, copyFormat, outputFileName, resolveOutputFormat, setCopyFormat } from "../src/output-actions.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message ?? "assertion failed"); };
 
@@ -24,4 +24,22 @@ Deno.test("output filenames are safe and keep the requested extension", () => {
   let threw = false;
   try { outputFileName("Adder", "csv"); } catch { threw = true; }
   assert(threw, "unsupported formats must be rejected");
+});
+
+const broken = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } };
+const memory = (start) => { const m = new Map(start); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
+
+Deno.test("the copy format is one remembered setting, TeX until chosen, and safe when storage fails", () => {
+  assert(copyFormat(memory()) === "latex", "default");
+  assert(copyFormat(memory([[COPY_FORMAT_KEY, "markdown"]])) === "markdown", "remembered");
+  assert(copyFormat(memory([[COPY_FORMAT_KEY, "svg"]])) === "latex", "a bad stored value is ignored");
+  assert(copyFormat(broken) === "latex", "storage that throws");
+  const kept = memory();
+  setCopyFormat("markdown", kept);
+  assert(kept.m.get(COPY_FORMAT_KEY) === "markdown");
+  setCopyFormat("latex", broken);
+  assert(copyFormat(broken) === "latex" && copyFormat(kept) === "latex", "the choice holds on this page though it could not be stored");
+  let threw = false;
+  try { setCopyFormat("png", kept); } catch { threw = true; }
+  assert(threw, "only the two copy formats");
 });
