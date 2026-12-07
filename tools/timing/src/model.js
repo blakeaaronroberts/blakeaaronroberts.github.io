@@ -480,6 +480,28 @@ const setLabelSize = (v, key, x, min) => {
 export const setSignalNameSize = (v, x) => setLabelSize(v, "signalNameSize", x, 8);
 export const setArrowLabelSize = (v, x) => setLabelSize(v, "arrowLabelSize", x, 6);
 
+// TM1: optional settings. Tick and data labels follow Text size until set.
+export const tickSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.tickSize) || Math.round(textSizeOf(v) * 100 / 12) / 10));
+export const dataSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.dataSize) || textSizeOf(v)));
+export const setTickSize = (v, x) => setLabelSize(v, "tickSize", x, 6);
+export const setDataSize = (v, x) => setLabelSize(v, "dataSize", x, 6);
+/** The size of the whole image, on screen and in exports, as a factor. */
+export const imageScaleOf = (v) => Math.min(4, Math.max(0.25, Number(v?.config?.imageScale) || 1));
+export function setImageScale(v, x) {
+  const d = clone(v), k = imageScaleOf({ config: { imageScale: x } });
+  d.config = { ...(d.config ?? {}) };
+  if (k === 1) delete d.config.imageScale; else d.config.imageScale = k;
+  return d;
+}
+export const gridOf = (v) => v?.config?.grid === true;
+export function setGrid(v, on) {
+  const d = clone(v);
+  d.config = { ...(d.config ?? {}) };
+  if (on) d.config.grid = true; else delete d.config.grid;
+  return d;
+}
+const SIZE_KEYS = ["fontSize", "signalNameSize", "arrowLabelSize", "tickSize", "dataSize", "imageScale", "grid"];
+
 export const lineWidthOf = (v) => Math.min(4, Math.max(0.5, Number(v?.config?.lineWidth) || 2));
 export function setLineWidth(v, x) {
   const d = clone(v), k = Math.round(Math.max(0.5, Math.min(4, Number(x) || 2)) * 10) / 10;
@@ -584,10 +606,11 @@ export function resetTimingColours(v) {
   return d;
 }
 
-export function resetTimingLook(v) {
+/** Back to the default look. `keepSizes` (a load) keeps the sizes and the grid, which are saved with the diagram. */
+export function resetTimingLook(v, { keepSizes = false } = {}) {
   const d = clone(v);
   if (d.config) {
-    for (const key of ["hscale", "slant", "fontSize", "signalNameSize", "arrowLabelSize", "lineWidth", "showNames", "signalLineColour", "dataColours", "edgeLineWidth", "edgeLineColour", "arrowHeadSize", "arrowHeadColour", "edgeStyles"]) {
+    for (const key of ["hscale", "slant", ...(keepSizes ? [] : SIZE_KEYS), "lineWidth", "showNames", "signalLineColour", "dataColours", "edgeLineWidth", "edgeLineColour", "arrowHeadSize", "arrowHeadColour", "edgeStyles"]) {
       delete d.config[key];
     }
     if (!Object.keys(d.config).length) delete d.config;

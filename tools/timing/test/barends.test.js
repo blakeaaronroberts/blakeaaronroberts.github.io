@@ -17,37 +17,39 @@ function lane(wave, options = {}, config = {}) {
   return { svg: r.svg, g, yh, yl, ym: (yh + yl) / 2, slope: Math.min(config.slant ?? 5, g.stepW * 0.15), bars: polygons(r.svg) };
 }
 const xAt = (l, i) => l.g.x0 + i * l.g.stepW;
+// TM1: a change is centred on the step edge, or half a lean after it without centred transitions.
+const centre = (l, i, options = {}) => xAt(l, i) + (options.centerTransitions ? 0 : l.slope / 2);
 
 for (const [label, options] of [["", {}], [" (centred transitions)", { centerTransitions: true }]]) {
   Deno.test(`a bar followed by 0 ends in one slanted edge into the low level${label}`, () => {
     for (const bar of ["x", "="]) {
-      const l = lane(bar + "0", options), p = l.bars[0], xr = xAt(l, 1);
+      const l = lane(bar + "0", options), p = l.bars[0], c = centre(l, 1, options), a = c - l.slope / 2, b = c + l.slope / 2;
       assert(p, "bar drawn");
-      assert(has(p, xr - l.slope, l.yh) && has(p, xr, l.yl), `${bar}: the top edge runs down to the low level at the step end`);
-      assert(!has(p, xr, l.ym), `${bar}: no point at mid level`);
-      assert(!p.some(([x, y]) => x > xr - l.slope - 0.02 && near(y, l.yl) && !near(x, xr)), `${bar}: the bottom edge stays on the low level`);
+      assert(has(p, a, l.yh) && has(p, b, l.yl), `${bar}: the top edge runs down to the low level at the step end`);
+      assert(!has(p, c, l.ym), `${bar}: no point at mid level`);
+      assert(!p.some(([x, y]) => x > a - 0.02 && near(y, l.yl) && !near(x, b)), `${bar}: the bottom edge stays on the low level`);
     }
   });
   Deno.test(`a bar followed by 1 mirrors it: the bottom edge rises to the high level${label}`, () => {
     for (const bar of ["x", "="]) {
-      const l = lane(bar + "1", options), p = l.bars[0], xr = xAt(l, 1);
-      assert(has(p, xr, l.yh) && has(p, xr - l.slope, l.yl), `${bar}: the bottom edge runs up to the high level at the step end`);
-      assert(!has(p, xr, l.ym), `${bar}: no point at mid level`);
+      const l = lane(bar + "1", options), p = l.bars[0], c = centre(l, 1, options);
+      assert(has(p, c + l.slope / 2, l.yh) && has(p, c - l.slope / 2, l.yl), `${bar}: the bottom edge runs up to the high level at the step end`);
+      assert(!has(p, c, l.ym), `${bar}: no point at mid level`);
     }
   });
 }
 Deno.test("the level line after a bar starts where the slanted edge ends, with no gap", () => {
   for (const [wave, which] of [["x0", "yl"], ["x1", "yh"]]) {
-    const l = lane(wave), xr = xAt(l, 1);
+    const l = lane(wave), xr = xAt(l, 1) + l.slope;
     const sig = [...l.svg.matchAll(/<path d="(M[^"Z]*)" fill="none" stroke="[^"]*" stroke-width="[^"]*" stroke-linecap="round"/g)].map((m) => pairs(m[1])).find((q) => q.length && near(q[0][1], l[which]));
     assert(sig, `${wave}: level line drawn`);
-    assert(sig[0][0] >= xr - l.slope - 0.02 && sig[0][0] <= xr + 0.02, `${wave}: it starts at the edge's end (x ${sig[0][0]}, edge ${xr - l.slope}..${xr})`);
+    assert(near(sig[0][0], xr), `${wave}: it starts at the edge's end (x ${sig[0][0]}, edge ends ${xr})`);
   }
 });
 Deno.test("bar to bar and bar to Z keep the pointed end (a bar at the end of the wave is cut straight: see fill.test.js)", () => {
   for (const wave of ["xx", "x=", "xz"]) {
     const l = lane(wave), p = l.bars[0];
-    assert(has(p, xAt(l, 1), l.ym), `${wave}: point at mid level`);
+    assert(has(p, centre(l, 1) + (wave === "xz" ? l.slope / 4 : 0), l.ym), `${wave}: point at mid level`);
   }
 });
 Deno.test("0 or 1 followed by a bar enters in one slanted edge (unchanged)", () => {

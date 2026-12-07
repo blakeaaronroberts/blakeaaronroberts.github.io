@@ -5,7 +5,11 @@
 const textSizeFields = () => `
               <label class="form-label">Text size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize"></label>
               <label class="form-label">Signal name size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="signalNameSize"></label>
-              <label class="form-label">Arrow label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="arrowLabelSize"></label>`;
+              <label class="form-label">Arrow label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="arrowLabelSize"></label>
+              <label class="form-label">Tick label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="tickSize"></label>
+              <label class="form-label">Data label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="dataSize"></label>
+              <label class="form-label">Image size (%) <input class="form-control form-control-sm" type="number" min="25" max="400" step="5" data-look="imageScale"></label>
+              <label class="form-check"><input class="form-check-input" type="checkbox" data-look="grid"> <span class="form-check-label">Grid line at each tick</span></label>`;
 
 const views = (B, sizeInLook = false, betaFeatures = false, externalControls = false) => `
       <div class="td-tabs" role="tablist" aria-label="View">
@@ -49,6 +53,8 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
             <label class="form-label">Lean of an edge (px, 0 to 12) <input class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant"></label>
           </fieldset>
           ${sizeInLook ? sizeFields(B, betaFeatures) : ""}
+          <fieldset class="td-band"><legend class="label-mono">Text and grid</legend>${textSizeFields()}
+          </fieldset>
           <fieldset class="td-band"><legend class="label-mono">Spacing</legend>
             <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
           </fieldset>

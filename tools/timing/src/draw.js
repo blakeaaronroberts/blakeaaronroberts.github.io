@@ -12,7 +12,8 @@
 // - groups (an array whose first item is the group's name) and spacers ({});
 // - head and foot: text, tick (numbered step edges), tock (numbered step middles), every (number every Nth);
 // - edge: arrows between nodes, straight (-), curved (~) or square (-| |- -|-), with < and > heads and a label;
-// - config.hscale (step width in the natural size); our config.slant (how far an edge leans, in px; 0 is square, 5 is WaveDrom's).
+// - config.hscale (step width in the natural size); our config.slant (how far an edge leans, in px; 0 is square, 5 is WaveDrom's);
+// - our optional config.tickSize and config.dataSize (px) and config.grid (a line at each tick).
 
 import { figureRole } from "../../shared/src/roles.js";   // colours are roles (R1.5): the theme's --fig-* properties
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -134,7 +135,9 @@ const labelWidth = (lanes, nameTypeset = null, fontSize = FONT) => Math.ceil(Mat
 }))) + 8 + groupDepth(lanes) * GROUP_W;
 const stepCount = (lanes) => Math.max(1, ...lanes.map((l) => Math.ceil(l.wave.length * l.period)));
 const textOf = (t) => (typeof t === "string" ? t : Array.isArray(t) ? t.filter((x) => typeof x === "string" || Array.isArray(x)).map(textOf).join(" ") : "");
-const bandHeight = (b, fontSize = FONT) => (b && textOf(b.text) ? fontSize * 1.5 : 0) + (b && (b.tick !== undefined || b.tock !== undefined) ? fontSize * 14 / FONT : 0);
+const bandHeight = (b, fontSize = FONT, tickSize = fontSize * 10 / FONT) => (b && textOf(b.text) ? fontSize * 1.5 : 0) + (b && (b.tick !== undefined || b.tock !== undefined) ? tickSize * 1.4 : 0);
+const tickSizeIn = (value, fontSize) => Number(value?.config?.tickSize) || fontSize * 10 / FONT;
+const dataSizeIn = (value, fontSize) => Number(value?.config?.dataSize) || fontSize;
 
 const textLayout = (value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText }) => {
   const normalLabelW = showNames ? labelWidth(lanes, nameTypeset, signalNameSize) : groupDepth(lanes) * GROUP_W;
@@ -143,21 +146,25 @@ const textLayout = (value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fo
     const label = parseEdge(raw)?.label ?? "", parsed = edgeLabelTypeset?.get(label);
     return parsed?.ok ? parsed.width * arrowLabelSize : label.length * arrowLabelSize * 0.7;
   }));
+  const tickSize = tickSizeIn(value, fontSize), dataSize = dataSizeIn(value, fontSize);
+  let tickPlot = 0;   // numbered ticks never run into each other
   const tickWidth = Math.max(0, ...[value?.head, value?.foot].flatMap((band) => ["tick", "tock"].map((key) => {
     const v = band?.[key];
     if (v === undefined) return 0;
     const labels = typeof v === "string" && /\s/.test(v.trim()) ? v.trim().split(/\s+/) : [String(Number(v) || 0), String((Number(v) || 0) + stepCount(lanes))];
-    return Math.max(...labels.map((label) => label.length)) * fontSize * 10 / FONT * 0.7;
+    const widest = Math.max(...labels.map((label) => label.length)) * tickSize * 0.7;
+    tickPlot = Math.max(tickPlot, ((widest + 4) * stepCount(lanes)) / Math.max(1, Number(band.every) || 1));
+    return widest;
   })));
   const sidePad = Math.max(arrowWidth, tickWidth) / 2 + 4;
   const titleWidth = Math.max(textOf(value?.head?.text).length, textOf(value?.foot?.text).length) * fontSize * 0.7;
-  const dataWidth = Math.max(0, ...lanes.flatMap((lane) => lane.data.map((label) => label.length * fontSize * 0.7)));
+  const dataWidth = Math.max(0, ...lanes.flatMap((lane) => lane.data.map((label) => label.length * dataSize * 0.7)));
   return {
     labelW: Math.max(normalLabelW, sidePad - 12),
     right: Math.max(10, sidePad),
-    plotMin: Math.max(4 * stepCount(lanes), titleWidth + 4, (dataWidth + 4) * stepCount(lanes)),
+    plotMin: Math.max(4 * stepCount(lanes), tickPlot, titleWidth + 4, (dataWidth + 4) * stepCount(lanes)),
     topExtra: Math.max(0, arrowLabelSize - 10),
-    laneMin: Math.max(12, fontSize * 1.3, showNames ? signalNameSize * 1.3 : 0, arrowLabelSize * 1.3),
+    laneMin: Math.max(12, fontSize * 1.3, showNames ? signalNameSize * 1.3 : 0, arrowLabelSize * 1.3, dataSize * 1.9),
   };
 };
 
@@ -165,12 +172,13 @@ const textLayout = (value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fo
 export function naturalSize(value, hscale = Number(value?.config?.hscale) || 1, { nameTypeset = null, edgeLabelTypeset = nameTypeset, showNames = true, fontSize = FONT, signalNameSize = fontSize, arrowLabelSize = fontSize * 10 / FONT, fitText = false } = {}) {
   const lanes = lanesOf(value);
   const baseLabelW = showNames ? labelWidth(lanes, nameTypeset) : groupDepth(lanes) * GROUP_W;
-  const base = { w: Math.round(baseLabelW + 12 + stepCount(lanes) * 40 * hscale + 10), h: Math.max(1, lanes.length) * 30 + 10 + bandHeight(value?.head) + bandHeight(value?.foot) };
-  if (!fitText || Math.max(fontSize, signalNameSize, arrowLabelSize) <= 24) return base;
+  const tickSize = tickSizeIn(value, fontSize), ticks = Number(value?.config?.tickSize) || undefined;
+  const base = { w: Math.round(baseLabelW + 12 + stepCount(lanes) * 40 * hscale + 10), h: Math.max(1, lanes.length) * 30 + 10 + bandHeight(value?.head, FONT, ticks) + bandHeight(value?.foot, FONT, ticks) };
+  if (!fitText || Math.max(fontSize, signalNameSize, arrowLabelSize, tickSize, dataSizeIn(value, fontSize)) <= 24) return base;
   const t = textLayout(value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText });
   return {
     w: Math.ceil(Math.max(base.w, t.labelW + 12 + Math.max(t.plotMin, stepCount(lanes) * 40 * hscale) + t.right)),
-    h: Math.ceil(Math.max(base.h, 10 + t.topExtra + bandHeight(value?.head, fontSize) + bandHeight(value?.foot, fontSize) + Math.max(1, lanes.length) * t.laneMin)),
+    h: Math.ceil(Math.max(base.h, 10 + t.topExtra + bandHeight(value?.head, fontSize, tickSize) + bandHeight(value?.foot, fontSize, tickSize) + Math.max(1, lanes.length) * t.laneMin)),
   };
 }
 
@@ -186,20 +194,22 @@ export function parseEdge(s) {
  * (theme backgrounds for X and Z), signalLineColour, edge-line and arrowhead styles, nameTypeset and edgeLabelTypeset
  * (outlined TeX), independent signalNameSize and arrowLabelSize, fitText (reserve room for large text),
  * paper (behind edge labels; none if not given), centerTransitions (align transitions to step boundaries),
- * and idPrefix (isolate SVG definitions when embedding several diagrams).
+ * idPrefix (isolate SVG definitions when embedding several diagrams), and scale (the size of the whole image: the
+ * SVG's width and height are multiplied by it; the layout and the geometry are not).
  * A source's config.dataColours can override the seven data fills.
  * Returns {svg, natural, geometry: {x0, stepW, laneH, steps, top, ...}}. For hit testing (E3.1) the geometry also has
  * plotEnd, lanesTop, lanesBottom, slope, centered, lanes (per lane: top, bottom, yh, yl, ym, w, xs = each step's x after
  * period, phase and delay, slope, wave, data, node, spacer, hidden), nodes (letter to [x, y]) and edges (index, from, to,
  * op, type, points, label box). Coordinates are rounded to 0.01 px; the SVG does not change.
  */
-export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "currentColor", accent = figureRole("accent") ?? "currentColor", marker = null, levelColour = null, dataFills = [], levelFills = {}, signalLineColour = ink, paper = null, fontSize = FONT, signalNameSize = fontSize, arrowLabelSize = fontSize * 10 / FONT, fitText = false, lineWidth = 1.6, edgeLineWidth = lineWidth / 1.6, edgeLineColour = null, arrowHeadSize = 6, arrowHeadMax = 16, arrowHeadColour = null, edgeStyles = value?.config?.edgeStyles ?? {}, nameTypeset = null, edgeLabelTypeset = nameTypeset, showNames = true, centerTransitions = false, idPrefix = "" } = {}) {
+export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "currentColor", accent = figureRole("accent") ?? "currentColor", marker = null, levelColour = null, dataFills = [], levelFills = {}, signalLineColour = ink, paper = null, fontSize = FONT, signalNameSize = fontSize, arrowLabelSize = fontSize * 10 / FONT, fitText = false, lineWidth = 1.6, edgeLineWidth = lineWidth / 1.6, edgeLineColour = null, arrowHeadSize = 6, arrowHeadMax = 16, arrowHeadColour = null, edgeStyles = value?.config?.edgeStyles ?? {}, nameTypeset = null, edgeLabelTypeset = nameTypeset, showNames = true, centerTransitions = false, idPrefix = "", scale = 1 } = {}) {
   if (typeof idPrefix !== "string" || !/^[A-Za-z0-9_-]*$/.test(idPrefix)) throw new Error("invalid timing diagram ID prefix");
   const lanes = lanesOf(value);
   const textOptions = { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText };
   const nat = naturalSize(value, Number(value?.config?.hscale) || 1, textOptions);
   const t = textLayout(value, lanes, textOptions);
-  const headH = bandHeight(value?.head, fontSize), footH = bandHeight(value?.foot, fontSize);
+  const tickSize = tickSizeIn(value, fontSize), dataSize = dataSizeIn(value, fontSize), numH = tickSize * 1.4;
+  const headH = bandHeight(value?.head, fontSize, tickSize), footH = bandHeight(value?.foot, fontSize, tickSize);
   const W = Math.max(100, width ?? nat.w, fitText ? t.labelW + 12 + t.plotMin + t.right : 0);
   const H = Math.max(40, height ?? nat.h, fitText ? 10 + t.topExtra + headH + footH + Math.max(1, lanes.length) * t.laneMin : 0);
   const labelW = t.labelW, x0 = labelW + 12, gw = groupDepth(lanes) * GROUP_W;
@@ -237,18 +247,22 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     if (b.tick !== undefined) {
       const ls = labels(b.tick, steps + 1);
       for (let i = 0; i <= steps; i += every) {
-        out.push(text(x0 + i * stepW, yNum, ls[i] ?? "", "middle", small));
-        out.push(`<line x1="${n2(x0 + i * stepW)}" y1="${n2(top0)}" x2="${n2(x0 + i * stepW)}" y2="${n2(top0 + lanes.length * laneH)}" stroke="${ink}" stroke-opacity="0.18" stroke-width="${n2(lw * 0.5)}" stroke-dasharray="2 3"/>`);
+        out.push(text(x0 + i * stepW, yNum, ls[i] ?? "", "middle", tickSize));
+        out.push(`<line x1="${n2(x0 + i * stepW)}" y1="${n2(top0)}" x2="${n2(x0 + i * stepW)}" y2="${n2(top0 + lanes.length * laneH)}" stroke="${ink}" stroke-opacity="0.18" stroke-width="${n2(lw * 0.5 * tickSize / 10)}" stroke-dasharray="${n2(tickSize / 5)} ${n2(tickSize * 0.3)}"/>`);
       }
     }
     if (b.tock !== undefined) {
       const ls = labels(b.tock, steps);
-      for (let i = 0; i < steps; i += every) out.push(text(x0 + (i + 0.5) * stepW, yNum, ls[i] ?? "", "middle", small));
+      for (let i = 0; i < steps; i += every) out.push(text(x0 + (i + 0.5) * stepW, yNum, ls[i] ?? "", "middle", tickSize));
     }
   };
-  if (value?.head) band(value.head, fontSize * 1.5, 5 + (textOf(value.head.text) ? fontSize * 1.5 : 0) + fontSize * 10 / FONT);
+  // config.grid: a line at each tick, behind everything else.
+  if (value?.config?.grid === true) for (let i = 0; i <= steps; i++) {
+    out.push(`<line class="td-gridline" x1="${n2(x0 + i * stepW)}" y1="${n2(top0)}" x2="${n2(x0 + i * stepW)}" y2="${n2(top0 + lanes.length * laneH)}" stroke="${ink}" stroke-opacity="0.3" stroke-width="${n2(lw * 0.5)}"/>`);
+  }
+  if (value?.head) band(value.head, fontSize * 1.5, 5 + (textOf(value.head.text) ? fontSize * 1.5 : 0) + tickSize);
   const lanesBottom = top0 + lanes.length * laneH;
-  if (value?.foot) band(value.foot, lanesBottom + (value.foot.tick !== undefined || value.foot.tock !== undefined ? fontSize * 14 / FONT : 0) + fontSize * 14 / FONT, lanesBottom + fontSize * 11 / FONT);
+  if (value?.foot) band(value.foot, lanesBottom + (value.foot.tick !== undefined || value.foot.tock !== undefined ? numH : 0) + fontSize * 14 / FONT, lanesBottom + tickSize * 1.1);
 
   // Group brackets, outermost at the left, with the group's name turned up the bracket.
   for (let depth = 0; depth < groupDepth(lanes); depth++) {
@@ -299,30 +313,30 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
       if (i >= base.length) return i - base.length < Math.max(na, 1) ? { c: plain(base.at(-1).c), isNew: false, gap: false } : undefined;
       return i === 0 && nb ? { ...base[0], isNew: false } : base[i];
     };
+    // TM1, one rule for every change: edges all lean the same way (the lean is for a whole swing, so half of it to or
+    // from Z) and are centred on one point of the boundary: the step edge itself, or half a lean after it without
+    // centerTransitions. A bar is two rails (high and low); a clock step begins at its first level.
+    const stateAt = (i) => { const c = S(i)?.c ?? ""; return LEVEL[c] ?? (/^[pP]$/.test(c) ? "hi" : /^[nN]$/.test(c) ? "lo" : BOX.test(c) ? "box" : null); };
+    const leanAt = (i) => { const c = S(i)?.c; return SHARP.has(c) ? 0 : WEAK.has(c) ? slope * 2 : slope; };
+    const centreAt = (i) => xAt(i) + (centerTransitions ? 0 : leanAt(i) / 2);
+    const halfAt = (i, from, to) => (leanAt(i) * Math.abs(yOf[to] - yOf[from])) / (2 * (yl - yh));
+    // How far each side of the centre a change between a bar and a level reaches.
+    const barReach = (i, level) => leanAt(i) / (level === "mid" ? 4 : 2);
     for (let i = 0; i < lane.node.length; i++) {
       const ch = lane.node[i];
       if (ch !== "." && ch !== " " && !nodes.has(ch)) {
-        let nodeY = ym;
-        if (centerTransitions && i > 0 && S(i)?.isNew && LEVEL[S(i).c] && LEVEL[S(i - 1)?.c] === "mid" && LEVEL[S(i).c] !== "mid") {
-          nodeY = (ym + yOf[LEVEL[S(i).c]]) / 2;
-        } else if (centerTransitions && i > 0 && /^[pPnN]$/.test(S(i)?.c ?? "") && LEVEL[S(i - 1)?.c] === "mid") {
-          nodeY = (ym + (/^[pP]$/.test(S(i).c) ? yh : yl)) / 2;
-        }
+        const from = i > 0 ? yOf[stateAt(i - 1)] : undefined, to = S(i)?.isNew || /^[pPnN]$/.test(S(i)?.c ?? "") ? yOf[stateAt(i)] : undefined;
+        const nodeY = from !== undefined && to !== undefined && from !== to ? (from + to) / 2 : ym;   // on the edge itself
         nodes.set(ch, [xAt(i) + (!centerTransitions && S(i)?.isNew && i > 0 ? slope / 2 : 0), nodeY]);
       }
     }
     if (lane.hidden) return;   // the wave is not drawn; the row, its name and every node above stay where they are
+    // Where the level `k` of step i stops: where the change into the next step begins.
     const levelEnd = (i, k, xr) => {
-      if (!centerTransitions) return xr;
-      const next = S(i + 1);
-      if (!next) return xr;
-      if (/^[pPnN]$/.test(next.c)) return xr - slope / 2;
-      if (next.isNew && LEVEL[next.c] && LEVEL[next.c] !== k) {
-        const s = SHARP.has(next.c) ? 0 : WEAK.has(next.c) ? slope * 2 : slope;
-        return xr - s / 2;
-      }
-      if (next.isNew && BOX.test(next.c) && k !== "mid") return xr - slope;
-      return xr;
+      const n = stateAt(i + 1);
+      if (n === null) return xr;
+      if (n === "box") return centreAt(i + 1) - barReach(i + 1, k);
+      return yOf[n] === yOf[k] ? xr : centreAt(i + 1) - halfAt(i + 1, k, n);
     };
     const d = [];
     let level = null, run = null, di = 0, prevBox = false;
@@ -342,20 +356,27 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     };
     const flush = () => {
       if (!run) return;
-      const centeredEntry = centerTransitions && (run.entry === "lo" || run.entry === "hi");
-      const xl = centeredEntry ? xAt(run.from) - slope : Math.max(x0, xAt(run.from)), xr = xAt(run.to), hatch = run.c === "x";
-      const entryWidth = centeredEntry ? slope * 2 : slope;
-      // The start: from a 0 or 1 the edge runs the full height; otherwise it is a point at mid level.
+      const xr = xAt(run.to), hatch = run.c === "x", start = Math.max(x0, xAt(run.from));
+      // The start: from a 0 or 1 one edge runs the full height; from Z or another bar the two edges open from mid level.
       // A bar that began before the plot (delay or phase fills the edge) is cut square at the left edge, with no start shape.
       const cutLeft = run.from < 0 || xAt(run.from) < x0 - 1e-6;
-      const leftTop = cutLeft ? [x0, yh] : run.entry === "hi" ? [xl, yh] : [xl + entryWidth, yh];
-      const leftBottom = cutLeft ? [x0, yl] : run.entry === "lo" ? [xl, yl] : [xl + entryWidth, yl];
-      const leftPoint = cutLeft || run.entry === "lo" || run.entry === "hi" ? [] : [[xl, ym]];
+      const c = centreAt(run.from), lean = leanAt(run.from), e = run.entry;
+      let left;   // the top edge's start, then round the left end to the bottom edge's start
+      if (cutLeft) left = [[x0, yh], [x0, yl]];
+      else if (e === "lo") left = [[c + lean / 2, yh], [c - lean / 2, yl]];
+      else if (e === "hi") left = [[c - lean / 2, yh], [c + lean / 2, yl]];
+      else {
+        const point = e === "mid" ? c - lean / 4 : e === "box" ? c : start;
+        left = [[point + lean / 2, yh], [point + lean / 2, yl], [point, ym]];
+      }
       // The end (F28): before a 0 the top edge runs down to the low level and the bottom edge stays on it; before a 1 the
-      // bottom edge runs up to the high level and the top edge stays on it. Into another bar, Z or the end of the wave it is a point.
-      const next = LEVEL[S(run.to)?.c], exit = next === "lo" || next === "hi" ? next : null;
-      const end = exit === "lo" ? [[xr - slope, yh], [xr, yl]] : exit === "hi" ? [[xr, yh], [xr - slope, yl]] : [[xr - slope, yh], [xr, ym], [xr - slope, yl]];
-      const pts = clipPolygon([leftTop, ...end, leftBottom, ...leftPoint], clipX0, clipX1);
+      // bottom edge runs up to the high level and the top edge stays on it. Before Z or another bar they close at mid level.
+      const next = stateAt(run.to), cr = centreAt(run.to), s = leanAt(run.to);
+      const end = next === "lo" ? [[cr - s / 2, yh], [cr + s / 2, yl]]
+        : next === "hi" ? [[cr + s / 2, yh], [cr - s / 2, yl]]
+        : next === "mid" ? [[cr - s / 4, yh], [cr + s / 4, ym], [cr - s / 4, yl]]
+        : [[cr - s / 2, yh], [cr, ym], [cr - s / 2, yl]];
+      const pts = clipPolygon([left[0], ...end, ...left.slice(1)], clipX0, clipX1);
       const colourIndex = /[3-9]/.test(run.c) ? +run.c - 3 : -1;
       const colour = colourIndex >= 0
         ? (isHexColour(value?.config?.dataColours?.[colourIndex]) ? value.config.dataColours[colourIndex] : dataFills[colourIndex])
@@ -373,7 +394,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
           out.push(`<path d="${shape}" ${fillOf(colour ?? signalColour, colour ? 0.35 : 0.08)} ${outline}/>`);
         }
       }
-      if (!hatch && run.label) out.push(text((xl + xr) / 2, ym + fontSize * 0.35, run.label));
+      if (!hatch && run.label) out.push(text((start + xr) / 2 + (centerTransitions ? 0 : slope / 2), ym + dataSize * 0.35, run.label, "middle", dataSize));
       run = null;
     };
     const gapMark = (x) => inPlot(x - 3) && inPlot(x + 5) && out.push(`<path d="M ${n2(x - 3)} ${n2(yl + 2)} L ${n2(x + 1)} ${n2(yh - 2)} M ${n2(x + 1)} ${n2(yl + 2)} L ${n2(x + 5)} ${n2(yh - 2)}" fill="none" stroke="${ink}" stroke-width="${n2(lw / 1.6)}"/>`);
@@ -385,39 +406,44 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
       if (xr <= x0) continue;
       const wasBox = prevBox; prevBox = BOX.test(c);
       const a = Math.max(xl, x0);
-      if (c === "z" && isHexColour(levelFills.floating)) {
-        const x1 = Math.max(xl, x0), mid = (yh + yl) / 2, zSlope = Math.min(slope, (xr - x1) / 4);
-        const pts = [[x1, mid], [x1 + zSlope, yh], [xr - zSlope, yh], [xr, mid], [xr - zSlope, yl], [x1 + zSlope, yl]];
-        const zShape = clipPolygon(pts, clipX0, clipX1);
+      // Where a level begins: after a bar, where the bar's edge arrives; otherwise at the step edge.
+      const begin = (k) => (wasBox ? centreAt(i) + barReach(i, k) : a);
+      // The Z tint: one shape for a whole run of Z, between the changes at its two ends.
+      if (c === "z" && isHexColour(levelFills.floating) && (isNew || S(i - 1)?.c !== "z" || xl <= x0)) {
+        let j = i;
+        while (S(j + 1)?.c === "z" && xAt(j + 1) <= clipX1) j++;
+        const from = !wasBox && level && level !== "mid" ? centreAt(i) + halfAt(i, level, "mid") : begin("mid");
+        const to = levelEnd(j, "mid", xAt(j + 1)), t = Math.max(0, Math.min(slope / 2, (to - from) / 4));
+        const zShape = clipPolygon([[from, ym], [from + t, yh], [to - t, yh], [to, ym], [to - t, yl], [from + t, yl]], clipX0, clipX1);
         if (zShape.length >= 3) out.push(`<path d="M ${zShape.map((p) => `${n2(p[0])} ${n2(p[1])}`).join(" L ")} Z" ${fillOf(levelFills.floating, 0.35)}/>`);
       }
       if (/^[pPnN]$/.test(c)) {
         flush();
         paint(null);
-        const hi = c === "p" || c === "P", y1 = hi ? yh : yl, y2 = hi ? yl : yh, mid = (xl + xr) / 2;
-        const shift = centerTransitions ? slope / 2 : 0;
-        line(xl - shift, level ? yOf[level] : y2); line(xl + slope - shift, y1); line(mid - shift, y1); line(mid + slope - shift, y2); line(levelEnd(i, hi ? "lo" : "hi", xr), y2);
+        const hi = c === "p" || c === "P", first = hi ? "hi" : "lo", y1 = yOf[first], y2 = hi ? yl : yh, mid = (xl + xr) / 2;
+        const shift = centerTransitions ? slope / 2 : 0, at = centreAt(i);
+        const from = level ?? (hi ? "lo" : "hi");   // a clock that opens the wave begins with its edge
+        if (wasBox) line(at + slope / 2, y1);
+        else if (yOf[from] !== y1) { const h = halfAt(i, from, first); line(at - h, yOf[from]); line(at + h, y1); }
+        else if (!d.length) line(a, y1);
+        line(mid - shift, y1); line(mid + slope - shift, y2); line(levelEnd(i, hi ? "lo" : "hi", xr), y2);
         if (c === "P") arrow(xl + slope / 2 - shift, ym, true);
         if (c === "N") arrow(xl + slope / 2 - shift, ym, false);
         level = hi ? "lo" : "hi";
       } else if (LEVEL[c]) {
         flush();
-        const k = LEVEL[c], y = yOf[k], s = SHARP.has(c) ? 0 : WEAK.has(c) ? slope * 2 : slope;
+        const k = LEVEL[c], y = yOf[k];
         if (isNew && level && yOf[level] !== y) {
           paint(level, dashed);
-          const shift = centerTransitions ? s / 2 : 0;
-          line(xl - shift, yOf[level]); paint(k, WEAK.has(c));
-          if (c === "z" && (level === "lo" || level === "hi")) {
-            line(xl + s - shift, yOf[level] === yOf.lo ? yh : yl);
-            line(xl + 2 * s - shift, y);
-          } else line(xl + s - shift, y);
+          const h = halfAt(i, level, k);
+          line(centreAt(i) - h, yOf[level]); paint(k, WEAK.has(c)); line(centreAt(i) + h, y);
         }
-        else { paint(k, WEAK.has(c)); if (isNew || !d.length) line(wasBox && !centerTransitions && k === "mid" ? a - slope : a, y); }   // after a bar to 0 or 1 the level starts where the slanted edge ends
+        else { paint(k, WEAK.has(c)); if (isNew || !d.length) line(begin(k), y); }
         line(levelEnd(i, k, xr), y); level = k;
       } else if (BOX.test(c)) {
         if (isNew || !run) {
           flush();
-          const entry = level;
+          const entry = level ?? (wasBox ? "box" : null);
           if (level && d.length) endPath();
           cur = null; dashed = false;
           run = { from: i, to: i + 1, c, entry, label: c === "x" ? "" : lane.data[di++] ?? "" };
@@ -500,7 +526,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
   if (marker !== null && marker >= 0 && marker < steps) {
     out.push(`<rect class="td-marker" x="${n2(x0 + marker * stepW)}" y="2" width="${n2(stepW)}" height="${n2(H - 4)}" rx="6" ry="6" fill="${accent}" fill-opacity="0.18" stroke="${accent}" stroke-width="${n2(lw * 0.75)}"/>`);
   }
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n2(W)}" height="${n2(H)}" viewBox="0 0 ${n2(W)} ${n2(H)}">` +
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${n2(W * scale)}" height="${n2(H * scale)}" viewBox="0 0 ${n2(W)} ${n2(H)}">` +
     out.join("") + `</svg>`;
   return {
     svg, natural: nat,

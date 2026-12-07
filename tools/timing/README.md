@@ -71,3 +71,7 @@ nets and ports become lanes (element outputs such as `U1.Q` are left out, a word
 bits are separate lanes); step labels go to the head's tock row. Nothing here
 imports simulator code; the simulator's export button (a builder-sim batch) calls
 this `load`. Fixture traces for the tests are in `test/traces/`.
+
+Optional size settings, saved in the diagram's `config` and kept on load (Reset look clears them):
+`tickSize` and `dataSize` (px; default follows `fontSize`), `imageScale` (0.25 to 4; scales the
+preview and SVG/PNG export) and `grid` (a line at each step boundary).
