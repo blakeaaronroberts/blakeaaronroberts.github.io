@@ -57,10 +57,10 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const results = el("div", { className: "an-results" });
   shell.main.append(el("div", { className: "an-layout" }, side, el("div", { className: "sv-column" }, results)));   // the controls stay in the results column
   mountLogicOutput(results, { label: "Boolean working", formats: () => {
-    const lines = current?.lines ?? current?.reductions?.flat() ?? [];
-    const shown = Math.max(1, results.querySelectorAll(".sv-steps li").length);
-    const visible = named(lines.slice(0, shown));
-    return { latex: `${tex(visible)}\n`, markdown: plain(visible) };
+    // Only a single working is written here; two reductions, a counterexample or a message are read from the page.
+    if (!current?.lines) return {};
+    const visible = named(current.lines.slice(0, Math.max(1, results.querySelectorAll(".sv-steps li").length)));
+    return { latex: `\\[\n${tex(visible)}\n\\]\n`, markdown: plain(visible) };
   } });
   const typesetting = typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
 

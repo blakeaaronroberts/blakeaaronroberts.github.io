@@ -1,11 +1,9 @@
 // EX1B: the current logic result in four lecture-ready formats, for the shared copy and export controls.
 import { mountOutputActions } from "../output-actions.js";
 import { pngOfPx } from "../svg-png.js";
+import { blocksOf, blocksLatex, blocksMarkdown, blocksSvg, escapeLatex } from "./blocks.js";
 
-const escapeLatex = (text) => String(text).replace(/[\\{}#$%&_]/g, "\\$&").replace(/~/g, "\\textasciitilde{}").replace(/\^/g, "\\textasciicircum{}");
 const escapeMarkdown = (text) => String(text).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
-const xml = (text) => String(text).replace(/[&<>\"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-
 export function textFormats(text, { latex = null, markdown = null } = {}) {
   const source = String(text ?? "").trim();
   const tex = latex ?? `\\text{${escapeLatex(source)}}`;
@@ -31,15 +29,6 @@ export function tableFormats(rows, { latexCell = escapeLatex } = {}) {
   return { latex, markdown };
 }
 
-/** The output's own text: controls mounted inside a section or step are left out. */
-function visibleText(output) {
-  const bars = [...(output.querySelectorAll?.(".fe-output-actions") ?? [])];
-  bars.forEach((n) => { n.hidden = true; });
-  const text = output.innerText || output.textContent || "";
-  bars.forEach((n) => { n.hidden = false; });
-  return text.trim();
-}
-
 function inlineStyles(source, clone) {
   const sources = [source, ...source.querySelectorAll("*")], targets = [clone, ...clone.querySelectorAll("*")];
   for (const [i, from] of sources.entries()) {
@@ -52,9 +41,15 @@ function inlineStyles(source, clone) {
   }
 }
 
+/** MathJax's own record of what it typeset under `output`: container -> { tex, display }. */
+function mathsOf(output) {
+  const items = globalThis.MathJax?.startup?.document?.getMathItemsWithin?.([output]) ?? [];
+  return new Map([...items].map((m) => [m.typesetRoot, { tex: m.math, display: m.display }]));
+}
+
 export function svgForOutput(output, label = "Output") {
-  const glyph = output.querySelector?.("mjx-container svg") ?? output.querySelector?.("svg.km-svg");
-  if (glyph) return svgForOutput(glyph, label);
+  const map = output.querySelector?.("svg.km-svg");
+  if (map) return svgForOutput(map, label);
   if (output?.matches?.("svg")) {
     const clone = output.cloneNode(true);
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -64,45 +59,15 @@ export function svgForOutput(output, label = "Output") {
     if (view && wide && !clone.hasAttribute("height")) clone.setAttribute("height", String(wide * view[3] / view[2]));
     return new XMLSerializer().serializeToString(clone);
   }
-  const table = output.matches?.("table") ? output : output.querySelector?.("table");
-  if (table) return tableSvg(table, label);
-  const box = output.getBoundingClientRect(), style = getComputedStyle(output);
-  const lines = (visibleText(output) || label).split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  const fontSize = parseFloat(style.fontSize) || 16, lineHeight = parseFloat(style.lineHeight) || fontSize * 1.35;
-  const width = Math.max(1, Math.ceil(box.width), Math.ceil(Math.max(...lines.map((s) => s.length), 1) * fontSize * 0.65));
-  const height = Math.max(1, Math.ceil(Math.max(box.height, lineHeight * lines.length)));
-  const nodes = lines.map((line, i) => `<text x="0" y="${Math.ceil(fontSize + i * lineHeight)}">${xml(line)}</text>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${xml(label)}"><g fill="${xml(style.color)}" font-family="${xml(style.fontFamily)}" font-size="${fontSize}">${nodes}</g></svg>`;
+  const style = getComputedStyle(output);
+  return blocksSvg(blocksOf(output, mathsOf(output)), { label, color: style.color, font: style.fontFamily, size: parseFloat(style.fontSize) || 16 });
 }
 
-function tableSvg(table, label) {
-  const rows = [...table.rows].map((row) => [...row.cells].map((cell) => cell.textContent.trim()));
-  const count = Math.max(1, ...rows.map((r) => r.length));
-  const style = getComputedStyle(table), fontSize = parseFloat(style.fontSize) || 14, pad = fontSize * 1.3, rowHeight = fontSize * 2.1;
-  const widths = Array.from({ length: count }, (_, c) => Math.max(fontSize * 2.5, ...rows.map((r) => (r[c] ?? "").length * fontSize * 0.65)) + pad * 2);
-  const x = widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b, 0));
-  const width = Math.ceil(widths.reduce((a, b) => a + b, 0)), height = Math.ceil(rowHeight * rows.length + 2);
-  const headerCount = table.tHead?.rows.length ?? 1;
-  const nodes = rows.flatMap((row, ri) => row.map((value, ci) => {
-    const cell = table.rows[ri].cells[ci], cellStyle = getComputedStyle(cell), anchor = cellStyle.textAlign === "right" ? "end" : cellStyle.textAlign === "left" ? "start" : "middle";
-    const tx = x[ci] + (anchor === "start" ? pad : anchor === "end" ? widths[ci] - pad : widths[ci] / 2);
-    return `<text x="${tx}" y="${Math.ceil(fontSize + ri * rowHeight)}" text-anchor="${anchor}" font-weight="${ri < headerCount ? 550 : 400}">${xml(value)}</text>`;
-  })).join("");
-  const ink = xml(style.color), rules = `<path d="M0 1H${width} M0 ${Math.ceil(headerCount * rowHeight)}H${width} M0 ${height - 1}H${width}" fill="none" stroke="${ink}" stroke-width="1"/>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${xml(label)}"><g fill="${ink}" font-family="${xml(style.fontFamily)}" font-size="${fontSize}">${rules}${nodes}</g></svg>`;
-}
-
-function domFormats(output, label) {
-  const table = output.matches?.("table") ? output : output.querySelector?.("table");
-  if (table) {
-    const rows = [...table.rows].map((r) => [...r.cells].map((c) => c.textContent.trim()));
-    const tex = tableFormats(rows);
-    return { ...tex, svg: svgForOutput(table.closest(".an-table-wrap") ?? table, label) };
-  }
-  const math = output.querySelector?.("mjx-container[aria-label]");
-  const semantic = math?.getAttribute("aria-label");
-  const text = semantic ?? visibleText(output);
-  return { ...textFormats(text), svg: svgForOutput(output, label) };
+/** One format read from the output as drawn: every heading, paragraph, list, table and equation in it. */
+function domFormat(output, label, kind) {
+  if (kind === "svg") return svgForOutput(output, label);
+  const blocks = blocksOf(output, mathsOf(output));
+  return kind === "latex" ? blocksLatex(blocks) : blocksMarkdown(blocks);
 }
 
 /** Normalize SVG root dimensions for the pixel-size raster helper without changing the downloaded SVG. */
@@ -128,7 +93,7 @@ export function svgPngSize(svg) {
 export function logicFormats(output, label, formats = {}) {
   const pick = async (kind) => {
     const own = typeof formats === "function" ? await formats() : formats;
-    return own?.[kind] ?? domFormats(output, label)[kind];
+    return own?.[kind] ?? domFormat(output, label, kind);
   };
   return {
     latex: () => pick("latex"),

@@ -4,6 +4,7 @@
 import { analyzeText, CAP, machineOnlyMessage, sequentialMessage } from "./analyze.js";
 import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
+import { termsMarkdown } from "../../../shared/src/logic/termforms.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { stepsOf } from "../../../shared/src/logic/steps.js";
@@ -189,7 +190,7 @@ function formCard(f, fn, r, opts = {}) {
     button("Download function file", () => download(`${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, functionFile(fn))),
   );
   card.append(bar);
-  mountLogicOutput(card, { label: `${f.name} Boolean forms`, formats: () => ({ latex: latexEquations([f]) }) });
+  mountLogicOutput(card, { label: `${f.name} Boolean forms`, formats: () => ({ latex: `${latexEquations([f])}\n`, markdown: termsMarkdown([{ name: opts.heading ?? f.name, forms: f }]) }) });
   return card;
 }
 
