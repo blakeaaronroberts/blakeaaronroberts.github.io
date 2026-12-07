@@ -6,8 +6,7 @@ Updated 2026-12-07. The Steward rewrites this at every syncandclear. Detail: [ST
 
 ## Where we are
 
-- **Live:** timing diagram size controls, tick grid, smooth transitions (TM1).
-- **Merged, not live:** Copy/Export buttons with a Markdown/TeX switch (EX1). Needs a push.
+- **Live:** timing diagram changes (TM1); Copy/Export buttons with a Markdown/TeX switch (EX1).
 - **Running:** nothing.
 
 ## Next
