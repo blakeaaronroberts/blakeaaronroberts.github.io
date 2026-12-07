@@ -12,6 +12,7 @@ import { dockSettings, dockShell, pageShell } from "./shell.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
 import { startFrame } from "../../shared/src/frame.js";
+import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 
 const MIN_STEP = 32;   // E3.2: on screen a step of the canvas is at least this wide (px); the view scrolls instead. Exports keep their own size.
 
@@ -82,6 +83,17 @@ export function mount(root, {
     typesetNames: texSignalName && typesetSignalNames ? { tex: texSignalName, run: async (el, names) => { await typesetSignalNames(names); if (!window.MathJax?.typesetPromise) throw new Error("MathJax is unavailable"); await window.MathJax.typesetPromise([el]); } } : null,
     onStep: (step) => selectFrameAtStep(step),
   }) : null;
+
+  const timingOutputLabel = () => `timing-diagram${frame >= 0 ? `-step-${frame + 1}` : ""}`;
+  const timingOutputSvg = () => svgText();
+  const timingOutputFormats = {
+    latex: () => `\\includegraphics{${outputFileName(timingOutputLabel(), "png").replace(/\.png$/, "")}}`,
+    markdown: () => `![Timing diagram](${outputFileName(timingOutputLabel(), "png")})`,
+    svg: timingOutputSvg,
+    png: async () => pngBlob(timingOutputSvg()),
+  };
+  // This container stays mounted while the SVG inside it is redrawn for each edit and selected frame.
+  mountOutputActions(view, { label: timingOutputLabel, formats: timingOutputFormats });
 
   /** Is the site showing its dark look? Read from its own role, as the Workbench does. */
   const siteIsDark = () => {

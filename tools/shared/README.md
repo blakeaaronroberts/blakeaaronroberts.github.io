@@ -99,3 +99,7 @@ Draft. No DOM.
 | `src/figure-ref.js` | The `figure` block grammar: `fencedFigure`, `figureBlocks`, `writeFigure` |
 
 Tests: `test/slide-layout.test.js`, `test/figure-ref.test.js`.
+
+- `src/output-actions.js`: `mountOutputActions(output, {label, formats})`, the Copy and Export controls beside a generated
+  output. In: strings, Blobs or suppliers keyed `latex`, `markdown`, `svg`, `png`. Out: clipboard text or a download.
+  `src/logic/output.js` builds that map for the logic tools. Tests: `quarto run tools/shared/test/run.js`.

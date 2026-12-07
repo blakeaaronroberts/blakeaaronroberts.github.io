@@ -63,10 +63,10 @@ export function termsMarkdown(outputs) {
   for (const { name, forms: f } of outputs) {
     out.push(`## ${name}`, "");
     if (f.error) { out.push(f.error, ""); continue; }
-    out.push(`- Minterms: ${f.sigma}`, `- Maxterms: ${f.pi}`);
-    out.push(`- Canonical SOP (${cost(f.canonical.sop)}): \`${f.canonical.sop.text}\``, `- Canonical POS (${cost(f.canonical.pos)}): \`${f.canonical.pos.text}\``);
-    for (const x of f.minimal.sop) out.push(`- Minimal SOP (${cost(x)}): \`${x.text}\``);
-    for (const x of f.minimal.pos) out.push(`- Minimal POS (${cost(x)}): \`${x.text}\``);
+    out.push(`- Minterms: $${f.sigmaLatex}$`, `- Maxterms: $${f.piLatex}$`);
+    out.push(`- Canonical SOP (${cost(f.canonical.sop)}): $${f.canonical.sop.latex}$`, `- Canonical POS (${cost(f.canonical.pos)}): $${f.canonical.pos.latex}$`);
+    for (const x of f.minimal.sop) out.push(`- Minimal SOP (${cost(x)}): $${x.latex}$`);
+    for (const x of f.minimal.pos) out.push(`- Minimal POS (${cost(x)}): $${x.latex}$`);
     if (f.minimal.sop.length > 1 || f.minimal.pos.length > 1) out.push("- More than one form is equally small; all are listed.");
     out.push(`- Cheapest: ${bestText(f)}`, "");
   }

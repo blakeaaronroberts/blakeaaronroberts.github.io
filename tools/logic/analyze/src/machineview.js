@@ -8,6 +8,8 @@ import { diagramFileName, diagramSvg, outputLegend } from "../../../shared/src/l
 import { figureRole } from "../../../shared/src/roles.js";
 import { texName } from "../../../shared/src/logic/forms.js";
 import { combinations } from "../../../shared/src/logic/model/fsm/fsm.mjs";
+import { outputFileName } from "../../../shared/src/output-actions.js";
+import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 
 const safe = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 
@@ -54,13 +56,19 @@ function diagramSection(m, ctx, { el, button, download }) {
   plate.style.cssText = "background:var(--fig-background);border:1px solid var(--fig-rule);padding:0.5rem;overflow-x:auto;color:var(--fig-ink)";
   plate.innerHTML = diagramSvg(layout, { mode: "page" });   // every string from the machine is escaped inside diagramSvg
   sec.append(plate);
+  const svg = () => {
+    const font = getComputedStyle(document.documentElement).getPropertyValue("--fig-font").trim().replace(/^["']|["']$/g, "");
+    return diagramSvg(layout, { mode: "file", roles: { ink: figureRole("ink"), muted: figureRole("muted"), background: figureRole("background"), font: font || undefined } });
+  };
+  const figure = plate.querySelector("svg"), file = outputFileName("State diagram", "svg");   // the name Export gives it
+  if (figure) mountLogicOutput(figure, { label: "State diagram", formats: () => ({
+    svg: svg(),
+    latex: `\\includesvg{${file.replace(/\.svg$/i, "")}}\n`,
+    markdown: `![State diagram](${file})\n`,
+  }) });
   const legend = outputLegend(m.fsm, names);
   if (legend) sec.append(el("p", { className: "an-note", textContent: legend }));
   if (ctx.exporting) {
-    const svg = () => {
-      const font = getComputedStyle(document.documentElement).getPropertyValue("--fig-font").trim().replace(/^["']|["']$/g, "");
-      return diagramSvg(layout, { mode: "file", roles: { ink: figureRole("ink"), muted: figureRole("muted"), background: figureRole("background"), font: font || undefined } });
-    };
     sec.append(el("div", { className: "an-bar" }, button("Download state diagram (SVG)", () => download(diagramFileName(m.fsm), svg(), "image/svg+xml"), "The diagram as a self-contained SVG in the figure colours")));
   }
   return sec;
@@ -73,7 +81,9 @@ function diagramSection(m, ctx, { el, button, download }) {
 export function machineView(r, ctx, kit) {
   const m = r.machine, { el, button, copyText, download, formCard } = kit;
   const box = el("div", { className: "an-machine" });
-  box.append(el("h3", { textContent: "State bits" }), bitsView(m, el));
+  const bits = bitsView(m, el);
+  box.append(el("h3", { textContent: "State bits" }), bits);
+  mountLogicOutput(bits, { label: "State bits" });
 
   // Start and reset (D2).
   const reset = resetText(m), startBox = el("section", { className: "an-start" }, el("h3", { textContent: "Start state" }));
@@ -86,8 +96,11 @@ export function machineView(r, ctx, kit) {
   }
   if (m.unreachable.length) startBox.append(el("p", { className: "an-note", textContent: `Codes ${m.unreachable.join(", ")} cannot be reached from ${m.report.start}.` }));
   box.append(startBox);
+  mountLogicOutput(startBox, { label: "Start state and reset" });
 
-  box.append(el("h3", { textContent: "State table" }), tableView(m, el));
+  const states = tableView(m, el);
+  box.append(el("h3", { textContent: "State table" }), states);
+  mountLogicOutput(states, { label: "State table" });
   box.append(diagramSection(m, ctx, { el, button, download }));
 
   // Equations, with the B1 steps folded (built when opened).

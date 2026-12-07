@@ -2,8 +2,10 @@
 // "Your turn": the student picks the law for the next line; lines appear as they are got right (or hinted, or shown).
 
 import { latexExpr, plainExpr } from "../../../shared/src/logic/forms.js";
+import { stepsMarkdown, reductionsMarkdown } from "./markdown.js";
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 import { functionsFromExpressions } from "../../../shared/src/logic/table.js";
@@ -54,7 +56,14 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     ...when("expression", el("p", { className: "an-hint", textContent: "Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. A leading  F =  is ignored." }), first, secondBox),
     status);
   const results = el("div", { className: "an-results" });
-  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  shell.main.append(el("div", { className: "an-layout" }, side, el("div", { className: "sv-column" }, results)));   // the controls stay in the results column
+  mountLogicOutput(results, { label: "Boolean working", formats: () => {
+    // A counterexample or a message is read from the page, and so is the LaTeX of two reductions.
+    if (current?.reductions) return { markdown: reductionsMarkdown(current.reductions.map(named)) };
+    if (!current?.lines) return {};
+    const visible = named(current.lines.slice(0, Math.max(1, results.querySelectorAll(".sv-steps li").length)));
+    return { latex: `\\[\n${tex(visible)}\n\\]\n`, markdown: stepsMarkdown(visible) };
+  } });
   const typesetting = typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
 
   const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };

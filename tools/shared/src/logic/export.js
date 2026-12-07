@@ -65,10 +65,10 @@ export function markdown(r) {
     if (g.dontCares) out.push(`Cells shown as X are X or Z in the simulation: don't cares.`, "");
     for (const f of g.forms) {
       if (f.error) { out.push(`## ${f.name}`, "", f.error, ""); continue; }
-      out.push(`## ${f.name}`, "", `- Minterms: ${f.sigma}`, `- Maxterms: ${f.pi}`);
-      out.push(`- Canonical SOP (${plural(f.canonical.sop.terms, "term")}): \`${f.canonical.sop.text}\``, `- Canonical POS (${plural(f.canonical.pos.terms, "term")}): \`${f.canonical.pos.text}\``);
-      for (const x of f.minimal.sop) out.push(`- Minimal SOP (${plural(x.terms, "term")}, ${plural(x.literals, "literal")}): \`${x.text}\``);
-      for (const x of f.minimal.pos) out.push(`- Minimal POS (${plural(x.terms, "term")}, ${plural(x.literals, "literal")}): \`${x.text}\``);
+      out.push(`## ${f.name}`, "", `- Minterms: $${f.sigmaLatex}$`, `- Maxterms: $${f.piLatex}$`);
+      out.push(`- Canonical SOP (${plural(f.canonical.sop.terms, "term")}): $${f.canonical.sop.latex}$`, `- Canonical POS (${plural(f.canonical.pos.terms, "term")}): $${f.canonical.pos.latex}$`);
+      for (const x of f.minimal.sop) out.push(`- Minimal SOP (${plural(x.terms, "term")}, ${plural(x.literals, "literal")}): $${x.latex}$`);
+      for (const x of f.minimal.pos) out.push(`- Minimal POS (${plural(x.terms, "term")}, ${plural(x.literals, "literal")}): $${x.latex}$`);
       if (f.minimal.sop.length > 1 || f.minimal.pos.length > 1) out.push("- More than one form is equally small; all are listed.");
       out.push(`- Cheapest: ${bestText(f)}`, "");
     }

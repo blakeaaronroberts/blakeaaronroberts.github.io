@@ -70,6 +70,7 @@ Deno.test("Markdown, CSV and function files carry the table and the forms", () =
   assertEquals(csv(r.groups[0]), "A,B,S,C\n0,0,0,0\n0,1,1,0\n1,0,1,0\n1,1,0,1\n");
   const md = markdown(r);
   assert(md.includes("| A | B | S | C |") && md.includes("Minimal SOP (2 terms, 4 literals)") && md.includes("Verdict:** combinational"), md);
+  assert(md.includes("- Minterms: $\\sum m(1, 2)$") && md.includes("$\\overline{A}\\,B") && !md.includes("`A'B"), md);
   const fn = JSON.parse(functionFile(r.groups[0].functions[0]));
   assertEquals([fn.schema, fn.output, fn.table], ["function/0.1", "S", "0110"]);
 });

@@ -7,6 +7,8 @@ import { shownName } from "../../../shared/src/logic/forms.js";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { el, button, copyText, download, fileName, plural, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { outputFileName } from "../../../shared/src/output-actions.js";
+import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { mountShell, toolButton } from "../../../shared/src/shell.js";
 import { shows } from "../../../shared/src/tool.js";
 
@@ -118,13 +120,18 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     results.replaceChildren();
     const m = mapOf(view(), out, kind, cover);
     if (m.error) { results.append(el("p", { className: "an-error", role: "alert", textContent: m.error })); return; }
-    results.append(drawMap(m, (r, c) => {
+    const figure = drawMap(m, (r, c) => {
       const minterm = m.cells[r][c].minterm;
       state = setCell(state, out, minterm, nextCell(state.outputs[out].table[minterm]));
       fromHand = true; draw();
       document.querySelectorAll(".km-cell")[r * m.cols + c]?.focus();
-    }));
-    const id = state.outputs[out].name, name = shownName(names, id);
+    });
+    results.append(figure);
+    const id = state.outputs[out].name, name = shownName(names, id), texName = names?.[id]?.tex ?? (name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`);
+    mountLogicOutput(figure, { label: `${name} K-map`, formats: () => ({
+      latex: kmapLatex(m, "circled", name, texName),
+      markdown: `![${name} Karnaugh map](${outputFileName(`${name} K-map`, "svg")})\n\n${texName} = ${m.expressionLatex}\n`,
+    }) });
     const want = kind === "sop" ? "1" : "0";
     results.append(el("p", { className: "an-info", textContent: `${plural(m.groups.length, "group")}, ${plural(m.groups.reduce((k, g) => k + g.cube.replace(/-/g, "").length, 0), "literal")} in the ${kind === "sop" ? "sum of products" : "product of sums"}.` + (m.dontCaresUsed.length ? ` X cells used as ${want}: ${m.dontCaresUsed.map((r) => `m${r}`).join(", ")}.` : "") }));
     const list = el("ul", { className: "km-legend" });
@@ -133,8 +140,14 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     }
     if (!m.groups.length) list.append(el("li", {}, el("span"), el("span", { textContent: kind === "sop" ? "No 1s: the function is 0." : "No 0s: the function is 1." })));
     results.append(list);
-    results.append(el("div", { className: "km-eq", textContent: `\\[${names?.[id]?.tex ?? (name === "F" || /^[A-Za-z]$/.test(name) ? name : `\\mathrm{${name}}`)} = ${m.expressionLatex}\\]` }));
-    if (can("steps")) results.append(stepsView(m.steps, { mark: (p) => (p.group ? legendSwatch(p.group) : null) }));
+    const equation = el("div", { className: "km-eq", textContent: `\\[${texName} = ${m.expressionLatex}\\]` });
+    results.append(equation);
+    mountLogicOutput(equation, { label: `${name} minimized equation`, formats: () => ({ latex: `\\[${texName} = ${m.expressionLatex}\\]\n`, markdown: `$${texName} = ${m.expressionLatex}$\n` }) });
+    if (can("steps")) {
+      const steps = stepsView(m.steps, { mark: (p) => (p.group ? legendSwatch(p.group) : null) });
+      results.append(steps);
+      mountLogicOutput(steps, { label: `${name} minimization steps` });
+    }
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: `${plural(m.covers, "form")} are equally small; choose between them under Form. None can be reduced further.` }));
     if (can("export")) results.append(exportBar(m, name));
   }
