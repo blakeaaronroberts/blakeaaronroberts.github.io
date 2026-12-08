@@ -100,3 +100,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-07 | builder-editor | TM1 timing size controls, tick grid, X/Z transitions | sonnet/medium
 2026-12-07 | builder-editor | EX1 reconcile ex1a + ex1b onto main | sonnet/medium
 2026-12-07 | builder-logic | EX1 fix lossy logic exports on ex1a | sonnet/medium
+2026-12-08 | builder-editor | TM2 timing controls cleanup, tick labels over grid lines | sonnet/medium
