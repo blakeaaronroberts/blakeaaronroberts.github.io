@@ -13,7 +13,7 @@
 // - head and foot: text, tick (numbered step edges), tock (numbered step middles), every (number every Nth);
 // - edge: arrows between nodes, straight (-), curved (~) or square (-| |- -|-), with < and > heads and a label;
 // - config.hscale (step width in the natural size); our config.slant (how far an edge leans, in px; 0 is square, 5 is WaveDrom's);
-// - our optional config.tickSize and config.dataSize (px) and config.grid (a line at each tick).
+// - our optional config.tickSize and config.dataSize (px) and config.grid (a line at each tick) and config.tickAbove (step numbers on those lines).
 
 import { figureRole } from "../../shared/src/roles.js";   // colours are roles (R1.5): the theme's --fig-* properties
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -238,7 +238,9 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     return `<g class="${className}" aria-label="${esc(ariaLabel)}" color="${ink}" transform="translate(${n2(left)} ${n2(y)}) scale(${n4(size / 1000)}) translate(${n2(-parsed.left * 1000)} 0)">${nodesSvg(parsed.nodes)}</g>`;
   };
 
-  // Head and foot: text, then numbered step edges (tick) or step middles (tock), every Nth.
+  // Head and foot: text, then numbered step edges (tick) or step middles (tock), every Nth. config.tickAbove puts the
+  // step numbers on the lines too; the numbers are outside the lanes, so no line crosses them.
+  const above = value?.config?.tickAbove === true;
   const band = (b, yText, yNum) => {
     if (!b) return;
     if (textOf(b.text)) out.push(text(x0 + (steps * stepW) / 2, yText, textOf(b.text), "middle", fontSize, ' font-weight="bold"'));
@@ -251,9 +253,9 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
         out.push(`<line x1="${n2(x0 + i * stepW)}" y1="${n2(top0)}" x2="${n2(x0 + i * stepW)}" y2="${n2(top0 + lanes.length * laneH)}" stroke="${ink}" stroke-opacity="0.18" stroke-width="${n2(lw * 0.5 * tickSize / 10)}" stroke-dasharray="${n2(tickSize / 5)} ${n2(tickSize * 0.3)}"/>`);
       }
     }
-    if (b.tock !== undefined) {
-      const ls = labels(b.tock, steps);
-      for (let i = 0; i < steps; i += every) out.push(text(x0 + (i + 0.5) * stepW, yNum, ls[i] ?? "", "middle", tickSize));
+    if (b.tock !== undefined && !(above && b.tick !== undefined)) {   // above: on the lines, where tick numbers (if any) already are
+      const n = above ? steps + 1 : steps, ls = labels(b.tock, n);
+      for (let i = 0; i < n; i += every) out.push(text(x0 + (above ? i : i + 0.5) * stepW, yNum, ls[i] ?? "", "middle", tickSize));
     }
   };
   // config.grid: a line at each tick, behind everything else.

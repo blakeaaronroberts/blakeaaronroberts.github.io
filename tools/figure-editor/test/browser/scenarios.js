@@ -1495,7 +1495,7 @@ scenarios.timingCanvas = async (ctx) => {
       await page.key("ArrowRight", "ArrowRight", 39, 8);   // Shift: a range
       await page.sleep(200);
       // E3.5: no Edit tab; the grid names its hint; the bar and strips fit the width; the names stay in view; a touch grip drags a change.
-      res.push([await page.eval(`!document.querySelector('[data-view="edit"]') && !!document.querySelector(".td-extras [data-logic-calculation]") && !!document.querySelector(".td-extras .td-titles")`), `${tag}: no Edit tab; the circuit row and the Title and ticks disclosure are in the Diagram view`]);
+      res.push([await page.eval(`!document.querySelector('[data-view="edit"]') && !!document.querySelector(".fe-logic-mode [data-do=calculate-timing]") && !!document.querySelector(".td-side-look [data-band=head]")`), `${tag}: no Edit tab; the calculation is in the Logic pane, titles and ticks are in Look`]);
       res.push([await page.eval(`(() => { const d = document.querySelector(".td-canvas").getAttribute("aria-describedby"); return !!d && !!document.getElementById(d) && document.getElementById(d).textContent.length > 10; })()`), `${tag}: the grid is described by its hint (aria-describedby)`]);
       const names = await page.eval(`(() => {
         const s = document.querySelector("#WaveDrom_Display_0"), n = document.querySelector(".td-names");

@@ -230,12 +230,6 @@
 .td-row.is-wave-hidden .td-cells { opacity: .45; }   /* a hidden wave stays editable, dimmed so it is not forgotten (F29) */
 
 /* ---- E3.5: the Edit tab retired, the name column kept in view, touch grips, the 375 px layout ---- */
-.td-extras { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-width: 0; }
-.td-circuit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; }
-.td-titles { min-width: 0; }
-.td-titles > summary { cursor: pointer; font-size: .85rem; color: var(--role-muted); }
-.td-titles[open] { flex: 1 1 100%; }
-.td-titles .td-bands { margin-top: .25rem; }
 .td-names { position: sticky; left: 0; width: 0; height: 0; z-index: 1; pointer-events: none; overflow: visible; }
 .td-names[hidden] { display: none; }
 .td-names-plate { position: absolute; top: 0; left: 0; overflow: hidden; box-shadow: 1px 0 0 var(--role-rule); }
@@ -248,20 +242,13 @@
 .td-canvas[data-touch] .td-grip { display: block; }
 .td-ov-node { fill: var(--role-accent); fill-opacity: .08; stroke: var(--role-accent); stroke-width: 2; }
 @media (pointer: coarse) {
-  .td-canvas-bar button, .td-canvas-bar .fe-btn, .td-strip button, .td-strip .fe-btn, .td-circuit button, .td-circuit .fe-btn { min-height: 44px; min-width: 44px; }
+  .td-canvas-bar button, .td-canvas-bar .fe-btn, .td-strip button, .td-strip .fe-btn { min-height: 44px; min-width: 44px; }
   .td-strip .form-select, .td-strip .form-control { min-height: 44px; }
-  .td-circuit input[type="checkbox"], .td-strip input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
 }
 @media (max-width: 600px) {
-  .td-canvas-bar, .td-strip, .td-extras { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .25rem; }
-  .td-canvas-bar > *, .td-strip > *, .td-extras > * { flex: 0 0 auto; white-space: nowrap; }
-  .td-titles[open] { flex: 0 0 auto; }
+  .td-canvas-bar, .td-strip { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .25rem; }
+  .td-canvas-bar > *, .td-strip > * { flex: 0 0 auto; white-space: nowrap; }
   .td-canvas-hint { white-space: normal; flex: 0 0 16rem; }
   .td-view { padding: .5rem; }
 }
-.td-extras { line-height: 1.5; }
-.td-circuit label { margin: 0; white-space: nowrap; line-height: 1.5; }
-@media (max-width: 600px) { .td-circuit { flex-wrap: nowrap; } .td-extras { padding-top: .1rem; } }
-.td-circuit .form-check { display: inline-flex; align-items: center; gap: .4rem; min-height: 0; padding-left: 0; }
-.td-circuit .form-check-input { float: none; margin: 0; }
 .td-flag { font-size: .9rem; }

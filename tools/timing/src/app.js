@@ -7,7 +7,7 @@ import { stepLevels } from "./steplevels.js";
 import { fitSize } from "./fit.js";
 import { nodesOf, unknownNames, framesIn } from "./nodes.js";
 import { editorDataOf } from "../../schematic-editor/src/index.js";
-import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
+import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
 import { dockSettings, dockShell, pageShell } from "./shell.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
@@ -182,7 +182,7 @@ export function mount(root, {
     natural = naturalSize(toWaveDrom(value), Number(value.config?.hscale) || 1, { ...sizeOptions(), ...(betaFeatures ? { nameTypeset: nameTypesets, showNames: showNamesOf(value) } : {}) });
     if (!custom) {   // on screen the diagram fits the view window in both directions (laid out again, not stretched); Natural size gives WaveDrom's own proportions
       const p = view.parentElement, cs = getComputedStyle(p), gap = parseFloat(cs.rowGap) || 0;
-      const above = [...p.querySelectorAll(":scope > .td-canvas-bar, :scope > .td-extras, :scope > .td-strip")].filter((el) => !el.hidden).reduce((h, el) => h + el.offsetHeight + gap, 0);
+      const above = [...p.querySelectorAll(":scope > .td-canvas-bar, :scope > .td-flag:not(:empty), :scope > .td-strip")].filter((el) => !el.hidden).reduce((h, el) => h + el.offsetHeight + gap, 0);
       const room = {
         w: p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
         h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - above,
@@ -205,6 +205,8 @@ export function mount(root, {
     }
     const gridIn = $("[data-look=grid]");
     if (gridIn) gridIn.checked = gridOf(value);
+    const aboveIn = $("[data-look=tickAbove]");
+    if (aboveIn) aboveIn.checked = tickAboveOf(value);
     if (lineIn && document.activeElement !== lineIn) lineIn.value = String(lineWidthOf(value));
     const dark = !!root.closest('[data-canvas="dark"]'), ink = figureRole(dark ? "--fig-dark-ink" : "--fig-ink");
     const signalColourIn = $("[data-look=signalLineColour]");
@@ -269,7 +271,6 @@ export function mount(root, {
   }
   if (!docked) new MutationObserver(() => render()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
   window.addEventListener("resize", () => { if (!custom) render(); });
-  root.addEventListener("toggle", (e) => { if (e.target.matches?.(".td-titles") && !custom) render({ quiet: true }); }, true);   // opening Title and ticks changes the room the drawing fits to
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (!custom) render({ quiet: true }); }).observe(root);
 
   // ---- Edit: the brushes (what a click sets) ----
@@ -413,7 +414,7 @@ export function mount(root, {
   // ---- head, foot and step width ----
   const hsIn = $("[data-size=hscale]"), slantIn = $("[data-look=slant]");
   function renderBands() {
-    for (const i of root.querySelectorAll("[data-band]")) {
+    for (const i of $$("[data-band]")) {
       if (i === document.activeElement) continue;
       const b = value[i.dataset.band] ?? {}, k = i.dataset.key;
       if (i.type === "checkbox") i.checked = b[k] !== undefined; else i.value = b[k] ?? "";
@@ -431,6 +432,7 @@ export function mount(root, {
     if (i.dataset?.look === "dataSize") commit(setDataSize(value, i.value));
     if (i.dataset?.look === "imageScale") commit(setImageScale(value, Number(i.value) / 100));
     if (i.dataset?.look === "grid") commit(setGrid(value, i.checked));
+    if (i.dataset?.look === "tickAbove") commit(setTickAbove(value, i.checked));
     if (i.dataset?.look === "lineWidth") commit(setLineWidth(value, i.value));
     if (i.dataset?.look === "signalLineColour") commit(setSignalLineColour(value, i.value));
     if (i.dataset?.look === "showNames") commit(setShowNames(value, i.checked));

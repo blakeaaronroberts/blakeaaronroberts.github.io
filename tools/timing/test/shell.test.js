@@ -44,7 +44,8 @@ Deno.test("E3.2: the beta Diagram view is the editor (Undo, Redo, the grid); the
     assert(view.includes('role="grid"') && view.includes('aria-label="Timing diagram editor"') && view.includes('tabindex="0"'), "the drawing carries one focusable grid");
     assert(view.indexOf('class="td-drawing"') < view.indexOf('role="grid"'), "the grid is an overlay after the drawing, never inside its SVG");
     assert(!html.includes('data-view="edit"') && !html.includes("td-edit") && !html.includes("td-chips"), "E3.5: no Edit tab, grid panel or chips in the beta");
-    assert(view.includes("data-logic-calculation") && view.includes('data-do="calculate-timing"') && view.includes("td-flag") && view.includes("td-titles"), "the circuit row and the title bands moved into the Diagram view");
+    assert(view.includes("td-flag"), "the circuit warning stays with the drawing");
+    assert(!html.includes("data-logic-calculation") && !html.includes("calculate-timing") && !html.includes("td-titles"), "TM2: the calculation is in the host's Logic pane; titles and ticks are in Look");
   }
   for (const html of [pageShell("test-button"), dockShell("test-button")]) {
     assert(!html.includes('role="grid"') && !html.includes('data-do="undo"'), "without betaFeatures there is no canvas");
@@ -99,5 +100,21 @@ Deno.test("E3.4: the bar has Add step, Remove step and Arrow; the arrow strip li
 Deno.test("E3.5: without betaFeatures the Edit tab and its panel stay", () => {
   for (const html of [pageShell("test-button"), dockShell("test-button")]) {
     assert(html.includes('data-view="edit"') && html.includes("td-edit"), "the standalone and non-beta shells keep the step grid");
+  }
+});
+
+Deno.test("TM2: every title, tick and look setting appears exactly once in each layout, inside Look", () => {
+  const count = (html, s) => html.split(s).length - 1;
+  const keys = ['data-band="head" data-key="text"', 'data-band="head" data-key="tick"', 'data-band="head" data-key="tock"', 'data-band="foot" data-key="text"', 'data-band="foot" data-key="every"', 'data-look="grid"', 'data-look="tickAbove"', 'data-size="hscale"', 'data-size="w"'];
+  const layouts = {
+    page: [pageShell("b"), 'data-sub="look"'],
+    dock: [dockShell("b"), 'data-sub="look"'],
+    beta: [dockShell("b", true), 'class="td-view-look"'],
+    workbench: [dockShell("b", true, true) + dockSettings("b"), "td-side-look"],
+  };
+  for (const [name, [html, look]] of Object.entries(layouts)) {
+    for (const key of keys) assert(count(html, key) === 1, name + ": " + key + " appears " + count(html, key) + " times");
+    for (const key of keys.slice(0, 7)) assert(html.indexOf(key) > html.indexOf(look), name + ": " + key + " is in Look");
+    assert(!html.includes('data-sub-tab="title"') && !html.includes(">Title and ticks<"), name + ": no separate Title and ticks");
   }
 });
