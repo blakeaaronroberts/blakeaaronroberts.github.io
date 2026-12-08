@@ -1,13 +1,13 @@
 # Gameplan
 
-Updated 2026-12-07. The Steward rewrites this at every syncandclear. Detail: [STEWARD_HANDOFF.md](STEWARD_HANDOFF.md).
+Updated 2026-12-08. The Steward rewrites this at every syncandclear. Detail: [STEWARD_HANDOFF.md](STEWARD_HANDOFF.md).
 
 **Big picture:** one connected suite of logic and circuit tools whose every output can go straight into lectures.
 
 ## Where we are
 
-- **Live:** timing diagram changes (TM1); Copy/Export buttons with a Markdown/TeX switch (EX1).
-- **Running:** nothing.
+- **Live:** timing diagram changes (TM1; TM2: title/tick controls under Look, tick labels over grid lines); Copy/Export buttons with a Markdown/TeX switch (EX1).
+- **Running:** TM3, half and quarter cycle changes, WaveDrom compatible.
 
 ## Next
 
