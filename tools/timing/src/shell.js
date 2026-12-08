@@ -9,7 +9,8 @@ const textSizeFields = () => `
               <label class="form-label">Tick label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="tickSize"></label>
               <label class="form-label">Data label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="dataSize"></label>
               <label class="form-label">Image size (%) <input class="form-control form-control-sm" type="number" min="25" max="400" step="5" data-look="imageScale"></label>
-              <label class="form-check"><input class="form-check-input" type="checkbox" data-look="grid"> <span class="form-check-label">Grid line at each tick</span></label>`;
+              <label class="form-check"><input class="form-check-input" type="checkbox" data-look="grid"> <span class="form-check-label">Grid line at each tick</span></label>
+              <label class="form-check"><input class="form-check-input" type="checkbox" data-look="tickAbove"> <span class="form-check-label">Tick labels above grid lines</span></label>`;
 
 const views = (B, sizeInLook = false, betaFeatures = false, externalControls = false) => `
       <div class="td-tabs" role="tablist" aria-label="View">
@@ -22,8 +23,7 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
         <div class="td-subtabs" role="tablist" aria-label="What to edit">
           <button type="button" role="tab" data-sub-tab="signals" aria-selected="true"><b>1</b> Signals</button>
           <button type="button" role="tab" data-sub-tab="arrows" aria-selected="false"><b>2</b> Arrows</button>
-          <button type="button" role="tab" data-sub-tab="title" aria-selected="false"><b>3</b> Title and ticks</button>
-          ${betaFeatures ? "" : '<button type="button" role="tab" data-sub-tab="look" aria-selected="false"><b>4</b> Look</button>'}
+          <button type="button" role="tab" data-sub-tab="look" aria-selected="false"><b>3</b> Look</button>
         </div>
         <section class="td-sub" data-sub="signals">
           ${betaFeatures ? "" : '<p class="td-help">Add the signals, then click the steps to set them.</p>'}
@@ -39,12 +39,9 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
           ${betaFeatures ? "" : '<p class="td-help">An arrow joins two nodes: the time from one event to another, such as a setup or a propagation delay.</p><ol class="td-steps-help"><li>In <b>Signals</b>, pick the <b>• node</b> brush and click a step on one signal, then a step on another. Each gets a letter.</li><li>Add an arrow here, choose its two nodes and its shape, and label it.</li></ol><div class="fe-theme-buttons"><button type="button" class="' + B + '" data-do="place-nodes" title="Place the nodes used to draw an arrow">Go place nodes</button></div>'}
           <div class="td-edges"></div>
         </section>
-        <section class="td-sub" data-sub="title" hidden>
-          ${betaFeatures ? "" : '<p class="td-help">A title above or below the signals, and numbers along the steps.</p>'}
-          <div class="td-bands">${bandFields()}</div>
-        </section>
         ${betaFeatures ? "" : `<section class="td-sub" data-sub="look" hidden>
           <p class="td-help">How the waveforms are drawn. These are saved with the diagram.</p>
+          <div class="td-bands">${bandFields()}</div>
           <fieldset class="td-band"><legend class="label-mono">Edges</legend>
             <div class="td-presets" role="group" aria-label="Edge style">
               <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
@@ -61,11 +58,12 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
         </section>`}
       </div>`}
       <div class="td-view" role="tabpanel" aria-label="Diagram"${betaFeatures ? "" : " hidden"}>
-        ${betaFeatures ? canvasBar(B) + circuitRow(B) + canvasStrip(B) + arrowStrip(B) : ""}
+        ${betaFeatures ? canvasBar(B) + circuitWarning + canvasStrip(B) + arrowStrip(B) : ""}
         <div id="WaveDrom_Display_0">${betaFeatures ? canvasLayer : ""}</div>
         ${betaFeatures && !externalControls ? `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
           <details class="td-view-look"><summary>Look and size</summary>
           <div class="td-view-look-controls">
+            ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
               <div class="td-presets" role="group" aria-label="Edge style">
                 <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
@@ -143,16 +141,9 @@ const canvasBar = (B) => `<div class="td-canvas-bar" role="toolbar" aria-label="
           <input class="form-control form-control-sm td-add-name" data-signal-name aria-label="Name of the signal" autocomplete="off" spellcheck="false" hidden>
           <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, drag a change to move it, right-click to pick any level.</span>
         </div>`;
-// E3.5: the Edit tab is gone in the beta, so what only it held lives in the Diagram view: the schematic's logic levels and the
-// "Not in the circuit" warning (the Workbench reads these by their data attributes), and the title and ticks bands.
-const circuitRow = (B) => `<div class="td-extras">
-          <div class="td-circuit" role="group" aria-label="Schematic">
-            <label class="form-check"><input class="form-check-input" type="checkbox" data-logic-calculation> <span class="form-check-label">Calculate schematic logic levels</span></label>
-            <button type="button" class="${B}" data-do="calculate-timing">Calculate timing from schematic</button>
-          </div>
-          <details class="td-titles"><summary class="label-mono">Title and ticks</summary><div class="td-bands">${bandFields()}</div></details>
-          <p class="td-flag" role="status"></p>
-        </div>`;
+// E3.5: the "Not in the circuit" warning stays with the drawing. TM2: titles and ticks are in Look, and the calculation
+// from the schematic is in the host's Logic pane.
+const circuitWarning = `<p class="td-flag" role="status"></p>`;
 const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signal options" hidden>
           <label class="td-strip-lane">Signal <select class="form-select form-select-sm" data-strip="lane"></select></label>
           <button type="button" class="${B}" data-strip-do="rename" aria-keyshortcuts="F2">Rename</button>
@@ -226,6 +217,7 @@ export const dockSettings = (B) => `
         <details class="fe-pane td-side-look" data-views="timing">
           <summary class="label-mono">Look</summary>
           <div class="td-view-look-controls">
+            ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
               <div class="td-presets" role="group" aria-label="Edge style">
                 <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>

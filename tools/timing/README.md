@@ -57,8 +57,8 @@ shape and label, Delete removes it).
 Undo and redo come from `tools/shared/src/history.js`; every edit is one Undo step
 and a load clears the history. The overlay is never part of the SVG, so exports are
 unchanged. E3.5: in the Workbench the Edit tab is gone; the Diagram view holds
-everything (the circuit row with the calculation checkbox and button, and a
-"Title and ticks" disclosure). The signal names stay in view when the drawing
+everything (TM2: titles and ticks are in Look; "Calculate timing from schematic"
+is in the Workbench's Logic pane). The signal names stay in view when the drawing
 scrolls sideways. On a touch screen each change and the end carry a 44 px grip
 (drag to move; a tap on a grip sets the step under it); the bar and strips scroll
 sideways at 375 px; the grid points at its hint with `aria-describedby`.
@@ -74,4 +74,5 @@ this `load`. Fixture traces for the tests are in `test/traces/`.
 
 Optional size settings, saved in the diagram's `config` and kept on load (Reset look clears them):
 `tickSize` and `dataSize` (px; default follows `fontSize`), `imageScale` (0.25 to 4; scales the
-preview and SVG/PNG export) and `grid` (a line at each step boundary).
+preview and SVG/PNG export), `grid` (a line at each step boundary) and `tickAbove` (step numbers sit
+on the grid lines, above them, instead of between).

@@ -872,8 +872,6 @@ export async function mount(root, options = {}) {
 
   function updateUI() {
     logicCalculationInput.checked = logicModeOf(doc) === "calculated";
-    const timingLogicInput = root.querySelector("[data-logic-calculation]");
-    if (timingLogicInput) timingLogicInput.checked = logicCalculationInput.checked;
     renderNodeLevels();
     const has = total(selection) > 0;
     const set = (cmd, enabled) => { const b = root.querySelector(`[data-cmd="${cmd}"]`); if (b) b.disabled = !enabled;   /* a host may leave out any button */ };
@@ -2455,10 +2453,10 @@ export async function mount(root, options = {}) {
         if (opt.slideView) syncSlide();
       },
     });
-    const timingLogicInput = tpBody.querySelector("[data-logic-calculation]");
-    timingLogicInput.checked = logicModeOf(doc) === "calculated";
-    timingLogicInput.addEventListener("change", () => setCalculationMode(timingLogicInput.checked));
-    tpBody.querySelector("[data-do=calculate-timing]").addEventListener("click", calculateTiming);
+    if (!$("[data-do=calculate-timing]")) {   // TM2: in the Logic pane, beside "Calculate logic levels"; shown in the Timing tab
+      $(".fe-logic-mode").insertAdjacentHTML("beforeend", `<div class="fe-theme-buttons" data-views="timing"${opt.view === "timing" ? "" : " hidden"}><button type="button" class="btn btn-sm fe-btn" data-do="calculate-timing">Calculate timing from schematic</button></div>`);
+      $("[data-do=calculate-timing]").addEventListener("click", calculateTiming);
+    }
     timingTool.setCircuit(D.serialize(designDoc(), pack));
     timingTool.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
     syncTimingSelection();

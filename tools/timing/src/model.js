@@ -500,7 +500,15 @@ export function setGrid(v, on) {
   if (on) d.config.grid = true; else delete d.config.grid;
   return d;
 }
-const SIZE_KEYS = ["fontSize", "signalNameSize", "arrowLabelSize", "tickSize", "dataSize", "imageScale", "grid"];
+/** TM2: numbers sit on the grid lines (above them), step numbers included. */
+export const tickAboveOf = (v) => v?.config?.tickAbove === true;
+export function setTickAbove(v, on) {
+  const d = clone(v);
+  d.config = { ...(d.config ?? {}) };
+  if (on) d.config.tickAbove = true; else delete d.config.tickAbove;
+  return d;
+}
+const SIZE_KEYS = ["tickAbove", "fontSize", "signalNameSize", "arrowLabelSize", "tickSize", "dataSize", "imageScale", "grid"];
 
 export const lineWidthOf = (v) => Math.min(4, Math.max(0.5, Number(v?.config?.lineWidth) || 2));
 export function setLineWidth(v, x) {
