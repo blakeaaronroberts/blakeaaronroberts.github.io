@@ -33,6 +33,8 @@ jobs:
         run: quarto run tools/schematic-editor/test/run.js
       - name: Timing tests
         run: quarto run tools/timing/test/run.js
+      - name: Block diagram tests
+        run: quarto run tools/block-diagram/test/run.js
       - name: Figure editor tests
         run: quarto run tools/figure-editor/test/run.js
       - name: Shared tests (shell, MathJax pin, tool interface, shared logic)

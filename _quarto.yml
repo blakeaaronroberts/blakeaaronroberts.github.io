@@ -60,6 +60,8 @@ website:
             href: tools/logic/analyze/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd
+          - text: Block Diagram
+            href: tools/block-diagram/index.qmd
           - text: Slides
             href: tools/slides/index.qmd
       - text: Toys

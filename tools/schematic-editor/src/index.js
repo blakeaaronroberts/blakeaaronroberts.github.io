@@ -70,6 +70,7 @@ export async function figureSvg(text, pack) {
   return draw(doc, pack, { typeset, preserveLevels: true });
 }
 export { loadPack } from "./pack.js";
+export { route } from "./router.js";   // BD1: the Block Diagram routes its right-angle edges with the editor router
 /** The page's MathJax (the site's pinned MathJax 4, SVG output), loaded on first use. Browser only. */
 export { loadMathJax } from "./mathjax.js";
 
