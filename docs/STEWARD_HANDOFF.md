@@ -25,6 +25,7 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: stale rows F10, F18, F19 (batch files say finished), E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
+2026-12-09 Steward | Resume: all merged and live to 9f6bfa2 (TM3, TM4, NB2, NB3, EX1C, EX1D, FN1-3, BD1, BD2, E2.5, E2.6, IC1, EM1). Running: FN4 on fn4 (13 headless failures). Next: Junior Design tools (Block/Interface Definition first), BD1 architecture report, TikZ site-wide. Blake to try the live site.
 2026-12-07 Steward | Resume: EX1 pushed and live (911e359); 1393 tests and privacy scan pass. No agents running. Gameplan for Blake is docs/GAMEPLAN.md. Next: E2.5, NB2, EX1C.
 2026-12-07 Steward | Resume: EX1 on `ex1a` (28f0bbf): TeX maths and Markdown/TeX copy switch done, not merged or pushed. No agents running. Open for Blake: try the buttons, approve wording, merge. Output-actions card needs the switch behaviour. Later: EX1C, EX1D, EX1E typed inputs, real diagram formats.
 2026-12-07 Steward | Resume: EX1 on `ex1a` (9f2d340), lossy exports fixed, not merged or pushed. No agents running. Open for Blake: TeX maths in Boolean-forms and solver Markdown, button wording, merge. Add tools/shared/src/logic/blocks.js to the logic library card.
@@ -117,7 +118,16 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | FX3 | One Undo and Redo for a lane rename and its net label (timing pane linked to the editor history). | Merged 2026-12-04. | |
 | PX1 | Plan: import a whole project (ZIP with `project.json`) and a professional export window; PX1.1 to PX1.6. | PX1.1 to PX1.5 merged 2026-12-04 (PX1.6 docs by Scribe); open decisions for Blake in `docs/handoff-archive.md`. | |
 | BUG1 | Bugs from Blake (2026-12-09): (1) light and dark modes wrong in the timing diagram, inspect the whole site; (2) left sidebar controls get stuck when navigating back and forth; (3) Diagram steps and Edit steps must be one shared value so signals can be edited past the Edit-view count. | Merged and live 2026-12-09 (0a97c2f); sidebar fix unverified in a browser. | 2026-12-09 |
-| NB2 | Project name in the shared shell title (edit it; generates the lowercase_underscore file name); drop the Figure pane. Source: `docs/UPDATES_FROM_BLAKE.md`. Scope decided 2026-12-09: every tool. | Approved 2026-12-09; not yet dispatched. | 2026-12-09 |
+| NB2 | Project name in the shared shell title (edit it; generates the lowercase_underscore file name); drop the Figure pane. Source: `docs/UPDATES_FROM_BLAKE.md`. Scope decided 2026-12-09: every tool. | Merged and live 2026-12-09; NB3 added titles to Timing, simulator and Slides with export names following the title. | 2026-12-09 |
+| TM4 | Merge Timing Edit and Diagram views; truth table moves into Function. | Merged 2026-12-09 (a59ff86); FN3 fixed the canvas collapse it caused. | 2026-12-09 |
+| EX1C / EX1D | Copy/Export in the simulator and Slides. | Merged and live 2026-12-09. | 2026-12-09 |
+| FN1 / FN2 / FN3 | Function tab truth table; headless scenario fixes; Timing canvas height fix and stale scenarios. | Merged and live 2026-12-09 (2ee658e). | 2026-12-09 |
+| FN4 | Clear the 13 headless failures left after FN3 (timingEdit 375, timingText offset and persisted sizes, null elements, six-undos, wbrail). | Running on `fn4` 2026-12-09. | 2026-12-09 |
+| BD1 / BD2 | Block Diagram model, page and Workbench tab; typeset edge labels; shared STORAGE_KEYS. | Merged and live 2026-12-09 (a59ff86). | 2026-12-09 |
+| E2.5 / E2.6 | Shared editor design language (ink, not accent, for selected states). | Merged and live 2026-12-09 (a3d54db, 6c0addd). | 2026-12-09 |
+| NB3 | Editable titles in Timing, simulator, Slides; Timing default tick 24; export names follow the title. | Merged and live 2026-12-09 (5d70989). | 2026-12-09 |
+| IC1 | Icons: favicon (AND gate), 8 Workbench tab icons, 12 rail icons. | Merged and live 2026-12-09 (45a0e0f). | 2026-12-09 |
+| EM1 | Embeds script no longer throws on a partial render. | Merged and live 2026-12-09 (9f6bfa2). | 2026-12-09 |
 | FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | Merged 2026-12-04. | |
 
 ---

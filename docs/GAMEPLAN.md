@@ -1,31 +1,26 @@
 # Gameplan
 
-Updated 2026-12-08. The Steward rewrites this at every syncandclear. Detail: [STEWARD_HANDOFF.md](STEWARD_HANDOFF.md).
+Updated 2026-12-09. The Steward rewrites this at every syncandclear. Detail: [STEWARD_HANDOFF.md](STEWARD_HANDOFF.md).
 
-**Big picture:** one connected suite of logic and circuit tools whose every output can go straight into lectures.
+**Big picture:** one connected suite of logic and circuit tools whose every output can go straight into lectures. Next term: Junior Design I and II, then Digital Logic Design in spring.
 
 ## Where we are
 
-- **Live:** timing diagram changes (TM1; TM2: title/tick controls under Look, tick labels over grid lines); Copy/Export buttons with a Markdown/TeX switch (EX1).
-- **Running:** TM3, half and quarter cycle changes, WaveDrom compatible.
+- **Live today:** Timing views merged (TM4), half and quarter cycles (TM3), editable project titles in every tool, Copy/Export in simulator and Slides, Function tab with truth table, Block Diagram (page and Workbench tab, SVG/PNG/LaTeX/Markdown), new icon set and favicon, ink-based selected states, Timing canvas fix.
+- **Running:** FN4 (last 13 headless failures).
 
 ## Next
 
-1. EX1: you try the buttons and approve their wording.
-2. E2.5: shared design language for the editors.
-3. NB2: project name in the title; drop the Figure pane.
-4. EX1C: Copy/Export in the simulator.
-5. EX1D: Copy/Export in Slides.
+1. You try the live site: Timing canvas, Convert to plain, Block Diagram, icons in light and dark, project-open name prompt.
+2. Junior Design tools: Block/Interface Definition, Engineering Requirement, Documentation Generator, FSM standalone.
+3. TikZ output for the whole site, in one pass once the tools exist.
 
 ## Later
 
-- **Export formats:** Markdown/TeX for typed inputs (EX1E); every output in every format, including real diagram code.
-- **Design:** E2.6 to E2.9.
-- **Slides:** M2.3 to M2.7.
-- **Analysis:** FSM generator for sequential circuits.
+- Embeddable tools; export formats for typed inputs (EX1E); Slides M2.3 to M2.7; E2.7 to E2.9.
 
 ## Known issues
 
-- Ten browser scenarios fail (a builder reported the same on `main` without EX1).
-- Buttons not checked in dark mode or at phone width.
-- Collapsed sections are left out of exports.
+- FN4 may leave `fnbuild` light 1280 (baseline) failing.
+- Block Diagram: BD1 architecture-versus-schematic report still owed to you.
+- Rules in force: touch a job once; clear finished agents (handback skill); efficiency log via script only.

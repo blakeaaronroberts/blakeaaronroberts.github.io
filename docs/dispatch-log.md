@@ -108,3 +108,14 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-09 | builder-slides | EX1D Slides Copy/Export | sonnet/low
 2026-12-09 | builder-editor | TM4 merge Timing Edit and Diagram, truth table into Function | sonnet/low
 2026-12-09 | builder-editor | NB2 project name in shell title | sonnet/low
+2026-12-09 | builder-site | FN1 Function tab truth table | sonnet/low
+2026-12-09 | builder-site | FN2 headless scenario fixes, sri message | sonnet/low
+2026-12-09 | builder-editor | BD1 Block Diagram model and page | sonnet/medium
+2026-12-09 | builder-editor | BD2 Block Diagram Workbench tab, edge labels | sonnet/medium
+2026-12-09 | builder-site | FN3 triage 59 headless failures | sonnet/medium
+2026-12-09 | builder-editor | E2.5 shared editor design language (CSS) | sonnet/medium
+2026-12-09 | builder-editor | NB3 titles, tick 24, export names | sonnet/medium
+2026-12-09 | builder-editor | E2.6 ink leftovers | sonnet/low
+2026-12-09 | ux-designer | IC1 icons, three rounds | sonnet/medium
+2026-12-09 | builder-site | EM1 embeds pre-render error | sonnet/low
+2026-12-09 | builder-site | FN4 remaining 13 headless failures | sonnet/medium
