@@ -142,19 +142,23 @@ ${imports}
 `;
 }
 
-/** The theme and font stylesheets of a rendered tool page. */
+/** The theme and font stylesheets of a rendered tool page. Null when no rendered page carries them (a partial render). */
 async function themeOf(out) {
-  const page = "tools/logic/kmap/";
-  const html = await Deno.readTextFile(`${out}/${page}index.html`);
-  const links = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]);
-  const attr = (tag, name) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
-  const bootstrap = (mode) => {
-    const tag = links.find((l) => attr(l, "id") === "quarto-bootstrap" && attr(l, "data-mode") === mode && (mode === "light" || /quarto-color-alternate/.test(l)));
-    if (!tag) throw new Error(`the rendered ${page} has no ${mode} theme stylesheet`);
-    return `${out}/${resolve(`${page}index.html`, attr(tag, "href"))}`;
-  };
-  const fonts = [...new Set(links.filter((l) => /fonts\.googleapis\.com\/css/.test(l)).map((l) => attr(l, "href").replace(/&amp;/g, "&")))];
-  return { light: bootstrap("light"), dark: bootstrap("dark"), fonts };
+  for (const page of ["tools/logic/kmap/", "tools/logic/truth-table/", "tools/logic/solver/", "tools/logic/analyze/"]) {
+    let html;
+    try { html = await Deno.readTextFile(`${out}/${page}index.html`); } catch (e) { if (e instanceof Deno.errors.NotFound) continue; throw e; }
+    const links = [...html.matchAll(/<link\b[^>]*>/g)].map((m) => m[0]);
+    const attr = (tag, name) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
+    const bootstrap = (mode) => {
+      const tag = links.find((l) => attr(l, "id") === "quarto-bootstrap" && attr(l, "data-mode") === mode && (mode === "light" || /quarto-color-alternate/.test(l)));
+      return tag ? `${out}/${resolve(`${page}index.html`, attr(tag, "href"))}` : null;
+    };
+    const light = bootstrap("light"), dark = bootstrap("dark");
+    if (!light || !dark) continue;
+    const fonts = [...new Set(links.filter((l) => /fonts\.googleapis\.com\/css/.test(l)).map((l) => attr(l, "href").replace(/&amp;/g, "&")))];
+    return { light, dark, fonts };
+  }
+  return null;
 }
 
 async function copyFolder(from, to) {
