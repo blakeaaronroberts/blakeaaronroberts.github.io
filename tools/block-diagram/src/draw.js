@@ -1,0 +1,92 @@
+// The Block Diagram as SVG text (the view and every export draw from this one function). No DOM, no literal colours:
+// strokes and text use `ink` (currentColor unless given), which a page sets from a role. Text is set in the figure font.
+import { block, edgePath, outlinePoint, pointAlong } from "./doc.js";
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const n = (v) => Math.round(v * 100) / 100;
+export const FONT = "'STIX Two Text', 'STIX Two', serif";
+const HEAD = 9, HALF = 4, MARGIN = 24, PORT_R = 3;
+
+/** The outline of a block, as one SVG element. */
+export function shapePath(b) {
+  const { x, y, w, h } = b, cx = x + w / 2, cy = y + h / 2;
+  switch (b.shape) {
+    case "circle": return `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(w / 2)}" ry="${n(h / 2)}"/>`;
+    case "triangle": return `<polygon points="${n(cx)},${n(y)} ${n(x + w)},${n(y + h)} ${n(x)},${n(y + h)}"/>`;
+    case "diamond": return `<polygon points="${n(cx)},${n(y)} ${n(x + w)},${n(cy)} ${n(cx)},${n(y + h)} ${n(x)},${n(cy)}"/>`;
+    case "rounded": return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${Math.min(12, h / 4)}"/>`;
+    default: return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/>`;
+  }
+}
+
+function head(at, from, ink) {   // a filled arrowhead with its tip at `at`, pointing away from `from`
+  const dx = at[0] - from[0], dy = at[1] - from[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+  const bx = at[0] - ux * HEAD, by = at[1] - uy * HEAD;
+  return `<polygon class="bd-head" points="${n(at[0])},${n(at[1])} ${n(bx - uy * HALF)},${n(by + ux * HALF)} ${n(bx + uy * HALF)},${n(by - ux * HALF)}" fill="${ink}" stroke="none"/>`;
+}
+
+/** Everything drawn, as { parts, box }. `selection`: { block, edge } adds handles and a heavier line. */
+function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports = false } = {}) {
+  const parts = [], pts = [];
+  const take = (...ps) => ps.forEach((p) => pts.push(p));
+  for (const e of doc.edges) {
+    const path = edgePath(doc, e);
+    take(...path);
+    const d = path.map((p, i) => `${i ? "L" : "M"}${n(p[0])},${n(p[1])}`).join(" ");
+    const sel = selection.edge === e.id;
+    parts.push(`<g class="bd-edge" data-edge="${esc(e.id)}"><path d="${d}" fill="none" stroke="${ink}" stroke-width="${sel ? 2.4 : 1.4}"/>`);
+    if (e.arrows === "end" || e.arrows === "both") parts.push(head(path[path.length - 1], path[path.length - 2] ?? path[0], ink));
+    if (e.arrows === "start" || e.arrows === "both") parts.push(head(path[0], path[1] ?? path[path.length - 1], ink));
+    if (e.label) {
+      const at = pointAlong(path, e.label.t);
+      take([at[0] - 20, at[1] - 18], [at[0] + 20, at[1] + 4]);
+      const shown = e.label.mode === "tex" ? `$${e.label.text}$` : e.label.text;
+      parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(at[0])}" y="${n(at[1] - 5)}" text-anchor="middle" font-size="12" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
+    }
+    parts.push("</g>");
+  }
+  for (const b of doc.blocks) {
+    take([b.x, b.y], [b.x + b.w, b.y + b.h]);
+    const cx = b.x + b.w / 2, sel = selection.block === b.id;
+    parts.push(`<g class="bd-block" data-block="${esc(b.id)}" fill="${paper}" stroke="${ink}" stroke-width="${sel ? 2.4 : 1.4}">${shapePath(b)}</g>`);
+    const nameY = b.y + b.h / 2 + 4 - (b.desc ? 5 : 0);
+    if (b.name) parts.push(`<text class="bd-name" x="${n(cx)}" y="${n(nameY)}" text-anchor="middle" font-size="13" fill="${ink}">${esc(b.name)}</text>`);
+    if (b.desc) parts.push(`<text class="bd-desc" x="${n(cx)}" y="${n(nameY + 15)}" text-anchor="middle" font-size="9" fill="${ink}">${esc(b.desc)}</text>`);
+    if (b.tag) { parts.push(`<text class="bd-tag" x="${n(b.x)}" y="${n(b.y - 6)}" font-size="11" fill="${ink}">${esc(b.tag)}</text>`); take([b.x, b.y - 18], [b.x + 7 * b.tag.length, b.y]); }
+    for (const p of b.ports) {
+      const [px, py] = outlinePoint(b, p.side, p.t);
+      if (ports || sel) parts.push(`<circle class="bd-port" data-port="${esc(p.id)}" data-block="${esc(b.id)}" cx="${n(px)}" cy="${n(py)}" r="${PORT_R}" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);
+    }
+  }
+  const sb = selection.block ? block(doc, selection.block) : null;
+  if (sb) {
+    const hs = { nw: [sb.x, sb.y], n: [sb.x + sb.w / 2, sb.y], ne: [sb.x + sb.w, sb.y], e: [sb.x + sb.w, sb.y + sb.h / 2], se: [sb.x + sb.w, sb.y + sb.h], s: [sb.x + sb.w / 2, sb.y + sb.h], sw: [sb.x, sb.y + sb.h], w: [sb.x, sb.y + sb.h / 2] };
+    for (const [k, [hx, hy]] of Object.entries(hs)) parts.push(`<rect class="bd-handle" data-handle="${k}" x="${n(hx - 3)}" y="${n(hy - 3)}" width="6" height="6" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);
+  }
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const box = pts.length ? [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] : [0, 0, 160, 80];
+  return { parts: parts.join(""), box };
+}
+
+/** The whole diagram as a standalone SVG string. */
+export function diagramSvg(doc, opts = {}) {
+  const { parts, box } = body(doc, opts);
+  const x = Math.floor(box[0] - MARGIN), y = Math.floor(box[1] - MARGIN), w = Math.ceil(box[2] - box[0] + 2 * MARGIN), h = Math.ceil(box[3] - box[1] + 2 * MARGIN);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" font-family="${FONT}">${parts}</svg>`;
+}
+
+/** The content to draw into a larger live canvas (no root element). */
+export const diagramBody = (doc, opts) => body(doc, opts).parts;
+
+export const outputName = (stem, ext) => `${stem}_block_diagram.${ext}`;
+
+/** Suppliers for mountOutputActions: SVG and PNG files, and LaTeX and Markdown image references that name them. */
+export function exportFormats(doc, { stem = "block_diagram", png } = {}) {
+  const pngName = outputName(stem, "png");
+  return {
+    svg: () => diagramSvg(doc()),
+    ...(png ? { png: () => png(diagramSvg(doc())) } : {}),
+    latex: () => `\\includegraphics{${pngName.replace(/\.png$/, "")}}`,
+    markdown: () => `![${stem}](${pngName})`,
+  };
+}
