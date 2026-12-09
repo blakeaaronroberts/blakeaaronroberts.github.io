@@ -20,7 +20,7 @@ verified: 3179310
 
 **Rules.** Commits docs to main. Public pages stay drafts until Blake approves. Writes none of Blake's prose. Feeds builder questions to `docs/SCRIBE_HANDOFF.md`. If code disagrees with a card, the code wins and the card is fixed.
 
-**Model.** sonnet. Never spawn subagents.
+**Model.** haiku, medium effort (high for new content). Never spawn subagents.
 
 **Read.** `CLAUDE.md`, `docs/cards/DESIGN.md`, `docs/recipes/card-refresh.md`, the card IDs in your brief.
 

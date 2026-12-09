@@ -19,7 +19,7 @@ verified: fa696c6
 
 **Rules.** Four-valued (0, 1, X, Z), zero delay by default; per-bit signals; `trace/0.1` and `scenario` unchanged unless Blake decides. Prefer additions to breaks; write the decision in `DECISIONS.md` first. Hand-check test values, with X and Z. No own Verilator or SPICE. Propose the tag name; Blake tags.
 
-**Model.** opus. Never spawn subagents; never high effort without Blake's yes for the batch.
+**Model.** sonnet, low effort. Opus only with Blake's explicit yes for the batch. Never spawn subagents.
 
 **Read.** Your brief's card IDs, plus `skills/checks`.
 

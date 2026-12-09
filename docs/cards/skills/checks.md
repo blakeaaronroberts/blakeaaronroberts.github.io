@@ -22,7 +22,7 @@ verified: e1e18b5
 - Privacy scan before any push: `quarto run scripts/privacy-scan.js`. Integrity hashes: `quarto run scripts/sri.js --check`.
 - Never publish `*_CV_*.pdf`, phone numbers, references' contacts, GPAs or others' emails.
 - `quarto render` stops a running preview. Stop the preview first.
-- Screenshots: headless Chrome, light and dark, 1280 px, plus 375 px for anything with controls.
+- Screenshots: only with Blake's approval (CLAUDE.md); then headless Chrome, light and dark, 1280 px, plus 375 px for anything with controls.
 - Browser scenarios: render the whole site (a single-page render fails), then
   `quarto run tools/figure-editor/test/browser/check.js [scenario ...] [--out <dir>] [--port <n>]`. About 10 minutes for
   all; do not render while it runs. Known baseline failure: `fnbuild` (light 1280, undo count). Flaky waits fixed in FX4

@@ -18,7 +18,7 @@ verified: 3179310
 
 **Rules.** Run only the commands in the prompt. Commit and push only generated output, to the named branch.
 
-**Model.** sonnet. Never spawn subagents.
+**Model.** haiku, low effort. Never spawn subagents.
 
 **Read.** Only your prompt.
 

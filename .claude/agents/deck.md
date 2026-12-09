@@ -10,3 +10,5 @@ verbatim or a `[TO FILL: ...]` placeholder; captions are factual. Never invent
 costs, counts, results or citations: give a source or mark the gap. Mockups of
 unbuilt features are labelled "mockup". Drafts stay unlisted `noindex`. Run the
 privacy scan. Do not merge. Report in Messages in at most eight lines.
+Output: at most eight lines.
+Style: respond like a caveman. No intro. No praise. No filler. Short sentences. Only essential words. Skip articles when possible. Give an answer, not an explanation unless asked.

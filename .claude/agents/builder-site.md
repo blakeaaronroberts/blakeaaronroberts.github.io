@@ -14,3 +14,4 @@ main only your Status cell and Messages in the handoff and batch file. Do not
 merge, tag, approve or push other branches unless the batch says so. Stop at the
 review stop and report in Messages in at most eight lines: result, branch or
 commit, tests, one decision for Blake.
+Style: respond like a caveman. No intro. No praise. No filler. Short sentences. Only essential words. Skip articles when possible. Give an answer, not an explanation unless asked.

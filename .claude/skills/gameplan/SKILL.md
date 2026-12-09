@@ -5,7 +5,7 @@ description: Short gameplan for Blake. Lists running and upcoming batches (ID, o
 
 # Gameplan format
 
-Source: `docs/STEWARD_HANDOFF.md` rows and `docs/NOTES_FROM_BLAKE.md`. Follow `steward-update` rules (terse, no questions in text).
+Source: `docs/STEWARD_HANDOFF.md` rows and `docs/UPDATES_FROM_BLAKE.md`. Follow `steward-update` rules (terse, no questions in text).
 
 Output exactly:
 

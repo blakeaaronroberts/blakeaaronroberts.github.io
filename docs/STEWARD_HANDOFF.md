@@ -14,7 +14,7 @@ file.
 
 ## Current state
 
-Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction. Facts only; work lives in the batches below and in `docs/batches/<ID>.md`. Dispatch history: `docs/dispatch-log.md`. Blake's inbox: `docs/NOTES_FROM_BLAKE.md` (read at session start, triage into batches). Strings waiting: none (`docs/STRINGS_TO_APPROVE.md`).
+Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction. Facts only; work lives in the batches below and in `docs/batches/<ID>.md`. Dispatch history: `docs/dispatch-log.md`. Blake's inbox: `docs/UPDATES_FROM_BLAKE.md` (read at session start, triage into batches). Strings waiting: none (`docs/STRINGS_TO_APPROVE.md`).
 
 - `main` includes: M1 (Marp Slides page), D1 (FPGA lab deck), SIM1.1 to SIM1.5 (simulator on `model-v0.18.0`, words and stateful elements), SE1 to SE3, P1, SV2 to SV5 (SystemVerilog view: colour, error marks, bracket matching, auto-close), B1 (solver steps), E3.1 to E3.3 (timing canvas, beta), WB1.1 (Analyzer spelling, sequential message), FX1b, FX2 (wire layer, lane rename to net label), N1.1 (conversion steps model, no UI), HF4 (handoff slimmed), E2.1 (tokens) and E2.2 (components sheet, icons, specimen page `tools/specimen/`, look approved 2026-12-03). Pins: `symbols-v0.5.2`, `model-v0.18.0`.
 - INT1 and INT2 merged 2026-12-03 (top priority: suite integration). Function section works on any circuit and builds a circuit from a function; truth tables can be typed in the Workbench and the circuit follows them until hand-edited. Integration matrix in `docs/batches/INT2.md`: 36 work, 2 broken, 14 missing of 52. Ranked remainder there: timing pane has its own separate truth table, "Open in Workbench" from standalone tools, Algebra as a source. Paused work (E2.3b text sizes on `e2-3b`, FX4 browser baseline on `fx4`, E2.4 onward, WB2.1, N1.2, M2.x, FX3, circuit-model `circuitToFsm`) resumes after Blake picks the next integration items.
@@ -116,6 +116,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | R1 | Reconcile the Copilot beta into modular tools: Schematic Editor (drawing pane) and Figure Editor (composite), one copy of the code, simulator from circuit-model | Open | 2026-11-19 |
 | FX3 | One Undo and Redo for a lane rename and its net label (timing pane linked to the editor history). | Merged 2026-12-04. | |
 | PX1 | Plan: import a whole project (ZIP with `project.json`) and a professional export window; PX1.1 to PX1.6. | PX1.1 to PX1.5 merged 2026-12-04 (PX1.6 docs by Scribe); open decisions for Blake in `docs/handoff-archive.md`. | |
+| BUG1 | Bugs from Blake (2026-12-09): (1) light and dark modes wrong in the timing diagram, inspect the whole site; (2) left sidebar controls get stuck when navigating back and forth; (3) Diagram steps and Edit steps must be one shared value so signals can be edited past the Edit-view count. | In progress (builder-editor, worktree `../blakeaaronroberts.github.io-bug1`). TM3 resumes after it; TM3 branch `tm3` has no work yet. | 2026-12-09 |
+| NB2 | Project name in the shared shell title (edit it; generates the lowercase_underscore file name); drop the Figure pane. Source: `docs/UPDATES_FROM_BLAKE.md`. Scope decided 2026-12-09: every tool. | Approved 2026-12-09; not yet dispatched. | 2026-12-09 |
 | FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | Merged 2026-12-04. | |
 
 ---

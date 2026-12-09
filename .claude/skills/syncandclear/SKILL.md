@@ -30,6 +30,12 @@ Order, always:
 4. Clear the builders' sessions (`clear_session`), then your own last.
 5. Reply in five lines or fewer: merged, running (none), Resume line, defaults taken.
 
+## Message cap and clearing (Blake, 2026-12-09)
+Run each agent on one goal. Around message 10 to 15 ask for a concise recap with
+decisions and open items; around 15 to 20 ask for a tight context block for a new
+chat, then syncandclear and paste the block into a new thread. Run `/clear`
+between tasks.
+
 ## Weekly card refresh (Blake deploys the Scribe after the Steward clears)
 Steward leaves a `Gameplan change:` line in Messages (what moved this week:
 batches merged, areas changed, modules added or retired). The Scribe then runs

@@ -20,7 +20,7 @@ verified: 3179310
 
 **Rules.** Theme roles, never colours, for light and dark. Stops for the Steward's ruling on open questions. New on-screen strings are unapproved until Blake approves them (`docs/STRINGS_TO_APPROVE.md`).
 
-**Model.** opus. Never spawn subagents; never high effort without Blake's yes.
+**Model.** sonnet, medium effort. Opus only with Blake's explicit yes. Never spawn subagents.
 
 **Read.** `docs/STYLE.md`, `skills/specimen/components`, and the cards in your brief.
 

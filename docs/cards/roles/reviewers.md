@@ -26,6 +26,6 @@ verified: 3179310
 
 **Rules.** Code, engineer and security read what changed since the last run plus one rotating deep area. No licence notice for Blake's own work until he chooses one.
 
-**Model.** opus, report only. Never spawn subagents.
+**Model.** sonnet, medium effort, report only. Opus only with Blake's explicit yes. Never spawn subagents.
 
 **Read.** `skills/checks` and the files your brief names.

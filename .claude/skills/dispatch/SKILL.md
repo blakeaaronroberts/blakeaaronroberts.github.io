@@ -21,9 +21,14 @@ without Blake approving the batch; "approve" in his words counts.
   `scribe` (docs); `local-runner` (commands); `reviewer-*` (reports). If the work
   spans two owners, split it into two batches or have the Steward decide the
   boundary; never give one agent two cards.
-- **Model and effort:** the table in `docs/vision/README.md`. `model` is
-  from the role file; pass `effort` explicitly on the Agent call (this skill and
-  that table are the instruction to set it).
+- **Model and effort (Blake, 2026-12-09).** `model` is from the role file; pass `effort` explicitly on the Agent call. Start at the default effort; raise it only when lower effort is not working.
+
+  | Task | Model | Effort |
+  |---|---|---|
+  | Summaries, reformatting, docs, extraction, short rewrites, high volume, simple code, compaction, queries | Haiku | low (default); medium routine; high new content |
+  | Writing, editing, research, analysis, coding, most ops | Sonnet | low (default); medium analysis, research; high only if lower fails |
+  | Multi-step architecture, deep analysis of large messy input; problem well defined but complex | Opus, only with Blake's explicit yes | low (default); medium only if low fails |
+  | Analysing an image Blake approved | Haiku | high |
 - **Skills:** the card(s) in `docs/skills/` the batch needs, plus `checks.md`.
 - **Scope:** owned paths from the card, as an allow-list; name anything nearby
   that must not change (pinned copies, `themes/`, other repos).
@@ -42,8 +47,13 @@ state. Record Blake's decisions verbatim in the batch file
 (`docs/batches/<ID>.md`).
 
 ## 4. Condense into the brief (under about 250 words)
-Write for an agent that has never seen this conversation. Fixed order:
-1. **Batch and intent** in two plain sentences (what and why).
+Write for an agent that has never seen this conversation. Be specific: name the
+files, paths and symptom ("fails after timeout; check `src/auth/` token refresh;
+failing test first"), never "fix the bug". Every brief carries four labels:
+**Goal** (one sentence), **Inputs** (only what is relevant, never the full
+thread), **Constraints** (length, must-include, must-avoid) and **Format**
+(report, code, table). Fixed order:
+1. **Batch and intent** in two plain sentences (what and why). This is the Goal.
 2. **Blake's decisions**, one line each, in his words.
 3. **Work** as a short numbered list, tests first where code changes.
 4. **Scope:** worktree path and branch; owned paths; do-not-touch list.
@@ -69,8 +79,19 @@ Ask Blake to approve it. After that, dispatch is "run recipe X with these
 values", with a smaller context and a fixed prompt. Review the log weekly
 (`docs/WEEKLY.md`).
 
+## One goal, short life (Blake, 2026-12-09)
+
+- One agent, one goal. When it is done, stop it and open a new agent for new work. Never continue an old conversation on a new topic.
+- Message cap: around message 10 to 15 send "Give me a concise recap with decisions and open items." Around 15 to 20 send "Summarize this entire conversation into a tight context block for a new chat", then syncandclear the agent and paste that block as the first message of the new one.
+- Each agent gets its own worktree.
+- Trim irrelevant context first: pass only the inputs the goal needs.
+
+## Images (Blake, 2026-12-09)
+
+No screenshots, image analysis or image generation without Blake's prior approval, for the Steward and every agent. If something needs eyes, ask Blake to look. When he approves a screenshot, dispatch a new Haiku agent at high effort to analyse it. Every brief says: "No screenshots."
+
 ## Hard limits (Blake, 2026-12-04)
 
 - Every brief says: "Never spawn subagents." Subagents do their own work.
-- Never dispatch Opus at high effort (or above) without Blake's explicit yes in chat for that batch. Default: sonnet/medium; opus at medium at most.
+- Never dispatch Opus at high effort (or above) without Blake's explicit yes in chat for that batch. Default: the role's model at low effort; opus at medium at most.
 - At most two agents at once.
