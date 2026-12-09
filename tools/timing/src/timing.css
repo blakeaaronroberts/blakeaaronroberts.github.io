@@ -2,6 +2,7 @@
    No colours or fonts are set here: roles only. */
 .td-pad { display: grid; gap: .5rem; padding: 0 .75rem .75rem; }
 .td-center { grid-column: 2; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--role-background); }
+.td-center > .td-view, .td-center > .td-source { grid-row: 2; }   /* FN3: with the tabs in the host bar the view is the only child; it takes the 1fr row, not the auto one */
 .td-tabs { display: flex; gap: 2px; padding: .25rem .5rem; border-bottom: 1px solid var(--role-rule); }
 .td-tabs [aria-selected="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
 .td-beta .td-edit[hidden], .td-beta .td-view[hidden], .td-beta .td-source[hidden] { display: none; }

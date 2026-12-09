@@ -103,7 +103,7 @@ export const scenarios = {
         res.push([await page.eval(`window.figureEditor.doc.elements.length === 0`), `${scheme}: the example is not loaded unasked`]);
         await page.sleep(400);
         await page.shot(`${ctx.out}/start-chooser-${scheme}.png`);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(`document.querySelector(".fe-start")?.open === false && window.figureEditor.doc.elements.length > 0`);
         await page.sleep(800);
         const s = await status(page);
@@ -171,7 +171,7 @@ export const scenarios = {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
         res.push([await page.eval(`!document.querySelector('.fe-tour:not([hidden])')`), `${scheme}: first open shows the chooser and no tour yet`]);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(live);
         res.push([await page.eval(`document.activeElement?.dataset.tour === "next" && getComputedStyle(document.activeElement).outlineStyle !== "none"`), `${scheme}: the tour starts after the example, focus on Next with a visible ring`]);
         await page.key("Enter", "Enter", 13); await page.sleep(300);
@@ -237,7 +237,7 @@ export const scenarios = {
       try {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(live);
         const moving = await page.eval(`["spot", "pop"].some((k) => getComputedStyle(document.querySelector(".fe-tour-" + k)).transitionDuration.split(",").some((d) => parseFloat(d) > 0))`);
         res.push([moving === !reduced, `prefers-reduced-motion ${reduced ? "reduce: the tour spotlight and popover do not animate" : "no-preference: they animate"}`]);
@@ -342,7 +342,7 @@ export const scenarios = {
       try {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(live);
         await page.sleep(500);
         res.push([await page.eval(`/Step through the frames/.test(${q(".fe-tour-pop")}) && /1 [/] 3/.test(${q(".fe-tour-pop")})`), `${scheme}: the tour starts at step 1 after the example`]);
@@ -374,7 +374,7 @@ export const scenarios = {
     try {
       await page.goto(ctx.url);
       await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-      await page.key("x", "KeyX", 88);
+      await page.key("1", "Digit1", 49);
       await page.waitFor(live);
       await page.key("ArrowRight", "ArrowRight", 39);
       res.push([await page.eval(live), "an arrow key does not advance the tour"]);
@@ -389,7 +389,7 @@ export const scenarios = {
       await page.eval(`window.addEventListener("pagehide", (e) => e.stopImmediatePropagation(), true); window.addEventListener("visibilitychange", (e) => e.stopImmediatePropagation(), true); localStorage.removeItem("figure-editor/autosave")`);
       await page.goto(ctx.url);
       await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-      await page.key("x", "KeyX", 88);
+      await page.key("1", "Digit1", 49);
       await page.waitFor(`window.figureEditor.doc.elements.length > 0`);
       await page.sleep(500);
       res.push([await page.eval(`!(${live})`), "a seen tour does not start again after a reload"]);
@@ -2443,6 +2443,7 @@ scenarios.truth = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-table]")`, 10000);
     await page.eval(`(() => {
       const doc = window.figureEditor.doc;
@@ -2501,6 +2502,7 @@ scenarios.truth = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-table]")`, 10000);
     const restored = await page.eval(`({
       table: document.querySelector("[data-truth-table]").value,
@@ -2617,6 +2619,7 @@ scenarios.truthUnknown = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-table]")`, 10000);
     await page.eval(`window.figureEditor.load(JSON.stringify({
       schema: "circuit/0.3", id: "unresolved_demo", grid_cm: 0.25,
@@ -2714,6 +2717,7 @@ scenarios.truthGrid = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-mode]")`, 10000);
     const state = await page.eval(`(() => {
       document.querySelector('[data-tab="function"]').click();
