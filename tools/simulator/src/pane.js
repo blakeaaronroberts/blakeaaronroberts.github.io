@@ -8,6 +8,8 @@ import { bugReport, coverageText, logLines, logText, notYetText, shownAt } from 
 import { inputWords, isOutputSignal, showWord, wordText } from "./words.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
+import { mountOutputActions } from "../../shared/src/output-actions.js";
+import { gridFormats, logFormats } from "./output.js";
 import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
 
 /** Every string the pane shows (unapproved until Blake approves them; listed in the batch's Status cell). */
@@ -27,6 +29,7 @@ export const STRINGS = {
   noStateElements: "The circuit has no flip-flop or latch with stored state.",
   gridLabel: "Stimulus grid: one row per step, one column per input",
   logLabel: "Simulation log",
+  outputLog: "Simulation log", outputGrid: "Stimulus grid",   // names of the outputs in the shared Copy and Export controls (EX1C)
 };
 
 const make = (tag, { dataset, ...props } = {}, ...kids) => {
@@ -87,6 +90,10 @@ export function createPane(element, options = {}, hooks = {}) {
   const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec));
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
+  // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
+  // and the formats are read at each click: the log as far as the playhead has reached, the grid as it is now.
+  mountOutputActions(logPre, { label: S.outputLog, formats: logFormats(() => (result?.ok ? { lines: shownAt(lines, pb ? pb.index : -1), label: S.outputLog } : null)) });
+  mountOutputActions(gridBox, { label: S.outputGrid, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
 
   // ---- circuit picker (standalone page only) ----
   if (!options.embedded && options.examples?.length) {
