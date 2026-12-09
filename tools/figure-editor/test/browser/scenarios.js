@@ -4257,6 +4257,7 @@ scenarios.fnbuild = async function (ctx) {
       await page.eval(`(() => { const v = document.querySelector('${fn} [data-fn="truth-table"]'); [...v.querySelectorAll("button")].find((b) => b.textContent === "From expressions").click(); const t = v.querySelector("textarea"); t.value = "F = A&B | ~C"; t.dispatchEvent(new Event("input", { bubbles: true })); })()`);
       await page.waitFor(`window.figureEditor.doc.groups?.function?.[0]?.table === "${want}"`, 10000);
       const before = await page.eval(`window.figureEditor.doc.elements.length`);
+      const beforeSig = await page.eval(`JSON.stringify(window.figureEditor.doc.elements)`);
       for (const style of ["sop", "nand", "pos"]) {
         await page.eval(`(() => { const s = document.querySelector('${fn} .fe-fn-style'); s.value = "${style}"; s.dispatchEvent(new Event("change", { bubbles: true })); document.querySelector('${fn} .fe-fn-build').click(); })()`);
         await page.sleep(800);
@@ -4273,10 +4274,13 @@ scenarios.fnbuild = async function (ctx) {
         res.push([state === "Circuit matches the function" && read === want, `${tag}: ${style}: the Analyzer reads the built circuit as ${read} (${state})`]);
         if (style === "nand") await page.shot(`${ctx.out}/fnbuild-nand-${scheme}-${width}.png`);
       }
-      // Each build is one Undo step, so six undos (three styles, built twice each) go back to the circuit before the first.
-      for (let k = 0; k < 6; k++) { await page.eval(`(window.figureEditor.command("undo"), true)`); await page.sleep(150); }
+      // Each distinct build is one Undo step. Building the same circuit again records no step, and on an empty circuit the typed
+      // expression already built it (INT2) in the default style. So undo until the circuit before is back (at most six) instead of
+      // counting steps: counting overshot past the autobuilt circuit on the empty page.
+      const same = `JSON.stringify(window.figureEditor.doc.elements) === ${JSON.stringify(beforeSig)}`;
+      for (let k = 0; k < 6 && !(await page.eval(same)); k++) { await page.eval(`(window.figureEditor.command("undo"), true)`); await page.sleep(150); }
       const back = await page.eval(`window.figureEditor.doc.elements.length`);
-      res.push([back === before, `${tag}: six undos (three styles, built twice each) bring back the circuit before (${back} parts, was ${before})`]);
+      res.push([back === before && await page.eval(same), `${tag}: undoing the builds brings back the circuit before (${back} parts, was ${before})`]);
       await page.shot(`${ctx.out}/fnbuild-${scheme}-${width}.png`);
       res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } catch (e) { res.push([false, `${tag}: fnbuild crashed: ${e.message}`]); }
