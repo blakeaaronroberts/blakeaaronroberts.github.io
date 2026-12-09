@@ -29,7 +29,8 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 export function mount(root, {
   docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = true,
-  controlsRoot = null, viewTabsRoot = null,   // TM4: viewTabsRoot is the host bar that holds the Diagram and Source tabs storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
+  // TM4: viewTabsRoot is the host bar that holds the Diagram and Source tabs
+  controlsRoot = null, viewTabsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
   signalLabel = null, onSignalLabel = null,   // W3: the label a signal is shown with (the host's), and saving an edit of it
   onLinkedUndo = null, onLinkedRedo = null,   // FX3: the host undoes or redoes the circuit side of a lane rename together with this pane's Undo or Redo
   onRenameNode = null,   // FX2: the host renames a circuit net (old, new) -> { ok } or { error }; a renamed lane that is a node goes through it
