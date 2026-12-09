@@ -1,5 +1,5 @@
 // Efficiency log tool. Run: quarto run scripts/efficiency.js <command> [--key value ...]
-//   add      append a row (Steward). Needs --id --role --model --d --done --briefed;
+//   add      append a row (Steward). --agent <agentId> fills tokens (output + new input), tools (turns) and cached from the transcript. Needs --id --role --model --d --done --briefed;
 //            optional --tokens --tools --min --msgs --rework --outcome --flags --note
 //   summary  per role+model totals and mean yield (reviewer). Filters: --since YYYY-MM-DD --role X --flag R
 //   flags    count of each flag letter (reviewer). Same filters.
@@ -25,9 +25,14 @@ const filt = (rows) => rows.filter((r) =>
   (!o.flag || (r.flags || "").includes(o.flag)));
 const mean = (a) => { a = a.filter((x) => x != null); return a.length ? +(a.reduce((s, x) => s + x, 0) / a.length).toFixed(2) : null; };
 if (cmd === "add") {
+  if (o.agent) {
+    const script = decodeURIComponent(new URL("./agent-usage.js", import.meta.url).pathname).replace(/^\/(\w:)/, "$1");
+    const r = new Deno.Command("quarto", { args: ["run", script, o.agent], env: { AGENT_USAGE_JSON: "1" }, stdout: "piped" }).outputSync();
+    try { const u = JSON.parse(new TextDecoder().decode(r.stdout).trim().split("\n").pop()); o.tokens ??= String(u.out + u.new); o.tools ??= String(u.turns); o.cached = u.cached; } catch { console.error("agent-usage failed; pass --tokens"); }
+  }
   for (const k of ["id", "role", "model", "d", "done", "briefed"]) if (o[k] === undefined) { console.error("missing --" + k); Deno.exit(1); }
   const row = { date: o.date || new Date().toISOString().slice(0, 10), id: o.id, role: o.role, model: o.model,
-    tokens: num(o.tokens), tools: num(o.tools), min: num(o.min), msgs: num(o.msgs), d: num(o.d),
+    tokens: num(o.tokens), cached: num(o.cached), tools: num(o.tools), min: num(o.min), msgs: num(o.msgs), d: num(o.d),
     done: num(o.done), briefed: num(o.briefed), rework: num(o.rework) ?? 0, outcome: o.outcome || "merged",
     flags: o.flags || "", note: o.note || "" };
   Deno.writeTextFileSync(LOG, JSON.stringify(row) + "\n", { append: true });

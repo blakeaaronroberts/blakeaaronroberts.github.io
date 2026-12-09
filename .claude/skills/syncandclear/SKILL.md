@@ -28,7 +28,7 @@ Order, always:
    summary (Blake, 2026-12-07): date, where we are, next, later, known issues;
    under one screen. Commit it with the handoff.
 4. Log each agent you are about to clear (usage, difficulty, tasks done, rework,
-   flags) with `quarto run scripts/efficiency.js add ...`. Fields and scoring are in
+   flags) with `quarto run scripts/efficiency.js add --agent <agentId> ...` (fills usage from the transcript). Fields and scoring are in
    `docs/efficiency/README.md`. Never read `docs/efficiency/log.jsonl`; only the
    process reviewer does, through the script. Also log agents that end without a clear.
 5. Clear the builders' sessions (`clear_session`), then your own last.

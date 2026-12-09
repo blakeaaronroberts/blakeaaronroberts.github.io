@@ -11,7 +11,7 @@ quarto run scripts/efficiency.js tail --n 10
 ```
 
 ## Fields
-Usage: `tokens` (total), `tools`, `min` (wall clock), `msgs` (follow-ups after the brief). Use `n/a` when unknown.
+Usage: with `--agent <agentId>` the script fills `tokens` (output + new input, cache excluded), `tools` (turns) and `cached` (cache re-reads, the context-leak signal) from the transcript. Check live usage any time: `quarto run scripts/agent-usage.js <agentId>`. Otherwise `tokens` (total), `tools`, `min` (wall clock), `msgs` (follow-ups after the brief). Use `n/a` when unknown.
 `d` difficulty 1-5: 1 doc or one-line edit; 2 small isolated change with tests; 3 one feature in one tool;
 4 new module or cross-tool change (shared code, storage, shell); 5 new tool, architecture, or work needing a browser run.
 `done` / `briefed`: tasks delivered and verified vs tasks in the brief. `rework`: fix rounds after its first "done".
