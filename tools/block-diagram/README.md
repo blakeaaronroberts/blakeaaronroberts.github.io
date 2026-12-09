@@ -7,3 +7,5 @@ A WYSIWYG block diagram editor (batch BD1). Page: `tools/block-diagram/`.
 - Output: the same JSON, SVG, PNG, LaTeX and Markdown image references, and a project ZIP.
 - Files: `src/doc.js` (pure model), `src/draw.js` (SVG), `src/app.js` (DOM), `src/index.js` (tool interface 1).
 - Another tool fills labels with `fillFields(doc, patch)`.
+- Workbench (BD2): the "Block Diagram" tab mounts `src/index.js` with `{ embedded: true, storage }`; the diagram rides in the Workbench project ZIP as `diagram.json`.
+- Edge labels written as `$...$` are typeset with the shared MathJax (`texNeeded` in `src/draw.js`); until it loads, or if it fails, the source text is drawn.

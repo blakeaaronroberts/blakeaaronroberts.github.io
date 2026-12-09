@@ -26,6 +26,7 @@ export const STORAGE_KEYS = Object.freeze([
   { part: "simulator", role: "simulator", file: "simulator.json", key: "figure-editor/simulator/scenario/{id}", optional: true },
   { part: "settings", role: "settings", file: "settings.json", key: "figure-editor/options", optional: true },
   { part: "history", role: "history", file: "history/saves.json", key: "figure-editor/saves", optional: true, default: false },
+  { part: "diagram", role: "diagram", file: "diagram.json", key: "figure-editor/block-diagram/source", optional: true, default: true },
 ]);
 /** Keys that a project never carries. */
 export const NEVER_EXPORTED = Object.freeze(["timing-diagram/send", "figure-editor/tour-seen", "figure-editor/private-theme", "figure-editor/report-author"]);

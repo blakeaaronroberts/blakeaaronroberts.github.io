@@ -8,7 +8,8 @@ import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { pngOfPx } from "../../shared/src/svg-png.js";
 import { buildProject, openProject } from "../../shared/src/project.js";
 import * as D from "./doc.js";
-import { diagramBody, diagramSvg, exportFormats, outputName } from "./draw.js";
+import { diagramBody, diagramSvg, exportFormats, outputName, texNeeded } from "./draw.js";
+import { typesetAll } from "../../schematic-editor/src/index.js";
 
 export const STRINGS = {
   select: "Select", port: "Add port", connect: "Connect", undo: "Undo", redo: "Redo", remove: "Delete",
@@ -33,6 +34,7 @@ export function mount(root, options = {}) {
   const emit = (k, v) => { for (const f of listeners[k]) f(v); };
 
   let doc = D.newDoc("Block diagram"), selection = {}, tool = "select", armed = null, scaleAll = false, drag = null, quiet = false;
+  const typeset = new Map();   // TeX to the typeset glyphs (MathJax 4, once per distinct label)
   const h = createHistory({ same });
   try { const saved = key && store()?.getItem(key); if (saved) doc = D.parse(saved); } catch { /* a bad saved file starts empty */ }
 
@@ -65,12 +67,12 @@ export function mount(root, options = {}) {
   svg.setAttribute("class", "bd-svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "application"); svg.setAttribute("aria-label", "Block diagram canvas");
   const canvas = el("div", { className: "bd-canvas" }, svg);
   const side = el("aside", { className: "bd-side" }); side.setAttribute("aria-label", "Selected item");
-  root.append(el("div", { className: "bd" }, toolbar, el("div", { className: "bd-body" }, canvas, side), status));
+  root.append(el("div", { className: options.embedded ? "bd bd-embedded" : "bd" }, toolbar, el("div", { className: "bd-body" }, canvas, side), status));
   const actions = mountOutputActions(canvas, {
     label: () => `${stem()}_block_diagram`,
     formats: {
-      svg: () => exportFormats(() => doc, { stem: stem() }).svg(),
-      png: () => pngOfPx(diagramSvg(doc)),
+      svg: async () => { await ready(); return exportFormats(() => doc, { stem: stem(), typeset }).svg(); },
+      png: async () => { await ready(); return pngOfPx(diagramSvg(doc, { typeset })); },
       latex: () => exportFormats(() => doc, { stem: stem() }).latex(),
       markdown: () => exportFormats(() => doc, { stem: stem() }).markdown(),
     },
@@ -88,8 +90,15 @@ export function mount(root, options = {}) {
 
   function render() {
     const rubber = drag?.kind === "connect" && drag.to ? `<path class="bd-rubber" d="M${drag.from.at[0]},${drag.from.at[1]} L${drag.to[0]},${drag.to[1]}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3"/>` : "";
-    svg.innerHTML = diagramBody(doc, { ink: "currentColor", selection, ports: tool !== "select" }) + rubber;
+    svg.innerHTML = diagramBody(doc, { ink: "currentColor", selection, ports: tool !== "select", typeset }) + rubber;
     syncBar();
+    if (texNeeded(doc).some((t) => !typeset.has(t))) ready().then((added) => { if (added) render(); });
+  }
+  /** Typeset the LaTeX labels the diagram has (MathJax loads on first use). Resolves true if something new was typeset. */
+  let typesetting = Promise.resolve(false);
+  function ready() {
+    typesetting = typesetting.then(() => typesetAll(texNeeded(doc), typeset)).catch(() => false);
+    return typesetting;
   }
   function changed() {
     try { if (key) store()?.setItem(key, D.serialize(doc)); } catch { /* storage is optional */ }
@@ -218,9 +227,10 @@ export function mount(root, options = {}) {
   }
   async function saveProject() {
     try {
+      await ready();
       const { bytes } = await buildProject({ name: doc.title, tool: "block-diagram", files: [
         { path: "diagram.json", role: "diagram", data: D.serialize(doc) },
-        { path: outputName(stem(), "svg"), role: "derived", data: diagramSvg(doc) }] });
+        { path: outputName(stem(), "svg"), role: "derived", data: diagramSvg(doc, { typeset }) }] });
       download(new Blob([bytes], { type: "application/zip" }), `${stem()}.zip`);
     } catch (err) { say(`Could not save the project: ${err.message}`, true); }
   }
@@ -246,8 +256,8 @@ export function mount(root, options = {}) {
     undo() { const p = h.undo(doc); if (p) { doc = p; selection = {}; title.textContent = doc.title; changed(); drawSide(); } },
     redo() { const n = h.redo(doc); if (n) { doc = n; selection = {}; title.textContent = doc.title; changed(); drawSide(); } },
     clear() { commit(D.newDoc(doc.title), "Cleared."); select({}); },
-    exportSvg: () => diagramSvg(doc),
-    exportPng: () => pngOfPx(diagramSvg(doc)),
+    exportSvg: async () => { await ready(); return diagramSvg(doc, { typeset }); },
+    exportPng: async () => { await ready(); return pngOfPx(diagramSvg(doc, { typeset })); },
     stem,
     on: (k, f) => listeners[k]?.push(f), off: (k, f) => { const l = listeners[k]; const i = l?.indexOf(f) ?? -1; if (i >= 0) l.splice(i, 1); },
     destroy() { actions.destroy(); root.replaceChildren(); },

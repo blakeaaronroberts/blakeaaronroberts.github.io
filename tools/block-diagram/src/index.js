@@ -22,7 +22,7 @@ export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id });
   const events = changes(bus, meta.id);
   const { mount: mountRaw } = await import("./app.js");   // on demand: the exports below stay DOM-free
-  const raw = mountRaw(element, { storage: options.storage });
+  const raw = mountRaw(element, { storage: options.storage, embedded: options.embedded });
   raw.on("change", (e) => events.report("block-diagram", undefined, e.text));
   raw.on("status", (s) => bus.emit("status", s));
   return Object.assign(raw, {

@@ -17,4 +17,7 @@
 .bd-port-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .8rem; }
 .bd-status[data-error="true"] { color: var(--role-accent); }
 .bd-toolbar .fe-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); }
-@media (max-width: 760px) { .bd-body { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .bd-body { grid-template-columns: 1fr; } }/* Inside the Workbench (BD2): the section is the box; the canvas and sidebar scroll in it. */
+.bd-embedded { height: 100%; min-height: 0; overflow: auto; padding: 0 0 .5rem; }
+.bd-embedded .bd-body { padding: 0 .75rem; }
+.bd-embedded .bd-status { padding: 0 .75rem; margin: 0; }

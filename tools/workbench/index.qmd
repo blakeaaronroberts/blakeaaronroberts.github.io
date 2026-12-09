@@ -12,6 +12,7 @@ css:
   - ../logic/number-systems/src/numbers.css
   - ../shared/svinput.css
   - ../simulator/src/simulator.css
+  - ../block-diagram/src/block-diagram.css
 ---
 
 ```{=html}
