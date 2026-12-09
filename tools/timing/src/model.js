@@ -13,9 +13,22 @@ export const LABEL = { 0: "0", 1: "1", x: "X", z: "Z", "=": "=", p: "clk" };
 const clone = (v) => structuredClone(v);
 const lanes = (v) => (Array.isArray(v?.signal) ? v.signal : []);
 
-/** The number of steps: the longest wave, or config.steps for a diagram with no waves yet. */
-export function stepCount(v) {
+/** Steps a wave of `len` characters covers when drawn at `period`: one wave character is `period` steps wide (draw.js). */
+export const drawnSteps = (len, period = 1) => Math.ceil(len * (Number(period) > 0 ? Number(period) : 1) - 1e-9);
+
+/** The longest wave in characters, or config.steps for a diagram with no waves yet. A lane's cells are indexed by wave character. */
+export function charCount(v) {
   const n = Math.max(0, ...lanes(v).map((s) => (typeof s?.wave === "string" ? s.wave.length : 0)));
+  return n || Math.max(1, Number(v?.config?.steps) || 8);
+}
+
+/**
+ * BUG1: the diagram's number of steps, the one value the drawing, the end handle, the Edit view's Steps and the frames
+ * all use: the steps the longest lane covers as drawn (a period stretches or squeezes a lane's characters). With every
+ * period 1 it is the longest wave, as before.
+ */
+export function stepCount(v) {
+  const n = Math.max(0, ...lanes(v).map((s) => (typeof s?.wave === "string" ? drawnSteps(s.wave.length, s.period) : 0)));
   return n || Math.max(1, Number(v?.config?.steps) || 8);
 }
 
@@ -78,16 +91,36 @@ export function moveSignal(v, i, by) {
   return d;
 }
 
-/** Change the number of steps: every wave is padded with "." or cut. */
+/**
+ * Change the diagram's number of steps (the shared count, stepCount): every lane is padded with "." or cut to cover `n`
+ * drawn steps (a lane of period 2 needs half as many characters). A cut takes with it the node letters, arrows, data
+ * labels and calculated steps beyond the new end. 1 to 64.
+ */
 export function setSteps(v, n) {
-  const d = clone(v), m = Math.max(1, Math.min(64, Math.round(n)));
+  const d = clone(v), m = Math.max(1, Math.min(64, Math.round(n))), gone = new Set();
   d.config = { ...(d.config ?? {}), steps: m };
   for (const s of lanes(d)) if (typeof s.wave === "string") {
-    s.wave = pad(s.wave, m);
+    const period = Number(s.period) > 0 ? Number(s.period) : 1, now = drawnSteps(s.wave.length, period);
+    const len = m > now ? Math.ceil(m / period - 1e-9) : m < now ? Math.max(1, Math.floor(m / period + 1e-9)) : s.wave.length;
+    if (len > s.wave.length) s.wave = pad(s.wave, len);
+    else if (len < s.wave.length) {
+      const { cells, extras } = cellsFor(s);
+      cells.length = len;
+      writeBack(s, cells, extras);
+      if (typeof s.node === "string" && s.node.length > len) {
+        for (const ch of s.node.slice(len)) if (ch !== "." && ch !== " ") gone.add(ch);
+        const node = s.node.slice(0, len).replace(/\.+$/, "");
+        if (node) s.node = node; else delete s.node;
+      }
+    }
     if (s.calculated) {
-      s.calculated = Object.fromEntries(Object.entries(s.calculated).filter(([step]) => Number(step) < m));
+      s.calculated = Object.fromEntries(Object.entries(s.calculated).filter(([step]) => Number(step) < len));
       if (!Object.keys(s.calculated).length) delete s.calculated;
     }
+  }
+  if (gone.size && Array.isArray(d.edge)) {
+    d.edge = d.edge.filter((raw) => { const x = edgesOf({ edge: [raw] })[0]; return !gone.has(x.from) && !gone.has(x.to); });
+    if (!d.edge.length) delete d.edge;
   }
   return d;
 }
@@ -103,7 +136,7 @@ function dataIndex(sig, i) {
 export function setCell(v, si, step, value, label) {
   const d = clone(v), sig = lanes(d)[si];
   if (!sig) return d;
-  const n = stepCount(d);
+  const n = charCount(d);
   const before = [...(sig.data ?? [])];
   const wasData = dataIndex(sig, step), startedData = /[=2-9]/.test(sig.wave[step] ?? "");
   const w = pad(sig.wave, n).split("");
@@ -129,7 +162,7 @@ export function nextValue(current, back = false) {
 }
 
 export function setClock(v, si, on) {
-  const d = clone(v), sig = lanes(d)[si], n = stepCount(d);
+  const d = clone(v), sig = lanes(d)[si], n = charCount(d);
   if (!sig) return d;
   sig.wave = on ? pad("p", n) : pad("0", n);
   delete sig.data;
@@ -145,7 +178,7 @@ export function isCalculatedCell(signal, step) {
 
 /** Fill calculated cells without replacing existing manual cells. */
 export function setCalculatedLevels(v, updates) {
-  let d = clone(v), n = stepCount(d);
+  let d = clone(v), n = charCount(d);
   for (const [name, levels] of Object.entries(updates)) {
     let si = lanes(d).findIndex((signal) => signal?.name === name);
     if (si < 0) {
@@ -205,7 +238,7 @@ export function setProp(v, si, key, val) {
 export function setNode(v, si, step, letter) {
   const d = clone(v), sig = lanes(d)[si];
   if (!sig) return d;
-  const n = Math.max(stepCount(d), step + 1), node = (sig.node ?? "").padEnd(n, ".").split("");
+  const n = Math.max(charCount(d), step + 1), node = (sig.node ?? "").padEnd(n, ".").split("");
   node[step] = letter ?? ".";
   const s = node.join("").replace(/\.+$/, "");
   if (s) sig.node = s; else delete sig.node;
@@ -309,7 +342,7 @@ export function transitionLimits(sig, step) {
 export function paintRange(v, si, from, to, value, label) {
   const sig = lanes(v)[si];
   if (!sig || (!sig.name && !sig.wave) || !WAVE_CHARS.has(value)) return v;
-  const n = stepCount(v);
+  const n = charCount(v);
   const a = Math.max(0, Math.round(Math.min(from, to))), b = Math.min(n - 1, Math.round(Math.max(from, to)));
   if (a > b) return v;
   const { cells } = cellsFor(sig, b + 1), range = cells.slice(a, b + 1);
@@ -358,7 +391,7 @@ export function moveTransition(v, si, step, to) {
 
 /** Insert `count` held steps at step `at` in every lane (at 0: after the first step, holding its value). 64 steps at most. */
 export function insertSteps(v, at, count = 1) {
-  const n = stepCount(v), k = Math.min(Math.round(count), 64 - n);
+  const n = charCount(v), k = Math.min(Math.round(count), 64 - n);
   if (!(k > 0)) return v;
   const p = Math.max(1, Math.min(n, Math.round(at))), d = clone(v);
   for (const s of lanes(d)) {
@@ -373,7 +406,7 @@ export function insertSteps(v, at, count = 1) {
 
 /** Remove `count` steps from step `at` in every lane. Later steps keep their values; the node letters removed lose their arrows. */
 export function deleteSteps(v, at, count = 1) {
-  const n = stepCount(v), p = Math.max(0, Math.round(at)), k = Math.min(Math.round(count), n - p, n - 1);
+  const n = charCount(v), p = Math.max(0, Math.round(at)), k = Math.min(Math.round(count), n - p, n - 1);
   if (!(k > 0) || p >= n) return v;
   const d = clone(v), e = p + k, gone = new Set();
   for (const s of lanes(d)) {

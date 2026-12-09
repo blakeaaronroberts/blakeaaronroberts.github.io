@@ -8,7 +8,7 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
-import { addSignal, addSpacer, connect, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, setProp, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
+import { addSignal, addSpacer, connect, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
 
 /** A node named like a clock is added as one (the step editor's rule, app.js). */
 const CLOCK_NAME = /^(clk|clock|ck|phi\d?)$/i;
@@ -104,7 +104,7 @@ export function apply(value, intent) {
     }
     case "insert": { const k = i.count ?? 1; return done(insertSteps(value, i.at, k), `Added ${steps(k)} at step ${i.at + 1}.`); }
     case "delete": {
-      const next = deleteSteps(value, i.at, i.count ?? 1), k = stepCount(value) - stepCount(next);
+      const next = deleteSteps(value, i.at, i.count ?? 1), k = charCount(value) - charCount(next);
       return done(next, `Removed ${steps(k)} at step ${i.at + 1}.`);
     }
     case "rename": {
@@ -140,7 +140,11 @@ export function apply(value, intent) {
       return { value: removeSignal(value, i.lane), status: spacer(sig) ? "Removed the spacer." : `Removed ${name}.` };
     case "steps": {   // the end handle: the diagram has this many steps
       const n = stepCount(value), c = Math.max(1, Math.min(64, Math.round(Number(i.count) || n)));
-      return c > n ? apply(value, { op: "insert", at: n, count: c - n }) : c < n ? apply(value, { op: "delete", at: c, count: n - c }) : { value, status: "" };
+      if (c === n) return { value, status: "" };
+      // BUG1: the same operation as the Edit view's Steps buttons (setSteps), so the two can never disagree.
+      const next = setSteps(value, c);
+      if (!("steps" in (value.config ?? {}))) { delete next.config.steps; if (!Object.keys(next.config).length) delete next.config; }
+      return { value: next, status: c > n ? `Added ${steps(c - n)} at step ${n + 1}.` : `Removed ${steps(n - c)} at step ${c + 1}.` };
     }
     case "edge": case "edge-remove":
       return edit(value, i);
@@ -371,7 +375,7 @@ export function dragIntent(value, lane, from, to) {
 export function moveFocus(value, focus, intent = null) {
   const rows = editableLanes(value);
   if (!rows.length) return null;
-  const n = stepCount(value), clamp = (k) => Math.max(0, Math.min(n - 1, Math.round(Number(k) || 0)));
+  const n = charCount(value), clamp = (k) => Math.max(0, Math.min(n - 1, Math.round(Number(k) || 0)));
   let lane = rows.includes(focus?.lane) ? focus.lane : rows.find((r) => r >= (Number(focus?.lane) || 0)) ?? rows[rows.length - 1];
   let step = clamp(focus?.step);
   const from = step, dx = Math.sign(intent?.dx || 0), dy = Math.sign(intent?.dy || 0);

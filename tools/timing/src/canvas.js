@@ -29,7 +29,7 @@
 
 import { hitTest } from "./hit.js";
 import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, gripsOf, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, stickyX, textField } from "./commands.js";
-import { EDGE_OPS, edgesOf, segmentAt, stepCount, transitionLimits } from "./model.js";
+import { EDGE_OPS, edgesOf, charCount, segmentAt, stepCount, transitionLimits } from "./model.js";
 
 let instances = 0;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -118,7 +118,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     const lanes = g && v.signal.length ? editableLanes(v) : [];
     grid.hidden = !g || !v.signal.length;
     if (grid.hidden) { rows.innerHTML = ""; gripsEl.innerHTML = ""; grips = []; syncNames(); grid.removeAttribute("aria-activedescendant"); closeField(false); syncStrip(); syncArrows(); return syncButtons(); }
-    const n = stepCount(v);
+    const n = charCount(v);
     focus = moveFocus(v, focus);
     grid.setAttribute("aria-rowcount", String(lanes.length));
     grid.setAttribute("aria-colcount", String(n));
