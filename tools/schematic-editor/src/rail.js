@@ -94,3 +94,15 @@ export const RAIL_ICONS = {
   warnings: '<path d="M8 2.5l6 11H2z"/><path d="M8 6.8v3M8 11.8h.01"/>',
   "timing-controls": '<path d="M2 11h2V5h3v6h3V5h2"/><path d="M2 14h12"/>',
 };
+
+/**
+ * BUG1: the panes a module opens when it comes into view, from its saved list. Only panes the module lists count, and document panes
+ * (group) open one at a time (the last saved wins), the same rule togglePane keeps. A browser's own accordion would otherwise close
+ * the earlier one without telling the saved list, so going back and forth showed a pane the rail said was shut.
+ */
+export function openFor(saved, panes) {
+  const listed = new Map(panes.map((p) => [p.key, p]));
+  const keys = [...new Set(saved ?? [])].filter((k) => listed.has(k));
+  const lastGroup = [...keys].reverse().find((k) => listed.get(k).group);
+  return keys.filter((k) => !listed.get(k).group || k === lastGroup);
+}
