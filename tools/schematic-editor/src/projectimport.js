@@ -67,7 +67,7 @@ const READERS = {
     },
   },
 };
-const ENTRY = { ...Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s])), diagram: { part: "diagram", role: "diagram", file: "diagram.json" } };   // BD2: not in the shared list yet
+const ENTRY = Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s]));
 export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "diagram"]);
 const NOT_READ_YET = new Set(["deck", "source", "image"]);   // the Slides deck is opened by Slides (PX1.5)
 const dec = new TextDecoder("utf-8");
