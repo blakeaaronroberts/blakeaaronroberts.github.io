@@ -120,3 +120,19 @@ html.ts-embed body { padding-top: 0 !important; }
 .ts-handoff { display: flex; align-items: center; gap: var(--ui-space-3); padding: var(--ui-space-2) 0; }
 .ts-handoff-btn { border: 1px solid var(--role-edge); }
 .ts-handoff-note { font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); color: var(--role-muted); }
+
+/* NB2: the editable project name. Roles only. */
+.fe-name-editable { cursor: text; }
+.fe-name-editable:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+.fe-name-editable:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.fe-name-edit { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.fe-name-input { height: auto; padding: 1px 4px; font-size: 13.5px; font-weight: 600; border-radius: 0; }
+.fe-name-file { font-size: 10.5px; line-height: 1.2; color: var(--role-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* NB2: the editable project name. Roles only. */
+.fe-name-editable { cursor: text; }
+.fe-name-editable:hover { text-decoration: underline dotted; text-underline-offset: 3px; }
+.fe-name-editable:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.fe-name-edit { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.fe-name-input { height: auto; padding: 1px 4px; font-size: 13.5px; font-weight: 600; border-radius: 0; }
+.fe-name-file { font-size: 10.5px; line-height: 1.2; color: var(--role-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
