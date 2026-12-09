@@ -9,7 +9,7 @@ export const FORMAT_MAJOR = 0;
 export const FORMAT_MINOR = 1;
 export const MANIFEST = "project.json";
 /** Roles a listed file can have. `derived` files (figures, report, code, data) are written for reading and never read back. */
-export const ROLES = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "deck", "source", "image", "derived"]);
+export const ROLES = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "deck", "source", "image", "diagram", "derived"]);
 
 /**
  * Where each part lives in browser storage, for the Workbench host (storage prefix `figure-editor/`; timing has its own prefix).

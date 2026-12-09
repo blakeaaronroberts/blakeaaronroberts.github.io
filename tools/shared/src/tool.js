@@ -30,7 +30,7 @@
 
 export const INTERFACE = 1;
 export const EVENTS = ["change", "status", "frame", "levels", "nodes", "selection"];
-export const FORMATS = ["circuit", "scenario", "trace", "function", "fsm", "wavedrom"];
+export const FORMATS = ["circuit", "scenario", "trace", "function", "fsm", "wavedrom", "block-diagram"];
 /** Mount options any tool may be given (each tool lists the ones it honours in meta.options). */
 export const COMMON_OPTIONS = ["embedded", "storage", "theme", "readonly", "initial", "features", "links"];
 /** Why a tool cannot show a design. More come with later tools (too-many-states for the FSM tool, board-unavailable). */
