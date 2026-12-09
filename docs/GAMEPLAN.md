@@ -21,6 +21,6 @@ Updated 2026-12-09. The Steward rewrites this at every syncandclear. Detail: [ST
 
 ## Known issues
 
-- Headless suite: only fnbuild light 1280 "six undos" fails (0 parts, was 3); real undo bug or stale scenario, not yet checked.
+- Headless suite: clean as of FN5 (not rerun in full since).
 - Block Diagram: BD1 architecture-versus-schematic report still owed to you.
 - Rules in force: touch a job once; clear finished agents (handback skill); efficiency log via script only.
