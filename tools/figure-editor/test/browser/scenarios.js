@@ -4674,15 +4674,9 @@ scenarios.wbrail = async function (ctx) {
     await page.eval(click("elements")); await page.eval(click("selection")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
     res.push([f.open.includes("Elements") && f.open.includes("Selection"), `Elements and Selection open together (${f.open})`]);
-<<<<<<< HEAD
     await page.eval(click("theme")); await page.eval(click("export")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
     res.push([f.open.includes("Export") && !f.open.includes("Theme"), `document panes open one at a time (${f.open})`]);
-=======
-    await page.eval(click("logic")); await page.eval(click("export")); await page.sleep(300);   // the Figure pane is gone; Logic is another document pane
-    f = JSON.parse(await page.eval(fly));
-    res.push([f.open.includes("Export") && !f.open.includes("Logic"), `document panes open one at a time (${f.open})`]);
->>>>>>> fn4
     // Ctrl+B hides and brings back
     await page.eval(`document.querySelector(".fe-canvas").focus()`);
     await page.key("b", "KeyB", 66, 2);
