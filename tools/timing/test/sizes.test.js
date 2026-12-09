@@ -17,7 +17,8 @@ Deno.test("settings are optional, removable, kept by a load and cleared by Reset
 
 Deno.test("image size scales the SVG's width and height, not its layout", () => {
   const a = drawTiming(V()), b = drawTiming(V(), { scale: 2 });
-  assert(b.svg.includes(`width="${a.geometry.width * 2}" height="${a.geometry.height * 2}" viewBox="0 0 ${a.geometry.width} ${a.geometry.height}"`));
+  const r2 = (x) => Math.round(x * 100) / 100;   // the drawing prints sizes to two places
+  assert(b.svg.includes(`width="${r2(a.geometry.width * 2)}" height="${r2(a.geometry.height * 2)}" viewBox="0 0 ${r2(a.geometry.width)} ${r2(a.geometry.height)}"`));
   assert(b.geometry.width === a.geometry.width);
 });
 

@@ -6,6 +6,7 @@
 import { describe } from "../../shared/src/sim/simulate.mjs";
 import { bugReport, coverageText, logLines, logText, notYetText, shownAt } from "./log.js";
 import { inputWords, isOutputSignal, showWord, wordText } from "./words.js";
+import { attachProjectName } from "../../shared/src/shell.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
@@ -90,6 +91,7 @@ export function createPane(element, options = {}, hooks = {}) {
   const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec));
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
+  if (!options.embedded) { const titleBar = make("div", { className: "ts sim-titlebar" }); root.prepend(titleBar); attachProjectName(titleBar, "Simulator"); }
   // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
   // and the formats are read at each click: the whole run of the log (not only up to the playhead), the grid as it is now.
   mountOutputActions(logPre, { label: S.outputLog, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });

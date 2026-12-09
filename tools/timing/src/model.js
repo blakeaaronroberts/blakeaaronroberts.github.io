@@ -556,8 +556,9 @@ const setLabelSize = (v, key, x, min) => {
 export const setSignalNameSize = (v, x) => setLabelSize(v, "signalNameSize", x, 8);
 export const setArrowLabelSize = (v, x) => setLabelSize(v, "arrowLabelSize", x, 6);
 
-// TM1: optional settings. Tick and data labels follow Text size until set.
-export const tickSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.tickSize) || Math.round(textSizeOf(v) * 100 / 12) / 10));
+// TM1: optional settings. Data labels follow Text size until set. NB3: the tick size defaults to 24.
+export const DEFAULT_TICK_SIZE = 24;
+export const tickSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.tickSize) || DEFAULT_TICK_SIZE));
 export const dataSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.dataSize) || textSizeOf(v)));
 export const setTickSize = (v, x) => setLabelSize(v, "tickSize", x, 6);
 export const setDataSize = (v, x) => setLabelSize(v, "dataSize", x, 6);
