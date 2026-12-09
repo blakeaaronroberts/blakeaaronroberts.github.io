@@ -1,0 +1,51 @@
+// Efficiency log tool. Run: quarto run scripts/efficiency.js <command> [--key value ...]
+//   add      append a row (Steward). Needs --id --role --model --d --done --briefed;
+//            optional --tokens --tools --min --msgs --rework --outcome --flags --note
+//   summary  per role+model totals and mean yield (reviewer). Filters: --since YYYY-MM-DD --role X --flag R
+//   flags    count of each flag letter (reviewer). Same filters.
+//   tail     last N rows, default 10 (--n 20)
+// Nobody reads docs/efficiency/log.jsonl directly; use this script.
+const LOG = new URL("../docs/efficiency/log.jsonl", import.meta.url);
+const [cmd = "summary", ...rest] = Deno.args;
+const o = {};
+for (let i = 0; i < rest.length; i += 2) o[rest[i].replace(/^--/, "")] = rest[i + 1];
+const num = (v) => (v === undefined || v === "n/a" ? null : Number(v));
+const read = () => {
+  let t = "";
+  try { t = Deno.readTextFileSync(LOG); } catch { return []; }
+  return t.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+};
+const score = (r) => {
+  const delivered = r.d != null && r.done != null ? r.d * r.done : null;
+  const cost = r.tokens != null ? r.tokens / 100000 : null;
+  return { delivered, cost, yield: delivered != null && cost ? +(delivered / cost).toFixed(2) : null };
+};
+const filt = (rows) => rows.filter((r) =>
+  (!o.since || r.date >= o.since) && (!o.role || r.role === o.role) &&
+  (!o.flag || (r.flags || "").includes(o.flag)));
+const mean = (a) => { a = a.filter((x) => x != null); return a.length ? +(a.reduce((s, x) => s + x, 0) / a.length).toFixed(2) : null; };
+if (cmd === "add") {
+  for (const k of ["id", "role", "model", "d", "done", "briefed"]) if (o[k] === undefined) { console.error("missing --" + k); Deno.exit(1); }
+  const row = { date: o.date || new Date().toISOString().slice(0, 10), id: o.id, role: o.role, model: o.model,
+    tokens: num(o.tokens), tools: num(o.tools), min: num(o.min), msgs: num(o.msgs), d: num(o.d),
+    done: num(o.done), briefed: num(o.briefed), rework: num(o.rework) ?? 0, outcome: o.outcome || "merged",
+    flags: o.flags || "", note: o.note || "" };
+  Deno.writeTextFileSync(LOG, JSON.stringify(row) + "\n", { append: true });
+  console.log("logged", row.id, "yield", score(row).yield);
+} else if (cmd === "tail") {
+  const rows = read(); const n = num(o.n) ?? 10;
+  for (const r of rows.slice(-n)) console.log(JSON.stringify({ ...r, ...score(r) }));
+} else if (cmd === "flags") {
+  const c = {};
+  for (const r of filt(read())) for (const f of (r.flags || "")) c[f] = (c[f] || 0) + 1;
+  console.log(JSON.stringify(c));
+} else if (cmd === "summary") {
+  const g = {};
+  for (const r of filt(read())) (g[r.role + " / " + r.model] ||= []).push(r);
+  for (const [k, rs] of Object.entries(g)) {
+    const sc = rs.map(score);
+    console.log(`${k}: n=${rs.length} tokens_k=${Math.round(rs.reduce((s, r) => s + (r.tokens || 0), 0) / 1000)} ` +
+      `yield=${mean(sc.map((s) => s.yield))} msgs=${mean(rs.map((r) => r.msgs))} rework=${mean(rs.map((r) => r.rework))} ` +
+      `completion=${mean(rs.map((r) => r.done != null && r.briefed ? r.done / r.briefed : null))}`);
+  }
+} else { console.error("unknown command"); Deno.exit(1); }

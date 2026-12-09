@@ -27,8 +27,12 @@ Order, always:
    next three dispatches). Rewrite `docs/GAMEPLAN.md`, Blake's short between-runs
    summary (Blake, 2026-12-07): date, where we are, next, later, known issues;
    under one screen. Commit it with the handoff.
-4. Clear the builders' sessions (`clear_session`), then your own last.
-5. Reply in five lines or fewer: merged, running (none), Resume line, defaults taken.
+4. Log each agent you are about to clear (usage, difficulty, tasks done, rework,
+   flags) with `quarto run scripts/efficiency.js add ...`. Fields and scoring are in
+   `docs/efficiency/README.md`. Never read `docs/efficiency/log.jsonl`; only the
+   process reviewer does, through the script. Also log agents that end without a clear.
+5. Clear the builders' sessions (`clear_session`), then your own last.
+6. Reply in five lines or fewer: merged, running (none), Resume line, defaults taken.
 
 ## Message cap and clearing (Blake, 2026-12-09)
 Run each agent on one goal. Around message 10 to 15 ask for a concise recap with
