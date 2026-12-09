@@ -79,3 +79,6 @@ Documentation in this repo is maintained by Scribe, a separate documentation age
 - Check docs/SCRIBE_TODO.md for items marked "Needs: Builder agent". Each includes
   a ready-to-paste prompt; do one only when Blake hands it to you.
 - Keep docstrings accurate; Scribe generates API reference from them.
+
+## Agent hand-backs (Blake, 2026-12-09)
+- On every agent hand-back the Steward runs the `handback` skill: clear finished agents by default, keep one only if it is mid-task and needs something, and start a fresh agent for the next task.
