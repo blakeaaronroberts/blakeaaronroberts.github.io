@@ -1,3 +1,18 @@
+# Updates
+
+## Description
+
+This is the new update file from Blake. It will be edited live on the repo from now on, so Blake can give updates from work and home. It is structured as so:
+
+1.  Startup Tasks
+    - This section are tasks that should be done right away. They relate to workflow management, so they should be taken into account before performing any routine tasks, upcoming batches, action items int his document, etc.
+2.  Bugs
+    - This is a section where I describe bugs I find while using the site. They must be moved to top priority and remedied immediately.
+3.  Features
+    - This is section where I describe new features that I would like implemented. These should be triaged into the current gameplan/workflow in a strategic position. If there is a later batch that they fit best with, put them there.
+4.  Other
+    - This is a section for miscellaneous items. They don't necessarily have specific priority. They should be placed into the workflow in the most convenient possible place.
+
 ## Startup Tasks
 
 1.  
@@ -8,7 +23,64 @@
 
 ## Features
 
+1.  Make the State Machine tool have it's own standalone tool page. It will need to have some sort of WYSIWYG editor. Since we are going to implement a WYSIWYG block diagram tool soon, it would be good to be thinking of the core of this as reusable. In fact, could the same core that the schematic editor uses be used for these? The FSM tool will need.
+    - Build it on the schematic editor core.
+    - Circles which have a pane on the left for filling in info, much like the table/port options in schematic editor.
+      - State
+      - Encoding
+      - Value
+      - Etc.
+    - Arcs which automatically curve and can be attached to the circles.
+      - They should dynamically move their attached positions based on the arrangement of the circles.
+      - They should have an options pane as well to input their labels
+    - Compatibility with both Moore and Mealy type diagrams.
+    - Full compatibility with the rest of the suite
+      - A complete FSM should be able to populate all the other tools the same way that they populate each other.
+      - It should have SVG, PNG, and LaTeX outputs
+    - It should generate the state encoding, state transition, and output tables below with all the usual export options.
+    - It should have a way to export all of its artifacts together.
+    - Take a moment and brainstorm some ideas for how to make this tool perfect. Ask me some questions to decide on any additional features.
 
+2.  Block/Interface Definition Tool
+    - This is a tool for students in Junior Design to use to design their system.
+    - It should have options for
+      - System-level block diagram with system-level interfaces
+        - This is one block for the whole system with only interfaces that go to and from outside the system
+      - Top-Level Architecture diagram with system and block-level interfaces
+        - This is a tool that "opens up" or "zooms into" the system-level block.
+          - It shows
+            - all blocks in the system, labeled
+            - all interfaces in the system labeled
+      - Block-Level diagram
+        - This is a single block in the system and only its interfaces.
+      - Interface editor
+        - You should be able to select a block and enter it's interfaces.
+          - Interfaces are named with convention "from_to_type", where from is the block its coming from, "to" is the block its going to, and "type" is the type of interface.
+            - Types are found in a document I can provide you later.
+            - There should be an option to abbreviate or show full form of the interface labels
+        - Once all block and interfaces are connected and populated, you should be able to "send to block diagram" like we can with a circuit in schematic editor.
+3.  Engineering Requirement Tool
+    - This is a tool for generating engineering requirements that meet IEEE's four properties of effective engineering requirements: Abstract, Traceable, Verifiable, Unambiguous (I think. Double check this.)
+    - You should be able to select a type of engineering requirement and then fill in fields of your choosing. MAke this interactive and fun.
+      - ER types are in a document I can provide to you elsewhere.
+4.  Documentation Generator
+    - This should be a tool that allows an outline to be built and then provides fields to enter or upload markdown.
+    - It then compiles that markdown into a latex document.
+    - I want a very rough draft of this for now. We will need to work together to refine this. I can show you some example documents.
+5.  Embeddable tools
+    - All tools need to be embeddable in an outside page. I'd like to post these on Canvas for students to use.
+    - Perhaps we need to split workbench up into domains?
+      - Digital workbench is instantiated with only digital logic tools.
+        - Each of the sub-tools only show applicable portions instead of "circuit has no..." messages.
+        - Perhaps there should be some sort of mode selector to allow for
+          - Single module:
+            - Combinational
+            - Sequential
+          - Multi-module:
+            - This is probably something to save for later, but it would be nice to have a fully featured DL suite which allowed for larger projects.
+              - Clearly there is a ceiling to this... Let's figure out what that is. Save that research for a later batch.
+      - Analog workbench (Doesn't need developed until we are implementing SPICE simulations)
+      - System Workbench is instantiated with all the system tools (ER, Block, Doc, Etc.)
 
 ## Other
 
