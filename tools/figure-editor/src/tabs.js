@@ -23,7 +23,7 @@ export const RATIO_MIN = 20, RATIO_MAX = 80, RATIO_STEP = 5;
 export const SIDE_FROM = 1024, SINGLE_BELOW = 600;
 
 /** WB2.4: the toolbar groups that belong to some tabs only (D4); a group not listed here shows on every tab. */
-export const TOOLBAR_VIEWS = { tool: ["figure"], edit: ["figure"], history: ["figure"], clipboard: ["figure"], view: ["figure", "slide"], grid: ["figure"] };
+export const TOOLBAR_VIEWS = { tool: ["figure"], edit: ["figure"], history: ["figure"], clipboard: ["figure"], view: ["figure", "slide"], grid: ["figure"], timingviews: ["timing"] };   // TM4: Diagram and Source, the Timing tab's
 export const toolbarShows = (group, view) => !TOOLBAR_VIEWS[group] || TOOLBAR_VIEWS[group].includes(view);
 
 /** The module after (delta 1) or before (delta -1) `current` in `keys`, wrapping round; the first when `current` is not one. */

@@ -106,3 +106,8 @@ Deno.test("toolbarShows: Tool, Edit, History, Clipboard and Grid only on the Sch
   }
   eq(toolbarShows("tool", "sim"), false, "no Tool group on the Simulator");
 });
+
+// TM4: the Timing Diagram's Diagram and Source tabs sit in the toolbar, on the Timing tab only.
+Deno.test("toolbarShows: the timing view tabs show only on the Timing tab", () => {
+  eq(KEYS.filter((v) => toolbarShows("timingviews", v)), ["timing"]);
+});

@@ -4,7 +4,7 @@
 .td-center { grid-column: 2; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--role-background); }
 .td-tabs { display: flex; gap: 2px; padding: .25rem .5rem; border-bottom: 1px solid var(--role-rule); }
 .td-tabs [aria-selected="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
-.td-beta .td-edit[hidden], .td-beta .td-view[hidden], .td-beta .td-source[hidden], .td-beta .td-truth[hidden] { display: none; }
+.td-beta .td-edit[hidden], .td-beta .td-view[hidden], .td-beta .td-source[hidden] { display: none; }
 .td-edit { min-height: 0; overflow: auto; padding: .5rem .75rem; display: grid; align-content: start; gap: .5rem; }
 .td-view { min-width: 0; min-height: 0; overflow: auto; padding: 1rem; background: var(--fig-background); line-height: 0; }
 .fe[data-canvas="dark"] > .td-center .td-view { background: var(--fig-dark-background); }   /* the page follows the site; the docked pane is always on the white figure plate */
@@ -110,8 +110,8 @@
 .td-truth-results ul { margin: .4rem 0 0; padding-left: 1.4rem; display: grid; gap: .2rem; }
 .td-truth-results [data-pass="false"] { font-weight: 700; color: var(--role-accent); }
 .td-truth-results [data-error] { font-weight: 700; }
-.td-dock.td-beta .td-truth .form-label { font-size: 1rem; }
-.td-dock.td-beta .td-truth-input { font-size: 1rem; }
+.td-truth .form-label { font-size: 1rem; }
+.td-truth-input { font-size: 1rem; }
 .fe .td-srctext { height: 100%; min-height: 12rem; resize: none; border-radius: 0; font-family: var(--bs-font-monospace); font-size: .8rem; line-height: 1.4; background: var(--role-surface); color: inherit; border-color: var(--role-edge); }
 
 /* The source editor fills its entire pane. */
@@ -252,3 +252,9 @@
   .td-view { padding: .5rem; }
 }
 .td-flag { font-size: .9rem; }
+
+/* TM4: Diagram and Source are icon tabs in the toolbar's own group (Frame and Export bar): square, hairline, no shadow, one row that never wraps */
+.fe-toolbar .td-tabs, .td-viewbar .td-tabs { border-bottom: 0; padding: 0; flex-wrap: nowrap; }
+.td-tabs [role="tab"] { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; border-radius: 0; box-shadow: none; }
+.td-tabs [role="tab"] svg { flex: none; }
+@media (max-width: 40rem) { .fe-toolbar .td-tabs [role="tab"] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }

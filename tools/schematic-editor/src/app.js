@@ -150,6 +150,7 @@ export function toolbarGroups() {
     name: `<div class="fe-name"><span class="fe-name-title">Untitled figure</span><span class="fe-save"><i class="fe-dot" data-state="none" aria-hidden="true"></i><span class="fe-save-text">Not saved yet</span></span></div>`,
     // buttons that act on the Figure Editor's parts (the Timing Diagram, ZIP); a host that lends those parts adds them
     projectzip: `${btn("projectzip", "Download project", "", "", "Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP")}`,
+    timingviews: "",   // TM4: the Timing Diagram fills this with its Diagram and Source tabs
     frametosignal: `${btn("frametosignal", "Set timing step from this frame", "", "", "Set a timing step from the current schematic state")}`,
     inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-project-file" accept=".zip,application/zip" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };
@@ -2434,7 +2435,7 @@ export async function mount(root, options = {}) {
     const { mount } = parts.timing;   // the Timing Diagram tool, lent by the composite
     timingTool = await mount(tpBody, {
       docked: true, betaFeatures: true, storageKey: TIMING_SOURCE, sendKey: TIMING_SEND, editorKey: AUTOSAVE,
-      controlsRoot: $(".fe-timing-controls"),
+      controlsRoot: $(".fe-timing-controls"), viewTabsRoot: $("[data-tb=timingviews]"),
       mergeConnectedNodes: true, allowTexSignalNames: true,
       typesetSignalNames: async (names) => {
         const texByName = new Map(names.map((name) => [name, shownTex(name)]));
@@ -2477,8 +2478,8 @@ export async function mount(root, options = {}) {
   }
 
   function setupTruthTable() {
-    const pane = tpBody.querySelector(".td-truth");
-    if (!pane || pane.dataset.ready) return;
+    const pane = funcSection?.casesPane?.querySelector(".td-truth");   // TM4: the Function section's Cases tab
+    if (!pane || !timingTool || pane.dataset.ready) return;
     pane.dataset.ready = "true";
     const inputNames = pane.querySelector("[data-truth-inputs]");
     const outputNames = pane.querySelector("[data-truth-outputs]");
@@ -2727,7 +2728,7 @@ export async function mount(root, options = {}) {
       renderFrames();
       timingTool.setFrame(-1);
       status(message);
-      if (showDiagram) tpBody.querySelector('[data-view="diagram"]').click();
+      if (showDiagram) timingTool.showView("diagram");
     };
     refreshPorts();
     restoreProjectCopy();
@@ -2930,7 +2931,7 @@ export async function mount(root, options = {}) {
         write: setWrittenFunction, build: buildFromFunction, status,
       });
     })();
-    try { await funcMounting; funcSection.refresh(); }
+    try { await funcMounting; funcSection.refresh(); if (PARTS.timing) { await mountTiming(); setupTruthTable(); } }
     catch (e) { funcMounting = null; status(`Could not open the Function section: ${e.message}`, true); }
   }
   /**
