@@ -103,3 +103,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-08 | builder-editor | TM2 timing controls cleanup, tick labels over grid lines | sonnet/medium
 2026-12-08 | builder-editor | TM3 half/quarter cycle changes, WaveDrom compatible | sonnet/medium
 2026-12-09 | builder-editor | BUG1 timing light/dark, sidebar sticking, shared step count | sonnet/low
+2026-12-09 | builder-editor | TM3 half/quarter cycles | sonnet/low
+2026-12-09 | builder-sim | EX1C simulator Copy/Export | sonnet/low
+2026-12-09 | builder-slides | EX1D Slides Copy/Export | sonnet/low
+2026-12-09 | builder-editor | TM4 merge Timing Edit and Diagram, truth table into Function | sonnet/low
+2026-12-09 | builder-editor | NB2 project name in shell title | sonnet/low
