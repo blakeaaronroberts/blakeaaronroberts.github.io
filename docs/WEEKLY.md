@@ -23,5 +23,5 @@ in Messages in five lines.
 | Dependabot pull requests and pinned copies (`symbols`, `model`, marp) against their tags | Drift | Steward |
 | Reviewer run before a milestone (not weekly): security, engineer, code review, aesthetic, IP | Blake's call | Blake |
 
-Still per batch, never skipped: tests, the privacy scan before any push, one
+Still per batch, never skipped: tests, one
 screenshot of each changed page.

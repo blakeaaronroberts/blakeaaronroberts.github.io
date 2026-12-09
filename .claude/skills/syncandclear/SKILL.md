@@ -21,7 +21,7 @@ clear. Never clear with unsaved work.
 Order, always:
 1. Ask each running agent to syncandclear (`SendMessage`); wait for each
    "Saved" reply. Do not clear an agent that has not replied; report it.
-2. Verify and merge anything finished and verified (checks, privacy scan).
+2. Verify and merge anything finished and verified (checks).
 3. Write own state: handoff rows, `docs/dispatch-log.md`, memory notes, and a
    `Resume:` line in Messages (running batches, merges done, open defaults,
    next three dispatches). Rewrite `docs/GAMEPLAN.md`, Blake's short between-runs

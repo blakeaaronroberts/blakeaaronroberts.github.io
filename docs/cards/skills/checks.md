@@ -19,7 +19,7 @@ verified: e1e18b5
 `toys`. CI runs them all.
 
 **Rules and gotchas.**
-- Privacy scan before any push: `quarto run scripts/privacy-scan.js`. Integrity hashes: `quarto run scripts/sri.js --check`.
+- The privacy scan is run by the security reviewer (`privacy-scan` skill), not per batch. Integrity hashes: `quarto run scripts/sri.js --check`.
 - Never publish `*_CV_*.pdf`, phone numbers, references' contacts, GPAs or others' emails.
 - `quarto render` stops a running preview. Stop the preview first.
 - Screenshots: only with Blake's approval (CLAUDE.md); then headless Chrome, light and dark, 1280 px, plus 375 px for anything with controls.

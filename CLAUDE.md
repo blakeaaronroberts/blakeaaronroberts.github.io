@@ -33,7 +33,7 @@ suite's public home.
   They are git-ignored. Never commit, publish or quote them.
 - Never publish phone numbers, references' contacts, GPAs, or anyone's email
   besides what Blake has put on the site himself.
-- Before any push, scan the staged files and the rendered output for these.
+- The privacy scan is no longer part of the default workflow (Blake, 2026-12-09). The security reviewer runs the `privacy-scan` skill.
 
 ## Workflow
 
@@ -70,7 +70,6 @@ Set by Blake on 2026-11-12 (see `DECISIONS.md`).
   is complete and fix what's broken. Ask Blake before any screenshot.
 - Do full comparison checks (light and dark, equation numbering, references) only
   when a change touches the theme, fonts, maths or the build config, or when Blake asks.
-- The privacy scan before any push (see Privacy) stays mandatory every time.
 
 ## Documentation (Scribe)
 Documentation in this repo is maintained by Scribe, a separate documentation agent.
