@@ -25,8 +25,35 @@ function head(at, from, ink) {   // a filled arrowhead with its tip at `at`, poi
   return `<polygon class="bd-head" points="${n(at[0])},${n(at[1])} ${n(bx - uy * HALF)},${n(by + ux * HALF)} ${n(bx + uy * HALF)},${n(by - ux * HALF)}" fill="${ink}" stroke="none"/>`;
 }
 
-/** Everything drawn, as { parts, box }. `selection`: { block, edge } adds handles and a heavier line. */
-function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports = false } = {}) {
+const LABEL_PX = 12;   // the edge label's size; MathJax's output is in 1/1000 em, y down, baseline at 0
+
+/** The TeX of an edge label written as LaTeX: its text without a surrounding pair of "$". */
+export const labelTex = (label) => String(label?.text ?? "").trim().replace(/^\$([\s\S]*)\$$/, "$1").trim();
+
+/** Every distinct TeX string the diagram needs typeset (the edge labels in LaTeX mode), for typesetAll. */
+export function texNeeded(doc) {
+  return [...new Set(doc.edges.filter((e) => e.label?.mode === "tex").map((e) => labelTex(e.label)).filter(Boolean))];
+}
+
+const nodesText = (nodes, ink) => nodes.map((nd) => {
+  const a = nd.attrs.map(([k, v]) => ` ${k}="${esc(v === "currentColor" ? ink : v)}"`).join("");
+  return nd.children.length ? `<${nd.tag}${a}>${nodesText(nd.children, ink)}</${nd.tag}>` : `<${nd.tag}${a}/>`;
+}).join("");
+
+/** A typeset label (labels.js parseTypeset's result) as a group centred on `at`, its baseline just above it. */
+function typesetLabel(id, ts, at, ink, paper) {
+  const em = LABEL_PX / 1000, w = ts.width * em, x = at[0] - w / 2 - ts.left * em, y = at[1] - 5;
+  const bx = x + ts.left * em, by = y - ts.height * em, bw = w, bh = (ts.height + ts.depth) * em;
+  const halo = paper === "none" ? "" : `<rect x="${n(bx - 2)}" y="${n(by - 2)}" width="${n(bw + 4)}" height="${n(bh + 4)}" fill="${paper}" stroke="none"/>`;
+  return `<g class="bd-edge-label bd-tex" data-edge-label="${esc(id)}">${halo}<g transform="translate(${n(x)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g><rect x="${n(bx)}" y="${n(by)}" width="${n(bw)}" height="${n(bh)}" fill="none" stroke="none" pointer-events="all"/></g>`;
+}
+
+/**
+ * Everything drawn, as { parts, box }. `selection`: { block, edge } adds handles and a heavier line.
+ * `typeset`: a Map from TeX to labels.js parseTypeset's result. A LaTeX label found there as ok is drawn as outlined glyphs;
+ * any other is drawn as its `$..$` source.
+ */
+function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports = false, typeset = null } = {}) {
   const parts = [], pts = [];
   const take = (...ps) => ps.forEach((p) => pts.push(p));
   for (const e of doc.edges) {
@@ -40,8 +67,10 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     if (e.label) {
       const at = pointAlong(path, e.label.t);
       take([at[0] - 20, at[1] - 18], [at[0] + 20, at[1] + 4]);
+      const ts = e.label.mode === "tex" ? typeset?.get(labelTex(e.label)) : null;
       const shown = e.label.mode === "tex" ? `$${e.label.text}$` : e.label.text;
-      parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(at[0])}" y="${n(at[1] - 5)}" text-anchor="middle" font-size="12" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
+      if (ts?.ok) parts.push(typesetLabel(e.id, ts, at, ink, paper));
+      else parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(at[0])}" y="${n(at[1] - 5)}" text-anchor="middle" font-size="12" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
     }
     parts.push("</g>");
   }
@@ -81,11 +110,11 @@ export const diagramBody = (doc, opts) => body(doc, opts).parts;
 export const outputName = (stem, ext) => `${stem}_block_diagram.${ext}`;
 
 /** Suppliers for mountOutputActions: SVG and PNG files, and LaTeX and Markdown image references that name them. */
-export function exportFormats(doc, { stem = "block_diagram", png } = {}) {
+export function exportFormats(doc, { stem = "block_diagram", png, typeset } = {}) {
   const pngName = outputName(stem, "png");
   return {
-    svg: () => diagramSvg(doc()),
-    ...(png ? { png: () => png(diagramSvg(doc())) } : {}),
+    svg: () => diagramSvg(doc(), { typeset }),
+    ...(png ? { png: () => png(diagramSvg(doc(), { typeset })) } : {}),
     latex: () => `\\includegraphics{${pngName.replace(/\.png$/, "")}}`,
     markdown: () => `![${stem}](${pngName})`,
   };

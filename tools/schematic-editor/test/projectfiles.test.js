@@ -118,3 +118,20 @@ Deno.test("a PNG given as a Blob (what the page makes) is written as its bytes",
   assertEquals(Array.from(z.get("figures/circuit.png")), Array.from(png));
   assert((await openProject(bytes)).ok);
 });
+
+// BD2: the Block Diagram's file rides in the project as diagram.json (role "diagram"), read from its own storage key.
+Deno.test("the Block Diagram is carried as diagram.json with the role diagram, and only when it has something in it", async () => {
+  assertEquals(keys.diagram, "figure-editor/block-diagram/source");
+  const bd = '{"format":"block-diagram/0.1","title":"T","seq":1,"blocks":[{"id":"b1"}],"edges":[]}';
+  const empty = '{"format":"block-diagram/0.1","title":"T","seq":0,"blocks":[],"edges":[]}';
+  const store = fakeStore({ [keys.diagram]: bd });
+  const parts = projectParts({ store, keys, given: { circuit: circuitText } });
+  assertEquals(parts.map((p) => [p.role, p.path]), [["circuit", "circuit.json"], ["diagram", "diagram.json"]]);
+  const live = projectParts({ store: fakeStore({}), keys, given: { circuit: circuitText, diagram: bd } });
+  assertEquals(live.map((p) => p.path), ["circuit.json", "diagram.json"]);
+  assertEquals(projectParts({ store: fakeStore({ [keys.diagram]: empty }), keys, given: { circuit: circuitText } }).map((p) => p.path), ["circuit.json"]);
+  const { bytes } = await projectZip({ name: id, files: [], parts });
+  const r = await openProject(bytes);
+  assert(r.ok, JSON.stringify(r.problems));
+  assertEquals(r.manifest.files.find((f) => f.path === "diagram.json").role, "diagram");
+});

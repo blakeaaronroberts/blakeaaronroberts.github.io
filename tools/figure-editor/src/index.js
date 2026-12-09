@@ -15,6 +15,7 @@ import * as func from "./function.js";
 import * as machine from "./machine.js";
 import * as sv from "./systemverilog.js";
 import * as simulator from "../../simulator/src/index.js";
+import * as blocks from "../../block-diagram/src/index.js";
 import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
@@ -35,6 +36,7 @@ export const parts = {
   machine,
   sv,
   sim: simulator,
+  blocks,   // BD2: the Block Diagram, mounted as a tab (its own model; saved in the project ZIP as diagram.json)
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },

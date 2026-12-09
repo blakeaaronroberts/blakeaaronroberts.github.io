@@ -5,11 +5,11 @@ import { keyChips } from "../../schematic-editor/src/tour.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const eq = (a, b, message) => assert(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
-const KEYS = ["figure", "timing", "sim", "function", "machine", "sv", "slide"];
+const KEYS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "slide"];
 
-Deno.test("the seven modules, in order, with the State machine after Function", () => {
+Deno.test("the eight modules, in order, with the State machine after Function and the Block Diagram before Slide", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Slide"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Slide"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {
@@ -110,4 +110,11 @@ Deno.test("toolbarShows: Tool, Edit, History, Clipboard and Grid only on the Sch
 // TM4: the Timing Diagram's Diagram and Source tabs sit in the toolbar, on the Timing tab only.
 Deno.test("toolbarShows: the timing view tabs show only on the Timing tab", () => {
   eq(KEYS.filter((v) => toolbarShows("timingviews", v)), ["timing"]);
+});
+
+Deno.test("BD2: the Block Diagram tab is a module, reached by Alt+PageDown from SystemVerilog, and shows only the shared toolbar groups", () => {
+  eq(stepTab(KEYS, "sv", 1), "blocks", "after SystemVerilog");
+  eq(stepTab(KEYS, "blocks", 1), "slide", "then Slide");
+  for (const g of ["tool", "edit", "history", "clipboard", "grid", "timingviews"]) eq(toolbarShows(g, "blocks"), false, g);
+  eq(toolbarShows("file", "blocks"), true, "file");
 });

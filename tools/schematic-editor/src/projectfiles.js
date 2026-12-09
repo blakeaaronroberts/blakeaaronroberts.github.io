@@ -12,11 +12,14 @@ export function projectKeys({ prefix, tprefix = `${prefix}timing-`, id }) {
     simulator: `${prefix}simulator/scenario/${id}`,
     settings: `${prefix}options`,
     history: `${prefix}saves`,
+    diagram: `${prefix}block-diagram/source`,   // BD2: the Block Diagram section keeps its source under its own prefix
   };
 }
 
 /** The files each part has in the ZIP, in the order written. `history` only with `include.history`. */
-const PART_FILES = [["circuit", "circuit.json"], ["timing", "timing.json"], ["truth", "truth-table.json"], ["simulator", "simulator.json"], ["settings", "settings.json"], ["history", "history/saves.json"]];
+const PART_FILES = [["circuit", "circuit.json"], ["timing", "timing.json"], ["truth", "truth-table.json"], ["simulator", "simulator.json"], ["settings", "settings.json"], ["history", "history/saves.json"], ["diagram", "diagram.json"]];
+/** A Block Diagram with nothing drawn is not worth a file. */
+const hasBlocks = (text) => { try { return JSON.parse(text).blocks.length > 0; } catch { return false; } };
 
 /**
  * Read the parts from `store` (`get(key)` -> text or null). Only the keys of `projectKeys` are read, never `report-author`, the tour flag,
@@ -31,6 +34,7 @@ export function projectParts({ store, keys, given = {}, include = {} }) {
     let text = given[part];
     if (typeof text !== "string" || !text) { try { text = store.get(keys[part]); } catch { text = null; } }
     if (typeof text !== "string" || !text.trim()) continue;
+    if (part === "diagram" && !hasBlocks(text)) continue;
     out.push({ role: part === "truth" ? "truth" : part, path, data: text });
   }
   return out;

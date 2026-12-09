@@ -48,6 +48,14 @@ const READERS = {
   },
   simulator: { title: "Simulator setup", read(text) { object(text, "the scenario"); return "scenario"; } },
   settings: { title: "Layout and view settings", read(text) { object(text, "the settings"); return "view settings"; } },
+  diagram: {
+    title: "Block diagram",
+    read(text) {
+      const v = object(text, "the diagram");
+      if (typeof v.format !== "string" || !v.format.startsWith("block-diagram/") || !Array.isArray(v.blocks) || !Array.isArray(v.edges)) throw new Error("it is not a block diagram file");
+      return `${count(v.blocks.length, "block")}, ${count(v.edges.length, "edge")}`;
+    },
+  },
   history: {
     title: "Earlier saves",
     read(text) {
@@ -59,8 +67,8 @@ const READERS = {
     },
   },
 };
-const ENTRY = Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s]));
-export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history"]);
+const ENTRY = { ...Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s])), diagram: { part: "diagram", role: "diagram", file: "diagram.json" } };   // BD2: not in the shared list yet
+export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "diagram"]);
 const NOT_READ_YET = new Set(["deck", "source", "image"]);   // the Slides deck is opened by Slides (PX1.5)
 const dec = new TextDecoder("utf-8");
 

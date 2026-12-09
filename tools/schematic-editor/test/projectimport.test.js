@@ -260,3 +260,26 @@ Deno.test("apply: the circuit on screen is saved even when autosave does not hol
   assertEquals(saves.map((s) => s.id), ["on_screen"]);
   assertEquals(res.savedPrevious, true);
 });
+
+// BD2: the Block Diagram part of a project.
+const BD = '{"format":"block-diagram/0.1","title":"T","seq":1,"blocks":[{"id":"b1"}],"edges":[]}';
+Deno.test("BD2: a project's diagram.json is reviewed, labelled, and written to the Block Diagram's key", async () => {
+  const bytes = await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }, { role: "diagram", path: "diagram.json", data: BD }]);
+  const r = await reviewProject(bytes, { checkCircuit: check, current: { diagram: '{"format":"block-diagram/0.1","title":"Other","seq":0,"blocks":[],"edges":[]}' } });
+  assert(r.ok, JSON.stringify(r.problems));
+  const p = r.parts.find((x) => x.part === "diagram");
+  assertEquals([p.status, p.title, p.replaces], ["ready", "Block diagram", true]);
+  assert(/1 block/.test(p.label), p.label);
+  const store = fakeStore();
+  const out = applyProject({ review: r, take: new Set(["circuit", "diagram"]), store, keysFor, now: "2026-12-09T00:00:00Z" });
+  assert(out.ok && out.written.includes("diagram"), JSON.stringify(out));
+  assertEquals(store.get(keysFor(id).diagram), BD);
+});
+
+Deno.test("BD2: an unreadable diagram.json is skipped with its reason, the circuit still opens", async () => {
+  for (const bad of ["not json", '{"format":"something/1"}']) {
+    const r = await reviewProject(await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }, { role: "diagram", path: "diagram.json", data: bad }]), { checkCircuit: check });
+    assert(r.ok, JSON.stringify(r.problems));
+    assertEquals(r.parts.find((x) => x.part === "diagram").status, "skipped");
+  }
+});

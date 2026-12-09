@@ -164,7 +164,7 @@ export async function mount(root, options = {}) {
   AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; THEME = `${prefix}private-theme`;
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
   const parts = options.parts ?? {};
-  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim, machine: !!parts.machine };
+  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim, machine: !!parts.machine, blocks: !!parts.blocks };
   if (parts.slide) ({ FORMATS, KINDS, LAYOUTS: SLIDE_LAYOUTS, SPLITS, MIX_KINDS, MIX_NAMES, mixArrangements, mixId, mixOf, contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf, slideSize, slideSvg, splitsOf, withLayout, withSlide, withSplit } = parts.slide);
   if (parts.timing) ({ drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf } = parts.timing);
   if (parts.zip) ({ zipStore } = parts.zip);
@@ -310,6 +310,7 @@ export async function mount(root, options = {}) {
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
     sim: `<div class="fe-simsec"></div>`,
+    blocks: `<div class="fe-blocksec"></div>`,
     function: `<div class="fe-function"></div>`,
     machine: `<div class="fe-machine"></div>`,
     sv: `<div class="fe-function fe-svsec"></div>`,
@@ -565,7 +566,7 @@ export async function mount(root, options = {}) {
       }
     });
   }
-  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), "slide"];
+  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   /**
    * WB2.1: the sections share one cell of the stack. The one in view (opt.view) is on screen, with at most one more beside it
@@ -1749,6 +1750,7 @@ export async function mount(root, options = {}) {
     viewmachine: () => setView("machine"),
     viewsv: () => setView("sv"),
     viewsim: () => setView("sim"),
+    viewblocks: () => setView("blocks"),
     viewslide: () => setView("slide"),
     // The two layout presets (Workbench): two sections open at once.
     layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
@@ -1932,7 +1934,7 @@ export async function mount(root, options = {}) {
     }
     add("report.tex", R.reportTex({ ...values, figures, tables }));
     // PX1.2: the ZIP is a project: these files plus project.json and the data files (circuit, timing, truth table, simulator, settings).
-    const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: D.serialize(d, pack), timing: timingTool?.source }, include: { settings: include.settings, history: include.history } });
+    const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: D.serialize(d, pack), timing: timingTool?.source, diagram: blocksSection?.save("block-diagram") }, include: { settings: include.settings, history: include.history } });
     const zip = await projectZip({ name: d.title?.trim() || id, files, parts: kept, author: values.author, date: values.date });
     const entries = (await readZip(zip.bytes)).files.map((e) => ({ path: e.name, size: e.data.length, data: e.data, group: group.get(e.name) }));
     return { zip, entries, skipped, fileName: `${R.fileSafe(id)}.zip` };
@@ -2857,6 +2859,14 @@ export async function mount(root, options = {}) {
     replaceCircuit(next, list);
     status(said);
   }
+  // ---- the Block Diagram section (BD2): its own model, kept apart from the circuit. It autosaves under `${prefix}block-diagram/`
+  // and rides in the project ZIP as diagram.json. ----
+  let blocksSection = null, blocksMounting = null;
+  async function mountBlocks() {
+    blocksMounting ??= (async () => { blocksSection = await parts.blocks.mount($(".fe-blocksec"), { embedded: true, storage: `${prefix}block-diagram/` }); })();
+    try { await blocksMounting; }
+    catch (e) { blocksMounting = null; status(`Could not open the Block Diagram section: ${e.message}`, true); }
+  }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
   async function mountSim() {
@@ -2958,6 +2968,7 @@ export async function mount(root, options = {}) {
     if (v === "machine") mountMachine();
     if (v === "sv") mountSv();
     if (v === "sim") mountSim();
+    if (v === "blocks") mountBlocks();
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
   }
   /** Open two sections at the given shares (WB2.1: never more, D1); the first is the one in view (its tab and side panes). */
@@ -2971,6 +2982,7 @@ export async function mount(root, options = {}) {
     if ("machine" in shares) mountMachine();
     if ("sv" in shares) mountSv();
     if ("sim" in shares) mountSim();
+    if ("blocks" in shares) mountBlocks();
     setTimeout(() => {   // after the sections have taken their sizes
       window.dispatchEvent(new Event("resize"));
       timingTool?.render();
@@ -3300,7 +3312,7 @@ export async function mount(root, options = {}) {
     const currentParts = () => {
       const k = keysFor(designDoc().id);
       const get = (key) => { try { return store.get(key); } catch { return null; } };
-      return { circuit: liveDoc(), timing: timingTool?.source ?? get(k.timing), truth: get(k.truth), simulator: get(k.simulator), settings: get(k.settings), history: get(k.history) };
+      return { circuit: liveDoc(), timing: timingTool?.source ?? get(k.timing), truth: get(k.truth), simulator: get(k.simulator), settings: get(k.settings), history: get(k.history), diagram: blocksSection?.save("block-diagram") ?? get(k.diagram) };
     };
     const checkCircuit = (text) => {
       const c = circuitChecker(D, pack)(text);
@@ -3323,6 +3335,7 @@ export async function mount(root, options = {}) {
           if (taken.has("timing")) setTimingSource(text("timing"));
           if (taken.has("truth")) truthTableProjectChanged();
           if (taken.has("simulator") && simSection) simSection.load("scenario", text("simulator"));
+          if (taken.has("diagram") && blocksSection) blocksSection.load("block-diagram", text("diagram"));   // BD2: not mounted yet: it reads the stored copy when it opens
           if (taken.has("settings")) {
             const s = JSON.parse(text("settings"));
             for (const [k, ok] of Object.entries(SIMPLE)) if (k in s && ok(s[k])) opt[k] = s[k];
@@ -3611,7 +3624,7 @@ export async function mount(root, options = {}) {
     if (!helpEl.open && !startUi?.isOpen) commands.fit();
   }, true);
   root.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select, .fe-import-dialog")) return;
+    if (e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
