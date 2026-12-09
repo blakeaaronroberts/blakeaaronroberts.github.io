@@ -177,6 +177,7 @@ export async function buildEmbeds(root, out) {
   catch (e) { if (e instanceof Deno.errors.NotFound) return built; throw e; }
   if (!folders.length) return built;
   const theme = await themeOf(out);
+  if (!theme) { console.warn("embeds: skipped, no rendered tool page to take the theme from (partial render); run a full render"); return built; }
   await Deno.remove(`${out}/embeds`, { recursive: true }).catch(() => {});
   for (const folder of folders.sort()) {
     const m = JSON.parse(await Deno.readTextFile(url(root, `embeds/${folder}/embed.json`)));
