@@ -20,3 +20,16 @@ Deno.test("selected and pressed editor controls fill with ink, not accent", asyn
     }
   }
 });
+
+Deno.test("E2.6: no selected, pressed, expanded or on state uses accent", async () => {
+  const files = ["tools/shared/shell.css", "tools/shared/ui.css", "tools/timing/src/timing.css", "tools/schematic-editor/editor.css"];
+  for (const p of files) {
+    const css = await read(p);
+    for (const m of css.matchAll(/([^{}]*(?:\[aria-(?:pressed|selected|expanded)="true"\]|\[data-on\])[^{}]*)\{([^}]*)\}/g)) {
+      assert(!/--role-accent/.test(m[2]), `${p}: ${m[1].trim()} uses accent`);
+    }
+  }
+  const ui = await read("tools/shared/ui.css");
+  assert(/\.ui-tab \{[^}]*linear-gradient\(var\(--role-ink\)/.test(ui), ".ui-tab underline not ink");
+  assert(/\.ui-secbar \{[^}]*linear-gradient\(var\(--role-ink\)/.test(ui), ".ui-secbar fill not ink");
+});
