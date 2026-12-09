@@ -3,6 +3,7 @@
 import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
 import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, VIEW_CSS } from "./deck.js";
+import { attachProjectName } from "../../shared/src/shell.js";
 import { stripJpegMetadata } from "./jpeg.js";
 import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
@@ -108,6 +109,7 @@ export async function mount(element, options = {}) {
   const [bPrint, bHtml, bView] = [q("[data-print]"), q("[data-html]"), q("[data-view]")];
   source.value = options.initial?.text ?? store.get() ?? SAMPLE;
 
+  attachProjectName(element.querySelector(".slides-bar"), "Slides");
   const [{ Marp }, theme] = await Promise.all([import("./third_party/marp/marp.js"), text(new URL("marp-theme.css", import.meta.url))]);
   const deck = createDeck(Marp, theme);
 

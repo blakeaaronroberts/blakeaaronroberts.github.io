@@ -65,6 +65,28 @@ export function editableName(el, { get, set, label = "Project name" }) {
 }
 
 const NAME_KEY = "project-name";
+const NAME_STORE = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
+
+/**
+ * NB3: the editable project name for a page that builds its own toolbar (Timing, Simulator, Slides). Puts the title first
+ * in `bar`, kept in the same browser storage as mountShell's, so every tool shows the one name.
+ * Returns { name(), stem(), onChange(fn) }.
+ */
+export function attachProjectName(bar, fallback) {
+  let projectName = NAME_STORE()?.getItem(NAME_KEY) || fallback;
+  const listeners = [];
+  const titleEl = make("span", { className: "fe-name-title", textContent: projectName });
+  editableName(titleEl, {
+    get: () => projectName,
+    set: (name, stem) => {
+      projectName = name; titleEl.textContent = name;
+      try { NAME_STORE()?.setItem(NAME_KEY, name); } catch { /* storage is optional */ }
+      for (const fn of listeners) fn(name, stem);
+    },
+  });
+  bar.prepend(make("div", { className: "fe-name" }, titleEl));
+  return { name: () => projectName, stem: () => projectSlug(projectName), onChange: (fn) => listeners.push(fn) };
+}
 const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 /**

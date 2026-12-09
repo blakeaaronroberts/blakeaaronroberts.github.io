@@ -138,7 +138,7 @@ const labelWidth = (lanes, nameTypeset = null, fontSize = FONT) => Math.ceil(Mat
 const stepCount = (lanes) => Math.max(1, ...lanes.map((l) => drawnSteps(l.wave.length, l.period)));   // the same count as model.stepCount
 const textOf = (t) => (typeof t === "string" ? t : Array.isArray(t) ? t.filter((x) => typeof x === "string" || Array.isArray(x)).map(textOf).join(" ") : "");
 const bandHeight = (b, fontSize = FONT, tickSize = fontSize * 10 / FONT) => (b && textOf(b.text) ? fontSize * 1.5 : 0) + (b && (b.tick !== undefined || b.tock !== undefined) ? tickSize * 1.4 : 0);
-const tickSizeIn = (value, fontSize) => Number(value?.config?.tickSize) || fontSize * 10 / FONT;
+const tickSizeIn = (value, fontSize) => Number(value?.config?.tickSize) || 24;
 const dataSizeIn = (value, fontSize) => Number(value?.config?.dataSize) || fontSize;
 
 const textLayout = (value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText }) => {
@@ -174,7 +174,7 @@ const textLayout = (value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fo
 export function naturalSize(value, hscale = Number(value?.config?.hscale) || 1, { nameTypeset = null, edgeLabelTypeset = nameTypeset, showNames = true, fontSize = FONT, signalNameSize = fontSize, arrowLabelSize = fontSize * 10 / FONT, fitText = false } = {}) {
   const lanes = lanesOf(value);
   const baseLabelW = showNames ? labelWidth(lanes, nameTypeset) : groupDepth(lanes) * GROUP_W;
-  const tickSize = tickSizeIn(value, fontSize), ticks = Number(value?.config?.tickSize) || undefined;
+  const tickSize = tickSizeIn(value, fontSize), ticks = tickSize;
   const base = { w: Math.round(baseLabelW + 12 + stepCount(lanes) * 40 * hscale + 10), h: Math.max(1, lanes.length) * 30 + 10 + bandHeight(value?.head, FONT, ticks) + bandHeight(value?.foot, FONT, ticks) };
   if (!fitText || Math.max(fontSize, signalNameSize, arrowLabelSize, tickSize, dataSizeIn(value, fontSize)) <= 24) return base;
   const t = textLayout(value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText });
