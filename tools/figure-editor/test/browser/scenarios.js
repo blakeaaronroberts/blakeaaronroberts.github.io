@@ -3291,7 +3291,7 @@ scenarios.interface = async (ctx) => {
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 7, `Workbench: one toolbar, its own, and the seven module tabs (Schematic Editor, Timing Diagram, Simulator, Function, State machine, SystemVerilog, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 8, `Workbench: one toolbar, its own, and the eight module tabs (Schematic Editor, Timing Diagram, Simulator, Function, State machine, SystemVerilog, Block Diagram, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
@@ -4403,7 +4403,7 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Slide"];
+  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Slide"];
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
@@ -4418,7 +4418,7 @@ scenarios.wbtabs = async function (ctx) {
         bars: document.querySelectorAll("[data-sec-bar], [data-stack-resize]").length, figure: Math.round(document.querySelector('[data-sec="figure"]').getBoundingClientRect().height) };
     })())`));
     res.push([bar.gapAbove === 0 && bar.gapBelow >= 0 && bar.gapBelow <= 1, `the tab bar sits right under the navbar, above the toolbar (${bar.gapAbove}, ${bar.gapBelow} px)`]);
-    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `seven tabs in order: ${bar.names.join(" | ")}`]);
+    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `eight tabs in order: ${bar.names.join(" | ")}`]);
     res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
     res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
     res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);
@@ -4645,7 +4645,7 @@ scenarios.wbrail = async function (ctx) {
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.sleep(1500);
     let r = JSON.parse(await page.eval(rail)), f = JSON.parse(await page.eval(fly));
-    res.push([r.n === 9 && r.vis && r.w === 44, `Schematic: nine rail buttons in a 44 px rail (${JSON.stringify(r)})`]);
+    res.push([r.n === 8 && r.vis && r.w === 44, `Schematic: eight rail buttons in a 44 px rail (${JSON.stringify(r)})`]);
     res.push([f.shown && /Elements/.test(f.open.join()), `first visit: the Elements pane is open (${JSON.stringify(f)})`]);
     const open = JSON.parse(await page.eval(stack));
     // Keep open (default at 1280): the flyout pushes the canvas
