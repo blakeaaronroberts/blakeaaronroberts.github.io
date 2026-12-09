@@ -2553,8 +2553,8 @@ scenarios.frameNavigationTiming = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
-    await page.waitFor(`!!document.querySelector('[data-view="truth"]')`, 10000);
-    await page.eval(`document.querySelector('[data-view="truth"]').click()`);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000);
+    await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.eval(`document.querySelector('[data-truth-action="generate"]').click()`);
     await page.waitFor(`document.querySelector(".fe-stepinput")?.max === "8"`, 10000);
     const before = await page.eval(`localStorage.getItem("timing-diagram/source")`);
@@ -2625,7 +2625,7 @@ scenarios.truthUnknown = async (ctx) => {
         { id: "Y", dir: "out", at: [10, 0] },
       ], wires: [], junctions: [], nets: {}, groups: {},
     }))`);
-    await page.eval(`document.querySelector('[data-view="truth"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.eval(`(() => {
       const input = document.querySelector("[data-truth-table]");
       input.value = "A,Y\\n0,X\\n1,X";
@@ -2716,7 +2716,7 @@ scenarios.truthGrid = async (ctx) => {
     await startExample(page);
     await page.waitFor(`!!document.querySelector("[data-truth-mode]")`, 10000);
     const state = await page.eval(`(() => {
-      document.querySelector('[data-view="truth"]').click();
+      document.querySelector('[data-tab="function"]').click();
       const mode = document.querySelector("[data-truth-mode]");
       mode.value = "arbitrary"; mode.dispatchEvent(new Event("change", { bubbles: true }));
       document.querySelector("[data-truth-inputs]").value = "A, B";
@@ -2944,7 +2944,7 @@ scenarios.projectZip = async (ctx) => {
       const input = document.querySelector(".td-srctext");
       input.value = ${JSON.stringify(source)};
       document.querySelector('[data-do="src-apply"]').click();
-      document.querySelector('[data-view="truth"]').click();
+      document.querySelector('[data-tab="function"]').click();
       document.querySelector("[data-truth-inputs]").value = "A, B, Cin";
       document.querySelector("[data-truth-outputs]").value = "S, Cout";
       const table = document.querySelector("[data-truth-table]");
@@ -4373,7 +4373,7 @@ scenarios.ttlink = async function (ctx) {
     await page.waitFor(`document.querySelectorAll('${cell(0, 0)}').length === 1`, 10000);
     await page.eval(`document.querySelector('${cell(0, 1)}').click()`); await page.sleep(500);
     await page.eval(`document.querySelector('${cell(0, 2)}').click()`); await page.sleep(1000);
-    await page.eval(`document.querySelector('[data-view="truth"]').click()`);
+    await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`document.querySelectorAll("[data-truth-grid] [data-table-row]").length === 12`, 10000);
     res.push([await page.eval(grid) === "0110", `the timing truth grid shows the Function table (${await page.eval(grid)})`]);
     await page.eval(`(() => { const c = document.querySelector('[data-table-row="2"][data-table-col="2"]'); c.value = "0"; c.dispatchEvent(new Event("input", { bubbles: true })); c.dispatchEvent(new Event("change", { bubbles: true })); })()`);

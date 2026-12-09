@@ -26,6 +26,7 @@ async function* htmlFiles(dir) {
 }
 
 const SCRIPT = /<script\b[^>]*\bsrc=(["'])(https?:\/\/[^"']+)\1[^>]*>(<\/script>)?/gi;
+try { await Deno.stat(dirPath); } catch { console.error("sri: no _site folder here; run quarto render first"); Deno.exit(1); }
 let patched = 0, problems = [];
 for await (const file of htmlFiles(dirPath.replace(/\/$/, ""))) {
   const text = await Deno.readTextFile(file);
