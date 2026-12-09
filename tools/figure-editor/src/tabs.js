@@ -17,11 +17,11 @@ export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diag
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {
-  figure: '<rect x="5" y="6" width="6" height="4"/><path d="M3 8h2M11 8h2"/><circle cx="2" cy="8" r="1"/><circle cx="14" cy="8" r="1"/>',
+  figure: '<path d="M5 2v12l8-6z"/><path d="M2 5h3M2 11h3M13 8h1M7 6h2M8 5v2M7 10h2"/>',
   timing: '<circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/>',
   sim: '<path d="M4 2v12l9-6z"/>',
-  function: '<rect x="2" y="2" width="12" height="12"/><path d="M2 6h12M9 6v8"/><path d="M4 9h3M4 12h3M11 9h1M11 12h1"/>',
-  machine: '<circle cx="4" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><path d="M6 8h4M8.5 6.5L10 8l-1.5 1.5"/>',
+  function: '<rect x="4" y="2" width="10" height="12"/><path d="M2 5h4M2 8h4M2 11h4M8 5h4M8 8h4M8 11h3"/>',
+  machine: '<circle cx="8" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M10 5.5Q12.5 7 12.5 10M11 14Q8 15 5 14M3.5 10Q3.5 7 6 5.5"/><path d="M11 8l1.5 2 1.5-2M6.5 15L5 14l1.5-1.5M5 7.5L6 5.5 4 5"/>',
   sv: '<path d="M5 4L1.5 8 5 12M11 4l3.5 4L11 12M9 4L7 12"/>',
   blocks: '<rect x="2" y="5" width="4" height="6"/><rect x="10" y="5" width="4" height="6"/><path d="M6 8h4"/>',
   slide: '<rect x="2" y="2" width="12" height="8"/><path d="M8 10v3M5 13h6"/>',

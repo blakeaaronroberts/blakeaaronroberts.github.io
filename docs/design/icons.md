@@ -18,15 +18,17 @@ AND gate with two input leads and an output lead (`assets/favicon.svg`, `tab-gat
 
 | Tab | File | What it is, what the icon shows |
 |---|---|---|
-| Schematic Editor | `tool-schematic.svg` | Draws circuits. A resistor body on a wire with a node dot at each end. |
+| Schematic Editor | `tool-schematic.svg` | Draws circuits. An op-amp triangle with two input leads, an output lead and a plus mark. Not a resistor (Blake unsure), and not the favicon gate. |
 | Timing Diagram | `tool-timing.svg` | Draws timing waveforms. A clock face. |
 | Simulator | `tool-simulator.svg` | Runs the circuit. A play triangle. |
-| Function | `tool-function.svg` | Takes a Boolean function, as a truth table or expression, analyses it and builds a circuit from it. A truth table: header row, an output column split off at the right, and marks in the cells. |
-| State machine | `tool-machine.svg` | Two states joined by a transition arrow. |
+| Function | `tool-function.svg` | Takes a Boolean function (truth table or expression), analyses it and builds a circuit. A lab notebook: cover, three spiral rings on the left edge, ruled lines. |
+| State machine | `tool-machine.svg` | Three states in a ring with curved transition arrows between them. |
 | SystemVerilog | `tool-systemverilog.svg` | Code view. Angle brackets with a slash, brackets and slash all 8 units tall. |
 | Block Diagram | `tool-blocks.svg` | Two blocks joined by a wire. |
 | Slide | `tool-slide.svg` | Unchanged: a slide board on a stand. |
 
 ## Rail pane icons (redrawn on the same grid)
 
-Elements (three squares and a plus), Selection (corner marks around a square), Figure (page with lines), Logic (AND gate), Export (tray and arrow), Theme (circle with a split and bars), Slide (as above), Node levels (square wave), Frames (stacked frame and bar), Backdrop (picture), Warnings (triangle), Timing controls (two sliders).
+Elements (three squares and a plus), Selection (corner marks around a square), Figure (page with lines), Logic (OR gate, so it differs from the AND-gate favicon), Export (tray and arrow), Theme (circle with its right half filled, the one filled shape in the set, so it reads at 16 px), Slide, Node levels (one clear pulse; it was a squiggle), Frames (film strip: sprocket dots along both edges and a frame window), Backdrop (picture), Warnings (triangle), Timing controls (two sliders).
+
+The Slide tab icon and the Slide rail icon are the same drawing on purpose: both mean the Slide module, and the rail pane appears only inside it.
