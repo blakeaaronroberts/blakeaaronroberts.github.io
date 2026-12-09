@@ -13,3 +13,4 @@ Needs the Steward: tools/timing, tools/simulator, tools/slides have their own ti
 - "Files: <stem>_..." (live hint while typing)
 - "Type a name" (hint when blank)
 - "Name is now <name>. Files are named <stem>_...." and "Name is now <name>." (status line)
+- "Project name" (prompt on opening a project)

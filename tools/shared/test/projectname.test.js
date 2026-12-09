@@ -50,3 +50,9 @@ Deno.test("the Schematic Editor has no Figure pane; the id follows the name", as
   assert(/editableName\(/.test(a) && /next\.id = stem/.test(a), "the title edit sets the id");
   assert(/projectZip\(\{ name: d\.title/.test(a), "ZIP stores the name");
 });
+
+Deno.test("opening a project asks for the name, prefilled; a circuit open does not", async () => {
+  const a = await read("tools/schematic-editor/src/app.js");
+  assert(/window\.prompt\("Project name", review\.name/.test(a), "prompt prefilled with the saved name");
+  assert((a.match(/window\.prompt\("Project name"/g) ?? []).length === 1, "only the project open prompts");
+});

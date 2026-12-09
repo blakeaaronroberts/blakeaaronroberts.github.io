@@ -60,6 +60,7 @@ import { applyProject, circuitChecker, reviewProject } from "./projectimport.js"
 import { createProjectImport } from "./projectimport-ui.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { editableName } from "../../shared/src/shell.js";
+import { resolveName } from "../../shared/src/projectname.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -3329,6 +3330,12 @@ export async function mount(root, options = {}) {
           }
         } catch (e) { status(`Opened the project, but ${e.message}.`, true); return; }
         status(`Opened project ${review.name ?? ""}: ${result.written.join(", ")}.${result.savedPrevious ? " The earlier circuit is in Restore." : ""}`);
+        // NB2 (Blake, 2026-12-09): opening a project asks for its name, prefilled with the saved one; Cancel keeps the saved name.
+        const asked = resolveName(window.prompt("Project name", review.name ?? figureName(doc.title)));
+        if (asked && asked.name !== figureName(doc.title)) {
+          const next = D.clone(doc); next.title = asked.name; if (!levels.length) next.id = asked.stem;
+          commit(next, `Name is now ${asked.name}. Files are named ${asked.stem}_….`);
+        }
       },
     });
   })() : null;
