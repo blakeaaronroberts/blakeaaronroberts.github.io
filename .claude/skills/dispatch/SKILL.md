@@ -86,6 +86,13 @@ values", with a smaller context and a fixed prompt. Review the log weekly
 - Each agent gets its own worktree.
 - Trim irrelevant context first: pass only the inputs the goal needs.
 
+## Touch a job once (Blake, 2026-12-09)
+Finish the whole job in one pass. Do not leave small related items (matching names,
+the same fix in sibling tools, consistency leftovers) as open follow-ups; each
+revisit costs a full context load. Put them in the brief, and tell builders to
+finish them before reporting. Defer only when doing it now is clearly costlier
+(needs a design decision from Blake, or a different area and role); say why.
+
 ## Images (Blake, 2026-12-09)
 
 No screenshots, image analysis or image generation without Blake's prior approval, for the Steward and every agent. If something needs eyes, ask Blake to look. When he approves a screenshot, dispatch a new Haiku agent at high effort to analyse it. Every brief says: "No screenshots."
