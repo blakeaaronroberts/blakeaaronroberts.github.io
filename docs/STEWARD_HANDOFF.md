@@ -122,7 +122,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | TM4 | Merge Timing Edit and Diagram views; truth table moves into Function. | Merged 2026-12-09 (a59ff86); FN3 fixed the canvas collapse it caused. | 2026-12-09 |
 | EX1C / EX1D | Copy/Export in the simulator and Slides. | Merged and live 2026-12-09. | 2026-12-09 |
 | FN1 / FN2 / FN3 | Function tab truth table; headless scenario fixes; Timing canvas height fix and stale scenarios. | Merged and live 2026-12-09 (2ee658e). | 2026-12-09 |
-| FN4 | Clear the 13 headless failures left after FN3 (timingEdit 375, timingText offset and persisted sizes, null elements, six-undos, wbrail). | Running on `fn4` 2026-12-09. | 2026-12-09 |
+| FN4 | Clear the 13 headless failures left after FN3 (timingEdit 375, timingText offset and persisted sizes, null elements, six-undos, wbrail). | Merged 2026-12-09; one failure left: fnbuild light 1280 "six undos" (real undo bug or stale, undecided). | 2026-12-09 |
 | BD1 / BD2 | Block Diagram model, page and Workbench tab; typeset edge labels; shared STORAGE_KEYS. | Merged and live 2026-12-09 (a59ff86). | 2026-12-09 |
 | E2.5 / E2.6 | Shared editor design language (ink, not accent, for selected states). | Merged and live 2026-12-09 (a3d54db, 6c0addd). | 2026-12-09 |
 | NB3 | Editable titles in Timing, simulator, Slides; Timing default tick 24; export names follow the title. | Merged and live 2026-12-09 (5d70989). | 2026-12-09 |

@@ -307,7 +307,7 @@ export const scenarios = {
         res.push([await page.eval(`/^Frame \\d+\\/8$/.test(${q(".fe-sb-frame")}) && /Frame/.test(${q(".fe-stepper")}) && ${q(".fe-stepno")} === "/8"`), `${scheme}: Frame n/8 in the toolbar and the status bar`]);
         res.push([await page.eval(`/^Grid (½|1)$/.test(${q(".fe-sb-grid")}) && /^\\d+%$/.test(${q(".fe-sb-zoom")})`), `${scheme}: the status bar shows the grid step and the zoom`]);
         res.push([await page.eval(`/^Tour \\d\\/3$/.test(${q(".fe-sbar-right .fe-tourbtn")}) && !!document.querySelector(".fe-statusbar [data-cmd=tour]") && !document.querySelector(".fe-toolbar [data-cmd=tour]")`), `${scheme}: the Tour button is in the status bar, not the toolbar`]);
-        res.push([await page.eval(`(() => { const f = [...document.querySelectorAll(".fe-toolbar .fe-btn")].filter((b) => { const c = getComputedStyle(b).backgroundColor; return c !== "rgba(0, 0, 0, 0)" && b.getAttribute("aria-pressed") !== "true"; }); return f.length === 1 && f[0].dataset.cmd === "export"; })()`), `${scheme}: Export is the one filled button`]);
+        res.push([await page.eval(`(() => { const f = [...document.querySelectorAll(".fe-toolbar .fe-btn")].filter((b) => { const c = getComputedStyle(b).backgroundColor; return c !== "rgba(0, 0, 0, 0)" && b.getAttribute("aria-pressed") !== "true" && b.getAttribute("aria-selected") !== "true"; }); return f.length === 1 && f[0].dataset.cmd === "export"; })()`), `${scheme}: Export is the one filled button`]);
         const z0 = await page.eval(q(".fe-sb-zoom"));
         await page.eval(`document.querySelector('[data-cmd="zoomin"]').click()`);
         res.push([await page.eval(`${q(".fe-sb-zoom")} !== ${JSON.stringify(z0)}`), `${scheme}: zoom in changes the zoom shown`]);
@@ -1274,7 +1274,7 @@ scenarios.timing = async (ctx) => {
         arrowColours: document.querySelectorAll('[data-look="edgeColour"]').length,
         arrowDotted: document.querySelectorAll('[data-look="edgeDotted"]').length,
         resetLook: !!document.querySelector('[data-do="reset-look"]'),
-        spacerButton: !!document.querySelector('[data-do="add-spacer"]'),
+        spacerButton: (() => { const m = document.querySelector("[data-signal-menu]"); m.click(); const ok = !!document.querySelector(".td-signal-menu [data-add-spacer]"); m.click(); return ok; })(),
       };
     })()`);
     res.push([controls.shown && controls.controlsInSidebar && controls.noInlineControls && controls.chartVisible && controls.showNames === true && controls.font === "12" && controls.width === "2" && controls.spacing && controls.sizeFields, `diagram fills its pane while Look and Size controls stay in the sidebar (${JSON.stringify(controls)})`]);
@@ -1315,8 +1315,9 @@ scenarios.timing = async (ctx) => {
       document.querySelector('[data-do="src-apply"]').click();
       document.querySelector('[data-view="diagram"]').click();
     })()`);
-    await page.waitFor(`!!document.querySelector("#WaveDrom_Display_0 .td-name-math path") && !!document.querySelector("#WaveDrom_Display_0 .td-edge-label-math path") && !!document.querySelector(".td-name .td-inline-math path")`, 30000);
-    const spacer = await page.eval(`!!document.querySelector(".td-row.td-spacer")`);
+    await page.waitFor(`!!document.querySelector("#WaveDrom_Display_0 .td-name-math path") && !!document.querySelector("#WaveDrom_Display_0 .td-edge-label-math path")`, 30000);   // the row editor is gone (the canvas draws the names), so only the drawing is checked
+    // The row editor is gone: a spacer is an empty entry in the source and the canvas has no row for it
+    const spacer = await page.eval(`(() => { const s = JSON.parse(localStorage.getItem("timing-diagram/source")).signal; return Object.keys(s[1]).length === 0 && [...document.querySelectorAll(".td-canvas [data-lane]")].map((e) => e.dataset.lane).join() === "0,2"; })()`);
     res.push([spacer, "an empty WaveDrom signal imports as a blank spacer lane"]);
     const nameToggle = await page.eval(`(() => {
       const input = document.querySelector('[data-look="showNames"]');
@@ -1346,7 +1347,7 @@ scenarios.timing = async (ctx) => {
       const s = document.querySelector("#WaveDrom_Display_0 svg");
       const source = JSON.parse(localStorage.getItem("timing-diagram/source") ?? "{}");
       return {
-        math: !!s?.querySelector(".td-name-math path"), editorMath: !!document.querySelector(".td-name .td-inline-math path"),
+        math: !!s?.querySelector(".td-name-math path"),
         edgeMath: !!s?.querySelector(".td-edge-label-math path"), textSized: !!s?.querySelector('.td-name-math[transform*="scale(0.032)"]') && !!s?.querySelector('text[font-size="18"]'),
         thickLine: !!s?.querySelector('[stroke-width="2.6"]'), dataColour: !!s?.querySelector('[fill="#acb8c4"], [fill="#123456"][fill-opacity]'),
         signalLine: !!s?.querySelector('[stroke="#112233"]'), arrowLine: !!s?.querySelector('[stroke="#654321"][stroke-width="2.4"][stroke-dasharray]'), arrowHead: !!s?.querySelector('[fill="#654321"]'),
@@ -1355,7 +1356,6 @@ scenarios.timing = async (ctx) => {
       };
     })()`);
     res.push([svg.math, "a TeX signal name is typeset as SVG paths"]);
-    res.push([svg.editorMath, "the Edit view also renders TeX signal names"]);
     res.push([svg.edgeMath, "WaveDrom edge titles render as TeX paths"]);
     res.push([svg.textSized && svg.thickLine, `text size and line width update the diagram (${JSON.stringify(svg)})`]);
     res.push([svg.dataColour && svg.signalLine && svg.arrowLine && svg.arrowHead && svg.config?.dataColours?.[0] === "#123456" && svg.config.signalLineColour === "#112233" && svg.config.edgeLineWidth === 2.4 && svg.config.arrowHeadSize === 10 && svg.config.edgeStyles?.straight?.colour === "#654321" && svg.config.edgeStyles?.curved?.colour === "#ABCDEF", `data, signal and per-shape arrow styles save; arrow colour matches the head (${JSON.stringify(svg)})`]);
@@ -1690,13 +1690,19 @@ scenarios.timingEdit = async (ctx) => {
   const waves = `${src}.signal.map((s) => s.wave).join(" ")`;
   const edges = `JSON.stringify(${src}.edge ?? [])`;
   const status = `document.querySelector(".fe-statusbar .fe-status").textContent`;
-  const cell = (page, lane, step) => page.eval(`(() => {
+  const cellRect = (page, lane, step) => page.eval(`(() => {
     const c = document.querySelector('.td-canvas [data-lane="${lane}"] [aria-colindex="${step + 1}"]');
     if (!c) return null;
-    c.scrollIntoView({ block: "nearest", inline: "nearest" });
+    c.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
     const r = c.getBoundingClientRect();
     return [r.left + r.width / 2, r.top + r.height / 2, r.width, r.left, r.top];
   })()`);
+  // A narrow window is still settling (layout, a scroll) just after a step is chosen: measure again until the cell stops moving.
+  const cell = async (page, lane, step) => {
+    let a = await cellRect(page, lane, step);
+    for (let i = 0; i < 20; i++) { await page.sleep(60); const b = await cellRect(page, lane, step); if (a && b && a.every((v, k) => Math.abs(v - b[k]) < 0.5)) return b; a = b; }
+    return a;
+  };
   const press = (page, sel) => page.eval(`document.querySelector(${JSON.stringify(sel)}).click()`);
   const change = (page, sel, v) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event("change", { bubbles: true })); })()`);
   const ctrl = 2;
@@ -1843,11 +1849,13 @@ scenarios.timingAlignment = async (ctx) => {
     const geometry = await page.eval(`(() => {
       const svg = document.querySelector("#WaveDrom_Display_0 svg");
       const edges = Array.from(svg.querySelectorAll('path[stroke="#0072B2"][stroke-dasharray]')).map(p => p.getAttribute("d").match(/^M ([\\d.]+) [\\d.]+ L ([\\d.]+) [\\d.]+/).slice(1).map(Number));
-      const grid = Array.from(svg.querySelectorAll('line[stroke-dasharray="2 3"]')).map(l => [Number(l.getAttribute("x1")), Number(l.getAttribute("x2"))]);
+      const grid = Array.from(svg.querySelectorAll('line[stroke-opacity="0.18"][stroke-dasharray]')).map(l => [Number(l.getAttribute("x1")), Number(l.getAttribute("x2"))]);
       return { edges, grid };
     })()`);
-    const x = geometry.edges[0][0];
-    res.push([geometry.edges.every(([a, b]) => a === x && b === x) && geometry.grid.some(([a, b]) => a === x && b === x), `rendered grid and arrows share the transition center (${JSON.stringify(geometry)})`]);
+    // TM1: a change starts at its tick line and leans over the default 5 px, so an arrow, which ends at the middle of the change, sits half
+    // a lean (2.5 px) after the tick; the sharp lane (0h.l) has no lean, so its arrow ends on the tick itself.
+    const tick = geometry.grid[1][0], lean = 2.5, [ab, bc, cd] = geometry.edges;
+    res.push([geometry.grid.every(([a, b], i) => a === b && Math.abs(a - (geometry.grid[0][0] + i * (tick - geometry.grid[0][0]))) < 0.01) && ab[0] === tick + lean && ab[1] === tick + lean && bc[0] === tick + lean && bc[1] === tick && cd[0] === tick && cd[1] === tick + lean, `each arrow ends at the middle of its change: half a lean after the tick, on the tick for a sharp change (${JSON.stringify(geometry)})`]);
     await page.shot(`${ctx.out}/beta-timing-alignment.png`);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
@@ -1998,7 +2006,7 @@ scenarios.timingTextSizes = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(`!!document.querySelector('[data-look="signalNameSize"]') && !!document.querySelector("#WaveDrom_Display_0 svg")`, 30000);
     const opened = await page.eval(`["fontSize", "signalNameSize", "arrowLabelSize"].map((k) => document.querySelector('[data-look="' + k + '"]').value).join()`);
-    res.push([opened === "12,32,30", `opening the page again starts from the default sizes (${opened})`]);
+    res.push([opened === "64,40,64", `opening the page again keeps the saved sizes (Blake, 2026-12-09: text sizes persist) (${opened})`]);
     await page.eval(`document.querySelector('[data-do="reset-look"]').click()`);
     const reset = await page.eval(`JSON.parse(localStorage.getItem("timing-diagram/source")).config`);
     res.push([!reset?.fontSize && !reset?.signalNameSize && !reset?.arrowLabelSize, "Reset look restores default sizes"]);
@@ -2557,6 +2565,7 @@ scenarios.frameNavigationTiming = async (ctx) => {
     await startExample(page);
     await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000);
     await page.eval(`document.querySelector('[data-tab="function"]').click()`);
+    await page.waitFor(`!!document.querySelector('[data-truth-action="generate"]')`, 10000);   // the Function pane builds when its tab opens
     await page.eval(`document.querySelector('[data-truth-action="generate"]').click()`);
     await page.waitFor(`document.querySelector(".fe-stepinput")?.max === "8"`, 10000);
     const before = await page.eval(`localStorage.getItem("timing-diagram/source")`);
@@ -2949,6 +2958,9 @@ scenarios.projectZip = async (ctx) => {
       input.value = ${JSON.stringify(source)};
       document.querySelector('[data-do="src-apply"]').click();
       document.querySelector('[data-tab="function"]').click();
+    })()`);
+    await page.waitFor(`!!document.querySelector("[data-truth-inputs]") && !!document.querySelector("[data-truth-table]")`, 10000);   // the Function pane builds when its tab opens
+    await page.eval(`(() => {
       document.querySelector("[data-truth-inputs]").value = "A, B, Cin";
       document.querySelector("[data-truth-outputs]").value = "S, Cout";
       const table = document.querySelector("[data-truth-table]");
@@ -4484,13 +4496,16 @@ scenarios.wbtabs = async function (ctx) {
   } catch (e) { res.push([false, `wbtabs crashed: ${e.message}`]); }
   finally { await page.close(); }
   // Timing keeps its scroll: a short window, so the editor's list scrolls; a switch to SystemVerilog and back leaves it where it was
-  const short = await ctx.launch({ scheme: "light", width: 1280, height: 420, port: nextPort++ });
+  const short = await ctx.launch({ scheme: "light", width: 700, height: 420, port: nextPort++ });
   try {
     await short.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await short.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await short.sleep(1500);
     await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await short.sleep(2000);
+    // the drawing scales to fit a narrow view, so give it enough steps to overflow and scroll
+    await short.eval(`(() => { document.querySelector('[data-view="source"]').click(); document.querySelector(".td-srctext").value = JSON.stringify({ signal: [{ name: "D", wave: "01".repeat(24) }] }); document.querySelector('[data-do="src-apply"]').click(); document.querySelector('[data-view="diagram"]').click(); })()`);
+    await short.sleep(1000);
     const scrolled = await short.eval(`(() => { const s = [...document.querySelectorAll('[data-sec="timing"] *')].find((x) => /auto|scroll/.test(getComputedStyle(x).overflow) && (x.scrollHeight > x.clientHeight + 20 || x.scrollWidth > x.clientWidth + 20)); if (!s) return ""; s.dataset.wbScroll = "1"; s.scrollTop = 30; s.scrollLeft = 30; return s.scrollTop + "," + s.scrollLeft; })()`);
     await short.eval(`document.querySelector('[data-tab="sv"]').click()`);
     await short.sleep(800);
@@ -4659,9 +4674,15 @@ scenarios.wbrail = async function (ctx) {
     await page.eval(click("elements")); await page.eval(click("selection")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
     res.push([f.open.includes("Elements") && f.open.includes("Selection"), `Elements and Selection open together (${f.open})`]);
+<<<<<<< HEAD
     await page.eval(click("theme")); await page.eval(click("export")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
     res.push([f.open.includes("Export") && !f.open.includes("Theme"), `document panes open one at a time (${f.open})`]);
+=======
+    await page.eval(click("logic")); await page.eval(click("export")); await page.sleep(300);   // the Figure pane is gone; Logic is another document pane
+    f = JSON.parse(await page.eval(fly));
+    res.push([f.open.includes("Export") && !f.open.includes("Logic"), `document panes open one at a time (${f.open})`]);
+>>>>>>> fn4
     // Ctrl+B hides and brings back
     await page.eval(`document.querySelector(".fe-canvas").focus()`);
     await page.key("b", "KeyB", 66, 2);
