@@ -45,3 +45,7 @@ So: diagram LaTeX/Markdown stay image references for now (real conversions, such
 > Can we have a toggle on the site somewhere to switch all inputs between markdown and tex?
 
 Blake chose "Both": the copied-output toggle now, on `ex1a`; Markdown/TeX syntax for typed inputs as a later batch (EX1E, not started).
+
+## EX1C strings (unapproved)
+
+Simulator pane (`tools/simulator/src/pane.js` `STRINGS`): "Simulation log" and "Stimulus grid" (output names in the shared Copy and Export controls; the controls' own strings are EX1A's). Generated SVG title and description reuse those names.
