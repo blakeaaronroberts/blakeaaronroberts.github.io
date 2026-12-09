@@ -141,7 +141,7 @@ Deno.test("lane options: clock, period, phase, group, delay, hide wave and hide 
 
 Deno.test("the strip's state for a lane: its options, and whether it can move; a spacer has only move and remove", () => {
   const v = V();
-  eq(laneOptions(v, 3), { lane: 3, kind: "signal", name: "C", clock: true, period: 1, phase: 0, group: "", delay: 0, hidden: false, hideName: false, data: false, first: false, last: false });
+  eq(laneOptions(v, 3), { lane: 3, kind: "signal", name: "C", clock: true, period: 1, phase: 0, group: "", delay: 0, hidden: false, hideName: false, data: false, plain: false, first: false, last: false });
   eq([laneOptions(v, 2).hidden, laneOptions(v, 2).group], [true, "bus"]);
   eq(laneOptions(v, 4).data, true, "a lane with data values: Label is offered");
   eq(laneOptions(v, 1), { lane: 1, kind: "spacer", name: "", first: false, last: false });
@@ -205,4 +205,16 @@ Deno.test("rename of a lane that is not a circuit node, or with no circuit linke
   eq([r.value.signal[0].name, c.calls], ["X", []]);
   const plain = perform(appHistory(), V(), fieldIntent({ kind: "name", lane: 0 }, "X"));
   eq(plain.value.signal[0].name, "X");
+});
+
+Deno.test("TM4: laneOptions says when a lane uses WaveDrom's <...> syntax, and the plain op rewrites it", () => {
+  const v = { signal: [{ name: "D", wave: "0<1>0" }, { name: "C", wave: "p..." }] };
+  eq(laneOptions(v, 0).plain, true);
+  eq(laneOptions(v, 1).plain, false);
+  const r = apply(v, { op: "plain", lane: 0 });
+  eq(r.value.signal[0].wave, "0.10.");
+  eq(r.value.signal[0].period, 0.5);
+  eq(r.status, "D is now plain: period 0.5, one character per half step.");
+  eq(apply(v, { op: "plain", lane: 1 }).value === v, true, "a lane without it is untouched");
+  eq(apply({ signal: [{ name: "X", wave: "0<1>0", period: 0.3 }] }, { op: "plain", lane: 0 }).status, "X cannot be converted: its period is not a whole number of half steps.");
 });

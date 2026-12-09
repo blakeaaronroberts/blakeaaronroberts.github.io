@@ -8,7 +8,7 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
-import { addSignal, addSpacer, connect, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
+import { addSignal, addSpacer, connect, expandSubCycle, subCycleOf, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
 
 /** A node named like a clock is added as one (the step editor's rule, app.js). */
 const CLOCK_NAME = /^(clk|clock|ck|phi\d?)$/i;
@@ -135,6 +135,12 @@ export function apply(value, intent) {
     }
     case "add-spacer":
       return { value: addSpacer(value), status: "Added a spacer." };
+    case "plain": {   // TM4: a lane written with WaveDrom's <...> syntax, rewritten as period 0.5 (it draws the same)
+      const sub = sig && subCycleOf(sig.wave, sig.period);
+      if (!sub) return { value, status: "" };
+      if (sub.unsupported) return { value, status: `${name} cannot be converted: its period is not a whole number of half steps.` };
+      return { value: expandSubCycle(value, i.lane), status: `${name} is now plain: period 0.5, one character per half step.` };
+    }
     case "remove":
       if (!lanesOf(value)[i.lane]) return { value, status: "" };
       return { value: removeSignal(value, i.lane), status: spacer(sig) ? "Removed the spacer." : `Removed ${name}.` };
@@ -327,7 +333,7 @@ export function laneOptions(value, lane) {
   return {
     lane, kind: "signal", name: s.name ?? "", clock: isClock(s),
     period: Number(s.period) || 1, phase: Number(s.phase) || 0, group: s.group ?? "", delay: Number(s.delay) || 0,
-    hidden: s.hidden === true, hideName: s.hideName === true, data: /[=2-9]/.test(s.wave ?? ""), ...ends,
+    hidden: s.hidden === true, hideName: s.hideName === true, data: /[=2-9]/.test(s.wave ?? ""), plain: !!subCycleOf(s.wave, s.period), ...ends,
   };
 }
 

@@ -112,6 +112,8 @@ export function exportFiles(id, circuitText, written, ports = null) {
 /** A cheap key for what a list of functions says (names, inputs, tables). */
 export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(",")})=${f.table}`).join(";");
 
+import { casesHtml } from "./function-cases.js";
+
 const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
 
 export async function mount(element, host) {
@@ -162,7 +164,15 @@ export async function mount(element, host) {
   }
 
   const views = [];
-  const select =(id) => { for (const v of views) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
+  // TM4: "Cases", the truth table that fills the Timing Diagram, is a tab here; the host wires it (casesPane)
+  const cases = make("div", { className: "fe-fn-view", innerHTML: casesHtml("btn btn-sm fe-btn") });
+  cases.dataset.fn = "cases";
+  const casesTab = button("Cases", () => select("cases"));
+  casesTab.setAttribute("role", "tab");
+  const select = (id) => {
+    for (const v of views) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); }
+    cases.hidden = id !== "cases"; casesTab.setAttribute("aria-selected", String(id === "cases"));
+  };
   const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
   for (const [id, label, module] of VIEWS) {
     const el = make("div", { className: "fe-fn-view" });
@@ -181,6 +191,7 @@ export async function mount(element, host) {
       if (!autoBuild(list)) host.write(list);
     });
   }
+  body.append(cases); tabs.append(casesTab);
   select("truth-table");
 
   // The solver works on one expression: with several outputs, this picks which.
@@ -239,5 +250,5 @@ export async function mount(element, host) {
   }
   /** INT3: a function written from outside (the timing pane's truth grid), as the views write one: the circuit builds itself if it follows. */
   const write = (list) => { if (!autoBuild(list)) host.write(list); };
-  return { refresh, write, destroy() { for (const v of views) v.tool.destroy(); element.replaceChildren(); } };
+  return { refresh, write, casesPane: cases, destroy() { for (const v of views) v.tool.destroy(); element.replaceChildren(); } };
 }

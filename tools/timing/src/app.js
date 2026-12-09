@@ -8,7 +8,7 @@ import { fitSize } from "./fit.js";
 import { nodesOf, unknownNames, framesIn } from "./nodes.js";
 import { editorDataOf } from "../../schematic-editor/src/index.js";
 import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, charCount, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
-import { dockSettings, dockShell, pageShell } from "./shell.js";
+import { dockSettings, dockShell, pageShell, viewTabs } from "./shell.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
 import { startFrame } from "../../shared/src/frame.js";
@@ -28,8 +28,8 @@ const CLOCK = /^(clk|clock|ck|phi\d?)$/i;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function mount(root, {
-  docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = false,
-  controlsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
+  docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = true,
+  controlsRoot = null, viewTabsRoot = null,   // TM4: viewTabsRoot is the host bar that holds the Diagram and Source tabs storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
   signalLabel = null, onSignalLabel = null,   // W3: the label a signal is shown with (the host's), and saving an edit of it
   onLinkedUndo = null, onLinkedRedo = null,   // FX3: the host undoes or redoes the circuit side of a lane rename together with this pane's Undo or Redo
   onRenameNode = null,   // FX2: the host renames a circuit net (old, new) -> { ok } or { error }; a renamed lane that is a node goes through it
@@ -39,8 +39,9 @@ export function mount(root, {
   if (!docked) startFrame();   // --ui-top: the standalone page sits below the navbar (shared/src/frame.js)
   const B = "btn btn-sm fe-btn";
   const externalControls = docked && betaFeatures && controlsRoot;
-  root.innerHTML = docked ? dockShell(B, betaFeatures, !!externalControls) : pageShell(B);
+  root.innerHTML = docked ? dockShell(B, !!externalControls, !!viewTabsRoot) : pageShell(B);
   if (externalControls) controlsRoot.innerHTML = dockSettings(B);
+  if (viewTabsRoot) viewTabsRoot.innerHTML = viewTabs(B);
   const controlRoot = externalControls ? controlsRoot : root;
   const $ = (s) => root.querySelector(s) ?? controlRoot.querySelector(s);
   const $$ = (s) => [...new Set([...root.querySelectorAll(s), ...controlRoot.querySelectorAll(s)])];
@@ -147,7 +148,6 @@ export function mount(root, {
   const srcText = $(".td-srctext");
   const srcLineNumbers = $(".td-line-numbers");
   const srcFile = $(".td-source-file");
-  const truthView = root.querySelector(".td-truth");
   function syncSourceLines() {
     if (!srcLineNumbers) return;
     const lines = srcText.value.split("\n").length;
@@ -158,16 +158,15 @@ export function mount(root, {
   srcText.addEventListener("input", syncSourceLines);
   srcText.addEventListener("scroll", () => { if (srcLineNumbers) srcLineNumbers.scrollTop = srcText.scrollTop; });
   const showView = (m) => {
-    for (const t of root.querySelectorAll("[data-view]")) t.setAttribute("aria-selected", String(t.dataset.view === m));
+    for (const t of [...root.querySelectorAll("[data-view]"), ...(viewTabsRoot?.querySelectorAll("[data-view]") ?? [])]) t.setAttribute("aria-selected", String(t.dataset.view === m));
     const editPane = root.querySelector(".td-edit");
     if (editPane) editPane.hidden = m !== "edit";
     $(".td-view").hidden = m !== "diagram";
     $(".td-source").hidden = m !== "source";
-    if (truthView) truthView.hidden = m !== "truth";
     if (m === "source") { srcText.value = JSON.stringify(toWaveDrom(value), null, 2); syncSourceLines(); }
     if (m === "diagram") render();   // its width follows the view, which has a size only when shown
   };
-  root.addEventListener("click", (e) => { const t = e.target.closest("[data-view]"); if (t && root.contains(t)) showView(t.dataset.view); });   // only this tool's own tabs
+  for (const host of viewTabsRoot ? [root, viewTabsRoot] : [root]) host.addEventListener("click", (e) => { const t = e.target.closest("[data-view]"); if (t && host.contains(t)) showView(t.dataset.view); });   // only this tool's own tabs
 
   /** Redraw everything; if one part fails, say so and keep the rest (the pane must never go blank). */
   function render(o) {   // {quiet}: a redraw for a new size keeps the status line (what the last edit said stays readable)
@@ -674,7 +673,7 @@ export function mount(root, {
 
   const fromEditor = store.get(editorKey);
   if (fromEditor) setCircuit(fromEditor);
-  showView(editing ? "edit" : "diagram");
+  showView("diagram");
   render();
   /** Docked, the slide always shows the current diagram: no Send button needed. */
   function autoSend() {
@@ -690,7 +689,7 @@ export function mount(root, {
     if (r.updated) commit(r.value, null);
     return { updated: r.updated, missing: r.missing, error: r.updated ? null : "No timing signal matched the schematic's net labels." };
   }
-  return { render, setCircuit, clear, fit: fitToView, exportSvg, exportFrame,
+  return { render, setCircuit, clear, fit: fitToView, showView, exportSvg, exportFrame,
     /** W3: show the names again from the host's labels (a port label or a signal label changed). */
     refreshNames() { nameTypesets.clear(); chipNames = null; chipTypesetRun++; renderChips(); render(); },
     exportAssets: async () => { const svg = svgText(); return { source: tidy(toWaveDrom(value)), svg, png: await pngBlob(svg) }; },

@@ -584,6 +584,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     laneSel.value = String(stripLane);
     stripBtn("rename").setAttribute("aria-disabled", String(!signal));
     stripBtn("label").hidden = !(signal && focus && focus.lane === stripLane && textField(v, geometry(), { op: "label-start", lane: stripLane, step: focus.step }));
+    stripBtn("plain").hidden = !(signal && o.plain);
     stripBtn("up").setAttribute("aria-disabled", String(o.first));
     stripBtn("down").setAttribute("aria-disabled", String(o.last));
     props.hidden = !signal;
@@ -609,6 +610,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     if (act === "label" && focus) openField({ op: "label-start", lane: focus.lane, step: focus.step }, b);
     if (act === "up" || act === "down") reorder(lane, lane + (act === "up" ? -1 : 1));
     if (act === "remove") removeLane(lane);
+    if (act === "plain") { run({ op: "plain", lane }); syncStrip(); }
   });
 
   // ---- E3.3: + Signal: the circuit's nodes, every node, another name, a spacer ----

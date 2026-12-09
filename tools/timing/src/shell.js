@@ -1,6 +1,8 @@
-// The timing tool's two layouts. Both carry the same hooks (classes, data-do, data-size), so app.js drives either one.
+// The timing tool's layouts. All carry the same hooks (classes, data-do, data-size), so app.js drives any of them.
 // pageShell: the standalone Timing Diagram page (the Workbench's shell, editor.css). dockShell: the pane docked in the
-// Workbench. In both, the middle is two swappable views: Diagram (the drawing, and in the beta the only editor) and WaveDrom source; the standalone page and non-beta dock keep the Edit step grid.
+// Workbench. TM4: one editor in both. The middle is two swappable views: Diagram (the drawing, which is the editor) and
+// WaveDrom source. Their tabs (viewTabs) sit in the toolbar with Frame and Export, never above the drawing; the dock
+// keeps its own copy only when no host bar takes them. The old Edit tab and the truth-table tab are gone.
 
 const textSizeFields = () => `
               <label class="form-label">Text size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize"></label>
@@ -12,55 +14,18 @@ const textSizeFields = () => `
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="grid"> <span class="form-check-label">Grid line at each tick</span></label>
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="tickAbove"> <span class="form-check-label">Tick labels above grid lines</span></label>`;
 
-const views = (B, sizeInLook = false, betaFeatures = false, externalControls = false) => `
-      <div class="td-tabs" role="tablist" aria-label="View">
-        ${betaFeatures ? "" : `<button type="button" class="${B}" role="tab" data-view="edit" aria-selected="true">Edit</button>`}
-        <button type="button" class="${B}" role="tab" data-view="diagram" aria-selected="${betaFeatures}">Diagram</button>
-        <button type="button" class="${B}" role="tab" data-view="source" aria-selected="false" title="${betaFeatures ? "Save or copy the WaveDrom source, or paste one in" : "The diagram as WaveDrom source: copy it out, or paste one in"}">${betaFeatures ? "Source" : "WaveDrom source"}</button>
-        ${betaFeatures ? `<button type="button" class="${B}" role="tab" data-view="truth" aria-selected="false">Truth table</button>` : ""}
-      </div>
-      ${betaFeatures ? "" : `<div class="td-edit" role="tabpanel" aria-label="Edit the diagram">
-        <div class="td-subtabs" role="tablist" aria-label="What to edit">
-          <button type="button" role="tab" data-sub-tab="signals" aria-selected="true"><b>1</b> Signals</button>
-          <button type="button" role="tab" data-sub-tab="arrows" aria-selected="false"><b>2</b> Arrows</button>
-          <button type="button" role="tab" data-sub-tab="look" aria-selected="false"><b>3</b> Look</button>
-        </div>
-        <section class="td-sub" data-sub="signals">
-          ${betaFeatures ? "" : '<p class="td-help">Add the signals, then click the steps to set them.</p>'}
-          ${betaFeatures ? '<label class="form-check"><input class="form-check-input" type="checkbox" data-logic-calculation> <span class="form-check-label">Calculate schematic logic levels</span></label><div class="td-addbar"><button type="button" class="td-chip" data-do="calculate-timing">Calculate timing from schematic</button></div>' : ""}
-          <div class="td-addbar"><span class="label-mono">Add a node</span><span class="td-chips"></span><button type="button" class="td-chip" data-do="add-all">All</button><button type="button" class="td-chip" data-do="add-custom">Other…</button><button type="button" class="td-chip" data-do="add-spacer" title="An empty lane between signals">Spacer</button></div>
-          <p class="td-flag" role="status"></p>
-          <div class="td-brushes" role="toolbar" aria-label="What a click on a step sets"></div>
-          <div class="td-grid"></div>
-          <div class="td-stepsbar"><span class="label-mono">Steps</span><button type="button" class="${B}" data-do="steps-" aria-label="Fewer steps" title="Remove the last step">−</button><span class="td-nsteps"></span><button type="button" class="${B}" data-do="steps+" aria-label="More steps" title="Add a step">+</button>
-            ${betaFeatures ? "" : '<span class="fe-hint">Right-click goes back through the cycle. Shift-click holds the step before. Double-click a data step to label it. ⚙ on a signal: period, phase, group, clock.</span>'}</div>
-        </section>
-        <section class="td-sub" data-sub="arrows" hidden>
-          ${betaFeatures ? "" : '<p class="td-help">An arrow joins two nodes: the time from one event to another, such as a setup or a propagation delay.</p><ol class="td-steps-help"><li>In <b>Signals</b>, pick the <b>• node</b> brush and click a step on one signal, then a step on another. Each gets a letter.</li><li>Add an arrow here, choose its two nodes and its shape, and label it.</li></ol><div class="fe-theme-buttons"><button type="button" class="' + B + '" data-do="place-nodes" title="Place the nodes used to draw an arrow">Go place nodes</button></div>'}
-          <div class="td-edges"></div>
-        </section>
-        ${betaFeatures ? "" : `<section class="td-sub" data-sub="look" hidden>
-          <p class="td-help">How the waveforms are drawn. These are saved with the diagram.</p>
-          <div class="td-bands">${bandFields()}</div>
-          <fieldset class="td-band"><legend class="label-mono">Edges</legend>
-            <div class="td-presets" role="group" aria-label="Edge style">
-              <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
-              <button type="button" class="td-preset" data-slant="0" aria-pressed="false" title="Textbook look: vertical edges"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H14 V3 H26 V13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Square</span></button>
-            </div>
-            <label class="form-label">Lean of an edge (px, 0 to 12) <input class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant"></label>
-          </fieldset>
-          ${sizeInLook ? sizeFields(B, betaFeatures) : ""}
-          <fieldset class="td-band"><legend class="label-mono">Text and grid</legend>${textSizeFields()}
-          </fieldset>
-          <fieldset class="td-band"><legend class="label-mono">Spacing</legend>
-            <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
-          </fieldset>
-        </section>`}
-      </div>`}
-      <div class="td-view" role="tabpanel" aria-label="Diagram"${betaFeatures ? "" : " hidden"}>
-        ${betaFeatures ? canvasBar(B) + circuitWarning + canvasStrip(B) + arrowStrip(B) : ""}
-        <div id="WaveDrom_Display_0">${betaFeatures ? canvasLayer : ""}</div>
-        ${betaFeatures && !externalControls ? `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
+// TM4: Diagram and Source as icon tabs for a toolbar. The icons are 14 px line drawings in currentColor.
+const TAB_ICONS = {
+  diagram: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M1.5 12.5 H5 V4 H9 V12.5 H11.5 V7 H14.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+  source: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5.5 4 L1.5 8 L5.5 12 M10.5 4 L14.5 8 L10.5 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+};
+export const viewTabs = (B) => `<div class="td-tabs" role="tablist" aria-label="View">
+        <button type="button" class="${B}" role="tab" data-view="diagram" aria-selected="true">${TAB_ICONS.diagram}<span>Diagram</span></button>
+        <button type="button" class="${B}" role="tab" data-view="source" aria-selected="false" title="Save or copy the WaveDrom source, or paste one in">${TAB_ICONS.source}<span>Source</span></button>
+      </div>`;
+
+// The Look controls that sit under the drawing (the page and a dock with no host sidebar).
+const lookInView = (B) => `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
           <details class="td-view-look"><summary>Look and size</summary>
           <div class="td-view-look-controls">
             ${bandFields()}
@@ -95,36 +60,21 @@ const views = (B, sizeInLook = false, betaFeatures = false, externalControls = f
             <fieldset class="td-band"><legend class="label-mono">Spacing</legend>
               <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
             </fieldset>
-            ${sizeFields(B, betaFeatures)}
+            ${sizeFields(B, true)}
           </div>
-        </details>` : ""}
+        </details>`;
+
+// tabs: put Diagram and Source above the drawing (a dock with no host bar). look: the Look controls under the drawing.
+const views = (B, { tabs = false, look = true } = {}) => `
+      ${tabs ? viewTabs(B) : ""}
+      <div class="td-view" role="tabpanel" aria-label="Diagram">
+        ${canvasBar(B) + circuitWarning + canvasStrip(B) + arrowStrip(B)}
+        <div id="WaveDrom_Display_0">${canvasLayer}</div>
+        ${look ? lookInView(B) : ""}
       </div>
       <div class="td-source" role="tabpanel" aria-label="WaveDrom source" hidden>
-        ${betaFeatures ? '<div class="td-code-editor"><pre class="td-line-numbers" aria-hidden="true">1</pre><textarea class="form-control td-srctext" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="WaveDrom source"></textarea></div>' : '<textarea class="form-control td-srctext" spellcheck="false" aria-label="WaveDrom source"></textarea>'}
-        <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="src-apply">Use this source</button>${betaFeatures ? `<button type="button" class="${B}" data-do="src-upload">Upload source</button><input class="td-source-file" type="file" accept=".json,application/json" hidden><button type="button" class="${B}" data-do="src-clear">Clear</button><button type="button" class="${B}" data-do="src-save">Save source</button>` : ""}<button type="button" class="${B}" data-do="src-copy">Copy</button>${betaFeatures ? "" : '<span class="fe-hint">Any WaveDrom diagram: paste one in and press Use this source.</span>'}</div>
-      </div>
-      ${betaFeatures ? `<div class="td-truth" role="tabpanel" aria-label="Truth table to timing diagram" hidden>
-        <label class="form-label">Table source <select class="form-select form-select-sm" data-truth-mode><option value="circuit">Schematic nets</option><option value="arbitrary">Arbitrary inputs and outputs</option></select></label>
-        <div class="td-truth-fields">
-          <label class="form-label">Input ports<input class="form-control form-control-sm" data-truth-inputs list="td-truth-ports" placeholder="A, B, Cin"></label>
-          <label class="form-label">Output nets<input class="form-control form-control-sm" data-truth-outputs list="td-truth-ports" placeholder="S, Cout"></label>
-          <datalist id="td-truth-ports"></datalist>
-        </div>
-        <div class="td-truth-grid" data-truth-grid></div>
-        <details><summary>CSV or tab-separated source</summary><label class="form-label">Truth table source<textarea class="form-control td-truth-input" data-truth-table spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="A,B,Cin,S,Cout&#10;0,0,0,0,0" aria-label="Editable truth table"></textarea></label></details>
-        <div class="fe-theme-buttons td-truth-actions" role="group" aria-label="Truth table actions">
-          <button type="button" class="${B}" data-truth-action="create">Generate empty table</button>
-          <button type="button" class="${B}" data-truth-action="generate">Autofill values</button>
-          <button type="button" class="${B}" data-truth-action="check">Check table against circuit</button>
-        </div>
-        <label class="form-label">LaTeX table<textarea class="form-control td-truth-latex" data-truth-latex readonly spellcheck="false" aria-label="Generated LaTeX table"></textarea></label>
-        <p class="fe-hint td-truth-latex-status" data-truth-latex-status role="status" aria-live="polite"></p>
-        <div class="fe-theme-buttons td-truth-actions" role="group" aria-label="LaTeX table actions">
-          <button type="button" class="${B}" data-truth-action="save-copy">Save a copy</button>
-          <button type="button" class="${B}" data-truth-action="export-copy">Export .tex</button>
-        </div>
-        <div class="td-truth-results" role="status" aria-live="polite"></div>
-      </div>` : ""}
+        <div class="td-code-editor"><pre class="td-line-numbers" aria-hidden="true">1</pre><textarea class="form-control td-srctext" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="WaveDrom source"></textarea></div>
+        <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="src-apply">Use this source</button><button type="button" class="${B}" data-do="src-upload">Upload source</button><input class="td-source-file" type="file" accept=".json,application/json" hidden><button type="button" class="${B}" data-do="src-clear">Clear</button><button type="button" class="${B}" data-do="src-save">Save source</button><button type="button" class="${B}" data-do="src-copy">Copy</button></div>
       </div>`;
 
 // E3.2 (beta): the drawn diagram is the editor. The grid is an overlay after the drawing, never inside its SVG, so exports
@@ -151,6 +101,7 @@ const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signa
           <button type="button" class="${B}" data-strip-do="up" aria-keyshortcuts="Alt+ArrowUp">Move up</button>
           <button type="button" class="${B}" data-strip-do="down" aria-keyshortcuts="Alt+ArrowDown">Move down</button>
           <button type="button" class="${B}" data-strip-do="remove">Remove</button>
+          <button type="button" class="${B}" data-strip-do="plain" title="Rewrite the lane as period 0.5, one character per half step" hidden>Convert to plain</button>
           <span class="td-strip-props">
             <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="clock"> Clock</label>
             <label>Period <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-strip="period"></label>
@@ -181,12 +132,6 @@ const sizeFields = (B, showFit = false) => `<fieldset class="td-band"><legend cl
             ${showFit ? '<label class="form-check"><input class="form-check-input" type="checkbox" data-size="lockAspect"> <span class="form-check-label">Lock aspect ratio</span></label>' : ""}
             <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="natural">Natural size</button>${showFit ? `<button type="button" class="${B}" data-do="fit">Fit</button>` : ""}</div>
             </fieldset>`;
-const sizePane = (B) => `
-        <details class="fe-pane"><summary class="label-mono">Export size</summary><div class="td-pad">
-          <label class="form-label">Width (px) <input class="form-control form-control-sm" type="number" min="100" max="4000" step="10" data-size="w"></label>
-          <label class="form-label">Height (px) <input class="form-control form-control-sm" type="number" min="40" max="4000" step="10" data-size="h"></label>
-          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="natural">Natural size</button></div>
-        </div></details>`;
 const framesPane = (B) => `
         <details class="fe-pane td-frames" open hidden><summary class="label-mono">Frames</summary><div class="td-pad"><label class="form-label">Frame <select class="form-select form-select-sm" data-do="frame"></select></label><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="frames-export">Export frames</button></div></div></details>`;
 const credit = `<p class="fe-hint td-credit">Source format based on <a href="https://wavedrom.com">WaveDrom</a>. The drawing is this site's own code.</p>`;
@@ -199,8 +144,9 @@ export const pageShell = (B) => `
         <button type="button" class="${B}" data-do="export-png" title="PNG at 300 dpi">Export PNG</button>
         <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>
       </div>
+      <div class="fe-group td-viewbar">${viewTabs(B)}</div>
     </div>
-    <div class="fe-palette">${sizePane(B)}${framesPane(B)}</div>
+    <div class="fe-palette">${framesPane(B)}</div>
     <main class="td-center">${views(B)}</main>
     <div class="fe-side">
       <details class="fe-pane" open>
@@ -253,6 +199,8 @@ export const dockSettings = (B) => `
           ${sizeFields(B, true)}
         </details>`;
 
-export const dockShell = (B, betaFeatures = false, externalControls = false) => `
+
+// externalControls: the Look and Size controls are in the host's sidebar (dockSettings). viewTabsOutside: the host's bar holds Diagram and Source.
+export const dockShell = (B, externalControls = false, viewTabsOutside = false) => `
     <div hidden><p class="td-status"></p><span class="td-frames"><select data-do="frame"></select><button type="button" data-do="frames-export"></button></span><input type="file" data-do="open"></div>
-    <div class="td-center">${views(B, true, betaFeatures, externalControls)}</div>`;
+    <div class="td-center">${views(B, { tabs: !viewTabsOutside, look: !externalControls })}</div>`;
