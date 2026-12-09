@@ -103,7 +103,7 @@ export const scenarios = {
         res.push([await page.eval(`window.figureEditor.doc.elements.length === 0`), `${scheme}: the example is not loaded unasked`]);
         await page.sleep(400);
         await page.shot(`${ctx.out}/start-chooser-${scheme}.png`);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(`document.querySelector(".fe-start")?.open === false && window.figureEditor.doc.elements.length > 0`);
         await page.sleep(800);
         const s = await status(page);
@@ -171,7 +171,7 @@ export const scenarios = {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
         res.push([await page.eval(`!document.querySelector('.fe-tour:not([hidden])')`), `${scheme}: first open shows the chooser and no tour yet`]);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(live);
         res.push([await page.eval(`document.activeElement?.dataset.tour === "next" && getComputedStyle(document.activeElement).outlineStyle !== "none"`), `${scheme}: the tour starts after the example, focus on Next with a visible ring`]);
         await page.key("Enter", "Enter", 13); await page.sleep(300);
@@ -237,7 +237,7 @@ export const scenarios = {
       try {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(live);
         const moving = await page.eval(`["spot", "pop"].some((k) => getComputedStyle(document.querySelector(".fe-tour-" + k)).transitionDuration.split(",").some((d) => parseFloat(d) > 0))`);
         res.push([moving === !reduced, `prefers-reduced-motion ${reduced ? "reduce: the tour spotlight and popover do not animate" : "no-preference: they animate"}`]);
@@ -342,7 +342,7 @@ export const scenarios = {
       try {
         await page.goto(ctx.url);
         await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-        await page.key("x", "KeyX", 88);
+        await page.key("1", "Digit1", 49);
         await page.waitFor(live);
         await page.sleep(500);
         res.push([await page.eval(`/Step through the frames/.test(${q(".fe-tour-pop")}) && /1 [/] 3/.test(${q(".fe-tour-pop")})`), `${scheme}: the tour starts at step 1 after the example`]);
@@ -374,7 +374,7 @@ export const scenarios = {
     try {
       await page.goto(ctx.url);
       await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-      await page.key("x", "KeyX", 88);
+      await page.key("1", "Digit1", 49);
       await page.waitFor(live);
       await page.key("ArrowRight", "ArrowRight", 39);
       res.push([await page.eval(live), "an arrow key does not advance the tour"]);
@@ -389,7 +389,7 @@ export const scenarios = {
       await page.eval(`window.addEventListener("pagehide", (e) => e.stopImmediatePropagation(), true); window.addEventListener("visibilitychange", (e) => e.stopImmediatePropagation(), true); localStorage.removeItem("figure-editor/autosave")`);
       await page.goto(ctx.url);
       await page.waitFor(`document.querySelector(".fe-start")?.open === true`);
-      await page.key("x", "KeyX", 88);
+      await page.key("1", "Digit1", 49);
       await page.waitFor(`window.figureEditor.doc.elements.length > 0`);
       await page.sleep(500);
       res.push([await page.eval(`!(${live})`), "a seen tour does not start again after a reload"]);
@@ -2443,6 +2443,7 @@ scenarios.truth = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-table]")`, 10000);
     await page.eval(`(() => {
       const doc = window.figureEditor.doc;
@@ -2501,6 +2502,7 @@ scenarios.truth = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-table]")`, 10000);
     const restored = await page.eval(`({
       table: document.querySelector("[data-truth-table]").value,
@@ -2617,6 +2619,7 @@ scenarios.truthUnknown = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-table]")`, 10000);
     await page.eval(`window.figureEditor.load(JSON.stringify({
       schema: "circuit/0.3", id: "unresolved_demo", grid_cm: 0.25,
@@ -2714,6 +2717,7 @@ scenarios.truthGrid = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
+    await page.waitFor(`!!document.querySelector('[data-tab="function"]')`, 10000); await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector("[data-truth-mode]")`, 10000);
     const state = await page.eval(`(() => {
       document.querySelector('[data-tab="function"]').click();
@@ -3287,7 +3291,7 @@ scenarios.interface = async (ctx) => {
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 7, `Workbench: one toolbar, its own, and the seven module tabs (Schematic Editor, Timing Diagram, Simulator, Function, State machine, SystemVerilog, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 8, `Workbench: one toolbar, its own, and the eight module tabs (Schematic Editor, Timing Diagram, Simulator, Function, State machine, SystemVerilog, Block Diagram, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
@@ -4399,7 +4403,7 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Slide"];
+  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Slide"];
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
@@ -4414,7 +4418,7 @@ scenarios.wbtabs = async function (ctx) {
         bars: document.querySelectorAll("[data-sec-bar], [data-stack-resize]").length, figure: Math.round(document.querySelector('[data-sec="figure"]').getBoundingClientRect().height) };
     })())`));
     res.push([bar.gapAbove === 0 && bar.gapBelow >= 0 && bar.gapBelow <= 1, `the tab bar sits right under the navbar, above the toolbar (${bar.gapAbove}, ${bar.gapBelow} px)`]);
-    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `seven tabs in order: ${bar.names.join(" | ")}`]);
+    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `eight tabs in order: ${bar.names.join(" | ")}`]);
     res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
     res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
     res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);
@@ -4641,7 +4645,7 @@ scenarios.wbrail = async function (ctx) {
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.sleep(1500);
     let r = JSON.parse(await page.eval(rail)), f = JSON.parse(await page.eval(fly));
-    res.push([r.n === 9 && r.vis && r.w === 44, `Schematic: nine rail buttons in a 44 px rail (${JSON.stringify(r)})`]);
+    res.push([r.n === 8 && r.vis && r.w === 44, `Schematic: eight rail buttons in a 44 px rail (${JSON.stringify(r)})`]);
     res.push([f.shown && /Elements/.test(f.open.join()), `first visit: the Elements pane is open (${JSON.stringify(f)})`]);
     const open = JSON.parse(await page.eval(stack));
     // Keep open (default at 1280): the flyout pushes the canvas
