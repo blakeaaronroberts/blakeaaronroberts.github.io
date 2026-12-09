@@ -91,11 +91,12 @@ export function createPane(element, options = {}, hooks = {}) {
   const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec));
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
-  if (!options.embedded) { const titleBar = make("div", { className: "ts sim-titlebar" }); root.prepend(titleBar); attachProjectName(titleBar, "Simulator"); }
+  let proj = null;   // NB3: the project name; output file names start with its stem
+  if (!options.embedded) { const titleBar = make("div", { className: "ts sim-titlebar" }); root.prepend(titleBar); proj = attachProjectName(titleBar, "Simulator"); }
   // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
   // and the formats are read at each click: the whole run of the log (not only up to the playhead), the grid as it is now.
-  mountOutputActions(logPre, { label: S.outputLog, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });
-  mountOutputActions(gridBox, { label: S.outputGrid, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
+  mountOutputActions(logPre, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputLog}`, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });
+  mountOutputActions(gridBox, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputGrid}`, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
 
   // ---- circuit picker (standalone page only) ----
   if (!options.embedded && options.examples?.length) {
