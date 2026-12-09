@@ -53,4 +53,4 @@ elements the engine does not model (see the plan's coverage audit).
 
 ## Copy and export (EX1C)
 
-`src/output.js` builds LaTeX, Markdown, SVG and PNG for the log (as far as the playhead) and the stimulus grid, read at each click, for the shared `mountOutputActions`. Test: `test/output.test.js`. Log LaTeX/Markdown are verbatim/fenced text; the grid is a `tabular`/pipe table. The simulator draws no waveform, so there is no trace image.
+`src/output.js` builds LaTeX, Markdown, SVG and PNG for the whole-run log and the stimulus grid, read at each click, for the shared `mountOutputActions`. Test: `test/output.test.js`. Log LaTeX/Markdown are verbatim/fenced text; the grid is a `tabular`/pipe table. The simulator draws no waveform, so there is no trace image.

@@ -1,4 +1,4 @@
-import { gridFormats, gridTable, logFormats, logLatex, logMarkdown, logSvg, pngScale } from "../src/output.js";
+import { gridFormats, gridTable, logFormats, logLatex, logMarkdown, logSvg, pngScale, wholeRun } from "../src/output.js";
 import { logLines } from "../src/log.js";
 import { run } from "../src/scenario.js";
 import { resolveOutputFormat } from "../../shared/src/output-actions.js";
@@ -75,4 +75,12 @@ Deno.test("a real log gives all four formats for the visible lines", async () =>
 Deno.test("the PNG scale shrinks from 300 dpi so a long log stays under the canvas limit", () => {
   assertEquals(pngScale('<svg width="100" height="100"'), 300 / 96);
   assert(pngScale('<svg width="400" height="60000"') * 60000 <= 16000);
+});
+
+Deno.test("the log export covers the whole run, not only the lines up to the playhead", async () => {
+  const all = lines(), upToStart = all.filter((l) => l.index <= -1);
+  assert(upToStart.length < all.length);
+  const f = logFormats(() => wholeRun(all, "Simulation log"), async () => new Blob(["p"]));
+  const md = (await resolveOutputFormat(f, "markdown")).value;
+  assertEquals(md.split("\n").length - 3, all.length);
 });

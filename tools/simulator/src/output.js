@@ -97,3 +97,6 @@ export const gridFormats = (get, raster = defaultRaster) => make({
   latex: (s) => gridLatex(gridTable(s.scenario)), markdown: (s) => gridMarkdown(gridTable(s.scenario)),
   svg: (s) => gridSvg(gridTable(s.scenario), s.label),
 }, () => { const s = get(); return s?.scenario ? s : needed(null); }, raster);
+
+/** The log source for the controls: every line of the run, whatever the playhead has reached (Blake, EX1C). */
+export const wholeRun = (lines, label) => ({ lines, label });

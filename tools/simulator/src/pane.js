@@ -9,7 +9,7 @@ import { inputWords, isOutputSignal, showWord, wordText } from "./words.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
-import { gridFormats, logFormats } from "./output.js";
+import { gridFormats, logFormats, wholeRun } from "./output.js";
 import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
 
 /** Every string the pane shows (unapproved until Blake approves them; listed in the batch's Status cell). */
@@ -91,8 +91,8 @@ export function createPane(element, options = {}, hooks = {}) {
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
   // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
-  // and the formats are read at each click: the log as far as the playhead has reached, the grid as it is now.
-  mountOutputActions(logPre, { label: S.outputLog, formats: logFormats(() => (result?.ok ? { lines: shownAt(lines, pb ? pb.index : -1), label: S.outputLog } : null)) });
+  // and the formats are read at each click: the whole run of the log (not only up to the playhead), the grid as it is now.
+  mountOutputActions(logPre, { label: S.outputLog, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });
   mountOutputActions(gridBox, { label: S.outputGrid, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
 
   // ---- circuit picker (standalone page only) ----
