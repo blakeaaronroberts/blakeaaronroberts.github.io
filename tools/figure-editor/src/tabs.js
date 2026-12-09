@@ -15,6 +15,18 @@
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
 export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["slide", "Slide"]];
 
+/** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
+export const TAB_ICONS = {
+  figure: '<rect x="5" y="6" width="6" height="4"/><path d="M3 8h2M11 8h2"/><circle cx="2" cy="8" r="1"/><circle cx="14" cy="8" r="1"/>',
+  timing: '<circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/>',
+  sim: '<path d="M4 2v12l9-6z"/>',
+  function: '<rect x="2" y="2" width="12" height="12"/><path d="M2 6h12M9 6v8"/><path d="M4 9h3M4 12h3M11 9h1M11 12h1"/>',
+  machine: '<circle cx="4" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><path d="M6 8h4M8.5 6.5L10 8l-1.5 1.5"/>',
+  sv: '<path d="M5 4L1.5 8 5 12M11 4l3.5 4L11 12M9 4L7 12"/>',
+  blocks: '<rect x="2" y="5" width="4" height="6"/><rect x="10" y="5" width="4" height="6"/><path d="M6 8h4"/>',
+  slide: '<rect x="2" y="2" width="12" height="8"/><path d="M8 10v3M5 13h6"/>',
+};
+
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */
 export const NEXT_KEY = "Alt+PageDown", PREVIOUS_KEY = "Alt+PageUp", SPLIT_KEY = "Ctrl+\\", PANE_KEY = "Ctrl+B";
 

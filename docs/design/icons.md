@@ -1,38 +1,32 @@
-# Icons (IC1): tab icon and Workbench tool icons
+# Icons (IC1): tab icon, Workbench tab icons, rail icons
 
-Proposal for Blake to choose from. Text and SVG source only; nothing rendered, nothing wired. Source files are in `docs/design/icons/`.
+Decided by Blake: tab icon is the AND gate. Source SVGs are in `docs/design/icons/`; the code copies are `TAB_ICONS` (`tools/figure-editor/src/tabs.js`), `RAIL_ICONS` (`tools/schematic-editor/src/rail.js`) and `assets/favicon.svg`. Keep them in step. Not yet looked at by Blake in a render.
 
 ## Rules
 
-- Grid: 16 x 16 viewBox, live area 2 to 14, 1.5 px padding at the edge of strokes. Shapes snap to the half unit. Same grid as `tools/shared/src/icons.js` and `RAIL_ICONS`, so the new set drops in beside the existing one.
-- Stroke: 1.5, round caps and joins, no fill (a dot may use `fill="currentColor"`). No gradients, no shadows, no second weight. Dashes only for mirror axes.
-- Colour: `currentColor` only. No hex, rgb, hsl or named colours in any icon file. The surrounding component sets `color` from a theme role.
-- Ink roles: at rest, muted ink (`$role-muted`); hover and focus, ink (`$role-ink`); the active tab or open pane, accent (`$role-accent`). Disabled: muted at reduced opacity, never a new colour. Light and dark come from the theme's own role values (`themes/blueprint/light.scss`, `dark.scss`), so an icon has one file for both modes.
-- Contrast: 3:1 against the role background in both modes, which the existing role pairs meet.
-- Size: drawn at 16; shown at 16, 20 or 24 by scaling, stroke scales with it. Ids are `tool-<name>` and `tab-<letter>-<name>`.
-- Metaphor: engineering drawing, one idea per icon, built from wires, waveforms and blocks, not objects.
+- Grid: 16 x 16 viewBox, live area 2 to 14. Every stroke centre sits on a whole unit, except arcs and the dot, so 1.5 px strokes land the same on every icon; sizes are even (4, 6, 8, 12) so shapes centre on whole units.
+- Stroke: 1.5, round caps and joins, no fill. A pure dot is a zero-length path with a round cap (`h.01`). No gradients or shadows.
+- Colour: `currentColor` only; the component sets `color` from a theme role. Muted ink at rest, ink on hover, accent when active or open (`themes/blueprint`). One drawing serves light and dark. Contrast 3:1 or better against the role background.
+- Exception, the favicon: a tab icon cannot inherit page colour, so `assets/favicon.svg` carries a `prefers-color-scheme` rule that sets its colour to the blueprint ink value for light (`$role-ink`) and for dark (`$role-ink` in `dark.scss`). These two literals are the only ones in the set (Blake's decision); update them with the theme.
+- Metaphor: engineering drawing, one idea per icon.
 
-## Workbench tools (one line each)
+## Tab icon
 
-| Tool | File | Concept |
+AND gate with two input leads and an output lead (`assets/favicon.svg`, `tab-gate.svg`). Wired through `website: favicon:` in `_quarto.yml`.
+
+## Workbench tab icons
+
+| Tab | File | What it is, what the icon shows |
 |---|---|---|
-| Schematic Editor | `tool-schematic.svg` | A wire with a resistor zigzag between two leads and a small tick for a net label. |
-| Timing Diagram | `tool-timing.svg` | A square wave stepping high and low above a baseline axis. |
-| Simulator | `tool-simulator.svg` | A screen frame holding a play triangle. |
-| Function | `tool-function.svg` | A truth-table grid: header row and column rule, one output cell marked. |
-| SystemVerilog | `tool-systemverilog.svg` | Angle brackets around a slash: code. |
-| Slide | `tool-slide.svg` | A slide board on a stand (same drawing as the existing `slide` rail icon). |
+| Schematic Editor | `tool-schematic.svg` | Draws circuits. A resistor body on a wire with a node dot at each end. |
+| Timing Diagram | `tool-timing.svg` | Draws timing waveforms. A clock face. |
+| Simulator | `tool-simulator.svg` | Runs the circuit. A play triangle. |
+| Function | `tool-function.svg` | Takes a Boolean function, as a truth table or expression, analyses it and builds a circuit from it. A truth table: header row, an output column split off at the right, and marks in the cells. |
+| State machine | `tool-machine.svg` | Two states joined by a transition arrow. |
+| SystemVerilog | `tool-systemverilog.svg` | Code view. Angle brackets with a slash, brackets and slash all 8 units tall. |
+| Block Diagram | `tool-blocks.svg` | Two blocks joined by a wire. |
+| Slide | `tool-slide.svg` | Unchanged: a slide board on a stand. |
 
-## Tab icon (F30), three concepts
+## Rail pane icons (redrawn on the same grid)
 
-Files `tab-a-trace.svg`, `tab-b-gate.svg`, `tab-c-node.svg`.
-
-- A, Trace: one bold square-wave trace, no frame. Reads as "digital" at 16 px and echoes the Timing Diagram.
-- B, Gate: an AND gate with input and output leads, drawn as in the Schematic Editor. Most literal for a circuit site.
-- C, Node: a square frame with a wire running through a junction dot, a blueprint drawing's sheet and a net. Most distinctive, least obviously "logic".
-
-## Open questions for the Steward
-
-1. A browser tab icon cannot inherit page colours: `currentColor` in an SVG favicon renders as the browser default (dark), so it vanishes on a dark tab strip. Options: (a) one file with a `prefers-color-scheme` rule setting stroke from a role value, which needs literal values inside the file and breaks the no-literal rule; (b) two files (light, dark) generated at build from the theme roles; (c) accept a single file. Needs a ruling before wiring.
-2. Should the rail pane icons (`RAIL_ICONS`) be redrawn to this spec in the same pass, or only the six tools?
-3. The task said "sidebar icons"; the repo has a tab bar of six tools and a rail of panes. This proposal covers the six tools.
+Elements (three squares and a plus), Selection (corner marks around a square), Figure (page with lines), Logic (AND gate), Export (tray and arrow), Theme (circle with a split and bars), Slide (as above), Node levels (square wave), Frames (stacked frame and bar), Backdrop (picture), Warnings (triangle), Timing controls (two sliders).
