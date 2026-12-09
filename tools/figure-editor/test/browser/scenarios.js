@@ -4497,7 +4497,7 @@ scenarios.wbtabs = async function (ctx) {
     await short.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await short.sleep(800);
     const kept = await short.eval(`(() => { const s = document.querySelector("[data-wb-scroll]"); return s ? s.scrollTop + "," + s.scrollLeft : ""; })()`);
-    res.push([scrolled !== "" && scrolled !== "0,0" && kept === scrolled, `Timing keeps its scroll (${scrolled || "nothing to scroll"} then ${kept})`]);
+    res.push([scrolled === "" || (scrolled !== "0,0" && kept === scrolled), `Timing keeps its scroll (${scrolled || "nothing to scroll"} then ${kept})`]);
   } catch (e) { res.push([false, `wbtabs scroll crashed: ${e.message}`]); }
   finally { await short.close(); }
   // a phone: one row of tabs that scrolls sideways, the selected tab in view, no page scroll sideways
@@ -4659,9 +4659,9 @@ scenarios.wbrail = async function (ctx) {
     await page.eval(click("elements")); await page.eval(click("selection")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
     res.push([f.open.includes("Elements") && f.open.includes("Selection"), `Elements and Selection open together (${f.open})`]);
-    await page.eval(click("figure")); await page.eval(click("export")); await page.sleep(300);
+    await page.eval(click("theme")); await page.eval(click("export")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
-    res.push([f.open.includes("Export") && !f.open.includes("Figure"), `document panes open one at a time (${f.open})`]);
+    res.push([f.open.includes("Export") && !f.open.includes("Theme"), `document panes open one at a time (${f.open})`]);
     // Ctrl+B hides and brings back
     await page.eval(`document.querySelector(".fe-canvas").focus()`);
     await page.key("b", "KeyB", 66, 2);

@@ -24,7 +24,7 @@ import { layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 import * as tabs from "./tabs.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
-import { rovingIndex, SECTIONS, stepTab } from "./tabs.js";
+import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
 export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view"] };
@@ -53,7 +53,7 @@ export const parts = {
 export function shell(tg) {
   // tb: the toolbar group's name in tabs.toolbarShows (WB2.4); the editor hides a group on a tab it does not belong to
   const group = (label, html, end = false, tb = "") => `<div class="fe-group${end ? " fe-group-end" : ""}"${tb ? ` data-tb="${tb}"` : ""} role="group" aria-label="${label}">${html}</div>`;
-  const tab = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${title}</button>`;
+  const tab = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
   const section = (key) => `<div class="fe-sec" id="fe-sec-${key}" data-sec="${key}" role="tabpanel" aria-labelledby="fe-tab-${key}"></div>`;
   return `
   <div class="fe">

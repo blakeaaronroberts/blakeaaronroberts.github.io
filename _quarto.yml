@@ -34,6 +34,7 @@ website:
   title: "Blake Roberts"
   description: "Analog, mixed-signal, and RF IC design, system-level design, and engineering education: course notes, explorations, and projects."
   site-url: https://blakeaaronroberts.github.io
+  favicon: assets/favicon.svg   # IC1: AND gate, light and dark rule inside the file
   open-graph: true
   draft-mode: gone              # backstop for `draft: true` pages: hidden, but Quarto still writes an empty file at their address (use docs/_drafts/)
   search: false                 # Blake, 2026-12-03: no search box; it also took the F key (fit to window) in the editors

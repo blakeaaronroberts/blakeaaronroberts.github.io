@@ -81,18 +81,18 @@ export function resizeKey(key, width, dock) {
 }
 
 export const RAIL_ICONS = {
-  elements: '<rect x="2.5" y="2.5" width="4.5" height="4.5"/><rect x="9" y="2.5" width="4.5" height="4.5"/><rect x="2.5" y="9" width="4.5" height="4.5"/><path d="M9 11.25h4.5M11.25 9v4.5"/>',
-  selection: '<path d="M2.5 5.5V2.5h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3"/><rect x="6" y="6" width="4" height="4"/>',
-  figure: '<path d="M4 2h5l3 3v9H4zM9 2v3h3M6 8.5h4M6 11h4"/>',
-  logic: '<path d="M2 5h3M2 11h3M5 3.5h3a4.5 4.5 0 0 1 0 9H5zM12.5 8H14"/>',
+  elements: '<rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="2" y="10" width="4" height="4"/><path d="M12 10v4M10 12h4"/>',
+  selection: '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><rect x="6" y="6" width="4" height="4"/>',
+  figure: '<path d="M4 2h5l3 3v9H4zM9 2v3h3M6 9h4M6 12h4"/>',
+  logic: '<path d="M2 3h3c4 0 7 2 9 5-2 3-5 5-9 5H2c2-3 2-7 0-10z"/>',
   export: '<path d="M3 5v8h10V5M8 11V2M5 5l3-3 3 3"/>',
-  theme: '<circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11"/><path d="M8 5.5h2.5M8 8h2.5M8 10.5h2.5"/>',
-  slide: '<rect x="2" y="3" width="12" height="8"/><path d="M8 11v3M5.5 14h5"/>',
-  "node-levels": '<path d="M2 11h3V5h3v6h3V5h3"/>',
-  frames: '<rect x="2" y="3" width="9" height="10"/><path d="M5 6h3M5 9h3M12 5h2v9H5v-1"/>',
+  theme: '<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/>',
+  slide: '<rect x="2" y="2" width="12" height="8"/><path d="M8 10v3M5 13h6"/>',
+  "node-levels": '<path d="M2 12h3V4h5v8h4"/>',
+  frames: '<rect x="2" y="2" width="12" height="12"/><rect x="4" y="7" width="8" height="2"/><path d="M4 4h.01M8 4h.01M12 4h.01M4 12h.01M8 12h.01M12 12h.01"/>',
   backdrop: '<rect x="2" y="3" width="12" height="10"/><circle cx="6" cy="7" r="1"/><path d="M2 12l4-3 3 2 2-2 3 3"/>',
-  warnings: '<path d="M8 2.5l6 11H2z"/><path d="M8 6.8v3M8 11.8h.01"/>',
-  "timing-controls": '<path d="M2 11h2V5h3v6h3V5h2"/><path d="M2 14h12"/>',
+  warnings: '<path d="M8 2l6 12H2z"/><path d="M8 6v4M8 12h.01"/>',
+  "timing-controls": '<path d="M2 5h12M2 11h12"/><circle cx="6" cy="5" r="1.5"/><circle cx="10" cy="11" r="1.5"/>',
 };
 
 /**
