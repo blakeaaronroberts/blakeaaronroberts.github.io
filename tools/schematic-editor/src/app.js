@@ -59,6 +59,8 @@ import { readZip } from "../../shared/src/zip-read.js";
 import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
 import { createProjectImport } from "./projectimport-ui.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
+import { editableName } from "../../shared/src/shell.js";
+import { resolveName } from "../../shared/src/projectname.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -210,11 +212,7 @@ export async function mount(root, options = {}) {
         <summary class="label-mono">Selection</summary>
         <section class="fe-props" aria-label="Selection"></section>
       </details>
-      <details data-views="figure timing function sv slide" class="fe-pane" name="fe-doc">
-        <summary class="label-mono">Figure</summary>
-        <label class="form-label">Figure id <input class="form-control form-control-sm" name="fe-id" spellcheck="false"></label>
-        <label class="form-label">Title <input class="form-control form-control-sm" name="fe-title"></label>
-      </details>
+
       <details data-views="figure timing function sv slide" class="fe-pane fe-logic-mode" name="fe-doc">
         <summary class="label-mono">Logic</summary>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
@@ -339,7 +337,8 @@ export async function mount(root, options = {}) {
 
   const $ = (s) => root.querySelector(s);
   const svg = $(".fe-canvas"), statusEl = $(".fe-status"), fileInput = $(".fe-file"), projectInput = $(".fe-project-file"), themeInput = $(".fe-theme-file");
-  const idInput = $('[name="fe-id"]'), titleInput = $('[name="fe-title"]'), logicCalculationInput = $('[name="fe-logic-calculation"]'), propsEl = $(".fe-props"), selectionPane = $(".fe-selection-pane"), helpEl = $(".fe-help");
+  let nameEdit = null;   // NB2: the editable project name in the toolbar (set up below)
+  const logicCalculationInput = $('[name="fe-logic-calculation"]'), propsEl = $(".fe-props"), selectionPane = $(".fe-selection-pane"), helpEl = $(".fe-help");
   const scaleInput = $('[name="fe-scale"]'), ptInput = $('[name="fe-labelpt"]'), tagPtInput = $('[name="fe-tagpt"]'), tagsInput = $('[name="fe-tags"]'), tagColourInput = $('[name="fe-tagcolour"]'), netNamesInput = $('[name="fe-netnames"]'), draftsInput = { checked: false }, canvasInput = $('[name="fe-canvas"]'), exportDarkInput = $('[name="fe-exportdark"]');
   // U1.5: zoom in the status bar; 100% is the opening view, 20 screen pixels to the module
   const view = createView(svg, loaded, { onCamera: (cam) => { const z = $(".fe-sb-zoom"); if (z) z.textContent = zoomText(cam.scale); } });
@@ -895,12 +894,10 @@ export async function mount(root, options = {}) {
     root.querySelector(`[data-cmd="gridhalf"]`)?.setAttribute("aria-pressed", String(opt.grid === 1));
     root.querySelector(`[data-cmd="gridfull"]`)?.setAttribute("aria-pressed", String(opt.grid === 2));
     { const g = $(".fe-sb-grid"); if (g) g.textContent = gridText(opt.grid); }
-    { const n = $(".fe-name-title"); if (n) n.textContent = figureName(doc.title); }
+    { const n = $(".fe-name-title"); if (n) { n.textContent = figureName(doc.title); nameEdit?.refreshLabel(); } }
     svg.dataset.tool = tool;
     { const bar = $(".fe-hier"); if (bar) { bar.hidden = !levels.length; bar.querySelector(".fe-hier-path").textContent = levels.length ? levelPath() : ""; } }
-    idInput.disabled = levels.length > 0;   // inside a module the id is the module's name, which stays as it is
-    if (document.activeElement !== idInput) idInput.value = doc.id;
-    if (document.activeElement !== titleInput) titleInput.value = doc.title ?? "";
+
     renderProps();
     const warnings = [...loadWarnings, ...D.lint(doc, pack)];
     const labelProblems = lastDrawing ? lastDrawing.problems.filter((p) => !p.endsWith("not typeset yet")) : [];
@@ -1936,7 +1933,7 @@ export async function mount(root, options = {}) {
     add("report.tex", R.reportTex({ ...values, figures, tables }));
     // PX1.2: the ZIP is a project: these files plus project.json and the data files (circuit, timing, truth table, simulator, settings).
     const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: D.serialize(d, pack), timing: timingTool?.source }, include: { settings: include.settings, history: include.history } });
-    const zip = await projectZip({ name: id, files, parts: kept, author: values.author, date: values.date });
+    const zip = await projectZip({ name: d.title?.trim() || id, files, parts: kept, author: values.author, date: values.date });
     const entries = (await readZip(zip.bytes)).files.map((e) => ({ path: e.name, size: e.data.length, data: e.data, group: group.get(e.name) }));
     return { zip, entries, skipped, fileName: `${R.fileSafe(id)}.zip` };
   }
@@ -1948,7 +1945,7 @@ export async function mount(root, options = {}) {
     const deck = slideDeck({ source, slide: currentSlide(), frames, selected: selectedFrame, perFrame: s.values.slides === "frames", timing, truth: !!art.truthTable, kmaps: art.kmaps.map((k) => k.output) });
     const files = deckEntries({ markdown: deck.markdown, source, circuit: text, wavedrom: timing ? wave : null });
     const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: text, timing: timingTool?.source }, include: { settings: true, history: false } });
-    const zip = await projectZip({ name: id, files, parts: kept });
+    const zip = await projectZip({ name: d.title?.trim() || id, files, parts: kept });
     const entries = (await readZip(zip.bytes)).files.map((e) => ({ path: e.name, size: e.data.length }));
     return { zip, entries, notes: deck.notes, slides: deck.slides.length, fileName: `${parts.report.fileSafe(id)}-slides.zip` };
   }
@@ -3334,6 +3331,12 @@ export async function mount(root, options = {}) {
           }
         } catch (e) { status(`Opened the project, but ${e.message}.`, true); return; }
         status(`Opened project ${review.name ?? ""}: ${result.written.join(", ")}.${result.savedPrevious ? " The earlier circuit is in Restore." : ""}`);
+        // NB2 (Blake, 2026-12-09): opening a project asks for its name, prefilled with the saved one; Cancel keeps the saved name.
+        const asked = resolveName(window.prompt("Project name", review.name ?? figureName(doc.title)));
+        if (asked && asked.name !== figureName(doc.title)) {
+          const next = D.clone(doc); next.title = asked.name; if (!levels.length) next.id = asked.stem;
+          commit(next, `Name is now ${asked.name}. Files are named ${asked.stem}_….`);
+        }
       },
     });
   })() : null;
@@ -3349,16 +3352,18 @@ export async function mount(root, options = {}) {
     if (!f) return;
     try { applyTheme(await f.text(), true); render(); status(`Loaded the private theme ${f.name}. It stays in this browser only.`); } catch (e) { status(`Could not use ${f.name} as a theme: ${e.message}`); }
   });
-  idInput.addEventListener("change", () => {
-    const v = idInput.value.trim();
-    if (/^[A-Za-z][A-Za-z0-9_]*$/.test(v)) commit({ ...D.clone(doc), id: v }, `Figure id is now ${v}.`);
-    else { status("A figure id starts with a letter and uses only letters, digits and _."); idInput.value = doc.id; }
-  });
-  titleInput.addEventListener("change", () => {
-    const next = D.clone(doc);
-    if (titleInput.value) next.title = titleInput.value; else delete next.title;
-    commit(next, "Title changed.");
-  });
+  // NB2: the title in the toolbar is the project name; typing one sets the title and generates the lowercase_underscore id that every
+  // export and the project ZIP are named after. Inside a module the id is the module's name and stays as it is.
+  const nameTitle = $(".fe-name-title");
+  nameEdit = nameTitle ? editableName(nameTitle, {
+    get: () => figureName(doc.title),
+    set: (name, stem) => {
+      const next = D.clone(doc);
+      next.title = name;
+      if (!levels.length) next.id = stem;
+      commit(next, levels.length ? `Name is now ${name}.` : `Name is now ${name}. Files are named ${stem}_….`);
+    },
+  }) : null;
   function setCalculationMode(checked) {
     const mode = checked ? "calculated" : "manual";
     commit(setLogicMode(doc, pack, mode), mode === "manual"

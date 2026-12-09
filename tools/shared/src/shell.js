@@ -6,6 +6,7 @@
 //   mountShell(root, opts)    the logic tools' page: { main, group, seg, tab, toolButton, ... }
 
 import { toolById } from "./tools.js";
+import { NAME_MAX, projectSlug, resolveName } from "./projectname.js";
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -16,6 +17,55 @@ const make = (tag, props = {}, ...kids) => {
 /** A button in the toolbar's look. */
 export const toolButton = (label, onclick, title = "") =>
   make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: label, title, onclick: (e) => onclick(e.currentTarget) });
+
+/**
+ * NB2: make the title in the toolbar editable. Click, Enter, Space or F2 on the title turns it into a text box with the
+ * file stem it generates shown (and announced) beside it; Enter or leaving the box saves, Escape cancels. A blank name cancels.
+ *   el      the title element (`.fe-name-title`); the caller keeps its text up to date
+ *   get()   the current name         set(name, stem)   called with the new name and its lowercase_underscore stem
+ * Returns { edit(), editing(), refreshLabel() }.
+ */
+export function editableName(el, { get, set, label = "Project name" }) {
+  let box = null;
+  el.setAttribute("role", "button"); el.tabIndex = 0;
+  el.classList.add("fe-name-editable");
+  const refreshLabel = () => el.setAttribute("aria-label", `${label}: ${get()}. Edit`);
+  refreshLabel();
+  el.title = `${label}. Click to rename; file names follow it.`;
+  function edit() {
+    if (box) return;
+    const input = make("input", { type: "text", className: "form-control form-control-sm fe-name-input", value: get(), maxLength: NAME_MAX, spellcheck: false });
+    input.setAttribute("aria-label", label);
+    const hint = make("span", { className: "fe-name-file label-mono" });
+    hint.setAttribute("aria-live", "polite");
+    const show = () => { const r = resolveName(input.value); hint.textContent = r ? `Files: ${r.stem}_…` : "Type a name"; };
+    const wrap = make("span", { className: "fe-name-edit" }, input, hint);
+    box = wrap; show();
+    input.addEventListener("input", show);
+    let done = false;
+    const finish = (save, refocus) => {
+      if (done) return; done = true;
+      const r = save ? resolveName(input.value) : null;
+      box = null; wrap.replaceWith(el);
+      if (r && r.name !== get()) set(r.name, r.stem);
+      refreshLabel();
+      if (refocus) el.focus();
+    };
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); finish(true, true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false, true); }
+    });
+    input.addEventListener("blur", () => finish(true, false));
+    el.replaceWith(wrap);
+    input.focus(); input.select();
+  }
+  el.addEventListener("click", edit);
+  el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " " || e.key === "F2") { e.preventDefault(); edit(); } });
+  return { edit, editing: () => !!box, refreshLabel };
+}
+
+const NAME_KEY = "project-name";
+const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 /**
  * The logic tools' page. Replaces what is inside `root` with the toolbar and an empty main column; the page's own intro
@@ -29,7 +79,20 @@ export function mountShell(root, { current, title = toolById(current)?.name ?? "
   const toolbar = make("div", { className: "fe-toolbar ts-toolbar" });
   toolbar.setAttribute("role", "toolbar");
   toolbar.setAttribute("aria-label", title);
-  toolbar.append(make("div", { className: "fe-name" }, make("span", { className: "fe-name-title", textContent: title })));
+  // NB2: the project name, kept in this browser and shared by the tools that use mountShell; the tool's own name until one is typed.
+  let projectName = store()?.getItem(NAME_KEY) || title;
+  const listeners = [];
+  const titleEl = make("span", { className: "fe-name-title", textContent: projectName });
+  const project = { name: () => projectName, stem: () => projectSlug(projectName), onChange: (fn) => listeners.push(fn) };
+  const nameEdit = editableName(titleEl, {
+    get: () => projectName,
+    set: (name, stem) => {
+      projectName = name; titleEl.textContent = name;
+      try { store()?.setItem(NAME_KEY, name); } catch { /* storage is optional */ }
+      for (const fn of listeners) fn(name, stem);
+    },
+  });
+  toolbar.append(make("div", { className: "fe-name" }, titleEl));
   const main = make("div", { className: "ts-main" });
   if (intro) main.append(intro);
   const shell = make("div", { className: "ts" }, make("h1", { className: "ts-sr", textContent: title }), toolbar, main);
@@ -58,5 +121,5 @@ export function mountShell(root, { current, title = toolById(current)?.name ?? "
     wrap.append(...buttons);
     return { el: wrap, select };
   };
-  return { shell, toolbar, main, group, labelled, tabs };
+  return { shell, toolbar, main, group, labelled, tabs, project, nameEdit };
 }
