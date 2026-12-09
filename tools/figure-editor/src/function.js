@@ -164,15 +164,9 @@ export async function mount(element, host) {
   }
 
   const views = [];
-  // TM4: "Cases", the truth table that fills the Timing Diagram, is a tab here; the host wires it (casesPane)
-  const cases = make("div", { className: "fe-fn-view", innerHTML: casesHtml("btn btn-sm fe-btn") });
-  cases.dataset.fn = "cases";
-  const casesTab = button("Cases", () => select("cases"));
-  casesTab.setAttribute("role", "tab");
-  const select = (id) => {
-    for (const v of views) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); }
-    cases.hidden = id !== "cases"; casesTab.setAttribute("aria-selected", String(id === "cases"));
-  };
+  // FN1: the Cases controls (the truth table that fills the Timing Diagram) sit inside the Truth table view; the host wires them (casesPane)
+  const cases = make("div", { className: "fe-fn-cases", innerHTML: casesHtml("btn btn-sm fe-btn") });
+  const select = (id) => { for (const v of views) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
   const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
   for (const [id, label, module] of VIEWS) {
     const el = make("div", { className: "fe-fn-view" });
@@ -191,7 +185,7 @@ export async function mount(element, host) {
       if (!autoBuild(list)) host.write(list);
     });
   }
-  body.append(cases); tabs.append(casesTab);
+  views.find((v) => v.id === "truth-table").element.append(cases);
   select("truth-table");
 
   // The solver works on one expression: with several outputs, this picks which.

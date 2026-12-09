@@ -2451,7 +2451,6 @@ scenarios.truth = async (ctx) => {
         groups: { ...(doc.groups ?? {}), wire_labels: { ...(doc.groups?.wire_labels ?? {}), w12: "carry_ab" } },
       }));
     })()`);
-    await page.eval(`document.querySelector('[data-view="truth"]').click()`);
     const ports = await page.eval(`({
       inputs: document.querySelector("[data-truth-inputs]").value,
       outputs: document.querySelector("[data-truth-outputs]").value,
@@ -2468,7 +2467,6 @@ scenarios.truth = async (ctx) => {
     res.push([generated.rows === 8 && generated.frames === 9 && generated.names.join(",") === "A,B,Cin,S,Cout,carry_ab", `generate creates all eight cases, timing rows and Frame 0 (${JSON.stringify(generated)})`]);
 
     await page.eval(`(() => {
-      document.querySelector('[data-view="truth"]').click();
       const input = document.querySelector("[data-truth-table]");
       const rows = input.value.trim().split("\\n");
       rows[1] = "0,0,0,1,0,0";
@@ -2503,8 +2501,7 @@ scenarios.truth = async (ctx) => {
     await page.goto(`${ctx.url}?view=timing`);
     await page.waitFor(ready);
     await startExample(page);
-    await page.waitFor(`!!document.querySelector('[data-view="truth"]')`, 10000);
-    await page.eval(`document.querySelector('[data-view="truth"]').click()`);
+    await page.waitFor(`!!document.querySelector("[data-truth-table]")`, 10000);
     const restored = await page.eval(`({
       table: document.querySelector("[data-truth-table]").value,
       latex: document.querySelector("[data-truth-latex]").value,
