@@ -3,7 +3,7 @@
 .td-pad { display: grid; gap: .5rem; padding: 0 .75rem .75rem; }
 .td-center { grid-column: 2; min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--role-background); }
 .td-tabs { display: flex; gap: 2px; padding: .25rem .5rem; border-bottom: 1px solid var(--role-rule); }
-.td-tabs [aria-selected="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
+.td-tabs [aria-selected="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
 .td-beta .td-edit[hidden], .td-beta .td-view[hidden], .td-beta .td-source[hidden] { display: none; }
 .td-edit { min-height: 0; overflow: auto; padding: .5rem .75rem; display: grid; align-content: start; gap: .5rem; }
 .td-view { min-width: 0; min-height: 0; overflow: auto; padding: 1rem; background: var(--fig-background); line-height: 0; }
@@ -71,7 +71,7 @@
 .td-brushes .label-mono { margin-right: .3rem; }
 .td-brush { min-width: 1.9rem; height: 1.7rem; padding: 0 .3rem; border: 1px solid var(--role-edge); background: var(--role-background); color: var(--role-ink); font-family: var(--bs-font-monospace); font-size: .68rem; cursor: pointer; }
 .td-brush:hover { border-color: var(--role-accent); }
-.td-brush[aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); box-shadow: none; }
+.td-brush[aria-pressed="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); box-shadow: none; }
 .td-cell.v-h, .td-brush.v-h, .td-brush.v-1 { box-shadow: inset 0 2px 0 currentColor; }
 .td-cell.v-l, .td-brush.v-l, .td-brush.v-0 { box-shadow: inset 0 -2px 0 currentColor; }
 .td-cell.v-u { box-shadow: none; background-image: linear-gradient(90deg, currentColor 50%, transparent 50%); background-size: 6px 2px; background-repeat: repeat-x; background-position: 0 0; }
@@ -163,7 +163,7 @@
 .td-strip-arrow .form-select { max-width: 16rem; }
 .td-strip-arrow input[data-arrow="label"] { width: 7rem; }
 .td-strip-arrow :disabled { opacity: .45; }
-[data-do="arrow"][aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); box-shadow: none; }
+[data-do="arrow"][aria-pressed="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); box-shadow: none; }
 .td-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .td-ov-edge { fill: none; stroke: var(--role-accent); stroke-width: 4; stroke-opacity: .35; stroke-linejoin: round; stroke-linecap: round; }
 .td-ov-from { fill: none; stroke: var(--role-accent); stroke-width: 1; stroke-dasharray: 3 2; }

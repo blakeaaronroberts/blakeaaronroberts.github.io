@@ -23,8 +23,8 @@
   font-family: var(--bs-font-monospace); font-size: .8rem; line-height: 1;
 }
 :is(.fe, .ts) .fe-btn:disabled { opacity: .4; }
-:is(.fe, .ts) .fe-btn[aria-pressed="true"] { background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
-:is(.fe, .ts) .fe-btn[aria-pressed="true"]:hover { background: var(--role-accent-hover); border-color: var(--role-accent-hover); color: var(--role-background); }
+:is(.fe, .ts) .fe-btn[aria-pressed="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
+:is(.fe, .ts) .fe-btn[aria-pressed="true"]:hover { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
 .fe-icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 .fe-toolbar { column-gap: .3rem; }
