@@ -76,3 +76,11 @@ Optional size settings, saved in the diagram's `config` and kept on load (Reset 
 `tickSize` and `dataSize` (px; default follows `fontSize`), `imageScale` (0.25 to 4; scales the
 preview and SVG/PNG export), `grid` (a line at each step boundary) and `tickAbove` (step numbers sit
 on the grid lines, above them, instead of between).
+
+## Half and quarter cycles (TM3)
+
+Set a signal's Period to 0.5 or 0.25. WaveDrom draws `2 x period x hscale` 20 px bricks per wave character, so a period that
+would leave a part brick raises `config.hscale` (never lowers it): 0.25 sets hscale 2. Only the standard `period`, `phase`
+and `hscale` keys are used, so the saved source renders the same in WaveDrom. WaveDrom's `<...>` syntax (each character
+inside is one brick) loads and draws as period 0.5; `expandSubCycle` in `src/model.js` rewrites such a lane as plain
+characters. Editing steps of a lane that still holds `<...>` is not supported.
