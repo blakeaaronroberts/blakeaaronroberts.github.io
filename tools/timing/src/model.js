@@ -16,6 +16,43 @@ const lanes = (v) => (Array.isArray(v?.signal) ? v.signal : []);
 /** Steps a wave of `len` characters covers when drawn at `period`: one wave character is `period` steps wide (draw.js). */
 export const drawnSteps = (len, period = 1) => Math.ceil(len * (Number(period) > 0 ? Number(period) : 1) - 1e-9);
 
+/**
+ * TM3: WaveDrom's <...> sub-cycle syntax. Inside < > each wave character is one 20 px brick (half a step, whatever the
+ * period); outside, a character is `period` steps. Returns the same lane as plain characters at period 0.5 (which
+ * WaveDrom draws brick for brick the same), { wave, period, map } where map[i] is the expanded index of raw character i,
+ * or null when the wave has no < >. A period that is not a whole number of half steps cannot be expressed: that comes back as
+ * { wave, period, unsupported: true } unchanged, to be reported.
+ */
+export function subCycleOf(wave, period = 1) {
+  if (typeof wave !== "string" || !/[<>]/.test(wave)) return null;
+  const p = Number(period) > 0 ? Number(period) : 1, k = Math.round(p * 2);
+  if (Math.abs(p * 2 - k) > 1e-9) return { wave, period: p, unsupported: true };
+  let out = "", sub = false;
+  const map = [];
+  for (const ch of wave) {
+    map.push(out.length);
+    if (ch === "<") { sub = true; continue; }
+    if (ch === ">") { sub = false; continue; }
+    const n = sub ? 1 : k;
+    out += ch === "." ? ".".repeat(n) : ch + ".".repeat(n - 1);
+  }
+  return { wave: out, period: 0.5, map };
+}
+
+/** Rewrite lane `si` without the <...> syntax: period 0.5, one character per half step. Node letters follow their characters. */
+export function expandSubCycle(v, si) {
+  const sig = lanes(v)[si], sub = subCycleOf(sig?.wave, sig?.period);
+  if (!sub || sub.unsupported) return v;
+  const d = clone(v), s = lanes(d)[si];
+  if (typeof s.node === "string") {
+    const node = Array(sub.wave.length).fill(".");
+    [...s.node].forEach((c, i) => { if (c !== "." && c !== " " && sub.map[i] !== undefined && !/[<>]/.test(sig.wave[i] ?? "")) node[sub.map[i]] = c; });
+    s.node = node.join("");
+  }
+  s.wave = sub.wave; s.period = sub.period;
+  return d;
+}
+
 /** The longest wave in characters, or config.steps for a diagram with no waves yet. A lane's cells are indexed by wave character. */
 export function charCount(v) {
   const n = Math.max(0, ...lanes(v).map((s) => (typeof s?.wave === "string" ? s.wave.length : 0)));
@@ -28,7 +65,7 @@ export function charCount(v) {
  * period 1 it is the longest wave, as before.
  */
 export function stepCount(v) {
-  const n = Math.max(0, ...lanes(v).map((s) => (typeof s?.wave === "string" ? drawnSteps(s.wave.length, s.period) : 0)));
+  const n = Math.max(0, ...lanes(v).map((s) => { if (typeof s?.wave !== "string") return 0; const x = subCycleOf(s.wave, s.period); return x && !x.unsupported ? drawnSteps(x.wave.length, x.period) : drawnSteps(s.wave.length, s.period); }));
   return n || Math.max(1, Number(v?.config?.steps) || 8);
 }
 
@@ -231,6 +268,12 @@ export function setProp(v, si, key, val) {
   delete sig.calculated;
   const x = Math.round((Number(val) || 0) * 100) / 100;
   if (key === "period" ? x > 0 && x !== 1 : x !== 0) sig[key] = key === "period" ? Math.max(0.25, x) : x; else delete sig[key];
+  if (key === "period" && sig.period) {   // TM3: WaveDrom draws 2 x period x hscale bricks a character; keep that a whole number
+    const now = Number(d.config?.hscale) || 1;
+    let h = now;
+    while (Math.abs(2 * sig.period * h - Math.round(2 * sig.period * h)) > 1e-9 || 2 * sig.period * h < 1) h++;
+    if (h > now) d.config = { ...(d.config ?? {}), hscale: Math.min(8, h) };
+  }
   return d;
 }
 

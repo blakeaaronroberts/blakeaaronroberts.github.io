@@ -16,7 +16,7 @@
 // - our optional config.tickSize and config.dataSize (px) and config.grid (a line at each tick) and config.tickAbove (step numbers on those lines).
 
 import { figureRole } from "../../shared/src/roles.js";   // colours are roles (R1.5): the theme's --fig-* properties
-import { drawnSteps } from "./model.js";
+import { drawnSteps, subCycleOf } from "./model.js";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n2 = (v) => String(Math.round(v * 100) / 100);
 const n4 = (v) => String(Math.round(v * 10000) / 10000);
@@ -30,9 +30,10 @@ export function lanesOf(value) {
   const lane = (x, path) => {
     const data = Array.isArray(x.data) ? x.data.map(String) : typeof x.data === "string" ? x.data.split(/\s+/).filter(Boolean) : [];
     const groups = typeof x.group === "string" && x.group.trim() ? [...path, x.group.trim()] : path;
+    const period = Math.max(0.25, Number(x.period) || 1), sub = subCycleOf(x.wave, period), ok = sub && !sub.unsupported;   // TM3: <...> drawn as period 0.5
     out.push({
-      name: typeof x.name === "string" ? x.name : "", wave: typeof x.wave === "string" ? x.wave : "", data,
-      phase: Number(x.phase) || 0, delay: Number(x.delay) || 0, period: Math.max(0.25, Number(x.period) || 1),
+      name: typeof x.name === "string" ? x.name : "", wave: ok ? sub.wave : typeof x.wave === "string" ? x.wave : "", data, sub: !!sub,
+      phase: Number(x.phase) || 0, delay: Number(x.delay) || 0, period: ok ? sub.period : period,
       node: typeof x.node === "string" ? x.node : "", groups, spacer: !x.name && !x.wave,
       hidden: x.hidden === true, hideName: x.hideName === true,   // our own keys: do not draw the wave, do not draw the name (the row stays)
     });
