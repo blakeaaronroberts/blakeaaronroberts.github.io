@@ -7,12 +7,13 @@ import { stepLevels } from "./steplevels.js";
 import { fitSize } from "./fit.js";
 import { nodesOf, unknownNames, framesIn } from "./nodes.js";
 import { editorDataOf } from "../../schematic-editor/src/index.js";
-import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
+import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, charCount, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
 import { dockSettings, dockShell, pageShell } from "./shell.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
+import { watchTheme } from "./themewatch.js";
 
 const MIN_STEP = 32;   // E3.2: on screen a step of the canvas is at least this wide (px); the view scrolls instead. Exports keep their own size.
 
@@ -269,7 +270,8 @@ export function mount(root, {
       drawDiagram();
     }
   }
-  if (!docked) new MutationObserver(() => render()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // BUG1: the site toggle swaps the body class, then the stylesheets; draw once the roles have settled. Docked, the Workbench canvas theme (data-canvas) is the other trigger.
+  watchTheme(document, () => render({ quiet: true }), { scopes: [root.closest("[data-canvas]")].filter(Boolean) });
   window.addEventListener("resize", () => { if (!custom) render(); });
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (!custom) render({ quiet: true }); }).observe(root);
 
@@ -301,8 +303,8 @@ export function mount(root, {
 
   // ---- Edit: the step grid ----
   function renderGrid() {
-    const n = stepCount(value);
-    $(".td-nsteps").textContent = String(n);
+    const n = charCount(value);
+    $(".td-nsteps").textContent = String(stepCount(value));
     const head = `<div class="td-row td-head"><div class="td-name"></div><div class="td-cells" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<span class="td-stepno${i === frame ? " is-marked" : ""}">${i + 1}</span>`).join("")}</div><div class="td-delay label-mono">delay</div></div>`;
     const rows = value.signal.map((s, si) => {
       const tools = `<button type="button" class="td-mini" data-act="up" aria-label="Move up">↑</button><button type="button" class="td-mini" data-act="down" aria-label="Move down">↓</button><button type="button" class="td-mini" data-act="del" aria-label="Remove">✕</button>`;
@@ -332,7 +334,7 @@ export function mount(root, {
   }
   const sigIndex = (e) => Number(e.target.closest("[data-s]")?.dataset.s);
   function selectFrameAtStep(step) {
-    if (!Number.isInteger(step) || step < 0 || step >= stepCount(value)) return;
+    if (!Number.isInteger(step) || step < 0 || step >= charCount(value)) return;
     frame = step;
     frameSel.value = frameNames[step] === undefined ? "" : String(step);
     onFrameChange?.(step);
@@ -341,7 +343,7 @@ export function mount(root, {
     const si = sigIndex(e);
     const cell = e.target.closest("[data-step]");
     if (cell) {
-      const step = Number(cell.dataset.step), cur = cellsOf(value.signal[si], stepCount(value))[step];
+      const step = Number(cell.dataset.step), cur = cellsOf(value.signal[si], charCount(value))[step];
       selectFrameAtStep(step);
       if (e.shiftKey) return commit(setCell(value, si, step, "."));
       if (brush === "node") {
@@ -377,14 +379,14 @@ export function mount(root, {
     const cell = e.target.closest("[data-step]");
     if (!cell) return;
     e.preventDefault();
-    const si = sigIndex(e), step = Number(cell.dataset.step), cur = cellsOf(value.signal[si], stepCount(value))[step];
+    const si = sigIndex(e), step = Number(cell.dataset.step), cur = cellsOf(value.signal[si], charCount(value))[step];
     selectFrameAtStep(step);
     commit(setCell(value, si, step, nextValue(cur.value, true)));
   });
   grid.addEventListener("dblclick", (e) => {
     const cell = e.target.closest("[data-step]");
     if (!cell) return;
-    const si = sigIndex(e), step = Number(cell.dataset.step), s = value.signal[si], c = cellsOf(s, stepCount(value))[step].value;
+    const si = sigIndex(e), step = Number(cell.dataset.step), s = value.signal[si], c = cellsOf(s, charCount(value))[step].value;
     selectFrameAtStep(step);
     if (!/^[=3-9]$/.test(c)) return;
     const label = window.prompt("Label of this data value", dataAt(s, step));

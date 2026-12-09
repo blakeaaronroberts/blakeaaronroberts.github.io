@@ -190,7 +190,8 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 Move items here when there are currently in progress. If they are completed, they may be deleted from this file.
 
--
+Bug batch BUG1 merged and live 2026-12-09 (timing steps, theme refresh, sidebar). TM3 running.
+
 NB2: project name in the shell title (edit it; generates the lowercase_underscore file name; drops the Figure pane; every tool). Approved 2026-12-09, not dispatched. Waits for the startup tasks.
 
 PX1: project import and export window. PX1.1 to PX1.5 merged 2026-12-04; PX1.6 docs by the Scribe. Decided 2026-12-09: author name remembered only if ticked (PX1.4); "Keep current, open as new" dropped (PX1.3). Other PX1 decisions are in `docs/handoff-archive.md`.

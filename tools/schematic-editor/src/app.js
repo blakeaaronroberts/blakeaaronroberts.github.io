@@ -9,7 +9,7 @@
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { contrast, levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
-import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
+import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, openFor, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
 import { History } from "./history.js";
 import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
@@ -467,7 +467,9 @@ export async function mount(root, options = {}) {
   /** The module changed: its saved panes open, the others shut, and the rail follows. */
   function railShow() {
     if (!RAIL) return;
-    for (const p of listedNow()) { const want = opt.rail.open[opt.view].includes(p.key); if (isOpen(p.el) !== want) setOpen(p.el, want); }
+    const listed = listedNow(), shown = openFor(opt.rail.open[opt.view], listed);
+    for (const p of listed) { const want = shown.includes(p.key); if (isOpen(p.el) !== want) setOpen(p.el, want); }
+    railRecord();
     railSync();
   }
   function railToggle(key) {
@@ -495,6 +497,7 @@ export async function mount(root, options = {}) {
     for (const p of paneDescs()) p.el.addEventListener("toggle", () => { railRecord(); railSync(); });
     new MutationObserver(railSync).observe(leftEl.querySelector(".fe-warnings"), { attributes: true, attributeFilter: ["hidden"] });
     new ResizeObserver(railSync).observe(editor);
+    window.addEventListener("pageshow", (e) => { if (e.persisted) { railShow(); window.dispatchEvent(new Event("resize")); } });   // BUG1: a page restored by Back/Forward is drawn again from the saved state
     railEl.addEventListener("click", (e) => {
       const b = e.target.closest("[data-pane]"); if (!b) return;
       railToggle(b.dataset.pane);
@@ -545,11 +548,13 @@ export async function mount(root, options = {}) {
         handle.removeEventListener("pointermove", move);
         handle.removeEventListener("pointerup", done);
         handle.removeEventListener("pointercancel", done);
+        handle.removeEventListener("lostpointercapture", done);
         saveOptions();
       };
       handle.addEventListener("pointermove", move);
       handle.addEventListener("pointerup", done, { once: true });
       handle.addEventListener("pointercancel", done, { once: true });
+      handle.addEventListener("lostpointercapture", done, { once: true });   // BUG1: a pointer lost to a tab switch or back navigation no longer leaves the resizer following the mouse
     });
     handle.addEventListener("keydown", (e) => {
       const width = resizeKey(e.key, opt.leftPaneWidth, railEl ? opt.rail.dock : "left");   // WB2.3: on the right dock the arrows are mirrored
@@ -758,7 +763,7 @@ export async function mount(root, options = {}) {
   applyCanvas();
   // The site's toggle and the OS setting both swap its stylesheets; follow them when the canvas is on Auto.
   let swapTimer = null;
-  new MutationObserver(() => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); } }, 60); })
+  new MutationObserver(() => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); timingTool?.render(); } }, 60); })
     .observe(document.head, { subtree: true, attributes: true, attributeFilter: ["rel", "disabled", "href", "media"] });
 
   // ---- typesetting (MathJax, once per distinct label) -------------------------------------------

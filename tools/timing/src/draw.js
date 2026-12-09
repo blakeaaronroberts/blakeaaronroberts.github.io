@@ -16,6 +16,7 @@
 // - our optional config.tickSize and config.dataSize (px) and config.grid (a line at each tick) and config.tickAbove (step numbers on those lines).
 
 import { figureRole } from "../../shared/src/roles.js";   // colours are roles (R1.5): the theme's --fig-* properties
+import { drawnSteps } from "./model.js";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const n2 = (v) => String(Math.round(v * 100) / 100);
 const n4 = (v) => String(Math.round(v * 10000) / 10000);
@@ -133,7 +134,7 @@ const labelWidth = (lanes, nameTypeset = null, fontSize = FONT) => Math.ceil(Mat
   const parsed = nameTypeset?.get(l.name);
   return parsed?.ok ? parsed.width * fontSize : l.name.length * fontSize * 0.6;
 }))) + 8 + groupDepth(lanes) * GROUP_W;
-const stepCount = (lanes) => Math.max(1, ...lanes.map((l) => Math.ceil(l.wave.length * l.period)));
+const stepCount = (lanes) => Math.max(1, ...lanes.map((l) => drawnSteps(l.wave.length, l.period)));   // the same count as model.stepCount
 const textOf = (t) => (typeof t === "string" ? t : Array.isArray(t) ? t.filter((x) => typeof x === "string" || Array.isArray(x)).map(textOf).join(" ") : "");
 const bandHeight = (b, fontSize = FONT, tickSize = fontSize * 10 / FONT) => (b && textOf(b.text) ? fontSize * 1.5 : 0) + (b && (b.tick !== undefined || b.tock !== undefined) ? tickSize * 1.4 : 0);
 const tickSizeIn = (value, fontSize) => Number(value?.config?.tickSize) || fontSize * 10 / FONT;
