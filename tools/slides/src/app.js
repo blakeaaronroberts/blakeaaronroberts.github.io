@@ -109,7 +109,7 @@ export async function mount(element, options = {}) {
   const [bPrint, bHtml, bView] = [q("[data-print]"), q("[data-html]"), q("[data-view]")];
   source.value = options.initial?.text ?? store.get() ?? SAMPLE;
 
-  attachProjectName(element.querySelector(".slides-bar"), "Slides");
+  const project = attachProjectName(element.querySelector(".slides-bar"), "Slides");
   const [{ Marp }, theme] = await Promise.all([import("./third_party/marp/marp.js"), text(new URL("marp-theme.css", import.meta.url))]);
   const deck = createDeck(Marp, theme);
 
@@ -289,7 +289,7 @@ export async function mount(element, options = {}) {
   q("[data-wavedrom]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-md]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-open]").addEventListener("click", () => q("[data-md]").click());
-  q("[data-save]").addEventListener("click", () => save("slides.md", source.value, "text/markdown"));
+  q("[data-save]").addEventListener("click", () => save(`${project.stem()}.md`, source.value, "text/markdown"));
   source.addEventListener("dragover", (e) => e.preventDefault());
   source.addEventListener("drop", (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); take([...e.dataTransfer.files], true); } });
   source.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length) { e.preventDefault(); take(f.map((x) => (x.name ? x : new File([x], `pasted-${Date.now()}.${x.type.split("/")[1]?.replace("svg+xml", "svg") ?? "png"}`, { type: x.type }))), true); } });
@@ -517,7 +517,7 @@ export async function mount(element, options = {}) {
   const print = () => { setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
   const present = () => { setView(true); frame.contentWindow.focus(); nav.full(); };
   const title = () => (/^#{1,2}\s+(.+)$/m.exec(source.value)?.[1] ?? "Slides").replace(/[*_`$]/g, "");
-  const download = () => { if (last) save("slides.html", exportHtml({ title: title(), ...last, roles: rolesText(), fonts }), "text/html"); };
+  const download = () => { if (last) save(`${project.stem()}.html`, exportHtml({ title: title(), ...last, roles: rolesText(), fonts }), "text/html"); };
   q("[data-prev]").addEventListener("click", () => { setView(true); nav.prev(); });
   q("[data-next]").addEventListener("click", () => { setView(true); nav.next(); });
   bView.addEventListener("click", () => setView(bView.getAttribute("aria-pressed") !== "true"));

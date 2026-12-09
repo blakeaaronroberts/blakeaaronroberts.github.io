@@ -42,7 +42,8 @@ export function mount(root, {
   const B = "btn btn-sm fe-btn";
   const externalControls = docked && betaFeatures && controlsRoot;
   root.innerHTML = docked ? dockShell(B, !!externalControls, !!viewTabsRoot) : pageShell(B);
-  if (!docked) attachProjectName(root.querySelector(".fe-toolbar"), "Timing Diagram");
+  const project = docked ? null : attachProjectName(root.querySelector(".fe-toolbar"), "Timing Diagram");
+  const stem = () => project?.stem() ?? "timing-diagram";
   if (externalControls) controlsRoot.innerHTML = dockSettings(B);
   if (viewTabsRoot) viewTabsRoot.innerHTML = viewTabs(B);
   const controlRoot = externalControls ? controlsRoot : root;
@@ -89,7 +90,7 @@ export function mount(root, {
     onStep: (step) => selectFrameAtStep(step),
   }) : null;
 
-  const timingOutputLabel = () => `timing-diagram${frame >= 0 ? `-step-${frame + 1}` : ""}`;
+  const timingOutputLabel = () => `${stem()}${frame >= 0 ? `-step-${frame + 1}` : ""}`;
   const timingOutputSvg = () => svgText();
   const timingOutputFormats = {
     latex: () => `\\includegraphics{${outputFileName(timingOutputLabel(), "png").replace(/\.png$/, "")}}`,
@@ -481,7 +482,7 @@ export function mount(root, {
     if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); load(resetTimingLook(fromWaveDrom(r.value), { keepSizes: true }), "Using the source; the look is back to the defaults."); showView(editing ? "edit" : "diagram"); }
     if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say("Source editor cleared; the diagram is unchanged until you use this source."); }
     if (act === "src-upload" && betaFeatures) srcFile.click();
-    if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), "timing-diagram.json"); say("Saved WaveDrom source as timing-diagram.json."); }
+    if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), `${stem()}.json`); say(`Saved WaveDrom source as ${stem()}.json.`); }
     if (act === "src-copy") { navigator.clipboard?.writeText(srcText.value).then(() => say("Copied the WaveDrom source."), () => say("The browser would not copy; select the text and copy it.", true)); }
   });
   srcFile?.addEventListener("change", async (e) => {
@@ -570,8 +571,8 @@ export function mount(root, {
   };
   function exportSvg() {
     if (!value.signal.length) return say("Nothing to export yet.", true);
-    save(new Blob([svgText()], { type: "image/svg+xml" }), "timing-diagram.svg");
-    say("Exported timing-diagram.svg (live text, not outlined; width and height as shown).");
+    save(new Blob([svgText()], { type: "image/svg+xml" }), `${stem()}.svg`);
+    say(`Exported ${stem()}.svg (live text, not outlined; width and height as shown).`);
   }
   // PNG at 300 dpi: the SVG's px are 96 dpi, so every px becomes 300/96 pixels.
   const DPI_SCALE = 300 / 96, MAX_PX = 16000;
@@ -600,7 +601,7 @@ export function mount(root, {
   root.addEventListener("click", async (e) => {
     if (!e.target.closest("[data-do=export-png]")) return;
     if (!value.signal.length) return say("Nothing to export yet.", true);
-    try { save(await pngBlob(svgText()), "timing-diagram.png"); say("Exported timing-diagram.png at 300 dpi."); } catch (err) { say(err.message, true); }
+    try { save(await pngBlob(svgText()), `${stem()}.png`); say(`Exported ${stem()}.png at 300 dpi.`); } catch (err) { say(err.message, true); }
   });
 
   // ---- frames from the editor: the marked step, and one diagram per frame ----
@@ -623,12 +624,12 @@ export function mount(root, {
     for (let i = 0; i < frameNames.length; i++) {
       frame = i; render();
       const xml = svgText(), nn = String(i + 1).padStart(2, "0");
-      save(new Blob([xml], { type: "image/svg+xml" }), `timing-diagram-${nn}.svg`);
-      save(await pngBlob(xml), `timing-diagram-${nn}.png`);
+      save(new Blob([xml], { type: "image/svg+xml" }), `${stem()}-${nn}.svg`);
+      save(await pngBlob(xml), `${stem()}-${nn}.png`);
       await new Promise((r) => setTimeout(r, 200));
     }
     frame = keep; frameSel.value = String(keep); render();
-    say(`Exported ${frameNames.length} diagrams, each with its step marked (timing-diagram-01 to ${String(frameNames.length).padStart(2, "0")}).`);
+    say(`Exported ${frameNames.length} diagrams, each with its step marked (${stem()}-01 to ${String(frameNames.length).padStart(2, "0")}).`);
   });
 
   /** Start over: no signals, no frames, nothing sent to the slide. The Workbench's New calls this too. */
@@ -696,7 +697,7 @@ export function mount(root, {
     /** W3: show the names again from the host's labels (a port label or a signal label changed). */
     refreshNames() { nameTypesets.clear(); chipNames = null; chipTypesetRun++; renderChips(); render(); },
     exportAssets: async () => { const svg = svgText(); return { source: tidy(toWaveDrom(value)), svg, png: await pngBlob(svg) }; },
-    exportPng: async () => { try { save(await pngBlob(svgText()), "timing-diagram.png"); say("Exported timing-diagram.png at 300 dpi."); } catch (err) { say(err.message, true); } },
+    exportPng: async () => { try { save(await pngBlob(svgText()), `${stem()}.png`); say(`Exported ${stem()}.png at 300 dpi.`); } catch (err) { say(err.message, true); } },
     setFrame(i) {
       frame = Number.isInteger(i) && i >= 0 && i < frameNames.length ? i : -1;
       frameSel.value = frame >= 0 ? String(frame) : "";
