@@ -159,6 +159,7 @@ export function createDeck(Marp, theme) {
   marp.markdown.renderer.rules.slide_header_close = () => "</div>\n";
 
   const show = (env, key, missing) => {
+    env.slides.shown?.add(key);
     const done = env.slides.drawn.get(key);
     if (!done) { env.slides.needs.add(key); return `<code>${esc(missing)}</code>`; }
     return done.error ? `<code class="slide-error">${esc(done.error)}</code>` : key[0] === "I" || key[0] === "D" ? cleanMath(done.html) : done.html;
@@ -190,10 +191,10 @@ export function createDeck(Marp, theme) {
 
   return {
     render(markdown, drawn = new Map(), images = new Map()) {
-      const needs = new Set(), figures = [], layouts = [];
-      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts } });
+      const needs = new Set(), figures = [], layouts = [], shown = new Set();
+      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts, shown } });
       const h = blockRemote(html), c = blockRemote(css);
-      return { html: h.text, css: c.text, needs: [...needs], figures, layouts, blocked: h.blocked + c.blocked };
+      return { html: h.text, css: c.text, needs: [...needs], shown: [...shown], figures, layouts, blocked: h.blocked + c.blocked };
     },
   };
 }

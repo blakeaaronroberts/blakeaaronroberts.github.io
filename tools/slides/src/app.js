@@ -5,6 +5,9 @@ import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
 import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, VIEW_CSS } from "./deck.js";
 import { stripJpegMetadata } from "./jpeg.js";
 import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
+import { mountOutputActions } from "../../shared/src/output-actions.js";
+import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
+import { watchTheme } from "./themewatch.js";
 import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { applyEdit, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
@@ -77,6 +80,7 @@ export async function mount(element, options = {}) {
       <div class="slides-drawer-mount fe-mount"></div>
     </section>
     <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>
+    <div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">Equations and circuits</h2><ul class="slides-figure-list"></ul></div>
     <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
       <form method="dialog" class="slides-form">
         <h2 id="slides-insert-title">Insert figure</h2>
@@ -118,8 +122,8 @@ export async function mount(element, options = {}) {
   const rolesText = () => { const from = getComputedStyle(document.documentElement); return ROLES.map((r) => `${r}:${from.getPropertyValue(r)}`).join(";"); };
   const copyRoles = () => { roleStyle.textContent = `:root{${rolesText()}}`; };
   copyRoles();
-  const themeWatch = new MutationObserver(copyRoles);   // the dark-mode toggle swaps a body class and stylesheets
-  themeWatch.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  // The toggle swaps a body class and stylesheets one after the other: wait for it to settle, copy the roles, draw figures and circuits again.
+  watchTheme(document, () => { copyRoles(); for (const k of [...drawn.keys()]) if (/^[FC]:/.test(k)) drawn.delete(k); update(); });
 
   const nav = installNav(inner, (i, n) => { count.textContent = n ? `${i + 1} / ${n}` : "–"; });
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
@@ -137,7 +141,7 @@ export async function mount(element, options = {}) {
     pack ??= loadPack((p) => text(new URL(`symbol-pack/${p}`, EDITOR))).catch((e) => { pack = null; throw e; });
     const svg = await figureSvg(file, await pack);
     // A picture, so nothing in an attached file can act in the page.
-    return `<img alt="Circuit: ${name.replace(/[&<>"]/g, "")}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`;
+    return { html: `<img alt="Circuit: ${name.replace(/[&<>"]/g, "")}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`, svg };
   }
   async function drawMath(tex, display) {
     const MathJax = await loadMathJax();
@@ -162,8 +166,9 @@ export async function mount(element, options = {}) {
   async function draw(key) {
     try {
       if (key.startsWith("F:")) { drawn.set(key, await drawFig(key)); return; }
-      const html = key.startsWith("C:") ? await drawCircuit(key.slice(2)) : await drawMath(key.slice(2), key.startsWith("D:"));
-      drawn.set(key, { html });
+      if (key.startsWith("C:")) { drawn.set(key, await drawCircuit(key.slice(2))); return; }
+      const svg = await drawMath(key.slice(2), key.startsWith("D:"));
+      drawn.set(key, { html: svg, svg });
     } catch (e) { drawn.set(key, { error: String(e.message ?? e) }); }
   }
 
@@ -175,10 +180,11 @@ export async function mount(element, options = {}) {
     bPrint.disabled = bHtml.disabled = true;
     try {
       for (let pass = 0; pass < 3; pass++) {
-        const { html, css, needs, figures, layouts: used, blocked: refused } = deck.render(source.value, drawn, images);
+        const { html, css, needs, figures, layouts: used, blocked: refused, shown } = deck.render(source.value, drawn, images);
         layouts = used; blocked = refused;
         last = { html, css };
         showFigures(figures);
+        showOthers(shown);
         deckStyle.textContent = css;
         inner.body.innerHTML = html;
         nav.refresh();
@@ -201,15 +207,17 @@ export async function mount(element, options = {}) {
   const figBox = q(".slides-figures"), figList = q(".slides-figure-list");
   function showFigures(blocks) {
     const seen = new Set(), items = [];
-    for (const b of blocks) { if (!seen.has(b.key)) { seen.add(b.key); items.push({ ref: b.ref, svg: drawn.get(b.key)?.svg ?? null }); } }
+    for (const b of blocks) { if (!seen.has(b.key)) { seen.add(b.key); items.push({ ref: b.ref, key: b.key, svg: drawn.get(b.key)?.svg ?? null }); } }
     figBox.hidden = !items.length;
-    figList.replaceChildren(...items.map(({ ref, svg }) => {
+    figList.replaceChildren(...items.map(({ ref, key, svg }) => {
       const li = document.createElement("li"), stem = stemOf(ref);
       li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button>`;
       li.querySelector("[data-svg]").hidden = li.querySelector("[data-png]").hidden = !svg;
       li.querySelector("[data-edit]").hidden = !hasSource(ref.source);
       li.querySelector("[data-edit]").addEventListener("click", (e) => openEditor(ref, e.currentTarget));
       li.querySelector("[data-replace]").addEventListener("click", () => replaceFile(ref.source));
+      // Formats are read from the drawing at click time, so they follow the figure as drawn now.
+      mountOutputActions(li, { label: stem, formats: figureFormats(ref, stem, () => drawn.get(key)?.svg ?? null, rasterOf) });
       li.querySelector(".slides-figure-name").textContent = [ref.source, ref.show.view, ref.show.arg, Number.isInteger(ref.frame) ? `frame ${ref.frame}` : null].filter(Boolean).join(", ");
       li.querySelector("[data-svg]").addEventListener("click", () => save(`${stem}.svg`, svg, "image/svg+xml"));
       li.querySelector("[data-png]").addEventListener("click", async () => {
@@ -218,6 +226,24 @@ export async function mount(element, options = {}) {
       return li;
     }));
   }
+
+  /** Equations and circuit blocks of the deck, each with Copy and Export. */
+  const othersBox = q(".slides-others"), othersList = othersBox.querySelector("ul");
+  function showOthers(keys) {
+    const items = keys.filter((k) => /^[DIC]:/.test(k) && drawn.get(k)?.svg);
+    othersBox.hidden = !items.length;
+    othersList.replaceChildren(...items.map((key) => {
+      const li = document.createElement("li"), name = key.slice(2), math = key[0] !== "C";
+      const label = document.createElement("span");
+      label.className = "slides-figure-name";
+      label.textContent = math ? `${key[0] === "D" ? "Equation" : "Formula"}: ${name}` : `Circuit: ${name}`;
+      li.append(label);
+      const svgOf = () => drawn.get(key)?.svg ?? null;
+      mountOutputActions(li, { label: math ? `equation-${name}` : `${name}-circuit`, formats: math ? mathFormats(name, key[0] === "D", svgOf, rasterOf) : circuitFormats(name, svgOf, rasterOf) });
+      return li;
+    }));
+  }
+  const rasterOf = (svg) => (unitOf(svg) === "cm" ? pngOf(svg) : pngOfPx(svg));
 
   let timer = 0;
   source.addEventListener("input", () => { clearTimeout(timer); bPrint.disabled = bHtml.disabled = true; timer = setTimeout(() => { store.set(source.value); update(); }, 250); });

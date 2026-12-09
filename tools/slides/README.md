@@ -9,7 +9,7 @@ one slide fitted to the pane (Slide view) or all stacked (List view). Marp is ve
 | Add images | PNG, JPEG, GIF, WebP or SVG, used by file name: `![w:300](photo.png)`, `![bg right](photo.png)`. Pasting or dropping a picture in the box adds it and inserts the line. Pictures are not kept across a reload. A JPEG is added without its location and camera data. Only pictures inside the deck are shown: a web address in an image or background is not loaded (preview and downloaded HTML) |
 | Attach circuit | A Schematic Editor `.json` for a `circuit` block to name |
 | Attach timing diagram | A WaveDrom `.json` (a `signal` list). A `.json` dropped or attached is sorted by that. The diagram belongs to the circuit of the same name |
-| Figures (list below the preview) | Each `figure` block that drew, with Download SVG and Download PNG (300 dpi) |
+| Figures (list below the preview) | Each `figure` block that drew, with Download SVG and Download PNG (300 dpi) | (EX1D: each also has Copy and Export icon buttons: LaTeX and Markdown are image references, SVG and PNG are real. A second list, Equations and circuits, gives every formula and circuit block Copy as TeX/Markdown and SVG/PNG export. Copy writes the formula source in the TeX/MD choice) |
 | Prev / next, Present | Keys: arrows, PageUp/Down, space, Home, End, F (full screen), L (list or slide) |
 | Download HTML | One file: slides, theme, maths and pictures inside, keys as above. Fonts are linked and need a connection |
 | Print / PDF | The browser's print dialog (1280 by 720 pages; choose "Save as PDF", margins none, background graphics on) |
