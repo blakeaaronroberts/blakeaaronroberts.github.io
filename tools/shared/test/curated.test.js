@@ -7,9 +7,10 @@ const root = new URL("../../../", import.meta.url);
 Deno.test("an embed ships only the chosen modules and shared code", async () => {
   for (const id of Object.keys(MODULES)) {
     const files = await filesFor(root, [`${MODULES[id]}/src/index.js`]);
-    assert(files.includes(`${MODULES[id]}/src/app.js`), `${id}: the page code, loaded on demand, is found`);
-    // The Timing Diagram reads circuits through the Schematic Editor's index.js, so it brings that module with it.
-    const own = [`${MODULES[id]}/`, "tools/shared/", ...(id === "timing" ? ["tools/schematic-editor/"] : [])];
+    // The Simulator builds its pane in index.js's imports; the others load app.js on demand.
+    if (id !== "simulator") assert(files.includes(`${MODULES[id]}/src/app.js`), `${id}: the page code, loaded on demand, is found`);
+    // The Timing Diagram and Block Diagram read circuits through the Schematic Editor's index.js, so it brings that module with it.
+    const own = [`${MODULES[id]}/`, "tools/shared/", ...(id === "timing" || id === "block-diagram" ? ["tools/schematic-editor/"] : [])];
     const other = files.filter((f) => !own.some((p) => f.startsWith(p)));
     assert(!other.length, `${id} ships ${other.join(", ")}`);
     for (const f of files) await Deno.stat(new URL(f, root));
@@ -40,4 +41,19 @@ Deno.test("the quick embeds of the editors keep their own storage", async () => 
     const q = await Deno.readTextFile(new URL(`tools/${page}/index.qmd`, root));
     assert(/storage: "embed\//.test(q), page);
   }
+});
+
+Deno.test("EMB1.10: the simulator, block diagram and number systems can be embedded, each with its own storage", () => {
+  for (const id of ["simulator", "block-diagram", "number-systems"]) assert(MODULES[id], id);
+  const theme = { light: "l.css", dark: "d.css", fonts: [] };
+  for (const modules of [["simulator"], ["block-diagram"], ["number-systems"], ["schematic-editor", "simulator"]]) {
+    const m = { id: "x", title: "t", modules, features: undefined };
+    assert(!manifestProblems(m, "x").length, manifestProblems(m, "x").join("; "));
+    const page = pageFor(m, [], theme);
+    assert(!/<a\s/i.test(page) && !page.includes("localStorage"), modules.join());
+  }
+  const sim = pageFor({ id: "x", title: "t", modules: ["simulator"] }, [], theme);
+  assert(sim.includes('storage: key + "/simulator/"') && sim.includes('"reads":"circuit"'));
+  assert(pageFor({ id: "x", title: "t", modules: ["block-diagram"] }, [], theme).includes('"editor":true'), "the diagram fills the space it is given");
+  assert(manifestProblems({ id: "x", title: "t", modules: ["number-systems"], start: { format: "circuit", file: "a.json" } }, "x").length, "number systems reads no start format");
 });

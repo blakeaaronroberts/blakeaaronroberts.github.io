@@ -60,3 +60,9 @@ Unapproved strings (append only):
 - Embed code (text box's accessible name)
 - Copied. / Copy the text above. (status after the button)
 - Snippet text: title "Digital Workbench, combinational" etc. (the domain's name and mode), as in plan section 4.
+#### EMB1.2 and EMB1.10 (builder-site)
+
+Status: Code on branch `emb1-site`, not pushed. No quarto: render and sri unrun. No screenshot. `?theme=` calls Quarto's `toggleColorMode` (unverified until a render). Touched `output-actions.js` too (the `fe-copy-format` key lives there). Curated `block-diagram` brings `tools/schematic-editor/` code (its page lists that editor's css), like `timing`.
+
+Unapproved strings (append only):
+- Your edits are not kept. (note shown in an embed when the browser blocks storage)

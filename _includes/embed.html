@@ -1,2 +1,9 @@
 <!-- Tool pages opened with ?embed: mark the page before it draws, so the navbar never flashes (tools/shared/src/embed.js). -->
 <script>if (new URLSearchParams(location.search).has("embed")) document.documentElement.classList.add("ts-embed");</script>
+<!-- ?theme=light|dark: the page's colours, whatever the viewer's system says, without writing the site's stored choice. -->
+<script>(() => {
+  const want = new URLSearchParams(location.search).get("theme");
+  if (!document.documentElement.classList.contains("ts-embed") || (want !== "light" && want !== "dark")) return;
+  document.documentElement.dataset.embedTheme = want;
+  addEventListener("DOMContentLoaded", () => { if (typeof window.toggleColorMode === "function") window.toggleColorMode(want === "dark"); });
+})();</script>
