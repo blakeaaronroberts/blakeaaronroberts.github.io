@@ -135,3 +135,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-editor | EMB1.8s system domain, analog stub, EMB1.9 embed button | sonnet/medium
 2026-12-10 | builder-site | EMB1.2+1.10 embed hygiene, curated embeds | sonnet/medium
 2026-12-10 | builder-sim | EMB1.1 simulator embed storage | sonnet/low
+2026-12-10 | builder-slides | EMB1.1 slides embed storage | sonnet/low
