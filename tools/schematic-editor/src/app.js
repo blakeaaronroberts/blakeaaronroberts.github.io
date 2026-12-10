@@ -16,6 +16,7 @@ import { hitTest, inBox } from "./hit.js";
 import { choice, field, group, onFieldChange, pair, renderPane } from "../../shared/src/editor/pane.js";
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
+import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
 import { defineSelection } from "../../shared/src/editor/selection.js";
@@ -382,7 +383,6 @@ export async function mount(root, options = {}) {
   let truthTableProjectChanged = () => {};
   let truthTableSnapshot = () => null;
   const framesWhat = $('[name="fe-frames-what"]');
-  let autosaveTimer = null;
   const typeset = new Map();         // TeX to parseTypeset's result (every label drawn is typeset once)
 
   const opt = { frame: null, scale: 1, labelPt: null, levelTags: false, levelTagPt: null, levelTagColour: false, netNames: true, timingMarker: true, timingColour: false, drafts: false, grid: 1, canvas: "auto", exportDark: false, ...(() => { try { return JSON.parse(store.get(OPTIONS) ?? "{}"); } catch { return {}; } })() };
@@ -1136,17 +1136,14 @@ export async function mount(root, options = {}) {
 
   // ---- editing ---------------------------------------------------------------------------
   let unsaved = false;   // edits not yet written to a .json file; autosave stays in this browser only
-  let autosavePending = false, autosaveWarned = false;
-  /** Write the autosave now if an edit is waiting. Storage may be missing, blocked or full: say so once, and carry on. */
-  function flushAutosave() {
-    clearTimeout(autosaveTimer);
-    if (!autosavePending) return;
-    autosavePending = false;
-    let ok = false;
-    try { ok = store.set(AUTOSAVE, D.serialize(topDoc(), pack)); } catch { ok = false; }
-    if (!ok && !autosaveWarned) { autosaveWarned = true; status(AUTOSAVE_OFF, true); }
-    showSaveState(ok ? "saved" : "off");
-  }
+  // EC1.7 store: debounced 800 ms, flushed on pagehide and when hidden; a refused write is reported once. This tool's `store` wrapper reports a missing storage.
+  const autosave = createStore({
+    key: AUTOSAVE,
+    storage: () => ({ getItem: (k) => store.get(k), setItem: (k, v) => { if (!store.set(k, v)) throw new Error("storage refused the write"); } }),
+    onFail: () => status(AUTOSAVE_OFF, true),
+    onWrite: (ok) => showSaveState(ok ? "saved" : "off"),
+  });
+  autosave.attach(window, document);
   /** The name block's autosave line. The text carries the state; the dot (filled, hollow or faint) only echoes it. */
   function showSaveState(state) {
     const dot = $(".fe-dot"), text = $(".fe-save-text"); if (!dot || !text) return;
@@ -1202,9 +1199,7 @@ export async function mount(root, options = {}) {
     render();
     followFunction();
     if (msg) status(msg);
-    autosavePending = true;
-    clearTimeout(autosaveTimer);
-    autosaveTimer = setTimeout(flushAutosave, 800);
+    autosave.schedule(() => D.serialize(topDoc(), pack));
     queueTypeset();
   }
 
@@ -3628,8 +3623,6 @@ export async function mount(root, options = {}) {
   });
 
   window.addEventListener("beforeunload", (e) => { if (unsaved) { e.preventDefault(); e.returnValue = ""; } });
-  window.addEventListener("pagehide", flushAutosave);                                   // an edit made in the last 0.8 s still reaches the autosave
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAutosave(); });
 
   let startUi = null;
   // ---- U1.4: tooltips, toast, tour. The tour's seen flag is the tool's own: figure-editor/tour-seen, schematic-editor/tour-seen.
@@ -3668,7 +3661,7 @@ export async function mount(root, options = {}) {
       status(`Opened ${doc.id} from ${url.pathname.split("/").pop()}.`);
     } catch (e) { openError = `Could not open the link: ${e.message}`; status(openError, true); }
   }
-  const saved = !opened && store.get(AUTOSAVE);
+  const saved = !opened && autosave.read();
   if (saved) {
     try { load(saved, false); showSaveState("saved"); status("Restored the autosaved figure."); } catch (e) { status(`The autosaved figure could not be read (${e.message}). It is left alone until your next edit replaces it.`, true); }
   }

@@ -68,6 +68,15 @@ Deno.test("store: pagehide and hidden flush; visible does not", () => {
   detach(); assert(!win.l.pagehide && !doc.l.visibilitychange);
 });
 
+Deno.test("store: onWrite hears every write, after onFail; a text that cannot be made counts as a failed write", () => {
+  const timers = { setTimeout: (f) => f, clearTimeout() {} }, seen = [];
+  let refuse = false;
+  const s = createStore({ key: "k", timers, onFail: () => seen.push("fail"), onWrite: (ok) => seen.push(ok), storage: () => ({ setItem: () => { if (refuse) throw new Error("full"); } }) });
+  s.schedule("a"); s.flush(); refuse = true; s.schedule("b"); s.flush(); s.schedule("c"); s.flush();
+  s.schedule(() => { throw new Error("no text"); }); s.flush(); s.flush();
+  eq(seen, [true, "fail", false, false, false]);
+});
+
 // ---- exports ----
 Deno.test("exports wait for the typeset queue, refuse untypeset text, and fill the project", async () => {
   const order = [];
