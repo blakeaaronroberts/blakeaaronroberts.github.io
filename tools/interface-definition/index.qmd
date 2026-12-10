@@ -14,5 +14,7 @@ css:
   import { mount } from "./src/index.js";
   const embed = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
   window.interfaceDefinition = await mount(document.getElementById("if-app"), { storage: embed ? "embed/interface-definition/" : "interface-definition/" });
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("interface-definition");
 </script>
 ```

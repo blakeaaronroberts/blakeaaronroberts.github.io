@@ -14,6 +14,8 @@ export const TOOLS = [
   { id: "analyze", name: "Circuit Analyzer", path: "logic/analyze/", group: "Module pages" },
   { id: "number-systems", name: "Number Systems", path: "logic/number-systems/", group: "Module pages" },
   { id: "block-diagram", name: "Block Diagram", path: "block-diagram/", group: "Module pages" },
+  { id: "fsm-editor", name: "FSM Editor", path: "fsm-editor/", group: "Module pages" },
+  { id: "interface-definition", name: "Interface Definition", path: "interface-definition/", group: "Module pages" },
   { id: "slides", name: "Slides", path: "slides/", group: "Module pages" },
 ];
 

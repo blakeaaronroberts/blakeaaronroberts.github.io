@@ -63,6 +63,10 @@ website:
             href: tools/logic/number-systems/index.qmd
           - text: Block Diagram
             href: tools/block-diagram/index.qmd
+          - text: FSM Editor
+            href: tools/fsm-editor/index.qmd
+          - text: Interface Definition
+            href: tools/interface-definition/index.qmd
           - text: Slides
             href: tools/slides/index.qmd
       - text: Toys
