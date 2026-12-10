@@ -95,3 +95,5 @@ Move items here when they are in progress. When completed, delete them from this
 - Owed to Blake: a concise report on why the Block Diagram's separate small model beats reusing the schematic model (BD1).
 - The Block/Interface Definition tool will populate Block Diagram fields (`fillFields`); child-diagram link is a field only (flat in v1).
 - PX1 decisions are in `docs/handoff-archive.md`.
+- Startup 2026-12-10 (Steward): main at b91919a, no agents running. New and untriaged: Features 1 to 5 (FSM tool, Block/Interface Definition, Engineering Requirement tool, Documentation Generator, embeddable tools and domain workbenches). Bugs and Startup Tasks empty. Waiting on Blake to pick order.
+- Decision (Blake, 2026-12-10): extract a shared editor core from the schematic `app.js`, then rebuild the block editor on it (retire the separate `block-diagram` tool once it matches). FSM, Block/Interface Definition and later editor tools wait for that plan. Batch ID: EC1 (plan only first).
