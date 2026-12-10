@@ -11,7 +11,7 @@ covers:
   - tools/slides/scripts/build-marp.js
   - tools/slides/README.md
 needs: [skills/checks]
-verified: 2420a0e
+verified: be7a050
 ---
 
 # Slides (Marp)
