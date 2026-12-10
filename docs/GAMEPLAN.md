@@ -1,26 +1,9 @@
-# Gameplan
+# Gameplan, 2026-12-10
 
-Updated 2026-12-09. The Steward rewrites this at every syncandclear. Detail: [STEWARD_HANDOFF.md](STEWARD_HANDOFF.md).
+**Where we are:** the editor core is extracted (`tools/shared/src/editor/`). Block Diagram, the new FSM editor and the new Interface editor run on it, and both new tools are registered. The Schematic Editor uses the core's camera, selection, gestures, store and keys, but not yet its pointer dispatch or exports. Embeddable workbenches (EMB1) are built. Everything is on local branches `ec1` and `emb1`; nothing is merged to `main`. Unit suites pass.
 
-**Big picture:** one connected suite of logic and circuit tools whose every output can go straight into lectures. Next term: Junior Design I and II, then Digital Logic Design in spring.
+**Next:** on a machine with Quarto, run render, the SRI check and the 67 browser scenarios, then merge `ec1` and `emb1`. After that, finish the schematic migration and run the Canvas iframe test (EMB1.11).
 
-## Where we are
+**Later:** Engineering Requirement tool and Documentation Generator (need your documents or a rough draft), Send-to-block-diagram (needs a shared handoff change), TikZ site-wide.
 
-- **Live today:** Timing views merged (TM4), half and quarter cycles (TM3), editable project titles in every tool, Copy/Export in simulator and Slides, Function tab with truth table, Block Diagram (page and Workbench tab, SVG/PNG/LaTeX/Markdown), new icon set and favicon, ink-based selected states, Timing canvas fix.
-- **Running:** nothing.
-
-## Next
-
-1. You try the live site: Timing canvas, Convert to plain, Block Diagram, icons in light and dark, project-open name prompt.
-2. Junior Design tools: Block/Interface Definition, Engineering Requirement, Documentation Generator, FSM standalone.
-3. TikZ output for the whole site, in one pass once the tools exist.
-
-## Later
-
-- Embeddable tools; export formats for typed inputs (EX1E); Slides M2.3 to M2.7; E2.7 to E2.9.
-
-## Known issues
-
-- Headless suite: clean as of FN5 (not rerun in full since).
-- Block Diagram: BD1 architecture-versus-schematic report still owed to you.
-- Rules in force: touch a job once; clear finished agents (handback skill); efficiency log via script only.
+**Known issues:** nothing rendered or browser-tested; about 40 new UI strings await approval; MathJax typeset checks were skipped (CDN blocked here); the FSM editor's `checkFsm` is a light check only.
