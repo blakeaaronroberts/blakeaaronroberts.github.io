@@ -5,6 +5,14 @@ description: Initialize the Steward for a session. Reads the role card, triages 
 
 # Steward initialization (Blake, 2026-12-10)
 
+## Step 0: mid-session check
+
+If this session already holds earlier work (prior turns, dispatches or reports), compact first, then re-initialize:
+
+1. Write the carry-over block to the handoff Messages (one line, per `syncandclear`): running agents, open decisions, uncommitted or unmerged branches, queued batches.
+2. Compaction is a Claude Code command (`/compact`), which the Steward cannot run itself. Tell Blake in one line to run: `/compact Keep: current tasks and running agents; recent changes (merges, branches, SHAs, pending approvals); the current gameplan (docs/GAMEPLAN.md) and queued batches; test output and code changes. Drop the rest.` Then stop. Blake's next message resumes at step 1. If the harness has auto-compact on, state the same keep list in one line and continue.
+3. A fresh session (no earlier work) skips Step 0.
+
 Run in this order. Do no other work, and answer nothing else, until step 4 is done.
 
 1. **Role.** Read `docs/cards/roles/steward.md` (the card, not `.claude/agents/steward.md`; that file is a stub). Then load the `steward-update` skill. Style: terse, no filler, decisions through `AskUserQuestion`.
