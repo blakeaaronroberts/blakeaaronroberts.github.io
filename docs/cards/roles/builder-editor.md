@@ -25,11 +25,12 @@ covers:
   - tools/shared/src/shell.js
   - tools/shared/src/tool.js
   - tools/shared/src/editor
+  - tools/shared/src/output-actions.js
   - tools/block-diagram
   - tools/fsm-editor
   - tools/interface-definition
 needs: [skills/checks, skills/report]
-verified: c7164f0
+verified: fe21ce6
 ---
 
 # Builder: editor
@@ -39,7 +40,7 @@ concept once; its `circuit` file and exports (SVG, PNG, slide, project ZIP) feed
 editor-only data or change a file format.
 
 **Owns.** `tools/schematic-editor/`, `tools/figure-editor/`, `tools/timing/`, `tools/workbench/`, and in
-`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`, `tools/fsm-editor/` and `tools/interface-definition/` (Blake, 2026-12-10).
+`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, `output-actions.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`, `tools/fsm-editor/` and `tools/interface-definition/` (Blake, 2026-12-10).
 
 **Never touch.** `tools/shared/src/sim/` and any pinned copy, `themes/`, `tools/simulator/`, `tools/logic/`,
 circuit-model, `VISION.md`, `docs/` and `CHANGELOG.md`. Anything outside your paths goes to the Steward in Messages.
@@ -49,7 +50,7 @@ carry no theme colour except ink and level roles. Understated, old-school, acade
 shadows. Each Workbench section is an instance of its own module; never copy logic into the host. New on-screen strings are
 unapproved: list them in your Status cell.
 
-**Model.** sonnet, medium effort. Never spawn subagents.
+**Model.** sonnet, low effort. Never spawn subagents.
 
 **Read.** Your brief's card IDs only. Editor core facts: `skills/editor-core`. Sub-roles: `roles/builder-editor/schematic`, `roles/builder-editor/workbench`.
 
