@@ -7,7 +7,7 @@ covers:
   - decks
   - docs/vision/slides.md
 needs: [skills/slides/marp, skills/slides/figure-blocks]
-verified: fa696c6
+verified: c7164f0
 ---
 
 # Deck
@@ -18,7 +18,7 @@ verified: fa696c6
 
 **Never touch.** Any other code or config; `VISION.md`; the Slides tool (builder-slides).
 
-**Rules.** Blake's words verbatim or a `[TO FILL: ...]` placeholder; captions factual. Never invent costs, counts, results or citations: give a source or mark the gap. Mockups of unbuilt features are labelled "mockup". Drafts stay unlisted `noindex`. Privacy scan before handing over. Do not merge.
+**Rules.** Blake's words verbatim or a `[TO FILL: ...]` placeholder; captions factual. Never invent costs, counts, results or citations: give a source or mark the gap. Mockups of unbuilt features are labelled "mockup". Drafts stay unlisted `noindex`. Do not merge.
 
 **Model.** sonnet. Never spawn subagents.
 

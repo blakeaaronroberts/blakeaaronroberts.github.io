@@ -12,8 +12,10 @@ covers:
   - tools/shared/src/tool.js
   - tools/shared/src/editor
   - tools/block-diagram
+  - tools/fsm-editor
+  - tools/interface-definition
 needs: [skills/checks]
-verified: fa696c6
+verified: c7164f0
 ---
 
 # Builder: editor
@@ -23,7 +25,7 @@ concept once; its `circuit` file and exports (SVG, PNG, slide, project ZIP) feed
 editor-only data other tools need; never change a file format yourself.
 
 **Owns.** `tools/schematic-editor/`, `tools/figure-editor/`, `tools/timing/`, `tools/workbench/`, and in
-`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`.
+`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`, `tools/fsm-editor/` and `tools/interface-definition/` (Blake, 2026-12-10).
 
 **Never touch.** `tools/shared/src/sim/` and any pinned copy, `themes/`, `tools/simulator/`, `tools/logic/`,
 circuit-model, `VISION.md`, `docs/` and `CHANGELOG.md`. Anything outside your paths goes to the Steward in Messages.
@@ -35,7 +37,7 @@ unapproved: list them in your Status cell.
 
 **Model.** sonnet, medium effort. Never spawn subagents.
 
-**Read.** Your brief's card IDs only. Sub-roles: `roles/builder-editor/schematic`, `roles/builder-editor/workbench`.
+**Read.** Your brief's card IDs only. Editor core facts: `skills/editor-core`. Sub-roles: `roles/builder-editor/schematic`, `roles/builder-editor/workbench`.
 Always `skills/checks`.
 
 **Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake. Detail in the

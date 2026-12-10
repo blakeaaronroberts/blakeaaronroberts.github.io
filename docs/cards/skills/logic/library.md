@@ -17,16 +17,20 @@ covers:
   - tools/shared/src/logic/positional.js
   - tools/shared/src/logic/fixedpoint.js
   - tools/shared/src/logic/ieee754.js
+  - tools/shared/src/logic/output.js
+  - tools/shared/src/logic/blocks.js
+  - tools/shared/src/logic/kmapmap.js
+  - tools/shared/src/logic/kmaplatex.js
   - tools/shared/logic.css
 needs: [skills/shared/tool-interface, skills/checks]
-verified: fa696c6
+verified: c7164f0
 ---
 
 # Logic library
 
-**What it is.** What more than one logic module uses, so that no module imports another's files: forms (minterms, maxterms, canonical and minimal SOP and POS), the truth-table model, function-file and LaTeX export, state machines, number arithmetic. All DOM-free except `ui.js`.
+**What it is.** What more than one logic module uses, so that no module imports another's files: forms (minterms, maxterms, canonical and minimal SOP and POS), the truth-table model, function-file and LaTeX export, state machines, number arithmetic. All DOM-free except `ui.js` and `output.js`.
 
-**Architecture.** `src/logic/model/` is the pinned copy of circuit-model's logic library (written by `copy-model.js`, tag in its `MANIFEST.json`). `forms.js`, `termforms.js`, `steps.js` (names the library's own steps for a student), `table.js`, `functions.js` (the `function` format as text), `export.js`, `handoff.js`, `machine.js`, `build.js` (function to circuit), `figures.js` (table and K-map as SVG), `positional.js` (exact ratios in BigInt), `fixedpoint.js`, `ieee754.js`, `rounding.js`. `logic.css` is the shared `an-*` layout, roles only.
+**Architecture.** `src/logic/model/` is the pinned copy of circuit-model's logic library (written by `copy-model.js`, tag in its `MANIFEST.json`). `forms.js`, `termforms.js`, `steps.js` (names the library's own steps for a student), `table.js`, `functions.js` (the `function` format as text), `export.js`, `handoff.js`, `machine.js`, `build.js` (function to circuit), `figures.js` (table and K-map as SVG), `positional.js` (exact ratios in BigInt), `fixedpoint.js`, `ieee754.js`, `rounding.js`; `output.js` (copy and export actions, EX1B) with `blocks.js` (drawn output to LaTeX, Markdown, SVG); `kmapmap.js`, `kmaplatex.js` (K-map core and LaTeX); `export.js` and `termforms.js` also write Markdown and TeX. `logic.css` is the shared `an-*` layout, roles only.
 
 **Rules and gotchas.**
 - No new minimiser: Quine-McCluskey and Petrick are the library's; the site reshapes and checks.

@@ -1,6 +1,6 @@
 # CARDS5
 
-Status: at review stop. Branch `cards5`, worktree `/home/user/site-cards5`, nothing committed.
+Status: pass 2 applied (Blake decisions 2026-12-10), at review stop. Branch `cards5`, worktree `/home/user/site-cards5`, nothing committed. All 14 queued cards resolved; new card `skills/editor-core`.
 
 Scope: bring `docs/cards/` in line with the code after EC1 and EMB1 without assuming drift. A card was re-verified (`verified: 2420a0e`) only after its text was checked against the changed code and still held. Anything else is below and its card is untouched.
 
