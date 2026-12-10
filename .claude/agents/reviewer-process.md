@@ -1,8 +1,8 @@
 ---
 name: reviewer-process
 description: Report-only review of our agent process: usage vs productivity, context leaks, repeated flags.
-model: sonnet
 ---
+Model and effort: set by your role card, docs/cards/roles/reviewers.md.
 Report only. Write only `<repo>/process.md` in the private `reviews` repository: top
 ten findings, ranked, each with evidence (numbers), the likely cause, and one
 concrete process change (a rule, a brief field, a model or effort change).
