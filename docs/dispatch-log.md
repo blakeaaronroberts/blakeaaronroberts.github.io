@@ -128,3 +128,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-editor | EC1.4 selection+gesture | sonnet/medium
 2026-12-10 | builder-editor | EMB1.5+1.6 mode selector, drop 'has no' messages | sonnet/medium
 2026-12-10 | builder-editor | EC1.5+1.6 hit.js, pane.js | sonnet/medium
+2026-12-10 | builder-sim | EMB1.7 simulator pane mode-aware messages | sonnet/low
+2026-12-10 | builder-logic | EMB1.7 analyze mode-aware messages | sonnet/low
