@@ -10,12 +10,17 @@
 //   viewFor(domain)                 the tab a domain opens on
 //   partsToDrop(domain, mode)       the parts (index.js `parts`) the domain does not use
 //   storageFor(domain, embedded)    the saved-work prefix: "embed/figure-editor/<domain>/" in an embed, else "figure-editor/"
+//   clampView(domain, mode, view)   the tab to open: the one asked for if the mode shows it, else the domain's first (EMB1.5)
+//   modeOptions(domain)             the mode selector's choices [{ key, label, disabled, note }]; Multi-module is listed, disabled
+//   switchOffer(mode, verdict)      "sequential" when a Combinational circuit's analysis says it stores state, else null
+//   modeKey, loadMode, saveMode     the chosen mode, kept beside the circuit under the same storage prefix
+//   nextStep(kind, mode)            what to say instead of "has no ...": a next-step prompt, or null to hide the part
 
 import { SECTIONS } from "./tabs.js";
 
 /** Multi-module is not offered (decision D6): no mode of that name exists. */
 export const DOMAINS = {
-  digital: { name: "Digital Workbench", tabs: ["figure", "timing", "sim", "function", "machine", "sv", "slide"], modes: ["combinational", "sequential"], defaultMode: "sequential", view: "figure" },
+  digital: { name: "Digital Workbench", tabs: ["figure", "timing", "sim", "function", "machine", "sv", "slide"], modes: ["combinational", "sequential"], defaultMode: "combinational", view: "figure" },
   analog: { name: "Analog Workbench", tabs: [], modes: [], stub: true },   // later, with the SPICE simulator
   system: { name: "System Workbench", tabs: ["blocks", "slide"], modes: [], view: "blocks" },   // ER, interface and documentation tools join as they ship
 };
@@ -72,4 +77,67 @@ export function storageFor(domain, embedded) {
 export function fromSearch(search) {
   const q = new URLSearchParams(search);
   return resolve(q.get("domain"), q.get("mode"));
+}
+
+/** EMB1.5: the mode selector's choices. Multi-module is not built (decision D6): shown disabled, labelled "later". */
+export function modeOptions(domain) {
+  const d = known(domain);
+  if (!d || d.stub || !d.modes.length) return [];
+  return [
+    ...d.modes.map((key) => ({ key, label: MODE_LABELS[key], disabled: false, note: "" })),
+    { key: "multimodule", label: MODE_LABELS.multimodule, disabled: true, note: "later" },
+  ];
+}
+const MODE_LABELS = { combinational: "Combinational", sequential: "Sequential", multimodule: "Multi-module" };
+
+/** The tab to open: `view` if the mode shows it, else the domain's first tab. ?view= cannot open a hidden tab. */
+export function clampView(domain, mode, view) {
+  const r = resolve(domain, mode);
+  if (!r) return view;
+  const keys = tabsFor(r.domain, r.mode);
+  return keys.includes(view) ? view : keys.includes(viewFor(r.domain)) ? viewFor(r.domain) : keys[0] ?? viewFor(r.domain);
+}
+
+/** From the mode and an analysis verdict: "sequential" when the circuit stores state in Combinational mode, else null. */
+export const switchOffer = (mode, verdict) => (mode === "combinational" && modeFor(verdict) === "sequential" ? "sequential" : null);
+
+/** Where the chosen mode is kept: beside the circuit, under the same storage prefix (embed/figure-editor/<domain>/). */
+export const modeKey = (domain, embedded) => `${storageFor(domain, embedded)}mode`;
+/** The saved mode of a domain, or undefined (nothing saved, storage blocked, or a mode that does not exist). */
+export function loadMode(storage, domain, embedded) {
+  try { const m = storage?.getItem(modeKey(domain, embedded)); return known(domain)?.modes.includes(m) ? m : undefined; } catch { return undefined; }
+}
+/** Keep the mode; false when storage refuses (the mode then lasts for the visit only). */
+export function saveMode(storage, domain, embedded, mode) {
+  try { storage.setItem(modeKey(domain, embedded), mode); return true; } catch { return false; }
+}
+
+/**
+ * What to show where the analysis used to say what was missing. A string is a prompt with a next step; null means hide the part.
+ * kinds: "no-function" (nothing to tabulate yet), "stores-state" (the circuit is sequential), "no-machine-functions" (no
+ * state machine yet), "no-truth-table" (a figure part that a stateful circuit cannot have), "no-part:<circuit|truth|kmap>", "hidden-part" (a part the mode leaves out).
+ * Never says "has no"; the mode decides who sees it.
+ */
+export function nextStep(kind, mode) {
+  switch (kind) {
+    case "no-function": return "Add an input and an output in the Schematic, or write a function here.";
+    case "stores-state": return mode === "combinational" ? "This circuit stores state. Switch to Sequential to see its state and outputs." : mode === "sequential" ? "This circuit stores state. See State machine for its next-state and output functions." : null;
+    case "no-machine-functions": return "Add a flip-flop in the Schematic to start a state machine.";
+    case "no-truth-table": return mode === "combinational" ? "This circuit stores state. Switch to Sequential to draw its state table." : null;
+    case "hidden-part": return mode === "sequential" ? "This part is drawn in Combinational mode only." : null;
+    case "no-part:circuit": return "Add a component in the Schematic to draw the circuit.";
+    case "no-part:truth": return "Add an input and an output in the Schematic to draw the truth table.";
+    case "no-part:kmap": return "Choose one of the design's outputs to draw its K-map.";
+    default: return null;
+  }
+}
+
+/** A query string with ?view= clamped to the tabs the mode shows (the editor reads ?view= itself, so it is fixed before mounting). */
+export function clampSearch(search, domain, mode) {
+  const q = new URLSearchParams(search);
+  if (!q.has("view") || !resolve(domain, mode)) return String(search ?? "");
+  const view = clampView(domain, mode, q.get("view"));
+  if (view === q.get("view")) return String(search);
+  q.set("view", view);
+  return `?${q}`;
 }

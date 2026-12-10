@@ -11,3 +11,32 @@ Status: Plan written, in review (branch `emb1`, not pushed). Plan: `proposals/em
 #### EMB1.3 and EMB1.4 (builder-editor)
 
 Pure core `tools/figure-editor/src/domains.js`, `mount({domain, mode})`, `?domain=&mode=` on the Workbench page. No new on-screen string. Unapproved strings: none. The Domain names in `DOMAINS` ("Digital Workbench", "System Workbench", "Analog Workbench") are data only, not drawn yet; they become unapproved strings when EMB1.5 or EMB1.8 draws them.
+
+#### EMB1.5 and EMB1.6 (builder-editor)
+
+Status: Code on branch `emb1`, not pushed. Scenario `wbdomain` unrun (no quarto). No screenshot.
+
+Done: mode selector in `.fe-tabs-end` (Combinational, Sequential, Multi-module disabled "later"), live tab filter, mode kept under `embed/figure-editor/<domain>/mode`, "Switch to Sequential" offer from the analysis verdict, bare `?domain=digital` is Combinational, `?view=` clamped to the mode's tabs (also fixes the editor reading `?view=` from the URL itself, and a saved layout holding a hidden tab). "Has no" messages replaced in `function.js` and `figures.js` when a mode is set; the full Workbench (no domain) keeps the old text.
+
+Not done, by scope: `tools/schematic-editor/src/sweep.js` (its "so it has no truth table" is mapped in `figures.js` and `function.js` instead; edit there if wanted), `editor.css` (the selector is unstyled: `.fe-modes`, `.fe-mode`, `.fe-mode-offer`; UX designer), the Export menu's list of parts (in schematic-editor `app.js`; it reads `cannot` and `hidden` from `figures.js`).
+
+For EMB1.7 (Steward hands off; not edited here):
+- `tools/simulator/src/pane.js:25` "The circuit has no input ports."
+- `tools/simulator/src/pane.js:30` "The circuit has no flip-flop or latch with stored state." (never render in Combinational)
+- `tools/logic/analyze/src/analyze.js:24` "..., so it has no truth table." (`function.js` strips or replaces it for now)
+- `tools/logic/analyze/src/analyze.js:33` "This circuit stores no state, so it is not a state machine. The Function tab shows its truth table."
+
+Unapproved strings (append only):
+- Mode (selector's accessible name)
+- Combinational, Sequential, Multi-module (later) (selector options)
+- Switch to Sequential (offer button)
+- Add an input and an output in the Schematic, or write a function here.
+- This circuit stores state. Switch to Sequential to see its state and outputs.
+- This circuit stores state. See State machine for its next-state and output functions. (reserved; Sequential shows the functions)
+- Add a flip-flop in the Schematic to start a state machine.
+- This circuit stores state. Switch to Sequential to draw its state table.
+- This part is drawn in Combinational mode only.
+- Add a component in the Schematic to draw the circuit.
+- Add an input and an output in the Schematic to draw the truth table.
+- Choose one of the design's outputs to draw its K-map.
+- Sequential, stateful circuit, Function tab: the analyzer's sentence with ", so it has no truth table" dropped (text comes from `analyze.js`).

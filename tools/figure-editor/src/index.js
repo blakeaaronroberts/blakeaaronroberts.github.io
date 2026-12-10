@@ -27,7 +27,8 @@ import * as tabs from "./tabs.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { partsToDrop, resolve, tabsFor, viewFor } from "./domains.js";
+import { clampSearch, clampView, loadMode, modeFor, modeOptions, partsToDrop, resolve, saveMode, switchOffer, tabsFor } from "./domains.js";
+import * as analyzer from "../../logic/analyze/src/index.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
 export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view", "domain", "mode"] };
@@ -48,6 +49,11 @@ export const parts = {
   tabs,   // WB2.1: the modules as tabs (which are on screen; old saved layouts)
 };
 
+/** One tab of the bar; the first is selected. */
+const tabHtml = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
+/** The tab buttons for these keys, in order (EMB1.5: rebuilt when the mode changes). */
+export const tabsHtml = (keys) => keys.map((k, i) => tabHtml(k, SECTIONS.find(([key]) => key === k)[1], i)).join("");
+
 /**
  * The composite's shell: the modules' tab bar (WB2.1), its toolbar and the section stack, with slots the embedded Schematic
  * Editor fills. Each tab opens its module (data-cmd view<key>, which the editor handles); one module is in view at a time,
@@ -56,12 +62,11 @@ export const parts = {
 export function shell(tg, tabKeys = SECTIONS.map(([k]) => k)) {
   // tb: the toolbar group's name in tabs.toolbarShows (WB2.4); the editor hides a group on a tab it does not belong to
   const group = (label, html, end = false, tb = "") => `<div class="fe-group${end ? " fe-group-end" : ""}"${tb ? ` data-tb="${tb}"` : ""} role="group" aria-label="${label}">${html}</div>`;
-  const tab = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
   const section = (key) => `<div class="fe-sec" id="fe-sec-${key}" data-sec="${key}" role="tabpanel" aria-labelledby="fe-tab-${key}"></div>`;
   return `
   <div class="fe">
     <div class="fe-tabbar">
-      <div class="fe-tabs" role="tablist" aria-label="Modules">${tabKeys.map((k, i) => tab(k, SECTIONS.find(([key]) => key === k)[1], i)).join("")}</div>
+      <div class="fe-tabs" role="tablist" aria-label="Modules">${tabsHtml(tabKeys)}</div>
       <div class="fe-tabs-end"></div>
     </div>
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
@@ -131,20 +136,83 @@ function phoneMore(element) {
   element.addEventListener("keydown", (e) => { if (e.key === "Escape" && editor.classList.contains("fe-more-open")) { open(false); more.focus(); } });
 }
 
+/**
+ * EMB1.5: the mode selector (Combinational, Sequential, Multi-module disabled "later") in the tab bar's end, and the offer to
+ * switch to Sequential when the circuit stores state. `change(mode)` is called when the student picks one.
+ */
+function modeControl(element, domain, mode, change) {
+  const end = element.querySelector(".fe-tabs-end");
+  const options = modeOptions(domain);
+  if (!end || !options.length) return null;
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const wrap = make("span", { className: "fe-modes" });
+  const select = make("select", { className: "fe-mode" });
+  select.setAttribute("aria-label", "Mode");
+  select.append(...options.map((o) => make("option", { value: o.key, textContent: o.note ? `${o.label} (${o.note})` : o.label, disabled: o.disabled, selected: o.key === mode })));
+  const offer = make("button", { type: "button", className: "fe-mode-offer", hidden: true, textContent: "Switch to Sequential" });
+  select.addEventListener("change", () => change(select.value));
+  offer.addEventListener("click", () => change("sequential"));
+  wrap.append(select, offer);
+  end.prepend(wrap);
+  return { set(m) { select.value = m; }, offer(show) { offer.hidden = !show; } };
+}
+
 export async function mount(element, options = {}) {
   const { domain, mode, ...rest } = options;
-  const picked = resolve(domain, mode);   // null: the full Workbench, as before
+  const embedded = String(options.storage ?? "").startsWith("embed/");
+  const store = options.modeStorage ?? globalThis.localStorage;
+  // The mode asked for, else the one kept with the circuit, else the domain's default (Combinational).
+  let picked = resolve(domain, mode ?? loadMode(store, domain, embedded));   // null: the full Workbench, as before
   const keys = picked ? tabsFor(picked.domain, picked.mode) : SECTIONS.map(([k]) => k);
   // Every section's panel stays in the stack (the editor lists them all); only the tabs and the parts follow the domain.
   element.innerHTML = shell(await schematic.toolbarGroups(), keys);
   phoneMore(element);
-  const lent = picked ? Object.fromEntries(Object.entries(parts).filter(([k]) => !partsToDrop(picked.domain, picked.mode).includes(k))) : parts;
-  const view = picked ? (keys.includes(rest.view) ? rest.view : viewFor(picked.domain)) : rest.view;
+  // The parts stay loaded for every mode of the domain, so a mode can change without a remount; the mode only filters tabs.
+  const drop = picked ? partsToDrop(picked.domain, picked.mode ? "sequential" : undefined) : [];
+  let funcSection = null;
+  const here = () => picked?.mode ?? null;
+  const lent = Object.fromEntries(Object.entries(parts).filter(([k]) => !drop.includes(k)));
+  if (picked?.mode) {   // the Function section and the figures follow the mode (EMB1.6)
+    lent.func = { ...func, mount: async (el, host) => (funcSection = await func.mount(el, { ...host, mode: here })) };
+    lent.figures = { ...figures, logicFigures: (o) => figures.logicFigures({ mode: here(), ...o }), figureParts: (o) => figures.figureParts({ mode: here(), ...o }), drawPart: (p, o) => figures.drawPart(p, { mode: here(), ...o }) };
+  }
+  if (picked && rest.view && typeof location !== "undefined") {   // the editor reads ?view= itself: a hidden tab is not opened from it
+    const fixed = clampSearch(location.search, picked.domain, picked.mode);
+    if (fixed !== location.search) history.replaceState(null, "", `${location.pathname}${fixed}${location.hash}`);
+  }
+  const view = picked ? clampView(picked.domain, picked.mode, rest.view) : rest.view;
   const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...rest, ...(view ? { view } : {}), host: true, parts: lent });
   tabKeys(element, tool);
   sectionMenus(element, tool);
   layoutPresets(element, tool);
   numberPanel(element);
+  const shownTab = () => element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
+  if (picked) {   // a saved layout can still hold a tab this mode hides
+    const ok = clampView(picked.domain, picked.mode, shownTab());
+    if (ok !== shownTab()) tool.command(`view${ok}`);
+  }
+  let control = null, timer = 0;
+  const verdict = () => {
+    try { return analyzer.formats.read("circuit", tool.save("circuit")).state.verdict; } catch { return null; }
+  };
+  const judge = () => control?.offer(!!switchOffer(here(), verdict()));
+  const setMode = (next) => {
+    const r = resolve(picked.domain, next);
+    if (!r?.mode || r.mode === picked.mode) { control?.set(picked.mode); return; }
+    picked = r;
+    saveMode(store, r.domain, embedded, r.mode);
+    control?.set(r.mode);
+    const list = element.querySelector(".fe-tabs"), at = clampView(r.domain, r.mode, shownTab());
+    list.innerHTML = tabsHtml(tabsFor(r.domain, r.mode));
+    tool.command(`view${at}`);   // selects it again, since the tabs were redrawn
+    funcSection?.refresh();
+    judge();
+  };
+  if (picked?.mode) {
+    control = modeControl(element, picked.domain, picked.mode, setMode);
+    tool.on?.("change", () => { clearTimeout(timer); timer = setTimeout(judge, 200); });
+    judge();
+  }
   // M2.2: the Workbench also loads and saves "wavedrom": the Timing Diagram's source, kept with the circuit's own.
   const { load, save } = tool;
   return Object.assign(tool, {

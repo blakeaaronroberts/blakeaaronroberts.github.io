@@ -44,7 +44,7 @@ css:
   })() : null;
   const tool = await mount(document.getElementById("figure-editor"), {
     ...(embedded ? { storage: "embed/figure-editor/", ...(picked ? { storage: storageFor(picked.domain, true) } : {}), timingStorage: "embed/timing-diagram/", migrate: false } : {}),
-    ...(picked ? { domain: picked.domain, mode: picked.mode } : {}),
+    ...(picked ? { domain: picked.domain, ...(new URLSearchParams(location.search).has("mode") ? { mode: picked.mode } : {}) } : {}),   // no ?mode=: the saved mode, else Combinational (EMB1.5)
     pack: "../schematic-editor/symbol-pack/",
     open: handed?.text ? URL.createObjectURL(new Blob([handed.text], { type: "application/json" })) : open && open.startsWith("examples/") ? `../schematic-editor/${open}` : simExample?.circuit ?? open,
     ...(simExample?.scenario ? { openScenario: simExample.scenario } : {}),   // the Simulator section opens it with the circuit

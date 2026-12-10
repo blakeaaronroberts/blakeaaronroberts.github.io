@@ -22,7 +22,7 @@ Deno.test("tabsFor: Digital by mode, System, Analog", () => {
   eq(tabsFor("system"), ["blocks", "slide"], "system");
   eq(tabsFor("system", "sequential"), ["blocks", "slide"], "System has no modes");
   eq(tabsFor("analog"), [], "analog stub");
-  eq(tabsFor("digital"), tabsFor("digital", "sequential"), "Digital without a mode shows every Digital tab");
+  eq(tabsFor("digital"), tabsFor("digital", "combinational"), "a bare Digital is Combinational (EMB1.5)");
 });
 
 Deno.test("tabsFor: no or unknown domain is the full Workbench; tabs are copies", () => {
@@ -34,7 +34,8 @@ Deno.test("tabsFor: no or unknown domain is the full Workbench; tabs are copies"
 Deno.test("resolve and fromSearch: aliases, bad modes and bad domains", () => {
   eq(resolve("digital", "comb"), { domain: "digital", mode: "combinational" }, "alias comb");
   eq(resolve("digital", "seq"), { domain: "digital", mode: "sequential" }, "alias seq");
-  eq(resolve("digital", "multi-module"), { domain: "digital", mode: "sequential" }, "Multi-module falls back to the default");
+  eq(resolve("digital", "multi-module"), { domain: "digital", mode: "combinational" }, "Multi-module falls back to the default, Combinational");
+  eq(resolve("digital"), { domain: "digital", mode: "combinational" }, "a bare domain is Combinational");
   eq(resolve("system", "combinational"), { domain: "system", mode: null }, "System ignores a mode");
   eq(resolve("analog", "x"), null, "a stub mounts as the full Workbench");
   eq(resolve("nope"), null, "unknown");
