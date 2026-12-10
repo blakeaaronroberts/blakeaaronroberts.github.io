@@ -12,7 +12,7 @@ covers:
   - toys/test/still-point.test.js
   - toys/test/toy-protocol.test.js
 needs: [skills/checks]
-verified: 3179310
+verified: 2420a0e
 ---
 
 # Toys tests

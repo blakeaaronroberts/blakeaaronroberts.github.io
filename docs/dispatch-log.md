@@ -119,3 +119,29 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-09 | ux-designer | IC1 icons, three rounds | sonnet/medium
 2026-12-09 | builder-site | EM1 embeds pre-render error | sonnet/low
 2026-12-09 | builder-site | FN4 remaining 13 headless failures | sonnet/medium
+2026-12-10 | builder-editor | EC1 editor core plan | opus/medium (Blake yes)
+2026-12-10 | builder-editor | EC1.1 typeset+xml to shared | sonnet/medium
+2026-12-10 | builder-editor | EC1.2 shared history | opus/medium (Blake override)
+2026-12-10 | builder-editor | EMB1 embeddable plan | sonnet/medium
+2026-12-10 | builder-editor | EMB1.3+1.4 domains.js and mount(domain,mode) | sonnet/medium
+2026-12-10 | builder-editor | EC1.3 camera.js | sonnet/medium
+2026-12-10 | builder-editor | EC1.4 selection+gesture | sonnet/medium
+2026-12-10 | builder-editor | EMB1.5+1.6 mode selector, drop 'has no' messages | sonnet/medium
+2026-12-10 | builder-editor | EC1.5+1.6 hit.js, pane.js | sonnet/medium
+2026-12-10 | builder-sim | EMB1.7 simulator pane mode-aware messages | sonnet/low
+2026-12-10 | builder-logic | EMB1.7 analyze mode-aware messages | sonnet/low
+2026-12-10 | builder-editor | EC1.7 keys, store, exports, createEditor | sonnet/medium
+2026-12-10 | builder-editor | EMB1.8w merge emb1-sim/logic, wire mode, style selector | sonnet/medium
+2026-12-10 | builder-editor | EMB1.8s system domain, analog stub, EMB1.9 embed button | sonnet/medium
+2026-12-10 | builder-site | EMB1.2+1.10 embed hygiene, curated embeds | sonnet/medium
+2026-12-10 | builder-sim | EMB1.1 simulator embed storage | sonnet/low
+2026-12-10 | builder-slides | EMB1.1 slides embed storage | sonnet/low
+2026-12-10 | builder-editor | EC1.8 block editor on createEditor | sonnet/medium
+2026-12-10 | builder-editor | FSM1 FSM editor on createEditor | sonnet/medium
+2026-12-10 | builder-editor | IF1 Interface editor on createEditor | sonnet/medium
+2026-12-10 | builder-editor | SCH1 schematic editor onto createEditor | sonnet/medium
+2026-12-10 | builder-site | REG1 register fsm-editor and interface-definition | sonnet/low
+2026-12-10 | builder-site | RND1 static diagnosis: Schematic Editor load and broken nav in render | sonnet/low
+2026-12-10 | builder-site | SCH1.5 restore dropped imports in schematic app.js, no-undef check | sonnet/low
+2026-12-10 | scribe | CARDS5 card refresh: discrepancy list for Blake, new fsm/interface cards, matrix | sonnet/low
+2026-12-10 | scribe | CARDS5 pass 2: 14 queued cards, editor-core card, steward trim | sonnet/low

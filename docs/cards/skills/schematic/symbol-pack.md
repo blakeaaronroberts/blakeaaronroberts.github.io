@@ -9,7 +9,7 @@ covers:
   - tools/schematic-editor/scripts/copy-symbol-pack.js
   - tools/schematic-editor/examples
 needs: [skills/simulator/engine-pin, skills/checks]
-verified: 3179310
+verified: 2420a0e
 ---
 
 # Symbol pack and examples

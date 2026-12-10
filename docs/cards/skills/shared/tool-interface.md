@@ -11,7 +11,7 @@ covers:
   - tools/shared/test/boundary.test.js
   - _includes/embed.html
 needs: [skills/checks]
-verified: 3179310
+verified: 2420a0e
 ---
 
 # Tool interface 1 and embed

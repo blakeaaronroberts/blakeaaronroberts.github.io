@@ -7,8 +7,8 @@ covers:
   - tools/schematic-editor/src
   - tools/schematic-editor/test
   - tools/schematic-editor/symbol-pack
-needs: [roles/builder-editor, skills/schematic/architecture, skills/checks]
-verified: fa696c6
+needs: [roles/builder-editor, skills/schematic/architecture, skills/editor-core, skills/checks]
+verified: c7164f0
 ---
 
 # Builder: editor, schematic
@@ -22,12 +22,12 @@ and export.
 `docs/HOW_TO_update_a_pinned_copy.md`). The `circuit` schema belongs to circuit-model.
 
 **Rules.** Every change to the figure goes through a pure function in `doc.js`; `app.js` only picks which and records
-undo. DOM code lives in `app.js`, `view.js`, `mathjax.js` and the `*ui.js` files only. Screen and SVG export draw from
+undo. The schematic is a consumer of the shared editor core (undo, gestures, selection, camera, pane, store, keys, typeset, router; `skills/editor-core`); its `mathjax.js`, `router.js` and `xml.js` re-export it. DOM code lives in `app.js` and the `*ui.js` files only. Screen and SVG export draw from
 the same `drawing()`.
 
 **Model.** sonnet, medium. Never spawn subagents.
 
-**Read.** `roles/builder-editor`, `skills/schematic/architecture`, `skills/checks`; add the export cards only if the
+**Read.** `roles/builder-editor`, `skills/schematic/architecture`, `skills/editor-core`, `skills/checks`; add the export cards only if the
 batch touches export.
 
 **Report.** As `roles/builder-editor`.

@@ -10,7 +10,7 @@ covers:
   - tools/shared/src/slide-layout.js
   - tools/shared/src/figure-ref.js
 needs: [skills/shared/project-zip, skills/checks]
-verified: e1e18b5
+verified: 2420a0e
 ---
 
 # Deck export
