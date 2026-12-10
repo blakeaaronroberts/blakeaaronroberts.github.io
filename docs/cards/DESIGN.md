@@ -49,7 +49,7 @@ Field rules (checked by CARDS6b):
 - `owner: shared`: shared code that no role owns. Any builder may read it; edit only when the brief names the card.
 - `status: draft`: the card mentions unapproved strings (`docs/STRINGS_TO_APPROVE.md`). A draft is never quoted in public pages.
 - `stale-after: YYYY-MM-DD`: set on a card holding dated numbers (test counts, baselines). Mark each such fact in the body as `(as of <date>)`. After the date the checker flags the card until the Scribe rechecks it and moves the date.
-- `covers`: prefer files. A directory only for a whole tool folder, with the reason in the body, since `verified` goes stale on every commit there.
+- `covers`: prefer files, since `verified` goes stale on every commit in a directory. Role cards may cover any directory they own; skill cards only directories under `tools/` or `toys/`.
 - `parent`: must be an existing card. Area cards (`skills/<area>.md`) are tiny and only exist where children use them.
 - Report format: `skills/report`, listed in `needs` of every role card except the Steward.
 
