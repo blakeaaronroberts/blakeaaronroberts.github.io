@@ -8,6 +8,7 @@
 import { applyFrame, convertHandLevels, ensureFrameZero, exportSvg, framesOf, levelRoles, parseCircuit, portsOf, resolveLogic, shownTex, sweep, texNeeded, typesetAll as loadTypeset, vectorOfFrame } from "../../schematic-editor/src/index.js";
 import { labelsOf, timingSvg } from "../../timing/src/index.js";
 import { kmapSvg, texNeededFor, truthTableSvg } from "../../shared/src/logic/figures.js";
+import { nextStep } from "./domains.js";
 import { kmap as kmapLayout } from "../../shared/src/logic/model/logic/kmap.mjs";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -30,15 +31,22 @@ export function exportPackOf(pack, doc) {
  * text; `tex` lists what to typeset first). Returns { frame, vector, row, truth, kmaps: [{ output, svg }], design, cannot, tex }.
  * `pack` simulates, `roles` colours (the export pack's theme roles).
  */
-export function logicFigures({ doc, pack, roles, frame = -1, typeset, tableOutputs = null, kmapOutputs = null }) {
+export function logicFigures({ doc, pack, roles, frame = -1, typeset, tableOutputs = null, kmapOutputs = null, mode = null }) {
   const { inputs, outputs: all } = portsOf(doc);
   const pick = (list) => (Array.isArray(list) ? all.filter((x) => list.includes(x)) : all);
   const tOut = pick(tableOutputs), kOut = pick(kmapOutputs);
   const at = frame >= 0 ? framesOf(doc)[frame] : null;
   const v = at ? vectorOfFrame(doc, pack, frame, inputs) : null, row = v?.row ?? null;
-  const out = { frame, vector: v?.vector ?? null, row, truth: null, kmaps: [], design: null, cannot: [], tex: [] };
-  const s = sweep(doc, pack, { inputs, outputs: all });
-  if (!s.rows) { out.cannot.push({ view: "truth-table", code: s.code, message: s.error }, { view: "kmap", code: s.code, message: s.error }); return out; }
+  const out = { frame, vector: v?.vector ?? null, row, truth: null, kmaps: [], design: null, cannot: [], hidden: [], tex: [] };
+  const s = sweep(doc, pack, { inputs, outputs: all, mode });
+  if (!s.rows) {
+    // EMB1.6: in a domain, a circuit that stores state gets a next step (Combinational) or no truth-table part at all (Sequential).
+    const state = mode && s.code === "not-combinational";
+    if (state && mode === "sequential") { out.hidden = ["truth-table", "kmap"]; return out; }
+    const message = state ? nextStep("no-truth-table", mode) : s.error;
+    out.cannot.push({ view: "truth-table", code: s.code, message }, { view: "kmap", code: s.code, message });
+    return out;
+  }
   const tex = Object.fromEntries([...inputs, ...all].map((x) => [x, shownTex(doc, x, pack)]));
   out.design = { inputs, outputs: all, rows: s.rows, tex };
   const codes = inputs.length >= 2 && inputs.length <= 4 ? kmapLayout(inputs, "0".repeat(2 ** inputs.length)) : null;
@@ -62,7 +70,7 @@ export function logicFigures({ doc, pack, roles, frame = -1, typeset, tableOutpu
  * draws its own live diagram); `pk` the export pack (default: made from the design); `figureRoles` the --fig-* values for timing
  * (names without the prefix); `draw` the export options (labelPt, levelTags, levelTagPt, levelTagColour, netNames, scale).
  */
-export async function figureParts({ circuit, wavedrom = null, pack, pk = null, frame = -1, outputs = null, typeset = new Map(), typesetAll = loadTypeset, figureRoles = {}, draw = {} }) {
+export async function figureParts({ circuit, wavedrom = null, pack, pk = null, frame = -1, outputs = null, typeset = new Map(), typesetAll = loadTypeset, figureRoles = {}, draw = {}, mode = null }) {
   const d = designOf(circuit, pack), ex = pk ?? exportPackOf(pack, d), roles = ex.theme.roles;
   const { inputs, outputs: all } = portsOf(d), chosen = outputs ?? all;
   const at = frame >= 0 ? framesOf(d)[frame] : null;
@@ -78,10 +86,10 @@ export async function figureParts({ circuit, wavedrom = null, pack, pk = null, f
     const typesets = new Map(names.map((n) => [n, typeset.get(texOf.get(n)) ?? { ok: false }]));
     result.timing = timingSvg({ source: wavedrom, roles: figureRoles, typesets, circuit: typeof circuit === "string" ? circuit : null, step: frame > 0 ? frame - 1 : -1 });
   }
-  const opts = { doc: d, pack, roles, frame, typeset, tableOutputs: outputs, kmapOutputs: outputs };
+  const opts = { doc: d, pack, roles, frame, typeset, tableOutputs: outputs, kmapOutputs: outputs, mode };
   await typesetAll(logicFigures(opts).tex, typeset);
   const lf = logicFigures(opts);
-  return Object.assign(result, { truthTable: lf.truth, kmaps: lf.kmaps, design: lf.design && { ...lf.design, outputs: chosen }, cannot: lf.cannot });
+  return Object.assign(result, { truthTable: lf.truth, kmaps: lf.kmaps, design: lf.design && { ...lf.design, outputs: chosen }, cannot: lf.cannot, hidden: lf.hidden });
 }
 
 /** One part as SVG: "circuit", "timing", "truth", or "kmap <output>". { svg }, or { cannot } when the design cannot have it. */
@@ -92,6 +100,8 @@ export async function drawPart(part, options) {
   if (!view) throw new Error(`no part "${part}"`);
   const svg = kind === "kmap" ? all.kmaps.find((k) => k.output === output)?.svg : kind === "truth" ? all.truthTable : all[kind];
   if (svg) return { svg };
-  const cannot = all.cannot.find((c) => c.view === view) ?? { view, code: kind === "timing" ? "no-wavedrom" : "no-part", message: kind === "timing" ? "No WaveDrom source was given." : `This design has no ${part}.` };
+  const mode = options.mode ?? null, key = kind === "truth" ? "no-part:truth" : `no-part:${kind}`;
+  const said = mode ? (all.hidden?.includes(view) ? nextStep("hidden-part", mode) : nextStep(key, mode)) : null;   // EMB1.6: a next step, not "has no"
+  const cannot = all.cannot.find((c) => c.view === view) ?? { view, code: kind === "timing" ? "no-wavedrom" : "no-part", message: kind === "timing" ? "No WaveDrom source was given." : said ?? `This design has no ${part}.` };
   return { cannot };
 }

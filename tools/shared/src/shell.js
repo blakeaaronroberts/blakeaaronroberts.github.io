@@ -6,6 +6,7 @@
 //   mountShell(root, opts)    the logic tools' page: { main, group, seg, tab, toolButton, ... }
 
 import { toolById } from "./tools.js";
+import { storageKey } from "./embed.js";
 import { NAME_MAX, projectSlug, resolveName } from "./projectname.js";
 
 const make = (tag, props = {}, ...kids) => {
@@ -64,7 +65,7 @@ export function editableName(el, { get, set, label = "Project name" }) {
   return { edit, editing: () => !!box, refreshLabel };
 }
 
-const NAME_KEY = "project-name";
+const NAME_KEY = () => storageKey("project-name");
 const NAME_STORE = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 /**
@@ -73,14 +74,14 @@ const NAME_STORE = () => { try { return globalThis.localStorage ?? null; } catch
  * Returns { name(), stem(), onChange(fn) }.
  */
 export function attachProjectName(bar, fallback) {
-  let projectName = NAME_STORE()?.getItem(NAME_KEY) || fallback;
+  let projectName = NAME_STORE()?.getItem(NAME_KEY()) || fallback;
   const listeners = [];
   const titleEl = make("span", { className: "fe-name-title", textContent: projectName });
   editableName(titleEl, {
     get: () => projectName,
     set: (name, stem) => {
       projectName = name; titleEl.textContent = name;
-      try { NAME_STORE()?.setItem(NAME_KEY, name); } catch { /* storage is optional */ }
+      try { NAME_STORE()?.setItem(NAME_KEY(), name); } catch { /* storage is optional */ }
       for (const fn of listeners) fn(name, stem);
     },
   });
@@ -102,7 +103,7 @@ export function mountShell(root, { current, title = toolById(current)?.name ?? "
   toolbar.setAttribute("role", "toolbar");
   toolbar.setAttribute("aria-label", title);
   // NB2: the project name, kept in this browser and shared by the tools that use mountShell; the tool's own name until one is typed.
-  let projectName = store()?.getItem(NAME_KEY) || title;
+  let projectName = store()?.getItem(NAME_KEY()) || title;
   const listeners = [];
   const titleEl = make("span", { className: "fe-name-title", textContent: projectName });
   const project = { name: () => projectName, stem: () => projectSlug(projectName), onChange: (fn) => listeners.push(fn) };
@@ -110,7 +111,7 @@ export function mountShell(root, { current, title = toolById(current)?.name ?? "
     get: () => projectName,
     set: (name, stem) => {
       projectName = name; titleEl.textContent = name;
-      try { store()?.setItem(NAME_KEY, name); } catch { /* storage is optional */ }
+      try { store()?.setItem(NAME_KEY(), name); } catch { /* storage is optional */ }
       for (const fn of listeners) fn(name, stem);
     },
   });

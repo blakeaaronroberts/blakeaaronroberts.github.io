@@ -34,12 +34,21 @@ export function portsOf(doc) {
   return { inputs: ids("in"), outputs: ids("out") };
 }
 
-export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = portsOf(doc).outputs, title = null } = {}) {
+/**
+ * Why a circuit that can store a level has no truth table. EMB1.8: in a domain Workbench (`mode` combinational or sequential)
+ * a next step, not a dead end (the same sentence as figures.js nextStep("no-truth-table"); a test compares them).
+ */
+export const STATEFUL_NEXT_STEP = "This circuit stores state. Switch to Sequential to draw its state table.";
+const stateful = (mode) => mode === "combinational" ? STATEFUL_NEXT_STEP
+  : mode === "sequential" ? "The circuit can store a level (a flip-flop, a latch or feedback)."
+  : "The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table.";
+
+export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = portsOf(doc).outputs, title = null, mode = null } = {}) {
   if (!inputs.length || !outputs.length) return { code: "no-ports", error: "Choose at least one input and one output net." };
   if (inputs.length > MAX_SWEEP_INPUTS) return { code: "too-many-inputs", error: `A timing diagram holds at most 64 cases; choose ${MAX_SWEEP_INPUTS} or fewer inputs.` };
   let sim;
   try { sim = circuitOf(doc, pack); } catch (e) { return { code: "error", error: e.message }; }
-  if (sim.stateful) return { code: "not-combinational", error: "The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table." };
+  if (sim.stateful) return { code: "not-combinational", error: stateful(mode) };
   const n = 2 ** inputs.length;
   const rowInputs = Array.from({ length: n }, (_, k) => Object.fromEntries(inputs.map((id, i) => [id, String((k >> (inputs.length - 1 - i)) & 1)])));
   let results;

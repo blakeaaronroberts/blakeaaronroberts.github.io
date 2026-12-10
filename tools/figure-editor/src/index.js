@@ -4,7 +4,9 @@
 // embedded inside it: it fills the slots the shell leaves and has no toolbar of its own. The composite lends the parts
 // (slide, ZIP, LaTeX table, the Timing Diagram) and reaches the other tools only through their index.js.
 //
-//   const tool = await mount(element, { pack, open, openScenario, view })   view: the module to open first (as ?view=)
+//   const tool = await mount(element, { pack, open, openScenario, view, domain, mode })   view: the module to open first (as ?view=)
+//   domain, mode (EMB1.4): "digital" (mode "combinational" or "sequential"), "system": only the tabs and parts that apply;
+//   none, or anything unknown: the full Workbench.
 //
 // Same interface as the tools it is built from (tools/shared/src/tool.js); saved work lives under "figure-editor/".
 
@@ -24,10 +26,13 @@ import { layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 import * as tabs from "./tabs.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
+import { leaving } from "../../shared/src/embed.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
+import { clampSearch, clampView, embedSnippet, isStub, loadMode, modeFor, modeOptions, STUB_TEXT, partsToDrop, resolve, saveMode, switchOffer, tabsFor } from "./domains.js";
+import * as analyzer from "../../logic/analyze/src/index.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
-export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view"] };
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view", "domain", "mode"] };
 
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {
@@ -45,20 +50,24 @@ export const parts = {
   tabs,   // WB2.1: the modules as tabs (which are on screen; old saved layouts)
 };
 
+/** One tab of the bar; the first is selected. */
+const tabHtml = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
+/** The tab buttons for these keys, in order (EMB1.5: rebuilt when the mode changes). */
+export const tabsHtml = (keys) => keys.map((k, i) => tabHtml(k, SECTIONS.find(([key]) => key === k)[1], i)).join("");
+
 /**
  * The composite's shell: the modules' tab bar (WB2.1), its toolbar and the section stack, with slots the embedded Schematic
  * Editor fills. Each tab opens its module (data-cmd view<key>, which the editor handles); one module is in view at a time,
  * or two from a layout preset. The bar's end holds the presets and one ⋯ for the module in view (menus.js).
  */
-export function shell(tg) {
+export function shell(tg, tabKeys = SECTIONS.map(([k]) => k)) {
   // tb: the toolbar group's name in tabs.toolbarShows (WB2.4); the editor hides a group on a tab it does not belong to
   const group = (label, html, end = false, tb = "") => `<div class="fe-group${end ? " fe-group-end" : ""}"${tb ? ` data-tb="${tb}"` : ""} role="group" aria-label="${label}">${html}</div>`;
-  const tab = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
   const section = (key) => `<div class="fe-sec" id="fe-sec-${key}" data-sec="${key}" role="tabpanel" aria-labelledby="fe-tab-${key}"></div>`;
   return `
   <div class="fe">
     <div class="fe-tabbar">
-      <div class="fe-tabs" role="tablist" aria-label="Modules">${SECTIONS.map(([k, t], i) => tab(k, t, i)).join("")}</div>
+      <div class="fe-tabs" role="tablist" aria-label="Modules">${tabsHtml(tabKeys)}</div>
       <div class="fe-tabs-end"></div>
     </div>
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
@@ -128,14 +137,122 @@ function phoneMore(element) {
   element.addEventListener("keydown", (e) => { if (e.key === "Escape" && editor.classList.contains("fe-more-open")) { open(false); more.focus(); } });
 }
 
+/**
+ * EMB1.5: the mode selector (Combinational, Sequential, Multi-module disabled "later") in the tab bar's end, and the offer to
+ * switch to Sequential when the circuit stores state. `change(mode)` is called when the student picks one.
+ */
+function modeControl(element, domain, mode, change) {
+  const end = element.querySelector(".fe-tabs-end");
+  const options = modeOptions(domain);
+  if (!end || !options.length) return null;
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const wrap = make("span", { className: "fe-modes" });
+  const select = make("select", { className: "fe-mode" });
+  select.setAttribute("aria-label", "Mode");
+  select.append(...options.map((o) => make("option", { value: o.key, textContent: o.note ? `${o.label} (${o.note})` : o.label, disabled: o.disabled, selected: o.key === mode })));
+  const offer = make("button", { type: "button", className: "fe-mode-offer", hidden: true, textContent: "Switch to Sequential" });
+  select.addEventListener("change", () => change(select.value));
+  offer.addEventListener("click", () => change("sequential"));
+  wrap.append(select, offer);
+  end.prepend(wrap);
+  return { set(m) { select.value = m; }, offer(show) { offer.hidden = !show; } };
+}
+
+/**
+ * EMB1.9: "Get embed code" in the tab bar's end: builds the iframe for the domain and mode in use, copies it and shows it.
+ * Marked as leaving, so an embed does not show it. `current()` gives { domain, mode } at the moment of the click.
+ */
+function embedCode(element, current) {
+  const end = element.querySelector(".fe-tabs-end");
+  if (!end) return;
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const wrap = leaving(make("span", { className: "fe-embedcode" }));
+  const button = make("button", { type: "button", className: "btn btn-sm fe-btn fe-embedcode-btn", textContent: "Get embed code" });
+  const box = make("textarea", { className: "fe-embedcode-text", readOnly: true, hidden: true, rows: 4 });
+  box.setAttribute("aria-label", "Embed code");
+  const note = make("span", { className: "fe-embedcode-note", hidden: true });
+  note.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    const { domain, mode } = current();
+    const page = new URL(location.href); page.search = ""; page.hash = "";
+    box.value = embedSnippet(page.href, domain, mode);
+    box.hidden = false; box.select();
+    let copied = false;
+    try { await navigator.clipboard.writeText(box.value); copied = true; } catch {}
+    note.textContent = copied ? "Copied." : "Copy the text above.";
+    note.hidden = false;
+  });
+  wrap.append(button, note, box);
+  end.append(wrap);
+}
+
 export async function mount(element, options = {}) {
-  element.innerHTML = shell(await schematic.toolbarGroups());
+  const { domain, mode, ...rest } = options;
+  if (isStub(domain)) {   // EMB1.8: Analog is a placeholder until the SPICE simulator exists; it mounts no editor
+    element.innerHTML = `<p class="fe-stub" role="status">${STUB_TEXT}</p>`;
+    const none = () => { throw new Error("The Analog Workbench has no editor yet."); };
+    return { meta, app: null, on() {}, off() {}, load: none, save: none, command: none };
+  }
+  const embedded = String(options.storage ?? "").startsWith("embed/");
+  const store = options.modeStorage ?? globalThis.localStorage;
+  // The mode asked for, else the one kept with the circuit, else the domain's default (Combinational).
+  let picked = resolve(domain, mode ?? loadMode(store, domain, embedded));   // null: the full Workbench, as before
+  const keys = picked ? tabsFor(picked.domain, picked.mode) : SECTIONS.map(([k]) => k);
+  // Every section's panel stays in the stack (the editor lists them all); only the tabs and the parts follow the domain.
+  element.innerHTML = shell(await schematic.toolbarGroups(), keys);
   phoneMore(element);
-  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts });
+  // The parts stay loaded for every mode of the domain, so a mode can change without a remount; the mode only filters tabs.
+  const drop = picked ? partsToDrop(picked.domain, picked.mode ? "sequential" : undefined) : [];
+  let funcSection = null;
+  const here = () => picked?.mode ?? null;
+  const lent = Object.fromEntries(Object.entries(parts).filter(([k]) => !drop.includes(k)));
+  let simSection = null, machineSection = null;
+  if (picked?.mode) {   // the Function section and the figures follow the mode (EMB1.6)
+    lent.func = { ...func, mount: async (el, host) => (funcSection = await func.mount(el, { ...host, mode: here })) };
+    if (lent.machine) lent.machine = { ...machine, mount: async (el, host) => { const s = await machine.mount(el, { ...host, mode: here }); machineSection = s; return s; } };
+    if (lent.sim) lent.sim = { ...simulator, mount: async (el, host) => (simSection = await simulator.mount(el, { ...host, mode: here })) };
+    lent.figures = { ...figures, logicFigures: (o) => figures.logicFigures({ mode: here(), ...o }), figureParts: (o) => figures.figureParts({ mode: here(), ...o }), drawPart: (p, o) => figures.drawPart(p, { mode: here(), ...o }) };
+  }
+  if (picked && rest.view && typeof location !== "undefined") {   // the editor reads ?view= itself: a hidden tab is not opened from it
+    const fixed = clampSearch(location.search, picked.domain, picked.mode);
+    if (fixed !== location.search) history.replaceState(null, "", `${location.pathname}${fixed}${location.hash}`);
+  }
+  const view = picked ? clampView(picked.domain, picked.mode, rest.view) : rest.view;
+  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...rest, ...(view ? { view } : {}), host: true, parts: lent });
   tabKeys(element, tool);
   sectionMenus(element, tool);
   layoutPresets(element, tool);
   numberPanel(element);
+  const shownTab = () => element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
+  if (picked) {   // a saved layout can still hold a tab this mode hides
+    const ok = clampView(picked.domain, picked.mode, shownTab());
+    if (ok !== shownTab()) tool.command(`view${ok}`);
+  }
+  let control = null, timer = 0;
+  embedCode(element, () => ({ domain: picked?.domain, mode: picked?.mode }));
+  const verdict = () => {
+    try { return analyzer.formats.read("circuit", tool.save("circuit")).state.verdict; } catch { return null; }
+  };
+  const judge = () => control?.offer(!!switchOffer(here(), verdict()));
+  const setMode = (next) => {
+    const r = resolve(picked.domain, next);
+    if (!r?.mode || r.mode === picked.mode) { control?.set(picked.mode); return; }
+    picked = r;
+    saveMode(store, r.domain, embedded, r.mode);
+    control?.set(r.mode);
+    const list = element.querySelector(".fe-tabs"), at = clampView(r.domain, r.mode, shownTab());
+    list.innerHTML = tabsHtml(tabsFor(r.domain, r.mode));
+    tool.command(`view${at}`);   // selects it again, since the tabs were redrawn
+    funcSection?.refresh();
+    simSection?.pane.refresh();
+    machineSection?.reload();
+    judge();
+  };
+  if (picked?.mode) {
+    control = modeControl(element, picked.domain, picked.mode, setMode);
+    tool.on?.("change", () => { clearTimeout(timer); timer = setTimeout(judge, 200); });
+    judge();
+  }
   // M2.2: the Workbench also loads and saves "wavedrom": the Timing Diagram's source, kept with the circuit's own.
   const { load, save } = tool;
   return Object.assign(tool, {

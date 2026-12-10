@@ -113,7 +113,8 @@ body:has(.ts) :is(#quarto-content, #quarto-document-content) { display: block; w
 .ts-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ================= quick embed (?embed, src/embed.js): the module alone, with nothing that leads to another page ================= */
-html.ts-embed :is(#quarto-header, footer.footer, .nav-footer, .an-link, [data-leaves]) { display: none !important; }
+html.ts-embed :is(#quarto-header, footer.footer, .nav-footer, .an-link, .quarto-title-block, [data-leaves]) { display: none !important; }
+.ts-embed-note { margin: 0; padding: .35rem .75rem; font-size: .85rem; border-bottom: 1px solid var(--role-rule); background: var(--role-surface); }
 html.ts-embed body { padding-top: 0 !important; }
 
 /* INT4: "Open in Workbench" (shared/src/handoff.js). Roles only; the button is the toolbar's. */

@@ -1,6 +1,6 @@
 // W1: the quick embed, the one grouped Tools menu, square corners and the control-edge role.
 // Run: quarto run tools/shared/test/run.js
-import { EDITOR_HEIGHT, SIZE_MESSAGE, isEmbed, leavesPage, leaving, startEmbed } from "../src/embed.js";
+import { EDITOR_HEIGHT, NOT_KEPT, SIZE_MESSAGE, embedded, isEmbed, leavesPage, leaving, startEmbed, storageKey } from "../src/embed.js";
 import { TOOLS } from "../src/tools.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -75,7 +75,7 @@ Deno.test("every tool page starts the embed with its own id, and the early inclu
 
 Deno.test("an embed hides the navbar, the footer and everything marked as leading away", async () => {
   const css = await read("tools/shared/shell.css");
-  assert(/html\.ts-embed :is\(#quarto-header, footer\.footer, \.nav-footer, \.an-link, \[data-leaves\]\) \{ display: none !important; \}/.test(css));
+  assert(/html\.ts-embed :is\(#quarto-header, footer\.footer, \.nav-footer, \.an-link, \.quarto-title-block, \[data-leaves\]\) \{ display: none !important; \}/.test(css));
   for (const app of ["analyze", "kmap", "solver", "truth-table"]) {
     const src = await read(`tools/logic/${app}/src/app.js`);
     assert(!/Open in |Send to|Copy and send|sendToFigureEditor/.test(src), `${app} has no control that sends its work to another tool`);
@@ -114,4 +114,35 @@ Deno.test("--role-edge is derived from roles and reaches 3:1 on the background a
     const edge = muted.map((v, i) => (v * share[1] + bg[i] * (100 - share[1])) / 100);
     for (const [on, c] of [["background", bg], ["surface", surface]]) assert(contrast(edge, c) >= 3, `${mode}, on ${on}: ${contrast(edge, c).toFixed(2)}`);
   }
+});
+
+Deno.test("EMB1.2: an embed keeps the site's project name and copy format under embed/", async () => {
+  const page = (search, cls = false) => ({ location: { search }, document: { documentElement: { classList: { contains: () => cls } } } });
+  assert(storageKey("project-name", page("?embed")) === "embed/project-name");
+  assert(storageKey("fe-copy-format", page("", true)) === "embed/fe-copy-format", "a curated page is marked by its class");
+  assert(storageKey("project-name", page("?expr=A")) === "project-name" && !embedded(page("")));
+  assert(storageKey("x", {}) === "x", "no window: the plain key");
+  for (const f of ["shell.js", "output-actions.js"]) assert((await read(`tools/shared/src/${f}`)).includes("storageKey("), f);
+});
+
+Deno.test("EMB1.2: a storage that throws shows a note; one that works shows none", () => {
+  const run = (localStorage) => {
+    const f = fake("?embed"), notes = [];
+    f.doc.createElement = () => ({ setAttribute() {} });
+    f.doc.body = { prepend: (n) => notes.push(n) };
+    f.win.localStorage = localStorage;
+    startEmbed("kmap", f);
+    return notes;
+  };
+  const bad = run({ setItem() { throw new Error("blocked"); }, removeItem() {} });
+  assert(bad.length === 1 && bad[0].textContent === NOT_KEPT && bad[0].className === "ts-embed-note");
+  assert(run({ setItem() {}, removeItem() {} }).length === 0);
+  assert(run(undefined).length === 0);
+});
+
+Deno.test("EMB1.2: embeds hide the title block, and ?theme= is read by embed.html", async () => {
+  assert(/html\.ts-embed :is\([^)]*\.quarto-title-block/.test(await read("tools/shared/shell.css")));
+  const h = await read("_includes/embed.html");
+  assert(h.includes('get("theme")') && h.includes('"light"') && h.includes('"dark"') && h.includes("toggleColorMode"));
+  assert(!h.includes("localStorage"), "the viewer's stored choice for the site is not written");
 });

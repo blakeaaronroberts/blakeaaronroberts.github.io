@@ -16,6 +16,7 @@ import { equationsOf } from "../../shared/src/logic/machine.js";
 import { compareFunctions, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 import { buildCircuit, shareVariables } from "../../shared/src/logic/build.js";
 import { buildExport } from "../../shared/src/logic/termforms.js";
+import { nextStep } from "./domains.js";
 
 const MOST_ROWS = 8;
 /** What the views hold while the circuit has no function and none is written: a table to write over (A, B to F, all 0). */
@@ -25,12 +26,22 @@ const STYLE_NAMES = [["sop", "AND-OR (sum of products)"], ["nand", "NAND only"],
 const FOLLOWS = "Function follows the circuit";
 const READONLY = "Next-state and output functions of the state machine (read only)";
 
-/** { functions } of a circuit (one per output), or { message } saying why it has none. */
-export function circuitFunctions(circuitText) {
+/**
+ * EMB1.6: in a domain Workbench (`mode` given) the analyzer's "so it has no truth table" is a next step, not a dead end:
+ * Combinational offers Sequential; Sequential keeps what the circuit stores and drops the clause. No mode: the text as it is.
+ */
+const NO_TABLE = /,? so it has no truth table\./;
+const forMode = (message, mode) => {
+  if (!mode || !NO_TABLE.test(message)) return message;
+  return mode === "combinational" ? nextStep("stores-state", mode) : message.replace(NO_TABLE, ".");
+};
+
+/** { functions } of a circuit (one per output), or { message } saying why it has none (a next step in a domain: `mode` given). */
+export function circuitFunctions(circuitText, mode = null) {
   try {
     const r = analyzer.formats.read("circuit", circuitText);
-    if (!r.result.shown) return { message: r.result.message };
-    return r.state.functions?.length ? { functions: r.state.functions, names: r.state.names } : { message: "The circuit has no function." };
+    if (!r.result.shown) return { message: forMode(r.result.message, mode) };
+    return r.state.functions?.length ? { functions: r.state.functions, names: r.state.names } : { message: mode ? nextStep("no-function", mode) : "The circuit has no function." };
   } catch (e) { return { message: e.message }; }
 }
 
@@ -38,12 +49,12 @@ export function circuitFunctions(circuitText) {
  * { functions } of a state machine's next-state and output functions (the excitation equations are not shown, D4), all on the
  * same inputs, or { message } saying why the circuit is not a state machine.
  */
-export function machineFunctions(circuitText) {
+export function machineFunctions(circuitText, mode = null) {
   try {
     const r = analyzer.formats.read("circuit", circuitText, { machineOnly: true });
-    if (!r.result.shown) return { message: r.result.message };
+    if (!r.result.shown) return { message: forMode(r.result.message, mode) };
     const list = equationsOf(r.state.machine).filter((e) => e.section !== "excitation").map((e) => e.fn);
-    return list.length ? { functions: shareVariables(list) } : { message: "The state machine has no next-state or output functions." };
+    return list.length ? { functions: shareVariables(list) } : { message: mode ? nextStep("no-machine-functions", mode) : "The state machine has no next-state or output functions." };
   } catch (e) { return { message: e.message }; }
 }
 
@@ -205,9 +216,10 @@ export async function mount(element, host) {
 
   function refresh() {
     const circuit = host.circuit(), written = host.written();
-    let found = written ? null : circuitFunctions(circuit);
+    const mode = host.mode?.() ?? null;   // EMB1.5: the domain's mode; none in the full Workbench
+    let found = written ? null : circuitFunctions(circuit, mode);
     let problem = null;
-    const machine = found?.message ? machineFunctions(circuit) : null;
+    const machine = found?.message && mode !== "combinational" ? machineFunctions(circuit, mode) : null;   // Combinational never shows the state machine's functions
     if (machine?.functions) found = machine;
     readonly = !!machine?.functions;
     body.classList.toggle("fe-fn-ro", readonly);

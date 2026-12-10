@@ -2,6 +2,7 @@
 // every action reflects the current stage rather than the state when the toolbar was first mounted.
 // Copy is one click, in the format of the TeX/MD switch: one setting for the whole site, kept in localStorage.
 import { iconSvg } from "./icons.js";
+import { storageKey } from "./embed.js";
 
 let nextMenuId = 1;
 
@@ -22,14 +23,14 @@ const siteStorage = () => { try { return globalThis.localStorage; } catch { retu
 /** The format Copy writes: this page's choice, else the stored one, else "latex". */
 export function copyFormat(storage = siteStorage()) {
   if (chosen) return chosen;
-  try { const kept = storage?.getItem(COPY_FORMAT_KEY); return COPY_KINDS.includes(kept) ? kept : "latex"; } catch { return "latex"; }
+  try { const kept = storage?.getItem(storageKey(COPY_FORMAT_KEY)); return COPY_KINDS.includes(kept) ? kept : "latex"; } catch { return "latex"; }
 }
 
 /** Remember "latex" or "markdown" as the format Copy writes. A storage that fails is ignored. */
 export function setCopyFormat(kind, storage = siteStorage()) {
   if (!COPY_KINDS.includes(kind)) throw new Error(`Not a copy format: ${kind}`);
   chosen = kind;
-  try { storage?.setItem(COPY_FORMAT_KEY, kind); } catch { /* private window or full: this page still remembers */ }
+  try { storage?.setItem(storageKey(COPY_FORMAT_KEY), kind); } catch { /* private window or full: this page still remembers */ }
 }
 
 /** Resolve one current output format. A supplier can be async and is called only when that action is requested. */

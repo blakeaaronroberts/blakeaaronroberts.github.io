@@ -220,7 +220,7 @@ function checkView(c) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and hears each analysis (`onResult`).
-export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null, machineOnly = false } = {}) {
+export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null, machineOnly = false, mode = null } = {}) {
   const can = shows(features, "analyze"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
   editor.setAttribute("autocapitalize", "off");
@@ -266,7 +266,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   expected.addEventListener("input", () => { clearTimeout(ctimer); ctimer = setTimeout(check, 150); });
   const ctx = { get dontCare() { return dontCare; }, setDontCare: (on) => { dontCare = on; drawResult(); }, setStart: (code) => { start = code; run(); } };
   const drawResult = () => results.replaceChildren(machineOnly && last && !last.empty && !last.error && !last.verdict.stateMachine
-    ? el("p", { className: "an-note", textContent: machineOnlyMessage(last) })
+    ? el("p", { className: "an-note", textContent: machineOnlyMessage(last, typeof mode === "function" ? mode() : mode) ?? "" })
     : resultView(last, can("export"), ctx));
   const run = () => {
     const r = analyzeText(editor.value, { start });
