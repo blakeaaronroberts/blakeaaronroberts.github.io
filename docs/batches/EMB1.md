@@ -90,3 +90,6 @@ Simulator embed: `storageFor(search)` in `tools/simulator/src/index.js` gives `e
 #### EMB1.1 (builder-slides)
 
 Slides embed: `storageFor(search)` in `tools/slides/src/index.js` gives `{draft, edit}`; `?embed` uses `embed/slides/draft-v1` and `embed/slides/edit/{figure-editor,timing-diagram}/`, else the old `slides-draft-v1` and `slides/edit/...`. Page passes it as `options.storage`; `startEmbed("slides")` was already there. Slides has no link out (no `<a href>` to another page), so no `leaving()` mark needed. No new on-screen string.
+
+## EMB1.11 prep kit (2026-12-10)
+Dispatched builder-site (sonnet/low) on `emb111`. Blake decision: agent prepares ready-to-paste iframe snippets per tool and a Canvas checklist; Blake runs the test in Canvas and reports back. Unresolved until Blake reports.
