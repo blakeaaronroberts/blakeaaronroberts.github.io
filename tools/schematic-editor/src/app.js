@@ -16,6 +16,7 @@ import { hitTest, inBox } from "./hit.js";
 import { choice, field, group, onFieldChange, pair, renderPane } from "../../shared/src/editor/pane.js";
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
+import { keyAction } from "../../shared/src/editor/keys.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
@@ -3583,12 +3584,8 @@ export async function mount(root, options = {}) {
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
     if (helpEl.open) { if (e.key === "?") run("help"); return; }   // the list says ? shows or hides it; every other key waits until it is closed
-    if (ctrl && k === "z" && !e.shiftKey) return run("undo");
-    if (ctrl && (k === "y" || (k === "z" && e.shiftKey))) return run("redo");
-    if (ctrl && k === "c") return run("copy");
-    if (ctrl && k === "v") return run("paste");
-    if (ctrl && k === "a") return run("selectAll");
-    if (ctrl && k === "s") return run("save");
+    const act = keyAction(e, { selected: total(selection) > 0 });   // EC1.7: the shared map for undo, redo, copy, paste, select all, save, delete, zoom and arrows
+    if (ctrl && typeof act === "string") return run(act);
     if (ctrl || e.altKey) return;
     if (e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;   // let buttons work
     if (e.key === "?") return run("help");
@@ -3608,18 +3605,14 @@ export async function mount(root, options = {}) {
     if (e.key === "Backspace" && wiring) { e.preventDefault(); wiring.via.pop(); if (pointer) updateRubber(pointer); return; }
     if (commandForKey(e.key)) return run(commandForKey(e.key));
     if ((selection.wires.length || selection.elements.length) && ["0", "1", "x", "z"].includes(k)) { e.preventDefault(); return setLevel(k.toUpperCase()); }
-    if (e.key === "Delete" || e.key === "Backspace") return run("delete");
-    if (e.key === "+" || e.key === "=") return run("zoomin");
-    if (e.key === "-") return run("zoomout");
-    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    if (arrows[e.key]) {
+    if (act === "delete") return run("delete");
+    if (act === "zoomIn") return run("zoomin");
+    if (act === "zoomOut" && e.key === "-") return run("zoomout");   // the shared map also zooms out on "_"; this tool never did
+    if (act?.action === "move") {
       e.preventDefault();
-      const [dx, dy] = arrows[e.key];
-      if (total(selection)) {
-        const step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
-        commit(touch(D.moveSelection(doc, pack, selection, [dx * step, dy * step]), selection), "Moved.");
-      } else view.panBy(-dx * 40, dy * 40);
-    }
+      const [dx, dy] = act.dir, step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
+      commit(touch(D.moveSelection(doc, pack, selection, [dx * step, -dy * step]), selection), "Moved.");   // this tool's y runs up
+    } else if (act?.action === "pan") { e.preventDefault(); view.panBy(-act.by[0], -act.by[1]); }
   });
 
   window.addEventListener("beforeunload", (e) => { if (unsaved) { e.preventDefault(); e.returnValue = ""; } });
