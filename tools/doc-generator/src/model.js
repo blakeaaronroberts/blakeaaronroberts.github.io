@@ -104,12 +104,15 @@ const PREAMBLE = [
  * @param {object} doc
  * @param {{ diagram?: object|null, requirements?: object|null }} sources
  * @param {Iterable<string>} attached names of the figure files the person attached (extension kept)
+ * @param {{ todoMarkers?: boolean }} options `todoMarkers` (default true): also print a red "TODO: title" line per unfilled section (adds xcolor)
  * @returns {{ tex: string, warnings: { id: string|null, title: string, code: string, message: string }[], unfilled: { id: string, title: string }[],
  *   figures: { name: string, svg: string }[], files: string[] }}
  *   `figures` are the drawings made from the sources (each is `<name>.svg`; the page adds `<name>.png`); `files` are the other figure
  *   files the text names (they must be attached).
  */
-export function compile(doc, sources = {}, attached = []) {
+export function compile(doc, sources = {}, attached = [], options = {}) {
+  const todo = options.todoMarkers !== false;
+  const unfilledTex = (t) => `% UNFILLED: ${t}` + (todo ? `\n\\textcolor{red}{TODO: ${texEscape(t)}}` : "");
   const outline = outlineOf(doc), items = expand(outline, doc.repeats);
   const warnings = [], empty = [], figures = new Map(), cites = new Map(), named = new Set();
   const warn = (item, code, message) => warnings.push({ id: item?.id ?? null, title: item?.title ?? "", code, message });
@@ -121,7 +124,7 @@ export function compile(doc, sources = {}, attached = []) {
     if (it.kind === "toc") { body.push("\\tableofcontents"); continue; }
     if (it.kind === "references") {
       const c = sectionContent(doc, it, sources);
-      if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", `${it.title} is empty.`); body.push(`% UNFILLED: ${it.title}`); continue; }
+      if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", `${it.title} is empty.`); body.push(unfilledTex(it.title)); continue; }
       bib = bibItems(c.body);
       bib.warnings.forEach((w) => warn(it, w.code, w.message));
       body.push(bib.tex);
@@ -131,7 +134,7 @@ export function compile(doc, sources = {}, attached = []) {
     if (!it.hasBody) continue;
     const c = sectionContent(doc, it, sources);
     c.notes.forEach((n) => warn(it, "autofill", n));
-    if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", `${it.title} is empty.`); body.push(`% UNFILLED: ${it.title}`); continue; }
+    if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", `${it.title} is empty.`); body.push(unfilledTex(it.title)); continue; }
     c.figures.forEach((f) => figures.set(f.name, f));
     const r = mdToLatex(c.body, { depth: it.depth, prefix: labelId(it.id) });
     r.warnings.forEach((w) => warn(it, w.code, w.message));
@@ -153,7 +156,7 @@ export function compile(doc, sources = {}, attached = []) {
   const title = (doc.front.title ?? "").trim();
   if (!title) warn(null, "title", "The document has no title.");
   const authors = (doc.front.authors ?? "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-  const tex = [...PREAMBLE, `\\title{${title ? texEscape(title) : "Untitled"}}`, `\\author{${authors.map(texEscape).join(", ")}}`,
+  const tex = [...PREAMBLE, ...(todo && empty.length ? ["\\usepackage{xcolor}"] : []), `\\title{${title ? texEscape(title) : "Untitled"}}`, `\\author{${authors.map(texEscape).join(", ")}}`,
     "\\begin{document}", "\\maketitle", "", body.join("\n\n"), "", "\\end{document}", ""].join("\n");
   return { tex, warnings, unfilled: empty, figures: [...figures.values()], files };
 }

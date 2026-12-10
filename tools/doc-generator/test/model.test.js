@@ -131,3 +131,11 @@ Deno.test("the document round-trips through its file text and rejects other file
   eq(d2.outline.id, "lab"); eq(M.parseDoc(M.serializeDoc(d2)).outline, custom);
   eq(M.compile(d2, {}).unfilled, [{ id: "a", title: "A" }]);
 });
+
+Deno.test("unfilled sections print a red TODO line and load xcolor; the option turns it off", () => {
+  const doc = M.newDoc(presetById("system-doc"));
+  const r = M.compile(doc, {});
+  has(r.tex, "\\textcolor{red}{TODO: Video link}"); has(r.tex, "\\usepackage{xcolor}"); has(r.tex, "% UNFILLED: Video link");
+  const off = M.compile(doc, {}, [], { todoMarkers: false });
+  lacks(off.tex, "\\textcolor"); lacks(off.tex, "xcolor"); has(off.tex, "% UNFILLED: Video link");
+});
