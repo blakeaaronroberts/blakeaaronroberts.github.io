@@ -145,3 +145,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-site | SCH1.5 restore dropped imports in schematic app.js, no-undef check | sonnet/low
 2026-12-10 | scribe | CARDS5 card refresh: discrepancy list for Blake, new fsm/interface cards, matrix | sonnet/low
 2026-12-10 | scribe | CARDS5 pass 2: 14 queued cards, editor-core card, steward trim | sonnet/low
+2026-12-10 | scribe | CARDS6a PILOT_NOTES docs half (area cards, report card, frontmatter fields) | sonnet/low
