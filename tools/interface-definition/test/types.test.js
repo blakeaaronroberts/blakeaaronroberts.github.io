@@ -44,14 +44,28 @@ Deno.test("a preset sets the type (name from_to_type, one Undo step) and fills t
   assert(ed.undo()); assert(!ed.undo());
 });
 
-Deno.test("picking a type names the edge; a property edit is kept per interface and is no Undo step", () => {
+Deno.test("picking a type names the edge; a property edit is kept in the edge and is one Undo step", () => {
   const { config, ed } = mounted(), s = sample(), sel = { block: [], edge: [s.internal] };
   ed.commit(config.onField(ed.doc, "type", "smech", sel));
   eq(D.edge(ed.doc, s.internal).label.text, "CPU_Mem_smech");
   const doc = ed.doc;
-  eq(config.onField(doc, "prop:Screw type", "M3", sel), doc);
-  eq(config.pane(doc, sel).values["prop:Screw type"], "M3");
-  eq(config.pane(doc, { block: [], edge: [s.up] }).values["prop:Screw type"] ?? "", "");
+  ed.commit(config.onField(doc, "prop:Screw type", "M3", sel));
+  eq(D.edge(ed.doc, s.internal).props["Screw type"], "M3");
+  eq(config.pane(ed.doc, sel).values["prop:Screw type"], "M3");
+  eq(config.pane(ed.doc, { block: [], edge: [s.up] }).values["prop:Screw type"] ?? "", "");
+  assert(ed.undo()); eq(D.edge(ed.doc, s.internal).props, {});
+});
+
+Deno.test("properties persist: save then load into a fresh editor keeps them", () => {
+  const { config, ed } = mounted(), s = sample(), sel = { block: [], edge: [s.internal] };
+  ed.commit(config.onField(ed.doc, "preset", "usb", sel));
+  const text = ed.save("block-diagram");
+  const again = mounted();
+  again.ed.load("block-diagram", text);
+  eq(D.edge(again.ed.doc, s.internal).props, D.edge(ed.doc, s.internal).props);
+  eq(again.config.pane(again.ed.doc, sel).values["prop:Vmin"], "4.4V");
+  const files = config.exports.projectFiles(ed.doc, { cache: new Map() });
+  eq(D.parse(files[0].data).edges.find((e) => e.id === s.internal).props.Vmax, "5.25V");
 });
 
 Deno.test("the pane lists common properties first, possible ones in a closed group", () => {

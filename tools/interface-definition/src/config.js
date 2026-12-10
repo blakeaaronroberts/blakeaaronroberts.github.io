@@ -29,7 +29,6 @@ export function createConfig() {
   let live = null;   // the editor's latest button context: how a pane option asks for a redraw
   const view = (d) => project(d, state);
   const visible = (d) => { const v = view(d); return { block: v.blocks.map((b) => b.id).filter((id) => id !== SYSTEM_ID), edge: v.edges.map((e) => e.id) }; };
-  const props = {};   // edge id -> { property name: value }; kept while the page is open, not in the file (the block-diagram edge has no field for it)
   const redraw = () => live?.select(live.selection);
 
   // ---- kinds: the Block Diagram's, looking at the view instead of the whole model ----
@@ -81,7 +80,7 @@ export function createConfig() {
   function pane(doc, selection) {
     const e = edgeOne(doc, selection);
     if (e) {
-      const l = e.label ?? { t: 0.5 }, type = typeOf(e), info = typeInfo(type), have = props[e.id] ?? {};
+      const l = e.label ?? { t: 0.5 }, type = typeOf(e), info = typeInfo(type), have = e.props ?? {};
       const listed = new Set([...(info?.common ?? []), ...(info?.possible ?? [])].map((x) => x.name));
       const extra = Object.keys(have).filter((k) => !listed.has(k));
       const prop = (x) => field(esc(x.name), `prop:${esc(x.name)}`, "", esc(x.description ? `${x.name}: ${x.description}` : x.name));
@@ -110,10 +109,9 @@ export function createConfig() {
       if (name === "preset") {
         const x = preset(value);
         if (!x) return doc;
-        props[e.id] = { ...x.values };
-        return BD.setEdgeLabel(doc, e.id, { text: fullName(doc, e, x.type), mode: "text" });
+        return BD.setEdgeLabel(BD.setEdgeProps(doc, e.id, x.values), e.id, { text: fullName(doc, e, x.type), mode: "text" });
       }
-      if (name.startsWith("prop:")) { (props[e.id] ??= {})[name.slice(5)] = String(value); return doc; }
+      if (name.startsWith("prop:")) return BD.setEdgeProps(doc, e.id, { ...e.props, [name.slice(5)]: String(value) });
       if (name === "type") { const type = String(value).trim(); return BD.setEdgeLabel(doc, e.id, { text: type ? fullName(doc, e, type) : "", mode: "text" }); }
       return name === "arrows" || (name === "t" && e.label) ? base.onField(doc, name, value, selection) : doc;
     }
@@ -147,7 +145,6 @@ export function createConfig() {
         { path: `${projectSlug(d.title)}_interfaces.svg`, role: "derived", data: BD.diagramSvg(view(d), { typeset: cache }) },
       ],
     },
-    props,
     state,   // for tests and for the tool that mounts it: the current view, the focused block, the names option
   };
 }

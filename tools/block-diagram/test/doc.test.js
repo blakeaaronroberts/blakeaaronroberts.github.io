@@ -125,3 +125,29 @@ Deno.test("serialize and parse round-trip; a bad file is refused with a reason",
     let threw = false; try { D.parse(bad); } catch { threw = true; } assert(threw, `refused ${bad.slice(0, 20)}`);
   }
 });
+
+function twoEdge() {
+  let { doc } = one("square", [0, 0]); const a = doc.blocks[0].id;
+  let r = D.addBlock(doc, "square", [200, 0]); doc = r.doc; const b = r.id;
+  let p = D.addPort(doc, a, "e"); doc = p.doc; const pa = p.port;
+  p = D.addPort(doc, b, "w"); doc = p.doc;
+  const e = D.addEdge(doc, { block: a, port: pa }, { block: b, port: p.port });
+  return e;
+}
+
+Deno.test("an edge has empty props; setEdgeProps round-trips through serialize and parse", () => {
+  let { doc, id } = twoEdge();
+  eq(D.edge(doc, id).props, {});
+  doc = D.setEdgeProps(doc, id, { Vmin: "4.4V", " ": "x", Rate: 5 });
+  eq(D.edge(doc, id).props, { Vmin: "4.4V", Rate: "5" });
+  eq(D.parse(D.serialize(doc)), doc);
+  eq(D.fillFields(doc, { edges: { [id]: { props: { A: "1" } } } }).edges[0].props, { A: "1" });
+});
+
+Deno.test("a 0.1 file (no props) opens, migrated to the current format with empty props", () => {
+  const { doc, id } = twoEdge();
+  const old = JSON.parse(D.serialize(doc)); old.format = "block-diagram/0.1"; for (const e of old.edges) delete e.props;
+  const back = D.parse(JSON.stringify(old));
+  eq(back.format, D.FORMAT); eq(D.edge(back, id).props, {});
+  let threw = false; try { D.parse(JSON.stringify({ ...old, format: "block-diagram/9" })); } catch { threw = true; } assert(threw, "unknown format refused");
+});

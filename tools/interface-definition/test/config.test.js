@@ -19,7 +19,7 @@ const ids = (ed) => [...ed.doc.blocks.map((b) => b.id)];
 Deno.test("it is the block-diagram format: no format of its own, the same file loads and saves", () => {
   const { config, ed } = mounted();
   eq(config.format.id, "block-diagram");
-  eq(JSON.parse(ed.save("block-diagram")).format, "block-diagram/0.1");
+  eq(JSON.parse(ed.save("block-diagram")).format, D.FORMAT);
 });
 
 Deno.test("the view buttons switch what is drawn; the model never changes and Undo is untouched", () => {
