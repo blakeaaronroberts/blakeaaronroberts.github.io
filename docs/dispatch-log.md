@@ -126,3 +126,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-editor | EMB1.3+1.4 domains.js and mount(domain,mode) | sonnet/medium
 2026-12-10 | builder-editor | EC1.3 camera.js | sonnet/medium
 2026-12-10 | builder-editor | EC1.4 selection+gesture | sonnet/medium
+2026-12-10 | builder-editor | EMB1.5+1.6 mode selector, drop 'has no' messages | sonnet/medium
