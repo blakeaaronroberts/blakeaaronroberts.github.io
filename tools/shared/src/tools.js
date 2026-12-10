@@ -16,6 +16,7 @@ export const TOOLS = [
   { id: "block-diagram", name: "Block Diagram", path: "block-diagram/", group: "Module pages" },
   { id: "fsm-editor", name: "FSM Editor", path: "fsm-editor/", group: "Module pages" },
   { id: "interface-definition", name: "Interface Definition", path: "interface-definition/", group: "Module pages" },
+  { id: "requirements", name: "Requirements", path: "requirements/", group: "Module pages" },
   { id: "slides", name: "Slides", path: "slides/", group: "Module pages" },
 ];
 

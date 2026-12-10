@@ -67,6 +67,8 @@ website:
             href: tools/fsm-editor/index.qmd
           - text: Interface Definition
             href: tools/interface-definition/index.qmd
+          - text: Requirements
+            href: tools/requirements/index.qmd
           - text: Slides
             href: tools/slides/index.qmd
       - text: Toys
