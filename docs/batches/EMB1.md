@@ -15,3 +15,4 @@ Defaults taken under Blake's override (plan recommendations): one Workbench page
 - Unapproved (Blake decides): sweep.js Sequential line 'The circuit can store a level (a flip-flop, a latch or feedback).' Default: kept.
 - EMB1.1 sim done (emb1-simembed 307abbf). Default: simulator not added to shared TOOLS (changes Tools menu; Blake decides later). Slides embed storage dispatched on emb1-slides.
 - EMB1.1 slides done (emb1-slides 815a4d7). Default: embed draft persists across reloads. Integration owed: merge emb1-site, emb1-simembed, emb1-slides into emb1 once emb1-site reports.
+- EMB1 integrated on emb1 at 9d60df7 (2026-12-10): shared 246, figure-editor 129, simulator 79, slides 84, analyze 57 pass. Open: ?theme= uses Quarto toggleColorMode (check on first render); curated embed pages ignore ?theme=; EMB1.11 Canvas test is Blake's; EMB1.12 research memo later.
