@@ -17,6 +17,8 @@ import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./la
 import { typesetAll } from "./mathjax.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
+import { defineSelection } from "../../shared/src/editor/selection.js";
+import { boxRect, createGesture, exceeds, moveDelta, panDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
 import { exportName } from "./filenames.js";
 import { commandForKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
@@ -28,7 +30,6 @@ import { BLOCK, formatPins, handlesOf, parsePins, SHAPES, geometryOf } from "./b
 import { PRESETS, presetById } from "./presets.js";
 import { openSection, paletteSections, toggled } from "./categories.js";
 import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./svgimport.js";
-import { orient } from "./geometry.js";
 import { pngOf as pngOfShared, pngOfPx as pngOfPxShared } from "../../shared/src/svg-png.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
 import { functionsFromRows, rowsFromFunctions } from "./truthfn.js";
@@ -86,8 +87,8 @@ const snapStep = (p) => [Math.round(p[0]) || 0, Math.round(p[1]) || 0];
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const frameKind = (what) => (what === "slide" ? "slide" : what === "timing" ? "timing" : "schematic");   // what the Export window's "frames of" choice holds, as a file-name kind
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
-const none = () => ({ elements: [], wires: [], ports: [], labels: [] });
-const total = (s) => s.elements.length + s.wires.length + s.ports.length + s.labels.length;
+const SEL = defineSelection(["elements", "wires", "ports", "labels"]);   // EC1.4: the shared selection over this tool's kinds
+const none = SEL.none, total = SEL.total;
 
 /** The keys, in one place: the "?" panel shows this table. */
 export const KEYS = [
@@ -360,6 +361,7 @@ export async function mount(root, options = {}) {
   let wiring = null;                 // {from: target, fromAt, via: [...]}
   let pendingLabel = null;           // {at, side}: a label waiting for its text
   let drag = null;
+  const gest = createGesture({ history, getDoc: () => doc, setDoc: (d) => { doc = d; } });   // EC1.4: one drag is one history step
   let pointer = null;                // last pointer position, grid steps
   let hover = null, ghost = null, rubber = null, boxSel = null;
   let hoverWire = null;              // the wire under the pointer in Select, for a hover highlight and the resize cursor
@@ -1227,10 +1229,7 @@ export async function mount(root, options = {}) {
 
   function prune() {
     const els = new Set(doc.elements.map((e) => e.id)), ws = new Set(doc.wires.map((w) => w.id)), ps = new Set(doc.ports.map((p) => p.id));
-    selection = {
-      elements: selection.elements.filter((id) => els.has(id)), wires: selection.wires.filter((id) => ws.has(id)),
-      ports: selection.ports.filter((id) => ps.has(id)), labels: selection.labels.filter((i) => i < doc.labels.length),
-    };
+    selection = SEL.prune(selection, { elements: (id) => els.has(id), wires: (id) => ws.has(id), ports: (id) => ps.has(id), labels: (i) => i < doc.labels.length });
     if (selectedJunction && (!doc.junctions.some((j) => j.id === selectedJunction) || !junctionIsFourWay(selectedJunction))) selectedJunction = null;
   }
   /** SE1: wire ends, ports and pins that touch are connected (connect.js). */
@@ -3409,6 +3408,7 @@ export async function mount(root, options = {}) {
     pointer = p;
     if (e.button === 1 || (e.button === 0 && spaceHeld)) {
       drag = { kind: "pan", x: e.clientX, y: e.clientY };
+      gest.begin("pan", null, drag);
       svg.setPointerCapture(e.pointerId);
       e.preventDefault();
       return;
@@ -3428,6 +3428,7 @@ export async function mount(root, options = {}) {
     const wireHandle = wireHandleAt(p);
     if (wireHandle) {
       drag = { kind: "wire-end", ...wireHandle, start: p, base: doc, moved: false };
+      gest.begin("wire-end", doc, drag);
       svg.setPointerCapture(e.pointerId);
       status("Drag the wire end to a pin, port, wire or grid point.");
       return;
@@ -3435,6 +3436,7 @@ export async function mount(root, options = {}) {
     const handle = blockHandleAt(p);
     if (handle) {
       drag = { kind: "resize", id: handle.el.id, handle: handle.id, start: p, base: doc, el: handle.el };
+      gest.begin("resize", doc, drag);
       svg.setPointerCapture(e.pointerId);
       status("Drag to resize the block in whole modules. One drag is one undo step.");
       return;
@@ -3456,21 +3458,19 @@ export async function mount(root, options = {}) {
     if (!target) { const pin = hits.find((h) => h.kind === "pin"); if (pin) target = { kind: "element", id: pin.ref.split(".")[0] }; }
     if (target) {
       const list = LIST[target.kind], k = keyOf(target);
-      const isSel = selection[list].includes(k);
-      if (e.shiftKey) {
-        selection = { ...selection, [list]: isSel ? selection[list].filter((x) => x !== k) : [...selection[list], k] };
-      } else if (!isSel) {
-        selection = { ...none(), [list]: [k] };
-      }
+      if (e.shiftKey) selection = SEL.toggle(selection, list, k);
+      else if (!SEL.has(selection, list, k)) selection = SEL.only(list, k);
       const c = target.kind === "wire" && !e.shiftKey && total(selection) === 1 ? D.allCorners(doc, pack).get(k) : null;
       if (c && c.every((q, i) => i === 0 || q[0] === c[i - 1][0] || q[1] === c[i - 1][1])) {   // a lone orthogonal wire (WIRE1: generated straight runs too): drag slides the run sideways
         const index = nearestOnPolyline(p, c).segment;
         drag = { kind: "segment", id: k, index, horizontal: c[index][1] === c[index + 1][1], start: p, base: doc, d: 0 };
+        gest.begin("segment", doc, drag);
         const names = internalNodesForWires(selection.wires);
         if (names.length) statusWithNodes(names, `selected. Drag sideways to move this run; Delete removes it.`);
         else status("Unconnected node selected. Drag sideways to move this run; Delete removes it.");
       } else {
         drag = { kind: "move", start: p, base: doc, sel: structuredClone(selection), delta: [0, 0] };
+        gest.begin("move", doc, drag);
         if (c) {
           const names = internalNodesForWires(selection.wires);
           if (names.length) statusWithNodes(names, "selected. Drag to move it; Delete removes it.");
@@ -3480,6 +3480,7 @@ export async function mount(root, options = {}) {
     } else {
       if (!e.shiftKey) selection = none();
       drag = { kind: "box", start: p, add: e.shiftKey ? structuredClone(selection) : null };
+      gest.begin("box", null, drag);
     }
     svg.setPointerCapture(e.pointerId);
     render();
@@ -3488,17 +3489,17 @@ export async function mount(root, options = {}) {
   svg.addEventListener("pointermove", (e) => {
     const p = view.toGrid(e);
     pointer = p;
-    if (drag?.kind === "pan") { view.panBy(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; return; }
+    if (drag?.kind === "pan") { view.panBy(...panDelta(drag, e.clientX, e.clientY)); return; }
     if (drag?.kind === "wire-end") {
       const at = snapStep(p);
-      if (Math.hypot(p[0] - drag.start[0], p[1] - drag.start[1]) < 0.5) return;
+      if (!exceeds(drag.start, p, 0.5)) return;
       const hit = hitTest(drag.base, pack, p).find((item) =>
         ["pin", "junction", "port", "wire"].includes(item.kind) && !item.textOnly &&
         (item.kind !== "wire" || (item.id !== drag.id && item.tap)));
       const target = hit ? hit.kind === "pin" ? { kind: "pin", ref: hit.ref, at: hit.at }
         : { kind: hit.kind, id: hit.id, at: hit.at } : { kind: "point", at };
-      try { doc = touch(D.moveWireEnd(drag.base, pack, drag.id, drag.side, target)); drag.moved = true; }
-      catch (err) { doc = drag.base; drag.moved = false; status(err.message, true); }
+      try { gest.preview(touch(D.moveWireEnd(drag.base, pack, drag.id, drag.side, target))); drag.moved = true; }
+      catch (err) { gest.preview(drag.base); drag.moved = false; status(err.message, true); }
       render();
       return;
     }
@@ -3506,7 +3507,7 @@ export async function mount(root, options = {}) {
       const d = Math.round(drag.horizontal ? p[1] - drag.start[1] : p[0] - drag.start[0]);   // whole grid steps (half a module)
       if (d !== drag.d) {
         drag.d = d;
-        try { doc = d === 0 ? drag.base : touch(D.moveWireSegment(drag.base, pack, drag.id, drag.index, d)); } catch (err) { doc = drag.base; status(`${err.message}.`); }
+        try { gest.preview(d === 0 ? drag.base : touch(D.moveWireSegment(drag.base, pack, drag.id, drag.index, d))); } catch (err) { gest.preview(drag.base); status(`${err.message}.`); }
         render();
       }
       return;
@@ -3514,26 +3515,22 @@ export async function mount(root, options = {}) {
     if (drag?.kind === "resize") {
       // The pointer's move in the block's own frame (undo the rotation, then the mirror), in whole modules along the dragged edges.
       const el = drag.el, h = drag.handle;
-      let local = orient([p[0] - drag.start[0], p[1] - drag.start[1]], (360 - (el.rotation ?? 0)) % 360, false);
-      if (el.mirror) local = [-local[0], local[1]];
-      const dw = Math.round((h.includes("e") ? local[0] : h.includes("w") ? -local[0] : 0) / 2);
-      const dh = Math.round((h.includes("n") ? local[1] : h.includes("s") ? -local[1] : 0) / 2);
-      try { doc = D.resizeBlock(drag.base, pack, drag.id, h, dw, dh); } catch (err) { doc = drag.base; status(`${err.message}.`); }
+      const { dw, dh } = resizeDeltas(h, drag.start, p, { rotation: el.rotation ?? 0, mirror: !!el.mirror, unit: 2 });
+      try { gest.preview(D.resizeBlock(drag.base, pack, drag.id, h, dw, dh)); } catch (err) { gest.preview(drag.base); status(`${err.message}.`); }
       render();
       return;
     }
     if (drag?.kind === "move") {
-      const raw = [p[0] - drag.start[0], p[1] - drag.start[1]];
-      const delta = drag.sel.elements.length ? snapPart(raw) : snapStep(raw);
+      const delta = moveDelta(drag.start, p, drag.sel.elements.length ? snapPart : snapStep);
       if (!same(delta, drag.delta)) {
         drag.delta = delta;
-        doc = same(delta, [0, 0]) ? drag.base : touch(D.moveSelection(drag.base, pack, drag.sel, delta), drag.sel);
+        gest.preview(same(delta, [0, 0]) ? drag.base : touch(D.moveSelection(drag.base, pack, drag.sel, delta), drag.sel));
         render();
       }
       return;
     }
     if (drag?.kind === "box") {
-      boxSel = { min: [Math.min(drag.start[0], p[0]), Math.min(drag.start[1], p[1])], max: [Math.max(drag.start[0], p[0]), Math.max(drag.start[1], p[1])] };
+      boxSel = boxRect(drag.start, p);
       render();
       return;
     }
@@ -3559,23 +3556,13 @@ export async function mount(root, options = {}) {
   }
 
   const endDrag = () => {
-    if (drag?.kind === "wire-end") {
-      if (drag.moved && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.push(drag.base); changed("Moved a wire end.", drag.base); }
-      else doc = drag.base;
-    } else if (drag?.kind === "resize") {
-      if (doc !== drag.base && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.push(drag.base); changed("Resized the block.", drag.base); }
-      else doc = drag.base;
-    } else if (drag?.kind === "segment") {
-      if (doc !== drag.base) { history.push(drag.base); changed("Moved a wire run.", drag.base); }   // the whole drag is one undo step
-    } else if (drag?.kind === "move" && !same(drag.delta, [0, 0])) {
-      history.push(drag.base);   // the whole drag is one undo step
-      changed("Moved.", drag.base);
-    } else if (drag?.kind === "box" && boxSel) {
+    const done = gest.end();   // one history step if the document changed (never for pan or box)
+    if (done?.changed) {
+      const msg = { "wire-end": "Moved a wire end.", resize: "Resized the block.", segment: "Moved a wire run.", move: "Moved." }[done.kind];
+      if (msg) changed(msg, done.base);
+    } else if (done?.kind === "box" && boxSel) {
       const got = inBox(doc, pack, boxSel);
-      const union = (a, b) => [...new Set([...a, ...b])];
-      selection = drag.add
-        ? { elements: union(drag.add.elements, got.elements), wires: union(drag.add.wires, got.wires), ports: union(drag.add.ports, got.ports), labels: union(drag.add.labels, got.labels) }
-        : got;
+      selection = drag.add ? SEL.union(drag.add, got) : got;
       boxSel = null;
       render();
     }
@@ -3593,13 +3580,13 @@ export async function mount(root, options = {}) {
     // NB1: double-click a port, a label or an element to edit its text in a box on the canvas (Enter keeps it, Escape drops it).
     const req = editRequest(doc, hits, instanceOf);
     if (req) {
-      drag = null; boxSel = null; e.preventDefault();
+      gest.cancel(); drag = null; boxSel = null; e.preventDefault();
       typeOnCanvas(req.text, req.name, (v) => commit(applyEdit(doc, pack, req, v), `${req.name} changed.`));
       return;
     }
     const hit = hits.find((h) => h.kind === "element" && instanceOf(doc.elements.find((x) => x.id === h.id)));
     if (!hit) return;
-    drag = null; boxSel = null;   // the drag the second press started belongs to the level being left
+    gest.cancel(); drag = null; boxSel = null;   // the drag the second press started belongs to the level being left
     openBlock(hit.id);
   });
   svg.addEventListener("wheel", (e) => { e.preventDefault(); view.zoomAt(e.deltaY > 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR, e); }, { passive: false });
