@@ -33,7 +33,7 @@ suite's public home.
   They are git-ignored. Never commit, publish or quote them.
 - Never publish phone numbers, references' contacts, GPAs, or anyone's email
   besides what Blake has put on the site himself.
-- The privacy scan is no longer part of the default workflow (Blake, 2026-12-09). The security reviewer runs the `privacy-scan` skill.
+- Before every push to `main`, run `quarto run scripts/privacy-scan.js` and push only if it reports clean (Blake, 2026-12-10, reversing 2026-12-09). The security reviewer also runs the `privacy-scan` skill.
 
 ## Workflow
 
