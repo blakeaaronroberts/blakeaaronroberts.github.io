@@ -25,19 +25,19 @@ export const meta = {
 };
 
 /** What load returns for an analysis (from analyzeText). Throws when the text could not be read as a circuit. */
-export function resultOf(r, { machineOnly = false } = {}) {
+export function resultOf(r, { machineOnly = false, mode = null } = {}) {
   if (r.empty) throw new Error("There is no circuit.");
   if (r.error) throw new Error(r.error);
   // WB1.4: the Workbench's State machine tab shows state machines only; anything else is refused with the reason.
   if (machineOnly) {
     return r.verdict.stateMachine ? shown()
-      : cannotShow("not-a-state-machine", machineOnlyMessage(r), { sequential: !!r.verdict.sequential, reasons: r.verdict.reasons.filter((x) => x.kind === "sequential") });
+      : cannotShow("not-a-state-machine", machineOnlyMessage(r, mode), { sequential: !!r.verdict.sequential, reasons: r.verdict.reasons.filter((x) => x.kind === "sequential") });
   }
   const reasons = r.verdict.reasons, tooMany = reasons.filter((x) => x.kind === "too_many_inputs"), other = reasons.filter((x) => x.kind !== "too_many_inputs");
-  const stores = sequentialMessage(r);
+  const stores = sequentialMessage(r, mode);
   if (stores) return cannotShow("sequential", stores, { machine: !!r.verdict.stateMachine, reasons: other.filter((x) => x.kind === "sequential"), elements: other.flatMap((x) => (x.kind === "sequential" && x.element ? [x.element] : [])) });
   if (!r.verdict.combinational && other.length) {
-    return cannotShow("not-combinational", `Not combinational: ${other[0].message}.`,
+    return cannotShow("not-combinational", (mode ? `${other[0].message}.` : `Not combinational: ${other[0].message}.`),
       { reasons: other, nets: [...new Set(other.flatMap((x) => x.nets ?? []))], undecided: r.verdict.undecided });
   }
   if (tooMany.length) return cannotShow("too-many-inputs", `Too many inputs: ${tooMany[0].message}.`, { reasons: tooMany });
@@ -57,7 +57,7 @@ export const formats = {
     requireFormat(meta, "load", format);
     if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
     const state = analyzeText(String(text));
-    return { state, result: resultOf(state, { machineOnly: !!opts.machineOnly }) };
+    return { state, result: resultOf(state, { machineOnly: !!opts.machineOnly, mode: opts.mode ?? null }) };
   },
   /** The state machine of a sequential circuit as an fsm/0.1 file (text). Throws when there is none. */
   fsm(state) {

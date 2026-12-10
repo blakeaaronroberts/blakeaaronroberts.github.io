@@ -42,3 +42,6 @@ Unapproved strings (append only):
 - Sequential, stateful circuit, Function tab: the analyzer's sentence with ", so it has no truth table" dropped (text comes from `analyze.js`).
 - (EMB1.7 simulator, domain mode only) Add an input port in the Schematic to drive the circuit.
 - (EMB1.7 simulator, Sequential only) Add a flip-flop or latch in the Schematic to give the circuit stored state.
+- EMB1.7 analyze.js, Sequential mode, stateful circuit: "This circuit stores state (ff is a D flip-flop)." (same sentence, clause dropped)
+- EMB1.7 analyze.js, mode set, not-combinational reason: the reason alone, without the "Not combinational: " prefix.
+- EMB1.7 reuses already listed: "Switch to Sequential to see its state and outputs." and "Add a flip-flop in the Schematic to start a state machine." (from analyze.js now, not only function.js).
