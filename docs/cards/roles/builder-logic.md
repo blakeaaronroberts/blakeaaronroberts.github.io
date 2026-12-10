@@ -13,7 +13,7 @@ covers:
   - tools/logic
   - tools/shared/src/logic
 needs: [skills/logic/library, skills/checks, skills/report]
-verified: 40841dc
+verified: b0f874d
 ---
 
 # Builder: logic
