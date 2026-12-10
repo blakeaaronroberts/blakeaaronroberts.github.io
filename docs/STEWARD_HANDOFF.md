@@ -65,7 +65,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| DG1 | Documentation Generator: outline builder, Markdown sections, autofill from Block Diagram, Interface and ER tools, project-zip persistence, .tex plus figures zip. | Review (builder-editor, branch dg1, commit 8781c76; tests pass; new strings in tools/doc-generator/src/strings.js unapproved). [Detail](batches/DG1.md) | 2026-12-10 |
+| DG1 | Documentation Generator: outline builder, Markdown sections, autofill from Block Diagram, Interface and ER tools, project-zip persistence, .tex plus figures zip. | Merged to main 2026-12-10 (84b3900); not rendered, strings unapproved. [Detail](batches/DG1.md) | 2026-12-10 |
 | M1 | MARP live: Tools page "Slides" (editor, live preview, HTML download, print to PDF). | Merged and deployed (01ff5b5), unlisted; strings unapproved: see batch file. [Detail](batches/M1.md) | 2026-12-02 |
 | M2.1 | Marp step 1: shared slide layout geometry, `figure-ref.js`, `svg-png.js`; refactor, no behaviour change. | Merged 2026-12-04. [Detail](batches/M2.md) | |
 | M2.2 | Marp step 2: DOM-free `figures.js` for every Workbench part; Workbench loads and saves `wavedrom`. | Merged 2026-12-04. [Detail](batches/M2.md) | |
