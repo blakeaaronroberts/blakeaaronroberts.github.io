@@ -15,6 +15,7 @@ import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBox
 import { hitTest, inBox } from "./hit.js";
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
+import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { exportName } from "./filenames.js";
 import { commandForKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
@@ -768,18 +769,7 @@ export async function mount(root, options = {}) {
     .observe(document.head, { subtree: true, attributes: true, attributeFilter: ["rel", "disabled", "href", "media"] });
 
   // ---- typesetting (MathJax, once per distinct label) -------------------------------------------
-  let typesetBusy = false, typesetAgain = false;
-  async function queueTypeset() {
-    if (typesetBusy) { typesetAgain = true; return; }
-    typesetBusy = true;
-    try {
-      do {
-        typesetAgain = false;
-        const needed = texNeeded(doc, pack, { levelTags: opt.levelTags });
-        if (needed.some((t) => !typeset.has(t) || typeset.get(t).retry)) { await typesetAll(needed, typeset); render(); }
-      } while (typesetAgain);
-    } finally { typesetBusy = false; }
-  }
+  const queueTypeset = createTypesetQueue({ needed: () => texNeeded(doc, pack, { levelTags: opt.levelTags }), cache: typeset, redraw: () => render() });
 
   // ---- rendering -------------------------------------------------------------------------
   function render() {

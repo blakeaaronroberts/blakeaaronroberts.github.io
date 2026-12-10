@@ -11,7 +11,8 @@ import { BLOCK, geometryOf } from "./block.js";
 import { allCorners } from "./doc.js";
 import { busMark, tagAnchor } from "./marks.js";
 const NET_SIDES = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };   // as SIDES in levelframes.js
-import { attr, parseXml } from "./xml.js";
+import { texOf, parseTypeset } from "../../shared/src/editor/typeset.js";
+export { texOf, parseTypeset };
 
 function horizontalEdgeAnchor(corners, side, middle) {
   if (side !== "left" && side !== "right") return middle;
@@ -32,114 +33,9 @@ export const packLabelPt = (pack) => pack.theme.label?.size_pt ?? DEFAULT_LABEL_
 
 // ---- from the label text to TeX -------------------------------------------------------
 
-const TEXT_ESCAPES = { "\\": "\\textbackslash{}", "{": "\\{", "}": "\\}", "%": "\\%", "#": "\\#", "&": "\\&", "_": "\\_", "^": "\\^{}", "~": "\\~{}" };
-const escapeText = (s) => s.replace(/[\\{}%#&_^~]/g, (c) => TEXT_ESCAPES[c]);
-
-/**
- * Whether text with no "$" is maths (SE2). It is words, set upright as text, if it holds `% & # ~` (not maths), a
- * dangling or unbalanced brace, `_` or `^` or `\` at its end, or a word: two letters in a row once the TeX commands and
- * the braced groups ({out} in C_{out}) are taken out. Otherwise it is TeX: A_0, \overline{A}, A+B, \alpha, Y.
- */
-function readsAsMaths(t) {
-  if (/[%&#~]/.test(t) || /[\\_^]$/.test(t) || /^[\d.,]+$/.test(t)) return false;   // a plain number is set as text, as before (bus widths)
-  let depth = 0;
-  for (const c of t) { if (c === "{") depth++; else if (c === "}" && --depth < 0) return false; }
-  if (depth !== 0) return false;
-  let rest = t.replace(/\\[A-Za-z]+/g, " ");
-  for (let before = ""; before !== rest;) { before = rest; rest = rest.replace(/\{[^{}]*\}/g, " "); }
-  return !/[A-Za-z]{2}/.test(rest);
-}
-
-/**
- * The TeX MathJax is given for a label's text. The schema stores TeX maths such as "$A_0$"; text
- * with no "$" is maths too when it reads as maths (readsAsMaths, SE2), else plain words (a title or note), and
- * text mixing both is words with maths inside.
- */
-export function texOf(text) {
-  const t = String(text).trim();
-  if (!t) throw new Error("the label is empty");
-  const whole = /^\$([^$]+)\$$/.exec(t);
-  if (whole) return whole[1].trim();
-  if (!t.includes("$")) return readsAsMaths(t) ? t : `\\text{${escapeText(t)}}`;
-  const parts = t.split("$");
-  if (parts.length % 2 === 0) throw new Error(`a "$" in "${t}" is not closed`);
-  return `\\text{${parts.map((s, i) => (i % 2 ? `$${s}$` : escapeText(s))).join("")}}`;
-}
-
 export const levelTagTex = (level) => `\\mathrm{${level}}`;
 
 // ---- MathJax output to clean nodes ----------------------------------------------------
-
-const KEEP_TAGS = new Set(["g", "path", "rect"]);
-
-/**
- * A nested <svg> as plain nodes. MathJax 4 draws a stretched piece in one (the bar of \overline): a rectangle path,
- * possibly scaled, clipped to the nested svg's viewBox, which is placed at its x, y, width, height. The clip matters
- * (the bar is drawn longer than the letter and cut to it), so each rectangle is cut here and drawn as a <rect>.
- * Returns {nodes} or {error} for content that is not rectangles.
- */
-const RECT_PATH = /^M\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*L\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*L\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*L\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*Z$/i;
-const SCALE = /^scale\(\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?\s*\)$/;
-function nestedSvgRects(n) {
-  const num = (k) => Number(attr(n, k) ?? 0);
-  const vb = (attr(n, "viewBox") ?? "").trim().split(/[\s,]+/).map(Number);
-  const x = num("x"), y = num("y"), w = num("width"), h = num("height");
-  if (vb.length !== 4 || ![...vb, x, y, w, h].every(Number.isFinite) || !(vb[2] > 0 && vb[3] > 0 && w > 0 && h > 0)) return { error: "a stretched piece MathJax drew has no usable viewBox" };
-  const sx = w / vb[2], sy = h / vb[3];
-  if (Math.abs(sx - sy) > 1e-6) return { error: "a stretched piece MathJax drew is not scaled evenly" };
-  const nodes = [];
-  for (const c of n.children) {
-    const m = c.tag === "path" && RECT_PATH.exec((attr(c, "d") ?? "").trim());
-    const tf = attr(c, "transform"), sc = tf ? SCALE.exec(tf.trim()) : [null, "1", "1"];
-    if (!m || !sc) return { error: `a stretched piece MathJax drew is not a plain bar (<${c.tag}>)` };
-    const kx = Number(sc[1]), ky = Number(sc[2] ?? sc[1]);
-    const xs = [m[1], m[3], m[5], m[7]].map((v) => Number(v) * kx), ys = [m[2], m[4], m[6], m[8]].map((v) => Number(v) * ky);
-    const x0 = Math.max(Math.min(...xs), vb[0]), x1 = Math.min(Math.max(...xs), vb[0] + vb[2]);
-    const y0 = Math.max(Math.min(...ys), vb[1]), y1 = Math.min(Math.max(...ys), vb[1] + vb[3]);
-    if (x1 <= x0 || y1 <= y0) continue;
-    const at = (px, py) => [x + (px - vb[0]) * sx, y + (py - vb[1]) * sy];
-    const [ax, ay] = at(x0, y0), [bx, by] = at(x1, y1);
-    nodes.push({ tag: "rect", attrs: [["x", fmt(ax)], ["y", fmt(ay)], ["width", fmt(bx - ax)], ["height", fmt(by - ay)]], children: [] });
-  }
-  return { nodes };
-}
-
-const DROP_ATTRS = new Set(["id", "class", "style", "role", "focusable", "aria-hidden"]);
-
-/**
- * Parse MathJax's SVG text. Returns {ok: true, nodes, left, width, height, depth} (sizes in em:
- * `height` above the baseline, `depth` below it, `left` the box's left edge), or {ok: false, error}.
- * The nodes are plain g/path/rect with no data-*, ids, styles or fonts; colours stay "currentColor".
- */
-export function parseTypeset(svgText) {
-  let root;
-  try { root = parseXml(svgText, ["text"]); }   // MathJax falls back to <text> for a glyph it lacks: read it, to refuse it
-  catch (e) { return { ok: false, error: e.message }; }
-  const vb = (attr(root, "viewBox") ?? "").split(/\s+/).map(Number);
-  if (vb.length !== 4 || vb.some((v) => !Number.isFinite(v))) return { ok: false, error: "MathJax gave no viewBox" };
-  let problem = null;
-  const clean = (n) => {
-    if (n.tag === "svg") {
-      const r = nestedSvgRects(n);
-      if (r.error) { problem ??= r.error; return []; }
-      return r.nodes;
-    }
-    if (!KEEP_TAGS.has(n.tag)) {
-      problem ??= n.tag === "text" ? "a glyph is not in the STIX2 font (it would need a font)" : `unexpected <${n.tag}> in the typeset label`;
-      return [];
-    }
-    // Label colours come from the theme (currentColor). MathJax draws an unknown TeX command in red, and \color
-    // sets named colours; either would put a colour of its own in the figure.
-    const own = n.attrs.find(([k, v]) => (k === "fill" || k === "stroke") && v !== "currentColor" && v !== "none");
-    if (own) problem ??= `the label draws in a colour of its own (${own[1]}), probably an unknown TeX command; label colours come from the theme`;
-    const attrs = n.attrs.filter(([k]) => !k.startsWith("data-") && !DROP_ATTRS.has(k));
-    return [{ tag: n.tag, attrs, children: n.children.flatMap(clean) }];
-  };
-  const nodes = root.children.flatMap(clean);
-  if (problem) return { ok: false, error: problem };
-  const [x, y, w, h] = vb;       // MathJax's viewBox is in 1/1000 em, y down, with the baseline at 0
-  return { ok: true, nodes, left: x / 1000, width: w / 1000, height: -y / 1000, depth: (y + h) / 1000 };
-}
 
 /** Copy nodes with "currentColor" replaced by a resolved colour. */
 export function colourNodes(nodes, colour) {

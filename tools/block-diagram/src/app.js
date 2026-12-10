@@ -9,7 +9,7 @@ import { pngOfPx } from "../../shared/src/svg-png.js";
 import { buildProject, openProject } from "../../shared/src/project.js";
 import * as D from "./doc.js";
 import { diagramBody, diagramSvg, exportFormats, outputName, texNeeded } from "./draw.js";
-import { typesetAll } from "../../schematic-editor/src/index.js";
+import { typesetAll } from "../../shared/src/editor/typeset.js";
 
 export const STRINGS = {
   select: "Select", port: "Add port", connect: "Connect", undo: "Undo", redo: "Redo", remove: "Delete",
