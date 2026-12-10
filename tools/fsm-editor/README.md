@@ -1,0 +1,15 @@
+# FSM Editor
+
+Draw a finite-state machine: states as circles, arcs as transitions. A configuration of the shared editor core
+(`tools/shared/src/editor/`), like the Block Diagram.
+
+**Run:** open `tools/fsm-editor/index.qmd` (quarto preview), or `mount(element, { storage })` from `src/index.js`.
+**Test:** `deno run -A tools/fsm-editor/test/run.js`.
+
+- **Reads and writes:** `fsm` (fsm/0.1 JSON). Positions are not in fsm/0.1; they go in `fsm-layout.json` (`fsm-layout/0.1`,
+  `{ schema, states: { <id>: [x, y] } }`) inside the project ZIP. A machine without positions is laid out by `fsmdiagram.js`.
+- **Moore or Mealy** is the machine's `kind`. Moore outputs sit on states, Mealy outputs on arcs.
+- **Arcs** store no ports: rims, bends for two-way pairs and loops are worked out when drawn (`src/arcs.js`).
+- **Exports:** SVG, PNG, LaTeX (figure plus state-encoding and transition tables), project ZIP
+  (`fsm.json`, `fsm-layout.json`, `<name>_fsm.svg`, and `<name>_fsm.tex` when the machine is complete).
+- **Files:** `doc.js` (document and edits), `arcs.js` (geometry), `draw.js` (SVG), `tables.js` (LaTeX), `config.js`, `index.js`.

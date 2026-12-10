@@ -18,3 +18,15 @@ Branch `ec1`, commit 994ef30, `proposals/ec1-editor-core-plan.md` (not pushed). 
 3. FSM state positions: side file in the project ZIP, keyed by state id.
 4. Interface tool: `block-diagram` format plus the `from_to_type` naming rule.
 Not yet approved: starting EC1.1 to EC1.9 (Blake approves each step).
+# EC1
+
+Status: plan written (proposals/ec1-editor-core-plan.md); at review stop.
+
+## Unapproved strings (EC1.8, Block Diagram)
+
+- "<Shape> placed." (Square, Circle, Triangle, Rounded box, Diamond)
+- "Port removed."
+- Place-mode hint "Place <Shape>"
+- "Could not save to this browser."
+- Bar group labels: "Tool", "Shapes", "Edit", "File"
+- "Drop the edge on another port." now shows as an error for a port dropped on itself

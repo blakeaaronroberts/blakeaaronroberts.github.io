@@ -2,10 +2,9 @@
 
 import { addElement, addWire, deleteSelection, endpoint, moveWireEnd, moveWireSegment, newDoc, wireCorners } from "../src/doc.js";
 import { dots } from "../src/junctions.js";
-import { History } from "../src/history.js";
 import { hitTest } from "../src/hit.js";
 import { nearestOnPolyline } from "../src/router.js";
-import { assert, assertEquals, assertThrows, pack } from "./helpers.js";
+import { assert, assertEquals, assertThrows, pack, snapshotHistory } from "./helpers.js";
 
 const pin = (ref) => ({ kind: "pin", ref });
 const corners = (doc, id = "w1") => wireCorners(doc, pack, doc.wires.find((w) => w.id === id));
@@ -119,8 +118,8 @@ Deno.test("clicking a wire finds it; deleting removes it; undo brings it back", 
   const hit = hitTest(doc, pack, [10, 3]).find((h) => h.kind === "wire");
   assertEquals(hit.id, "w1");
   assertEquals(nearestOnPolyline([10.2, 3], corners(doc)).segment, 1);
-  const history = new History();
-  history.record(doc);
+  const history = snapshotHistory();
+  history.push(doc);
   const gone = deleteSelection(doc, pack, { wires: ["w1"] });
   assertEquals(gone.wires, []);
   assertEquals(history.undo(gone), doc);
@@ -128,12 +127,12 @@ Deno.test("clicking a wire finds it; deleting removes it; undo brings it back", 
 
 Deno.test("one drag is one undo step: the live preview never touches history", () => {
   const base = zWire();
-  const history = new History();
+  const history = snapshotHistory();
   let doc = base;
   for (const d of [1, 2, 3, 2]) doc = moveWireSegment(base, pack, "w1", 1, d);   // the preview, redone from the base each move
   assert(!history.canUndo);
-  history.record(base);                                                          // the drag ends
-  assertEquals(history.past.length, 1);
+  history.push(base);                                                          // the drag ends
+  assertEquals(history.depth, 1);
   assertEquals(history.undo(doc), base);
 });
 

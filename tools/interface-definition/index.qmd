@@ -1,0 +1,20 @@
+---
+title: "Interface Definition"
+page-layout: full
+css:
+  - ../shared/shell.css
+  - ../schematic-editor/editor.css
+  - ../block-diagram/src/block-diagram.css
+---
+
+```{=html}
+<div id="if-app" class="fe-mount"></div>
+<noscript><p>Interface Definition needs JavaScript.</p></noscript>
+<script type="module">
+  import { mount } from "./src/index.js";
+  const embed = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
+  window.interfaceDefinition = await mount(document.getElementById("if-app"), { storage: embed ? "embed/interface-definition/" : "interface-definition/" });
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("interface-definition");
+</script>
+```

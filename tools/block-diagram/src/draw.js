@@ -1,6 +1,7 @@
 // The Block Diagram as SVG text (the view and every export draw from this one function). No DOM, no literal colours:
 // strokes and text use `ink` (currentColor unless given), which a page sets from a role. Text is set in the figure font.
 import { block, edgePath, outlinePoint, pointAlong } from "./doc.js";
+import { escapeText, texOf } from "../../shared/src/editor/typeset.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const n = (v) => Math.round(v * 100) / 100;
@@ -35,6 +36,24 @@ export function texNeeded(doc) {
   return [...new Set(doc.edges.filter((e) => e.label?.mode === "tex").map((e) => labelTex(e.label)).filter(Boolean))];
 }
 
+/** The TeX for any piece of text (EC1.8): words become \text{..}, maths stays maths. A "$" left open is set as a plain dollar sign. "" for nothing. */
+export function texFor(text) {
+  const t = String(text ?? "").trim();
+  if (!t) return "";
+  try { return texOf(t); } catch { return `\\text{${escapeText(t).replace(/\$/g, "\\$")}}`; }
+}
+
+/** The TeX one edge label is drawn from: LaTeX mode takes its text as TeX, text mode goes through texOf like every other text. */
+export const labelKey = (label) => (!label?.text ? "" : label.mode === "tex" ? labelTex(label) : texFor(label.text));
+
+/** Every distinct TeX string the whole diagram needs typeset: block names, tags and descriptions, and both kinds of edge label. */
+export function typesetNeeded(doc) {
+  const all = [];
+  for (const b of doc.blocks) all.push(texFor(b.name), texFor(b.tag), texFor(b.desc));
+  for (const e of doc.edges) all.push(labelKey(e.label));
+  return [...new Set(all.filter(Boolean))];
+}
+
 const nodesText = (nodes, ink) => nodes.map((nd) => {
   const a = nd.attrs.map(([k, v]) => ` ${k}="${esc(v === "currentColor" ? ink : v)}"`).join("");
   return nd.children.length ? `<${nd.tag}${a}>${nodesText(nd.children, ink)}</${nd.tag}>` : `<${nd.tag}${a}/>`;
@@ -48,26 +67,45 @@ function typesetLabel(id, ts, at, ink, paper) {
   return `<g class="bd-edge-label bd-tex" data-edge-label="${esc(id)}">${halo}<g transform="translate(${n(x)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g><rect x="${n(bx)}" y="${n(by)}" width="${n(bw)}" height="${n(bh)}" fill="none" stroke="none" pointer-events="all"/></g>`;
 }
 
+/** Typeset text at (x, y) on its baseline, `anchor` "start" or "middle", `px` tall. The group is clickable text: pass `attrs` for its data. */
+function glyphText(cls, ts, x, y, px, anchor, ink, attrs = "") {
+  const em = px / 1000, w = ts.width * em, left = anchor === "middle" ? x - w / 2 : x;
+  return `<g class="${cls}"${attrs}><g transform="translate(${n(left - ts.left * em)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g></g>`;
+}
+
+/** The box a label takes, for picking: from its typeset size when known, else a guess from its length. */
+export function labelBox(path, e, typeset = null) {
+  const at = pointAlong(path, e.label.t), ts = typeset?.get(labelKey(e.label));
+  if (ts?.ok) {
+    const em = LABEL_PX / 1000, w = ts.width * em;
+    return { min: [at[0] - w / 2 - 2, at[1] - 5 - ts.height * em - 2], max: [at[0] + w / 2 + 2, at[1] - 5 + ts.depth * em + 2] };
+  }
+  const half = Math.max(10, 3.3 * String(e.label.text).length);
+  return { min: [at[0] - half, at[1] - 18], max: [at[0] + half, at[1] + 4] };
+}
+
 /**
  * Everything drawn, as { parts, box }. `selection`: { block, edge } adds handles and a heavier line.
  * `typeset`: a Map from TeX to labels.js parseTypeset's result. A LaTeX label found there as ok is drawn as outlined glyphs;
  * any other is drawn as its `$..$` source.
  */
-function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports = false, typeset = null } = {}) {
+function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports = false, typeset = null, handles = true } = {}) {
   const parts = [], pts = [];
+  const picked = (k) => [].concat(selection[k] ?? []);   // one id (the old form) or a list (the editor core's)
+  const typed = (text) => { const k = texFor(text), ts = k && typeset?.get(k); return ts?.ok ? ts : null; };
   const take = (...ps) => ps.forEach((p) => pts.push(p));
   for (const e of doc.edges) {
     const path = edgePath(doc, e);
     take(...path);
     const d = path.map((p, i) => `${i ? "L" : "M"}${n(p[0])},${n(p[1])}`).join(" ");
-    const sel = selection.edge === e.id;
+    const sel = picked("edge").includes(e.id);
     parts.push(`<g class="bd-edge" data-edge="${esc(e.id)}"><path d="${d}" fill="none" stroke="${ink}" stroke-width="${sel ? 2.4 : 1.4}"/>`);
     if (e.arrows === "end" || e.arrows === "both") parts.push(head(path[path.length - 1], path[path.length - 2] ?? path[0], ink));
     if (e.arrows === "start" || e.arrows === "both") parts.push(head(path[0], path[1] ?? path[path.length - 1], ink));
     if (e.label) {
       const at = pointAlong(path, e.label.t);
       take([at[0] - 20, at[1] - 18], [at[0] + 20, at[1] + 4]);
-      const ts = e.label.mode === "tex" ? typeset?.get(labelTex(e.label)) : null;
+      const ts = typeset?.get(labelKey(e.label));
       const shown = e.label.mode === "tex" ? `$${e.label.text}$` : e.label.text;
       if (ts?.ok) parts.push(typesetLabel(e.id, ts, at, ink, paper));
       else parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(at[0])}" y="${n(at[1] - 5)}" text-anchor="middle" font-size="12" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
@@ -76,18 +114,20 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
   }
   for (const b of doc.blocks) {
     take([b.x, b.y], [b.x + b.w, b.y + b.h]);
-    const cx = b.x + b.w / 2, sel = selection.block === b.id;
+    const cx = b.x + b.w / 2, sel = picked("block").includes(b.id);
     parts.push(`<g class="bd-block" data-block="${esc(b.id)}" fill="${paper}" stroke="${ink}" stroke-width="${sel ? 2.4 : 1.4}">${shapePath(b)}</g>`);
     const nameY = b.y + b.h / 2 + 4 - (b.desc ? 5 : 0);
-    if (b.name) parts.push(`<text class="bd-name" x="${n(cx)}" y="${n(nameY)}" text-anchor="middle" font-size="13" fill="${ink}">${esc(b.name)}</text>`);
-    if (b.desc) parts.push(`<text class="bd-desc" x="${n(cx)}" y="${n(nameY + 15)}" text-anchor="middle" font-size="9" fill="${ink}">${esc(b.desc)}</text>`);
-    if (b.tag) { parts.push(`<text class="bd-tag" x="${n(b.x)}" y="${n(b.y - 6)}" font-size="11" fill="${ink}">${esc(b.tag)}</text>`); take([b.x, b.y - 18], [b.x + 7 * b.tag.length, b.y]); }
+    // Text is typeset (EC1.8); the plain <text> shows only while MathJax has not answered yet, or for a string it could not set.
+    const tn = b.name && typed(b.name), td = b.desc && typed(b.desc), tt = b.tag && typed(b.tag);
+    if (b.name) parts.push(tn ? glyphText("bd-name bd-tex", tn, cx, nameY, 13, "middle", ink) : `<text class="bd-name" x="${n(cx)}" y="${n(nameY)}" text-anchor="middle" font-size="13" fill="${ink}">${esc(b.name)}</text>`);
+    if (b.desc) parts.push(td ? glyphText("bd-desc bd-tex", td, cx, nameY + 15, 9, "middle", ink) : `<text class="bd-desc" x="${n(cx)}" y="${n(nameY + 15)}" text-anchor="middle" font-size="9" fill="${ink}">${esc(b.desc)}</text>`);
+    if (b.tag) { parts.push(tt ? glyphText("bd-tag bd-tex", tt, b.x, b.y - 6, 11, "start", ink) : `<text class="bd-tag" x="${n(b.x)}" y="${n(b.y - 6)}" font-size="11" fill="${ink}">${esc(b.tag)}</text>`); take([b.x, b.y - 18], [b.x + 7 * b.tag.length, b.y]); }
     for (const p of b.ports) {
       const [px, py] = outlinePoint(b, p.side, p.t);
       if (ports || sel) parts.push(`<circle class="bd-port" data-port="${esc(p.id)}" data-block="${esc(b.id)}" cx="${n(px)}" cy="${n(py)}" r="${PORT_R}" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);
     }
   }
-  const sb = selection.block ? block(doc, selection.block) : null;
+  const one = picked("block").length === 1 ? picked("block")[0] : null, sb = handles && one ? block(doc, one) : null;
   if (sb) {
     const hs = { nw: [sb.x, sb.y], n: [sb.x + sb.w / 2, sb.y], ne: [sb.x + sb.w, sb.y], e: [sb.x + sb.w, sb.y + sb.h / 2], se: [sb.x + sb.w, sb.y + sb.h], s: [sb.x + sb.w / 2, sb.y + sb.h], sw: [sb.x, sb.y + sb.h], w: [sb.x, sb.y + sb.h / 2] };
     for (const [k, [hx, hy]] of Object.entries(hs)) parts.push(`<rect class="bd-handle" data-handle="${k}" x="${n(hx - 3)}" y="${n(hy - 3)}" width="6" height="6" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);

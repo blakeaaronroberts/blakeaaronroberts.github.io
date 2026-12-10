@@ -1,0 +1,280 @@
+// The Block Diagram as a configuration of the shared editor core (EC1.8): what a block and an edge are, how a click finds
+// them, what the modes and buttons do, the sidebar, and the exports. The page, pointer handling, history, autosave, typesetting
+// queue and Copy/Export are tools/shared/src/editor. No DOM here except the file picker the Open button makes.
+import * as D from "./doc.js";
+import { diagramBody, diagramSvg, exportFormats, labelBox, outputName, typesetNeeded } from "./draw.js";
+import { choice, esc, field } from "../../shared/src/editor/pane.js";
+import { within } from "../../shared/src/editor/hit.js";
+import { projectSlug } from "../../shared/src/projectname.js";
+import { openProject } from "../../shared/src/project.js";
+
+export const STRINGS = {
+  select: "Select", port: "Add port", connect: "Connect", undo: "Undo", redo: "Redo", remove: "Delete",
+  scaleAll: "Scale all", scaleAllTitle: "Drag a handle to resize every block together (Shift does the same while held)",
+  open: "Open", saveProject: "Save project", saveJson: "Save file",
+  place: (s) => `Place ${s}`,
+  hintSelect: "Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Click a selected block's edge to add a port.",
+  hintPort: "Click the edge of a block to add a port.",
+  hintConnect: "Drag from one port to another to join them.",
+  none: "Nothing selected. Select a block or an edge to edit its labels.",
+};
+
+export const SHAPE_NAMES = { square: "Square", circle: "Circle", triangle: "Triangle", rounded: "Rounded box", diamond: "Diamond" };
+export const BLOCK_MARGIN = 4, EDGE_PICK = 5, HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
+const none = () => ({ block: [], edge: [] });
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** Distance from p to the polyline `path`. */
+function distToPath(path, p) {
+  let best = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1], dx = path[i][0] - a[0], dy = path[i][1] - a[1], l2 = dx * dx + dy * dy;
+    const f = l2 ? Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+    best = Math.min(best, dist([a[0] + dx * f, a[1] + dy * f], p));
+  }
+  return best;
+}
+const pathOf = (doc, e) => { try { return D.edgePath(doc, e); } catch { return null; } };
+
+/** The port nearest p within PORT_PICK, over every block: { p, block, port } or null. */
+function portNear(doc, p) {
+  let best = null;
+  for (const b of doc.blocks) for (const port of b.ports) {
+    const at = D.portPoint(doc, b.id, port.id).at, d = dist(at, p);
+    if (d <= D.PORT_PICK && (!best || d < best.d)) best = { p: at, block: b.id, port: port.id, d };
+  }
+  return best && { p: best.p, block: best.block, port: best.port };
+}
+
+const block = {
+  list: (d) => d.blocks.map((b) => b.id),
+  hits: (d, p) => d.blocks
+    .filter((b) => within(p, { min: [b.x - BLOCK_MARGIN, b.y - BLOCK_MARGIN], max: [b.x + b.w + BLOCK_MARGIN, b.y + b.h + BLOCK_MARGIN] }))
+    .map((b) => ({ id: b.id, d: dist(p, [b.x + b.w / 2, b.y + b.h / 2]), part: "body" })),
+  inBox: (d, { min, max }) => d.blocks.filter((b) => b.x >= min[0] && b.y >= min[1] && b.x + b.w <= max[0] && b.y + b.h <= max[1]).map((b) => b.id),
+  // A drag that began on an edge's label moves the label, not the blocks selected with it.
+  move: (d, ids, [dx, dy], info) => (info?.top && info.top.kind !== "block" ? d : ids.reduce((acc, id) => D.moveBlock(acc, id, dx, dy), d)),
+  remove: (d, ids) => ids.reduce((acc, id) => D.removeBlock(acc, id), d),
+  handles(d, id) {
+    const b = D.block(d, id), at = { nw: [b.x, b.y], n: [b.x + b.w / 2, b.y], ne: [b.x + b.w, b.y], e: [b.x + b.w, b.y + b.h / 2], se: [b.x + b.w, b.y + b.h], s: [b.x + b.w / 2, b.y + b.h], sw: [b.x, b.y + b.h], w: [b.x, b.y + b.h / 2] };
+    return HANDLES.map((name) => ({ name, p: at[name] }));
+  },
+  resize(base, id, handle, [dx, dy], { shift, flags } = {}) {
+    const one = D.resizeBlock(base, id, handle, dx, dy);
+    if (!(flags?.scaleAll || shift)) return one;
+    const a = D.block(base, id), b = D.block(one, id);
+    const f = handle.length === 1 && "ns".includes(handle) ? b.h / a.h : b.w / a.w;
+    return D.scaleAll(base, f, [handle.includes("w") ? a.x + a.w : a.x, handle.includes("n") ? a.y + a.h : a.y]);
+  },
+};
+
+const edge = {
+  list: (d) => d.edges.map((e) => e.id),
+  hits(d, p, ctx) {
+    const out = [];
+    for (const e of d.edges) {
+      const path = pathOf(d, e);
+      if (!path) continue;
+      if (e.label && within(p, labelBox(path, e, ctx?.cache))) out.push({ id: e.id, d: 0, part: "label" });
+      else { const dd = distToPath(path, p); if (dd <= EDGE_PICK) out.push({ id: e.id, d: dd, part: "line" }); }
+    }
+    return out;
+  },
+  inBox: (d, box) => d.edges.filter((e) => { const path = pathOf(d, e); return path && path.every((q) => within(q, box)); }).map((e) => e.id),
+  // Dragging an edge moves only its label, along the edge.
+  move(d, ids, delta, info) {
+    const top = info?.top;
+    if (top?.kind !== "edge" || top.part !== "label" || !ids.includes(top.id)) return d;
+    const e = D.edge(d, top.id), path = e && pathOf(d, e);
+    return e?.label && path ? D.setEdgeLabel(d, e.id, { t: D.nearestT(path, info.p) }) : d;
+  },
+  remove: (d, ids) => ids.reduce((acc, id) => D.removeEdge(acc, id), d),
+};
+
+const placeMode = (s) => ({
+  id: `place:${s}`, label: SHAPE_NAMES[s], title: STRINGS.place(SHAPE_NAMES[s]), group: "Shapes",
+  down({ doc, commit, setMode, select }, p) {
+    const r = D.addBlock(doc, s, [p[0] - 40, p[1] - 30]);
+    setMode(null);
+    commit(r.doc, `${SHAPE_NAMES[s]} placed.`);
+    select({ block: [r.id], edge: [] });
+    return true;
+  },
+});
+
+const modes = [
+  { id: "select", label: STRINGS.select, group: "Tool" },
+  {
+    id: "port", label: STRINGS.port, group: "Tool",
+    down({ doc, commit, say, select }, p) {
+      for (const b of [...doc.blocks].reverse()) {
+        const hit = D.nearestEdge(b, p);
+        if (hit) { const r = D.addPort(doc, b.id, hit.side, hit.t); commit(r.doc, "Port added."); select({ block: [b.id], edge: [] }); return true; }
+      }
+      say("Click closer to a block's edge.");
+      return true;
+    },
+  },
+  {
+    id: "connect", label: STRINGS.connect, group: "Tool",
+    down({ doc, say }, p) {
+      if (portNear(doc, p)) return false;   // the core starts the edge from this port
+      say("Start the edge on a port.");
+      return true;
+    },
+  },
+  ...D.SHAPES.map(placeMode),
+];
+
+// ---- the sidebar ----
+
+const ARROW_OPTIONS = [["end", "Arrow at end"], ["start", "Arrow at start"], ["both", "Arrows at both ends"], ["none", "No arrows"]];
+const only = (selection) => {
+  return {
+    block: selection.block.length === 1 && !selection.edge.length ? selection.block[0] : null,
+    edge: !selection.block.length && selection.edge.length === 1 ? selection.edge[0] : null,
+  };
+};
+
+function pane(doc, selection) {
+  const one = only(selection), b = one.block && D.block(doc, one.block), e = one.edge && D.edge(doc, one.edge);
+  if (b) {
+    const ports = b.ports.map((p) => `<div class="bd-port-row"><span>Port ${esc(p.id)}, side ${p.side.toUpperCase()}</span><button type="button" class="btn btn-sm fe-btn" data-action="remove-port" data-block="${esc(b.id)}" data-port="${esc(p.id)}">Remove</button></div>`).join("");
+    return {
+      key: `block:${b.id}:${b.ports.map((p) => p.id + p.side).join(",")}`,
+      html: `<h2 class="bd-side-title label-mono">${SHAPE_NAMES[b.shape]} ${esc(b.id)}</h2>${field("Name (inside)", "name")}${field("Tag (outside)", "tag")}${field("Description (under the name)", "desc")}${field("Link to child diagram", "link")}${ports}`,
+      values: { name: b.name, tag: b.tag, desc: b.desc, link: b.link },
+    };
+  }
+  if (e) {
+    const l = e.label ?? { text: "", mode: "text", t: 0.5 };
+    return {
+      key: `edge:${e.id}`,
+      html: `<h2 class="bd-side-title label-mono">Edge ${esc(e.id)}</h2>${choice("Arrows", "arrows", ARROW_OPTIONS)}${field("Label", "label")}${choice("Label is", "mode", [["text", "Text"], ["tex", "LaTeX"]])}${field("Label position along the edge (%)", "t", 'type="range" min="0" max="100" step="1"')}`,
+      values: { arrows: e.arrows, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
+    };
+  }
+  return { key: "none", html: `<p class="fe-hint">${esc(STRINGS.none)}</p>`, values: {} };
+}
+
+function onField(doc, name, value, selection) {
+  const one = only(selection);
+  if (one.block) return D.BLOCK_FIELDS.includes(name) ? D.setBlockField(doc, one.block, name, value) : doc;
+  const e = one.edge && D.edge(doc, one.edge);
+  if (!e) return doc;
+  if (name === "arrows") return D.setEdge(doc, e.id, { arrows: value });
+  if (name === "label") return D.setEdgeLabel(doc, e.id, { text: value });
+  if (!e.label) return doc;   // the mode and the position belong to a label that is there
+  if (name === "mode") return D.setEdgeLabel(doc, e.id, { mode: value });
+  if (name === "t") return D.setEdgeLabel(doc, e.id, { t: Number(value) / 100 });
+  return doc;
+}
+
+// ---- files ----
+
+async function openFile(c, file) {
+  try {
+    let text;
+    if (/\.zip$/i.test(file.name)) {
+      const r = await openProject(new Uint8Array(await file.arrayBuffer()));
+      if (!r.ok) throw new Error(r.problems.map((p) => p.message).join(" "));
+      const bytes = r.files.get("diagram.json");
+      if (!bytes) throw new Error("This project has no block diagram in it.");
+      text = new TextDecoder().decode(bytes);
+    } else text = await file.text();
+    c.load("block-diagram", text);
+    c.say(`Opened ${file.name}.`);
+  } catch (err) { c.say(`Could not open ${file.name}: ${err.message}`, true); }
+}
+
+function pickFile(c) {
+  const d = c.root.ownerDocument;
+  let input = c.root.querySelector?.("input.bd-file");
+  if (!input) {
+    input = Object.assign(d.createElement("input"), { type: "file", accept: ".zip,.json,application/zip,application/json", hidden: true, className: "bd-file" });
+    input.addEventListener("change", async () => { const f = input.files[0]; input.value = ""; if (f) await openFile(c, f); });
+    c.root.append(input);
+  }
+  input.click();
+}
+
+const buttons = [
+  { id: "undo", label: STRINGS.undo, group: "Edit", run: (c) => c.undo(), enabled: (c) => c.canUndo },
+  { id: "redo", label: STRINGS.redo, group: "Edit", run: (c) => c.redo(), enabled: (c) => c.canRedo },
+  { id: "remove", label: STRINGS.remove, group: "Edit", run: (c) => c.remove(), enabled: (c) => c.selection.block.length + c.selection.edge.length > 0 },
+  { id: "scaleAll", label: STRINGS.scaleAll, title: STRINGS.scaleAllTitle, group: "Edit", toggle: true },
+  { id: "open", label: STRINGS.open, group: "File", run: pickFile },
+  {
+    id: "saveProject", label: STRINGS.saveProject, group: "File",
+    run: (c) => c.guard(async () => {
+      const { bytes } = await c.exports.project();
+      c.download(bytes, `${c.fileName()}.zip`, "application/zip");
+      c.say(`Downloaded ${c.fileName()}.zip.`);
+    })(),
+  },
+  {
+    id: "saveJson", label: STRINGS.saveJson, group: "File",
+    run: (c) => { const name = `${c.fileName()}_block_diagram.json`; c.download(c.save(), name, "application/json"); c.say(`Downloaded ${name}.`); },
+  },
+];
+
+// ---- the configuration ----
+
+/** The extent to show: the diagram with room round it, never smaller than a working area; an empty diagram is the 1200 by 800 area it always had. */
+function fit(d) {
+  if (!d.blocks.length) return { min: [0, 0], max: [1200, 800] };
+  const xs = d.blocks.flatMap((b) => [b.x, b.x + b.w]), ys = d.blocks.flatMap((b) => [b.y, b.y + b.h]);
+  let [x0, y0, x1, y1] = [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
+  if (x1 - x0 < 600) { const c = (x0 + x1) / 2; x0 = c - 300; x1 = c + 300; }
+  if (y1 - y0 < 400) { const c = (y0 + y1) / 2; y0 = c - 200; y1 = c + 200; }
+  return { min: [x0, y0], max: [x1, y1] };
+}
+
+export const config = {
+  // The saved diagram keeps its key from before the core: `${storage}source`.
+  format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc("Block diagram"), parse: D.parse, serialize: D.serialize },
+  units: { grid: D.GRID, scale: 1, margin: 0, fit },
+  kinds: { block, edge },
+  connect: {
+    portAt: (d, p, { mode }) => (mode === "connect" ? portNear(d, p) : null),
+    join(d, from, to) {
+      if (from.port === to.port) return { error: "Drop the edge on another port." };
+      try {
+        const r = D.addEdge(d, { block: from.block, port: from.port }, { block: to.block, port: to.port });
+        return { doc: r.doc, message: "Edge added.", selection: { block: [], edge: [r.id] } };
+      } catch (err) { return { error: err.message }; }
+    },
+  },
+  defaultMode: "select",
+  modes,
+  buttons,
+  onMode(mode, say) { say(mode === "port" ? STRINGS.hintPort : mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? STRINGS.place(SHAPE_NAMES[mode.slice(6)]) : STRINGS.hintSelect); },
+  // A click on the edge of the block that is already selected adds a port there.
+  click({ doc, commit }, { top, wasSelected, shift, p }) {
+    if (shift || !wasSelected || top?.kind !== "block") return;
+    const b = D.block(doc, top.id), hit = b && D.nearestEdge(b, p, EDGE_PICK);
+    if (hit) commit(D.addPort(doc, b.id, hit.side, hit.t).doc, "Port added.");
+  },
+  draw: (d, { selection, cache, mode }) => diagramBody(d, { ink: "currentColor", selection, ports: mode === "port" || mode === "connect", typeset: cache, handles: false }),
+  texNeeded: typesetNeeded,
+  pane,
+  onField,
+  onAction(d, action, data) { return action === "remove-port" ? { doc: D.removePort(d, data.block, data.port), message: "Port removed." } : null; },
+  title: { get: (d) => d.title, set: (d, name) => ({ ...d, title: name }) },
+  fileStem: (d) => projectSlug(d.title),
+  outputLabel: (d) => `${projectSlug(d.title)}_block_diagram`,
+  exports: {
+    svg: (d, { cache }) => diagramSvg(d, { typeset: cache }),
+    latex: (d) => exportFormats(() => d, { stem: projectSlug(d.title) }).latex(),
+    markdown: (d) => exportFormats(() => d, { stem: projectSlug(d.title) }).markdown(),
+    projectFiles: (d, { cache }) => [
+      { path: "diagram.json", role: "diagram", data: D.serialize(d) },
+      { path: outputName(projectSlug(d.title), "svg"), role: "derived", data: diagramSvg(d, { typeset: cache }) },
+    ],
+  },
+  strings: {
+    removed: { block: "Block removed.", edge: "Edge removed." },
+    connectMiss: "Drop the edge on another port.",
+    storageFailed: "Could not save to this browser.",
+  },
+};

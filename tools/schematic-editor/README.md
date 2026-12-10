@@ -80,6 +80,7 @@ hold. Browser checks for the editor live in
 - `src/slidedeck.js`: `slideDeck`, `deckEntries`, `deckSourceName`: the Workbench slide as a Slides deck (M2.7). Output: `deck/deck.md` and `deck/sources/`.
 - `src/upright.js`: letters and digits inside a symbol stay upright when the element is turned or mirrored (SE3); `pack.drawStem` draws from the derived copy. A vertical mirror is the horizontal one plus a half turn, so the file has no new field.
 - `src/connect.js`: what touches connects (SE1): a wire end on a pin, port, junction or another wire's run is anchored or tapped; a four-way is made unconnected; a port or pin laid on a wire is tapped onto it (`port_taps`, `pin_taps` in the editor data).
+- Shared editor parts (EC1): `labels.js`, `mathjax.js`, `router.js`, `xml.js` re-export `tools/shared/src/editor/`; `view.js` builds on its camera; undo is the shared `createHistory` (`src/history.js` is gone); selection, gestures, hit providers and the props pane use `tools/shared/src/editor/` (see its README). The Schematic Editor is not yet on `createEditor`.
 - `src/`: ES modules. Only `app.js`, `view.js`, `mathjax.js` and the `*ui.js`
   files touch the browser; the rest is DOM-free and tested. Start with `doc.js`
   (the document and every edit), `export.js` (drawing and export) and

@@ -1,7 +1,7 @@
 // The document: a circuit-schema object, edited by pure functions. No DOM.
 //
 // Every edit takes a document and returns a new one (the input is never changed),
-// which is what makes snapshot undo (history.js) safe. Wire corners, junction
+// which is what makes snapshot undo (the shared createHistory) safe. Wire corners, junction
 // counts, joints and nets are derived; per-junction solder-dot choices live in groups.
 
 import { elementBox, orient, pinOf } from "./geometry.js";

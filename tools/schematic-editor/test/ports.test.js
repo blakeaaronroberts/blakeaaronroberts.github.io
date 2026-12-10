@@ -7,8 +7,7 @@ import {
 } from "../src/doc.js";
 import { drawing, labelBoxes } from "../src/export.js";
 import { hitTest, inBox } from "../src/hit.js";
-import { History } from "../src/history.js";
-import { assert, assertEquals, assertThrows, pack, typeset } from "./helpers.js";
+import { assert, assertEquals, assertThrows, pack, typeset, snapshotHistory } from "./helpers.js";
 
 const P = (at) => ({ kind: "point", at });
 const wireOf = (doc, id) => doc.wires.find((w) => w.id === id);
@@ -104,10 +103,10 @@ Deno.test("a click on a label's text, or a port's, finds it; a port's own point 
 });
 
 Deno.test("edits to ports and labels undo and redo like any other", () => {
-  const h = new History();
+  const h = snapshotHistory();
   const d0 = newDoc();
-  const d1 = addPort(d0, pack, [0, 0]).doc; h.record(d0);
-  const d2 = setPort(d1, pack, "in1", { label: "$A$" }); h.record(d1);
+  const d1 = addPort(d0, pack, [0, 0]).doc; h.push(d0);
+  const d2 = setPort(d1, pack, "in1", { label: "$A$" }); h.push(d1);
   assertEquals(h.undo(d2), d1);
   assertEquals(h.undo(d1), d0);
   assertEquals(h.redo(d0), d1);

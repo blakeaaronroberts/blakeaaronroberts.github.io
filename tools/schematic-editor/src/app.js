@@ -7,14 +7,21 @@
 // only decides which one to call and records it for undo.
 
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
-import { contrast, levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
+import { warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
 import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, openFor, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
-import { History } from "./history.js";
-import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
+import { createHistory } from "../../shared/src/history.js";
+import { drawing, exportSize, exportSvg, exportGridSvg, labelBoxes } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
-import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
+import { choice, field, group, onFieldChange, pair, renderPane } from "../../shared/src/editor/pane.js";
+import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
+import { keyAction } from "../../shared/src/editor/keys.js";
+import { createStore } from "../../shared/src/editor/store.js";
+import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
+import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
+import { defineSelection } from "../../shared/src/editor/selection.js";
+import { boxRect, createGesture, exceeds, moveDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
 import { exportName } from "./filenames.js";
 import { commandForKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
@@ -26,7 +33,6 @@ import { BLOCK, formatPins, handlesOf, parsePins, SHAPES, geometryOf } from "./b
 import { PRESETS, presetById } from "./presets.js";
 import { openSection, paletteSections, toggled } from "./categories.js";
 import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./svgimport.js";
-import { orient } from "./geometry.js";
 import { pngOf as pngOfShared, pngOfPx as pngOfPxShared } from "../../shared/src/svg-png.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
 import { functionsFromRows, rowsFromFunctions } from "./truthfn.js";
@@ -37,15 +43,14 @@ import { migrateR1 } from "./migrate.js";
 import { openableUrl } from "../../shared/src/openurl.js";
 import { ICONS } from "../../shared/src/icons.js";
 import { createSvPanel } from "./svpanel.js";
-import { namingLabel, signalTex } from "../../shared/src/svlabels.js";
-import { MAX_SWEEP_INPUTS, portsOf, sweep, vectorOfFrame } from "./sweep.js";
+import { namingLabel } from "../../shared/src/svlabels.js";
+import { portsOf, sweep, vectorOfFrame } from "./sweep.js";
 import * as N from "./names.js";
-import { kmapSvg, texNeededFor, truthTableSvg, valueTex } from "../../shared/src/logic/figures.js";
-import { kmap as kmapLayout } from "../../shared/src/logic/model/logic/kmap.mjs";
+import { truthTableSvg } from "../../shared/src/logic/figures.js";
 import { mapOf as kmapOf } from "../../shared/src/logic/kmapmap.js";
 import { LATEX_KINDS as KMAP_LATEX_KINDS, kmapLatex } from "../../shared/src/logic/kmaplatex.js";
 import { moduleFile, problemText, testbenchFile } from "./svexport.js";
-import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
+import { canPlace, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
@@ -84,8 +89,8 @@ const snapStep = (p) => [Math.round(p[0]) || 0, Math.round(p[1]) || 0];
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const frameKind = (what) => (what === "slide" ? "slide" : what === "timing" ? "timing" : "schematic");   // what the Export window's "frames of" choice holds, as a file-name kind
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
-const none = () => ({ elements: [], wires: [], ports: [], labels: [] });
-const total = (s) => s.elements.length + s.wires.length + s.ports.length + s.labels.length;
+const SEL = defineSelection(["elements", "wires", "ports", "labels"]);   // EC1.4: the shared selection over this tool's kinds
+const none = SEL.none, total = SEL.total;
 
 /** The keys, in one place: the "?" panel shows this table. */
 export const KEYS = [
@@ -346,7 +351,7 @@ export async function mount(root, options = {}) {
 
   // ---- state ---------------------------------------------------------------------------
   let doc = ensureFrameZero(D.newDoc());
-  const history = new History();
+  const history = createHistory({ encode: JSON.stringify, decode: JSON.parse });   // EC1.2: snapshots are frozen JSON strings
   // F22.2: while a module's inside is shown, `doc` is that module's body and `levels` holds the levels above it,
   // outermost first: {doc, past, future, name, instance, opened, cam, frame}. Save and autosave always write the whole file.
   const levels = [];
@@ -358,6 +363,7 @@ export async function mount(root, options = {}) {
   let wiring = null;                 // {from: target, fromAt, via: [...]}
   let pendingLabel = null;           // {at, side}: a label waiting for its text
   let drag = null;
+  const gest = createGesture({ history, getDoc: () => doc, setDoc: (d) => { doc = d; } });   // EC1.4: one drag is one history step
   let pointer = null;                // last pointer position, grid steps
   let hover = null, ghost = null, rubber = null, boxSel = null;
   let hoverWire = null;              // the wire under the pointer in Select, for a hover highlight and the resize cursor
@@ -377,7 +383,6 @@ export async function mount(root, options = {}) {
   let truthTableProjectChanged = () => {};
   let truthTableSnapshot = () => null;
   const framesWhat = $('[name="fe-frames-what"]');
-  let autosaveTimer = null;
   const typeset = new Map();         // TeX to parseTypeset's result (every label drawn is typeset once)
 
   const opt = { frame: null, scale: 1, labelPt: null, levelTags: false, levelTagPt: null, levelTagColour: false, netNames: true, timingMarker: true, timingColour: false, drafts: false, grid: 1, canvas: "auto", exportDark: false, ...(() => { try { return JSON.parse(store.get(OPTIONS) ?? "{}"); } catch { return {}; } })() };
@@ -768,18 +773,7 @@ export async function mount(root, options = {}) {
     .observe(document.head, { subtree: true, attributes: true, attributeFilter: ["rel", "disabled", "href", "media"] });
 
   // ---- typesetting (MathJax, once per distinct label) -------------------------------------------
-  let typesetBusy = false, typesetAgain = false;
-  async function queueTypeset() {
-    if (typesetBusy) { typesetAgain = true; return; }
-    typesetBusy = true;
-    try {
-      do {
-        typesetAgain = false;
-        const needed = texNeeded(doc, pack, { levelTags: opt.levelTags });
-        if (needed.some((t) => !typeset.has(t) || typeset.get(t).retry)) { await typesetAll(needed, typeset); render(); }
-      } while (typesetAgain);
-    } finally { typesetBusy = false; }
-  }
+  const queueTypeset = createTypesetQueue({ needed: () => texNeeded(doc, pack, { levelTags: opt.levelTags }), cache: typeset, redraw: () => render() });
 
   // ---- rendering -------------------------------------------------------------------------
   function render() {
@@ -922,11 +916,7 @@ export async function mount(root, options = {}) {
   }
 
   // ---- the properties panel ---------------------------------------------------------------
-  const field = (label, name, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <input aria-label="${full}" class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
-  const choice = (label, name, opts, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <select aria-label="${full}" class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const SIDE_OPTS = [["", "centred"], ["left", "left"], ["right", "right"], ["up", "above"], ["down", "below"]];
-  const group = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
-  const pair = (inner) => `<div class="fe-pair">${inner}</div>`;
   const levelOpts = () => [["", "none"], ...LEVELS.map((l) => [l.value, `${l.value}: ${l.name}`, !pack.levelColour(l.value)])];
   const junctionIsFourWay = (id) => (junctionCounts(doc).get(id) ?? 0) >= pack.theme.junction.min_wires;
 
@@ -1065,22 +1055,9 @@ export async function mount(root, options = {}) {
     return { key, html, text, values };
   }
 
-  let panelKey = null;
+  const panel = { key: null };
   function renderProps() {
-    const m = propsModel();
-    if (m.key !== panelKey) {
-      propsEl.innerHTML = m.html;
-      if (opensSelectionPane(selection)) openSelectionPane();
-      panelKey = m.key;
-    }
-    for (const el of propsEl.querySelectorAll("[data-text]")) el.textContent = m.text[el.dataset.text] ?? "";
-    for (const el of propsEl.querySelectorAll("[data-field]")) {
-      if (el === document.activeElement || !(el.dataset.field in m.values)) continue;
-      if (el.type === "checkbox") {
-        el.checked = m.values[el.dataset.field] === true;
-        el.indeterminate = m.values[el.dataset.field] === "mixed";
-      } else el.value = m.values[el.dataset.field];
-    }
+    renderPane(propsEl, propsModel(), panel, { onRebuild: () => { if (opensSelectionPane(selection)) openSelectionPane(); } });
   }
 
   // The net label shows as you type (the other fields wait for Enter or leaving the field).
@@ -1089,10 +1066,7 @@ export async function mount(root, options = {}) {
     commit(setWireLabels(doc, selection.wires, e.target.value.trim()), null);
   });
 
-  propsEl.addEventListener("change", (e) => {
-    const name = e.target.dataset?.field;
-    if (!name) return;
-    const v = e.target.value;
+  onFieldChange(propsEl, (name, v, target) => {
     try {
       if (name.startsWith("ls:")) {
         const [, which, prop] = name.split(":");
@@ -1148,7 +1122,7 @@ export async function mount(root, options = {}) {
         commit(D.setWireStyle(doc, selection.wires, { bus: enabled || label ? label : null }), enabled || label ? "Bus mark set." : "Bus mark removed.");
       } else if (name === "wireBusEnabled") {
         const label = propsEl.querySelector('[data-field="wireBus"]')?.value.trim() ?? "";
-        commit(D.setWireStyle(doc, selection.wires, { bus: e.target.checked ? label : null }), e.target.checked ? "Bus mark set." : "Bus mark removed.");
+        commit(D.setWireStyle(doc, selection.wires, { bus: target.checked ? label : null }), target.checked ? "Bus mark set." : "Bus mark removed.");
       }
     } catch (err) { status(err.message); }
     render();
@@ -1162,17 +1136,14 @@ export async function mount(root, options = {}) {
 
   // ---- editing ---------------------------------------------------------------------------
   let unsaved = false;   // edits not yet written to a .json file; autosave stays in this browser only
-  let autosavePending = false, autosaveWarned = false;
-  /** Write the autosave now if an edit is waiting. Storage may be missing, blocked or full: say so once, and carry on. */
-  function flushAutosave() {
-    clearTimeout(autosaveTimer);
-    if (!autosavePending) return;
-    autosavePending = false;
-    let ok = false;
-    try { ok = store.set(AUTOSAVE, D.serialize(topDoc(), pack)); } catch { ok = false; }
-    if (!ok && !autosaveWarned) { autosaveWarned = true; status(AUTOSAVE_OFF, true); }
-    showSaveState(ok ? "saved" : "off");
-  }
+  // EC1.7 store: debounced 800 ms, flushed on pagehide and when hidden; a refused write is reported once. This tool's `store` wrapper reports a missing storage.
+  const autosave = createStore({
+    key: AUTOSAVE,
+    storage: () => ({ getItem: (k) => store.get(k), setItem: (k, v) => { if (!store.set(k, v)) throw new Error("storage refused the write"); } }),
+    onFail: () => status(AUTOSAVE_OFF, true),
+    onWrite: (ok) => showSaveState(ok ? "saved" : "off"),
+  });
+  autosave.attach(window, document);
   /** The name block's autosave line. The text carries the state; the dot (filled, hollow or faint) only echoes it. */
   function showSaveState(state) {
     const dot = $(".fe-dot"), text = $(".fe-save-text"); if (!dot || !text) return;
@@ -1228,18 +1199,13 @@ export async function mount(root, options = {}) {
     render();
     followFunction();
     if (msg) status(msg);
-    autosavePending = true;
-    clearTimeout(autosaveTimer);
-    autosaveTimer = setTimeout(flushAutosave, 800);
+    autosave.schedule(() => D.serialize(topDoc(), pack));
     queueTypeset();
   }
 
   function prune() {
     const els = new Set(doc.elements.map((e) => e.id)), ws = new Set(doc.wires.map((w) => w.id)), ps = new Set(doc.ports.map((p) => p.id));
-    selection = {
-      elements: selection.elements.filter((id) => els.has(id)), wires: selection.wires.filter((id) => ws.has(id)),
-      ports: selection.ports.filter((id) => ps.has(id)), labels: selection.labels.filter((i) => i < doc.labels.length),
-    };
+    selection = SEL.prune(selection, { elements: (id) => els.has(id), wires: (id) => ws.has(id), ports: (id) => ps.has(id), labels: (i) => i < doc.labels.length });
     if (selectedJunction && (!doc.junctions.some((j) => j.id === selectedJunction) || !junctionIsFourWay(selectedJunction))) selectedJunction = null;
   }
   /** SE1: wire ends, ports and pins that touch are connected (connect.js). */
@@ -1258,7 +1224,7 @@ export async function mount(root, options = {}) {
     next = ensureFrameZero(preserveLevels ? next : resolveLogic(next, pack));
     if (JSON.stringify(next) === JSON.stringify(doc)) return false;
     const previous = doc;
-    history.record(doc);
+    history.push(doc);
     doc = next;
     prune();
     changed(msg, previous, { preserveLevels });
@@ -1296,8 +1262,8 @@ export async function mount(root, options = {}) {
     try { child = ensureFrameZero(resolveLogic(openModule(doc, name), pack)); }
     catch (e) { status(`Could not open ${id}: ${e.message}.`, true); return; }
     setTool("select");
-    levels.push({ doc, past: history.past, future: history.future, name, instance: id, opened: D.serialize(child, pack), cam: { ...view.cam }, frame: selectedFrame });
-    history.past = []; history.future = [];   // Undo works inside the module; Back makes all of it one step above
+    levels.push({ doc, history: history.stash(), name, instance: id, opened: D.serialize(child, pack), cam: { ...view.cam }, frame: selectedFrame });
+    history.clear();   // Undo works inside the module; Back makes all of it one step above
     doc = child; selection = none(); selectedJunction = null; selectedFrame = 0;
     afterLevel(`Opened ${id}: the inside of module ${name}. Back returns to ${levels.at(-1).doc.id}.`);
     view.fit(lastDrawing?.box ?? null);
@@ -1308,11 +1274,11 @@ export async function mount(root, options = {}) {
     let r;
     try { r = folded(entry, doc); }
     catch (e) { levels.push(entry); status(`Could not go back: ${e.message}.`, true); return; }
-    history.past = entry.past; history.future = entry.future;
+    history.restore(entry.history);
     selectedFrame = entry.frame;
     const back = entry.doc.id;
     if (r.changed) {
-      history.record(entry.doc);
+      history.push(entry.doc);
       doc = r.doc;
       selection = { ...none(), elements: doc.elements.some((e) => e.id === entry.instance) ? [entry.instance] : [] };
       const pins = r.synced.length ? ` The pins of ${count(r.synced.length, "block")} now match the module's ports (${r.synced.map((s) => s.inside ? `${s.inside}.${s.id}` : s.id).join(", ")}).` : "";
@@ -1586,7 +1552,7 @@ export async function mount(root, options = {}) {
     if (hit) {
       selection = { ...none(), [hit.kind === "wire" ? "wires" : hit.kind === "port" ? "ports" : "elements"]: [hit.id] };
       openSelectionPane();
-      panelKey = null;
+      panel.key = null;
       setTool("select");
       render();
       if (hit.kind === "wire") typeOnCanvas(wireLabelOf(doc, hit.id), "Net label", (v) => commit(setWireLabels(doc, [hit.id], v), "Net label changed."));
@@ -2349,13 +2315,13 @@ export async function mount(root, options = {}) {
     if (r.error) return { error: r.error };
     commit(r.doc, `Renamed the net ${from} to ${to}.`);
     foldTimingSync = true;   // the lane is renamed right after this returns; its sync is part of the same step
-    queueMicrotask(() => { foldTimingSync = false; linkedRenameDepth = history.past.length; });
+    queueMicrotask(() => { foldTimingSync = false; linkedRenameDepth = history.depth; });
     return { ok: true };
   }
   /** FX3: the pane's Undo or Redo of a lane rename also undoes or redoes the net label (one step, Blake 2026-12-04). */
   function linkedUndoRedo(redo) {
     if (levels.length) return false;
-    if (redo ? !(history.past.length === linkedRenameDepth - 1 && history.future.length) : history.past.length !== linkedRenameDepth) return false;
+    if (redo ? !(history.depth === linkedRenameDepth - 1 && history.redoSize) : history.depth !== linkedRenameDepth) return false;
     settlingLinked = true;
     queueMicrotask(() => { settlingLinked = false; });
     commands[redo ? "redo" : "undo"]();
@@ -2449,11 +2415,11 @@ export async function mount(root, options = {}) {
       onFrameChange: selectTimingFrame,
       onChange: () => {
         if (!quietTiming) {
-          const steps = history.past.length, fold = foldTimingSync, keep = settlingLinked ? [history.past.slice(), history.future.slice()] : null;
+          const steps = history.depth, fold = foldTimingSync, before = history.stash(), keep = settlingLinked ? before : null;
           foldTimingSync = false;
           populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
-          if (keep) { history.past = keep[0]; history.future = keep[1]; }   // FX3: settling after a linked Undo or Redo is not a step
-          if (fold && history.past.length === steps + 1) history.past.pop();   // FX2: one Undo step for the rename and its frame sync
+          if (keep) history.restore(keep);   // FX3: settling after a linked Undo or Redo is not a step
+          if (fold && history.depth === steps + 1) history.restore(before);   // FX2: one Undo step for the rename and its frame sync
         }
         if (opt.slideView) syncSlide();
       },
@@ -3418,6 +3384,7 @@ export async function mount(root, options = {}) {
     pointer = p;
     if (e.button === 1 || (e.button === 0 && spaceHeld)) {
       drag = { kind: "pan", x: e.clientX, y: e.clientY };
+      gest.begin("pan", null, drag);
       svg.setPointerCapture(e.pointerId);
       e.preventDefault();
       return;
@@ -3437,6 +3404,7 @@ export async function mount(root, options = {}) {
     const wireHandle = wireHandleAt(p);
     if (wireHandle) {
       drag = { kind: "wire-end", ...wireHandle, start: p, base: doc, moved: false };
+      gest.begin("wire-end", doc, drag);
       svg.setPointerCapture(e.pointerId);
       status("Drag the wire end to a pin, port, wire or grid point.");
       return;
@@ -3444,6 +3412,7 @@ export async function mount(root, options = {}) {
     const handle = blockHandleAt(p);
     if (handle) {
       drag = { kind: "resize", id: handle.el.id, handle: handle.id, start: p, base: doc, el: handle.el };
+      gest.begin("resize", doc, drag);
       svg.setPointerCapture(e.pointerId);
       status("Drag to resize the block in whole modules. One drag is one undo step.");
       return;
@@ -3465,21 +3434,19 @@ export async function mount(root, options = {}) {
     if (!target) { const pin = hits.find((h) => h.kind === "pin"); if (pin) target = { kind: "element", id: pin.ref.split(".")[0] }; }
     if (target) {
       const list = LIST[target.kind], k = keyOf(target);
-      const isSel = selection[list].includes(k);
-      if (e.shiftKey) {
-        selection = { ...selection, [list]: isSel ? selection[list].filter((x) => x !== k) : [...selection[list], k] };
-      } else if (!isSel) {
-        selection = { ...none(), [list]: [k] };
-      }
+      if (e.shiftKey) selection = SEL.toggle(selection, list, k);
+      else if (!SEL.has(selection, list, k)) selection = SEL.only(list, k);
       const c = target.kind === "wire" && !e.shiftKey && total(selection) === 1 ? D.allCorners(doc, pack).get(k) : null;
       if (c && c.every((q, i) => i === 0 || q[0] === c[i - 1][0] || q[1] === c[i - 1][1])) {   // a lone orthogonal wire (WIRE1: generated straight runs too): drag slides the run sideways
         const index = nearestOnPolyline(p, c).segment;
         drag = { kind: "segment", id: k, index, horizontal: c[index][1] === c[index + 1][1], start: p, base: doc, d: 0 };
+        gest.begin("segment", doc, drag);
         const names = internalNodesForWires(selection.wires);
         if (names.length) statusWithNodes(names, `selected. Drag sideways to move this run; Delete removes it.`);
         else status("Unconnected node selected. Drag sideways to move this run; Delete removes it.");
       } else {
         drag = { kind: "move", start: p, base: doc, sel: structuredClone(selection), delta: [0, 0] };
+        gest.begin("move", doc, drag);
         if (c) {
           const names = internalNodesForWires(selection.wires);
           if (names.length) statusWithNodes(names, "selected. Drag to move it; Delete removes it.");
@@ -3489,6 +3456,7 @@ export async function mount(root, options = {}) {
     } else {
       if (!e.shiftKey) selection = none();
       drag = { kind: "box", start: p, add: e.shiftKey ? structuredClone(selection) : null };
+      gest.begin("box", null, drag);
     }
     svg.setPointerCapture(e.pointerId);
     render();
@@ -3497,17 +3465,17 @@ export async function mount(root, options = {}) {
   svg.addEventListener("pointermove", (e) => {
     const p = view.toGrid(e);
     pointer = p;
-    if (drag?.kind === "pan") { view.panBy(e.clientX - drag.x, e.clientY - drag.y); drag.x = e.clientX; drag.y = e.clientY; return; }
+    if (drag?.kind === "pan") { view.panBy(...panDelta(drag, e.clientX, e.clientY)); return; }
     if (drag?.kind === "wire-end") {
       const at = snapStep(p);
-      if (Math.hypot(p[0] - drag.start[0], p[1] - drag.start[1]) < 0.5) return;
+      if (!exceeds(drag.start, p, 0.5)) return;
       const hit = hitTest(drag.base, pack, p).find((item) =>
         ["pin", "junction", "port", "wire"].includes(item.kind) && !item.textOnly &&
         (item.kind !== "wire" || (item.id !== drag.id && item.tap)));
       const target = hit ? hit.kind === "pin" ? { kind: "pin", ref: hit.ref, at: hit.at }
         : { kind: hit.kind, id: hit.id, at: hit.at } : { kind: "point", at };
-      try { doc = touch(D.moveWireEnd(drag.base, pack, drag.id, drag.side, target)); drag.moved = true; }
-      catch (err) { doc = drag.base; drag.moved = false; status(err.message, true); }
+      try { gest.preview(touch(D.moveWireEnd(drag.base, pack, drag.id, drag.side, target))); drag.moved = true; }
+      catch (err) { gest.preview(drag.base); drag.moved = false; status(err.message, true); }
       render();
       return;
     }
@@ -3515,7 +3483,7 @@ export async function mount(root, options = {}) {
       const d = Math.round(drag.horizontal ? p[1] - drag.start[1] : p[0] - drag.start[0]);   // whole grid steps (half a module)
       if (d !== drag.d) {
         drag.d = d;
-        try { doc = d === 0 ? drag.base : touch(D.moveWireSegment(drag.base, pack, drag.id, drag.index, d)); } catch (err) { doc = drag.base; status(`${err.message}.`); }
+        try { gest.preview(d === 0 ? drag.base : touch(D.moveWireSegment(drag.base, pack, drag.id, drag.index, d))); } catch (err) { gest.preview(drag.base); status(`${err.message}.`); }
         render();
       }
       return;
@@ -3523,26 +3491,22 @@ export async function mount(root, options = {}) {
     if (drag?.kind === "resize") {
       // The pointer's move in the block's own frame (undo the rotation, then the mirror), in whole modules along the dragged edges.
       const el = drag.el, h = drag.handle;
-      let local = orient([p[0] - drag.start[0], p[1] - drag.start[1]], (360 - (el.rotation ?? 0)) % 360, false);
-      if (el.mirror) local = [-local[0], local[1]];
-      const dw = Math.round((h.includes("e") ? local[0] : h.includes("w") ? -local[0] : 0) / 2);
-      const dh = Math.round((h.includes("n") ? local[1] : h.includes("s") ? -local[1] : 0) / 2);
-      try { doc = D.resizeBlock(drag.base, pack, drag.id, h, dw, dh); } catch (err) { doc = drag.base; status(`${err.message}.`); }
+      const { dw, dh } = resizeDeltas(h, drag.start, p, { rotation: el.rotation ?? 0, mirror: !!el.mirror, unit: 2 });
+      try { gest.preview(D.resizeBlock(drag.base, pack, drag.id, h, dw, dh)); } catch (err) { gest.preview(drag.base); status(`${err.message}.`); }
       render();
       return;
     }
     if (drag?.kind === "move") {
-      const raw = [p[0] - drag.start[0], p[1] - drag.start[1]];
-      const delta = drag.sel.elements.length ? snapPart(raw) : snapStep(raw);
+      const delta = moveDelta(drag.start, p, drag.sel.elements.length ? snapPart : snapStep);
       if (!same(delta, drag.delta)) {
         drag.delta = delta;
-        doc = same(delta, [0, 0]) ? drag.base : touch(D.moveSelection(drag.base, pack, drag.sel, delta), drag.sel);
+        gest.preview(same(delta, [0, 0]) ? drag.base : touch(D.moveSelection(drag.base, pack, drag.sel, delta), drag.sel));
         render();
       }
       return;
     }
     if (drag?.kind === "box") {
-      boxSel = { min: [Math.min(drag.start[0], p[0]), Math.min(drag.start[1], p[1])], max: [Math.max(drag.start[0], p[0]), Math.max(drag.start[1], p[1])] };
+      boxSel = boxRect(drag.start, p);
       render();
       return;
     }
@@ -3568,23 +3532,13 @@ export async function mount(root, options = {}) {
   }
 
   const endDrag = () => {
-    if (drag?.kind === "wire-end") {
-      if (drag.moved && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.record(drag.base); changed("Moved a wire end.", drag.base); }
-      else doc = drag.base;
-    } else if (drag?.kind === "resize") {
-      if (doc !== drag.base && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.record(drag.base); changed("Resized the block.", drag.base); }
-      else doc = drag.base;
-    } else if (drag?.kind === "segment") {
-      if (doc !== drag.base) { history.record(drag.base); changed("Moved a wire run.", drag.base); }   // the whole drag is one undo step
-    } else if (drag?.kind === "move" && !same(drag.delta, [0, 0])) {
-      history.record(drag.base);   // the whole drag is one undo step
-      changed("Moved.", drag.base);
-    } else if (drag?.kind === "box" && boxSel) {
+    const done = gest.end();   // one history step if the document changed (never for pan or box)
+    if (done?.changed) {
+      const msg = { "wire-end": "Moved a wire end.", resize: "Resized the block.", segment: "Moved a wire run.", move: "Moved." }[done.kind];
+      if (msg) changed(msg, done.base);
+    } else if (done?.kind === "box" && boxSel) {
       const got = inBox(doc, pack, boxSel);
-      const union = (a, b) => [...new Set([...a, ...b])];
-      selection = drag.add
-        ? { elements: union(drag.add.elements, got.elements), wires: union(drag.add.wires, got.wires), ports: union(drag.add.ports, got.ports), labels: union(drag.add.labels, got.labels) }
-        : got;
+      selection = drag.add ? SEL.union(drag.add, got) : got;
       boxSel = null;
       render();
     }
@@ -3602,16 +3556,16 @@ export async function mount(root, options = {}) {
     // NB1: double-click a port, a label or an element to edit its text in a box on the canvas (Enter keeps it, Escape drops it).
     const req = editRequest(doc, hits, instanceOf);
     if (req) {
-      drag = null; boxSel = null; e.preventDefault();
+      gest.cancel(); drag = null; boxSel = null; e.preventDefault();
       typeOnCanvas(req.text, req.name, (v) => commit(applyEdit(doc, pack, req, v), `${req.name} changed.`));
       return;
     }
     const hit = hits.find((h) => h.kind === "element" && instanceOf(doc.elements.find((x) => x.id === h.id)));
     if (!hit) return;
-    drag = null; boxSel = null;   // the drag the second press started belongs to the level being left
+    gest.cancel(); drag = null; boxSel = null;   // the drag the second press started belongs to the level being left
     openBlock(hit.id);
   });
-  svg.addEventListener("wheel", (e) => { e.preventDefault(); view.zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, e); }, { passive: false });
+  svg.addEventListener("wheel", (e) => { e.preventDefault(); view.zoomAt(e.deltaY > 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR, e); }, { passive: false });
   svg.addEventListener("contextmenu", (e) => { if (wiring) { e.preventDefault(); wiring = null; rubber = null; render(); } });
   new ResizeObserver(() => view.applyCamera()).observe(svg);
 
@@ -3629,12 +3583,8 @@ export async function mount(root, options = {}) {
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
     if (helpEl.open) { if (e.key === "?") run("help"); return; }   // the list says ? shows or hides it; every other key waits until it is closed
-    if (ctrl && k === "z" && !e.shiftKey) return run("undo");
-    if (ctrl && (k === "y" || (k === "z" && e.shiftKey))) return run("redo");
-    if (ctrl && k === "c") return run("copy");
-    if (ctrl && k === "v") return run("paste");
-    if (ctrl && k === "a") return run("selectAll");
-    if (ctrl && k === "s") return run("save");
+    const act = keyAction(e, { selected: total(selection) > 0 });   // EC1.7: the shared map for undo, redo, copy, paste, select all, save, delete, zoom and arrows
+    if (ctrl && typeof act === "string") return run(act);
     if (ctrl || e.altKey) return;
     if (e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;   // let buttons work
     if (e.key === "?") return run("help");
@@ -3654,23 +3604,17 @@ export async function mount(root, options = {}) {
     if (e.key === "Backspace" && wiring) { e.preventDefault(); wiring.via.pop(); if (pointer) updateRubber(pointer); return; }
     if (commandForKey(e.key)) return run(commandForKey(e.key));
     if ((selection.wires.length || selection.elements.length) && ["0", "1", "x", "z"].includes(k)) { e.preventDefault(); return setLevel(k.toUpperCase()); }
-    if (e.key === "Delete" || e.key === "Backspace") return run("delete");
-    if (e.key === "+" || e.key === "=") return run("zoomin");
-    if (e.key === "-") return run("zoomout");
-    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    if (arrows[e.key]) {
+    if (act === "delete") return run("delete");
+    if (act === "zoomIn") return run("zoomin");
+    if (act === "zoomOut" && e.key === "-") return run("zoomout");   // the shared map also zooms out on "_"; this tool never did
+    if (act?.action === "move") {
       e.preventDefault();
-      const [dx, dy] = arrows[e.key];
-      if (total(selection)) {
-        const step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
-        commit(touch(D.moveSelection(doc, pack, selection, [dx * step, dy * step]), selection), "Moved.");
-      } else view.panBy(-dx * 40, dy * 40);
-    }
+      const [dx, dy] = act.dir, step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
+      commit(touch(D.moveSelection(doc, pack, selection, [dx * step, -dy * step]), selection), "Moved.");   // this tool's y runs up
+    } else if (act?.action === "pan") { e.preventDefault(); view.panBy(-act.by[0], -act.by[1]); }
   });
 
   window.addEventListener("beforeunload", (e) => { if (unsaved) { e.preventDefault(); e.returnValue = ""; } });
-  window.addEventListener("pagehide", flushAutosave);                                   // an edit made in the last 0.8 s still reaches the autosave
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAutosave(); });
 
   let startUi = null;
   // ---- U1.4: tooltips, toast, tour. The tour's seen flag is the tool's own: figure-editor/tour-seen, schematic-editor/tour-seen.
@@ -3709,7 +3653,7 @@ export async function mount(root, options = {}) {
       status(`Opened ${doc.id} from ${url.pathname.split("/").pop()}.`);
     } catch (e) { openError = `Could not open the link: ${e.message}`; status(openError, true); }
   }
-  const saved = !opened && store.get(AUTOSAVE);
+  const saved = !opened && autosave.read();
   if (saved) {
     try { load(saved, false); showSaveState("saved"); status("Restored the autosaved figure."); } catch (e) { status(`The autosaved figure could not be read (${e.message}). It is left alone until your next edit replaces it.`, true); }
   }

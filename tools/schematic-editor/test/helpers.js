@@ -48,3 +48,8 @@ export const fixture = async (name) => Deno.readTextFile(new URL(`fixtures/${nam
 const captured = JSON.parse(await fixture("mathjax.json"));
 export const mathjaxVersion = captured.mathjax;
 export const typeset = new Map(Object.entries(captured.svg).map(([tex, svg]) => [tex, parseTypeset(svg)]));
+
+// EC1.2: the editor's undo is the shared history with JSON snapshots, built exactly as app.js builds it.
+export { createHistory } from "../../shared/src/history.js";
+import { createHistory as _createHistory } from "../../shared/src/history.js";
+export const snapshotHistory = (limit) => _createHistory({ limit, encode: JSON.stringify, decode: JSON.parse });

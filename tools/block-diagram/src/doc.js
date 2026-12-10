@@ -11,7 +11,7 @@
 //           label: { text, mode: "text" | "tex", t } | null }      one label per edge, t along the route
 // Fields a later interface-definition tool fills go through fillFields(); nothing else is needed to feed them.
 
-import { route } from "../../schematic-editor/src/index.js";
+import { route } from "../../shared/src/editor/router.js";
 
 export const FORMAT = "block-diagram/0.1";
 export const SHAPES = Object.freeze(["square", "circle", "triangle", "rounded", "diamond"]);

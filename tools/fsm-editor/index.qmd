@@ -1,0 +1,20 @@
+---
+title: "FSM Editor"
+page-layout: full
+css:
+  - ../shared/shell.css
+  - ../schematic-editor/editor.css
+  - src/fsm-editor.css
+---
+
+```{=html}
+<div id="fsm-app" class="fe-mount"></div>
+<noscript><p>The FSM Editor needs JavaScript.</p></noscript>
+<script type="module">
+  import { mount } from "./src/index.js";
+  const embed = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
+  window.fsmEditor = await mount(document.getElementById("fsm-app"), { storage: embed ? "embed/fsm-editor/" : "fsm-editor/" });
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("fsm-editor");
+</script>
+```
