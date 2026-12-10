@@ -53,6 +53,8 @@ jobs:
         run: quarto run tools/logic/kmap/test/run.js
       - name: Boolean solver tests
         run: quarto run tools/logic/solver/test/run.js
+      - name: Requirements exports tests
+        run: quarto run tools/requirements/test/run.js
       - name: Simulator tests
         run: quarto run tools/simulator/test/run.js
       - name: Slides tests
