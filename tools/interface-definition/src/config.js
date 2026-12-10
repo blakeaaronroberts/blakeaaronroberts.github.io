@@ -2,8 +2,9 @@
 // same editing) with three views, a naming rule for edges, and a pane option for full or abbreviated names.
 // `createConfig()` gives one config with its own view state, so each mounted editor keeps its own.
 import * as BD from "../../block-diagram/src/index.js";
-import { choice, esc, field } from "../../shared/src/editor/pane.js";
+import { choice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { projectSlug } from "../../shared/src/projectname.js";
+import { PRESETS, TYPES, preset, typeInfo } from "./types.js";
 import { fullName, NAMES, project, syncNames, SYSTEM_ID, typeOf, VIEWS } from "./views.js";
 
 const { config: base, STRINGS: BD_STRINGS } = BD;
@@ -15,7 +16,8 @@ export const STRINGS = {
   architectureTitle: "Every block and every interface",
   blockTitle: "The selected block and the blocks it joins to",
   names: "Interface names", full: "Full (from_to_type)", abbreviated: "Abbreviated (type only)",
-  type: "Type", interface: "Interface",
+  type: "Type", interface: "Interface", typePick: "Choose a type", preset: "Example list", presetPick: "Fill from an example",
+  common: "Common properties", possible: "Possible properties", more: "Other properties",
   systemLocked: "Switch to the Architecture or Block view to add ports or edges.",
   none: "Nothing selected. Select a block or an interface to edit it.",
 };
@@ -27,6 +29,7 @@ export function createConfig() {
   let live = null;   // the editor's latest button context: how a pane option asks for a redraw
   const view = (d) => project(d, state);
   const visible = (d) => { const v = view(d); return { block: v.blocks.map((b) => b.id).filter((id) => id !== SYSTEM_ID), edge: v.edges.map((e) => e.id) }; };
+  const props = {};   // edge id -> { property name: value }; kept while the page is open, not in the file (the block-diagram edge has no field for it)
   const redraw = () => live?.select(live.selection);
 
   // ---- kinds: the Block Diagram's, looking at the view instead of the whole model ----
@@ -78,12 +81,21 @@ export function createConfig() {
   function pane(doc, selection) {
     const e = edgeOne(doc, selection);
     if (e) {
-      const l = e.label ?? { t: 0.5 };
+      const l = e.label ?? { t: 0.5 }, type = typeOf(e), info = typeInfo(type), have = props[e.id] ?? {};
+      const listed = new Set([...(info?.common ?? []), ...(info?.possible ?? [])].map((x) => x.name));
+      const extra = Object.keys(have).filter((k) => !listed.has(k));
+      const prop = (x) => field(esc(x.name), `prop:${esc(x.name)}`, "", esc(x.description ? `${x.name}: ${x.description}` : x.name));
+      const types = [["", STRINGS.typePick, true], ...TYPES.map((t) => [t.code, `${t.name} (${t.code})`]), ...(type && !info ? [[type, type]] : [])];
+      const presets = [["", STRINGS.presetPick], ...PRESETS.map((x) => [x.id, x.name])];
+      const lists = (info ? group(STRINGS.common, info.common.map(prop).join("")) + (info.possible.length ? `<details><summary>${STRINGS.possible}</summary>${info.possible.map(prop).join("")}</details>` : "") : "")
+        + (extra.length ? group(STRINGS.more, extra.map((k) => prop({ name: k })).join("")) : "");
+      const values = { type, preset: "", arrows: e.arrows, t: String(Math.round(l.t * 100)), names: state.names };
+      for (const k of [...listed, ...extra]) values[`prop:${k}`] = have[k] ?? "";
       return {
-        key: `iface:${e.id}:${state.names}`,
-        html: `<h2 class="bd-side-title label-mono">${STRINGS.interface} ${esc(e.id)}</h2><p class="fe-hint" data-text="name"></p>${field(STRINGS.type, "type")}${choice("Arrows", "arrows", ARROWS)}${field("Name position along the edge (%)", "t", 'type="range" min="0" max="100" step="1"')}${namesChoice()}`,
+        key: `iface:${e.id}:${type}:${extra.join("|")}:${state.names}`,
+        html: `<h2 class="bd-side-title label-mono">${STRINGS.interface} ${esc(e.id)}</h2><p class="fe-hint" data-text="name"></p>${choice(STRINGS.type, "type", types)}${choice(STRINGS.preset, "preset", presets)}${lists}${choice("Arrows", "arrows", ARROWS)}${field("Name position along the edge (%)", "t", 'type="range" min="0" max="100" step="1"')}${namesChoice()}`,
         text: { name: e.label?.text ?? "" },
-        values: { type: typeOf(e), arrows: e.arrows, t: String(Math.round(l.t * 100)), names: state.names },
+        values,
       };
     }
     const p = base.pane(doc, selection);
@@ -95,6 +107,13 @@ export function createConfig() {
     if (name === "names") { if (NAMES.includes(value) && value !== state.names) { state.names = value; redraw(); } return doc; }
     const e = edgeOne(doc, selection);
     if (e) {
+      if (name === "preset") {
+        const x = preset(value);
+        if (!x) return doc;
+        props[e.id] = { ...x.values };
+        return BD.setEdgeLabel(doc, e.id, { text: fullName(doc, e, x.type), mode: "text" });
+      }
+      if (name.startsWith("prop:")) { (props[e.id] ??= {})[name.slice(5)] = String(value); return doc; }
       if (name === "type") { const type = String(value).trim(); return BD.setEdgeLabel(doc, e.id, { text: type ? fullName(doc, e, type) : "", mode: "text" }); }
       return name === "arrows" || (name === "t" && e.label) ? base.onField(doc, name, value, selection) : doc;
     }
@@ -128,6 +147,7 @@ export function createConfig() {
         { path: `${projectSlug(d.title)}_interfaces.svg`, role: "derived", data: BD.diagramSvg(view(d), { typeset: cache }) },
       ],
     },
+    props,
     state,   // for tests and for the tool that mounts it: the current view, the focused block, the names option
   };
 }
