@@ -121,3 +121,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-09 | builder-site | FN4 remaining 13 headless failures | sonnet/medium
 2026-12-10 | builder-editor | EC1 editor core plan | opus/medium (Blake yes)
 2026-12-10 | builder-editor | EC1.1 typeset+xml to shared | sonnet/medium
+2026-12-10 | builder-editor | EC1.2 shared history | opus/medium (Blake override)
+2026-12-10 | builder-editor | EMB1 embeddable plan | sonnet/medium
