@@ -108,7 +108,7 @@ function page() {
   const root = node("div"); root.ownerDocument = docs;
   const fix = (n) => { n.ownerDocument = docs; return n; };
   docs.createElement = (t) => fix(node(t)); docs.createElementNS = (ns, t) => fix(node(t));
-  return { root, docs, svg: () => root.children[2] };
+  return { root, docs, svg: () => root.children[2].children[0] };
 }
 const mounted = (options = {}, cfg = config) => { const p = page(); return { p, ed: createEditor(p.root, cfg, { actions: false, ...options }) }; };
 /** World to client pixels (the fake canvas is 200 px square). */

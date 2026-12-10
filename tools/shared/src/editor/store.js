@@ -13,7 +13,7 @@
 
 export const AUTOSAVE_MS = 800;
 
-export function createStore({ key, storage = () => globalThis.localStorage, delay = AUTOSAVE_MS, onFail, timers = { setTimeout, clearTimeout } } = {}) {
+export function createStore({ key, storage = () => globalThis.localStorage, delay = AUTOSAVE_MS, onFail, timers = { setTimeout: (f, ms) => globalThis.setTimeout(f, ms), clearTimeout: (t) => globalThis.clearTimeout(t) } } = {}) {
   let pending = null, timer = null, failed = false;
   const store = () => { try { return storage(); } catch { return null; } };
   const flush = () => {

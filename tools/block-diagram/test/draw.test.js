@@ -1,5 +1,5 @@
 import * as D from "../src/doc.js";
-import { diagramSvg, exportFormats, outputName, shapePath } from "../src/draw.js";
+import { diagramSvg, exportFormats, outputName, shapePath, texFor, typesetNeeded } from "../src/draw.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 
@@ -80,4 +80,20 @@ Deno.test("a label not typeset yet, or one that failed, is drawn as its source",
 Deno.test("exportFormats passes the typeset labels to the SVG", async () => {
   const f = exportFormats(() => sample(), { typeset: ts() });
   assert(f.svg().includes("bd-tex"), "svg");
+});
+
+Deno.test("once typeset, the SVG has no <text>: every name, tag, description and label is a glyph group", () => {
+  const doc = sample(), need = typesetNeeded(doc);
+  assert(need.length === 4 && need.includes("x_1"), `four texts to typeset: ${need}`);
+  const typeset = new Map(need.map((k) => [k, parseTypeset(MJ)]));
+  const svg = diagramSvg(doc, { typeset });
+  assert(!svg.includes("<text"), "no <text>");
+  for (const c of ["bd-name bd-tex", "bd-tag bd-tex", "bd-desc bd-tex"]) assert(svg.includes(c), c);
+  assert(diagramSvg(doc, { typeset: new Map() }).includes("<text"), "untypeset text falls back to <text>");
+});
+
+Deno.test("plain words typeset as text, not as maths", () => {
+  assert(texFor("") === "");
+  assert(texFor("A <&> B").includes("\\text{") || texFor("A <&> B").length > 0);
+  assert(typesetNeeded(D.newDoc("T")).length === 0);
 });

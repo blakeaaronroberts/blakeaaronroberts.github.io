@@ -1,23 +1,35 @@
-/* Block Diagram: layout only. Colours are roles (--role-*, --fig-*); no literal colour here. */
-.bd { display: flex; flex-direction: column; gap: .5rem; min-height: 70vh; }
-.bd-toolbar { flex-wrap: wrap; }
-.bd-body { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: .75rem; align-items: start; }
-.bd-canvas { position: relative; border: 1px solid var(--role-edge); background: var(--role-background); overflow: auto; }
-.bd-svg { display: block; width: 100%; height: auto; min-width: 640px; color: var(--fig-ink, var(--role-ink)); font-family: "STIX Two Text", "STIX Two", serif; touch-action: none; user-select: none; }
-.bd-svg .bd-block { pointer-events: all; cursor: move; }
-.bd-svg[data-tool="place"], .bd-svg[data-tool="port"], .bd-svg[data-tool="connect"] { cursor: crosshair; }
-.bd-svg .bd-handle { cursor: nwse-resize; }
-.bd-svg .bd-port { cursor: crosshair; }
-.bd-svg .bd-edge { cursor: pointer; }
-.bd-svg .bd-edge-label { cursor: ew-resize; }
-.bd-svg:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
-.bd-side { border: 1px solid var(--role-edge); padding: .5rem; display: flex; flex-direction: column; gap: .4rem; }
-.bd-side-title { margin: 0; font-size: .75rem; }
-.bd-side .form-label { display: flex; flex-direction: column; gap: .15rem; margin: 0; }
-.bd-port-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .8rem; }
-.bd-status[data-error="true"] { color: var(--role-accent); }
-.bd-toolbar .fe-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); }
-@media (max-width: 760px) { .bd-body { grid-template-columns: 1fr; } }/* Inside the Workbench (BD2): the section is the box; the canvas and sidebar scroll in it. */
+/* Block Diagram: layout only. Colours are roles (--role-*, --fig-*); no literal colour here.
+   The page is the shared editor core's (tools/shared/src/editor): .fe-editor with a bar, a canvas box, a pane and a status line. */
+.bd { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; grid-template-areas: "bar bar" "canvas pane" "status status"; gap: .5rem .75rem; align-items: start; min-height: 70vh; }
+.bd .fe-editor-bar { grid-area: bar; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem; padding: .3rem .75rem; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
+.bd .fe-group { display: flex; align-items: center; gap: 2px; padding-right: .3rem; border-right: 1px solid var(--role-rule); }
+.bd .fe-btn {
+  --bs-btn-padding-x: .35rem; --bs-btn-padding-y: 0; --bs-btn-border-radius: 0; --bs-btn-border-width: 1px;
+  --bs-btn-color: var(--role-ink); --bs-btn-bg: transparent; --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--role-ink); --bs-btn-hover-bg: var(--role-background); --bs-btn-hover-border-color: var(--role-rule);
+  --bs-btn-disabled-color: var(--role-muted); --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: transparent;
+  display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; font-family: var(--bs-font-monospace); font-size: .8rem; line-height: 1;
+}
+.bd .fe-btn:disabled { opacity: .4; }
+.bd .fe-btn[aria-pressed="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
+.bd .fe-editor-canvas-box { grid-area: canvas; position: relative; border: 1px solid var(--role-edge); background: var(--role-background); overflow: hidden; min-width: 0; }
+.bd .fe-editor-canvas { display: block; width: 100%; height: 70vh; color: var(--fig-ink, var(--role-ink)); font-family: "STIX Two Text", "STIX Two", serif; touch-action: none; user-select: none; cursor: default; }
+.bd .fe-editor-canvas[data-mode^="place"], .bd .fe-editor-canvas[data-mode="port"], .bd .fe-editor-canvas[data-mode="connect"] { cursor: crosshair; }
+.bd .fe-editor-canvas .bd-block { cursor: move; }
+.bd .fe-editor-canvas .bd-edge { cursor: pointer; }
+.bd .fe-editor-canvas .bd-edge-label { cursor: ew-resize; }
+.bd .fe-editor-canvas .fe-handle { cursor: nwse-resize; color: var(--role-ink); }
+.bd .fe-editor-canvas .fe-rubber { color: var(--role-ink); }
+.bd .fe-editor-canvas:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.bd .fe-editor-pane { grid-area: pane; border: 1px solid var(--role-edge); padding: .5rem; display: flex; flex-direction: column; gap: .4rem; }
+.bd .bd-side-title { margin: 0; font-size: .75rem; }
+.bd .fe-editor-pane .form-label { display: flex; flex-direction: column; gap: .15rem; margin: 0; }
+.bd .bd-port-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .8rem; }
+.bd .fe-editor-status { grid-area: status; margin: 0; font-family: var(--bs-font-monospace); font-size: .75rem; }
+.bd .fe-editor-status[data-error="true"] { color: var(--role-accent); }
+@media (max-width: 760px) { .bd { grid-template-columns: 1fr; grid-template-areas: "bar" "canvas" "pane" "status"; } }
+
+/* Inside the Workbench (BD2): the section is the box; the canvas and sidebar scroll in it. */
 .bd-embedded { height: 100%; min-height: 0; overflow: auto; padding: 0 0 .5rem; }
-.bd-embedded .bd-body { padding: 0 .75rem; }
-.bd-embedded .bd-status { padding: 0 .75rem; margin: 0; }
+.bd-embedded .fe-editor-canvas-box, .bd-embedded .fe-editor-pane { margin: 0 .75rem; }
+.bd-embedded .fe-editor-status { padding: 0 .75rem; }
