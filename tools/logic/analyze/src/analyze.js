@@ -16,19 +16,24 @@ export const CAP = MAX_INPUTS;
 const STORAGE = { d_flipflop: "D flip-flop", d_flipflop_sr: "D flip-flop with set and reset", jk_flipflop: "JK flip-flop", t_flipflop: "T flip-flop" };
 
 /** The plain message for a circuit that stores state (WB1.1), or null when the analysis has no such reason. */
-export function sequentialMessage(r) {
+export function sequentialMessage(r, mode = null) {
   const why = r?.verdict?.reasons?.find((x) => x.kind === "sequential");
   if (!why) return null;
   const type = r.circuit?.elements?.find((e) => e.id === why.element)?.type;
   const named = type ? (STORAGE[type] ?? type.replace(/_/g, " ")) : "storage element";
-  const stores = `This circuit stores state (${why.element ?? "an element"} is ${/^[aeiou]/i.test(named) ? "an" : "a"} ${named}), so it has no truth table.`;
+  const what = `This circuit stores state (${why.element ?? "an element"} is ${/^[aeiou]/i.test(named) ? "an" : "a"} ${named})`;
+  // EMB1.7: in a domain Workbench `mode` is set (the mode the Workbench passes, as figures.js reads it): a next step, not "has no truth table".
+  if (mode === "combinational") return "This circuit stores state. Switch to Sequential to see its state and outputs.";
+  const stores = mode ? `${what}.` : `${what}, so it has no truth table.`;
   return r.machine?.refusal ? `${stores} ${r.machine.refusal}` : stores;
 }
 
 /** The plain message for a circuit that is not a state machine, when a state machine is what was asked for (WB1.4). */
-export function machineOnlyMessage(r) {
-  const stores = sequentialMessage(r);
+export function machineOnlyMessage(r, mode = null) {
+  const stores = sequentialMessage(r, mode);
   if (stores) return stores;
+  if (mode === "combinational") return null;   // EMB1.7: the State machine part is not drawn in Combinational
+  if (mode) return "Add a flip-flop in the Schematic to start a state machine.";
   return "This circuit stores no state, so it is not a state machine. The Function tab shows its truth table.";
 }
 

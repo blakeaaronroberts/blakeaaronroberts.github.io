@@ -40,3 +40,6 @@ Unapproved strings (append only):
 - Add an input and an output in the Schematic to draw the truth table.
 - Choose one of the design's outputs to draw its K-map.
 - Sequential, stateful circuit, Function tab: the analyzer's sentence with ", so it has no truth table" dropped (text comes from `analyze.js`).
+- EMB1.7 analyze.js, Sequential mode, stateful circuit: "This circuit stores state (ff is a D flip-flop)." (same sentence, clause dropped)
+- EMB1.7 analyze.js, mode set, not-combinational reason: the reason alone, without the "Not combinational: " prefix.
+- EMB1.7 reuses already listed: "Switch to Sequential to see its state and outputs." and "Add a flip-flop in the Schematic to start a state machine." (from analyze.js now, not only function.js).
