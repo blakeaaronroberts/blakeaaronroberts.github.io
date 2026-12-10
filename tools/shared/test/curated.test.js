@@ -8,7 +8,9 @@ Deno.test("an embed ships only the chosen modules and shared code", async () => 
   for (const id of Object.keys(MODULES)) {
     const files = await filesFor(root, [`${MODULES[id]}/src/index.js`]);
     // The Simulator builds its pane in index.js's imports; the others load app.js on demand.
-    if (id !== "simulator") assert(files.includes(`${MODULES[id]}/src/app.js`), `${id}: the page code, loaded on demand, is found`);
+    // The Block Diagram's page code is its config.js (it runs on the shared createEditor since EC1.8).
+    const page = id === "block-diagram" ? "config.js" : "app.js";
+    if (id !== "simulator") assert(files.includes(`${MODULES[id]}/src/${page}`), `${id}: the page code, loaded on demand, is found`);
     // The Timing Diagram and Block Diagram read circuits through the Schematic Editor's index.js, so it brings that module with it.
     const own = [`${MODULES[id]}/`, "tools/shared/", ...(id === "timing" || id === "block-diagram" ? ["tools/schematic-editor/"] : [])];
     const other = files.filter((f) => !own.some((p) => f.startsWith(p)));
