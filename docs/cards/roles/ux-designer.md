@@ -10,7 +10,7 @@ covers:
   - docs/STYLE.md
   - docs/STRINGS_TO_APPROVE.md
 needs: [skills/specimen/components, skills/report]
-verified: 2420a0e
+verified: 40841dc
 ---
 
 # UX designer

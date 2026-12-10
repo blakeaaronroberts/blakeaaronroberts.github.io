@@ -20,7 +20,7 @@ covers:
   - scripts
   - .github/workflows
 needs: [skills/checks, skills/report]
-verified: e9e9808
+verified: 40841dc
 ---
 
 # Builder: site

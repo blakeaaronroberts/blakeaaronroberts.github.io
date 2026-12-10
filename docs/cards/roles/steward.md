@@ -16,7 +16,7 @@ covers:
   - docs/recipes/README.md
   - docs/cards/DESIGN.md
 needs: [skills/checks]
-verified: 851d225
+verified: 40841dc
 ---
 
 # Steward

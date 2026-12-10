@@ -15,7 +15,7 @@ covers:
   - docs/SCRIBE_HANDOFF.md
   - docs/recipes/card-refresh.md
 needs: [skills/checks, skills/report]
-verified: 2420a0e
+verified: 40841dc
 ---
 
 # Scribe

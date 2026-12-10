@@ -8,7 +8,7 @@ paths: []
 covers:
   - .claude/agents/local-runner.md
 needs: [skills/checks, skills/report]
-verified: 2420a0e
+verified: 40841dc
 ---
 
 # Local runner

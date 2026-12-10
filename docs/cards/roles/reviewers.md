@@ -13,7 +13,7 @@ covers:
   - .claude/agents/reviewer-process.md
   - .claude/agents/reviewer-security.md
 needs: [skills/checks, skills/report]
-verified: c7164f0
+verified: 40841dc
 ---
 
 # Reviewers

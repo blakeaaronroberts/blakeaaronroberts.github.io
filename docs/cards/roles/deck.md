@@ -11,7 +11,7 @@ covers:
   - decks
   - docs/vision/slides.md
 needs: [skills/slides/marp, skills/slides/figure-blocks, skills/report]
-verified: c7164f0
+verified: 40841dc
 ---
 
 # Deck

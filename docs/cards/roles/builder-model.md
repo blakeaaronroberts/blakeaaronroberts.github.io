@@ -9,7 +9,7 @@ covers:
   - .claude/agents/builder-model.md
   - docs/vision/model.md
 needs: [skills/simulator/engine-pin, skills/checks, skills/report]
-verified: 2420a0e
+verified: 40841dc
 ---
 
 # Builder: model
