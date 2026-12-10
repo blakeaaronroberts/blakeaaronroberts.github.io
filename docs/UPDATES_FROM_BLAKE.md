@@ -15,11 +15,13 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
-1.  
+1.  Implement the changes outlined in docs/cards/PILOT_NOTES.md unless they conflict with a current rule. 
+2. 
 
 ## Bugs
 
-1.  
+1. 
+
 
 ## Features
 
