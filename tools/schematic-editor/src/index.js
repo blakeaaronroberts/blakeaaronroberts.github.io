@@ -41,7 +41,7 @@ export async function mount(element, options = {}) {
     command: (name, args) => app.command(name, args),
     commands: () => app.commandNames(),
     panes: () => [...element.querySelectorAll(".fe-palette, .fe-side > details")].map((d) => ({ id: d.className.match(/fe-[a-z-]+/g)?.at(-1) ?? "pane", title: d.querySelector("summary")?.textContent.trim() ?? "", element: d })),
-    destroy() { element.replaceChildren(); },
+    destroy() { app.destroy?.(); element.replaceChildren(); },
     /** The editor's own API (doc, exportSvg, png, typesetting), for the page and tests. */
     app,
   };

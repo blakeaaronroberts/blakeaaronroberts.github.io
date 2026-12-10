@@ -1,6 +1,7 @@
 // The timing tool, one module for both places: the standalone Timing Diagram page and the pane docked in the Workbench
 // (F18). Three swappable views: Edit, a step editor that exposes every WaveDrom feature without typing source; Diagram,
 // our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Workbench live.
+import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { parseSource, tidy } from "./wave.js";
 import { drawTiming, naturalSize, lanesOf, stepsOf } from "./draw.js";
 import { stepLevels } from "./steplevels.js";
@@ -36,6 +37,7 @@ export function mount(root, {
   onLinkedUndo = null, onLinkedRedo = null,   // FX3: the host undoes or redoes the circuit side of a lane rename together with this pane's Undo or Redo
   onRenameNode = null,   // FX2: the host renames a circuit net (old, new) -> { ok } or { error }; a renamed lane that is a node goes through it
 } = {}) {
+  const life = lifetime();   // what the pane registers on window and document; destroy() gives it back
   root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Workbench's shell (editor.css); docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
   if (!docked) startFrame();   // --ui-top: the standalone page sits below the navbar (shared/src/frame.js)
@@ -274,9 +276,9 @@ export function mount(root, {
     }
   }
   // BUG1: the site toggle swaps the body class, then the stylesheets; draw once the roles have settled. Docked, the Workbench canvas theme (data-canvas) is the other trigger.
-  watchTheme(document, () => render({ quiet: true }), { scopes: [root.closest("[data-canvas]")].filter(Boolean) });
-  window.addEventListener("resize", () => { if (!custom) render(); });
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (!custom) render({ quiet: true }); }).observe(root);
+  life.add(watchTheme(document, () => render({ quiet: true }), { scopes: [root.closest("[data-canvas]")].filter(Boolean) }));
+  life.on(window, "resize", () => { if (!custom) render(); });
+  if (typeof ResizeObserver !== "undefined") life.observe(new ResizeObserver(() => { if (!custom) render({ quiet: true }); }), root);
 
   // ---- Edit: the brushes (what a click sets) ----
   const brushes = $(".td-brushes") ?? document.createElement("div");
@@ -552,7 +554,7 @@ export function mount(root, {
     if (names.join("\u0001") !== frameNames.join("\u0001")) setFrames(names);
     renderChips();
   }
-  if (!docked) window.addEventListener("storage", (e) => { if (e.key === editorKey && e.newValue) setCircuit(e.newValue); });   // the editor in another tab
+  if (!docked) life.on(window, "storage", (e) => { if (e.key === editorKey && e.newValue) setCircuit(e.newValue); });   // the editor in another tab
   $("[data-do=open]").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
@@ -693,7 +695,7 @@ export function mount(root, {
     if (r.updated) commit(r.value, null);
     return { updated: r.updated, missing: r.missing, error: r.updated ? null : "No timing signal matched the schematic's net labels." };
   }
-  return { render, setCircuit, clear, fit: fitToView, showView, exportSvg, exportFrame,
+  return { destroy() { life.dispose(); canvas?.destroy(); }, render, setCircuit, clear, fit: fitToView, showView, exportSvg, exportFrame,
     /** W3: show the names again from the host's labels (a port label or a signal label changed). */
     refreshNames() { nameTypesets.clear(); chipNames = null; chipTypesetRun++; renderChips(); render(); },
     exportAssets: async () => { const svg = svgText(); return { source: tidy(toWaveDrom(value)), svg, png: await pngBlob(svg) }; },

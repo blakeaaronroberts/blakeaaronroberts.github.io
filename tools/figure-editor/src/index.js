@@ -10,6 +10,7 @@
 //
 // Same interface as the tools it is built from (tools/shared/src/tool.js); saved work lives under "figure-editor/".
 
+import { lifetime } from "../../shared/src/editor/lifetime.js";
 import * as schematic from "../../schematic-editor/src/index.js";
 import * as timing from "../../timing/src/index.js";
 import * as slide from "./slide.js";
@@ -89,7 +90,7 @@ export function shell(tg, tabKeys = SECTIONS.map(([k]) => k)) {
  * Enter or Space opens the focused one. Anywhere on the page, Alt+PageDown and Alt+PageUp open the next and previous module.
  * The selected tab scrolls into view (on a phone the tabs are one row that scrolls sideways).
  */
-function tabKeys(element, tool) {
+export function tabKeys(element, tool, life) {
   const list = element.querySelector(".fe-tabs"), tabs = () => [...list.querySelectorAll("[data-tab]")];
   list.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
@@ -101,11 +102,11 @@ function tabKeys(element, tool) {
     e.preventDefault(); e.stopPropagation();   // the editor's arrow keys pan the canvas; here they move along the tabs
     all[to].focus();
   });
-  window.addEventListener("keydown", (e) => {   // Ctrl+\ splits the workspace, or closes the split
+  life.on(window, "keydown", (e) => {   // Ctrl+\ splits the workspace, or closes the split
     if (e.key !== "\\" || !(e.ctrlKey || e.metaKey) || e.altKey || !element.isConnected || element.querySelector("dialog[open]")) return;
     e.preventDefault(); tool.command("split");
   });
-  window.addEventListener("keydown", (e) => {
+  life.on(window, "keydown", (e) => {
     if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== "PageDown" && e.key !== "PageUp")) return;
     if (!element.isConnected || element.querySelector("dialog[open]")) return;
     const all = tabs(), keys = all.map((t) => t.dataset.tab);
@@ -118,10 +119,10 @@ function tabKeys(element, tool) {
     if (focused) list.querySelector(`[data-tab="${next}"]`)?.focus();
   });
   // keep the selected tab in view when it changes (the tab row scrolls on a narrow window)
-  new MutationObserver(() => {
+  life.observe(new MutationObserver(() => {
     const on = list.querySelector('[aria-selected="true"]');
     if (on && list.scrollWidth > list.clientWidth) on.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }).observe(list, { subtree: true, attributeFilter: ["aria-selected"] });
+  }), list, { subtree: true, attributeFilter: ["aria-selected"] });
 }
 /**
  * On a phone the toolbar is one row (the name, Export and ⋯); ⋯ shows the other tools and the settings column as a sheet,
@@ -191,10 +192,11 @@ export async function mount(element, options = {}) {
   if (isStub(domain)) {   // EMB1.8: Analog is a placeholder until the SPICE simulator exists; it mounts no editor
     element.innerHTML = `<p class="fe-stub" role="status">${STUB_TEXT}</p>`;
     const none = () => { throw new Error("The Analog Workbench has no editor yet."); };
-    return { meta, app: null, on() {}, off() {}, load: none, save: none, command: none };
+    return { meta, app: null, on() {}, off() {}, load: none, save: none, command: none, destroy() { element.replaceChildren(); } };
   }
+  const life = lifetime();   // what the shell registers outside its element; destroy() gives it back
   const embedded = String(options.storage ?? "").startsWith("embed/");
-  const store = options.modeStorage ?? globalThis.localStorage;
+  const store = options.modeStorage ?? (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();   // SAVES1: a browser that refuses storage still mounts
   // The mode asked for, else the one kept with the circuit, else the domain's default (Combinational).
   let picked = resolve(domain, mode ?? loadMode(store, domain, embedded));   // null: the full Workbench, as before
   const keys = picked ? tabsFor(picked.domain, picked.mode) : SECTIONS.map(([k]) => k);
@@ -219,9 +221,9 @@ export async function mount(element, options = {}) {
   }
   const view = picked ? clampView(picked.domain, picked.mode, rest.view) : rest.view;
   const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...rest, ...(view ? { view } : {}), host: true, parts: lent });
-  tabKeys(element, tool);
-  sectionMenus(element, tool);
-  layoutPresets(element, tool);
+  tabKeys(element, tool, life);
+  sectionMenus(element, tool, life);
+  layoutPresets(element, tool, life);
   numberPanel(element);
   const shownTab = () => element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
   if (picked) {   // a saved layout can still hold a tab this mode hides
@@ -229,6 +231,7 @@ export async function mount(element, options = {}) {
     if (ok !== shownTab()) tool.command(`view${ok}`);
   }
   let control = null, timer = 0;
+  life.add(() => clearTimeout(timer));
   embedCode(element, () => ({ domain: picked?.domain, mode: picked?.mode }));
   const verdict = () => {
     try { return analyzer.formats.read("circuit", tool.save("circuit")).state.verdict; } catch { return null; }
@@ -254,8 +257,9 @@ export async function mount(element, options = {}) {
     judge();
   }
   // M2.2: the Workbench also loads and saves "wavedrom": the Timing Diagram's source, kept with the circuit's own.
-  const { load, save } = tool;
+  const { load, save, destroy } = tool;
   return Object.assign(tool, {
+    destroy() { life.dispose(); destroy?.call(tool); },
     load(format, data) {
       if (format !== "wavedrom") return load(format, data);
       requireFormat(meta, "load", format);
