@@ -9,7 +9,7 @@ covers:
   - tools/figure-editor/test
   - tools/figure-editor-beta/index.qmd
 needs: [skills/checks]
-verified: c7164f0
+verified: e93f6b0
 ---
 
 # Figure Editor
@@ -23,6 +23,7 @@ verified: c7164f0
 **Rules and gotchas.**
 - Reaches other tools only through their `src/index.js` (`boundary.test.js`). It lends the Schematic Editor the slide, timing, ZIP and LaTeX parts.
 - The tool id stays `figure-editor`, so saved work keeps its keys. `?open=examples/<file>` opens a Schematic Editor sample.
+- `mount` returns `destroy()`, which gives back window listeners (`lifetime.js`). A browser that refuses storage still mounts (SAVES1).
 - Browser scenarios are not in CI.
 
 **Tests.** `quarto run tools/figure-editor/test/run.js`; browser: `quarto run tools/figure-editor/test/browser/check.js [scenario]`

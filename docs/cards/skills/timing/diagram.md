@@ -8,7 +8,7 @@ covers:
   - tools/timing/test
   - tools/timing-diagram/index.qmd
 needs: [skills/checks]
-verified: 2420a0e
+verified: e93f6b0
 ---
 
 # Timing Diagram
@@ -23,5 +23,6 @@ verified: 2420a0e
 - Undo is `tools/shared/src/history.js`: one step per gesture, a load clears it. The overlay is never in the SVG.
 - The Edit tab is retired in the beta (E3.5); the editor is the drawn diagram.
 - Text keeps its size and lines their weight when the window changes.
+- `mount` and `mountCanvas` return `destroy()`; their window and document listeners go through `lifetime.js`.
 
 **Tests.** `quarto run tools/timing/test/run.js`

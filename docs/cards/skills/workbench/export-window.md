@@ -8,7 +8,7 @@ covers:
   - tools/schematic-editor/src/projectimport.js
   - tools/schematic-editor/src/app.js
 needs: [skills/shared/project-zip, skills/checks]
-verified: 2420a0e
+verified: e93f6b0
 ---
 
 # Export window
@@ -30,6 +30,7 @@ Styles: the `.fe-xw*` block in `editor.css`.
 - Ctrl+Enter exports; Enter in a field does not. Focus returns to the Export button.
 - `ui.css` is not loaded on editor pages, so style in `editor.css`. Keep `.fe-export-*`: the import window uses it.
 - Changing the DOM breaks old browser scenarios (`exportwin`, `projectZip`, `menus`, `exports`, `frames`): update them.
+- Per-figure Copy and Export go through the shared `createExports` (SCH2); the window's provider is unchanged.
 - Strings are unapproved; list new ones in Status.
 
 **Tests.** `quarto run tools/schematic-editor/test/run.js` (`exportdialog.test.js`, `projectfiles.test.js`,

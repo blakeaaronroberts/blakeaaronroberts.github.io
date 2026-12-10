@@ -8,7 +8,7 @@ covers:
   - tools/shared/src/handoff.js
   - tools/shared/src/openurl.js
 needs: [skills/editor-core, skills/checks]
-verified: c7164f0
+verified: e93f6b0
 ---
 
 # Workbench host
@@ -23,6 +23,7 @@ verified: c7164f0
 - New on-screen strings are unapproved; list them in your Status cell.
 - Circuit file is `circuit/0.4`; the symbol pack is pinned (`skills/schematic/symbol-pack`).
 - An embed (`?embed`) uses `embed/*` storage.
+- The tool's `destroy()` is the Figure Editor's (`lifetime.js`). A browser that refuses storage still mounts (SAVES1).
 
 **Tests.** `quarto run tools/figure-editor/test/run.js`; `quarto run tools/shared/test/run.js`
 

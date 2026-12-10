@@ -31,7 +31,7 @@ covers:
   - tools/fsm-editor
   - tools/interface-definition
 needs: [skills/checks, skills/report]
-verified: b0f874d
+verified: e93f6b0
 ---
 
 # Builder: editor

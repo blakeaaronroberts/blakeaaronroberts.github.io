@@ -12,7 +12,7 @@ covers:
   - tools/schematic-editor/test
   - tools/schematic-editor/symbol-pack
 needs: [roles/builder-editor, skills/schematic/architecture, skills/editor-core, skills/checks, skills/report]
-verified: c7164f0
+verified: e93f6b0
 ---
 
 # Builder: editor, schematic

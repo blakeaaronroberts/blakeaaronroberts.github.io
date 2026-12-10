@@ -10,7 +10,7 @@ covers:
   - tools/schematic-editor/src/index.js
   - docs/ARCHITECTURE.md
 needs: [skills/editor-core, skills/checks]
-verified: c7164f0
+verified: e93f6b0
 ---
 
 # Schematic Editor architecture
@@ -27,7 +27,8 @@ verified: c7164f0
 - `svpanel.js`, `svexport.js`, `svgimport.js` SystemVerilog and SVG in and out; `labels.js` TeX labels.
 - `rail.js` icon rail, flyout and `fitFor` (pure; WB2.3, WB2.4); `filenames.js` `exportName` (`<id>_<kind>[_<part>].<ext>`, NB1); `edit.js` pop-up editing of ports, tags and block labels.
 - `index.js` tool interface 1 (`mount`, `load`, `save`); `app.js` the page.
-- Export path: see `skills/workbench/export-window`.
+- Export: `skills/workbench/export-window`.
+- Drags, status, export: shared.
 
 **Rules and gotchas.**
 - Layout keys on `data-fit` from the editor's own width, not window media queries (see `skills/workbench/layout`).

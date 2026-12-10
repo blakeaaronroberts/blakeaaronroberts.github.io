@@ -5,7 +5,7 @@ owner: builder-editor
 covers:
   - tools/interface-definition
 needs: [skills/checks]
-verified: b0f874d
+verified: e93f6b0
 ---
 
 # Interface Definition
@@ -17,6 +17,7 @@ verified: b0f874d
 **Rules and gotchas.**
 - Interface types, codes, common/possible properties and presets are data in `src/types.js` (from `docs/inbox/interfaces.md`); codes smech, dmech, sw, data await Blake's confirmation.
 - No format of its own: the saved file opens in the Block Diagram.
+- Interface properties are kept on the edge (`props` in `block-diagram/0.2`, via `BD.setEdgeProps`), so they save with the file; 0.1 files migrate on read.
 - Edge label is `from_to_type`: block names (blanks and `_` become `-`; a blank name uses the block id), then free-text type. Editing Type or renaming a block rewrites names, one Undo step.
 - System view: the document block plus blocks tagged `external`, only crossing edges; structure edits are refused there. Block view needs one selected block.
 - "Interface names" (full or type only) is a view option, not in the file.
