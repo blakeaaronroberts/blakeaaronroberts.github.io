@@ -68,6 +68,15 @@ Deno.test("store: pagehide and hidden flush; visible does not", () => {
   detach(); assert(!win.l.pagehide && !doc.l.visibilitychange);
 });
 
+Deno.test("store: onWrite hears every write, after onFail; a text that cannot be made counts as a failed write", () => {
+  const timers = { setTimeout: (f) => f, clearTimeout() {} }, seen = [];
+  let refuse = false;
+  const s = createStore({ key: "k", timers, onFail: () => seen.push("fail"), onWrite: (ok) => seen.push(ok), storage: () => ({ setItem: () => { if (refuse) throw new Error("full"); } }) });
+  s.schedule("a"); s.flush(); refuse = true; s.schedule("b"); s.flush(); s.schedule("c"); s.flush();
+  s.schedule(() => { throw new Error("no text"); }); s.flush(); s.flush();
+  eq(seen, [true, "fail", false, false, false]);
+});
+
 // ---- exports ----
 Deno.test("exports wait for the typeset queue, refuse untypeset text, and fill the project", async () => {
   const order = [];
@@ -182,6 +191,20 @@ Deno.test("the pane edit is one Undo step; storage is written on flush and read 
     assert(JSON.parse(writes["t/block-diagram"]).boxes.length === 1);
     eq(mounted({ storage: "t/" }).ed.doc.boxes.length, 1, "read back");
   } finally { if (real) Object.defineProperty(globalThis, "localStorage", real); }
+});
+
+Deno.test("onField may return {doc, selection}: the selection is set after the edit; a bare doc still works", () => {
+  const { p, ed } = mounted();
+  ed.commit({ ...newDoc(), boxes: [{ id: 1, name: "", x: 0, y: 0 }, { id: 2, name: "", x: 50, y: 0 }], next: 3 });
+  ed.select({ boxes: [1], notes: [] });
+  const real = config.onField;
+  config.onField = (d, name, value, s) => ({ doc: real(d, name, value, s), selection: { boxes: [2], notes: [] } });
+  try { p.root.children[1].l.change({ target: { dataset: { field: "name" }, value: "A" } }); } finally { config.onField = real; }
+  eq(ed.doc.boxes[0].name, "A"); eq(ed.selection.boxes, [2], "the returned selection");
+  ed.undo(); eq(ed.doc.boxes[0].name, "", "one Undo step");
+  ed.select({ boxes: [1], notes: [] });
+  p.root.children[1].l.change({ target: { dataset: { field: "name" }, value: "B" } });
+  eq(ed.doc.boxes[0].name, "B"); eq(ed.selection.boxes, [1], "the bare form leaves the selection");
 });
 
 Deno.test("destroy removes every listener and empties the root", () => {

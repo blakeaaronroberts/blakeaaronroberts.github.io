@@ -7,19 +7,21 @@
 // only decides which one to call and records it for undo.
 
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
-import { contrast, levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
+import { warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
 import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, openFor, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
 import { createHistory } from "../../shared/src/history.js";
-import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
+import { drawing, exportSize, exportSvg, exportGridSvg, labelBoxes } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
 import { choice, field, group, onFieldChange, pair, renderPane } from "../../shared/src/editor/pane.js";
-import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
+import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
+import { keyAction } from "../../shared/src/editor/keys.js";
+import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
 import { defineSelection } from "../../shared/src/editor/selection.js";
-import { boxRect, createGesture, exceeds, moveDelta, panDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
+import { boxRect, createGesture, exceeds, moveDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
 import { exportName } from "./filenames.js";
 import { commandForKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
@@ -41,15 +43,14 @@ import { migrateR1 } from "./migrate.js";
 import { openableUrl } from "../../shared/src/openurl.js";
 import { ICONS } from "../../shared/src/icons.js";
 import { createSvPanel } from "./svpanel.js";
-import { namingLabel, signalTex } from "../../shared/src/svlabels.js";
-import { MAX_SWEEP_INPUTS, portsOf, sweep, vectorOfFrame } from "./sweep.js";
+import { namingLabel } from "../../shared/src/svlabels.js";
+import { portsOf, sweep, vectorOfFrame } from "./sweep.js";
 import * as N from "./names.js";
-import { kmapSvg, texNeededFor, truthTableSvg, valueTex } from "../../shared/src/logic/figures.js";
-import { kmap as kmapLayout } from "../../shared/src/logic/model/logic/kmap.mjs";
+import { truthTableSvg } from "../../shared/src/logic/figures.js";
 import { mapOf as kmapOf } from "../../shared/src/logic/kmapmap.js";
 import { LATEX_KINDS as KMAP_LATEX_KINDS, kmapLatex } from "../../shared/src/logic/kmaplatex.js";
 import { moduleFile, problemText, testbenchFile } from "./svexport.js";
-import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
+import { canPlace, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
@@ -382,7 +383,6 @@ export async function mount(root, options = {}) {
   let truthTableProjectChanged = () => {};
   let truthTableSnapshot = () => null;
   const framesWhat = $('[name="fe-frames-what"]');
-  let autosaveTimer = null;
   const typeset = new Map();         // TeX to parseTypeset's result (every label drawn is typeset once)
 
   const opt = { frame: null, scale: 1, labelPt: null, levelTags: false, levelTagPt: null, levelTagColour: false, netNames: true, timingMarker: true, timingColour: false, drafts: false, grid: 1, canvas: "auto", exportDark: false, ...(() => { try { return JSON.parse(store.get(OPTIONS) ?? "{}"); } catch { return {}; } })() };
@@ -1136,17 +1136,14 @@ export async function mount(root, options = {}) {
 
   // ---- editing ---------------------------------------------------------------------------
   let unsaved = false;   // edits not yet written to a .json file; autosave stays in this browser only
-  let autosavePending = false, autosaveWarned = false;
-  /** Write the autosave now if an edit is waiting. Storage may be missing, blocked or full: say so once, and carry on. */
-  function flushAutosave() {
-    clearTimeout(autosaveTimer);
-    if (!autosavePending) return;
-    autosavePending = false;
-    let ok = false;
-    try { ok = store.set(AUTOSAVE, D.serialize(topDoc(), pack)); } catch { ok = false; }
-    if (!ok && !autosaveWarned) { autosaveWarned = true; status(AUTOSAVE_OFF, true); }
-    showSaveState(ok ? "saved" : "off");
-  }
+  // EC1.7 store: debounced 800 ms, flushed on pagehide and when hidden; a refused write is reported once. This tool's `store` wrapper reports a missing storage.
+  const autosave = createStore({
+    key: AUTOSAVE,
+    storage: () => ({ getItem: (k) => store.get(k), setItem: (k, v) => { if (!store.set(k, v)) throw new Error("storage refused the write"); } }),
+    onFail: () => status(AUTOSAVE_OFF, true),
+    onWrite: (ok) => showSaveState(ok ? "saved" : "off"),
+  });
+  autosave.attach(window, document);
   /** The name block's autosave line. The text carries the state; the dot (filled, hollow or faint) only echoes it. */
   function showSaveState(state) {
     const dot = $(".fe-dot"), text = $(".fe-save-text"); if (!dot || !text) return;
@@ -1202,9 +1199,7 @@ export async function mount(root, options = {}) {
     render();
     followFunction();
     if (msg) status(msg);
-    autosavePending = true;
-    clearTimeout(autosaveTimer);
-    autosaveTimer = setTimeout(flushAutosave, 800);
+    autosave.schedule(() => D.serialize(topDoc(), pack));
     queueTypeset();
   }
 
@@ -3588,12 +3583,8 @@ export async function mount(root, options = {}) {
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
     if (helpEl.open) { if (e.key === "?") run("help"); return; }   // the list says ? shows or hides it; every other key waits until it is closed
-    if (ctrl && k === "z" && !e.shiftKey) return run("undo");
-    if (ctrl && (k === "y" || (k === "z" && e.shiftKey))) return run("redo");
-    if (ctrl && k === "c") return run("copy");
-    if (ctrl && k === "v") return run("paste");
-    if (ctrl && k === "a") return run("selectAll");
-    if (ctrl && k === "s") return run("save");
+    const act = keyAction(e, { selected: total(selection) > 0 });   // EC1.7: the shared map for undo, redo, copy, paste, select all, save, delete, zoom and arrows
+    if (ctrl && typeof act === "string") return run(act);
     if (ctrl || e.altKey) return;
     if (e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;   // let buttons work
     if (e.key === "?") return run("help");
@@ -3613,23 +3604,17 @@ export async function mount(root, options = {}) {
     if (e.key === "Backspace" && wiring) { e.preventDefault(); wiring.via.pop(); if (pointer) updateRubber(pointer); return; }
     if (commandForKey(e.key)) return run(commandForKey(e.key));
     if ((selection.wires.length || selection.elements.length) && ["0", "1", "x", "z"].includes(k)) { e.preventDefault(); return setLevel(k.toUpperCase()); }
-    if (e.key === "Delete" || e.key === "Backspace") return run("delete");
-    if (e.key === "+" || e.key === "=") return run("zoomin");
-    if (e.key === "-") return run("zoomout");
-    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    if (arrows[e.key]) {
+    if (act === "delete") return run("delete");
+    if (act === "zoomIn") return run("zoomin");
+    if (act === "zoomOut" && e.key === "-") return run("zoomout");   // the shared map also zooms out on "_"; this tool never did
+    if (act?.action === "move") {
       e.preventDefault();
-      const [dx, dy] = arrows[e.key];
-      if (total(selection)) {
-        const step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
-        commit(touch(D.moveSelection(doc, pack, selection, [dx * step, dy * step]), selection), "Moved.");
-      } else view.panBy(-dx * 40, dy * 40);
-    }
+      const [dx, dy] = act.dir, step = selection.elements.length ? opt.grid : 1;   // parts move by the part grid; wires and labels alone by one step
+      commit(touch(D.moveSelection(doc, pack, selection, [dx * step, -dy * step]), selection), "Moved.");   // this tool's y runs up
+    } else if (act?.action === "pan") { e.preventDefault(); view.panBy(-act.by[0], -act.by[1]); }
   });
 
   window.addEventListener("beforeunload", (e) => { if (unsaved) { e.preventDefault(); e.returnValue = ""; } });
-  window.addEventListener("pagehide", flushAutosave);                                   // an edit made in the last 0.8 s still reaches the autosave
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAutosave(); });
 
   let startUi = null;
   // ---- U1.4: tooltips, toast, tour. The tour's seen flag is the tool's own: figure-editor/tour-seen, schematic-editor/tour-seen.
@@ -3668,7 +3653,7 @@ export async function mount(root, options = {}) {
       status(`Opened ${doc.id} from ${url.pathname.split("/").pop()}.`);
     } catch (e) { openError = `Could not open the link: ${e.message}`; status(openError, true); }
   }
-  const saved = !opened && store.get(AUTOSAVE);
+  const saved = !opened && autosave.read();
   if (saved) {
     try { load(saved, false); showSaveState("saved"); status("Restored the autosaved figure."); } catch (e) { status(`The autosaved figure could not be read (${e.message}). It is left alone until your next edit replaces it.`, true); }
   }

@@ -34,7 +34,7 @@ The config seam (`createEditor(root, config)`; what the tool supplies):
 - `kinds {name: {list(doc) -> ids, hits?(doc, p), inBox?(doc, box) -> ids, move(doc, ids, delta), remove?(doc, ids), handles?(doc, id) -> [{name, p}], resize?(doc, id, name, delta)}}`.
 - `buttons [{id, label, group, toggle?, run(ctx), enabled(ctx)}]` (bar buttons), `onMode(mode, say)`, `click(ctx, {p, top, wasSelected, shift})` (a press that did not move), `onAction(doc, action, data)` (pane `[data-action]` buttons) -> `{doc, message}`.
 - `connect? {portAt(doc, p, {mode, over}) -> {p, ...}, join(doc, from, to) -> {doc, message?, selection?} | {error}}`; `strings.connectMiss`; a mode's `down` may return `false` to fall through; `move(doc, ids, delta, {p, start, top})`, `resize(doc, id, name, delta, {shift, flags})`; hits and exports get `{cache}`; `modes [{id, label, key?, down(ctx, p, e)}]` (ctx: doc, commit, say, select, setMode, snap, selection).
-- `draw(doc, {selection, cache, scale, mode}) -> SVG markup`; `texNeeded(doc) -> [tex]`; `pane(doc, selection) -> {key, html, values, text}`; `onField(doc, name, value, selection) -> doc`.
+- `draw(doc, {selection, cache, scale, mode}) -> SVG markup`; `texNeeded(doc) -> [tex]`; `pane(doc, selection) -> {key, html, values, text}`; `onField(doc, name, value, selection) -> doc | {doc, selection}` (the second form sets the selection after the edit, so a rename keeps it).
 - `exports {svg, png?, latex?, markdown?, projectFiles?}`; `copy?(doc, selection)` and `paste?(doc, clip) -> {doc, selection}`; `key?(e, ctx)` for letter keys; `strings` (every on-screen word is the tool's).
 - Test tool: `tools/shared/test/editor-config.js` (two kinds, one mode, a pane, and the interface-1 adapter `contract.test.js` runs).
 

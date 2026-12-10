@@ -5,6 +5,7 @@
 //     key       the storage key; none: nothing is kept (schedule and flush do nothing)
 //     storage   () => a Storage (default: localStorage, read lazily; may be null)
 //     onFail(e) called once, the first time a write fails
+//     onWrite(ok) called after every write that was attempted (after onFail), with whether it succeeded
 //   s.schedule(text)   keep this text soon; `text` may be a function (called at write time). A later call replaces it.
 //   s.flush()          write the pending text now
 //   s.read()           the stored text, or null
@@ -13,15 +14,17 @@
 
 export const AUTOSAVE_MS = 800;
 
-export function createStore({ key, storage = () => globalThis.localStorage, delay = AUTOSAVE_MS, onFail, timers = { setTimeout: (f, ms) => globalThis.setTimeout(f, ms), clearTimeout: (t) => globalThis.clearTimeout(t) } } = {}) {
+export function createStore({ key, storage = () => globalThis.localStorage, delay = AUTOSAVE_MS, onFail, onWrite, timers = { setTimeout: (f, ms) => globalThis.setTimeout(f, ms), clearTimeout: (t) => globalThis.clearTimeout(t) } } = {}) {
   let pending = null, timer = null, failed = false;
   const store = () => { try { return storage(); } catch { return null; } };
   const flush = () => {
     if (timer !== null) { timers.clearTimeout(timer); timer = null; }
     if (pending === null) return;
-    const text = typeof pending === "function" ? pending() : pending;
+    const what = pending;
     pending = null;
-    try { store()?.setItem(key, text); } catch (e) { if (!failed) { failed = true; onFail?.(e); } }
+    let ok = true;
+    try { store()?.setItem(key, typeof what === "function" ? what() : what); } catch (e) { ok = false; if (!failed) { failed = true; onFail?.(e); } }
+    onWrite?.(ok);
   };
   return {
     schedule(text) {
