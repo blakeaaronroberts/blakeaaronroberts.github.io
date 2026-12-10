@@ -7,7 +7,7 @@
 // only decides which one to call and records it for undo.
 
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
-import { warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
+import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
 import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, openFor, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
 import { createHistory } from "../../shared/src/history.js";
@@ -21,7 +21,7 @@ import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
 import { defineSelection } from "../../shared/src/editor/selection.js";
-import { boxRect, createGesture, exceeds, moveDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
+import { boxRect, createGesture, exceeds, moveDelta, panDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
 import { exportName } from "./filenames.js";
 import { commandForKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
@@ -50,7 +50,7 @@ import { truthTableSvg } from "../../shared/src/logic/figures.js";
 import { mapOf as kmapOf } from "../../shared/src/logic/kmapmap.js";
 import { LATEX_KINDS as KMAP_LATEX_KINDS, kmapLatex } from "../../shared/src/logic/kmaplatex.js";
 import { moduleFile, problemText, testbenchFile } from "./svexport.js";
-import { canPlace, instanceOf, instanceParams, openModule } from "./hierarchy.js";
+import { canPlace, closeModule, instanceOf, instanceParams, openModule } from "./hierarchy.js";
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
