@@ -1,0 +1,254 @@
+// The FSM editor's document and every edit to it. No DOM. Every edit returns a new document; none changes one in place.
+//
+// A document (format "fsm-diagram/0.1", the editor's own: it is NOT a suite format; the machine itself is fsm/0.1):
+//   { format, seq, machine, states: [State], arcs: [Arc] }
+//   machine: the fsm/0.1 fields that are not states or transitions { schema, id, title, kind, inputs, outputs, reset,
+//            reset_input?, unlisted?, encoding?, flipflop? }
+//   State: { id, x, y, title?, outputs: { name: "0"|"1"|"-" } }   x, y: the centre; only a Moore machine writes `outputs`
+//   Arc:   { id, from, to, when, outputs }                         one arc is one transition; only a Mealy machine writes `outputs`
+// Positions are not part of fsm/0.1. toLayout() gives them as { stateId: [x, y] }, for the side file in the project.
+import { encode, toTable } from "../../shared/src/logic/model/fsm/fsm.mjs";
+import { parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
+import { layoutFsm } from "../../shared/src/logic/fsmdiagram.js";
+
+export const FORMAT = "fsm-diagram/0.1";
+export const GRID = 10, RADIUS = 30;
+export const ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/, VAR_RE = /^[A-Za-z][0-9]*$/, LEVELS = ["0", "1", "-"];
+export const ENCODINGS = ["binary", "gray", "one_hot", "user"];
+
+const snap = (v) => Math.round(v / GRID) * GRID;
+const text = (v, max = 1000) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, max);
+const zeros = (names) => Object.fromEntries(names.map((n) => [n, "0"]));
+/** `outputs` with exactly the names given: levels kept where there, "0" for a new name. */
+const shape = (outputs, names) => Object.fromEntries(names.map((n) => [n, LEVELS.includes(outputs?.[n]) ? outputs[n] : "0"]));
+
+export const newDoc = (title = "Machine") => ({
+  format: FORMAT, seq: 0,
+  machine: { schema: "fsm/0.1", id: "machine", title: text(title, 80), kind: "moore", inputs: ["x"], outputs: ["z"], reset: "S0" },
+  states: [{ id: "S0", x: 120, y: 120, outputs: { z: "0" } }],
+  arcs: [],
+});
+
+export const state = (doc, id) => doc.states.find((s) => s.id === id) ?? null;
+export const arc = (doc, id) => doc.arcs.find((a) => a.id === id) ?? null;
+const mapState = (doc, id, fn) => ({ ...doc, states: doc.states.map((s) => (s.id === id ? fn(s) : s)) });
+const mapArc = (doc, id, fn) => ({ ...doc, arcs: doc.arcs.map((a) => (a.id === id ? fn(a) : a)) });
+
+/** The first of S0, S1, ... that no state uses. */
+export function freeStateId(doc) {
+  for (let i = 0; ; i++) if (!state(doc, `S${i}`)) return `S${i}`;
+}
+
+export function addState(doc, at = [0, 0]) {
+  const id = freeStateId(doc);
+  return { doc: { ...doc, states: [...doc.states, { id, x: snap(at[0]), y: snap(at[1]), outputs: zeros(doc.machine.outputs) }] }, id };
+}
+
+export const moveState = (doc, id, dx, dy) => mapState(doc, id, (s) => ({ ...s, x: s.x + Math.round(dx), y: s.y + Math.round(dy) }));
+
+/** Remove a state and every arc that touches it. The last state stays (a machine has one). A removed reset state hands over to the first left. */
+export function removeState(doc, id) {
+  if (!state(doc, id) || doc.states.length < 2) return doc;
+  const states = doc.states.filter((s) => s.id !== id), m = { ...doc.machine };
+  if (m.reset === id) m.reset = states[0].id;
+  if (m.encoding?.codes) { const { [id]: _gone, ...codes } = m.encoding.codes; m.encoding = { ...m.encoding, codes }; }
+  return { ...doc, machine: m, states, arcs: doc.arcs.filter((a) => a.from !== id && a.to !== id) };
+}
+
+/** Rename a state everywhere. An id that is not a state id, or is taken, leaves the document as it was. */
+export function renameState(doc, id, to) {
+  to = String(to).trim();
+  if (to === id || !state(doc, id) || !ID_RE.test(to) || to.length > 256 || state(doc, to)) return doc;
+  const m = { ...doc.machine };
+  if (m.reset === id) m.reset = to;
+  if (m.encoding?.codes?.[id] !== undefined) { const { [id]: code, ...rest } = m.encoding.codes; m.encoding = { ...m.encoding, codes: { ...rest, [to]: code } }; }
+  return {
+    ...doc, machine: m,
+    states: doc.states.map((s) => (s.id === id ? { ...s, id: to } : s)),
+    arcs: doc.arcs.map((a) => ({ ...a, from: a.from === id ? to : a.from, to: a.to === id ? to : a.to })),
+  };
+}
+
+export const setStateTitle = (doc, id, title) => mapState(doc, id, (s) => { const { title: _t, ...rest } = s; const t = text(title, 200); return t ? { ...rest, title: t } : rest; });
+export const setStateOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapState(doc, id, (s) => ({ ...s, outputs: { ...s.outputs, [name]: level } })) : doc);
+
+export function addArc(doc, from, to) {
+  if (!state(doc, from) || !state(doc, to)) throw new Error("an arc joins two states");
+  const seq = doc.seq + 1, id = `a${seq}`;
+  return { doc: { ...doc, seq, arcs: [...doc.arcs, { id, from, to, when: "1", outputs: zeros(doc.machine.outputs) }] }, id };
+}
+
+/** `when` as typed: a list of patterns ("01-, 1-0") stays a list, anything else is an expression. */
+export const whenOf = (s) => { const t = String(s).trim(); return /^[01-]+(\s*,\s*[01-]+)*$/.test(t) && (t.includes(",") || t.length > 1) ? t.split(/\s*,\s*/) : t; };
+export const whenText = (when) => (Array.isArray(when) ? when.join(", ") : String(when));
+
+export const setWhen = (doc, id, value) => mapArc(doc, id, (a) => ({ ...a, when: whenOf(text(value, 400)) || "1" }));
+export const setArcOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapArc(doc, id, (a) => ({ ...a, outputs: { ...a.outputs, [name]: level } })) : doc);
+export const removeArc = (doc, id) => ({ ...doc, arcs: doc.arcs.filter((a) => a.id !== id) });
+
+// ---- the machine ----
+
+/** "a, b  c" as a list of distinct names, or null when one of them is not a name of the kind (VAR_RE or ID_RE). */
+export function nameList(value, re, max) {
+  const out = [];
+  for (const n of String(value).split(/[\s,]+/).filter(Boolean)) {
+    if (!re.test(n) || n.length > 256) return null;
+    if (!out.includes(n)) out.push(n);
+  }
+  return out.length <= max ? out : null;
+}
+
+const refill = (doc, outputs) => ({
+  ...doc, machine: { ...doc.machine, outputs },
+  states: doc.states.map((s) => ({ ...s, outputs: shape(s.outputs, outputs) })),
+  arcs: doc.arcs.map((a) => ({ ...a, outputs: shape(a.outputs, outputs) })),
+});
+
+/** Set one machine field: kind, id, title, inputs, outputs, reset, encoding ("binary" ... "user"). A bad value leaves the document as it was. */
+export function setMachine(doc, name, value) {
+  const m = doc.machine;
+  switch (name) {
+    case "kind": return value === "moore" || value === "mealy" ? { ...doc, machine: { ...m, kind: value } } : doc;
+    case "title": return { ...doc, machine: { ...m, title: text(value, 80) } };
+    case "id": return ID_RE.test(String(value).trim()) ? { ...doc, machine: { ...m, id: String(value).trim() } } : doc;
+    case "inputs": { const l = nameList(value, VAR_RE, 8); return l ? { ...doc, machine: { ...m, inputs: l } } : doc; }
+    case "outputs": { const l = nameList(value, ID_RE, 256); return l ? refill(doc, l) : doc; }
+    case "reset": return state(doc, value) ? { ...doc, machine: { ...m, reset: value } } : doc;
+    case "encoding": return setEncoding(doc, value);
+    default: return doc;
+  }
+}
+
+/** The encoding type. "user" starts from the codes the machine has now, so every state has one. */
+export function setEncoding(doc, type) {
+  if (!ENCODINGS.includes(type)) return doc;
+  const { encoding: _old, ...m } = doc.machine;
+  if (type !== "user") return { ...doc, machine: type === "binary" ? m : { ...m, encoding: { type } } };
+  let codes = {};
+  try { codes = { ...encode(toFsm(doc)).codes }; } catch { codes = {}; }
+  return { ...doc, machine: { ...m, encoding: { type: "user", codes } } };
+}
+
+/** One state's code; only binary strings. The encoding becomes "user" with every other state's code kept. */
+export function setCode(doc, id, code) {
+  code = String(code).trim();
+  if (!state(doc, id) || !/^[01]+$/.test(code) || code.length > 64) return doc;
+  const base = doc.machine.encoding?.type === "user" ? doc : setEncoding(doc, "user");
+  const e = base.machine.encoding;
+  return { ...base, machine: { ...base.machine, encoding: { type: "user", codes: { ...e.codes, [id]: code } } } };
+}
+
+/** The code a state has now (binary unless the machine says otherwise), or "" when the encoding cannot be worked out. */
+export function codeOf(doc, id) {
+  try { return encode(toFsm(doc)).codes[id] ?? ""; } catch { return doc.machine.encoding?.codes?.[id] ?? ""; }
+}
+
+// ---- to and from fsm/0.1 ----
+
+/** The machine as an fsm/0.1 object: states and transitions in document order, outputs only where the kind keeps them. */
+export function toFsm(doc) {
+  const m = doc.machine, moore = m.kind === "moore";
+  const fsm = {
+    schema: "fsm/0.1", id: m.id, ...(m.title ? { title: m.title } : {}), kind: m.kind, inputs: [...m.inputs], outputs: [...m.outputs],
+    states: doc.states.map((s) => ({ id: s.id, ...(s.title ? { title: s.title } : {}), ...(moore ? { outputs: shape(s.outputs, m.outputs) } : {}) })),
+    reset: m.reset,
+    ...(m.reset_input ? { reset_input: m.reset_input } : {}),
+    transitions: doc.arcs.map((a) => ({ from: a.from, to: a.to, when: Array.isArray(a.when) ? [...a.when] : a.when, ...(moore ? {} : { outputs: shape(a.outputs, m.outputs) }) })),
+  };
+  if (m.unlisted) fsm.unlisted = m.unlisted;
+  if (m.encoding) fsm.encoding = JSON.parse(JSON.stringify(m.encoding));
+  if (m.flipflop) fsm.flipflop = m.flipflop;
+  return fsm;
+}
+
+export const toFsmText = (doc) => `${JSON.stringify(toFsm(doc), null, 2)}\n`;
+
+/** Positions for the side file: { stateId: [x, y] }. */
+export const toLayout = (doc) => Object.fromEntries(doc.states.map((s) => [s.id, [s.x, s.y]]));
+
+/**
+ * A document from an fsm/0.1 object and, optionally, positions { stateId: [x, y] }. A state without a position is placed by the
+ * suite's diagram layout (fsmdiagram.js), so a machine from any source opens as a drawing.
+ */
+export function fromFsm(fsm, positions = {}) {
+  if (!fsm || typeof fsm !== "object" || fsm.schema !== "fsm/0.1") throw new Error("this is not an fsm/0.1 file");
+  if (!Array.isArray(fsm.states) || !fsm.states.length) throw new Error("the machine has no states");
+  const auto = new Map();
+  if (fsm.states.some((s) => !Array.isArray(positions?.[s.id]))) {
+    const lay = layoutFsm(fsm, { max: 1e9 });
+    for (const s of lay.states ?? []) auto.set(s.id, [s.x + 60, s.y + 60]);
+  }
+  const outs = (fsm.outputs ?? []).map(String);
+  const at = (s) => { const p = positions?.[s.id]; return Array.isArray(p) && p.every(Number.isFinite) ? p : auto.get(s.id) ?? [60, 60]; };
+  const { states, transitions, ...rest } = fsm;
+  const machine = { ...rest, title: text(fsm.title ?? "", 80), inputs: (fsm.inputs ?? []).map(String), outputs: outs };
+  const doc = {
+    format: FORMAT, seq: 0, machine,
+    states: states.map((s) => { const [x, y] = at(s); return { id: s.id, x: snap(x), y: snap(y), ...(s.title ? { title: text(s.title, 200) } : {}), outputs: shape(s.outputs, outs) }; }),
+    arcs: [],
+  };
+  for (const t of transitions ?? []) {
+    doc.seq += 1;
+    doc.arcs.push({ id: `a${doc.seq}`, from: t.from, to: t.to, when: Array.isArray(t.when) ? t.when.map(String) : String(t.when ?? "1"), outputs: shape(t.outputs, outs) });
+  }
+  return doc;
+}
+
+// ---- the editor's own file (autosave and the Save file button) ----
+
+export const serialize = (doc) => `${JSON.stringify(doc, null, 2)}\n`;
+
+/** Read an editor file; throws a plain message when it is not one or does not hold together. */
+export function parse(textIn) {
+  let d;
+  try { d = JSON.parse(textIn); } catch { throw new Error("this is not a state machine file"); }
+  if (!d || d.format !== FORMAT) throw new Error(`this is not a ${FORMAT} file`);
+  const m = d.machine;
+  if (!m || !Array.isArray(m.inputs) || !Array.isArray(m.outputs) || !Array.isArray(d.states) || !d.states.length || !Array.isArray(d.arcs)) throw new Error("the file is missing parts of the machine");
+  const ids = new Set(d.states.map((s) => s.id));
+  if (ids.size !== d.states.length || ![...ids].every((i) => typeof i === "string" && ID_RE.test(i))) throw new Error("the states need distinct names");
+  if (!ids.has(m.reset)) throw new Error("the reset state is not a state");
+  if (d.arcs.some((a) => !ids.has(a.from) || !ids.has(a.to))) throw new Error("an arc joins a state that is not there");
+  return {
+    format: FORMAT, seq: Number.isFinite(d.seq) ? d.seq : d.arcs.length,
+    machine: { ...m, kind: m.kind === "mealy" ? "mealy" : "moore", title: text(m.title ?? "", 80) },
+    states: d.states.map((s) => ({ ...s, x: Number(s.x) || 0, y: Number(s.y) || 0, outputs: shape(s.outputs, m.outputs) })),
+    arcs: d.arcs.map((a, i) => ({ ...a, id: String(a.id ?? `a${i + 1}`), when: Array.isArray(a.when) ? a.when.map(String) : String(a.when ?? "1"), outputs: shape(a.outputs, m.outputs) })),
+  };
+}
+
+// ---- checking ----
+
+/**
+ * What stops the machine becoming tables, in plain sentences; empty when it can. The file schema is checked by the suite's
+ * model (checkFsm) wherever the schema is at hand; this is what an editor can say without it.
+ */
+export function problems(doc) {
+  const out = [], m = doc.machine;
+  if (!doc.states.some((s) => s.id === m.reset)) out.push("The reset state is not a state.");
+  if (m.reset_input && m.inputs.includes(m.reset_input)) out.push("The reset input is also an input.");
+  for (const a of doc.arcs) {
+    try { if (!Array.isArray(a.when)) parseExpr(a.when); else if (a.when.some((p) => p.length !== m.inputs.length)) throw new Error("length"); }
+    catch { out.push(`The condition "${whenText(a.when)}" on ${a.from} to ${a.to} cannot be read.`); }
+  }
+  if (out.length) return out;
+  try { toTable(toFsm(doc)); } catch (err) { out.push(String(err.message ?? err)); }
+  return out;
+}
+
+// ---- the side file and reading either file ----
+
+export const LAYOUT = "fsm-layout/0.1";
+/** The positions as the side file's text: { schema, states: { stateId: [x, y] } }. */
+export const layoutText = (doc) => `${JSON.stringify({ schema: LAYOUT, states: toLayout(doc) }, null, 2)}\n`;
+/** The positions in a side file's text; {} when it is not one (the layout then places the states). */
+export function readLayout(t) {
+  try { const l = JSON.parse(t); return l?.schema === LAYOUT && l.states && typeof l.states === "object" ? l.states : {}; } catch { return {}; }
+}
+
+/** A document from the text of an fsm/0.1 file (with the side file's text, if there is one) or of an editor file. */
+export function readAny(t, layout = "") {
+  let j;
+  try { j = JSON.parse(t); } catch { throw new Error("this is not a state machine file"); }
+  return j?.format === FORMAT ? parse(t) : fromFsm(j, readLayout(layout));
+}

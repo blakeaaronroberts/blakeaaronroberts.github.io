@@ -1,0 +1,236 @@
+// The FSM editor as a configuration of the shared editor core: what a state and an arc are, how a click finds them, what the
+// modes and buttons do, the sidebar, and the exports. The page, pointer handling, history, autosave, typesetting queue and
+// Copy/Export are tools/shared/src/editor. No DOM here except the file picker the Open button makes.
+import * as D from "./doc.js";
+import { distToArc, geometry } from "./arcs.js";
+import { arcTex, diagramBody, diagramSvg, labelBox, typesetNeeded } from "./draw.js";
+import { latexOf } from "./tables.js";
+import { choice, esc, field, group } from "../../shared/src/editor/pane.js";
+import { within } from "../../shared/src/editor/hit.js";
+import { projectSlug } from "../../shared/src/projectname.js";
+import { openProject } from "../../shared/src/project.js";
+
+export const STRINGS = {
+  select: "Select", state: "State", arc: "Arc", undo: "Undo", redo: "Redo", remove: "Delete",
+  open: "Open", saveProject: "Save project", saveJson: "Save file",
+  hintSelect: "Choose State, then click the canvas to place a state. Drag a state to move it. Choose Arc, then drag from one state to another.",
+  hintState: "Click the canvas to place a state.",
+  hintArc: "Drag from one state to another to join them. Drop on the same state for a loop.",
+  none: "Nothing selected. Select a state or an arc to edit it.",
+  tooClose: "Too close to another state.",
+  startArc: "Start the arc on a state.",
+};
+
+export const STATE_PICK = 4, ARC_PICK = 6;
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/** The state under p (within its circle and a little more): { p: its centre, state } or null. */
+function stateAt(doc, p) {
+  let best = null;
+  for (const s of doc.states) { const d = dist([s.x, s.y], p); if (d <= D.RADIUS + STATE_PICK && (!best || d < best.d)) best = { d, p: [s.x, s.y], state: s.id }; }
+  return best && { p: best.p, state: best.state };
+}
+
+const state = {
+  list: (d) => d.states.map((s) => s.id),
+  hits: (d, p) => d.states.map((s) => ({ id: s.id, d: dist([s.x, s.y], p), part: "body" })).filter((h) => h.d <= D.RADIUS + STATE_PICK),
+  inBox: (d, box) => d.states.filter((s) => within([s.x, s.y], box)).map((s) => s.id),
+  move: (d, ids, [dx, dy]) => ids.reduce((acc, id) => D.moveState(acc, id, dx, dy), d),
+  remove: (d, ids) => ids.reduce((acc, id) => D.removeState(acc, id), d),
+};
+
+// An arc's route is worked out, never stored (arcs.js), so an arc cannot be moved: its states move it.
+const arc = {
+  list: (d) => d.arcs.map((a) => a.id),
+  hits(d, p, ctx) {
+    const geo = geometry(d), out = [];
+    for (const a of d.arcs) {
+      const g = geo.get(a.id);
+      if (!g) continue;
+      if (within(p, labelBox(g.label, arcTex(d, a), ctx?.cache, D.whenText(a.when)))) out.push({ id: a.id, d: 0, part: "label" });
+      else { const dd = distToArc(g, p); if (dd <= ARC_PICK) out.push({ id: a.id, d: dd, part: "line" }); }
+    }
+    return out;
+  },
+  inBox(d, box) { const geo = geometry(d); return d.arcs.filter((a) => geo.get(a.id)?.samples.every((q) => within(q, box))).map((a) => a.id); },
+  move: (d) => d,
+  remove: (d, ids) => ids.reduce((acc, id) => D.removeArc(acc, id), d),
+};
+
+const modes = [
+  { id: "select", label: STRINGS.select, group: "Tool" },
+  {
+    id: "state", label: STRINGS.state, group: "Tool",
+    down({ doc, commit, say, select }, p) {
+      if (doc.states.some((s) => dist([s.x, s.y], p) < 2 * D.RADIUS)) { say(STRINGS.tooClose); return true; }
+      const r = D.addState(doc, p);
+      commit(r.doc, "State placed.");
+      select({ state: [r.id], arc: [] });
+      return true;
+    },
+  },
+  {
+    id: "arc", label: STRINGS.arc, group: "Tool",
+    down({ doc, say }, p) {
+      if (stateAt(doc, p)) return false;   // the core starts the arc from this state
+      say(STRINGS.startArc);
+      return true;
+    },
+  },
+];
+
+// ---- the sidebar ----
+
+const only = (sel) => ({
+  state: sel.state.length === 1 && !sel.arc.length ? sel.state[0] : null,
+  arc: !sel.state.length && sel.arc.length === 1 ? sel.arc[0] : null,
+});
+const LEVEL_OPTIONS = [["0", "0"], ["1", "1"], ["-", "- (either)"]];
+const outputChoices = (names) => group("Outputs", names.map((n) => choice(esc(n), `out:${n}`, LEVEL_OPTIONS)).join(""));
+const outValues = (names, outputs) => Object.fromEntries(names.map((n) => [`out:${n}`, outputs?.[n] ?? "0"]));
+
+function pane(doc, selection) {
+  const one = only(selection), m = doc.machine, s = one.state && D.state(doc, one.state), a = one.arc && D.arc(doc, one.arc);
+  if (s) {
+    const moore = m.kind === "moore" && m.outputs.length;
+    return {
+      key: `state:${s.id}:${m.kind}:${m.outputs.join(",")}`,
+      html: `<h2 class="fsm-side-title label-mono">State ${esc(s.id)}</h2>${field("Name", "name")}${field("Code", "code")}${moore ? outputChoices(m.outputs) : ""}`,
+      values: { name: s.id, code: D.codeOf(doc, s.id), ...(moore ? outValues(m.outputs, s.outputs) : {}) },
+    };
+  }
+  if (a) {
+    const mealy = m.kind === "mealy" && m.outputs.length;
+    return {
+      key: `arc:${a.id}:${m.kind}:${m.outputs.join(",")}`,
+      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${field("Condition", "when")}${mealy ? outputChoices(m.outputs) : ""}`,
+      values: { when: D.whenText(a.when), ...(mealy ? outValues(m.outputs, a.outputs) : {}) },
+    };
+  }
+  if (selection.state.length || selection.arc.length) return { key: "many", html: `<p class="fsm-hint">${esc(STRINGS.none)}</p>`, values: {} };
+  return {
+    key: `machine:${doc.states.map((x) => x.id).join(",")}`,
+    html: `<h2 class="fsm-side-title label-mono">Machine</h2>${choice("Type", "kind", [["moore", "Moore"], ["mealy", "Mealy"]])}${field("Inputs", "inputs")}${field("Outputs", "outputs")}${choice("Reset state", "reset", doc.states.map((x) => [x.id, x.id]))}${choice("Encoding", "encoding", [["binary", "Binary"], ["gray", "Gray"], ["one_hot", "One-hot"], ["user", "User"]])}<p class="fsm-hint">${esc(STRINGS.none)}</p>`,
+    values: { kind: m.kind, inputs: m.inputs.join(", "), outputs: m.outputs.join(", "), reset: m.reset, encoding: m.encoding?.type ?? "binary" },
+  };
+}
+
+function onField(doc, name, value, selection) {
+  const one = only(selection);
+  const level = name.startsWith("out:") ? name.slice(4) : null;
+  if (one.state) {
+    if (name === "name") return D.renameState(doc, one.state, value);
+    if (name === "code") return D.setCode(doc, one.state, value);
+    return level ? D.setStateOutput(doc, one.state, level, value) : doc;
+  }
+  if (one.arc) {
+    if (name === "when") return D.setWhen(doc, one.arc, value);
+    return level ? D.setArcOutput(doc, one.arc, level, value) : doc;
+  }
+  return D.setMachine(doc, name, value);
+}
+
+// ---- files ----
+
+async function openFile(c, file) {
+  try {
+    let doc;
+    if (/\.zip$/i.test(file.name)) {
+      const r = await openProject(new Uint8Array(await file.arrayBuffer()));
+      if (!r.ok) throw new Error(r.problems.map((p) => p.message).join(" "));
+      const bytes = r.files.get("fsm.json"), side = r.files.get("fsm-layout.json"), dec = new TextDecoder();
+      if (!bytes) throw new Error("This project has no state machine in it.");
+      doc = D.readAny(dec.decode(bytes), side ? dec.decode(side) : "");
+    } else doc = D.readAny(await file.text());
+    c.load("fsm-diagram", D.serialize(doc));
+    c.say(`Opened ${file.name}.`);
+  } catch (err) { c.say(`Could not open ${file.name}: ${err.message}`, true); }
+}
+
+function pickFile(c) {
+  const d = c.root.ownerDocument;
+  let input = c.root.querySelector?.("input.fsm-file");
+  if (!input) {
+    input = Object.assign(d.createElement("input"), { type: "file", accept: ".zip,.json,application/zip,application/json", hidden: true, className: "fsm-file" });
+    input.addEventListener("change", async () => { const f = input.files[0]; input.value = ""; if (f) await openFile(c, f); });
+    c.root.append(input);
+  }
+  input.click();
+}
+
+const buttons = [
+  { id: "undo", label: STRINGS.undo, group: "Edit", run: (c) => c.undo(), enabled: (c) => c.canUndo },
+  { id: "redo", label: STRINGS.redo, group: "Edit", run: (c) => c.redo(), enabled: (c) => c.canRedo },
+  { id: "remove", label: STRINGS.remove, group: "Edit", run: (c) => c.remove(), enabled: (c) => c.selection.state.length + c.selection.arc.length > 0 },
+  { id: "open", label: STRINGS.open, group: "File", run: pickFile },
+  {
+    id: "saveProject", label: STRINGS.saveProject, group: "File",
+    run: (c) => c.guard(async () => {
+      const { bytes } = await c.exports.project();
+      c.download(bytes, `${c.fileName()}.zip`, "application/zip");
+      c.say(`Downloaded ${c.fileName()}.zip.`);
+    })(),
+  },
+  {
+    // The machine alone, as fsm/0.1: what every other tool reads. The positions are in the project.
+    id: "saveJson", label: STRINGS.saveJson, group: "File",
+    run: (c) => { const name = `${c.fileName()}_fsm.json`; c.download(D.toFsmText(D.parse(c.save())), name, "application/json"); c.say(`Downloaded ${name}.`); },
+  },
+];
+
+// ---- the configuration ----
+
+/** The extent to show: the machine with room round it, never smaller than a working area. */
+function fit(d) {
+  const xs = d.states.map((s) => s.x), ys = d.states.map((s) => s.y), pad = D.RADIUS + 70;
+  let [x0, y0, x1, y1] = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+  if (x1 - x0 < 600) { const c = (x0 + x1) / 2; x0 = c - 300; x1 = c + 300; }
+  if (y1 - y0 < 400) { const c = (y0 + y1) / 2; y0 = c - 200; y1 = c + 200; }
+  return { min: [x0, y0], max: [x1, y1] };
+}
+
+export const config = {
+  // The editor's own document, with positions. The machine alone is fsm/0.1 (index.js load and save "fsm").
+  format: { id: "fsm-diagram", storageName: "fsm", newDoc: () => D.newDoc("Machine"), parse: D.parse, serialize: D.serialize },
+  units: { grid: D.GRID, scale: 1, margin: 0, fit },
+  kinds: { state, arc },
+  connect: {
+    portAt: (d, p, { mode }) => (mode === "arc" ? stateAt(d, p) : null),
+    join(d, from, to) {
+      try {
+        const r = D.addArc(d, from.state, to.state);
+        return { doc: r.doc, message: "Arc added.", selection: { state: [], arc: [r.id] } };
+      } catch (err) { return { error: err.message }; }
+    },
+  },
+  defaultMode: "select",
+  modes,
+  buttons,
+  onMode(mode, say) { say(mode === "state" ? STRINGS.hintState : mode === "arc" ? STRINGS.hintArc : STRINGS.hintSelect); },
+  draw: (d, { selection, cache }) => diagramBody(d, { ink: "currentColor", selection, typeset: cache }),
+  texNeeded: typesetNeeded,
+  pane,
+  onField,
+  title: { get: (d) => d.machine.title, set: (d, name) => D.setMachine(d, "title", name) },
+  fileStem: (d) => projectSlug(d.machine.title),
+  outputLabel: (d) => `${projectSlug(d.machine.title)}_fsm`,
+  exports: {
+    svg: (d, { cache }) => diagramSvg(d, { typeset: cache }),
+    latex: (d) => latexOf(d, `${projectSlug(d.machine.title)}_fsm`),
+    projectFiles(d, { cache }) {
+      const stem = projectSlug(d.machine.title);
+      const files = [
+        { path: "fsm.json", role: "source", data: D.toFsmText(d) },
+        { path: "fsm-layout.json", role: "diagram", data: D.layoutText(d) },
+        { path: `${stem}_fsm.svg`, role: "derived", data: diagramSvg(d, { typeset: cache }) },
+      ];
+      if (!D.problems(d).length) files.push({ path: `${stem}_fsm.tex`, role: "derived", data: latexOf(d, `${stem}_fsm`) });   // tables only for a machine that is complete
+      return files;
+    },
+  },
+  strings: {
+    removed: { state: "State removed.", arc: "Arc removed." },
+    connectMiss: "Drop the arc on a state.",
+    storageFailed: "Could not save to this browser.",
+  },
+};
