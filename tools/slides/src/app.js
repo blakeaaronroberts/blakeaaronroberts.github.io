@@ -126,7 +126,7 @@ export async function mount(element, options = {}) {
   const copyRoles = () => { roleStyle.textContent = `:root{${rolesText()}}`; };
   copyRoles();
   // The toggle swaps a body class and stylesheets one after the other: wait for it to settle, copy the roles, draw figures and circuits again.
-  watchTheme(document, () => { copyRoles(); for (const k of [...drawn.keys()]) if (/^[FC]:/.test(k)) drawn.delete(k); update(); });
+  const stopTheme = watchTheme(document, () => { copyRoles(); for (const k of [...drawn.keys()]) if (/^[FC]:/.test(k)) drawn.delete(k); update(); });
 
   const nav = installNav(inner, (i, n) => { count.textContent = n ? `${i + 1} / ${n}` : "–"; });
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
@@ -527,5 +527,5 @@ export async function mount(element, options = {}) {
   bPrint.addEventListener("click", print);
   await update();
 
-  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; themeWatch.disconnect(); element.replaceChildren(); } };
+  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.replaceChildren(); } };
 }
