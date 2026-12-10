@@ -4,7 +4,9 @@
 // embedded inside it: it fills the slots the shell leaves and has no toolbar of its own. The composite lends the parts
 // (slide, ZIP, LaTeX table, the Timing Diagram) and reaches the other tools only through their index.js.
 //
-//   const tool = await mount(element, { pack, open, openScenario, view })   view: the module to open first (as ?view=)
+//   const tool = await mount(element, { pack, open, openScenario, view, domain, mode })   view: the module to open first (as ?view=)
+//   domain, mode (EMB1.4): "digital" (mode "combinational" or "sequential"), "system": only the tabs and parts that apply;
+//   none, or anything unknown: the full Workbench.
 //
 // Same interface as the tools it is built from (tools/shared/src/tool.js); saved work lives under "figure-editor/".
 
@@ -25,9 +27,10 @@ import * as tabs from "./tabs.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
+import { partsToDrop, resolve, tabsFor, viewFor } from "./domains.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
-export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view"] };
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view", "domain", "mode"] };
 
 /** The parts the composite lends: what the Schematic Editor shows only when it runs inside the Figure Editor. */
 export const parts = {
@@ -50,7 +53,7 @@ export const parts = {
  * Editor fills. Each tab opens its module (data-cmd view<key>, which the editor handles); one module is in view at a time,
  * or two from a layout preset. The bar's end holds the presets and one ⋯ for the module in view (menus.js).
  */
-export function shell(tg) {
+export function shell(tg, tabKeys = SECTIONS.map(([k]) => k)) {
   // tb: the toolbar group's name in tabs.toolbarShows (WB2.4); the editor hides a group on a tab it does not belong to
   const group = (label, html, end = false, tb = "") => `<div class="fe-group${end ? " fe-group-end" : ""}"${tb ? ` data-tb="${tb}"` : ""} role="group" aria-label="${label}">${html}</div>`;
   const tab = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
@@ -58,7 +61,7 @@ export function shell(tg) {
   return `
   <div class="fe">
     <div class="fe-tabbar">
-      <div class="fe-tabs" role="tablist" aria-label="Modules">${SECTIONS.map(([k, t], i) => tab(k, t, i)).join("")}</div>
+      <div class="fe-tabs" role="tablist" aria-label="Modules">${tabKeys.map((k, i) => tab(k, SECTIONS.find(([key]) => key === k)[1], i)).join("")}</div>
       <div class="fe-tabs-end"></div>
     </div>
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
@@ -129,9 +132,15 @@ function phoneMore(element) {
 }
 
 export async function mount(element, options = {}) {
-  element.innerHTML = shell(await schematic.toolbarGroups());
+  const { domain, mode, ...rest } = options;
+  const picked = resolve(domain, mode);   // null: the full Workbench, as before
+  const keys = picked ? tabsFor(picked.domain, picked.mode) : SECTIONS.map(([k]) => k);
+  // Every section's panel stays in the stack (the editor lists them all); only the tabs and the parts follow the domain.
+  element.innerHTML = shell(await schematic.toolbarGroups(), keys);
   phoneMore(element);
-  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts });
+  const lent = picked ? Object.fromEntries(Object.entries(parts).filter(([k]) => !partsToDrop(picked.domain, picked.mode).includes(k))) : parts;
+  const view = picked ? (keys.includes(rest.view) ? rest.view : viewFor(picked.domain)) : rest.view;
+  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...rest, ...(view ? { view } : {}), host: true, parts: lent });
   tabKeys(element, tool);
   sectionMenus(element, tool);
   layoutPresets(element, tool);
