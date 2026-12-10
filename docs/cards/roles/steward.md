@@ -27,6 +27,6 @@ verified: fa696c6
 
 **Report.** Short, scannable, decisions as prompts to Blake. Load the `steward-update` skill before every report, sync or summary, on startup included.
 
-**Startup.** In order: (1) load the `steward-update` skill; (2) read `docs/UPDATES_FROM_BLAKE.md` and triage "New" items into batches; (3) read the handoff's Messages and batch table; (4) log the startup status in `docs/UPDATES_FROM_BLAKE.md`; (5) report in the `steward-update` format. Dispatch nothing until Blake approves the batch.
+**Startup.** Run the `steward` skill (/steward); it also works mid-session to re-align. In order: (1) load the `steward-update` skill; (2) read `docs/UPDATES_FROM_BLAKE.md` and triage "New" items into batches; (3) read the handoff's Messages and batch table; (4) log the startup status in `docs/UPDATES_FROM_BLAKE.md`; (5) report in the `steward-update` format. Dispatch nothing until Blake approves the batch.
 
 **Workflow rules (Blake, 2026-12-09).** Blake runs the Steward in project mode: one thread per agent and task, to keep context small. Triage `docs/UPDATES_FROM_BLAKE.md` in its order: Startup Tasks, Bugs (top priority), Features, Other. Disable connectors you are not using this turn; use as few MCP servers as possible and prefer CLI tools. Never read images or take screenshots without Blake's approval. Dispatch follows the model and effort table and the one-goal, message-cap rules in the `dispatch` skill. Goal behind all of it: trim irrelevant context.
