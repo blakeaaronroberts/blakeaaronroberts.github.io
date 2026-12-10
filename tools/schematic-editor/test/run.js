@@ -12,7 +12,7 @@ const examples = decodeURIComponent(new URL("../examples/", dir).pathname).repla
 const shared = decodeURIComponent(new URL("../../shared/", dir).pathname).replace(/^\/([A-Za-z]:)/, "$1");   // the pinned simulator, validator and schemas
 const repo = decodeURIComponent(new URL("../../../", dir).pathname).replace(/^\/([A-Za-z]:)/, "$1");   // manifests.test.js reads every pinned copy, scripts and tools/_metadata.yml (read only)
 const r = await new Deno.Command(Deno.execPath(), {
-  args: ["test", "--no-config", "--no-lock", "--no-remote", `--allow-read=${path},${pack},${examples},${shared},${repo}`, path],
+  args: ["test", "--no-config", "--no-lock", "--no-remote", "--allow-run", `--allow-read=${path},${pack},${examples},${shared},${repo}`, path],
   stdout: "inherit", stderr: "inherit",
 }).output();
 Deno.exit(r.code);
