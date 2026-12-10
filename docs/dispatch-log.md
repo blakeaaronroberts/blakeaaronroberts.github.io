@@ -141,3 +141,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-editor | IF1 Interface editor on createEditor | sonnet/medium
 2026-12-10 | builder-editor | SCH1 schematic editor onto createEditor | sonnet/medium
 2026-12-10 | builder-site | REG1 register fsm-editor and interface-definition | sonnet/low
+2026-12-10 | builder-site | RND1 static diagnosis: Schematic Editor load and broken nav in render | sonnet/low
