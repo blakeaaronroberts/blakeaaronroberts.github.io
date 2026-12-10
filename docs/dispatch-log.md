@@ -165,3 +165,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-editor | feature | ER3 requirement tool UI | sonnet/low
 2026-12-10 | builder-site | feature | ER4 requirement exports and page | sonnet/low
 2026-12-10 | builder-editor | bugfix | FE1 destroy + saves | sonnet/low
+2026-12-10 | builder-editor | feature | DG1 documentation generator | sonnet/medium
