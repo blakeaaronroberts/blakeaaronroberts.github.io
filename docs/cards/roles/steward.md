@@ -2,6 +2,14 @@
 id: roles/steward
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - VISION.md
+  - VISION_CHANGELOG.md
+  - docs/STEWARD_HANDOFF.md
+  - docs/handoff-archive.md
+  - proposals
 covers:
   - .claude/agents/steward.md
   - docs/STEWARD_HANDOFF.md

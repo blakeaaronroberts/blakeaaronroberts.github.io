@@ -1,7 +1,8 @@
 ---
 id: skills/shared/figure-support
 kind: skill
-owner: steward
+parent: skills/shared
+owner: shared
 covers:
   - tools/shared/src/roles.js
   - tools/shared/src/mathjax.js

@@ -2,6 +2,20 @@
 id: roles/builder-editor
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - tools/schematic-editor
+  - tools/figure-editor
+  - tools/timing
+  - tools/workbench
+  - tools/shared/src/shell.js
+  - tools/shared/src/tool.js
+  - tools/shared/src/embed.js
+  - tools/shared/src/editor
+  - tools/block-diagram
+  - tools/fsm-editor
+  - tools/interface-definition
 covers:
   - .claude/agents/builder-editor.md
   - tools/schematic-editor
@@ -14,7 +28,7 @@ covers:
   - tools/block-diagram
   - tools/fsm-editor
   - tools/interface-definition
-needs: [skills/checks]
+needs: [skills/checks, skills/report]
 verified: c7164f0
 ---
 
@@ -22,7 +36,7 @@ verified: c7164f0
 
 **Job.** Builds batches in the Schematic Editor, Figure Editor, Timing Diagram and the Workbench shell. The editor draws a
 concept once; its `circuit` file and exports (SVG, PNG, slide, project ZIP) feed every other tool. Never invent
-editor-only data other tools need; never change a file format yourself.
+editor-only data or change a file format.
 
 **Owns.** `tools/schematic-editor/`, `tools/figure-editor/`, `tools/timing/`, `tools/workbench/`, and in
 `tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`, `tools/fsm-editor/` and `tools/interface-definition/` (Blake, 2026-12-10).
@@ -38,7 +52,4 @@ unapproved: list them in your Status cell.
 **Model.** sonnet, medium effort. Never spawn subagents.
 
 **Read.** Your brief's card IDs only. Editor core facts: `skills/editor-core`. Sub-roles: `roles/builder-editor/schematic`, `roles/builder-editor/workbench`.
-Always `skills/checks`.
 
-**Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake. Detail in the
-Status cell of your batch file. Commit to your own branch; to main only your Status cell and Messages.

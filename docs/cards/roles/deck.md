@@ -2,11 +2,15 @@
 id: roles/deck
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - decks
 covers:
   - .claude/agents/deck.md
   - decks
   - docs/vision/slides.md
-needs: [skills/slides/marp, skills/slides/figure-blocks]
+needs: [skills/slides/marp, skills/slides/figure-blocks, skills/report]
 verified: c7164f0
 ---
 
@@ -23,5 +27,3 @@ verified: c7164f0
 **Model.** sonnet. Never spawn subagents.
 
 **Read.** `CLAUDE.md`, `docs/vision/_core.md`, and the cards listed in `needs`.
-
-**Report.** Eight lines at most, in Messages.

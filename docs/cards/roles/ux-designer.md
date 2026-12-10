@@ -2,11 +2,14 @@
 id: roles/ux-designer
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths: []
 covers:
   - .claude/agents/ux-designer.md
   - docs/STYLE.md
   - docs/STRINGS_TO_APPROVE.md
-needs: [skills/specimen/components]
+needs: [skills/specimen/components, skills/report]
 verified: 2420a0e
 ---
 
@@ -24,4 +27,4 @@ verified: 2420a0e
 
 **Read.** `docs/STYLE.md`, `skills/specimen/components`, and the cards in your brief.
 
-**Report.** The document link and the open questions, in Messages, at most eight lines.
+**Report.** As `skills/report`, but the content is the document link and the open questions.

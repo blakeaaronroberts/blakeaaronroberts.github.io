@@ -3,11 +3,15 @@ id: roles/builder-editor/schematic
 kind: role
 parent: roles/builder-editor
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - tools/schematic-editor
 covers:
   - tools/schematic-editor/src
   - tools/schematic-editor/test
   - tools/schematic-editor/symbol-pack
-needs: [roles/builder-editor, skills/schematic/architecture, skills/editor-core, skills/checks]
+needs: [roles/builder-editor, skills/schematic/architecture, skills/editor-core, skills/checks, skills/report]
 verified: c7164f0
 ---
 
@@ -29,5 +33,3 @@ the same `drawing()`.
 
 **Read.** `roles/builder-editor`, `skills/schematic/architecture`, `skills/editor-core`, `skills/checks`; add the export cards only if the
 batch touches export.
-
-**Report.** As `roles/builder-editor`.

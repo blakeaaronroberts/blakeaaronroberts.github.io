@@ -2,10 +2,13 @@
 id: roles/builder-model
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths: []
 covers:
   - .claude/agents/builder-model.md
   - docs/vision/model.md
-needs: [skills/simulator/engine-pin, skills/checks]
+needs: [skills/simulator/engine-pin, skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -22,5 +25,3 @@ verified: 2420a0e
 **Model.** sonnet, low effort. Opus only with Blake's explicit yes for the batch. Never spawn subagents.
 
 **Read.** Your brief's card IDs, plus `skills/checks`.
-
-**Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake.

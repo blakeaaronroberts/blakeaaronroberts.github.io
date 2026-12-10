@@ -1,6 +1,7 @@
 ---
 id: skills/shared/sv-input
 kind: skill
+parent: skills/shared
 owner: builder-editor
 covers:
   - tools/shared/src/svinput.js

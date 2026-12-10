@@ -2,11 +2,15 @@
 id: roles/builder-sim
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - tools/simulator
 covers:
   - .claude/agents/builder-sim.md
   - docs/vision/simulator.md
   - tools/simulator
-needs: [skills/simulator/pane, skills/simulator/engine-pin, skills/checks]
+needs: [skills/simulator/pane, skills/simulator/engine-pin, skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -23,5 +27,3 @@ verified: 2420a0e
 **Model.** sonnet. Never spawn subagents; never Opus at high effort without Blake's yes.
 
 **Read.** Your brief's card IDs only, plus `skills/checks`.
-
-**Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake. Own branch; to main only your Status cell and Messages.

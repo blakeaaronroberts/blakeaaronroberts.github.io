@@ -1,7 +1,7 @@
 ---
 title: "Card tree: design"
 doc-type: reference
-updated: 2026-12-04
+updated: 2026-12-10
 ---
 
 # Card tree
@@ -32,22 +32,34 @@ read by builders.
 ```yaml
 id: skills/shared/project-zip
 kind: skill            # role | skill
-parent: skills/shared  # omit for a top-level card
-owner: builder-editor  # the role that maintains the facts
+parent: skills/shared  # card ID of the area card; omit for a top-level card
+owner: shared          # role that maintains the facts, or `shared` (code no role owns)
+status: approved       # draft | approved; default approved
+stale-after: 2027-01-31  # optional, see below
 covers:                # real paths the card describes
   - tools/shared/src/project.js
-  - tools/shared/src/zip-read.js
 needs: [skills/checks] # cards to read first
 verified: <commit>     # last commit at which the Scribe checked it
 ```
+Role cards add `model` (sonnet | haiku | opus), `effort` (low | medium | high) and
+`paths:` (list of paths the role may edit; a leading `!` excludes one; `[]` if none).
+Values copy the agent file and the card's prose. Never-touch stays prose.
+
+Field rules (checked by CARDS6b):
+- `owner: shared`: shared code that no role owns. Any builder may read it; edit only when the brief names the card.
+- `status: draft`: the card mentions unapproved strings (`docs/STRINGS_TO_APPROVE.md`). A draft is never quoted in public pages.
+- `stale-after: YYYY-MM-DD`: set on a card holding dated numbers (test counts, baselines). Mark each such fact in the body as `(as of <date>)`. After the date the checker flags the card until the Scribe rechecks it and moves the date.
+- `covers`: prefer files. A directory only for a whole tool folder, with the reason in the body, since `verified` goes stale on every commit there.
+- `parent`: must be an existing card. Area cards (`skills/<area>.md`) are tiny and only exist where children use them.
+- Report format: `skills/report`, listed in `needs` of every role card except the Steward.
 
 ## Card body (in this order)
 1. **What it is** (two sentences).
 2. **Architecture** (files, classes, libraries; paths only).
 3. **Rules and gotchas** (what a builder gets wrong).
 4. **Tests** (where, how to run).
-Role cards instead hold: job, owned paths, never-touch paths, model/effort,
-reading list (card IDs), report format.
+Role cards instead hold: job, owned paths, never-touch paths, rules, model and
+effort (also in frontmatter), reading list (card IDs). They point to `skills/report`.
 
 ## Checks (`scripts/cards-check.js`, built next)
 Fails on: a card over 250 words; a dead `covers`, `needs` or `parent` link; a
@@ -59,7 +71,7 @@ says "Read only: <card IDs>, CLAUDE.md, your batch file". Every brief also says
 "Never spawn subagents".
 
 ## Pilot decisions (2026-12-04, taken by the Steward)
-- `parent` is optional for area folders; no near-empty area cards.
-- `owner: steward` is allowed for shared code with no builder role.
+- Superseded 2026-12-10 (CARDS6a): area cards exist where children use `parent`;
+  shared code takes `owner: shared`, not `steward`.
 - A card's `verified` is bumped by the Scribe in the weekly refresh
   (`docs/recipes/card-refresh.md`); cards-check flags any covered file changed since.

@@ -1,7 +1,8 @@
 ---
 id: skills/shared/project-zip
 kind: skill
-owner: steward
+parent: skills/shared
+owner: shared
 covers:
   - tools/shared/src/project.js
   - tools/shared/src/zip-read.js

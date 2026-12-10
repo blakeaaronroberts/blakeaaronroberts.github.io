@@ -2,6 +2,9 @@
 id: roles/reviewers
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths: []
 covers:
   - .claude/agents/reviewer-aesthetic.md
   - .claude/agents/reviewer-code.md
@@ -9,7 +12,7 @@ covers:
   - .claude/agents/reviewer-ip.md
   - .claude/agents/reviewer-process.md
   - .claude/agents/reviewer-security.md
-needs: [skills/checks]
+needs: [skills/checks, skills/report]
 verified: c7164f0
 ---
 
