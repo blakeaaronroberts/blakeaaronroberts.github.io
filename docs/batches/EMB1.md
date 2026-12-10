@@ -49,3 +49,7 @@ Unapproved strings (append only):
 - EMB1.8: no other new string. Copies of next-step sentences in `analyze.js` and `sweep.js` are checked against `domains.js` by `tools/figure-editor/test/strings-sync.test.js`.
 
 EMB1.8 status: mode wired to the Simulator, State machine and Function parts (`setMode` refreshes all three); selector styled in `tools/schematic-editor/editor.css` (the file lives there, not in figure-editor). Scenario `wbdomain` unrun (no quarto). No screenshot.
+
+#### EMB1.1 (builder-slides)
+
+Slides embed: `storageFor(search)` in `tools/slides/src/index.js` gives `{draft, edit}`; `?embed` uses `embed/slides/draft-v1` and `embed/slides/edit/{figure-editor,timing-diagram}/`, else the old `slides-draft-v1` and `slides/edit/...`. Page passes it as `options.storage`; `startEmbed("slides")` was already there. Slides has no link out (no `<a href>` to another page), so no `leaving()` mark needed. No new on-screen string.

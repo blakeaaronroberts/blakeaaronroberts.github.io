@@ -4,7 +4,15 @@
 
 import { emitter, requireFormat } from "../../shared/src/tool.js";
 
-export const meta = { id: "slides", name: "Slides", interface: 1, reads: [], writes: [], options: ["initial"], cannotShow: [] };
+export const meta = { id: "slides", name: "Slides", interface: 1, reads: [], writes: [], options: ["initial", "storage"], cannotShow: [] };
+
+import { isEmbed } from "../../shared/src/embed.js";
+import { EDIT_STORAGE } from "./edit.js";
+
+/** The saved-work keys: an embed in an outside page has its own, never the site's. */
+export const storageFor = (search) => (isEmbed(search)
+  ? { draft: "embed/slides/draft-v1", edit: { storage: "embed/slides/edit/figure-editor/", timingStorage: "embed/slides/edit/timing-diagram/" } }
+  : { draft: "slides-draft-v1", edit: EDIT_STORAGE });
 
 export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id });

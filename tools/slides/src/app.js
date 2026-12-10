@@ -41,12 +41,13 @@ const save = (name, content, type) => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
-const store = {
-  get: () => { try { return localStorage.getItem(DRAFT); } catch { return null; } },
-  set: (v) => { try { localStorage.setItem(DRAFT, v); } catch { /* private window or blocked: the draft is not kept */ } },
-};
+const draftStore = (key) => ({
+  get: () => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (v) => { try { localStorage.setItem(key, v); } catch { /* private window or blocked: the draft is not kept */ } },
+});
 
 export async function mount(element, options = {}) {
+  const store = draftStore(options.storage?.draft ?? DRAFT), editStorage = options.storage?.edit ?? EDIT_STORAGE;
   element.innerHTML = `
     <div class="slides-bar ts">
       <button type="button" class="btn fe-btn" data-open>Open .md</button>
@@ -465,7 +466,7 @@ export async function mount(element, options = {}) {
       if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => l.href === url)) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: url }));
     }
     const { mount: mountWorkbench } = await import("../../figure-editor/src/index.js");
-    return mountWorkbench(drawerMount, { ...EDIT_STORAGE, migrate: false, open: URL.createObjectURL(new Blob([circuit], { type: "application/json" })), pack: new URL("../../schematic-editor/symbol-pack/", import.meta.url).href });
+    return mountWorkbench(drawerMount, { ...editStorage, migrate: false, open: URL.createObjectURL(new Blob([circuit], { type: "application/json" })), pack: new URL("../../schematic-editor/symbol-pack/", import.meta.url).href });
   }
   async function openEditor(ref, opener) {
     const name = ref.source;
