@@ -14,6 +14,9 @@
 //   modeOptions(domain)             the mode selector's choices [{ key, label, disabled, note }]; Multi-module is listed, disabled
 //   switchOffer(mode, verdict)      "sequential" when a Combinational circuit's analysis says it stores state, else null
 //   modeKey, loadMode, saveMode     the chosen mode, kept beside the circuit under the same storage prefix
+//   isStub(domain), STUB_TEXT        a domain that is only a placeholder (Analog) and the sentence its page shows (EMB1.8)
+//   embedUrl(page, domain, mode)     the address of this page as an embed, carrying embed, domain and mode (EMB1.9)
+//   embedSnippet(page, domain, mode) the iframe text to paste into Canvas
 //   nextStep(kind, mode)            what to say instead of "has no ...": a next-step prompt, or null to hide the part
 
 import { SECTIONS } from "./tabs.js";
@@ -140,4 +143,29 @@ export function clampSearch(search, domain, mode) {
   if (view === q.get("view")) return String(search);
   q.set("view", view);
   return `?${q}`;
+}
+
+/** EMB1.8: Analog is a stub; its page says what is coming. */
+export const isStub = (domain) => known(domain)?.stub === true;
+export const STUB_TEXT = "Coming with SPICE simulation.";
+
+/** EMB1.9: this page as an embed. Only embed, domain and mode are carried; mode uses the short forms (comb, seq). */
+export function embedUrl(page, domain, mode) {
+  const u = new URL(page);
+  u.search = ""; u.hash = "";
+  const r = resolve(domain, mode);
+  const q = new URLSearchParams();
+  if (r) { q.set("domain", r.domain); if (r.mode) q.set("mode", r.mode === "sequential" ? "seq" : "comb"); }
+  else if (isStub(domain)) q.set("domain", domain);
+  q.set("embed", "");
+  u.search = q.toString().replace(/embed=$/, "embed");
+  return u.href;
+}
+
+/** EMB1.9: the iframe for Canvas (plan section 4): no script, fixed height. */
+export function embedSnippet(page, domain, mode) {
+  const r = resolve(domain, mode) ?? (isStub(domain) ? { domain, mode: null } : null);
+  const name = r ? `${DOMAINS[r.domain].name}${r.mode ? `, ${r.mode}` : ""}` : "Workbench";
+  const src = embedUrl(page, domain, mode).replaceAll("&", "&amp;");
+  return `<iframe src="${src}"\n        title="${name}" width="100%" height="800"\n        style="border:1px solid #888" loading="lazy" allowfullscreen></iframe>`;
 }

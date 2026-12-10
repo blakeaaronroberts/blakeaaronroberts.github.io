@@ -26,8 +26,9 @@ import { layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 import * as tabs from "./tabs.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
+import { leaving } from "../../shared/src/embed.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { clampSearch, clampView, loadMode, modeFor, modeOptions, partsToDrop, resolve, saveMode, switchOffer, tabsFor } from "./domains.js";
+import { clampSearch, clampView, embedSnippet, isStub, loadMode, modeFor, modeOptions, STUB_TEXT, partsToDrop, resolve, saveMode, switchOffer, tabsFor } from "./domains.js";
 import * as analyzer from "../../logic/analyze/src/index.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
@@ -157,8 +158,41 @@ function modeControl(element, domain, mode, change) {
   return { set(m) { select.value = m; }, offer(show) { offer.hidden = !show; } };
 }
 
+/**
+ * EMB1.9: "Get embed code" in the tab bar's end: builds the iframe for the domain and mode in use, copies it and shows it.
+ * Marked as leaving, so an embed does not show it. `current()` gives { domain, mode } at the moment of the click.
+ */
+function embedCode(element, current) {
+  const end = element.querySelector(".fe-tabs-end");
+  if (!end) return;
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const wrap = leaving(make("span", { className: "fe-embedcode" }));
+  const button = make("button", { type: "button", className: "btn btn-sm fe-btn fe-embedcode-btn", textContent: "Get embed code" });
+  const box = make("textarea", { className: "fe-embedcode-text", readOnly: true, hidden: true, rows: 4 });
+  box.setAttribute("aria-label", "Embed code");
+  const note = make("span", { className: "fe-embedcode-note", hidden: true });
+  note.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    const { domain, mode } = current();
+    const page = new URL(location.href); page.search = ""; page.hash = "";
+    box.value = embedSnippet(page.href, domain, mode);
+    box.hidden = false; box.select();
+    let copied = false;
+    try { await navigator.clipboard.writeText(box.value); copied = true; } catch {}
+    note.textContent = copied ? "Copied." : "Copy the text above.";
+    note.hidden = false;
+  });
+  wrap.append(button, note, box);
+  end.append(wrap);
+}
+
 export async function mount(element, options = {}) {
   const { domain, mode, ...rest } = options;
+  if (isStub(domain)) {   // EMB1.8: Analog is a placeholder until the SPICE simulator exists; it mounts no editor
+    element.innerHTML = `<p class="fe-stub" role="status">${STUB_TEXT}</p>`;
+    const none = () => { throw new Error("The Analog Workbench has no editor yet."); };
+    return { meta, app: null, on() {}, off() {}, load: none, save: none, command: none };
+  }
   const embedded = String(options.storage ?? "").startsWith("embed/");
   const store = options.modeStorage ?? globalThis.localStorage;
   // The mode asked for, else the one kept with the circuit, else the domain's default (Combinational).
@@ -195,6 +229,7 @@ export async function mount(element, options = {}) {
     if (ok !== shownTab()) tool.command(`view${ok}`);
   }
   let control = null, timer = 0;
+  embedCode(element, () => ({ domain: picked?.domain, mode: picked?.mode }));
   const verdict = () => {
     try { return analyzer.formats.read("circuit", tool.save("circuit")).state.verdict; } catch { return null; }
   };

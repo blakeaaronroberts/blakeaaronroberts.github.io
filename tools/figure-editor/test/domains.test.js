@@ -76,3 +76,42 @@ Deno.test("shell: tab count per domain and mode; default unchanged", () => {
   assert(html.includes('id="fe-tab-blocks"') && html.includes('aria-selected="true"') && !html.includes('id="fe-tab-figure"'), "first tab selected, others absent");
   assert(ALL.every((k) => html.includes(`id="fe-sec-${k}"`)), "every panel stays in the stack");
 });
+
+// EMB1.8s and EMB1.9: System tabs, the Analog stub, and the embed snippet.
+import { embedSnippet, embedUrl, isStub, STUB_TEXT } from "../src/domains.js";
+
+Deno.test("System: tabs Blocks and Slide, opens on Blocks; Analog is a stub that shows no tabs", () => {
+  eq(tabsFor("system"), ["blocks", "slide"], "two tabs");
+  assert(tabsFor("system").length === 2, "tab count");
+  assert(tabsFor("analog").length === 0, "analog has no tabs");
+  eq(viewFor("system"), "blocks", "view");
+  assert(isStub("analog") && !isStub("system") && !isStub("digital") && !isStub("nope") && !isStub(undefined), "isStub");
+  assert(/SPICE/.test(STUB_TEXT) && !/has no/.test(STUB_TEXT), "stub text");
+  eq(fromSearch("?domain=analog"), null, "?domain=analog mounts no Workbench");
+  assert(isStub(new URLSearchParams("?domain=analog").get("domain")), "?domain=analog is the stub");
+});
+
+Deno.test("embedUrl and embedSnippet: URL parses and carries embed, domain and mode", () => {
+  const page = "https://example.org/tools/workbench/?domain=digital&view=function#x";
+  const u = new URL(embedUrl(page, "digital", "sequential"));
+  eq(u.origin + u.pathname, "https://example.org/tools/workbench/", "same page, query and hash replaced");
+  assert(u.searchParams.has("embed"), "embed");
+  assert(u.searchParams.get("domain") === "digital", "domain");
+  assert(u.searchParams.get("mode") === "seq", "mode short form");
+  assert(!u.searchParams.has("view") && !u.hash, "nothing else carried");
+  eq(resolve(u.searchParams.get("domain"), u.searchParams.get("mode")), { domain: "digital", mode: "sequential" }, "round trip");
+  const s = new URL(embedUrl(page, "system"));
+  assert(s.searchParams.get("domain") === "system" && !s.searchParams.has("mode") && s.searchParams.has("embed"), "system has no mode");
+  const full = new URL(embedUrl(page));
+  assert(full.searchParams.has("embed") && !full.searchParams.has("domain"), "full Workbench");
+  assert(new URL(embedUrl(page, "digital", "combinational")).searchParams.get("mode") === "comb", "comb");
+});
+
+Deno.test("embedSnippet: an iframe whose src is the embed URL", () => {
+  const html = embedSnippet("https://example.org/tools/workbench/", "digital", "combinational");
+  const src = /<iframe src="([^"]+)"/.exec(html)?.[1];
+  assert(src, "iframe src");
+  const u = new URL(src.replaceAll("&amp;", "&"));
+  assert(u.searchParams.has("embed") && u.searchParams.get("domain") === "digital" && u.searchParams.get("mode") === "comb", "params");
+  assert(/title="[^"]+"/.test(html) && /width="100%"/.test(html) && /height="\d+"/.test(html) && /allowfullscreen/.test(html), "attributes");
+});

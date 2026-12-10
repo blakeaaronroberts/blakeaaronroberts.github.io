@@ -49,3 +49,14 @@ Unapproved strings (append only):
 - EMB1.8: no other new string. Copies of next-step sentences in `analyze.js` and `sweep.js` are checked against `domains.js` by `tools/figure-editor/test/strings-sync.test.js`.
 
 EMB1.8 status: mode wired to the Simulator, State machine and Function parts (`setMode` refreshes all three); selector styled in `tools/schematic-editor/editor.css` (the file lives there, not in figure-editor). Scenario `wbdomain` unrun (no quarto). No screenshot.
+
+#### EMB1.8s and EMB1.9 (builder-editor)
+
+Status: Code on branch `emb1`, not pushed. System tabs Blocks and Slide (tests added); Analog (`?domain=analog`) shows a stub page instead of the Workbench; "Get embed code" button in the tab bar end (hidden in embeds). Scenario `wbdomain` unrun (no quarto). No screenshot. Stub and button are unstyled (`.fe-stub`, `.fe-embedcode*`; UX designer, CSS lives in schematic-editor).
+
+Unapproved strings (append only):
+- Coming with SPICE simulation. (Analog stub page)
+- Get embed code (button)
+- Embed code (text box's accessible name)
+- Copied. / Copy the text above. (status after the button)
+- Snippet text: title "Digital Workbench, combinational" etc. (the domain's name and mode), as in plan section 4.
