@@ -90,3 +90,7 @@ Simulator embed: `storageFor(search)` in `tools/simulator/src/index.js` gives `e
 #### EMB1.1 (builder-slides)
 
 Slides embed: `storageFor(search)` in `tools/slides/src/index.js` gives `{draft, edit}`; `?embed` uses `embed/slides/draft-v1` and `embed/slides/edit/{figure-editor,timing-diagram}/`, else the old `slides-draft-v1` and `slides/edit/...`. Page passes it as `options.storage`; `startEmbed("slides")` was already there. Slides has no link out (no `<a href>` to another page), so no `leaving()` mark needed. No new on-screen string.
+
+#### EMB1.11 (builder-site, branch `emb111`)
+
+Status: Test kit written: `docs/embed-test/CANVAS_TEST.md` (17 iframe snippets, checklist, unverified list). Blake runs it in Canvas and reports. No code changed. Unapproved strings: none.
