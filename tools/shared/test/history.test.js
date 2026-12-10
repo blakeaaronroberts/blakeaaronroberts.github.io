@@ -79,3 +79,67 @@ Deno.test("FX3 linkHistory: a gesture's undo is not linked, and a step whose aft
   eq([link.undo({ n: 3 }) === b, calls], [true, []], "undo inside a gesture drops the gesture only");
   eq([link.undo({ n: 9 }) === a, calls], [true, []], "the step's after value was replaced, so no link");
 });
+
+// EC1.2: the schematic editor's snapshot undo runs on this history (encode/decode, stash/restore, depth).
+const json = () => createHistory({ encode: JSON.stringify, decode: JSON.parse });
+
+Deno.test("EC1.2 encode/decode: snapshots are frozen strings, so a later change to the value is not undone", () => {
+  const h = json(), d0 = { els: [] };
+  h.push(d0);
+  d0.els.push("x");
+  eq(h.undo({ els: ["y"] }), { els: [] }, "the snapshot was taken at push");
+  eq(h.redo({ els: [] }), { els: ["y"] }, "redo decodes too");
+  assert(h.redo({}) === null && h.undo({ els: [] }) !== null);
+});
+
+Deno.test("EC1.2 encode/decode with a gesture: the start value is frozen, end and cancel decode it", () => {
+  const h = json(), s = { n: 1 };
+  h.begin(s); s.n = 5;
+  eq(h.cancel(), { n: 1 });
+  const j = createHistory({ encode: JSON.stringify, decode: JSON.parse, same: (a, b) => JSON.stringify(a) === JSON.stringify(b) });
+  j.begin({ n: 1 });
+  eq([j.end({ n: 1 }), j.depth], [false, 0], "same sees the decoded start value");
+  h.begin({ n: 1 });
+  eq([h.end({ n: 2 }), h.depth, h.undo({ n: 2 })], [true, 1, { n: 1 }]);
+});
+
+Deno.test("EC1.2 depth across a drag: previews add nothing, the end adds one step", () => {
+  const h = json();
+  h.push({ v: 0 });
+  const base = { v: 1 };
+  h.begin(base);
+  for (let i = 2; i < 10; i++) { h.begin({ v: i }); eq(h.depth, 1, "no step while dragging"); }
+  h.end({ v: 9 });
+  eq([h.depth, h.undo({ v: 9 }), h.depth], [2, { v: 1 }, 1]);
+});
+
+Deno.test("EC1.2 stash/restore: a round trip keeps both stacks; stash is a copy", () => {
+  const h = json();
+  h.push({ a: 1 }); h.push({ a: 2 }); h.undo({ a: 3 });   // past [1], future [3]
+  const saved = h.stash();
+  h.clear();
+  eq([h.depth, h.redoSize], [0, 0]);
+  h.push({ b: 1 });
+  eq([saved.past.length, saved.future.length], [1, 1], "later edits do not reach the stash");
+  h.restore(saved);
+  eq([h.depth, h.redoSize, h.redo({ a: 2 }), h.undo({ a: 3 }), h.undo({ a: 2 })], [1, 1, { a: 3 }, { a: 2 }, { a: 1 }]);
+  h.restore(null);
+  eq([h.depth, h.redoSize], [0, 0], "restore of nothing empties");
+});
+
+Deno.test("EC1.2 linked undo by depth: a rename and its sync fold to one step; settling restores the stacks", () => {
+  const h = json();
+  h.push({ name: "a", frame: 0 });                         // an earlier edit
+  h.push({ name: "a", frame: 1 });                         // the rename (net label)
+  const steps = h.depth, before = h.stash();
+  h.push({ name: "b", frame: 1 });                         // the timing sync recorded right after
+  if (h.depth === steps + 1) h.restore(before);            // FX2 fold
+  const linkedDepth = h.depth;
+  eq(linkedDepth, 2, "one step for the rename and its sync");
+  eq(h.undo({ name: "b", frame: 1 }), { name: "a", frame: 1 });
+  const keep = h.stash();
+  h.push({ name: "x" });                                    // settling after the linked undo
+  h.restore(keep);                                          // FX3: not a step
+  eq([h.depth, h.redoSize, h.depth === linkedDepth - 1], [1, 1, true], "redo is still the linked one");
+  eq(h.redo({ name: "a", frame: 1 }), { name: "b", frame: 1 });
+});

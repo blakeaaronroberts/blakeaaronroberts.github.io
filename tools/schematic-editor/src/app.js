@@ -10,7 +10,7 @@ import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { contrast, levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
 import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, openFor, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
-import { History } from "./history.js";
+import { createHistory } from "../../shared/src/history.js";
 import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
@@ -347,7 +347,7 @@ export async function mount(root, options = {}) {
 
   // ---- state ---------------------------------------------------------------------------
   let doc = ensureFrameZero(D.newDoc());
-  const history = new History();
+  const history = createHistory({ encode: JSON.stringify, decode: JSON.parse });   // EC1.2: snapshots are frozen JSON strings
   // F22.2: while a module's inside is shown, `doc` is that module's body and `levels` holds the levels above it,
   // outermost first: {doc, past, future, name, instance, opened, cam, frame}. Save and autosave always write the whole file.
   const levels = [];
@@ -1248,7 +1248,7 @@ export async function mount(root, options = {}) {
     next = ensureFrameZero(preserveLevels ? next : resolveLogic(next, pack));
     if (JSON.stringify(next) === JSON.stringify(doc)) return false;
     const previous = doc;
-    history.record(doc);
+    history.push(doc);
     doc = next;
     prune();
     changed(msg, previous, { preserveLevels });
@@ -1286,8 +1286,8 @@ export async function mount(root, options = {}) {
     try { child = ensureFrameZero(resolveLogic(openModule(doc, name), pack)); }
     catch (e) { status(`Could not open ${id}: ${e.message}.`, true); return; }
     setTool("select");
-    levels.push({ doc, past: history.past, future: history.future, name, instance: id, opened: D.serialize(child, pack), cam: { ...view.cam }, frame: selectedFrame });
-    history.past = []; history.future = [];   // Undo works inside the module; Back makes all of it one step above
+    levels.push({ doc, history: history.stash(), name, instance: id, opened: D.serialize(child, pack), cam: { ...view.cam }, frame: selectedFrame });
+    history.clear();   // Undo works inside the module; Back makes all of it one step above
     doc = child; selection = none(); selectedJunction = null; selectedFrame = 0;
     afterLevel(`Opened ${id}: the inside of module ${name}. Back returns to ${levels.at(-1).doc.id}.`);
     view.fit(lastDrawing?.box ?? null);
@@ -1298,11 +1298,11 @@ export async function mount(root, options = {}) {
     let r;
     try { r = folded(entry, doc); }
     catch (e) { levels.push(entry); status(`Could not go back: ${e.message}.`, true); return; }
-    history.past = entry.past; history.future = entry.future;
+    history.restore(entry.history);
     selectedFrame = entry.frame;
     const back = entry.doc.id;
     if (r.changed) {
-      history.record(entry.doc);
+      history.push(entry.doc);
       doc = r.doc;
       selection = { ...none(), elements: doc.elements.some((e) => e.id === entry.instance) ? [entry.instance] : [] };
       const pins = r.synced.length ? ` The pins of ${count(r.synced.length, "block")} now match the module's ports (${r.synced.map((s) => s.inside ? `${s.inside}.${s.id}` : s.id).join(", ")}).` : "";
@@ -2339,13 +2339,13 @@ export async function mount(root, options = {}) {
     if (r.error) return { error: r.error };
     commit(r.doc, `Renamed the net ${from} to ${to}.`);
     foldTimingSync = true;   // the lane is renamed right after this returns; its sync is part of the same step
-    queueMicrotask(() => { foldTimingSync = false; linkedRenameDepth = history.past.length; });
+    queueMicrotask(() => { foldTimingSync = false; linkedRenameDepth = history.depth; });
     return { ok: true };
   }
   /** FX3: the pane's Undo or Redo of a lane rename also undoes or redoes the net label (one step, Blake 2026-12-04). */
   function linkedUndoRedo(redo) {
     if (levels.length) return false;
-    if (redo ? !(history.past.length === linkedRenameDepth - 1 && history.future.length) : history.past.length !== linkedRenameDepth) return false;
+    if (redo ? !(history.depth === linkedRenameDepth - 1 && history.redoSize) : history.depth !== linkedRenameDepth) return false;
     settlingLinked = true;
     queueMicrotask(() => { settlingLinked = false; });
     commands[redo ? "redo" : "undo"]();
@@ -2439,11 +2439,11 @@ export async function mount(root, options = {}) {
       onFrameChange: selectTimingFrame,
       onChange: () => {
         if (!quietTiming) {
-          const steps = history.past.length, fold = foldTimingSync, keep = settlingLinked ? [history.past.slice(), history.future.slice()] : null;
+          const steps = history.depth, fold = foldTimingSync, before = history.stash(), keep = settlingLinked ? before : null;
           foldTimingSync = false;
           populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
-          if (keep) { history.past = keep[0]; history.future = keep[1]; }   // FX3: settling after a linked Undo or Redo is not a step
-          if (fold && history.past.length === steps + 1) history.past.pop();   // FX2: one Undo step for the rename and its frame sync
+          if (keep) history.restore(keep);   // FX3: settling after a linked Undo or Redo is not a step
+          if (fold && history.depth === steps + 1) history.restore(before);   // FX2: one Undo step for the rename and its frame sync
         }
         if (opt.slideView) syncSlide();
       },
@@ -3559,15 +3559,15 @@ export async function mount(root, options = {}) {
 
   const endDrag = () => {
     if (drag?.kind === "wire-end") {
-      if (drag.moved && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.record(drag.base); changed("Moved a wire end.", drag.base); }
+      if (drag.moved && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.push(drag.base); changed("Moved a wire end.", drag.base); }
       else doc = drag.base;
     } else if (drag?.kind === "resize") {
-      if (doc !== drag.base && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.record(drag.base); changed("Resized the block.", drag.base); }
+      if (doc !== drag.base && JSON.stringify(doc) !== JSON.stringify(drag.base)) { history.push(drag.base); changed("Resized the block.", drag.base); }
       else doc = drag.base;
     } else if (drag?.kind === "segment") {
-      if (doc !== drag.base) { history.record(drag.base); changed("Moved a wire run.", drag.base); }   // the whole drag is one undo step
+      if (doc !== drag.base) { history.push(drag.base); changed("Moved a wire run.", drag.base); }   // the whole drag is one undo step
     } else if (drag?.kind === "move" && !same(drag.delta, [0, 0])) {
-      history.record(drag.base);   // the whole drag is one undo step
+      history.push(drag.base);   // the whole drag is one undo step
       changed("Moved.", drag.base);
     } else if (drag?.kind === "box" && boxSel) {
       const got = inBox(doc, pack, boxSel);
