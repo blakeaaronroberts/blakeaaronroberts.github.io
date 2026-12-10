@@ -34,7 +34,7 @@ the symbol pack (`embeds/README.md`: "about 11 MB"; `du` of `tools/schematic-edi
 
 | Tool (tools.js id) | Page | startEmbed | Own embed storage |
 |---|---|---|---|
-| Workbench (`figure-editor`) | `tools/workbench/index.qmd:51` | yes | yes: `embed/figure-editor/`, `embed/timing-diagram/`, `migrate:false` (l.43-ish) |
+| Workbench (`figure-editor`) | `tools/workbench/index.qmd:51` | yes | yes: `embed/figure-editor/`, `embed/timing-diagram/`, `migrate:false` (l.43) |
 | Schematic Editor | `tools/schematic-editor/index.qmd:24` | yes | yes: `embed/schematic-editor/` (l.16) |
 | Timing Diagram | `tools/timing-diagram/index.qmd:21` | yes | yes: `embed/timing-diagram/` plus editorKey |
 | Truth Table, K-map, Solver, Analyzer, Number Systems | `tools/logic/*/index.qmd` | yes | none needed: no `localStorage` in `tools/logic/*/src` |
@@ -160,7 +160,7 @@ keys; decision D2).
    `sim` lag? Measure with generated circuits at 10, 100, 1000, 10000 elements. (No such measurement exists in the repo.)
 2. Hierarchy: does the `circuit` format (`circuit/0.4`) represent a module instance? If not, which format version and which
    pinned `circuit-model` release (builder-model, not the editor) change it?
-3. Analyzer and truth-table limits: `CAP` in `logic/analyze/src/analyze.js:4` bounds enumeration; what is the true input
+3. Analyzer and truth-table limits: `CAP` in `logic/analyze/src/analyze.js:14` bounds enumeration; what is the true input
    limit for a combinational table, and for state-space of a sequential design?
 4. Synthesis: the in-browser Yosys engine (`tools/shared/src/sv`, about 20 MB, `yowasp-fetch.js`) memory and time on
    multi-file projects; whether a multi-file SystemVerilog input (`svinput.js`) is needed.
