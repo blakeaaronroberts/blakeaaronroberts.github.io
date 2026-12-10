@@ -16,6 +16,7 @@ paths:
   - tools/block-diagram
   - tools/fsm-editor
   - tools/interface-definition
+  - tools/requirements
 covers:
   - .claude/agents/builder-editor.md
   - tools/schematic-editor
@@ -40,7 +41,7 @@ concept once; its `circuit` file and exports (SVG, PNG, slide, project ZIP) feed
 editor-only data or change a file format.
 
 **Owns.** `tools/schematic-editor/`, `tools/figure-editor/`, `tools/timing/`, `tools/workbench/`, and in
-`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, `output-actions.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`, `tools/fsm-editor/` and `tools/interface-definition/` (Blake, 2026-12-10).
+`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, `output-actions.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`, `tools/fsm-editor/` and `tools/interface-definition/` (Blake, 2026-12-10); `tools/requirements/` (ER3, Blake 2026-12-10).
 
 **Never touch.** `tools/shared/src/sim/` and any pinned copy, `themes/`, `tools/simulator/`, `tools/logic/`,
 circuit-model, `VISION.md`, `docs/` and `CHANGELOG.md`. Anything outside your paths goes to the Steward in Messages.
