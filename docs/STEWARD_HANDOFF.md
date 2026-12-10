@@ -128,7 +128,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | SL1.3 | Slides: browser scenario for drawer and editor paths. | Merged 2026-12-10 (566e4c4); `tools/slides/test/browser/check.js`, needs a rendered site. [Detail](batches/SL1.3.md) | Blake 2026-12-10 |
 | IF2 | Interface Definition: real interface types, properties, presets from docs/inbox/interfaces.md. | Merged 2026-12-10 (743948c); codes smech/dmech/sw/data and strings unapproved: see batch file. [Detail](batches/IF2.md) | Blake 2026-12-10 |
 | ER1 | Engineering Requirement tool plan (proposals/er1-engineering-requirement-plan.md). | Plan merged 2026-12-10, decisions in batch file. ER2 to ER5 follow. [Detail](batches/ER1.md) | Blake 2026-12-10 |
-| ER2 | ER tool: data model, fields, trait checks, master word list (for Blake approval). builder-logic. | In progress on `er2`. [Detail](batches/ER2.md) | Blake 2026-12-10 |
+| ER2 | ER tool: data model, fields, trait checks, master word list (for Blake approval). builder-logic. | Core done on `er2`, awaiting Blake: word list approval. [Detail](batches/ER2.md) | Blake 2026-12-10 |
 | IF3 | Persist interface properties in the Block Diagram edge (`props`). builder-editor. | In progress on `if3`. [Detail](batches/IF3.md) | Blake 2026-12-10 |
 | FE-DESTROY | Figure Editor mount() gets destroy(); Slides app.js calls it; scenario NOTE becomes an assertion. | Queued after SCH2 (builder-editor, then builder-slides one-liner or same batch). | Blake 2026-12-10 |
 | SAVES1 | Bug: `saves` scenario D (storage blocked) never sees window.figureEditor; fails on main before SCH2. | Queued with FE-DESTROY after SCH2 merges (builder-editor). | Blake 2026-12-10 |
