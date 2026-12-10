@@ -69,3 +69,6 @@ Unapproved strings (append only):
 #### EMB1.1 (builder-sim)
 
 Simulator embed: `storageFor(search)` in `tools/simulator/src/index.js` gives `embed/simulator/` under `?embed`, else `simulator/`; page calls `startEmbed("simulator")`; the Workbench link is `leaving(...)`. Slides embed storage not done (builder-slides). Simulator is not in `tools.js` TOOLS, so the shared per-page embed test does not cover it. No new on-screen string.
+#### EMB1.1 (builder-slides)
+
+Slides embed: `storageFor(search)` in `tools/slides/src/index.js` gives `{draft, edit}`; `?embed` uses `embed/slides/draft-v1` and `embed/slides/edit/{figure-editor,timing-diagram}/`, else the old `slides-draft-v1` and `slides/edit/...`. Page passes it as `options.storage`; `startEmbed("slides")` was already there. Slides has no link out (no `<a href>` to another page), so no `leaving()` mark needed. No new on-screen string.

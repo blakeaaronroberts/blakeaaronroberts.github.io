@@ -11,8 +11,8 @@ css:
 <div id="slides"></div>
 <noscript><p>Slides needs JavaScript.</p></noscript>
 <script type="module">
-  import { mount } from "./src/index.js";
-  window.slidesTool = await mount(document.getElementById("slides"));
+  import { mount, storageFor } from "./src/index.js";
+  window.slidesTool = await mount(document.getElementById("slides"), { storage: storageFor(location.search) });
   const { startEmbed } = await import("../shared/src/embed.js");
   startEmbed("slides");
 </script>
