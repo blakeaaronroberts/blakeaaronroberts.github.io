@@ -11,3 +11,4 @@ Blake is driving: no waiting for approvals; up to four builders; Steward decides
 ## Plan delivered 2026-12-10
 `proposals/emb1-embeddable-plan.md` on `emb1` (bbde63d). Steps EMB1.1 to EMB1.12.
 Defaults taken under Blake's override (plan recommendations): one Workbench page with `?domain=&mode=`; student picks mode; Multi-module hidden until researched. EMB1.11 (Canvas iframe test) is Blake's and still owed; code that depends on it waits. EMB1.1, 1.2, 1.7 touch unowned paths and need Steward hand-offs to builder-sim, builder-logic, builder-site.
+- EMB1.7 sim done (emb1-sim aa582ed). Wiring in tools/figure-editor/src/index.js (pass mode to sim, call pane.refresh in setMode) goes to builder-editor after logic part lands; approved by default under Blake's override 2026-12-10.
