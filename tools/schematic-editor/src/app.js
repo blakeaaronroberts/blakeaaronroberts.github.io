@@ -64,6 +64,7 @@ import { deckEntries, deckSourceName, slideDeck } from "./slidedeck.js";
 import { readZip } from "../../shared/src/zip-read.js";
 import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
 import { createProjectImport } from "./projectimport-ui.js";
+import { createStatus } from "../../shared/src/editor/status.js";
 import { createExports } from "../../shared/src/editor/exports.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { editableName } from "../../shared/src/shell.js";
@@ -686,27 +687,20 @@ export async function mount(root, options = {}) {
   });
 
   /** The status line. An error is bold and announced at once, and stays until the next message. */
-  let statusRevision = 0;
   let lastLabelProblems = "";
-  const status = (msg, error = false) => {
-    emit("status", { text: msg, error });
-    statusRevision++;
-    statusEl.textContent = msg;
-    statusEl.title = msg;   // the bar cuts a long line off with an ellipsis; the whole line is in the tooltip
-    statusEl.toggleAttribute("data-error", error);
-    statusEl.setAttribute("role", error ? "alert" : "status");
-  };
+  const statusLine = createStatus(statusEl, { title: true, alert: true, onSay: (m) => emit("status", m) });   // SCH2: the shared status line
+  const status = (msg, error = false) => statusLine.say(msg, error);
   const statusNodesMarkup = (nodes) => nodes.map((node) =>
     `<${node.tag}${node.attrs.map(([key, value]) => ` ${key}="${esc(value)}"`).join("")}>${statusNodesMarkup(node.children)}</${node.tag}>`).join("");
   function statusWithNodes(names, detail) {
     const label = names.length === 1 ? "Node " : "Nodes ";
     status(`${label}${names.join(", ")} ${detail}`);
-    const revision = statusRevision;
+    const revision = statusLine.revision;
     const pairs = names.map((name) => {
       try { return [name, shownTex(name)]; } catch { return [name, null]; }
     });
     typesetAll(pairs.map(([, tex]) => tex).filter(Boolean), typeset).then(() => {
-      if (revision !== statusRevision) return;
+      if (revision !== statusLine.revision) return;
       const math = (name, tex) => {
         const parsed = tex && typeset.get(tex);
         if (!parsed?.ok) return esc(name);
