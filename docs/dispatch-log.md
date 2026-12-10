@@ -162,3 +162,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | ux-designer | plan | ER1 Engineering Requirement tool plan | sonnet/low
 2026-12-10 | builder-logic | feature | ER2 requirement model and trait checks | sonnet/low
 2026-12-10 | builder-editor | feature | IF3 persist interface props in block-diagram edge | sonnet/low
+2026-12-10 | builder-editor | feature | ER3 requirement tool UI | sonnet/low
+2026-12-10 | builder-site | feature | ER4 requirement exports and page | sonnet/low
