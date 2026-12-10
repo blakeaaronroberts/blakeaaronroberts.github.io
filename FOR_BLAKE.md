@@ -5,18 +5,14 @@ cannot reach `dl.deno.land` or jsDelivr. Unit suites (deno) pass; everything in 
 
 ## 0. Where the work is (read first)
 
-- Branches `ec1` (editor core, Block Diagram, FSM editor, Interface editor, tool registration, schematic
-  partial) and `emb1` (embeddable workbenches) exist only as **local branches in worktrees of this
-  container** (`/home/user/site-ec1`, `/home/user/site-emb1`). They are not pushed anywhere.
-  The environment only allows pushes to `claude/modest-pascal-p1c5x3`, which holds docs only.
-- If the container is reclaimed, that work is lost. To keep it, tell the Steward to merge `ec1` and
-  `emb1` into `claude/modest-pascal-p1c5x3` and push (it has not, because that was not asked).
-  Nothing goes to `main` without your say-so.
+- Everything (EC1, EMB1, FSM1, IF1, SCH1.5, SL1.1, cards) is merged into `claude/modest-pascal-p1c5x3` and pushed.
+  Only docs and the card scripts are on `main`. Nothing else goes to `main` without your say-so.
+- Verified 2026-12-10: this branch renders (32 pages) and the Schematic Editor and navbar load with no errors.
 
 ## 1. Get it onto a machine with Quarto
 
 1. Install Quarto and Deno, and clone the repo.
-2. `git fetch`, then `git checkout claude/modest-pascal-p1c5x3` (once the merge above is done).
+2. `git fetch`, then `git checkout claude/modest-pascal-p1c5x3`.
 3. Stop any running `quarto preview` before switching branches or rendering. A render kills a preview.
 
 ## 2. Checks owed
