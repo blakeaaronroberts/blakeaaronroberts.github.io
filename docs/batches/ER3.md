@@ -19,3 +19,5 @@ Open for Steward / ER4:
 
 ## Unapproved strings
 All user-facing text lives in `tools/requirements/src/strings.js` (S, KIND_SHORT, KIND_HELP) and the four pairs plus reasons in `src/flaws.js`. All unapproved. Highlights: "Build", "Spot the flaw", "1. Pick a kind", "2. Pick a category (more than one is fine)", "3. Fill in the sentence", "Add to list", "Save changes", "Refine", "Traits of a good requirement", "I confirm: ...", "This one has the flaw", "Next pair", kind helper lines (Customer: "From a stakeholder. May be vague. Gets refined.", System, Project, Constraint), "Customer requirements are refined into engineering requirements, not checked. Add it, then use Refine."
+
+SP1 (2026-12-10): specimen entries added for rq-kind, rq-meter/rq-trait, rq-badge, rq-anatomy in tools/specimen/index.qmd (loads requirements.css). Branch sp1.

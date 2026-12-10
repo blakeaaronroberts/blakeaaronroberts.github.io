@@ -4,6 +4,7 @@ page-layout: full
 toc: false
 css:
   - ../shared/ui.css
+  - ../requirements/src/requirements.css
 ---
 
 ```{=html}
@@ -170,6 +171,29 @@ css:
       <span class="ui-tip">Save <span class="ui-kbd">Ctrl S</span></span>
     </div>
     <div class="ui-scrim"><div class="ui-dialog" role="dialog" aria-label="Dialog"><header><h5>Dialog</h5><button class="ui-btn is-quiet is-icon" aria-label="Close"><i data-icon="close"></i></button></header><div class="b">Body text of a dialog, muted, on the scrim.</div><footer><button class="ui-btn">Close</button><button class="ui-btn is-primary">Save</button></footer></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="sp-head"><h2>Requirement kind card, trait meter, badge, anatomy</h2><span class="sp-mode" data-mode></span></div>
+  <div class="stack">
+    <div class="rq-kinds">
+      <button class="rq-kind" aria-pressed="true"><b>System</b><span>What the product must do.</span></button>
+      <button class="rq-kind" aria-pressed="false"><b>Project</b><span>What the team must deliver.</span></button>
+      <button class="rq-kind st-hover" aria-pressed="false"><b>Constraint</b><span>hover</span></button>
+      <button class="rq-kind st-focus" aria-pressed="false"><b>Customer</b><span>focus</span></button>
+    </div>
+    <ul class="rq-meter" aria-label="Traits">
+      <li class="rq-trait" data-state="met"><b><span>Verifiable</span><span>&#10003; Met</span></b><small>Has a number and a unit.</small></li>
+      <li class="rq-trait" data-state="fix"><b><span>Unambiguous</span><span>&#10007; Fix</span></b><small>Contains a vague word.</small></li>
+      <li class="rq-trait" data-state="confirm"><b><span>Necessary</span><span>? Confirm</span></b><small>Needs your check.</small><label class="ui-check"><input type="checkbox"> I confirm: it is needed</label></li>
+    </ul>
+    <div class="states">
+      <div class="st"><span class="rq-badge" data-all="true">&#10003; All met</span><i>badge, all met</i></div>
+      <div class="st"><span class="rq-badge" data-all="false">3/4 failing Verifiable</span><i>badge, failing</i></div>
+      <div class="st"><span class="rq-empty">n/a</span><i>empty</i></div>
+    </div>
+    <div class="rq-anatomy"><b>Anatomy: Performance</b><q>The system shall respond within 200 ms.</q></div>
   </div>
 </section>
 
