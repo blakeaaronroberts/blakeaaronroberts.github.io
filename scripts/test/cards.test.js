@@ -1,5 +1,5 @@
 // Tests for scripts/cards-check.js and scripts/cards-matrix.js.  quarto run scripts/test/cards.test.js
-import { checkCards, loadCards, parseCard } from "../cards-check.js";
+import { checkCards, loadCards, parseCard, outsidePaths, diffOutside } from "../cards-check.js";
 import { buildMatrix } from "../cards-matrix.js";
 
 let fails = 0;
@@ -70,6 +70,44 @@ ok(need(await checkCards({ cardsDir: cards, root: repo })).length === 0, "card c
 await Deno.remove(`${cards}/skills/a/parent.md`);
 await Deno.writeTextFile(`${repo}/scripts/cards-exempt.json`, JSON.stringify([{ path: "tools/logic/solver", reason: "fixture" }, { path: "toys/two.qmd", reason: "fixture" }]));
 ok(need(await checkCards({ cardsDir: cards, root: repo })).length === 0, "exempt parts pass");
+
+// New fields (CARDS6b).
+await Deno.remove(`${cards}/skills/a/all.md`).catch(() => {});
+const fresh = async (name, text, o = {}) => { await put(`skills/a/${name}.md`, text); const r = await checkCards({ cardsDir: cards, root: repo, now: "2026-12-10", ...o }); await Deno.remove(`${cards}/skills/a/${name}.md`); return r.filter((m) => m.startsWith(`skills/a/${name}.md`)); };
+ok((await fresh("sh", card("skills/a/sh", { owner: "shared", extra: "status: draft\nstale-after: 2027-01-31\n" }))).length === 0, "owner shared, status draft, future stale-after pass");
+ok((await fresh("st", card("skills/a/st", { extra: "status: wip\n" }))).some((m) => /status/.test(m)), "bad status fails");
+ok((await fresh("sa", card("skills/a/sa", { extra: "stale-after: 2026-12-01\n" }))).some((m) => /stale: .*passed/.test(m)), "past stale-after reported");
+ok((await fresh("sb", card("skills/a/sb", { extra: "stale-after: soon\n" }))).some((m) => /not a YYYY-MM-DD/.test(m)), "malformed stale-after fails");
+const role = (id, extra) => card(id, { extra }).replace("kind: skill", "kind: role");
+ok((await fresh("r1", role("skills/a/r1", ""))).length === 3, "role without model, effort, paths fails");
+ok((await fresh("r2", role("skills/a/r2", "model: sonnet\neffort: low\npaths: []\n"))).length === 0, "role with paths [] passes");
+await put("skills/a/area.md", card("skills/a/area"));
+ok((await fresh("c1", card("skills/a/c1", { extra: "parent: skills/a/area\n" }))).length === 0, "parent resolving to a card passes");
+ok((await fresh("c2", card("skills/a/c2", { extra: "parent: skills/a/nope\n" }))).some((m) => /dead parent/.test(m)), "unresolved parent fails");
+await Deno.remove(`${cards}/skills/a/area.md`);
+ok((await fresh("d1", card("skills/a/d1", { covers: ["tools/alpha"] }))).length === 0, "whole tool folder covers passes");
+ok((await fresh("d2", card("skills/a/d2", { covers: ["tools/logic/kmap"] }))).length === 0, "whole logic module covers passes");
+ok((await fresh("d3", card("skills/a/d3", { covers: ["src"] }))).some((m) => /directory/.test(m)), "skill card covering a non-tool directory reported");
+await Deno.mkdir(`${repo}/tools/alpha/src`, { recursive: true });
+ok((await fresh("d4", card("skills/a/d4", { covers: ["tools/alpha/src"] }))).length === 0, "skill card may cover a tool subfolder");
+ok((await fresh("d5", role("skills/a/d5", "model: haiku\neffort: low\npaths: []\n").replace("src/a.js", "src"))).length === 0, "role card may cover any directory");
+
+// --diff mode.
+const o = outsidePaths(["a.qmd", "sub/b.qmd", "scripts/x.js", "scripts/keep/y.js", "docs/z.md"], ["*.qmd", "scripts", "!scripts/keep"]);
+ok(o.join() === "sub/b.qmd,scripts/keep/y.js,docs/z.md", "outsidePaths: glob, dir, exclusion");
+ok(outsidePaths(["a.js"], []).length === 1, "paths [] allows nothing");
+await Deno.mkdir(`${cards}/roles`, { recursive: true });
+await put("roles/rr.md", role("roles/rr", "model: haiku\neffort: low\npaths:\n  - src\n"));
+await Deno.writeTextFile(`${repo}/src/a.js`, "changed\n"); await Deno.writeTextFile(`${repo}/toys/one.qmd`, "changed\n");
+await git("add", "-A"); await git("commit", "-qm", "four");
+const dres = await diffOutside({ cardsDir: cards, root: repo, range: "HEAD~1..HEAD", role: "rr" });
+ok(dres.outside?.includes("toys/one.qmd") && !dres.outside.includes("src/a.js"), "diffOutside lists changed files outside role paths");
+ok((await diffOutside({ cardsDir: cards, root: repo, range: "HEAD~1..HEAD", role: "zz" })).error, "diffOutside errors on unknown role");
+await Deno.remove(`${cards}/roles`, { recursive: true });
+
+// Matrix tolerates owners without a role card.
+const mx = buildMatrix([{ pathId: "skills/a/x", fm: { id: "skills/a/x", kind: "skill", owner: "builder-ghost", covers: ["src/a.js"] }, body: "" }]);
+ok(mx.includes("no role card yet: `builder-ghost`") && mx.includes("`src/a.js`"), "matrix tolerates role without card");
 
 await Deno.remove(tmp, { recursive: true });
 if (fails) { console.error(`${fails} failed`); Deno.exit(1); }
