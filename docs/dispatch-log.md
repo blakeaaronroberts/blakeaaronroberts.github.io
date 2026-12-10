@@ -149,3 +149,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-site | CARDS6b checker and matrix scripts for new card fields | sonnet/low
 2026-12-10 | builder-slides | bugfix | SL1.1 | sonnet/low
 2026-12-10 | scribe | extraction | APPR1 collate unapproved UI strings | haiku/low
+2026-12-10 | scribe | audit | CARDS7-audit PILOT_NOTES gaps | sonnet/low
