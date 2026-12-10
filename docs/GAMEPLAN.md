@@ -1,12 +1,14 @@
 # Gameplan, 2026-12-10
 
-**Where we are:** the modularity update is merged to `main` (EC1 editor core, Block Diagram, FSM editor, Interface editor, embeddable Workbenches, SCH1.5 and SL1.1 fixes, card tree with CARDS5 to CARDS6b). The session branch renders (32 pages) and the Schematic Editor and navbar load with no errors. All 36 new UI strings are approved. No agents running.
+**Where we are:** the schematic migration (SCH2), interface types and persisted properties (IF2, IF3) and the Engineering Requirement tool (ER1 to ER4: core, UI, exports, page) are merged to `main`. FE1 (Figure Editor `destroy()` leak and the failing `saves` scenario) is on branch `fe1`.
 
 **Next:**
-1. Migrate the schematic pointer, export and status line onto the editor core (builder-editor).
-2. EMB1.11 Canvas iframe test.
-3. Confirm on your machine that a fresh checkout of `main` renders and the Schematic Editor loads.
+1. FE1 merge once it reports; then the slide-view `slidePart` fix (builder-editor).
+2. Blake approves the requirement word list and new strings (ER2, ER3, ER4 batch files); LaTeX caption choice.
+3. Specimen entries for the kind card and trait meter (ER3 batch file).
+4. Push main after the privacy scan (about 16 commits ahead of origin).
+5. Documentation Generator (waits for Blake's documents); ER5 link to Block Diagram.
 
-**Later:** Engineering Requirement tool and Documentation Generator (need your documents). Simulator in the shared `TOOLS` list (you said not yet). Real mount/destroy tests for Slides (needs a DOM library). Prune old worktrees and delete `.agents`, `.codex` and `AGENTS.md` if you don't use Codex.
+**Later:** TikZ site-wide, `circuitToFsm`, N1.2, Simulator in the shared TOOLS list, EMB1.11 Canvas test (Blake runs it).
 
-**Known issues:** your preview did not load the Schematic Editor; likely a stale checkout, unconfirmed. MathJax-dependent browser scenarios (20 of 439) could not run here because the CDN is blocked. Quarto's `toggleColorMode` for `?theme=` is unchecked.
+**Known issues:** shared output-actions Export menu shows SVG/PNG items the requirements tool cannot produce. Leftover folders `.worktrees/nb3` and `..-sch2` could not be deleted on Windows; delete by hand. Idle worktrees `ex1a`, `ex1b`, `e2-3b`, `site-render`.
