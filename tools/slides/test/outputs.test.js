@@ -48,3 +48,11 @@ Deno.test("theme watch fires once after the last change in head, body or root", 
   assertEquals(n, 1);
   assertEquals(seen.sort().join(), "b,h,r");
 });
+
+Deno.test("mount keeps the theme watch's stop function and destroy() calls it (no undefined themeWatch)", async () => {
+  const src = await Deno.readTextFile(new URL("../src/app.js", import.meta.url));
+  assertEquals(/\bthemeWatch\b/.test(src), false);
+  const m = src.match(/const (\w+) = watchTheme\(document,/);
+  assertEquals(m !== null, true);
+  assertEquals(new RegExp(`destroy\\(\\) \\{[^}]*\\b${m[1]}\\(\\)`).test(src), true);
+});
