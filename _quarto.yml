@@ -69,6 +69,8 @@ website:
             href: tools/interface-definition/index.qmd
           - text: Requirements
             href: tools/requirements/index.qmd
+          - text: Documentation Generator
+            href: tools/doc-generator/index.qmd
           - text: Slides
             href: tools/slides/index.qmd
       - text: Toys

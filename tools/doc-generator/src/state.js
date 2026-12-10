@@ -1,0 +1,87 @@
+// Session state of the Documentation Generator: the document, the sources autofill reads, attached figure files, undo and autosave.
+// No DOM. Each document edit is one Undo step. The autosave keeps the document and the sources; attached figure files stay in the
+// session (they can be large) and travel in the project ZIP.
+//
+//   const s = createSession({ storage, key, onFail })    key: none = nothing kept
+//   s.doc  s.sources  s.attached  s.items()  s.content(item)  s.status(item)  s.result()
+//   s.use(outline)  s.setFront(k, v)  s.setBody(id, text)  s.setAuto(id, on)  s.addInstance(repeat, patch)  s.setInstance(...)  s.removeInstance(...)
+//   s.useBlocksFromDiagram(repeatId)  s.setSources(patch)  s.attach(name, bytes)  s.detach(name)  s.loadDocument(doc)
+//   s.undo()  s.redo()  s.subscribe(fn) -> unsubscribe
+import { createHistory } from "../../shared/src/history.js";
+import { createStore } from "../../shared/src/editor/store.js";
+import { diagramBlocks } from "./autofill.js";
+import * as M from "./model.js";
+import { expand, presetById, PRESETS } from "./outline.js";
+import { emptySources, readSources } from "./sources.js";
+
+export const STORAGE_NAME = "document";
+export const STORE_VERSION = 1;   // the autosave envelope: { version, doc, sources }
+
+export function createSession({ storage, key, onFail, live = () => emptySources() } = {}) {
+  const store = createStore({ key, storage, onFail });
+  const history = createHistory({ limit: 200, encode: JSON.stringify, decode: JSON.parse });
+  const listeners = new Set();
+  const attached = new Map();
+  let doc = M.newDoc(PRESETS[0]), sources = emptySources(), cache = null, typing = null;
+
+  const restore = () => {
+    const raw = store.read();
+    if (!raw) return;
+    try {
+      const env = JSON.parse(raw);
+      if (env.version !== STORE_VERSION) return;
+      doc = M.parseDoc(JSON.stringify(env.doc));
+      sources = { diagram: env.sources?.diagram ?? null, requirements: env.sources?.requirements ?? null };
+    } catch { /* unreadable autosave: start fresh */ }
+  };
+  restore();
+  // First visit: take what the other tools have kept in this browser.
+  if (!sources.diagram && !sources.requirements) sources = { ...sources, ...Object.fromEntries(Object.entries(live()).filter(([, v]) => v)) };
+
+  const changed = () => {
+    cache = null;
+    store.schedule(() => JSON.stringify({ version: STORE_VERSION, doc, sources }));
+    for (const fn of [...listeners]) fn();
+  };
+  const edit = (next) => { if (next === doc) return; typing = null; history.push(doc); doc = next; changed(); };
+
+  const s = {
+    get doc() { return doc; },
+    get sources() { return sources; },
+    get attached() { return attached; },
+    get canUndo() { return history.canUndo; },
+    get canRedo() { return history.canRedo; },
+    get outline() { return M.outlineOf(doc); },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    flush() { store.flush(); },
+    attachPage: (w, d) => store.attach(w, d),
+    items: () => expand(M.outlineOf(doc), doc.repeats),
+    content: (item) => M.sectionContent(doc, item, sources),
+    status: (item) => M.sectionStatus(doc, item, sources),
+    /** The compile result for the current state (kept until the next change). */
+    result: () => (cache ??= M.compile(doc, sources, attached.keys())),
+
+    use(outline) { history.push(doc); doc = M.newDoc(outline); changed(); },
+    setFront: (k, v) => edit(M.setFront(doc, k, v)),
+    setBody: (id, t) => { typing = null; edit(M.setBody(doc, id, t)); },
+    /** Text typed into a section: consecutive keystrokes in one section are one Undo step. */
+    type(id, t) { if (typing !== id) { history.push(doc); typing = id; } doc = M.setBody(doc, id, t); changed(); },
+    setAuto: (id, on) => edit(M.setAuto(doc, id, on)),
+    addInstance: (r, p) => edit(M.addInstance(doc, r, p)),
+    setInstance: (r, k, p) => edit(M.setInstance(doc, r, k, p)),
+    removeInstance: (r, k) => edit(M.removeInstance(doc, r, k)),
+    /** One instance per named block in the diagram (the owner and text of a block already listed are kept). */
+    useBlocksFromDiagram(repeatId) { edit(M.setInstancesFromNames(doc, repeatId, diagramBlocks(sources.diagram).map((b) => b.name))); },
+    setSources(patch) { sources = { ...sources, ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v)) }; changed(); },
+    clearSources() { sources = emptySources(); changed(); },
+    /** Re-read what the other tools have kept in this browser. */
+    refreshSources() { s.setSources(live()); },
+    attach(name, bytes) { attached.set(name, bytes); changed(); },
+    detach(name) { attached.delete(name); changed(); },
+    loadDocument(next) { history.push(doc); doc = next; changed(); },
+    undo() { typing = null; const p = history.undo(doc); if (p === null || p === undefined) return false; doc = p; changed(); return true; },
+    redo() { typing = null; const p = history.redo(doc); if (p === null || p === undefined) return false; doc = p; changed(); return true; },
+  };
+  return s;
+}
+export { presetById, readSources };

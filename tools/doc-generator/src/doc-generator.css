@@ -1,0 +1,17 @@
+/* Documentation Generator. Tokens and roles only (tools/shared/ui.css supplies the controls). Square, hairline, no shadow. */
+.dg { display: grid; gap: 16px; font: 400 var(--ui-text-body)/1.45 var(--ui-font-text); color: var(--role-ink); max-width: 72rem; }
+.dg h2, .dg h3 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-body)/1.25 var(--ui-font-text); }
+.dg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 8px; }
+.dg-panel { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--role-edge); }
+.dg-sec { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--role-edge); border-left-width: 3px; }
+.dg-sec[data-status="empty"] { border-left-style: dashed; }
+.dg-sec[data-status="auto"] { border-left-color: var(--role-accent); }
+.dg-sec[data-status="filled"] { border-left-color: var(--role-ink); }
+.dg-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+.dg-badge { font: 600 var(--ui-text-small, 0.85em)/1 var(--ui-font-text); padding: 2px 6px; border: 1px solid var(--role-edge); }
+.dg-hint { margin: 0; color: var(--role-muted); font-size: 0.9em; }
+.dg-sec textarea { width: 100%; min-height: 7rem; font-family: var(--ui-font-mono, monospace); box-sizing: border-box; }
+.dg-sec.is-auto textarea { opacity: 0.8; }
+.dg-list { margin: 0; padding-left: 1.2em; }
+.dg-tex { max-height: 24rem; overflow: auto; margin: 0; padding: 8px; border: 1px solid var(--role-edge); font: 400 0.85em/1.4 var(--ui-font-mono, monospace); white-space: pre; }

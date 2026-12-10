@@ -1,0 +1,213 @@
+// The DOM view of the Documentation Generator. All logic is in state.js and model.js; this builds and updates elements.
+// Typing in a section never rebuilds the page (so focus stays); structure changes rebuild the section list.
+import { mountOutputActions } from "../../shared/src/output-actions.js";
+import { zipStore } from "../../shared/src/zip-write.js";
+import { pngOfPx } from "../../shared/src/svg-png.js";
+import { presetById, PRESETS, parseOutline } from "./outline.js";
+import { readFile, emptySources } from "./sources.js";
+import { buildDocProject, stem } from "./projectio.js";
+import { sectionContent, outlineOf } from "./model.js";
+import { S } from "./strings.js";
+
+const h = (tag, props = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k in el && k !== "list") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+};
+let uid = 0;
+const field = (label, control) => { const id = `dg-${++uid}`; control.id = id; return h("label", { class: "ui-label", for: id }, h("span", { text: label }), control); };
+const save = (name, data, mime) => {
+  const url = URL.createObjectURL(new Blob([data], { type: mime }));
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+const repeatsOf = (nodes, out = []) => { for (const n of nodes) { if (n.repeat) out.push(n.repeat); repeatsOf(n.children ?? [], out); } return out; };
+const STATUS = { empty: S.statusEmpty, filled: S.statusFilled, auto: S.statusAuto };
+
+export function createView(root, session, { live = () => emptySources() } = {}) {
+  root.replaceChildren();
+  root.classList.add("dg");
+  let typing = false;
+
+  const liveRegion = h("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
+  const msg = h("p", { class: "ui-err", role: "status" });
+  const say = (text, bad = false) => { liveRegion.textContent = text; msg.textContent = text; msg.style.color = bad ? "var(--role-ink)" : ""; };
+  const pickFile = (accept, onFile) => {
+    const input = h("input", { type: "file", accept, hidden: true, onchange: async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) await onFile(f); } });
+    return { input, open: () => input.click() };
+  };
+
+  // ---- bar: outline, undo/redo, files
+  const outlineSel = h("select", { class: "ui-select", onchange: (e) => {
+    const v = e.target.value;
+    if (v === "__custom") { outlineFile.open(); e.target.value = session.doc.outlineId; return; }
+    if (v !== session.doc.outlineId && confirm(S.confirmNew)) session.use(presetById(v)); else e.target.value = session.doc.outlineId;
+  } });
+  const undoBtn = h("button", { class: "ui-btn", type: "button", text: S.undo, onclick: () => session.undo() });
+  const redoBtn = h("button", { class: "ui-btn", type: "button", text: S.redo, onclick: () => session.redo() });
+  const outlineFile = pickFile(".json,application/json", async (f) => {
+    const r = parseOutline(await f.text());
+    if (!r.outline) { say(`${S.outlineFailed}: ${r.problems[0]}`, true); return; }
+    session.use(r.outline); say(S.opened);
+  });
+  const openFile = pickFile(".zip,.json,application/zip,application/json", async (f) => {
+    try {
+      const r = await readFile(f.name, new Uint8Array(await f.arrayBuffer()));
+      if (r.document) session.loadDocument(r.document);
+      session.setSources(r.sources);
+      for (const i of r.images) session.attach(i.name, i.data);
+      if (!r.document && !r.sources.diagram && !r.sources.requirements) { say(r.notes[0] ?? S.openFailed, true); return; }
+      say(S.opened);
+    } catch (err) { say(`${S.openFailed}: ${err.message}`, true); }
+  });
+  const saveProject = async () => {
+    const out = session.result(), figs = await withPng(out.figures);
+    const { bytes } = await buildDocProject(session.doc, session.sources, { tex: out.tex, figures: out.figures }, new Map([...session.attached, ...figs.pngs]));
+    save(`${stem(session.doc)}.zip`, bytes, "application/zip"); say(S.saved);
+  };
+  const bar = h("div", { class: "dg-row" }, field(S.outlineLabel, outlineSel), undoBtn, redoBtn,
+    h("button", { class: "ui-btn", type: "button", text: S.openFile, onclick: openFile.open }),
+    h("button", { class: "ui-btn", type: "button", text: S.saveProject, onclick: () => saveProject().catch((e) => say(e.message, true)) }), outlineFile.input, openFile.input);
+
+  // ---- front matter and sources
+  const frontBox = h("section", { class: "dg-panel" });
+  const sourceBox = h("section", { class: "dg-panel" });
+  const sourceFile = pickFile(".zip,.json,application/zip,application/json", async (f) => {
+    try {
+      const r = await readFile(f.name, new Uint8Array(await f.arrayBuffer()));
+      if (!r.sources.diagram && !r.sources.requirements) { say(r.notes[0] ?? S.openFailed, true); return; }
+      session.setSources(r.sources); for (const i of r.images) session.attach(i.name, i.data); say(S.opened);
+    } catch (err) { say(`${S.openFailed}: ${err.message}`, true); }
+  });
+  const paintSources = () => {
+    const s = session.sources;
+    sourceBox.replaceChildren(h("h2", { text: S.sourcesHead }),
+      h("p", {}, h("b", { text: `${S.sourceDiagram}: ` }), h("span", { text: s.diagram ? S.sourceBlocks(s.diagram.blocks.length) : S.sourceNone })),
+      h("p", {}, h("b", { text: `${S.sourceReqs}: ` }), h("span", { text: s.requirements ? S.sourceReqCount(s.requirements.requirements.length) : S.sourceNone })),
+      h("p", { class: "dg-hint", text: S.sourcesHelp }),
+      h("div", { class: "dg-row" },
+        h("button", { class: "ui-btn", type: "button", text: S.refresh, onclick: () => { const l = live(); if (!l.diagram && !l.requirements) say(S.noneFound); else { session.setSources(l); say(S.refreshed); } } }),
+        h("button", { class: "ui-btn", type: "button", text: S.loadSource, onclick: sourceFile.open }),
+        h("button", { class: "ui-btn is-quiet", type: "button", text: S.clearSources, onclick: () => session.clearSources() }), sourceFile.input));
+  };
+  const paintFront = () => {
+    const o = outlineOf(session.doc);
+    const fields = o.front ?? [{ key: "title", label: S.titleDefault }, { key: "authors", label: S.authorsDefault }];
+    frontBox.replaceChildren(h("h2", { text: S.frontHead }), h("p", { class: "dg-hint", text: o.name }), h("div", { class: "dg-grid" }, ...fields.map((f) => {
+      const many = f.key === "authors";
+      const el = h(many ? "textarea" : "input", { class: many ? "ui-editor" : "ui-input", value: session.doc.front[f.key] ?? "", ...(many ? { rows: 3 } : { type: "text" }),
+        oninput: (e) => { typing = true; session.setFront(f.key, e.target.value); typing = false; paintResult(); } });
+      return h("div", {}, field(f.label, el), f.hint ? h("p", { class: "dg-hint", text: f.hint }) : null);
+    })));
+  };
+
+  // ---- repeats (blocks)
+  const repeatBox = h("div", {});
+  const paintRepeats = () => {
+    const o = outlineOf(session.doc);
+    repeatBox.replaceChildren(...repeatsOf(o.sections).map((rp) => {
+      const list = session.doc.repeats[rp.id] ?? [];
+      return h("section", { class: "dg-panel" }, h("h2", { text: S.blocksHead(rp.label ?? rp.id) }),
+        ...list.map((r) => h("div", { class: "dg-row" },
+          field(S.blockName, h("input", { class: "ui-input", type: "text", value: r.name, onchange: (e) => session.setInstance(rp.id, r.key, { name: e.target.value }) })),
+          field(S.blockOwner, h("input", { class: "ui-input", type: "text", value: r.owner, onchange: (e) => session.setInstance(rp.id, r.key, { owner: e.target.value }) })),
+          h("button", { class: "ui-btn is-quiet", type: "button", text: S.removeBlock, onclick: () => session.removeInstance(rp.id, r.key) }))),
+        h("div", { class: "dg-row" },
+          h("button", { class: "ui-btn", type: "button", text: S.addBlock, onclick: () => session.addInstance(rp.id) }),
+          h("button", { class: "ui-btn", type: "button", text: S.fromDiagram, disabled: !session.sources.diagram, onclick: () => session.useBlocksFromDiagram(rp.id) })));
+    }));
+  };
+
+  // ---- sections
+  const secBox = h("div", { class: "dg" });
+  const rows = new Map();   // item id -> { el, badge, item }
+  const paintStatus = () => {
+    for (const r of rows.values()) {
+      const status = session.status(r.item);
+      r.el.dataset.status = status; r.badge.textContent = STATUS[status] ?? S.statusNone;
+
+    }
+  };
+  const paintSections = () => {
+    rows.clear();
+    secBox.replaceChildren(...session.items().filter((it) => it.kind !== "toc").map((it) => {
+      const head = (badge) => h("div", { class: "dg-head" }, h(`h${Math.min(it.depth + 2, 6)}`, { text: it.title }), badge);
+      if (!it.hasBody) return h("section", { class: "dg-sec", "data-status": "none" }, head(null), it.hint ? h("p", { class: "dg-hint", text: it.hint }) : null);
+      const c = session.content(it), status = session.status(it);
+      const badge = h("span", { class: "dg-badge", text: STATUS[status] });
+      const area = h("textarea", { class: "ui-editor", value: c.body, "aria-label": S.fieldLabel(it.title),
+        oninput: (e) => { typing = true; session.type(it.id, e.target.value); typing = false; paintStatus(); paintResult(); } });
+      const up = pickFile(".md,.markdown,.txt,text/markdown,text/plain", async (f) => { session.setBody(it.id, await f.text()); });
+      const tools = h("div", { class: "dg-row" },
+        h("button", { class: "ui-btn", type: "button", text: S.upload, onclick: up.open }), up.input,
+        it.starter ? h("button", { class: "ui-btn", type: "button", text: S.starter, onclick: () => session.setBody(it.id, it.starter) }) : null,
+        it.autofill && c.mode === "manual" ? h("button", { class: "ui-btn", type: "button", text: S.autoAgain, onclick: () => session.setAuto(it.id, true) }) : null);
+      const notes = c.mode === "auto" ? [S.autoNote, ...c.notes] : it.autofill ? [S.manualNote] : [];
+      const el = h("section", { class: "dg-sec" + (c.mode === "auto" ? " is-auto" : ""), "data-status": status }, head(badge),
+        it.hint ? h("p", { class: "dg-hint", title: S.hintLabel, text: it.hint }) : null, area, tools, ...notes.map((n) => h("p", { class: "dg-hint", text: n })));
+      rows.set(it.id, { el, badge, item: it });
+      return el;
+    }));
+  };
+  // ---- attached figure files
+  const attachBox = h("section", { class: "dg-panel" });
+  const attachFile = pickFile("image/*,.pdf", async (f) => { session.attach(f.name, new Uint8Array(await f.arrayBuffer())); });
+  const paintAttach = () => attachBox.replaceChildren(h("h2", { text: S.attachHead }), h("p", { class: "dg-hint", text: S.attachHelp }),
+    ...[...session.attached.keys()].map((n) => h("div", { class: "dg-row" }, h("span", { text: n }), h("button", { class: "ui-btn is-quiet", type: "button", text: S.detach, onclick: () => session.detach(n) }))),
+    h("button", { class: "ui-btn", type: "button", text: S.attach, onclick: attachFile.open }), attachFile.input);
+
+  // ---- result: warnings, LaTeX, downloads
+  const warnBox = h("section", { class: "dg-panel" });
+  const texPre = h("pre", { class: "dg-tex", tabindex: 0, "aria-label": S.outputHead });
+  const outBox = h("section", { class: "dg-panel" });
+  const withPng = async (figures) => {
+    const pngs = new Map();
+    for (const f of figures) { try { pngs.set(`${f.name}.png`, new Uint8Array(await (await pngOfPx(f.svg)).arrayBuffer())); } catch { /* no PNG outside a browser */ } }
+    return { pngs: new Map([...pngs].filter(([, v]) => v.length)) };
+  };
+  const downloadFigs = async () => {
+    const out = session.result();
+    const files = out.figures.map((f) => ({ name: `figures/${f.name}.svg`, data: f.svg }));
+    const { pngs } = await withPng(out.figures);
+    for (const [n, d] of pngs) files.push({ name: `figures/${n}`, data: d });
+    for (const [n, d] of session.attached) files.push({ name: `figures/${n}`, data: d });
+    if (!files.length) { say(S.figsNone); return; }
+    save("figures.zip", await zipStore(files), "application/zip");
+  };
+  outBox.append(h("h2", { text: S.outputHead }),
+    h("div", { class: "dg-row" },
+      h("button", { class: "ui-btn is-primary", type: "button", text: S.downloadTex, onclick: () => save(`${stem(session.doc)}.tex`, session.result().tex, "application/x-tex") }),
+      h("button", { class: "ui-btn", type: "button", text: S.downloadFigs, onclick: () => downloadFigs().catch((e) => say(`${S.figsFailed}: ${e.message}`, true)) })),
+    texPre);
+  const paintResult = () => {
+    const r = session.result();
+    texPre.textContent = r.tex;
+    const list = r.warnings.filter((w) => w.code !== "unfilled");
+    warnBox.replaceChildren(h("h2", { text: S.warnHead }),
+      r.unfilled.length ? h("div", {}, h("h3", { text: `${S.unfilledHead} (${r.unfilled.length})` }), h("ul", { class: "dg-list" }, ...r.unfilled.map((u) => h("li", { text: u.title })))) : null,
+      list.length ? h("ul", { class: "dg-list" }, ...list.map((w) => h("li", { text: w.title ? `${w.title}: ${w.message}` : w.message }))) : null,
+      !r.unfilled.length && !list.length ? h("p", { text: S.noWarn }) : null);
+  };
+  mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex } });
+
+  root.append(bar, msg, liveRegion, frontBox, sourceBox, repeatBox, warnBox, secBox, attachBox, outBox);
+
+  const paint = () => {
+    outlineSel.replaceChildren(...PRESETS.map((p) => h("option", { value: p.id, text: p.name })),
+      ...(session.doc.outline ? [h("option", { value: session.doc.outline.id, text: session.doc.outline.name })] : []), h("option", { value: "__custom", text: S.customOutline }));
+    outlineSel.value = session.doc.outlineId;
+    undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
+    paintFront(); paintSources(); paintRepeats(); paintSections(); paintAttach(); paintResult();
+  };
+  const off = session.subscribe(() => { undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo; if (!typing) paint(); });
+  paint();
+  return { say, strings: S, destroy() { off(); root.replaceChildren(); } };
+}
