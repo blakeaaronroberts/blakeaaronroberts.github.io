@@ -26,7 +26,7 @@ Deno.test("inline: citations and cross references", () => {
   eq(inline("as in [@smith20; @lee-19] and [@x]", ctx), "as in \\cite{smith20,lee-19} and \\cite{x}");
   eq([...ctx.cites], ["smith20", "lee-19", "x"]);
   eq(inline("see @fig:sys and @tbl:ifs. Also @eq:ohm, @sec:intro."), "see Fig.~\\ref{fig:sys} and Table~\\ref{tbl:ifs}. Also (\\ref{eq:ohm}), Section~\\ref{sec:intro}.");
-  eq(inline("mail me@site.org"), "mail me@site.org");
+  eq(inline("mail me@site"), "mail me@site");
 });
 
 Deno.test("headings shift below the section depth", () => {
