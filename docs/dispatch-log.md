@@ -155,3 +155,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-site | bugfix | CARDS7 cards-check PILOT_NOTES comment | sonnet/low
 2026-12-10 | builder-editor | refactor | SCH2 schematic pointer/export/status onto editor core | sonnet/low
 2026-12-10 | builder-site | docs-kit | EMB1.11 Canvas iframe prep kit | sonnet/low
+2026-12-10 | builder-slides | tests | SL1.2 Slides mount/destroy tests | sonnet/low
