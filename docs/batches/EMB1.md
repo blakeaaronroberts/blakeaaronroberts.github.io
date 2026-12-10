@@ -14,3 +14,4 @@ Defaults taken under Blake's override (plan recommendations): one Workbench page
 - EMB1.7 sim done (emb1-sim aa582ed). Wiring in tools/figure-editor/src/index.js (pass mode to sim, call pane.refresh in setMode) goes to builder-editor after logic part lands; approved by default under Blake's override 2026-12-10.
 - Unapproved (Blake decides): sweep.js Sequential line 'The circuit can store a level (a flip-flop, a latch or feedback).' Default: kept.
 - EMB1.1 sim done (emb1-simembed 307abbf). Default: simulator not added to shared TOOLS (changes Tools menu; Blake decides later). Slides embed storage dispatched on emb1-slides.
+- EMB1.1 slides done (emb1-slides 815a4d7). Default: embed draft persists across reloads. Integration owed: merge emb1-site, emb1-simembed, emb1-slides into emb1 once emb1-site reports.
