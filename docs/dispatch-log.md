@@ -132,3 +132,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-logic | EMB1.7 analyze mode-aware messages | sonnet/low
 2026-12-10 | builder-editor | EC1.7 keys, store, exports, createEditor | sonnet/medium
 2026-12-10 | builder-editor | EMB1.8w merge emb1-sim/logic, wire mode, style selector | sonnet/medium
+2026-12-10 | builder-editor | EMB1.8s system domain, analog stub, EMB1.9 embed button | sonnet/medium
+2026-12-10 | builder-site | EMB1.2+1.10 embed hygiene, curated embeds | sonnet/medium
+2026-12-10 | builder-sim | EMB1.1 simulator embed storage | sonnet/low
