@@ -17,6 +17,11 @@ export const meta = {
   options: ["embedded", "storage", "examples", "engine"], cannotShow: [],
 };
 
+import { isEmbed } from "../../shared/src/embed.js";
+
+/** The saved-work prefix: an embed in an outside page has its own, never the site's. */
+export const storageFor = (search) => (isEmbed(search) ? "embed/simulator/" : "simulator/");
+
 export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id }), gate = changes(bus, meta.id);
   const pane = createPane(element, options, {

@@ -49,3 +49,7 @@ Unapproved strings (append only):
 - EMB1.8: no other new string. Copies of next-step sentences in `analyze.js` and `sweep.js` are checked against `domains.js` by `tools/figure-editor/test/strings-sync.test.js`.
 
 EMB1.8 status: mode wired to the Simulator, State machine and Function parts (`setMode` refreshes all three); selector styled in `tools/schematic-editor/editor.css` (the file lives there, not in figure-editor). Scenario `wbdomain` unrun (no quarto). No screenshot.
+
+#### EMB1.1 (builder-sim)
+
+Simulator embed: `storageFor(search)` in `tools/simulator/src/index.js` gives `embed/simulator/` under `?embed`, else `simulator/`; page calls `startEmbed("simulator")`; the Workbench link is `leaving(...)`. Slides embed storage not done (builder-slides). Simulator is not in `tools.js` TOOLS, so the shared per-page embed test does not cover it. No new on-screen string.

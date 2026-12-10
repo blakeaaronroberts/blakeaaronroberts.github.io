@@ -8,6 +8,7 @@ import { bugReport, coverageText, logLines, logText, notYetText, shownAt } from 
 import { inputWords, isOutputSignal, showWord, wordText } from "./words.js";
 import { attachProjectName } from "../../shared/src/shell.js";
 import { modeNote } from "./modes.js";
+import { leaving } from "../../shared/src/embed.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
@@ -101,7 +102,7 @@ export function createPane(element, options = {}, hooks = {}) {
 
   // ---- circuit picker (standalone page only) ----
   if (!options.embedded && options.examples?.length) {
-    const workbench = make("a", { className: "sim-btn", hidden: true, textContent: S.inWorkbench });
+    const workbench = leaving(make("a", { className: "sim-btn", hidden: true, textContent: S.inWorkbench }));
     const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: async () => {
       if (!pick.value) return;
       const x = options.examples[Number(pick.value)];

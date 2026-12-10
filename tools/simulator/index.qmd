@@ -11,13 +11,15 @@ css:
 <div id="sim-app" class="sim-page"></div>
 <noscript><p>The Simulator needs JavaScript.</p></noscript>
 <script type="module">
-  import { mount } from "./src/index.js";
+  import { mount, storageFor } from "./src/index.js";
   const base = "../shared/src/logic/model/examples/";
   // The simulator's own examples (a circuit and a scenario that exercises it), then two more from the pinned model.
   const index = new URL("examples/index.json", location.href);
   const own = (await (await fetch(index)).json()).examples.map((x) => ({ name: x.name, url: new URL(x.circuit, index).href, id: x.id, scenario: new URL(x.scenario, index).href }));
   const more = ["bcd_to_7seg", "comparator_2bit"].map((n) => ({ name: n, url: `${base}${n}.json` }));
   const examples = [...own, ...more];
-  window.simulator = await mount(document.getElementById("sim-app"), { storage: "simulator/", examples, workbench: (x) => `../workbench/?open=sim-examples/${x.id}` });
+  window.simulator = await mount(document.getElementById("sim-app"), { storage: storageFor(location.search), examples, workbench: (x) => `../workbench/?open=sim-examples/${x.id}` });
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("simulator");
 </script>
 ```
