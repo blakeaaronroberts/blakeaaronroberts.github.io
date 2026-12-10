@@ -66,3 +66,6 @@ Status: Code on branch `emb1-site`, not pushed. No quarto: render and sri unrun.
 
 Unapproved strings (append only):
 - Your edits are not kept. (note shown in an embed when the browser blocks storage)
+#### EMB1.1 (builder-sim)
+
+Simulator embed: `storageFor(search)` in `tools/simulator/src/index.js` gives `embed/simulator/` under `?embed`, else `simulator/`; page calls `startEmbed("simulator")`; the Workbench link is `leaving(...)`. Slides embed storage not done (builder-slides). Simulator is not in `tools.js` TOOLS, so the shared per-page embed test does not cover it. No new on-screen string.
