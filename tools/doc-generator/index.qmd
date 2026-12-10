@@ -1,0 +1,20 @@
+---
+title: "Documentation Generator"
+page-layout: full
+css:
+  - ../shared/ui.css
+  - ../shared/shell.css
+  - src/doc-generator.css
+---
+
+```{=html}
+<div id="doc-generator"><p class="ts-intro">Build a design document from an outline, write or upload Markdown for each section, and compile it to LaTeX.</p></div>
+<noscript><p>The Documentation Generator needs JavaScript.</p></noscript>
+<script type="module">
+  import { mount } from "./src/index.js";
+  const embed = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
+  window.docGenerator = await mount(document.getElementById("doc-generator"), { storage: embed ? "embed/doc-generator/" : "doc-generator/" });
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("doc-generator");
+</script>
+```

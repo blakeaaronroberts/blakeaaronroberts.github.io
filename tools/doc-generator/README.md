@@ -1,0 +1,9 @@
+# Documentation Generator
+
+Build a design document from an outline. Write or upload Markdown for each section, then compile to LaTeX (IEEEtran, IEEE labels and references).
+
+- Page: `tools/doc-generator/index.qmd`. Module: `src/index.js` (`meta`, `mount(el, { storage })`).
+- Input: outline (presets in `src/presets/`, or your own JSON, format `doc-outline/1`); Markdown per section; sources for autofill (Block Diagram, Interface Definition, Requirements files or the autosave of the first two); attached figure files.
+- Output: one `.tex`, a figures ZIP (SVG, PNG, attached files), and a project ZIP (document, sources, images, tex). Autosave key `doc-generator/document`.
+- Markdown subset: see `src/markdown.js` (`[@key]` cites, `{#fig:id}`, `{#tbl:id}`, `{#eq:id}`, `@fig:id` refs).
+- Tests: `quarto run tools/doc-generator/test/run.js`.

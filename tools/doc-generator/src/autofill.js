@@ -1,0 +1,104 @@
+// Autofill adapters: read what the Block Diagram, Interface Definition and Requirements tools saved and write the Markdown for a
+// section. Pure, no DOM, no storage access (sources.js reads those). Nothing here invents data: a missing source gives an empty body
+// and a note saying what is missing.
+//
+//   autofill(name, sources, ctx) -> { body: string, figures: [{ name, svg }], notes: [string] }
+//     sources  { diagram: block-diagram doc | null, requirements: requirements doc | null }
+//     ctx      { block: name of the block this section is about, if any }
+import { diagramSvg } from "../../block-diagram/src/index.js";
+import { parseName, project } from "../../interface-definition/src/index.js";
+import { assembleStatement } from "../../logic/requirements/src/index.js";
+
+export const ADAPTERS = Object.freeze(["er", "system-diagram", "architecture-diagram", "block-list", "system-interfaces", "block-diagram", "block-interfaces"]);
+/** Which source each adapter reads. */
+export const NEEDS = Object.freeze({ "er": "requirements", "system-diagram": "diagram", "architecture-diagram": "diagram", "block-list": "diagram", "system-interfaces": "diagram", "block-diagram": "diagram", "block-interfaces": "diagram" });
+export const MIN_PROPERTIES = 3;
+
+const slug = (s) => String(s ?? "").normalize("NFKD").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase() || "x";
+const cell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
+const isExternal = (b) => String(b.tag ?? "").trim().toLowerCase() === "external";
+const blockByName = (doc, name) => {
+  const k = slug(name);
+  return name ? doc.blocks.find((b) => slug(b.name) === k || b.id === name) ?? null : null;
+};
+const none = (note) => ({ body: "", figures: [], notes: [note] });
+
+const MISSING = { diagram: "No Block Diagram or Interface Definition was found. Draw one there, or load its project or JSON file here.", requirements: "No engineering requirements were found. Write them in the Requirements tool, or load its JSON file here." };
+const figure = (doc, view, file, caption, id) => {
+  const svg = diagramSvg(view);
+  return { md: `![${caption}](${file}.svg){#fig:${id}}`, fig: { name: file, svg } };
+};
+
+function interfaceTables(doc, edges, direction, notes) {
+  const out = [];
+  for (const e of edges) {
+    const name = e.label?.text?.trim() || "unnamed interface";
+    const props = Object.entries(e.props ?? {}).filter(([k]) => k.trim());
+    if (!e.label?.text?.trim()) notes.push(`An interface has no name; name it from_to_type in the Interface tool.`);
+    else if (!parseName(name)) notes.push(`Interface ${name} is not named from_to_type.`);
+    if (props.length < MIN_PROPERTIES) notes.push(`Interface ${name} has ${props.length} of the ${MIN_PROPERTIES} properties the course asks for.`);
+    out.push([`Table: Interface ${name} (${direction(e)}) {#tbl:if-${slug(name)}}`, "",
+      "| Interface property | Why is this property this value? | How do you know it will be met? |", "| :--- | :--- | :--- |",
+      ...(props.length ? props.map(([k, v]) => `| ${cell(k)} = ${cell(v)} |  |  |`) : ["|  |  |  |"])].join("\n"));
+  }
+  return out.join("\n\n");
+}
+
+const systemEdges = (doc) => {
+  const inside = new Set(doc.blocks.filter((b) => !isExternal(b)).map((b) => b.id));
+  return { inside, edges: doc.edges.filter((e) => inside.has(e.from.block) !== inside.has(e.to.block)) };
+};
+
+const A = {
+  er(src) {
+    const rs = (src.requirements?.requirements ?? []).map((r) => assembleStatement(r).trim()).filter(Boolean);
+    return rs.length ? { body: rs.map((t, i) => `${i + 1}. ${t}`).join("\n"), figures: [], notes: [] } : none(MISSING.requirements);
+  },
+  "system-diagram"(src) {
+    if (!src.diagram) return none(MISSING.diagram);
+    const { md, fig } = figure(src.diagram, project(src.diagram, { view: "system", names: "full" }), "system_block_diagram", "System-level block diagram", "system");
+    return { body: md, figures: [fig], notes: [] };
+  },
+  "architecture-diagram"(src) {
+    if (!src.diagram) return none(MISSING.diagram);
+    const { md, fig } = figure(src.diagram, project(src.diagram, { view: "architecture", names: "full" }), "top_level_architecture", "Top-level architecture", "architecture");
+    return { body: md, figures: [fig], notes: [] };
+  },
+  "block-list"(src) {
+    if (!src.diagram) return none(MISSING.diagram);
+    const bs = src.diagram.blocks.filter((b) => !isExternal(b) && b.name.trim());
+    return bs.length ? { body: bs.map((b) => `- ${b.name}${b.desc ? `: ${b.desc}` : ""}`).join("\n"), figures: [], notes: [] } : none("The diagram has no named blocks.");
+  },
+  "system-interfaces"(src) {
+    if (!src.diagram) return none(MISSING.diagram);
+    const { inside, edges } = systemEdges(src.diagram), notes = [];
+    if (!edges.length) return none("No interface crosses the system boundary. Tag the blocks outside the system \"external\" in the Interface tool.");
+    return { body: interfaceTables(src.diagram, edges, (e) => (inside.has(e.to.block) ? "input" : "output"), notes), figures: [], notes };
+  },
+  "block-diagram"(src, ctx) {
+    if (!src.diagram) return none(MISSING.diagram);
+    const b = blockByName(src.diagram, ctx.block);
+    if (!b) return none(ctx.block ? `The diagram has no block named ${ctx.block}.` : "Name the block to pick its diagram.");
+    const { md, fig } = figure(src.diagram, project(src.diagram, { view: "block", blockId: b.id, names: "full" }), `block_${slug(b.name || b.id)}_diagram`, `${b.name || b.id} block diagram`, `block-${slug(b.name || b.id)}`);
+    return { body: md, figures: [fig], notes: [] };
+  },
+  "block-interfaces"(src, ctx) {
+    if (!src.diagram) return none(MISSING.diagram);
+    const b = blockByName(src.diagram, ctx.block);
+    if (!b) return none(ctx.block ? `The diagram has no block named ${ctx.block}.` : "Name the block to pick its interfaces.");
+    const edges = src.diagram.edges.filter((e) => e.from.block === b.id || e.to.block === b.id), notes = [];
+    if (!edges.length) return none(`Block ${b.name || b.id} has no interfaces.`);
+    return { body: interfaceTables(src.diagram, edges, (e) => (e.to.block === b.id ? "input" : "output"), notes), figures: [], notes };
+  },
+};
+
+/** Run one adapter. An unknown name gives an empty result with a note. */
+export function autofill(name, sources, ctx = {}) {
+  const f = A[name];
+  return f ? f(sources ?? {}, ctx) : none(`Unknown autofill "${name}".`);
+}
+
+/** The block names in a diagram (for the repeat import): blocks inside the system with a name. */
+export function diagramBlocks(doc) {
+  return (doc?.blocks ?? []).filter((b) => !isExternal(b) && b.name.trim()).map((b) => ({ id: b.id, name: b.name.trim() }));
+}

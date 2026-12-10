@@ -1,0 +1,22 @@
+// Every on-screen string of the Documentation Generator, in one place. All are unapproved (DG1) until Blake approves them.
+export const S = {
+  outlineLabel: "Outline", customOutline: "Load your own outline (JSON)...", outlineFailed: "That outline cannot be used",
+  undo: "Undo", redo: "Redo", openFile: "Open file...", saveProject: "Save project", openFailed: "Could not open that file",
+  opened: "Opened.", newDoc: "New document", confirmNew: "Start a new document from this outline? Your text is replaced; Undo brings it back.",
+  frontHead: "Document", titleDefault: "Title", authorsDefault: "Authors, one per line",
+  sourcesHead: "Sources for autofill", sourceDiagram: "Block diagram and interfaces", sourceReqs: "Engineering requirements",
+  sourceNone: "none", sourceBlocks: (n) => `${n} block${n === 1 ? "" : "s"}`, sourceReqCount: (n) => `${n} requirement${n === 1 ? "" : "s"}`,
+  refresh: "Read from other tools", loadSource: "Load from file...", clearSources: "Forget sources",
+  sourcesHelp: "Drop a Block Diagram, Interface Definition or Requirements file, or a project ZIP. The Requirements page does not keep its work in the browser, so load its saved file here.",
+  refreshed: "Sources read from the other tools.", noneFound: "Nothing found from the other tools in this browser.",
+  blocksHead: (label) => label, addBlock: "Add", fromDiagram: "Take names from the diagram", removeBlock: "Remove", blockName: "Name", blockOwner: "Owner",
+  statusEmpty: "Empty", statusFilled: "Filled", statusAuto: "Autofilled", statusNone: "Heading",
+  hintLabel: "Hint (not in the LaTeX)", fieldLabel: (t) => `Markdown for ${t}`,
+  upload: "Upload Markdown...", starter: "Insert starter", autoAgain: "Autofill again", autoNote: "This section follows the other tools until you type in it.",
+  manualNote: "Typed by hand. Autofill is off for this section.", attachHead: "Figure files", attach: "Attach image...", detach: "Remove",
+  attachHelp: "Name each file in the text, as ![Caption](name.png){#fig:id}. Attached files go in the project ZIP and the figures ZIP.",
+  warnHead: "To fix before you submit", unfilledHead: "Sections still empty", noWarn: "Nothing to fix.",
+  outputHead: "LaTeX", downloadTex: "Download .tex", downloadFigs: "Download figures (ZIP)", figsNone: "No figure files yet.",
+  copyLabel: "LaTeX", saved: "Saved.", storageFailed: "Your edits are not kept in this browser. Save the project to keep them.",
+  figsFailed: "Could not make the figures ZIP",
+};

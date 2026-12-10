@@ -1,0 +1,133 @@
+import { autofill, diagramBlocks } from "../src/autofill.js";
+import * as M from "../src/model.js";
+import { presetById } from "../src/outline.js";
+import { sampleDiagram, sampleRequirements } from "./sample.js";
+
+const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
+const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+const has = (s, part, m = "") => assert(s.includes(part), `${m} expected to find ${JSON.stringify(part)} in ${s.slice(0, 600)}`);
+const lacks = (s, part, m = "") => assert(!s.includes(part), `${m} expected not to find ${JSON.stringify(part)}`);
+const src = () => ({ diagram: sampleDiagram().doc, requirements: sampleRequirements() });
+
+Deno.test("a new document starts empty; autofill sections start on auto", () => {
+  const doc = M.newDoc(presetById("system-doc"));
+  eq(doc.outline, null); eq(doc.outlineId, "system-doc");
+  const items = M.expand ? [] : [];
+  const r = M.compile(doc, {});
+  assert(r.unfilled.length >= 10, "most sections are empty");
+  has(r.tex, "% UNFILLED: Video link");
+  has(r.tex, "\\documentclass[journal,onecolumn,11pt]{IEEEtran}");
+  has(r.tex, "\\tableofcontents");
+  has(r.tex, "\\section{Video link}"); has(r.tex, "\\subsection{Top Level Architecture}");
+});
+
+Deno.test("hints never reach the LaTeX", () => {
+  const doc = M.newDoc(presetById("system-doc"));
+  const r = M.compile(doc, src());
+  for (const it of presetById("system-doc").sections) if (it.hint) lacks(r.tex, it.hint.slice(0, 30), it.id);
+  lacks(r.tex, "{Put"); lacks(r.tex, "instructional team");
+});
+
+Deno.test("editing a section marks it manual and fills it; unfilled sections are listed", () => {
+  let doc = M.newDoc(presetById("system-doc"));
+  doc = M.setBody(M.setFront(M.setFront(doc, "title", "My_Proj & Co"), "authors", "Ann (ann1)\nBo (bo2)"), "video", "<https://example.org/v?a=1&b=2>");
+  const r = M.compile(doc, {});
+  has(r.tex, "\\title{My\\_Proj \\& Co}"); has(r.tex, "\\author{Ann (ann1), Bo (bo2)}");
+  has(r.tex, "\\url{https://example.org/v?a=1&b=2}");
+  assert(!r.unfilled.some((u) => u.id === "video"));
+  assert(r.unfilled.some((u) => u.id === "description"));
+  lacks(r.tex, "% UNFILLED: Video link");
+  eq(M.sectionStatus(doc, M.expand?.[0] ?? { id: "video", hasBody: true, autofill: null }, {}), "filled");
+  assert(M.isBlank("") && M.isBlank("  \n …") && !M.isBlank("a"));
+});
+
+Deno.test("autofill fills from the sources and follows them; typing overrides; autofill again restores", () => {
+  let doc = M.newDoc(presetById("system-doc"));
+  const item = { id: "ers", hasBody: true, autofill: "er", instance: null };
+  eq(M.sectionStatus(doc, item, src()), "auto");
+  eq(M.sectionStatus(doc, item, {}), "empty");
+  has(M.sectionContent(doc, item, src()).body, "1. The system shall log data to the host.");
+  doc = M.setBody(doc, "ers", "1. My own.");
+  eq(M.sectionContent(doc, item, src()).mode, "manual"); eq(M.sectionStatus(doc, item, src()), "filled");
+  has(M.compile(doc, src()).tex, "My own.");
+  doc = M.setAuto(doc, "ers", true);
+  has(M.compile(doc, src()).tex, "log data to the host");
+});
+
+Deno.test("autofill: engineering requirements list, system and architecture figures", () => {
+  const r = autofill("er", src());
+  eq(r.body, "1. The system shall log data to the host.\n2. The system shall draw less than 5 W.");
+  const sys = autofill("system-diagram", src());
+  has(sys.body, "![System-level block diagram](system_block_diagram.svg){#fig:system}");
+  eq(sys.figures.map((f) => f.name), ["system_block_diagram"]);
+  has(sys.figures[0].svg, "<svg");
+  const arch = autofill("architecture-diagram", src());
+  eq(arch.figures[0].name, "top_level_architecture");
+  eq(autofill("er", {}).body, ""); has(autofill("er", {}).notes[0], "Requirements tool");
+  has(autofill("system-diagram", {}).notes[0], "Block Diagram");
+  has(autofill("nope", {}).notes[0], "Unknown");
+});
+
+Deno.test("autofill: system-level interface tables use only crossing interfaces, with direction and notes for short lists", () => {
+  const r = autofill("system-interfaces", src());
+  has(r.body, "Table: Interface Host_CPU_usb (input) {#tbl:if-host_cpu_usb}");
+  has(r.body, "Table: Interface Mem_Host_log (output) {#tbl:if-mem_host_log}");
+  lacks(r.body, "CPU_Mem_bus");
+  has(r.body, "| voltage = 5 V |  |  |");
+  has(r.body, "| Interface property | Why is this property this value? | How do you know it will be met? |");
+  eq(r.notes, ["Interface Mem_Host_log has 1 of the 3 properties the course asks for."]);
+});
+
+Deno.test("autofill: block diagram, block interfaces and block list", () => {
+  const s = src();
+  const d = autofill("block-diagram", s, { block: "cpu" });
+  has(d.body, "![CPU block diagram](block_cpu_diagram.svg){#fig:block-cpu}");
+  const t = autofill("block-interfaces", s, { block: "CPU" });
+  has(t.body, "Host_CPU_usb (input)"); has(t.body, "CPU_Mem_bus (output)"); lacks(t.body, "Mem_Host_log");
+  has(autofill("block-diagram", s, { block: "Zed" }).notes[0], "no block named Zed");
+  has(autofill("block-interfaces", s, {}).notes[0], "Name the block");
+  eq(autofill("block-list", s).body, "- CPU\n- Mem");
+  eq(diagramBlocks(s.diagram).map((b) => b.name), ["CPU", "Mem"]);
+});
+
+Deno.test("compile: block sections follow their instance name, figures are collected", () => {
+  let doc = M.newDoc(presetById("jd1"));
+  doc = M.addInstance(M.addInstance(doc, "block", { name: "CPU", owner: "Ann" }), "block", { name: "Mem" });
+  const r = M.compile(doc, src());
+  has(r.tex, "\\subsection{Block 1: CPU (owner: Ann)}"); has(r.tex, "\\subsection{Block 2: Mem (owner: [owner])}");
+  eq(r.figures.map((f) => f.name).sort(), ["block_cpu_diagram", "block_mem_diagram", "system_block_diagram", "top_level_architecture"]);
+  has(r.tex, "\\includegraphics[width=\\linewidth]{block_cpu_diagram}");
+  has(r.tex, "\\label{fig:system}");
+  doc = M.removeInstance(doc, "block", doc.repeats.block[0].key);
+  doc = M.setBody(doc, `details-group/blocks@${doc.repeats.block[0].key}/description`, "Mem text");
+  doc = M.setInstancesFromNames(doc, "block", ["Mem", "CPU"]);
+  eq(doc.repeats.block.map((b) => b.name), ["Mem", "CPU"]);
+  has(JSON.stringify(doc.sections), "Mem text");
+  doc = M.setInstancesFromNames(doc, "block", ["CPU"]);
+  lacks(JSON.stringify(doc.sections), "Mem text");
+});
+
+Deno.test("compile: references, citations, undefined citations and missing figure files are reported", () => {
+  let doc = M.newDoc(presetById("system-doc"));
+  doc = M.setBody(doc, "details-group/details", "Uses SPI [@spi99] and [@nope].\n\n![Board photo](board.png){#fig:board}");
+  doc = M.setBody(doc, "references", "- [spi99] Motorola, \"SPI block guide,\" 2000.\n- [unused] X, \"Y,\" 2001.");
+  let r = M.compile(doc, {});
+  has(r.tex, "\\cite{spi99}"); has(r.tex, "\\bibitem{spi99} Motorola");
+  const codes = r.warnings.map((w) => w.code);
+  assert(codes.includes("cite-undefined") && codes.includes("ref-uncited") && codes.includes("figure-missing"), codes.join());
+  eq(r.files, ["board.png"]);
+  r = M.compile(doc, {}, ["board.png"]);
+  assert(!r.warnings.some((w) => w.code === "figure-missing"));
+  assert(r.tex.indexOf("\\begin{thebibliography}") < r.tex.indexOf("\\end{document}"));
+});
+
+Deno.test("the document round-trips through its file text and rejects other files", () => {
+  let doc = M.newDoc(presetById("jd1"));
+  doc = M.addInstance(M.setBody(M.setFront(doc, "title", "T"), "video", "v"), "block", { name: "A", owner: "O" });
+  eq(M.parseDoc(M.serializeDoc(doc)), doc);
+  for (const bad of ["not json", "{}", JSON.stringify({ format: "doc-generator/1", outlineId: "zz" })]) { let threw = false; try { M.parseDoc(bad); } catch { threw = true; } assert(threw, bad); }
+  const custom = { format: "doc-outline/1", id: "lab", name: "Lab", sections: [{ id: "a", title: "A" }] };
+  const d2 = M.newDoc(custom);
+  eq(d2.outline.id, "lab"); eq(M.parseDoc(M.serializeDoc(d2)).outline, custom);
+  eq(M.compile(d2, {}).unfilled, [{ id: "a", title: "A" }]);
+});
