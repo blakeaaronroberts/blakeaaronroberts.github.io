@@ -79,8 +79,10 @@ ok((await fresh("st", card("skills/a/st", { extra: "status: wip\n" }))).some((m)
 ok((await fresh("sa", card("skills/a/sa", { extra: "stale-after: 2026-12-01\n" }))).some((m) => /stale: .*passed/.test(m)), "past stale-after reported");
 ok((await fresh("sb", card("skills/a/sb", { extra: "stale-after: soon\n" }))).some((m) => /not a YYYY-MM-DD/.test(m)), "malformed stale-after fails");
 const role = (id, extra) => card(id, { extra }).replace("kind: skill", "kind: role");
-ok((await fresh("r1", role("skills/a/r1", ""))).length === 3, "role without model, effort, paths fails");
-ok((await fresh("r2", role("skills/a/r2", "model: sonnet\neffort: low\npaths: []\n"))).length === 0, "role with paths [] passes");
+await put("skills/report.md", card("skills/report"));
+const NR = "needs: [skills/report]\n";
+ok((await fresh("r1", role("skills/a/r1", ""))).length === 4, "role without model, effort, paths fails");
+ok((await fresh("r2", role("skills/a/r2", "model: sonnet\neffort: low\npaths: []\n" + NR))).length === 0, "role with paths [] passes");
 await put("skills/a/area.md", card("skills/a/area"));
 ok((await fresh("c1", card("skills/a/c1", { extra: "parent: skills/a/area\n" }))).length === 0, "parent resolving to a card passes");
 ok((await fresh("c2", card("skills/a/c2", { extra: "parent: skills/a/nope\n" }))).some((m) => /dead parent/.test(m)), "unresolved parent fails");
@@ -90,7 +92,14 @@ ok((await fresh("d2", card("skills/a/d2", { covers: ["tools/logic/kmap"] }))).le
 ok((await fresh("d3", card("skills/a/d3", { covers: ["src"] }))).some((m) => /directory/.test(m)), "skill card covering a non-tool directory reported");
 await Deno.mkdir(`${repo}/tools/alpha/src`, { recursive: true });
 ok((await fresh("d4", card("skills/a/d4", { covers: ["tools/alpha/src"] }))).length === 0, "skill card may cover a tool subfolder");
-ok((await fresh("d5", role("skills/a/d5", "model: haiku\neffort: low\npaths: []\n").replace("src/a.js", "src"))).length === 0, "role card may cover any directory");
+ok((await fresh("d5", role("skills/a/d5", "model: haiku\neffort: low\npaths: []\n" + NR).replace("src/a.js", "src"))).length === 0, "role card may cover any directory");
+
+ok((await fresh("r3", role("skills/a/r3", "model: sonnet\neffort: low\npaths: []\n"))).some((m) => /skills\/report/.test(m)), "role card without needs skills/report fails");
+await Deno.mkdir(`${cards}/roles`, { recursive: true });
+await put("roles/steward.md", role("roles/steward", "model: sonnet\neffort: low\npaths: []\n"));
+ok(!(await checkCards({ cardsDir: cards, root: repo })).some((m) => m.startsWith("roles/steward.md")), "steward role card exempt from skills/report need");
+await Deno.remove(`${cards}/roles/steward.md`);
+await Deno.remove(`${cards}/skills/report.md`);
 
 // --diff mode.
 const o = outsidePaths(["a.qmd", "sub/b.qmd", "scripts/x.js", "scripts/keep/y.js", "docs/z.md"], ["*.qmd", "scripts", "!scripts/keep"]);

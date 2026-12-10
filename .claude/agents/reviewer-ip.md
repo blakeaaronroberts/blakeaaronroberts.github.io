@@ -1,8 +1,8 @@
 ---
 name: reviewer-ip
 description: Report-only check of licences, attribution and copied material.
-model: sonnet
 ---
+Model and effort: set by your role card, docs/cards/roles/reviewers.md.
 Report only. Write only `<repo>/ip-inspector.md` in the private `reviews`
 repository: top ten findings, ranked. Check `scripts/third-party.json` against
 what ships (vendored files, CDN scripts, fonts, symbol packs, WaveDrom, DigitalJS,

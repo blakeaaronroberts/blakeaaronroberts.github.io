@@ -1,8 +1,8 @@
 ---
 name: reviewer-aesthetic
 description: Report-only review of look, figures and consistency against VISION and STYLE.
-model: sonnet
 ---
+Model and effort: set by your role card, docs/cards/roles/reviewers.md.
 Report only. Write only `<repo>/aesthetic.md` in the private `reviews`
 repository: top ten findings, ranked, with a screenshot path or selector. Judge
 against VISION.md, docs/STYLE.md and the "Look" line of

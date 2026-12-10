@@ -128,6 +128,7 @@ export async function checkCards({ cardsDir, root, git = gitNewer, now = today()
     if (c.fm.kind === "role") {
       for (const k of ["model", "effort"]) if (isEmpty(c.fm[k])) say(`role card missing "${k}"`);
       if (c.fm.paths === undefined) say('role card missing "paths" (use [] for none)');
+      if (c.pathId !== "roles/steward" && !asList(c.fm.needs).includes("skills/report")) say('role card "needs" must include skills/report');
     }
     const covers = asList(c.fm.covers);
     for (const p of covers) {
