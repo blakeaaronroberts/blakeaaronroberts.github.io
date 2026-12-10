@@ -2,11 +2,15 @@
 id: roles/builder-slides
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - tools/slides
 covers:
   - .claude/agents/builder-slides.md
   - docs/vision/slides.md
   - tools/slides
-needs: [skills/slides/marp, skills/slides/figure-blocks, skills/slides/deck-export, skills/checks]
+needs: [skills/slides/marp, skills/slides/figure-blocks, skills/slides/deck-export, skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -23,5 +27,3 @@ verified: 2420a0e
 **Model.** sonnet. Never spawn subagents; never Opus at high effort without Blake's yes.
 
 **Read.** Your brief's card IDs only, plus `skills/checks`.
-
-**Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake.

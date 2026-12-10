@@ -3,6 +3,11 @@ id: roles/builder-editor/workbench
 kind: role
 parent: roles/builder-editor
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - tools/workbench
+  - tools/shared/src/shell.js
 covers:
   - tools/workbench
   - tools/schematic-editor/src/export-dialog.js
@@ -10,7 +15,7 @@ covers:
   - tools/schematic-editor/src/projectimport.js
   - tools/schematic-editor/src/slidedeck.js
   - tools/shared/src/shell.js
-needs: [roles/builder-editor, skills/workbench/export-window, skills/shared/project-zip, skills/checks]
+needs: [roles/builder-editor, skills/workbench/export-window, skills/shared/project-zip, skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -32,5 +37,3 @@ project only by a new `STORAGE_KEYS` row agreed with the Steward.
 
 **Read.** `roles/builder-editor`, `skills/workbench/export-window`, `skills/shared/project-zip`, `skills/checks`; for a
 deck export also `skills/slides/deck-export`.
-
-**Report.** As `roles/builder-editor`.

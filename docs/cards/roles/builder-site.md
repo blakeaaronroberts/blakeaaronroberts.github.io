@@ -2,6 +2,15 @@
 id: roles/builder-site
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - *.qmd
+  - _quarto.yml
+  - custom.scss
+  - _includes
+  - scripts
+  - .github
 covers:
   - .claude/agents/builder-site.md
   - docs/vision/site.md
@@ -10,7 +19,7 @@ covers:
   - _includes
   - scripts
   - .github/workflows
-needs: [skills/checks]
+needs: [skills/checks, skills/report]
 verified: c7164f0
 ---
 
@@ -27,5 +36,3 @@ verified: c7164f0
 **Model.** sonnet. Never spawn subagents; never Opus at high effort without Blake's yes.
 
 **Read.** Your brief's card IDs, plus `skills/checks`.
-
-**Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake.

@@ -2,9 +2,12 @@
 id: roles/local-runner
 kind: role
 owner: steward
+model: haiku
+effort: low
+paths: []
 covers:
   - .claude/agents/local-runner.md
-needs: [skills/checks]
+needs: [skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -22,4 +25,4 @@ verified: 2420a0e
 
 **Read.** Only your prompt.
 
-**Report.** In Messages: command, result, commit, one decision if any.
+**Report.** As `skills/report`, but the content is: command, result, commit, one decision if any.

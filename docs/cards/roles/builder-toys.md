@@ -2,11 +2,17 @@
 id: roles/builder-toys
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - toys
+  - assets/js
+  - assets/css
 covers:
   - .claude/agents/builder-toys.md
   - docs/vision/toys.md
   - toys
-needs: [skills/toys/protocol, skills/checks]
+needs: [skills/toys/protocol, skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -23,5 +29,3 @@ verified: 2420a0e
 **Model.** sonnet. Never spawn subagents; never Opus at high effort without Blake's yes.
 
 **Read.** Your brief's card IDs: `skills/toys/<toy>`, `skills/toys/protocol`, `skills/checks`.
-
-**Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake.

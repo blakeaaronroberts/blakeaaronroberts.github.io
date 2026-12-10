@@ -2,11 +2,19 @@
 id: roles/scribe
 kind: role
 owner: steward
+model: haiku
+effort: low
+paths:
+  - README.md
+  - CHANGELOG.md
+  - docs
+  - '!docs/STEWARD_HANDOFF.md'
+  - '!docs/vision'
 covers:
   - .claude/agents/scribe.md
   - docs/SCRIBE_HANDOFF.md
   - docs/recipes/card-refresh.md
-needs: [skills/checks]
+needs: [skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -23,5 +31,3 @@ verified: 2420a0e
 **Model.** haiku, medium effort (high for new content). Never spawn subagents.
 
 **Read.** `CLAUDE.md`, `docs/cards/DESIGN.md`, `docs/recipes/card-refresh.md`, the card IDs in your brief.
-
-**Report.** Eight lines at most, in Messages.

@@ -1,7 +1,8 @@
 ---
 id: skills/shared/tool-interface
 kind: skill
-owner: steward
+parent: skills/shared
+owner: shared
 covers:
   - tools/shared/src/tool.js
   - tools/shared/src/tools.js

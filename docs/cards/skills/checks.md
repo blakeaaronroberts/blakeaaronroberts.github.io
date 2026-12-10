@@ -2,6 +2,7 @@
 id: skills/checks
 kind: skill
 owner: steward
+stale-after: 2027-01-31
 covers:
   - scripts/privacy-scan.js
   - scripts/sri.js
@@ -25,9 +26,8 @@ verified: c7164f0
 - Screenshots: only with Blake's approval (CLAUDE.md); then headless Chrome, light and dark, 1280 px, plus 375 px for anything with controls.
 - Browser scenarios: render the whole site (a single-page render fails), then
   `quarto run tools/figure-editor/test/browser/check.js [scenario ...] [--out <dir>] [--port <n>]`. About 10 minutes for
-  all; do not render while it runs. Flaky waits fixed in FX4
+  all (as of 2026-12-10); do not render while it runs. Flaky waits fixed in FX4
   (`logicSync`, `sequentialTiming`, `blocks`): watch them.
 
 **Tests.** The commands above.
 
-**Report.** Eight lines at most in Messages: result, branch or commit, tests, one decision for Blake.

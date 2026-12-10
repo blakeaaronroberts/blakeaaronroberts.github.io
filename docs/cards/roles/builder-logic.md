@@ -2,12 +2,17 @@
 id: roles/builder-logic
 kind: role
 owner: steward
+model: sonnet
+effort: low
+paths:
+  - tools/logic
+  - tools/shared/src/logic
 covers:
   - .claude/agents/builder-logic.md
   - docs/vision/logic.md
   - tools/logic
   - tools/shared/src/logic
-needs: [skills/logic/library, skills/checks]
+needs: [skills/logic/library, skills/checks, skills/report]
 verified: 2420a0e
 ---
 
@@ -24,5 +29,3 @@ verified: 2420a0e
 **Model.** sonnet. Never spawn subagents; never Opus at high effort without Blake's yes.
 
 **Read.** Your brief's card IDs: `skills/logic/<module>`, `skills/logic/library`, `skills/shared/tool-interface`, `skills/checks`.
-
-**Report.** Eight lines at most, in Messages: result, branch or commit, tests, one decision for Blake.
