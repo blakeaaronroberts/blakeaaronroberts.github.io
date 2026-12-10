@@ -1,0 +1,63 @@
+// The FSM editor, as a tool (interface 1, tools/shared/src/tool.js). Its own page is tools/fsm-editor/. Other tools import only this file.
+//
+//   const tool = await mount(element, { storage })      storage: a key prefix for the autosave (none: nothing is kept)
+//
+// Format: load and save "fsm" (fsm/0.1 JSON text). The machine alone: where its states sit is not in fsm/0.1, so a state the tool
+// already shows keeps its place when the same machine is loaded again, and any other is placed by the suite's diagram layout.
+// The positions travel in the project file (fsm-layout.json, keyed by state id). Events: change (the fsm text, read on demand;
+// none while a load runs and none for an edit that only moves a state), status.
+
+import { cannotShow, changeEvent, requireFormat } from "../../shared/src/tool.js";
+
+export const meta = {
+  id: "fsm-editor",
+  name: "FSM Editor",
+  interface: 1,
+  reads: ["fsm"],
+  writes: ["fsm"],
+  options: ["storage", "embedded"],
+  cannotShow: ["not-a-state-machine"],
+};
+
+export async function mount(element, options = {}) {
+  // On demand, so the exports below stay DOM-free: the shared editor core and this tool's configuration for it.
+  const [{ createEditor }, { config }, D] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
+  const raw = createEditor(element, config, { storage: options.storage, actions: options.actions, className: options.embedded ? "fsm fsm-embedded" : "fsm" });
+  const clear = () => { raw.commit(D.newDoc(raw.doc.machine.title), "Cleared."); raw.select({ state: [], arc: [] }); };
+  const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
+  const text = () => D.toFsmText(raw.doc), wrapped = new Map();
+  const core = { load: raw.load.bind(raw), on: raw.on.bind(raw), off: raw.off.bind(raw) };   // Object.assign below replaces these on raw
+  let last = text();
+  return Object.assign(raw, {
+    load(format, data) {
+      requireFormat(meta, "load", format);
+      let doc;
+      try {
+        const fsm = JSON.parse(String(data));
+        const keep = D.toLayout(raw.doc);
+        doc = D.fromFsm(fsm, keep);
+      } catch (err) { return cannotShow("not-a-state-machine", `This is not a state machine: ${err.message}`); }
+      const r = core.load("fsm-diagram", D.serialize(doc));
+      last = text();
+      return r;
+    },
+    save(format) { requireFormat(meta, "save", format); return text(); },
+    // The core reports its own format; this tool's format is fsm/0.1, and a move changes only the positions.
+    on(event, fn) {
+      if (event !== "change") return core.on(event, fn);
+      const wrap = (p) => { const t = D.toFsmText(D.parse(p.text)); if (t === last) return; last = t; fn(changeEvent("fsm", t, p.origin)); };
+      wrapped.set(fn, wrap);
+      return core.on("change", wrap);
+    },
+    off(event, fn) { core.off(event, wrapped.get(fn) ?? fn); wrapped.delete(fn); },
+    command(name) {
+      const map = { new: clear, export: exportSvg, exportPng, undo: raw.undo, redo: raw.redo };
+      if (!map[name]) throw new Error(`the FSM Editor has no command "${name}"`);
+      return map[name]();
+    },
+    commands: () => ["new", "export", "exportPng", "undo", "redo"],
+  });
+}
+
+export { addArc, addState, fromFsm, newDoc, problems, toFsm, toLayout } from "./doc.js";
+export { diagramSvg } from "./draw.js";
