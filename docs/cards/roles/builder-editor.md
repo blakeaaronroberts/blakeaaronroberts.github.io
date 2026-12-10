@@ -10,6 +10,8 @@ covers:
   - tools/workbench
   - tools/shared/src/shell.js
   - tools/shared/src/tool.js
+  - tools/shared/src/editor
+  - tools/block-diagram
 needs: [skills/checks]
 verified: fa696c6
 ---
@@ -21,7 +23,7 @@ concept once; its `circuit` file and exports (SVG, PNG, slide, project ZIP) feed
 editor-only data other tools need; never change a file format yourself.
 
 **Owns.** `tools/schematic-editor/`, `tools/figure-editor/`, `tools/timing/`, `tools/workbench/`, and in
-`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`.
+`tools/shared/src/`: `shell.js`, `tool.js`, `embed.js`, and `editor/` (the shared editor core, EC1, Blake 2026-12-10); also `tools/block-diagram/`.
 
 **Never touch.** `tools/shared/src/sim/` and any pinned copy, `themes/`, `tools/simulator/`, `tools/logic/`,
 circuit-model, `VISION.md`, `docs/` and `CHANGELOG.md`. Anything outside your paths goes to the Steward in Messages.

@@ -8,3 +8,13 @@ Status: dispatched 2026-12-10, plan only, builder-editor, opus/medium (Blake's y
 
 ## Plan output
 `proposals/ec1-editor-core-plan.md` (in worktree `../site-ec1`, branch `ec1`).
+
+## Plan delivered 2026-12-10
+Branch `ec1`, commit 994ef30, `proposals/ec1-editor-core-plan.md` (not pushed). Steps EC1.1 to EC1.9.
+
+## Blake's decisions on the plan (2026-12-10)
+1. Ownership: extend the builder-editor card to `tools/shared/src/editor/` and `tools/block-diagram/`.
+2. Schematic takes the core part by part in EC1, not as a whole editor.
+3. FSM state positions: side file in the project ZIP, keyed by state id.
+4. Interface tool: `block-diagram` format plus the `from_to_type` naming rule.
+Not yet approved: starting EC1.1 to EC1.9 (Blake approves each step).
