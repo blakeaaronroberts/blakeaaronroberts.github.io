@@ -157,3 +157,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-site | docs-kit | EMB1.11 Canvas iframe prep kit | sonnet/low
 2026-12-10 | builder-slides | tests | SL1.2 Slides mount/destroy tests | sonnet/low
 2026-12-10 | builder-slides | tests | SL1.3 Slides drawer/editor browser scenario | sonnet/low
+2026-12-10 | local-runner | run | SCH2 remaining browser scenarios | haiku/low
