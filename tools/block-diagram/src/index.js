@@ -36,5 +36,7 @@ export async function mount(element, options = {}) {
   });
 }
 
-export { addBlock, addEdge, addPort, fillFields, newDoc, parse, serialize, SHAPES } from "./doc.js";
-export { diagramSvg } from "./draw.js";
+export * from "./doc.js";
+export { diagramBody, diagramSvg, exportFormats, outputName, typesetNeeded } from "./draw.js";
+// For a tool that is a configuration of the same editor core (Interface Definition, IF1): this config and its strings.
+export { config, STRINGS } from "./config.js";
