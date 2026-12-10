@@ -16,5 +16,11 @@ Parts any editor can use. Imports nothing outside `tools/shared/`. Draft.
   `history.push(base)` only if the document changed) and `cancel()` (restores base). Base `null` is a drag that never writes the
   document (pan, box). Helpers: `panDelta`, `boxRect`, `moveDelta`, `resizeDeltas`, `exceeds`. Schematic move, box, pan and
   resize run through it; its segment and wire-end drags are its own gestures on the same begin/end contract (EC1.4).
+- `hit.js`: `hitAt(providers, doc, p, ctx)` and `inBoxOf(providers, doc, box, ctx)`. A provider is `{hits(doc, p, ctx), inBox(doc, box, ctx)}`
+  (each optional); hits are `{kind, id, d, ...}`. Order is provider rank (array order), then distance, stable on ties. Also `within`, `dist`.
+  The Schematic Editor `hit.js` is four providers (points, wires, text, bodies); `hitTest` and `inBox` keep their signatures (EC1.5).
+- `pane.js`: markup builders `field`, `choice`, `group`, `pair` (byte-identical to the schematic's originals), `esc`; `renderPane(root, model, state, {onRebuild})`
+  rebuilds only when `model.key` changes and always refreshes `[data-text]` and unfocused `[data-field]` values; `onFieldChange(root, handler)` sends
+  `change` on `[data-field]` controls as `handler(name, value, target)`. The schematic `propsModel` builds with it (EC1.6).
 
-Run: `quarto run tools/shared/test/run.js` (`typeset`, `camera`, `selection`, `gesture` tests).
+Run: `quarto run tools/shared/test/run.js` (`typeset`, `camera`, `selection`, `gesture`, `hit`, `pane` tests).

@@ -13,6 +13,7 @@ import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit,
 import { createHistory } from "../../shared/src/history.js";
 import { drawing, exportDocument, exportSize, exportSvg, exportGridSvg, labelBoxes, timingGroup } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
+import { choice, field, group, onFieldChange, pair, renderPane } from "../../shared/src/editor/pane.js";
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
@@ -915,11 +916,7 @@ export async function mount(root, options = {}) {
   }
 
   // ---- the properties panel ---------------------------------------------------------------
-  const field = (label, name, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <input aria-label="${full}" class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
-  const choice = (label, name, opts, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <select aria-label="${full}" class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
   const SIDE_OPTS = [["", "centred"], ["left", "left"], ["right", "right"], ["up", "above"], ["down", "below"]];
-  const group = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
-  const pair = (inner) => `<div class="fe-pair">${inner}</div>`;
   const levelOpts = () => [["", "none"], ...LEVELS.map((l) => [l.value, `${l.value}: ${l.name}`, !pack.levelColour(l.value)])];
   const junctionIsFourWay = (id) => (junctionCounts(doc).get(id) ?? 0) >= pack.theme.junction.min_wires;
 
@@ -1058,22 +1055,9 @@ export async function mount(root, options = {}) {
     return { key, html, text, values };
   }
 
-  let panelKey = null;
+  const panel = { key: null };
   function renderProps() {
-    const m = propsModel();
-    if (m.key !== panelKey) {
-      propsEl.innerHTML = m.html;
-      if (opensSelectionPane(selection)) openSelectionPane();
-      panelKey = m.key;
-    }
-    for (const el of propsEl.querySelectorAll("[data-text]")) el.textContent = m.text[el.dataset.text] ?? "";
-    for (const el of propsEl.querySelectorAll("[data-field]")) {
-      if (el === document.activeElement || !(el.dataset.field in m.values)) continue;
-      if (el.type === "checkbox") {
-        el.checked = m.values[el.dataset.field] === true;
-        el.indeterminate = m.values[el.dataset.field] === "mixed";
-      } else el.value = m.values[el.dataset.field];
-    }
+    renderPane(propsEl, propsModel(), panel, { onRebuild: () => { if (opensSelectionPane(selection)) openSelectionPane(); } });
   }
 
   // The net label shows as you type (the other fields wait for Enter or leaving the field).
@@ -1082,10 +1066,7 @@ export async function mount(root, options = {}) {
     commit(setWireLabels(doc, selection.wires, e.target.value.trim()), null);
   });
 
-  propsEl.addEventListener("change", (e) => {
-    const name = e.target.dataset?.field;
-    if (!name) return;
-    const v = e.target.value;
+  onFieldChange(propsEl, (name, v, target) => {
     try {
       if (name.startsWith("ls:")) {
         const [, which, prop] = name.split(":");
@@ -1141,7 +1122,7 @@ export async function mount(root, options = {}) {
         commit(D.setWireStyle(doc, selection.wires, { bus: enabled || label ? label : null }), enabled || label ? "Bus mark set." : "Bus mark removed.");
       } else if (name === "wireBusEnabled") {
         const label = propsEl.querySelector('[data-field="wireBus"]')?.value.trim() ?? "";
-        commit(D.setWireStyle(doc, selection.wires, { bus: e.target.checked ? label : null }), e.target.checked ? "Bus mark set." : "Bus mark removed.");
+        commit(D.setWireStyle(doc, selection.wires, { bus: target.checked ? label : null }), target.checked ? "Bus mark set." : "Bus mark removed.");
       }
     } catch (err) { status(err.message); }
     render();
@@ -1576,7 +1557,7 @@ export async function mount(root, options = {}) {
     if (hit) {
       selection = { ...none(), [hit.kind === "wire" ? "wires" : hit.kind === "port" ? "ports" : "elements"]: [hit.id] };
       openSelectionPane();
-      panelKey = null;
+      panel.key = null;
       setTool("select");
       render();
       if (hit.kind === "wire") typeOnCanvas(wireLabelOf(doc, hit.id), "Net label", (v) => commit(setWireLabels(doc, [hit.id], v), "Net label changed."));
