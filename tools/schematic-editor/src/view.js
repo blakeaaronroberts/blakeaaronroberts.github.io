@@ -8,6 +8,7 @@ import { fmt, fromSvg, STEPS_PER_MODULE, svgTransform, toSvg } from "./geometry.
 import { endpoint, netHighlight } from "./doc.js";
 import { drawing, headPath, hex, pathData } from "./export.js";
 import { writeXml } from "./xml.js";
+import { createCamera } from "../../shared/src/editor/camera.js";
 import { BLOCK, blockDef, blockNodes, handlesOf } from "./block.js";
 import { place } from "./geometry.js";
 
@@ -50,61 +51,23 @@ export function createView(svg, basePack, { onCamera } = {}) {
   const paper = svg.querySelector(".fe-paper"), grid = svg.querySelector(".fe-gridlayer"), gridDot = svg.querySelector(".fe-grid-dot");
   const scene = svg.querySelector(".fe-scene"), overlay = svg.querySelector(".fe-overlay");
 
-  // View: centre (modules) and modules per screen pixel.
-  const cam = { cx: 0, cy: 0, scale: 0.05 };
-  function box() {
-    const r = svg.getBoundingClientRect();
-    const w = Math.max(r.width, 1) * cam.scale, h = Math.max(r.height, 1) * cam.scale;
-    return { x: cam.cx - w / 2, y: cam.cy - h / 2, w, h };
-  }
-  function applyCamera() {
-    const b = box();
-    svg.setAttribute("viewBox", `${b.x} ${b.y} ${b.w} ${b.h}`);
-    for (const r of [paper, grid]) {
-      r.setAttribute("x", b.x); r.setAttribute("y", b.y); r.setAttribute("width", b.w); r.setAttribute("height", b.h);
-    }
-    onCamera?.(cam);
-  }
+  // View: the shared camera (centre in modules, modules per screen pixel). The paper and grid rects follow its box.
+  const camera = createCamera(svg, {
+    onApply: (b, cam) => {
+      for (const r of [paper, grid]) {
+        r.setAttribute("x", b.x); r.setAttribute("y", b.y); r.setAttribute("width", b.w); r.setAttribute("height", b.h);
+      }
+      onCamera?.(cam);
+    },
+  });
+  const { cam, applyCamera, zoomAt, panBy, isFitted, refit } = camera;
 
   /** A pointer event's position in grid steps (fractional). */
-  function toGrid(evt) {
-    const pt = svg.createSVGPoint();
-    pt.x = evt.clientX; pt.y = evt.clientY;
-    const m = pt.matrixTransform(svg.getScreenCTM().inverse());
-    return fromSvg([m.x, m.y]);
-  }
+  const toGrid = (evt) => fromSvg(camera.toWorld(evt));
 
-  function zoomAt(factor, evt) {
-    const before = evt ? toSvg(toGrid(evt)) : [cam.cx, cam.cy];
-    cam.scale = Math.min(Math.max(cam.scale * factor, 0.004), 1);
-    applyCamera();
-    if (evt) {
-      const after = toSvg(toGrid(evt));
-      cam.cx += before[0] - after[0]; cam.cy += before[1] - after[1];
-      applyCamera();
-    }
-  }
-
-  function panBy(dxPx, dyPx) { cam.cx -= dxPx * cam.scale; cam.cy -= dyPx * cam.scale; applyCamera(); }
-
-  /** Fit a box (modules), or a default view of 40 x 24 modules about the origin. */
-  let fitBox = null, fitCam = null;   // the last fit, so a camera still at it can be fitted again when the canvas's room changes
-  const isFitted = () => !!fitCam && cam.cx === fitCam.cx && cam.cy === fitCam.cy && cam.scale === fitCam.scale;
-  const refit = () => fit(fitBox);
+  /** Fit a box (modules), or a default view of 40 x 24 modules about the origin; the flyout (.fe-left) is a cover. */
   function fit(b) {
-    fitBox = b;
-    const r = svg.getBoundingClientRect();
-    const bb = b ?? { min: [-20, -12], max: [20, 12] };
-    const w = bb.max[0] - bb.min[0] + 4, h = bb.max[1] - bb.min[1] + 4;
-    // The controls pane (the flyout) may lie over the left or, docked right, the right of the canvas: fit into what it leaves clear.
-    const pane = svg.closest?.(".fe")?.querySelector(".fe-left")?.getBoundingClientRect();
-    let covered = pane?.width ? Math.max(0, Math.min(pane.right, r.right) - r.left) : 0, coveredRight = 0;
-    if (pane?.width && pane.left > r.left + r.width / 2) { covered = 0; coveredRight = Math.max(0, r.right - Math.max(pane.left, r.left)); }
-    if (covered + coveredRight > r.width * 0.7) covered = coveredRight = 0;
-    cam.scale = Math.max(w / Math.max(r.width - covered - coveredRight, 1), h / Math.max(r.height, 1));
-    cam.cx = (bb.min[0] + bb.max[0]) / 2 - ((covered - coveredRight) / 2) * cam.scale; cam.cy = (bb.min[1] + bb.max[1]) / 2;
-    fitCam = { cx: cam.cx, cy: cam.cy, scale: cam.scale };
-    applyCamera();
+    camera.fit(b ?? { min: [-20, -12], max: [20, 12] }, { cover: () => svg.closest?.(".fe")?.querySelector(".fe-left")?.getBoundingClientRect() });
   }
 
   /**

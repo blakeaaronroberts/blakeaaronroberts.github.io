@@ -16,6 +16,7 @@ import { hitTest, inBox } from "./hit.js";
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded, texOf } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
+import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
 import { exportName } from "./filenames.js";
 import { commandForKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
@@ -3601,7 +3602,7 @@ export async function mount(root, options = {}) {
     drag = null; boxSel = null;   // the drag the second press started belongs to the level being left
     openBlock(hit.id);
   });
-  svg.addEventListener("wheel", (e) => { e.preventDefault(); view.zoomAt(e.deltaY > 0 ? 1.15 : 1 / 1.15, e); }, { passive: false });
+  svg.addEventListener("wheel", (e) => { e.preventDefault(); view.zoomAt(e.deltaY > 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR, e); }, { passive: false });
   svg.addEventListener("contextmenu", (e) => { if (wiring) { e.preventDefault(); wiring = null; rubber = null; render(); } });
   new ResizeObserver(() => view.applyCamera()).observe(svg);
 
