@@ -14,6 +14,17 @@ export const EDITOR_HEIGHT = 640;
 
 export const isEmbed = (search) => new URLSearchParams(search).has("embed");
 
+/** Whether this page is an embed: opened with ?embed, or marked by _includes/embed.html or a curated page. */
+export function embedded(win = globalThis) {
+  try { return isEmbed(win.location?.search ?? "") || !!win.document?.documentElement?.classList?.contains("ts-embed"); } catch { return false; }
+}
+
+/** A browser-storage key for a setting that is the site's own: an embed keeps its own copy, under "embed/", never the site's. */
+export const storageKey = (key, win = globalThis) => (embedded(win) ? `embed/${key}` : key);
+
+/** Shown when the browser will not keep anything (a blocked or full storage). */
+export const NOT_KEPT = "Your edits are not kept.";
+
 /** Whether a link at `href`, on the page at `page`, goes to another page. Downloads (blob:, data:) and anchors do not. */
 export function leavesPage(href, page) {
   const to = new URL(href, page), here = new URL(page);
@@ -37,6 +48,13 @@ export function startEmbed(tool, { win = window, doc = document, always = false 
     }
   };
   unlink();
+  // Storage a school browser blocks: say so, rather than let a student lose work unawares.
+  try { const s = win.localStorage; if (s) { s.setItem("embed/probe", "1"); s.removeItem("embed/probe"); } }
+  catch {
+    const note = Object.assign(doc.createElement("p"), { className: "ts-embed-note", textContent: NOT_KEPT });
+    note.setAttribute("role", "status");
+    doc.body.prepend(note);
+  }
   new win.MutationObserver(unlink).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
 
   // The site search has keyboard shortcuts of its own, and its results are links to other pages.
