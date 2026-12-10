@@ -40,3 +40,5 @@ Unapproved strings (append only):
 - Add an input and an output in the Schematic to draw the truth table.
 - Choose one of the design's outputs to draw its K-map.
 - Sequential, stateful circuit, Function tab: the analyzer's sentence with ", so it has no truth table" dropped (text comes from `analyze.js`).
+- (EMB1.7 simulator, domain mode only) Add an input port in the Schematic to drive the circuit.
+- (EMB1.7 simulator, Sequential only) Add a flip-flop or latch in the Schematic to give the circuit stored state.

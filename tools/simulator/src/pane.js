@@ -7,6 +7,7 @@ import { describe } from "../../shared/src/sim/simulate.mjs";
 import { bugReport, coverageText, logLines, logText, notYetText, shownAt } from "./log.js";
 import { inputWords, isOutputSignal, showWord, wordText } from "./words.js";
 import { attachProjectName } from "../../shared/src/shell.js";
+import { modeNote } from "./modes.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
@@ -239,7 +240,7 @@ export function createPane(element, options = {}, hooks = {}) {
   function renderGrid() {
     gridBox.replaceChildren();
     if (!circuit) { gridBox.append(make("p", { className: "sim-note", textContent: S.noCircuit })); return; }
-    if (!scenario.inputs.length) { gridBox.append(make("p", { className: "sim-note", textContent: S.noInputs })); }
+    if (!scenario.inputs.length) { gridBox.append(make("p", { className: "sim-note", textContent: modeNote("no-inputs", options.mode)?.text ?? S.noInputs })); }
     const words = inputWords(scenario.inputs), wordAfter = new Map(words.map((w) => [w.last, w]));
     const head = make("tr", {}, make("th", { textContent: "#" }), make("th", { textContent: "Label" }), make("th", { textContent: "Dur" }),
       ...scenario.inputs.flatMap((n, k) => [make("th", { textContent: n, className: "sim-in" }), ...(wordAfter.has(k) ? [make("th", { textContent: wordAfter.get(k).label, className: "sim-in sim-wordcol" })] : [])]), make("th", {}));
@@ -310,7 +311,10 @@ export function createPane(element, options = {}, hooks = {}) {
       el.onchange = sync; sync();
       lev.onchange = () => apply((s) => setInitial(s, el.value, lev.value === "" ? null : lev.value));
       rows.push(make("div", { className: "sim-staterow" }, make("span", { className: "sim-inline", textContent: S.startState }), el, make("span", { className: "sim-inline", textContent: "=" }), lev));
-    } else rows.push(make("p", { className: "sim-note", textContent: S.noStateElements }));
+    } else {   // EMB1.7: in a domain mode, a next step (Sequential) or nothing (Combinational)
+      const note = modeNote("no-state-elements", options.mode);
+      if (!note?.hidden) rows.push(make("p", { className: "sim-note", textContent: note?.text ?? S.noStateElements }));
+    }
     if (nets.length) {
       const net = make("select", { className: "sim-field", ariaLabel: S.force }, ...nets.map((n) => make("option", { textContent: n })));
       const lev = make("select", { className: "sim-field", ariaLabel: "Force level" }, ...LEVELS.map((l) => make("option", { textContent: l })));
@@ -368,6 +372,8 @@ export function createPane(element, options = {}, hooks = {}) {
       if (!sameCircuit) { breakpoints = []; history.clear(); }
       recompute(sameCircuit);
     },
+    /** The Workbench changed mode: draw the mode-aware notes again. */
+    refresh() { if (circuit) { renderGrid(); renderState(); } },
     setScenario(s) { if (scenario) history.push(scenario); scenario = circuit ? fit(circuit, s) : s; persist(); recompute(false); },
     get scenario() { return scenario; },
     get trace() { return result?.ok ? result.trace : null; },
