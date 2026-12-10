@@ -17,6 +17,8 @@ import { createExports } from "./exports.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const DRAG_PX = 3, HANDLE_PX = 6;
+/** onField may return the next document, or {doc, selection} (the selection to hold after the edit, as a rename needs). */
+const isFieldResult = (r) => typeof r === "object" && r !== null && "doc" in r && "selection" in r;
 const jsonSame = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 export function createEditor(root, config, options = {}) {
@@ -258,7 +260,11 @@ export function createEditor(root, config, options = {}) {
     ctx: () => ({ selected: sel.total(selection) > 0 }),
     space: (held) => { spaceHeld = held; },
   }));
-  if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => { const next = config.onField(doc, name, value, selection); if (next) commit(next); }));
+  if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => {
+    const next = config.onField(doc, name, value, selection);
+    if (!next) return;
+    if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);   // {doc, selection}: a rename keeps its selection
+  }));
   if (config.onAction) {   // a pane button: `data-action` names it, and the rest of its `data-*` come as `args`
     const click = (e) => {
       const el = e.target?.closest?.("[data-action]");

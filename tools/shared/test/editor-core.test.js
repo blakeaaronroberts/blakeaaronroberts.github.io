@@ -184,6 +184,20 @@ Deno.test("the pane edit is one Undo step; storage is written on flush and read 
   } finally { if (real) Object.defineProperty(globalThis, "localStorage", real); }
 });
 
+Deno.test("onField may return {doc, selection}: the selection is set after the edit; a bare doc still works", () => {
+  const { p, ed } = mounted();
+  ed.commit({ ...newDoc(), boxes: [{ id: 1, name: "", x: 0, y: 0 }, { id: 2, name: "", x: 50, y: 0 }], next: 3 });
+  ed.select({ boxes: [1], notes: [] });
+  const real = config.onField;
+  config.onField = (d, name, value, s) => ({ doc: real(d, name, value, s), selection: { boxes: [2], notes: [] } });
+  try { p.root.children[1].l.change({ target: { dataset: { field: "name" }, value: "A" } }); } finally { config.onField = real; }
+  eq(ed.doc.boxes[0].name, "A"); eq(ed.selection.boxes, [2], "the returned selection");
+  ed.undo(); eq(ed.doc.boxes[0].name, "", "one Undo step");
+  ed.select({ boxes: [1], notes: [] });
+  p.root.children[1].l.change({ target: { dataset: { field: "name" }, value: "B" } });
+  eq(ed.doc.boxes[0].name, "B"); eq(ed.selection.boxes, [1], "the bare form leaves the selection");
+});
+
 Deno.test("destroy removes every listener and empties the root", () => {
   const { p, ed } = mounted(), s = p.svg();
   ed.destroy();
