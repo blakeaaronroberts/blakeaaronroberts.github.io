@@ -38,7 +38,7 @@ export function logicFigures({ doc, pack, roles, frame = -1, typeset, tableOutpu
   const at = frame >= 0 ? framesOf(doc)[frame] : null;
   const v = at ? vectorOfFrame(doc, pack, frame, inputs) : null, row = v?.row ?? null;
   const out = { frame, vector: v?.vector ?? null, row, truth: null, kmaps: [], design: null, cannot: [], hidden: [], tex: [] };
-  const s = sweep(doc, pack, { inputs, outputs: all });
+  const s = sweep(doc, pack, { inputs, outputs: all, mode });
   if (!s.rows) {
     // EMB1.6: in a domain, a circuit that stores state gets a next step (Combinational) or no truth-table part at all (Sequential).
     const state = mode && s.code === "not-combinational";

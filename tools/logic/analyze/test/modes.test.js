@@ -28,7 +28,9 @@ Deno.test("machine-only: no-state circuit in Sequential asks for a flip-flop; Co
 Deno.test("not combinational: mode drops the dead-end label", () => {
   const latch = analyzeText(example("nand_sr_latch"));
   const plain = resultOf(latch);
-  if (plain.code !== "not-combinational") return;
+  eq(plain.code, "not-combinational");   // the SR latch loops back on itself: it ran the not-combinational path
   assert(/^Not combinational: /.test(plain.message));
-  assert(!/^Not combinational/.test(resultOf(latch, { mode: "combinational" }).message));
+  const moded = resultOf(latch, { mode: "combinational" });
+  eq(moded.code, "not-combinational");
+  assert(moded.message.length > 0 && !/^Not combinational/.test(moded.message), moded.message);
 });

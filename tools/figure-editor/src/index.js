@@ -172,8 +172,11 @@ export async function mount(element, options = {}) {
   let funcSection = null;
   const here = () => picked?.mode ?? null;
   const lent = Object.fromEntries(Object.entries(parts).filter(([k]) => !drop.includes(k)));
+  let simSection = null, machineSection = null;
   if (picked?.mode) {   // the Function section and the figures follow the mode (EMB1.6)
     lent.func = { ...func, mount: async (el, host) => (funcSection = await func.mount(el, { ...host, mode: here })) };
+    if (lent.machine) lent.machine = { ...machine, mount: async (el, host) => { const s = await machine.mount(el, { ...host, mode: here }); machineSection = s; return s; } };
+    if (lent.sim) lent.sim = { ...simulator, mount: async (el, host) => (simSection = await simulator.mount(el, { ...host, mode: here })) };
     lent.figures = { ...figures, logicFigures: (o) => figures.logicFigures({ mode: here(), ...o }), figureParts: (o) => figures.figureParts({ mode: here(), ...o }), drawPart: (p, o) => figures.drawPart(p, { mode: here(), ...o }) };
   }
   if (picked && rest.view && typeof location !== "undefined") {   // the editor reads ?view= itself: a hidden tab is not opened from it
@@ -206,6 +209,8 @@ export async function mount(element, options = {}) {
     list.innerHTML = tabsHtml(tabsFor(r.domain, r.mode));
     tool.command(`view${at}`);   // selects it again, since the tabs were redrawn
     funcSection?.refresh();
+    simSection?.pane.refresh();
+    machineSection?.reload();
     judge();
   };
   if (picked?.mode) {

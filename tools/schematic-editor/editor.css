@@ -332,6 +332,16 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-tab-more { width: 30px; height: 24px; padding: 0; border: 1px solid transparent; background: transparent; color: var(--role-muted); line-height: 1; }
 .fe-tab-more:hover, .fe-tab-more[aria-expanded="true"] { color: var(--role-ink); border-color: var(--role-edge); }
 .fe-tab-more:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+/* EMB1.8: the domain mode selector and the offer to switch (square, hairline, ink for the chosen one; no new colours) */
+.fe-modes { display: inline-flex; align-items: center; gap: 4px; }
+.fe-mode { height: 24px; padding: 0 .4rem; border: 1px solid var(--role-edge); border-radius: 0; background: var(--role-background); color: var(--role-ink); font: 600 12px/1 var(--ui-font-mono); cursor: pointer; }
+.fe-mode:hover { border-color: var(--role-ink); }
+.fe-mode:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.fe-mode option:disabled { color: var(--role-muted); }
+.fe-mode-offer { height: 24px; padding: 0 .5rem; border: 1px solid var(--role-edge); border-radius: 0; background: transparent; color: var(--role-ink); font: 400 12px/1 var(--ui-font-mono); white-space: nowrap; cursor: pointer; }
+.fe-mode-offer:hover { border-color: var(--role-ink); background: var(--role-surface); }
+.fe-mode-offer:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.fe-mode-offer[hidden] { display: none; }
 .fe-layouts { display: flex; gap: 2px; }
 .fe-layouts button { height: 24px; padding: 0 .5rem; border: 1px solid var(--role-edge); background: var(--role-background); color: var(--role-ink); font-size: .75rem; line-height: 1; }
 .fe-layouts button:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }

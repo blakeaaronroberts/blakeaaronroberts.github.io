@@ -9,7 +9,7 @@
 import * as analyzer from "../../logic/analyze/src/index.js";
 
 export async function mount(element, host) {
-  const tool = await analyzer.mount(element, { machineOnly: true, features: ["analyze.export"], examples: new URL("../../shared/src/logic/model/examples/", import.meta.url).href });
+  const tool = await analyzer.mount(element, { machineOnly: true, mode: host.mode, features: ["analyze.export"], examples: new URL("../../shared/src/logic/model/examples/", import.meta.url).href });
   let loaded = null;
   /** Show the schematic's circuit, when it has changed since the last time. */
   function refresh() {
@@ -18,5 +18,7 @@ export async function mount(element, host) {
     loaded = text;
     try { tool.load("circuit", text); } catch { /* an empty or unreadable circuit: the analyzer shows its own line */ }
   }
-  return { refresh, load: (text) => { loaded = text; return tool.load("circuit", text); }, fsm: () => tool.app.fsm(), tool, destroy() { tool.destroy(); } };
+  /** The mode changed: draw the same circuit again with the new mode's text. */
+  const reload = () => { loaded = null; refresh(); };
+  return { refresh, reload, load: (text) => { loaded = text; return tool.load("circuit", text); }, fsm: () => tool.app.fsm(), tool, destroy() { tool.destroy(); } };
 }

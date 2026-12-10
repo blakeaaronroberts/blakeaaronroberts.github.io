@@ -45,3 +45,7 @@ Unapproved strings (append only):
 - EMB1.7 analyze.js, Sequential mode, stateful circuit: "This circuit stores state (ff is a D flip-flop)." (same sentence, clause dropped)
 - EMB1.7 analyze.js, mode set, not-combinational reason: the reason alone, without the "Not combinational: " prefix.
 - EMB1.7 reuses already listed: "Switch to Sequential to see its state and outputs." and "Add a flip-flop in the Schematic to start a state machine." (from analyze.js now, not only function.js).
+- EMB1.8 sweep.js, mode set: Combinational: "This circuit stores state. Switch to Sequential to draw its state table." (same as figures.js); Sequential: "The circuit can store a level (a flip-flop, a latch or feedback)." (clause dropped). No mode: unchanged.
+- EMB1.8: no other new string. Copies of next-step sentences in `analyze.js` and `sweep.js` are checked against `domains.js` by `tools/figure-editor/test/strings-sync.test.js`.
+
+EMB1.8 status: mode wired to the Simulator, State machine and Function parts (`setMode` refreshes all three); selector styled in `tools/schematic-editor/editor.css` (the file lives there, not in figure-editor). Scenario `wbdomain` unrun (no quarto). No screenshot.

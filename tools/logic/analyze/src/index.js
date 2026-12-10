@@ -72,6 +72,9 @@ export const formats = {
   },
 };
 
+/** The mode may be a name or a function returning it (the Workbench's mode changes without a remount). */
+const modeNow = (m) => { const v = typeof m === "function" ? m() : m; return v === "combinational" || v === "sequential" ? v : null; };
+
 export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id });
   const events = changes(bus, meta.id);
@@ -86,7 +89,7 @@ export async function mount(element, options = {}) {
     load(format, text) {
       requireFormat(meta, "load", format);
       if (detect(String(text)) !== "circuit") throw new Error("This is not a circuit file.");
-      return resultOf(app.load(String(text)), { machineOnly });
+      return resultOf(app.load(String(text)), { machineOnly, mode: modeNow(options.mode) });
     },
     save(format) { return formats.write(format, app.result()); },
     on: bus.on,
