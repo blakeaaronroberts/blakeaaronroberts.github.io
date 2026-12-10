@@ -3,15 +3,15 @@
 // links. The theme and fonts are copied from a rendered tool page. No dependency (Quarto's Deno). See embeds/README.md.
 
 /** Modules a manifest may name, and each one's folder. */
-export const MODULES = { "truth-table": "tools/logic/truth-table", kmap: "tools/logic/kmap", solver: "tools/logic/solver", analyze: "tools/logic/analyze", "schematic-editor": "tools/schematic-editor", timing: "tools/timing" };
+export const MODULES = { "truth-table": "tools/logic/truth-table", kmap: "tools/logic/kmap", solver: "tools/logic/solver", analyze: "tools/logic/analyze", "schematic-editor": "tools/schematic-editor", timing: "tools/timing", simulator: "tools/simulator", "block-diagram": "tools/block-diagram", "number-systems": "tools/logic/number-systems" };
 /** The format each one loads. */
-export const READS = { "truth-table": "function", kmap: "function", solver: "function", analyze: "circuit", "schematic-editor": "circuit", timing: "wavedrom" };
+export const READS = { "truth-table": "function", kmap: "function", solver: "function", analyze: "circuit", "schematic-editor": "circuit", timing: "wavedrom", simulator: "circuit", "block-diagram": "block-diagram", "number-systems": undefined };
 /** Whose page lists a module's stylesheets, where that is not its own folder. */
 const PAGES = { timing: "tools/timing-diagram" };
 /** Folders a module fetches from at run time, by an address the page gives it. */
 const ASSETS = { analyze: ["tools/shared/src/logic/model/examples/"], "schematic-editor": ["tools/schematic-editor/symbol-pack/", "tools/schematic-editor/examples/"] };
 /** The two editors fill the space they are given; the others grow with what they show. */
-const EDITORS = ["schematic-editor", "timing"];
+const EDITORS = ["schematic-editor", "timing", "block-diagram"];
 
 /** Fetched by the modules at run time by an address the page gives them, so no import names it. */
 const SCHEMA = "tools/shared/src/logic/model/schema/function.schema.json";
@@ -114,6 +114,8 @@ ${imports}
     analyze: { examples: "./tools/shared/src/logic/model/examples/" },
     "schematic-editor": { storage: key + "/schematic/", pack: "./tools/schematic-editor/symbol-pack/", migrate: false },
     timing: { storage: key + "/timing/", editorKey: key + "/schematic/autosave" },
+    simulator: { embedded: true, storage: key + "/simulator/" },
+    "block-diagram": { embedded: true, storage: key + "/block-diagram/" },
   })[id] ?? {};
   const tools = [], modules = ${modules}, format = config.start?.format;
   for (const [i, mount] of [${m.modules.map((_, i) => `mount${i}`).join(", ")}].entries()) {

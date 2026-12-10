@@ -2,6 +2,8 @@
 //   quarto run scripts/cards-check.js [--dir docs/cards]
 // Fails (exit 1) on: a card body over 250 words; missing required frontmatter; a dead covers/needs/parent
 // target; a covered file with a commit newer than `verified` (skipped when verified is a placeholder).
+// Also: owner/status/stale-after/role fields, parent must be an area card, role cards may cover directories, skill cards only under tools/ or toys/.
+//   --diff <range> --role <role-id>   list files changed in the git range outside the role card's `paths:` (report only).
 // Cards are docs/cards/**/*.md except _template.md, DESIGN.md, MATRIX.md and PILOT_NOTES.md.
 
 export const MAX_WORDS = 250;
@@ -81,11 +83,34 @@ async function loadExempt(root) {
   try { return JSON.parse(await Deno.readTextFile(`${root}/scripts/cards-exempt.json`)).map((e) => e.path); } catch { return []; }
 }
 
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const today = () => new Date().toISOString().slice(0, 10);
+const dirOk = (kind, p) => kind === "role" || /^(tools|toys)\//.test(p);
+
+// Role `paths:` matching. `*` stays in one segment, `**` crosses; a plain entry matches itself and anything below it.
+export function pathMatcher(entry) {
+  const e = entry.replace(/\/$/, "");
+  const re = new RegExp("^" + e.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, "\u0000").replace(/\*/g, "[^/]*").replace(/\u0000/g, ".*") + "(/.*)?$");
+  return (f) => re.test(f);
+}
+export function outsidePaths(files, paths) {
+  const inc = paths.filter((p) => !p.startsWith("!")).map(pathMatcher), exc = paths.filter((p) => p.startsWith("!")).map((p) => pathMatcher(p.slice(1)));
+  return files.filter((f) => !(inc.some((m) => m(f)) && !exc.some((m) => m(f))));
+}
+export async function diffOutside({ cardsDir, root, range, role }) {
+  const card = (await loadCards(cardsDir)).find((c) => c.pathId === `roles/${role}` || c.fm?.id === role);
+  if (!card?.fm) return { error: `no role card "${role}"` };
+  if (card.fm.paths === undefined) return { error: `role card "${role}" has no paths` };
+  const o = await new Deno.Command("git", { args: ["-C", root, "diff", "--name-only", range], stdout: "piped", stderr: "piped" }).output();
+  if (!o.success) return { error: new TextDecoder().decode(o.stderr).trim().split("\n")[0] };
+  return { outside: outsidePaths(new TextDecoder().decode(o.stdout).split("\n").filter(Boolean), asList(card.fm.paths)) };
+}
+
 const norm = (p) => p.replace(/\/\*+$/, "").replace(/\/$/, "");
 export const covered = (part, covers) => covers.some((c) => { c = norm(c); return c === part || part.startsWith(c + "/") || c.startsWith(part + "/"); });
 
 // Returns a list of problem strings (empty when clean).
-export async function checkCards({ cardsDir, root, git = gitNewer }) {
+export async function checkCards({ cardsDir, root, git = gitNewer, now = today() }) {
   const cards = await loadCards(cardsDir), ids = new Set(cards.map((c) => c.pathId)), problems = [];
   for (const c of cards) {
     const say = (m) => problems.push(`${c.file}: ${m}`);
@@ -95,7 +120,20 @@ export async function checkCards({ cardsDir, root, git = gitNewer }) {
     const words = wordCount(c.body);
     if (words > MAX_WORDS) say(`body is ${words} words (max ${MAX_WORDS})`);
     for (const k of ["needs", "parent"]) for (const t of asList(c.fm[k])) if (!ids.has(t)) say(`dead ${k} target "${t}"`);
+    if (c.fm.status !== undefined && !["draft", "approved"].includes(c.fm.status)) say(`status "${c.fm.status}" must be draft or approved`);
+    if (c.fm["stale-after"] !== undefined) {
+      if (!DATE.test(c.fm["stale-after"])) say(`stale-after "${c.fm["stale-after"]}" is not a YYYY-MM-DD date`);
+      else if (c.fm["stale-after"] < now) say(`stale: stale-after ${c.fm["stale-after"]} has passed; Scribe must recheck dated facts`);
+    }
+    if (c.fm.kind === "role") {
+      for (const k of ["model", "effort"]) if (isEmpty(c.fm[k])) say(`role card missing "${k}"`);
+      if (c.fm.paths === undefined) say('role card missing "paths" (use [] for none)');
+    }
     const covers = asList(c.fm.covers);
+    for (const p of covers) {
+      const q = norm(p);
+      if (!/[*?]/.test(p) && (await exists(`${root}/${q}`)) && (await Deno.stat(`${root}/${q}`)).isDirectory && !dirOk(c.fm.kind, q)) say(`covers directory "${p}": skill cards may cover only directories under tools/ or toys/ (list files)`);
+    }
     for (const p of covers) if (!/[*?]/.test(p) && !(await exists(`${root}/${p}`))) say(`dead covers path "${p}"`);
     if (!isPlaceholder(c.fm.verified)) {
       for (const p of covers) {
@@ -118,6 +156,14 @@ if (import.meta.main) {
   const root = decodeURIComponent(new URL("../", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
   const i = Deno.args.indexOf("--dir");
   const cardsDir = i >= 0 ? Deno.args[i + 1] : `${root}/docs/cards`;
+  const d = Deno.args.indexOf("--diff");
+  if (d >= 0) {
+    const r = Deno.args.indexOf("--role");
+    const res = r < 0 ? { error: "--diff needs --role <role-id>" } : await diffOutside({ cardsDir, root, range: Deno.args[d + 1], role: Deno.args[r + 1] });
+    if (res.error) { console.error(`cards diff: ${res.error}`); Deno.exit(1); }
+    if (res.outside.length) { console.error(`cards diff: ${res.outside.length} file(s) outside ${Deno.args[r + 1]} paths\n` + res.outside.join("\n")); Deno.exit(1); }
+    console.log("cards diff: all changed files inside role paths"); Deno.exit(0);
+  }
   const problems = await checkCards({ cardsDir, root });
   if (problems.length) { console.error(`cards check: ${problems.length} problem(s)\n` + problems.join("\n")); Deno.exit(1); }
   console.log(`cards check: clean (${(await loadCards(cardsDir)).length} cards)`);
