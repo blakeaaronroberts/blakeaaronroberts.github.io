@@ -4,10 +4,10 @@
 // target; a covered file with a commit newer than `verified` (skipped when verified is a placeholder).
 // Also: owner/status/stale-after/role fields, parent must be an area card, role cards may cover directories, skill cards only under tools/ or toys/.
 //   --diff <range> --role <role-id>   list files changed in the git range outside the role card's `paths:` (report only).
-// Cards are docs/cards/**/*.md except _template.md, DESIGN.md, MATRIX.md and PILOT_NOTES.md.
+// Cards are docs/cards/**/*.md except _template.md, DESIGN.md and MATRIX.md.
 
 export const MAX_WORDS = 250;
-const SKIP = new Set(["_template.md", "DESIGN.md", "MATRIX.md", "PILOT_NOTES.md"]);
+const SKIP = new Set(["_template.md", "DESIGN.md", "MATRIX.md"]);
 const REQUIRED = ["id", "kind", "owner", "covers", "verified"];
 
 const unquote = (s) => s.replace(/\s+#.*$/, "").trim().replace(/^(["'])(.*)\1$/, "$2");
