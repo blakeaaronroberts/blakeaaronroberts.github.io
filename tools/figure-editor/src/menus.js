@@ -25,7 +25,7 @@ export const SECTION_ITEMS = {
   slide: PICTURES,
 };
 
-export function sectionMenus(element, tool) {
+export function sectionMenus(element, tool, life) {
   const list = element.querySelector(".fe-tabs"), end = element.querySelector(".fe-tabs-end");
   if (!list || !end) return;
   const tabOf = (section) => list.querySelector(`[data-tab="${section}"]`);
@@ -78,7 +78,7 @@ export function sectionMenus(element, tool) {
   more.setAttribute("aria-expanded", "false");
   const name = () => { const t = `${tabOf(active())?.textContent.trim() ?? ""}: export`; more.setAttribute("aria-label", t); more.title = t; };
   name();
-  new MutationObserver(name).observe(list, { subtree: true, attributeFilter: ["aria-selected"] });
+  life.observe(new MutationObserver(name), list, { subtree: true, attributeFilter: ["aria-selected"] });
   more.addEventListener("click", () => show(active(), more));
   end.append(more);
   // a tab held down (a long press on a touch screen, or the context menu) offers that module's exports
@@ -88,7 +88,7 @@ export function sectionMenus(element, tool) {
     e.preventDefault();
     show(tab.dataset.tab, tab);
   });
-  document.addEventListener("pointerdown", (e) => { if (open && !open.menu.contains(e.target) && e.target !== open.anchor) close(); });
+  life.on(document, "pointerdown", (e) => { if (open && !open.menu.contains(e.target) && e.target !== open.anchor) close(); });
   element.addEventListener("keydown", (e) => {
     if (!open) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); return; }
@@ -106,7 +106,7 @@ const MORE_LAYOUTS = [["Simulate", "layoutsimulate", "Schematic Editor and Simul
  * side, Stacked (and Automatic, by width), Close split, "Open beside" each other module, and the Simulate preset. The editor
  * (.fe) says what is shown: data-split ("side" or "stacked" while two modules are) and data-split-choice.
  */
-export function layoutPresets(element, tool) {
+export function layoutPresets(element, tool, life) {
   const end = element.querySelector(".fe-tabs-end"), editor = element.querySelector(".fe");
   if (!end) return;
   const group = make("span", { className: "fe-layouts" });
@@ -152,7 +152,7 @@ export function layoutPresets(element, tool) {
     split.setAttribute("aria-expanded", "true");
     menu.querySelector("button:not([disabled])")?.focus();
   });
-  document.addEventListener("pointerdown", (e) => { if (menu && !menu.contains(e.target) && e.target !== split) close(); });
+  life.on(document, "pointerdown", (e) => { if (menu && !menu.contains(e.target) && e.target !== split) close(); });
   element.addEventListener("keydown", (e) => {
     if (!menu) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(true); return; }

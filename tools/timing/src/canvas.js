@@ -27,6 +27,7 @@
 // the first step and drag (or click, then click the second; from the keyboard, A, move, Enter). A click on an arrow
 // chooses it: the arrow strip sets its shape and label, Delete removes it. Every gesture is one Undo step.
 
+import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { hitTest } from "./hit.js";
 import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, gripsOf, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, stickyX, textField } from "./commands.js";
 import { EDGE_OPS, edgesOf, charCount, segmentAt, stepCount, transitionLimits } from "./model.js";
@@ -37,6 +38,7 @@ const pct = (a, b) => `${Math.round((a / b) * 1e5) / 1e3}%`;
 const menuKey = (v) => (/^[xzhlud]$/.test(v) ? v.toUpperCase() : v);
 
 export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], renameNode = null, linked = null, typesetNames = null, onStep = null }) {
+  const life = lifetime();   // the document listener below; destroy() gives it back
   const grid = area.querySelector(".td-canvas"), rows = grid.querySelector(".td-canvas-rows"), box = grid.querySelector(".td-canvas-focus");
   const wrap = area.querySelector(".td-canvas-wrap"), scroller = wrap?.parentElement ?? null;   // the scroller is #WaveDrom_Display_0
   const undoBtn = area.querySelector("[data-do=undo]"), redoBtn = area.querySelector("[data-do=redo]");
@@ -761,7 +763,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     setFocus(keep ? focus : { lane: intent.lane, step: intent.step, anchor: null });
     openMenu(focus, e.clientX, e.clientY);
   });
-  document.addEventListener("pointerdown", (e) => {
+  life.on(document, "pointerdown", (e) => {
     if (menu && !menu.contains(e.target)) closeMenu();
     if (addMenu && !addMenu.contains(e.target) && !addBtn?.contains(e.target)) closeAddMenu();
   }, true);
@@ -841,6 +843,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   });
 
   return {
+    destroy() { life.dispose(); },
     update, get focus() { return focus; },
     /** E3.5: outline the lanes whose nets are selected in the schematic (names), as the Edit grid's rows were. */
     setSelectedLanes(list) { selNames = new Set((list ?? []).filter((n) => typeof n === "string")); drawOverlay(); },

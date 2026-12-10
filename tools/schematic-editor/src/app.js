@@ -6,6 +6,7 @@
 // Every change to the figure goes through the pure functions in doc.js; this file
 // only decides which one to call and records it for undo.
 
+import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
@@ -168,6 +169,7 @@ export function toolbarGroups() {
 const toolbarGroup = (label, html, end = false) => `<div class="fe-group${end ? " fe-group-end" : ""}" role="group" aria-label="${label}">${html}</div>`;
 
 export async function mount(root, options = {}) {
+  const life = lifetime();   // what the editor registers on window, document and observers; destroy() gives it back
   const prefix = options.storage ?? "schematic-editor/", tprefix = options.timingStorage ?? `${prefix}timing-`;
   AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; THEME = `${prefix}private-theme`;
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
@@ -504,9 +506,9 @@ export async function mount(root, options = {}) {
     </div>`);
     editor.dataset.rail = "off"; editor.dataset.fly = "closed"; editor.dataset.push = "no"; editor.dataset.dock = opt.rail.dock;
     for (const p of paneDescs()) p.el.addEventListener("toggle", () => { railRecord(); railSync(); });
-    new MutationObserver(railSync).observe(leftEl.querySelector(".fe-warnings"), { attributes: true, attributeFilter: ["hidden"] });
-    new ResizeObserver(railSync).observe(editor);
-    window.addEventListener("pageshow", (e) => { if (e.persisted) { railShow(); window.dispatchEvent(new Event("resize")); } });   // BUG1: a page restored by Back/Forward is drawn again from the saved state
+    life.observe(new MutationObserver(railSync), leftEl.querySelector(".fe-warnings"), { attributes: true, attributeFilter: ["hidden"] });
+    life.observe(new ResizeObserver(railSync), editor);
+    life.on(window, "pageshow", (e) => { if (e.persisted) { railShow(); window.dispatchEvent(new Event("resize")); } });   // BUG1: a page restored by Back/Forward is drawn again from the saved state
     railEl.addEventListener("click", (e) => {
       const b = e.target.closest("[data-pane]"); if (!b) return;
       railToggle(b.dataset.pane);
@@ -531,7 +533,7 @@ export async function mount(root, options = {}) {
       if (e.key !== "Escape" || e.ctrlKey || e.altKey || editor.dataset.fly !== "open") return;
       e.preventDefault(); e.stopPropagation(); railClose(true);
     });
-    document.addEventListener("pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
+    life.on(document, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
       if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
     }, true);
     root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
@@ -673,11 +675,11 @@ export async function mount(root, options = {}) {
   // the Workbench changing width can change how a pair is laid out (side by side, stacked, one module)
   if (parts.tabs && typeof ResizeObserver !== "undefined") {
     let lastHow = null;
-    new ResizeObserver(() => {
+    life.observe(new ResizeObserver(() => {
       const how = parts.tabs.orientationFor(editor.clientWidth || 1280, opt.splitChoice);
       if (lastHow !== null && how !== lastHow) setWorkspacePanes(opt.workspacePanes);
       lastHow = how;
-    }).observe(editor);
+    }), editor);
   }
   const drawOpts = () => ({
     typeset, labelPt: opt.labelPt ?? undefined, levelTags: opt.levelTags,
@@ -765,8 +767,7 @@ export async function mount(root, options = {}) {
   applyCanvas();
   // The site's toggle and the OS setting both swap its stylesheets; follow them when the canvas is on Auto.
   let swapTimer = null;
-  new MutationObserver(() => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); timingTool?.render(); } }, 60); })
-    .observe(document.head, { subtree: true, attributes: true, attributeFilter: ["rel", "disabled", "href", "media"] });
+  life.observe(new MutationObserver(() => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); timingTool?.render(); } }, 60); }), document.head, { subtree: true, attributes: true, attributeFilter: ["rel", "disabled", "href", "media"] });
 
   // ---- typesetting (MathJax, once per distinct label) -------------------------------------------
   const queueTypeset = createTypesetQueue({ needed: () => texNeeded(doc, pack, { levelTags: opt.levelTags }), cache: typeset, redraw: () => render() });
@@ -864,7 +865,7 @@ export async function mount(root, options = {}) {
     familyPop = pop;
     pop.querySelector('[aria-pressed="true"]')?.focus();
   }
-  document.addEventListener("pointerdown", (e) => { if (familyPop && !familyPop.contains(e.target) && !e.target.closest(".fe-part")) closeFamily(); });
+  life.on(document, "pointerdown", (e) => { if (familyPop && !familyPop.contains(e.target) && !e.target.closest(".fe-part")) closeFamily(); });
 
   function updateUI() {
     logicCalculationInput.checked = logicModeOf(doc) === "calculated";
@@ -2272,7 +2273,7 @@ export async function mount(root, options = {}) {
     commit(applyFrame(doc, frame), null, { preserveLevels: true });
     renderFrames();
   }
-  window.addEventListener("storage", (e) => {
+  life.on(window, "storage", (e) => {
     if (e.key === TIMING_SEND) populateFromTiming({ auto: true, quiet: true, clearWhenEmpty: true });
   });
 
@@ -3565,10 +3566,10 @@ export async function mount(root, options = {}) {
   });
   svg.addEventListener("wheel", (e) => { e.preventDefault(); view.zoomAt(e.deltaY > 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR, e); }, { passive: false });
   svg.addEventListener("contextmenu", (e) => { if (wiring) { e.preventDefault(); wiring = null; rubber = null; render(); } });
-  new ResizeObserver(() => view.applyCamera()).observe(svg);
+  life.observe(new ResizeObserver(() => view.applyCamera()), svg);
 
   root.addEventListener("keyup", (e) => { if (e.key === " ") spaceHeld = false; });
-  window.addEventListener("keydown", (e) => {
+  life.on(window, "keydown", (e) => {
     if (e.key.toLowerCase() !== "f" || e.ctrlKey || e.metaKey || e.altKey) return;
     e.stopImmediatePropagation();
     if (e.target.closest("input, textarea, select, [contenteditable=true]")) return;
@@ -3612,7 +3613,7 @@ export async function mount(root, options = {}) {
     } else if (act?.action === "pan") { e.preventDefault(); view.panBy(-act.by[0], -act.by[1]); }
   });
 
-  window.addEventListener("beforeunload", (e) => { if (unsaved) { e.preventDefault(); e.returnValue = ""; } });
+  life.on(window, "beforeunload", (e) => { if (unsaved) { e.preventDefault(); e.returnValue = ""; } });
 
   let startUi = null;
   // ---- U1.4: tooltips, toast, tour. The tour's seen flag is the tool's own: figure-editor/tour-seen, schematic-editor/tour-seen.
@@ -3754,5 +3755,7 @@ export async function mount(root, options = {}) {
     /** F22.2: the hierarchy shown, outermost first (empty at the top level): [{module, instance}]. */
     levels: () => levels.map((l) => ({ module: l.name, instance: l.instance })),
     typesetting: () => queueTypeset(),
+    /** Gives back the listeners and observers on window and document, stops the timers, and destroys the lent parts. */
+    destroy() { life.dispose(); clearTimeout(swapTimer); timingTool?.destroy?.(); },
   };
 }
