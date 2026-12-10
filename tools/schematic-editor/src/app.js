@@ -21,7 +21,8 @@ import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
 import { defineSelection } from "../../shared/src/editor/selection.js";
-import { boxRect, createGesture, exceeds, moveDelta, panDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
+import { createGesture, exceeds, moveDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
+import { boxDrag, createDrags, panDrag } from "../../shared/src/editor/drags.js";
 import { exportName } from "./filenames.js";
 import { commandForKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
@@ -3462,54 +3463,63 @@ export async function mount(root, options = {}) {
     render();
   });
 
+  // SCH2: the drag kinds, routed by the shared createDrags (pan and box are the core's).
+  const drags = createDrags(gest, {
+    pan: panDrag((dx, dy) => view.panBy(dx, dy)),
+    box: boxDrag({
+      set: (r) => { boxSel = r; if (r) render(); },
+      done: (r, ctx) => {
+        const got = inBox(doc, pack, r);
+        selection = ctx.add ? SEL.union(ctx.add, got) : got;
+        render();
+      },
+    }),
+    "wire-end": {
+      move: (g, p) => {
+        const at = snapStep(p);
+        if (!exceeds(g.start, p, 0.5)) return;
+        const hit = hitTest(g.base, pack, p).find((item) =>
+          ["pin", "junction", "port", "wire"].includes(item.kind) && !item.textOnly &&
+          (item.kind !== "wire" || (item.id !== g.id && item.tap)));
+        const target = hit ? hit.kind === "pin" ? { kind: "pin", ref: hit.ref, at: hit.at }
+          : { kind: hit.kind, id: hit.id, at: hit.at } : { kind: "point", at };
+        try { gest.preview(touch(D.moveWireEnd(g.base, pack, g.id, g.side, target))); g.moved = true; }
+        catch (err) { gest.preview(g.base); g.moved = false; status(err.message, true); }
+        render();
+      },
+    },
+    segment: {
+      move: (g, p) => {
+        const d = Math.round(g.horizontal ? p[1] - g.start[1] : p[0] - g.start[0]);   // whole grid steps (half a module)
+        if (d === g.d) return;
+        g.d = d;
+        try { gest.preview(d === 0 ? g.base : touch(D.moveWireSegment(g.base, pack, g.id, g.index, d))); } catch (err) { gest.preview(g.base); status(`${err.message}.`); }
+        render();
+      },
+    },
+    resize: {
+      move: (g, p) => {
+        // The pointer's move in the block's own frame (undo the rotation, then the mirror), in whole modules along the dragged edges.
+        const { dw, dh } = resizeDeltas(g.handle, g.start, p, { rotation: g.el.rotation ?? 0, mirror: !!g.el.mirror, unit: 2 });
+        try { gest.preview(D.resizeBlock(g.base, pack, g.id, g.handle, dw, dh)); } catch (err) { gest.preview(g.base); status(`${err.message}.`); }
+        render();
+      },
+    },
+    move: {
+      move: (g, p) => {
+        const delta = moveDelta(g.start, p, g.sel.elements.length ? snapPart : snapStep);
+        if (same(delta, g.delta)) return;
+        g.delta = delta;
+        gest.preview(same(delta, [0, 0]) ? g.base : touch(D.moveSelection(g.base, pack, g.sel, delta), g.sel));
+        render();
+      },
+    },
+  });
+
   svg.addEventListener("pointermove", (e) => {
     const p = view.toGrid(e);
     pointer = p;
-    if (drag?.kind === "pan") { view.panBy(...panDelta(drag, e.clientX, e.clientY)); return; }
-    if (drag?.kind === "wire-end") {
-      const at = snapStep(p);
-      if (!exceeds(drag.start, p, 0.5)) return;
-      const hit = hitTest(drag.base, pack, p).find((item) =>
-        ["pin", "junction", "port", "wire"].includes(item.kind) && !item.textOnly &&
-        (item.kind !== "wire" || (item.id !== drag.id && item.tap)));
-      const target = hit ? hit.kind === "pin" ? { kind: "pin", ref: hit.ref, at: hit.at }
-        : { kind: hit.kind, id: hit.id, at: hit.at } : { kind: "point", at };
-      try { gest.preview(touch(D.moveWireEnd(drag.base, pack, drag.id, drag.side, target))); drag.moved = true; }
-      catch (err) { gest.preview(drag.base); drag.moved = false; status(err.message, true); }
-      render();
-      return;
-    }
-    if (drag?.kind === "segment") {
-      const d = Math.round(drag.horizontal ? p[1] - drag.start[1] : p[0] - drag.start[0]);   // whole grid steps (half a module)
-      if (d !== drag.d) {
-        drag.d = d;
-        try { gest.preview(d === 0 ? drag.base : touch(D.moveWireSegment(drag.base, pack, drag.id, drag.index, d))); } catch (err) { gest.preview(drag.base); status(`${err.message}.`); }
-        render();
-      }
-      return;
-    }
-    if (drag?.kind === "resize") {
-      // The pointer's move in the block's own frame (undo the rotation, then the mirror), in whole modules along the dragged edges.
-      const el = drag.el, h = drag.handle;
-      const { dw, dh } = resizeDeltas(h, drag.start, p, { rotation: el.rotation ?? 0, mirror: !!el.mirror, unit: 2 });
-      try { gest.preview(D.resizeBlock(drag.base, pack, drag.id, h, dw, dh)); } catch (err) { gest.preview(drag.base); status(`${err.message}.`); }
-      render();
-      return;
-    }
-    if (drag?.kind === "move") {
-      const delta = moveDelta(drag.start, p, drag.sel.elements.length ? snapPart : snapStep);
-      if (!same(delta, drag.delta)) {
-        drag.delta = delta;
-        gest.preview(same(delta, [0, 0]) ? drag.base : touch(D.moveSelection(drag.base, pack, drag.sel, delta), drag.sel));
-        render();
-      }
-      return;
-    }
-    if (drag?.kind === "box") {
-      boxSel = boxRect(drag.start, p);
-      render();
-      return;
-    }
+    if (drags.move(p, e)) return;
     if (tool === "select" && !drag) updateHoverWire(p);
     if (tool === "place" && placing) { ghost = { type: placing.type, at: snapPart(p), rotation: placing.rotation, params: placing.params }; render(); return; }
     if (tool === "wire") {
@@ -3532,15 +3542,10 @@ export async function mount(root, options = {}) {
   }
 
   const endDrag = () => {
-    const done = gest.end();   // one history step if the document changed (never for pan or box)
+    const done = drags.end();   // one history step if the document changed (never for pan or box)
     if (done?.changed) {
       const msg = { "wire-end": "Moved a wire end.", resize: "Resized the block.", segment: "Moved a wire run.", move: "Moved." }[done.kind];
       if (msg) changed(msg, done.base);
-    } else if (done?.kind === "box" && boxSel) {
-      const got = inBox(doc, pack, boxSel);
-      selection = drag.add ? SEL.union(drag.add, got) : got;
-      boxSel = null;
-      render();
     }
     drag = null;
   };
