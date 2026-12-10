@@ -22,5 +22,18 @@ Parts any editor can use. Imports nothing outside `tools/shared/`. Draft.
 - `pane.js`: markup builders `field`, `choice`, `group`, `pair` (byte-identical to the schematic's originals), `esc`; `renderPane(root, model, state, {onRebuild})`
   rebuilds only when `model.key` changes and always refreshes `[data-text]` and unfocused `[data-field]` values; `onFieldChange(root, handler)` sends
   `change` on `[data-field]` controls as `handler(name, value, target)`. The schematic `propsModel` builds with it (EC1.6).
+- `keys.js`: `keyAction(e, {selected})` (pure map: undo, redo, copy, paste, selectAll, save, delete, escape, zoomIn, zoomOut, fit; arrows move, or pan 40 px
+  with nothing selected) and `bindKeys(target, {handle, letter, ctx, space})` (leaves form controls alone; the tool's letter keys come through `letter`).
+- `store.js`: `createStore({key, storage, delay, onFail, timers})`: autosave debounced 800 ms, `flush()`, `attach(win, doc)` flushes on `pagehide` and when hidden; a failed write is reported once.
+- `exports.js`: `createExports(spec, {ready, doc, untypeset, name})` gives `formats` for `mountOutputActions`, `svg()`, `png()`, `project()`; each waits for the typeset queue and refuses while a label is untypeset.
+- `editor.js`: `createEditor(root, config, {storage, initial, actions})` returns `load, save, undo, redo, on, off, destroy, command, commands, panes` (interface 1). Idle until EC1.8.
 
-Run: `quarto run tools/shared/test/run.js` (`typeset`, `camera`, `selection`, `gesture`, `hit`, `pane` tests).
+The config seam (`createEditor(root, config)`; what the tool supplies):
+- `format {id, newDoc, parse, serialize, same?}`; `units {grid, scale, margin, fit(doc) -> {min, max}}`; `fileStem?(doc)`.
+- `kinds {name: {list(doc) -> ids, hits?(doc, p), inBox?(doc, box) -> ids, move(doc, ids, delta), remove?(doc, ids), handles?(doc, id) -> [{name, p}], resize?(doc, id, name, delta)}}`.
+- `connect? {portAt(doc, p) -> {p, ...}, join(doc, from, to) -> {doc} | {error}}`; `modes [{id, label, key?, down(ctx, p, e)}]` (ctx: doc, commit, say, select, setMode, snap, selection).
+- `draw(doc, {selection, cache, scale, mode}) -> SVG markup`; `texNeeded(doc) -> [tex]`; `pane(doc, selection) -> {key, html, values, text}`; `onField(doc, name, value, selection) -> doc`.
+- `exports {svg, png?, latex?, markdown?, projectFiles?}`; `copy?(doc, selection)` and `paste?(doc, clip) -> {doc, selection}`; `key?(e, ctx)` for letter keys; `strings` (every on-screen word is the tool's).
+- Test tool: `tools/shared/test/editor-config.js` (two kinds, one mode, a pane, and the interface-1 adapter `contract.test.js` runs).
+
+Run: `quarto run tools/shared/test/run.js` (`typeset`, `camera`, `selection`, `gesture`, `hit`, `pane`, `editor-core` tests).

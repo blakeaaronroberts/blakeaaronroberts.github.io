@@ -16,6 +16,7 @@ import * as timing from "../../timing/src/index.js";
 import * as figureEditor from "../../figure-editor/src/index.js";
 import * as numberSystems from "../../logic/number-systems/src/index.js";
 import { TOOLS } from "../src/tools.js";
+import * as editorCore from "./editor-config.js";   // EC1.7: the shared editor core's test adapter
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -46,6 +47,8 @@ const MODULES = [
   { mod: analyze, shows: [["circuit", example("full_adder_gates")], ["circuit", example("comparator_2bit")]],
     cannot: { "sequential": ["circuit", example("d_flipflop")], "not-combinational": ["circuit", example("nand_sr_latch")], "not-a-state-machine": ["circuit", example("full_adder_gates"), { machineOnly: true }], "too-many-inputs": ["circuit", nineInputCircuit] }, trips: [] },
 ];
+const coreDoc = JSON.stringify({ boxes: [{ id: 1, name: "A", x: 0, y: 10 }], notes: [], next: 2 });
+MODULES.push({ mod: editorCore, shows: [["block-diagram", coreDoc]], cannot: {}, trips: [coreDoc] });
 const ALL = [truthTable, kmap, solver, analyze, schematic, timing, figureEditor, numberSystems];
 
 Deno.test("every module's meta is complete, and its id is the one the Tools menu uses", () => {
@@ -56,6 +59,11 @@ Deno.test("every module's meta is complete, and its id is the one the Tools menu
     assert(typeof m.mount === "function", `${m.meta.id} exports mount`);
   }
   assertEquals(new Set(ALL.map((m) => m.meta.id)).size, ALL.length, "ids are unique");
+});
+
+Deno.test("the editor core's adapter has a complete meta and mounts", () => {
+  assertEquals(metaProblems(editorCore.meta), [], "editor-core-test:");
+  assert(typeof editorCore.mount === "function");
 });
 
 Deno.test("a format a module does not declare is refused, for load and for save", () => {
