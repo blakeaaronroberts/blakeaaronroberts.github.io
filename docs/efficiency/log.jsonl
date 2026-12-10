@@ -13,3 +13,4 @@
 {"date":"2026-12-10","id":"CARDS6b","role":"builder-site","model":"sonnet","tokens":null,"cached":null,"tools":null,"min":null,"msgs":null,"d":3,"done":7,"briefed":7,"rework":0,"outcome":"review","flags":"","note":"checker for new card fields; 20 real-tree flags"}
 {"date":"2026-12-10","id":"SL1.1","role":"builder-slides","model":"sonnet","tokens":76977,"cached":null,"tools":8,"min":1,"msgs":1,"d":3,"done":3,"briefed":3,"rework":0,"outcome":"merged","flags":"","note":"one-line fix, guard test"}
 {"date":"2026-12-10","id":"APPR1","role":"scribe","model":"haiku","tokens":98973,"cached":null,"tools":8,"min":1,"msgs":1,"d":3,"done":3,"briefed":3,"rework":0,"outcome":"merged","flags":"","note":"collated 36 strings"}
+{"date":"2026-12-10","id":"CARDS7","role":"scribe","model":"haiku","tokens":70438,"cached":299466,"tools":6,"min":null,"msgs":null,"d":1,"done":1,"briefed":1,"rework":0,"outcome":"merged","flags":"","note":"close PILOT_NOTES; 21 verified bumps left"}

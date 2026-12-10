@@ -150,3 +150,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-slides | bugfix | SL1.1 | sonnet/low
 2026-12-10 | scribe | extraction | APPR1 collate unapproved UI strings | haiku/low
 2026-12-10 | scribe | audit | CARDS7-audit PILOT_NOTES gaps | sonnet/low
+2026-12-10 | scribe | docs | CARDS7 close PILOT_NOTES | haiku/low
+2026-12-10 | scribe | docs | CARDS7 refresh 21 verified fields | haiku/low
+2026-12-10 | builder-site | bugfix | CARDS7 cards-check PILOT_NOTES comment | sonnet/low
