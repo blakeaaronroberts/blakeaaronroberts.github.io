@@ -30,3 +30,4 @@
 {"date":"2026-12-10","id":"FE1","role":"builder-editor","model":"sonnet","tokens":91580,"cached":2580601,"tools":30,"min":null,"msgs":null,"d":3,"done":2,"briefed":1,"rework":0,"outcome":"review","flags":"","note":"destroy + saves root cause"}
 {"date":"2026-12-10","id":"DG1","role":"builder-editor","model":"sonnet","tokens":125614,"cached":null,"tools":52,"min":11,"msgs":1,"d":3,"done":3,"briefed":3,"rework":0,"outcome":"review","flags":"","note":"unrendered, one decision"}
 {"date":"2026-12-10","id":"SCH2-run","role":"local-runner","model":"haiku","tokens":0,"cached":null,"tools":0,"min":15,"msgs":1,"d":1,"done":1,"briefed":1,"rework":0,"outcome":"pass","flags":"","note":"48 scenarios pass"}
+{"date":"2026-12-10","id":"SP1","role":"builder-editor","model":"sonnet","tokens":74729,"cached":null,"tools":13,"min":2,"msgs":1,"d":2,"done":2,"briefed":2,"rework":0,"outcome":"merged","flags":"","note":"specimen entries"}
