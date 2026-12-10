@@ -212,3 +212,7 @@ it still writes an empty HTML file at a draft's address (DECISIONS.md,
   remove the test page; the privacy scan before push.
 - **Review stop:** show Blake the diff and the render check before
   committing.
+
+## CARDS7 close-out (2026-12-10)
+- Deleted `docs/cards/PILOT_NOTES.md`; all pilot items resolved in DESIGN.md and CARDS6a/6b/7.
+- Builder question (site): `scripts/cards-check.js` line 8 still lists `PILOT_NOTES.md` in SKIP and line 7 in its comment. Harmless; remove in next builder-site batch.
