@@ -7,3 +7,7 @@ All tools embeddable in an outside page (Canvas for students). Split the Workben
 
 ## Override (Blake, 2026-12-10)
 Blake is driving: no waiting for approvals; up to four builders; Steward decides within the hard limits.
+
+## Plan delivered 2026-12-10
+`proposals/emb1-embeddable-plan.md` on `emb1` (bbde63d). Steps EMB1.1 to EMB1.12.
+Defaults taken under Blake's override (plan recommendations): one Workbench page with `?domain=&mode=`; student picks mode; Multi-module hidden until researched. EMB1.11 (Canvas iframe test) is Blake's and still owed; code that depends on it waits. EMB1.1, 1.2, 1.7 touch unowned paths and need Steward hand-offs to builder-sim, builder-logic, builder-site.
