@@ -1,0 +1,36 @@
+// Every on-screen string of the tool, in one place. All are unapproved (listed in docs/batches/ER3.md).
+export const S = {
+  title: "Engineering Requirement",
+  modeBuild: "Build", modeSpot: "Spot the flaw",
+  pickKind: "1. Pick a kind", pickCategory: "2. Pick a category (more than one is fine)", fillFields: "3. Fill in the sentence",
+  statementLabel: "Statement (edit freely)", resetStatement: "Rebuild from the slots",
+  anatomy: "Worked example from the document", anatomyFields: "The parts to fill in:",
+  noCategory: "Pick at least one category to see its slots.",
+  sourceHead: "Source (traceable)", stakeholder: "Stakeholder", parent: "Parent requirement", parentNone: "None",
+  verifyHead: "Verification (verifiable)", method: "How you will verify it", condition: "Pass condition", substitute: "Substitute test, if the real test is too long", limit: "Longest test you can run (days)",
+  notes: "Notes",
+  metersHead: "Traits of a good requirement", confirmPrefix: "I confirm: ",
+  customerNote: "Customer requirements are refined into engineering requirements, not checked. Add it, then use Refine.",
+  confirmText: { abstract: "it describes what, not how.", unambiguous: "stakeholders could not disagree.", verifiable: "I can test this in my time and budget." },
+  met: "met", fix: "fix", confirm: "confirm",
+  add: "Add to list", save: "Save changes", cancel: "Cancel edit", edit: "Edit", del: "Delete", refine: "Refine",
+  undo: "Undo", redo: "Redo", saveFile: "Save JSON", loadFile: "Load JSON", exportCsv: "CSV",
+  exportNotReady: "That export is not available yet.",
+  listHead: "Requirements", empty: "No requirements yet. Add one above.",
+  colId: "ID", colKind: "Kind", colStatement: "Statement", colTraits: "Traits", colSource: "Traced to", colActions: "Actions",
+  allMet: "All four", failing: "Needs:",
+  needsStatement: "Write or build a statement first.",
+  added: "Added", saved: "Saved", deleted: "Deleted", refined: "Refined into", undone: "Undone.", redone: "Redone.", loaded: "Loaded.", loadFailed: "Could not load that file",
+  storageFailed: "Could not save to this browser.",
+  spotIntro: "Which statement has the flaw? Both come from the document's own examples. There is no score.",
+  spotPick: "This one has the flaw", spotNext: "Next pair", spotRight: "Yes, that one.", spotWrong: "Not that one: the other one has the flaw.",
+  spotBetter: "Better:", spotFrom: "From:",
+  docTitle: "Document title",
+};
+export const KIND_SHORT = { customer: "Customer", system: "System", project: "Project", constraint: "Constraint" };
+export const KIND_HELP = {
+  customer: "From a stakeholder. May be vague. Gets refined.",
+  system: "What the system you build must do or be.",
+  project: "About the project itself: tasks, milestones, deliverables.",
+  constraint: "Something that is or is not, imposed from outside.",
+};
