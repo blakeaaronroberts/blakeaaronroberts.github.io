@@ -5,7 +5,7 @@ owner: steward
 covers:
   - .claude/agents/local-runner.md
 needs: [skills/checks]
-verified: 3179310
+verified: 2420a0e
 ---
 
 # Local runner

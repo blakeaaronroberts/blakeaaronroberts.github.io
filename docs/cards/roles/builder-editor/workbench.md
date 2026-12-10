@@ -11,7 +11,7 @@ covers:
   - tools/schematic-editor/src/slidedeck.js
   - tools/shared/src/shell.js
 needs: [roles/builder-editor, skills/workbench/export-window, skills/shared/project-zip, skills/checks]
-verified: e1e18b5
+verified: 2420a0e
 ---
 
 # Builder: editor, Workbench

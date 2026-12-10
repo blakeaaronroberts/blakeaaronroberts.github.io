@@ -8,7 +8,7 @@ covers:
   - tools/logic
   - tools/shared/src/logic
 needs: [skills/logic/library, skills/checks]
-verified: fa696c6
+verified: 2420a0e
 ---
 
 # Builder: logic

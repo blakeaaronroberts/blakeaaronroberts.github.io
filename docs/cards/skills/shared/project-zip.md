@@ -8,7 +8,7 @@ covers:
   - tools/shared/src/zip-write.js
   - docs/PROJECT_FORMAT.md
 needs: [skills/checks]
-verified: 9f8cbfe
+verified: 2420a0e
 ---
 
 # Project ZIP
