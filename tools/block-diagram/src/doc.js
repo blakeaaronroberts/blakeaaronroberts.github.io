@@ -1,19 +1,21 @@
 // The Block Diagram document and every edit to it. No DOM. Every edit returns a new document; none changes one in place,
 // so shared/src/history.js can keep whole values.
 //
-// A document (format "block-diagram/0.1"):
+// A document (format "block-diagram/0.2"; 0.1 files open and gain empty props):
 //   { format, title, seq, blocks: [Block], edges: [Edge] }
 //   Block: { id, shape, x, y, w, h, name, tag, desc, link, ports: [{ id, side, t }] }
 //     name  the text inside the shape       tag   the free label, drawn outside      desc  a small line under the name
 //     link  the file name of a child diagram (not followed in v1; no nesting)
 //     port  side "n" "e" "s" "w", t 0..1 along that side of the block's box (the point is where the outline is crossed)
 //   Edge: { id, from: { block, port }, to: { block, port }, arrows: "none" | "start" | "end" | "both",
-//           label: { text, mode: "text" | "tex", t } | null }      one label per edge, t along the route
+//           label: { text, mode: "text" | "tex", t } | null, props: { <name>: <string> } }
+//     one label per edge, t along the route; props are the interface properties (set by interface-definition)
 // Fields a later interface-definition tool fills go through fillFields(); nothing else is needed to feed them.
 
 import { route } from "../../shared/src/editor/router.js";
 
-export const FORMAT = "block-diagram/0.1";
+export const FORMAT = "block-diagram/0.2";
+export const OLD_FORMATS = Object.freeze(["block-diagram/0.1"]);   // read, then migrated forward (edges gain props: {})
 export const SHAPES = Object.freeze(["square", "circle", "triangle", "rounded", "diamond"]);
 export const SIDES = Object.freeze(["n", "e", "s", "w"]);
 export const ARROWS = Object.freeze(["none", "start", "end", "both"]);
@@ -168,7 +170,7 @@ export function addEdge(doc, from, to, arrows = "end") {
   if (from.block === to.block && from.port === to.port) throw new Error("an edge needs two different ports");
   if (!ARROWS.includes(arrows)) throw new Error(`not an arrow mode: ${arrows}`);
   const [d, id] = next(doc, "e");
-  return { doc: { ...d, edges: [...d.edges, { id, from: { ...from }, to: { ...to }, arrows, label: null }] }, id };
+  return { doc: { ...d, edges: [...d.edges, { id, from: { ...from }, to: { ...to }, arrows, label: null, props: {} }] }, id };
 }
 
 export function setEdge(doc, id, patch) {
@@ -188,6 +190,14 @@ export function setEdgeLabel(doc, id, patch) {
   if (mode !== "text" && mode !== "tex") throw new Error(`not a label mode: ${mode}`);
   const label = { text: patch.text === undefined ? cur.text : text(patch.text, 200), mode, t: clamp(Number.isFinite(patch.t) ? patch.t : cur.t, 0, 1) };
   return { ...doc, edges: doc.edges.map((x) => (x.id === id ? { ...x, label: label.text ? label : null } : x)) };
+}
+
+const cleanProps = (o) => { const r = {}; if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) { const n = text(k, 80).trim(); if (n) r[n] = text(v, 200); } return r; };
+
+/** Replace the interface properties of an edge: { name: value } (all strings). */
+export function setEdgeProps(doc, id, props) {
+  if (!edge(doc, id)) throw new Error(`no edge "${id}"`);
+  return { ...doc, edges: doc.edges.map((e) => (e.id === id ? { ...e, props: cleanProps(props) } : e)) };
 }
 
 /** The corners of an edge: right angles only, leaving and entering each port along its side's normal. */
@@ -242,6 +252,7 @@ export function fillFields(doc, patch = {}) {
     if (!edge(d, id)) continue;
     if (f?.label) d = setEdgeLabel(d, id, f.label);
     if (ARROWS.includes(f?.arrows)) d = setEdge(d, id, { arrows: f.arrows });
+    if (f?.props) d = setEdgeProps(d, id, f.props);
   }
   return d;
 }
@@ -254,7 +265,7 @@ export const serialize = (doc) => JSON.stringify(doc, null, 2);
 export function parse(source) {
   let o;
   try { o = JSON.parse(source); } catch (e) { throw new Error(`Not a block diagram file: ${e.message}`); }
-  if (!o || o.format !== FORMAT) throw new Error(`Not a block diagram file: its format is ${JSON.stringify(o?.format)}, not "${FORMAT}"`);
+  if (!o || ![FORMAT, ...OLD_FORMATS].includes(o.format)) throw new Error(`Not a block diagram file: its format is ${JSON.stringify(o?.format)}, not "${FORMAT}"`);
   if (!Array.isArray(o.blocks) || !Array.isArray(o.edges)) throw new Error("Not a block diagram file: blocks and edges are missing");
   const num = (v) => Number.isFinite(v);
   for (const b of o.blocks) {
@@ -266,7 +277,7 @@ export function parse(source) {
   for (const e of o.edges) {
     try { portPoint(doc, e.from?.block, e.from?.port); portPoint(doc, e.to?.block, e.to?.port); } catch { throw new Error(`Edge ${e.id}: it joins a port that does not exist`); }
     const label = e.label?.text ? { text: text(e.label.text, 200), mode: e.label.mode === "tex" ? "tex" : "text", t: clamp(Number(e.label.t) || 0.5, 0, 1) } : null;
-    doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label });
+    doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props) });
   }
   return doc;
 }
