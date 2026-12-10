@@ -137,3 +137,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | builder-sim | EMB1.1 simulator embed storage | sonnet/low
 2026-12-10 | builder-slides | EMB1.1 slides embed storage | sonnet/low
 2026-12-10 | builder-editor | EC1.8 block editor on createEditor | sonnet/medium
+2026-12-10 | builder-editor | FSM1 FSM editor on createEditor | sonnet/medium
+2026-12-10 | builder-editor | IF1 Interface editor on createEditor | sonnet/medium
