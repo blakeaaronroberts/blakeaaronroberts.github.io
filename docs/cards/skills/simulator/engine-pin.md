@@ -9,7 +9,7 @@ covers:
   - tools/schematic-editor/MODEL_PIN.json
   - docs/HOW_TO_update_a_pinned_copy.md
 needs: [skills/checks]
-verified: 3179310
+verified: 2420a0e
 ---
 
 # Engine pin

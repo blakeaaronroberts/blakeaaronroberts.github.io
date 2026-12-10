@@ -12,7 +12,7 @@ covers:
   - tools/logic/analyze/src/app.js
   - tools/logic/analyze/test/run.js
 needs: [skills/logic/library, skills/shared/sv-input, skills/shared/tool-interface, skills/checks]
-verified: fa696c6
+verified: 2420a0e
 ---
 
 # Circuit analyzer

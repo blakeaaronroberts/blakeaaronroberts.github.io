@@ -7,7 +7,7 @@ covers:
   - tools/schematic-editor/src/rail.js
   - tools/schematic-editor/editor.css
 needs: [skills/workbench/host]
-verified: fa696c6
+verified: 2420a0e
 ---
 
 # Workbench layout

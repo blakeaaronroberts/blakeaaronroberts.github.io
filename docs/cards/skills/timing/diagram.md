@@ -8,7 +8,7 @@ covers:
   - tools/timing/test
   - tools/timing-diagram/index.qmd
 needs: [skills/checks]
-verified: fa696c6
+verified: 2420a0e
 ---
 
 # Timing Diagram

@@ -11,7 +11,7 @@ covers:
   - tools/shared/src/icons.js
   - tools/shared/src/range.js
 needs: [skills/checks]
-verified: fa696c6
+verified: 2420a0e
 ---
 
 # Component specimen and UI kit

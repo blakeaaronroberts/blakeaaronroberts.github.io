@@ -9,8 +9,8 @@ covers:
   - tools/schematic-editor/src/simlevels.js
   - tools/schematic-editor/src/index.js
   - docs/ARCHITECTURE.md
-needs: [skills/checks]
-verified: fa696c6
+needs: [skills/editor-core, skills/checks]
+verified: c7164f0
 ---
 
 # Schematic Editor architecture
@@ -18,10 +18,10 @@ verified: fa696c6
 **What it is.** The drawing pane. It edits a `circuit` document (reads `circuit/0.2` to `0.4`, writes `0.3` or `0.4` with
 `modules`); its own data sits in `annotations["schematic-editor"]`.
 
-**Architecture.** All in `tools/schematic-editor/src/`; only `app.js`, `view.js`, `mathjax.js` and `*ui.js` touch the DOM.
-- `doc.js` document and every edit (pure); `history.js` snapshot undo; `annotations.js` editor data.
+**Architecture.** All in `tools/schematic-editor/src/`; only `app.js` and `*ui.js` touch the DOM. Undo, gestures, selection, camera, pane, store, keys, typeset and router are the shared core (`skills/editor-core`).
+- `doc.js` document and every edit (pure); `annotations.js` editor data.
 - `pack.js` symbol pack; `block.js`, `presets.js` built-in block; `categories.js` Elements pane.
-- `router.js`, `connect.js`, `junctions.js`, `hit.js`, `geometry.js`, `marks.js` wires and geometry.
+- `connect.js`, `junctions.js`, `geometry.js`, `marks.js` wires and geometry; `hit.js` four providers over the shared `hit.js`; `router.js`, `xml.js`, `mathjax.js` re-export the shared modules.
 - `export.js` `drawing()` and SVG export; `view.js` canvas from the same scene.
 - `levelframes.js`, `scenario.js`, `simlevels.js` (adapter to the pinned simulator), `sweep.js`.
 - `svpanel.js`, `svexport.js`, `svgimport.js` SystemVerilog and SVG in and out; `labels.js` TeX labels.
