@@ -64,6 +64,7 @@ import { deckEntries, deckSourceName, slideDeck } from "./slidedeck.js";
 import { readZip } from "../../shared/src/zip-read.js";
 import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
 import { createProjectImport } from "./projectimport-ui.js";
+import { createExports } from "../../shared/src/editor/exports.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { editableName } from "../../shared/src/shell.js";
 import { resolveName } from "../../shared/src/projectname.js";
@@ -2116,13 +2117,14 @@ export async function mount(root, options = {}) {
   const pngOf = (text) => pngOfShared(text);   // M2.1: the code is in tools/shared/src/svg-png.js
 
   const schematicOutputLabel = () => `${doc.id}-schematic${selectedFrame > 0 ? `-frame-${selectedFrame}` : ""}`;
-  const figureReferenceFormats = (name, makeSvg) => ({
+  /** SCH2: Copy/Export for one figure through the shared createExports; SVG and PNG come from `makeSvg` (which typesets first), LaTeX and Markdown name the PNG. */
+  const mountFigureExports = (output, name, makeSvg) => createExports({
+    svg: () => makeSvg(),
+    png: async () => pngOf(await makeSvg()),
     latex: () => `\\includegraphics{${outputFileName(name(), "png").replace(/\.png$/, "")}}`,
     markdown: () => `![${doc.id}](${outputFileName(name(), "png")})`,
-    svg: makeSvg,
-    png: async () => pngOf(await makeSvg()),
-  });
-  mountOutputActions(svg, { label: schematicOutputLabel, formats: figureReferenceFormats(schematicOutputLabel, () => svgNow(false, doc, false)) });
+  }, { ready: () => Promise.resolve(), doc: () => doc, name: () => doc.id, tool: "schematic-editor", cache: typeset }).mount(output, name);
+  mountFigureExports(svg, schematicOutputLabel, () => svgNow(false, doc, false));
 
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------
@@ -3012,10 +3014,7 @@ export async function mount(root, options = {}) {
   const regionsEl = $(".fe-slide-regions"), slideView = $(".fe-slideview"), slideBar = $(".fe-slidebar");
   if (slideView) {
     const slideOutputLabel = () => `${doc.id}-slide${selectedFrame > 0 ? `-frame-${selectedFrame}` : ""}`;
-    mountOutputActions(slideView, {
-      label: slideOutputLabel,
-      formats: figureReferenceFormats(slideOutputLabel, () => slideNow({ frame: selectedFrame > 0 ? selectedFrame : null })),
-    });
+    mountFigureExports(slideView, slideOutputLabel, () => slideNow({ frame: selectedFrame > 0 ? selectedFrame : null }));
   }
   opt.slideView = opt.slideView === true;
   let slideDraft = null;      // the slide while a region is being dragged (committed on release)
