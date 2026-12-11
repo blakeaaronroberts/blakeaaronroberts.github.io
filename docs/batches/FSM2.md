@@ -18,3 +18,5 @@ Status: Proposed (Blake 2026-12-11, "plan first"). Plan-only batch; steps FSM2.1
 
 ## Plan decisions (Blake, 2026-12-11; plan proposals/fsm2-plan.md on branch fsm2, 6dca8f4)
 - D1 fsm/0.2 in the suite via builder-model (SR, reset object, edge, output kinds, don't-care), editor-only fsm-options.json as interim. D2 logic steps FSM2.1 to 2.7 now, UI steps (2.8 to 2.12) after SHELL1. D3 D circuits only now; JK/T/SR as equations and SystemVerilog. D4 to D7 accepted as recommended (mixed saved as Mealy; confirm-then-discard diagram edit; K-maps up to 4 vars; Mealy don't-care only when marked).
+
+- Decision (Blake, 2026-12-11): fsm/0.2 merged in circuit-model and tagged model-v0.21.0 (not pushed). Site repin waits for FSM2.13.
