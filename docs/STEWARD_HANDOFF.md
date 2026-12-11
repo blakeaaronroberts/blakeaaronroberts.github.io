@@ -25,6 +25,13 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: stale rows F10, F18, F19 (batch files say finished), E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
+## Steward state (2026-12-11, checkpoint; remove after restore)
+- Agent running: ER6.0 (builder-logic, worktree ../blakeaaronroberts.github.io-er60, branch er60 cut from er6; ER v2 reader in logic core plus Doc Generator autofill). Waiting for its report; then ask Blake to merge.
+- Merged locally, NOT pushed (privacy scan first): FX6, FX7, plan docs SHELL1, ER6, FSM2 (proposals/*-plan.md), row audit statuses.
+- Blake's plan decisions are in docs/batches/SHELL1.md, ER6.md, FSM2.md. Not dispatched yet: SHELL1.1 onward (ux-designer pass before 1.3), ER6.1 to 6.7 (after ER6.0), FSM2.1 to 2.7 (logic steps; fsm/0.2 needs builder-model), DG2 (Proposed).
+- Open for Blake: ER6 D1 (check IEEE 1233 vs ISO/IEC/IEEE 29148 property names on OSU copy); F11, F21, F22, F23, F24, F25, L2, L5, U1, T2 re-statused to In progress per audit.
+- Hand-back count reset to 0.
+
 2026-12-11 Steward | Decisions (Blake) on workbench domains recorded in docs/batches/EMB1.md: Digital single-circuit first with Comb/Seq mode; System = ER, Block+Interface, Doc Generator, Slides; FSM in Digital and standalone; Canvas test after SHELL1.
 2026-12-11 Steward | Decision (Blake): Doc Generator uses one default outline for all documents; per-class outlines no longer awaited. Later: DG2 outline editing and adding outlines.
 2026-12-11 Steward | Gameplan change: ER6 proposed (plan first): streamline the ER tool to short sentences (builder plus checker), grouped by customer requirement; supersedes extra ER fields. Not dispatched.
