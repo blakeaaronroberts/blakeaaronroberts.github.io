@@ -23,8 +23,9 @@ Status: spike done on branch `wave1`. No binary added. Blake approves the steps 
 - `src/surfer.js`: mount behind a flag (`options.surfer` or localStorage `simulator/surfer`=1), needs `options.surferBase` local path; remote paths refused. Off by default. Tests `test/surfer.test.js`.
 - `pane.js`: "Send to Timing" button, shown only if the host passes `options.sendToTiming(traceText)`.
 
-## Host wiring (not done: outside tools/simulator)
+## Host wiring (done in WAVE1B, branch wave1b)
 - Workbench host passes `sendToTiming: (text) => timing.load("trace", text)` when mounting the simulator, and opens the Timing pane. Timing already reads `trace` (E3.6). Needs builder-editor or workbench builder, about 5 lines.
 
 ## Messages
 - builder-sim: spike done, see above. Decision for Blake: approve fetching a pinned Surfer release (and EUPL-1.2) or keep the VCD export only.
+- builder-editor WAVE1B: host wired in schematic-editor/src/app.js mountSim via sendtiming.js; tests in schematic-editor/test/sendtiming.test.js. Follow-up for builder-sim: pane.js should await options.sendToTiming before saying "Sent to Timing."

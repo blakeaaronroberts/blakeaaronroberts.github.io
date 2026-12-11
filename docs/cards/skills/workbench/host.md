@@ -22,6 +22,7 @@ verified: e93f6b0
 - Look (Blake, 2026-12-02): understated, old-school, academic; square corners, hairlines, no shadows; nothing that reads as generated UI. Roles only (`$role-*`, `--fig-*`).
 - New on-screen strings are unapproved; list them in your Status cell.
 - Circuit file is `circuit/0.4`; the symbol pack is pinned (`skills/schematic/symbol-pack`).
+- Simulator to Timing (WAVE1B): the host mounts the Simulator with `options.sendToTiming`; `tools/schematic-editor/src/sendtiming.js` does `timing.load("trace", text)` then selects the Timing tab. No trace: status message, nothing loads. The pane still prints "Sent to Timing." after a host failure (pane ignores the promise).
 - An embed (`?embed`) uses `embed/*` storage.
 - The tool's `destroy()` is the Figure Editor's (`lifetime.js`). A browser that refuses storage still mounts (SAVES1).
 
