@@ -210,3 +210,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | bugfix | WBFX2 | sonnet/low
 2026-12-11 | local-runner | render check | RC5 | haiku/high
 2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent adc4cc6c8b38fca36)
+2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent ae171429b8af8c650)
+2026-12-11 | local-runner | n/a | n/a | n/a | stopped (agent ae5d4211d83a3798b)
+2026-12-11 | builder-editor | feature | CODE1 | sonnet/low
+2026-12-11 | general-purpose | read-only audit | WAVE-REPORT | haiku/medium
+2026-12-11 | ux-designer | design plan | FONT1 | sonnet/low
+2026-12-11 | Explore | n/a | n/a | n/a | stopped (agent a495f6ba9a3681400)
+2026-12-11 | ux-designer | n/a | n/a | n/a | stopped (agent a6bcc9fe10e55351f)
+2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent afc1ef62fc5280dfe)
+2026-12-11 | builder-sim | spike | WAVE1 | sonnet/low
+2026-12-11 | builder-site | tokens/font | FONT2 | sonnet/low
