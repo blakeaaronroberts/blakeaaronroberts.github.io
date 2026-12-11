@@ -25,3 +25,6 @@ Status: Proposed (Blake 2026-12-11, "plan first"). Plan-only batch; steps FSM2.1
 Logic done, no UI. 49 fsm-editor tests pass. Not repinned (D1). Skipped: label-mode conversion of `when` (field only), dont-care marks on unspecified combos stored in doc (shown in table only), UI strings.
 
 - Decision (Blake, 2026-12-11): FSM2.1 and 2.2 merged. Unspecified combos: add a per-state don-t-care pattern list in the doc (include in the next FSM2 step).
+
+## Status (builder-editor, FSM2.3 to 2.5 + per-state don't-cares, branch fsm2-3)
+Logic done, no UI. 63 fsm-editor tests pass. Not repinned (D1). Skipped: registered outputs in SV (FSM2.13), SV for Mealy with zero inputs (reads back as Moore), SV importer reads only text `toSv` wrote, timing/steps (FSM2.6). New strings: none on screen; error sentences in sv.js, fromeq.js unapproved.

@@ -19,3 +19,8 @@ Draw a finite-state machine: states as circles, arcs as transitions. A configura
 - `analysis.js`: `analyse(doc)` (cached per document): overlaps, unspecified, problems; `flagText`.
 - `tabled.js`: `stateTable`, `transitionTable` (equals the model's `toTable` when complete), `tableToDoc`.
 - Tests: `quarto run tools/fsm-editor/test/run.js`.
+
+## Logic modules (FSM2, no UI yet)
+- `excitation.js`: D, JK, T, SR excitation rules and tables. `equations.js`: next-state and output equations (raw and minimized). `fromeq.js`: equations back into a document. `sv.js`: SystemVerilog out (`toSv`) and back in (`fromSv`, reads only text `toSv` wrote).
+- A state's `dontCares` (input patterns such as `0-`) mark unspecified rows as don't cares: no flag, `dontcare` status in the table.
+- Tests: `quarto run tools/fsm-editor/test/run.js`.

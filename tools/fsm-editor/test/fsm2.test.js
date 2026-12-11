@@ -337,3 +337,108 @@ Deno.test("SR equations with S=R=1 on a reachable row are reported; junk input r
   let msg = ""; try { docFromEquations({}); } catch (x) { msg = x.message; }
   assert(msg.includes("not equations"), msg);
 });
+
+// ---- FSM2.5 SystemVerilog ----
+import { toSv, fromSv } from "../src/sv.js";
+
+const goldenToggle = (head, regLines) => `module tg (
+  input  logic clk,
+  input  logic ${head},
+  input  logic x,
+  output logic z
+);
+  typedef enum logic [0:0] {
+    A = 1'b0,
+    B = 1'b1
+  } state_t;
+  state_t state, next_state;
+
+  ${regLines[0]}
+  always_ff @(${regLines[1]}) begin
+    if (${regLines[2]}) state <= A;
+    else state <= next_state;
+  end
+
+  // next state
+  always_comb begin
+    next_state = state;
+    case (state)
+      A: begin
+        case ({x})
+          1'b0: next_state = A;
+          1'b1: next_state = B;
+          default: ;
+        endcase
+      end
+      B: begin
+        case ({x})
+          1'b0: next_state = B;
+          1'b1: next_state = A;
+          default: ;
+        endcase
+      end
+    endcase
+  end
+
+  // outputs
+  always_comb begin
+    z = 1'bx;
+    case (state)
+      A: begin
+        z = 1'b0;
+      end
+      B: begin
+        z = 1'b1;
+      end
+      default: ;
+    endcase
+  end
+endmodule
+`;
+
+Deno.test("SystemVerilog golden text per option", () => {
+  const d = D.fromFsm(toggle());
+  eq(toSv(d), goldenToggle("rst", ["// synchronous reset, active high, rising clock edge", "posedge clk", "rst"]));
+  eq(toSv(d, { edge: "falling" }), goldenToggle("rst", ["// synchronous reset, active high, falling clock edge", "negedge clk", "rst"]));
+  eq(toSv(d, { reset: "async" }), goldenToggle("rst", ["// asynchronous reset, active high, rising clock edge", "posedge clk or posedge rst", "rst"]));
+  eq(toSv(d, { reset: "async", level: "low", edge: "falling" }), goldenToggle("rst_n", ["// asynchronous reset, active low, falling clock edge", "negedge clk or negedge rst_n", "!rst_n"]));
+  eq(toSv(D.setOptions(d, { resetStyle: "async", resetLevel: "low" })), toSv(d, { reset: "async", level: "low" }), "doc options are the default");
+});
+
+Deno.test("SystemVerilog unused-state option: go to reset or don't care", () => {
+  const three = D.fromFsm({ schema: "fsm/0.1", id: "t3", kind: "moore", inputs: ["x"], outputs: ["z"], reset: "A",
+    states: [{ id: "A", outputs: { z: "0" } }, { id: "B", outputs: { z: "0" } }, { id: "C", outputs: { z: "1" } }],
+    transitions: [{ from: "A", to: "B", when: "x" }, { from: "A", to: "A", when: "x'" }, { from: "B", to: "C", when: "1" }, { from: "C", to: "A", when: "1" }] });
+  const tail = (s) => s.split("\n").filter((l) => l.includes("default: next_state"));
+  eq(tail(toSv(three, { unused: "reset" })), ["      default: next_state = A;"]);
+  eq(tail(toSv(three, { unused: "dontcare" })), ["      default: next_state = 'x;"]);
+  eq(tail(toSv(D.fromFsm(toggle()))), [], "no unused codes, no default");
+  assert(toSv(three).includes("C = 2'b10"), "enum codes");
+});
+
+Deno.test("SystemVerilog importer round trip is equivalent, for every option", async () => {
+  for (const f of [await example("detector_1011"), toggle(), counter(), await example("traffic_light")]) {
+    const d = D.fromFsm(f);
+    for (const o of [{}, { edge: "falling", reset: "async", level: "low" }, { unused: "dontcare", reset: "async" }]) {
+      const text = toSv(d, o), { doc, options } = fromSv(text);
+      const r = equivalent(D.toFsm(doc), f);
+      assert(r.equal, `${f.id} ${JSON.stringify(o)}: ${r.reason}`);
+      eq(options.clockEdge, o.edge ?? "rising"); eq(options.resetStyle, o.reset ?? "sync"); eq(options.resetLevel, o.level ?? "high");
+      eq(toSv(doc, o), text, `${f.id}: the text comes back byte for byte`);
+    }
+  }
+});
+
+Deno.test("SystemVerilog: don't-care rows survive; junk and unreadable machines are refused", () => {
+  let d = D.fromFsm(gappy());
+  d = D.addStateDontCare(D.addStateDontCare(d, "S0", "0-"), "S1", "01");
+  const text = toSv(d);
+  assert(text.includes("2'b00: next_state = 'x;"), "marked rows are 'x");
+  assert(!text.includes("2'b10: next_state = 'x;"), "unmarked unspecified rows stay");
+  const back = fromSv(text).doc;
+  eq(back.states.find((s) => s.id === "S0").dontCares?.sort(), ["00", "01"]);
+  let msg = ""; try { fromSv("module m;"); } catch (x) { msg = x.message; }
+  assert(msg.startsWith("This is not SystemVerilog this tool wrote"), msg);
+  let msg2 = ""; try { toSv(D.setWhen(D.fromFsm(toggle()), D.fromFsm(toggle()).arcs[0].id, "q &")); } catch (x) { msg2 = x.message; }
+  assert(msg2.length > 0, "unreadable condition refused");
+});
