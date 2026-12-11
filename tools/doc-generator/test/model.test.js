@@ -139,3 +139,14 @@ Deno.test("unfilled sections print a red TODO line and load xcolor; the option t
   const off = M.compile(doc, {}, [], { todoMarkers: false });
   lacks(off.tex, "\\textcolor"); lacks(off.tex, "xcolor"); has(off.tex, "% UNFILLED: Video link");
 });
+
+Deno.test("autofill: v2 and migrated v1 requirements", async () => {
+  const { migrateToV2 } = await import("../../logic/requirements/src/index.js");
+  const { classify } = await import("../src/sources.js");
+  const v2 = { version: 2, title: "T", customers: [{ id: "C1", text: "Quiet." }], requirements: [
+    { id: "R1", customerId: "C1", statement: "The system shall be quiet.", opener: "shall" }] };
+  const k = classify(JSON.stringify(v2)); eq(k.kind, "requirements");
+  has(autofill("er", { requirements: k.value }).body, "1. The system shall be quiet.");
+  const m = migrateToV2(sampleRequirements());
+  has(autofill("er", { requirements: m }).body, "2. The system shall draw less than 5 W.");
+});
