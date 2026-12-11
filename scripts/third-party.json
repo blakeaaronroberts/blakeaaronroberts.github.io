@@ -1,6 +1,8 @@
 {
   "_note": "Third-party scripts the site loads from a CDN, pinned to an exact version, with the SHA-384 of the file. scripts/sri.js adds these as integrity attributes after render and fails if any other external script is loaded without one. To update: change the URL, run `quarto run scripts/sri.js --hash <url>`, paste the result, and update THIRD_PARTY.md.",
   "vendored": {
+    "assets/fonts/InterVariable.woff2": "Inter 4.0 variable (SIL OFL 1.1, Inter Project Authors) from github.com/rsms/inter release v4.0 Inter-4.0.zip (sha256 ff970a5d4561a04f102a7cb781adbd6ac4e9b6c460914c7a101f15acb7f7d1a4) web/InterVariable.woff2 sha256 8af7bd5b545567adffb3dfceb5bedb353a522d7bf1b3a2b8af7b6064156babc0; licence assets/fonts/Inter-OFL.txt",
+    "assets/fonts/IBMPlexMono-*-Latin1.woff2": "IBM Plex Mono 1.1.0 (SIL OFL 1.1, IBM) from github.com/IBM/plex release @ibm/plex-mono@1.1.0 split/woff2 Regular sha256 10d3c7fa7eaf48e78db24f317b64f008a75e00f63a68bb3c2afc6ef51e58674f, Medium sha256 5a04b514a778c1ae60bf8a8cfd512597f298f4e51eeecbbb4d87bf21c7b932ba; licence assets/fonts/PlexMono-OFL.txt",
     "tools/slides/src/third_party/marp/marp.js": "@marp-team/marp-core 4.4.0 (MIT) with its dependencies, bundled by tools/slides/scripts/build-marp.js; sha256 e362b7b02a02fefc8d78a7a01a033ff53ebffc5890998f6945cd1e30f0a3d74c in MANIFEST.json (checked by tools/slides/test); licences in NOTICES.md"
   },
   "blocked": ["https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"],

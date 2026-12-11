@@ -126,7 +126,7 @@ format:
     code-copy: true
     link-external-newwindow: true
     include-in-header:
-      - themes/blueprint/fonts.html     # site pages (IBM Plex)
+      - themes/blueprint/fonts.html     # site pages (Inter, Plex Mono)
       - themes/okabe-ito/fonts.html     # figures (STIX Two Text, Fira Mono)
       - _includes/mathjax-config.html   # where MathJax finds its speech worker
     include-after-body: _includes/captions.html

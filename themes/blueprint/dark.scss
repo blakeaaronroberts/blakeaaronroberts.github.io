@@ -2,7 +2,7 @@
 // SITE THEME "blueprint" (the site's own look: warm paper, IBM Plex), dark mode. Selected in _quarto.yml.
 // Site pages only: figure roles come from themes/okabe-ito/figures.scss and are never set here.
 
-$role-font-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif !default;
+$role-font-text: "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif !default;
 $role-font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !default;
 $role-body-weight: 450 !default;   // Plex Sans is variable; 450 = "a hair thicker"
 // ROLE background, set as $body-bg directly (Quarto reads this line on its own).
