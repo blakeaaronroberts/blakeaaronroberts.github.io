@@ -1,0 +1,56 @@
+// SHELL1.2: createShell, the one editor page every tool mounts in: toolbar (groups), side panes (flyout and icon rail), the viewport
+// stack (one or more sections), the status bar and the Keys panel. The Schematic Editor is the reference. A tool gives data (groups,
+// pane definitions, sections, status cells, key rows); the shell draws it and owns the chrome's behaviour.
+//
+//   const shell = createShell(root, spec, { host?, life?, win?, doc? });
+//   spec: { label,                      the toolbar's and viewport's accessible name
+//           groups, inputs,             toolbar groups (toolbar.js) and hidden inputs placed last in the bar
+//           panes,                      pane definitions (panes.js): the flyout's contents
+//           sections: [{ name, html }], the viewport stack's sections (one cell, the one in view shows)
+//           status: { leading, cells, keys },   status bar (status.js)
+//           resizer }                   html of the flyout's resizer (default: the standard one)
+//   With host: the host already built a shell with slots (data-slot="left" | "resizer" | "status", .fe-sec[data-sec]); the tool fills
+//   them and the toolbar stays the host's.
+//   shell: { el, root, toolbar, left, stack, statusEl, keys (Keys panel), mountPanes(ctx), life, destroy() }
+//   destroy() gives back what the shell registered on window and document (lifetime.js); listeners on its own nodes go with the nodes.
+import { lifetime } from "../lifetime.js";
+import { toolbarHtml } from "./toolbar.js";
+import { panesHtml, mountPanes } from "./panes.js";
+import { statusHtml } from "./status.js";
+import { createKeysPanel } from "./keys-panel.js";
+
+export const RESIZER_HTML = `<div class="fe-resizer" data-resize="left" role="separator" aria-label="Resize controls pane" aria-orientation="vertical" tabindex="0"></div>`;
+export const leftHtml = (panes) => `<div class="fe-left" role="region" aria-label="Editor controls">${panesHtml(panes)}</div>`;
+const sectionHtml = (s) => `<div class="fe-sec" data-sec="${s.name}">${s.html}</div>`;
+
+/** The page's html for a spec (no host). */
+export const shellHtml = (spec) => `
+  <div class="fe">
+    ${toolbarHtml({ label: spec.label, groups: spec.groups, inputs: spec.inputs })}${leftHtml(spec.panes)}
+    ${spec.resizer ?? RESIZER_HTML}
+    <div class="fe-stack" role="region" aria-label="${spec.label}">
+      ${spec.sections.map(sectionHtml).join("")}
+    </div>${statusHtml(spec.status ?? {})}
+  </div>`;
+
+export function createShell(root, spec, opts = {}) {
+  const life = opts.life ?? lifetime();
+  if (opts.host) {
+    const slot = (name, html) => { const el = root.querySelector(`[data-slot="${name}"]`); if (el) el.outerHTML = html; };
+    slot("left", leftHtml(spec.panes)); slot("resizer", spec.resizer ?? RESIZER_HTML); slot("status", statusHtml(spec.status ?? {}) + (spec.inputs ?? ""));
+    for (const s of spec.sections) { const sec = root.querySelector(`.fe-sec[data-sec="${s.name}"]`); if (sec) sec.innerHTML = s.html; }
+  } else {
+    root.innerHTML = shellHtml(spec);
+  }
+  const el = root.querySelector(".fe"), left = root.querySelector(".fe-left");
+  const keys = createKeysPanel(root.querySelector(".fe-help"));
+  return {
+    el, root, left, life, keys,
+    toolbar: root.querySelector(".fe-toolbar"),
+    stack: root.querySelector(".fe-stack"),
+    statusEl: root.querySelector(".fe-status"),
+    /** Wire the icon rail and flyout (panes.js mountPanes); `ctx` adds what only the tool knows: rail, getView, sheet, save, onRefit, selectionPane. */
+    mountPanes: (ctx) => mountPanes({ root, editor: el, leftEl: left, life, win: opts.win, doc: opts.doc, ...ctx }),
+    destroy: () => life.dispose(),
+  };
+}
