@@ -169,3 +169,28 @@ Deno.test("a gap row left as '-' stays unspecified after the round trip", () => 
   const d = D.fromFsm(gappy()), back = tableToDoc(d, transitionTable(d).rows, { S0: { Q: "0" }, S1: { Q: "1" } });
   eq(analyse(back).unspecified.map((u) => `${u.state}:${u.inputs}`), ["S0:00", "S0:01", "S1:01"]);
 });
+
+// ---- per-state don't-care list ----
+
+Deno.test("state don't-care list: add, remove, round trip, hides the flag, shows in the table", () => {
+  let d = D.fromFsm(gappy());
+  assert(flagText(d).some((t) => t.startsWith("S0 has no transition for A=0 B=0")), "flagged first");
+  d = D.addStateDontCare(d, "S0", "0-");
+  eq(d.states[0].dontCares, ["0-"]);
+  eq(D.addStateDontCare(d, "S0", "0"), d, "wrong length refused");
+  eq(D.addStateDontCare(d, "S0", "0x"), d, "bad letters refused");
+  eq(D.addStateDontCare(d, "S0", "0-").states[0].dontCares, ["0-"], "no duplicates");
+  assert(!flagText(d).some((t) => t.startsWith("S0 ")), "S0 flags gone");
+  assert(flagText(d).some((t) => t.startsWith("S1 ")), "S1 still flagged");
+  const row = transitionTable(d).rows.find((r) => r.state === "S0" && r.inputs === "01");
+  eq([row.status, row.next, row.outputs.Q], ["dontcare", "-", "-"]);
+  eq(transitionTable(d).rows.find((r) => r.state === "S1" && r.inputs === "01").status, "unspecified");
+  eq(D.parse(D.serialize(d)), d, "round trip");
+  eq(D.removeStateDontCare(d, "S0", "0-").states[0].dontCares, undefined);
+  eq(D.setMachine(d, "inputs", "A").states[0].dontCares, undefined, "patterns of the wrong length dropped");
+  const bad = JSON.parse(D.serialize(d)); bad.states[0].dontCares = ["0"];
+  let msg = ""; try { D.parse(JSON.stringify(bad)); } catch (e) { msg = e.message; }
+  assert(msg.includes("don't care"), "bad file refused");
+  const back = tableToDoc(D.fromFsm(gappy()), transitionTable(d).rows);
+  eq(back.states[0].dontCares, ["00", "01"], "table rows with dontcare status re-enter the list");
+});

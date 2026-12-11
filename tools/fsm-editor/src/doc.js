@@ -5,7 +5,7 @@
 //   machine: the fsm/0.1 fields that are not states or transitions { schema, id, title, kind, inputs, outputs, reset,
 //            reset_input?, unlisted?, encoding?, flipflop?, options }  (options is the editor's, see OPTION_VALUES)
 //   source:  { kind: "diagram"|"table"|"equations", edited }  what the machine was last entered by
-//   State: { id, x, y, title?, outputs: { name: "0"|"1"|"-" } }   x, y: the centre; only a Moore machine writes `outputs`
+//   State: { id, x, y, title?, outputs, dontCares? }   x, y: the centre; only a Moore machine writes `outputs`; dontCares: input patterns ("01-") that cannot happen in this state, so their unspecified rows are don't cares
 //   Arc:   { id, from, to, when, outputs, dontCares?, labelMode? }                       one arc is one transition; only a Mealy machine writes `outputs`
 // Positions are not part of fsm/0.1. toLayout() gives them as { stateId: [x, y] }, for the side file in the project.
 import { encode, toTable } from "../../shared/src/logic/model/fsm/fsm.mjs";
@@ -88,6 +88,20 @@ export function addArc(doc, from, to) {
   return { doc: { ...doc, seq, arcs: [...doc.arcs, { id, from, to, when: "1", outputs: zeros(doc.machine.outputs) }] }, id };
 }
 
+/** Per-state don't-care input patterns: each a string of 0, 1, - as long as the inputs. Duplicates dropped. */
+const cleanPatterns = (list, n) => [...new Set((Array.isArray(list) ? list : []).map(String).filter((p) => p.length === n && /^[01-]*$/.test(p)))];
+/** Add one pattern ("1-") to a state's don't-care list. A pattern of the wrong length or alphabet leaves the document as it was. */
+export function addStateDontCare(doc, id, pattern) {
+  const p = String(pattern).trim(), n = doc.machine.inputs.length;
+  if (!state(doc, id) || p.length !== n || !/^[01-]*$/.test(p)) return doc;
+  return mapState(doc, id, (s) => ({ ...s, dontCares: cleanPatterns([...(s.dontCares ?? []), p], n) }));
+}
+export function removeStateDontCare(doc, id, pattern) {
+  return mapState(doc, id, (s) => { const { dontCares: _d, ...rest } = s; const left = (s.dontCares ?? []).filter((p) => p !== pattern); return left.length ? { ...rest, dontCares: left } : rest; });
+}
+/** Does a state's don't-care list cover an input combination? */
+export const dontCareCovers = (s, combo) => (s.dontCares ?? []).some((p) => [...p].every((ch, i) => ch === "-" || ch === combo[i]));
+
 /** `when` as typed: a list of patterns ("01-, 1-0") stays a list, anything else is an expression. */
 export const whenOf = (s) => { const t = String(s).trim(); return /^[01-]+(\s*,\s*[01-]+)*$/.test(t) && (t.includes(",") || t.length > 1) ? t.split(/\s*,\s*/) : t; };
 export const whenText = (when) => (Array.isArray(when) ? when.join(", ") : String(when));
@@ -121,7 +135,12 @@ export function setMachine(doc, name, value) {
     case "kind": return value === "moore" || value === "mealy" ? { ...doc, machine: { ...m, kind: value } } : doc;
     case "title": return { ...doc, machine: { ...m, title: text(value, 80) } };
     case "id": return ID_RE.test(String(value).trim()) ? { ...doc, machine: { ...m, id: String(value).trim() } } : doc;
-    case "inputs": { const l = nameList(value, VAR_RE, 8); return l ? { ...doc, machine: { ...m, inputs: l } } : doc; }
+    case "inputs": {
+      const l = nameList(value, VAR_RE, 8);
+      if (!l) return doc;
+      const states = doc.states.map((s) => { const { dontCares: _d, ...rest } = s; const k = cleanPatterns(s.dontCares, l.length); return k.length ? { ...rest, dontCares: k } : rest; });
+      return { ...doc, machine: { ...m, inputs: l }, states };
+    }
     case "outputs": { const l = nameList(value, ID_RE, 256); return l ? refill(doc, l) : doc; }
     case "reset": return state(doc, value) ? { ...doc, machine: { ...m, reset: value } } : doc;
     case "encoding": return setEncoding(doc, value);
@@ -262,6 +281,7 @@ export function parse(textIn) {
   if (ids.size !== d.states.length || ![...ids].every((i) => typeof i === "string" && ID_RE.test(i))) throw new Error("the states need distinct names");
   if (!ids.has(m.reset)) throw new Error("the reset state is not a state");
   if (d.arcs.some((a) => !ids.has(a.from) || !ids.has(a.to))) throw new Error("an arc joins a state that is not there");
+  if (d.states.some((s) => s.dontCares != null && (!Array.isArray(s.dontCares) || s.dontCares.some((p) => typeof p !== "string" || p.length !== m.inputs.length || /[^01-]/.test(p))))) throw new Error("a state has a don't care pattern that does not fit the inputs");
   const options = cleanOptions(m.options, m.outputs);
   if (!options) throw new Error("the machine options are not allowed values");
   if (d.source != null && !(SOURCES.includes(d.source.kind))) throw new Error("the source is not diagram, table or equations");
