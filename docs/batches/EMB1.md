@@ -94,3 +94,10 @@ Slides embed: `storageFor(search)` in `tools/slides/src/index.js` gives `{draft,
 #### EMB1.11 (builder-site, branch `emb111`)
 
 Status: Test kit written: `docs/embed-test/CANVAS_TEST.md` (17 iframe snippets, checklist, unverified list). Blake runs it in Canvas and reports. No code changed. Unapproved strings: none.
+
+## Decisions (Blake, 2026-12-11)
+- Digital workbench ships single circuit first: mode selector Combinational or Sequential; each tab hides inapplicable content instead of "circuit has no..." messages. Multi-circuit projects (modules instantiating modules) later, after research on the ceiling.
+- System workbench modules: Requirements (ER), Block Diagram and Interface, Doc Generator, Slides.
+- FSM lives in both the Digital workbench and a standalone embeddable page.
+- EMB1.11 Canvas embed test: Blake does it after SHELL1 lands, so it is done once.
+- Analog workbench waits for SPICE simulation work.

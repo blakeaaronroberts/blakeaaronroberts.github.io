@@ -111,3 +111,4 @@ Move items here when they are in progress. When completed, delete them from this
 - Decision (Blake, 2026-12-11): Block/Interface restyle = SHELL1 (plan first, Proposed): docs/batches/SHELL1.md. Not dispatched.
 - Decision (Blake, 2026-12-11): ER tool streamlined = ER6 (plan first, Proposed): docs/batches/ER6.md. Not dispatched.
 - Decision (Blake, 2026-12-11): Doc Generator uses the current outline as default for all documents; stop waiting on per-class outlines. Later DG2: edit and add outlines.
+- Decision (Blake, 2026-12-11): Feature 5 workbench domains settled in docs/batches/EMB1.md; Canvas test after SHELL1.

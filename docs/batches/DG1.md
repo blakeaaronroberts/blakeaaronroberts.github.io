@@ -14,3 +14,6 @@ Blake decisions (2026-12-10):
 - Persistence without a server: browser autosave plus the existing project zip (re-import to resume).
 - Output: one `.tex` plus a figures zip. IEEE figure and table labels, IEEE references.
 - Rough first draft; Blake refines with example documents.
+
+## Decision (Blake, 2026-12-11): one outline
+The current outline (system-doc preset) is the default for every document, system and block alike. No per-class outlines are owed; Blake no longer supplies them. Later (DG2, not proposed yet): let users edit the outline and add or save their own outlines. Blake has not yet looked at the tool; his review and render check are still owed.
