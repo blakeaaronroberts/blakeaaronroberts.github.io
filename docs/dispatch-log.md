@@ -206,3 +206,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent a58f4b4dcb1c1bdfc)
 2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent a287f59610ecf9242)
 2026-12-11 | builder-site | n/a | n/a | n/a | stopped (agent a74d5aed97fae76ef)
+2026-12-11 | builder-editor | bugfix | WBFX1 | sonnet/low
+2026-12-11 | builder-editor | bugfix | WBFX2 | sonnet/low
