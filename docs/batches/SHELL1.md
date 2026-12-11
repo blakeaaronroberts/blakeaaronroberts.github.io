@@ -30,3 +30,5 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Deferred: parity todos "zoom % cell" and "Keys panel" turn into tests in 1.3 (core mounts in the shell); the resizer drag and export window DOM stay in app.js and export-dialog.js until 1.3, since they read the tool's options.
 
 - Decision (Blake, 2026-12-11): SHELL1.3 core tools get the rail and flyout as the schematic has; ux-designer pass refines later. SHELL1.2 merged to main.
+
+- Decision (Blake, 2026-12-11): ux spec merged (docs/specs/shell1-ux-spec.md). Q1 Place only in Symbols pane; Q4 error = weight plus icon, no new theme role; Q5 View level in toolbar only. Defaults taken: Q2 keep 12 px label / 10 px port name; Q3 mirror the schematic key table; Q6 Scale all moves to the Selection pane.
