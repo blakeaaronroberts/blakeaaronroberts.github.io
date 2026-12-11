@@ -28,3 +28,5 @@ Logic done, no UI. 49 fsm-editor tests pass. Not repinned (D1). Skipped: label-m
 
 ## Status (builder-editor, FSM2.3 to 2.5 + per-state don't-cares, branch fsm2-3)
 Logic done, no UI. 63 fsm-editor tests pass. Not repinned (D1). Skipped: registered outputs in SV (FSM2.13), SV for Mealy with zero inputs (reads back as Moore), SV importer reads only text `toSv` wrote, timing/steps (FSM2.6). New strings: none on screen; error sentences in sv.js, fromeq.js unapproved.
+
+- Decision (Blake, 2026-12-11): FSM2.3 to 2.5 merged (excitation, equations, fromeq, sv; per-state dontCares). Unused codes under go-to-reset: next state to reset, outputs stay don-t-care. Next logic: FSM2.6 (timing, steps), FSM2.7 (circuit).
