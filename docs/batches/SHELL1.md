@@ -28,3 +28,5 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Tests: tools/shared/test/editor-shell.test.js (8: groups, status cells, data-driven panes, rail toggle and one-at-a-time, rail keys and Ctrl+B, data-fit, Keys panel, destroy via lifetime) on tools/shared/test/shell-dom.js (DOM stand-in). shared 326 pass 9 ignored; schematic 543; figure-editor 135; block 38; fsm 37; interface 26.
 - Scenarios: new shellsmoke; wbrail, wbcontainer, menus, exportwin, projectZip pass (with the two deferred from 1.1).
 - Deferred: parity todos "zoom % cell" and "Keys panel" turn into tests in 1.3 (core mounts in the shell); the resizer drag and export window DOM stay in app.js and export-dialog.js until 1.3, since they read the tool's options.
+
+- Decision (Blake, 2026-12-11): SHELL1.3 core tools get the rail and flyout as the schematic has; ux-designer pass refines later. SHELL1.2 merged to main.
