@@ -86,7 +86,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | SHELL2 | Shared shell on every tool: dockable in a workbench, embeddable with interfaces disconnected. | Queued, plan first. | 2026-12-11 |
 | WB3 | Three workbenches (digital, analog, system) with placeholders, circuits/systems switch, no Block tab in digital; folds EMB1 domains. | Queued, plan first. | 2026-12-11 |
 | TM5 | Workbench timing editor gets the legacy edit options. | Queued, not dispatched. | 2026-12-11 |
-| CODE1 | Sitewide code-entry class; timing source entry matches SystemVerilog entry. | Queued, not dispatched. | 2026-12-11 |
+| CODE1 | Sitewide code-entry class; timing source entry matches SystemVerilog entry. | Merged locally 2026-12-11 (ceb4c9f); browser scenarios unrun; .svc view kept separate; not pushed. | 2026-12-11 |
 | WAVE1 | Simulator waveform viewer: spike mounting Surfer (self-hosted WASM, trace/0.1 to VCD, iframe postMessage; EUPL-1.2 needs reviewer-ip) in the sim pane, plus 'send to Timing' action. | In progress (spike, branch wave1). | 2026-12-11 |
 | FONT2 | Self-host Inter (OFL) as the UI font via tokens, drop the Google Fonts CDN, selected-tab bold returns; plan in batches/FONT1.md. | In progress (branch font2). | 2026-12-11 |
 | M1 | MARP live: Tools page "Slides" (editor, live preview, HTML download, print to PDF). | Merged and deployed (01ff5b5), unlisted; strings unapproved: see batch file. [Detail](batches/M1.md) | 2026-12-02 |
