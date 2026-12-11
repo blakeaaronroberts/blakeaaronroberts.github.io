@@ -220,3 +220,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent afc1ef62fc5280dfe)
 2026-12-11 | builder-sim | spike | WAVE1 | sonnet/low
 2026-12-11 | builder-site | tokens/font | FONT2 | sonnet/low
+2026-12-11 | builder-sim | n/a | n/a | n/a | stopped (agent af70f46f8e7bfb82e)
+2026-12-11 | reviewer-ip | licence check | WAVE1-IP | sonnet/low
+2026-12-11 | builder-editor | host wiring | WAVE1B | sonnet/low

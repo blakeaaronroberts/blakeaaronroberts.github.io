@@ -69,3 +69,4 @@
 {"date":"2026-12-11","id":"a495f6ba9a3681400","role":"Explore","model":"n/a","tokens":69014,"cached":36643,"tools":2,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
 {"date":"2026-12-11","id":"a6bcc9fe10e55351f","role":"ux-designer","model":"n/a","tokens":62555,"cached":273569,"tools":6,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
 {"date":"2026-12-11","id":"afc1ef62fc5280dfe","role":"builder-editor","model":"n/a","tokens":91655,"cached":677065,"tools":11,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
+{"date":"2026-12-11","id":"af70f46f8e7bfb82e","role":"builder-sim","model":"n/a","tokens":62715,"cached":1066793,"tools":16,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
