@@ -62,3 +62,4 @@
 {"date":"2026-12-11","id":"SHELL1.6","role":"builder-editor","model":"sonnet","tokens":83547,"cached":1739728,"tools":21,"min":5,"msgs":0,"d":4,"done":1,"briefed":1,"rework":0,"outcome":"review","flags":"V","note":"symbols module, awaiting merge"}
 {"date":"2026-12-11","id":"a287f59610ecf9242","role":"builder-editor","model":"n/a","tokens":177343,"cached":3899776,"tools":35,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
 {"date":"2026-12-11","id":"SHELL1.5","role":"builder-editor","model":"sonnet","tokens":177343,"cached":3899776,"tools":35,"min":6,"msgs":0,"d":4,"done":1,"briefed":1,"rework":0,"outcome":"review","flags":"V","note":"export window, awaiting merge"}
+{"date":"2026-12-11","id":"a74d5aed97fae76ef","role":"builder-site","model":"n/a","tokens":44636,"cached":446358,"tools":8,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}

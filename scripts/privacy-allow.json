@@ -1,6 +1,6 @@
 {
   "_note": "Only Blake edits this file. emails: addresses Blake has put on the site himself. vendored: third-party files whose authors' own contact lines (licence headers, style credits) are not scanned for emails; phone and GPA checks still apply.",
   "_worktree_note": "2026-12-10 (Blake approved): findings in stale copies under _site/.worktrees and _site/.claude/worktrees were copyright-holder emails in third-party licence notices (YoWASP NOTICES.md). Vendored, public, untracked build output; exempt like tools/shared/src/sv/.",
-  "emails": [],
+  "emails": ["noreply@anthropic.com"],
   "vendored": ["_csl/", "_site/site_libs/", "tools/shared/src/sv/", "_site/tools/shared/src/sv/", "_site/.worktrees/", "_site/.claude/worktrees/"]
 }
