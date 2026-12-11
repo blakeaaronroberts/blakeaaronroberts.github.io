@@ -3,6 +3,7 @@
     "SessionStart": [
       {
         "hooks": [
+          { "type": "command", "command": "quarto run scripts/archive-triage.js" },
           { "type": "command", "command": "quarto run scripts/steward-brief.js" }
         ]
       }
