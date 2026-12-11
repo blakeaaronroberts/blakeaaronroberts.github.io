@@ -201,3 +201,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | feature | FSM2.6-2.7 | sonnet/low
 2026-12-11 | builder-editor | feature | ER6.6-6.7 | sonnet/low
 2026-12-11 | builder-site | feature | HOOKS1 six hooks | sonnet/low
+2026-12-11 | builder-editor | feature | SHELL1.5 export window | sonnet/low
+2026-12-11 | builder-editor | feature | SHELL1.6 symbols module | sonnet/low
