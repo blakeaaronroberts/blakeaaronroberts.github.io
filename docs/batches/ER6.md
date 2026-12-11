@@ -17,3 +17,6 @@ An engineering requirement is a short, concise statement the engineer synthesize
 
 ## Plan decisions (Blake, 2026-12-11; plan proposals/er6-streamline-plan.md on branch er6, b1e56ff)
 - D2 new v2 model (customer requirements separate); D4 migration keeps `_legacy` copy one release; D5 remove "Spot the flaw", reuse pairs as rewrite examples; D3, D6, D7 accept plan; D1 IEEE property names: Blake checks later on the OSU copy (1233 may be superseded by ISO/IEC/IEEE 29148). ER6.0 (logic core fromJSON and Doc Generator autofill accept v2) is outside builder-editor paths: needs builder-logic first.
+
+## ER6.1 status (builder-editor, 2026-12-11, branch er6-1)
+Done: `tools/requirements/src/model.js` (v2 shape, OPENERS, PROPERTIES, STANDARD cite 29148:2018 with 1233 as predecessor, `problems`), `migrate.js` (`migrate`, `parseDocument`; reuses logic core `migrateToV2`), `test/migrate.test.js` (7 tests). No new on-screen strings. Old `state.js`/`flaws.js` untouched (ER6.3, ER6.7).
