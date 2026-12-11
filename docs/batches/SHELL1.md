@@ -15,3 +15,9 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 
 ## Plan decisions (Blake, 2026-12-11; plan proposals/shell1-plan.md on branch shell1, a9de923)
 - D2: bump Block format to block-diagram/0.2 with migration. D8: new paths shared/src/editor/shell, shared/src/editor/symbols, tools/shared/editor-shell.css approved. D1: ux-designer pass before SHELL1.3. D3 to D7, D9: accept the plan's recommendations (stop at 1.12, then SHELL2).
+
+## SHELL1.1 result (builder-editor, branch shell1-1, e509f5f)
+- Moved: rail.js (incl. fitFor) to tools/shared/src/editor/shell/rail.js; export-dialog pure helpers to shell/export-helpers.js; keyChips to shell/keychips.js. Schematic rail.js, export-dialog.js, tour.js re-export; createExportWindow (DOM) stays in schematic until 1.2/1.3.
+- New tools/shared/test/shell-parity.test.js: 16 rows of section 6, 9 todo (ignored) with reasons: zoom % cell; grid control and status cell; cut and paste offset; routing on pins (gap); Keys panel; export window provider; tooltips/toast; F2; Block/Interface/FSM data-fit.
+- Tests: shared 325 pass 9 ignored; schematic 543 pass; figure-editor 135 pass. rail, railopen, exportdialog tests now import from the new place.
+- Skipped: browser scenarios wbrail, exportwin (no visible change, pure re-exports; each needs a full site render).
