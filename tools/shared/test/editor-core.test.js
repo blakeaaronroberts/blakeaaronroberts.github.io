@@ -4,6 +4,7 @@ import { createStore } from "../src/editor/store.js";
 import { createExports } from "../src/editor/exports.js";
 import { createEditor } from "../src/editor/editor.js";
 import { config, mount, newDoc } from "./editor-config.js";
+import { page, client, ptr } from "./editor-page.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -94,35 +95,7 @@ Deno.test("exports wait for the typeset queue, refuse untypeset text, and fill t
 });
 
 // ---- the editor ----
-function node(tag) {
-  const l = {}, kids = [];
-  const n = {
-    tagName: tag, l, attrs: {}, dataset: {}, style: {}, children: kids, innerHTML: "", textContent: "",
-    ownerDocument: null,
-    append: (...c) => kids.push(...c), replaceChildren: (...c) => { kids.length = 0; kids.push(...c); n.innerHTML = ""; },
-    setAttribute: (k, v) => (n.attrs[k] = v), getAttribute: (k) => n.attrs[k],
-    addEventListener: (t, f) => (l[t] = f), removeEventListener: (t) => delete l[t],
-    querySelectorAll: () => [], focus() {}, remove() {},
-    getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 200, right: 200, bottom: 200 }),
-    createSVGPoint: () => ({ x: 0, y: 0, matrixTransform(m) { return m.apply(this); } }),
-    getScreenCTM: () => {
-      const [x, y, w, h] = n.attrs.viewBox.split(" ").map(Number);
-      return { inverse: () => ({ apply: (p) => ({ x: x + p.x * w / 200, y: y + p.y * h / 200 }) }) };
-    },
-  };
-  return n;
-}
-function page() {
-  const docs = { createElement: node, createElementNS: (ns, t) => node(t), defaultView: target(), addEventListener() {}, removeEventListener() {}, body: node("body") };
-  const root = node("div"); root.ownerDocument = docs;
-  const fix = (n) => { n.ownerDocument = docs; return n; };
-  docs.createElement = (t) => fix(node(t)); docs.createElementNS = (ns, t) => fix(node(t));
-  return { root, docs, svg: () => root.children[2].children[0] };
-}
 const mounted = (options = {}, cfg = config) => { const p = page(); return { p, ed: createEditor(p.root, cfg, { actions: false, ...options }) }; };
-/** World to client pixels (the fake canvas is 200 px square). */
-function client(p, wx, wy) { const [vx, vy, w, h] = p.svg().attrs.viewBox.split(" ").map(Number); return [(wx - vx) * 200 / w, (wy - vy) * 200 / h]; }
-const ptr = (x, y, o = {}) => ({ clientX: x, clientY: y, button: 0, ...o });
 
 Deno.test("a mode places a box (snapped), one Undo removes it, Redo puts it back", () => {
   const { p, ed } = mounted();
@@ -173,7 +146,7 @@ Deno.test("load does not echo; edits report; save round-trips; a wrong format th
   ed.commit({ ...ed.doc, next: 2 }); eq(seen.length, 1);
   eq(JSON.parse(ed.save("block-diagram")).next, 2);
   let msg = ""; try { ed.load("circuit", "{}"); } catch (e) { msg = e.message; } assert(/does not load/.test(msg));
-  assert(ed.commands().includes("undo") && ed.panes().length === 0);
+  assert(ed.commands().includes("undo") && ed.panes().some((x) => x.title === "Selection"));
 });
 
 Deno.test("the pane edit is one Undo step; storage is written on flush and read back at mount", () => {
@@ -185,7 +158,7 @@ Deno.test("the pane edit is one Undo step; storage is written on flush and read 
     const { p, ed } = mounted({ storage: "t/" });
     ed.commit({ ...newDoc(), boxes: [{ id: 1, name: "", x: 0, y: 0 }], next: 2 });
     ed.select({ boxes: [1], notes: [] });
-    p.root.children[1].l.change({ target: { dataset: { field: "name" }, value: "A" } });
+    p.pane().l.change({ target: { dataset: { field: "name" }, value: "A" } });
     eq(ed.doc.boxes[0].name, "A"); ed.undo(); eq(ed.doc.boxes[0].name, "");
     ed.destroy();   // flushes
     assert(JSON.parse(writes["t/block-diagram"]).boxes.length === 1);
@@ -199,11 +172,11 @@ Deno.test("onField may return {doc, selection}: the selection is set after the e
   ed.select({ boxes: [1], notes: [] });
   const real = config.onField;
   config.onField = (d, name, value, s) => ({ doc: real(d, name, value, s), selection: { boxes: [2], notes: [] } });
-  try { p.root.children[1].l.change({ target: { dataset: { field: "name" }, value: "A" } }); } finally { config.onField = real; }
+  try { p.pane().l.change({ target: { dataset: { field: "name" }, value: "A" } }); } finally { config.onField = real; }
   eq(ed.doc.boxes[0].name, "A"); eq(ed.selection.boxes, [2], "the returned selection");
   ed.undo(); eq(ed.doc.boxes[0].name, "", "one Undo step");
   ed.select({ boxes: [1], notes: [] });
-  p.root.children[1].l.change({ target: { dataset: { field: "name" }, value: "B" } });
+  p.pane().l.change({ target: { dataset: { field: "name" }, value: "B" } });
   eq(ed.doc.boxes[0].name, "B"); eq(ed.selection.boxes, [1], "the bare form leaves the selection");
 });
 

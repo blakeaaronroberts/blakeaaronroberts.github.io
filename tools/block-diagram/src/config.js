@@ -92,7 +92,7 @@ const edge = {
 };
 
 const placeMode = (s) => ({
-  id: `place:${s}`, label: SHAPE_NAMES[s], title: STRINGS.place(SHAPE_NAMES[s]), group: "Shapes",
+  id: `place:${s}`, label: SHAPE_NAMES[s], title: STRINGS.place(SHAPE_NAMES[s]), pane: true,
   down({ doc, commit, setMode, select }, p) {
     const r = D.addBlock(doc, s, [p[0] - 40, p[1] - 30]);
     setMode(null);
@@ -105,7 +105,7 @@ const placeMode = (s) => ({
 const modes = [
   { id: "select", label: STRINGS.select, group: "Tool" },
   {
-    id: "port", label: STRINGS.port, group: "Tool",
+    id: "port", label: STRINGS.port, group: "Tool", key: "p",
     down({ doc, commit, say, select }, p) {
       for (const b of [...doc.blocks].reverse()) {
         const hit = D.nearestEdge(b, p);
@@ -116,7 +116,7 @@ const modes = [
     },
   },
   {
-    id: "connect", label: STRINGS.connect, group: "Tool",
+    id: "connect", label: STRINGS.connect, group: "Tool", key: "w",
     down({ doc, say }, p) {
       if (portNear(doc, p)) return false;   // the core starts the edge from this port
       say("Start the edge on a port.");
@@ -202,7 +202,7 @@ const buttons = [
   { id: "undo", label: STRINGS.undo, group: "Edit", run: (c) => c.undo(), enabled: (c) => c.canUndo },
   { id: "redo", label: STRINGS.redo, group: "Edit", run: (c) => c.redo(), enabled: (c) => c.canRedo },
   { id: "remove", label: STRINGS.remove, group: "Edit", run: (c) => c.remove(), enabled: (c) => c.selection.block.length + c.selection.edge.length > 0 },
-  { id: "scaleAll", label: STRINGS.scaleAll, title: STRINGS.scaleAllTitle, group: "Edit", toggle: true },
+  { id: "scaleAll", label: STRINGS.scaleAll, title: STRINGS.scaleAllTitle, pane: true, toggle: true },
   { id: "open", label: STRINGS.open, group: "File", run: pickFile },
   {
     id: "saveProject", label: STRINGS.saveProject, group: "File",
@@ -246,6 +246,10 @@ export const config = {
     },
   },
   defaultMode: "select",
+  shell: {
+    label: "Block diagram editor", view: "blocks", symbols: "Symbols", count: (d) => `Blocks ${d.blocks.length}`,
+    keys: [["Click a block or an edge", "Select it; the Selection pane edits its name, tag and labels"]],
+  },
   modes,
   buttons,
   onMode(mode, say) { say(mode === "port" ? STRINGS.hintPort : mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? STRINGS.place(SHAPE_NAMES[mode.slice(6)]) : STRINGS.hintSelect); },

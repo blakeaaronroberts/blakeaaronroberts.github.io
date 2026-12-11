@@ -119,3 +119,14 @@ Deno.test("exports: project files hold the fsm, its layout and the drawing; the 
   assert(g.has("fsm.json") && !g.has(`${stem}_fsm.tex`), "an incomplete machine gives no tables");
   assert(config.exports.latex(d).includes("State transitions"));
 });
+
+Deno.test("the page is the shared shell: a States pane holds the State button, the toolbar has Tool, Edit, View, File and Help, the count is in the status bar", () => {
+  const { p, ed } = mounted();
+  eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "View", "File", "Help"]);
+  eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["state"]);
+  assert(!p.bar().querySelector('[data-cmd="state"]'), "State is placed only from its pane");
+  eq(ed.panes().map((x) => x.title), ["States", "Selection"]);
+  eq(p.root.querySelector(".fe-sb-tool").textContent, "States 1");
+  ed.commit(D.addState(ed.doc, [300, 100]).doc); eq(p.root.querySelector(".fe-sb-tool").textContent, "States 2");
+  ed.destroy();
+});

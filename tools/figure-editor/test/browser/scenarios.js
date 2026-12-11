@@ -4840,3 +4840,38 @@ scenarios.shellsmoke = async function (ctx) {
   finally { await page.close(); }
   return res;
 };
+
+// SHELL1.3: Block, FSM and Interface pages are built by the shared createShell. One body, three pages.
+async function shellPage(ctx, path, want) {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url.replace(/workbench\/$/, "") + path);
+    await page.waitFor(`!!document.querySelector(".fe-canvas") && document.querySelectorAll(".fe-rail-btn").length > 0`);
+    await page.sleep(800);
+    const g = JSON.parse(await page.eval(`JSON.stringify({
+      bar: document.querySelector(".fe-toolbar")?.getAttribute("role"),
+      groups: [...document.querySelectorAll(".fe-toolbar .fe-group")].map((x) => x.getAttribute("aria-label")),
+      rail: [...document.querySelectorAll(".fe-rail-btn")].map((b) => b.dataset.pane),
+      tool: document.querySelector(".fe-sbar-right .fe-sb-tool, .fe-sb-tool")?.textContent,
+      zoom: document.querySelector(".fe-sb-zoom")?.textContent,
+      old: !!document.querySelector(".fe-editor-bar, .fe-editor-pane"),
+    })`));
+    res.push([g.bar === "toolbar" && want.groups.every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups})`]);
+    res.push([g.rail.includes(want.pane) && g.rail.includes("selection"), `rail buttons (${g.rail})`]);
+    res.push([want.count.test(g.tool ?? ""), `status count (${g.tool})`]);
+    res.push([/^\d+%$/.test(g.zoom ?? ""), `zoom cell (${g.zoom})`]);
+    res.push([!g.old, "the old per-tool chrome is gone"]);
+    await page.eval(`document.querySelector(".fe-canvas").focus()`);
+    await page.key("?", "Slash", 191, 8); await page.sleep(300);
+    res.push([await page.eval(`document.querySelector(".fe-help").open === true`), "? opens the Keys panel"]);
+    await page.key("?", "Slash", 191, 8); await page.sleep(300);
+    res.push([await page.eval(`document.querySelector(".fe-help").open === false`), "? closes the Keys panel"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `${path} crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+}
+scenarios.bdshell = (ctx) => shellPage(ctx, "block-diagram/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "symbols", count: /^Blocks \d+$/ });
+scenarios.fsmshell = (ctx) => shellPage(ctx, "fsm-editor/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "states", count: /^States \d+$/ });
+scenarios.ifshell = (ctx) => shellPage(ctx, "interface-definition/", { groups: ["Tool", "View level", "File", "Help"], pane: "symbols", count: /^Interfaces \d+$/ });

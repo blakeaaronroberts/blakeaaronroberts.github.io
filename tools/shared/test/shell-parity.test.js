@@ -14,6 +14,7 @@ import { fitFor } from "../src/editor/shell/rail.js";
 import { keyChips } from "../src/editor/shell/keychips.js";
 import { targetList, nextTarget } from "../src/editor/shell/export-helpers.js";
 import { config } from "./editor-config.js";
+import { page } from "./editor-page.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -24,7 +25,15 @@ Deno.test("row 1 zoom: wheel factor, + and - keys, scale limits", () => {
   assert(WHEEL_FACTOR > 1 && MIN_SCALE < MAX_SCALE);
   eq([keyAction(K("+")), keyAction(K("=")), keyAction(K("-")), keyAction(K("_"))], ["zoomIn", "zoomIn", "zoomOut", "zoomOut"]);
 });
-todo("row 1 zoom percent in the status line", "no zoom cell in the core status yet; lands with the shell status line (SHELL1.2)");
+Deno.test("row 1 zoom percent: the status bar has a zoom cell, 100% at Fit, it follows the camera, a click fits again (SHELL1.3)", () => {
+  const p = page(), ed = createEditor(p.root, config, { actions: false });
+  const zoom = p.root.querySelector(".fe-sbar-right .fe-sb-zoom");
+  assert(zoom, "a zoom cell in the status bar");
+  eq(zoom.textContent, "100%");
+  ed.command("zoomIn"); assert(zoom.textContent !== "100%" && /^\d+%$/.test(zoom.textContent), zoom.textContent);
+  zoom.fire("click"); eq(zoom.textContent, "100%");
+  ed.destroy();
+});
 
 Deno.test("row 2 pan: arrows with nothing selected pan by PAN_STEP, Space and middle button drag", () => {
   eq(keyAction(K("ArrowLeft")), { action: "pan", by: [-PAN_STEP, 0] });
@@ -69,7 +78,14 @@ Deno.test("row 9 undo and redo: Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z; one step per recor
 
 todo("row 10 wire/connection routing anchored to pins, diagonal toggle", "GAP: Block edges use their own D.edgePath, not pins and the shared router (SHELL1.4)");
 
-todo("row 11 key panel (?) with the tool's key table", "GAP: no Keys panel in the core; keyChips is shared now, the panel lands in SHELL1.2");
+Deno.test("row 11 key panel: ? opens the Keys panel with the shared rows and the tool's own, ? closes it (SHELL1.3)", () => {
+  const p = page(), ed = createEditor(p.root, { ...config, shell: { keys: [["Q", "A key of this tool"]] } }, { actions: false });
+  const help = p.root.querySelector(".fe-help"), key = (k) => p.root.l.keydown({ key: k, target: { tagName: "svg" }, preventDefault() {} });
+  assert(!help.open); key("?"); assert(help.open, "? opens");
+  assert(help.textContent.includes("A key of this tool") && help.textContent.includes("Undo, redo"), "the tool's rows, then the shared ones");
+  key("?"); assert(!help.open, "? closes");
+  ed.destroy();
+});
 Deno.test("row 11 key chips are shared (moved from the schematic's tour.js)", () => {
   eq(keyChips("Ctrl+Z, Ctrl+Y"), ["Ctrl+Z", "Ctrl+Y"]);
   eq(keyChips("Drag on empty canvas"), null);

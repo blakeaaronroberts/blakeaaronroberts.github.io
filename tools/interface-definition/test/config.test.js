@@ -137,3 +137,13 @@ Deno.test("exports draw the current view; the project file is the whole model", 
   eq(files[0].path, "diagram.json"); eq(JSON.parse(files[0].data).blocks.length, 3);
   assert(files[1].path.endsWith("_interfaces.svg"));
 });
+
+Deno.test("the page is the shared shell: View level is a toolbar group, Symbols and Selection are panes, the count is Interfaces", () => {
+  const { p, ed } = mounted();
+  const groups = p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]);
+  assert(groups.includes("View level") && groups.at(-1) === "Help", groups.join());
+  eq(p.bar().querySelectorAll(".fe-group").find((g) => g.attrs["aria-label"] === "View level").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["system", "architecture", "block"]);
+  eq(ed.panes().map((x) => x.title), ["Symbols", "Selection"]);
+  assert(/^Interfaces \d+$/.test(p.root.querySelector(".fe-sb-tool").textContent));
+  ed.destroy();
+});

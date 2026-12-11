@@ -64,7 +64,7 @@ export function createConfig() {
     const v = visible(c.doc), keep = { block: c.selection.block.filter((id) => v.block.includes(id)), edge: c.selection.edge.filter((id) => v.edge.includes(id)) };
     c.select(keep);
   };
-  const viewButton = (id, enabled, run) => ({ id, label: STRINGS[id], title: STRINGS[`${id}Title`], group: "view", run, enabled: (c) => { live = c; return enabled(c); } });
+  const viewButton = (id, enabled, run) => ({ id, label: STRINGS[id], title: STRINGS[`${id}Title`], group: "View level", run, enabled: (c) => { live = c; return enabled(c); } });
   const buttons = [
     ...base.buttons.map((b) => (b.enabled ? { ...b, enabled: (c) => { live = c; return b.enabled(c); } } : b)),
     viewButton("system", () => state.view !== "system", (c) => setView(c, { view: "system" })),
@@ -129,6 +129,7 @@ export function createConfig() {
     },
     modes,
     buttons,
+    shell: { ...base.shell, label: "Interface editor", count: (d) => `Interfaces ${d.edges.length}` },
     units: { ...base.units, fit: (d) => base.units.fit(view(d)) },
     click: (ctx, info) => { if (state.view !== "system") base.click(ctx, info); },
     draw: (d, opts) => base.draw(view(d), opts),

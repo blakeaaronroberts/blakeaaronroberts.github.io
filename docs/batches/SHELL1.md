@@ -32,3 +32,10 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Decision (Blake, 2026-12-11): SHELL1.3 core tools get the rail and flyout as the schematic has; ux-designer pass refines later. SHELL1.2 merged to main.
 
 - Decision (Blake, 2026-12-11): ux spec merged (docs/specs/shell1-ux-spec.md). Q1 Place only in Symbols pane; Q4 error = weight plus icon, no new theme role; Q5 View level in toolbar only. Defaults taken: Q2 keep 12 px label / 10 px port name; Q3 mirror the schematic key table; Q6 Scale all moves to the Selection pane.
+
+## SHELL1.3 result (builder-editor, branch shell1-3)
+- createEditor builds its page with createShell (editor.js). config.shell {label, view, symbols, count, keys}; modes/buttons `pane:true` go to the Symbols or Selection pane; modes get single keys (Block: p, w; FSM: s, w). Block, Interface and FSM now have the toolbar, rail and flyout, status bar (count, grid, zoom; click zoom to fit) and Keys panel (?). Error line: bold plus warning glyph, no new role.
+- Per-tool chrome CSS deleted (block-diagram.css, fsm-editor.css keep drawing classes). New tools/shared/editor-shell.css; pages load it after editor.css. rail.js: symbols and states icons, first-open panes for blocks and machine. panes.js: Warnings observer only when that pane exists.
+- Tests: shared 340 (parity todos "zoom % cell" and "Keys panel" are real tests; new editor-shell-core.test.js), block 40, fsm 50, interface 27, schematic 543, figure-editor 135. Scenarios bdshell, fsmshell, ifshell, shellsmoke, wbrail, exportwin pass.
+- Unapproved strings: Symbols, States, Selection, Export; Block diagram editor, State machine editor, Interface editor; Blocks N, States N, Interfaces N, Zoom out, Zoom in, Fit, Keys, Copy, Paste; View level; key rows "Click a block or an edge", "Click a state or an arc", "Fit the drawing in the window", "Save the project as a .zip", "Cancel what you are doing, go back to the first tool, or clear the selection".
+- Not done: full split of the .fe-* chrome out of schematic-editor/editor.css (pages load both); label 12 px / port name 10 px not applied (sizes are set in draw.js, not CSS).

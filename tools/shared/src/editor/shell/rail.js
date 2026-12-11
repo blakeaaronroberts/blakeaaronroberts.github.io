@@ -17,7 +17,7 @@
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
 export const WIDTH_MIN = 160, WIDTH_MAX = 480, WIDTH_STEP = 16;
 /** A first visit to the Schematic tab shows the parts palette; every other module starts with the flyout closed. */
-const FIRST_OPEN = { figure: ["elements"] };
+const FIRST_OPEN = { figure: ["elements"], blocks: ["symbols"], machine: ["states"] };
 const VIEWS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "slide"];
 
 export const paneKey = (title) => String(title).trim().toLowerCase().replace(/\s+/g, "-");
@@ -81,6 +81,8 @@ export function resizeKey(key, width, dock) {
 }
 
 export const RAIL_ICONS = {
+  symbols: '<rect x="2" y="3" width="6" height="5"/><circle cx="11" cy="11" r="3"/><path d="M8 5.5h3M4 8v3"/>',
+  states: '<circle cx="5" cy="8" r="3"/><circle cx="12" cy="8" r="2"/><path d="M8 8h2"/>',
   elements: '<rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="2" y="10" width="4" height="4"/><path d="M12 10v4M10 12h4"/>',
   selection: '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><rect x="6" y="6" width="4" height="4"/>',
   figure: '<path d="M4 2h5l3 3v9H4zM9 2v3h3M6 9h4M6 12h4"/>',

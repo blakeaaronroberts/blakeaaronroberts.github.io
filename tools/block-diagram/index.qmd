@@ -4,6 +4,7 @@ page-layout: full
 css:
   - ../shared/shell.css
   - ../schematic-editor/editor.css
+  - ../shared/editor-shell.css
   - src/block-diagram.css
 ---
 

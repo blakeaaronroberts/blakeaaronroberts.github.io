@@ -22,7 +22,7 @@ Deno.test("selected and pressed editor controls fill with ink, not accent", asyn
 });
 
 Deno.test("E2.6: no selected, pressed, expanded or on state uses accent", async () => {
-  const files = ["tools/shared/shell.css", "tools/shared/ui.css", "tools/timing/src/timing.css", "tools/schematic-editor/editor.css"];
+  const files = ["tools/shared/shell.css", "tools/shared/ui.css", "tools/shared/editor-shell.css", "tools/timing/src/timing.css", "tools/schematic-editor/editor.css"];
   for (const p of files) {
     const css = await read(p);
     for (const m of css.matchAll(/([^{}]*(?:\[aria-(?:pressed|selected|expanded)="true"\]|\[data-on\])[^{}]*)\{([^}]*)\}/g)) {
