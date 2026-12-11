@@ -41,3 +41,5 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Not done: full split of the .fe-* chrome out of schematic-editor/editor.css (pages load both); label 12 px / port name 10 px not applied (sizes are set in draw.js, not CSS).
 
 - Decision (Blake, 2026-12-11): SHELL1.3 merged (Block, Interface, FSM on createShell). 12/10 px label sizes not applied (draw.js); fold into 1.12. CSS split of .fe-* chrome: Blake asked for pros and cons.
+
+- Decision (Blake, 2026-12-11): keep both stylesheets (schematic-editor/editor.css and tools/shared/editor-shell.css) for now. LATER (do not forget): split the `.fe-*` chrome out of schematic-editor/editor.css into editor-shell.css, in the next big sweeping job on the schematic editor (not SHELL1.12). Needs the full browser scenario run.
