@@ -26,7 +26,7 @@ const cache = new WeakMap();
  *   overlaps:    [{ state, inputs, arcs: [arc ids], conflict }]  conflict: the arcs differ in next state or outputs
  *   unspecified: [{ state, inputs, stay, dc }]                   stay: the machine's `unlisted: "stay"` covers it; dc: the state's don't-care list covers it (not flagged)
  */
-export function analyse(doc) {
+export function analyze(doc) {
   const hit = cache.get(doc);
   if (hit) return hit;
   const inputs = doc.machine.inputs, combos = combinations(inputs.length);
@@ -51,7 +51,7 @@ export function analyse(doc) {
 
 /** Plain sentences for the flags. */
 export function flagText(doc) {
-  const a = analyse(doc), name = (c) => (doc.machine.inputs.length ? doc.machine.inputs.map((n, i) => `${n}=${c[i]}`).join(" ") : "(no inputs)");
+  const a = analyze(doc), name = (c) => (doc.machine.inputs.length ? doc.machine.inputs.map((n, i) => `${n}=${c[i]}`).join(" ") : "(no inputs)");
   return [
     ...a.overlaps.map((o) => `Overlapping transitions in ${o.state} for ${name(o.inputs)}${o.conflict ? " (they disagree)" : ""}.`),
     ...a.unspecified.filter((u) => !u.stay && !u.dc).map((u) => `${u.state} has no transition for ${name(u.inputs)}.`),

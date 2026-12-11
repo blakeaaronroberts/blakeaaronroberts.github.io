@@ -4,7 +4,7 @@
 // options: { edge: "rising"|"falling", reset: "sync"|"async", level: "high"|"low", unused: "reset"|"dontcare" } (default: the machine's options).
 // fromSv(text) reads text this file wrote (not arbitrary SystemVerilog) back into a document: ports, enum codes, the register, both blocks.
 import { combinations, encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
-import { analyse } from "./analysis.js";
+import { analyze } from "./analysis.js";
 import { defaultOptions, fromFsm, setSource, toFsm } from "./doc.js";
 import { tableToDoc, transitionTable } from "./tabled.js";
 
@@ -16,7 +16,7 @@ const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
 export function toSv(doc, options = {}) {
   const m = doc.machine, o = m.options ?? defaultOptions();
   const edge = options.edge ?? o.clockEdge, style = options.reset ?? o.resetStyle, lvl = options.level ?? o.resetLevel, unused = options.unused ?? o.unused;
-  const a = analyse(doc);
+  const a = analyze(doc);
   if (!a.readable) throw new Error(a.problems[0] ?? "A condition cannot be read.");
   const fsm = toFsm(doc), enc = encode(fsm), t = transitionTable(doc), k = m.inputs.length, w = enc.width;
   const rst = m.reset_input ?? (lvl === "low" ? "rst_n" : "rst");
