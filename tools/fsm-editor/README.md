@@ -13,3 +13,9 @@ Draw a finite-state machine: states as circles, arcs as transitions. A configura
 - **Exports:** SVG, PNG, LaTeX (figure plus state-encoding and transition tables), project ZIP
   (`fsm.json`, `fsm-layout.json`, `<name>_fsm.svg`, and `<name>_fsm.tex` when the machine is complete).
 - **Files:** `doc.js` (document and edits), `arcs.js` (geometry), `draw.js` (SVG), `tables.js` (LaTeX), `config.js`, `index.js`.
+
+## fsm-diagram/0.2 and tables (FSM2.1, FSM2.2; logic only)
+- `doc.js`: format `fsm-diagram/0.2` (reads 0.1 with defaults). `machine.options` (clockEdge, resetStyle, resetLevel, unused, registeredOutputs) and `source` live here, not in fsm/0.1 (`optionsText` gives `fsm-options.json`). Edits: `setOptions`, `setSource`, `setLabelMode`, `setArcDontCare`.
+- `analysis.js`: `analyse(doc)` (cached per document): overlaps, unspecified, problems; `flagText`.
+- `tabled.js`: `stateTable`, `transitionTable` (equals the model's `toTable` when complete), `tableToDoc`.
+- Tests: `quarto run tools/fsm-editor/test/run.js`.
