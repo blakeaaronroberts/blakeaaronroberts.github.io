@@ -21,3 +21,5 @@ An engineering requirement is a short, concise statement the engineer synthesize
 - Decision (Blake, 2026-12-11): ER6 D1 resolved: property names from ISO/IEC/IEEE 29148:2018 (IEEE 29148 2011 edition superseded; edition 3 only a draft); cite IEEE 1233 as predecessor.
 
 - Decision (Blake, 2026-12-11): ER6 property labels switch to ISO/IEC/IEEE 29148:2018 names (necessary, appropriate, unambiguous, complete, singular, feasible, verifiable, correct, conforming). ER6.1 model.js PROPERTIES still holds the four old labels: update in ER6.2 (checker) in the same pass, with strings.
+## ER6.1 status (builder-editor, 2026-12-11, branch er6-1)
+Done: `tools/requirements/src/model.js` (v2 shape, OPENERS, PROPERTIES, STANDARD cite 29148:2018 with 1233 as predecessor, `problems`), `migrate.js` (`migrate`, `parseDocument`; reuses logic core `migrateToV2`), `test/migrate.test.js` (7 tests). No new on-screen strings. Old `state.js`/`flaws.js` untouched (ER6.3, ER6.7).
