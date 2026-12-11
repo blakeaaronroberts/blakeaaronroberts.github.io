@@ -11,7 +11,7 @@
 // Every document change is one Undo step. Autosave is { version: 2, doc }; a v1 autosave is migrated (keeping `_legacy`).
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
-import { newDocument, newCustomer, newER, nextId, toJson, VERSION, OPENERS } from "./model.js";
+import { newDocument, newCustomer, newER, nextId, toJson, VERSION, OPENERS, groupsOf } from "./model.js";
 import { migrate, parseDocument } from "./migrate.js";
 import { check } from "./check.js";
 
@@ -96,12 +96,7 @@ export function createSession({ storage, key, onFail } = {}) {
       return true;
     },
 
-    groups() {
-      const out = doc.customers.map((c) => ({ customer: c, ers: doc.requirements.filter((r) => r.customerId === c.id) }));
-      const loose = doc.requirements.filter((r) => r.customerId == null);
-      if (loose.length) out.push({ customer: null, ers: loose });
-      return out;
-    },
+    groups() { return groupsOf(doc); },
     check(statement) { return check(statement); },
 
     undo() { const prev = history.undo(doc); if (!prev) return false; doc = prev; changed("Undone."); return true; },

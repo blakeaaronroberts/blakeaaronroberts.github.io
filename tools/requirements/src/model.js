@@ -59,4 +59,15 @@ export function problems(d) {
   return out;
 }
 
+// Heading of the bucket for ERs with no customer requirement (unapproved string).
+export const UNGROUPED = "No customer requirement yet";
+
+// [{customer|null, ers}]: customers in order, then the ungrouped bucket only if it has ERs. Shared by session and exports.
+export function groupsOf(d) {
+  const out = d.customers.map((c) => ({ customer: c, ers: d.requirements.filter((r) => r.customerId === c.id) }));
+  const loose = d.requirements.filter((r) => r.customerId == null || !d.customers.some((c) => c.id === r.customerId));
+  if (loose.length) out.push({ customer: null, ers: loose });
+  return out;
+}
+
 export const toJson = (d) => JSON.stringify(d, null, 2);
