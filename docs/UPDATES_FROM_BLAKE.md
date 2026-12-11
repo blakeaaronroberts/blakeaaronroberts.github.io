@@ -114,3 +114,5 @@ Move items here when they are in progress. When completed, delete them from this
 - Decision (Blake, 2026-12-11): Feature 5 workbench domains settled in docs/batches/EMB1.md; Canvas test after SHELL1.
 - Startup 2026-12-11 (Steward, /thesteward #3): main d4bf327, in sync with origin. Agents running: none. New inbox items: none (Startup 1 done as CARDS7). Waiting on Blake: ER6 D1 (IEEE 1233 vs 29148 names), dispatch order for SHELL1.1, ER6.1+, FSM2.1+, DG2.
 - Later (Blake, 2026-12-11): split the .fe-* chrome out of schematic-editor/editor.css into tools/shared/editor-shell.css when the next big sweeping job on the schematic editor runs. Tracked in docs/batches/SHELL1.md.
+- Startup 2026-12-11 (Steward, /thesteward #4): main a307980, 24 ahead of origin (unpushed). Agents running: none. New inbox items: none (Startup 1 done as CARDS7; Bugs, Other empty). Waiting on Blake: ER6 strings, render check, SHELL1.4/FSM2.6-2.7/ER6.6-6.7 dispatch order, DG2.3 after DG1 review, push of main.
+- Decision (Blake, 2026-12-11): ER6, SHELL1 and FSM2 strings approved. FX8 (analyze spelling) merged; main pushed at c1656a3.
