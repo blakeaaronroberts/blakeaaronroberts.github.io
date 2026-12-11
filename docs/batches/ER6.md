@@ -45,3 +45,5 @@ Deferred: ER6.6 hide SVG/PNG items and project ZIP (output-actions option); ER6.
 Done: `tools/shared/src/output-actions.js` option `exports` (default `["svg","png"]`, so other tools unchanged; `[]` leaves out the Export menu); new pure `exportEntries`, tested in `tools/shared/test/output-actions.test.js`. `tools/requirements/src/view.js` passes `exports: []`: no SVG, PNG or project ZIP item (the shared menu had no ZIP item; Copy TeX/MD stays). `flaws.js` deleted (nothing imported it). `core.js` had the re-export twice: duplicate removed, now one line (test added).
 Deferred: `docs/cards/skills/requirements.md` still names `flaws.js` and v1 exports (Scribe/Steward, outside paths). Render check still owed.
 New strings: none.
+
+- Decision (Blake, 2026-12-11): all ER6 strings (all sub-batches, incl. ER6.6-6.7) approved.

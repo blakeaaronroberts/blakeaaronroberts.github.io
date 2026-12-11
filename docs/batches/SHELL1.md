@@ -50,3 +50,5 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Tests: new tools/shared/test/shell-edit.test.js (8), parity rows 4 and 7 real (todos 9 to 6); shared 350 pass 6 ignored; block 41; interface 27; fsm 64; schematic 543; figure-editor 135.
 - Skipped: FSM copy/paste (fsm-editor logic files held by another agent; the core is ready, FSM needs config.copy/paste); resize snap not tested on the test tool (no resize handles there; same `snap` path as move); browser scenarios bdedit, fsmedit not run (need a full site render).
 - Unapproved strings: "Grid N" cell, "Grid step; click to change", "Clipboard", key row "Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A" / "Copy, cut, paste, select all".
+
+- Decision (Blake, 2026-12-11): SHELL1.4 strings approved ("Grid N", "Grid step; click to change", "Clipboard", clipboard key row).

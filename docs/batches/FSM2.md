@@ -38,3 +38,5 @@ Logic done, no UI. New: `src/timing.js` (parseSequence, runSequence, timingData)
 - Circuit: D only; JK/T/SR, falling edge, async reset, active-low reset, registered outputs and incomplete machines are refused with a sentence. Per-state don't-cares do not reach the circuit (suite's toCircuit takes a complete machine).
 - Skipped: timing diagram drawing (data only), UI 2.8 to 2.12.
 - New strings unapproved: all error sentences in timing.js, circuit.js; step titles and K-map note in steps.js.
+
+- Decision (Blake, 2026-12-11): FSM2.6-2.7 strings approved (error sentences, step titles, K-map note).
