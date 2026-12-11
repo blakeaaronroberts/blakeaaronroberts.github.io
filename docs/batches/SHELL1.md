@@ -39,3 +39,5 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Tests: shared 340 (parity todos "zoom % cell" and "Keys panel" are real tests; new editor-shell-core.test.js), block 40, fsm 50, interface 27, schematic 543, figure-editor 135. Scenarios bdshell, fsmshell, ifshell, shellsmoke, wbrail, exportwin pass.
 - Unapproved strings: Symbols, States, Selection, Export; Block diagram editor, State machine editor, Interface editor; Blocks N, States N, Interfaces N, Zoom out, Zoom in, Fit, Keys, Copy, Paste; View level; key rows "Click a block or an edge", "Click a state or an arc", "Fit the drawing in the window", "Save the project as a .zip", "Cancel what you are doing, go back to the first tool, or clear the selection".
 - Not done: full split of the .fe-* chrome out of schematic-editor/editor.css (pages load both); label 12 px / port name 10 px not applied (sizes are set in draw.js, not CSS).
+
+- Decision (Blake, 2026-12-11): SHELL1.3 merged (Block, Interface, FSM on createShell). 12/10 px label sizes not applied (draw.js); fold into 1.12. CSS split of .fe-* chrome: Blake asked for pros and cons.
