@@ -55,6 +55,12 @@ export function outputFileName(label, kind) {
   return `${slug}.${meta.extension}`;
 }
 
+const EXPORT_LABELS = { svg: "Download SVG", png: "Download PNG" };
+/** Export menu entries for the kinds an output offers (default both images); none means no Export menu. */
+export function exportEntries(kinds = ["svg", "png"]) {
+  return kinds.filter((kind) => EXPORT_LABELS[kind]).map((kind) => [kind, EXPORT_LABELS[kind]]);
+}
+
 function button(doc, icon, label, title) {
   const el = doc.createElement("button");
   el.type = "button";
@@ -119,9 +125,10 @@ function menu(doc, name, entries) {
 
 /**
  * Mount a Copy button with its TeX/MD switch, and an Export icon menu, immediately after a generated output (inside it for a list item, section or article).
+ * `exports` lists the Export menu items (default `["svg", "png"]`); `[]` leaves out the menu.
  * `formats` maps `latex`, `markdown`, `svg` and `png` to strings/Blobs or current-state suppliers.
  */
-export function mountOutputActions(output, { label = "Output", formats = {} } = {}) {
+export function mountOutputActions(output, { label = "Output", formats = {}, exports: exportKinds } = {}) {
   if (!output?.after || !output.ownerDocument) throw new TypeError("An output element is required.");
   const doc = output.ownerDocument;
   const currentLabel = () => String(typeof label === "function" ? label() : label);
@@ -161,8 +168,9 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
     }
   };
   showFormat();
-  const exportMenu = menu(doc, "Export output", [["svg", "Download SVG"], ["png", "Download PNG"]]);
-  {
+  const entries = exportEntries(exportKinds);
+  const exportMenu = entries.length ? menu(doc, "Export output", entries) : null;
+  if (exportMenu) {
     const { trigger, list } = exportMenu;
     list.style.position = "absolute";
     list.style.top = "100%";
@@ -185,13 +193,12 @@ export function mountOutputActions(output, { label = "Output", formats = {} } = 
   live.className = "visually-hidden";
   live.setAttribute("role", "status");
   live.setAttribute("aria-live", "polite");
-  actions.append(format.group, copy, exportMenu.wrapper, live);
+  actions.append(format.group, copy, ...(exportMenu ? [exportMenu.wrapper] : []), live);
   if (inside) output.append(actions);
   else output.after(actions);
 
   const closeMenus = (focus = null) => {
-    exportMenu.list.hidden = true;
-    exportMenu.trigger.setAttribute("aria-expanded", "false");
+    if (exportMenu) { exportMenu.list.hidden = true; exportMenu.trigger.setAttribute("aria-expanded", "false"); }
     focus?.focus();
   };
   const onOutsidePointer = (event) => {

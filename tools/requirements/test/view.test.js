@@ -111,3 +111,16 @@ Deno.test("customer edit uses the same box and is one step", () => {
   eq(session.doc.customers[0].text, "Tiny.");
   eq(q('[data-role="customer-add"]').textContent, S.addCustomer);
 });
+
+Deno.test("the default output actions hide the image exports and project ZIP", () => {
+  const src = Deno.readTextFileSync(new URL("../src/view.js", import.meta.url));
+  assert(/mountOutputActions\(el, \{[^}]*exports: \[\]/.test(src), "exports: [] passed to the shared actions");
+});
+
+Deno.test("flaws.js is gone and core.js is a single re-export", () => {
+  let gone = false;
+  try { Deno.statSync(new URL("../src/flaws.js", import.meta.url)); } catch { gone = true; }
+  assert(gone, "flaws.js deleted");
+  const core = Deno.readTextFileSync(new URL("../src/core.js", import.meta.url));
+  assert(core.split("\n").filter((l) => l.startsWith("export")).length === 1, "one re-export");
+});

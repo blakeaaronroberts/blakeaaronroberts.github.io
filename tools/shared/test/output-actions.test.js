@@ -1,4 +1,4 @@
-import { COPY_FORMAT_KEY, OUTPUT_FORMATS, copyFormat, outputFileName, resolveOutputFormat, setCopyFormat } from "../src/output-actions.js";
+import { COPY_FORMAT_KEY, exportEntries, OUTPUT_FORMATS, copyFormat, outputFileName, resolveOutputFormat, setCopyFormat } from "../src/output-actions.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message ?? "assertion failed"); };
 
@@ -42,4 +42,10 @@ Deno.test("the copy format is one remembered setting, TeX until chosen, and safe
   let threw = false;
   try { setCopyFormat("png", kept); } catch { threw = true; }
   assert(threw, "only the two copy formats");
+});
+
+Deno.test("export entries default to SVG and PNG; an empty list leaves out the menu", () => {
+  assert(exportEntries().map(([k]) => k).join() === "svg,png");
+  assert(exportEntries([]).length === 0);
+  assert(exportEntries(["svg", "zip"]).map(([k]) => k).join() === "svg");
 });
