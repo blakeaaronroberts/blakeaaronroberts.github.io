@@ -15,3 +15,6 @@ Status: Proposed (Blake 2026-12-11, "plan first"). Plan-only batch; steps FSM2.1
 - Arc labels: Boolean expression plus output list, or input-vector patterns; switchable per arc, stored one way.
 - Worked steps output (state table, encoding, excitation tables, K-maps, equations), pedagogical like N1 and the solver.
 - Builds on `circuitToFsm` (WB1, builder-model) for the reverse path; the Feature 1 list in `docs/UPDATES_FROM_BLAKE.md` still applies (side pane, curved arcs, SVG/PNG/LaTeX, export all).
+
+## Plan decisions (Blake, 2026-12-11; plan proposals/fsm2-plan.md on branch fsm2, 6dca8f4)
+- D1 fsm/0.2 in the suite via builder-model (SR, reset object, edge, output kinds, don't-care), editor-only fsm-options.json as interim. D2 logic steps FSM2.1 to 2.7 now, UI steps (2.8 to 2.12) after SHELL1. D3 D circuits only now; JK/T/SR as equations and SystemVerilog. D4 to D7 accepted as recommended (mixed saved as Mealy; confirm-then-discard diagram edit; K-maps up to 4 vars; Mealy don't-care only when marked).

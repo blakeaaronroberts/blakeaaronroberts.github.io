@@ -110,29 +110,29 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | E2 | One design language across all tools and toys: shared panels, controls, spacing, type and icons in `tools/shared/` and `themes/`; Toys and every tool use it. Queued after E1 (Blake, 2026-12-02) | Plan approved 2026-12-03 (D1-D5 as recommended); E2.1 tokens merged; E2.2 merged, look approved; E2.3 (frame.js, --ui-top, compact toy navbar) on branch e2-3, in review. [Detail](batches/E2.md) | 2026-12-02 |
 | F4 | Figure editor options before launch: grid, whole-figure line weight (thin, regular, bold) and a dark theme, saved with the figure | Open | 2026-11-13 |
 | F8 | Figure editor: box select, copy and paste, align and distribute, label editing, shortcuts | Open | 2026-11-13 |
-| F10 | Figure editor: slide frame for arranging the schematic and timing diagram | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-13 |
+| F10 | Figure editor: slide frame for arranging the schematic and timing diagram | Done (folded into F19). | 2026-11-13 |
 | F9 | Figure editor: play a scenario, timing diagram linked to the wires | Open | 2026-11-13 |
-| F11 | Figure editor: animated SVG, animated PNG and per-transition exports | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-13 |
+| F11 | Figure editor: animated SVG, animated PNG and per-transition exports | In progress; open: animated SVG/APNG (F11.1, F11.3) (audit 2026-12-11). | 2026-11-13 |
 | F13 | Figure editor: KiCad import | Open | 2026-11-13 |
-| F14 | Promote the beta editor to stable | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: In progress | 2026-11-13 |
-| T2 | Timing tool: transition timing, arrows between transitions, per-transition exports | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-13 |
-| F18 | One stable Figure Editor with a minimisable Timing pane | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-14 |
-| F19 | Slide export: sizes, regions, layouts, parts and whole | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-14 |
+| F14 | Promote the beta editor to stable | Done. | 2026-11-13 |
+| T2 | Timing tool: transition timing, arrows between transitions, per-transition exports | In progress; open: T2.3 per-transition export (audit 2026-12-11). | 2026-11-13 |
+| F18 | One stable Figure Editor with a minimisable Timing pane | Done. | 2026-11-14 |
+| F19 | Slide export: sizes, regions, layouts, parts and whole | Done. | 2026-11-14 |
 | F20 | Frames: frame window or playhead, per-frame export | Open | 2026-11-14 |
-| F21 | N-input and N-output variants and a calmer Elements pane | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-14 |
-| F22 | SystemVerilog in the Figure Editor (blocked on C11; import runs in the browser only if the C11.0 spike passes, otherwise the editor loads the importer's JSON) | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-14 |
-| L1 | Logic mini-tools: truth table, K-map, SOP and POS, Boolean solver | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Draft, merged for review | 2026-11-14 |
-| L5 | Circuit analyser: from a drawn circuit (later also SystemVerilog) say whether it is fully combinational and, if so, show truth table, minterms and maxterms, SOP, POS, minimal forms and LaTeX (Blake's request, 2026-11-23; modelled on his ModelSim `module_generic.do`) | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Draft, merged for review | 2026-11-23 |
-| L2 | Converters from chapters 1 to 5 | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-14 |
+| F21 | N-input and N-output variants and a calmer Elements pane | In progress; open: F21.2 search/recents, F21.3 tests (audit 2026-12-11). | 2026-11-14 |
+| F22 | SystemVerilog in the Figure Editor (blocked on C11; import runs in the browser only if the C11.0 spike passes, otherwise the editor loads the importer's JSON) | In progress; open: F22.1 import, F22.1c, F22.4 (audit 2026-12-11). | 2026-11-14 |
+| L1 | Logic mini-tools: truth table, K-map, SOP and POS, Boolean solver | Done; 5/6-input K-map deferred by Blake. | 2026-11-14 |
+| L5 | Circuit analyser: from a drawn circuit (later also SystemVerilog) say whether it is fully combinational and, if so, show truth table, minterms and maxterms, SOP, POS, minimal forms and LaTeX (Blake's request, 2026-11-23; modelled on his ModelSim `module_generic.do`) | In progress; open: L5.5 send-to, draft not approved (audit 2026-12-11). | 2026-11-23 |
+| L2 | Converters from chapters 1 to 5 | In progress; open: L2.2 IEEE754, L2.3, L2.4 (audit 2026-12-11). | 2026-11-14 |
 | L3 | Equation library, core 100 to 300 level | Open | 2026-11-14 |
-| U1 | First run: a quieter pre-launch page, a release home where Projects, Explorations and Tools sit side by side, and a Figure Editor that asks how to start and shows a short tour | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-24 |
+| U1 | First run: a quieter pre-launch page, a release home where Projects, Explorations and Tools sit side by side, and a Figure Editor that asks how to start and shows a short tour | In progress; open: U1.2, U1.3, U1.6 (audit 2026-12-11). | 2026-11-24 |
 | F30 | Small logo for browser tabs (favicon), light and dark; the design is shown to Blake before it goes live. Soon (Blake, 2026-11-28) | Open | 2026-11-28 |
-| F24 | Editor uses scenario `initial` and `force` (circuit-model C14) instead of its own hand-set Frame 0 values | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-19 |
-| F25 | Hardening and records from the 2026-11-20 reviews: CI gates, privacy scan, integrity hashes, housekeeping, licence table | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-20 |
+| F24 | Editor uses scenario `initial` and `force` (circuit-model C14) instead of its own hand-set Frame 0 values | In progress; open: F24.4 adapter fixes, F24.5 handover (audit 2026-12-11). | 2026-11-19 |
+| F25 | Hardening and records from the 2026-11-20 reviews: CI gates, privacy scan, integrity hashes, housekeeping, licence table | In progress; open: F25.5 licence table, F25.1 unconfirmed (audit 2026-12-11). | 2026-11-20 |
 | F26 | Self-host fonts, MathJax, WaveDrom and DigitalJS (before launch) | Open (before launch) | 2026-11-20 |
 | F27 | Figure fixes from the Aesthetic review: K-map page, DigitalJS plate, editor demo | Open | 2026-11-20 |
-| F23 | FSM tool: state diagram, transition table and equations kept in sync (waits for circuit-model C15) | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-19 |
-| R1 | Reconcile the Copilot beta into modular tools: Schematic Editor (drawing pane) and Figure Editor (composite), one copy of the code, simulator from circuit-model | Merged per git log (2026-12-11 audit); scope unconfirmed. Was: Open | 2026-11-19 |
+| F23 | FSM tool: state diagram, transition table and equations kept in sync (waits for circuit-model C15) | In progress; open: table/equations/run views; see FSM2 (audit 2026-12-11). | 2026-11-19 |
+| R1 | Reconcile the Copilot beta into modular tools: Schematic Editor (drawing pane) and Figure Editor (composite), one copy of the code, simulator from circuit-model | Done (likely); R1.1 inventory row moot. | 2026-11-19 |
 | FX3 | One Undo and Redo for a lane rename and its net label (timing pane linked to the editor history). | Merged 2026-12-04. | |
 | PX1 | Plan: import a whole project (ZIP with `project.json`) and a professional export window; PX1.1 to PX1.6. | PX1.1 to PX1.5 merged 2026-12-04 (PX1.6 docs by Scribe); open decisions for Blake in `docs/handoff-archive.md`. | |
 | EC1 | Plan a shared editor core extracted from the schematic `app.js`; rebuild the block editor on it; FSM and Interface tools follow. Plan only. | Merged to main 2026-12-10 (e50a777 and later); editor core, block editor on createEditor. Schematic pointer/export/status line migrated by SCH2 (at review). [Detail](batches/EC1.md) | 2026-12-10 |
@@ -162,9 +162,10 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | NB3 | Editable titles in Timing, simulator, Slides; Timing default tick 24; export names follow the title. | Merged and live 2026-12-09 (5d70989). | 2026-12-09 |
 | IC1 | Icons: favicon (AND gate), 8 Workbench tab icons, 12 rail icons. | Merged and live 2026-12-09 (45a0e0f). | 2026-12-09 |
 | EM1 | Embeds script no longer throws on a partial render. | Merged and live 2026-12-09 (9f6bfa2). | 2026-12-09 |
-| FSM2 | FSM tool full authoring and generation: tables, equations, encodings, FF types, circuit, SystemVerilog, timing, worked steps. Plan first. | Proposed; decisions in batch file. [Detail](batches/FSM2.md) | Blake 2026-12-11 (plan) |
-| SHELL1 | One shared editor shell and symbol system (schematic as reference) for Schematic, Block, Interface, FSM; Workbench modules. Plan first. | In progress (plan) on `shell1`. [Detail](batches/SHELL1.md) | Blake 2026-12-11 (plan) |
-| ER6 | Streamline the Engineering Requirement tool: sentence builder plus live checker, grouped by customer requirement, optional fields collapsed. Plan first. | Proposed; decisions in batch file. [Detail](batches/ER6.md) | Blake 2026-12-11 (plan) |
+| FSM2 | FSM tool full authoring and generation: tables, equations, encodings, FF types, circuit, SystemVerilog, timing, worked steps. Plan first. | Plan done (6dca8f4 on `fsm2`, 13 steps); decisions recorded; FSM2.1 to 2.7 not dispatched. [Detail](batches/FSM2.md) | Blake 2026-12-11 (plan) |
+| SHELL1 | One shared editor shell and symbol system (schematic as reference) for Schematic, Block, Interface, FSM; Workbench modules. Plan first. | Plan done (a9de923 on `shell1`, 12 steps); decisions recorded; build not dispatched. [Detail](batches/SHELL1.md) | Blake 2026-12-11 (plan) |
+| DG2 | Doc Generator: edit outlines and add new outlines (default outline applies to all documents until then). | Proposed. | Blake 2026-12-11 (later) |
+| ER6 | Streamline the Engineering Requirement tool: sentence builder plus live checker, grouped by customer requirement, optional fields collapsed. Plan first. | Plan done (b1e56ff on `er6`, 8 steps); decisions recorded; ER6.0 needs builder-logic first; build not dispatched. [Detail](batches/ER6.md) | Blake 2026-12-11 (plan) |
 | FX6 | figures.test.js slide fixture uses key "figure-editor"; add real-key test. | Merged to main 2026-12-11 (not pushed); figure-editor 135 pass. Open: reader merges all annotation keys (schematic-editor/src/annotations.js:25). [Detail](batches/FX6.md) | Blake 2026-12-11 |
 | FX7 | Annotation reader filters by owner key (schematic-editor/src/annotations.js:25) so a wrong key is ignored; add tests. | Merged to main 2026-12-11 (not pushed). [Detail](batches/FX7.md) | Blake 2026-12-11 (choice) |
 | FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | Merged 2026-12-04. | |

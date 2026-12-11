@@ -12,3 +12,6 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Pain points to fix: layout and chrome, symbols, interaction, typography and colour.
 - Interaction parity with the schematic editor in everything: pan/zoom, grid, snap; select, box-select, move, copy/paste; wire/connection routing; undo/redo, key panel, export window.
 - All three (Block, Interface, FSM) appear as Workbench modules (System workbench: Block, Interface; Digital: FSM) sharing project state.
+
+## Plan decisions (Blake, 2026-12-11; plan proposals/shell1-plan.md on branch shell1, a9de923)
+- D2: bump Block format to block-diagram/0.2 with migration. D8: new paths shared/src/editor/shell, shared/src/editor/symbols, tools/shared/editor-shell.css approved. D1: ux-designer pass before SHELL1.3. D3 to D7, D9: accept the plan's recommendations (stop at 1.12, then SHELL2).

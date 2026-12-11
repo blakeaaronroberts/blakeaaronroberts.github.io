@@ -14,3 +14,6 @@ An engineering requirement is a short, concise statement the engineer synthesize
 - List grouped by customer requirement (each customer need heads a group of ERs).
 - Exports: LaTeX table, Markdown/copy list, JSON/project ZIP (feeds Doc Generator autofill); no SVG/PNG (hide the image items the shared menu shows).
 - Remove all other fields now on the page.
+
+## Plan decisions (Blake, 2026-12-11; plan proposals/er6-streamline-plan.md on branch er6, b1e56ff)
+- D2 new v2 model (customer requirements separate); D4 migration keeps `_legacy` copy one release; D5 remove "Spot the flaw", reuse pairs as rewrite examples; D3, D6, D7 accept plan; D1 IEEE property names: Blake checks later on the OSU copy (1233 may be superseded by ISO/IEC/IEEE 29148). ER6.0 (logic core fromJSON and Doc Generator autofill accept v2) is outside builder-editor paths: needs builder-logic first.
