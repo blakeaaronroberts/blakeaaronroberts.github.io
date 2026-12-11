@@ -1,6 +1,6 @@
 // WB2.3: the Workbench's icon rail and flyout as pure state (no DOM): which panes the rail lists, which are open per module,
 // Keep open, docking, Ctrl+B and the flyout's width keys.
-import { KEEP_FROM, RAIL_ICONS, fitFor, needsRefit, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "../src/rail.js";
+import { KEEP_FROM, RAIL_ICONS, fitFor, needsRefit, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "../../shared/src/editor/shell/rail.js";
 import { assertEquals } from "./helpers.js";
 
 const P = (key, views, group = false) => ({ key, title: key, views, group });
