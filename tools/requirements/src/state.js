@@ -1,36 +1,39 @@
-// Session state of the Engineering Requirement tool: the document, the requirement being drafted, undo and autosave. No DOM.
+// Session state of the Engineering Requirement tool, v2 model (ER6.3): the document, undo and autosave. No DOM.
 //
 //   const s = createSession({ storage, key })   storage: () => Storage (default localStorage); key: none = nothing kept
-//   s.doc, s.draft, s.editingId                 the document, the draft being built or edited (null if none), its id when editing
-//   s.startDraft(kind, categories)  s.setCategories(list)  s.setField(key, v)  s.setStatement(text)  s.resetStatement()
-//   s.setSource({stakeholder, parentId})  s.setVerification({method, condition, substitute})  s.confirm(trait, bool)  s.setNotes(t)
-//   s.statement()  s.checks()                   assembled text and live trait results for the draft
-//   s.commit()  s.edit(id)  s.cancel()  s.remove(id)  s.refine(id)   each document change is one Undo step
-//   s.undo()  s.redo()  s.load(text)  s.save()  s.rows()  s.setTitle(t)  s.setMaxVerifyDays(n)
-//   s.subscribe(fn) -> unsubscribe              fn() after every change
+//   s.doc                                        v2 document: { version, title, customers, requirements } (see model.js)
+//   s.addCustomer(text) -> id   s.editCustomer(id, text)   s.removeCustomer(id)   removing keeps its ERs, now ungrouped
+//   s.addER({customerId, statement, opener, verification, type}) -> id | null (empty statement or unknown customer)
+//   s.editER(id, patch) -> bool   s.removeER(id) -> bool   patch may move an ER to another customer (customerId null = ungrouped)
+//   s.groups()   [{customer|null, ers}] customers in order, then the ungrouped bucket (only if it has ERs)
+//   s.check(statement)                           live checker result (check.js)
+//   s.undo()  s.redo()  s.load(text)  s.save()  s.setTitle(t)  s.subscribe(fn) -> unsubscribe
+// Every document change is one Undo step. Autosave is { version: 2, doc }; a v1 autosave is migrated (keeping `_legacy`).
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
-import { newDocument, newRequirement, assembleStatement, fromJSON, toJSON, checkTraits, getKind, getCategory, TRAITS, VERSION } from "./core.js";
+import { newDocument, newCustomer, newER, nextId, toJson, VERSION, OPENERS } from "./model.js";
+import { migrate, parseDocument } from "./migrate.js";
+import { check } from "./check.js";
 
 export const STORAGE_NAME = "requirements";
-export const STORE_VERSION = 1;   // the autosave envelope: { version, doc }
+export const STORE_VERSION = VERSION;   // autosave envelope: { version, doc }; version 1 envelopes are read and migrated
 
-const clone = (v) => JSON.parse(JSON.stringify(v));
-const nextId = (doc) => `R${1 + Math.max(0, ...doc.requirements.map((r) => Number(/^R(\d+)$/.exec(r.id)?.[1] ?? 0)))}`;
+const OPENER_IDS = OPENERS.map((o) => o.id);
+const EDITABLE = ["customerId", "statement", "opener", "verification", "type"];
 
 export function createSession({ storage, key, onFail } = {}) {
   const store = createStore({ key, storage, onFail });
   const history = createHistory({ limit: 200, encode: JSON.stringify, decode: JSON.parse });
   const listeners = new Set();
-  let doc = newDocument(), draft = null, editingId = null, say = "";
+  let doc = newDocument(), say = "";
 
   const restore = () => {
     const raw = store.read();
     if (!raw) return;
     try {
       const env = JSON.parse(raw);
-      if (env.version !== STORE_VERSION) return;
-      doc = fromJSON(JSON.stringify(env.doc));
+      if (env.version !== 1 && env.version !== VERSION) return;
+      doc = migrate(env.doc);
     } catch { /* unreadable autosave: start empty */ }
   };
   restore();
@@ -40,13 +43,11 @@ export function createSession({ storage, key, onFail } = {}) {
     store.schedule(() => JSON.stringify({ version: STORE_VERSION, doc }));
     for (const fn of [...listeners]) fn();
   };
-  // A document edit: push the old document for Undo, then replace it.
   const edit = (next, msg) => { history.push(doc); doc = next; changed(msg); };
+  const hasCustomer = (id) => id == null || doc.customers.some((c) => c.id === id);
 
-  const s = {
+  return {
     get doc() { return doc; },
-    get draft() { return draft; },
-    get editingId() { return editingId; },
     get message() { return say; },
     get canUndo() { return history.canUndo; },
     get canRedo() { return history.canRedo; },
@@ -54,90 +55,59 @@ export function createSession({ storage, key, onFail } = {}) {
     flush() { store.flush(); },
     attach: (w, d) => store.attach(w, d),
 
-    startDraft(kind, categories = []) {
-      if (!getKind(kind)) throw new Error(`unknown kind ${kind}`);
-      const cats = getKind(kind).categorised ? categories.filter((c) => getCategory(c)) : [];
-      draft = newRequirement("", kind, cats);
-      editingId = null;
-      changed("");
-    },
-    setCategories(list) { if (draft) { draft.categories = list.filter((c) => getCategory(c)); changed(); } },
-    setField(k, v) { if (draft) { draft.fields[k] = v; changed(); } },
-    setStatement(text) { if (draft) { draft.statement = text; draft.statementEdited = text.trim() !== ""; changed(); } },
-    resetStatement() { if (draft) { draft.statement = ""; draft.statementEdited = false; changed(); } },
-    setSource(p) { if (draft) { Object.assign(draft.source, p); changed(); } },
-    setVerification(p) { if (draft) { Object.assign(draft.verification, p); changed(); } },
-    confirm(trait, on) { if (draft && TRAITS.includes(trait)) { draft.traits[trait].confirmed = !!on; changed(); } },
-    setNotes(t) { if (draft) { draft.notes = t; changed(); } },
-    statement() { return draft ? assembleStatement(draft) : ""; },
-    // Live trait results for the draft. The draft counts as a known id so a self-reference is not "missing".
-    checks() {
-      if (!draft) return null;
-      const known = new Set(doc.requirements.map((r) => r.id));
-      return checkTraits({ ...draft, statement: assembleStatement(draft), statementEdited: true }, { ids: known, maxVerifyDays: doc.maxVerifyDays });
-    },
-
-    // Add the draft, or save it over the requirement being edited. Never blocked by traits; an empty statement is the only refusal.
-    commit() {
-      if (!draft) return null;
-      const text = assembleStatement(draft).trim();
-      if (!text) { say = ""; return null; }
-      const req = { ...clone(draft), statement: text, statementEdited: true };
-      let id;
-      if (editingId) {
-        id = editingId; req.id = id;
-        edit({ ...doc, requirements: doc.requirements.map((r) => (r.id === id ? req : r)) }, `Saved ${id}.`);
-      } else {
-        id = nextId(doc); req.id = id;
-        edit({ ...doc, requirements: [...doc.requirements, req] }, `Added ${id}.`);
-      }
-      draft = null; editingId = null;
-      changed();
+    addCustomer(text = "") {
+      const id = nextId("C", doc.customers);
+      edit({ ...doc, customers: [...doc.customers, newCustomer(id, String(text))] }, `Added ${id}.`);
       return id;
     },
-    edit(id) {
-      const r = doc.requirements.find((x) => x.id === id);
-      if (!r) return false;
-      draft = clone(r); editingId = id;
-      changed("");
+    editCustomer(id, text) {
+      if (!doc.customers.some((c) => c.id === id)) return false;
+      edit({ ...doc, customers: doc.customers.map((c) => (c.id === id ? { ...c, text: String(text) } : c)) }, `Saved ${id}.`);
       return true;
     },
-    cancel() { draft = null; editingId = null; changed(""); },
-    remove(id) {
+    removeCustomer(id) {
+      if (!doc.customers.some((c) => c.id === id)) return false;
+      edit({ ...doc, customers: doc.customers.filter((c) => c.id !== id),
+        requirements: doc.requirements.map((r) => (r.customerId === id ? { ...r, customerId: null } : r)) }, `Deleted ${id}.`);
+      return true;
+    },
+
+    // Never blocked by the checker; an empty statement or an unknown customer is the only refusal.
+    addER({ customerId = null, statement = "", opener = null, verification, type } = {}) {
+      const text = String(statement).trim();
+      if (!text || !hasCustomer(customerId) || (opener != null && !OPENER_IDS.includes(opener))) return null;
+      const id = nextId("R", doc.requirements);
+      edit({ ...doc, requirements: [...doc.requirements, newER(id, { customerId, statement: text, opener, verification, type })] }, `Added ${id}.`);
+      return id;
+    },
+    editER(id, patch = {}) {
+      const r = doc.requirements.find((x) => x.id === id);
+      if (!r) return false;
+      const next = { ...r };
+      for (const k of EDITABLE) if (k in patch) next[k] = patch[k];
+      if (typeof next.statement !== "string" || !next.statement.trim() || !hasCustomer(next.customerId) || (next.opener != null && !OPENER_IDS.includes(next.opener))) return false;
+      next.statement = next.statement.trim();
+      edit({ ...doc, requirements: doc.requirements.map((x) => (x.id === id ? next : x)) }, `Saved ${id}.`);
+      return true;
+    },
+    removeER(id) {
       if (!doc.requirements.some((r) => r.id === id)) return false;
-      if (editingId === id) { draft = null; editingId = null; }
       edit({ ...doc, requirements: doc.requirements.filter((r) => r.id !== id) }, `Deleted ${id}.`);
       return true;
     },
-    // Refine a Customer requirement: a linked System child, opened for editing. One Undo step.
-    refine(id) {
-      const p = doc.requirements.find((r) => r.id === id);
-      if (!p || p.kind !== "customer") return null;
-      const kid = newRequirement(nextId(doc), "system", []);
-      kid.source = { stakeholder: p.source?.stakeholder ?? "", parentId: p.id };
-      kid.statement = ""; kid.notes = `Refines ${p.id}: ${assembleStatement(p)}`;
-      edit({ ...doc, requirements: [...doc.requirements, kid] }, `Refined ${p.id} into ${kid.id}.`);
-      draft = clone(kid); editingId = kid.id;
-      changed();
-      return kid.id;
-    },
 
-    undo() { const prev = history.undo(doc); if (!prev) return false; doc = prev; draft = null; editingId = null; changed("Undone."); return true; },
-    redo() { const next = history.redo(doc); if (!next) return false; doc = next; draft = null; editingId = null; changed("Redone."); return true; },
-    setTitle(t) { edit({ ...doc, title: t }); },
-    setMaxVerifyDays(n) { const v = Number(n); edit({ ...doc, maxVerifyDays: Number.isFinite(v) && v > 0 ? v : undefined }); },
-    load(text) { const next = fromJSON(text); history.push(doc); doc = next; draft = null; editingId = null; changed("Loaded."); },
-    save() { return toJSON(doc); },
-
-    // One summary per requirement for the table.
-    rows() {
-      const known = new Set(doc.requirements.map((r) => r.id));
-      return doc.requirements.map((r) => {
-        const c = checkTraits(r, { ids: known, maxVerifyDays: doc.maxVerifyDays });
-        return { id: r.id, kind: r.kind, categories: r.categories, statement: assembleStatement(r), parentId: r.source?.parentId || "", stakeholder: r.source?.stakeholder || "",
-          applicable: c.applicable, met: c.applicable ? TRAITS.length - c.failing.length : 0, failing: c.failing || [], allMet: !!c.allMet, traits: c.traits };
-      });
+    groups() {
+      const out = doc.customers.map((c) => ({ customer: c, ers: doc.requirements.filter((r) => r.customerId === c.id) }));
+      const loose = doc.requirements.filter((r) => r.customerId == null);
+      if (loose.length) out.push({ customer: null, ers: loose });
+      return out;
     },
+    check(statement) { return check(statement); },
+
+    undo() { const prev = history.undo(doc); if (!prev) return false; doc = prev; changed("Undone."); return true; },
+    redo() { const next = history.redo(doc); if (!next) return false; doc = next; changed("Redone."); return true; },
+    setTitle(t) { edit({ ...doc, title: String(t) }); },
+    load(text) { const next = parseDocument(text); history.push(doc); doc = next; changed("Loaded."); },
+    save() { return toJson(doc); },
   };
-  return s;
 }

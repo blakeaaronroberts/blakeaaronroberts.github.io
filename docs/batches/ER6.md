@@ -30,3 +30,5 @@ New strings, unapproved: all nine `ask` prompts in model.js; every reason text a
 Deferred: flaws.js kept (ER6.7); view rendering (ER6.5). Verifiable fires on any sentence with no number (e.g. "shall log data"): per plan, hint wording only.
 
 - Decision (Blake, 2026-12-11): ER6.2 merged; Verifiable stays a flag for any sentence without a number (per plan). Strings unapproved above.
+
+ER6.3 done (er6-3): state.js v2 rewrite, state.test.js (9 tests). Old view.js uses removed v1 session API and is broken until ER6.4. flaws tests dropped from state.test.js (flaws.js left for ER6.7).
