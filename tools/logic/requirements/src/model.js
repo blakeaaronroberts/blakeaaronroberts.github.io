@@ -81,14 +81,41 @@ export const newDocument = (title = "") => ({ version: VERSION, title, requireme
 
 // Statement assembled from filled fields in schema order, unless the student edited it.
 export function assembleStatement(req) {
+  if (isV2Requirement(req)) return String(req.statement ?? "");
   if (req.statementEdited && req.statement) return req.statement;
   return fieldsFor(req).map((fl) => String(req.fields?.[fl.key] ?? "").trim()).filter(Boolean).join(" ");
 }
 
+export const VERSION_2 = 2;
+// v2 ER rows carry a plain `statement` and no `fields` object.
+export const isV2Requirement = (req) => !!req && typeof req.statement === "string" && !req.fields && !req.kind;
+
+// v1 document -> v2 document. Dropped fields are kept in `_legacy` on each ER for one release (Blake, D4).
+export function migrateToV2(doc) {
+  if (doc?.version === VERSION_2) return doc;
+  const rows = doc.requirements || [], customers = [], map = new Map(), requirements = [];
+  for (const r of rows) if (r.kind === "customer") {
+    const id = `C${customers.length + 1}`; map.set(r.id, id); customers.push({ id, text: assembleStatement(r) });
+  }
+  for (const r of rows) if (r.kind !== "customer") {
+    const v = r.verification || {}, cat = (r.categories || [])[0];
+    const { id, kind, categories, fields, statement, statementEdited, source, verification, traits, status, notes } = r;
+    const er = { id, customerId: map.get(r.source?.parentId) ?? null, statement: assembleStatement(r), opener: null };
+    const ver = [v.method, v.condition].map((x) => String(x ?? "").trim()).filter(Boolean).join(", ");
+    if (ver) er.verification = ver;
+    const label = cat ? getCategory(cat)?.label : "";
+    if (label) er.type = label;
+    er._legacy = { kind, categories, fields, statement, statementEdited, source, verification, traits, status, notes };
+    requirements.push(er);
+  }
+  return { version: VERSION_2, title: doc.title ?? "", customers, requirements };
+}
+
 export const toJSON = (doc) => JSON.stringify(doc, null, 2);
+// Accepts v1 (returned as is, so the v1 tool keeps working; use migrateToV2) and v2.
 export function fromJSON(text) {
   const d = JSON.parse(text);
   if (!d || typeof d !== "object" || !Array.isArray(d.requirements)) throw new Error("Not a requirements document");
-  if (d.version !== VERSION) throw new Error(`Unsupported version ${d.version}`);
+  if (d.version !== VERSION && d.version !== VERSION_2) throw new Error(`Unsupported version ${d.version}`);
   return d;
 }

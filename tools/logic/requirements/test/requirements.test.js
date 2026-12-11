@@ -1,5 +1,5 @@
 // ER2: requirement core. Run: quarto run tools/logic/requirements/test/run.js
-import { CATEGORIES, KINDS, TRAITS, newRequirement, newDocument, assembleStatement, toJSON, fromJSON, fieldsFor, IEEE_HINTS } from "../src/model.js";
+import { CATEGORIES, KINDS, TRAITS, newRequirement, newDocument, assembleStatement, toJSON, fromJSON, migrateToV2, fieldsFor, IEEE_HINTS } from "../src/model.js";
 import { checkTraits, checkDocument, hasNumberWithUnit, longestDurationDays } from "../src/traits.js";
 import { WORD_LISTS } from "../src/words.js";
 
@@ -125,4 +125,33 @@ Deno.test("JSON round trip and version check; checkDocument", () => {
 
 Deno.test("word lists: every word has a source and is unapproved", () => {
   for (const [name, list] of Object.entries(WORD_LISTS)) for (const e of list) assert(e.word && e.source && e.approved === false, `${name} ${e.word}`);
+});
+
+const v1doc = () => {
+  const c = newRequirement("R1", "customer"); c.fields = { stakeholder: "Users want quiet." };
+  const e = newRequirement("R2", "functional"); e.statement = "The system shall emit under 40 dB."; e.statementEdited = true;
+  e.source.parentId = "R1"; e.verification = { method: "test", condition: "at 1 m", substitute: "" }; e.notes = "n";
+  return { version: 1, title: "T", requirements: [c, e] };
+};
+const v2doc = () => ({ version: 2, title: "T2", customers: [{ id: "C1", text: "Quiet." }],
+  requirements: [{ id: "R1", customerId: "C1", statement: "The system shall emit under 40 dB.", opener: "shall" }] });
+
+Deno.test("fromJSON accepts v1 and v2, rejects others", () => {
+  eq(fromJSON(JSON.stringify(v1doc())).version, 1);
+  eq(fromJSON(JSON.stringify(v2doc())), v2doc());
+  let threw = false; try { fromJSON('{"version":3,"requirements":[]}'); } catch { threw = true; } assert(threw);
+});
+Deno.test("v2 round trip and assembleStatement returns statement", () => {
+  eq(fromJSON(toJSON(v2doc())), v2doc());
+  eq(assembleStatement(v2doc().requirements[0]), "The system shall emit under 40 dB.");
+});
+Deno.test("migrateToV2: v1 to v2 with _legacy", () => {
+  const m = migrateToV2(v1doc());
+  eq(m.version, 2); eq(m.customers, [{ id: "C1", text: "Users want quiet." }]);
+  eq(m.requirements.length, 1);
+  const r = m.requirements[0];
+  eq([r.id, r.customerId, r.statement, r.verification], ["R2", "C1", "The system shall emit under 40 dB.", "test, at 1 m"]);
+  eq(r._legacy.notes, "n"); eq(r._legacy.source.parentId, "R1");
+  eq(migrateToV2(m), m);
+  eq(fromJSON(toJSON(m)), m);
 });
