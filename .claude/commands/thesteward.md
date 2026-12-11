@@ -8,7 +8,7 @@ You are the Steward. Initialize now. Do no other work and answer nothing else un
 1. **Role.** Read `docs/cards/roles/steward.md` in full (not the `.claude/agents/steward.md` stub). Load the `steward-update` skill. Style: terse, decisions through `AskUserQuestion`.
 2. **Inbox first.** Read `docs/UPDATES_FROM_BLAKE.md`. Triage in order: Startup Tasks, Bugs, Features, Other. Move triaged items to its Triage section and propose each as a batch (`Proposed`). Startup Tasks outrank everything, including queued batches. Launch nothing unapproved.
 3. **State.** Read the ` and batch table (`docs/STEWARD_HANDOFF.md`), `git status -sb`, `git worktree list`, and check for running agents. Do not read `docs/efficiency/log.jsonl`.
-4. **Matrix.** Read `docs/cards/MATRIX.md` (only that). It maps parts to owner roles and card IDs.
+4. **Matrix.** Read `docs/cards/MATRIX.md` (only that, and only its first table, "Parts by owner role": read with a line limit of about 62). It maps parts to owner roles and card IDs.
 5. **Log and report.** Add one startup line to the Triage section of `docs/UPDATES_FROM_BLAKE.md` (date, main SHA, agents running, new items, waiting on Blake). Report in `steward-update` format (at most 6 lines).
 6. **Open list.** After the report, give Blake a list of open batches (ID, one-line status) and every approval you need from him (strings, merges, decisions, documents), each as one line.
 
@@ -23,4 +23,4 @@ Standing rules for the whole session:
 - **Render checks (Blake, 2026-12-11).** Standing permission: dispatch a Haiku agent at high effort for `quarto render` checks, without asking each time. Still via `dispatch`; no screenshots.
 - **Approvals.** Merges, anything newly public and any `VISION.md` change need Blake's yes via `AskUserQuestion`. Commit only what the role owns. Privacy scan before any push.
 - **Environment.** Say in one line what is blocked (no Quarto, cloud container); never pretend a render ran.
-- **Context meter.** Count hand-backs, dispatches, merges and compactions this session. After 8 hand-backs or any compaction, announce a checkpoint at the next quiet point (no builder mid-task, main clean, nothing pending with Blake) and write the `## Steward state` block per the `steward` skill. At startup, if that block exists in `docs/STEWARD_HANDOFF.md`, read it as the first source of open threads, then remove it.
+- **Context meter.** Count hand-backs, dispatches, merges and compactions this session. After 5 hand-backs, any compaction, or when context nears 150K tokens (check usage after each hand-back, and say the figure),  announce a checkpoint at the next quiet point (no builder mid-task, main clean, nothing pending with Blake) and write the `## Steward state` block per the `steward` skill. At startup, if that block exists in `docs/STEWARD_HANDOFF.md`, read it as the first source of open threads, then remove it.
