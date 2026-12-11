@@ -5,11 +5,17 @@ export const VERSION = 2;
 // Property names: ISO/IEC/IEEE 29148:2018 (Blake, ER6 D1). IEEE Std 1233-1998 is cited as predecessor only.
 // No clause numbers until Blake confirms them on the OSU copy.
 export const STANDARD = { cite: "ISO/IEC/IEEE 29148:2018", predecessor: "IEEE Std 1233-1998" };
+// auto: the checker can honestly test it (as a hint). Others stay author prompts (`ask`); the tool never judges them.
 export const PROPERTIES = [
-  { id: "abstract", label: "Abstract" },
-  { id: "traceable", label: "Traceable" },
-  { id: "unambiguous", label: "Unambiguous" },
-  { id: "verifiable", label: "Verifiable" },
+  { id: "necessary", label: "Necessary", auto: false, ask: "Would the customer be unhappy if this were missing?" },
+  { id: "appropriate", label: "Appropriate", auto: true, ask: "Does it say what, not how?" },
+  { id: "unambiguous", label: "Unambiguous", auto: true, ask: "Can it be read only one way?" },
+  { id: "complete", label: "Complete", auto: true, ask: "Is every value, unit and comparison stated?" },
+  { id: "singular", label: "Singular", auto: true, ask: "Is it one requirement?" },
+  { id: "feasible", label: "Feasible", auto: false, ask: "Can it be built within the project's limits?" },
+  { id: "verifiable", label: "Verifiable", auto: true, ask: "Can a test show it is met?" },
+  { id: "correct", label: "Correct", auto: false, ask: "Does it match what the customer actually needs?" },
+  { id: "conforming", label: "Conforming", auto: true, ask: "Does it use an approved opener?" },
 ];
 export const OPENERS = [
   { id: "shall", text: "The system shall" },

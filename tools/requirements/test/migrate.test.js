@@ -19,7 +19,7 @@ Deno.test("v2 model shape", () => {
   eq(VERSION, 2);
   eq(OPENERS.map((o) => o.id), ["shall", "must", "users"]);
   eq(OPENERS.map((o) => o.text), ["The system shall", "The system must", "9 out of 10 users"]);
-  eq(PROPERTIES.map((p) => p.label), ["Abstract", "Traceable", "Unambiguous", "Verifiable"]);
+  eq(PROPERTIES.map((p) => p.label), ["Necessary", "Appropriate", "Unambiguous", "Complete", "Singular", "Feasible", "Verifiable", "Correct", "Conforming"]);
   assert(/29148:2018/.test(STANDARD.cite) && /1233/.test(STANDARD.predecessor));
   eq(problems(newDocument("t")), []);
 });
