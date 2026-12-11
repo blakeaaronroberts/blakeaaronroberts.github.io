@@ -28,3 +28,5 @@ Done: `tools/requirements/src/model.js` (v2 shape, OPENERS, PROPERTIES, STANDARD
 Done: `tools/requirements/src/rules.js`, `check.js`, `test/check.test.js` (22 tests); `model.js` PROPERTIES now the nine 29148:2018 labels with `auto` and `ask` (migrate test updated). Auto-checked: conforming (opener), unambiguous (vague), complete (comparative, unit), verifiable (number, users time), singular (compound, soft and/or hint), appropriate (how-not-what). Author prompts only: necessary, feasible, correct.
 New strings, unapproved: all nine `ask` prompts in model.js; every reason text and weak/strong example in rules.js (e.g. "Needs a unit.", "Name a task and a time ...", "Check that 'and' joins one thing, not two requirements."). Old "Traceable" is no longer a checker property (grouping covers it).
 Deferred: flaws.js kept (ER6.7); view rendering (ER6.5). Verifiable fires on any sentence with no number (e.g. "shall log data"): per plan, hint wording only.
+
+- Decision (Blake, 2026-12-11): ER6.2 merged; Verifiable stays a flag for any sentence without a number (per plan). Strings unapproved above.

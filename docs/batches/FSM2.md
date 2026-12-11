@@ -23,3 +23,5 @@ Status: Proposed (Blake 2026-12-11, "plan first"). Plan-only batch; steps FSM2.1
 
 ## Status (builder-editor, FSM2.1 + FSM2.2, branch fsm2-1)
 Logic done, no UI. 49 fsm-editor tests pass. Not repinned (D1). Skipped: label-mode conversion of `when` (field only), dont-care marks on unspecified combos stored in doc (shown in table only), UI strings.
+
+- Decision (Blake, 2026-12-11): FSM2.1 and 2.2 merged. Unspecified combos: add a per-state don-t-care pattern list in the doc (include in the next FSM2 step).
