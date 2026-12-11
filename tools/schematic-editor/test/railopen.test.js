@@ -4,5 +4,5 @@ const eq = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
 const panes = [{ key: "a" }, { key: "doc1", group: true }, { key: "doc2", group: true }];
 
 Deno.test("openFor: unknown and repeated keys are dropped", () => eq(openFor(["a", "a", "gone"], panes), ["a"]));
-Deno.test("openFor: document panes open one at a time, the last saved wins", () => eq(openFor(["doc1", "a", "doc2"], panes), ["a", "doc2"]));
+Deno.test("openFor: one pane only (WBFX2), the last saved wins", () => eq(openFor(["doc1", "a", "doc2"], panes), ["doc2"]));
 Deno.test("openFor: nothing saved opens nothing", () => { eq(openFor(undefined, panes), []); eq(openFor([], panes), []); });

@@ -67,7 +67,7 @@ Deno.test("panes: the flyout's panes come from the list, and a new pane needs no
   eq(root.querySelectorAll(".fe-rail button").map((b) => b.dataset.pane), ["elements", "selection", "theme", "export", "transitions", "warnings"]);   // the other module's pane is not listed
 });
 
-Deno.test("rail: a button opens its pane, document panes open one at a time, a second click closes", () => {
+Deno.test("rail: a button opens its pane, one pane at a time (WBFX2), a second click closes", () => {
   const { root, rail, saved, ctl } = mount();
   ctl.railShow();
   const btn = (k) => root.querySelector(`.fe-rail [data-pane="${k}"]`), open = (k) => root.querySelector(`.fe-${k}`).open;
@@ -76,13 +76,16 @@ Deno.test("rail: a button opens its pane, document panes open one at a time, a s
   btn("elements").fire("click", { detail: 1 }); assert(!open("palette"), "a click closes it");
   btn("elements").fire("click", { detail: 1 });
   assert(open("palette") && btn("elements").getAttribute("aria-pressed") === "true", "elements opens");
-  btn("theme").fire("click", { detail: 1 }); btn("export").fire("click", { detail: 1 });
-  assert(!open("theme") && open("export"), "document panes: one at a time");
-  assert(open("palette"), "the others stay");
+  btn("theme").fire("click", { detail: 1 });
+  assert(open("theme") && !open("palette") && btn("elements").getAttribute("aria-pressed") === "false", "B opens, A closed and unhighlighted");
   btn("export").fire("click", { detail: 1 });
+  assert(!open("theme") && open("export") && btn("theme").getAttribute("aria-pressed") === "false", "one at a time");
+  for (const k of ["elements", "selection", "export", "theme", "elements"]) btn(k).fire("click", { detail: 1 });   // rapid switching
+  eq(root.querySelectorAll(".fe-rail button").filter((b) => b.getAttribute("aria-pressed") === "true").length, 1, "exactly one active"); assert(open("palette"), "the last one");
+  btn("export").fire("click", { detail: 1 }); btn("export").fire("click", { detail: 1 });
   assert(!open("export") && btn("export").getAttribute("aria-pressed") === "false", "second click closes");
-  eq(rail.open.figure, ["elements"]); assert(saved.length > 0, "the choice is saved");
-  eq(root.querySelector(".fe").dataset.fly, "open");
+  eq(rail.open.figure, []); assert(saved.length > 0, "the choice is saved");
+  eq(root.querySelector(".fe").dataset.fly, "closed");
 });
 
 Deno.test("rail keys: Up and Down move along the rail, Escape closes the flyout, Ctrl+B hides and restores", () => {

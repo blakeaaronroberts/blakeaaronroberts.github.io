@@ -1,6 +1,6 @@
 // WB2.3: the Workbench's icon rail and flyout as pure state (no DOM): which panes the rail lists, which are open per module,
 // Keep open, docking, Ctrl+B and the flyout's width keys.
-import { KEEP_FROM, RAIL_ICONS, fitFor, needsRefit, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, paneKey, railPanes, resizeKey, togglePane } from "../../shared/src/editor/shell/rail.js";
+import { KEEP_FROM, RAIL_ICONS, fitFor, needsRefit, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, openFor, paneKey, railPanes, resizeKey, togglePane } from "../../shared/src/editor/shell/rail.js";
 import { assertEquals } from "./helpers.js";
 
 const P = (key, views, group = false) => ({ key, title: key, views, group });
@@ -19,12 +19,21 @@ Deno.test("the rail lists the panes of the module in view, Warnings only when th
   assertEquals(railPanes(PANES.map((p) => (p.key === "warnings" ? { ...p, present: true } : p)), "sim").map((p) => p.key), [], "no rail for a module with no panes, even with warnings");
 });
 
-Deno.test("opening a document pane closes the other document panes; Elements and Selection stack", () => {
+Deno.test("WBFX2: one rail item at a time: selecting B closes A, selecting the open one closes it, rapid switching never stacks", () => {
   const p = railPanes(PANES, "figure");
-  assertEquals(togglePane(["elements"], "selection", p), ["elements", "selection"]);
-  assertEquals(togglePane(["elements", "figure"], "export", p), ["elements", "export"]);
-  assertEquals(togglePane(["elements", "export"], "export", p), ["elements"]);
+  assertEquals(togglePane(["elements"], "selection", p), ["selection"], "A cleared, B active");
+  assertEquals(togglePane(["elements", "figure"], "export", p), ["export"], "a stale stacked list collapses to the one chosen");
+  assertEquals(togglePane(["export"], "export", p), []);
   assertEquals(togglePane([], "elements", p), ["elements"]);
+  let open = [];
+  for (const k of ["elements", "selection", "figure", "elements", "export", "export", "selection"]) { open = togglePane(open, k, p); assertEquals(open.length <= 1, true, k); }
+  assertEquals(open, ["selection"]);
+});
+
+Deno.test("WBFX2: reload restore keeps one pane; an old saved stack keeps the last", () => {
+  assertEquals(normalizeRail({ open: { figure: ["elements", "selection"] } }).open.figure, ["selection"]);
+  assertEquals(openFor(["elements", "selection"], railPanes(PANES, "figure")), ["selection"]);
+  assertEquals(hideOrRestore([], ["elements", "selection"], railPanes(PANES, "figure")).open, ["selection"]);
 });
 
 Deno.test("Elements is open on a first visit to the Schematic tab, nothing is open elsewhere; saved lists win, unknown panes drop", () => {
@@ -58,7 +67,7 @@ Deno.test("the rail and flyout: no rail without panes or under 600 px; the flyou
 
 Deno.test("Ctrl+B hides what is open and brings the same panes back; with none remembered it opens the first", () => {
   const p = railPanes(PANES, "figure");
-  assertEquals(hideOrRestore(["elements", "selection"], [], p), { open: [], last: ["elements", "selection"] });
+  assertEquals(hideOrRestore(["selection"], [], p), { open: [], last: ["selection"] });
   assertEquals(hideOrRestore([], ["selection", "gone"], p), { open: ["selection"], last: ["selection", "gone"] });
   assertEquals(hideOrRestore([], [], p).open, ["elements"]);
   assertEquals(hideOrRestore([], [], []).open, []);
