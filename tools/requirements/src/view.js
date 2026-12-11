@@ -1,8 +1,8 @@
-// The DOM view of the Engineering Requirement tool. All logic is in state.js and the core; this builds and updates elements.
-// Structure (kind, categories, slots) is rebuilt only when the draft's shape changes, so typing never loses focus.
-import { KINDS, CATEGORIES, TRAITS, TRAIT_LABELS, IEEE_HINTS, getKind, getCategory, fieldsFor } from "./core.js";
-import { S, KIND_SHORT, KIND_HELP } from "./strings.js";
-import { roundFor } from "./flaws.js";
+// The DOM view of the Engineering Requirement tool (ER6.5). One page, no modes. All logic is in state.js, check.js and model.js.
+// The builder (draft) lives here; the session holds only committed documents, so every Add or Save is one Undo step.
+// Static controls are built once, so typing never loses focus; the checker, groups and list are repainted.
+import { OPENERS } from "./model.js";
+import { S } from "./strings.js";
 import { loadExports } from "./exports-loader.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 
@@ -26,185 +26,146 @@ const download = (name, text, mime) => {
   const a = h("a", { href: url, download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-const STATE_LABEL = { met: S.met, fix: S.fix, confirm: S.confirm };
-const MARK = { met: "✓", fix: "✗", confirm: "?" };
+const STATE_WORD = { ok: S.stateOk, fix: S.stateFix, hint: S.stateHint, ask: S.stateAsk };
+const MARK = { ok: "\u2713", fix: "\u2717", hint: "?", ask: "?" };
+const openerText = (id) => OPENERS.find((o) => o.id === id)?.text ?? "";
+const blankDraft = (customerId = null) => ({ customerId, opener: "shall", what: "", measure: "", unit: "", statement: "", edited: false, verification: "", type: "", editingId: null });
 
-export function createView(root, session) {
+// options.actions(listEl, formats): mounts the copy/export actions (default: the shared output actions); tests pass a stub.
+export function createView(root, session, options = {}) {
   root.replaceChildren();
   root.classList.add("rq");
-  let mode = "build", flawIndex = 0, flawPick = null, shapeKey = null, exportsP = null;
-  const exportsMod = () => (exportsP ??= loadExports());
+  const mountActions = options.actions ?? ((el, formats) => mountOutputActions(el, { label: "Requirements", formats }));
+  let draft = blankDraft(), editingCustomer = null;
 
   const live = h("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
   const msg = h("p", { class: "ui-err", role: "status" });
   const say = (text, bad = false) => { live.textContent = text; msg.textContent = text; msg.style.color = bad ? "var(--role-ink)" : ""; };
 
-  // ---- header: title, mode tabs, undo/redo, file actions
+  // ---- header
   const undoBtn = h("button", { class: "ui-btn", type: "button", text: S.undo, onclick: () => session.undo() });
   const redoBtn = h("button", { class: "ui-btn", type: "button", text: S.redo, onclick: () => session.redo() });
-  const tab = (id, label) => h("button", { class: "ui-tab", type: "button", role: "tab", text: label, onclick: () => { mode = id; flawPick = null; paintMode(); } });
-  const tabBuild = tab("build", S.modeBuild), tabSpot = tab("spot", S.modeSpot);
   const fileInput = h("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async (e) => {
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
     try { session.load(await f.text()); say(S.loaded); } catch (err) { say(`${S.loadFailed}: ${err.message}`, true); }
   } });
   const titleIn = h("input", { class: "ui-input", type: "text", value: session.doc.title, onchange: (e) => session.setTitle(e.target.value) });
-  const header = h("div", { class: "rq-bar" },
-    h("div", { class: "ui-tabs", role: "tablist" }, tabBuild, tabSpot),
+  const header = h("div", { class: "rq-bar" }, field(S.docTitle, titleIn),
     h("div", { class: "rq-row" }, undoBtn, redoBtn,
       h("button", { class: "ui-btn", type: "button", text: S.saveFile, onclick: () => download("requirements.json", session.save(), "application/json") }),
       h("button", { class: "ui-btn", type: "button", text: S.loadFile, onclick: () => fileInput.click() }), fileInput));
 
-  // ---- build area
-  const build = h("div", { class: "rq" });
-  const kindsBox = h("div", { class: "rq-kinds", role: "group", "aria-label": S.pickKind });
-  const catsBox = h("div", { class: "ui-seg", role: "group", "aria-label": S.pickCategory });
-  const catsWrap = h("section", {}, h("h3", { text: S.pickCategory }), catsBox);
-  const fieldsWrap = h("section", {});
-  const stmtArea = h("textarea", { class: "ui-editor", rows: 3, oninput: (e) => session.setStatement(e.target.value) });
-  const stmtWrap = h("section", {}, field(S.statementLabel, stmtArea), h("button", { class: "ui-btn is-quiet", type: "button", text: S.resetStatement, onclick: () => session.resetStatement() }));
-  const sourceWrap = h("section", {}), verifyWrap = h("section", {});
-  const meterBox = h("section", {});
-  const meterList = h("ul", { class: "rq-meter", "aria-label": S.metersHead });
-  const meterNote = h("p", { class: "ui-note" });
-  const meterSummary = h("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
-  meterBox.append(h("h3", { text: S.metersHead }), meterList, meterNote, meterSummary);
-  const addBtn = h("button", { class: "ui-btn is-primary", type: "button", onclick: () => { if (!session.commit()) say(S.needsStatement, true); else say(session.message); } });
-  const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancel, onclick: () => session.cancel() });
-  const formActions = h("div", { class: "rq-row" }, addBtn, cancelBtn);
-  build.append(h("section", {}, h("h3", { text: S.pickKind }), kindsBox), catsWrap, fieldsWrap, stmtWrap, sourceWrap, verifyWrap, meterBox, formActions);
+  // ---- customer requirement box
+  const custIn = h("input", { class: "ui-input", type: "text", "data-role": "customer-input" });
+  const custBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "customer-add", text: S.addCustomer, onclick: () => {
+    const text = custIn.value.trim();
+    if (!text) return;
+    if (editingCustomer) { session.editCustomer(editingCustomer, text); editingCustomer = null; }
+    else draft.customerId = session.addCustomer(text);
+    custIn.value = "";
+    paintBuilder(); render();
+  } });
+  const custCancel = h("button", { class: "ui-btn", type: "button", text: S.cancel, hidden: true, onclick: () => { editingCustomer = null; custIn.value = ""; paintBuilder(); } });
+  const custBox = h("section", { "data-role": "customers" }, h("h3", { text: S.customersHead }), h("p", { class: "ui-note", text: S.customerHelp }),
+    h("div", { class: "rq-row" }, field(S.customerLabel, custIn), custBtn, custCancel));
+
+  // ---- builder: opener, slots, sentence, checker, more
+  const forSel = h("select", { class: "ui-select", "data-role": "for", onchange: (e) => { draft.customerId = e.target.value || null; } });
+  const openerBox = h("div", { class: "rq-openers", role: "group", "aria-label": S.openerHead });
+  const slot = (key, label) => field(label, h("input", { class: "ui-input", type: "text", "data-slot": key, oninput: (e) => { draft[key] = e.target.value; syncSentence(); paintChecker(); } }));
+  const sentence = h("textarea", { class: "ui-editor", rows: 3, "data-role": "sentence", oninput: (e) => { draft.statement = e.target.value; draft.edited = true; paintChecker(); } });
+  const rebuild = h("button", { class: "ui-btn is-quiet", type: "button", text: S.rebuild, onclick: () => { draft.edited = false; syncSentence(); paintChecker(); } });
+  const checker = h("section", { "data-role": "checker", "aria-live": "polite" });
+  const verifyIn = h("input", { class: "ui-input", type: "text", "data-role": "verify", oninput: (e) => { draft.verification = e.target.value; } });
+  const typeIn = h("input", { class: "ui-input", type: "text", "data-role": "type", oninput: (e) => { draft.type = e.target.value; } });
+  const more = h("details", { class: "rq-more", "data-role": "more" }, h("summary", { text: S.more }), h("div", { class: "rq-slots" }, field(S.verifyLabel, verifyIn), field(S.typeLabel, typeIn)));
+  const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "add", onclick: () => commit() });
+  const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancelEdit, hidden: true, onclick: () => { draft = blankDraft(draft.customerId); paintBuilder(); } });
+  const builder = h("section", { "data-role": "builder" }, h("h3", { text: S.builderHead }),
+    field(S.forCustomer, forSel), h("div", {}, h("b", { text: S.openerHead }), openerBox),
+    h("div", { class: "rq-slots" }, slot("what", S.slotWhat), slot("measure", S.slotMeasure), slot("unit", S.slotUnit)),
+    field(S.sentenceLabel, sentence), rebuild, checker, more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
 
   // ---- list
-  const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0 });
+  const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
   const listBox = h("section", {}, h("h3", { text: S.listHead }), listHost);
-  const exportRow = h("div", { class: "rq-row" });
-  listBox.append(exportRow);
+  root.append(header, msg, live, custBox, builder, listBox);
 
-  // ---- spot the flaw
-  const spot = h("div", { class: "rq" });
+  // ---- builder logic
+  const assembled = () => [openerText(draft.opener), draft.what, draft.measure, draft.unit].map((x) => x.trim()).filter(Boolean).join(" ");
+  function syncSentence() { if (!draft.edited) { draft.statement = assembled(); sentence.value = draft.statement; } }
 
-  root.append(header, h("div", { class: "rq-row" }, field(S.docTitle, titleIn)), msg, live, build, spot, listBox);
-
-  // ---- painting
-  function paintKinds() {
-    kindsBox.replaceChildren(...KINDS.map((k) => h("button", { class: "rq-kind", type: "button", "aria-pressed": String(session.draft?.kind === k.id),
-      onclick: () => session.startDraft(k.id, []) }, h("b", { text: KIND_SHORT[k.id] }), h("span", { text: KIND_HELP[k.id] }), h("span", { text: k.label }))));
+  function commit() {
+    const text = draft.statement.trim();
+    if (!text || OPENERS.some((o) => o.text === text)) { say(S.needsStatement, true); return; }
+    const patch = { customerId: draft.customerId, statement: text, opener: session.check(text).opener, verification: draft.verification.trim() || undefined, type: draft.type.trim() || undefined };
+    if (draft.editingId) { if (!session.editER(draft.editingId, { ...patch, verification: patch.verification ?? "", type: patch.type ?? "" })) { say(S.needsStatement, true); return; } }
+    else if (!session.addER(patch)) { say(S.needsStatement, true); return; }
+    draft = blankDraft(draft.customerId);
+    paintBuilder();
   }
 
-  function paintShape() {
-    const d = session.draft;
-    paintKinds();
-    catsWrap.hidden = !d || !getKind(d.kind).categorised;
-    if (!catsWrap.hidden) catsBox.replaceChildren(...CATEGORIES.map((c) => h("button", { class: "ui-btn", type: "button", "aria-pressed": String(d.categories.includes(c.id)), text: c.label,
-      onclick: () => session.setCategories(d.categories.includes(c.id) ? d.categories.filter((x) => x !== c.id) : [...d.categories, c.id]) })));
-    for (const w of [fieldsWrap, stmtWrap, sourceWrap, verifyWrap, meterBox, formActions]) w.hidden = !d;
-    if (!d) { fieldsWrap.replaceChildren(); return; }
-    // Slots and the worked example
-    const parts = [h("h3", { text: S.fillFields })];
-    const fields = fieldsFor(d);
-    if (getKind(d.kind).categorised && !d.categories.length) parts.push(h("p", { class: "rq-empty", text: S.noCategory }));
-    for (const cid of d.categories) {
-      const c = getCategory(cid);
-      parts.push(h("div", { class: "rq-anatomy" }, h("b", { text: `${S.anatomy}: ${c.label}` }), h("q", { text: c.example }),
-        h("small", { text: `${S.anatomyFields} ${c.fields.map((f) => f.label).join(" / ")}` })));
-    }
-    parts.push(h("div", { class: "rq-slots" }, ...fields.map((f) => field(f.label, h("input", { class: "ui-input", type: f.type === "date" ? "date" : "text", value: d.fields[f.key] ?? "", "data-key": f.key,
-      oninput: (e) => session.setField(f.key, e.target.value) })))));
-    fieldsWrap.replaceChildren(...parts);
-    // Source
-    const parentSel = h("select", { class: "ui-select", onchange: (e) => session.setSource({ parentId: e.target.value }) },
-      h("option", { value: "", text: S.parentNone }),
-      ...session.doc.requirements.filter((r) => r.id !== session.editingId).map((r) => h("option", { value: r.id, text: `${r.id}: ${r.statement.slice(0, 50)}`, selected: d.source.parentId === r.id })));
-    sourceWrap.replaceChildren(h("h3", { text: S.sourceHead }), h("div", { class: "rq-slots" },
-      field(S.stakeholder, h("input", { class: "ui-input", type: "text", value: d.source.stakeholder, oninput: (e) => session.setSource({ stakeholder: e.target.value }) })),
-      field(S.parent, parentSel)));
-    // Verification and notes
-    const v = d.verification;
-    const vIn = (label, key) => field(label, h("input", { class: "ui-input", type: "text", value: v[key], oninput: (e) => session.setVerification({ [key]: e.target.value }) }));
-    verifyWrap.replaceChildren(h("h3", { text: S.verifyHead }), h("div", { class: "rq-slots" }, vIn(S.method, "method"), vIn(S.condition, "condition"), vIn(S.substitute, "substitute"),
-      field(S.limit, h("input", { class: "ui-input", type: "number", min: 1, value: session.doc.maxVerifyDays ?? "", onchange: (e) => session.setMaxVerifyDays(e.target.value) }))),
-      field(S.notes, h("input", { class: "ui-input", type: "text", value: d.notes, oninput: (e) => session.setNotes(e.target.value) })));
-    addBtn.textContent = session.editingId ? S.save : S.add;
-    cancelBtn.hidden = !session.editingId;
-    meterBox.classList.toggle("rq-customer", d.kind === "customer");
+  function paintOpeners() {
+    openerBox.replaceChildren(...OPENERS.map((o) => h("button", { class: "ui-btn rq-opener", type: "button", "data-opener": o.id, "aria-pressed": String(draft.opener === o.id), text: o.text,
+      onclick: () => { draft.opener = o.id; paintOpeners(); syncSentence(); paintChecker(); } })));
+  }
+  function paintFor() {
+    forSel.replaceChildren(h("option", { value: "", text: S.noCustomer, selected: !draft.customerId }),
+      ...session.doc.customers.map((c) => h("option", { value: c.id, text: `${c.id}: ${c.text}`, selected: draft.customerId === c.id })));
+    forSel.value = draft.customerId ?? "";
+  }
+  // Checker: one row per property (state word and mark, never colour alone), then the flags with their weak-to-strong example.
+  function paintChecker() {
+    const c = session.check(draft.statement);
+    if (c.empty) { checker.replaceChildren(h("h3", { text: S.checkerHead }), h("p", { class: "rq-empty", text: S.emptySentence })); return; }
+    checker.replaceChildren(h("h3", { text: S.checkerHead }),
+      h("ul", { class: "rq-props" }, ...c.properties.map((p) => h("li", { class: "rq-prop", "data-state": p.state, "data-property": p.id },
+        h("b", {}, h("span", { text: p.label }), h("span", { text: `${MARK[p.state]} ${STATE_WORD[p.state]}` })), h("small", { text: p.reason })))),
+      h("h3", { text: S.flagsHead }),
+      c.flags.length ? h("ul", { class: "rq-flags" }, ...c.flags.map((f) => h("li", { class: "rq-flag", "data-rule": f.rule }, h("span", { text: f.reason }),
+        h("q", { text: `${S.weak} ${f.example.weak}` }), h("q", { text: `${S.strong} ${f.example.strong}` })))) : h("p", { class: "rq-empty", text: S.noFlags }));
+  }
+  function paintBuilder() {
+    paintOpeners(); paintFor();
+    for (const k of ["what", "measure", "unit"]) builder.querySelector(`[data-slot="${k}"]`).value = draft[k];
+    sentence.value = draft.statement; verifyIn.value = draft.verification; typeIn.value = draft.type;
+    more.open = !!(draft.verification || draft.type);
+    addBtn.textContent = draft.editingId ? S.save : S.add; cancelBtn.hidden = !draft.editingId;
+    custBtn.textContent = editingCustomer ? S.saveCustomer : S.addCustomer; custCancel.hidden = !editingCustomer;
+    paintChecker();
   }
 
-  // Meters and the statement update on every change without rebuilding the slots.
-  function paintLive() {
-    const d = session.draft;
-    if (!d) return;
-    const text = session.statement();
-    if (document.activeElement !== stmtArea) stmtArea.value = d.statementEdited ? d.statement : text;
-    const c = session.checks();
-    meterNote.hidden = c.applicable; meterList.hidden = !c.applicable;
-    meterNote.textContent = S.customerNote;
-    if (!c.applicable) { meterSummary.textContent = ""; return; }
-    meterList.replaceChildren(...TRAITS.map((t) => {
-      const r = c.traits[t];
-      const state = r.ok ? "met" : r.auto ? "fix" : "confirm";
-      const hint = IEEE_HINTS[t];
-      const ieee = hint?.url ? h("a", { href: hint.url, target: "_blank", rel: "noopener", text: hint.text, "data-leaves": "" }) : h("span", { text: hint?.text ?? "" });
-      const confirmBox = t === "traceable" ? null : h("label", { class: "ui-check" },
-        h("input", { type: "checkbox", checked: d.traits[t].confirmed, onchange: (e) => session.confirm(t, e.target.checked) }), h("span", { text: S.confirmPrefix + S.confirmText[t] }));
-      return h("li", { class: "rq-trait", "data-state": state }, h("b", {}, h("span", { text: TRAIT_LABELS[t] }), h("span", { text: `${MARK[state]} ${STATE_LABEL[state]}` })),
-        h("small", { text: r.auto || !confirmBox ? r.reason : "" }), confirmBox, h("small", {}, ieee));
+  // ---- list, grouped by customer requirement
+  const marks = (r) => { const fix = session.check(r.statement).properties.filter((p) => p.state === "fix").map((p) => p.label); return fix.length ? `${MARK.fix} ${S.summaryFix} ${fix.join(", ")}` : `${MARK.ok} ${S.summaryOk}`; };
+  function paintList() {
+    const groups = session.groups();
+    if (!groups.length) { listHost.replaceChildren(h("p", { class: "rq-empty", text: S.empty })); return; }
+    listHost.replaceChildren(...groups.map((g) => {
+      const c = g.customer;
+      return h("section", { class: "rq-group", "data-group": c ? c.id : "none" },
+        h("header", {}, h("h4", { text: c ? `${c.id}: ${c.text}` : S.ungrouped }),
+          c ? h("div", { class: "rq-row" },
+            h("button", { class: "ui-btn", type: "button", text: S.edit, "aria-label": `${S.edit} ${c.id}`, onclick: () => { editingCustomer = c.id; custIn.value = c.text; paintBuilder(); } }),
+            h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${c.id}`, onclick: () => { session.removeCustomer(c.id); if (draft.customerId === c.id) draft.customerId = null; paintBuilder(); say(session.message); } })) : null),
+        g.ers.length ? h("ul", { class: "rq-ers" }, ...g.ers.map((r) => h("li", { class: "rq-er", "data-id": r.id },
+          h("b", { text: r.id }), h("span", { text: r.statement }), h("span", { class: "rq-sum", text: marks(r) }),
+          h("span", { class: "rq-row" },
+            h("button", { class: "ui-btn", type: "button", text: S.edit, "aria-label": `${S.edit} ${r.id}`, onclick: () => { draft = { ...blankDraft(r.customerId), opener: r.opener ?? "shall", statement: r.statement, edited: true, verification: r.verification ?? "", type: r.type ?? "", editingId: r.id }; paintBuilder(); builder.scrollIntoView?.(); } }),
+            h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${r.id}`, onclick: () => { session.removeER(r.id); if (draft.editingId === r.id) draft = blankDraft(draft.customerId); paintBuilder(); say(session.message); } }))))) : h("p", { class: "rq-empty", text: S.noERs }));
     }));
-    meterSummary.textContent = `${TRAITS.filter((t) => c.traits[t].ok).length} of 4 traits met.`;
   }
 
-  async function paintList() {
-    const rows = session.rows();
-    const strip = (r) => (r.applicable ? h("span", { class: "rq-badge", "data-all": String(r.allMet), text: r.allMet ? `${MARK.met} ${S.allMet}` : `${r.met}/4 ${S.failing} ${r.failing.map((t) => TRAIT_LABELS[t]).join(", ")}` }) : h("span", { class: "rq-empty", text: "n/a" }));
-    if (!rows.length) listHost.replaceChildren(h("p", { class: "rq-empty", text: S.empty }));
-    else listHost.replaceChildren(h("table", { class: "ui-table rq-table" },
-      h("thead", {}, h("tr", {}, ...[S.colId, S.colKind, S.colStatement, S.colTraits, S.colSource, S.colActions].map((x) => h("th", { scope: "col", text: x })))),
-      h("tbody", {}, ...rows.map((r) => h("tr", { "data-id": r.id },
-        h("th", { scope: "row", text: r.id }), h("td", { text: KIND_SHORT[r.kind] + (r.categories.length ? ` (${r.categories.map((c) => getCategory(c).label).join(", ")})` : "") }),
-        h("td", { text: r.statement }), h("td", {}, strip(r)), h("td", { text: r.parentId || r.stakeholder }),
-        h("td", { class: "rq-actions" },
-          h("button", { class: "ui-btn", type: "button", text: S.edit, "aria-label": `${S.edit} ${r.id}`, onclick: () => { session.edit(r.id); mode = "build"; paintMode(); build.scrollIntoView?.(); } }),
-          r.kind === "customer" ? h("button", { class: "ui-btn", type: "button", text: S.refine, "aria-label": `${S.refine} ${r.id}`, onclick: () => { session.refine(r.id); mode = "build"; paintMode(); say(session.message); } }) : null,
-          h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${r.id}`, onclick: () => { session.remove(r.id); say(session.message); } })))))));
-  }
-
-  // Export buttons go through the shared output actions (Copy as LaTeX/Markdown); CSV is a plain download. ER4's exports.js is loaded lazily.
   let actionsMounted = false;
   function mountExports() {
     if (actionsMounted) return; actionsMounted = true;
-    const doc = () => session.doc;
-    const via = (name) => async () => { const x = await exportsMod(); return x[name](doc()); };
-    mountOutputActions(listHost, { label: "Requirements", formats: { latex: via("toLatex"), markdown: via("toMarkdown") } });
-    exportRow.append(h("button", { class: "ui-btn", type: "button", text: S.exportCsv, onclick: async () => {
-      try { download("requirements.csv", (await exportsMod()).toCsv(doc()), "text/csv"); } catch { say(S.exportNotReady, true); }
-    } }));
-  }
-
-  function paintSpot() {
-    const { pair, options, flawedIndex } = roundFor(flawIndex);
-    const done = flawPick !== null;
-    spot.replaceChildren(h("p", { class: "ui-note", text: S.spotIntro }),
-      h("div", { class: "rq-pair" }, ...options.map((t, i) => h("div", { class: "ui-panel" }, h("div", { class: "ui-panel-body" }, h("p", { text: t }),
-        h("button", { class: "ui-btn", type: "button", disabled: done, text: S.spotPick, onclick: () => { flawPick = i; paintSpot(); } }),
-        done && i === flawedIndex ? h("b", { text: `✗ ${flawPick === flawedIndex ? S.spotRight : S.spotWrong}` }) : null)))),
-      done ? h("div", { class: "ui-note", role: "status" }, h("p", { text: `${TRAIT_LABELS[pair.trait]}: ${pair.why}` }), h("p", { text: `${S.spotBetter} ${pair.good}` }), h("p", { text: `${S.spotFrom} ${pair.source}` }),
-        h("button", { class: "ui-btn is-primary", type: "button", text: S.spotNext, onclick: () => { flawIndex++; flawPick = null; paintSpot(); } })) : null);
-    if (done) live.textContent = flawPick === flawedIndex ? S.spotRight : S.spotWrong;
-  }
-
-  function paintMode() {
-    tabBuild.setAttribute("aria-selected", String(mode === "build")); tabSpot.setAttribute("aria-selected", String(mode === "spot"));
-    build.hidden = mode !== "build"; spot.hidden = mode !== "spot";
-    if (mode === "spot") paintSpot(); else { shapeKey = null; render(); }
+    const via = (name) => async () => (await loadExports())[name](session.doc);
+    mountActions(listHost, { latex: via("toLatex"), markdown: via("toMarkdown") });
   }
 
   function render() {
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
-    const d = session.draft;
-    const key = d ? `${d.kind}|${d.categories.join(",")}|${session.editingId}|${session.doc.requirements.length}` : "none";
-    if (key !== shapeKey) { shapeKey = key; paintShape(); }
-    paintLive();
-    paintList();
+    paintFor(); paintList();
     if (document.activeElement !== titleIn) titleIn.value = session.doc.title;
     mountExports();
   }
@@ -215,6 +176,6 @@ export function createView(root, session) {
     if (e.key === "z" && !e.shiftKey) { e.preventDefault(); session.undo(); } else if (e.key === "y" || (e.key === "z" && e.shiftKey)) { e.preventDefault(); session.redo(); }
   };
   root.addEventListener("keydown", onKey);
-  paintMode();
+  syncSentence(); paintBuilder(); render();
   return { say, strings: S, destroy() { unsub(); root.removeEventListener("keydown", onKey); root.replaceChildren(); } };
 }

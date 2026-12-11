@@ -1,61 +1,60 @@
-import { newRequirement, newDocument } from "../../logic/requirements/src/model.js";
-import { toMarkdown, toLatex, toCsv, toJson, fromJson, texEscape } from "../src/exports.js";
+import { newDocument, newCustomer, newER, UNGROUPED } from "../src/model.js";
+import { toMarkdown, toLatex, toJson, fromJson, texEscape } from "../src/exports.js";
+import * as ex from "../src/exports.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
-const eq = (a, b, m) => assert(JSON.stringify(a) === JSON.stringify(b), `${m ?? ""}\n got ${JSON.stringify(a)}\nwant ${JSON.stringify(b)}`);
+const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
 function sample() {
-  const doc = newDocument("Pump & Motor 50%");
-  const a = newRequirement("R1", "system", ["performance"]);
-  a.statement = "The pump will move 5 L/min, within 2% | accuracy"; a.statementEdited = true;
-  a.source.stakeholder = "Client"; a.verification.method = "Bench test";
-  for (const t of Object.values(a.traits)) t.confirmed = true;
-  const b = newRequirement("R2", "system", ["performance"]);
-  b.statement = 'Fast, "cheap" pump_v1'; b.statementEdited = true;
-  const c = newRequirement("R3", "customer");
-  c.fields.stakeholder = "Prof"; c.statement = "Make it small"; c.statementEdited = true;
-  doc.requirements.push(a, b, c);
-  return doc;
+  const d = newDocument("Pump & Motor 50%");
+  d.customers.push(newCustomer("C1", "It must be small | light."), newCustomer("C2", "Quiet."));
+  d.requirements.push(
+    newER("R1", { customerId: "C1", statement: "The system shall weigh under 2 kg", opener: "shall", verification: "Weigh it" }),
+    newER("R2", { customerId: "C1", statement: "The system must be fast", opener: "must", verification: "bench_1" }),
+    newER("R3", { customerId: null, statement: "The system shall run for 8 hours", opener: "shall" }));
+  return d;
 }
 
-Deno.test("markdown table and marks", () => {
+Deno.test("markdown groups by customer, ungrouped last, escapes cells", () => {
   const md = toMarkdown(sample());
   const lines = md.split("\n");
   eq(lines[0], "# Pump & Motor 50%");
-  eq(lines[2], "| ID | Kind | Requirement | Verification | Traits |");
-  eq(lines[4], "| R1 | System Requirements | The pump will move 5 L/min, within 2% \\| accuracy | Bench test | met |");
-  assert(lines[5].startsWith("| R2 | System Requirements |") && lines[5].includes("FAIL: Abstract"), "R2 fail mark " + lines[5]);
-  assert(lines[6].endsWith("| n/a (refined, not checked) |"), "customer n/a");
-  assert(md.includes("\n## R2\n") && md.includes("- Verifiable: FAIL (No verification method.)"), "detail");
-  assert(md.includes("- Source: Client") && md.includes("- Traceable: met"), "source");
+  assert(md.indexOf("## C1: It must be small | light.") < md.indexOf("## C2: Quiet.") && md.indexOf("## C2: Quiet.") < md.indexOf(`## ${UNGROUPED}`), "order");
+  assert(md.includes("| R1 | The system shall weigh under 2 kg | Weigh it | no problem found |"), "row 1");
+  assert(md.includes("| R2 | The system must be fast | bench_1 | Fix: Unambiguous"), "row 2 flagged: " + md);
+  assert(md.includes("No engineering requirements yet."), "empty customer");
+  assert(md.includes("| ID | Requirement | Verification | Check |"), "head");
+  const t = newDocument("t"); t.requirements.push(newER("R1", { statement: "The system shall a|b" }));
+  assert(toMarkdown(t).includes("a\\|b"), "pipe escaped");
 });
 
-Deno.test("latex escapes and marks", () => {
+Deno.test("no ungrouped heading when nothing is ungrouped", () => {
+  const d = sample(); d.requirements.pop();
+  assert(!toMarkdown(d).includes(UNGROUPED) && !toLatex(d).includes(UNGROUPED));
+});
+
+Deno.test("latex: longtable, spanning customer rows, escapes", () => {
   eq(texEscape("a_b & 5% $x$ #1 {y} ~^\\"), "a\\_b \\& 5\\% \\$x\\$ \\#1 \\{y\\} \\textasciitilde{}\\textasciicircum{}\\textbackslash{}");
   const tex = toLatex(sample());
   assert(tex.includes("\\begin{longtable}") && tex.includes("\\end{longtable}"), "longtable");
   assert(tex.includes("\\caption{Pump \\& Motor 50\\%}\\label{tab:requirements}\\\\"), "caption");
-  assert(tex.includes("\\renewcommand{\\thetable}{\\Roman{table}}") && tex.includes("\\renewcommand{\\tablename}{TABLE}"), "TABLE I");
-  assert(tex.includes("R1 & System Requirements & The pump will move 5 L/min, within 2\\% | accuracy & Bench test & met \\\\"), "row1");
-  assert(tex.includes("\\textbf{FAIL:} Abstract") && tex.includes("pump\\_v1"), "row2");
+  assert(tex.includes("\\renewcommand{\\thetable}{\\Roman{table}}"), "TABLE I");
+  assert(tex.includes("\\multicolumn{4}{@{}l}{\\textbf{C1: It must be small | light.}} \\\\"), "span row");
+  assert(tex.includes(`\\multicolumn{4}{@{}l}{\\textbf{${UNGROUPED}}} \\\\`), "ungrouped row");
+  assert(tex.includes("R1 & The system shall weigh under 2 kg & Weigh it & no problem found \\\\"), "row1");
+  assert(tex.includes("bench\\_1") && tex.includes("\\textbf{Fix: "), "row2 escaped, flagged");
   assert((tex.match(/\\endhead/g) || []).length === 1, "one endhead");
+  assert(tex.indexOf("C1:") < tex.indexOf("C2:") && tex.indexOf("C2:") < tex.indexOf(UNGROUPED), "order");
 });
 
-Deno.test("csv quoting and marks", () => {
-  const lines = toCsv(sample()).split("\r\n");
-  eq(lines[0], "id,kind,categories,requirement,stakeholder,parent,verification_method,verification_condition,substitute_test,status,traits,notes");
-  assert(lines[1].startsWith('R1,System Requirements,Performance,"The pump will move 5 L/min, within 2% | accuracy",Client,,Bench test,,,draft,met,'), lines[1]);
-  assert(lines[2].includes('"Fast, ""cheap"" pump_v1"') && lines[2].includes("FAIL: "), lines[2]);
-  eq(lines[4], "");
-});
-
-Deno.test("json round trip and version", () => {
-  const doc = sample();
-  eq(fromJson(toJson(doc)), doc);
+Deno.test("json v2 round trip; v1 migrates; CSV is gone", () => {
+  const d = sample();
+  eq(fromJson(toJson(d)), d);
+  eq(JSON.parse(toJson(d)).version, 2);
+  const v1 = { version: 1, title: "x", requirements: [] };
+  eq(fromJson(JSON.stringify(v1)).version, 2);
   let bad = false;
   try { fromJson(JSON.stringify({ version: 99, requirements: [] })); } catch { bad = true; }
   assert(bad, "rejects other version");
-  bad = false;
-  try { fromJson("{}"); } catch { bad = true; }
-  assert(bad, "rejects non-document");
+  assert(!("toCsv" in ex), "no CSV");
 });
