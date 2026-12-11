@@ -1,17 +1,26 @@
 // The FSM editor's document and every edit to it. No DOM. Every edit returns a new document; none changes one in place.
 //
-// A document (format "fsm-diagram/0.1", the editor's own: it is NOT a suite format; the machine itself is fsm/0.1):
-//   { format, seq, machine, states: [State], arcs: [Arc] }
+// A document (format "fsm-diagram/0.2", the editor's own; 0.1 files load with default options: it is NOT a suite format; the machine itself is fsm/0.1):
+//   { format, seq, machine, source, states: [State], arcs: [Arc] }
 //   machine: the fsm/0.1 fields that are not states or transitions { schema, id, title, kind, inputs, outputs, reset,
-//            reset_input?, unlisted?, encoding?, flipflop? }
+//            reset_input?, unlisted?, encoding?, flipflop?, options }  (options is the editor's, see OPTION_VALUES)
+//   source:  { kind: "diagram"|"table"|"equations", edited }  what the machine was last entered by
 //   State: { id, x, y, title?, outputs: { name: "0"|"1"|"-" } }   x, y: the centre; only a Moore machine writes `outputs`
-//   Arc:   { id, from, to, when, outputs }                         one arc is one transition; only a Mealy machine writes `outputs`
+//   Arc:   { id, from, to, when, outputs, dontCares?, labelMode? }                       one arc is one transition; only a Mealy machine writes `outputs`
 // Positions are not part of fsm/0.1. toLayout() gives them as { stateId: [x, y] }, for the side file in the project.
 import { encode, toTable } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
 import { layoutFsm } from "../../shared/src/logic/fsmdiagram.js";
 
-export const FORMAT = "fsm-diagram/0.1";
+export const FORMAT = "fsm-diagram/0.2";
+export const FORMATS = ["fsm-diagram/0.1", FORMAT];
+export const OPTIONS_FORMAT = "fsm-options/0.1";
+/** The machine options (editor-only until the site repins to model-v0.21.0; layer 2, never in fsm/0.1). The first value of each is the default. */
+export const OPTION_VALUES = { clockEdge: ["rising", "falling"], resetStyle: ["sync", "async"], resetLevel: ["high", "low"], unused: ["reset", "dontcare"] };
+export const SOURCES = ["diagram", "table", "equations"];
+export const LABEL_MODES = ["expression", "vector"];
+export const defaultOptions = () => ({ clockEdge: "rising", resetStyle: "sync", resetLevel: "high", unused: "reset", registeredOutputs: [] });
+export const defaultSource = () => ({ kind: "diagram", edited: false });
 export const GRID = 10, RADIUS = 30;
 export const ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/, VAR_RE = /^[A-Za-z][0-9]*$/, LEVELS = ["0", "1", "-"];
 export const ENCODINGS = ["binary", "gray", "one_hot", "user"];
@@ -24,7 +33,8 @@ const shape = (outputs, names) => Object.fromEntries(names.map((n) => [n, LEVELS
 
 export const newDoc = (title = "Machine") => ({
   format: FORMAT, seq: 0,
-  machine: { schema: "fsm/0.1", id: "machine", title: text(title, 80), kind: "moore", inputs: ["x"], outputs: ["z"], reset: "S0" },
+  machine: { schema: "fsm/0.1", id: "machine", title: text(title, 80), kind: "moore", inputs: ["x"], outputs: ["z"], reset: "S0", options: defaultOptions() },
+  source: defaultSource(),
   states: [{ id: "S0", x: 120, y: 120, outputs: { z: "0" } }],
   arcs: [],
 });
@@ -115,8 +125,51 @@ export function setMachine(doc, name, value) {
     case "outputs": { const l = nameList(value, ID_RE, 256); return l ? refill(doc, l) : doc; }
     case "reset": return state(doc, value) ? { ...doc, machine: { ...m, reset: value } } : doc;
     case "encoding": return setEncoding(doc, value);
+    case "options": return setOptions(doc, value);
     default: return doc;
   }
+}
+
+/** Options as read from a file or typed: a clean { clockEdge, resetStyle, resetLevel, unused, registeredOutputs }, or null when anything is not allowed. */
+export function cleanOptions(o, outputs = null) {
+  if (o == null) return defaultOptions();
+  if (typeof o !== "object" || Array.isArray(o)) return null;
+  const out = defaultOptions();
+  for (const k of Object.keys(o)) {
+    if (k === "registeredOutputs") {
+      if (!Array.isArray(o[k]) || o[k].some((n) => typeof n !== "string" || (outputs && !outputs.includes(n)))) return null;
+      out[k] = [...new Set(o[k])];
+    } else if (OPTION_VALUES[k]?.includes(o[k])) out[k] = o[k];
+    else return null;
+  }
+  return out;
+}
+
+/** One option, or { name: value, ... } at once. A value that is not allowed leaves the document as it was. */
+export function setOptions(doc, value, v) {
+  const patch = typeof value === "string" ? { [value]: v } : value;
+  const o = cleanOptions({ ...doc.machine.options, ...patch }, doc.machine.outputs);
+  return o ? { ...doc, machine: { ...doc.machine, options: o } } : doc;
+}
+export const setOption = setOptions;
+
+/** What the machine was last entered by; `edited` is true once the user has typed into that table or equations. */
+export function setSource(doc, kind, edited = false) {
+  return SOURCES.includes(kind) ? { ...doc, source: { kind, edited: !!edited } } : doc;
+}
+
+/** How an arc's label reads: "expression" (Boolean) or "vector" (input patterns). Stored on the arc; the condition itself is not rewritten. */
+export const setLabelMode = (doc, id, mode) => (LABEL_MODES.includes(mode) ? mapArc(doc, id, (a) => ({ ...a, labelMode: mode })) : doc);
+
+/** Mark or unmark one of a Mealy arc's outputs as a don't care. Marking sets the level to "-"; unmarking sets "0". Only marked ones count (D7). */
+export function setArcDontCare(doc, id, name, on) {
+  if (!doc.machine.outputs.includes(name) || !arc(doc, id)) return doc;
+  return mapArc(doc, id, (a) => {
+    const marks = new Set(a.dontCares ?? []);
+    on ? marks.add(name) : marks.delete(name);
+    const { dontCares: _d, ...rest } = a;
+    return { ...rest, ...(marks.size ? { dontCares: [...marks] } : {}), outputs: { ...a.outputs, [name]: on ? "-" : "0" } };
+  });
 }
 
 /** The encoding type. "user" starts from the codes the machine has now, so every state has one. */
@@ -183,7 +236,7 @@ export function fromFsm(fsm, positions = {}) {
   const { states, transitions, ...rest } = fsm;
   const machine = { ...rest, title: text(fsm.title ?? "", 80), inputs: (fsm.inputs ?? []).map(String), outputs: outs };
   const doc = {
-    format: FORMAT, seq: 0, machine,
+    format: FORMAT, seq: 0, machine: { ...machine, options: defaultOptions() }, source: defaultSource(),
     states: states.map((s) => { const [x, y] = at(s); return { id: s.id, x: snap(x), y: snap(y), ...(s.title ? { title: text(s.title, 200) } : {}), outputs: shape(s.outputs, outs) }; }),
     arcs: [],
   };
@@ -202,16 +255,21 @@ export const serialize = (doc) => `${JSON.stringify(doc, null, 2)}\n`;
 export function parse(textIn) {
   let d;
   try { d = JSON.parse(textIn); } catch { throw new Error("this is not a state machine file"); }
-  if (!d || d.format !== FORMAT) throw new Error(`this is not a ${FORMAT} file`);
+  if (!d || !FORMATS.includes(d.format)) throw new Error(`this is not a ${FORMAT} file`);
   const m = d.machine;
   if (!m || !Array.isArray(m.inputs) || !Array.isArray(m.outputs) || !Array.isArray(d.states) || !d.states.length || !Array.isArray(d.arcs)) throw new Error("the file is missing parts of the machine");
   const ids = new Set(d.states.map((s) => s.id));
   if (ids.size !== d.states.length || ![...ids].every((i) => typeof i === "string" && ID_RE.test(i))) throw new Error("the states need distinct names");
   if (!ids.has(m.reset)) throw new Error("the reset state is not a state");
   if (d.arcs.some((a) => !ids.has(a.from) || !ids.has(a.to))) throw new Error("an arc joins a state that is not there");
+  const options = cleanOptions(m.options, m.outputs);
+  if (!options) throw new Error("the machine options are not allowed values");
+  if (d.source != null && !(SOURCES.includes(d.source.kind))) throw new Error("the source is not diagram, table or equations");
+  if (d.arcs.some((a) => (a.labelMode != null && !LABEL_MODES.includes(a.labelMode)) || (a.dontCares != null && (!Array.isArray(a.dontCares) || a.dontCares.some((n) => !m.outputs.includes(n)))))) throw new Error("an arc has a label mode or don't care that is not allowed");
   return {
     format: FORMAT, seq: Number.isFinite(d.seq) ? d.seq : d.arcs.length,
-    machine: { ...m, kind: m.kind === "mealy" ? "mealy" : "moore", title: text(m.title ?? "", 80) },
+    machine: { ...m, kind: m.kind === "mealy" ? "mealy" : "moore", title: text(m.title ?? "", 80), options },
+    source: d.source ? { kind: d.source.kind, edited: !!d.source.edited } : defaultSource(),
     states: d.states.map((s) => ({ ...s, x: Number(s.x) || 0, y: Number(s.y) || 0, outputs: shape(s.outputs, m.outputs) })),
     arcs: d.arcs.map((a, i) => ({ ...a, id: String(a.id ?? `a${i + 1}`), when: Array.isArray(a.when) ? a.when.map(String) : String(a.when ?? "1"), outputs: shape(a.outputs, m.outputs) })),
   };
@@ -246,9 +304,12 @@ export function readLayout(t) {
   try { const l = JSON.parse(t); return l?.schema === LAYOUT && l.states && typeof l.states === "object" ? l.states : {}; } catch { return {}; }
 }
 
+/** The options as the project's fsm-options.json text (fsm-options/0.1), until fsm/0.2 carries them. */
+export const optionsText = (doc) => `${JSON.stringify({ schema: OPTIONS_FORMAT, ...doc.machine.options }, null, 2)}\n`;
+
 /** A document from the text of an fsm/0.1 file (with the side file's text, if there is one) or of an editor file. */
 export function readAny(t, layout = "") {
   let j;
   try { j = JSON.parse(t); } catch { throw new Error("this is not a state machine file"); }
-  return j?.format === FORMAT ? parse(t) : fromFsm(j, readLayout(layout));
+  return FORMATS.includes(j?.format) ? parse(t) : fromFsm(j, readLayout(layout));
 }
