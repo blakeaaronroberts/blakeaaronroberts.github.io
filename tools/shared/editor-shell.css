@@ -11,3 +11,9 @@
 .fe-sb-zoom { cursor: pointer; }
 .fe-props-tools { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: .4rem; }
 .fe-symbols-pane { display: flex; flex-wrap: wrap; gap: 2px; padding: .4rem; align-content: flex-start; }
+
+/* ---- cursors (SHELL1.4): hover over something that moves; Space or middle-button pan wins ---- */
+.fe-canvas[data-hit]:not([data-hit=""]) { cursor: move; }
+.fe-canvas[data-pan="held"][data-hit], .fe-canvas[data-pan="held"] { cursor: grab; }
+.fe-canvas[data-pan="drag"][data-hit], .fe-canvas[data-pan="drag"] { cursor: grabbing; }
+.fe-sb-grid { cursor: pointer; }

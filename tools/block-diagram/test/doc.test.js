@@ -151,3 +151,18 @@ Deno.test("a 0.1 file (no props) opens, migrated to the current format with empt
   eq(back.format, D.FORMAT); eq(D.edge(back, id).props, {});
   let threw = false; try { D.parse(JSON.stringify({ ...old, format: "block-diagram/9" })); } catch { threw = true; } assert(threw, "unknown format refused");
 });
+
+Deno.test("copyBlocks and pasteBlocks: fresh ids, offset, edges between pasted blocks kept, others dropped (SHELL1.4)", () => {
+  let d = D.newDoc(), a, b, c;
+  ({ doc: d, id: a } = D.addBlock(d, "square", [0, 0])); ({ doc: d, id: b } = D.addBlock(d, "square", [100, 0])); ({ doc: d, id: c } = D.addBlock(d, "square", [200, 0]));
+  for (const id of [a, b, c]) d = D.addPort(d, id, "e", 0.5).doc;
+  const pid = (id) => D.block(d, id).ports[0].id;
+  d = D.addEdge(d, { block: a, port: pid(a) }, { block: b, port: pid(b) }).doc;
+  d = D.addEdge(d, { block: b, port: pid(b) }, { block: c, port: pid(c) }).doc;
+  const r = D.pasteBlocks(d, D.copyBlocks(d, [a, b]), [10, 10]);
+  if (r.doc.blocks.length !== 5 || r.blocks.length !== 2 || r.edges.length !== 1) throw new Error("expected 2 blocks and the one edge between them");
+  const nb = D.block(r.doc, r.blocks[0]);
+  if (nb.x !== 10 || nb.y !== 10 || r.blocks.includes(a)) throw new Error("offset and new id");
+  const ne = D.edge(r.doc, r.edges[0]);
+  if (!r.blocks.includes(ne.from.block) || !r.blocks.includes(ne.to.block)) throw new Error("edge joins the copies");
+});

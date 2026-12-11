@@ -281,3 +281,26 @@ export function parse(source) {
   }
   return doc;
 }
+
+/** Copy blocks: the blocks and the edges whose both ends are among them, as plain data (ids are renumbered on paste). */
+export function copyBlocks(doc, ids) {
+  const set = new Set(ids), blocks = doc.blocks.filter((b) => set.has(b.id));
+  return { blocks: structuredClone(blocks), edges: structuredClone(doc.edges.filter((e) => set.has(e.from.block) && set.has(e.to.block))) };
+}
+
+/** Paste a copy shifted by `offset`: fresh ids, edges between the pasted blocks kept. Returns { doc, blocks, edges } (the new ids). */
+export function pasteBlocks(doc, clip, offset = [0, 0]) {
+  let d = doc;
+  const map = new Map(), blocks = [], edges = [];
+  for (const b of clip.blocks) {
+    let id; [d, id] = next(d, "b");
+    map.set(b.id, id); blocks.push(id);
+    d = { ...d, blocks: [...d.blocks, { ...structuredClone(b), id, x: b.x + offset[0], y: b.y + offset[1] }] };
+  }
+  for (const e of clip.edges) {
+    let id; [d, id] = next(d, "e");
+    edges.push(id);
+    d = { ...d, edges: [...d.edges, { ...structuredClone(e), id, from: { ...e.from, block: map.get(e.from.block) }, to: { ...e.to, block: map.get(e.to.block) } }] };
+  }
+  return { doc: d, blocks, edges };
+}

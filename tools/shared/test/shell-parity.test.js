@@ -46,7 +46,12 @@ Deno.test("row 4 grid and snap: the tool's grid snaps a move delta", () => {
   const grid = config.units.grid, snap = (d) => d.map((v) => Math.round(v / grid) * grid);
   eq(moveDelta([0, 0], [13, 4], snap), [10, 0]);
 });
-todo("row 4 shared grid control and Grid status cell, snap on place and resize", "core has units.grid only, no control or status cell; SHELL1.2 and SHELL1.3");
+Deno.test("row 4 grid control and Grid status cell: tested in shell-edit.test.js (SHELL1.4)", () => {
+  const p = page(), ed = createEditor(p.root, config, { actions: false });
+  const cell = p.root.querySelector(".fe-sb-grid");
+  eq(cell.textContent, "Grid 10"); cell.fire("click"); eq(cell.textContent, "Grid 5");
+  ed.destroy();
+});
 
 Deno.test("row 5 select: click, shift-click toggle, box adds", () => {
   const s = defineSelection(["a"]);
@@ -65,7 +70,8 @@ Deno.test("row 6 move: arrows with a selection nudge by one grid step", () => {
 Deno.test("row 7 copy, paste, select all: keys map", () => {
   eq([keyAction(K("c", { ctrlKey: true })), keyAction(K("v", { ctrlKey: true })), keyAction(K("a", { ctrlKey: true }))], ["copy", "paste", "selectAll"]);
 });
-todo("row 7 cut, paste offset, ids renumbered, edges between pasted blocks kept", "core has no cut key and no default paste; each tool supplies config.copy/paste (SHELL1.3 to 1.10)");
+Deno.test("row 7 cut key maps; paste offset and cut are tested in shell-edit.test.js (SHELL1.4)", () => eq(keyAction(K("x", { ctrlKey: true })), "cut"));
+todo("row 7 FSM copy and paste", "FSM config has no config.copy/paste yet; fsm-editor logic files are in another agent's hands (SHELL1.4 wired Block and Interface)");
 
 Deno.test("row 8 delete: Delete and Backspace", () => eq([keyAction(K("Delete")), keyAction(K("Backspace"))], ["delete", "delete"]));
 

@@ -252,6 +252,13 @@ export const config = {
   },
   modes,
   buttons,
+  // Copy and paste (SHELL1.4): blocks, and the edges between them; the core supplies the offset and the Undo step.
+  copy: (d, s) => D.copyBlocks(d, s.block),
+  paste(d, clip, { offset }) {
+    if (!clip.blocks.length) return null;
+    const r = D.pasteBlocks(d, clip, offset);
+    return { doc: r.doc, selection: { block: r.blocks, edge: r.edges } };
+  },
   onMode(mode, say) { say(mode === "port" ? STRINGS.hintPort : mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? STRINGS.place(SHAPE_NAMES[mode.slice(6)]) : STRINGS.hintSelect); },
   // A click on the edge of the block that is already selected adds a port there.
   click({ doc, commit }, { top, wasSelected, shift, p }) {
