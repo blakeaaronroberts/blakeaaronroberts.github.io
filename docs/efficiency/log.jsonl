@@ -39,3 +39,4 @@
 {"date":"2026-12-11","id":"SP3","role":"builder-editor","model":"sonnet","tokens":46532,"cached":680362,"tools":11,"min":4,"msgs":1,"d":3,"done":1,"briefed":1,"rework":0,"outcome":"merged","flags":"","note":"test written after code"}
 {"date":"2026-12-11","id":"RC2","role":"local-runner","model":"haiku","tokens":64468,"cached":450915,"tools":9,"min":3,"msgs":1,"d":1,"done":1,"briefed":1,"rework":0,"outcome":"merged","flags":"","note":"render check clean"}
 {"date":"2026-12-11","id":"RC3","role":"local-runner","model":"haiku","tokens":89586,"cached":1551691,"tools":20,"min":5,"msgs":1,"d":2,"done":1,"briefed":1,"rework":0,"outcome":"merged","flags":"","note":"found fixture key gap"}
+{"date":"2026-12-11","id":"SHELL1.1","role":"builder-editor","model":"sonnet","tokens":73568,"cached":1104968,"tools":15,"min":3,"msgs":0,"d":3,"done":3,"briefed":3,"rework":0,"outcome":"review","flags":"","note":"pure extraction, 9 todo parity rows; scenarios skipped"}

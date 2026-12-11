@@ -25,12 +25,6 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: stale rows F10, F18, F19 (batch files say finished), E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
-## Steward state (2026-12-11, checkpoint; remove after restore)
-- Agents running: none. ER6.0 merged (c04241b); fromJSON keeps v1 as-is until the ER6 UI step flips it to migrate by default.
-- Merged (pushed after scan if the push line below is absent): FX6, FX7, plan docs SHELL1, ER6, FSM2 (proposals/*-plan.md), row audit statuses.
-- Blake's plan decisions are in docs/batches/SHELL1.md, ER6.md, FSM2.md. Not dispatched yet: SHELL1.1 onward (ux-designer pass before 1.3), ER6.1 to 6.7 (ER6.0 done), FSM2.1 to 2.7 (logic steps; fsm/0.2 needs builder-model), DG2 (Proposed).
-- Open for Blake: ER6 D1 (check IEEE 1233 vs ISO/IEC/IEEE 29148 property names on OSU copy); F11, F21, F22, F23, F24, F25, L2, L5, U1, T2 re-statused to In progress per audit.
-- Hand-back count reset to 0.
 
 2026-12-11 Steward | Decisions (Blake) on workbench domains recorded in docs/batches/EMB1.md: Digital single-circuit first with Comb/Seq mode; System = ER, Block+Interface, Doc Generator, Slides; FSM in Digital and standalone; Canvas test after SHELL1.
 2026-12-11 Steward | Decision (Blake): Doc Generator uses one default outline for all documents; per-class outlines no longer awaited. Later: DG2 outline editing and adding outlines.
@@ -170,7 +164,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | IC1 | Icons: favicon (AND gate), 8 Workbench tab icons, 12 rail icons. | Merged and live 2026-12-09 (45a0e0f). | 2026-12-09 |
 | EM1 | Embeds script no longer throws on a partial render. | Merged and live 2026-12-09 (9f6bfa2). | 2026-12-09 |
 | FSM2 | FSM tool full authoring and generation: tables, equations, encodings, FF types, circuit, SystemVerilog, timing, worked steps. Plan first. | Plan done (6dca8f4 on `fsm2`, 13 steps); decisions recorded; FSM2.1 to 2.7 not dispatched. [Detail](batches/FSM2.md) | Blake 2026-12-11 (plan) |
-| SHELL1 | One shared editor shell and symbol system (schematic as reference) for Schematic, Block, Interface, FSM; Workbench modules. Plan first. | Plan done (a9de923 on `shell1`, 12 steps); decisions recorded; build not dispatched. [Detail](batches/SHELL1.md) | Blake 2026-12-11 (plan) |
+| SHELL1 | One shared editor shell and symbol system (schematic as reference) for Schematic, Block, Interface, FSM; Workbench modules. Plan first. | SHELL1.1 done on `shell1-1` (e509f5f, e807580), not merged; wbrail and exportwin scenarios deferred to 1.2 stop; 1.2+ not dispatched. [Detail](batches/SHELL1.md) | Blake 2026-12-11 (plan) |
 | DG2 | Doc Generator: edit outlines and add new outlines (default outline applies to all documents until then). | Proposed. | Blake 2026-12-11 (later) |
 | ER6 | Streamline the Engineering Requirement tool: sentence builder plus live checker, grouped by customer requirement, optional fields collapsed. Plan first. | Plan done (b1e56ff on `er6`, 8 steps); decisions recorded; ER6.0 needs builder-logic first; build not dispatched. [Detail](batches/ER6.md) | Blake 2026-12-11 (plan) |
 | FX6 | figures.test.js slide fixture uses key "figure-editor"; add real-key test. | Merged to main 2026-12-11 (not pushed); figure-editor 135 pass. Open: reader merges all annotation keys (schematic-editor/src/annotations.js:25). [Detail](batches/FX6.md) | Blake 2026-12-11 |

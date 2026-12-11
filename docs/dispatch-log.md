@@ -182,3 +182,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | plan | FSM2 plan | sonnet/low
 2026-12-11 | reviewer-engineer | audit | handoff row scope check | sonnet/low
 2026-12-11 | builder-logic | feature | ER6.0 ER v2 reader in logic core + autofill | sonnet/low
+2026-12-11 | builder-editor | refactor | SHELL1.1 parity audit and pure extraction | sonnet/low

@@ -112,3 +112,4 @@ Move items here when they are in progress. When completed, delete them from this
 - Decision (Blake, 2026-12-11): ER tool streamlined = ER6 (plan first, Proposed): docs/batches/ER6.md. Not dispatched.
 - Decision (Blake, 2026-12-11): Doc Generator uses the current outline as default for all documents; stop waiting on per-class outlines. Later DG2: edit and add outlines.
 - Decision (Blake, 2026-12-11): Feature 5 workbench domains settled in docs/batches/EMB1.md; Canvas test after SHELL1.
+- Startup 2026-12-11 (Steward, /thesteward #3): main d4bf327, in sync with origin. Agents running: none. New inbox items: none (Startup 1 done as CARDS7). Waiting on Blake: ER6 D1 (IEEE 1233 vs 29148 names), dispatch order for SHELL1.1, ER6.1+, FSM2.1+, DG2.
