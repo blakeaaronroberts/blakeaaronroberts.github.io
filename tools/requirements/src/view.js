@@ -35,7 +35,7 @@ const blankDraft = (customerId = null) => ({ customerId, opener: "shall", what: 
 export function createView(root, session, options = {}) {
   root.replaceChildren();
   root.classList.add("rq");
-  const mountActions = options.actions ?? ((el, formats) => mountOutputActions(el, { label: "Requirements", formats }));
+  const mountActions = options.actions ?? ((el, formats) => mountOutputActions(el, { label: "Requirements", formats, exports: [] }));
   let draft = blankDraft(), editingCustomer = null;
 
   const live = h("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
