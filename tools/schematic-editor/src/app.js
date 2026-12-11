@@ -73,6 +73,7 @@ import { createExports } from "../../shared/src/editor/exports.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { editableName } from "../../shared/src/shell.js";
 import { resolveName } from "../../shared/src/projectname.js";
+import { sendToTiming } from "./sendtiming.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -2628,7 +2629,7 @@ export async function mount(root, options = {}) {
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
   async function mountSim() {
-    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, storage: `${prefix}simulator/` }); })();
+    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, storage: `${prefix}simulator/`, sendToTiming: (text) => sendToTiming(text, { mountTiming: async () => { await mountTiming(); return timingTool; }, show: setView, say: status }) }); })();
     try {
       await simMounting; simSection.load("circuit", D.serialize(designDoc(), pack));
       // An opened example brings its scenario (?open=sim-examples/<id>): loaded once, after its circuit.
