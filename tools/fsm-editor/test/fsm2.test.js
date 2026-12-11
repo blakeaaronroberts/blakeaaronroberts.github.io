@@ -1,6 +1,6 @@
 // FSM2.1 (fsm-diagram/0.2, options, source) and FSM2.2 (analysis, tables). Pure, no DOM except the editor undo check.
 import * as D from "../src/doc.js";
-import { analyse, flagText } from "../src/analysis.js";
+import { analyze, flagText } from "../src/analysis.js";
 import { stateTable, tableToDoc, transitionTable } from "../src/tabled.js";
 import { toTable, equivalent } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { config } from "../src/config.js";
@@ -96,7 +96,7 @@ Deno.test("an option change is one undo step in the editor", () => {
 
 Deno.test("complete machines: transition table equals toTable on every fixture", async () => {
   for (const [name, fsm] of Object.entries(await fixtures())) {
-    const doc = D.fromFsm(fsm), a = analyse(doc), want = toTable(D.toFsm(doc)), got = transitionTable(doc);
+    const doc = D.fromFsm(fsm), a = analyze(doc), want = toTable(D.toFsm(doc)), got = transitionTable(doc);
     eq([a.overlaps.length, a.unspecified.length, a.complete], [0, 0, true], `${name} flags`);
     eq(got.rows.map(({ state, code, inputs, next, next_code, outputs }) => ({ state, code, inputs, next, next_code, outputs })), want.rows, name);
     eq([got.bits, got.codes, got.inputs, got.outputs], [want.bits, want.codes, want.inputs, want.outputs], name);
@@ -112,7 +112,7 @@ Deno.test("state table: codes, reset and Moore outputs", async () => {
 });
 
 Deno.test("overlap flags, hand-checked", () => {
-  const d = D.fromFsm(overlapping()), a = analyse(d);
+  const d = D.fromFsm(overlapping()), a = analyze(d);
   // S0, A=1: arcs 2 (S0, Y=0) and 3 (S1, Y=1) overlap and disagree. S1: both arcs take both combos and agree: A=0 arcs 4 only, A=1 arcs 4 and 5.
   eq(a.overlaps, [
     { state: "S0", inputs: "1", arcs: ["a2", "a3"], conflict: true },
@@ -125,7 +125,7 @@ Deno.test("overlap flags, hand-checked", () => {
 });
 
 Deno.test("unspecified flags, hand-checked; rows are don't care; unlisted stay covers a Moore gap", () => {
-  const d = D.fromFsm(gappy()), a = analyse(d);
+  const d = D.fromFsm(gappy()), a = analyze(d);
   // S0 takes only A=1 (AB 10, 11): gaps at 00, 01. S1: A'B' = 00 -> S0, A -> S1 (10, 11): gap at 01.
   eq(a.unspecified.map((u) => `${u.state}:${u.inputs}`), ["S0:00", "S0:01", "S1:01"]);
   assert(!a.complete && a.problems.length);
@@ -133,7 +133,7 @@ Deno.test("unspecified flags, hand-checked; rows are don't care; unlisted stay c
   eq([gap.next, gap.outputs, gap.status, gap.dontCare], ["-", { Q: "-" }, "unspecified", ["Q"]]);
   eq(t.rows.filter((r) => r.status === "ok").length, 5);
   const stay = D.fromFsm({ ...gappy(), unlisted: "stay" }), s = transitionTable(stay);
-  eq(analyse(stay).unspecified.every((u) => u.stay), true);
+  eq(analyze(stay).unspecified.every((u) => u.stay), true);
   eq(s.rows.find((r) => r.state === "S0" && r.inputs === "00").next, "S0");
   eq(flagText(stay), []);
 });
@@ -167,7 +167,7 @@ Deno.test("table edit round trip: unchanged table keeps the machine; an edited c
 
 Deno.test("a gap row left as '-' stays unspecified after the round trip", () => {
   const d = D.fromFsm(gappy()), back = tableToDoc(d, transitionTable(d).rows, { S0: { Q: "0" }, S1: { Q: "1" } });
-  eq(analyse(back).unspecified.map((u) => `${u.state}:${u.inputs}`), ["S0:00", "S0:01", "S1:01"]);
+  eq(analyze(back).unspecified.map((u) => `${u.state}:${u.inputs}`), ["S0:00", "S0:01", "S1:01"]);
 });
 
 // ---- per-state don't-care list ----

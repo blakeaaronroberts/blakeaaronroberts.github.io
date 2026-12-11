@@ -4,7 +4,7 @@
 // arc, as the model does.
 import { combinations, encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { LEVELS, dontCareCovers, setSource, toFsm } from "./doc.js";
-import { analyse, conditionOf } from "./analysis.js";
+import { analyze, conditionOf } from "./analysis.js";
 
 const dash = (names) => Object.fromEntries(names.map((n) => [n, "-"]));
 
@@ -20,7 +20,7 @@ export function stateTable(doc) {
  * every output of an unspecified row). Unspecified rows with `unlisted: "stay"` stay in the state, with the state's outputs.
  */
 export function transitionTable(doc) {
-  const fsm = toFsm(doc), enc = encode(fsm), a = analyse(doc), m = doc.machine, moore = m.kind === "moore";
+  const fsm = toFsm(doc), enc = encode(fsm), a = analyze(doc), m = doc.machine, moore = m.kind === "moore";
   if (!a.readable) throw new Error(a.problems[0]);
   const flagged = (list, state, combo) => list.find((f) => f.state === state && f.inputs === combo);
   const conds = new Map(doc.arcs.map((x) => [x.id, conditionOf(x.when, m.inputs)]));
