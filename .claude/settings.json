@@ -1,22 +1,43 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "quarto run scripts/steward-brief.js" }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "quarto run scripts/hooks.js subagent-stop" }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
-          {
-            "type": "command",
-            "command": "bash .claude/hooks/filter-tests.sh"
-          }
+          { "type": "command", "command": "bash .claude/hooks/filter-tests.sh" },
+          { "type": "command", "command": "quarto run scripts/hooks.js pre-bash" }
         ]
       },
       {
         "matcher": "Edit|Write",
         "hooks": [
-          {
-            "type": "command",
-            "command": "quarto run scripts/role-paths-hook.js"
-          }
+          { "type": "command", "command": "quarto run scripts/role-paths-hook.js" }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          { "type": "command", "command": "quarto run scripts/hooks.js pre-read" }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          { "type": "command", "command": "quarto run scripts/hooks.js pre-agent" }
         ]
       }
     ]
