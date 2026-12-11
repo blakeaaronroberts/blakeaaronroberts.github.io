@@ -393,7 +393,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-sv-bar, .fe-sv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin: .5rem 0; }
 .fe-sv-bar label { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; }
 .fe-sv-bar select { height: 28px; background: var(--role-surface); color: var(--role-ink); border: 1px solid var(--role-edge); }
-.fe-sv-text { width: 100%; min-height: 10rem; resize: vertical; font-family: var(--ui-font-mono); font-size: .8rem; line-height: 1.4; background: var(--role-surface); color: var(--role-ink); border: 1px solid var(--role-edge); border-radius: 0; padding: .4rem; }
+.fe-sv-text { min-height: 10rem; }
 .fe-sv-status { min-height: 1.4em; margin: .4rem 0; font-size: .85rem; }
 .fe-sv-status.fe-sv-error { color: var(--role-accent); }
 .fe-sv-problems { margin: 0 0 .5rem; padding-left: 1.4rem; font-family: var(--ui-font-mono); font-size: .78rem; max-height: 11rem; overflow: auto; }

@@ -24,7 +24,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
           <label class="fe-sv-which-label" hidden>File <select class="fe-sv-which"></select></label>
           <label>Top module <select class="fe-sv-top"><option value="">automatic</option></select></label>
         </div>
-        <textarea class="fe-sv-text" spellcheck="false" rows="14" aria-label="SystemVerilog source" placeholder="Paste SystemVerilog here, or open a .sv file."></textarea>
+        <textarea class="code-entry fe-sv-text" spellcheck="false" rows="14" aria-label="SystemVerilog source" placeholder="Paste SystemVerilog here, or open a .sv file."></textarea>
         <p class="fe-sv-status" role="status" aria-live="polite"></p>
         <div class="fe-sv-engine" hidden>
           <progress class="fe-sv-progress" max="1" value="0" aria-label="Synthesis engine download"></progress>

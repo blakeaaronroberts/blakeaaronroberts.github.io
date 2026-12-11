@@ -2123,12 +2123,13 @@ scenarios.sourceEditor = async (ctx) => {
       lastLine: document.querySelector(".td-line-numbers").textContent.split("\\n").at(-1),
       synced: document.querySelector(".td-line-numbers").scrollTop === document.querySelector(".td-srctext").scrollTop,
       striped: getComputedStyle(document.querySelector(".td-srctext")).backgroundImage.includes("repeating-linear-gradient"),
+      codeEntry: document.querySelector(".td-srctext").classList.contains("code-entry"),
       font: getComputedStyle(document.querySelector(".td-srctext")).fontFamily.includes("Fira Mono"),
       centered: parseFloat(getComputedStyle(document.querySelector(".td-srctext")).lineHeight) / parseFloat(getComputedStyle(document.querySelector(".td-srctext")).fontSize) >= 1.5
     }))()`);
     res.push([editor.lastLine === "60", "source editor numbers every line"]);
     res.push([editor.synced, "line numbers stay aligned while the source scrolls"]);
-    res.push([editor.striped, "source lines use alternating theme backgrounds"]);
+    res.push([editor.codeEntry && !editor.striped, "source entry uses the shared code-entry look (no stripes)"]);
     res.push([editor.font && editor.centered, "source text uses the figure coding font with vertically centered line spacing"]);
 
     await page.eval(`(() => {

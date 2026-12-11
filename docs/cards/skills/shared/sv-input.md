@@ -33,3 +33,5 @@ verified: fa696c6
 - Plans: `tools/figure-editor/PLAN-sv.md`, `PLAN-sv-yosys.md`.
 
 **Tests.** `quarto run tools/shared/test/run.js` (`svinput.test.js`, `sv/`); `quarto run tools/schematic-editor/test/run.js` (`svlabels`, `svlayout`)
+
+- Code entry (CODE1): the source box is `.code-entry` (shared/shell.css, theme tokens only); `.svin-text` is a hook. Other source textareas (timing WaveDrom, SV in the Schematic Editor, analyze, slides, truth-table source) use the same class; a new one adds it.

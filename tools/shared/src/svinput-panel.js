@@ -31,7 +31,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
   const which = el("select", {});
   const whichLabel = el("label", { hidden: true }, "File ", which);
   const topSelect = el("select", {});
-  const text = el("textarea", { className: "svin-text", spellcheck: false, rows: 12, ariaLabel: "SystemVerilog source", placeholder: "Paste SystemVerilog here, or open a .sv file." });
+  const text = el("textarea", { className: "code-entry svin-text", spellcheck: false, rows: 12, ariaLabel: "SystemVerilog source", placeholder: "Paste SystemVerilog here, or open a .sv file." });
   text.setAttribute("autocapitalize", "off");
   text.setAttribute("wrap", "off");
   const status = el("p", { className: "svin-status" });

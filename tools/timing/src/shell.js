@@ -73,7 +73,7 @@ const views = (B, { tabs = false, look = true } = {}) => `
         ${look ? lookInView(B) : ""}
       </div>
       <div class="td-source" role="tabpanel" aria-label="WaveDrom source" hidden>
-        <div class="td-code-editor"><pre class="td-line-numbers" aria-hidden="true">1</pre><textarea class="form-control td-srctext" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="WaveDrom source"></textarea></div>
+        <div class="td-code-editor"><pre class="td-line-numbers" aria-hidden="true">1</pre><textarea class="form-control code-entry td-srctext" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="WaveDrom source"></textarea></div>
         <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="src-apply">Use this source</button><button type="button" class="${B}" data-do="src-upload">Upload source</button><input class="td-source-file" type="file" accept=".json,application/json" hidden><button type="button" class="${B}" data-do="src-clear">Clear</button><button type="button" class="${B}" data-do="src-save">Save source</button><button type="button" class="${B}" data-do="src-copy">Copy</button></div>
       </div>`;
 

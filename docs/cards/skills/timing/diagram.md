@@ -26,3 +26,5 @@ verified: e93f6b0
 - `mount` and `mountCanvas` return `destroy()`; their window and document listeners go through `lifetime.js`.
 
 **Tests.** `quarto run tools/timing/test/run.js`
+
+- The source box is the shared `.code-entry` (shared/shell.css), like the SystemVerilog entry; the line-number gutter keeps the same font, line height and padding. No stripes.

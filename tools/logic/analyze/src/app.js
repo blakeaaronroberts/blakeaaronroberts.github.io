@@ -222,7 +222,7 @@ function checkView(c) {
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and hears each analysis (`onResult`).
 export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null, machineOnly = false, mode = null } = {}) {
   const can = shows(features, "analyze"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
-  const editor = el("textarea", { className: "an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
+  const editor = el("textarea", { className: "code-entry an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
   editor.setAttribute("autocapitalize", "off");
   const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: "Choose a sample…" }));
   for (const name of [...Object.keys(EXPRESSION_SAMPLES), ...Object.keys(CIRCUIT_SAMPLES), ...Object.keys(FSM_SAMPLES)]) sample.append(el("option", { value: name, textContent: name }));
@@ -252,7 +252,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     ...when("input", editor, el("p", { className: "an-hint", textContent: `Expressions: A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. Circuits: the JSON the Schematic Editor saves. Up to ${CAP} inputs.` })),
     status);
   // L5.6: check my answer, under the editor.
-  const expected = el("textarea", { className: "an-editor an-expected", spellcheck: false, rows: 4, ariaLabel: "Expected answer", placeholder: "Y = A'B + C\nor  Y(A,B,C) = 01101001" });
+  const expected = el("textarea", { className: "code-entry an-editor an-expected", spellcheck: false, rows: 4, ariaLabel: "Expected answer", placeholder: "Y = A'B + C\nor  Y(A,B,C) = 01101001" });
   const checkOut = el("div", { className: "an-check-out" });
   side.append(...when("check", el("section", { className: "an-check" }, el("h3", { textContent: "Check my answer" }),
     el("p", { className: "an-hint", textContent: "Type what the circuit should do, as an expression or a compact table (first input is the most significant bit, X is a don't care). The first rows where it differs are listed." }),
