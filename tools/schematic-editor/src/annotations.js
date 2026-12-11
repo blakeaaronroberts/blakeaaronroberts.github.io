@@ -23,7 +23,15 @@ const isBus = (v) => Array.isArray(v) && v.every((x) => typeof x === "string");
  * every entry there that is not a bus.
  */
 export function editorDataOf(raw) {
-  if (isObject(raw?.annotations)) return Object.assign({}, ...Object.values(raw.annotations).filter(isObject));
+  if (isObject(raw?.annotations)) {
+    // Each field is read only from its owning key; the same field under another tool's key is ignored.
+    const out = {};
+    for (const [owner, obj] of Object.entries(raw.annotations)) {
+      if (!isObject(obj)) continue;
+      for (const [k, v] of Object.entries(obj)) if ((OWNER[k] ?? DEFAULT_OWNER) === owner) out[k] = v;
+    }
+    return out;
+  }
   if (!isObject(raw?.groups)) return {};
   return Object.fromEntries(Object.entries(raw.groups).filter(([, v]) => !isBus(v)));
 }

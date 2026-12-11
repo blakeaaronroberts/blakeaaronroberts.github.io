@@ -2,7 +2,7 @@
 // file's `groups` are buses again; old files (circuit/0.2, and the beta's draft circuit/0.3 with editor data in groups)
 // still open with nothing lost. What the editor writes passes circuit-model's own validator and schema.
 
-import { annotationsFor, busesOf, editorDataOf } from "../src/annotations.js";
+import { DEFAULT_OWNER, OWNER, annotationsFor, busesOf, editorDataOf } from "../src/annotations.js";
 import { parse, serialize } from "../src/doc.js";
 import { captureFrame, setWireLabels } from "../src/levelframes.js";
 import { buildClaChevron } from "../examples/cla-chevron.js";
@@ -39,4 +39,14 @@ Deno.test("old files: circuit/0.2 and the beta's draft circuit/0.3 kept editor d
   assertEquals(busesOf(now), { DATA: ["A"] });
   assertEquals(editorDataOf({ schema: "circuit/0.2" }), {});
   assertEquals(annotationsFor({ frames: [], slide: {} }), { "schematic-editor": { frames: [] }, "figure-editor": { slide: {} } });
+});
+
+Deno.test("editorDataOf reads each field only from its owning key", () => {
+  const fields = ["frames", "wire_labels", "slide", "function", "backdrop"];
+  for (const f of fields) {
+    const owner = OWNER[f] ?? DEFAULT_OWNER, wrong = owner === "figure-editor" ? "schematic-editor" : "figure-editor";
+    assertEquals(editorDataOf({ annotations: { [owner]: { [f]: 1 } } }), { [f]: 1 }, `${f} real key`);
+    assertEquals(editorDataOf({ annotations: { [wrong]: { [f]: 1 } } }), {}, `${f} wrong key`);
+    assertEquals(editorDataOf({ annotations: { other: { [f]: 1 } } }), {}, `${f} unknown key`);
+  }
 });
