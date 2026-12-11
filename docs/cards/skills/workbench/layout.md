@@ -25,3 +25,4 @@ verified: 2420a0e
 - Open for Blake: `data-fit` vs a wrapper element for true container queries.
 
 **Tests.** `quarto run tools/schematic-editor/test/run.js`; scenarios: `quarto run tools/figure-editor/test/browser/check.js [scenario]`
+- WBFX1: tab bar (`.fe-tab`) is whole-pixel (14px padding, 18px icons), native font smoothing, selected = 1px ink rule, no weight swap.
