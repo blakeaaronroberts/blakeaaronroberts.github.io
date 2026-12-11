@@ -175,3 +175,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-slides | feature | SP3 deck export writes show: slide | sonnet/low
 2026-12-11 | builder-editor | feature | SP3 redo: slidedeck.js writes show: slide | sonnet/low
 2026-12-11 | local-runner | check | RC3 render check after SP3 merge | haiku/high
+2026-12-11 | builder-editor | fix | FX6 figures.test.js fixture key | sonnet/low
+2026-12-11 | builder-editor | fix | FX7 annotation reader owner filter | sonnet/low

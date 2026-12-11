@@ -29,6 +29,8 @@ verified: e93f6b0
 
 **Rules.** Merges to main when checks pass; asks Blake first for anything newly public, any approval and any change to `VISION.md`. No dispatched agent may spawn subagents; no Opus at high effort without Blake's yes for that batch. Brief says "Read only: <card IDs>, CLAUDE.md, your batch file". Disable unused connectors; prefer CLI tools. Never read images or take screenshots without Blake's approval.
 
+**Prompt rule (Blake, 2026-12-11).** Every approval, batch proposal and dispatch goes through `AskUserQuestion`, including the open-approvals list at startup. Never leave one as a text list or question; list at most one line of context, then prompt.
+
 **Model.** sonnet. Replies on sync: five lines.
 
 **Read.** `docs/cards/MATRIX.md` only, then the batch.
