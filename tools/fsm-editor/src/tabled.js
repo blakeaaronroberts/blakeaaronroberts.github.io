@@ -3,7 +3,7 @@
 // incomplete one still gets rows: an unspecified combination has next "-" and outputs "-", an overlapping one takes the first
 // arc, as the model does.
 import { combinations, encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
-import { LEVELS, setSource, toFsm } from "./doc.js";
+import { LEVELS, dontCareCovers, setSource, toFsm } from "./doc.js";
 import { analyse, conditionOf } from "./analysis.js";
 
 const dash = (names) => Object.fromEntries(names.map((n) => [n, "-"]));
@@ -16,7 +16,7 @@ export function stateTable(doc) {
 
 /**
  * Transition table: { inputs, outputs, bits, rows } with rows { state, code, inputs, next, next_code, outputs, status, dontCare }.
- * status: "ok" | "overlap" | "unspecified". dontCare: the output names that are don't cares (a Mealy output marked on its arc, or
+ * status: "ok" | "overlap" | "unspecified" | "dontcare" (unspecified, in the state's don't-care list: next and outputs "-", not a flaw). dontCare: the output names that are don't cares (a Mealy output marked on its arc, or
  * every output of an unspecified row). Unspecified rows with `unlisted: "stay"` stay in the state, with the state's outputs.
  */
 export function transitionTable(doc) {
@@ -35,7 +35,7 @@ export function transitionTable(doc) {
       } else if (m.unlisted === "stay" && moore) {
         Object.assign(row, { next: s.id, next_code: enc.codes[s.id], outputs: { ...s.outputs }, status: "ok", dontCare: [] });
       } else {
-        Object.assign(row, { next: "-", next_code: "-".repeat(enc.bits.length), outputs: dash(m.outputs), status: "unspecified", dontCare: [...m.outputs] });
+        Object.assign(row, { next: "-", next_code: "-".repeat(enc.bits.length), outputs: dash(m.outputs), status: dontCareCovers(s, combo) ? "dontcare" : "unspecified", dontCare: [...m.outputs] });
       }
       rows.push(row);
     }
@@ -46,15 +46,18 @@ export function transitionTable(doc) {
 /**
  * A document from edited tables. `rows`: transition rows ({ state, inputs, next, outputs? }); `states`: optional Moore outputs
  * { stateId: { name: level } }. States and their places stay; the arcs are rebuilt, one per state, next state and outputs, with
- * the input combinations as a pattern list. A row with next "-" is left unspecified. The table becomes the source.
+ * the input combinations as a pattern list. A row with next "-" is left unspecified; with status "dontcare" it joins its state's don't-care list. The table becomes the source.
  */
 export function tableToDoc(doc, rows, states = {}) {
   const m = doc.machine, moore = m.kind === "moore", ids = new Set(doc.states.map((s) => s.id));
   if (!Array.isArray(rows)) throw new Error("the table has no rows");
-  const groups = new Map();
+  const groups = new Map(), dcs = new Map();
   for (const r of rows) {
     if (!ids.has(r.state)) throw new Error(`"${r.state}" is not a state`);
-    if (r.next === "-") continue;
+    if (r.next === "-") {
+      if (r.status === "dontcare" && typeof r.inputs === "string" && r.inputs.length === m.inputs.length && !/[^01]/.test(r.inputs)) (dcs.get(r.state) ?? dcs.set(r.state, []).get(r.state)).push(r.inputs);
+      continue;
+    }
     if (!ids.has(r.next)) throw new Error(`"${r.next}" is not a state`);
     if (typeof r.inputs !== "string" || r.inputs.length !== m.inputs.length || /[^01]/.test(r.inputs)) throw new Error(`"${r.inputs}" is not a combination of ${m.inputs.length} inputs`);
     const outs = Object.fromEntries(m.outputs.map((n) => [n, moore ? "0" : (LEVELS.includes(r.outputs?.[n]) ? r.outputs[n] : "0")]));
@@ -73,7 +76,7 @@ export function tableToDoc(doc, rows, states = {}) {
   });
   const out = {
     ...doc, seq, arcs,
-    states: doc.states.map((s) => (moore && states[s.id] ? { ...s, outputs: Object.fromEntries(m.outputs.map((n) => [n, LEVELS.includes(states[s.id][n]) ? states[s.id][n] : s.outputs[n]])) } : s)),
+    states: doc.states.map((s0) => { const s = dcs.has(s0.id) ? { ...s0, dontCares: [...new Set([...(s0.dontCares ?? []), ...dcs.get(s0.id)])] } : s0; return s; }).map((s) => (moore && states[s.id] ? { ...s, outputs: Object.fromEntries(m.outputs.map((n) => [n, LEVELS.includes(states[s.id][n]) ? states[s.id][n] : s.outputs[n]])) } : s)),
   };
   return setSource(out, "table", true);
 }
