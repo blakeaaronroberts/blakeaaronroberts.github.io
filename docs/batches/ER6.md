@@ -42,6 +42,6 @@ Deferred: ER6.6 hide SVG/PNG items and project ZIP (output-actions option); ER6.
 - Decision (Blake, 2026-12-11): ER6.3 to 6.5 merged. Checker shows all nine 29148 rows (unchecked as ask-yourself prompts). Open: ER6.6 (hide SVG/PNG, project ZIP), ER6.7 (delete flaws.js). Render check owed (Haiku).
 
 ## ER6.6 and ER6.7 status (builder-editor, branch er6-6)
-Done: `tools/shared/src/output-actions.js` option `exports` (default `["svg","png"]`, so other tools unchanged; `[]` leaves out the Export menu); new pure `exportEntries`, tested in `tools/shared/test/output-actions.test.js`. `tools/requirements/src/view.js` passes `exports: []`: no SVG, PNG or project ZIP item (the shared menu had no ZIP item; Copy TeX/MD stays). `flaws.js` deleted (nothing imported it). `core.js` is one re-export of the logic core index; check passes (test added).
+Done: `tools/shared/src/output-actions.js` option `exports` (default `["svg","png"]`, so other tools unchanged; `[]` leaves out the Export menu); new pure `exportEntries`, tested in `tools/shared/test/output-actions.test.js`. `tools/requirements/src/view.js` passes `exports: []`: no SVG, PNG or project ZIP item (the shared menu had no ZIP item; Copy TeX/MD stays). `flaws.js` deleted (nothing imported it). `core.js` had the re-export twice: duplicate removed, now one line (test added).
 Deferred: `docs/cards/skills/requirements.md` still names `flaws.js` and v1 exports (Scribe/Steward, outside paths). Render check still owed.
 New strings: none.
