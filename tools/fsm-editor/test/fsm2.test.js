@@ -194,3 +194,96 @@ Deno.test("state don't-care list: add, remove, round trip, hides the flag, shows
   const back = tableToDoc(D.fromFsm(gappy()), transitionTable(d).rows);
   eq(back.states[0].dontCares, ["00", "01"], "table rows with dontcare status re-enter the list");
 });
+
+// ---- FSM2.3 excitation and equations ----
+import { FLIPFLOPS, apply, excitationRule, excitationTable } from "../src/excitation.js";
+import { toEquations as docEquations, equationTexts } from "../src/equations.js";
+import { toEquations as modelEquations } from "../../shared/src/logic/model/fsm/fsm.mjs";
+import { parse as parseExpr, evaluate } from "../../shared/src/logic/model/logic/index.mjs";
+
+const toggle = () => ({
+  schema: "fsm/0.1", id: "tg", kind: "moore", inputs: ["x"], outputs: ["z"], reset: "A",
+  states: [{ id: "A", outputs: { z: "0" } }, { id: "B", outputs: { z: "1" } }],
+  transitions: [{ from: "A", to: "B", when: "x" }, { from: "A", to: "A", when: "x'" }, { from: "B", to: "A", when: "x" }, { from: "B", to: "B", when: "x'" }],
+});
+
+Deno.test("excitation rules, hand-checked", () => {
+  const r = (ff) => excitationRule(ff).map((x) => Object.values(x.pins).join(""));
+  eq(r("d"), ["0", "1", "0", "1"]);
+  eq(r("t"), ["0", "1", "1", "0"]);
+  eq(r("jk"), ["0-", "1-", "-1", "-0"]);
+  eq(r("sr"), ["0-", "10", "01", "-0"]);
+});
+
+Deno.test("SR never uses S=R=1 and every dash resolves to the right next state", () => {
+  for (const x of excitationRule("sr")) assert(!(x.pins.S === "1" && x.pins.R === "1"), "S=R=1");
+  for (const x of excitationRule("sr")) for (const S of x.pins.S === "-" ? ["0", "1"] : [x.pins.S]) for (const R of x.pins.R === "-" ? ["0", "1"] : [x.pins.R]) {
+    if (S === "1" && R === "1") continue; // a dash may not be chosen as the forbidden pair
+    eq(apply("sr", x.q, { S, R }), x.next, `q=${x.q} next=${x.next} S=${S} R=${R}`);
+  }
+  for (const ff of ["d", "jk", "t"]) for (const x of excitationRule(ff)) {
+    const opts = (v) => (v === "-" ? ["0", "1"] : [v]);
+    const [p1, p2] = Object.keys(x.pins);
+    for (const a of opts(x.pins[p1])) for (const b of p2 ? opts(x.pins[p2]) : [null]) eq(apply(ff, x.q, { [p1]: a, ...(p2 ? { [p2]: b } : {}) }), x.next, `${ff} ${x.q}${x.next}`);
+  }
+});
+
+Deno.test("toggle machine equations hand-checked for D, T, JK, SR", () => {
+  const d = D.fromFsm(toggle());
+  const t = (ff) => Object.fromEntries(equationTexts(docEquations(d, { flipflop: ff })).map((e) => [e.name, e.minimized]));
+  eq(Object.keys(t("d")), ["S0_next", "z"]);
+  eq(t("t"), { T_S0: "x", z: "S0" });
+  eq(t("jk"), { J_S0: "x", K_S0: "x", z: "S0" });
+  eq(t("sr"), { S_S0: "S0'x", R_S0: "S0x", z: "S0" });
+  eq(t("d").S0_next === "S0'x + S0x'" || t("d").S0_next === "S0x' + S0'x", true, `D was ${t("d").S0_next}`);
+  const e = docEquations(d, { flipflop: "sr" });
+  eq(e.next.map((f) => f.table), ["01-0", "-001"]);
+});
+
+Deno.test("d, jk, t equal the suite's toEquations on complete machines", async () => {
+  for (const f of [await example("detector_1011"), toggle(), counter()]) {
+    const d = D.fromFsm(f);
+    for (const ff of ["d", "jk", "t"]) {
+      const mine = docEquations(d, { flipflop: ff, unused: "dontcare" }), ref = modelEquations(f, { flipflop: ff });
+      eq(mine.next.map((x) => [x.output, x.table]), ref.next.map((x) => [x.output, x.table]), `${f.id} ${ff} next`);
+      eq(mine.output_functions.map((x) => x.table), ref.output_functions.map((x) => x.table), `${f.id} ${ff} out`);
+      eq(mine.bits, ref.bits);
+    }
+  }
+});
+
+Deno.test("minimized equals raw on every care row; don't cares shorten; 5-state machine uses unused codes", async () => {
+  const f = await example("traffic_light");
+  const d = D.fromFsm(f);
+  for (const ff of FLIPFLOPS) {
+    const e = docEquations(d, { flipflop: ff, unused: "dontcare" });
+    for (const fn of [...e.next, ...e.output_functions]) {
+      const raw = parseExpr(fn.sop), min = parseExpr(fn.minimal.sop[0]);
+      [...fn.table].forEach((ch, r) => {
+        if (ch === "-") return;
+        const env = Object.fromEntries(fn.variables.map((n, i) => [n, (r >> (fn.variables.length - 1 - i)) & 1]));
+        eq(evaluate(min, env), evaluate(raw, env), `${ff} ${fn.output} row ${r}`);
+        eq(String(evaluate(min, env)), ch);
+      });
+    }
+  }
+  if (f.states.length & (f.states.length - 1)) {
+    const dc = docEquations(d, { unused: "dontcare" }), rs = docEquations(d, { unused: "reset" });
+    assert(dc.next.some((fn) => fn.table.includes("-")), "unused codes are dashes");
+    assert(rs.next.every((fn, i) => [...fn.table].every((c, r) => dc.next[i].table[r] === "-" ? c !== "-" : c === dc.next[i].table[r])), "reset option fills only the dashes");
+  }
+});
+
+Deno.test("don't-care list and unspecified rows become dashes; reset input; too many variables refused", () => {
+  let d = D.fromFsm(gappy());
+  d = D.addStateDontCare(d, "S0", "0-");
+  const e = docEquations(d, { flipflop: "d" });
+  const fn = e.next[0]; // vars S0 A B
+  eq(fn.variables, ["S0", "A", "B"]);
+  eq(fn.table[0b000], "-"); eq(fn.table[0b001], "-"); // S0 with A=0 is don't care
+  eq(fn.table[0b010], "1"); // S0, A=1, B=0 -> S1
+  eq(fn.table[0b100], "0"); // S1, A=0, B=0 -> S0, so D = 0
+  const big = D.setMachine(D.fromFsm(counter()), "encoding", "one_hot");
+  let msg = ""; try { docEquations(big); } catch (x) { msg = x.message; }
+  assert(msg.includes("variables"), "refused");
+});
