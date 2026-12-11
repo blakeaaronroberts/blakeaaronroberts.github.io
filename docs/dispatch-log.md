@@ -190,3 +190,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | feature | ER6.2 checker with 29148 labels | sonnet/low
 2026-12-11 | builder-editor | feature | DG2.1+DG2.2 outline edit and reconcile | sonnet/low
 2026-12-11 | builder-editor | feature | FSM2.1+FSM2.2 diagram format and tables | sonnet/low
+2026-12-11 | builder-editor | feature | ER6.3 session state | sonnet/low
+2026-12-11 | builder-editor | feature | FSM2.3-2.5 + don-t-care list | sonnet/low
+2026-12-11 | ux-designer | spec | SHELL1 layout and typography spec | sonnet/low
