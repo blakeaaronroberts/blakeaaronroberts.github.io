@@ -1,5 +1,5 @@
 // BUG1: coming back to a module opens exactly the panes the rail will say are open.
-import { openFor } from "../src/rail.js";
+import { openFor } from "../../shared/src/editor/shell/rail.js";
 const eq = (a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`); };
 const panes = [{ key: "a" }, { key: "doc1", group: true }, { key: "doc2", group: true }];
 

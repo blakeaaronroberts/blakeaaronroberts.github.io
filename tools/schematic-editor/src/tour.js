@@ -47,13 +47,7 @@ export function createTour({ steps, get, set, key }) {
   };
 }
 
-const KEY = /^(?:(?:Ctrl|Control|Shift|Alt)\+)*(?:[A-Za-z0-9?+−=\\-]|Delete|Backspace|Esc|Escape|Enter|PageUp|PageDown|Arrow keys)$/;
-
-/** A row's label of KEYS as key chips, or null when it describes a mouse action or a state, not keys. */
-export function keyChips(label) {
-  const parts = label.split(/,\s+|\s{2,}/);
-  return parts.every((p) => KEY.test(p)) ? parts : null;
-}
+export { keyChips } from "../../shared/src/editor/shell/keychips.js";
 
 /** A button's tooltip: its label and the keys written in `aria-keyshortcuts` form ("Control+Z", "V Escape"). */
 export function tipText(title, keys) {

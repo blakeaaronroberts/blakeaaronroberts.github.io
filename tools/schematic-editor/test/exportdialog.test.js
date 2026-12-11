@@ -1,5 +1,5 @@
 // PX1.4: the Export window's DOM-free parts: sizes, the summary line, the file tree, the target keys, and the tree against the written ZIP.
-import { formatSize, summaryLine, fileTree, nextTarget, targetList, rememberedAuthor } from "../src/export-dialog.js";
+import { formatSize, summaryLine, fileTree, nextTarget, targetList, rememberedAuthor } from "../../shared/src/editor/shell/export-helpers.js";
 import { projectZip } from "../src/projectfiles.js";
 import { readZip } from "../../shared/src/zip-read.js";
 import { assert, assertEquals } from "./helpers.js";
