@@ -214,6 +214,7 @@ export const config = {
   onField,
   title: { get: (d) => d.machine.title, set: (d, name) => D.setMachine(d, "title", name) },
   fileStem: (d) => projectSlug(d.machine.title),
+  exportKind: "fsm",
   outputLabel: (d) => `${projectSlug(d.machine.title)}_fsm`,
   exports: {
     svg: (d, { cache }) => diagramSvg(d, { typeset: cache }),

@@ -14,6 +14,8 @@ import { createTypesetQueue } from "./typeset.js";
 import { bindKeys } from "./keys.js";
 import { createStore } from "./store.js";
 import { createExports } from "./exports.js";
+import { createExportWindow } from "./shell/export-window.js";
+import { coreExportProvider } from "./shell/export-provider.js";
 import { createShell } from "./shell/index.js";
 import { normalizeRail } from "./shell/rail.js";
 import { createStatus } from "./status.js";
@@ -57,7 +59,7 @@ export function createEditor(root, config, options = {}) {
   for (const c of classes) root.classList?.add(c);
   const e2 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const nameOf = (x) => strings[x.id] ?? x.label ?? x.id;
-  const ICON_OF = { select: "select", port: "port", connect: "wire", undo: "undo", redo: "redo", remove: "delete", open: "open", saveProject: "projectzip", saveJson: "save", copy: "copy", paste: "paste", zoomOut: "zoomout", zoomIn: "zoomin", fit: "fit", help: "help" };
+  const ICON_OF = { select: "select", port: "port", connect: "wire", undo: "undo", redo: "redo", remove: "delete", open: "open", saveProject: "projectzip", saveJson: "save", copy: "copy", paste: "paste", exportWindow: "export", zoomOut: "zoomout", zoomIn: "zoomin", fit: "fit", help: "help" };
   /** A command button: an icon with its name as tooltip and accessible name, or its text when no icon is drawn for it. */
   const cmdHtml = (id, text, { title, pressed, key, iconless } = {}) => {
     const icon = !iconless && ICONS[ICON_OF[id]], tip = title ? `${text}. ${title}` : text;
@@ -68,6 +70,9 @@ export function createEditor(root, config, options = {}) {
   const put = (name, html) => { if (!toolbar.has(name)) toolbar.set(name, []); toolbar.get(name).push(html); };
   for (const m of modes) if (!inSymbols(m)) put(m.group ?? "Tool", cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key }));
   for (const x of extraButtons) if (!x.pane) put(x.group ?? "Edit", cmdHtml(x.id, nameOf(x), { title: x.title, pressed: x.toggle ? false : undefined }));
+  const hasExport = !!config.exports?.svg && options.actions !== false;   // the Export pane (Copy/Export buttons)
+  const hasWindow = !!config.exports?.svg;   // the Export window: button, Ctrl+Enter, Keys row
+  if (hasWindow) put("File", cmdHtml("exportWindow", "Export", { title: "Ctrl+Enter", key: "ctrl+enter" }));
   if (config.copy) put("Clipboard", cmdHtml("copy", "Copy") + cmdHtml("paste", "Paste"));
   put("View", cmdHtml("zoomOut", "Zoom out") + cmdHtml("zoomIn", "Zoom in") + cmdHtml("fit", "Fit", { key: "f" }));
   const FILE = "File", END = new Set([FILE]);
@@ -79,7 +84,6 @@ export function createEditor(root, config, options = {}) {
 
   const symbolModes = modes.filter(inSymbols);
   const paneBtns = extraButtons.filter((x) => x.pane);
-  const hasExport = !!config.exports?.svg && options.actions !== false;
   const paneDefs = [];
   if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true })).join("")}</div>` });
   paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: x.toggle ? false : undefined, iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
@@ -92,6 +96,7 @@ export function createEditor(root, config, options = {}) {
     ["Ctrl+Z, Ctrl+Y", "Undo, redo (Ctrl+Shift+Z also redoes)"],
     ["Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A", "Copy, cut, paste, select all"],
     ["Ctrl+S", "Save the project as a .zip"],
+    ...(hasWindow ? [["Ctrl+Enter", "Open the Export window"]] : []),
     ["Delete, Backspace", "Delete the selection"],
     ["Arrow keys", "Move the selection one grid step; pan when nothing is selected"],
     ["Shift+click", "Add to or remove from the selection"],
@@ -293,6 +298,7 @@ export function createEditor(root, config, options = {}) {
     },
     grid: () => { if (!grids.length) return; grid = grids[(grids.indexOf(grid) + 1) % grids.length]; if (gridCell) gridCell.textContent = `Grid ${grid}`; say(`Grid ${grid}`); },
     save: () => commands.saveProject(),
+    export: () => commands.exportWindow(),
     delete: () => {
       if (!sel.total(selection)) return;
       const first = names.find((k) => selection[k].length);
@@ -358,12 +364,19 @@ export function createEditor(root, config, options = {}) {
   };
   const exp = createExports(config.exports, { ready, doc: () => doc, untypeset, name: stem, tool: format.id, cache });
   if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram");
+  // The Export window (SHELL1.5): built when first opened. Figures (SVG, PNG, slide frame) and Project (ZIP), named <id>_<kind>.
+  let exportWinNode = null;
+  const exportWin = () => exportWinNode ??= createExportWindow({
+    root, buttonClass: "btn btn-sm fe-btn", status: (m, err) => say(m, err),
+    provider: coreExportProvider({ exports: exp, id: stem, kind: config.exportKind ?? format.id, download }),
+  });
   const guard = (fn) => async () => { try { return await fn(); } catch (e) { say(e.message, true); } };
   const commands = {
     new: () => { history.record(doc, format.newDoc()); doc = format.newDoc(); select(sel.none()); changed(); fitView(); },
     undo, redo, grid: actions.grid, fit: actions.fit, zoomIn: actions.zoomIn, zoomOut: actions.zoomOut,
     export: guard(async () => download(await exp.svg(), `${stem()}.svg`, "image/svg+xml")),
     exportPng: guard(async () => download(await exp.png(), `${stem()}.png`, "image/png")),
+    exportWindow: () => { if (hasWindow) exportWin().open({ target: "figures" }); },
     saveProject: guard(async () => download((await exp.project()).bytes, `${stem()}.zip`, "application/zip")),
   };
 

@@ -3,6 +3,11 @@
 
 const TITLES = { project: "Project", figures: "Figures", hardware: "Hardware", data: "Data", slides: "Slides (Markdown)" };
 
+/** Export file names (NB1): "half_adder", "slide", "png", "region_a" -> "half_adder_slide_region_a.png". Schematic filenames.js re-exports it. */
+export function exportName(id, kind, ext, part = "") {
+  return `${id}_${kind}${part ? `_${part}` : ""}.${ext}`;
+}
+
 /** 999 B, 1.5 kB, 310 kB, 2.4 MB (decimal). */
 export function formatSize(n) {
   if (n < 1000) return `${n} B`;
@@ -47,8 +52,8 @@ export function nextTarget(index, key, count) {
 }
 
 /** The targets shown: Project and Slides only where the Workbench lends the ZIP, Data only where it lends the function tables; frames: Figures alone. */
-export function targetList({ project, data, slides = false, frames = false }) {
-  const ids = frames ? ["figures"] : [...(project ? ["project"] : []), "figures", "hardware", ...(data ? ["data"] : []), ...(slides ? ["slides"] : [])];
+export function targetList({ project, data, slides = false, frames = false, hardware = true }) {
+  const ids = frames ? ["figures"] : [...(project ? ["project"] : []), "figures", ...(hardware ? ["hardware"] : []), ...(data ? ["data"] : []), ...(slides ? ["slides"] : [])];
   return ids.map((id) => ({ id, title: TITLES[id] }));
 }
 

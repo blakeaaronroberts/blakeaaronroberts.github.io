@@ -24,3 +24,4 @@ Draw a finite-state machine: states as circles, arcs as transitions. A configura
 - `excitation.js`: D, JK, T, SR excitation rules and tables. `equations.js`: next-state and output equations (raw and minimized). `fromeq.js`: equations back into a document. `sv.js`: SystemVerilog out (`toSv`) and back in (`fromSv`, reads only text `toSv` wrote).
 - A state's `dontCares` (input patterns such as `0-`) mark unspecified rows as don't cares: no flag, `dontcare` status in the table.
 - Tests: `quarto run tools/fsm-editor/test/run.js`.
+- Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_fsm.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.

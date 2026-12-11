@@ -1,7 +1,7 @@
 // The shared key map (EC1.7). `keyAction` is pure: a keyboard event (anything with key, ctrlKey, metaKey, shiftKey) and what the
 // editor knows give back an action or null. `bindKeys` is the small DOM part. A tool adds its letter keys through `letter`.
 //
-// Actions: undo, redo, copy, cut, paste, selectAll, save, delete, escape, zoomIn, zoomOut, fit,
+// Actions: export (Ctrl+Enter), undo, redo, copy, cut, paste, selectAll, save, delete, escape, zoomIn, zoomOut, fit,
 //          { action: "move", dir: [dx, dy] } (one step of the tool's grid: the tool scales it),
 //          { action: "pan", by: [dx, dy] } (screen pixels; arrows with nothing selected).
 
@@ -12,6 +12,7 @@ const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], Arrow
 export function keyAction(e, { selected = false } = {}) {
   const mod = e.ctrlKey || e.metaKey, k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   if (mod) {
+    if (k === "Enter") return "export";
     if (k === "z") return e.shiftKey ? "redo" : "undo";
     return { y: "redo", c: "copy", x: "cut", v: "paste", a: "selectAll", s: "save" }[k] ?? null;
   }

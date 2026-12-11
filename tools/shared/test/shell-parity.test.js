@@ -97,11 +97,11 @@ Deno.test("row 11 key chips are shared (moved from the schematic's tour.js)", ()
   eq(keyChips("Drag on empty canvas"), null);
 });
 
-Deno.test("row 12 export window helpers are shared; the window itself is still the schematic's", () => {
+Deno.test("row 12 export window and helpers are shared; the core's tools list Project and Figures", () => {
   eq(targetList({ project: false, data: false }).map((t) => t.id), ["figures", "hardware"]);
+  eq(targetList({ project: true, data: false, hardware: false }).map((t) => t.id), ["project", "figures"]);
   eq(nextTarget(0, "End", 3), 2);
 });
-todo("row 12 export window with a Figures provider in Block, Interface, FSM", "GAP: createExportWindow still lives in schematic-editor/src/export-dialog.js (SHELL1.2/1.3)");
 
 todo("row 13 tooltips, toast, tour", "GAP: core has no tooltips or toast; tour stays per tool");
 

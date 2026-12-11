@@ -11,3 +11,4 @@ A WYSIWYG block diagram editor (batch BD1). Page: `tools/block-diagram/`.
 - Workbench (BD2): the "Block Diagram" tab mounts `src/index.js` with `{ embedded: true, storage }`; the diagram rides in the Workbench project ZIP as `diagram.json`.
 - All text (names, tags, descriptions, edge labels) is typeset with the shared MathJax (`typesetNeeded` in `src/draw.js`); plain words become `\text{...}`. Until it loads, the source text is drawn; an export refuses while any label is untypeset.
 - Storage key stays `<storage>source`.
+- Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_block_diagram.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.
