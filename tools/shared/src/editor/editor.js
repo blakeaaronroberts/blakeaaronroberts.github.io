@@ -29,7 +29,10 @@ export function createEditor(root, config, options = {}) {
   const { format, units = {}, kinds, connect, modes = [], buttons: extraButtons = [], strings = {} } = config;
   if (!format?.id || !kinds || !config.draw) throw new Error("createEditor: config needs format, kinds and draw");
   const same = format.same ?? jsonSame, names = Object.keys(kinds), sel = defineSelection(names);
-  const grid = units.grid ?? 0, snap = (d) => (grid ? d.map((v) => Math.round(v / grid) * grid) : d);
+  // The grid: units.grid is the full step; units.grids lists the steps the Grid cell cycles through (default: half, full).
+  const grids = units.grid ? (units.grids ?? [units.grid / 2, units.grid]) : [];
+  let grid = units.grid ?? 0;
+  const snap = (d) => (grid ? d.map((v) => Math.round(v / grid) * grid) : d);
   const providers = names.map((k) => ({
     hits: kinds[k].hits && ((d, p, c) => kinds[k].hits(d, p, c).map((h) => ({ kind: k, ...h }))),
     inBox: kinds[k].inBox && ((d, b, c) => ({ [k]: kinds[k].inBox(d, b, c) })),
@@ -39,7 +42,7 @@ export function createEditor(root, config, options = {}) {
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); stops.push(() => target.removeEventListener(type, fn, opts)); };
 
   const home = config.defaultMode ?? null;   // the mode Escape and a second click on a mode button return to
-  let doc = format.newDoc(), selection = sel.none(), mode = home, spaceHeld = false, clip = null, destroyed = false;
+  let doc = format.newDoc(), selection = sel.none(), mode = home, spaceHeld = false, clip = null, pastes = 0, destroyed = false;
   let panes = null;   // the rail and flyout (shell/panes.js), once mounted
   const flags = {};   // the toggle buttons' state, by id
   let titleShow = () => {};
@@ -87,7 +90,7 @@ export function createEditor(root, config, options = {}) {
     ...(shellCfg.keys ?? []),
     ...modes.filter((m) => m.key).map((m) => [m.key.toUpperCase(), `${nameOf(m)} tool`]),
     ["Ctrl+Z, Ctrl+Y", "Undo, redo (Ctrl+Shift+Z also redoes)"],
-    ["Ctrl+C, Ctrl+V, Ctrl+A", "Copy, paste, select all"],
+    ["Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A", "Copy, cut, paste, select all"],
     ["Ctrl+S", "Save the project as a .zip"],
     ["Delete, Backspace", "Delete the selection"],
     ["Arrow keys", "Move the selection one grid step; pan when nothing is selected"],
@@ -108,7 +111,7 @@ export function createEditor(root, config, options = {}) {
   const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
   const modeButtons = new Map(modes.map((m) => [m.id, cmds.get(m.id)]));
   const barButtons = new Map(extraButtons.map((x) => [x.id, cmds.get(x.id)]));
-  const zoomCell = shell.el.querySelector(".fe-sb-zoom"), toolCellEl = shell.el.querySelector(".fe-sb-tool");
+  const gridCell = shell.el.querySelector(".fe-sb-grid"), zoomCell = shell.el.querySelector(".fe-sb-zoom"), toolCellEl = shell.el.querySelector(".fe-sb-tool");
   let fitScale = 0, shownTool = "";
   const zoomText = () => `${Math.round(100 * (fitScale || camera.cam.scale) / camera.cam.scale)}%`;
   const camera = createCamera(svg, { scale: units.scale ?? 1, margin: units.margin ?? 4, onApply: () => { if (zoomCell) zoomCell.textContent = zoomText(); } });
@@ -214,7 +217,7 @@ export function createEditor(root, config, options = {}) {
   on(svg, "pointerdown", (e) => {
     svg.focus?.();
     const p = at(e);
-    if (e.button === 1 || spaceHeld) { gesture.begin("pan", null, { x: e.clientX, y: e.clientY }); svg.setPointerCapture?.(e.pointerId); return; }
+    if (e.button === 1 || spaceHeld) { gesture.begin("pan", null, { x: e.clientX, y: e.clientY }); svg.dataset.pan = "drag"; svg.setPointerCapture?.(e.pointerId); return; }
     if (e.button) return;
     svg.setPointerCapture?.(e.pointerId);
     const m = modes.find((x) => x.id === mode);
@@ -239,7 +242,7 @@ export function createEditor(root, config, options = {}) {
     render();
   });
   on(svg, "pointermove", (e) => {
-    if (!gesture.active) return;
+    if (!gesture.active) { const h = mode === home ? hitAt(providers, doc, at(e), { cache })[0] : null; svg.dataset.hit = h?.kind ?? ""; return; }
     const g = gesture.ctx, p = at(e);
     switch (gesture.kind) {
       case "pan": { const [dx, dy] = panDelta(g, e.clientX, e.clientY); camera.panBy(dx, dy); break; }
@@ -262,6 +265,7 @@ export function createEditor(root, config, options = {}) {
   on(svg, "pointerup", () => {
     if (!gesture.active) return;
     const { kind, ctx, changed: did } = gesture.end();
+    if (kind === "pan") svg.dataset.pan = spaceHeld ? "held" : "";
     if (kind === "connect") {
       if (!ctx.to) { if (strings.connectMiss) say(strings.connectMiss); render(); return; }
       const r = connect.join(doc, ctx.from, ctx.to);
@@ -271,15 +275,23 @@ export function createEditor(root, config, options = {}) {
     else render();
     if (kind === "box") bus.emit("selection", { selection });
   });
-  on(svg, "pointercancel", () => { if (gesture.cancel()) render(); });
+  on(svg, "pointercancel", () => { if (gesture.cancel()) render(); svg.dataset.pan = spaceHeld ? "held" : ""; });
   on(svg, "wheel", (e) => { e.preventDefault?.(); camera.zoomAt(e.deltaY > 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR, e); });
 
   // ---- keys ----
   const actions = {
     undo, redo,
     selectAll: () => select(Object.fromEntries(names.map((k) => [k, kinds[k].list(doc)]))),
-    copy: () => { if (config.copy) clip = config.copy(doc, selection); },
-    paste: () => { const r = clip && config.paste?.(doc, clip); if (r && commit(r.doc)) select(r.selection); },
+    copy: () => { if (config.copy && sel.total(selection)) { clip = config.copy(doc, selection); pastes = 0; } },
+    // Cut is copy then delete, one Undo step. A paste lands one grid step further down and right each time (a cut pastes first in place).
+    cut: () => { if (!config.copy || !sel.total(selection)) return; clip = config.copy(doc, selection); pastes = -1; actions.delete(); },
+    paste: () => {
+      if (!clip || !config.paste) return;
+      pastes += 1;
+      const step = (units.grid || 1) * pastes, r = config.paste(doc, clip, { offset: [step, step], n: pastes });
+      if (r && commit(r.doc)) select(r.selection);
+    },
+    grid: () => { if (!grids.length) return; grid = grids[(grids.indexOf(grid) + 1) % grids.length]; if (gridCell) gridCell.textContent = `Grid ${grid}`; say(`Grid ${grid}`); },
     save: () => commands.saveProject(),
     delete: () => {
       if (!sel.total(selection)) return;
@@ -300,7 +312,7 @@ export function createEditor(root, config, options = {}) {
       else config.key?.(e, { ...modeCtx(), setMode });
     },
     ctx: () => ({ selected: sel.total(selection) > 0 }),
-    space: (held) => { spaceHeld = held; },
+    space: (held) => { spaceHeld = held; if (!gesture.active) svg.dataset.pan = held ? "held" : ""; },
   }));
   on(shell.el, "click", (e) => {   // every command button: toolbar, Symbols pane, Selection pane
     const b = e.target?.closest?.("[data-cmd]");
@@ -312,7 +324,8 @@ export function createEditor(root, config, options = {}) {
     else if (id === "help") shell.keys.toggle();
     else if (actions[id]) actions[id]();
   });
-  on(zoomCell, "click", () => fitView());   // the zoom cell resets to Fit
+  on(zoomCell, "click", () => fitView());
+  if (gridCell) { on(gridCell, "click", () => actions.grid()); gridCell.title = "Grid step; click to change"; }   // the zoom cell resets to Fit
   if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => {
     const next = config.onField(doc, name, value, selection);
     if (!next) return;
@@ -348,7 +361,7 @@ export function createEditor(root, config, options = {}) {
   const guard = (fn) => async () => { try { return await fn(); } catch (e) { say(e.message, true); } };
   const commands = {
     new: () => { history.record(doc, format.newDoc()); doc = format.newDoc(); select(sel.none()); changed(); fitView(); },
-    undo, redo, fit: actions.fit, zoomIn: actions.zoomIn, zoomOut: actions.zoomOut,
+    undo, redo, grid: actions.grid, fit: actions.fit, zoomIn: actions.zoomIn, zoomOut: actions.zoomOut,
     export: guard(async () => download(await exp.svg(), `${stem()}.svg`, "image/svg+xml")),
     exportPng: guard(async () => download(await exp.png(), `${stem()}.png`, "image/png")),
     saveProject: guard(async () => download((await exp.project()).bytes, `${stem()}.zip`, "application/zip")),

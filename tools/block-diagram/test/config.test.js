@@ -202,7 +202,7 @@ Deno.test("exports refuse while a label stays untypeset, and give the project fi
 Deno.test("the page is the shared shell: toolbar groups, place only in the Symbols pane, the title renames the project", () => {
   const { p, ed } = mounted();
   const groups = () => p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]);
-  eq(groups(), ["Tool", "Edit", "View", "File", "Help"]);
+  eq(groups(), ["Tool", "Edit", "Clipboard", "View", "File", "Help"]);
   const toolbar = p.bar().querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);
   assert(!toolbar.some((id) => id.startsWith("place:")) && !toolbar.includes("scaleAll"), "no place button and no Scale all in the toolbar");
   const symbols = p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);

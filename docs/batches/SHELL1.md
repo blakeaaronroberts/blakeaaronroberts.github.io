@@ -43,3 +43,10 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Decision (Blake, 2026-12-11): SHELL1.3 merged (Block, Interface, FSM on createShell). 12/10 px label sizes not applied (draw.js); fold into 1.12. CSS split of .fe-* chrome: Blake asked for pros and cons.
 
 - Decision (Blake, 2026-12-11): keep both stylesheets (schematic-editor/editor.css and tools/shared/editor-shell.css) for now. LATER (do not forget): split the `.fe-*` chrome out of schematic-editor/editor.css into editor-shell.css, in the next big sweeping job on the schematic editor (not SHELL1.12). Needs the full browser scenario run.
+
+## SHELL1.4 result (builder-editor, branch shell1-4)
+- Core (editor.js, keys.js, editor-shell.css): Grid status cell is a control (click cycles `units.grids`, default half and full; snap, place, move, resize and nudge use the chosen step; command `grid`). Ctrl+X cut (copy then delete, one Undo step). Paste gets `{offset, n}`: one grid step further each paste, cut pastes first in place. Cursors: `data-pan` held/drag (grab, grabbing), `data-hit` on hover (move). Zoom keys, F, arrow nudge and pan, select all, shift-click and shift-box add already held; now tested.
+- Block: `copyBlocks`/`pasteBlocks` in doc.js (fresh ids, edges between pasted blocks kept), `config.copy/paste`; Interface inherits. Copy/Paste buttons now give a Clipboard group in Block and Interface.
+- Tests: new tools/shared/test/shell-edit.test.js (8), parity rows 4 and 7 real (todos 9 to 6); shared 350 pass 6 ignored; block 41; interface 27; fsm 64; schematic 543; figure-editor 135.
+- Skipped: FSM copy/paste (fsm-editor logic files held by another agent; the core is ready, FSM needs config.copy/paste); resize snap not tested on the test tool (no resize handles there; same `snap` path as move); browser scenarios bdedit, fsmedit not run (need a full site render).
+- Unapproved strings: "Grid N" cell, "Grid step; click to change", "Clipboard", key row "Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A" / "Copy, cut, paste, select all".
