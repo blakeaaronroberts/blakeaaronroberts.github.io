@@ -33,7 +33,8 @@ Deno.test("the Workbench reads and writes wavedrom", () => {
 // ---- SP2: the slide part ----------------------------------------------------------------------------------------------
 import { defaultSlide, withLayout } from "../src/slide.js";
 const slideOpts = { pack, typeset: typesets, typesetAll: noTypeset, figureRoles: golden.figureRoles };
-const withSlide = (slide) => { const j = JSON.parse(golden.circuit); const ns = j.annotations["schematic-editor"]; j.annotations["schematic-editor"] = { ...ns, slide }; return JSON.stringify(j); };
+const withSlideUnder = (key, slide) => { const j = JSON.parse(golden.circuit); j.annotations = j.annotations ?? {}; j.annotations[key] = { ...(j.annotations[key] ?? {}), slide }; return JSON.stringify(j); };
+const withSlide = (slide) => withSlideUnder("figure-editor", slide);
 const count = (s, re) => (s.match(re) ?? []).length;
 
 Deno.test("slidePart: the default slide of full-adder is a cm SVG with the schematic and, given a WaveDrom text, the timing diagram, the same at every call", async () => {
@@ -49,6 +50,13 @@ Deno.test("slidePart: a slide saved in the circuit sets the regions; truth table
   const text = await slidePart({ circuit: withSlide(slide), wavedrom: golden.wavedrom, ...slideOpts });
   const plain = await slidePart({ circuit: withSlide({ ...slide, tableOutputs: [] }), wavedrom: golden.wavedrom, ...slideOpts });
   assert(text.length > plain.length, "the truth table is drawn when the slide lists an output for it");
+});
+
+Deno.test("slidePart: reads the slide under annotations[\"figure-editor\"] (the reader merges every annotations object, so the key is a convention, not a filter)", async () => {
+  const slide = { ...withLayout(defaultSlide(), "mix-schematic+timing+truth-side"), tableOutputs: ["S"] };
+  const run = (circuit) => slidePart({ circuit, wavedrom: golden.wavedrom, ...slideOpts });
+  const real = await run(withSlideUnder("figure-editor", slide)), none = await run(golden.circuit);
+  assert(real !== none, "the slide under the real key changes the output");
 });
 
 Deno.test("slidePart: frame 0 draws the frame's levels; drawPart('slide') returns { svg }; bad WaveDrom text throws", async () => {
