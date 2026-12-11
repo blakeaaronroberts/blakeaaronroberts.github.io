@@ -102,3 +102,7 @@ No screenshots, image analysis or image generation without Blake's prior approva
 - Every brief says: "Never spawn subagents." Subagents do their own work.
 - Never dispatch Opus at high effort (or above) without Blake's explicit yes in chat for that batch. Default: the role's model at low effort; opus at medium at most.
 - At most four agents at once (Blake, 2026-12-10).
+
+## Efficiency rules (Blake, 2026-12-11, EFF1)
+- Before launching parallel agents, run `quarto run scripts/overlap-check.js <branchA> <branchB>`; split or serialise any that touch the same files.
+- After each merge group, dispatch a Haiku (high effort) `quarto render` check without asking (standing permission, no screenshots).

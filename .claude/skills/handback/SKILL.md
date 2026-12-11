@@ -15,3 +15,7 @@ Run this on EVERY agent hand-back, before replying to Blake or anything else.
 4. **Same-pass rule:** before clearing, check its report for leftovers, open items or "not done" lines. Fold them into the same agent's current work (keep) or into the next brief; never leave them as a vague follow-up.
 5. **Merge decisions** still go to Blake via `AskUserQuestion`; clearing does not need his approval.
 6. State the outcome to Blake in one line: `Cleared: ID` or `Kept: ID (reason)`.
+
+## Efficiency rules (Blake, 2026-12-11, EFF1)
+- Batch every pending decision from one hand-back (merge, strings, follow-up dispatch) into a single `AskUserQuestion`.
+- Call `quarto run scripts/bookkeeping-commit.js` with each merge (handoff row, dispatch log, efficiency log in one commit). Scripts arrive with the `eff1` branch; until merged, commit by hand.
