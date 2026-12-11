@@ -195,3 +195,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | ux-designer | spec | SHELL1 layout and typography spec | sonnet/low
 2026-12-11 | builder-editor | feature | ER6.4 ER tool UI on er6-3 | sonnet/low
 2026-12-11 | builder-editor | refactor | SHELL1.3 core mounts in shell | sonnet/low
+2026-12-11 | local-runner | render-check | RC4 main a307980 | haiku/high
+2026-12-11 | builder-editor | fix | FX8 analyse->analyze in fsm-editor | sonnet/low
+2026-12-11 | builder-editor | feature | SHELL1.4 | sonnet/low
+2026-12-11 | builder-editor | feature | FSM2.6-2.7 | sonnet/low
+2026-12-11 | builder-editor | feature | ER6.6-6.7 | sonnet/low
+2026-12-11 | builder-site | feature | HOOKS1 six hooks | sonnet/low
