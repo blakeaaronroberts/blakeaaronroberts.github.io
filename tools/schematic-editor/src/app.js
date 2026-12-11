@@ -10,7 +10,9 @@ import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
-import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, needsRefit, normalizeRail, openFor, paneKey, railPanes, resizeKey, SINGLE_BELOW, togglePane } from "./rail.js";
+import { fitFor, needsRefit, normalizeRail, resizeKey } from "./rail.js";
+import { createShell } from "../../shared/src/editor/shell/index.js";
+import { createSkeleton } from "../../shared/src/editor/shell/skeleton.js";
 import { createHistory } from "../../shared/src/history.js";
 import { drawing, exportSize, exportSvg, exportGridSvg, labelBoxes } from "./export.js";
 import { hitTest, inBox } from "./hit.js";
@@ -56,7 +58,7 @@ import { canPlace, closeModule, instanceOf, instanceParams, openModule } from ".
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
-import { DONE_TOAST, SKIP_TOAST, createTour, keyChips, shouldStartTour, tourSteps } from "./tour.js";
+import { DONE_TOAST, SKIP_TOAST, createTour, shouldStartTour, tourSteps } from "./tour.js";
 import { createToast, createTourUi, tooltips } from "./tourui.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { projectKeys, projectParts, projectZip } from "./projectfiles.js";
@@ -167,7 +169,6 @@ export function toolbarGroups() {
     inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-project-file" accept=".zip,application/zip" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };
 }
-const toolbarGroup = (label, html, end = false) => `<div class="fe-group${end ? " fe-group-end" : ""}" role="group" aria-label="${label}">${html}</div>`;
 
 export async function mount(root, options = {}) {
   const life = lifetime();   // what the editor registers on window, document and observers; destroy() gives it back
@@ -185,14 +186,7 @@ export async function mount(root, options = {}) {
   const base = new URL(options.pack ?? "./symbol-pack/", document.baseURI);
   const say0 = (html) => { const s = options.host && root.querySelector(`[data-slot="status"]`); if (s) s.innerHTML = html; else root.innerHTML = html; };   // a host's shell is never wiped
   // U1.5: while the pack loads, the page shows a skeleton: a progress line and flat blocks where the toolbar and the left column will be
-  const skeleton = document.createElement("div");
-  skeleton.className = "fe fe-skeleton"; skeleton.setAttribute("aria-busy", "true");
-  skeleton.innerHTML = `
-    <div class="fe-sk-progress" aria-hidden="true"><i></i></div>
-    <div class="fe-toolbar fe-sk-bar" aria-hidden="true"><i class="fe-sk" style="width:12rem;height:1.6rem"></i><i class="fe-sk" style="width:9rem"></i><i class="fe-sk" style="width:5rem"></i><i class="fe-sk" style="width:6rem"></i><i class="fe-sk fe-sk-end" style="width:9rem"></i><i class="fe-sk" style="width:5rem"></i></div>
-    <div class="fe-left fe-sk-left" aria-hidden="true"><i class="fe-sk" style="height:1.6rem"></i><i class="fe-sk" style="height:2rem"></i><i class="fe-sk" style="height:2rem"></i><i class="fe-sk" style="height:2rem"></i><i class="fe-sk" style="height:2rem"></i></div>
-    <div class="fe-sk-centre"><p role="status">Loading the symbol pack…</p></div>
-    <div class="fe-statusbar" aria-hidden="true"><p class="fe-sk-status">Loading the symbol pack…</p></div>`;
+  const skeleton = createSkeleton(document, { message: "Loading the symbol pack…" });
   startFrame();   // --ui-top: the navbar's bottom edge, so the skeleton and the editor sit below it (shared/src/frame.js)
   if (options.host) root.append(skeleton); else root.replaceChildren(skeleton);
   let loaded;
@@ -213,36 +207,20 @@ export async function mount(root, options = {}) {
   // The editor's parts. On its own page it lays them out itself; embedded (options.host), the host has built the shell
   // (toolbar, section stack) and the editor fills the slots it finds: left, resizer, status (with dialogs), and each section.
   const tg = toolbarGroups();
-  const leftHtml = `
-    <div class="fe-left" role="region" aria-label="Editor controls">
-      <details class="fe-palette fe-pane" data-views="figure">
-        <summary class="label-mono">Elements</summary>
-        <div class="fe-cats"></div>
-      </details>
-      <details data-views="figure" class="fe-pane fe-selection-pane">
-        <summary class="label-mono">Selection</summary>
-        <section class="fe-props" aria-label="Selection"></section>
-      </details>
-
-      <details data-views="figure timing function sv slide" class="fe-pane fe-logic-mode" name="fe-doc">
-        <summary class="label-mono">Logic</summary>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
-        <p class="fe-hint">Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.</p>
-      </details>
-      <details data-views="figure slide" class="fe-pane fe-export" name="fe-doc">
-        <summary class="label-mono">Export</summary>
-        <label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
+  const paneDefs = [
+    { title: "Elements", cls: "fe-palette fe-pane", views: ["figure"], html: `<div class="fe-cats"></div>` },
+    { title: "Selection", cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props" aria-label="Selection"></section>` },
+    { title: "Logic", cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv","slide"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
+        <p class="fe-hint">Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.</p>` },
+    { title: "Export", cls: "fe-pane fe-export", views: ["figure","slide"], name: "fe-doc", html: `<label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
         <label class="form-label">Label size (pt) <input class="form-control form-control-sm" type="number" name="fe-labelpt" min="4" max="48" step="0.5"></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tags"> <span class="form-check-label">Level tags (0, 1, X, Z)</span></label>
         <label class="form-label">Level tag size (pt) <input class="form-control form-control-sm" type="number" name="fe-tagpt" min="4" max="48" step="0.5"></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tagcolour"> <span class="form-check-label">Match tag colour to logic level</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-netnames"> <span class="form-check-label">Show net names</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-exportdark"> <span class="form-check-label">Export in dark theme</span></label>
-        <p class="fe-size" aria-live="polite"></p>
-      </details>
-      <details data-views="figure timing function sv slide" class="fe-pane fe-theme" name="fe-doc">
-        <summary class="label-mono">Theme</summary>
-        <label class="form-label">Canvas <select class="form-select form-select-sm" name="fe-canvas"><option value="auto">Auto (follows system)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+        <p class="fe-size" aria-live="polite"></p>` },
+    { title: "Theme", cls: "fe-pane fe-theme", views: ["figure","timing","function","sv","slide"], name: "fe-doc", html: `<label class="form-label">Canvas <select class="form-select form-select-sm" name="fe-canvas"><option value="auto">Auto (follows system)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         <p class="fe-theme-note"></p>
         <div class="fe-theme-buttons" role="group" aria-label="Theme">${btn("theme", "Private theme…")}${btn("themereset", "Default theme")}</div>
         <fieldset class="fe-levelcolours"><legend class="label-mono" title="Colours are saved with the figure; defaults follow the theme.">Level colours</legend>
@@ -250,11 +228,8 @@ export async function mount(root, options = {}) {
           ${LEVELS.map((l) => `<div class="fe-lc-row" data-level="${l.value}"><span class="fe-lc-name">${l.value} <small>${l.name}</small></span><input type="color" data-mode="light" aria-label="Level ${l.value}, light canvas"><input type="color" data-mode="dark" aria-label="Level ${l.value}, dark canvas"><button type="button" class="${BUTTON}" data-lc-reset="${l.value}" aria-label="Level ${l.value} back to the theme default" title="Back to the theme default">↺</button></div>`).join("")}
           <ul class="fe-lc-warnings" aria-live="polite"></ul>
           <div class="fe-theme-buttons">${btn("levelsreset", "Reset all to the defaults")}</div>
-        </fieldset>
-      </details>
-      <details data-views="slide" class="fe-pane fe-slide-pane" name="fe-doc">
-        <summary class="label-mono" title="Configure slide size, layout, and regions. Drag regions in the slide view.">Slide</summary>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">Show the slide (instead of the canvas)</span></label>
+        </fieldset>` },
+    { title: "Slide", cls: "fe-pane fe-slide-pane", views: ["slide"], name: "fe-doc", tip: "Configure slide size, layout, and regions. Drag regions in the slide view.", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">Show the slide (instead of the canvas)</span></label>
         <label class="form-label">Slide size <select class="form-select form-select-sm" name="fe-slide-format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></label>
         <label class="form-label">Header and footer heights (cm) <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-slide-header" min="0" max="8" step="0.25" aria-label="Header height (cm)"><input class="form-control form-control-sm" type="number" name="fe-slide-footer" min="0" max="5" step="0.25" aria-label="Footer height (cm)"></span></label>
         <label class="form-label">Layout <select class="form-select form-select-sm" name="fe-slide-layout"><option value="custom" disabled>Custom (regions moved by hand)</option>${Object.entries(SLIDE_LAYOUTS).map(([k, v]) => `<option value="${k}"${v.mix ? " hidden" : ""}>${v.name}</option>`).join("")}</select></label>
@@ -266,53 +241,25 @@ export async function mount(root, options = {}) {
         <ul class="fe-slide-regions" aria-label="Regions"></ul>
         <div class="fe-theme-buttons" role="group" aria-label="Add a region">${btn("addschematic", "+ Schematic")}${btn("addtiming", "+ Timing")}${btn("addtruth", "+ Truth table")}${btn("addkmap", "+ K-map")}${btn("addtext", "+ Text")}</div>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected frame's step on the timing diagram</span></label>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>
-      </details>
-      <div class="fe-timing-controls" data-views="timing" data-pane="timing-controls" data-title="Timing"></div>
-      <details data-views="figure timing" class="fe-pane fe-node-levels">
-        <summary class="label-mono">Node levels</summary>
-        <p class="fe-hint">Levels apply to the selected frame.</p>
-        <div class="fe-node-level-list"></div>
-      </details>
-      <details data-views="figure timing function sv slide" class="fe-pane fe-frames-pane" name="fe-doc">
-        <summary class="label-mono" title="Frame 0 holds initial levels; later frames correspond to timing steps.">Frames</summary>
-        <div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>` },
+    { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: "Timing", html: "" },
+    { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected frame.</p>
+        <div class="fe-node-level-list"></div>` },
+    { title: "Frames", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv","slide"], name: "fe-doc", tip: "Frame 0 holds initial levels; later frames correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
         <ol class="fe-frame-list" aria-label="Frames"></ol>
         <div class="fe-theme-buttons" role="group" aria-label="Edit the selected frame">${btn("framerename", "Rename")}${btn("frameup", "Move up")}${btn("framedown", "Move down")}${btn("framedelete", "Delete")}</div>
         <label class="form-label">Export each frame as <select class="form-select form-select-sm" name="fe-frames-what"><option value="schematic">Schematic</option><option value="timing">Timing diagram</option><option value="slide">Slide</option></select></label>
-        <div class="fe-theme-buttons" role="group" aria-label="Export frames">${btn("framesexport", "Export frames")}${btn("framesslide", "Export all on one slide")}</div>
-      </details>
-      <details data-views="figure" class="fe-pane fe-backdrop-pane" name="fe-doc">
-        <summary class="label-mono">Backdrop</summary>
-        <div class="fe-theme-buttons">${btn("backdropopen", "Choose SVG or PNG…")}</div>
+        <div class="fe-theme-buttons" role="group" aria-label="Export frames">${btn("framesexport", "Export frames")}${btn("framesslide", "Export all on one slide")}</div>` },
+    { title: "Backdrop", cls: "fe-pane fe-backdrop-pane", views: ["figure"], name: "fe-doc", html: `<div class="fe-theme-buttons">${btn("backdropopen", "Choose SVG or PNG…")}</div>
         <input type="file" class="fe-backdrop-file" accept=".svg,.png,image/svg+xml,image/png" hidden>
         <div class="fe-backdrop-controls" hidden>
           <label class="form-label">Opacity (%) <input class="form-control form-control-sm" type="number" name="fe-bd-opacity" min="0" max="100" step="5"></label>
           <label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-bd-scale" min="5" max="2000" step="5"></label>
           <label class="form-label">Shift right, up (grid steps) <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-bd-x" step="1"><input class="form-control form-control-sm" type="number" name="fe-bd-y" step="1"></span></label>
           <div class="fe-theme-buttons">${btn("backdropremove", "Remove backdrop")}</div>
-        </div>
-      </details>
-      <details class="fe-pane fe-warnings">
-        <summary class="label-mono">Warnings</summary>
-        <ul></ul>
-      </details>
-    </div>`;
-  const resizerHtml = `<div class="fe-resizer" data-resize="left" role="separator" aria-label="Resize controls pane" aria-orientation="vertical" tabindex="0"></div>`;
-  // U1.5: the status bar: the status text at the left; the Tour button, grid step, zoom and frame at the right
-  const statusHtml = `
-    <div class="fe-statusbar">
-      <p class="fe-status" role="status" aria-live="polite"></p>
-      <div class="fe-sbar-right">
-        ${btn("tour", "Tour 0/0", "", "", "Replay the tour").replace(BUTTON, "fe-tourbtn")}
-        <span class="fe-sb-match" hidden></span><span class="fe-sb-grid">Grid ½</span><span class="fe-sb-zoom">100%</span><span class="fe-sb-frame">No frames</span>
-      </div>
-    </div>
-    <dialog class="fe-help" aria-labelledby="fe-help-title">
-      <form method="dialog" class="fe-help-head"><h2 id="fe-help-title">Keys</h2><kbd aria-hidden="true">?</kbd><button class="${BUTTON} fe-help-close" aria-label="Close">✕</button></form>
-      <table><tbody>${[...KEYS, ...(parts.tabs ? MODULE_KEYS : MODULE_KEYS.filter(([k]) => k === "Ctrl+B"))].map(([k, what]) => { const chips = keyChips(k); return `<tr><th scope="row">${chips ? chips.map((c) => `<kbd>${esc(c)}</kbd>`).join(" ") : esc(k)}</th><td>${esc(what)}</td></tr>`; }).join("")}</tbody></table>
-    </dialog>
-    <div class="fe-toast" role="status" aria-live="polite" hidden></div>`;
+        </div>` },
+    { title: "Warnings", cls: "fe-pane fe-warnings", html: `<ul></ul>` },
+  ];
   const sectionHtml = {
     figure: `<div class="fe-stage">
         <svg class="fe-canvas" tabindex="0" role="application" aria-label="Figure canvas" xmlns="http://www.w3.org/2000/svg"></svg>
@@ -328,29 +275,26 @@ export async function mount(root, options = {}) {
     slide: `<div class="fe-slidebar" role="toolbar" aria-label="Slide layouts"></div>
         <svg class="fe-slideview" role="img" aria-label="Slide view: drag a region to move it, drag its corner to resize it" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>`,
   };
-  if (options.host) {
-    const slot = (name, html) => { const el = root.querySelector(`[data-slot="${name}"]`); if (el) el.outerHTML = html; };
-    slot("left", leftHtml); slot("resizer", resizerHtml); slot("status", statusHtml + tg.inputs);
-    for (const [name, html] of Object.entries(sectionHtml)) { const sec = root.querySelector(`.fe-sec[data-sec="${name}"]`); if (sec) sec.innerHTML = html; }
-  } else {
-    root.innerHTML = `
-  <div class="fe">
-    <div class="fe-toolbar" role="toolbar" aria-label="Schematic Editor">
-      ${tg.name}${toolbarGroup("Tool", tg.tool)}${toolbarGroup("Edit", tg.edit)}${toolbarGroup("History", tg.history)}${toolbarGroup("Clipboard", tg.clipboard)}${toolbarGroup("View", tg.view)}${toolbarGroup("Part grid: snap step for parts", tg.grid)}${toolbarGroup("File", tg.file)}
-      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frameexport}${tg.frames}</div>${toolbarGroup("Help", tg.help)}${toolbarGroup("Open, save and export", tg.fileend)}
-      ${tg.inputs}
-    </div>${leftHtml}
-    ${resizerHtml}
-    <div class="fe-stack" role="region" aria-label="Schematic Editor">
-      <div class="fe-sec" data-sec="figure">${sectionHtml.figure}</div>
-    </div>${statusHtml}
-  </div>`;
-  }
+  const keyRows = [...KEYS, ...(parts.tabs ? MODULE_KEYS : MODULE_KEYS.filter(([k]) => k === "Ctrl+B"))];
+  // SHELL1.2: the page is the shared shell's: this tool lists its groups, panes, sections, status cells and keys
+  const shell = createShell(root, {
+    label: "Schematic Editor",
+    groups: [{ raw: tg.name }, { label: "Tool", html: tg.tool }, { label: "Edit", html: tg.edit }, { label: "History", html: tg.history }, { label: "Clipboard", html: tg.clipboard }, { label: "View", html: tg.view }, { label: "Part grid: snap step for parts", html: tg.grid }, { label: "File", html: tg.file },
+      { label: "Frames", role: "navigation", end: true, html: tg.frameexport + tg.frames }, { label: "Help", html: tg.help }, { label: "Open, save and export", html: tg.fileend }],
+    inputs: tg.inputs,
+    panes: paneDefs,
+    sections: Object.entries(sectionHtml).filter(([name]) => options.host || name === "figure").map(([name, html]) => ({ name, html })),
+    status: {
+      leading: btn("tour", "Tour 0/0", "", "", "Replay the tour").replace(BUTTON, "fe-tourbtn"),
+      cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: "Grid ½" }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: "No frames" }],
+      keys: keyRows,
+    },
+  }, { host: !!options.host, life });
 
   const $ = (s) => root.querySelector(s);
   const svg = $(".fe-canvas"), statusEl = $(".fe-status"), fileInput = $(".fe-file"), projectInput = $(".fe-project-file"), themeInput = $(".fe-theme-file");
   let nameEdit = null;   // NB2: the editable project name in the toolbar (set up below)
-  const logicCalculationInput = $('[name="fe-logic-calculation"]'), propsEl = $(".fe-props"), selectionPane = $(".fe-selection-pane"), helpEl = $(".fe-help");
+  const logicCalculationInput = $('[name="fe-logic-calculation"]'), propsEl = $(".fe-props"), selectionPane = $(".fe-selection-pane"), helpEl = shell.keys.el;
   const scaleInput = $('[name="fe-scale"]'), ptInput = $('[name="fe-labelpt"]'), tagPtInput = $('[name="fe-tagpt"]'), tagsInput = $('[name="fe-tags"]'), tagColourInput = $('[name="fe-tagcolour"]'), netNamesInput = $('[name="fe-netnames"]'), draftsInput = { checked: false }, canvasInput = $('[name="fe-canvas"]'), exportDarkInput = $('[name="fe-exportdark"]');
   // U1.5: zoom in the status bar; 100% is the opening view, 20 screen pixels to the module
   const view = createView(svg, loaded, { onCamera: (cam) => { const z = $(".fe-sb-zoom"); if (z) z.textContent = zoomText(cam.scale); } });
@@ -423,130 +367,16 @@ export async function mount(root, options = {}) {
   // ---- WB2.3: the Workbench's icon rail and flyout. The side column (.fe-left) is the flyout: it shows only the panes that are
   // open (a pane's open state is its <details open>, so every older piece of code that opens a pane still works), and the rail
   // has one button per pane the module in view lists. Pure state is in rail.js; this is the DOM. Not on the Schematic Editor's own page.
-  const RAIL = true, SHEET = !!parts.tabs;   // WB2.4: the Schematic Editor's own page has the rail too; a page with no tabs has no ⋯ sheet, so it keeps the rail on a phone
+  const SHEET = !!parts.tabs;   // WB2.4: the Schematic Editor's own page has the rail too; a page with no tabs has no ⋯ sheet, so it keeps the rail on a phone
   const railFresh = !opt.rail;
   opt.rail = normalizeRail(opt.rail);
   if (railFresh && !SHEET && fitFor(root.querySelector(".fe")?.clientWidth) === "narrow") opt.rail.open.figure = [];   // a first visit on a phone starts with the canvas clear
-  let railLast = [];
-  const leftEl = $(".fe-left"), railEl = RAIL ? document.createElement("nav") : null;
-  const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));
-  const setOpen = (el, yes) => { if (el.matches("details")) el.open = yes; else el.toggleAttribute("data-open", yes); };
-  const paneDescs = () => [...leftEl.children].filter((el) => el.matches("[data-views], .fe-warnings")).map((el) => {
-    const title = el.dataset.title ?? el.querySelector(":scope > summary")?.textContent.trim() ?? "";
-    return { el, key: el.dataset.pane ?? paneKey(title), title, views: el.dataset.views?.split(" ") ?? null, group: el.getAttribute("name") === "fe-doc", present: !el.hidden };
+  const leftEl = shell.left;
+  const panesCtl = shell.mountPanes({
+    rail: opt.rail, getView: () => opt.view, sheet: SHEET, save: saveOptions, selectionPane,
+    onRefit: (wasPush, push) => { if (opt.view === "figure" && needsRefit(wasPush, push, view.isFitted())) view.refit(); },   // the canvas moved with the flyout: a view still at its fit is fitted again, once
   });
-  const listedNow = () => railPanes(paneDescs(), opt.view);
-  /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
-  function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
-  let railSig = "", railLayoutSig = "", railPush = false;
-  function railRecord() {   // the open panes of the module in view, saved
-    const open = listedNow().filter((p) => isOpen(p.el)).map((p) => p.key);
-    if (JSON.stringify(opt.rail.open[opt.view]) !== JSON.stringify(open)) { opt.rail.open[opt.view] = open; saveOptions(); }
-  }
-  /** Draw the rail for the module in view and size the flyout. Called on every change of module, open pane, width or warning. */
-  function railSync() {
-    if (!RAIL) return;
-    const listed = listedNow(), open = listed.filter((p) => isOpen(p.el));
-    const width = editor.clientWidth || 1280;
-    const L = flyoutLayout({ width, keep: opt.rail.keep, dock: opt.rail.dock, panes: listed.length, open: open.length, sheet: SHEET });
-    editor.dataset.fit = fitFor(width);   // WB2.4: the layout's width class is the editor's own box (editor.css reads data-fit), not the window's
-    editor.toggleAttribute("data-sheet", SHEET && width < SINGLE_BELOW);
-    const sig = listed.map((p) => p.key).join(" ");
-    if (sig !== railSig) {
-      railSig = sig;
-      railEl.replaceChildren(...listed.map((p) => {
-        const b = document.createElement("button");
-        b.type = "button"; b.className = `${BUTTON} fe-rail-btn`; b.dataset.pane = p.key; b.dataset.tip = p.title; b.setAttribute("aria-label", p.title);
-        b.innerHTML = `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${RAIL_ICONS[p.key] ?? RAIL_ICONS.figure}</svg>`;
-        return b;
-      }));
-    }
-    for (const b of railEl.children) b.setAttribute("aria-pressed", String(open.some((p) => p.key === b.dataset.pane)));
-    railEl.hidden = !L.rail;
-    editor.dataset.rail = L.rail ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
-    const keep = leftEl.querySelector('[data-fly="keep"]'), dock = leftEl.querySelector('[data-fly="dock"]');
-    keep.setAttribute("aria-pressed", String(L.push)); keep.disabled = width < KEEP_FROM;
-    dock.textContent = L.dock === "right" ? "Dock left" : "Dock right";
-    const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}`;
-    if (now !== railLayoutSig) {
-      const wasPush = railPush; railPush = L.push; railLayoutSig = now;
-      requestAnimationFrame(() => {
-        window.dispatchEvent(new Event("resize"));
-        if (opt.view === "figure" && needsRefit(wasPush, L.push, view.isFitted())) view.refit();   // the canvas moved with the flyout: a view still at its fit is fitted again, once
-      });
-    }   // the module's room changed: canvases and the Timing Diagram re-measure
-  }
-  /** The module changed: its saved panes open, the others shut, and the rail follows. */
-  function railShow() {
-    if (!RAIL) return;
-    const listed = listedNow(), shown = openFor(opt.rail.open[opt.view], listed);
-    for (const p of listed) { const want = shown.includes(p.key); if (isOpen(p.el) !== want) setOpen(p.el, want); }
-    railRecord();
-    railSync();
-  }
-  function railToggle(key) {
-    const listed = listedNow(), next = togglePane(listed.filter((p) => isOpen(p.el)).map((p) => p.key), key, listed);
-    for (const p of listed) setOpen(p.el, next.includes(p.key));
-    railRecord(); railSync();
-  }
-  function railClose(returnFocus) {
-    const listed = listedNow(), at = listed.find((p) => p.el.contains(document.activeElement))?.key;
-    const open = listed.filter((p) => isOpen(p.el)).map((p) => p.key);
-    if (open.length) railLast = open;
-    for (const p of listed) setOpen(p.el, false);
-    railRecord(); railSync();
-    if (returnFocus) (railEl.querySelector(`[data-pane="${at ?? open[0]}"]`) ?? railEl.querySelector("button"))?.focus();
-  }
-  if (RAIL) {
-    railEl.className = "fe-rail"; railEl.setAttribute("aria-label", "Side panes"); railEl.hidden = true;
-    leftEl.before(railEl);
-    leftEl.insertAdjacentHTML("afterbegin", `<div class="fe-fly-head" role="group" aria-label="Side pane">
-      <button type="button" class="${BUTTON}" data-fly="keep" aria-pressed="true">Keep open</button>
-      <button type="button" class="${BUTTON}" data-fly="dock">Dock right</button>
-      <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close" data-tip="Close"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
-    </div>`);
-    editor.dataset.rail = "off"; editor.dataset.fly = "closed"; editor.dataset.push = "no"; editor.dataset.dock = opt.rail.dock;
-    for (const p of paneDescs()) p.el.addEventListener("toggle", () => { railRecord(); railSync(); });
-    life.observe(new MutationObserver(railSync), leftEl.querySelector(".fe-warnings"), { attributes: true, attributeFilter: ["hidden"] });
-    life.observe(new ResizeObserver(railSync), editor);
-    life.on(window, "pageshow", (e) => { if (e.persisted) { railShow(); window.dispatchEvent(new Event("resize")); } });   // BUG1: a page restored by Back/Forward is drawn again from the saved state
-    railEl.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-pane]"); if (!b) return;
-      railToggle(b.dataset.pane);
-      if (e.detail === 0) {   // by keyboard: focus goes into the flyout, so Escape can bring it back
-        const pane = listedNow().find((p) => p.key === b.dataset.pane);
-        if (pane && isOpen(pane.el)) (pane.el.querySelector("input, select, button, summary") ?? pane.el).focus?.();
-      }
-    });
-    railEl.addEventListener("keydown", (e) => {   // Up and Down move along the rail (the buttons are also reachable by Tab)
-      const all = [...railEl.querySelectorAll("button")], at = all.indexOf(document.activeElement);
-      const to = at < 0 ? null : e.key === "ArrowDown" ? (at + 1) % all.length : e.key === "ArrowUp" ? (at - 1 + all.length) % all.length : e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : null;
-      if (to === null) return;
-      e.preventDefault(); e.stopPropagation(); all[to].focus();
-    });
-    leftEl.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-fly]"); if (!b || b.disabled) return;
-      if (b.dataset.fly === "close") railClose(true);
-      else if (b.dataset.fly === "keep") { opt.rail.keep = !(opt.rail.keep ?? true); saveOptions(); railSync(); }
-      else if (b.dataset.fly === "dock") { opt.rail.dock = opt.rail.dock === "right" ? "left" : "right"; saveOptions(); railSync(); }
-    });
-    leftEl.addEventListener("keydown", (e) => {   // Escape in the flyout shuts it and returns to the rail
-      if (e.key !== "Escape" || e.ctrlKey || e.altKey || editor.dataset.fly !== "open") return;
-      e.preventDefault(); e.stopPropagation(); railClose(true);
-    });
-    life.on(document, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
-      if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
-    }, true);
-    root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
-      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
-      const listed = listedNow(); if (!listed.length) return;
-      e.preventDefault(); e.stopPropagation();
-      const r = hideOrRestore(listed.filter((p) => isOpen(p.el)).map((p) => p.key), railLast, listed);
-      railLast = r.last;
-      for (const p of listed) setOpen(p.el, r.open.includes(p.key));
-      railRecord(); railSync();
-    }, true);
-  }
+  const { railEl, railShow, openSelectionPane } = panesCtl;
   for (const handle of root.querySelectorAll(".fe-resizer")) {
     handle.addEventListener("pointerdown", (e) => {
       if (e.button !== 0) return;
@@ -1826,7 +1656,7 @@ export async function mount(root, options = {}) {
         status(`Exported ${exportName(doc.id, "frames_slide", "svg")} and .png: ${frames.length} frames on one slide, SVG and PNG.`);
       } catch (e) { status(e.message, true); }
     },
-    help() { if (helpEl.open) helpEl.close(); else helpEl.showModal(); },
+    help() { shell.keys.toggle(); },
     tour() { if (!startUi?.isOpen) tourUi?.start(); },
     theme: () => themeInput.click(),
     themereset() {
@@ -3582,7 +3412,6 @@ export async function mount(root, options = {}) {
   let startUi = null;
   // ---- U1.4: tooltips, toast, tour. The tour's seen flag is the tool's own: figure-editor/tour-seen, schematic-editor/tour-seen.
   tooltips(root);
-  helpEl.addEventListener("click", (e) => { if (e.target === helpEl) helpEl.close(); });   // a click on the scrim closes the Keys dialog
   const toast = createToast($(".fe-toast"));
   const tour = createTour({ steps: tourSteps({ timing: PARTS.timing }), get: (k) => store.get(k), set: (k, v) => store.set(k, v), key: `${prefix}tour-seen` });
   tourUi = createTourUi({

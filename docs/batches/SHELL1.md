@@ -21,3 +21,10 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - New tools/shared/test/shell-parity.test.js: 16 rows of section 6, 9 todo (ignored) with reasons: zoom % cell; grid control and status cell; cut and paste offset; routing on pins (gap); Keys panel; export window provider; tooltips/toast; F2; Block/Interface/FSM data-fit.
 - Tests: shared 325 pass 9 ignored; schematic 543 pass; figure-editor 135 pass. rail, railopen, exportdialog tests now import from the new place.
 - Skipped: browser scenarios wbrail, exportwin (no visible change, pure re-exports; each needs a full site render).
+
+## SHELL1.2 result (builder-editor, branch shell1-2)
+- New in tools/shared/src/editor/shell/: index.js (createShell, shellHtml), toolbar.js (groups as data), panes.js (pane definitions as data, panesHtml, mountPanes: the rail, flyout, Ctrl+B, Escape, keys, moved whole from app.js), status.js (cells as data), keys-panel.js (tool supplies rows), skeleton.js, html.js. A new pane is one definition; the shell does not change (FSM2).
+- Schematic: standalone and host paths both go through createShell; the pane list, groups, status cells and keys are data in app.js. app.js lost the rail block, the skeleton and the Keys scrim code (~190 lines). No new on-screen strings; DOM output unchanged (order, classes, roles).
+- Tests: tools/shared/test/editor-shell.test.js (8: groups, status cells, data-driven panes, rail toggle and one-at-a-time, rail keys and Ctrl+B, data-fit, Keys panel, destroy via lifetime) on tools/shared/test/shell-dom.js (DOM stand-in). shared 326 pass 9 ignored; schematic 543; figure-editor 135; block 38; fsm 37; interface 26.
+- Scenarios: new shellsmoke; wbrail, wbcontainer, menus, exportwin, projectZip pass (with the two deferred from 1.1).
+- Deferred: parity todos "zoom % cell" and "Keys panel" turn into tests in 1.3 (core mounts in the shell); the resizer drag and export window DOM stay in app.js and export-dialog.js until 1.3, since they read the tool's options.

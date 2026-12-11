@@ -4806,3 +4806,37 @@ scenarios.wbcontainer = async function (ctx) {
   }
   return res;
 };
+
+// SHELL1.2: the Schematic Editor's own page is built by the shared createShell. Toolbar groups, rail buttons, the status cells and the
+// Keys panel (? opens it, ? closes it), read from the DOM.
+scenarios.shellsmoke = async function (ctx) {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url.replace(/workbench\/$/, "") + "schematic-editor/?open=examples/full-adder-levels.json");
+    await page.waitFor(`!!document.querySelector(".fe-canvas") && document.querySelectorAll(".fe-rail-btn").length > 0`);
+    await page.sleep(1200);
+    const g = JSON.parse(await page.eval(`JSON.stringify({
+      bar: document.querySelector(".fe-toolbar")?.getAttribute("role"),
+      groups: [...document.querySelectorAll(".fe-toolbar .fe-group")].map((x) => x.getAttribute("aria-label")),
+      rail: [...document.querySelectorAll(".fe-rail-btn")].map((b) => b.dataset.pane),
+      cells: ["fe-sb-grid", "fe-sb-zoom", "fe-sb-frame"].map((c) => !!document.querySelector(".fe-sbar-right ." + c)),
+      fit: document.querySelector(".fe").dataset.fit, order: [...document.querySelector(".fe").children].map((c) => c.className.split(" ")[0]).slice(0, 5),
+    })`));
+    res.push([g.bar === "toolbar" && ["Tool", "Edit", "History", "Clipboard", "View", "File", "Frames", "Help"].every((n) => g.groups.includes(n)), `toolbar groups present (${g.groups})`]);
+    res.push([g.rail.length === 8 && g.rail.includes("elements") && g.rail.includes("selection"), `rail buttons (${g.rail})`]);
+    res.push([g.cells.every(Boolean), "status cells: grid, zoom, frame"]);
+    res.push([g.fit === "wide", `data-fit is wide at 1280 (${g.fit})`]);
+    res.push([g.order.join() === "fe-toolbar,fe-rail,fe-left,fe-resizer,fe-stack", `page order (${g.order})`]);
+    await page.eval(`document.querySelector(".fe-canvas").focus()`);
+    await page.key("?", "Slash", 191, 8);
+    await page.sleep(300);
+    res.push([await page.eval(`document.querySelector(".fe-help").open === true`), "? opens the Keys panel"]);
+    await page.key("?", "Slash", 191, 8);
+    await page.sleep(300);
+    res.push([await page.eval(`document.querySelector(".fe-help").open === false`), "? closes the Keys panel"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `shellsmoke crashed: ${e.message}`]); }
+  finally { await page.close(); }
+  return res;
+};
