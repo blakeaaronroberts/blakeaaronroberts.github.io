@@ -95,7 +95,10 @@ export function mountPanes(ctx) {
   if (RAIL) {
     leftEl.insertAdjacentHTML("afterbegin", FLY_HEAD);
     editor.dataset.rail = "off"; editor.dataset.fly = "closed"; editor.dataset.push = "no"; editor.dataset.dock = rail.dock;
-    for (const p of paneDescs()) p.el.addEventListener("toggle", () => { railRecord(); railSync(); });
+    for (const p of paneDescs()) p.el.addEventListener("toggle", () => {
+      if (isOpen(p.el)) for (const q of listedNow()) if (q.el !== p.el && isOpen(q.el)) setOpen(q.el, false);   // WBFX2: whatever opens a pane (rail, selection, code) closes the other
+      railRecord(); railSync();
+    });
     const warnings = leftEl.querySelector(".fe-warnings");   // only a tool with a Warnings pane has one
     if (warnings) life.observe(new MutationObserver(railSync), warnings, { attributes: true, attributeFilter: ["hidden"] });
     life.observe(new ResizeObserver(railSync), editor);

@@ -29,18 +29,16 @@ export function railPanes(panes, view) {
   return listed.length ? [...listed, ...own] : [];
 }
 
-export function togglePane(open, key, panes) {
-  if (open.includes(key)) return open.filter((k) => k !== key);
-  const grouped = panes.find((p) => p.key === key)?.group;
-  const groupKeys = new Set(panes.filter((p) => p.group).map((p) => p.key));
-  return [...(grouped ? open.filter((k) => !groupKeys.has(k)) : open), key];
+/** WBFX2: exactly one pane is open at a time. A rail button opens its pane and closes the one before; the open pane's button closes it. */
+export function togglePane(open, key, _panes) {
+  return open.includes(key) && open.length === 1 ? [] : [key];
 }
 
 export function normalizeRail(saved) {
   const open = {};
   for (const v of VIEWS) {
     const list = saved?.open?.[v];
-    open[v] = Array.isArray(list) ? [...new Set(list.filter((k) => typeof k === "string"))] : [...(FIRST_OPEN[v] ?? [])];
+    open[v] = Array.isArray(list) ? list.filter((k) => typeof k === "string").slice(-1) : [...(FIRST_OPEN[v] ?? [])];   // WBFX2: one at most, the last saved
   }
   return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left" };
 }
@@ -67,7 +65,7 @@ export function flyoutLayout({ width, keep, dock, panes, open, sheet = true }) {
 export function hideOrRestore(open, last, panes) {
   const keys = new Set(panes.map((p) => p.key));
   if (open.length) return { open: [], last: [...open] };
-  const back = last.filter((k) => keys.has(k));
+  const back = last.filter((k) => keys.has(k)).slice(-1);
   return { open: back.length ? back : panes.slice(0, 1).map((p) => p.key), last };
 }
 
@@ -98,13 +96,10 @@ export const RAIL_ICONS = {
 };
 
 /**
- * BUG1: the panes a module opens when it comes into view, from its saved list. Only panes the module lists count, and document panes
- * (group) open one at a time (the last saved wins), the same rule togglePane keeps. A browser's own accordion would otherwise close
- * the earlier one without telling the saved list, so going back and forth showed a pane the rail said was shut.
+ * BUG1, WBFX2: the pane a module opens when it comes into view, from its saved list. Only panes the module lists count and only one
+ * opens (the last saved), the same rule togglePane keeps, so the saved list and the rail never disagree.
  */
 export function openFor(saved, panes) {
-  const listed = new Map(panes.map((p) => [p.key, p]));
-  const keys = [...new Set(saved ?? [])].filter((k) => listed.has(k));
-  const lastGroup = [...keys].reverse().find((k) => listed.get(k).group);
-  return keys.filter((k) => !listed.get(k).group || k === lastGroup);
+  const listed = new Set(panes.map((p) => p.key));
+  return [...new Set(saved ?? [])].filter((k) => listed.has(k)).slice(-1);   // WBFX2: one pane, the last saved
 }

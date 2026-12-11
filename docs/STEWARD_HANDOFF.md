@@ -82,7 +82,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 |---|---|---|---|
 | DG1 | Documentation Generator: outline builder, Markdown sections, autofill from Block Diagram, Interface and ER tools, project-zip persistence, .tex plus figures zip. | Merged to main 2026-12-10 (84b3900); not rendered, strings unapproved. [Detail](batches/DG1.md) | 2026-12-10 |
 | WBFX1 | Workbench tab bar: bigger favicons, subtler selected style, check small-size pixel tearing; font review by ux-designer. | Merged locally 2026-12-11 (e3186eb); no bold on selected tab, accepted by Blake; not pushed. | 2026-12-11 |
-| WBFX2 | Workbench left rail: one item selected at a time; others unhighlighted and cleared. | In progress (branch wbfx2). | 2026-12-11 |
+| WBFX2 | Workbench left rail: one item selected at a time; others unhighlighted and cleared. | Merged locally 2026-12-11 (0c74875); auto-open of Selection pane kept (Blake); not pushed. | 2026-12-11 |
 | SHELL2 | Shared shell on every tool: dockable in a workbench, embeddable with interfaces disconnected. | Queued, plan first. | 2026-12-11 |
 | WB3 | Three workbenches (digital, analog, system) with placeholders, circuits/systems switch, no Block tab in digital; folds EMB1 domains. | Queued, plan first. | 2026-12-11 |
 | TM5 | Workbench timing editor gets the legacy edit options. | Queued, not dispatched. | 2026-12-11 |
@@ -214,3 +214,4 @@ Original full text: `docs/handoff-archive.md`, "Note for the Steward".
 - 2026-11-30 (theme toggle): Quarto toggles `body.quarto-light` and `body.quarto-dark` and dispatches `resize`. Toys maps these to the universal figure roles and refreshes its palette on resize; slider thumbs use `--role-accent`.
 - 2026-11-30 (Toys controls): collapsible panel, square corners, hairline separators, no shadow; a possible reference for compact instrument-style controls.
 2026-12-11 Steward | Resume: no agents running. Merged and pushed (cd68406+): SHELL1.5, SHELL1.6, EFF1; skills carry efficiency rules; archive-triage in session-start hook; noreply@anthropic.com allow-listed. Open defaults: diamond allowed in schematic; slide-frame title band approved, not dispatched; strings unapproved (ER6, FSM2.6-2.7, SHELL1.4-1.5). Next three: (1) Haiku render check; (2) SHELL1.7 + title band + FSM2.8+; (3) DG2.3 after DG1 review. Gameplan change: shared symbols module and export window live for Block, Interface, FSM; workflow scripts overlap-check, bookkeeping-commit, archive-triage.
+2026-12-11 WBFX2 | Review, commit bc57eef on wbfx2: rail holds one pane (rail.js, panes.js); tests updated, all tool suites pass, privacy clean.
