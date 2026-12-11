@@ -225,3 +225,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | host wiring | WAVE1B | sonnet/low
 2026-12-11 | builder-site | n/a | n/a | n/a | stopped (agent ac7af68a3ae949740)
 2026-12-11 | reviewer-ip | licence check | FONT2-IP | sonnet/low
+2026-12-11 | reviewer-ip | n/a | n/a | n/a | stopped (agent a1bdf2dfac1d51334)
+2026-12-11 | reviewer-ip | n/a | n/a | n/a | stopped (agent a6dce785103f3ac4d)
+2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent aeacb27d3cde78be9)
+2026-12-11 | builder-sim | feature | WAVE2 | sonnet/low
