@@ -187,3 +187,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | refactor | SHELL1.2 createShell, schematic mounts in it | sonnet/low
 2026-12-11 | builder-model | feature | fsm/0.2 in circuit-model | sonnet/low
 2026-12-11 | builder-editor | plan | DG2 outline editing plan | sonnet/low
+2026-12-11 | builder-editor | feature | ER6.2 checker with 29148 labels | sonnet/low
+2026-12-11 | builder-editor | feature | DG2.1+DG2.2 outline edit and reconcile | sonnet/low
+2026-12-11 | builder-editor | feature | FSM2.1+FSM2.2 diagram format and tables | sonnet/low
