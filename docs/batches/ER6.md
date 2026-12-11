@@ -31,15 +31,12 @@ Deferred: flaws.js kept (ER6.7); view rendering (ER6.5). Verifiable fires on any
 
 - Decision (Blake, 2026-12-11): ER6.2 merged; Verifiable stays a flag for any sentence without a number (per plan). Strings unapproved above.
 
-<<<<<<< HEAD
 - Decision (Blake, 2026-12-11): ER6.3 (er6-3, 81e7157) held on its branch until ER6.4 lands (view.js broken meanwhile); removing a customer keeps its ERs in the ungrouped bucket.
-=======
 ER6.3 done (er6-3): state.js v2 rewrite, state.test.js (9 tests). Old view.js uses removed v1 session API and is broken until ER6.4. flaws tests dropped from state.test.js (flaws.js left for ER6.7).
 
 ## ER6.4 and ER6.5 status (builder-editor, branch er6-3)
 Done: `exports.js` (grouped Markdown, grouped longtable with spanning customer rows, JSON v2, CSV removed), `model.js` `groupsOf` and `UNGROUPED`, `view.js` rewrite (one page, `<details>` More, live checker, grouped list), `strings.js`, css, `test/exports.test.js`, `test/view.test.js` with `test/dom.js` stand-in (52 tests pass; doc-generator 50 and logic/requirements 18 still pass, no autofill change needed).
 New strings, unapproved: all of `strings.js` (e.g. "Customer requirements", "Add customer requirement", "Your sentence (edit freely)", "Rebuild from the slots", "Checker", "Flags", "More (optional)", "Verification ideas", "Weak:", "Stronger:", "No customer requirement yet", "no problem found", "fix", "check", "ask yourself", "Fix:", export column heads "ID / Requirement / Verification / Check", "No engineering requirements yet.").
 Deferred: ER6.6 hide SVG/PNG items and project ZIP (output-actions option); ER6.7 delete `flaws.js`, `core.js` re-export check. The checker shows all nine 29148 properties (plan section 6 said four; Blake's later decision).
->>>>>>> er6-3
 
 - Decision (Blake, 2026-12-11): ER6.3 to 6.5 merged. Checker shows all nine 29148 rows (unchecked as ask-yourself prompts). Open: ER6.6 (hide SVG/PNG, project ZIP), ER6.7 (delete flaws.js). Render check owed (Haiku).
