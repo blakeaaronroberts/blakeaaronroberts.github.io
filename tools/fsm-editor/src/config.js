@@ -60,7 +60,7 @@ const arc = {
 const modes = [
   { id: "select", label: STRINGS.select, group: "Tool" },
   {
-    id: "state", label: STRINGS.state, group: "Tool",
+    id: "state", label: STRINGS.state, pane: true, key: "s",
     down({ doc, commit, say, select }, p) {
       if (doc.states.some((s) => dist([s.x, s.y], p) < 2 * D.RADIUS)) { say(STRINGS.tooClose); return true; }
       const r = D.addState(doc, p);
@@ -70,7 +70,7 @@ const modes = [
     },
   },
   {
-    id: "arc", label: STRINGS.arc, group: "Tool",
+    id: "arc", label: STRINGS.arc, group: "Tool", key: "w",
     down({ doc, say }, p) {
       if (stateAt(doc, p)) return false;   // the core starts the arc from this state
       say(STRINGS.startArc);
@@ -204,6 +204,7 @@ export const config = {
     },
   },
   defaultMode: "select",
+  shell: { label: "State machine editor", view: "machine", symbols: "States", count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
   modes,
   buttons,
   onMode(mode, say) { say(mode === "state" ? STRINGS.hintState : mode === "arc" ? STRINGS.hintArc : STRINGS.hintSelect); },

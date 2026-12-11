@@ -199,11 +199,43 @@ Deno.test("exports refuse while a label stays untypeset, and give the project fi
   assert((await ed.exports.formats.markdown()).includes("t_block_diagram.png"));
 });
 
-Deno.test("the editor shows the bar groups of before, and the title renames the project", () => {
+Deno.test("the page is the shared shell: toolbar groups, place only in the Symbols pane, the title renames the project", () => {
   const { p, ed } = mounted();
-  eq(p.bar().children.filter((c) => c.attrs["aria-label"]).map((c) => c.attrs["aria-label"]), ["Tool", "Shapes", "Edit", "File"]);
-  eq(p.bar().children[0].children[0].textContent, "Block diagram");
-  ed.commit({ ...ed.doc, title: "Half adder" }); eq(p.bar().children[0].children[0].textContent, "Half adder");
+  const groups = () => p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]);
+  eq(groups(), ["Tool", "Edit", "View", "File", "Help"]);
+  const toolbar = p.bar().querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);
+  assert(!toolbar.some((id) => id.startsWith("place:")) && !toolbar.includes("scaleAll"), "no place button and no Scale all in the toolbar");
+  const symbols = p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);
+  eq(symbols, ["place:square", "place:circle", "place:triangle", "place:rounded", "place:diamond"].filter((id) => symbols.includes(id)).concat([]), "the five shapes");
+  assert(symbols.length === 5);
+  assert(p.root.querySelector(".fe-selection-pane").querySelector('[data-cmd="scaleAll"]'), "Scale all sits in the Selection pane");
+  eq(p.root.querySelector(".fe-name-title").textContent, "Block diagram");
+  ed.commit({ ...ed.doc, title: "Half adder" }); eq(p.root.querySelector(".fe-name-title").textContent, "Half adder");
   ed.destroy(); eq(p.root.children.length, 0);
   assert(client);
+});
+
+Deno.test("the rail lists Symbols, Selection and Export; the status bar has the Blocks count and the zoom cell, which fits on a click", () => {
+  const { p, ed } = mounted({ actions: false });
+  eq(ed.panes().map((x) => x.title), ["Symbols", "Selection"], "no Export pane while the export actions are off");
+  eq(p.root.querySelector(".fe-sb-tool").textContent, "Blocks 0");
+  ed.commit(D.addBlock(ed.doc, "square", [0, 0]).doc); eq(p.root.querySelector(".fe-sb-tool").textContent, "Blocks 1");
+  const zoom = p.root.querySelector(".fe-sb-zoom");
+  eq(zoom.textContent, "100%");
+  ed.command("zoomIn"); assert(zoom.textContent !== "100%", `zoomed ${zoom.textContent}`);
+  zoom.fire("click"); eq(zoom.textContent, "100%");
+  ed.destroy();
+});
+
+Deno.test("? shows the Keys panel with the tool's rows; an error is flagged for the status bar's bold and icon", () => {
+  const { p, ed } = mounted();
+  const help = p.root.querySelector(".fe-help");
+  p.root.l.keydown({ key: "?", target: { tagName: "svg" }, preventDefault() {} });
+  assert(help.open, "? opens");
+  assert(help.textContent.includes("Click a block or an edge") && help.textContent.includes("Fit the drawing"), "the tool's rows and the shared rows");
+  p.root.l.keydown({ key: "?", target: { tagName: "svg" }, preventDefault() {} });
+  assert(!help.open, "? closes");
+  ed.say("Too close.", true); assert(p.status().hasAttribute("data-error"));
+  ed.say("Fine."); assert(!p.status().hasAttribute("data-error"));
+  ed.destroy();
 });

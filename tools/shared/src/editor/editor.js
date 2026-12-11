@@ -14,6 +14,10 @@ import { createTypesetQueue } from "./typeset.js";
 import { bindKeys } from "./keys.js";
 import { createStore } from "./store.js";
 import { createExports } from "./exports.js";
+import { createShell } from "./shell/index.js";
+import { normalizeRail } from "./shell/rail.js";
+import { createStatus } from "./status.js";
+import { ICONS } from "../icons.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const DRAG_PX = 3, HANDLE_PX = 6;
@@ -36,64 +40,101 @@ export function createEditor(root, config, options = {}) {
 
   const home = config.defaultMode ?? null;   // the mode Escape and a second click on a mode button return to
   let doc = format.newDoc(), selection = sel.none(), mode = home, spaceHeld = false, clip = null, destroyed = false;
+  let panes = null;   // the rail and flyout (shell/panes.js), once mounted
   const flags = {};   // the toggle buttons' state, by id
   let titleShow = () => {};
   const cache = new Map(), history = createHistory({ same });
   const gesture = createGesture({ history, getDoc: () => doc, setDoc: (d) => { doc = d; render(); }, equal: same });
 
-  // ---- the page ----
-  const d = root.ownerDocument;
+  // ---- the page: the shared shell (SHELL1.3): toolbar groups, rail and flyout panes, one viewport section, status bar ----
+  const d = root.ownerDocument, win = d.defaultView;
   const make = (tag, props = {}) => Object.assign(d.createElement(tag), props);
-  const bar = make("div", { className: "fe-editor-bar" }), paneEl = make("div", { className: "fe-editor-pane" });
-  const svg = d.createElementNS(SVG, "svg"), content = d.createElementNS(SVG, "g"), overlay = d.createElementNS(SVG, "g");
-  const box = make("div", { className: "fe-editor-canvas-box" });   // the output actions are placed in it, over the canvas
-  const status = make("p", { className: "fe-editor-status", role: "status" });
-  svg.setAttribute("class", "fe-editor-canvas"); svg.setAttribute("tabindex", "0");
-  svg.append(content, overlay);
-  box.append(svg);
+  const shellCfg = config.shell ?? {}, view = shellCfg.view ?? "blocks", label = shellCfg.label ?? "Editor";
   const classes = ["fe-editor", ...String(options.className ?? "").split(/\s+/).filter(Boolean)];
   for (const c of classes) root.classList?.add(c);
-  root.replaceChildren(bar, paneEl, box, status);
-  const camera = createCamera(svg, { scale: units.scale ?? 1, margin: units.margin ?? 4 });
-  const say = (text, error = false) => { status.textContent = text; status.dataset.error = String(error); bus.emit("status", { text, error }); };
+  const e2 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const nameOf = (x) => strings[x.id] ?? x.label ?? x.id;
+  const ICON_OF = { select: "select", port: "port", connect: "wire", undo: "undo", redo: "redo", remove: "delete", open: "open", saveProject: "projectzip", saveJson: "save", copy: "copy", paste: "paste", zoomOut: "zoomout", zoomIn: "zoomin", fit: "fit", help: "help" };
+  /** A command button: an icon with its name as tooltip and accessible name, or its text when no icon is drawn for it. */
+  const cmdHtml = (id, text, { title, pressed, key, iconless } = {}) => {
+    const icon = !iconless && ICONS[ICON_OF[id]], tip = title ? `${text}. ${title}` : text;
+    return `<button type="button" class="btn btn-sm fe-btn" data-cmd="${e2(id)}" data-tip="${e2(tip)}" title="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : e2(text)}</button>`;
+  };
+  const inSymbols = (m) => !!m.pane;   // a mode that places something: its button lives in the Symbols pane only
+  const toolbar = new Map();
+  const put = (name, html) => { if (!toolbar.has(name)) toolbar.set(name, []); toolbar.get(name).push(html); };
+  for (const m of modes) if (!inSymbols(m)) put(m.group ?? "Tool", cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key }));
+  for (const x of extraButtons) if (!x.pane) put(x.group ?? "Edit", cmdHtml(x.id, nameOf(x), { title: x.title, pressed: x.toggle ? false : undefined }));
+  if (config.copy) put("Clipboard", cmdHtml("copy", "Copy") + cmdHtml("paste", "Paste"));
+  put("View", cmdHtml("zoomOut", "Zoom out") + cmdHtml("zoomIn", "Zoom in") + cmdHtml("fit", "Fit", { key: "f" }));
+  const FILE = "File", END = new Set([FILE]);
+  const order = ["Tool", "Edit", "Clipboard", "View", ...[...toolbar.keys()].filter((n) => !["Tool", "Edit", "Clipboard", "View", FILE].includes(n)), FILE];
+  const groups = [];
+  if (config.title) groups.push({ raw: `<div class="fe-name"><span class="fe-name-title"></span></div>` });
+  for (const n of order) if (toolbar.has(n)) groups.push({ label: e2(n), html: toolbar.get(n).join(""), end: END.has(n) });
+  groups.push({ label: "Help", html: cmdHtml("help", "Keys", { title: "?" }), end: true });
+
+  const symbolModes = modes.filter(inSymbols);
+  const paneBtns = extraButtons.filter((x) => x.pane);
+  const hasExport = !!config.exports?.svg && options.actions !== false;
+  const paneDefs = [];
+  if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true })).join("")}</div>` });
+  paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: x.toggle ? false : undefined, iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
+  if (hasExport) paneDefs.push({ title: "Export", cls: "fe-pane fe-export-pane", views: [view], name: "fe-doc", html: `<section class="fe-export-body" aria-label="Export"></section>` });
+  const toolCell = shellCfg.count ? [{ cls: "fe-sb-tool", text: shellCfg.count(doc) }] : [];
+  const cells = [...toolCell, ...(grid ? [{ cls: "fe-sb-grid", text: `Grid ${grid}` }] : []), { cls: "fe-sb-zoom", text: "100%" }];
+  const KEYS = [
+    ...(shellCfg.keys ?? []),
+    ...modes.filter((m) => m.key).map((m) => [m.key.toUpperCase(), `${nameOf(m)} tool`]),
+    ["Ctrl+Z, Ctrl+Y", "Undo, redo (Ctrl+Shift+Z also redoes)"],
+    ["Ctrl+C, Ctrl+V, Ctrl+A", "Copy, paste, select all"],
+    ["Ctrl+S", "Save the project as a .zip"],
+    ["Delete, Backspace", "Delete the selection"],
+    ["Arrow keys", "Move the selection one grid step; pan when nothing is selected"],
+    ["Shift+click", "Add to or remove from the selection"],
+    ["Drag on empty canvas", "Box select"],
+    ["Mouse wheel, + and −", "Zoom"],
+    ["Space+drag, middle button+drag", "Pan"],
+    ["F", "Fit the drawing in the window"],
+    ["Esc", "Cancel what you are doing, go back to the first tool, or clear the selection"],
+    ["Ctrl+B", "Show or hide the side pane"],
+    ["?", "Show or hide this list"],
+  ];
+  const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg></div>`;
+  const shell = createShell(root, { label, groups, panes: paneDefs, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d });
+  if (classes.some((c) => /embedded/.test(c))) shell.el.setAttribute("data-embedded", "");
+  const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
+  const stageEl = svg.parentNode, paneEl = shell.el.querySelector(".fe-props-body"), statusEl = shell.statusEl;
+  const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
+  const modeButtons = new Map(modes.map((m) => [m.id, cmds.get(m.id)]));
+  const barButtons = new Map(extraButtons.map((x) => [x.id, cmds.get(x.id)]));
+  const zoomCell = shell.el.querySelector(".fe-sb-zoom"), toolCellEl = shell.el.querySelector(".fe-sb-tool");
+  let fitScale = 0, shownTool = "";
+  const zoomText = () => `${Math.round(100 * (fitScale || camera.cam.scale) / camera.cam.scale)}%`;
+  const camera = createCamera(svg, { scale: units.scale ?? 1, margin: units.margin ?? 4, onApply: () => { if (zoomCell) zoomCell.textContent = zoomText(); } });
+  const fitView = () => { camera.fit(fitBox()); fitScale = camera.cam.scale; if (zoomCell) zoomCell.textContent = zoomText(); };
+  const statusLine = createStatus(statusEl, { alert: true, onSay: ({ text, error }) => bus.emit("status", { text, error }) });
+  let sayTimer = null;
+  const say = (text, error = false) => {   // messages fade after 6 s; an error stays until the next message
+    statusLine.say(text, error);
+    if (sayTimer) { win?.clearTimeout?.(sayTimer); sayTimer = null; }
+    if (!error && text && win?.setTimeout) { const rev = statusLine.revision; sayTimer = win.setTimeout(() => { if (rev === statusLine.revision) statusLine.say(""); }, 6000); }
+  };
   function setMode(id) {
     mode = id ?? home;
-    for (const [k, b] of modeButtons) b.setAttribute("aria-pressed", String(k === mode));
+    for (const [k, b] of modeButtons) b?.setAttribute("aria-pressed", String(k === mode));
     svg.dataset.mode = mode ?? "";
     if (config.onMode) config.onMode(mode, say);
   }
-
-  // ---- the bar: a title to rename, then modes and buttons, in groups when they name one ----
-  const groups = new Map();
-  const place = (node, name) => {
-    if (!name) { bar.append(node); return; }
-    if (!groups.has(name)) { const g = make("div", { className: "fe-group" }); g.setAttribute("role", "group"); g.setAttribute("aria-label", name); groups.set(name, g); bar.append(g); }
-    groups.get(name).append(node);
-  };
-  const barButton = (id, label, title) => {
-    const b = make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: label });
-    if (title) b.title = title;
-    return b;
-  };
-  const modeButtons = new Map(modes.map((m) => {
-    const b = barButton(m.id, strings[m.id] ?? m.label ?? m.id, m.title);
-    b.addEventListener("click", () => setMode(mode === m.id ? null : m.id));
-    place(b, m.group);
-    return [m.id, b];
-  }));
-  const barButtons = new Map(extraButtons.map((x) => {
-    const b = barButton(x.id, strings[x.id] ?? x.label ?? x.id, x.title);
-    if (x.toggle) { b.setAttribute("aria-pressed", "false"); b.addEventListener("click", () => { flags[x.id] = !flags[x.id]; syncBar(); }); }
-    else b.addEventListener("click", () => x.run(buttonCtx()));
-    place(b, x.group);
-    return [x.id, b];
-  }));
   function syncBar() {
     for (const x of extraButtons) {
       const b = barButtons.get(x.id);
+      if (!b) continue;
       if (x.toggle) b.setAttribute("aria-pressed", String(!!flags[x.id]));
       if (x.enabled) b.disabled = !x.enabled(buttonCtx());
     }
+    const t = shellCfg.count?.(doc) ?? "";
+    if (toolCellEl && t !== shownTool) { shownTool = t; toolCellEl.textContent = t; }
   }
   setMode(null);
 
@@ -156,7 +197,7 @@ export function createEditor(root, config, options = {}) {
     changed();
     return true;
   }
-  const select = (next) => { selection = next; bus.emit("selection", { selection }); render(); };
+  const select = (next) => { selection = next; bus.emit("selection", { selection }); if (sel.total(next)) panes?.openSelectionPane(); render(); };
   function step(from) { if (from === null) return false; doc = from; changed(); return true; }
   const undo = () => step(history.undo(doc)), redo = () => step(history.redo(doc));
   const moveSelected = (base, delta, info) => names.reduce((dc, k) => (selection[k].length ? kinds[k].move(dc, selection[k], delta, info) : dc), base);
@@ -246,13 +287,14 @@ export function createEditor(root, config, options = {}) {
       commit(removeSelected(), strings.removed?.[first]);
     },
     escape: () => { if (gesture.cancel()) render(); else if (mode !== home) setMode(null); else select(sel.none()); },
-    zoomIn: () => camera.zoomAt(1 / WHEEL_FACTOR), zoomOut: () => camera.zoomAt(WHEEL_FACTOR), fit: () => camera.fit(fitBox()),
+    zoomIn: () => camera.zoomAt(1 / WHEEL_FACTOR), zoomOut: () => camera.zoomAt(WHEEL_FACTOR), fit: () => fitView(),
     move: (a) => commit(moveSelected(doc, a.dir.map((v) => v * (grid || 1)))),
     pan: (a) => camera.panBy(-a.by[0], -a.by[1]),
   };
   stops.push(bindKeys(root, {
     handle: (a, e) => (typeof a === "string" ? actions[a]() : actions[a.action](a, e)),
     letter: (e) => {
+      if (e.key === "?") { shell.keys.toggle(); return; }
       const m = modes.find((x) => x.key && x.key === e.key.toLowerCase());
       if (m && !e.ctrlKey && !e.metaKey) setMode(m.id);
       else config.key?.(e, { ...modeCtx(), setMode });
@@ -260,6 +302,17 @@ export function createEditor(root, config, options = {}) {
     ctx: () => ({ selected: sel.total(selection) > 0 }),
     space: (held) => { spaceHeld = held; },
   }));
+  on(shell.el, "click", (e) => {   // every command button: toolbar, Symbols pane, Selection pane
+    const b = e.target?.closest?.("[data-cmd]");
+    if (!b || b.disabled) return;
+    const id = b.dataset.cmd, m = modes.find((x) => x.id === id), x = extraButtons.find((y) => y.id === id);
+    if (m) setMode(mode === m.id ? null : m.id);
+    else if (x?.toggle) { flags[x.id] = !flags[x.id]; syncBar(); }
+    else if (x) x.run(buttonCtx());
+    else if (id === "help") shell.keys.toggle();
+    else if (actions[id]) actions[id]();
+  });
+  on(zoomCell, "click", () => fitView());   // the zoom cell resets to Fit
   if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => {
     const next = config.onField(doc, name, value, selection);
     if (!next) return;
@@ -275,12 +328,10 @@ export function createEditor(root, config, options = {}) {
     on(paneEl, "click", click);
   }
   if (config.title) {   // the project name in the bar, renamed in place (shell.js editableName)
-    const el = make("span", { className: "fe-name-title" });
+    const el = shell.el.querySelector(".fe-name-title");
     const show = () => { el.textContent = config.title.get(doc); };
     show();
     editableName(el, { get: () => config.title.get(doc), set: (name) => { commit(config.title.set(doc, name)); show(); } });
-    const wrap = make("div", { className: "fe-name" }); wrap.append(el);
-    bar.prepend(wrap);
     titleShow = show;
   }
 
@@ -293,10 +344,10 @@ export function createEditor(root, config, options = {}) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const exp = createExports(config.exports, { ready, doc: () => doc, untypeset, name: stem, tool: format.id, cache });
-  if (config.exports?.svg && options.actions !== false) exp.mount(svg, config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram");
+  if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram");
   const guard = (fn) => async () => { try { return await fn(); } catch (e) { say(e.message, true); } };
   const commands = {
-    new: () => { history.record(doc, format.newDoc()); doc = format.newDoc(); select(sel.none()); changed(); camera.fit(fitBox()); },
+    new: () => { history.record(doc, format.newDoc()); doc = format.newDoc(); select(sel.none()); changed(); fitView(); },
     undo, redo, fit: actions.fit, zoomIn: actions.zoomIn, zoomOut: actions.zoomOut,
     export: guard(async () => download(await exp.svg(), `${stem()}.svg`, "image/svg+xml")),
     exportPng: guard(async () => download(await exp.png(), `${stem()}.png`, "image/png")),
@@ -308,7 +359,13 @@ export function createEditor(root, config, options = {}) {
   if (saved) { try { doc = format.parse(saved); } catch { /* a bad saved file starts empty */ } }
   stops.push(store.attach(d.defaultView, d));
   camera.applyCamera();
-  camera.fit(fitBox());
+  fitView();
+  const railKey = `fe-rail/${format.id}`;
+  const rail = normalizeRail((() => { try { return JSON.parse(win?.localStorage?.getItem(railKey) ?? "null") ?? undefined; } catch { return undefined; } })());
+  const saveRail = () => { try { win?.localStorage?.setItem(railKey, JSON.stringify(rail)); } catch { /* the layout is not kept */ } };
+  panes = shell.mountPanes({ rail, getView: () => view, sheet: false, save: saveRail, onRefit: () => { if (camera.isFitted()) { camera.refit(); fitScale = camera.cam.scale; } }, selectionPane: shell.left.querySelector(".fe-selection-pane") });
+  panes.railShow();
+  shell.life.observe(new ResizeObserver(() => { const fitted = camera.isFitted(); camera.applyCamera(); if (fitted) { camera.refit(); fitScale = camera.cam.scale; } }), stageEl);
   render();
   if (needed().length) ready();
 
@@ -319,7 +376,7 @@ export function createEditor(root, config, options = {}) {
         const next = format.parse(String(text));
         doc = next; history.clear(); selection = sel.none(); changed();
       });
-      camera.fit(fitBox());
+      fitView();
       return shown();
     },
     save(fmt) {
@@ -333,12 +390,14 @@ export function createEditor(root, config, options = {}) {
       return commands[name](args);
     },
     commands: () => Object.keys(commands),
-    panes: () => [],
+    panes: () => (panes ? panes.listedNow().map((p) => ({ key: p.key, title: p.title })) : []),
     destroy() {
       if (destroyed) return;
       store.stop();
       destroyed = true;
       for (const stop of stops.splice(0)) stop();
+      if (sayTimer) win?.clearTimeout?.(sayTimer);
+      shell.destroy();
       for (const c of classes) root.classList?.remove(c);
       root.replaceChildren();
     },

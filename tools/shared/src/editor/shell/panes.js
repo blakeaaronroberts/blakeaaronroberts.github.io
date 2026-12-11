@@ -96,7 +96,8 @@ export function mountPanes(ctx) {
     leftEl.insertAdjacentHTML("afterbegin", FLY_HEAD);
     editor.dataset.rail = "off"; editor.dataset.fly = "closed"; editor.dataset.push = "no"; editor.dataset.dock = rail.dock;
     for (const p of paneDescs()) p.el.addEventListener("toggle", () => { railRecord(); railSync(); });
-    life.observe(new MutationObserver(railSync), leftEl.querySelector(".fe-warnings"), { attributes: true, attributeFilter: ["hidden"] });
+    const warnings = leftEl.querySelector(".fe-warnings");   // only a tool with a Warnings pane has one
+    if (warnings) life.observe(new MutationObserver(railSync), warnings, { attributes: true, attributeFilter: ["hidden"] });
     life.observe(new ResizeObserver(railSync), editor);
     life.on(win, "pageshow", (e) => { if (e.persisted) { railShow(); win.dispatchEvent(new Event("resize")); } });   // BUG1: a page restored by Back/Forward is drawn again from the saved state
     railEl.addEventListener("click", (e) => {

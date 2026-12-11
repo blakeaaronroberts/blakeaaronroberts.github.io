@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const root = path.resolve(new URL("../../..", import.meta.url).pathname);
 const types = { ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html", ".json": "application/json", ".svg": "image/svg+xml" };
-const PAGE = `<!doctype html><link rel="stylesheet" href="/tools/shared/shell.css"><link rel="stylesheet" href="/tools/schematic-editor/editor.css"><link rel="stylesheet" href="/tools/block-diagram/src/block-diagram.css">
+const PAGE = `<!doctype html><link rel="stylesheet" href="/tools/shared/shell.css"><link rel="stylesheet" href="/tools/schematic-editor/editor.css"><link rel="stylesheet" href="/tools/shared/editor-shell.css"><link rel="stylesheet" href="/tools/block-diagram/src/block-diagram.css">
 <div id="app" style="width:900px;height:600px"></div>
 <script type="module">import { mount } from "/tools/block-diagram/src/index.js"; window.ed = await mount(document.getElementById("app"), { storage: "smoke/" }); window.ready = true;</script>`;
 const server = http.createServer((q, r) => {

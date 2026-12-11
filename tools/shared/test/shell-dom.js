@@ -42,6 +42,22 @@ export function element(tag, doc) {
     fire(type, e = {}) { const ev = { type, target: el, preventDefault() { ev.prevented = true; }, stopPropagation() { ev.stopped = true; }, ...e }; for (let n = el; n && !ev.stopped; n = n.parent) for (const f of n.listeners?.[type] ?? []) f(ev); return ev; },
     dispatchEvent: () => true, focus() { doc.activeElement = el; }, remove() { if (el.parent) el.parent.children.splice(el.parent.children.indexOf(el), 1); },
   };
+  // SHELL1.3: what the editor core's canvas and name block use.
+  el.classList = { add: (...c) => { el.className = [...new Set([...el.className.split(/\s+/).filter(Boolean), ...c])].join(" "); }, remove: (...c) => { el.className = el.className.split(/\s+/).filter((x) => x && !c.includes(x)).join(" "); }, contains: (c) => el.className.split(/\s+/).includes(c) };
+  el.style = {};
+  el.append = (...c) => c.forEach((x) => { if (typeof x === "string") el.text += x; else adopt(el, x); });
+  el.prepend = (...c) => { c.forEach((x) => (x.parent = el)); el.children.unshift(...c); };
+  el.replaceChildren = (...c) => { el.children = []; el.text = ""; delete el.raw; c.forEach((x) => adopt(el, x)); };
+  el.replaceWith = (n) => { const i = el.parent.children.indexOf(el); n.parent = el.parent; el.parent.children.splice(i, 1, n); el.parent = null; };
+  Object.defineProperty(el, "parentNode", { get: () => el.parent });
+  if (tag === "svg") {
+    el.getBoundingClientRect = () => ({ left: 0, top: 0, width: 200, height: 200, right: 200, bottom: 200 });
+    el.createSVGPoint = () => ({ x: 0, y: 0, matrixTransform(m) { return m.apply(this); } });
+    el.getScreenCTM = () => { const [x, y, w, h] = el.attrs.viewBox.split(" ").map(Number); return { inverse: () => ({ apply: (p) => ({ x: x + p.x * w / 200, y: y + p.y * h / 200 }) }) }; };
+  }
+  if (tag === "g") {   // a drawing group keeps the markup it was given as text, so a test reads what the tool drew
+    Object.defineProperty(el, "innerHTML", { get: () => el.raw ?? el.children.map(html).join(""), set: (v) => { el.raw = String(v); el.children = []; } });
+  }
   if (tag === "dialog") { el.showModal = () => el.toggleAttribute("open", true); el.close = () => el.toggleAttribute("open", false); }
   return el;
 }
@@ -95,13 +111,15 @@ function select(root, sel) {
 }
 
 export function fakeDocument() {
-  const doc = { activeElement: null, listeners: {}, createElement: (t) => element(t, doc), addEventListener(t, f) { (doc.listeners[t] ??= []).push(f); }, removeEventListener(t, f) { doc.listeners[t] = (doc.listeners[t] ?? []).filter((x) => x !== f); } };
+  const doc = { activeElement: null, listeners: {}, createElement: (t) => element(t, doc), createElementNS: (_, t) => element(t, doc), body: null, addEventListener(t, f) { (doc.listeners[t] ??= []).push(f); }, removeEventListener(t, f) { doc.listeners[t] = (doc.listeners[t] ?? []).filter((x) => x !== f); } };
+  doc.body = element("body", doc);
   return doc;
 }
 /** A window and document that count what is registered on them, to check destroy() gives it all back. */
 export function fakeEnv() {
   const doc = fakeDocument();
   const win = { listeners: {}, addEventListener(t, f) { (win.listeners[t] ??= []).push(f); }, removeEventListener(t, f) { win.listeners[t] = (win.listeners[t] ?? []).filter((x) => x !== f); }, dispatchEvent: () => true };
+  doc.defaultView = win;
   const count = () => Object.values(win.listeners).concat(Object.values(doc.listeners)).reduce((n, a) => n + a.length, 0);
   return { win, doc, count };
 }
