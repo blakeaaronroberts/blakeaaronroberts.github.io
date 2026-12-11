@@ -81,14 +81,16 @@ Deno.test("the layout directive is a per-slide comment; show: slide and a front-
   assert(!/^size:/m.test(slideDeck({ ...all, slide: slideOf("over") }).markdown), "16:9 sets no size");
 });
 
-Deno.test("a custom layout has no directive; the figures follow in order and the note says what was not carried", () => {
+Deno.test("a custom layout exports one show: slide ref per slide, no layout comment, no note", () => {
   const custom = cleanSlide({ ...slideOf("over"), layout: "custom", regions: [{ id: "a", kind: "timing", x: 1, y: 6, w: 20, h: 8 }, { id: "b", kind: "schematic", x: 1, y: 14, w: 20, h: 8 }] });
   assertEquals(custom.layout, "custom");
   const d = slideDeck({ ...all, slide: custom });
   assert(!d.markdown.includes("_layout"), "no layout comment");
-  assertEquals(d.slides[0].refs.map((r) => r.show.view), ["timing", "circuit"], "region order");
-  assert(d.notes.some((n) => /layout/.test(n)), d.notes.join("|"));
-  assertEquals(marp.render(d.markdown).layouts, [], "Slides sees no layout");
+  assertEquals(d.slides[0].refs, [{ source: "full-adder", show: { view: "slide" } }]);
+  assert(/show:\s*slide/.test(d.markdown), "show: slide written");
+  assertEquals(d.notes, []);
+  const f = slideDeck({ ...all, slide: custom, perFrame: true });
+  assertEquals(f.slides.map((x) => x.refs[0].frame), [0, 1, 2, 3], "one slide ref per frame");
 });
 
 Deno.test("what cannot be drawn is left out and said: no timing diagram, no truth table, extra K-maps, moved dividers", () => {

@@ -6,8 +6,10 @@
 // for them. The deck is `deck/deck.md` plus `deck/sources/<name>.json` (the circuit) and `<name>.wavedrom.json` (the timing
 // diagram), the layout of a project ZIP (PX1.5, roles `deck` and `source`).
 //
-// Not carried, and said so in `notes`: a custom layout (dragged regions; Slides has only the 73 layouts and does not read
-// `show: slide`), dividers moved off the layout's defaults, K-maps beyond one per region, a timing region with no diagram.
+// A custom layout (dragged regions; Slides has only the 73 layouts) is one `show: slide` figure per slide, drawn by Slides from
+// the slide saved in the circuit (figure-editor `slidePart`); it gets no `_layout` comment.
+//
+// Not carried, and said so in `notes`: dividers moved off the layout's defaults, K-maps beyond one per region, a timing region with no diagram.
 
 import { writeFigure } from "../../shared/src/figure-ref.js";
 import { LAYOUTS, splitsOf } from "../../shared/src/slide-layout.js";
@@ -37,8 +39,7 @@ export function deckSourceName(id) {
 export function slideDeck({ source, slide, frames = 0, selected = -1, perFrame = false, timing = false, truth = false, kmaps = [] }) {
   const notes = [];
   const known = Object.hasOwn(LAYOUTS, slide.layout);
-  if (!known) notes.push("the layout (regions moved by hand): Slides has no such layout, so the figures follow in order");
-  else if (Object.keys(slide.splits ?? {}).length) {
+  if (known && Object.keys(slide.splits ?? {}).length) {
     const d = splitsOf({ ...slide, splits: {} });
     if (Object.entries(splitsOf(slide)).some(([k, v]) => v !== d[k])) notes.push("the moved dividers: Slides uses the layout's own");
   }
@@ -53,7 +54,7 @@ export function slideDeck({ source, slide, frames = 0, selected = -1, perFrame =
     const frameOf = (own) => (Number.isInteger(own) && own < frames ? own : at ?? undefined);
     const refs = [];
     let k = 0;
-    for (const r of slide.regions) {
+    for (const r of known ? slide.regions : []) {
       const withFrame = (ref, f) => (Number.isInteger(f) ? { ...ref, frame: f } : ref);
       if (r.kind === "schematic") refs.push(withFrame({ source, show: { view: "circuit" } }, frameOf(r.frame)));
       else if (r.kind === "timing") { if (timing) refs.push(withFrame({ source, show: { view: "timing" } }, at ?? undefined)); else dropped.add("the timing diagram (none is attached)"); }
@@ -64,9 +65,10 @@ export function slideDeck({ source, slide, frames = 0, selected = -1, perFrame =
         else refs.push(withFrame({ source, show: { view: "kmap", arg: out } }, at ?? undefined));
       }
     }
+    if (!known) refs.push(Number.isInteger(at) ? { source, show: { view: "slide" }, frame: at } : { source, show: { view: "slide" } });
     slides.push({ layout: known ? slide.layout : null, refs });
   }
-  const extra = wanted.length - slide.regions.filter((r) => r.kind === "kmap").length;
+  const extra = known ? wanted.length - slide.regions.filter((r) => r.kind === "kmap").length : 0;
   if (extra > 0 && slide.regions.some((r) => r.kind === "kmap")) notes.push(`${extra} K-map${extra === 1 ? "" : "s"}: Slides draws one K-map in each region`);
   notes.push(...dropped);
   const front = ["---", "marp: true", ...(slide.format === "4:3" ? ["size: 4:3"] : []), "---"].join("\n");

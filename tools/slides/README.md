@@ -51,7 +51,7 @@ frame: 0
 ```
 ````
 
-`show`: `circuit`, `timing` (needs a WaveDrom file of the same name), `truth`, `kmap <output>`. `slide` is not drawn yet and says so.
+`show`: `circuit`, `timing` (needs a WaveDrom file of the same name), `truth`, `kmap <output>`. `slide` draws the circuit's own saved slide.
 
 ### Layouts (M2.4)
 
@@ -68,7 +68,7 @@ and footer (1 cm) bands. Blocks are placed in this way:
   has no text region, and a text region whose content is larger than its box (measured on the drawn preview).
   A figure with no region is not drawn.
 
-Not done: dividers (`splits`), per-slide header and footer heights, two text regions fed separately, `show: slide`.
+Not done: dividers (`splits`), per-slide header and footer heights, two text regions fed separately.
 
 Not supported: Marp's built-in themes, emoji shortcodes, auto-scaling and `<!-- fit -->` (they need Marp's script),
 Marp's own maths (the site's MathJax 4 is used), PowerPoint, the project ZIP (PX1.5 wires it), presenter notes view.

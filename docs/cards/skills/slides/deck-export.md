@@ -25,7 +25,7 @@ verified: 2420a0e
 
 **Rules and gotchas.**
 - Slides puts a figure in the first free region of its kind, so block order must follow region order.
-- Not carried, and listed in `notes`: hand-moved layouts, moved dividers, K-maps beyond one per region, a missing diagram.
+- A custom (hand-moved) layout is one `show: slide` block per slide, no `_layout` comment. Not carried, and listed in `notes`: moved dividers, K-maps beyond one per region, a missing diagram.
 - `bundle.js` keeps a project's other files and writes them back; unlisted files and unknown manifest fields are lost.
 - Images are stored byte for byte (a JPEG added in Slides has EXIF removed by `jpeg.js`).
 - Same deck, same bytes.
