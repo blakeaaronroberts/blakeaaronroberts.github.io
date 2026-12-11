@@ -17,3 +17,7 @@ An engineering requirement is a short, concise statement the engineer synthesize
 
 ## Plan decisions (Blake, 2026-12-11; plan proposals/er6-streamline-plan.md on branch er6, b1e56ff)
 - D2 new v2 model (customer requirements separate); D4 migration keeps `_legacy` copy one release; D5 remove "Spot the flaw", reuse pairs as rewrite examples; D3, D6, D7 accept plan; D1 IEEE property names: Blake checks later on the OSU copy (1233 may be superseded by ISO/IEC/IEEE 29148). ER6.0 (logic core fromJSON and Doc Generator autofill accept v2) is outside builder-editor paths: needs builder-logic first.
+
+- Decision (Blake, 2026-12-11): ER6 D1 resolved: property names from ISO/IEC/IEEE 29148:2018 (IEEE 29148 2011 edition superseded; edition 3 only a draft); cite IEEE 1233 as predecessor.
+
+- Decision (Blake, 2026-12-11): ER6 property labels switch to ISO/IEC/IEEE 29148:2018 names (necessary, appropriate, unambiguous, complete, singular, feasible, verifiable, correct, conforming). ER6.1 model.js PROPERTIES still holds the four old labels: update in ER6.2 (checker) in the same pass, with strings.
