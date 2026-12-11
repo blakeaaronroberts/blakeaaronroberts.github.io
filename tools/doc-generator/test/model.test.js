@@ -150,3 +150,82 @@ Deno.test("autofill: v2 and migrated v1 requirements", async () => {
   const m = migrateToV2(sampleRequirements());
   has(autofill("er", { requirements: m }).body, "2. The system shall draw less than 5 W.");
 });
+
+// ---- DG2.2: outline edits keep the text ----
+import { addSection, moveSection, removeSection, renameSection } from "../src/outline-edit.js";
+import { createSession as mkSession } from "../src/state.js";
+const mem2 = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
+const filled = () => { const s = mkSession(); s.setBody("video", "V text"); s.setBody("description", "D text"); s.setBody("details-group/architecture", "A text"); return s; };
+const bodyOf = (s, id) => s.doc.sections[id]?.body;
+
+Deno.test("rename keeps text; the preset is copied with its origin and stays untouched", () => {
+  const s = filled();
+  eq(s.editOutline((o) => renameSection(o, "video", "Demo")), null);
+  eq(bodyOf(s, "video"), "V text"); eq(s.doc.outline.origin.preset, "system-doc"); eq(s.items().find((i) => i.id === "video").title, "Demo");
+  eq(presetById("system-doc").sections.find((n) => n.id === "video").title, "Video link");
+});
+
+Deno.test("move and nest keep text under the new path; remove orphans it; undo restores", () => {
+  const s = filled();
+  s.editOutline((o) => moveSection(o, "video", "details-group", 0));
+  eq(bodyOf(s, "details-group/video"), "V text"); eq(bodyOf(s, "video"), undefined);
+  s.editOutline((o) => moveSection(o, "architecture", null, 0));
+  eq(bodyOf(s, "architecture"), "A text");
+  s.editOutline((o) => removeSection(o, "description"));
+  eq(s.doc.orphans, [{ id: "description", title: "System Description", body: "D text" }]);
+  eq(bodyOf(s, "description"), undefined);
+  s.undo(); eq(bodyOf(s, "description"), "D text"); eq(s.doc.orphans, []);
+  s.undo(); s.undo(); s.undo(); eq(s.doc.outline, null); eq(bodyOf(s, "video"), "V text");
+});
+
+Deno.test("a refused edit changes nothing; orphans and blanks", () => {
+  const s = filled(); const before = s.doc;
+  assert(s.editOutline((o) => renameSection(o, "video", " ")).includes("title")); assert(s.doc === before);
+  s.setBody("team", "   ");
+  s.editOutline((o) => removeSection(o, "team"));
+  eq(s.doc.orphans.length, 0, "blank text is not an orphan");
+
+  s.editOutline((o) => removeSection(o, "video")); assert(!s.result().tex.includes("V text"), "orphan text never compiles");
+});
+
+Deno.test("reset to default restores the preset; text with a surviving id stays, the rest is orphaned", () => {
+  const s = filled();
+  s.editOutline((o) => addSection(o, null, 0, "Extra")); s.type("s1", "extra text");
+  s.editOutline((o) => removeSection(o, "video"));
+  eq(s.resetOutline(), null);
+  eq(s.doc.outline, null); eq(s.doc.outlineId, "system-doc");
+  eq(bodyOf(s, "description"), "D text"); eq(bodyOf(s, "video"), undefined);
+  eq(s.doc.orphans.map((x) => x.id), ["video", "s1"]);
+  eq(s.resetOutline(), null);   // already default: no-op
+  s.undo(); eq(s.doc.outline.origin.preset, "system-doc");
+});
+
+Deno.test("repeat instance text follows its section", () => {
+  const s = mkSession(); s.use(presetById("jd1"));
+  s.addInstance("block", { name: "ADC" });
+  const id = s.items().find((i) => i.instance && i.nodeId === "description").id; s.setBody(id, "adc text");
+  s.editOutline((o) => renameSection(o, "description", "About"));
+  eq(s.doc.sections[id].body, "adc text");
+  s.editOutline((o) => moveSection(o, "description", "blocks", 0));
+  const moved = s.items().find((i) => i.instance && i.nodeId === "description");
+  eq(s.doc.sections[moved.id].body, "adc text");
+});
+
+Deno.test("restructure scenario: all text still compiled, order aside", () => {
+  const s = filled(); const words = ["V text", "D text", "A text"];
+  s.editOutline((o) => moveSection(o, "description", null, 0)); s.editOutline((o) => moveSection(o, "video", "details-group"));
+  s.editOutline((o) => addSection(o, "description")); s.editOutline((o) => renameSection(o, "architecture", "Arch"));
+  const tex = s.result().tex; for (const w of words) assert(tex.includes(w), w);
+  eq(s.doc.orphans, []);
+});
+
+Deno.test("autosave round-trips edited outline and orphans; old docs without orphans load; hostile orphans cleaned", () => {
+  const st = mem2(), t = { setTimeout: (f) => f(), clearTimeout() {} };
+  const a = mkSession({ storage: () => st, key: "k" }); a.setBody("video", "keep"); a.editOutline((o) => removeSection(o, "video")); a.flush();
+  const b = mkSession({ storage: () => st, key: "k" });
+  eq(b.doc.orphans.map((x) => x.body), ["keep"]); assert(b.doc.outline && b.doc.outline.origin);
+  const old = JSON.parse(M.serializeDoc(M.newDoc(presetById("jd1")))); delete old.orphans;
+  eq(M.parseDoc(JSON.stringify(old)).orphans, []);
+  old.orphans = [null, 5, { id: 3, title: {}, body: "x" }, { body: "" }, { id: "a", title: "t", body: "ok" }];
+  eq(M.parseDoc(JSON.stringify(old)).orphans, [{ id: "", title: "", body: "x" }, { id: "a", title: "t", body: "ok" }]);
+});
