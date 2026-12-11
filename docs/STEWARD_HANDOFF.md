@@ -26,9 +26,9 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 ## Steward state (2026-12-11, checkpoint; remove after restore)
-- Agent running: ER6.0 (builder-logic, worktree ../blakeaaronroberts.github.io-er60, branch er60 cut from er6; ER v2 reader in logic core plus Doc Generator autofill). Waiting for its report; then ask Blake to merge.
-- Merged locally, NOT pushed (privacy scan first): FX6, FX7, plan docs SHELL1, ER6, FSM2 (proposals/*-plan.md), row audit statuses.
-- Blake's plan decisions are in docs/batches/SHELL1.md, ER6.md, FSM2.md. Not dispatched yet: SHELL1.1 onward (ux-designer pass before 1.3), ER6.1 to 6.7 (after ER6.0), FSM2.1 to 2.7 (logic steps; fsm/0.2 needs builder-model), DG2 (Proposed).
+- Agents running: none. ER6.0 merged (c04241b); fromJSON keeps v1 as-is until the ER6 UI step flips it to migrate by default.
+- Merged (pushed after scan if the push line below is absent): FX6, FX7, plan docs SHELL1, ER6, FSM2 (proposals/*-plan.md), row audit statuses.
+- Blake's plan decisions are in docs/batches/SHELL1.md, ER6.md, FSM2.md. Not dispatched yet: SHELL1.1 onward (ux-designer pass before 1.3), ER6.1 to 6.7 (ER6.0 done), FSM2.1 to 2.7 (logic steps; fsm/0.2 needs builder-model), DG2 (Proposed).
 - Open for Blake: ER6 D1 (check IEEE 1233 vs ISO/IEC/IEEE 29148 property names on OSU copy); F11, F21, F22, F23, F24, F25, L2, L5, U1, T2 re-statused to In progress per audit.
 - Hand-back count reset to 0.
 
