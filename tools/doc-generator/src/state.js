@@ -6,11 +6,13 @@
 //   s.doc  s.sources  s.attached  s.items()  s.content(item)  s.status(item)  s.result()
 //   s.use(outline)  s.setFront(k, v)  s.setBody(id, text)  s.setAuto(id, on)  s.addInstance(repeat, patch)  s.setInstance(...)  s.removeInstance(...)
 //   s.useBlocksFromDiagram(repeatId)  s.setSources(patch)  s.attach(name, bytes)  s.detach(name)  s.loadDocument(doc)
+//   s.editOutline(fn) -> error text | null   fn(outline) returns an outline-edit.js result; one Undo step.   s.resetOutline() -> error text | null
 //   s.undo()  s.redo()  s.subscribe(fn) -> unsubscribe
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { diagramBlocks } from "./autofill.js";
 import * as M from "./model.js";
+import { reset } from "./outline-edit.js";
 import { expand, presetById, PRESETS } from "./outline.js";
 import { emptySources, readSources } from "./sources.js";
 
@@ -78,6 +80,15 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
     refreshSources() { s.setSources(live()); },
     attach(name, bytes) { attached.set(name, bytes); changed(); },
     detach(name) { attached.delete(name); changed(); },
+    /** Edit this document's own copy of the outline. `fn` gets the current outline and returns { outline, error }. Text follows its section. */
+    editOutline(fn) { const r = fn(M.outlineOf(doc)); if (r.error || !r.outline) return r.error ?? "The edit gave no outline."; edit(M.useEditedOutline(doc, r.outline)); return null; },
+    /** Back to the shipped outline this one came from (text stays where its section id still exists, the rest goes to orphans). */
+    resetOutline() {
+      if (!doc.outline) return null;
+      const copy = reset(doc.outline), target = copy && presetById(copy.id);
+      if (!target) return "The shipped outline this one came from is not available.";
+      edit(M.reconcile(doc, target)); return null;
+    },
     loadDocument(next) { history.push(doc); doc = next; changed(); },
     undo() { typing = null; const p = history.undo(doc); if (p === null || p === undefined) return false; doc = p; changed(); return true; },
     redo() { typing = null; const p = history.redo(doc); if (p === null || p === undefined) return false; doc = p; changed(); return true; },

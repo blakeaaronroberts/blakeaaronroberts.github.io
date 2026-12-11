@@ -1,6 +1,6 @@
 # DG2
 
-Status: plan written on branch `dg2` (not merged, not pushed); steps not dispatched.
+Status: DG2.1 and DG2.2 done on branch dg2-1 (pure logic, 50 tests pass); DG2.3 UI held.
 
 Intent: Doc Generator users edit the outline (add, rename, reorder, nest, remove sections; hints; reset to default) and save, reuse and share their own outlines. Default outline (system-doc) applies to every document; no per-class outlines.
 

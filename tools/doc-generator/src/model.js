@@ -2,7 +2,8 @@
 // Every edit returns a new document, so shared/src/history.js can keep whole values.
 //
 //   Document: { format: "doc-generator/1", outlineId, outline: null | custom outline, front: { <key>: text },
-//               sections: { <section id>: { body, auto } }, repeats: { <repeat id>: [{ key, name, owner }] }, seq }
+//               sections: { <section id>: { body, auto } }, repeats: { <repeat id>: [{ key, name, owner }] }, seq,
+//               orphans: [{ id, title, body }] }   text of sections an outline edit removed; kept, never compiled
 //   A section with an autofill adapter follows its source (`auto`, the default) until its text is typed; "Autofill again" turns it back on.
 import { ADAPTERS, autofill } from "./autofill.js";
 import { bibItems, inline, labelId, mdToLatex, texEscape } from "./markdown.js";
@@ -16,7 +17,7 @@ export function newDoc(outline) {
   const problems = outlineProblems(outline);
   if (problems.length) throw new Error(`Not a usable outline: ${problems[0]}`);
   const preset = presetById(outline.id) === outline;
-  return { format: FORMAT, outlineId: outline.id, outline: preset ? null : outline, front: {}, sections: {}, repeats: {}, seq: 0 };
+  return { format: FORMAT, outlineId: outline.id, outline: preset ? null : outline, front: {}, sections: {}, repeats: {}, seq: 0, orphans: [] };
 }
 
 /** The document read back from text. Throws with a plain message when it cannot be used. */
@@ -35,7 +36,8 @@ export function parseDoc(text) {
   for (const [k, list] of Object.entries(o.repeats ?? {})) if (Array.isArray(list)) repeats[k] = list.filter((r) => r && typeof r.key === "string").map((r) => ({ key: r.key, name: str(r.name), owner: str(r.owner) }));
   const front = {};
   for (const [k, v] of Object.entries(o.front ?? {})) front[k] = str(v);
-  return { format: FORMAT, outlineId: o.outlineId, outline: o.outline ?? null, front, sections, repeats, seq: Number.isInteger(o.seq) ? o.seq : 0 };
+  const orphans = (Array.isArray(o.orphans) ? o.orphans : []).filter((x) => x && typeof x === "object").map((x) => ({ id: str(x.id), title: str(x.title), body: str(x.body) })).filter((x) => x.body);
+  return { format: FORMAT, outlineId: o.outlineId, outline: o.outline ?? null, front, sections, repeats, seq: Number.isInteger(o.seq) ? o.seq : 0, orphans };
 }
 export const serializeDoc = (doc) => JSON.stringify(doc, null, 2) + "\n";
 
@@ -65,6 +67,35 @@ export function setInstancesFromNames(doc, repeatId, names) {
 // ---- reading a section ----
 const BLANK = /^\s*(?:…|\.{3})?\s*$/;
 export const isBlank = (text) => String(text ?? "").split("\n").every((l) => BLANK.test(l));
+
+// ---- changing the outline ----
+/**
+ * The document on a new outline (`doc.outline` becomes it; a shipped preset object is stored as null). Text follows its section
+ * (same section id and repeat instance, wherever it now sits). Text whose section is gone, or has no body now, goes to `doc.orphans`
+ * with its old title; blank text is dropped. Where ids repeat in different places, only the same place matches.
+ */
+export function reconcile(doc, outline) {
+  const problems = outlineProblems(outline);
+  if (problems.length) throw new Error(`Not a usable outline: ${problems[0]}`);
+  const oldItems = expand(outlineOf(doc), doc.repeats), newItems = expand(outline, doc.repeats);
+  const sections = {}, orphans = [...(doc.orphans ?? [])];
+  const used = new Set();
+  for (const [id, s] of Object.entries(doc.sections)) {
+    const old = oldItems.find((i) => i.id === id);
+    const same = old ? newItems.filter((i) => i.nodeId === old.nodeId && (i.instance?.key ?? null) === (old.instance?.key ?? null)) : [];
+    const target = same.length === 1 ? same[0] : same.find((i) => i.id === id);
+    if (target && target.hasBody && !used.has(target.id)) { sections[target.id] = s; used.add(target.id); }
+    else if (!isBlank(s.body)) orphans.push({ id, title: old?.title ?? id, body: s.body });
+  }
+  const preset = presetById(outline.id) === outline;
+  return { ...doc, outlineId: outline.id, outline: preset ? null : outline, sections, orphans };
+}
+
+/** An edited outline (from outline-edit.js) as the document's own. A preset's first edit makes a copy that remembers its origin. */
+export function useEditedOutline(doc, outline) {
+  const out = outline.origin || !presetById(doc.outlineId) ? outline : { ...outline, origin: { preset: doc.outlineId, presetVersion: outline.version ?? 1 } };
+  return reconcile(doc, out);
+}
 
 /**
  * What a section holds now: { body, mode: "auto" | "manual", figures, notes }. An auto section is read from `sources` each time.
