@@ -52,3 +52,12 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Unapproved strings: "Grid N" cell, "Grid step; click to change", "Clipboard", key row "Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+A" / "Copy, cut, paste, select all".
 
 - Decision (Blake, 2026-12-11): SHELL1.4 strings approved ("Grid N", "Grid step; click to change", "Clipboard", clipboard key row).
+
+## SHELL1.5 result (builder-editor, branch shell1-5, 43a5a6c)
+- Core: createExportWindow (DOM) moved to shared/src/editor/shell/export-window.js (schematic export-dialog.js re-exports); `exportName` moved to shell/export-helpers.js (schematic filenames.js re-exports); `targetList` gets `hardware` (default true). New shell/export-provider.js (`coreExportProvider`: Figures = figure and slide frame, SVG or PNG, 16:9 or 4:3; Project = ZIP, file tree read back from the ZIP) and shell/slide-frame.js (`slideFrame`, cm-sized, uses slide-layout.js). exports.js stays the engine. editor.js: Export button (File group), command `exportWindow`, Ctrl+Enter (keys.js `export`), Keys row. Window is built on first open.
+- Names: `<id>_<kind>.svg|png`, slide frame `<id>_<kind>_slide`; `exportKind` per config: block_diagram, interfaces, fsm. id = `fileStem(doc)`.
+- Tests: shared 360 (new export-provider.test.js; parity row 12 now real), block 42, interface 28, fsm 74 (each new export.test.js), schematic 543, figure-editor 135.
+- Scenarios written, not run (need a full site render): new `bdexport`; `exportwin` extended with the FSM and Interface pages (`coreExportPage`).
+- Not done: Project target has no author or title options (core tools have none); no Data, Hardware or Slides (Markdown) targets.
+- Unapproved strings: "Export" toolbar button (already listed for the pane); key row "Ctrl+Enter" / "Open the Export window"; Figures items "Figure", "Slide frame"; option "Slide size" with "16:9", "4:3"; Project note "The diagram, its figure and any tables, as one ZIP."; messages "Exported <files>.", "Wrote <name>.zip."
+- Decision for Blake: slide frame is the figure scaled and centred in the 16:9 content area (header 3 cm, footer 1 cm), no backdrop or title. Keep, or add a title band and slide size in the file name?
