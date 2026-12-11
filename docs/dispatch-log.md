@@ -169,3 +169,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-10 | local-runner | check | SCH2 remaining browser scenarios | haiku/low
 2026-12-10 | builder-editor | feature | SP1 specimen entries | sonnet/low
 2026-12-10 | scribe | docs | CARDS8 card refresh | haiku/low
+2026-12-11 | local-runner | check | RC1 render check DG1/ER/Doc Generator | haiku/high
+2026-12-11 | builder-editor | fix | SP2 slidePart (slide view in Slides) | sonnet/low
+2026-12-11 | local-runner | check | RC2 render check after SP2 merge | haiku/high
