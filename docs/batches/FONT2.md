@@ -1,0 +1,2 @@
+# FONT2: Inter self-hosted (note)
+Branch font2. Inter 4.0 InterVariable.woff2 (sha256 8af7bd5b...babc0) from https://github.com/rsms/inter/releases/download/v4.0/Inter-4.0.zip (zip sha256 ff970a5d...f7d1a4). Plex Mono 1.1.0 Regular/Medium Latin1 woff2 from IBM/plex release @ibm/plex-mono@1.1.0 (needed to drop the CDN). OFL texts in assets/fonts/. Recorded in scripts/third-party.json (DECISIONS.md is Scribe's: needs an entry). Tab bar now uses Inter 500/600 (was Plex Mono 400; mono has no real bold). Plex Sans no longer loaded. Figures (okabe-ito) untouched.
