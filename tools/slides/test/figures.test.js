@@ -15,7 +15,7 @@ const figures = await loadFigures();
 const ctx = { circuit, wavedrom, pack, figures, typeset, typesetAll: async () => {}, figureRoles: { ink: "currentcolor", accent: "currentcolor", background: "none" } };
 const ref = (text) => parseFigure(text).ref;
 
-for (const [show, frame] of [["circuit", -1], ["circuit", 0], ["timing", -1], ["timing", 0], ["truth", -1], ["kmap S", -1], ["kmap Cout", 0]]) {
+for (const [show, frame] of [["circuit", -1], ["circuit", 0], ["timing", -1], ["timing", 0], ["truth", -1], ["kmap S", -1], ["kmap Cout", 0], ["slide", -1], ["slide", 0]]) {
   Deno.test(`figure: show ${show} at frame ${frame} of full-adder draws an SVG`, async () => {
     const r = ref(`source: full-adder\nshow: ${show}${frame >= 0 ? `\nframe: ${frame}` : ""}`);
     const out = await drawFigure(r, ctx);
@@ -27,15 +27,15 @@ for (const [show, frame] of [["circuit", -1], ["circuit", 0], ["timing", -1], ["
 Deno.test("figure: the circuit is drawn in cm and the other views in px (the PNG size unit)", async () => {
   const unit = async (show) => unitOf((await drawFigure(ref(`source: full-adder\nshow: ${show}`), ctx)).svg);
   assertEquals([await unit("circuit"), await unit("timing"), await unit("truth"), await unit("kmap S")], ["cm", "px", "px", "px"]);
+  assertEquals(unitOf((await drawFigure(ref("source: full-adder\nshow: slide"), ctx)).svg), "cm");
 });
 
-Deno.test("figure: a missing source, a missing diagram, an unknown output, a frame out of range and the slide view each say why", async () => {
+Deno.test("figure: a missing source, a missing diagram, an unknown output, a frame out of range each say why", async () => {
   const say = async (text, over = {}) => drawFigure(ref(text), { ...ctx, ...over });
   assertEquals((await say("source: nothing", { circuit: undefined })).error, "Source not found: nothing");
   assertEquals((await say("source: full-adder\nshow: timing", { wavedrom: undefined })).cannot.message, "No timing diagram is attached for full-adder.");
   assert((await say("source: full-adder\nshow: kmap Q")).cannot?.message.includes("Q"), "unknown output named");
   assert((await say("source: full-adder\nframe: 99")).cannot?.code === "no-frame", "frame range");
-  assertEquals((await say("source: full-adder\nshow: slide")).cannot.code, "no-slide-view");
   assert((await say("source: x", { circuit: "not json" })).error, "an unreadable source is an error, not a throw");
 });
 
@@ -68,4 +68,12 @@ Deno.test("the Slides source and styles set no colour or font by value; only rol
     assert(!/#[0-9a-fA-F]{3,8}\b/.test(text.replace(/&#\d+;/g, "")), `${n}: a hex colour`);
     assert(!/\b(rgba?|hsla?)\(/.test(text), `${n}: an rgb or hsl colour`);
   }
+});
+
+Deno.test("figure: show slide of full-adder is the circuit's own slide; a missing source and a frame out of range still say why", async () => {
+  const say = (text, over = {}) => drawFigure(ref(text), { ...ctx, ...over });
+  const none = await say("source: full-adder\nshow: slide", { wavedrom: undefined }), full = await say("source: full-adder\nshow: slide");
+  assert(none.svg && full.svg && full.svg.length > none.svg.length, "the timing region fills when a diagram is attached");
+  assertEquals((await say("source: nothing\nshow: slide", { circuit: undefined })).error, "Source not found: nothing");
+  assertEquals((await say("source: full-adder\nshow: slide\nframe: 99")).cannot.code, "no-frame");
 });

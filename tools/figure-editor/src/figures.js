@@ -5,8 +5,9 @@
 //   const parts = await figureParts({ circuit, wavedrom, pack, frame, outputs, typeset, figureRoles })
 //   await drawPart("kmap S", { ...same })   ->  { svg } or { cannot: { view, code, message } }
 
-import { applyFrame, convertHandLevels, ensureFrameZero, exportSvg, framesOf, levelRoles, parseCircuit, portsOf, resolveLogic, shownTex, sweep, texNeeded, typesetAll as loadTypeset, vectorOfFrame } from "../../schematic-editor/src/index.js";
-import { labelsOf, timingSvg } from "../../timing/src/index.js";
+import { applyFrame, convertHandLevels, ensureFrameZero, exportSvg, framesOf, levelRoles, parseCircuit, portsOf, resolveLogic, shownTex, slideTiming, sweep, texNeeded, timingNames, typesetAll as loadTypeset, vectorOfFrame } from "../../schematic-editor/src/index.js";
+import { arrowLabelSizeOf, labelsOf, lineWidthOf, parseEdge, signalNameSizeOf, textSizeOf, timingSvg } from "../../timing/src/index.js";
+import { defaultSlide, slideOf, slideSvg } from "./slide.js";
 import { kmapSvg, texNeededFor, truthTableSvg } from "../../shared/src/logic/figures.js";
 import { nextStep } from "./domains.js";
 import { kmap as kmapLayout } from "../../shared/src/logic/model/logic/kmap.mjs";
@@ -92,9 +93,32 @@ export async function figureParts({ circuit, wavedrom = null, pack, pk = null, f
   return Object.assign(result, { truthTable: lf.truth, kmaps: lf.kmaps, design: lf.design && { ...lf.design, outputs: chosen }, cannot: lf.cannot, hidden: lf.hidden });
 }
 
-/** One part as SVG: "circuit", "timing", "truth", or "kmap <output>". { svg }, or { cannot } when the design cannot have it. */
+/**
+ * SP2: the design's slide as SVG (cm), as the Workbench's Slide section draws it: the slide saved in the circuit (or the default),
+ * regions at frame `frame` (-1: the circuit as it is), the timing region from `wavedrom` text (empty if none), truth table and
+ * K-maps from the slide's own output choices. Same options as figureParts. Throws on unreadable WaveDrom text.
+ */
+export async function slidePart({ circuit, wavedrom = null, pack, pk = null, frame = -1, typeset = new Map(), typesetAll = loadTypeset, figureRoles = {}, draw = {}, mode = null }) {
+  const d = designOf(circuit, pack), ex = pk ?? exportPackOf(pack, d), s = slideOf(d) ?? defaultSlide(), o = { ...DRAW, ...draw };
+  const frames = framesOf(d), at = frame >= 0 ? frames[frame] : null;
+  const docs = [d, ...frames.map((f) => applyFrame(d, f))];
+  const source = wavedrom == null ? null : JSON.parse(wavedrom);
+  const texOf = (n) => { try { return shownTex(d, n, ex); } catch { return null; } };
+  await typesetAll([...new Set([...docs.flatMap((x) => texNeeded(x, ex, { levelTags: o.levelTags })), ...(source ? timingNames(source, parseEdge).map(texOf).filter(Boolean) : [])])], typeset);
+  const timing = source && slideTiming({ source, pk: ex, sizes: { parseEdge, textSizeOf, signalNameSizeOf, arrowLabelSizeOf, lineWidthOf }, typesetOf: (n) => { const t = texOf(n); return t ? typeset.get(t) : undefined; }, step: frame });
+  let logic = null;
+  if (s.regions.some((r) => r.kind === "truth" || r.kind === "kmap")) {
+    const opts = { doc: d, pack, roles: ex.theme.roles, frame, typeset, tableOutputs: s.tableOutputs, kmapOutputs: s.kmapOutputs, mode };
+    await typesetAll(logicFigures(opts).tex, typeset);
+    logic = logicFigures(opts);
+  }
+  return slideSvg(d, ex, s, { typeset, labelPt: o.labelPt ?? undefined, levelTags: o.levelTags, levelTagPt: o.levelTagPt ?? undefined, levelTagColour: o.levelTagColour, netNames: o.netNames, scale: o.scale, preserveLevels: true, frame: at ? frame : null, includeBackdrop: false, timing, logic });
+}
+
+/** One part as SVG: "circuit", "timing", "truth", "slide", or "kmap <output>". { svg }, or { cannot } when the design cannot have it. */
 export async function drawPart(part, options) {
   const [kind, output] = String(part).split(/\s+/);
+  if (kind === "slide") return { svg: await slidePart(options) };
   const all = await figureParts({ ...options, outputs: kind === "kmap" && output ? [output] : options.outputs ?? null });
   const view = { circuit: "circuit", timing: "timing", truth: "truth-table", kmap: "kmap" }[kind];
   if (!view) throw new Error(`no part "${part}"`);

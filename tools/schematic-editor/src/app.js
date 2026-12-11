@@ -61,6 +61,7 @@ import { createToast, createTourUi, tooltips } from "./tourui.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { projectKeys, projectParts, projectZip } from "./projectfiles.js";
 import { createExportWindow, rememberedAuthor } from "./export-dialog.js";
+import { slideTiming, timingNames } from "./slideopts.js";
 import { deckEntries, deckSourceName, slideDeck } from "./slidedeck.js";
 import { readZip } from "../../shared/src/zip-read.js";
 import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
@@ -2047,33 +2048,7 @@ export async function mount(root, options = {}) {
     try {
       const sent = JSON.parse(store.get(TIMING_SEND) ?? "null");
       if (!sent?.source) return null;
-      const r = pk.theme.roles, lc = (l) => pk.levelColour(l) ?? r.ink;
-      const names = new Set(), collect = (items) => {
-        for (const item of items ?? []) {
-          if (Array.isArray(item)) collect(typeof item[0] === "string" ? item.slice(1) : item);
-          else if (typeof item?.name === "string" && item.name) names.add(item.name);
-        }
-      };
-      collect(sent.source.signal);
-      for (const raw of sent.source.edge ?? []) {
-        const label = parseEdge(raw)?.label;
-        if (label) names.add(label);
-      }
-      const nameTypeset = new Map([...names].map((name) => [name, timingNameTex(name)]).filter(([, tex]) => tex).map(([name, tex]) => [name, typeset.get(tex)]).filter(([, parsed]) => parsed));
-      return {
-        source: sent.source, ink: r.ink, accent: r.accent, paper: r.background,
-        dataFills: [lc("1"), lc("0"), r.accent, lc("X"), lc("Z"), r.muted ?? r.ink, r.ink],
-        levelFills: { unknown: r.unknown, floating: r.floating },
-        signalLineColour: sent.source.config?.signalLineColour ?? r.ink,
-        marker: opt.timingMarker && step > 0 ? step - 1 : null,
-        levelColour: opt.timingColour ? (l) => pk.levelColour(l) ?? null : null,
-        fontSize: textSizeOf(sent.source),
-        signalNameSize: signalNameSizeOf(sent.source),
-        arrowLabelSize: arrowLabelSizeOf(sent.source),
-        lineWidth: lineWidthOf(sent.source),
-        showNames: sent.source.config?.showNames !== false,
-        nameTypeset, edgeLabelTypeset: nameTypeset,
-      };
+      return slideTiming({ source: sent.source, pk, sizes: { parseEdge, textSizeOf, signalNameSizeOf, arrowLabelSizeOf, lineWidthOf }, typesetOf: (name) => { const tex = timingNameTex(name); return tex ? typeset.get(tex) : undefined; }, step, marker: opt.timingMarker, colour: opt.timingColour });
     } catch { return null; }
   }
 
@@ -2089,18 +2064,7 @@ export async function mount(root, options = {}) {
     const frames = framesOf(doc);
     const docs = [doc, ...frames.map((f) => applyFrame(doc, f))];
     const timing = timingFor(pk, frame ?? selectedFrame);
-    const timingTex = [];
-    if (timing) {
-      const collect = (items) => { for (const item of items ?? []) {
-        if (Array.isArray(item)) collect(typeof item[0] === "string" ? item.slice(1) : item);
-        else if (typeof item?.name === "string" && item.name) { const tex = timingNameTex(item.name); if (tex) timingTex.push(tex); }
-      } };
-      collect(timing.source.signal);
-      for (const raw of timing.source.edge ?? []) {
-        const label = parseEdge(raw)?.label, tex = label && timingNameTex(label);
-        if (tex) timingTex.push(tex);
-      }
-    }
+    const timingTex = timing ? timingNames(timing.source, parseEdge).map(timingNameTex).filter(Boolean) : [];
     await typesetAll([...new Set([...docs.flatMap((d) => texNeeded(d, pk, { levelTags: opt.levelTags })), ...timingTex])], typeset);
     const logic = s.regions.some((r) => r.kind === "truth" || r.kind === "kmap") ? await logicFiguresTypeset({ frame: frame ?? selectedFrame, pk, tableOutputs: s.tableOutputs, kmapOutputs: s.kmapOutputs }) : null;
     return slideSvg(doc, pk, s, { ...drawOpts(), only, frame, includeBackdrop, timing: timingFor(pk, frame ?? selectedFrame), logic });
