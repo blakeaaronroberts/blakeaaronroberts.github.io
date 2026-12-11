@@ -273,6 +273,7 @@ export const config = {
   onAction(d, action, data) { return action === "remove-port" ? { doc: D.removePort(d, data.block, data.port), message: "Port removed." } : null; },
   title: { get: (d) => d.title, set: (d, name) => ({ ...d, title: name }) },
   fileStem: (d) => projectSlug(d.title),
+  exportKind: "block_diagram",   // file names: <id>_block_diagram.svg (filenames: shell/export-helpers.js)
   outputLabel: (d) => `${projectSlug(d.title)}_block_diagram`,
   exports: {
     svg: (d, { cache }) => diagramSvg(d, { typeset: cache }),

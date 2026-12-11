@@ -137,6 +137,7 @@ export function createConfig() {
     pane,
     onField,
     fileStem: (d) => projectSlug(d.title),
+    exportKind: "interfaces",
     outputLabel: (d) => `${projectSlug(d.title)}_interfaces`,
     exports: {
       ...base.exports,

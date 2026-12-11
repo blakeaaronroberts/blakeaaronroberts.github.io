@@ -12,3 +12,4 @@ Block/Interface Definition tool (batch IF1, Blake's Feature 2). A configuration 
 - Pane option "Interface names": full (`from_to_type`) or abbreviated (type only). It is a view option, not in the file.
 - Files: `src/views.js` (naming and views, pure), `src/config.js` (`createConfig()`), `src/index.js` (tool interface 1; `meta.id` `interface-definition`). Imports the Block Diagram only through its `src/index.js`.
 - Not done: "Send to block diagram" through `handoff.js`; its formats are `circuit` and `function` and the Workbench reads them. Types are free text until Blake's list.
+- Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_interfaces.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.

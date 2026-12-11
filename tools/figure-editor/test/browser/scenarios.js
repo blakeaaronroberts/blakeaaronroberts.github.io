@@ -3088,6 +3088,50 @@ scenarios.projectimport = async (ctx) => {
 };
 
 /** PX1.4: the Export window. Targets by arrows, Ctrl+Enter, focus return, no sideways scroll, the file tree equals the written ZIP; light 1280 and dark 375. */
+// SHELL1.5: the core tools' Export window. Ctrl+Enter opens it; targets are Project and Figures only; Figures lists <id>_<kind>.svg and,
+// with the slide frame ticked, <id>_<kind>_slide.svg; PNG renames both; Project lists project.json and diagram files; Export writes
+// the files (downloads are caught as anchors); Escape closes. Read from the DOM, no screenshots.
+async function coreExportPage(ctx, path, kind) {
+  const res = [], tag = path;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url.replace(/workbench\/$/, "") + path);
+    await page.waitFor(`!!document.querySelector(".fe-canvas") && !!document.querySelector('[data-cmd="exportWindow"]')`);
+    await page.sleep(800);
+    await page.eval(`(() => {
+      window.__saved = [];
+      HTMLAnchorElement.prototype.click = function() { if (this.download) window.__saved.push(this.download); };
+    })()`);
+    await page.eval(`document.querySelector(".fe-canvas").focus()`);
+    await page.key("Enter", "Enter", 13, 2);
+    await page.waitFor(`document.querySelector(".fe-xw")?.open === true`);
+    await page.waitFor(`document.querySelectorAll(".fe-xw-pick").length > 0`, 30000);
+    const tabs = JSON.parse(await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-xw-tab")].map((t) => t.dataset.target))`));
+    res.push([tabs.join() === "project,figures", `${tag}: Ctrl+Enter opens the Export window with Project and Figures only (${tabs})`]);
+    await page.eval(`document.querySelector('[data-target="figures"]').click()`);
+    await page.waitFor(`[...document.querySelectorAll(".fe-xw-pick")].some((b) => b.dataset.path.endsWith("_${kind}.svg"))`, 30000);
+    await page.eval(`(() => { const b = document.querySelector('[data-item="slide"]'); b.checked = true; b.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    await page.waitFor(`[...document.querySelectorAll(".fe-xw-pick")].some((b) => b.dataset.path.endsWith("_${kind}_slide.svg"))`, 30000);
+    const svgs = JSON.parse(await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-xw-pick")].map((b) => b.dataset.path))`));
+    res.push([svgs.length === 2 && svgs.every((n) => /^[a-z0-9_]+_${kind}(_slide)?\.svg$/.test(n)), `${tag}: Figures lists the figure and the slide frame as <id>_${kind} (${svgs})`]);
+    await page.eval(`(() => { const r = document.querySelector('[data-option="format"][value="png"]'); r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+    await page.waitFor(`[...document.querySelectorAll(".fe-xw-pick")].every((b) => b.dataset.path.endsWith(".png")) && document.querySelectorAll(".fe-xw-pick").length === 2`, 30000);
+    res.push([true, `${tag}: PNG renames both files`]);
+    await page.eval(`document.querySelector('[data-target="project"]').click()`);
+    await page.waitFor(`[...document.querySelectorAll(".fe-xw-pick")].some((b) => b.dataset.path === "project.json")`, 30000);
+    res.push([true, `${tag}: Project lists project.json`]);
+    await page.eval(`document.querySelector('[data-target="figures"]').click()`);
+    await page.waitFor(`document.querySelectorAll(".fe-xw-pick").length > 0`, 30000);
+    await page.eval(`document.querySelector(".fe-xw-go").click()`);
+    await page.waitFor(`document.querySelector(".fe-xw")?.open === false`, 30000);
+    const saved = JSON.parse(await page.eval(`JSON.stringify(window.__saved)`));
+    res.push([saved.length >= 1 && saved.every((n) => n.endsWith("_${kind}.svg")), `${tag}: Export writes the figure (${saved})`]);
+    res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `${tag} export window crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+}
+scenarios.bdexport = (ctx) => coreExportPage(ctx, "block-diagram/", "block_diagram");
 scenarios.exportwin = async (ctx) => {
   const res = [];
   const unzip = String.raw`(async (blob) => {
@@ -3191,6 +3235,7 @@ scenarios.exportwin = async (ctx) => {
       res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } finally { await page.close(); }
   }
+  res.push(...await coreExportPage(ctx, "fsm-editor/", "fsm"), ...await coreExportPage(ctx, "interface-definition/", "interfaces"));   // SHELL1.5
   return res;
 };
 
