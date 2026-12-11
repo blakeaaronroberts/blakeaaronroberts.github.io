@@ -11,6 +11,7 @@ import { modeNote } from "./modes.js";
 import { leaving } from "../../shared/src/embed.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
+import { mountSurfer, surferEnabled } from "./surfer.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { gridFormats, logFormats, wholeRun } from "./output.js";
 import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
@@ -88,9 +89,19 @@ export function createPane(element, options = {}, hooks = {}) {
     make("label", { className: "sim-inline" }, outBox, document.createTextNode(S.outputs)),
     btn(S.copyLog, () => copy(logText(lines)), "", "copy-log"), btn(S.copyReport, () => copy(report()), "", "copy-report"), btn(S.saveLog, () => save("simulation-log.txt", logText(lines), "text/plain"), "", "save-log"),
     make("label", { className: "sim-inline" }, reportBox, document.createTextNode(S.withCircuit)));
+  // WAVE1: "Send to Timing" appears only when the host supplies options.sendToTiming(traceText); the host does load("trace", text) in Timing.
+  if (typeof options.sendToTiming === "function") {
+    logBar.append(btn("Send to Timing", () => {
+      if (!result?.ok) return say("No trace to send: fix the run first.", true);
+      try { options.sendToTiming(JSON.stringify(result.trace)); say("Sent to Timing."); } catch (e) { say(`Could not send: ${e.message}`, true); }
+    }, "Open this run in the Timing Diagram", "send-timing"));
+  }
+  // WAVE1 spike: the Surfer viewer, only with the feature flag on and a local path (options.surferBase); else null.
+  const surferBox = make("div", { className: "sim-surferbox" });
+  const surfer = mountSurfer(surferBox, { base: options.surferBase, enabled: surferEnabled(options) });
   const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: "Log" }), logBar, logPre);
 
-  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec));
+  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec), ...(surfer ? [surferBox] : []));
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
   let proj = null;   // NB3: the project name; output file names start with its stem
@@ -149,6 +160,7 @@ export function createPane(element, options = {}, hooks = {}) {
       breakpoints = kept;
       if (t !== null) pb.runTo(t);
       hooks.trace?.(result.trace);
+      try { surfer?.show(result.trace); } catch { /* viewer not ready: the log still plays */ }
     } else { pb = null; hooks.trace?.(null); }
     lines = result.ok ? logLines(result.trace, { notSimulated, signals: outputs ? "all" : "nets", match }) : [];
     renderAll();
@@ -391,7 +403,7 @@ export function createPane(element, options = {}, hooks = {}) {
         default: throw new Error(`unknown command "${name}"`);
       }
     },
-    destroy() { stop(); element.replaceChildren(); },
+    destroy() { stop(); surfer?.destroy(); element.replaceChildren(); },
   };
   renderAll();
   say(S.noCircuit);
