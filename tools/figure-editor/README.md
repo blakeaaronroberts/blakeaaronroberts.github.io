@@ -12,6 +12,7 @@ Toolbar groups show per tab (`TOOLBAR_VIEWS` in `src/tabs.js`); the layout follo
 **What it adds**
 - The page shell: one toolbar and a stack of sections (Schematic Editor, Timing
   Diagram, Slide) with bars and resizers (`src/index.js`).
+- `src/figures.js`: `figureParts`, `drawPart("circuit|timing|truth|kmap X|slide")`, `slidePart`: parts of a design as SVG from text, no page (inputs: circuit text, WaveDrom text, pack; output: SVG).
 - **Slide** (`src/slide.js`, `src/frame.js`): a 16:9 or 4:3 frame with header and
   footer bands and regions that hold a schematic, a timing diagram or text;
   exported as one SVG.

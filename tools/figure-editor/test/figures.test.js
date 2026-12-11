@@ -1,7 +1,7 @@
 // M2.2: figures.js draws each part of the full-adder example exactly as the Workbench's artifacts() did before the drawing moved
 // (test/fixtures/figures-golden.json, recorded from main by record-figures-golden.js), with no page.
 
-import { drawPart, figureParts } from "../src/figures.js";
+import { drawPart, figureParts, slidePart } from "../src/figures.js";
 import { meta } from "../src/index.js";
 import { assert, assertEquals, pack, typeset } from "../../schematic-editor/test/helpers.js";
 
@@ -28,4 +28,33 @@ Deno.test("drawPart gives one part, or says why not", async () => {
 
 Deno.test("the Workbench reads and writes wavedrom", () => {
   assert(meta.reads.includes("wavedrom") && meta.writes.includes("wavedrom"), "meta lists wavedrom");
+});
+
+// ---- SP2: the slide part ----------------------------------------------------------------------------------------------
+import { defaultSlide, withLayout } from "../src/slide.js";
+const slideOpts = { pack, typeset: typesets, typesetAll: noTypeset, figureRoles: golden.figureRoles };
+const withSlide = (slide) => { const j = JSON.parse(golden.circuit); const ns = j.annotations["schematic-editor"]; j.annotations["schematic-editor"] = { ...ns, slide }; return JSON.stringify(j); };
+const count = (s, re) => (s.match(re) ?? []).length;
+
+Deno.test("slidePart: the default slide of full-adder is a cm SVG with the schematic and, given a WaveDrom text, the timing diagram, the same at every call", async () => {
+  const a = await slidePart({ circuit: golden.circuit, wavedrom: null, ...slideOpts }), b = await slidePart({ circuit: golden.circuit, wavedrom: golden.wavedrom, ...slideOpts });
+  assert(/width="[\d.]+cm"/.test(a) && a.includes('viewBox="0 0 '), "a slide in cm");
+  assert(a.includes("<g transform=\"translate("), "the schematic; the timing region is empty with no diagram");
+  assert(b.length > a.length, "timing drawn once a WaveDrom text is given");
+  assert(a === await slidePart({ circuit: golden.circuit, wavedrom: null, ...slideOpts }), "deterministic");
+});
+
+Deno.test("slidePart: a slide saved in the circuit sets the regions; truth table and K-maps follow the slide's output choice", async () => {
+  const slide = { ...withLayout(defaultSlide(), "mix-schematic+timing+truth-side"), tableOutputs: ["S"] };
+  const text = await slidePart({ circuit: withSlide(slide), wavedrom: golden.wavedrom, ...slideOpts });
+  const plain = await slidePart({ circuit: withSlide({ ...slide, tableOutputs: [] }), wavedrom: golden.wavedrom, ...slideOpts });
+  assert(text.length > plain.length, "the truth table is drawn when the slide lists an output for it");
+});
+
+Deno.test("slidePart: frame 0 draws the frame's levels; drawPart('slide') returns { svg }; bad WaveDrom text throws", async () => {
+  const at = (frame) => slidePart({ circuit: golden.circuit, wavedrom: golden.wavedrom, frame, ...slideOpts });
+  assert((await at(0)).includes("<svg") && (await at(-1)).includes("<svg"), "both draw");
+  assert((await drawPart("slide", { circuit: golden.circuit, wavedrom: null, frame: 0, ...slideOpts })).svg === await slidePart({ circuit: golden.circuit, wavedrom: null, frame: 0, ...slideOpts }), "drawPart");
+  let threw = false; try { await slidePart({ circuit: golden.circuit, wavedrom: "not json", ...slideOpts }); } catch { threw = true; }
+  assert(threw, "unreadable WaveDrom");
 });

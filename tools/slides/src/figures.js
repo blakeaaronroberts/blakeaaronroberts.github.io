@@ -35,8 +35,6 @@ export function kindOfJson(text) {
 /** The names an attached file answers to: with and without .json. */
 export const namesOf = (fileName) => [...new Set([fileName, fileName.replace(/\.json$/i, "")])];
 
-const SLIDE_MESSAGE = "The slide view cannot be drawn in Slides yet.";
-
 /**
  * Draw one reference. `ctx`: { circuit, wavedrom, pack, figures (loadFigures()), typeset, typesetAll, figureRoles }. `circuit` is
  * the source's circuit text (undefined if none is attached), `wavedrom` the WaveDrom text of the same name, if any.
@@ -45,14 +43,13 @@ export async function drawFigure(ref, ctx) {
   const { circuit, wavedrom, pack, figures, typeset, typesetAll, figureRoles } = ctx;
   if (typeof circuit !== "string") return { error: `Source not found: ${ref.source}` };
   const { view, arg } = ref.show;
-  if (view === "slide") return { cannot: { view: "slide", code: "no-slide-view", message: SLIDE_MESSAGE } };
   try {
     if (Number.isInteger(ref.frame)) {
       const n = framesOf(figures.designOf(circuit, pack)).length;
       if (ref.frame >= n) return { cannot: { view, code: "no-frame", message: `No frame ${ref.frame}: this circuit has ${n}.` } };
     }
-    const part = arg ? `${view} ${arg}` : view;
-    const r = await figures.drawPart(part, { circuit, wavedrom: view === "timing" ? wavedrom ?? null : null, pack, frame: Number.isInteger(ref.frame) ? ref.frame : -1, typeset, typesetAll, figureRoles });
+    const part = arg ? `${view} ${arg}` : view;   // "slide" is drawn by figures.slidePart (SP2): the circuit's own slide
+    const r = await figures.drawPart(part, { circuit, wavedrom: view === "timing" || view === "slide" ? wavedrom ?? null : null, pack, frame: Number.isInteger(ref.frame) ? ref.frame : -1, typeset, typesetAll, figureRoles });
     if (r.cannot && r.cannot.code === "no-wavedrom") return { cannot: { ...r.cannot, message: `No timing diagram is attached for ${ref.source}.` } };
     return r;
   } catch (e) { return { error: String(e?.message ?? e) }; }

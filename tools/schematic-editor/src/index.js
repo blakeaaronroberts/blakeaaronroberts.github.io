@@ -84,3 +84,4 @@ export { texNeeded } from "./labels.js";
 export { typesetAll } from "./mathjax.js";
 export { portsOf, sweep, vectorOfFrame } from "./sweep.js";
 export { shownTex } from "./names.js";
+export { slideTiming, timingNames } from "./slideopts.js";   // SP2: the timing options of a slide, shared with figure-editor's slidePart

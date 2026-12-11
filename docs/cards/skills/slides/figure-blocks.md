@@ -20,7 +20,7 @@ verified: 2420a0e
 **Architecture.** `figure-ref.js` the block grammar (shared). `slide-layout.js` the 73 layouts, region geometry in 0.5 cm modules. `figures.js` draws through the Figure Editor's `parts.figures`. `layout.js` region boxes and overflow report. `insert.js` caret edits as `{ from, to, insert }`. `edit.js` the Edit figure drawer (storage prefix `slides/edit/`).
 
 **Rules and gotchas.**
-- `show`: `circuit`, `timing` (needs a WaveDrom file of the same name), `truth`, `kmap <output>`. `slide` is not drawn.
+- `show`: `circuit`, `timing` (needs a WaveDrom file of the same name), `truth`, `kmap <output>`. `slide` draws the circuit's own slide (`figures.slidePart`, SP2): its regions at the frame, timing from the same-name WaveDrom file.
 - A figure goes to the first free region of its kind, so block order follows region order; never shrunk, overflow is reported.
 - Inserts never land inside a fence or front matter.
 - Not done: dividers, per-slide band heights, two text regions fed separately.
