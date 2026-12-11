@@ -287,3 +287,53 @@ Deno.test("don't-care list and unspecified rows become dashes; reset input; too 
   let msg = ""; try { docEquations(big); } catch (x) { msg = x.message; }
   assert(msg.includes("variables"), "refused");
 });
+
+// ---- FSM2.4 equations as entry ----
+import { fromEquations as docFromEquations } from "../src/fromeq.js";
+
+Deno.test("fromEquations(toEquations(f)) is equivalent to f, for every flip-flop type", async () => {
+  for (const f of [await example("detector_1011"), toggle(), counter(), await example("traffic_light")]) {
+    const d = D.fromFsm(f);
+    for (const ff of FLIPFLOPS) for (const unused of ["dontcare", "reset"]) {
+      const { doc, report } = docFromEquations(docEquations(d, { flipflop: ff, unused }));
+      const r = equivalent(D.toFsm(doc), f);
+      assert(r.equal, `${f.id} ${ff} ${unused}: ${r.reason}`);
+      eq(doc.source, { kind: "equations", edited: true });
+      eq(report.sr_conflicts, []);
+      eq(D.toFsm(doc).states.map((s) => s.id).sort(), f.states.map((s) => s.id).sort(), "state names come back");
+    }
+  }
+});
+
+Deno.test("unreachable codes are reported in plain words; the model's walk fills the rest", async () => {
+  const f = await example("traffic_light"), d = D.fromFsm(f), n = f.states.length;
+  const e = docEquations(d, { flipflop: "jk", unused: "dontcare" });
+  const bits = e.bits.length;
+  if (n < 2 ** bits) {
+    const { report } = docFromEquations(e);
+    eq(report.unreachable.length, 2 ** bits - n);
+    assert(report.unreachableText[0].includes("is not reached from reset"), report.unreachableText[0]);
+  }
+  // no names: states are named by code
+  const noNames = { ...e, codes: undefined };
+  const { doc } = docFromEquations(noNames);
+  assert(doc.states.every((s) => /^S[01]+$/.test(s.id)), "default names S<code>");
+  eq(D.toFsm(doc).states.length, n);
+  // a 3-state machine in 2 bits has one unused code
+  const three = D.fromFsm({ schema: "fsm/0.1", id: "t3", kind: "moore", inputs: ["x"], outputs: ["z"], reset: "A",
+    states: [{ id: "A", outputs: { z: "0" } }, { id: "B", outputs: { z: "0" } }, { id: "C", outputs: { z: "1" } }],
+    transitions: [{ from: "A", to: "B", when: "x" }, { from: "A", to: "A", when: "x'" }, { from: "B", to: "C", when: "1" }, { from: "C", to: "A", when: "1" }] });
+  const r3 = docFromEquations(docEquations(three, { flipflop: "d", unused: "dontcare" }));
+  eq(r3.report.unreachable, [{ code: "11", name: null }]);
+  eq(r3.report.unreachableText, ["The code 11 is not reached from reset."]);
+  assert(equivalent(D.toFsm(r3.doc), D.toFsm(three)).equal, "equivalent");
+});
+
+Deno.test("SR equations with S=R=1 on a reachable row are reported; junk input refused", () => {
+  const d = D.fromFsm(toggle()), e = docEquations(d, { flipflop: "sr" });
+  const bad = { ...e, next: e.next.map((f) => ({ ...f, table: "1111", minimal: { sop: ["1"] } })) };
+  const { report } = docFromEquations(bad);
+  assert(report.sr_conflicts.length > 0, "conflict reported");
+  let msg = ""; try { docFromEquations({}); } catch (x) { msg = x.message; }
+  assert(msg.includes("not equations"), msg);
+});
