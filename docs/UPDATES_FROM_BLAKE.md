@@ -92,12 +92,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 Move items here when they are in progress. When completed, delete them from this file (the old text stays in git history).
 
-- Startup task 8 (trim "do not" lists in the dispatch skill) is still open. Steward will finish it on the next dispatch pass.
-- Later (Blake, 2026-12-09): add TikZ output to the whole site in one batch, once all the tools exist. Until then diagram LaTeX/Markdown stay image references.
-- Owed to Blake: a concise report on why the Block Diagram's separate small model beats reusing the schematic model (BD1).
-- The Block/Interface Definition tool will populate Block Diagram fields (`fillFields`); child-diagram link is a field only (flat in v1).
-- PX1 decisions are in `docs/handoff-archive.md`.
-- Startup 2026-12-10 (Steward): main at b91919a, no agents running. New and untriaged: Features 1 to 5 (FSM tool, Block/Interface Definition, Engineering Requirement tool, Documentation Generator, embeddable tools and domain workbenches). Bugs and Startup Tasks empty. Waiting on Blake to pick order.
 - Decision (Blake, 2026-12-10): extract a shared editor core from the schematic `app.js`, then rebuild the block editor on it (retire the separate `block-diagram` tool once it matches). FSM, Block/Interface Definition and later editor tools wait for that plan. Batch ID: EC1 (plan only first).
 - Startup 2026-12-10 (Steward, resumed): no new notes. Features 1, 2, 5 built on `ec1`/`emb1`, both merged into session branch `claude/modest-pascal-p1c5x3` (bdad7eb, pushed); not on `main`. Features 3, 4 wait on Blake's documents. Render and browser checks owed on a Quarto machine.
 - Startup 2026-12-10 (Steward, after /clear): branch claude/modest-pascal-p1c5x3 at 40b30e7, origin/main same. No agents running (16 worktrees idle). New: Startup Task 1 (apply docs/cards/PILOT_NOTES.md). Waiting on Blake: Startup 1 scope; Features 3 and 4 documents.
