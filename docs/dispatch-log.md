@@ -193,3 +193,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | feature | ER6.3 session state | sonnet/low
 2026-12-11 | builder-editor | feature | FSM2.3-2.5 + don-t-care list | sonnet/low
 2026-12-11 | ux-designer | spec | SHELL1 layout and typography spec | sonnet/low
+2026-12-11 | builder-editor | feature | ER6.4 ER tool UI on er6-3 | sonnet/low
+2026-12-11 | builder-editor | refactor | SHELL1.3 core mounts in shell | sonnet/low
