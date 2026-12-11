@@ -172,3 +172,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | local-runner | check | RC1 render check DG1/ER/Doc Generator | haiku/high
 2026-12-11 | builder-editor | fix | SP2 slidePart (slide view in Slides) | sonnet/low
 2026-12-11 | local-runner | check | RC2 render check after SP2 merge | haiku/high
+2026-12-11 | builder-slides | feature | SP3 deck export writes show: slide | sonnet/low
