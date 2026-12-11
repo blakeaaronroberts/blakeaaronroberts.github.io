@@ -8,7 +8,7 @@ export const casesHtml = (B) => `<div class="td-truth" aria-label="Truth table t
           <datalist id="td-truth-ports"></datalist>
         </div>
         <div class="td-truth-grid" data-truth-grid></div>
-        <details><summary>CSV or tab-separated source</summary><label class="form-label">Truth table source<textarea class="form-control td-truth-input" data-truth-table spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="A,B,Cin,S,Cout&#10;0,0,0,0,0" aria-label="Editable truth table"></textarea></label></details>
+        <details><summary>CSV or tab-separated source</summary><label class="form-label">Truth table source<textarea class="form-control code-entry td-truth-input" data-truth-table spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="A,B,Cin,S,Cout&#10;0,0,0,0,0" aria-label="Editable truth table"></textarea></label></details>
         <div class="fe-theme-buttons td-truth-actions" role="group" aria-label="Truth table actions">
           <button type="button" class="${B}" data-truth-action="create">Generate empty table</button>
           <button type="button" class="${B}" data-truth-action="generate">Autofill values</button>

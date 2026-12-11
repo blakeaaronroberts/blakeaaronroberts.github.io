@@ -11,8 +11,7 @@
 .svin button:active { background: var(--role-press); }
 .svin button:focus-visible, .svin select:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
 .svin button:disabled { color: var(--role-muted); border-color: var(--role-rule-soft); cursor: default; }
-.svin-text { width: 100%; box-sizing: border-box; font: 400 var(--ui-text-control)/1.5 var(--ui-font-mono); tab-size: 2; padding: var(--ui-space-3); color: var(--role-ink); background: var(--role-background); border: 1px solid var(--role-edge); border-radius: 0; resize: vertical; white-space: pre; overflow: auto; }
-.svin-text:focus { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+/* .svin-text is a hook only: its look is .code-entry (shell.css). */
 .svin-hint { color: var(--role-muted); font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); }
 .svin-status:empty { display: none; }
 .svin-status { font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); }

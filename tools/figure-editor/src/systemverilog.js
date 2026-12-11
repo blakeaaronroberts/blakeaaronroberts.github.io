@@ -28,7 +28,7 @@ export async function mount(element, host) {
   const tabs = make("span", { className: "fe-seg ts-tabs" });
   tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "SystemVerilog files");
   const source = make("div", { className: "fe-fn-view" });
-  const bench = make("textarea", { className: "svin-text", readOnly: true, spellcheck: false, rows: 20, ariaLabel: "SystemVerilog testbench" });
+  const bench = make("textarea", { className: "code-entry svin-text", readOnly: true, spellcheck: false, rows: 20, ariaLabel: "SystemVerilog testbench" });
   bench.setAttribute("wrap", "off");
   const benchView = make("div", { className: "fe-fn-view" });
   benchView.append(bench);

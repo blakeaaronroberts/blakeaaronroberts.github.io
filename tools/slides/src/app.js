@@ -75,7 +75,7 @@ export async function mount(element, options = {}) {
       <button type="button" class="btn fe-btn" data-html disabled>Download HTML</button>
       <button type="button" class="btn fe-btn" data-print disabled>Print / PDF</button>
     </div>
-    <textarea class="slides-source" spellcheck="false" aria-label="Markdown"></textarea>
+    <textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
     <section class="slides-drawer" data-drawer aria-labelledby="slides-drawer-title" hidden>
       <div class="slides-drawer-head"><h2 id="slides-drawer-title" tabindex="-1">Edit figure</h2><p role="status" class="slides-note" data-drawer-note></p><button type="button" class="btn fe-btn" data-drawer-close>Close</button></div>

@@ -33,3 +33,19 @@ Deno.test("E2.6: no selected, pressed, expanded or on state uses accent", async 
   assert(/\.ui-tab \{[^}]*linear-gradient\(var\(--role-ink\)/.test(ui), ".ui-tab underline not ink");
   assert(/\.ui-secbar \{[^}]*linear-gradient\(var\(--role-ink\)/.test(ui), ".ui-secbar fill not ink");
 });
+
+Deno.test("CODE1: code entry is one shared class, theme tokens only, on every source textarea", async () => {
+  const shell = await read("tools/shared/shell.css");
+  const rule = shell.match(/\.code-entry \{([^}]*)\}/)?.[1] ?? "";
+  assert(rule, ".code-entry missing from shell.css");
+  assert(!/#[0-9a-f]{3,8}\b|rgb\(/i.test(rule), ".code-entry hard-codes a colour");
+  assert(/var\(--role-ink\)/.test(rule) && /var\(--ui-font-mono\)/.test(rule), ".code-entry must use role and ui tokens");
+  for (const [p, re] of [["tools/shared/src/svinput-panel.js", /className: "code-entry svin-text"/], ["tools/figure-editor/src/systemverilog.js", /code-entry svin-text/],
+    ["tools/timing/src/shell.js", /code-entry td-srctext/], ["tools/schematic-editor/src/svpanel.js", /code-entry fe-sv-text/],
+    ["tools/logic/analyze/src/app.js", /code-entry an-editor/], ["tools/slides/src/app.js", /code-entry slides-source/], ["tools/figure-editor/src/function-cases.js", /code-entry td-truth-input/]]) {
+    assert(re.test(await read(p)), `${p} lacks .code-entry`);
+  }
+  for (const p of ["tools/shared/svinput.css", "tools/shared/logic.css", "tools/timing/src/timing.css"]) {
+    assert(!/\.(svin-text|an-editor|td-srctext)\s*\{[^}]*(font-family|background-image)/.test(await read(p)), `${p} restyles code entry`);
+  }
+});
