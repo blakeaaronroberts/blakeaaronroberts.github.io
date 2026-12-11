@@ -160,6 +160,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | NB2 | Project name in the shared shell title (edit it; generates the lowercase_underscore file name); drop the Figure pane. Source: `docs/UPDATES_FROM_BLAKE.md`. Scope decided 2026-12-09: every tool. | Merged and live 2026-12-09; NB3 added titles to Timing, simulator and Slides with export names following the title. | 2026-12-09 |
 | TM4 | Merge Timing Edit and Diagram views; truth table moves into Function. | Merged 2026-12-09 (a59ff86); FN3 fixed the canvas collapse it caused. | 2026-12-09 |
 | EX1C / EX1D | Copy/Export in the simulator and Slides. | Merged and live 2026-12-09. | 2026-12-09 |
+| EFF1 | Workflow scripts: steward-brief fixes, archive-triage, overlap-check, bookkeeping-commit. | Merged 2026-12-11 (028dd11), not pushed. | 2026-12-11 |
 | FN1 / FN2 / FN3 | Function tab truth table; headless scenario fixes; Timing canvas height fix and stale scenarios. | Merged and live 2026-12-09 (2ee658e). | 2026-12-09 |
 | FN4 | Clear the 13 headless failures left after FN3 (timingEdit 375, timingText offset and persisted sizes, null elements, six-undos, wbrail). | Merged 2026-12-09; FN5 fixed the last failure (stale fnbuild undo expectation). | 2026-12-09 |
 | BD1 / BD2 | Block Diagram model, page and Workbench tab; typeset edge labels; shared STORAGE_KEYS. | Merged and live 2026-12-09 (a59ff86). | 2026-12-09 |
