@@ -81,7 +81,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
 | DG1 | Documentation Generator: outline builder, Markdown sections, autofill from Block Diagram, Interface and ER tools, project-zip persistence, .tex plus figures zip. | Merged to main 2026-12-10 (84b3900); not rendered, strings unapproved. [Detail](batches/DG1.md) | 2026-12-10 |
-| WBFX1 | Workbench tab bar: bigger favicons, subtler selected style, check small-size pixel tearing; font review by ux-designer. | In progress (branch wbfx1). | 2026-12-11 |
+| WBFX1 | Workbench tab bar: bigger favicons, subtler selected style, check small-size pixel tearing; font review by ux-designer. | In review: wbfx1 e3186eb, not merged; selected tab = ink + 1px rule, no bold (decision for Blake). | 2026-12-11 |
 | WBFX2 | Workbench left rail: one item selected at a time; others unhighlighted and cleared. | In progress (branch wbfx2). | 2026-12-11 |
 | SHELL2 | Shared shell on every tool: dockable in a workbench, embeddable with interfaces disconnected. | Queued, plan first. | 2026-12-11 |
 | WB3 | Three workbenches (digital, analog, system) with placeholders, circuits/systems switch, no Block tab in digital; folds EMB1 domains. | Queued, plan first. | 2026-12-11 |
