@@ -126,7 +126,7 @@ Deno.test("the page is the shared shell: a States pane holds the State button, t
   eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help"]);
   eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["state"]);
   assert(!p.bar().querySelector('[data-cmd="state"]'), "State is placed only from its pane");
-  eq(ed.panes().map((x) => x.title), ["States", "Selection", "Tables"]);
+  eq(ed.panes().map((x) => x.title), ["States", "Selection", "Machine", "Encoding", "Tables", "Equations"]);
   eq(p.root.querySelector(".fe-sb-tool").textContent, "States 1");
   ed.commit(D.addState(ed.doc, [300, 100]).doc); eq(p.root.querySelector(".fe-sb-tool").textContent, "States 2");
   ed.destroy();

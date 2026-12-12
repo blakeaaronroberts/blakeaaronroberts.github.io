@@ -4,7 +4,9 @@
 import * as D from "./doc.js";
 import { distToArc, geometry } from "./arcs.js";
 import { arcTex, diagramBody, diagramSvg, labelBox, plainPack, typesetNeeded } from "./draw.js";
-import { latexOf, tablesOf } from "./tables.js";
+import { latexOf } from "./tables.js";
+import { convertLabel } from "./labels.js";
+import { encodingPane, equationsPane, guard, machinePane, tablesPane } from "./panes.js";
 import { choice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
@@ -21,7 +23,6 @@ export const STRINGS = {
   startArc: "Start the arc on a state.",
   copy: "Copy", paste: "Paste",
   tables: "Tables", stateEncoding: "State encoding", stateTransitions: "State transitions",
-  tablesWait: "Tables need a complete machine: ",
 };
 
 export const STATE_PICK = 4, ARC_PICK = 6;
@@ -58,6 +59,12 @@ const arc = {
   inBox(d, box) { const geo = geometry(d); return d.arcs.filter((a) => geo.get(a.id)?.samples.every((q) => within(q, box))).map((a) => a.id); },
   move: (d) => d,
   remove: (d, ids) => ids.reduce((acc, id) => D.removeArc(acc, id), d),
+  // The curve handle (FSM2.8): one square on the middle of the selected arc; dragging it sideways bends the arc (one Undo step per drag).
+  handles(d, id) { const g = geometry(d).get(id); return g && g.kind !== "loop" ? [{ name: "curve", p: g.handle }] : []; },
+  resize(base, id, _handle, [dx, dy]) {
+    const g = geometry(base).get(id);
+    return g && g.kind !== "loop" ? D.setCurve(base, id, g.peak + dx * g.nrm[0] + dy * g.nrm[1]) : base;
+  },
 };
 
 const modes = [
@@ -106,8 +113,8 @@ function pane(doc, selection) {
     const mealy = m.kind === "mealy" && m.outputs.length;
     return {
       key: `arc:${a.id}:${m.kind}:${m.outputs.join(",")}`,
-      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${field("Condition", "when")}${mealy ? outputChoices(m.outputs) : ""}`,
-      values: { when: D.whenText(a.when), ...(mealy ? outValues(m.outputs, a.outputs) : {}) },
+      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${field("Condition", "when")}${choice("Label", "labelMode", [["expression", "Expression"], ["vector", "Input patterns"]])}${a.from === a.to ? "" : field("Curve", "curve")}${mealy ? outputChoices(m.outputs) : ""}`,
+      values: { when: D.whenText(a.when), labelMode: a.labelMode ?? (Array.isArray(a.when) ? "vector" : "expression"), curve: a.curve ?? "", ...(mealy ? outValues(m.outputs, a.outputs) : {}) },
     };
   }
   if (selection.state.length || selection.arc.length) return { key: "many", html: `<p class="fsm-hint">${esc(STRINGS.none)}</p>`, values: {} };
@@ -128,20 +135,11 @@ function onField(doc, name, value, selection) {
   }
   if (one.arc) {
     if (name === "when") return D.setWhen(doc, one.arc, value);
+    if (name === "labelMode") return convertLabel(doc, one.arc, value);
+    if (name === "curve") return D.setCurve(doc, one.arc, value);
     return level ? D.setArcOutput(doc, one.arc, level, value) : doc;
   }
   return D.setMachine(doc, name, value);
-}
-
-// ---- the Tables pane (SHELL1.10): the same two tables the LaTeX export carries, read from the suite's fsm model ----
-
-const cellHtml = (tag, v) => `<${tag}>${esc(v)}</${tag}>`;
-const tableHtml = (caption, t) => `<table><caption>${esc(caption)}</caption><thead><tr>${t.head.map((h) => cellHtml("th", h)).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => cellHtml("td", v)).join("")}</tr>`).join("")}</tbody></table>`;
-export function tablesPaneHtml(doc) {
-  try {
-    const t = tablesOf(doc);
-    return tableHtml(STRINGS.stateEncoding, t.codes) + tableHtml(STRINGS.stateTransitions, t.transitions);
-  } catch (err) { return `<p class="fsm-hint">${esc(STRINGS.tablesWait + err.message)}</p>`; }
 }
 
 // ---- files ----
@@ -219,7 +217,8 @@ export const createConfig = (pack = plainPack) => ({
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", view: "machine", symbols: "States", info: { tables: { title: STRINGS.tables, html: tablesPaneHtml } }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: "State machine editor", view: "machine", symbols: "States", info: { machine: machinePane, encoding: encodingPane, tables: tablesPane, equations: equationsPane }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  guard,
   modes,
   buttons,
   onMode(mode, say) { say(mode === "state" ? STRINGS.hintState : mode === "arc" ? STRINGS.hintArc : STRINGS.hintSelect); },
@@ -230,7 +229,7 @@ export const createConfig = (pack = plainPack) => ({
     const r = D.pasteStates(d, clip, offset);
     return { doc: r.doc, selection: { state: r.states, arc: r.arcs } };
   },
-  draw: (d, { selection, cache }) => diagramBody(d, { pack, ink: "currentColor", selection, typeset: cache }),
+  draw: (d, { selection, cache }) => diagramBody(d, { pack, ink: "currentColor", selection, typeset: cache, flags: true }),
   texNeeded: typesetNeeded,
   pane,
   onField,

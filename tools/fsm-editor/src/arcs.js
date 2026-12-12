@@ -44,12 +44,14 @@ export function geometry(doc, r = RADIUS) {
       continue;
     }
     const group = pairs.get(pairKey(a)), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, u = [dx / L, dy / L], nrm = [-u[1], u[0]];
-    if (group.length === 1) {   // alone: a straight line rim to rim
+    const set = Number.isFinite(a.curve);   // the user's own bend (a handle on the arc): it replaces the worked-out one
+    if (group.length === 1 && !(set && a.curve !== 0)) {   // alone: a straight line rim to rim
       const S = [A[0] + u[0] * r, A[1] + u[1] * r], E = [B[0] - u[0] * r, B[1] - u[1] * r], up = nrm[1] > 0 || (nrm[1] === 0 && nrm[0] < 0) ? -1 : 1;
       out.set(a.id, {
         kind: "line", path: `M ${R2(S[0])} ${R2(S[1])} L ${R2(E[0])} ${R2(E[1])}`,
         samples: Array.from({ length: SAMPLES + 1 }, (_, i) => [S[0] + (E[0] - S[0]) * i / SAMPLES, S[1] + (E[1] - S[1]) * i / SAMPLES]),
         arrow: arrowAt(E, u), label: [R2((S[0] + E[0]) / 2 + nrm[0] * up * 20), R2((S[1] + E[1]) / 2 + nrm[1] * up * 20)],
+        handle: [R2((S[0] + E[0]) / 2), R2((S[1] + E[1]) / 2)], peak: 0, nrm,
       });
       continue;
     }
@@ -57,7 +59,7 @@ export function geometry(doc, r = RADIUS) {
     // for free, because the bend is measured to the left of the direction of travel.
     const same = group.filter((g) => g.from === a.from), k = same.indexOf(a), both = group.some((g) => g.from !== a.from);
     const sign = both ? 1 : k % 2 === 0 ? 1 : -1, mult = both ? 1 + k : Math.floor(k / 2) + 1;
-    const peak = Math.min(90, Math.max(40, 0.22 * L)) * mult * sign;
+    const peak = set ? a.curve : Math.min(90, Math.max(40, 0.22 * L)) * mult * sign;
     const C = [(A[0] + B[0]) / 2 + nrm[0] * 2 * peak, (A[1] + B[1]) / 2 + nrm[1] * 2 * peak];
     const d0 = norm(C[0] - A[0], C[1] - A[1]), d1 = norm(C[0] - B[0], C[1] - B[1]);
     const S = [A[0] + d0[0] * r, A[1] + d0[1] * r], E = [B[0] + d1[0] * r, B[1] + d1[1] * r];
@@ -66,6 +68,7 @@ export function geometry(doc, r = RADIUS) {
       kind: "bend", path: `M ${R2(S[0])} ${R2(S[1])} Q ${R2(C[0])} ${R2(C[1])} ${R2(E[0])} ${R2(E[1])}`,
       samples: Array.from({ length: SAMPLES + 1 }, (_, i) => quad(S, C, E, i / SAMPLES)),
       arrow: arrowAt(E, norm(E[0] - C[0], E[1] - C[1])), label: [R2(mid[0] + nrm[0] * side * 20), R2(mid[1] + nrm[1] * side * 20)],
+      handle: [R2(mid[0]), R2(mid[1])], peak: R2(peak), nrm,
     });
   }
   return out;
