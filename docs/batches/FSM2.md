@@ -40,3 +40,9 @@ Logic done, no UI. New: `src/timing.js` (parseSequence, runSequence, timingData)
 - New strings unapproved: all error sentences in timing.js, circuit.js; step titles and K-map note in steps.js.
 
 - Decision (Blake, 2026-12-11): FSM2.6-2.7 strings approved (error sentences, step titles, K-map note).
+
+## FSM2.8 and FSM2.9 status (builder-editor, branch fsm2-8, 670fb40, in review, not merged)
+- Done: Machine and Encoding panes (each edit one Undo); flags on the live drawing only (not in exports); label mode (expression or input patterns, same table); arc curve handle (one Undo per drag, curve saved); Tables and Equations panes as entry points (Source or Derived line); a diagram edit after a typed source asks first (core `guard` hook and `confirm` option, additive); moves never ask.
+- Tests: fsm-editor 91, shared 363, schematic-editor 557, block-diagram 58, all pass.
+- Skipped: click a flag sentence to select; bit-name editing; Output pane (2.10); circuit and SV entry (2.12).
+- New strings unapproved: Machine, Encoding, Equations, Source, Derived, Table is now the source., Equations are now the source., Overwrite typed tables?, Overwrite typed equations?, Label, Curve, Expression, Input patterns, Flip-flop, Clock edge, Rising, Falling, Reset, Synchronous, Asynchronous, Active high, Active low, Unused states, Go to reset, Don't care, Raw, State table, Transition table, Flag, Stay in state, Unspecified inputs.
