@@ -11,9 +11,9 @@ import { modeNote } from "./modes.js";
 import { leaving } from "../../shared/src/embed.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
-import { mountSurfer, surferEnabled } from "./surfer.js";
+import { THEME_PAINT, createSelection, createView, instantOfStep, lanesOf, waveSvg } from "./wave.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
-import { gridFormats, logFormats, wholeRun } from "./output.js";
+import { gridFormats, logFormats, waveFormats, wholeRun } from "./output.js";
 import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
 
 /** Every string the pane shows (unapproved until Blake approves them; listed in the batch's Status cell). */
@@ -33,6 +33,8 @@ export const STRINGS = {
   noStateElements: "The circuit has no flip-flop or latch with stored state.",
   gridLabel: "Stimulus grid: one row per step, one column per input",
   logLabel: "Simulation log",
+  waves: "Waveforms", waveZoomIn: "Zoom in", waveZoomOut: "Zoom out", waveFit: "Fit", waveLeft: "Pan left", waveRight: "Pan right", waveUp: "Move up", waveDown: "Move down",
+  waveSignals: "Signals", waveNone: "No signals shown.", outputWave: "Waveforms",
   outputLog: "Simulation log", outputGrid: "Stimulus grid",   // names of the outputs in the shared Copy and Export controls (EX1C)
 };
 
@@ -90,18 +92,52 @@ export function createPane(element, options = {}, hooks = {}) {
     btn(S.copyLog, () => copy(logText(lines)), "", "copy-log"), btn(S.copyReport, () => copy(report()), "", "copy-report"), btn(S.saveLog, () => save("simulation-log.txt", logText(lines), "text/plain"), "", "save-log"),
     make("label", { className: "sim-inline" }, reportBox, document.createTextNode(S.withCircuit)));
   // WAVE1: "Send to Timing" appears only when the host supplies options.sendToTiming(traceText); the host does load("trace", text) in Timing.
+  // The host may return a promise. Success is shown only when it settles without a thrown error and without `false`; the host's own message stays.
   if (typeof options.sendToTiming === "function") {
-    logBar.append(btn("Send to Timing", () => {
+    logBar.append(btn("Send to Timing", async () => {
       if (!result?.ok) return say("No trace to send: fix the run first.", true);
-      try { options.sendToTiming(JSON.stringify(result.trace)); say("Sent to Timing."); } catch (e) { say(`Could not send: ${e.message}`, true); }
+      try {
+        const sent = await options.sendToTiming(JSON.stringify(result.trace));
+        if (sent !== false) say("Sent to Timing.");
+      } catch (e) { say(`Could not send: ${e.message}`, true); }
     }, "Open this run in the Timing Diagram", "send-timing"));
   }
-  // WAVE1 spike: the Surfer viewer, only with the feature flag on and a local path (options.surferBase); else null.
-  const surferBox = make("div", { className: "sim-surferbox" });
-  const surfer = mountSurfer(surferBox, { base: options.surferBase, enabled: surferEnabled(options) });
+  // WAVE2: the waveform view, drawn from the trace. State: which signals are shown and in what order, the zoom window.
+  let selection = null, view = null, waveKey = "";
+  const waveSvgBox = make("div", { className: "sim-wavesvg", dataset: { sim: "wave" }, onclick: (e) => waveClick(e) });
+  const waveList = make("ul", { className: "sim-wavelist", ariaLabel: S.waveSignals });
+  const wbtn = (label, fn, act) => btn(label, fn, label, act);
+  const waveBar = make("div", { className: "sim-wavebar" }, wbtn("+", () => waveZoom(0.5), "wave-in"), wbtn("-", () => waveZoom(2), "wave-out"), wbtn(S.waveFit, () => { view?.fit(); renderWave(); }, "wave-fit"), wbtn("<", () => { view?.panBy(-0.25); renderWave(); }, "wave-left"), wbtn(">", () => { view?.panBy(0.25); renderWave(); }, "wave-right"));
+  waveBar.children[0].ariaLabel = S.waveZoomIn; waveBar.children[1].ariaLabel = S.waveZoomOut; waveBar.children[3].ariaLabel = S.waveLeft; waveBar.children[4].ariaLabel = S.waveRight;
+  const waveSec = make("section", { className: "sim-wavesec", hidden: true, ariaLabel: S.waves }, make("h3", { className: "sim-h", textContent: S.waves }), waveBar, make("div", { className: "sim-wavebody" }, waveList, waveSvgBox));
+  const waveWidth = () => Math.max(320, waveSvgBox.clientWidth || 640);
+  function waveZoom(f) { view?.zoomBy(f); renderWave(); }
+  function waveClick(e) {
+    if (!pb || !view) return;
+    const rect = waveSvgBox.getBoundingClientRect(), label = 110, w = Math.max(20, waveWidth() - label);
+    const step = view.stepAt(e.clientX - rect.left - label, w);
+    if (step === null) return;
+    const i = instantOfStep(pb.instants, step);
+    if (i < 0) return;
+    stop(); pb.seek(i); cursorMoved();
+  }
+  function waveLanes() { return lanesOf(result.trace, selection.visible()); }
+  function renderWave() {
+    waveSec.hidden = !pb;
+    if (!pb) { waveSvgBox.replaceChildren(); waveList.replaceChildren(); waveKey = ""; return; }
+    const key = result.trace.signals.join("\u0000");
+    if (key !== waveKey) { waveKey = key; selection = createSelection(result.trace); view = createView(result.trace.steps.length); }
+    waveList.replaceChildren(...selection.order.map((name, i) => make("li", { className: "sim-waveitem" },
+      make("label", { className: "sim-inline" }, make("input", { type: "checkbox", checked: selection.shown.has(name), onchange: () => { selection.toggle(name); renderWave(); } }), document.createTextNode(name)),
+      make("button", { type: "button", className: "sim-btn sim-mini", textContent: "^", title: S.waveUp, ariaLabel: `${S.waveUp}: ${name}`, onclick: () => { selection.move(i, i - 1); renderWave(); } }),
+      make("button", { type: "button", className: "sim-btn sim-mini", textContent: "v", title: S.waveDown, ariaLabel: `${S.waveDown}: ${name}`, onclick: () => { selection.move(i, i + 1); renderWave(); } }))));
+    const lanes = waveLanes();
+    waveSvgBox.innerHTML = lanes.length ? waveSvg(lanes, view, { cursor: pb.stepIndex, width: waveWidth(), paint: THEME_PAINT }) : "";
+    if (!lanes.length) waveSvgBox.textContent = S.waveNone;
+  }
   const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: "Log" }), logBar, logPre);
 
-  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec), ...(surfer ? [surferBox] : []));
+  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, waveSec, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec));
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
   let proj = null;   // NB3: the project name; output file names start with its stem
@@ -109,6 +145,7 @@ export function createPane(element, options = {}, hooks = {}) {
   // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
   // and the formats are read at each click: the whole run of the log (not only up to the playhead), the grid as it is now.
   mountOutputActions(logPre, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputLog}`, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });
+  mountOutputActions(waveSvgBox, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputWave}`, exports: ["svg", "png"], formats: waveFormats(() => (pb && view ? { lanes: waveLanes(), view, cursor: pb.stepIndex, label: S.outputWave } : null)) });
   mountOutputActions(gridBox, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputGrid}`, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
 
   // ---- circuit picker (standalone page only) ----
@@ -160,7 +197,6 @@ export function createPane(element, options = {}, hooks = {}) {
       breakpoints = kept;
       if (t !== null) pb.runTo(t);
       hooks.trace?.(result.trace);
-      try { surfer?.show(result.trace); } catch { /* viewer not ready: the log still plays */ }
     } else { pb = null; hooks.trace?.(null); }
     lines = result.ok ? logLines(result.trace, { notSimulated, signals: outputs ? "all" : "nets", match }) : [];
     renderAll();
@@ -217,7 +253,7 @@ export function createPane(element, options = {}, hooks = {}) {
     bGo.disabled = !ok; gotoInput.disabled = !ok;
   }
   function cursorMoved(quiet) {
-    renderLog(); renderButtons();
+    renderLog(); renderButtons(); renderWave();
     for (const tr of gridBox.querySelectorAll("tbody tr")) { if (pb && Number(tr.dataset.step) === pb.stepIndex) tr.setAttribute("aria-current", "step"); else tr.removeAttribute("aria-current"); }
     renderPoke();
     if (quiet) return;
@@ -403,7 +439,7 @@ export function createPane(element, options = {}, hooks = {}) {
         default: throw new Error(`unknown command "${name}"`);
       }
     },
-    destroy() { stop(); surfer?.destroy(); element.replaceChildren(); },
+    destroy() { stop(); element.replaceChildren(); },
   };
   renderAll();
   say(S.noCircuit);
