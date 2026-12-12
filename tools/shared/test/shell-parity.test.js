@@ -71,7 +71,7 @@ Deno.test("row 7 copy, paste, select all: keys map", () => {
   eq([keyAction(K("c", { ctrlKey: true })), keyAction(K("v", { ctrlKey: true })), keyAction(K("a", { ctrlKey: true }))], ["copy", "paste", "selectAll"]);
 });
 Deno.test("row 7 cut key maps; paste offset and cut are tested in shell-edit.test.js (SHELL1.4)", () => eq(keyAction(K("x", { ctrlKey: true })), "cut"));
-todo("row 7 FSM copy and paste", "FSM config has no config.copy/paste yet; fsm-editor logic files are in another agent's hands (SHELL1.4 wired Block and Interface)");
+Deno.test("row 7 FSM copy and paste: tested in fsm-editor/test/config.test.js (SHELL1.10)", () => {});
 
 Deno.test("row 8 delete: Delete and Backspace", () => eq([keyAction(K("Delete")), keyAction(K("Backspace"))], ["delete", "delete"]));
 

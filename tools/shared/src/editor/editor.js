@@ -96,6 +96,9 @@ export function createEditor(root, config, options = {}) {
     paneDefs.push({ title, cls: `fe-pane fe-${name}-pane`, views: [view], html: `<section class="fe-views" aria-label="${e2(title)}">${extraButtons.filter((x) => x.pane === name).map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</section>` });
   }
   paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
+  // SHELL1.10: read-only rail panes of the tool's own (FSM Tables): config.shell.info = { name: { title, html(doc) } }, redrawn when its text changes.
+  const infos = Object.entries(shellCfg.info ?? {});
+  for (const [name, x] of infos) paneDefs.push({ title: x.title, cls: `fe-pane fe-info-pane fe-${name}-pane`, views: [view], html: `<section class="fe-info-body" data-info="${e2(name)}" aria-label="${e2(x.title)}"></section>` });
   if (hasExport) paneDefs.push({ title: "Export", cls: "fe-pane fe-export-pane", views: [view], name: "fe-doc", html: `<section class="fe-export-body" aria-label="Export"></section>` });
   const toolCell = shellCfg.count ? [{ cls: "fe-sb-tool", text: shellCfg.count(doc) }] : [];
   const cells = [...toolCell, ...(grid ? [{ cls: "fe-sb-grid", text: `Grid ${grid}` }] : []), { cls: "fe-sb-zoom", text: "100%" }];
@@ -122,6 +125,7 @@ export function createEditor(root, config, options = {}) {
   if (classes.some((c) => /embedded/.test(c))) shell.el.setAttribute("data-embedded", "");
   const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
   const stageEl = svg.parentNode, paneEl = shell.el.querySelector(".fe-props-body"), statusEl = shell.statusEl;
+  const infoEls = new Map(infos.map(([name]) => [name, shell.el.querySelector(`[data-info="${name}"]`)])), infoShown = new Map();
   const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
   const modeButtons = new Map(modes.map((m) => [m.id, cmds.get(m.id)]));
   const barButtons = new Map(extraButtons.map((x) => [x.id, cmds.get(x.id)]));
@@ -193,6 +197,7 @@ export function createEditor(root, config, options = {}) {
     content.innerHTML = config.draw(doc, { selection, cache, scale: camera.cam.scale, mode });
     overlay.innerHTML = overlayMarkup();
     if (config.pane) renderPane(paneEl, config.pane(doc, selection), paneState);
+    for (const [name, x] of infos) { const el = infoEls.get(name), html = x.html(doc); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; } }
     syncBar();
     titleShow();
   }

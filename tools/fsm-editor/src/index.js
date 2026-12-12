@@ -7,6 +7,7 @@
 // The positions travel in the project file (fsm-layout.json, keyed by state id). Events: change (the fsm text, read on demand;
 // none while a load runs and none for an edit that only moves a state), status.
 
+import { readPackOption } from "../../shared/src/editor/symbols/pack.js";
 import { cannotShow, changeEvent, requireFormat } from "../../shared/src/tool.js";
 
 export const meta = {
@@ -15,14 +16,15 @@ export const meta = {
   interface: 1,
   reads: ["fsm"],
   writes: ["fsm"],
-  options: ["storage", "embedded"],
+  options: ["storage", "embedded", "pack"],
   cannotShow: ["not-a-state-machine"],
 };
 
 export async function mount(element, options = {}) {
   // On demand, so the exports below stay DOM-free: the shared editor core and this tool's configuration for it.
-  const [{ createEditor }, { config }, D] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
-  const raw = createEditor(element, config, { storage: options.storage, actions: options.actions, className: options.embedded ? "fsm fsm-embedded" : "fsm" });
+  const [{ createEditor }, { config, createConfig }, D] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
+  const pack = await readPackOption(options.pack);
+  const raw = createEditor(element, pack ? createConfig(pack) : config, { storage: options.storage, actions: options.actions, className: options.embedded ? "fsm fsm-embedded" : "fsm" });
   const clear = () => { raw.commit(D.newDoc(raw.doc.machine.title), "Cleared."); raw.select({ state: [], arc: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const text = () => D.toFsmText(raw.doc), wrapped = new Map();

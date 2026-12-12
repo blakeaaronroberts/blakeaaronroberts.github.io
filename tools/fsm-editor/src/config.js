@@ -3,8 +3,8 @@
 // Copy/Export are tools/shared/src/editor. No DOM here except the file picker the Open button makes.
 import * as D from "./doc.js";
 import { distToArc, geometry } from "./arcs.js";
-import { arcTex, diagramBody, diagramSvg, labelBox, typesetNeeded } from "./draw.js";
-import { latexOf } from "./tables.js";
+import { arcTex, diagramBody, diagramSvg, labelBox, plainPack, typesetNeeded } from "./draw.js";
+import { latexOf, tablesOf } from "./tables.js";
 import { choice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
@@ -19,6 +19,9 @@ export const STRINGS = {
   none: "Nothing selected. Select a state or an arc to edit it.",
   tooClose: "Too close to another state.",
   startArc: "Start the arc on a state.",
+  copy: "Copy", paste: "Paste",
+  tables: "Tables", stateEncoding: "State encoding", stateTransitions: "State transitions",
+  tablesWait: "Tables need a complete machine: ",
 };
 
 export const STATE_PICK = 4, ARC_PICK = 6;
@@ -130,6 +133,17 @@ function onField(doc, name, value, selection) {
   return D.setMachine(doc, name, value);
 }
 
+// ---- the Tables pane (SHELL1.10): the same two tables the LaTeX export carries, read from the suite's fsm model ----
+
+const cellHtml = (tag, v) => `<${tag}>${esc(v)}</${tag}>`;
+const tableHtml = (caption, t) => `<table><caption>${esc(caption)}</caption><thead><tr>${t.head.map((h) => cellHtml("th", h)).join("")}</tr></thead><tbody>${t.rows.map((r) => `<tr>${r.map((v) => cellHtml("td", v)).join("")}</tr>`).join("")}</tbody></table>`;
+export function tablesPaneHtml(doc) {
+  try {
+    const t = tablesOf(doc);
+    return tableHtml(STRINGS.stateEncoding, t.codes) + tableHtml(STRINGS.stateTransitions, t.transitions);
+  } catch (err) { return `<p class="fsm-hint">${esc(STRINGS.tablesWait + err.message)}</p>`; }
+}
+
 // ---- files ----
 
 async function openFile(c, file) {
@@ -189,7 +203,8 @@ function fit(d) {
   return { min: [x0, y0], max: [x1, y1] };
 }
 
-export const config = {
+/** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the states), or none for the built-in line weight. */
+export const createConfig = (pack = plainPack) => ({
   // The editor's own document, with positions. The machine alone is fsm/0.1 (index.js load and save "fsm").
   format: { id: "fsm-diagram", storageName: "fsm", newDoc: () => D.newDoc("Machine"), parse: D.parse, serialize: D.serialize },
   units: { grid: D.GRID, scale: 1, margin: 0, fit },
@@ -204,11 +219,18 @@ export const config = {
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", view: "machine", symbols: "States", count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: "State machine editor", view: "machine", symbols: "States", info: { tables: { title: STRINGS.tables, html: tablesPaneHtml } }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
   modes,
   buttons,
   onMode(mode, say) { say(mode === "state" ? STRINGS.hintState : mode === "arc" ? STRINGS.hintArc : STRINGS.hintSelect); },
-  draw: (d, { selection, cache }) => diagramBody(d, { ink: "currentColor", selection, typeset: cache }),
+  // Copy and paste (SHELL1.10): states, and the arcs between them; the core supplies the offset and the Undo step.
+  copy: (d, s) => D.copyStates(d, s.state),
+  paste(d, clip, { offset }) {
+    if (!clip.states.length) return null;
+    const r = D.pasteStates(d, clip, offset);
+    return { doc: r.doc, selection: { state: r.states, arc: r.arcs } };
+  },
+  draw: (d, { selection, cache }) => diagramBody(d, { pack, ink: "currentColor", selection, typeset: cache }),
   texNeeded: typesetNeeded,
   pane,
   onField,
@@ -217,14 +239,14 @@ export const config = {
   exportKind: "fsm",
   outputLabel: (d) => `${projectSlug(d.machine.title)}_fsm`,
   exports: {
-    svg: (d, { cache }) => diagramSvg(d, { typeset: cache }),
+    svg: (d, { cache }) => diagramSvg(d, { pack, typeset: cache }),
     latex: (d) => latexOf(d, `${projectSlug(d.machine.title)}_fsm`),
     projectFiles(d, { cache }) {
       const stem = projectSlug(d.machine.title);
       const files = [
         { path: "fsm.json", role: "source", data: D.toFsmText(d) },
         { path: "fsm-layout.json", role: "diagram", data: D.layoutText(d) },
-        { path: `${stem}_fsm.svg`, role: "derived", data: diagramSvg(d, { typeset: cache }) },
+        { path: `${stem}_fsm.svg`, role: "derived", data: diagramSvg(d, { pack, typeset: cache }) },
       ];
       if (!D.problems(d).length) files.push({ path: `${stem}_fsm.tex`, role: "derived", data: latexOf(d, `${stem}_fsm`) });   // tables only for a machine that is complete
       return files;
@@ -235,4 +257,6 @@ export const config = {
     connectMiss: "Drop the arc on a state.",
     storageFailed: "Could not save to this browser.",
   },
-};
+});
+
+export const config = createConfig();

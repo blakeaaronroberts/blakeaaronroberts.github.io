@@ -1,6 +1,8 @@
 // The drawing: typeset-only text, ink only, a double circle for the reset state.
 import * as D from "../src/doc.js";
-import { codesOf, diagramSvg, stateLines, typesetNeeded } from "../src/draw.js";
+import { MODULE, codesOf, diagramSvg, plainPack, stateLines, typesetNeeded } from "../src/draw.js";
+import { loadPack } from "../../shared/src/editor/symbols/pack.js";
+import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
 import { latexOf, tablesOf, cell } from "../src/tables.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -20,14 +22,14 @@ Deno.test("untypeset, the SVG still draws; typeset, a label is the MathJax outpu
   assert(plain.startsWith("<svg") && plain.includes("<circle"), "shapes without text");
   const cache = new Map(keys.map((k) => [k, { ok: true, nodes: [], width: 1000, height: 700, depth: 0, left: 0 }]));
   const full = diagramSvg(d, { typeset: cache });
-  assert(full.includes("scale(") && !plain.includes("scale("), "the typeset output is placed");
+  assert(full.includes("fsm-tex") && !plain.includes("fsm-tex"), "the typeset output is placed");
 });
 
 Deno.test("ink only: no literal colour, and the reset state has a second circle", async () => {
   const d = await example("traffic_light"), svg = diagramSvg(d, { typeset: new Map() });
   assert(!/#[0-9a-f]{3,8}\b/i.test(svg) && !/rgb\(/.test(svg), "no colour literal");
-  const rings = (svg.match(/<circle/g) ?? []).length;
-  eq(rings, d.states.length + 1, "one extra ring for the reset state");
+  eq((svg.match(/class="fsm-reset"/g) ?? []).length, 1, "one extra ring for the reset state");
+  eq((svg.match(/<g class="fsm-state"/g) ?? []).length, d.states.length, "every state is a symbol group");
 });
 
 Deno.test("state lines: Moore shows the outputs under the name; codes only when asked for by the encoding", async () => {
@@ -45,4 +47,33 @@ Deno.test("tables come from the fsm model and escape TeX", async () => {
   eq(cell("a_b & 50%"), "a\\_b \\& 50\\%");
   let msg = ""; try { tablesOf(D.removeArc(d, d.arcs[0].id)); } catch (e) { msg = e.message; }
   assert(/no transition/.test(msg), `an incomplete machine gives no tables: ${msg}`);
+});
+
+// ---- SHELL1.10: states are the built-in circle symbol, arcs draw at the wire weight ----
+const packDir = new URL("../../schematic-editor/symbol-pack/", import.meta.url);
+const pack = await loadPack((name) => Deno.readTextFile(new URL(name, packDir)));
+const widths = (svg, cls) => [...svg.matchAll(new RegExp(`<g class="${cls}"[^>]*>.*?</g>`, "g"))].flatMap((g) => [...g[0].matchAll(/stroke-width="([\d.]+)"/g)].map((m) => +m[1]));
+
+Deno.test("a state draws through symbolNodes as the circle of the pack's line weight", async () => {
+  const d = await example("traffic_light"), svg = diagramSvg(d, { pack, typeset: new Map() });
+  const s = svg.split('<g class="fsm-state"').slice(1)[0].split("</g>")[0];
+  const want = symbolNodes(pack, { type: "block", params: { shape: "circle", w: 3, h: 3 }, body: "currentColor" }, "currentColor");
+  eq(want.length, 1, "one outline, no pins");
+  assert(s.includes(`scale(${MODULE})`) && s.includes('stroke-width="' + lineWidth(pack.theme) + '"'), "the symbol's own stroke width, scaled by the module");
+  assert(!s.includes("<circle"), "no hand-drawn circle");
+});
+
+Deno.test("line weight: arcs and the entry arrow equal the symbols' weight in px; selection is heavier, never the state", async () => {
+  const d = await example("traffic_light"), px = Math.round(lineWidth(pack.theme) * MODULE * 100) / 100;
+  const plain = diagramSvg(d, { pack, typeset: new Map() });
+  for (const w of [...widths(plain, "fsm-arc"), ...widths(plain, "fsm-entry")]) eq(w, px, "arc width");
+  eq(px, Math.round(lineWidth(plainPack.theme) * MODULE * 100) / 100, "the built-in pack has the same weight");
+  const sel = diagramSvg(d, { pack, typeset: new Map(), selection: { arc: [d.arcs[0].id], state: [d.states[0].id] } });
+  assert(widths(sel, "fsm-arc").some((w) => w > px), "a selected arc is heavier");
+  assert(sel.includes("fsm-selected"), "a selected state has the dashed frame");
+});
+
+Deno.test("export golden: the SVG of a fixed machine does not change", async () => {
+  const d = await example("traffic_light"), want = await Deno.readTextFile(new URL("./golden/traffic_light.svg", import.meta.url));
+  eq(diagramSvg(d, { typeset: new Map() }), want.trimEnd());
 });

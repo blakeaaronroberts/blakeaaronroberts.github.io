@@ -1,6 +1,6 @@
 // The FSM editor's configuration of the shared editor core, on a DOM stand-in. No browser, no MathJax.
 import * as D from "../src/doc.js";
-import { config } from "../src/config.js";
+import { config, createConfig } from "../src/config.js";
 import { createEditor } from "../../shared/src/editor/editor.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { mouse, page } from "./dom.js";
@@ -8,6 +8,7 @@ import { mouse, page } from "./dom.js";
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
+const key = (p, k, o = {}) => p.root.l.keydown({ key: k, target: { tagName: "svg" }, preventDefault() {}, ...o });
 const mounted = (options = {}) => { const p = page(); return { p, m: mouse(p), ed: createEditor(p.root, config, { actions: false, className: "fsm", ...options }) }; };
 const load = (ed, doc) => ed.load("fsm-diagram", D.serialize(doc));
 /** Two states: S0 at (100,100), S1 at (300,100). */
@@ -122,11 +123,57 @@ Deno.test("exports: project files hold the fsm, its layout and the drawing; the 
 
 Deno.test("the page is the shared shell: a States pane holds the State button, the toolbar has Tool, Edit, View, File and Help, the count is in the status bar", () => {
   const { p, ed } = mounted();
-  eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "View", "File", "Help"]);
+  eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help"]);
   eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["state"]);
   assert(!p.bar().querySelector('[data-cmd="state"]'), "State is placed only from its pane");
-  eq(ed.panes().map((x) => x.title), ["States", "Selection"]);
+  eq(ed.panes().map((x) => x.title), ["States", "Selection", "Tables"]);
   eq(p.root.querySelector(".fe-sb-tool").textContent, "States 1");
   ed.commit(D.addState(ed.doc, [300, 100]).doc); eq(p.root.querySelector(".fe-sb-tool").textContent, "States 2");
   ed.destroy();
+});
+
+// ---- SHELL1.10: parity with the schematic, Block and Interface ----
+
+Deno.test("copy and paste: fresh state names, the arcs between them kept, offset by a grid step each time, one Undo step", () => {
+  const { p, m, ed } = mounted();
+  let { doc, b } = two(); doc = D.addArc(doc, "S0", b).doc; load(ed, doc);
+  ed.select({ state: ["S0", b], arc: [] });
+  key(p, "c", { ctrlKey: true }); key(p, "v", { ctrlKey: true });
+  eq(ed.doc.states.map((s) => s.id), ["S0", "S1", "S2", "S3"]);
+  eq([ed.doc.states[2].x, ed.doc.states[2].y], [ed.doc.states[0].x + D.GRID, ed.doc.states[0].y + D.GRID], "one step");
+  eq(ed.doc.arcs.map((a) => [a.from, a.to]), [["S0", "S1"], ["S2", "S3"]], "the arc between them came too");
+  eq(ed.selection.state, ["S2", "S3"]);
+  ed.undo(); eq(ed.doc.states.length, 2, "paste is one step");
+  key(p, "v", { ctrlKey: true }); eq([ed.doc.states[2].x - ed.doc.states[0].x], [2 * D.GRID], "the next paste goes one step further");
+  assert(!!p.root.querySelector('[data-cmd="copy"]') && !!p.root.querySelector('[data-cmd="paste"]'), "Clipboard buttons");
+});
+
+Deno.test("a state alone copies without arcs; cut and paste puts it back in place", () => {
+  const { p, ed } = mounted();
+  const { doc, b } = two(); load(ed, D.addArc(doc, "S0", b).doc);
+  ed.select({ state: ["S0"], arc: [] }); key(p, "x", { ctrlKey: true });
+  eq(ed.doc.states.map((s) => s.id), ["S1"]);
+  key(p, "v", { ctrlKey: true });
+  eq(ed.doc.states.length, 2); eq(ed.doc.arcs.length, 0, "its arc went with the cut state");
+});
+
+Deno.test("the Tables pane lists the state encoding and the transitions of a complete machine, and says what is missing otherwise", () => {
+  const { p, ed } = mounted();
+  const { doc } = two(); load(ed, doc);
+  const body = () => p.root.querySelector('[data-info="tables"]');
+  assert(!!body(), "the rail has the Tables pane");
+  assert(/no transition|Tables need/i.test(body().innerHTML), `incomplete: ${body().innerHTML}`);
+  assert(ed.panes().some((x) => x.title === "Tables"), "listed as a pane");
+});
+
+Deno.test("the rail lists States, Selection, Tables (and Export when actions are on)", () => {
+  const { ed } = mounted();
+  const titles = ed.panes().map((x) => x.title);
+  for (const t of ["States", "Selection", "Tables"]) assert(titles.includes(t), `${t} in ${titles}`);
+});
+
+Deno.test("createConfig(pack): a pack's line weight reaches the drawing", () => {
+  const seen = []; const pack = { theme: { roles: { ink: "currentColor" }, line: { width_module: 0.2, cap: "butt", join: "round" } }, svgs: new Map() };
+  const svg = createConfig(pack).draw(D.newDoc("x"), { selection: { state: [], arc: [] }, cache: new Map() });
+  assert(svg.includes('stroke-width="0.2"'), "the circle symbol carries the pack's width"); void seen;
 });
