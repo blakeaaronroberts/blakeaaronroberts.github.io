@@ -56,6 +56,16 @@ const READERS = {
       return `${count(v.blocks.length, "block")}, ${count(v.edges.length, "edge")}`;
     },
   },
+  fsm: {   // SHELL1.11
+    title: "State machine",
+    read(text, codec) {
+      const v = object(text, "the machine");
+      if (v.schema !== "fsm/0.1" || !Array.isArray(v.states) || !v.states.length) throw new Error("it is not an fsm/0.1 machine");
+      if (!codec) throw new Error("this page cannot open a state machine");
+      codec.toStored(text);   // throws the reason when it can not become a drawing
+      return `${count(v.states.length, "state")}, ${count((v.transitions ?? []).length, "transition")}`;
+    },
+  },
   history: {
     title: "Earlier saves",
     read(text) {
@@ -68,7 +78,7 @@ const READERS = {
   },
 };
 const ENTRY = Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s]));
-export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "diagram"]);
+export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "diagram", "fsm"]);
 const NOT_READ_YET = new Set(["deck", "source", "image"]);   // the Slides deck is opened by Slides (PX1.5)
 const dec = new TextDecoder("utf-8");
 
@@ -83,13 +93,14 @@ const fatal = (code, message, path) => ({ level: "fatal", code, message, ...(pat
 /**
  * Read a project ZIP and check every part; no side effects.
  * @param {Uint8Array} bytes
+ * `fsmCodec` (SHELL1.11, from figure-editor/src/fsmcodec.js): reads fsm.json; without it fsm.json is skipped, not opened.
  * @param {{ checkCircuit: (text: string) => { id: string, label?: string, migrated?: boolean }, current?: object, limits?: object }} opt
  *   `current`: what is open now, by part (text or null), to mark which parts would replace something.
  * @returns {Promise<{ ok: boolean, name: string|null, note: string|null, circuitId: string|null, parts: object[], ignored: string[], unlisted: string[], problems: object[] }>}
  *   Each part: { part, title, path, label, status: "ready" | "migrated" | "skipped", reason?, replaces, text }. `problems` are { level: "fatal" | "part", code, message, path? }.
  *   When `ok` is false no part is returned: nothing is loaded.
  */
-export async function reviewProject(bytes, { checkCircuit, current = {}, limits } = {}) {
+export async function reviewProject(bytes, { checkCircuit, current = {}, limits, fsmCodec } = {}) {
   const out = { ok: false, name: null, note: null, circuitId: null, parts: [], ignored: [], unlisted: [], problems: [] };
   const r = await openProject(bytes, limits);
   out.problems.push(...r.problems);
@@ -112,7 +123,7 @@ export async function reviewProject(bytes, { checkCircuit, current = {}, limits 
         const c = checkCircuit(text);
         out.circuitId = c.id; item.label = c.label ?? c.id;
         if (c.migrated) { item.status = "migrated"; item.reason = "opened from an older circuit version"; }
-      } else item.label = READERS[part].read(text);
+      } else item.label = READERS[part].read(text, fsmCodec);
     } catch (e2) {
       if (part === "circuit") return fail("circuit-unreadable", `Circuit file not readable (${e2.message}).`, found.path);
       item.status = "skipped"; item.reason = e2.message;
@@ -146,13 +157,13 @@ const readSaves = (store, key) => { try { const v = JSON.parse(store.get(key) ??
  * @param {{ review: object, take: Set<string>, store: { get(k), set(k, v), remove(k) }, keysFor: (id: string) => object, now: string, currentId?: string, liveCircuit?: string }} a
  * @returns {{ ok: boolean, written: string[], savedPrevious: boolean, error?: string }}
  */
-export function applyProject({ review, take, store, keysFor, now, currentId, liveCircuit }) {
+export function applyProject({ review, take, store, keysFor, now, currentId, liveCircuit, fsmCodec }) {
   const chosen = review.parts.filter((p) => take.has(p.part) && (p.status === "ready" || p.status === "migrated") && READERS[p.part]);
   const id = review.circuitId ?? currentId;
   const keys = keysFor(id);
   const writes = [];   // [part, key, value]
   let savedPrevious = false;
-  for (const p of chosen) if (p.part !== "history") writes.push([p.part, keys[p.part], p.text]);
+  for (const p of chosen) if (p.part !== "history") writes.push([p.part, keys[p.part], p.part === "fsm" && fsmCodec ? fsmCodec.toStored(p.text) : p.text]);
   const circuit = chosen.find((p) => p.part === "circuit"), history = chosen.find((p) => p.part === "history");
   const before = typeof liveCircuit === "string" && liveCircuit.trim() ? liveCircuit : store.get(keys.circuit);   // what is on screen, which autosave may not hold yet
   let saves = history ? JSON.parse(history.text) : null;

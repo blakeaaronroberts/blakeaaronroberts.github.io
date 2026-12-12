@@ -135,3 +135,31 @@ Deno.test("the Block Diagram is carried as diagram.json with the role diagram, a
   assert(r.ok, JSON.stringify(r.problems));
   assertEquals(r.manifest.files.find((f) => f.path === "diagram.json").role, "diagram");
 });
+
+// SHELL1.11: the FSM module's file rides in the project as fsm.json (role "fsm"), fsm/0.1 text, only when a machine is drawn.
+import { fsmCodec } from "../../figure-editor/src/fsmcodec.js";
+const FSM01 = JSON.stringify({ schema: "fsm/0.1", id: "c", kind: "moore", inputs: ["E"], outputs: ["z"], reset: "S0", states: [{ id: "S0", outputs: { z: "0" } }, { id: "S1", outputs: { z: "1" } }], transitions: [{ from: "S0", to: "S1", when: "E" }, { from: "S1", to: "S0", when: "!E" }] });
+Deno.test("SHELL1.11: the FSM is carried as fsm.json with the role fsm; stored file and fsm/0.1 text both work; a lone state is not carried", async () => {
+  assertEquals(keys.fsm, "figure-editor/fsm-editor/fsm");
+  const stored = fsmCodec.toStored(FSM01);
+  const fromStore = projectParts({ store: fakeStore({ [keys.fsm]: stored }), keys, given: { circuit: circuitText }, fsmFromStored: fsmCodec.fromStored });
+  assertEquals(fromStore.map((p) => [p.role, p.path]), [["circuit", "circuit.json"], ["fsm", "fsm.json"]]);
+  assertEquals(JSON.parse(fromStore[1].data).schema, "fsm/0.1");
+  const live = projectParts({ store: fakeStore({}), keys, given: { circuit: circuitText, fsm: FSM01 }, fsmFromStored: fsmCodec.fromStored });
+  assertEquals(live.map((p) => p.path), ["circuit.json", "fsm.json"]);
+  const lone = JSON.stringify({ ...JSON.parse(FSM01), states: [{ id: "S0", outputs: { z: "0" } }], transitions: [] });
+  assertEquals(projectParts({ store: fakeStore({}), keys, given: { circuit: circuitText, fsm: lone }, fsmFromStored: fsmCodec.fromStored }).length, 1);
+  assertEquals(projectParts({ store: fakeStore({ [keys.fsm]: stored }), keys, given: { circuit: circuitText } }).length, 1, "no codec: nothing is guessed");
+  assertEquals(projectParts({ store: fakeStore({ [keys.fsm]: "not json" }), keys, given: { circuit: circuitText }, fsmFromStored: fsmCodec.fromStored }).length, 1);
+  const r = await projectZip({ name: id, files: [], parts: live });
+  assertEquals(r.manifest.files.find((f) => f.path === "fsm.json").role, "fsm");
+});
+
+Deno.test("SHELL1.11: a ZIP written without fsm.json (before SHELL1.11) opens as it did; the same ZIP with one lists it", async () => {
+  const base = projectParts({ store: fakeStore({}), keys, given: { circuit: circuitText } });
+  const old = await openProject((await projectZip({ name: id, files: [], parts: base })).bytes);
+  assert(old.ok && !old.parts.some((p) => p.role === "fsm"), "older ZIP");
+  const withFsm = projectParts({ store: fakeStore({}), keys, given: { circuit: circuitText, fsm: FSM01 }, fsmFromStored: fsmCodec.fromStored });
+  const now = await openProject((await projectZip({ name: id, files: [], parts: withFsm })).bytes);
+  assert(now.ok && now.parts.some((p) => p.role === "fsm" && p.status === "ready"), JSON.stringify(now.problems));
+});

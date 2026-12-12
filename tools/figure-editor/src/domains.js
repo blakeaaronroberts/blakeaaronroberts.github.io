@@ -13,6 +13,7 @@
 //   clampView(domain, mode, view)   the tab to open: the one asked for if the mode shows it, else the domain's first (EMB1.5)
 //   modeOptions(domain)             the mode selector's choices [{ key, label, disabled, note }]; Multi-module is listed, disabled
 //   switchOffer(mode, verdict)      "sequential" when a Combinational circuit's analysis says it stores state, else null
+//   moduleStorage(prefix, tab)      the storage prefix of Block, Interface (shared) and FSM under a host prefix (SHELL1.11)
 //   modeKey, loadMode, saveMode     the chosen mode, kept beside the circuit under the same storage prefix
 //   isStub(domain), STUB_TEXT        a domain that is only a placeholder (Analog) and the sentence its page shows (EMB1.8)
 //   embedUrl(page, domain, mode)     the address of this page as an embed, carrying embed, domain and mode (EMB1.9)
@@ -23,9 +24,9 @@ import { SECTIONS } from "./tabs.js";
 
 /** Multi-module is not offered (decision D6): no mode of that name exists. */
 export const DOMAINS = {
-  digital: { name: "Digital Workbench", tabs: ["figure", "timing", "sim", "function", "machine", "sv", "slide"], modes: ["combinational", "sequential"], defaultMode: "combinational", view: "figure" },
+  digital: { name: "Digital Workbench", tabs: ["figure", "timing", "sim", "function", "machine", "fsm", "sv", "slide"], modes: ["combinational", "sequential"], defaultMode: "combinational", view: "figure" },
   analog: { name: "Analog Workbench", tabs: [], modes: [], stub: true },   // later, with the SPICE simulator
-  system: { name: "System Workbench", tabs: ["blocks", "slide"], modes: [], view: "blocks" },   // ER, interface and documentation tools join as they ship
+  system: { name: "System Workbench", tabs: ["blocks", "interface", "slide"], modes: [], view: "blocks" },   // SHELL1.11: Block and Interface share one document; ER and documentation tools join as they ship
 };
 
 /** Short forms the plan's URLs use. */
@@ -46,8 +47,8 @@ export function resolve(domain, mode) {
 export function tabsFor(domain, mode) {
   const r = resolve(domain, mode);
   if (!r) return known(domain) ? [...DOMAINS[domain].tabs] : [...ALL];
-  const tabs = DOMAINS[r.domain].tabs.filter((k) => !(r.mode === "combinational" && k === "machine"));
-  if (r.mode === "sequential") return ["figure", "machine", ...tabs.filter((k) => k !== "figure" && k !== "machine")];
+  const tabs = DOMAINS[r.domain].tabs.filter((k) => !(r.mode === "combinational" && (k === "machine" || k === "fsm")));
+  if (r.mode === "sequential") return ["figure", "machine", "fsm", ...tabs.filter((k) => !["figure", "machine", "fsm"].includes(k))];
   return tabs;
 }
 
@@ -67,7 +68,7 @@ export function partsToDrop(domain, mode) {
   const r = resolve(domain, mode);
   if (!r) return [];
   const keep = tabsFor(r.domain, r.mode);
-  return [["sim", "sim"], ["func", "function"], ["machine", "machine"], ["sv", "sv"], ["blocks", "blocks"]].filter(([, tab]) => !keep.includes(tab)).map(([part]) => part);
+  return [["sim", "sim"], ["func", "function"], ["machine", "machine"], ["sv", "sv"], ["blocks", "blocks"], ["interface", "interface"], ["fsm", "fsm"]].filter(([, tab]) => !keep.includes(tab)).map(([part]) => part);
 }
 
 /** Saved work: a domain embed has its own circuit, so it never shares one with another domain or the full Workbench. */
@@ -75,6 +76,13 @@ export function storageFor(domain, embedded) {
   const r = resolve(domain);
   return embedded ? (r ? `embed/figure-editor/${r.domain}/` : "embed/figure-editor/") : "figure-editor/";
 }
+
+/**
+ * SHELL1.11: where each module keeps its work under the host's storage prefix (an embed's prefix is per domain, see storageFor).
+ * Block and Interface are two views of one document, so they share one key; the FSM has its own.
+ */
+export const MODULE_STORAGE = { blocks: "block-diagram/", interface: "block-diagram/", fsm: "fsm-editor/" };
+export const moduleStorage = (prefix, tab) => (MODULE_STORAGE[tab] ? `${prefix}${MODULE_STORAGE[tab]}` : null);
 
 /** The domain and mode asked for in a query string, as resolve gives them. */
 export function fromSearch(search) {

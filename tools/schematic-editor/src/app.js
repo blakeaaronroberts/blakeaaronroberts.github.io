@@ -177,7 +177,7 @@ export async function mount(root, options = {}) {
   AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; THEME = `${prefix}private-theme`;
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
   const parts = options.parts ?? {};
-  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim, machine: !!parts.machine, blocks: !!parts.blocks };
+  PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim, machine: !!parts.machine, blocks: !!parts.blocks, interface: !!parts.interface, fsm: !!parts.fsm };
   if (parts.slide) ({ FORMATS, KINDS, LAYOUTS: SLIDE_LAYOUTS, SPLITS, MIX_KINDS, MIX_NAMES, mixArrangements, mixId, mixOf, contentArea, defaultSlide, layoutThumb, nudgeRegion, slideOf, slideSize, slideSvg, splitsOf, withLayout, withSlide, withSplit } = parts.slide);
   if (parts.timing) ({ drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf } = parts.timing);
   if (parts.zip) ({ zipStore } = parts.zip);
@@ -270,6 +270,8 @@ export async function mount(root, options = {}) {
     timing: `<div class="fe-timing-body"></div>`,
     sim: `<div class="fe-simsec"></div>`,
     blocks: `<div class="fe-blocksec"></div>`,
+    interface: `<div class="fe-ifsec"></div>`,
+    fsm: `<div class="fe-fsmsec"></div>`,
     function: `<div class="fe-function"></div>`,
     machine: `<div class="fe-machine"></div>`,
     sv: `<div class="fe-function fe-svsec"></div>`,
@@ -408,7 +410,7 @@ export async function mount(root, options = {}) {
       }
     });
   }
-  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), "slide"];
+  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   /**
    * WB2.1: the sections share one cell of the stack. The one in view (opt.view) is on screen, with at most one more beside it
@@ -1546,6 +1548,8 @@ export async function mount(root, options = {}) {
     viewsv: () => setView("sv"),
     viewsim: () => setView("sim"),
     viewblocks: () => setView("blocks"),
+    viewinterface: () => setView("interface"),
+    viewfsm: () => setView("fsm"),
     viewslide: () => setView("slide"),
     // The two layout presets (Workbench): two sections open at once.
     layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
@@ -1729,7 +1733,7 @@ export async function mount(root, options = {}) {
     }
     add("report.tex", R.reportTex({ ...values, figures, tables }));
     // PX1.2: the ZIP is a project: these files plus project.json and the data files (circuit, timing, truth table, simulator, settings).
-    const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: D.serialize(d, pack), timing: timingTool?.source, diagram: blocksSection?.save("block-diagram") }, include: { settings: include.settings, history: include.history } });
+    const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: D.serialize(d, pack), timing: timingTool?.source, diagram: (blocksSection ?? ifSection)?.save("block-diagram"), fsm: fsmSection?.save("fsm") }, include: { settings: include.settings, history: include.history }, fsmFromStored: parts.fsm?.codec?.fromStored });
     const zip = await projectZip({ name: d.title?.trim() || id, files, parts: kept, author: values.author, date: values.date });
     const entries = (await readZip(zip.bytes)).files.map((e) => ({ path: e.name, size: e.data.length, data: e.data, group: group.get(e.name) }));
     return { zip, entries, skipped, fileName: `${R.fileSafe(id)}.zip` };
@@ -1741,7 +1745,7 @@ export async function mount(root, options = {}) {
     const timing = !!timingTool && namesSignals(wave);
     const deck = slideDeck({ source, slide: currentSlide(), frames, selected: selectedFrame, perFrame: s.values.slides === "frames", timing, truth: !!art.truthTable, kmaps: art.kmaps.map((k) => k.output) });
     const files = deckEntries({ markdown: deck.markdown, source, circuit: text, wavedrom: timing ? wave : null });
-    const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: text, timing: timingTool?.source }, include: { settings: true, history: false } });
+    const kept = projectParts({ store, keys: projectKeys({ prefix, tprefix, id }), given: { circuit: text, timing: timingTool?.source }, include: { settings: true, history: false }, fsmFromStored: parts.fsm?.codec?.fromStored });
     const zip = await projectZip({ name: d.title?.trim() || id, files, parts: kept });
     const entries = (await readZip(zip.bytes)).files.map((e) => ({ path: e.name, size: e.data.length }));
     return { zip, entries, notes: deck.notes, slides: deck.slides.length, fileName: `${parts.report.fileSafe(id)}-slides.zip` };
@@ -2620,11 +2624,34 @@ export async function mount(root, options = {}) {
   }
   // ---- the Block Diagram section (BD2): its own model, kept apart from the circuit. It autosaves under `${prefix}block-diagram/`
   // and rides in the project ZIP as diagram.json. ----
-  let blocksSection = null, blocksMounting = null;
+  let blocksSection = null, blocksMounting = null, ifSection = null, ifMounting = null, fsmSection = null, fsmMounting = null;
+  // SHELL1.11: Block and Interface are two views of one diagram document: an edit in either is loaded into the other.
+  let relaying = false;
+  const relay = (from, to) => from.on("change", () => {
+    if (relaying || !to) return;
+    relaying = true;
+    try { const text = from.save("block-diagram"); if (text !== to.save("block-diagram")) to.load("block-diagram", text); } catch { /* the other view keeps its copy */ }
+    finally { relaying = false; }
+  });
+  const syncDiagram = () => {   // the Interface view takes the Block Diagram's current document
+    if (!blocksSection || !ifSection) return;
+    relaying = true;
+    try { const text = blocksSection.save("block-diagram"); if (text !== ifSection.save("block-diagram")) ifSection.load("block-diagram", text); } finally { relaying = false; }
+  };
   async function mountBlocks() {
-    blocksMounting ??= (async () => { blocksSection = await parts.blocks.mount($(".fe-blocksec"), { embedded: true, storage: `${prefix}block-diagram/` }); })();
-    try { await blocksMounting; }
+    blocksMounting ??= (async () => { blocksSection = await parts.blocks.mount($(".fe-blocksec"), { embedded: true, storage: `${prefix}block-diagram/` }); relay(blocksSection, { save: (f) => ifSection?.save(f), load: (f, t) => ifSection?.load(f, t) }); })();
+    try { await blocksMounting; if (ifSection) syncDiagram(); }
     catch (e) { blocksMounting = null; status(`Could not open the Block Diagram section: ${e.message}`, true); }
+  }
+  async function mountInterface() {   // SHELL1.11: the same storage key as the Block Diagram, so a fresh page starts from one document
+    ifMounting ??= (async () => { ifSection = await parts.interface.mount($(".fe-ifsec"), { embedded: true, storage: `${prefix}block-diagram/` }); relay(ifSection, { save: (f) => blocksSection?.save(f), load: (f, t) => blocksSection?.load(f, t) }); })();
+    try { await ifMounting; syncDiagram(); }
+    catch (e) { ifMounting = null; status(`Could not open the Interface section: ${e.message}`, true); }
+  }
+  async function mountFsm() {
+    fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, storage: `${prefix}fsm-editor/` }); })();
+    try { await fsmMounting; }
+    catch (e) { fsmMounting = null; status(`Could not open the FSM section: ${e.message}`, true); }
   }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
@@ -2728,6 +2755,8 @@ export async function mount(root, options = {}) {
     if (v === "sv") mountSv();
     if (v === "sim") mountSim();
     if (v === "blocks") mountBlocks();
+    if (v === "interface") mountInterface();
+    if (v === "fsm") mountFsm();
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
   }
   /** Open two sections at the given shares (WB2.1: never more, D1); the first is the one in view (its tab and side panes). */
@@ -2742,6 +2771,8 @@ export async function mount(root, options = {}) {
     if ("sv" in shares) mountSv();
     if ("sim" in shares) mountSim();
     if ("blocks" in shares) mountBlocks();
+    if ("interface" in shares) mountInterface();
+    if ("fsm" in shares) mountFsm();
     setTimeout(() => {   // after the sections have taken their sizes
       window.dispatchEvent(new Event("resize"));
       timingTool?.render();
@@ -3068,7 +3099,7 @@ export async function mount(root, options = {}) {
     const currentParts = () => {
       const k = keysFor(designDoc().id);
       const get = (key) => { try { return store.get(key); } catch { return null; } };
-      return { circuit: liveDoc(), timing: timingTool?.source ?? get(k.timing), truth: get(k.truth), simulator: get(k.simulator), settings: get(k.settings), history: get(k.history), diagram: blocksSection?.save("block-diagram") ?? get(k.diagram) };
+      return { circuit: liveDoc(), timing: timingTool?.source ?? get(k.timing), truth: get(k.truth), simulator: get(k.simulator), settings: get(k.settings), history: get(k.history), diagram: (blocksSection ?? ifSection)?.save("block-diagram") ?? get(k.diagram), fsm: fsmSection?.save("fsm") ?? get(k.fsm) };
     };
     const checkCircuit = (text) => {
       const c = circuitChecker(D, pack)(text);
@@ -3081,8 +3112,8 @@ export async function mount(root, options = {}) {
     return createProjectImport({
       root, buttonClass: BUTTON, status,
       pick: () => projectInput.click(),
-      review: (bytes) => reviewProject(bytes, { checkCircuit, current: currentParts() }),
-      apply: (review, take) => applyProject({ review, take, store, keysFor, now: new Date().toISOString(), currentId: designDoc().id, liveCircuit: liveDoc() }),
+      review: (bytes) => reviewProject(bytes, { checkCircuit, current: currentParts(), fsmCodec: parts.fsm?.codec }),
+      apply: (review, take) => applyProject({ review, take, store, keysFor, now: new Date().toISOString(), currentId: designDoc().id, liveCircuit: liveDoc(), fsmCodec: parts.fsm?.codec }),
       done(result, review) {
         const text = (part) => review.parts.find((p) => p.part === part)?.text;
         const taken = new Set(result.written);
@@ -3091,7 +3122,8 @@ export async function mount(root, options = {}) {
           if (taken.has("timing")) setTimingSource(text("timing"));
           if (taken.has("truth")) truthTableProjectChanged();
           if (taken.has("simulator") && simSection) simSection.load("scenario", text("simulator"));
-          if (taken.has("diagram") && blocksSection) blocksSection.load("block-diagram", text("diagram"));   // BD2: not mounted yet: it reads the stored copy when it opens
+          if (taken.has("diagram") && (blocksSection || ifSection)) { (blocksSection ?? ifSection).load("block-diagram", text("diagram")); syncDiagram(); }   // the other view follows through the relay
+          if (taken.has("fsm") && fsmSection) fsmSection.load("fsm", text("fsm"));   // SHELL1.11: not mounted yet: it reads the stored copy when it opens   // BD2: not mounted yet: it reads the stored copy when it opens
           if (taken.has("settings")) {
             const s = JSON.parse(text("settings"));
             for (const [k, ok] of Object.entries(SIMPLE)) if (k in s && ok(s[k])) opt[k] = s[k];
@@ -3372,7 +3404,7 @@ export async function mount(root, options = {}) {
     if (!helpEl.open && !startUi?.isOpen) commands.fit();
   }, true);
   root.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
+    if (e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec, .fe-ifsec, .fe-fsmsec")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };

@@ -47,8 +47,8 @@ Deno.test("the offer to switch appears only in Combinational, for a circuit that
 
 Deno.test("tabs follow the mode; the bar redraws with the first tab selected", () => {
   const html = tabsHtml(tabsFor("digital", "sequential"));
-  assertEquals([...html.matchAll(/data-tab="(\w+)"/g)].map((m) => m[1]), ["figure", "machine", "timing", "sim", "function", "sv", "slide"]);
-  assert(!tabsHtml(tabsFor("digital", "combinational")).includes('data-tab="machine"'));
+  assertEquals([...html.matchAll(/data-tab="(\w+)"/g)].map((m) => m[1]), ["figure", "machine", "fsm", "timing", "sim", "function", "sv", "slide"]);
+  assert(!tabsHtml(tabsFor("digital", "combinational")).includes('data-tab="machine"') && !tabsHtml(tabsFor("digital", "combinational")).includes('data-tab="fsm"'));
 });
 
 Deno.test("?view= cannot open a tab the mode hides", () => {
