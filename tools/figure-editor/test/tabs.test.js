@@ -5,19 +5,19 @@ import { keyChips } from "../../schematic-editor/src/tour.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const eq = (a, b, message) => assert(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
-const KEYS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "interface", "fsm", "slide"];
+const KEYS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "interface", "fsm", "slide", "spice", "waveforms", "requirements", "document"];   // the last four are placeholders (WB3.1)
 
-Deno.test("the ten modules, in order, with the State machine after Function, then Block Diagram, Interface and FSM before Slide", () => {
+Deno.test("the fourteen modules (ten real, four placeholders), in order, with the State machine after Function, then Block Diagram, Interface and FSM before Slide", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide", "SPICE", "Waveforms", "Requirements", "Document"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {
-  eq(stepTab(KEYS, "figure", 1), "timing", "next");
-  eq(stepTab(KEYS, "slide", 1), "figure", "next wraps");
-  eq(stepTab(KEYS, "figure", -1), "slide", "previous wraps");
-  eq(stepTab(KEYS, "sim", -1), "timing", "previous");
-  eq(stepTab(KEYS, "nope", 1), "figure", "an unknown tab goes to the first");
+  eq(stepTab(KEYS.slice(0, 10), "figure", 1), "timing", "next");
+  eq(stepTab(KEYS.slice(0, 10), "slide", 1), "figure", "next wraps");
+  eq(stepTab(KEYS.slice(0, 10), "figure", -1), "slide", "previous wraps");
+  eq(stepTab(KEYS.slice(0, 10), "sim", -1), "timing", "previous");
+  eq(stepTab(KEYS.slice(0, 10), "nope", 1), "figure", "an unknown tab goes to the first");
   eq(stepTab([], "figure", 1), null, "no tabs");
 });
 

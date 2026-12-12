@@ -5047,7 +5047,7 @@ scenarios.wbdomain = async (ctx) => {
     await system.goto(`${ctx.url}?domain=system`);
     await system.waitFor(ready);
     const t = await tabs(system);
-    res.push([JSON.stringify(t) === JSON.stringify(["blocks", "interface", "slide"]), `System shows Block and Interface (${t.join(", ")})`]);
+    res.push([JSON.stringify(t) === JSON.stringify(["requirements", "blocks", "interface", "document", "slide"]), `System shows Requirements, Block, Interface, Document, Slide (${t.join(", ")})`]);
     await system.eval(`document.querySelector('[data-tab="blocks"]').click()`);
     await system.waitFor(`!!document.querySelector(".fe-blocksec .bd")`, 15000);
     await system.eval(`document.querySelector('[data-tab="interface"]').click()`);
@@ -5056,6 +5056,31 @@ scenarios.wbdomain = async (ctx) => {
     res.push([await system.eval(`localStorage.getItem("figure-editor/block-diagram/source") !== undefined`), "Block and Interface keep one document under one key"]);
     res.push([system.errors.length === 0, `System: no page errors${system.errors.length ? ": " + system.errors[0] : ""}`]);
   } finally { await system.close(); }
+  // WB3.5: a bare URL opens Digital (nothing remembered), with no Block or Interface tab; ?view=blocks means System
+  const bare = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await bare.goto(ctx.url);
+    await bare.waitFor(ready);
+    const t = await tabs(bare);
+    res.push([!t.includes("blocks") && !t.includes("interface") && t.includes("figure") && t.length === 6, `bare URL: Digital, no Block tab (${t.join(", ")})`]);
+    res.push([bare.errors.length === 0, "bare URL: no page errors"]);
+  } finally { await bare.close(); }
+  const old = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await old.goto(`${ctx.url}?view=blocks`);
+    await old.waitFor(ready);
+    const t = await tabs(old);
+    res.push([t.includes("blocks") && t.includes("requirements"), `?view=blocks opens System (${t.join(", ")})`]);
+  } finally { await old.close(); }
+  const analog = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await analog.goto(`${ctx.url}?domain=analog`);
+    await analog.waitFor(ready);
+    const t = await tabs(analog);
+    res.push([JSON.stringify(t) === JSON.stringify(["figure", "spice", "waveforms", "slide"]), `Analog: Schematic, SPICE, Waveforms, Slide (${t.join(", ")})`]);
+    res.push([await analog.eval(`!document.querySelector(".fe-mode")`), "Analog has no mode selector"]);
+    res.push([analog.errors.length === 0, "Analog: no page errors"]);
+  } finally { await analog.close(); }
   for (const [mode, want] of [["seq", true], ["comb", false]]) {
     const page = await ctx.launch({ scheme: "light", port: nextPort++ });
     try {
@@ -5071,5 +5096,58 @@ scenarios.wbdomain = async (ctx) => {
       res.push([page.errors.length === 0, `Digital ${mode}: no page errors`]);
     } finally { await page.close(); }
   }
+  return res;
+};
+
+// WB3.2: a placeholder tab is a plain panel: the tool's name and one sentence, no editor, no storage written.
+scenarios.wbplaceholder = async (ctx) => {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await page.goto(`${ctx.url}?domain=analog`);
+    await page.waitFor(ready);
+    for (const [key, name, text] of [["spice", "SPICE", "SPICE simulation is not built yet."], ["waveforms", "Waveforms", "Waveform viewing comes with SPICE."]]) {
+      await page.eval(`document.querySelector('[data-tab="${key}"]').click()`);
+      const got = await page.eval(`(() => { const el = document.querySelector('.fe-placeholder[data-placeholder="${key}"]'); return el ? [el.querySelector("h2")?.textContent, el.querySelector("p")?.textContent, el.closest(".fe-sec").dataset.off !== "true"] : null; })()`);
+      res.push([got && got[0] === name && got[1] === text && got[2] === true, `${key}: shows its name and sentence`]);
+    }
+    res.push([await page.eval(`!Object.keys(localStorage).some((k) => /spice|waveforms/.test(k))`), "placeholders write no storage"]);
+  } finally { await page.close(); }
+  const system = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await system.goto(`${ctx.url}?domain=system`);
+    await system.waitFor(ready);
+    await system.eval(`document.querySelector('[data-tab="document"]').click()`);
+    res.push([await system.eval(`document.querySelector('.fe-placeholder[data-placeholder="document"] p')?.textContent === "Document tools are not built yet."`), "Document: its sentence"]);
+    res.push([system.errors.length === 0, "System placeholders: no page errors"]);
+  } finally { await system.close(); }
+  return res;
+};
+
+// WB3.6 and WB3.7: the Circuits/Systems switch and the Digital/Analog sub-selector; the circuit is kept per domain.
+scenarios.wbswitch = async (ctx) => {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await page.goto(ctx.url);
+    await page.waitFor(ready);
+    const state = () => page.eval(`JSON.stringify({ switch: [...document.querySelectorAll(".fe-domain-switch [role=radio]")].map((b) => [b.textContent, b.getAttribute("aria-checked")]), sub: [...document.querySelectorAll(".fe-domain-sub [role=radio]")].map((b) => [b.textContent, b.getAttribute("aria-checked")]), tabs: [...document.querySelectorAll(".fe-tabs [data-tab]")].map((t) => t.dataset.tab) })`).then(JSON.parse);
+    let st = await state();
+    res.push([st.switch[0][0] === "Circuits" && st.switch[0][1] === "true" && st.sub.length === 2 && st.sub[0][1] === "true", "opens in Circuits, Digital"]);
+    await page.eval(`document.querySelector('.fe-domain-sub [data-domain="analog"]').click()`);
+    await page.waitFor(`document.querySelector('.fe-tabs [data-tab="spice"]')`, 15000);
+    st = await state();
+    res.push([st.sub[1][1] === "true" && st.tabs.includes("spice") && !st.tabs.includes("sim"), "Analog selected: its tabs"]);
+    await page.eval(`document.querySelector('.fe-domain-switch [data-domain="system"]').click()`);
+    await page.waitFor(`document.querySelector('.fe-tabs [data-tab="blocks"]')`, 15000);
+    st = await state();
+    res.push([st.sub.length === 0 && st.switch[1][1] === "true", "Systems: no sub-selector"]);
+    res.push([await page.eval(`localStorage.getItem("figure-editor/domain") === "system" && localStorage.getItem("figure-editor/circuit-domain") === "analog"`), "domain and last circuit domain remembered"]);
+    await page.eval(`document.querySelector('.fe-domain-switch [data-domain="analog"]').click()`);
+    await page.waitFor(`document.querySelector('.fe-tabs [data-tab="spice"]')`, 15000);
+    res.push([true, "Circuits returns to the last circuit domain (Analog)"]);
+    res.push([await page.eval(`document.querySelectorAll(".fe-domain-switch [role=radio]").length === 2 && !!document.querySelector(".fe-domain-select")`), "radio groups plus the narrow-window select"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } finally { await page.close(); }
   return res;
 };

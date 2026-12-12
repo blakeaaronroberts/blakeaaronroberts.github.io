@@ -15,30 +15,49 @@
 //   switchOffer(mode, verdict)      "sequential" when a Combinational circuit's analysis says it stores state, else null
 //   moduleStorage(prefix, tab)      the storage prefix of Block, Interface (shared) and FSM under a host prefix (SHELL1.11)
 //   modeKey, loadMode, saveMode     the chosen mode, kept beside the circuit under the same storage prefix
-//   isStub(domain), STUB_TEXT        a domain that is only a placeholder (Analog) and the sentence its page shows (EMB1.8)
+//   PLACEHOLDERS, kindOf(tab)        the tabs that are placeholders (WB3.1): { key: { name, text } }; "real" or "placeholder"
+//   placeholderFor(key)              { key, name, text } for a placeholder tab, else null (WB3.2)
+//   circuitDomains, switchOptions    the Circuits/Systems switch and the Digital/Analog sub-selector (WB3.7)
+//   chooseDomain(search, storage)    the domain a page opens: ?domain=, else by ?view=, else the remembered one, else Digital (WB3.5, WB3.6)
+//   loadDomain, saveDomain           the remembered domain (non-embed); inheritKeys copies old keys to a domain's own (WB3.6)
+//   domainForProject(parts)          the domain an opened project's contents point to, or null (WB3.8)
 //   embedUrl(page, domain, mode)     the address of this page as an embed, carrying embed, domain and mode (EMB1.9)
 //   embedSnippet(page, domain, mode) the iframe text to paste into Canvas
 //   nextStep(kind, mode)            what to say instead of "has no ...": a next-step prompt, or null to hide the part
 
 import { SECTIONS } from "./tabs.js";
 
+/**
+ * WB3.1: the tabs that mount no tool yet. Data, not code: when a tool ships its entry goes and the tab is real.
+ * Analog's Schematic uses the digital symbol pack until analog symbols exist (D3).
+ */
+export const PLACEHOLDERS = {
+  spice: { name: "SPICE", text: "SPICE simulation is not built yet." },
+  waveforms: { name: "Waveforms", text: "Waveform viewing comes with SPICE." },
+  requirements: { name: "Requirements", text: "Requirements tools are not built yet." },
+  document: { name: "Document", text: "Document tools are not built yet." },
+};
+export const kindOf = (tab) => (Object.hasOwn(PLACEHOLDERS, tab) ? "placeholder" : "real");
+export const placeholderFor = (key) => (Object.hasOwn(PLACEHOLDERS, key) ? { key, ...PLACEHOLDERS[key] } : null);
+
 /** Multi-module is not offered (decision D6): no mode of that name exists. */
 export const DOMAINS = {
   digital: { name: "Digital Workbench", tabs: ["figure", "timing", "sim", "function", "machine", "fsm", "sv", "slide"], modes: ["combinational", "sequential"], defaultMode: "combinational", view: "figure" },
-  analog: { name: "Analog Workbench", tabs: [], modes: [], stub: true },   // later, with the SPICE simulator
-  system: { name: "System Workbench", tabs: ["blocks", "interface", "slide"], modes: [], view: "blocks" },   // SHELL1.11: Block and Interface share one document; ER and documentation tools join as they ship
+  analog: { name: "Analog Workbench", tabs: ["figure", "spice", "waveforms", "slide"], modes: [], view: "figure" },   // WB3.3: the Schematic is real (digital symbol pack, D3); SPICE and Waveforms wait for the simulator
+  system: { name: "System Workbench", tabs: ["requirements", "blocks", "interface", "document", "slide"], modes: [], view: "blocks" },   // WB3.4: Block and Interface share one document; Requirements and Document are placeholders
 };
 
 /** Short forms the plan's URLs use. */
 const MODE_ALIASES = { comb: "combinational", seq: "sequential" };
 
-const ALL = SECTIONS.map(([k]) => k);
+/** The full list of real tabs: what a caller with no domain gets (placeholders belong to a domain). */
+const ALL = SECTIONS.map(([k]) => k).filter((k) => kindOf(k) === "real");
 const known = (domain) => typeof domain === "string" && Object.hasOwn(DOMAINS, domain) ? DOMAINS[domain] : null;
 
-/** The domain and mode to mount, or null for the full Workbench (no domain, an unknown one, or a stub such as Analog). */
+/** The domain and mode to mount, or null for the full Workbench (no domain or an unknown one). */
 export function resolve(domain, mode) {
   const d = known(domain);
-  if (!d || d.stub) return null;
+  if (!d) return null;
   const asked = MODE_ALIASES[mode] ?? mode;
   return { domain, mode: d.modes.includes(asked) ? asked : d.modes.length ? d.defaultMode : null };
 }
@@ -71,10 +90,14 @@ export function partsToDrop(domain, mode) {
   return [["sim", "sim"], ["func", "function"], ["machine", "machine"], ["sv", "sv"], ["blocks", "blocks"], ["interface", "interface"], ["fsm", "fsm"]].filter(([, tab]) => !keep.includes(tab)).map(([part]) => part);
 }
 
-/** Saved work: a domain embed has its own circuit, so it never shares one with another domain or the full Workbench. */
+/**
+ * Saved work: a domain has its own circuit, so it never shares one with another domain (WB3.6, D5). Digital keeps the
+ * original key, so work saved before the domains is still there.
+ */
 export function storageFor(domain, embedded) {
   const r = resolve(domain);
-  return embedded ? (r ? `embed/figure-editor/${r.domain}/` : "embed/figure-editor/") : "figure-editor/";
+  if (embedded) return r ? `embed/figure-editor/${r.domain}/` : "embed/figure-editor/";
+  return r && r.domain !== "digital" ? `figure-editor/${r.domain}/` : "figure-editor/";
 }
 
 /**
@@ -93,7 +116,7 @@ export function fromSearch(search) {
 /** EMB1.5: the mode selector's choices. Multi-module is not built (decision D6): shown disabled, labelled "later". */
 export function modeOptions(domain) {
   const d = known(domain);
-  if (!d || d.stub || !d.modes.length) return [];
+  if (!d || !d.modes.length) return [];
   return [
     ...d.modes.map((key) => ({ key, label: MODE_LABELS[key], disabled: false, note: "" })),
     { key: "multimodule", label: MODE_LABELS.multimodule, disabled: true, note: "later" },
@@ -153,10 +176,6 @@ export function clampSearch(search, domain, mode) {
   return `?${q}`;
 }
 
-/** EMB1.8: Analog is a stub; its page says what is coming. */
-export const isStub = (domain) => known(domain)?.stub === true;
-export const STUB_TEXT = "Coming with SPICE simulation.";
-
 /** EMB1.9: this page as an embed. Only embed, domain and mode are carried; mode uses the short forms (comb, seq). */
 export function embedUrl(page, domain, mode) {
   const u = new URL(page);
@@ -164,7 +183,6 @@ export function embedUrl(page, domain, mode) {
   const r = resolve(domain, mode);
   const q = new URLSearchParams();
   if (r) { q.set("domain", r.domain); if (r.mode) q.set("mode", r.mode === "sequential" ? "seq" : "comb"); }
-  else if (isStub(domain)) q.set("domain", domain);
   q.set("embed", "");
   u.search = q.toString().replace(/embed=$/, "embed");
   return u.href;
@@ -172,8 +190,84 @@ export function embedUrl(page, domain, mode) {
 
 /** EMB1.9: the iframe for Canvas (plan section 4): no script, fixed height. */
 export function embedSnippet(page, domain, mode) {
-  const r = resolve(domain, mode) ?? (isStub(domain) ? { domain, mode: null } : null);
+  const r = resolve(domain, mode);
   const name = r ? `${DOMAINS[r.domain].name}${r.mode ? `, ${r.mode}` : ""}` : "Workbench";
   const src = embedUrl(page, domain, mode).replaceAll("&", "&amp;");
   return `<iframe src="${src}"\n        title="${name}" width="100%" height="800"\n        style="border:1px solid #888" loading="lazy" allowfullscreen></iframe>`;
+}
+
+// ---- WB3.5 to WB3.8: the switch, the remembered domain and projects ----
+
+/** The circuit domains (the sub-selector's choices); System is the other side of the switch. */
+export const circuitDomains = ["digital", "analog"];
+const LABELS = { digital: "Digital", analog: "Analog" };
+
+/**
+ * The switch and the sub-selector for a domain: `switch` is Circuits/Systems, `sub` is Digital/Analog (empty in Systems).
+ * `circuit` is the circuit domain Circuits goes to (the last one used, default Digital).
+ */
+export function switchOptions(domain, circuit) {
+  const inSystem = domain === "system";
+  const target = circuitDomains.includes(circuit) ? circuit : "digital";
+  const here = circuitDomains.includes(domain) ? domain : target;
+  return {
+    switch: [{ key: "circuits", label: "Circuits", selected: !inSystem, domain: here }, { key: "systems", label: "Systems", selected: inSystem, domain: "system" }],
+    sub: inSystem ? [] : circuitDomains.map((key) => ({ key, label: LABELS[key], selected: key === domain, domain: key })),
+  };
+}
+
+const DOMAIN_KEY = "figure-editor/domain", CIRCUIT_KEY = "figure-editor/circuit-domain";
+/** The remembered domain, or undefined (nothing saved, storage blocked, or a name that is not a domain). */
+export function loadDomain(storage) {
+  try { const d = storage?.getItem(DOMAIN_KEY); return known(d) ? d : undefined; } catch { return undefined; }
+}
+/** The last circuit domain used, or undefined. */
+export function loadCircuitDomain(storage) {
+  try { const d = storage?.getItem(CIRCUIT_KEY); return circuitDomains.includes(d) ? d : undefined; } catch { return undefined; }
+}
+/** Keep the domain (and the last circuit domain); false when storage refuses. */
+export function saveDomain(storage, domain) {
+  if (!known(domain)) return false;
+  try { storage.setItem(DOMAIN_KEY, domain); if (circuitDomains.includes(domain)) storage.setItem(CIRCUIT_KEY, domain); return true; } catch { return false; }
+}
+
+/**
+ * The domain a (non-embedded) page opens: ?domain= if it names one, else the one ?view= belongs to (an old bare link to Blocks
+ * or Interface means System, WB3.5), else the remembered one, else Digital. A bare Workbench no longer lists every tab (D4).
+ */
+export function chooseDomain(search, storage) {
+  const q = new URLSearchParams(search);
+  const asked = q.get("domain");
+  if (known(asked)) return asked;
+  const view = q.get("view");
+  if (view === "blocks" || view === "interface") return "system";
+  return loadDomain(storage) ?? "digital";
+}
+
+/** WB3.6: copy a domain's first-time keys from the shared ones (never deletes). Returns the keys copied. */
+export function inheritKeys(storage, fromPrefix, toPrefix, names) {
+  const copied = [];
+  try {
+    for (const name of names) {
+      if (storage.getItem(`${toPrefix}${name}`) !== null) continue;
+      const old = storage.getItem(`${fromPrefix}${name}`);
+      if (old === null) continue;
+      storage.setItem(`${toPrefix}${name}`, old);
+      copied.push(name);
+    }
+  } catch { /* storage refused: the domain starts empty */ }
+  return copied;
+}
+/** The keys a System page inherits from the old shared prefix: the diagram (Block and Interface). */
+export const SYSTEM_INHERIT = ["block-diagram/source"];
+
+/**
+ * WB3.8: which domain an opened project belongs to, from the parts it carries ({ circuit, diagram, fsm, timing } as present
+ * or not): a diagram without a circuit is System; any circuit is Circuits (the current circuit domain); nothing: null.
+ */
+export function domainForProject(parts, current) {
+  const has = (k) => !!parts?.[k];
+  if (has("circuit") || has("timing") || has("fsm")) return circuitDomains.includes(current) ? current : "digital";
+  if (has("diagram") || has("requirements")) return "system";
+  return null;
 }

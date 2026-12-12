@@ -32,7 +32,10 @@ import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { leaving } from "../../shared/src/embed.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { clampSearch, clampView, embedSnippet, isStub, loadMode, modeFor, modeOptions, STUB_TEXT, partsToDrop, resolve, saveMode, switchOffer, tabsFor } from "./domains.js";
+import { clampSearch, clampView, embedSnippet, inheritKeys, kindOf, loadCircuitDomain, loadMode, modeFor, modeOptions, partsToDrop, placeholderFor, resolve, saveDomain, saveMode, storageFor, SYSTEM_INHERIT, switchOffer, switchOptions, tabsFor } from "./domains.js";
+
+/** The tabs that mount a tool (the full list a host without a domain shows). */
+const REAL = SECTIONS.filter(([k]) => kindOf(k) === "real").map(([k]) => k);
 import * as analyzer from "../../logic/analyze/src/index.js";
 
 /** Interface 1 (tools/shared/src/tool.js): the Schematic Editor's formats, since the composite returns its tool. */
@@ -66,7 +69,7 @@ export const tabsHtml = (keys) => keys.map((k, i) => tabHtml(k, SECTIONS.find(([
  * Editor fills. Each tab opens its module (data-cmd view<key>, which the editor handles); one module is in view at a time,
  * or two from a layout preset. The bar's end holds the presets and one ⋯ for the module in view (menus.js).
  */
-export function shell(tg, tabKeys = SECTIONS.map(([k]) => k)) {
+export function shell(tg, tabKeys = REAL) {
   // tb: the toolbar group's name in tabs.toolbarShows (WB2.4); the editor hides a group on a tab it does not belong to
   const group = (label, html, end = false, tb = "") => `<div class="fe-group${end ? " fe-group-end" : ""}"${tb ? ` data-tb="${tb}"` : ""} role="group" aria-label="${label}">${html}</div>`;
   const section = (key) => `<div class="fe-sec" id="fe-sec-${key}" data-sec="${key}" role="tabpanel" aria-labelledby="fe-tab-${key}"></div>`;
@@ -165,6 +168,47 @@ function modeControl(element, domain, mode, change) {
 }
 
 /**
+ * WB3.7: the Circuits/Systems switch and, in Circuits, the Digital/Analog sub-selector, at the start of the tab bar's end.
+ * Two radio groups with roving focus (Left, Right, Home, End move; Enter or Space picks, like the tabs). Under 600 px
+ * styling collapses both into the one select. `go(domain)` is called when the student picks another domain.
+ */
+function domainControl(element, domain, store, go) {
+  const end = element.querySelector(".fe-tabs-end");
+  if (!end) return;
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const opts = switchOptions(domain, loadCircuitDomain(store));
+  const group = (label, items, cls) => {
+    const g = make("span", { className: `fe-domain-group ${cls}` });
+    g.setAttribute("role", "radiogroup"); g.setAttribute("aria-label", label);
+    items.forEach((o, i) => {
+      const b = make("button", { type: "button", className: "fe-domain-opt", textContent: o.label });
+      b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(o.selected)); b.tabIndex = o.selected || (i === 0 && !items.some((x) => x.selected)) ? 0 : -1;
+      b.dataset.domain = o.domain;
+      b.addEventListener("click", () => { if (!o.selected) go(o.domain); });
+      g.append(b);
+    });
+    g.addEventListener("keydown", (e) => {
+      const all = [...g.querySelectorAll("[role=radio]")], at = all.indexOf(document.activeElement);
+      if (at < 0) return;
+      const to = rovingIndex(all.length, at, e.key);
+      if (to === null) return;
+      e.preventDefault(); e.stopPropagation();
+      all[to].focus();
+    });
+    return g;
+  };
+  const wrap = make("span", { className: "fe-domains" });
+  wrap.append(group("Workbench kind", opts.switch, "fe-domain-switch"));
+  if (opts.sub.length) wrap.append(group("Circuit domain", opts.sub, "fe-domain-sub"));
+  const select = make("select", { className: "fe-domain-select" });   // shown instead of the groups on a narrow window
+  select.setAttribute("aria-label", "Workbench");
+  select.append(...[["digital", "Digital"], ["analog", "Analog"], ["system", "Systems"]].map(([value, label]) => make("option", { value, textContent: label, selected: value === domain })));
+  select.addEventListener("change", () => { if (select.value !== domain) go(select.value); });
+  wrap.append(select);
+  end.prepend(wrap);
+}
+
+/**
  * EMB1.9: "Get embed code" in the tab bar's end: builds the iframe for the domain and mode in use, copies it and shows it.
  * Marked as leaving, so an embed does not show it. `current()` gives { domain, mode } at the moment of the click.
  */
@@ -194,17 +238,12 @@ function embedCode(element, current) {
 
 export async function mount(element, options = {}) {
   const { domain, mode, ...rest } = options;
-  if (isStub(domain)) {   // EMB1.8: Analog is a placeholder until the SPICE simulator exists; it mounts no editor
-    element.innerHTML = `<p class="fe-stub" role="status">${STUB_TEXT}</p>`;
-    const none = () => { throw new Error("The Analog Workbench has no editor yet."); };
-    return { meta, app: null, on() {}, off() {}, load: none, save: none, command: none, destroy() { element.replaceChildren(); } };
-  }
   const life = lifetime();   // what the shell registers outside its element; destroy() gives it back
   const embedded = String(options.storage ?? "").startsWith("embed/");
   const store = options.modeStorage ?? (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();   // SAVES1: a browser that refuses storage still mounts
   // The mode asked for, else the one kept with the circuit, else the domain's default (Combinational).
   let picked = resolve(domain, mode ?? loadMode(store, domain, embedded));   // null: the full Workbench, as before
-  const keys = picked ? tabsFor(picked.domain, picked.mode) : SECTIONS.map(([k]) => k);
+  const keys = picked ? tabsFor(picked.domain, picked.mode) : REAL;
   // Every section's panel stays in the stack (the editor lists them all); only the tabs and the parts follow the domain.
   element.innerHTML = shell(await schematic.toolbarGroups(), keys);
   phoneMore(element);
@@ -225,7 +264,10 @@ export async function mount(element, options = {}) {
     if (fixed !== location.search) history.replaceState(null, "", `${location.pathname}${fixed}${location.hash}`);
   }
   const view = picked ? clampView(picked.domain, picked.mode, rest.view) : rest.view;
-  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...rest, ...(view ? { view } : {}), host: true, parts: lent });
+  lent.placeholders = picked ? tabsFor(picked.domain, picked.mode).map(placeholderFor).filter(Boolean) : [];   // WB3.2: tabs with no tool; the editor draws their panels
+  const prefix = rest.storage ?? storageFor(picked?.domain, false);   // WB3.6: a domain keeps its own circuit
+  if (picked?.domain === "system" && !embedded) inheritKeys(store, "figure-editor/", prefix, SYSTEM_INHERIT);   // the diagram saved before the domains is still there
+  const tool = await schematic.mount(element, { storage: prefix, timingStorage: "timing-diagram/", migrate: true, ...rest, ...(view ? { view } : {}), host: true, parts: lent });
   tabKeys(element, tool, life);
   sectionMenus(element, tool, life);
   layoutPresets(element, tool, life);
@@ -238,6 +280,15 @@ export async function mount(element, options = {}) {
   let control = null, timer = 0;
   life.add(() => clearTimeout(timer));
   embedCode(element, () => ({ domain: picked?.domain, mode: picked?.mode }));
+  if (picked && !options.fixedDomain && !embedded) domainControl(element, picked.domain, store, async (next) => {   // WB3.7: Circuits/Systems and Digital/Analog
+    saveDomain(store, next);   // the work is autosaved by the editor already; the next page opens in this domain
+    try { tool.destroy(); } catch { /* the page is being replaced anyway */ }
+    const q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
+    q.set("domain", next); q.delete("mode"); q.delete("view");
+    if (typeof history !== "undefined") history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
+    const again = await mount(element, { ...options, domain: next, mode: undefined, view: undefined, storage: undefined, open: undefined, openScenario: undefined });
+    options.onRemount?.(again);
+  });
   const verdict = () => {
     try { return analyzer.formats.read("circuit", tool.save("circuit")).state.verdict; } catch { return null; }
   };
