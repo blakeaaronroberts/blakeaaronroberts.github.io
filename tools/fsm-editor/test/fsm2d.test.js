@@ -132,3 +132,51 @@ Deno.test("exports refuse while labels are untypeset: downloads, Export all and 
   assert(said.length === 2 && said.every(([m, err]) => err && /could not be typeset/.test(m)), JSON.stringify(said));
   ed.destroy();
 });
+
+// FSM2.11b and FSM2.12
+import { docOfCircuit, docOfHandoff, docOfSv, docOfText } from "../src/reverse.js";
+import { circuitOf } from "../src/circuit.js";
+import { stash } from "../../shared/src/handoff.js";
+import { readMachine } from "../../shared/src/logic/machine.js";
+import { toTable } from "../../shared/src/logic/model/fsm/fsm.mjs";
+
+Deno.test("timing hand-off asks before replacing a different stored source", async () => {
+  const d = await example("detector_1011"), s = store(), asked = [];
+  const env = { storage: s, href: () => "https://x.test/tools/fsm-editor/", go() {}, confirm: (q) => (asked.push(q), env.answer) };
+  const out = createOutputPane(env), ctx = () => ({ say() {}, download() {}, settled: async () => d });
+  const key = "timing-diagram/source"; out.onField(d, "sequence", "1011");
+  await out.run(d, "timing", {}, ctx()); eq(asked.length, 0, "empty: no confirm"); assert(s.m.has(key));
+  const mine = s.m.get(key); asked.length = 0;
+  await out.run(d, "timing", {}, ctx()); eq(asked.length, 0, "identical: no confirm");
+  s.m.set(key, '{"signal":[{"name":"mine"}]}'); env.answer = false;
+  await out.run(d, "timing", {}, ctx()); eq(asked.length, 1, "different: asks"); eq(s.m.get(key), '{"signal":[{"name":"mine"}]}', "declined keeps it");
+  env.answer = true;
+  await out.run(d, "timing", {}, ctx()); eq(s.m.get(key), mine, "accepted replaces");
+  s.m.set(key, "   "); asked.length = 0;
+  await out.run(d, "timing", {}, ctx()); eq(asked.length, 0, "blank counts as empty");
+});
+
+const behaviour = (doc) => { const m = readMachine(circuitOf(doc)); return { kind: m.kind, inputs: m.fsm.inputs.length, rows: toTable(m.fsm).rows.map((r) => [r.state, r.inputs, r.next, JSON.stringify(r.outputs)]).length }; };
+
+Deno.test("reverse: circuit -> fsm -> circuit is equivalent", async () => {
+  for (const name of ["detector_1011", "traffic_light"]) {
+    const d = await example(name), c1 = circuitOf(d), back = docOfCircuit(JSON.stringify(c1)), c2 = circuitOf(back);
+    const a = readMachine(c1), b = readMachine(c2);
+    eq(b.kind, a.kind, name); eq(b.fsm.inputs, a.fsm.inputs, name); eq(b.fsm.outputs, a.fsm.outputs, name);
+    eq(toTable(b.fsm).rows.map((r) => [r.inputs, r.next_code, r.outputs]), toTable(a.fsm).rows.map((r) => [r.inputs, r.next_code, r.outputs]), name);
+    eq(behaviour(back), behaviour(d), name);
+  }
+});
+
+Deno.test("reverse: SystemVerilog in, a non-machine circuit refused, hand-off read once", async () => {
+  const d = await example("detector_1011");
+  eq(docOfText(toSv(d)).machine.inputs, d.machine.inputs, "sv by text");
+  eq(docOfSv(toSv(d)).states.length, d.states.length);
+  let said = ""; try { docOfCircuit(JSON.stringify({ schema: "circuit/0.2", elements: [], wires: [] })); } catch (e) { said = e.message; }
+  assert(said.length > 10, "refusal sentence");
+  try { docOfText("nonsense"); said = ""; } catch (e) { said = e.message; } assert(said, "not sv");
+  const s = store(); stash(s, circuitHandoff(d));
+  const got = docOfHandoff(s); assert(got.doc && got.doc.states.length === d.states.length, "doc from hand-off");
+  eq(docOfHandoff(s), null, "read once");
+  stash(s, { format: "circuit", text: "{}" }); assert(docOfHandoff(s).error, "error sentence");
+});

@@ -225,3 +225,4 @@ Original full text: `docs/handoff-archive.md`, "Note for the Steward".
 
 2026-12-11 builder-editor | WB3 built on `wb3b` (see docs/batches/WB3.md). Decisions D1 to D8 took the plan's defaults. Suites pass; scenarios wbdomain (extended), wbplaceholder, wbswitch written, unrun. Open project does not auto-switch domain (helper only).
 2026-12-11 SHELL2 | Plan, branch shell2-plan: proposals/shell2-plan.md, 14 steps (2.1-2.5 R3 parity, 2.6-2.7 embed, 2.8-2.14 tools). Top decision: D1 does "interfaces disconnected" mean tool-to-tool links off in an embed? Default yes.
+2026-12-12 FSM2.11b+2.12 | Review, branch fsm2-12: timing overwrite confirm; reverse path (circuit/SV in, Open in Workbench out). fsm-editor 103, shared 363, schematic 561 pass. Blocker: Workbench host lacks Open in FSM Editor. Detail in batches/FSM2.md.
