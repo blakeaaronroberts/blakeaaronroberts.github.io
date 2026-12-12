@@ -232,3 +232,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | local-runner | render check | RC6 | haiku/high
 2026-12-12 | builder-sim | n/a | n/a | n/a | stopped (agent ad30cf5e8e9ab73ab)
 2026-12-11 | builder-editor | one-line fix | WAVE2B | sonnet/low
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent ad756136198a9e80f)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent af1fc4cd6d7de1a10)
