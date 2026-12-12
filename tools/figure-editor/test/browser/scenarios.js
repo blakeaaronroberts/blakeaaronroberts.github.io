@@ -5151,3 +5151,27 @@ scenarios.wbswitch = async (ctx) => {
   } finally { await page.close(); }
   return res;
 };
+
+// WB3.8: Open project switches the Workbench to the domain the file points to (unrun). A diagram-only ZIP opened from Digital lands in System.
+scenarios.wbprojectdomain = async (ctx) => {
+  const res = [];
+  const here = (p) => new URL(p, import.meta.url);
+  const { projectZip } = await import(here("../../../schematic-editor/src/projectfiles.js").href);
+  const bd = JSON.stringify({ format: "block-diagram/0.1", title: "Opened", seq: 1, blocks: [{ id: "b1" }], edges: [] });
+  const dir = await Deno.makeTempDir();
+  const path = `${dir}/system.zip`;
+  await Deno.writeFile(path, (await projectZip({ name: "opened", files: [], parts: [{ role: "diagram", path: "diagram.json", data: bd }] })).bytes);
+  const page = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await page.goto(`${ctx.url}?domain=digital`);
+    await page.waitFor(ready);
+    await page.setFile(".fe-project-file", path);
+    await page.waitFor(`document.querySelector(".fe-import-go")`);
+    await page.eval(`window.prompt = () => null; document.querySelector(".fe-import-go").click()`);
+    await page.waitFor(`document.querySelector('.fe-tabs [data-tab="blocks"]')`, 15000);
+    res.push([await page.eval(`localStorage.getItem("figure-editor/domain") === "system"`), "the Workbench is in System"]);
+    res.push([await page.eval(`(localStorage.getItem("figure-editor/system/block-diagram/source") ?? "").includes("Opened") && localStorage.getItem("figure-editor/block-diagram/source") === null`), "the diagram is in System storage, none in Digital's"]);
+    res.push([page.errors.length === 0, "no page errors"]);
+  } finally { await page.close(); }
+  return res;
+};

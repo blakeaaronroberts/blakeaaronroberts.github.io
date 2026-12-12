@@ -133,7 +133,7 @@ export async function reviewProject(bytes, { checkCircuit, current = {}, limits,
     item.replaces = item.status !== "skipped" && typeof here === "string" && here.trim() !== "" && !sameText(here, text);
     out.parts.push(item);
   }
-  if (!out.parts.some((p) => p.part === "circuit")) return fail("no-circuit", "The project holds no circuit file (circuit.json).");
+  if (!out.parts.some((p) => p.part === "circuit") && !out.parts.some((p) => p.part === "diagram")) return fail("no-circuit", "The project holds no circuit file (circuit.json).");
 
   for (const p of r.parts) {
     if (p.status === "ignored") out.ignored.push(p.path);
@@ -187,4 +187,22 @@ export function applyProject({ review, take, store, keysFor, now, currentId, liv
     return { ok: false, written: [], savedPrevious: false, error: `Could not store ${READERS[failed]?.title.toLowerCase() ?? failed} in this browser (storage may be unavailable or full). Nothing was changed.` };
   }
   return { ok: true, written: chosen.map((p) => p.part), savedPrevious };
+}
+
+/**
+ * WB3.8: read the project first, then write it where its contents point. `project` is the host's { domain, domainFor(parts, current),
+ * prefixFor(domain), keysFor(prefix, id) }; without it, or when no part carries a domain hint, the current domain is used and
+ * nothing differs from applyProject. In another domain the keys are that domain's own, so nothing is written to the current one
+ * and `liveCircuit` (what is open here) is not saved to the target's history.
+ * @returns {{ ok: boolean, written: string[], savedPrevious: boolean, error?: string, domain: string|undefined, switched: boolean }}
+ */
+export function applyProjectIn({ review, take, store, project, now, currentId, liveCircuit, fsmCodec }) {
+  const here = project?.domain;
+  const present = Object.fromEntries(review.parts.filter((p) => take.has(p.part) && (p.status === "ready" || p.status === "migrated")).map((p) => [p.part, true]));
+  const target = (project?.domainFor?.(present, here) ?? here) || here;
+  const switched = !!project && target !== here;
+  const prefix = project ? project.prefixFor(target) : null;
+  const keysFor = project ? (id) => project.keysFor(prefix, id) : null;
+  const r = applyProject({ review, take, store, keysFor: keysFor ?? (() => ({})), now, currentId, liveCircuit: switched ? undefined : liveCircuit, fsmCodec });
+  return { ...r, domain: target, switched: switched && r.ok };
 }

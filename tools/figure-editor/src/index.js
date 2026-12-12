@@ -32,7 +32,7 @@ import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { leaving } from "../../shared/src/embed.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { clampSearch, clampView, embedSnippet, inheritKeys, kindOf, loadCircuitDomain, loadMode, modeFor, modeOptions, partsToDrop, placeholderFor, resolve, saveDomain, saveMode, storageFor, SYSTEM_INHERIT, switchOffer, switchOptions, tabsFor } from "./domains.js";
+import { clampSearch, clampView, domainForProject, embedSnippet, inheritKeys, kindOf, loadCircuitDomain, loadMode, modeFor, modeOptions, partsToDrop, placeholderFor, resolve, saveDomain, saveMode, storageFor, SYSTEM_INHERIT, switchOffer, switchOptions, tabsFor } from "./domains.js";
 
 /** The tabs that mount a tool (the full list a host without a domain shows). */
 const REAL = SECTIONS.filter(([k]) => kindOf(k) === "real").map(([k]) => k);
@@ -267,6 +267,18 @@ export async function mount(element, options = {}) {
   lent.placeholders = picked ? tabsFor(picked.domain, picked.mode).map(placeholderFor).filter(Boolean) : [];   // WB3.2: tabs with no tool; the editor draws their panels
   const prefix = rest.storage ?? storageFor(picked?.domain, false);   // WB3.6: a domain keeps its own circuit
   if (picked?.domain === "system" && !embedded) inheritKeys(store, "figure-editor/", prefix, SYSTEM_INHERIT);   // the diagram saved before the domains is still there
+  async function goDomain(next) {
+    saveDomain(store, next);   // the work is autosaved by the editor already; the next page opens in this domain
+    try { tool.destroy(); } catch { /* the page is being replaced anyway */ }
+    const q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
+    q.set("domain", next); q.delete("mode"); q.delete("view");
+    if (typeof history !== "undefined") history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
+    const again = await mount(element, { ...options, domain: next, mode: undefined, view: undefined, storage: undefined, open: undefined, openScenario: undefined });
+    options.onRemount?.(again);
+  }
+  if (picked && !options.fixedDomain && !embedded && !rest.storage) {   // WB3.8: Open project reads the file first, then writes to the domain its contents point to
+    lent.project = { domain: picked.domain, domainFor: domainForProject, prefixFor: (d) => storageFor(d, false), switchTo: goDomain };
+  }
   const tool = await schematic.mount(element, { storage: prefix, timingStorage: "timing-diagram/", migrate: true, ...rest, ...(view ? { view } : {}), host: true, parts: lent });
   tabKeys(element, tool, life);
   sectionMenus(element, tool, life);
@@ -280,15 +292,7 @@ export async function mount(element, options = {}) {
   let control = null, timer = 0;
   life.add(() => clearTimeout(timer));
   embedCode(element, () => ({ domain: picked?.domain, mode: picked?.mode }));
-  if (picked && !options.fixedDomain && !embedded) domainControl(element, picked.domain, store, async (next) => {   // WB3.7: Circuits/Systems and Digital/Analog
-    saveDomain(store, next);   // the work is autosaved by the editor already; the next page opens in this domain
-    try { tool.destroy(); } catch { /* the page is being replaced anyway */ }
-    const q = new URLSearchParams(typeof location !== "undefined" ? location.search : "");
-    q.set("domain", next); q.delete("mode"); q.delete("view");
-    if (typeof history !== "undefined") history.replaceState(null, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
-    const again = await mount(element, { ...options, domain: next, mode: undefined, view: undefined, storage: undefined, open: undefined, openScenario: undefined });
-    options.onRemount?.(again);
-  });
+  if (picked && !options.fixedDomain && !embedded) domainControl(element, picked.domain, store, goDomain);   // WB3.7: Circuits/Systems and Digital/Analog
   const verdict = () => {
     try { return analyzer.formats.read("circuit", tool.save("circuit")).state.verdict; } catch { return null; }
   };

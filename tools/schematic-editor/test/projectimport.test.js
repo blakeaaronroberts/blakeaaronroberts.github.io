@@ -1,10 +1,11 @@
 // PX1.3: open a project ZIP. Review (refusal reasons, parts, conflicts), staged apply (saves, restore on failure), export then import.
-import { reviewProject, applyProject, circuitChecker, TRUTH_LIMIT } from "../src/projectimport.js";
+import { reviewProject, applyProject, applyProjectIn, circuitChecker, TRUTH_LIMIT } from "../src/projectimport.js";
 import { projectKeys, projectParts, projectZip } from "../src/projectfiles.js";
 import { buildProject, FORMAT } from "../../shared/src/project.js";
 import { zipStore } from "../../shared/src/zip-write.js";
 import * as D from "../src/doc.js";
 import { buildFullAdder } from "../examples/full-adder.js";
+import { domainForProject, storageFor } from "../../figure-editor/src/domains.js";
 import { assert, assertEquals, pack } from "./helpers.js";
 
 const doc = buildFullAdder(pack), id = doc.id;
@@ -310,4 +311,35 @@ Deno.test("SHELL1.11: a bad fsm.json is skipped with its reason; without a codec
   assertEquals(plain.parts.find((x) => x.part === "fsm").status, "skipped");
   const old = await reviewProject(await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }]), { checkCircuit: check, fsmCodec });
   assert(old.ok && !old.parts.some((x) => x.part === "fsm"), "older ZIP");
+});
+
+// WB3.8: Open project reads first, then writes to the domain its contents point to.
+const host = (domain) => ({ domain, domainFor: domainForProject, prefixFor: (d) => storageFor(d, false), keysFor: (prefix, i) => projectKeys({ prefix, id: i }) });
+const run = async (parts, domain, take) => {
+  const r = await reviewProject(await zipOf(parts), { checkCircuit: check });
+  const store = fakeStore();
+  const out = applyProjectIn({ review: r, take: take ?? new Set(r.parts.map((p) => p.part)), store, project: host(domain), now: "2026-12-11T00:00:00Z" });
+  return { out, store };
+};
+const CIRC = { role: "circuit", path: "circuit.json", data: circuitText }, DIAG = { role: "diagram", path: "diagram.json", data: BD };
+Deno.test("WB3.8: a system project opened from Digital lands in System storage, nothing in Digital's", async () => {
+  const { out, store } = await run([DIAG], "digital");
+  assert(out.ok && out.switched && out.domain === "system", JSON.stringify(out));
+  assertEquals(store.get("figure-editor/system/block-diagram/source"), BD);
+  assertEquals([...store.m.keys()].filter((k) => !k.startsWith("figure-editor/system/")), []);
+});
+Deno.test("WB3.8: no domain hint stays in the current domain; a circuit stays in its circuit domain", async () => {
+  const a = await run([CIRC], "analog");
+  assert(a.out.ok && !a.out.switched && a.out.domain === "analog", JSON.stringify(a.out));
+  assert(a.store.get("figure-editor/analog/autosave"), "analog key");
+  const s = await run([CIRC, { role: "settings", path: "settings.json", data: "{}" }], "digital", new Set(["settings"]));
+  assert(s.out.ok && !s.out.switched && s.out.domain === "digital", "settings alone: no hint");
+  assert(s.store.get("figure-editor/options") !== null, "digital key");
+});
+Deno.test("WB3.8: older ZIPs and a host with no project hook are unchanged", async () => {
+  const r = await reviewProject(await zipOf([CIRC]), { checkCircuit: check });
+  const store = fakeStore();
+  const out = applyProjectIn({ review: r, take: new Set(["circuit"]), store, project: { domain: undefined, domainFor: () => undefined, prefixFor: () => "figure-editor/", keysFor: (p, i) => keysFor(i) }, now: "x" });
+  assert(out.ok && !out.switched, JSON.stringify(out));
+  assertEquals(store.get(keys.circuit), circuitText);
 });
