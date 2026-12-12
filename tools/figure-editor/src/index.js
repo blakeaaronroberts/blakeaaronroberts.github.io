@@ -22,6 +22,8 @@ import * as blocks from "../../block-diagram/src/index.js";
 import * as ifdef from "../../interface-definition/src/index.js";
 import * as fsmTool from "../../fsm-editor/src/index.js";
 import { fsmCodec } from "./fsmcodec.js";
+import { fsmPageUrl, openInFsm, STRINGS as FSM_STRINGS } from "./tofsm.js";
+import { stash } from "../../shared/src/handoff.js";
 import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
@@ -236,6 +238,37 @@ function embedCode(element, current) {
   end.append(wrap);
 }
 
+/**
+ * WB3d: "Open in FSM Editor" in the tab bar's end. The FSM tab (Digital, Sequential) receives the machine in place; a Workbench
+ * with no FSM tab opens the FSM page with ?handoff. The circuit is read first: one that is not a state machine is refused here.
+ */
+function openInFsmButton(element, tool) {
+  const end = element.querySelector(".fe-tabs-end");
+  if (!end) return;
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const wrap = leaving(make("span", { className: "fe-openfsm" }));
+  const button = make("button", { type: "button", className: "btn btn-sm fe-btn fe-openfsm-btn", textContent: FSM_STRINGS.open });
+  const note = make("span", { className: "fe-openfsm-note" });
+  note.setAttribute("role", "status");
+  const say = (m, error) => { note.textContent = error ? m : ""; };
+  button.addEventListener("click", () => {
+    say("");
+    let circuit = "";
+    try { circuit = tool.save("circuit"); } catch { /* said below */ }
+    const here = !!element.querySelector('.fe-tabs [data-tab="fsm"]');
+    openInFsm(circuit, {
+      inPlace: here,
+      load: (text) => tool.app.loadFsm(text),
+      show: () => tool.command("viewfsm"),
+      stash: (made) => { try { return stash(globalThis.localStorage, made); } catch { return false; } },
+      go: () => location.assign(fsmPageUrl(location.href).href),
+      say,
+    }).catch((e) => say(e.message, true));
+  });
+  wrap.append(button, note);
+  end.append(wrap);
+}
+
 export async function mount(element, options = {}) {
   const { domain, mode, ...rest } = options;
   const life = lifetime();   // what the shell registers outside its element; destroy() gives it back
@@ -292,6 +325,7 @@ export async function mount(element, options = {}) {
   let control = null, timer = 0;
   life.add(() => clearTimeout(timer));
   embedCode(element, () => ({ domain: picked?.domain, mode: picked?.mode }));
+  if (!embedded && picked?.domain !== "system") openInFsmButton(element, tool);   // WB3d
   if (picked && !options.fixedDomain && !embedded) domainControl(element, picked.domain, store, goDomain);   // WB3.7: Circuits/Systems and Digital/Analog
   const verdict = () => {
     try { return analyzer.formats.read("circuit", tool.save("circuit")).state.verdict; } catch { return null; }

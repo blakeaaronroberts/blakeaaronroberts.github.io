@@ -3581,6 +3581,13 @@ export async function mount(root, options = {}) {
       if (!PARTS.timing) throw new Error("The Timing Diagram is part of the Workbench.");
       setTimingSource(text);
     },
+    /** WB3d: a machine (fsm/0.1 text) from the circuit, loaded into the FSM section, which is mounted if need be. Resolves the section's answer ({ cannotShow } when it refuses). */
+    async loadFsm(text) {
+      if (!PARTS.fsm) throw new Error("The FSM Editor is part of the Workbench.");
+      await mountFsm();
+      if (!fsmSection) throw new Error("The FSM section is not available.");
+      return fsmSection.load("fsm", text);
+    },
     get doc() { return doc; },
     /** Run a toolbar command by name (the interface's command()). */
     command: (name, args) => { if (!commands[name]) throw new Error(`the Schematic Editor has no command "${name}"`); return commands[name](args); },

@@ -5175,3 +5175,26 @@ scenarios.wbprojectdomain = async (ctx) => {
   } finally { await page.close(); }
   return res;
 };
+
+// WB3d: "Open in FSM Editor" in the Workbench host (unrun). A detector_1011 circuit lands in the FSM tab; a combinational circuit is refused with a sentence and nothing is stored.
+scenarios.wbopenfsm = async (ctx) => {
+  const res = [];
+  const here = (p) => new URL(p, import.meta.url);
+  const { circuitOf } = await import(here("../../../fsm-editor/src/circuit.js").href);
+  const { fromFsm } = await import(here("../../../fsm-editor/src/index.js").href);
+  const detector = JSON.stringify(circuitOf(fromFsm(JSON.parse(await Deno.readTextFile(here("../../../shared/src/logic/model/examples/fsm/detector_1011.json"))))));
+  const page = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await page.goto(`${ctx.url}?domain=digital&mode=sequential&open=examples/full-adder-levels.json`);
+    await page.waitFor(ready);
+    await page.eval(`document.querySelector(".fe-openfsm-btn").click()`);
+    await page.waitFor(`document.querySelector(".fe-openfsm-note")?.textContent.length > 10`);
+    res.push([await page.eval(`document.querySelector('[data-tab="figure"]').getAttribute("aria-selected") === "true" && localStorage.getItem("ts-handoff/v1") === null`), "a combinational circuit: refused with a sentence, the tab stays, nothing stored"]);
+    await page.eval(`window.figureEditorTool.load("circuit", ${JSON.stringify(detector)})`);
+    await page.eval(`document.querySelector(".fe-openfsm-btn").click()`);
+    await page.waitFor(`document.querySelector('[data-tab="fsm"]').getAttribute("aria-selected") === "true" && !!document.querySelector(".fe-fsmsec .fsm")`, 15000);
+    res.push([await page.eval(`localStorage.getItem("ts-handoff/v1") === null`), "in place: the FSM tab shows the machine and no hand-off was written"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } finally { await page.close(); }
+  return res;
+};

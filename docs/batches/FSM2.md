@@ -60,3 +60,6 @@ Logic done, no UI. New: `src/timing.js` (parseSequence, runSequence, timingData)
 - Tests: fsm-editor 103, shared 363, schematic-editor 561, all pass.
 - Blocker (not built): the Workbench has no "Open in FSM Editor" button, so the full Workbench -> FSM leg needs a host change (outside my paths). Machines the circuit reader refuses (latches, mixed clocks) say why. Non-D flip-flops, falling edge, async reset are not in the circuit, so they do not return.
 - New strings unapproved: Open in Workbench, Replace the Timing Diagram's current diagram with this run?, reverse.js error sentences (This is not a circuit file.).
+
+## WB3d status (builder-editor, branch wb3d, in review, not merged)
+- WB3d | Review, branch wb3d: Workbench "Open in FSM Editor" button (tofsm.js; FSM tab in place, else FSM page ?handoff); refusal sentence, no store write before read. figure-editor 150, shared 363, schematic 564, fsm 103 pass. Unapproved strings: Open in FSM Editor, There is no circuit to hand over., This browser would not keep the hand-off. Skipped: selected-SV hand-off (needs FSM index.js export); scenario wbopenfsm written, unrun. Touched app.js (loadFsm, additive).
