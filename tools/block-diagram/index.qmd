@@ -14,7 +14,7 @@ css:
 <script type="module">
   import { mount } from "./src/index.js";
   const embed = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
-  window.blockDiagram = await mount(document.getElementById("bd-app"), { storage: embed ? "embed/block-diagram/" : "block-diagram/" });
+  window.blockDiagram = await mount(document.getElementById("bd-app"), { storage: embed ? "embed/block-diagram/" : "block-diagram/", pack: "../schematic-editor/symbol-pack/" });
   const { startEmbed } = await import("../shared/src/embed.js");
   startEmbed("block-diagram");
 </script>

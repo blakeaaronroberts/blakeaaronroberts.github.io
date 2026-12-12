@@ -61,3 +61,12 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Not done: Project target has no author or title options (core tools have none); no Data, Hardware or Slides (Markdown) targets.
 - Unapproved strings: "Export" toolbar button (already listed for the pane); key row "Ctrl+Enter" / "Open the Export window"; Figures items "Figure", "Slide frame"; option "Slide size" with "16:9", "4:3"; Project note "The diagram, its figure and any tables, as one ZIP."; messages "Exported <files>.", "Wrote <name>.zip."
 - Decision for Blake: slide frame is the figure scaled and centred in the 16:9 content area (header 3 cm, footer 1 cm), no backdrop or title. Keep, or add a title band and slide size in the file name?
+
+## SHELL1.7 result (builder-editor, branch shell1-7, 0fe21a3)
+- Format block-diagram/0.3 (0.2 already existed, so not 0.2): blocks are `{symbol:"block", params}`; 0.1 and 0.2 migrate on read (rounded/square/box to rect; size rounded up to modules; ports to pins ordered by t, edge pin names kept).
+- Draw via symbolNodes at schematic line weight (plainPack fallback has the pack's constants); resize in whole modules, min size from pin rule; pins replace free ports; `mount` option `pack`.
+- Tests: block 48 (migration, resize, pins, draw weight, golden), shared 361, schematic 557, interface 28, fsm 74, figure-editor 135. All pass.
+- Not done: label sizes vs schematic; migration notice string; scenario `bdsymbols` (figure-editor, outside scope); Workbench mount passes no pack (plainPack used), Steward to pass it in figure-editor/src/index.js.
+- Unapproved strings: "Box" (button, "Box placed.", "Place Box"), "Chevron" (pane title).
+- Decision for Blake: format is 0.3 not 0.2 (0.2 taken). Keep?
+

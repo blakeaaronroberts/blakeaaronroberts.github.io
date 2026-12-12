@@ -63,39 +63,40 @@ Deno.test("place a shape: the button, then a click; snapped, selected, one Undo,
   eq(sel(ed).block, [ed.doc.blocks[0].id]);
   eq(p.status().textContent, "Square placed."); assert(p.svg().dataset.mode === "select", "back to Select");
   ed.undo(); eq(ed.doc.blocks.length, 0);
-  for (const s of ["Circle", "Triangle", "Rounded box", "Diamond"]) { p.press(s); m.click(100, 100); }
-  eq(ed.doc.blocks.map((b) => b.shape), ["circle", "triangle", "rounded", "diamond"]);
+  for (const s of ["Circle", "Triangle", "Box", "Diamond"]) { p.press(s); m.click(100, 100); }
+  eq(ed.doc.blocks.map((b) => b.params.shape), ["circle", "triangle", "rect", "diamond"]);
 });
 
-Deno.test("add a port anywhere on any side of any shape; a click away from an edge says so", () => {
+Deno.test("add a pin on any side of any shape by a click near that side; a click away from a side says so", () => {
+  const onSide = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
   for (const shape of D.SHAPES) {
     const { p, m, ed } = mounted();
     const { doc, id } = D.addBlock(D.newDoc("T"), shape, [100, 100]);
     load(ed, doc); p.press("Add port");
     for (const [side, t] of [["n", 0.3], ["e", 0.7], ["s", 0.5], ["w", 0.25], ["n", 0.8], ["s", 0.2]]) {
-      const b = D.block(ed.doc, id), [x, y] = D.outlinePoint(b, side, t), before = b.ports.length;
-      m.click(x, y);
-      const after = D.block(ed.doc, id).ports;
-      eq(after.length, before + 1, `${shape} ${side} ${t}`);
-      const q = after.at(-1), [qx, qy] = D.outlinePoint(D.block(ed.doc, id), q.side, q.t);
-      assert(Math.hypot(qx - x, qy - y) <= 3, `${shape} ${side} ${t}: the port is where the click was`);
+      const b = D.block(ed.doc, id), before = new Set(D.pinsOf(b).map((q) => q.id));
+      const at = { n: [b.x + t * b.w, b.y], s: [b.x + t * b.w, b.y + b.h], w: [b.x, b.y + t * b.h], e: [b.x + b.w, b.y + t * b.h] }[side];
+      m.click(...at);
+      const added = D.pinsOf(D.block(ed.doc, id)).filter((q) => !before.has(q.id));
+      eq(added.length, 1, `${shape} ${side} ${t}`);
+      eq(D.portPoint(ed.doc, id, added[0].id).dir, onSide[side], `${shape} ${side}: the pin points out of that side`);
     }
-    const n = D.block(ed.doc, id).ports.length;
-    m.click(300, 300);
-    eq(D.block(ed.doc, id).ports.length, n); eq(p.status().textContent, "Click closer to a block's edge.");
+    const n = D.pinsOf(D.block(ed.doc, id)).length;
+    m.click(500, 500);
+    eq(D.pinsOf(D.block(ed.doc, id)).length, n); eq(p.status().textContent, "Click closer to a block's edge.");
   }
 });
 
-Deno.test("a click on the edge of the selected block adds a port; on a block that is not selected it selects", () => {
+Deno.test("a click on the edge of the selected block adds a pin; on a block that is not selected it selects", () => {
   const { p, m, ed } = mounted();
-  const one = D.addBlock(D.newDoc("T"), "square", [100, 100]).doc;   // wide, so the click is clear of the handles
-  load(ed, { ...one, blocks: [{ ...one.blocks[0], w: 300, h: 200 }] });
+  const one = D.addBlock(D.newDoc("T"), "square", [100, 100]);   // made wide, so the click is clear of the handles
+  load(ed, D.resizeBlock(one.doc, one.id, "se", 240, 140));
   const b = ed.doc.blocks[0], x = b.x + b.w / 4;
   m.click(x, b.y);   // the top edge, but the block is not selected yet
-  eq(ed.doc.blocks[0].ports.length, 0); eq(sel(ed).block, ["b1"]);
+  eq(D.pinsOf(ed.doc.blocks[0]).length, 0); eq(sel(ed).block, ["b1"]);
   m.click(x, b.y);
-  eq(ed.doc.blocks[0].ports.length, 1); eq(p.status().textContent, "Port added.");
-  ed.undo(); eq(ed.doc.blocks[0].ports.length, 0);
+  eq(D.pinsOf(ed.doc.blocks[0]).length, 1); eq(p.status().textContent, "Port added.");
+  ed.undo(); eq(D.pinsOf(ed.doc.blocks[0]).length, 0);
 });
 
 Deno.test("connect: drag from a port to another is one edge and one Undo; a miss says what to do", () => {
@@ -127,7 +128,7 @@ Deno.test("resize by a handle is one Undo step; Scale all (the toggle) scales ev
   m.click(30, 30);   // select a
   eq(sel(ed).block, [a]);
   m.drag([60, 60], [90, 90]);   // its se handle
-  eq([ed.doc.blocks[0].w, ed.doc.blocks[0].h, ed.doc.blocks[1].w], [90, 90, 60]);
+  eq([ed.doc.blocks[0].w, ed.doc.blocks[0].h, ed.doc.blocks[1].w], [100, 100, 60], "30 px is 1.5 modules: the size steps by whole modules");
   ed.undo(); eq(ed.doc.blocks[0].w, 60);
   p.press("Scale all"); assert(p.button("Scale all").attrs["aria-pressed"] === "true");
   m.drag([60, 60], [120, 120]);
@@ -161,7 +162,7 @@ Deno.test("the pane: block fields, edge fields, one Undo per edit, a port remove
   const change = (name, value) => p.pane().l.change({ target: { dataset: { field: name }, value } });
   change("name", "ALU"); eq(ed.doc.blocks[0].name, "ALU"); ed.undo(); eq(ed.doc.blocks[0].name, "");
   p.pane().l.click({ target: { closest: () => ({ dataset: { action: "remove-port", block: t.a, port: t.pa } }) } });
-  eq(ed.doc.blocks[0].ports.length, 0); eq(ed.doc.edges.length, 0, "its edge goes with it"); eq(p.status().textContent, "Port removed.");
+  eq(D.pinsOf(ed.doc.blocks[0]).length, 0); eq(ed.doc.edges.length, 0, "its edge goes with it"); eq(p.status().textContent, "Port removed.");
   ed.undo(); eq(ed.doc.edges.length, 1);
   ed.select({ block: [], edge: [e.id] });
   for (const s of ["Arrows", "Label is", "Label position along the edge (%)", "Arrow at end"]) assert(p.pane().innerHTML.includes(s), s);
@@ -206,7 +207,7 @@ Deno.test("the page is the shared shell: toolbar groups, place only in the Symbo
   const toolbar = p.bar().querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);
   assert(!toolbar.some((id) => id.startsWith("place:")) && !toolbar.includes("scaleAll"), "no place button and no Scale all in the toolbar");
   const symbols = p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);
-  eq(symbols, ["place:square", "place:circle", "place:triangle", "place:rounded", "place:diamond"].filter((id) => symbols.includes(id)).concat([]), "the five shapes");
+  eq(symbols, ["place:square", "place:circle", "place:triangle", "place:box", "place:diamond"], "the five shapes");
   assert(symbols.length === 5);
   assert(p.root.querySelector(".fe-selection-pane").querySelector('[data-cmd="scaleAll"]'), "Scale all sits in the Selection pane");
   eq(p.root.querySelector(".fe-name-title").textContent, "Block diagram");
