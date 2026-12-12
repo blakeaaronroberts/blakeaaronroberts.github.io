@@ -30,6 +30,12 @@ Order, always:
    (Blake, 2026-12-11). Only in-progress work stays uncommitted. If anything
    stays uncommitted, or the scan is not clean, **flag it to Blake with
    `AskUserQuestion`** (files, why) and wait for his answer before clearing.
+2b. **Reconcile merged work (Blake, 2026-12-11).** After the push, run
+   `git branch --merged main` and check it against the handoff. For every merged
+   batch: set its Status cell to "merged and pushed (SHA)", delete the builder's
+   "in review / not merged" Messages line, fix the parent batch row (e.g. SHELL1),
+   and remove its worktree and branch. Any "not merged" or "not pushed" text left
+   for a branch that is merged is a stale-state bug; fix it before clearing.
 3. Write own state: handoff rows, `docs/dispatch-log.md`, memory notes, and a
    `Resume:` line in Messages (running batches, merges done, open defaults,
    next three dispatches). Rewrite `docs/GAMEPLAN.md`, Blake's short between-runs

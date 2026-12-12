@@ -234,3 +234,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | builder-editor | one-line fix | WAVE2B | sonnet/low
 2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent ad756136198a9e80f)
 2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent af1fc4cd6d7de1a10)
+2026-12-12 | builder-editor | feature step | SHELL1.7 | sonnet/low
+2026-12-12 | local-runner | render check | ER6 | haiku/high
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent ad71834a26d13f916)
+2026-12-12 | n/a | n/a | n/a | n/a | stopped (agent a3591512071b32467)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a72afeeedc56c1d9a)
