@@ -13,6 +13,7 @@ css:
   - ../shared/svinput.css
   - ../simulator/src/simulator.css
   - ../block-diagram/src/block-diagram.css
+  - ../fsm-editor/src/fsm-editor.css
 ---
 
 ```{=html}

@@ -5,11 +5,11 @@ import { keyChips } from "../../schematic-editor/src/tour.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const eq = (a, b, message) => assert(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
-const KEYS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "slide"];
+const KEYS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "interface", "fsm", "slide"];
 
-Deno.test("the eight modules, in order, with the State machine after Function and the Block Diagram before Slide", () => {
+Deno.test("the ten modules, in order, with the State machine after Function, then Block Diagram, Interface and FSM before Slide", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Slide"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {
@@ -114,7 +114,9 @@ Deno.test("toolbarShows: the timing view tabs show only on the Timing tab", () =
 
 Deno.test("BD2: the Block Diagram tab is a module, reached by Alt+PageDown from SystemVerilog, and shows only the shared toolbar groups", () => {
   eq(stepTab(KEYS, "sv", 1), "blocks", "after SystemVerilog");
-  eq(stepTab(KEYS, "blocks", 1), "slide", "then Slide");
-  for (const g of ["tool", "edit", "history", "clipboard", "grid", "timingviews"]) eq(toolbarShows(g, "blocks"), false, g);
+  eq(stepTab(KEYS, "blocks", 1), "interface", "then Interface");
+  eq(stepTab(KEYS, "interface", 1), "fsm", "then FSM");
+  eq(stepTab(KEYS, "fsm", 1), "slide", "then Slide");
+  for (const v of ["blocks", "interface", "fsm"]) for (const g of ["tool", "edit", "history", "clipboard", "grid", "timingviews"]) eq(toolbarShows(g, v), false, `${g} on ${v}`);
   eq(toolbarShows("file", "blocks"), true, "file");
 });

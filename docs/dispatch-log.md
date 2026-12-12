@@ -243,3 +243,21 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent aa9bf92735248acb9)
 2026-12-12 | builder-editor | feature step | SHELL1.9 | sonnet/low
 2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a4bb8c83206614a59)
+2026-12-12 | builder-editor | feature step | SHELL1.10 | sonnet/low
+2026-12-12 | builder-editor | small fix | SHELL1.9b block sizes | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a98b37f7cba6fb001)
+2026-12-12 | builder-editor | plan | WB3 | sonnet/low
+2026-12-12 | builder-editor | plan | TM5 | sonnet/low
+2026-12-12 | local-runner | render check | SHELL1.9b | haiku/high
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a27ed74ce8c56a28f)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent ab04b98712da750c1)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a22f600df86003f55)
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent a31dad1b741c902ac)
+2026-12-12 | builder-editor | feature step | SHELL1.11 | sonnet/low
+2026-12-12 | builder-editor | small fix | FSM 18pt text | sonnet/low
+2026-12-12 | builder-editor | feature steps | TM5.1-8 | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a3405461b24a3ed32)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a78b3703058a7f192)
+2026-12-12 | builder-editor | feature steps | FSM2.8-2.9 | sonnet/low
+2026-12-12 | n/a | n/a | n/a | n/a | stopped (agent ace220f266070959c)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a92b2865f9bfb5ede)

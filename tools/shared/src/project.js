@@ -9,7 +9,7 @@ export const FORMAT_MAJOR = 0;
 export const FORMAT_MINOR = 1;
 export const MANIFEST = "project.json";
 /** Roles a listed file can have. `derived` files (figures, report, code, data) are written for reading and never read back. */
-export const ROLES = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "deck", "source", "image", "diagram", "derived"]);
+export const ROLES = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "deck", "source", "image", "diagram", "fsm", "derived"]);
 
 /**
  * Where each part lives in browser storage, for the Workbench host (storage prefix `figure-editor/`; timing has its own prefix).
@@ -27,6 +27,7 @@ export const STORAGE_KEYS = Object.freeze([
   { part: "settings", role: "settings", file: "settings.json", key: "figure-editor/options", optional: true },
   { part: "history", role: "history", file: "history/saves.json", key: "figure-editor/saves", optional: true, default: false },
   { part: "diagram", role: "diagram", file: "diagram.json", key: "figure-editor/block-diagram/source", optional: true, default: true },
+  { part: "fsm", role: "fsm", file: "fsm.json", key: "figure-editor/fsm-editor/fsm", optional: true, default: true },   // SHELL1.11: the FSM module's machine (fsm/0.1 text in the ZIP, the editor's own file in storage)
 ]);
 /** Keys that a project never carries. */
 export const NEVER_EXPORTED = Object.freeze(["timing-diagram/send", "figure-editor/tour-seen", "figure-editor/private-theme", "figure-editor/report-author"]);

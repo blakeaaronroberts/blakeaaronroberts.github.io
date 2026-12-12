@@ -21,3 +21,15 @@ Deno.test("analyze.js: no-machine-functions (Sequential) equals domains.js", () 
 Deno.test("sweep.js: no-truth-table (Combinational) equals domains.js", () => {
   assertEquals(STATEFUL_NEXT_STEP, nextStep("no-truth-table", "combinational"));
 });
+
+// SHELL1.11: the host's copies of module names stay in step with tabs.js: every tab has an icon, a panel in app.js and a view command.
+import { SECTIONS, TAB_ICONS } from "../src/tabs.js";
+Deno.test("tabs.js: every module has an icon, a section panel and a view command in the Schematic Editor's app.js", () => {
+  const app = Deno.readTextFileSync(new URL("../../schematic-editor/src/app.js", import.meta.url));
+  for (const [key] of SECTIONS) {
+    assertEquals(typeof TAB_ICONS[key], "string", `icon for ${key}`);
+    if (key === "figure") continue;
+    assertEquals(new RegExp(`\\bview${key}: \\(\\) => setView\\("${key}"\\)`).test(app), true, `view${key} command`);
+    assertEquals(new RegExp(`^    ${key}: \``, "m").test(app), true, `${key} section panel`);
+  }
+});

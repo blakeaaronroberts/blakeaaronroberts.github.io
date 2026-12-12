@@ -13,7 +13,7 @@
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["slide", "Slide"]];
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"]];
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {
@@ -24,6 +24,8 @@ export const TAB_ICONS = {
   machine: '<circle cx="8" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M10 5.5Q12.5 7 12.5 10M11 14Q8 15 5 14M3.5 10Q3.5 7 6 5.5"/><path d="M11 8l1.5 2 1.5-2M6.5 15L5 14l1.5-1.5M5 7.5L6 5.5 4 5"/>',
   sv: '<path d="M5 4L1.5 8 5 12M11 4l3.5 4L11 12M9 4L7 12"/>',
   blocks: '<rect x="2" y="5" width="4" height="6"/><rect x="10" y="5" width="4" height="6"/><path d="M6 8h4"/>',
+  interface: '<rect x="2" y="3" width="4" height="10"/><rect x="10" y="3" width="4" height="10"/><path d="M6 6h4M9 5l1 1-1 1M10 10H6M7 9l-1 1 1 1"/>',
+  fsm: '<circle cx="4" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><path d="M6 8h4M9 7l1 1-1 1"/>',
   slide: '<rect x="2" y="2" width="12" height="8"/><path d="M8 10v3M5 13h6"/>',
 };
 

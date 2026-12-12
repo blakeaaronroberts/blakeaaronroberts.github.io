@@ -3002,8 +3002,36 @@ scenarios.projectZip = async (ctx) => {
     res.push([contents.pngsOk && contents.svgsOk, "every PNG and SVG in the ZIP is one"]);
     res.push([contents.report.includes(String.raw`\author{A\_B \& C}`) && contents.report.includes(String.raw`\begin{tabular}{ccc|cc}`) && contents.report.includes("Fig.") && contents.report.includes("{figures/circuit.png}"), "report.tex: the user's text escaped, a real truth table, IEEE captions, the figures"]);
     res.push([contents.csv.startsWith("A,B,Cin,S,Cout\n0,0,0,0,0\n0,0,1,1,0"), "the truth table CSV comes from the circuit"]);
+    res.push([!contents.files.includes("fsm.json"), "SHELL1.11: a machine with one state and no transition is not carried (no fsm.json)"]);
     res.push([page.errors.length === 0, `project ZIP: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
+  // SHELL1.11: a drawn machine rides in the ZIP as fsm.json, fsm/0.1 text, role "fsm".
+  const fsmPage = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await fsmPage.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+    await fsmPage.waitFor(ready);
+    const machine = JSON.stringify({ format: "fsm-diagram/0.2", seq: 2, machine: { schema: "fsm/0.1", id: "c", title: "c", kind: "moore", inputs: ["E"], outputs: ["z"], reset: "S0", options: { clockEdge: "rising", resetStyle: "sync", resetLevel: "high", unused: "reset", registeredOutputs: [] } }, source: { kind: "diagram", edited: false },
+      states: [{ id: "S0", x: 120, y: 120, outputs: { z: "0" } }, { id: "S1", x: 320, y: 120, outputs: { z: "1" } }], arcs: [{ id: "a1", from: "S0", to: "S1", when: "E", outputs: { z: "0" } }, { id: "a2", from: "S1", to: "S0", when: "1", outputs: { z: "0" } }] });
+    await fsmPage.eval(`localStorage.setItem("figure-editor/fsm-editor/fsm", ${JSON.stringify(machine)})`);
+    await fsmPage.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+    await fsmPage.waitFor(ready);
+    await fsmPage.eval(`(() => {
+      window.__zipObjects = []; window.__projectZip = null;
+      const create = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = (blob) => { const url = create(blob); window.__zipObjects.push({ url, blob }); return url; };
+      HTMLAnchorElement.prototype.click = function() { const o = window.__zipObjects.find((e) => e.url === this.href); if (o?.blob.type === "application/zip") window.__projectZip = o.blob; };
+      document.querySelector('[data-tab="fsm"]').click();
+    })()`);
+    await fsmPage.waitFor(`!!document.querySelector(".fe-fsmsec .fsm")`, 15000);
+    await fsmPage.eval(`document.querySelector('[data-cmd="export"]').click()`);
+    await fsmPage.waitFor(`document.querySelector(".fe-xw")?.open === true && !!document.querySelector('[data-option="title"]')`);
+    await fsmPage.eval(`document.querySelector(".fe-xw-go").click()`);
+    await fsmPage.waitFor(`/Wrote .*[.]zip, [0-9]+ files/.test(document.querySelector(".fe-status").textContent)`, 30000);
+    const inside = await fsmPage.eval(`(async () => { const t = new TextDecoder().decode(new Uint8Array(await window.__projectZip.arrayBuffer())); const m = /"path": "fsm\\.json",\\s*"role": "(\\w+)"/.exec(t); return JSON.stringify({ role: m?.[1] ?? null, schema: t.includes('"schema": "fsm/0.1"') }); })()`);
+    const found = JSON.parse(inside);
+    res.push([found.role === "fsm" && found.schema, `SHELL1.11: a drawn machine rides in the ZIP as fsm.json, role fsm, fsm/0.1 text (${inside})`]);
+    res.push([fsmPage.errors.length === 0, "fsm in the project ZIP: no page errors"]);
+  } finally { await fsmPage.close(); }
   return res;
 };
 
@@ -5006,5 +5034,42 @@ scenarios.bdroute = async (ctx) => {
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `bdroute crashed: ${e.message} ${page.errors.join(" | ")}`]); }
   finally { await page.close(); }
+  return res;
+};
+
+
+/** SHELL1.11: the System domain shows Block and Interface over one document; Digital Sequential shows the FSM; Combinational hides it. Unrun. */
+scenarios.wbdomain = async (ctx) => {
+  const res = [];
+  const tabs = (page) => page.eval(`JSON.stringify([...document.querySelectorAll(".fe-tabs [data-tab]")].map((t) => t.dataset.tab))`).then(JSON.parse);
+  const system = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await system.goto(`${ctx.url}?domain=system`);
+    await system.waitFor(ready);
+    const t = await tabs(system);
+    res.push([JSON.stringify(t) === JSON.stringify(["blocks", "interface", "slide"]), `System shows Block and Interface (${t.join(", ")})`]);
+    await system.eval(`document.querySelector('[data-tab="blocks"]').click()`);
+    await system.waitFor(`!!document.querySelector(".fe-blocksec .bd")`, 15000);
+    await system.eval(`document.querySelector('[data-tab="interface"]').click()`);
+    await system.waitFor(`!!document.querySelector(".fe-ifsec .bd")`, 15000);
+    res.push([await system.eval(`document.querySelector(".fe-sec[data-sec=interface]").dataset.off !== "true" && !!document.querySelector(".fe-ifsec .bd svg")`), "the Interface tab opens an editor"]);
+    res.push([await system.eval(`localStorage.getItem("figure-editor/block-diagram/source") !== undefined`), "Block and Interface keep one document under one key"]);
+    res.push([system.errors.length === 0, `System: no page errors${system.errors.length ? ": " + system.errors[0] : ""}`]);
+  } finally { await system.close(); }
+  for (const [mode, want] of [["seq", true], ["comb", false]]) {
+    const page = await ctx.launch({ scheme: "light", port: nextPort++ });
+    try {
+      await page.goto(`${ctx.url}?domain=digital&mode=${mode}`);
+      await page.waitFor(ready);
+      const t = await tabs(page);
+      res.push([t.includes("fsm") === want && !t.includes("interface") && !t.includes("blocks"), `Digital ${mode}: FSM ${want ? "shown" : "hidden"} (${t.join(", ")})`]);
+      if (want) {
+        await page.eval(`document.querySelector('[data-tab="fsm"]').click()`);
+        await page.waitFor(`!!document.querySelector(".fe-fsmsec .fsm")`, 15000);
+        res.push([true, "the FSM tab opens an editor"]);
+      }
+      res.push([page.errors.length === 0, `Digital ${mode}: no page errors`]);
+    } finally { await page.close(); }
+  }
   return res;
 };

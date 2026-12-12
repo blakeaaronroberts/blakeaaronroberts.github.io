@@ -283,3 +283,31 @@ Deno.test("BD2: an unreadable diagram.json is skipped with its reason, the circu
     assertEquals(r.parts.find((x) => x.part === "diagram").status, "skipped");
   }
 });
+
+// SHELL1.11: fsm.json (fsm/0.1) is reviewed, stored as the FSM Editor's own file, and older ZIPs without it open as before.
+import { fsmCodec } from "../../figure-editor/src/fsmcodec.js";
+const FSM01 = JSON.stringify({ schema: "fsm/0.1", id: "c", kind: "moore", inputs: ["E"], outputs: ["z"], reset: "S0", states: [{ id: "S0", outputs: { z: "0" } }, { id: "S1", outputs: { z: "1" } }], transitions: [{ from: "S0", to: "S1", when: "E" }, { from: "S1", to: "S0", when: "!E" }] });
+Deno.test("SHELL1.11: a project's fsm.json is reviewed, labelled, and written to the FSM module's key", async () => {
+  const bytes = await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }, { role: "fsm", path: "fsm.json", data: FSM01 }]);
+  const r = await reviewProject(bytes, { checkCircuit: check, fsmCodec });
+  assert(r.ok, JSON.stringify(r.problems));
+  const p = r.parts.find((x) => x.part === "fsm");
+  assertEquals([p.status, p.title, p.label], ["ready", "State machine", "2 states, 2 transitions"]);
+  const store = fakeStore();
+  const out = applyProject({ review: r, take: new Set(["circuit", "fsm"]), store, keysFor, now: "2026-12-12T00:00:00Z", fsmCodec });
+  assert(out.ok && out.written.includes("fsm"), JSON.stringify(out));
+  const saved = JSON.parse(store.get(keysFor(id).fsm));
+  assertEquals([saved.format, saved.states.length, saved.arcs.length], ["fsm-diagram/0.2", 2, 2]);
+});
+
+Deno.test("SHELL1.11: a bad fsm.json is skipped with its reason; without a codec it is skipped; an older ZIP has no fsm part", async () => {
+  for (const bad of ["not json", '{"schema":"other"}', JSON.stringify({ schema: "fsm/0.1", states: [] })]) {
+    const r = await reviewProject(await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }, { role: "fsm", path: "fsm.json", data: bad }]), { checkCircuit: check, fsmCodec });
+    assert(r.ok, JSON.stringify(r.problems));
+    assertEquals(r.parts.find((x) => x.part === "fsm").status, "skipped", bad);
+  }
+  const plain = await reviewProject(await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }, { role: "fsm", path: "fsm.json", data: FSM01 }]), { checkCircuit: check });
+  assertEquals(plain.parts.find((x) => x.part === "fsm").status, "skipped");
+  const old = await reviewProject(await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }]), { checkCircuit: check, fsmCodec });
+  assert(old.ok && !old.parts.some((x) => x.part === "fsm"), "older ZIP");
+});
