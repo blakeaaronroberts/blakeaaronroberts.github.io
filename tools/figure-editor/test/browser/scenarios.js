@@ -3142,7 +3142,7 @@ async function coreExportPage(ctx, path, kind) {
     await page.eval(`(() => { const b = document.querySelector('[data-item="slide"]'); b.checked = true; b.dispatchEvent(new Event("change", { bubbles: true })); })()`);
     await page.waitFor(`[...document.querySelectorAll(".fe-xw-pick")].some((b) => b.dataset.path.endsWith("_${kind}_slide.svg"))`, 30000);
     const svgs = JSON.parse(await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-xw-pick")].map((b) => b.dataset.path))`));
-    res.push([svgs.length === 2 && svgs.every((n) => /^[a-z0-9_]+_${kind}(_slide)?\.svg$/.test(n)), `${tag}: Figures lists the figure and the slide frame as <id>_${kind} (${svgs})`]);
+    res.push([svgs.length === 2 && svgs.every((n) => new RegExp(`^[a-z0-9_]+_${kind}(_slide)?\\.svg$`).test(n)), `${tag}: Figures lists the figure and the slide frame as <id>_${kind} (${svgs})`]);
     await page.eval(`(() => { const r = document.querySelector('[data-option="format"][value="png"]'); r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); })()`);
     await page.waitFor(`[...document.querySelectorAll(".fe-xw-pick")].every((b) => b.dataset.path.endsWith(".png")) && document.querySelectorAll(".fe-xw-pick").length === 2`, 30000);
     res.push([true, `${tag}: PNG renames both files`]);
@@ -3154,7 +3154,7 @@ async function coreExportPage(ctx, path, kind) {
     await page.eval(`document.querySelector(".fe-xw-go").click()`);
     await page.waitFor(`document.querySelector(".fe-xw")?.open === false`, 30000);
     const saved = JSON.parse(await page.eval(`JSON.stringify(window.__saved)`));
-    res.push([saved.length >= 1 && saved.every((n) => n.endsWith("_${kind}.svg")), `${tag}: Export writes the figure (${saved})`]);
+    res.push([saved.length >= 1 && saved.every((n) => n.endsWith(`_${kind}.svg`)), `${tag}: Export writes the figure (${saved})`]);
     res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `${tag} export window crashed: ${e.message} ${page.errors.join(" | ")}`]); }
   finally { await page.close(); }
@@ -4965,6 +4965,8 @@ async function shellPage(ctx, path, want) {
         res.push([!!g.ink && g.status !== g.bg, `${path} ${width}px ${scheme}: status text differs from the canvas background`]);
         if (want.empty) res.push([g.empty, `${path} ${width}px ${scheme}: empty-state text shown`]);
         await pg.eval(`document.querySelector(".fe-canvas").focus()`);
+        await pg.key("Shift", "ShiftLeft", 16, 8);   // a keyboard event, so :focus-visible applies (a script focus alone does not in a fresh page)
+        await pg.sleep(100);
         res.push([await pg.eval(`getComputedStyle(document.querySelector(".fe-canvas")).outlineStyle === "solid"`), `${path} ${width}px ${scheme}: focus ring on the canvas`]);
       } catch (e) { res.push([false, `${path} ${width}px ${scheme} crashed: ${e.message}`]); }
       finally { await pg.close(); }
@@ -4986,10 +4988,10 @@ scenarios.fsmsymbols = async (ctx) => {
     const w = (sel) => page.eval(`document.querySelector(${JSON.stringify(sel)})?.getAttribute("stroke-width")`);
     const sw = await w('.fsm-state .fsm-symbol path'), aw = await w('.fsm-arc path');
     res.push([!!sw, `a state is a symbol path (stroke ${sw} modules)`]);
-    res.push([await page.eval(`!document.querySelector(".fsm-state > circle")`), "no hand-drawn state circle"]);
+    res.push([await page.eval(`!document.querySelector(".fsm-state > circle:not(.fsm-reset)")`), "no hand-drawn state circle"]);
     res.push([!!aw && Math.abs(+aw - 20 * +sw) < 0.01, `arc stroke ${aw} px is the symbol weight ${sw} x 20`]);
     res.push([await page.eval(`[...document.querySelectorAll(".fe-rail button, .fe-rail [role=tab]")].some((b) => /tables/i.test(b.getAttribute("aria-label") || b.textContent))`), "the rail has a Tables pane"]);
-    res.push([await page.eval(`(() => { const b = document.querySelector('[data-info="tables"]'); return !!b && /State encoding/.test(b.textContent) && /State transitions/.test(b.textContent); })()`), "Tables lists the encoding and the transitions"]);
+    res.push([await page.eval(`(() => { const b = document.querySelector('[data-info="tables"]'); return !!b && /State table/.test(b.textContent) && /Transition table/.test(b.textContent); })()`), "Tables lists the encoding and the transitions"]);
     res.push([!!(await page.eval(`document.querySelector('[data-cmd="copy"]') && document.querySelector('[data-cmd="paste"]')`)), "Copy and Paste buttons"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `fsm-editor crashed: ${e.message} ${page.errors.join(" | ")}`]); }

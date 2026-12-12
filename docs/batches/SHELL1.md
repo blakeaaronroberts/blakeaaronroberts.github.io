@@ -127,3 +127,11 @@ Default block sizes enlarged so an 8-character name fits at 25 px: box/rect 7x4,
 - Not done: split of .fe-* chrome out of editor.css (Blake 2026-12-11: later, needs full browser run). FSM empty state (needs fsm-editor/src/config.js, held by FSM2.12): add `shell.empty` {"Empty state machine", "Choose State, then click the canvas to add one."}. Drawing label 12/10/11 px not applied (Blake: 18 pt). Computed styles in a browser not run (contrast read from theme files). Not touched: themes/, schematic JS.
 - Unapproved strings: "Empty diagram", "Empty interface diagram", "Choose a symbol in the Symbols pane, then click the canvas." (ux spec section 12; Tables selected-row and More sheet not built).
 - Decision for Blake: spec asks an accent bar on the selected Tables row; E2.6 test bans accent on selected states. Keep ink bar?
+
+## SCEN-SHELL result (builder-editor, branch scen-shell)
+Scenario run on main 97e8d4c failures, one decision each:
+- bdexport, exportwin (block, fsm, interface): STALE. Names are right (`<id>_<kind>`, id = doc title slug, so "Block diagram" gives block_diagram_block_diagram). The scenario checked a regex literal and a plain string containing `${kind}`, never interpolated. Fixed with RegExp and a template.
+- bdshell, fsmshell, ifshell focus ring: STALE. A script `focus()` in a fresh page does not match `:focus-visible`; the scenario now sends a real key (Shift) after focus. CSS unchanged.
+- fsmsymbols circle: STALE. `.fsm-state > circle` matched the intended reset ring (`.fsm-reset`); selector now excludes it. Tables check: STALE, FSM2 pane captions are "State table" and "Transition table" (not "State encoding"/"State transitions").
+- bdroute: BUG. `mount()` in block-diagram and interface-definition did `Object.assign(raw, {load(){ raw.load() }})`, so load and save called themselves. Fixed by binding the core load/save first (as the FSM tool already did).
+Browser scenarios now pass: bdexport exportwin bdshell fsmshell ifshell fsmsymbols bdroute. Unit suites pass: block 58, interface 35, fsm 104, shared 369, schematic 564.

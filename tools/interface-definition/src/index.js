@@ -23,10 +23,11 @@ export async function mount(element, options = {}) {
   const raw = createEditor(element, config, { storage: options.storage, className: options.embedded ? "bd bd-embedded" : "bd" });
   const clear = () => { raw.commit(newDoc(raw.doc.title), "Cleared."); raw.select({ block: [], edge: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
+  const core = { load: raw.load.bind(raw), save: raw.save.bind(raw) };   // Object.assign below replaces these on raw
   return Object.assign(raw, {
     view: config.state,
-    load(format, data) { requireFormat(meta, "load", format); return raw.load(format, String(data)); },
-    save(format) { requireFormat(meta, "save", format); return raw.save(format); },
+    load(format, data) { requireFormat(meta, "load", format); return core.load(format, String(data)); },
+    save(format) { requireFormat(meta, "save", format); return core.save(format); },
     command(name) {
       const map = { new: clear, export: exportSvg, exportPng, undo: raw.undo, redo: raw.redo };
       if (!map[name]) throw new Error(`Interface Definition has no command "${name}"`);
