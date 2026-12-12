@@ -329,6 +329,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-tab[data-shown] { color: var(--role-ink); box-shadow: inset 0 -1px 0 var(--role-rule); }
 .fe-tab:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
 .fe-tabs-end { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 .5rem; border-left: 1px solid var(--role-rule); }
+@media (max-width: 600px) { .fe-tabs-end { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow-x: auto; } }
 .fe-tab-more { width: 30px; height: 24px; padding: 0; border: 1px solid transparent; background: transparent; color: var(--role-muted); line-height: 1; }
 .fe-tab-more:hover, .fe-tab-more[aria-expanded="true"] { color: var(--role-ink); border-color: var(--role-edge); }
 .fe-tab-more:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }

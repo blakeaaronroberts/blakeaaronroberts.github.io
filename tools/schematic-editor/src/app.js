@@ -2200,8 +2200,9 @@ export async function mount(root, options = {}) {
   });
   // ---- the Timing Diagram section (F18): the same module as before, mounted once ----------------------------
   const tpBody = $(".fe-timing-body");
+  let destroyed = false;   // a mount that finishes after destroy() is a no-op
   async function mountTiming() {
-    if (!PARTS.timing) return;
+    if (!PARTS.timing || destroyed) return;
     if (timingTool) return;
     const { mount } = parts.timing;   // the Timing Diagram tool, lent by the composite
     timingTool = await mount(tpBody, {
@@ -2230,6 +2231,7 @@ export async function mount(root, options = {}) {
         if (opt.slideView) syncSlide();
       },
     });
+    if (destroyed) { timingTool?.destroy?.(); timingTool = null; return; }
     if (!$("[data-do=calculate-timing]")) {   // TM2: in the Logic pane, beside "Calculate logic levels"; shown in the Timing tab
       $(".fe-logic-mode").insertAdjacentHTML("beforeend", `<div class="fe-theme-buttons" data-views="timing"${opt.view === "timing" ? "" : " hidden"}><button type="button" class="btn btn-sm fe-btn" data-do="calculate-timing">Calculate timing from schematic</button></div>`);
       $("[data-do=calculate-timing]").addEventListener("click", calculateTiming);
@@ -3601,6 +3603,6 @@ export async function mount(root, options = {}) {
     levels: () => levels.map((l) => ({ module: l.name, instance: l.instance })),
     typesetting: () => queueTypeset(),
     /** Gives back the listeners and observers on window and document, stops the timers, and destroys the lent parts. */
-    destroy() { life.dispose(); clearTimeout(swapTimer); timingTool?.destroy?.(); },
+    destroy() { destroyed = true; life.dispose(); clearTimeout(swapTimer); timingTool?.destroy?.(); },
   };
 }

@@ -43,3 +43,4 @@ Browser scenarios that failed after WB3, SHELL1.11 and TM5. Decision per scenari
 - projectZip: stale. Opens the FSM tab, which exists only in Sequential (`?domain=digital&mode=sequential`); the status text is searched in every `.fe-status` because the embedded FSM Editor has its own.
 - sourceEditor: stale. Site-page mono font is IBM Plex Mono (FONT2); the check accepts it.
 - timingEdit dark 375: scenario geometry. Measuring step 6 after step 4 scrolled the lane and moved the drag start onto step 3 (a paint, not a move). Step 4 is now measured last.
+- scen-sch (2026-12-12, Blake approved): wbtabs fixed by a 600 px rule on `.fe-tabs-end` in editor.css; wbswitch fixed by a destroyed-guard in `mountTiming`; test `tools/figure-editor/test/scen-sch.test.js`.
