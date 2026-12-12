@@ -1,3 +1,4 @@
+import { sourceButtonsHtml } from "../../shared/src/source-buttons.js";
 // The timing tool's layouts. All carry the same hooks (classes, data-do, data-size), so app.js drives any of them.
 // pageShell: the standalone Timing Diagram page (the Workbench's shell, editor.css). dockShell: the pane docked in the
 // Workbench. TM4: one editor in both. The middle is two swappable views: Diagram (the drawing, which is the editor) and
@@ -64,30 +65,34 @@ const lookInView = (B) => `<button type="button" class="td-view-split" role="sep
           </div>
         </details>`;
 
+// TM5 (D2): the dock's Source view also holds New (one Undo step) and Open trace… (a simulator trace/0.1 file).
+const DOCK_SOURCE_EXTRA = [{ act: "new", label: "New", title: "Start over: empties the diagram (Undo brings it back)" }, { act: "open-trace", label: "Open trace…", title: "Draw a simulator trace (trace/0.1) as a diagram" }];
+
 // tabs: put Diagram and Source above the drawing (a dock with no host bar). look: the Look controls under the drawing.
-const views = (B, { tabs = false, look = true } = {}) => `
+const views = (B, { tabs = false, look = true, dock = false } = {}) => `
       ${tabs ? viewTabs(B) : ""}
       <div class="td-view" role="tabpanel" aria-label="Diagram">
-        ${canvasBar(B) + circuitWarning + canvasStrip(B) + arrowStrip(B)}
+        ${canvasBar(B, dock) + circuitWarning + canvasStrip(B) + arrowStrip(B)}
         <div id="WaveDrom_Display_0">${canvasLayer}</div>
         ${look ? lookInView(B) : ""}
       </div>
       <div class="td-source" role="tabpanel" aria-label="WaveDrom source" hidden>
         <div class="td-code-editor"><pre class="td-line-numbers" aria-hidden="true">1</pre><textarea class="form-control code-entry td-srctext" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" aria-label="WaveDrom source"></textarea></div>
-        <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="src-apply">Use this source</button><button type="button" class="${B}" data-do="src-upload">Upload source</button><input class="td-source-file" type="file" accept=".json,application/json" hidden><button type="button" class="${B}" data-do="src-clear">Clear</button><button type="button" class="${B}" data-do="src-save">Save source</button><button type="button" class="${B}" data-do="src-copy">Copy</button></div>
+        <div class="fe-theme-buttons">${sourceButtonsHtml(B, dock ? DOCK_SOURCE_EXTRA : [])}<input class="td-source-file" type="file" accept=".json,application/json" hidden>${dock ? '<input class="td-trace-file" type="file" accept=".json,application/json" hidden>' : ""}</div>
       </div>`;
 
 // E3.2 (beta): the drawn diagram is the editor. The grid is an overlay after the drawing, never inside its SVG, so exports
 // are unchanged; canvas.js fills it with one row per lane and one cell per step and moves the focus box.
 // E3.3: + Signal opens a menu of the circuit's nodes (Other… shows the name field beside it); the strip shows the options
 // of the lane chosen (a name clicked, or the lane of the focused step), so nothing about a lane needs the Edit tab.
-const canvasBar = (B) => `<div class="td-canvas-bar" role="toolbar" aria-label="Edit the diagram">
+const canvasBar = (B, dock = false) => `<div class="td-canvas-bar" role="toolbar" aria-label="Edit the diagram">
           <button type="button" class="${B}" data-do="undo" aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)">Undo</button>
           <button type="button" class="${B}" data-do="redo" aria-keyshortcuts="Control+Y Control+Shift+Z" title="Redo (Ctrl+Y)">Redo</button>
           <button type="button" class="${B}" data-signal-menu aria-haspopup="menu" aria-expanded="false">+ Signal</button>
           <button type="button" class="${B}" data-do="add-step" aria-keyshortcuts="Control+Insert" title="Add a step at the chosen step (Ctrl+Insert)">Add step</button>
           <button type="button" class="${B}" data-do="remove-step" aria-keyshortcuts="Control+Delete" title="Remove the chosen step (Ctrl+Delete)">Remove step</button>
           <button type="button" class="${B}" data-do="arrow" aria-pressed="false" aria-keyshortcuts="A" title="Draw an arrow: drag from one step to another (A)">Arrow</button>
+          ${dock ? `<button type="button" class="${B}" data-do="add-spacer" title="Add an empty lane between signals">+ Spacer</button>` : ""}
           <input class="form-control form-control-sm td-add-name" data-signal-name aria-label="Name of the signal" autocomplete="off" spellcheck="false" hidden>
           <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, drag a change to move it, right-click to pick any level.</span>
         </div>`;
@@ -197,10 +202,11 @@ export const dockSettings = (B) => `
         <details class="fe-pane td-side-size" data-views="timing">
           <summary class="label-mono">Size</summary>
           ${sizeFields(B, true)}
+          <div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>
         </details>`;
 
 
 // externalControls: the Look and Size controls are in the host's sidebar (dockSettings). viewTabsOutside: the host's bar holds Diagram and Source.
 export const dockShell = (B, externalControls = false, viewTabsOutside = false) => `
     <div hidden><p class="td-status"></p><span class="td-frames"><select data-do="frame"></select><button type="button" data-do="frames-export"></button></span><input type="file" data-do="open"></div>
-    <div class="td-center">${views(B, { tabs: !viewTabsOutside, look: !externalControls })}</div>`;
+    <div class="td-center">${views(B, { tabs: !viewTabsOutside, look: !externalControls, dock: true })}</div>`;

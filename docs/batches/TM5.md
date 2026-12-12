@@ -22,3 +22,7 @@ D5 shared source-button helper; D6 approve new strings.
 
 Every step's test passes (`quarto run tools/timing/test/run.js`, schematic-editor and shared suites), the page
 `tools/timing-diagram/` is unchanged, browser scenarios 1 to 7 in the plan are run by Blake, and strings are approved.
+
+## Messages
+
+2026-12-11 builder-editor: TM5.1-8 built on tm5. Audit found Source row, Fit and Natural already in the dock; added + Spacer (canvas bar), New and Open trace (Source view), Fit to slide (Size pane), shared source-buttons helper. Fixed double handling of add-spacer in app.js. D4 dropped (no frame selector). Browser scenarios unrun.

@@ -49,3 +49,10 @@ Deno.test("CODE1: code entry is one shared class, theme tokens only, on every so
     assert(!/\.(svin-text|an-editor|td-srctext)\s*\{[^}]*(font-family|background-image)/.test(await read(p)), `${p} restyles code entry`);
   }
 });
+
+Deno.test("TM5: the timing Source buttons come from the shared helper, with the same labels everywhere", async () => {
+  const { sourceButtonsHtml } = await import("../src/source-buttons.js");
+  const html = sourceButtonsHtml("b");
+  for (const label of ["Use this source", "Upload source", "Clear", "Save source", "Copy"]) assert(html.includes(`>${label}</button>`), `helper lacks ${label}`);
+  assert(/sourceButtonsHtml/.test(await read("tools/timing/src/shell.js")), "timing shell does not use the helper");
+});

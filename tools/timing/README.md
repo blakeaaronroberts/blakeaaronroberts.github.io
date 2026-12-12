@@ -84,3 +84,11 @@ would leave a part brick raises `config.hscale` (never lowers it): 0.25 sets hsc
 and `hscale` keys are used, so the saved source renders the same in WaveDrom. WaveDrom's `<...>` syntax (each character
 inside is one brick) loads and draws as period 0.5; `expandSubCycle` in `src/model.js` rewrites such a lane as plain
 characters. Editing steps of a lane that still holds `<...>` is not supported.
+
+## Page and Workbench dock (TM5)
+
+One `app.js` serves the standalone page and the Workbench dock; only the shell (`src/shell.js`) differs. The dock offers the
+same edit options as the page, with Export in the host's menu and the Edit tab retired. Dock additions: `+ Spacer` in the
+canvas bar (one Undo step); in the Source view the shared button row (`tools/shared/src/source-buttons.js`: Use this source,
+Upload source, Clear, Save source, Copy), plus New (one Undo step) and Open trace… (a `trace/0.1` file); in the Size pane
+Fit, Natural size and Fit to slide. The Frame list stays the host's.

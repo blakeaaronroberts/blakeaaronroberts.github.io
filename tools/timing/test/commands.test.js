@@ -126,3 +126,12 @@ Deno.test("FX3 perform: a lane rename that went through the circuit is one Undo 
   const refuse = { nodes: ["D"], rename: () => ({ error: "in use" }) };
   eq([step({ op: "rename", lane: 0, name: "Z" }, refuse).status, h.size, calls], ["in use", 0, []]);
 });
+
+Deno.test("TM5.3: + Spacer is one Undo step and Undo restores the diagram exactly", () => {
+  const history = createHistory({ same: (a, b) => JSON.stringify(a) === JSON.stringify(b) });
+  const v = { signal: [{ name: "a", wave: "01" }] };
+  const r = perform(history, v, { op: "add-spacer" });
+  if (r.value.signal.length !== 2 || Object.keys(r.value.signal[1]).length) throw new Error("no spacer lane");
+  const back = perform(history, r.value, { op: "undo" });
+  if (JSON.stringify(back.value) !== JSON.stringify(v)) throw new Error("undo did not restore");
+});

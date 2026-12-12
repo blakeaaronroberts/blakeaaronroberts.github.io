@@ -833,6 +833,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   area.addEventListener("click", (e) => {
     const act = e.target.closest("[data-do]")?.dataset.do;
     if (act === "undo" || act === "redo") { cancelDrag(); run({ op: act }); }
+    if (act === "add-spacer") { cancelDrag(); run({ op: "add-spacer" }); }
     if (act === "arrow") { cancelDrag(); if (armed) setArmed(false); else { setArmed(true); say("Arrow: press the first step and drag to the second."); } }
     if (act === "add-step" || act === "remove-step") {
       if (!focus) return say("Choose a step first.");

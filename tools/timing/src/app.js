@@ -11,6 +11,7 @@ import { editorDataOf } from "../../schematic-editor/src/index.js";
 import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, charCount, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
 import { attachProjectName } from "../../shared/src/shell.js";
 import { dockSettings, dockShell, pageShell, viewTabs } from "./shell.js";
+import { fromTrace } from "./trace.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
 import { startFrame } from "../../shared/src/frame.js";
@@ -472,6 +473,13 @@ export function mount(root, {
     }
     if (act === "fit") fitToView();
     if (act === "export") exportSvg();
+    if (act === "new" && docked) {   // TM5 (D3): in the Workbench New is one Undo step; the host owns the figure, so only the diagram empties
+      if (!window.confirm("Start over? This empties the diagram. Undo brings it back.")) return;
+      custom = false; open.clear();
+      commit(empty(), "New: the diagram is empty. Undo brings it back.");
+      return;
+    }
+    if (act === "open-trace") traceFile?.click();
     if (act === "new") {   // the page's New also clears the figure the Workbench keeps in this browser
       if (!window.confirm("Start over? This clears the diagram and the figure in the Workbench.")) return;
       clear();
@@ -480,12 +488,22 @@ export function mount(root, {
     }
     if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name) }); commit(v, "Added every node."); }
     if (act === "add-custom") { const name = window.prompt("Name of the signal"); if (name?.trim()) commit(addSignal(value, name.trim(), { clock: CLOCK.test(name.trim()) })); }
-    if (act === "add-spacer") commit(addSpacer(value), "Added a spacer.");
     if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); load(resetTimingLook(fromWaveDrom(r.value), { keepSizes: true }), "Using the source; the look is back to the defaults."); showView(editing ? "edit" : "diagram"); }
     if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say("Source editor cleared; the diagram is unchanged until you use this source."); }
     if (act === "src-upload" && betaFeatures) srcFile.click();
     if (act === "src-save") { save(new Blob([srcText.value], { type: "application/json" }), `${stem()}.json`); say(`Saved WaveDrom source as ${stem()}.json.`); }
     if (act === "src-copy") { navigator.clipboard?.writeText(srcText.value).then(() => say("Copied the WaveDrom source."), () => say("The browser would not copy; select the text and copy it.", true)); }
+  });
+  const traceFile = $(".td-trace-file");
+  traceFile?.addEventListener("change", async (e) => {   // TM5.7: a trace/0.1 file, drawn as one Undo step; a bad file changes nothing
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 5e6) return say("That trace file is too large (maximum 5 MB).", true);
+    try {
+      const next = fromTrace(JSON.parse(await file.text()));
+      commit(next, `Opened ${file.name} as a diagram. Undo brings the last one back.`);
+    } catch (error) { say(error instanceof SyntaxError ? `Could not read the trace: ${error.message}` : error.message, true); }
   });
   srcFile?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
@@ -666,7 +684,7 @@ export function mount(root, {
     say("Sent: the slide's timing regions show this diagram, and the editor's frames are filled from its steps.");
   });
   // Fit to the slide's first timing region (the slide is saved in the editor's figure, groups.slide; regions in 0.5 cm modules).
-  root.addEventListener("click", (e) => {
+  listen("click", (e) => {
     if (!e.target.closest("[data-do=fit-slide]")) return;
     let region = null;
     try { region = (editorDataOf(JSON.parse(store.get(editorKey) ?? "{}")).slide?.regions ?? []).find((r) => r?.kind === "timing"); } catch { region = null; }

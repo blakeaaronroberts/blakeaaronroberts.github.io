@@ -123,3 +123,23 @@ Deno.test("TM2: every title, tick and look setting appears exactly once in each 
     assert(!html.includes('data-sub-tab="title"') && !html.includes(">Title and ticks<"), name + ": no separate Title and ticks");
   }
 });
+
+// TM5.1: the page and the Workbench dock share one app.js; this lists what the dock shell does not offer and says why.
+const controlsOf = (html) => new Set([...html.matchAll(/data-(do|strip-do|arrow-do|look|size|strip|arrow|band)="([^"]*)"/g)].map((m) => `${m[1]}:${m[2]}`));
+const workbenchHtml = () => dockShell("b", true, true) + dockSettings("b");
+Deno.test("TM5.1: every page control is in the Workbench dock, except the listed ones", () => {
+  const page = controlsOf(pageShell("b")), dock = controlsOf(workbenchHtml());
+  const intentionallyAbsent = new Set(["do:export", "do:export-png"]);   // the host's Export menu owns them (timingTool.exportSvg / exportPng)
+  const missing = [...page].filter((c) => !dock.has(c) && !intentionallyAbsent.has(c));
+  assert(missing.length === 0, "missing from the dock: " + missing.join(", "));
+  for (const c of ["do:src-apply", "do:src-upload", "do:src-copy", "do:src-save", "do:src-clear", "do:natural", "do:fit", "do:fit-slide", "do:new", "do:add-spacer", "do:open-trace"]) assert(dock.has(c), "dock lacks " + c);
+  assert(!workbenchHtml().includes('data-view="edit"'), "the Edit tab stays retired");
+});
+
+Deno.test("TM5.2/5/7: Source buttons come from the shared helper; New and Open trace are in the dock's Source view only", () => {
+  const dock = dockShell("b", true, true), page = pageShell("b");
+  const src = (h) => h.slice(h.indexOf('class="td-source"'), h.indexOf("</div>\n      </div>", h.indexOf('class="td-source"')));
+  assert(src(dock).includes('data-do="new"') && src(dock).includes('data-do="open-trace"') && src(dock).includes("Open trace…"), "dock Source view has New and Open trace");
+  assert(!src(page).includes('data-do="open-trace"'), "the page's Source view is unchanged");
+  assert(dock.includes("+ Spacer") && dock.includes('data-do="add-spacer"'), "the canvas bar has + Spacer");
+});
