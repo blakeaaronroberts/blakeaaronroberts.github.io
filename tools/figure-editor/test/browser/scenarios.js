@@ -4919,7 +4919,29 @@ async function shellPage(ctx, path, want) {
   return res;
 }
 scenarios.bdshell = (ctx) => shellPage(ctx, "block-diagram/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "symbols", count: /^Blocks \d+$/ });
-scenarios.fsmshell = (ctx) => shellPage(ctx, "fsm-editor/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "states", count: /^States \d+$/ });
+scenarios.fsmshell = (ctx) => shellPage(ctx, "fsm-editor/", { groups: ["Tool", "Edit", "Clipboard", "View", "File", "Help"], pane: "states", count: /^States \d+$/ });
+// SHELL1.10: FSM states are the built-in circle symbol at the schematic line weight; arcs draw at the same weight; Tables pane; copy and paste.
+scenarios.fsmsymbols = async (ctx) => {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url.replace(/workbench\/$/, "") + "fsm-editor/");
+    await page.waitFor(`!!window.fsmEditor && !!document.querySelector(".fe-canvas")`);
+    await page.eval(`(async () => { const D = await import("../fsm-editor/src/doc.js"); const e = window.fsmEditor; let r = D.addState(e.doc, [200, 100]); r = D.addArc(r.doc, "S0", r.id); e.commit(r.doc); })()`);
+    await page.sleep(600);
+    const w = (sel) => page.eval(`document.querySelector(${JSON.stringify(sel)})?.getAttribute("stroke-width")`);
+    const sw = await w('.fsm-state .fsm-symbol path'), aw = await w('.fsm-arc path');
+    res.push([!!sw, `a state is a symbol path (stroke ${sw} modules)`]);
+    res.push([await page.eval(`!document.querySelector(".fsm-state > circle")`), "no hand-drawn state circle"]);
+    res.push([!!aw && Math.abs(+aw - 20 * +sw) < 0.01, `arc stroke ${aw} px is the symbol weight ${sw} x 20`]);
+    res.push([await page.eval(`[...document.querySelectorAll(".fe-rail button, .fe-rail [role=tab]")].some((b) => /tables/i.test(b.getAttribute("aria-label") || b.textContent))`), "the rail has a Tables pane"]);
+    res.push([await page.eval(`(() => { const b = document.querySelector('[data-info="tables"]'); return !!b && /State encoding/.test(b.textContent) && /State transitions/.test(b.textContent); })()`), "Tables lists the encoding and the transitions"]);
+    res.push([!!(await page.eval(`document.querySelector('[data-cmd="copy"]') && document.querySelector('[data-cmd="paste"]')`)), "Copy and Paste buttons"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `fsm-editor crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+};
 scenarios.ifshell = (ctx) => shellPage(ctx, "interface-definition/", { groups: ["Tool", "File", "Help"], pane: "symbols", count: /^Interfaces \d+$/ });
 
 // SHELL1.9: Interface views: the Views rail pane switches System, Architecture and Block; names buttons relabel; 25 px labels.

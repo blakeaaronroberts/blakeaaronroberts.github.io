@@ -213,3 +213,12 @@ export function symbolParts(pack, type) {
     children: root.children,
   };
 }
+
+/** A `pack` mount option as a loaded pack: a loadPack result as is, a read function, or the URL of the pack folder. Null for none (SHELL1.10). */
+export async function readPackOption(option) {
+  if (!option) return null;
+  if (typeof option === "object" && option.theme) return option;
+  if (typeof option === "function") return loadPack(option);
+  const base = new URL(String(option).replace(/\/?$/, "/"), globalThis.document?.baseURI ?? import.meta.url);
+  return loadPack(async (name) => { const r = await fetch(new URL(name, base)); if (!r.ok) throw new Error(`symbol pack: ${name} not found (${r.status})`); return r.text(); });
+}

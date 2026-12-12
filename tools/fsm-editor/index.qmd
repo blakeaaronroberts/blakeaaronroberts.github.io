@@ -14,7 +14,7 @@ css:
 <script type="module">
   import { mount } from "./src/index.js";
   const embed = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
-  window.fsmEditor = await mount(document.getElementById("fsm-app"), { storage: embed ? "embed/fsm-editor/" : "fsm-editor/" });
+  window.fsmEditor = await mount(document.getElementById("fsm-app"), { storage: embed ? "embed/fsm-editor/" : "fsm-editor/", pack: "../schematic-editor/symbol-pack/" });
   const { startEmbed } = await import("../shared/src/embed.js");
   startEmbed("fsm-editor");
 </script>

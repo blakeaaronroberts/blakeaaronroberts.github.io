@@ -54,6 +54,29 @@ export function addState(doc, at = [0, 0]) {
   return { doc: { ...doc, states: [...doc.states, { id, x: snap(at[0]), y: snap(at[1]), outputs: zeros(doc.machine.outputs) }] }, id };
 }
 
+/** The states with these ids, and the arcs between them, for a later paste (SHELL1.10). */
+export function copyStates(doc, ids) {
+  const set = new Set(ids);
+  return { states: structuredClone(doc.states.filter((s) => set.has(s.id))), arcs: structuredClone(doc.arcs.filter((a) => set.has(a.from) && set.has(a.to))) };
+}
+
+/** Paste a copy shifted by `offset`: fresh state names (the first free S<n>), fresh arc ids, arcs between the pasted states kept. Returns { doc, states, arcs } (the new ids). */
+export function pasteStates(doc, clip, offset = [0, 0]) {
+  let d = doc;
+  const map = new Map(), arcs = [];
+  for (const s of clip.states) {
+    const id = freeStateId(d);
+    map.set(s.id, id);
+    d = { ...d, states: [...d.states, { ...structuredClone(s), id, x: s.x + Math.round(offset[0]), y: s.y + Math.round(offset[1]) }] };
+  }
+  for (const a of clip.arcs) {
+    const seq = d.seq + 1, id = `a${seq}`;
+    arcs.push(id);
+    d = { ...d, seq, arcs: [...d.arcs, { ...structuredClone(a), id, from: map.get(a.from), to: map.get(a.to) }] };
+  }
+  return { doc: d, states: [...map.values()], arcs };
+}
+
 export const moveState = (doc, id, dx, dy) => mapState(doc, id, (s) => ({ ...s, x: s.x + Math.round(dx), y: s.y + Math.round(dy) }));
 
 /** Remove a state and every arc that touches it. The last state stays (a machine has one). A removed reset state hands over to the first left. */

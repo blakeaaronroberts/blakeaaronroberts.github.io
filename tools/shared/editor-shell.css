@@ -25,3 +25,7 @@
 .fe-sym-popover { border: 1px solid var(--role-rule, currentColor); padding: .4rem; margin-top: .3rem; }
 .fe-sym-popover fieldset { border: 0; padding: 0; margin: 0 0 .3rem; }
 .fe-sym-popover .fe-pop-values { display: flex; gap: 2px; }
+.fe-info-body { overflow-x: auto; font-size: .8rem; }
+.fe-info-body table { border-collapse: collapse; margin: 0 0 .6rem; }
+.fe-info-body caption { caption-side: top; text-align: left; padding: .2rem 0; }
+.fe-info-body th, .fe-info-body td { border: 1px solid var(--role-rule, currentColor); padding: .1rem .4rem; text-align: center; }

@@ -92,3 +92,13 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 ## SHELL1.9b result (builder-editor, branch shell1-9b)
 
 Default block sizes enlarged so an 8-character name fits at 25 px: box/rect 7x4, square 7x7, circle 10x10, triangle and diamond 10x6, chevron 8x4 modules (Small x0.75, Large x1.5 of these, Symbols pane pop-over reads them from block-diagram; symbols-pane.js unchanged). Interface system block floor 140x80 (was 80x60 / 120x80 empty). Stored sizes untouched. Golden two_blocks.svg regenerated (diamond moved to x 280). Tests: block 58, interface 35, shared 361, schematic 557. Unapproved strings: none.
+## SHELL1.10 result (builder-editor, branch shell1-10)
+- FSM draw: a state is the built-in circle (`symbolNodes`, params circle w=3 h=3 = the old 30 px radius) at the pack's line weight; arcs, entry arrow and reset ring at the same weight in px (`lineWidth * 20`); selected state gets the dashed frame as Block does, selected arc 1.7x. `createConfig(pack)` and mount option `pack` (`readPackOption` added to shared symbols/pack.js); page passes the pinned pack.
+- Panes: States, Selection (existing), Tables (new, read-only: state encoding and transitions from the fsm model, or why not). Core: `config.shell.info` makes read-only rail panes (additive; editor.js, small CSS in editor-shell.css).
+- Parity: FSM copy/cut/paste (`copyStates`/`pasteStates`: fresh S<n>, arcs between kept, grid offset, one Undo step) and a Clipboard group; parity row 7 todo closed. Grid, snap, nudge, zoom, export window already from the core.
+- Tests: fsm 82 (draw golden `test/golden/traffic_light.svg`, line weight, copy/paste, Tables pane, pack), shared 362, schematic 557, block 57, interface 34, figure-editor 135. All pass.
+- Scenario `fsmsymbols` written in figure-editor scenarios.js (outside owned paths, as for bdroute), not run; `fsmshell` groups now include Clipboard.
+- Not done: FSM label sizes still 13/12/10 px (not 18 pt); the arc labels and state names keep their sizes. No FSM2 features.
+- Unapproved strings: "Tables" (pane), "State encoding", "State transitions", "Tables need a complete machine: <reason>", "Copy", "Paste", "Clipboard" group (approved earlier).
+- Decision for Blake: FSM text sizes: keep 12/13 px or move to 18 pt (25 px) as Block and Interface did? 25 px names overflow a 60 px state.
+

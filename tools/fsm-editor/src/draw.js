@@ -7,8 +7,13 @@ import { encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
 import { latexExpr } from "../../shared/src/logic/forms.js";
 import { texText } from "../../shared/src/logic/fsmdiagram.js";
+import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
 
 export const FONT = "'STIX Two Text', 'STIX Two', serif";
+/** px per module (the schematic's module), and the state's circle in modules: RADIUS 30 px is a 3-module circle (half-width 3 steps). */
+export const MODULE = 20, STATE_MODULES = 3, SEL_GAP = 4, SEL_FACTOR = 1.7;
+/** The line weight a pack gives when none is loaded (the pinned pack's value), so a tool page and a test draw the same. */
+export const plainPack = Object.freeze({ theme: Object.freeze({ roles: Object.freeze({ ink: "currentColor" }), line: Object.freeze({ width_module: 0.07732, cap: "butt", join: "round" }) }) });
 export const LABEL_PX = 12, NAME_PX = 13, SMALL_PX = 10, MARGIN = 24;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const n = (v) => Math.round(v * 100) / 100;
@@ -76,20 +81,21 @@ export function labelBox(at, tex, typeset = null, plain = tex) {
   return { min: [at[0] - half, at[1] - 9], max: [at[0] + half, at[1] + 9] };
 }
 
-function body(doc, { ink = "currentColor", paper = "none", selection = {}, typeset = null } = {}) {
+function body(doc, { ink = "currentColor", paper = "none", selection = {}, typeset = null, pack = plainPack } = {}) {
+  const wire = n(lineWidth(pack.theme) * MODULE);   // arcs, the entry arrow and the reset ring draw at the symbols' line weight
   const parts = [], pts = [], pick = (k) => [].concat(selection[k] ?? []);
   const codes = codesOf(doc), geo = geometry(doc), ts = (tex) => { const t = typeset?.get(tex); return t?.ok ? t : null; };
   const entry = entryArrow(doc);
   if (entry) {
     pts.push(entry.from);
-    parts.push(`<g class="fsm-entry"><path d="${entry.path}" fill="none" stroke="${ink}" stroke-width="1.4"/><polygon points="${entry.arrow.map((p) => p.join(",")).join(" ")}" fill="${ink}" stroke="none"/></g>`);
+    parts.push(`<g class="fsm-entry"><path d="${entry.path}" fill="none" stroke="${ink}" stroke-width="${wire}"/><polygon points="${entry.arrow.map((p) => p.join(",")).join(" ")}" fill="${ink}" stroke="none"/></g>`);
   }
   for (const a of doc.arcs) {
     const g = geo.get(a.id);
     if (!g) continue;
     pts.push(...g.samples);
     const sel = pick("arc").includes(a.id), tex = arcTex(doc, a), t = ts(tex);
-    parts.push(`<g class="fsm-arc" data-arc="${esc(a.id)}"><path d="${g.path}" fill="none" stroke="${ink}" stroke-width="${sel ? 2.4 : 1.4}"/><polygon class="fsm-head" points="${g.arrow.map((p) => p.join(",")).join(" ")}" fill="${ink}" stroke="none"/>`);
+    parts.push(`<g class="fsm-arc" data-arc="${esc(a.id)}"><path d="${g.path}" fill="none" stroke="${ink}" stroke-width="${n(sel ? wire * SEL_FACTOR : wire)}"/><polygon class="fsm-head" points="${g.arrow.map((p) => p.join(",")).join(" ")}" fill="${ink}" stroke="none"/>`);
     const box = labelBox(g.label, tex, typeset, whenText(a.when));
     pts.push(box.min, box.max);
     if (t) {
@@ -100,9 +106,12 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, types
   }
   for (const s of doc.states) {
     pts.push([s.x - RADIUS, s.y - RADIUS], [s.x + RADIUS, s.y + RADIUS]);
-    const sel = pick("state").includes(s.id), w = sel ? 2.4 : 1.4;
-    parts.push(`<g class="fsm-state" data-state="${esc(s.id)}"><circle cx="${n(s.x)}" cy="${n(s.y)}" r="${RADIUS}" fill="${paper}" stroke="${ink}" stroke-width="${w}"/>`);
-    if (s.id === doc.machine.reset) parts.push(`<circle class="fsm-reset" cx="${n(s.x)}" cy="${n(s.y)}" r="${RADIUS - 4.5}" fill="none" stroke="${ink}" stroke-width="1"/>`);
+    const sel = pick("state").includes(s.id);
+    // The state is the schematic's built-in circle, drawn by the same function in its own frame (modules, y down) and scaled to px.
+    const nodes = symbolNodes(pack, { type: "block", params: { shape: "circle", w: STATE_MODULES, h: STATE_MODULES }, body: ink }, ink);
+    parts.push(`<g class="fsm-state" data-state="${esc(s.id)}"><g class="fsm-symbol" transform="translate(${n(s.x)},${n(s.y)}) scale(${MODULE})">${nodesText(nodes, ink)}</g>`);
+    if (sel) parts.push(`<rect class="fsm-selected" x="${n(s.x - RADIUS - SEL_GAP)}" y="${n(s.y - RADIUS - SEL_GAP)}" width="${2 * (RADIUS + SEL_GAP)}" height="${2 * (RADIUS + SEL_GAP)}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3"/>`);
+    if (s.id === doc.machine.reset) parts.push(`<circle class="fsm-reset" cx="${n(s.x)}" cy="${n(s.y)}" r="${RADIUS - 4.5}" fill="none" stroke="${ink}" stroke-width="${wire}"/>`);
     const lines = stateLines(doc, s, codes), top = s.y - (lines.length - 1) * 6.5 + 4;
     lines.forEach((l, i) => {
       const y = top + i * 13, t = ts(l.tex), op = l.quiet ? ' opacity="0.6"' : "";
