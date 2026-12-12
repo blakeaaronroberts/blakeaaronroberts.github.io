@@ -1715,7 +1715,7 @@ scenarios.timingEdit = async (ctx) => {
       await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 16`);
 
       // A change dragged along its lane: one Undo step.
-      const c3 = await cell(page, 0, 3), c5 = await cell(page, 0, 5);
+      const c5 = await cell(page, 0, 5), c3 = await cell(page, 0, 3);   // c3 last: measuring c5 can scroll the lane, and the drag starts on c3's edge
       await page.drag([c3[3] + 1, c3[1]], [c5[3] + 1, c3[1]], 8);
       await page.sleep(200);
       res.push([await page.eval(waves) === "0....1.. 0......." && await page.eval(status) === "Moved the change on D to step 6.", `${tag}: dragging the change on D from step 4 to step 6 (${await page.eval(waves)}; ${await page.eval(status)})`]);
@@ -2124,7 +2124,7 @@ scenarios.sourceEditor = async (ctx) => {
       synced: document.querySelector(".td-line-numbers").scrollTop === document.querySelector(".td-srctext").scrollTop,
       striped: getComputedStyle(document.querySelector(".td-srctext")).backgroundImage.includes("repeating-linear-gradient"),
       codeEntry: document.querySelector(".td-srctext").classList.contains("code-entry"),
-      font: getComputedStyle(document.querySelector(".td-srctext")).fontFamily.includes("Fira Mono"),
+      font: getComputedStyle(document.querySelector(".td-srctext")).fontFamily.includes("Plex Mono"),
       centered: parseFloat(getComputedStyle(document.querySelector(".td-srctext")).lineHeight) / parseFloat(getComputedStyle(document.querySelector(".td-srctext")).fontSize) >= 1.5
     }))()`);
     res.push([editor.lastLine === "60", "source editor numbers every line"]);
@@ -3008,12 +3008,12 @@ scenarios.projectZip = async (ctx) => {
   // SHELL1.11: a drawn machine rides in the ZIP as fsm.json, fsm/0.1 text, role "fsm".
   const fsmPage = await ctx.launch({ scheme: "light", port: nextPort++ });
   try {
-    await fsmPage.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+    await fsmPage.goto(`${ctx.url}?domain=digital&mode=sequential&open=examples/full-adder-levels.json`);
     await fsmPage.waitFor(ready);
     const machine = JSON.stringify({ format: "fsm-diagram/0.2", seq: 2, machine: { schema: "fsm/0.1", id: "c", title: "c", kind: "moore", inputs: ["E"], outputs: ["z"], reset: "S0", options: { clockEdge: "rising", resetStyle: "sync", resetLevel: "high", unused: "reset", registeredOutputs: [] } }, source: { kind: "diagram", edited: false },
       states: [{ id: "S0", x: 120, y: 120, outputs: { z: "0" } }, { id: "S1", x: 320, y: 120, outputs: { z: "1" } }], arcs: [{ id: "a1", from: "S0", to: "S1", when: "E", outputs: { z: "0" } }, { id: "a2", from: "S1", to: "S0", when: "1", outputs: { z: "0" } }] });
     await fsmPage.eval(`localStorage.setItem("figure-editor/fsm-editor/fsm", ${JSON.stringify(machine)})`);
-    await fsmPage.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+    await fsmPage.goto(`${ctx.url}?domain=digital&mode=sequential&open=examples/full-adder-levels.json`);
     await fsmPage.waitFor(ready);
     await fsmPage.eval(`(() => {
       window.__zipObjects = []; window.__projectZip = null;
@@ -3022,11 +3022,11 @@ scenarios.projectZip = async (ctx) => {
       HTMLAnchorElement.prototype.click = function() { const o = window.__zipObjects.find((e) => e.url === this.href); if (o?.blob.type === "application/zip") window.__projectZip = o.blob; };
       document.querySelector('[data-tab="fsm"]').click();
     })()`);
-    await fsmPage.waitFor(`!!document.querySelector(".fe-fsmsec .fsm")`, 15000);
+    await fsmPage.waitFor(`!!document.querySelector(".fe-fsmsec.fsm")`, 15000);
     await fsmPage.eval(`document.querySelector('[data-cmd="export"]').click()`);
     await fsmPage.waitFor(`document.querySelector(".fe-xw")?.open === true && !!document.querySelector('[data-option="title"]')`);
     await fsmPage.eval(`document.querySelector(".fe-xw-go").click()`);
-    await fsmPage.waitFor(`/Wrote .*[.]zip, [0-9]+ files/.test(document.querySelector(".fe-status").textContent)`, 30000);
+    await fsmPage.waitFor(`[...document.querySelectorAll(".fe-status")].some((x) => /Wrote .*[.]zip, [0-9]+ files/.test(x.textContent))`, 30000);   // the FSM Editor mounted in a tab has a .fe-status of its own
     const inside = await fsmPage.eval(`(async () => { const t = new TextDecoder().decode(new Uint8Array(await window.__projectZip.arrayBuffer())); const m = /"path": "fsm\\.json",\\s*"role": "(\\w+)"/.exec(t); return JSON.stringify({ role: m?.[1] ?? null, schema: t.includes('"schema": "fsm/0.1"') }); })()`);
     const found = JSON.parse(inside);
     res.push([found.role === "fsm" && found.schema, `SHELL1.11: a drawn machine rides in the ZIP as fsm.json, role fsm, fsm/0.1 text (${inside})`]);
@@ -3377,7 +3377,7 @@ scenarios.interface = async (ctx) => {
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 8, `Workbench: one toolbar, its own, and the eight module tabs (Schematic Editor, Timing Diagram, Simulator, Function, State machine, SystemVerilog, Block Diagram, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 6, `Workbench: one toolbar, its own, and the six Digital module tabs (Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
@@ -3663,7 +3663,7 @@ scenarios.svsection = async function (ctx) {
   for (const scheme of ["light", "dark"]) {
     const page = await ctx.launch({ scheme, port: nextPort++ });
     try {
-      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.goto(ctx.url + "?domain=digital&mode=sequential&open=examples/full-adder.json");
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
       await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
       await page.waitFor(`!!document.querySelector('${sec} .svin textarea')`);
@@ -3699,11 +3699,11 @@ scenarios.wbmachine = async function (ctx) {
   for (const scheme of ["light", "dark"]) {
     const page = await ctx.launch({ scheme, width: 1280, height: 800, port: nextPort++ });
     try {
-      await page.goto(ctx.url + "?open=examples/full-adder.json");
+      await page.goto(ctx.url + "?domain=digital&mode=sequential&open=examples/full-adder.json");
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
       // a circuit with no stored state is refused, with the reason
       await page.eval(`document.querySelector('[data-tab="machine"]').click()`);
-      await page.waitFor(`/stores no state/.test(document.querySelector('${ms}')?.textContent ?? "")`);
+      await page.waitFor(`/Add a flip-flop in the Schematic/.test(document.querySelector('${ms}')?.textContent ?? "")`);
       res.push([await page.eval(`!document.querySelector('${ms} .an-states')`), `${scheme}: a combinational circuit has no state table, and the tab says why`]);
       // the SystemVerilog section, then the machine
       await page.eval(`document.querySelector('[data-tab="sv"]').click()`);
@@ -3739,7 +3739,7 @@ scenarios.wbmachine = async function (ctx) {
   }
   const phone = await ctx.launch({ scheme: "dark", width: 375, height: 812, port: nextPort++ });
   try {
-    await phone.goto(ctx.url + "?open=examples/full-adder.json");
+    await phone.goto(ctx.url + "?domain=digital&mode=sequential&open=examples/full-adder.json");
     await phone.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await phone.eval(`window.figureEditor.load(${JSON.stringify(JSON.stringify({ schema: "circuit/0.2", id: "t", grid_cm: 0.25, nets: {}, elements: [] }))})`);
     await phone.eval(`document.querySelector('[data-tab="machine"]').click()`);
@@ -4115,7 +4115,7 @@ scenarios.fx1 = async (ctx) => {
     await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await page.waitFor(ready);
     await page.sleep(1200);
-    await page.eval(`(() => { for (const p of document.querySelectorAll(".fe-left > .fe-pane")) p.open = true; document.querySelector('.fe-cat[data-cat="logic"]').open = true; })()`);
+    await page.eval(`(() => { document.querySelector(".fe-left > .fe-palette").open = true; document.querySelector('.fe-cat[data-cat="logic"]').open = true; })()`);   // WBFX2: one pane at a time, so open only Elements
     await page.sleep(500);
     const top = () => page.eval(`document.querySelector(".fe-left").scrollTop`);
     const max = await page.eval(`(() => { const l = document.querySelector(".fe-left"); return l.scrollHeight - l.clientHeight; })()`);
@@ -4124,8 +4124,8 @@ scenarios.fx1 = async (ctx) => {
     for (const [what, y] of [["a tile", 300], ["a category or pane header", 142]]) {
       await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
       let last = 0, moved = true;
-      for (let i = 0; i < 6; i++) { await page.wheel(100, y, 100); await page.sleep(120); const t = await top(); if (t <= last) moved = false; last = t; }
-      res.push([moved && last >= 500, `wheel over ${what} scrolls the column past the headers (scrollTop ${last})`]);
+      for (let i = 0; i < 6; i++) { await page.wheel(100, y, 100); await page.sleep(120); const t = await top(); if (t <= last && last < max - 2) moved = false; last = t; }   // a column that ends early stops moving at its end
+      res.push([moved && last >= Math.min(500, max - 2), `wheel over ${what} scrolls the column past the headers (scrollTop ${last})`]);
     }
     await page.eval(`document.querySelector(".fe-left").scrollTop = 0`);
     await page.touch(100, 400, -300); await page.sleep(500);
@@ -4493,7 +4493,7 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "State machine", "SystemVerilog", "Block Diagram", "Slide"];
+  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "SystemVerilog", "Slide"];   // WB3: the Digital workbench, a bare URL's default
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
@@ -4508,7 +4508,7 @@ scenarios.wbtabs = async function (ctx) {
         bars: document.querySelectorAll("[data-sec-bar], [data-stack-resize]").length, figure: Math.round(document.querySelector('[data-sec="figure"]').getBoundingClientRect().height) };
     })())`));
     res.push([bar.gapAbove === 0 && bar.gapBelow >= 0 && bar.gapBelow <= 1, `the tab bar sits right under the navbar, above the toolbar (${bar.gapAbove}, ${bar.gapBelow} px)`]);
-    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `eight tabs in order: ${bar.names.join(" | ")}`]);
+    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `six tabs in order: ${bar.names.join(" | ")}`]);
     res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
     res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
     res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);
@@ -4751,7 +4751,7 @@ scenarios.wbrail = async function (ctx) {
     // Selection and Elements stack; a document pane closes the others of its kind
     await page.eval(click("elements")); await page.eval(click("selection")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
-    res.push([f.open.includes("Elements") && f.open.includes("Selection"), `Elements and Selection open together (${f.open})`]);
+    res.push([f.open.includes("Selection") && !f.open.includes("Elements"), `WBFX2: the rail holds one pane, so Selection replaces Elements (${f.open})`]);
     await page.eval(click("theme")); await page.eval(click("export")); await page.sleep(300);
     f = JSON.parse(await page.eval(fly));
     res.push([f.open.includes("Export") && !f.open.includes("Theme"), `document panes open one at a time (${f.open})`]);
@@ -5075,10 +5075,10 @@ scenarios.wbdomain = async (ctx) => {
     const t = await tabs(system);
     res.push([JSON.stringify(t) === JSON.stringify(["requirements", "blocks", "interface", "document", "slide"]), `System shows Requirements, Block, Interface, Document, Slide (${t.join(", ")})`]);
     await system.eval(`document.querySelector('[data-tab="blocks"]').click()`);
-    await system.waitFor(`!!document.querySelector(".fe-blocksec .bd")`, 15000);
+    await system.waitFor(`!!document.querySelector(".fe-blocksec.bd")`, 15000);
     await system.eval(`document.querySelector('[data-tab="interface"]').click()`);
-    await system.waitFor(`!!document.querySelector(".fe-ifsec .bd")`, 15000);
-    res.push([await system.eval(`document.querySelector(".fe-sec[data-sec=interface]").dataset.off !== "true" && !!document.querySelector(".fe-ifsec .bd svg")`), "the Interface tab opens an editor"]);
+    await system.waitFor(`!!document.querySelector(".fe-ifsec.bd")`, 15000);
+    res.push([await system.eval(`document.querySelector(".fe-sec[data-sec=interface]").dataset.off !== "true" && !!document.querySelector(".fe-ifsec.bd svg")`), "the Interface tab opens an editor"]);
     res.push([await system.eval(`localStorage.getItem("figure-editor/block-diagram/source") !== undefined`), "Block and Interface keep one document under one key"]);
     res.push([system.errors.length === 0, `System: no page errors${system.errors.length ? ": " + system.errors[0] : ""}`]);
   } finally { await system.close(); }
@@ -5116,7 +5116,7 @@ scenarios.wbdomain = async (ctx) => {
       res.push([t.includes("fsm") === want && !t.includes("interface") && !t.includes("blocks"), `Digital ${mode}: FSM ${want ? "shown" : "hidden"} (${t.join(", ")})`]);
       if (want) {
         await page.eval(`document.querySelector('[data-tab="fsm"]').click()`);
-        await page.waitFor(`!!document.querySelector(".fe-fsmsec .fsm")`, 15000);
+        await page.waitFor(`!!document.querySelector(".fe-fsmsec.fsm")`, 15000);
         res.push([true, "the FSM tab opens an editor"]);
       }
       res.push([page.errors.length === 0, `Digital ${mode}: no page errors`]);
@@ -5161,16 +5161,16 @@ scenarios.wbswitch = async (ctx) => {
     let st = await state();
     res.push([st.switch[0][0] === "Circuits" && st.switch[0][1] === "true" && st.sub.length === 2 && st.sub[0][1] === "true", "opens in Circuits, Digital"]);
     await page.eval(`document.querySelector('.fe-domain-sub [data-domain="analog"]').click()`);
-    await page.waitFor(`document.querySelector('.fe-tabs [data-tab="spice"]')`, 15000);
+    await page.waitFor(`document.querySelector('.fe-domain-sub [data-domain="analog"][aria-checked="true"]')`, 15000);   // the remount draws the tabs before its controls
     st = await state();
     res.push([st.sub[1][1] === "true" && st.tabs.includes("spice") && !st.tabs.includes("sim"), "Analog selected: its tabs"]);
     await page.eval(`document.querySelector('.fe-domain-switch [data-domain="system"]').click()`);
-    await page.waitFor(`document.querySelector('.fe-tabs [data-tab="blocks"]')`, 15000);
+    await page.waitFor(`document.querySelector('.fe-domain-switch [data-domain="system"][aria-checked="true"]')`, 15000);
     st = await state();
     res.push([st.sub.length === 0 && st.switch[1][1] === "true", "Systems: no sub-selector"]);
     res.push([await page.eval(`localStorage.getItem("figure-editor/domain") === "system" && localStorage.getItem("figure-editor/circuit-domain") === "analog"`), "domain and last circuit domain remembered"]);
     await page.eval(`document.querySelector('.fe-domain-switch [data-domain="analog"]').click()`);
-    await page.waitFor(`document.querySelector('.fe-tabs [data-tab="spice"]')`, 15000);
+    await page.waitFor(`document.querySelector('.fe-domain-sub [data-domain="analog"][aria-checked="true"]')`, 15000);
     res.push([true, "Circuits returns to the last circuit domain (Analog)"]);
     res.push([await page.eval(`document.querySelectorAll(".fe-domain-switch [role=radio]").length === 2 && !!document.querySelector(".fe-domain-select")`), "radio groups plus the narrow-window select"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
@@ -5218,7 +5218,7 @@ scenarios.wbopenfsm = async (ctx) => {
     res.push([await page.eval(`document.querySelector('[data-tab="figure"]').getAttribute("aria-selected") === "true" && localStorage.getItem("ts-handoff/v1") === null`), "a combinational circuit: refused with a sentence, the tab stays, nothing stored"]);
     await page.eval(`window.figureEditorTool.load("circuit", ${JSON.stringify(detector)})`);
     await page.eval(`document.querySelector(".fe-openfsm-btn").click()`);
-    await page.waitFor(`document.querySelector('[data-tab="fsm"]').getAttribute("aria-selected") === "true" && !!document.querySelector(".fe-fsmsec .fsm")`, 15000);
+    await page.waitFor(`document.querySelector('[data-tab="fsm"]').getAttribute("aria-selected") === "true" && !!document.querySelector(".fe-fsmsec.fsm")`, 15000);
     res.push([await page.eval(`localStorage.getItem("ts-handoff/v1") === null`), "in place: the FSM tab shows the machine and no hand-off was written"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
