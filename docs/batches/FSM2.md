@@ -63,3 +63,9 @@ Logic done, no UI. New: `src/timing.js` (parseSequence, runSequence, timingData)
 
 ## WB3d status (builder-editor, branch wb3d, in review, not merged)
 - WB3d | Review, branch wb3d: Workbench "Open in FSM Editor" button (tofsm.js; FSM tab in place, else FSM page ?handoff); refusal sentence, no store write before read. figure-editor 150, shared 363, schematic 564, fsm 103 pass. Unapproved strings: Open in FSM Editor, There is no circuit to hand over., This browser would not keep the hand-off. Skipped: selected-SV hand-off (needs FSM index.js export); scenario wbopenfsm written, unrun. Touched app.js (loadFsm, additive).
+
+## FSM2.14 status (builder-editor, branch fsm2-14, in review, not merged)
+- Done: fsm-editor index.js exports docOfSv, docOfCircuit (also circuitOf, toFsmText). Workbench "Open in FSM Editor" hands over the SV source when the SV tab is on screen (its editable textarea), else the circuit; in place via loadFsm, else through the hand-off store as a circuit (store has no sv format, shared/handoff.js is outside my paths). Non-machine or empty SV: worded refusal, nothing stored. FSM empty state via config.shell.empty.
+- Tests: fsm-editor 104, figure-editor 153, shared 369 pass.
+- Skipped: browser scenario unrun; SV page route refuses machines circuitOf refuses (non-D, falling edge, async reset); touched figure-editor/src/index.js (button reads the SV textarea), beyond tofsm.js.
+- New strings unapproved: Empty state machine, Add a state with the State tool, then click the canvas., There is no SystemVerilog to hand over., "This is not SystemVerilog this tool wrote (...)" as the refusal.
