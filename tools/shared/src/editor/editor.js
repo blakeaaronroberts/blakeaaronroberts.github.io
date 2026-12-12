@@ -120,7 +120,7 @@ export function createEditor(root, config, options = {}) {
     ["Ctrl+B", "Show or hide the side pane"],
     ["?", "Show or hide this list"],
   ];
-  const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg></div>`;
+  const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg>${shellCfg.empty ? `<div class="fe-empty" hidden><h2>${e2(shellCfg.empty.title)}</h2><p>${e2(shellCfg.empty.hint)}</p></div>` : ""}</div>`;
   const shell = createShell(root, { label, groups, panes: paneDefs, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d });
   if (classes.some((c) => /embedded/.test(c))) shell.el.setAttribute("data-embedded", "");
   const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
@@ -192,8 +192,10 @@ export function createEditor(root, config, options = {}) {
     }
     return out;
   }
+  const emptyEl = shell.el.querySelector(".fe-empty");   // SHELL1.12: config.shell.empty = { title, hint, is(doc) }; gone at the first item
   function render() {
     if (destroyed) return;
+    if (emptyEl) emptyEl.hidden = !shellCfg.empty.is(doc);
     content.innerHTML = config.draw(doc, { selection, cache, scale: camera.cam.scale, mode });
     overlay.innerHTML = overlayMarkup();
     if (config.pane) renderPane(paneEl, config.pane(doc, selection), paneState);

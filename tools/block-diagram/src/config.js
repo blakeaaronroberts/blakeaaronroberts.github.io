@@ -260,6 +260,7 @@ export const createConfig = (pack = plainPack) => ({
   defaultMode: "select",
   shell: {
     label: "Block diagram editor", view: "blocks", symbols: "Symbols", catalog: CATALOG, search: "Search symbols", count: (d) => `Blocks ${d.blocks.length}`,
+    empty: { title: "Empty diagram", hint: "Choose a symbol in the Symbols pane, then click the canvas.", is: (d) => !d.blocks.length },
     keys: [["Click a block or an edge", "Select it; the Selection pane edits its name, tag and labels"]],
   },
   modes,

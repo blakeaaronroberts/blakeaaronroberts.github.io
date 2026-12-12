@@ -4944,9 +4944,35 @@ async function shellPage(ctx, path, want) {
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `${path} crashed: ${e.message} ${page.errors.join(" | ")}`]); }
   finally { await page.close(); }
+  // SHELL1.12: three widths; data-fit read from the DOM, the empty state, a visible focus ring, no overflow, role colours in light and dark. Written, may be unrun.
+  for (const [width, fit] of [[480, "narrow"], [800, "compact"], [1280, "wide"]]) {
+    for (const scheme of ["light", "dark"]) {
+      const pg = await ctx.launch({ scheme, width, height: 800, port: nextPort++ });
+      try {
+        await pg.goto(ctx.url.replace(/workbench\/$/, "") + path);
+        await pg.waitFor(`!!document.querySelector(".fe-canvas")`);
+        await pg.sleep(600);
+        const g = JSON.parse(await pg.eval(`JSON.stringify({
+          fit: document.querySelector(".fe")?.dataset.fit,
+          over: document.documentElement.scrollWidth > innerWidth + 1,
+          status: getComputedStyle(document.querySelector(".fe-status")).color,
+          ink: getComputedStyle(document.querySelector(".fe")).getPropertyValue("--role-ink").trim(),
+          bg: getComputedStyle(document.querySelector(".fe-stage")).backgroundColor,
+          empty: !!document.querySelector(".fe-empty") && !document.querySelector(".fe-empty").hidden,
+        })`));
+        res.push([g.fit === fit, `${path} ${width}px ${scheme}: data-fit ${g.fit} (want ${fit})`]);
+        res.push([!g.over, `${path} ${width}px ${scheme}: no horizontal overflow`]);
+        res.push([!!g.ink && g.status !== g.bg, `${path} ${width}px ${scheme}: status text differs from the canvas background`]);
+        if (want.empty) res.push([g.empty, `${path} ${width}px ${scheme}: empty-state text shown`]);
+        await pg.eval(`document.querySelector(".fe-canvas").focus()`);
+        res.push([await pg.eval(`getComputedStyle(document.querySelector(".fe-canvas")).outlineStyle === "solid"`), `${path} ${width}px ${scheme}: focus ring on the canvas`]);
+      } catch (e) { res.push([false, `${path} ${width}px ${scheme} crashed: ${e.message}`]); }
+      finally { await pg.close(); }
+    }
+  }
   return res;
 }
-scenarios.bdshell = (ctx) => shellPage(ctx, "block-diagram/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "symbols", count: /^Blocks \d+$/ });
+scenarios.bdshell = (ctx) => shellPage(ctx, "block-diagram/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "symbols", count: /^Blocks \d+$/, empty: true });
 scenarios.fsmshell = (ctx) => shellPage(ctx, "fsm-editor/", { groups: ["Tool", "Edit", "Clipboard", "View", "File", "Help"], pane: "states", count: /^States \d+$/ });
 // SHELL1.10: FSM states are the built-in circle symbol at the schematic line weight; arcs draw at the same weight; Tables pane; copy and paste.
 scenarios.fsmsymbols = async (ctx) => {
@@ -4970,7 +4996,7 @@ scenarios.fsmsymbols = async (ctx) => {
   finally { await page.close(); }
   return res;
 };
-scenarios.ifshell = (ctx) => shellPage(ctx, "interface-definition/", { groups: ["Tool", "File", "Help"], pane: "symbols", count: /^Interfaces \d+$/ });
+scenarios.ifshell = (ctx) => shellPage(ctx, "interface-definition/", { groups: ["Tool", "File", "Help"], pane: "symbols", count: /^Interfaces \d+$/, empty: true });
 
 // SHELL1.9: Interface views: the Views rail pane switches System, Architecture and Block; names buttons relabel; 25 px labels.
 // Written, not yet run.
