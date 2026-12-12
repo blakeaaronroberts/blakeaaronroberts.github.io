@@ -1,0 +1,24 @@
+# TM5: Workbench timing editor gets the legacy edit options
+
+Status: plan written, awaiting Blake's go. Plan: [proposals/tm5-plan.md](../../proposals/tm5-plan.md). Branch tm5 (worktree
+`blakeaaronroberts.github.io-tm5`). Owner: builder-editor. Needs: skills/timing/diagram, skills/workbench/host, skills/checks.
+
+## Goal
+
+The Workbench timing editor offers the edit options of the standalone Timing Diagram. Source entry stays consistent with the
+SystemVerilog entry (`.code-entry`, CODE1). One copy of the code; only the dock shell changes.
+
+## Steps
+
+TM5.1 audit as a DOM-free diff test. TM5.2 source toolbar parity. TM5.3 spacer lane. TM5.4 Fit and Natural size. TM5.5 New.
+TM5.6 Fit to slide (and frames, if wanted). TM5.7 Open trace. TM5.8 README stub, editorstyle test, Status strings.
+
+## Decisions (defaults in the plan)
+
+D1 scope (missing rows only); D2 placement (Size and Source panes); D3 New is one Undo step; D4 no second frame selector;
+D5 shared source-button helper; D6 approve new strings.
+
+## Done when
+
+Every step's test passes (`quarto run tools/timing/test/run.js`, schematic-editor and shared suites), the page
+`tools/timing-diagram/` is unchanged, browser scenarios 1 to 7 in the plan are run by Blake, and strings are approved.
