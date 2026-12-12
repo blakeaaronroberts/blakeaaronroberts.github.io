@@ -66,7 +66,7 @@ import { createExportWindow, rememberedAuthor } from "./export-dialog.js";
 import { slideTiming, timingNames } from "./slideopts.js";
 import { deckEntries, deckSourceName, slideDeck } from "./slidedeck.js";
 import { readZip } from "../../shared/src/zip-read.js";
-import { applyProject, circuitChecker, reviewProject } from "./projectimport.js";
+import { applyProjectIn, circuitChecker, reviewProject } from "./projectimport.js";
 import { createProjectImport } from "./projectimport-ui.js";
 import { createStatus } from "../../shared/src/editor/status.js";
 import { createExports } from "../../shared/src/editor/exports.js";
@@ -3124,8 +3124,9 @@ export async function mount(root, options = {}) {
       root, buttonClass: BUTTON, status,
       pick: () => projectInput.click(),
       review: (bytes) => reviewProject(bytes, { checkCircuit, current: currentParts(), fsmCodec: parts.fsm?.codec }),
-      apply: (review, take) => applyProject({ review, take, store, keysFor, now: new Date().toISOString(), currentId: designDoc().id, liveCircuit: liveDoc(), fsmCodec: parts.fsm?.codec }),
+      apply: (review, take) => applyProjectIn({ review, take, store, project: parts.project ? { ...parts.project, keysFor: (pre, id) => projectKeys({ prefix: pre, tprefix, id }) } : { domain: undefined, domainFor: () => undefined, prefixFor: () => prefix, keysFor: (pre, id) => keysFor(id) }, now: new Date().toISOString(), currentId: designDoc().id, liveCircuit: liveDoc(), fsmCodec: parts.fsm?.codec }),
       done(result, review) {
+        if (result.switched) { status(`Opened project ${review.name ?? ""}: ${result.written.join(", ")}. Switched to ${result.domain}.`); parts.project.switchTo(result.domain); return; }   // WB3.8: the data is already in that domain's storage; its page reads it on mount
         const text = (part) => review.parts.find((p) => p.part === part)?.text;
         const taken = new Set(result.written);
         try {

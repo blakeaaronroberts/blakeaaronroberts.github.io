@@ -8,17 +8,22 @@ covers:
   - tools/shared/src/handoff.js
   - tools/shared/src/openurl.js
 needs: [skills/editor-core, skills/checks]
-verified: e93f6b0
+verified: wb3c
 ---
 
 # Workbench host
 
-**What it is.** The page that mounts the Figure Editor's code with the tabs Schematic Editor, Timing Diagram, Simulator, Function, State machine, SystemVerilog, Block Diagram and Slide over one shared circuit and one Export menu. Algebra is a view inside Function. Each section is its own module instance; the host never copies logic.
+**What it is.** The page that mounts the Figure Editor's code as one of three workbenches over one circuit per domain: Digital (Schematic, Timing, Simulator, Function, State machine, SystemVerilog, Slide), Analog (Schematic with the digital symbol pack, SPICE and Waveforms placeholders, Slide) and System (Requirements placeholder, Block Diagram, Interface, Document placeholder, Slide). One Export menu. Each section is its own module instance; the host never copies logic.
 
 **Architecture.** `tools/workbench/index.qmd` loads each tool's CSS and calls `mount` from `tools/figure-editor/src/index.js`. `?open=` takes a file of this site (`openurl.js` refuses other origins and schemes); `?open=sim-examples/<id>` opens a Simulator example. `handoff.js` carries a standalone tool's state into the Workbench through one localStorage entry, read once.
 
 **Rules and gotchas.**
-- `?domain=` and `?mode=` (`tools/figure-editor/src/domains.js`, EMB1.3 to 1.5) filter the tabs to a domain (Digital, Analog stub, System) and a mode; the host adds a mode selector and "Get embed code". Editor core facts: `skills/editor-core`.
+- Domains (WB3, `tools/figure-editor/src/domains.js`): `DOMAINS` holds each tab list. `?domain=` and `?mode=` filter tabs; the host adds a Circuits/Systems switch, a Digital/Analog sub-selector (one select under 600 px), a mode selector and "Get embed code". Editor core facts: `skills/editor-core`.
+- Bare URL (D4): the page opens the remembered domain (`figure-editor/domain`, default Digital); `?view=blocks` or `interface` means System. There is no all-tabs page. `chooseDomain` decides.
+- Storage per domain: Digital `figure-editor/`, Analog `figure-editor/analog/`, System `figure-editor/system/` (copies the old block diagram once, deletes nothing). `storageFor`, `inheritKeys`.
+- Placeholder panels: a tab named in `PLACEHOLDERS` mounts no tool; `parts.placeholders` makes the editor draw its name and one sentence. No storage written. When a tool ships, delete its entry.
+- Embed rule: an embed with no domain keeps the full tab set (existing Canvas embeds do not change); one with a domain gets that domain's tabs.
+- Open project (WB3.8): the file is read first (`reviewProject`), then `applyProjectIn` picks the domain with `domainForProject` (a diagram without a circuit is System; any circuit is the current circuit domain; no hint keeps the current one) and writes to that domain's keys, never the current one's. When it differs the host remounts there (`goDomain`). A diagram-only ZIP is accepted for this.
 - Look (Blake, 2026-12-02): understated, old-school, academic; square corners, hairlines, no shadows; nothing that reads as generated UI. Roles only (`$role-*`, `--fig-*`).
 - New on-screen strings are unapproved; list them in your Status cell.
 - Circuit file is `circuit/0.4`; the symbol pack is pinned (`skills/schematic/symbol-pack`).

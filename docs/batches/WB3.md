@@ -25,4 +25,4 @@ Decisions taken (Blake: plan defaults for D1 to D8):
 - D8 started after SHELL1.11.
 
 Done: WB3.1 PLACEHOLDERS/kindOf and four new section keys; WB3.2 `parts.placeholders` drawn by app.js; WB3.3 Analog stub removed; WB3.4 System set; WB3.5 chooseDomain; WB3.6 per-domain storage and remembered domain; WB3.7 domainControl; WB3.9 embeds for Analog and System; WB3.10 stub code removed.
-Skipped: WB3.8 auto-switch of domain on Open project (pure `domainForProject` and tests only; the ZIP already holds the domain's own parts through its storage prefix). Card `skills/workbench/host` not updated (outside my paths). Scenarios wbdomain, wbplaceholder, wbswitch unrun.
+WB3.8 done on branch `wb3c`: `applyProjectIn` reads the project first, writes to the domain it points to, host remounts. Host card updated. Scenario wbprojectdomain unrun.
