@@ -45,11 +45,11 @@ Deno.test("hits: a state by its circle with 4 px of margin, an arc by its line, 
 Deno.test("place a state: the button, then a click; snapped, selected, one Undo, a click too near says so", () => {
   const { p, m, ed } = mounted();
   p.press("State"); assert(p.svg().dataset.mode === "state");
-  m.click(253, 147);
-  eq(ed.doc.states.length, 2); eq([ed.doc.states[1].x, ed.doc.states[1].y], [250, 150]);
+  m.click(353, 247);
+  eq(ed.doc.states.length, 2); eq([ed.doc.states[1].x, ed.doc.states[1].y], [350, 250]);
   eq(ed.selection.state, ["S1"]); eq(p.status().textContent, "State placed.");
   assert(p.svg().dataset.mode === "state", "the mode stays, to place more");
-  m.click(255, 150);
+  m.click(355, 250);
   eq(ed.doc.states.length, 2); eq(p.status().textContent, "Too close to another state.");
   ed.undo(); eq(ed.doc.states.length, 1);
 });

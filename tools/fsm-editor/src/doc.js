@@ -21,7 +21,7 @@ export const SOURCES = ["diagram", "table", "equations"];
 export const LABEL_MODES = ["expression", "vector"];
 export const defaultOptions = () => ({ clockEdge: "rising", resetStyle: "sync", resetLevel: "high", unused: "reset", registeredOutputs: [] });
 export const defaultSource = () => ({ kind: "diagram", edited: false });
-export const GRID = 10, RADIUS = 30;
+export const GRID = 10, RADIUS = 70;   // a 7-module circle: an 8-character name at 25 px fits (see the "state fits" test)
 export const ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/, VAR_RE = /^[A-Za-z][0-9]*$/, LEVELS = ["0", "1", "-"];
 export const ENCODINGS = ["binary", "gray", "one_hot", "user"];
 
@@ -270,11 +270,11 @@ export function fromFsm(fsm, positions = {}) {
   if (!Array.isArray(fsm.states) || !fsm.states.length) throw new Error("the machine has no states");
   const auto = new Map();
   if (fsm.states.some((s) => !Array.isArray(positions?.[s.id]))) {
-    const lay = layoutFsm(fsm, { max: 1e9 });
-    for (const s of lay.states ?? []) auto.set(s.id, [s.x + 60, s.y + 60]);
+    const lay = layoutFsm(fsm, { max: 1e9, em: 20 });
+    for (const s of lay.states ?? []) auto.set(s.id, [s.x + 100, s.y + 100]);
   }
   const outs = (fsm.outputs ?? []).map(String);
-  const at = (s) => { const p = positions?.[s.id]; return Array.isArray(p) && p.every(Number.isFinite) ? p : auto.get(s.id) ?? [60, 60]; };
+  const at = (s) => { const p = positions?.[s.id]; return Array.isArray(p) && p.every(Number.isFinite) ? p : auto.get(s.id) ?? [100, 100]; };
   const { states, transitions, ...rest } = fsm;
   const machine = { ...rest, title: text(fsm.title ?? "", 80), inputs: (fsm.inputs ?? []).map(String), outputs: outs };
   const doc = {
