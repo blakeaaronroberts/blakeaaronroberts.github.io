@@ -10,11 +10,11 @@ import { texText } from "../../shared/src/logic/fsmdiagram.js";
 import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
 
 export const FONT = "'STIX Two Text', 'STIX Two', serif";
-/** px per module (the schematic's module), and the state's circle in modules: RADIUS 30 px is a 3-module circle (half-width 3 steps). */
-export const MODULE = 20, STATE_MODULES = 3, SEL_GAP = 4, SEL_FACTOR = 1.7;
+/** px per module (the schematic's module), and the state's circle in modules: RADIUS 70 px is a 7-module circle. */
+export const MODULE = 20, STATE_MODULES = 7, SEL_GAP = 4, SEL_FACTOR = 1.7;
 /** The line weight a pack gives when none is loaded (the pinned pack's value), so a tool page and a test draw the same. */
 export const plainPack = Object.freeze({ theme: Object.freeze({ roles: Object.freeze({ ink: "currentColor" }), line: Object.freeze({ width_module: 0.07732, cap: "butt", join: "round" }) }) });
-export const LABEL_PX = 12, NAME_PX = 13, SMALL_PX = 10, MARGIN = 24;
+export const LABEL_PX = 25, NAME_PX = 25, SMALL_PX = 18, LINE_STEP = 26, MARGIN = 24;   // 25 px = 18 pt, as Block and Interface
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const n = (v) => Math.round(v * 100) / 100;
 
@@ -77,8 +77,8 @@ export function labelBox(at, tex, typeset = null, plain = tex) {
     const em = LABEL_PX / 1000, w = ts.width * em, h = (ts.height + ts.depth) * em;
     return { min: [at[0] - w / 2 - 2, at[1] - h / 2 - 2], max: [at[0] + w / 2 + 2, at[1] + h / 2 + 2] };
   }
-  const half = Math.max(10, 3.3 * String(plain).length);
-  return { min: [at[0] - half, at[1] - 9], max: [at[0] + half, at[1] + 9] };
+  const half = Math.max(14, 0.55 * LABEL_PX * String(plain).length);
+  return { min: [at[0] - half, at[1] - 16], max: [at[0] + half, at[1] + 16] };
 }
 
 function body(doc, { ink = "currentColor", paper = "none", selection = {}, typeset = null, pack = plainPack } = {}) {
@@ -101,7 +101,7 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, types
     if (t) {
       const em = LABEL_PX / 1000, y = g.label[1] + (t.height - t.depth) * em / 2;
       parts.push(`${paper === "none" ? "" : `<rect x="${n(box.min[0])}" y="${n(box.min[1])}" width="${n(box.max[0] - box.min[0])}" height="${n(box.max[1] - box.min[1])}" fill="${paper}" stroke="none"/>`}${glyphs("fsm-label fsm-tex", t, g.label[0], y, LABEL_PX, ink, ` data-arc-label="${esc(a.id)}"`)}`);
-    } else parts.push(`<text class="fsm-label" data-arc-label="${esc(a.id)}" x="${n(g.label[0])}" y="${n(g.label[1] + 4)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(whenText(a.when))}</text>`);
+    } else parts.push(`<text class="fsm-label" data-arc-label="${esc(a.id)}" x="${n(g.label[0])}" y="${n(g.label[1] + LABEL_PX * 0.3)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(whenText(a.when))}</text>`);
     parts.push("</g>");
   }
   for (const s of doc.states) {
@@ -112,9 +112,9 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, types
     parts.push(`<g class="fsm-state" data-state="${esc(s.id)}"><g class="fsm-symbol" transform="translate(${n(s.x)},${n(s.y)}) scale(${MODULE})">${nodesText(nodes, ink)}</g>`);
     if (sel) parts.push(`<rect class="fsm-selected" x="${n(s.x - RADIUS - SEL_GAP)}" y="${n(s.y - RADIUS - SEL_GAP)}" width="${2 * (RADIUS + SEL_GAP)}" height="${2 * (RADIUS + SEL_GAP)}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3"/>`);
     if (s.id === doc.machine.reset) parts.push(`<circle class="fsm-reset" cx="${n(s.x)}" cy="${n(s.y)}" r="${RADIUS - 4.5}" fill="none" stroke="${ink}" stroke-width="${wire}"/>`);
-    const lines = stateLines(doc, s, codes), top = s.y - (lines.length - 1) * 6.5 + 4;
+    const lines = stateLines(doc, s, codes), top = s.y - (lines.length - 1) * LINE_STEP / 2 + NAME_PX * 0.3;
     lines.forEach((l, i) => {
-      const y = top + i * 13, t = ts(l.tex), op = l.quiet ? ' opacity="0.6"' : "";
+      const y = top + i * LINE_STEP, t = ts(l.tex), op = l.quiet ? ' opacity="0.6"' : "";
       parts.push(t ? `<g${op}>${glyphs(`fsm-line fsm-tex`, t, s.x, y, l.px, ink)}</g>` : `<text class="fsm-line" x="${n(s.x)}" y="${n(y)}" text-anchor="middle" font-size="${l.px}" fill="${ink}"${op}>${esc(l.text)}</text>`);
     });
     parts.push("</g>");

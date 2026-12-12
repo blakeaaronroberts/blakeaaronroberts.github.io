@@ -102,3 +102,9 @@ Default block sizes enlarged so an 8-character name fits at 25 px: box/rect 7x4,
 - Unapproved strings: "Tables" (pane), "State encoding", "State transitions", "Tables need a complete machine: <reason>", "Copy", "Paste", "Clipboard" group (approved earlier).
 - Decision for Blake: FSM text sizes: keep 12/13 px or move to 18 pt (25 px) as Block and Interface did? 25 px names overflow a 60 px state.
 
+
+## FSM-18 result (builder-editor, branch fsm-18)
+- LABEL_PX/NAME_PX 25 px, SMALL_PX 18 px; state circle 7 modules (RADIUS 70); arcs (loop, bend, label offsets, entry arrow) and auto-layout (`em` 20) scaled. Stored coordinates unchanged; only the circle size and new-state spacing grow (states closer than 140 px now overlap in old files).
+- Tests: fsm 84 (new: 8-char fit, positions kept, golden regenerated), shared 362, schematic 557. Unapproved strings: none.
+- Not run: browser scenarios (fsmsymbols).
+- Decision for Blake: old FSM files with states 60 to 140 px apart overlap now; leave, or add a one-click "spread" command?
