@@ -9,6 +9,7 @@
 // which the shared controls report as "not available". Word columns of the grid are included, as the pane shows them.
 
 import { pngOfPx } from "../../shared/src/svg-png.js";
+import { EXPORT_PAINT, waveSvg } from "./wave.js";
 import { inputWords, showWord, wordText } from "./words.js";
 
 const FONT = 12, CHAR = FONT * 0.6, LINE = 16, PAD = 8, MAX_PX = 16000;
@@ -100,3 +101,8 @@ export const gridFormats = (get, raster = defaultRaster) => make({
 
 /** The log source for the controls: every line of the run, whatever the playhead has reached (Blake, EX1C). */
 export const wholeRun = (lines, label) => ({ lines, label });
+
+/** The waveform view for SVG and PNG export (WAVE2): fixed colours, the whole signal list as shown, the cursor included. */
+export const waveFormats = (get, raster = defaultRaster) => make({
+  svg: (s) => waveSvg(s.lanes, s.view, { cursor: s.cursor, width: 800, paint: EXPORT_PAINT, title: s.label }),
+}, () => { const s = get(); return s?.lanes?.length ? s : needed(null); }, raster);

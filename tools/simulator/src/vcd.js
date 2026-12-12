@@ -1,4 +1,4 @@
-// WAVE1: a simulator trace/0.1 as VCD text, the file format the Surfer waveform viewer reads. Pure, no DOM.
+// WAVE1: a simulator trace/0.1 as VCD text, a file other waveform viewers read (the Surfer plan was dropped, WAVE2). Pure, no DOM; not used by the pane.
 //
 //   traceToVcd(trace) -> string
 //
