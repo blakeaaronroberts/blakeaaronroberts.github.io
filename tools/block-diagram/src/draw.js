@@ -22,7 +22,8 @@ function head(at, from, ink) {   // a filled arrowhead with its tip at `at`, poi
   return `<polygon class="bd-head" points="${n(at[0])},${n(at[1])} ${n(bx - uy * HALF)},${n(by + ux * HALF)} ${n(bx + uy * HALF)},${n(by - ux * HALF)}" fill="${ink}" stroke="none"/>`;
 }
 
-const LABEL_PX = 12;   // the edge label's size; MathJax's output is in 1/1000 em, y down, baseline at 0
+/** Every label (block name, description, tag, edge label) is set at the schematic's 18 pt, about 25 px (Blake, 2026-12-12). MathJax's output is in 1/1000 em, y down, baseline at 0. */
+export const LABEL_PX = 25;
 
 /** The TeX of an edge label written as LaTeX: its text without a surrounding pair of "$". */
 export const labelTex = (label) => String(label?.text ?? "").trim().replace(/^\$([\s\S]*)\$$/, "$1").trim();
@@ -76,8 +77,8 @@ export function labelBox(path, e, typeset = null) {
     const em = LABEL_PX / 1000, w = ts.width * em;
     return { min: [at[0] - w / 2 - 2, at[1] - 5 - ts.height * em - 2], max: [at[0] + w / 2 + 2, at[1] - 5 + ts.depth * em + 2] };
   }
-  const half = Math.max(10, 3.3 * String(e.label.text).length);
-  return { min: [at[0] - half, at[1] - 18], max: [at[0] + half, at[1] + 4] };
+  const half = Math.max(10, 0.275 * LABEL_PX * String(e.label.text).length);
+  return { min: [at[0] - half, at[1] - LABEL_PX - 6], max: [at[0] + half, at[1] + 4] };
 }
 
 /**
@@ -100,11 +101,11 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     if (e.arrows === "start" || e.arrows === "both") parts.push(head(path[0], path[1] ?? path[path.length - 1], ink));
     if (e.label) {
       const at = pointAlong(path, e.label.t);
-      take([at[0] - 20, at[1] - 18], [at[0] + 20, at[1] + 4]);
+      take([at[0] - 20, at[1] - LABEL_PX - 6], [at[0] + 20, at[1] + 4]);
       const ts = typeset?.get(labelKey(e.label));
       const shown = e.label.mode === "tex" ? `$${e.label.text}$` : e.label.text;
       if (ts?.ok) parts.push(typesetLabel(e.id, ts, at, ink, paper));
-      else parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(at[0])}" y="${n(at[1] - 5)}" text-anchor="middle" font-size="12" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
+      else parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(at[0])}" y="${n(at[1] - 5)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
     }
     parts.push("</g>");
   }
@@ -116,12 +117,12 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     parts.push(`<g class="bd-block" data-block="${esc(b.id)}" transform="translate(${n(cx)},${n(cy)}) scale(${MODULE})">${nodesText(nodes, ink)}</g>`);
     if (sel) parts.push(`<rect class="bd-selected" x="${n(b.x - SEL_GAP)}" y="${n(b.y - SEL_GAP)}" width="${n(b.w + 2 * SEL_GAP)}" height="${n(b.h + 2 * SEL_GAP)}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3"/>`);
     const mid = geometryOf(b.params).centre, mx = cx + mid[0] * STEP;
-    const nameY = cy - mid[1] * STEP + 4 - (b.desc ? 5 : 0);
+    const nameY = cy - mid[1] * STEP + LABEL_PX * 0.3 - (b.desc ? LABEL_PX * 0.55 : 0), descY = nameY + LABEL_PX * 1.1;
     // Text is typeset (EC1.8); the plain <text> shows only while MathJax has not answered yet, or for a string it could not set.
     const tn = b.name && typed(b.name), td = b.desc && typed(b.desc), tt = b.tag && typed(b.tag);
-    if (b.name) parts.push(tn ? glyphText("bd-name bd-tex", tn, mx, nameY, 13, "middle", ink) : `<text class="bd-name" x="${n(mx)}" y="${n(nameY)}" text-anchor="middle" font-size="13" fill="${ink}">${esc(b.name)}</text>`);
-    if (b.desc) parts.push(td ? glyphText("bd-desc bd-tex", td, mx, nameY + 15, 9, "middle", ink) : `<text class="bd-desc" x="${n(mx)}" y="${n(nameY + 15)}" text-anchor="middle" font-size="9" fill="${ink}">${esc(b.desc)}</text>`);
-    if (b.tag) { parts.push(tt ? glyphText("bd-tag bd-tex", tt, b.x, b.y - 6, 11, "start", ink) : `<text class="bd-tag" x="${n(b.x)}" y="${n(b.y - 6)}" font-size="11" fill="${ink}">${esc(b.tag)}</text>`); take([b.x, b.y - 18], [b.x + 7 * b.tag.length, b.y]); }
+    if (b.name) parts.push(tn ? glyphText("bd-name bd-tex", tn, mx, nameY, LABEL_PX, "middle", ink) : `<text class="bd-name" x="${n(mx)}" y="${n(nameY)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(b.name)}</text>`);
+    if (b.desc) parts.push(td ? glyphText("bd-desc bd-tex", td, mx, descY, LABEL_PX, "middle", ink) : `<text class="bd-desc" x="${n(mx)}" y="${n(descY)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(b.desc)}</text>`);
+    if (b.tag) { parts.push(tt ? glyphText("bd-tag bd-tex", tt, b.x, b.y - 6, LABEL_PX, "start", ink) : `<text class="bd-tag" x="${n(b.x)}" y="${n(b.y - 6)}" font-size="${LABEL_PX}" fill="${ink}">${esc(b.tag)}</text>`); take([b.x, b.y - LABEL_PX - 6], [b.x + 0.55 * LABEL_PX * b.tag.length, b.y]); }
     if (ports || sel) for (const q of pins) {
       const [px, py] = portPoint(doc, b.id, q.id).at;
       parts.push(`<circle class="bd-port" data-port="${esc(q.id)}" data-block="${esc(b.id)}" cx="${n(px)}" cy="${n(py)}" r="${PORT_R}" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);

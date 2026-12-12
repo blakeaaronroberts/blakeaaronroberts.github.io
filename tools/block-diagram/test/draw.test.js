@@ -1,5 +1,5 @@
 import * as D from "../src/doc.js";
-import { diagramSvg, exportFormats, outputName, plainPack, texFor, typesetNeeded } from "../src/draw.js";
+import { LABEL_PX, diagramSvg, exportFormats, outputName, plainPack, texFor, typesetNeeded } from "../src/draw.js";
 import { loadPack } from "../../shared/src/editor/symbols/pack.js";
 import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
 
@@ -144,4 +144,17 @@ function golden() {
 Deno.test("export golden: the SVG of a fixed diagram does not change", async () => {
   const want = await Deno.readTextFile(new URL("./golden/two_blocks.svg", import.meta.url));
   eq(diagramSvg(golden(), { pack }), want.trimEnd());
+});
+
+Deno.test("labels are the schematic's 18 pt (25 px): name, description, tag and edge label; no old sizes", () => {
+  let doc = D.newDoc("L"), a, b, pa, pb;
+  ({ doc, id: a } = D.addBlock(doc, "box", [40, 40])); ({ doc, id: b } = D.addBlock(doc, "box", [240, 40]));
+  ({ doc, port: pa } = D.addPort(doc, a, "e", 0.5)); ({ doc, port: pb } = D.addPort(doc, b, "w", 0.5));
+  let e; ({ doc, id: e } = D.addEdge(doc, { block: a, port: pa }, { block: b, port: pb }));
+  doc = D.setEdgeLabel(doc, e, { text: "bus" });
+  for (const [f, v] of [["name", "CPU"], ["desc", "core"], ["tag", "U1"]]) doc = D.setBlockField(doc, a, f, v);
+  const svg = diagramSvg(doc, { pack });
+  eq(LABEL_PX, 25);
+  eq((svg.match(/font-size="25"/g) ?? []).length, 4);
+  assert(!/font-size="(9|11|12|13)"/.test(svg), "no old size");
 });

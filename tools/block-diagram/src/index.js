@@ -49,6 +49,6 @@ export async function mount(element, options = {}) {
 }
 
 export * from "./doc.js";
-export { diagramBody, diagramSvg, exportFormats, outputName, plainPack, typesetNeeded } from "./draw.js";
+export { diagramBody, diagramSvg, exportFormats, LABEL_PX, outputName, plainPack, typesetNeeded } from "./draw.js";
 // For a tool that is a configuration of the same editor core (Interface Definition, IF1): this config and its strings.
 export { config, createConfig, STRINGS } from "./config.js";

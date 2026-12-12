@@ -30,6 +30,7 @@ export function createConfig() {
   const view = (d) => project(d, state);
   const visible = (d) => { const v = view(d); return { block: v.blocks.map((b) => b.id).filter((id) => id !== SYSTEM_ID), edge: v.edges.map((e) => e.id) }; };
   const redraw = () => live?.select(live.selection);
+  const setNames = (value) => { if (NAMES.includes(value) && value !== state.names) { state.names = value; redraw(); } };
 
   // ---- kinds: the Block Diagram's, looking at the view instead of the whole model ----
   const { block, edge } = base.kinds;
@@ -64,17 +65,20 @@ export function createConfig() {
     const v = visible(c.doc), keep = { block: c.selection.block.filter((id) => v.block.includes(id)), edge: c.selection.edge.filter((id) => v.edge.includes(id)) };
     c.select(keep);
   };
-  const viewButton = (id, enabled, run) => ({ id, label: STRINGS[id], title: STRINGS[`${id}Title`], group: "View level", run, enabled: (c) => { live = c; return enabled(c); } });
+  // SHELL1.9: the views and the names option are buttons of the Views pane in the rail (pane: "views"), pressed when current.
+  const viewButton = (id, enabled, run) => ({ id, label: STRINGS[id], title: STRINGS[`${id}Title`], pane: "views", run, enabled: (c) => { live = c; return enabled(c); }, pressed: () => state.view === id });
+  const namesButton = (id, value, label) => ({ id, label, title: STRINGS.names, pane: "views", run: () => setNames(value), pressed: () => state.names === value });
   const buttons = [
     ...base.buttons.map((b) => (b.enabled ? { ...b, enabled: (c) => { live = c; return b.enabled(c); } } : b)),
     viewButton("system", () => state.view !== "system", (c) => setView(c, { view: "system" })),
     viewButton("architecture", () => state.view !== "architecture", (c) => setView(c, { view: "architecture" })),
     viewButton("block", (c) => c.selection.block.length === 1 && !c.selection.edge.length && (state.view !== "block" || state.blockId !== c.selection.block[0]),
       (c) => setView(c, { view: "block", blockId: c.selection.block[0] })),
+    namesButton("namesFull", "full", STRINGS.full),
+    namesButton("namesType", "abbreviated", STRINGS.abbreviated),
   ];
 
   // ---- pane ----
-  const namesChoice = () => choice(STRINGS.names, "names", [["full", STRINGS.full], ["abbreviated", STRINGS.abbreviated]]);
   const edgeOne = (doc, selection) => (!selection.block.length && selection.edge.length === 1 ? BD.edge(doc, selection.edge[0]) : null);
 
   function pane(doc, selection) {
@@ -88,22 +92,22 @@ export function createConfig() {
       const presets = [["", STRINGS.presetPick], ...PRESETS.map((x) => [x.id, x.name])];
       const lists = (info ? group(STRINGS.common, info.common.map(prop).join("")) + (info.possible.length ? `<details><summary>${STRINGS.possible}</summary>${info.possible.map(prop).join("")}</details>` : "") : "")
         + (extra.length ? group(STRINGS.more, extra.map((k) => prop({ name: k })).join("")) : "");
-      const values = { type, preset: "", arrows: e.arrows, t: String(Math.round(l.t * 100)), names: state.names };
+      const values = { type, preset: "", arrows: e.arrows, t: String(Math.round(l.t * 100)) };
       for (const k of [...listed, ...extra]) values[`prop:${k}`] = have[k] ?? "";
       return {
-        key: `iface:${e.id}:${type}:${extra.join("|")}:${state.names}`,
-        html: `<h2 class="bd-side-title label-mono">${STRINGS.interface} ${esc(e.id)}</h2><p class="fe-hint" data-text="name"></p>${choice(STRINGS.type, "type", types)}${choice(STRINGS.preset, "preset", presets)}${lists}${choice("Arrows", "arrows", ARROWS)}${field("Name position along the edge (%)", "t", 'type="range" min="0" max="100" step="1"')}${namesChoice()}`,
+        key: `iface:${e.id}:${type}:${extra.join("|")}`,
+        html: `<h2 class="bd-side-title label-mono">${STRINGS.interface} ${esc(e.id)}</h2><p class="fe-hint" data-text="name"></p>${choice(STRINGS.type, "type", types)}${choice(STRINGS.preset, "preset", presets)}${lists}${choice("Arrows", "arrows", ARROWS)}${field("Name position along the edge (%)", "t", 'type="range" min="0" max="100" step="1"')}`,
         text: { name: e.label?.text ?? "" },
         values,
       };
     }
     const p = base.pane(doc, selection);
-    if (!(selection.block.length === 1 && !selection.edge.length)) return { key: `${p.key}:${state.names}`, html: `<p class="fe-hint">${esc(STRINGS.none)}</p>${namesChoice()}`, values: { names: state.names } };
-    return { ...p, key: `${p.key}:${state.names}`, html: p.html + namesChoice(), values: { ...p.values, names: state.names } };
+    if (!(selection.block.length === 1 && !selection.edge.length)) return { key: "none", html: `<p class="fe-hint">${esc(STRINGS.none)}</p>`, values: {} };
+    return p;
   }
 
   function onField(doc, name, value, selection) {
-    if (name === "names") { if (NAMES.includes(value) && value !== state.names) { state.names = value; redraw(); } return doc; }
+    if (name === "names") { setNames(value); return doc; }   // kept for callers of the old pane field
     const e = edgeOne(doc, selection);
     if (e) {
       if (name === "preset") {
@@ -129,7 +133,7 @@ export function createConfig() {
     },
     modes,
     buttons,
-    shell: { ...base.shell, label: "Interface editor", count: (d) => `Interfaces ${d.edges.length}` },
+    shell: { ...base.shell, label: "Interface editor", panes: { views: "Views" }, count: (d) => `Interfaces ${d.edges.length}` },
     units: { ...base.units, fit: (d) => base.units.fit(view(d)) },
     click: (ctx, info) => { if (state.view !== "system") base.click(ctx, info); },
     draw: (d, opts) => base.draw(view(d), opts),

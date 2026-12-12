@@ -80,6 +80,7 @@ export function resizeKey(key, width, dock) {
 
 export const RAIL_ICONS = {
   symbols: '<rect x="2" y="3" width="6" height="5"/><circle cx="11" cy="11" r="3"/><path d="M8 5.5h3M4 8v3"/>',
+  views: '<rect x="2" y="2" width="12" height="12"/><rect x="5" y="5" width="6" height="6"/>',
   states: '<circle cx="5" cy="8" r="3"/><circle cx="12" cy="8" r="2"/><path d="M8 8h2"/>',
   elements: '<rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="2" y="10" width="4" height="4"/><path d="M12 10v4M10 12h4"/>',
   selection: '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><rect x="6" y="6" width="4" height="4"/>',

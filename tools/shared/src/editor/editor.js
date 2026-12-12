@@ -66,11 +66,12 @@ export function createEditor(root, config, options = {}) {
     const icon = !iconless && ICONS[ICON_OF[id]], tip = title ? `${text}. ${title}` : text;
     return `<button type="button" class="btn btn-sm fe-btn" data-cmd="${e2(id)}"${family ? ' data-family="1" aria-haspopup="dialog"' : ""} data-tip="${e2(tip)}" title="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : e2(text)}</button>`;
   };
+  const pressedAttr = (x) => (x.toggle || x.pressed ? false : undefined);
   const inSymbols = (m) => !!m.pane;   // a mode that places something: its button lives in the Symbols pane only
   const toolbar = new Map();
   const put = (name, html) => { if (!toolbar.has(name)) toolbar.set(name, []); toolbar.get(name).push(html); };
   for (const m of modes) if (!inSymbols(m)) put(m.group ?? "Tool", cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key }));
-  for (const x of extraButtons) if (!x.pane) put(x.group ?? "Edit", cmdHtml(x.id, nameOf(x), { title: x.title, pressed: x.toggle ? false : undefined }));
+  for (const x of extraButtons) if (!x.pane) put(x.group ?? "Edit", cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x) }));
   const hasExport = !!config.exports?.svg && options.actions !== false;   // the Export pane (Copy/Export buttons)
   const hasWindow = !!config.exports?.svg;   // the Export window: button, Ctrl+Enter, Keys row
   if (hasWindow) put("File", cmdHtml("exportWindow", "Export", { title: "Ctrl+Enter", key: "ctrl+enter" }));
@@ -84,12 +85,17 @@ export function createEditor(root, config, options = {}) {
   groups.push({ label: "Help", html: cmdHtml("help", "Keys", { title: "?" }), end: true });
 
   const symbolModes = modes.filter(inSymbols);
-  const paneBtns = extraButtons.filter((x) => x.pane);
+  const paneBtns = extraButtons.filter((x) => x.pane === true);
   const paneDefs = [];
   const catalog = shellCfg.catalog, itemTile = (i) => { const m = modes.find((x) => x.id === i.mode); return cmdHtml(i.mode, i.label, { title: i.title, pressed: false, key: m?.key, iconless: true, family: i.family?.length }); };
   if (symbolModes.length && catalog?.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<input type="search" class="fe-sym-search form-control form-control-sm" placeholder="${e2(shellCfg.search ?? "Search symbols")}" aria-label="${e2(shellCfg.search ?? "Search symbols")}"><div class="fe-sym-list"></div><div class="fe-sym-pop"></div>` });
   else if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true })).join("")}</div>` });
-  paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: x.toggle ? false : undefined, iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
+  // A button with `pane: "<name>"` lives in a rail pane of its own (SHELL1.9: the Interface views), titled by config.shell.panes[name].
+  for (const name of [...new Set(extraButtons.map((x) => x.pane).filter((p) => typeof p === "string"))]) {
+    const title = shellCfg.panes?.[name] ?? name[0].toUpperCase() + name.slice(1);
+    paneDefs.push({ title, cls: `fe-pane fe-${name}-pane`, views: [view], html: `<section class="fe-views" aria-label="${e2(title)}">${extraButtons.filter((x) => x.pane === name).map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</section>` });
+  }
+  paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
   if (hasExport) paneDefs.push({ title: "Export", cls: "fe-pane fe-export-pane", views: [view], name: "fe-doc", html: `<section class="fe-export-body" aria-label="Export"></section>` });
   const toolCell = shellCfg.count ? [{ cls: "fe-sb-tool", text: shellCfg.count(doc) }] : [];
   const cells = [...toolCell, ...(grid ? [{ cls: "fe-sb-grid", text: `Grid ${grid}` }] : []), { cls: "fe-sb-zoom", text: "100%" }];
@@ -147,6 +153,7 @@ export function createEditor(root, config, options = {}) {
       const b = barButtons.get(x.id);
       if (!b) continue;
       if (x.toggle) b.setAttribute("aria-pressed", String(!!flags[x.id]));
+      else if (x.pressed) b.setAttribute("aria-pressed", String(!!x.pressed(buttonCtx())));
       if (x.enabled) b.disabled = !x.enabled(buttonCtx());
     }
     const t = shellCfg.count?.(doc) ?? "";

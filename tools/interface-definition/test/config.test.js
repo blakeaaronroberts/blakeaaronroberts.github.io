@@ -85,7 +85,7 @@ Deno.test("the pane option: full or abbreviated names redraw the labels and chan
   eq(config.onField(doc, "names", "abbreviated", { block: [], edge: [] }), doc, "no document change");
   eq(config.state.names, "abbreviated");
   assert(canvas().includes(">bus<") && !canvas().includes("CPU_Mem_bus"), "labels show the type only");
-  assert(config.pane(doc, { block: [], edge: [s.internal] }).key.endsWith(":abbreviated"), "the pane rebuilds with the option");
+  assert(!("names" in config.pane(doc, { block: [], edge: [s.internal] }).values), "the option lives in the Views pane, not the Selection pane");
   config.onField(doc, "names", "full", { block: [], edge: [] });
   assert(canvas().includes("CPU_Mem_bus"));
   assert(p.button("Undo").disabled, "no history from a view option");
@@ -138,12 +138,11 @@ Deno.test("exports draw the current view; the project file is the whole model", 
   assert(files[1].path.endsWith("_interfaces.svg"));
 });
 
-Deno.test("the page is the shared shell: View level is a toolbar group, Symbols and Selection are panes, the count is Interfaces", () => {
+Deno.test("the page is the shared shell: Views, Symbols and Selection are panes, the count is Interfaces", () => {
   const { p, ed } = mounted();
   const groups = p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]);
-  assert(groups.includes("View level") && groups.at(-1) === "Help", groups.join());
-  eq(p.bar().querySelectorAll(".fe-group").find((g) => g.attrs["aria-label"] === "View level").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["system", "architecture", "block"]);
-  eq(ed.panes().map((x) => x.title), ["Symbols", "Selection"]);
+  assert(!groups.includes("View level") && groups.at(-1) === "Help", groups.join());
+  eq(ed.panes().map((x) => x.title), ["Symbols", "Views", "Selection"]);
   assert(/^Interfaces \d+$/.test(p.root.querySelector(".fe-sb-tool").textContent));
   ed.destroy();
 });

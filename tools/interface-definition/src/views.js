@@ -5,7 +5,7 @@
 //   system        one block (the document title) and the blocks tagged "external"; only edges that cross the boundary
 //   architecture  every block and every interface
 //   block         one block, the blocks it joins to, and the edges between them
-import { block, setEdgeLabel } from "../../block-diagram/src/index.js";
+import { block, migrateBlock, setEdgeLabel } from "../../block-diagram/src/index.js";
 
 export const EXTERNAL = "external";   // a block whose tag is this lies outside the system
 export const SYSTEM_ID = "system";    // the id of the drawn system block; it is in no document
@@ -70,7 +70,8 @@ function systemView(doc) {
     const on = want.filter((q) => q.side === side).sort((a, b) => a.t - b.t || a.id.localeCompare(b.id));
     on.forEach((q, i) => ports.push({ id: q.id, side, t: Math.round(((i + 1) / (on.length + 1)) * 100) / 100, edge: q.edge }));
   }
-  const sys = { id: SYSTEM_ID, shape: "rounded", x, y, w, h, name: doc.title, tag: "", desc: "", link: "", ports: ports.map(({ id, side, t }) => ({ id, side, t })) };
+  // The system block is the same symbol as every block (SHELL1.9): whole modules, on the grid, its pins on the sides the edges leave by.
+  const sys = migrateBlock({ id: SYSTEM_ID, shape: "box", x, y, w, h, name: doc.title, tag: "", desc: "", link: "", ports: ports.map(({ id, side, t }) => ({ id, side, t })) });
   const edges = crossing.map((e) => {
     const q = ports.find((p) => p.edge === e.id), end = { block: SYSTEM_ID, port: q.id };
     return { ...e, from: inside.has(e.from.block) ? end : e.from, to: inside.has(e.to.block) ? end : e.to };

@@ -78,3 +78,12 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Not done: label sizes vs schematic (schematic default is 18 pt = about 25 px; Block uses 13/12/11/9 px; changing resizes every golden and block).
 - Tests: block 56, interface 28, shared 361, schematic 557, fsm 74. All pass.
 - Unapproved strings: "Search symbols", "No symbols match.", "Boxes", "Shapes", "Small", "Medium", "Large", "Choose a size", "Place", "Default: ... Esc closes."
+
+## SHELL1.9 result (builder-editor, branch shell1-9)
+- Core: `buttons[].pane` may be a name; buttons with it fill a rail pane of their own (`config.shell.panes[name]` is the title); `pressed(ctx)` sets `aria-pressed`; rail icon `views`.
+- Interface: System, Architecture, Block and the names option (Full, Type only) are buttons of the Views rail pane, pressed when current; toolbar group "View level" and the names select are gone. Type, example list and properties stay in the Selection pane; locked-system-view message kept. System block is now a real symbol block (`migrateBlock`: whole modules, on grid, pins = edge ports).
+- Labels: block name, description, tag and edge label at `LABEL_PX` = 25 (18 pt); draw.js spacing and label boxes follow; golden `two_blocks.svg` regenerated (height 139, tag 25).
+- Tests: interface 34 (new shell19.test.js, 6), block 57, shared 361, schematic 557, fsm 74. Scenario `ifviews` written (figure-editor scenarios.js), not run; `ifshell` groups updated.
+- Not done: no wide-block check at 25 px (long names can exceed a small block); Workbench host not touched.
+- Unapproved strings: "Views" (pane), "Abbreviated (type only)" and "Full (from_to_type)" are now button labels (existed as options).
+- Decision for Blake: 25 px labels overflow small blocks (3 modules = 60 px). Keep fixed 25, or grow the default block sizes?
