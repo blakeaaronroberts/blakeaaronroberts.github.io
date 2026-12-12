@@ -2,7 +2,7 @@
 title: "Project file format"
 doc-type: reference
 status: draft
-updated: 2026-12-04
+updated: 2026-12-11
 ---
 
 # Project file format (`project/0.1`)
@@ -33,15 +33,31 @@ like a local path (`C:\`, `/Users/`, `/home/x`), on write and on read.
 
 ## Roles
 
-`circuit`, `timing`, `truth`, `simulator`, `settings`, `history`, `deck`, `source`, `image`, `derived`. A `derived` file
-(figures, report, code, data) is written for reading and never read back. The Workbench's part files are
-`circuit.json`, `timing.json`, `truth-table.json`, `simulator.json`, `settings.json` and `history/saves.json`
-(`history` only when asked for). A deck uses `deck/deck.md` (`deck`), `deck/sources/` (`source`) and `deck/images/` (`image`).
+`circuit`, `timing`, `truth`, `simulator`, `settings`, `history`, `deck`, `source`, `image`, `diagram`, `fsm`, `derived`. A `derived`
+file (figures, report, code, data) is written for reading and never read back. The Workbench's part files are
+`circuit.json`, `timing.json`, `truth-table.json`, `simulator.json`, `settings.json`, `history/saves.json` (`history` only when
+asked for), `diagram.json` (`diagram`, the Block Diagram) and `fsm.json` (`fsm`, see below). A deck uses `deck/deck.md` (`deck`),
+`deck/sources/` (`source`) and `deck/images/` (`image`).
+
+### The FSM part (`fsm.json`, SHELL1.11)
+
+- Role `fsm`, file `fsm.json`, content `fsm/0.1` text (plain JSON, pretty-printed). It is written only when a machine is drawn:
+  a machine with one state and no transitions is not carried (no `fsm.json`).
+- Writing: the Workbench stores the FSM Editor's own file in browser storage; the host's codec (`figure-editor/src/fsmcodec.js`,
+  passed to `projectParts` as `fsmFromStored`) turns that stored file into `fsm/0.1` text. Text already in `fsm/0.1` passes as it is.
+- Opening: `reviewProject` reads `fsm.json` only when the host passes its codec (`fsmCodec`); without it the file is skipped and
+  named, not opened. `applyProject` writes it back to storage through `fsmCodec.toStored`.
+- Older ZIPs have no `fsm.json`; they open unchanged (the part is optional).
+- Storage key: `figure-editor/fsm-editor/fsm` (under the host prefix). The FSM is a Workbench module shown in the Digital
+  Sequential domain. The System domain's Block and Interface tabs share one document, the Block Diagram (`diagram`), not the FSM.
+- Not the same as the FSM Editor's own export: the FSM Editor's standalone ZIP (`tools/fsm-editor/src/config.js`) also holds a
+  `fsm.json`, with role `source`, plus `fsm-layout.json` (role `diagram`). The Workbench writes role `fsm`.
 
 ## Browser-storage keys carried
 
 `STORAGE_KEYS` lists the named keys a project reads: `figure-editor/autosave`, `timing-diagram/source`,
-`figure-editor/truth-table:{id}`, `figure-editor/simulator/scenario/{id}`, `figure-editor/options`, `figure-editor/saves`.
+`figure-editor/truth-table:{id}`, `figure-editor/simulator/scenario/{id}`, `figure-editor/options`, `figure-editor/saves`, `figure-editor/block-diagram/source` (`diagram`) and `figure-editor/fsm-editor/fsm`
+(`fsm`, SHELL1.11). Both are in the `STORAGE_KEYS` table of `tools/shared/src/project.js`.
 Nothing else is read, never a sweep of storage. `NEVER_EXPORTED`: `timing-diagram/send`, `figure-editor/tour-seen`,
 `figure-editor/private-theme`, `figure-editor/report-author`.
 
@@ -74,6 +90,8 @@ reserved names. Methods read: stored and deflate (`DecompressionStream`).
 - Workbench open (PX1.3): `projectimport.js`.
 - Slides open and save (PX1.5): `tools/slides/src/bundle.js` keeps the project's other files and writes them back unchanged.
 - Workbench "Slides (Markdown)" export (M2.7): `slidedeck.js`.
+- Workbench FSM part (SHELL1.11): `projectfiles.js` (`projectParts`, `fsmText`), `projectimport.js` (`reviewProject`,
+  `applyProject`, the `fsm` reader), codec in `tools/figure-editor/src/fsmcodec.js`.
 
 ## Known gaps (PX1.5, PX1.6)
 

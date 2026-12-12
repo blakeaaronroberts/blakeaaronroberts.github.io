@@ -75,7 +75,7 @@ hold. Browser checks for the editor live in
 
 **Files**
 - `src/export-dialog.js`: the Export window (targets Project, Figures, Hardware, Data, Slides (Markdown)); `createExportWindow` takes a provider from `app.js`; the helpers are DOM-free. Inputs: the provider's `describe`, `files`, `run`. Output: the files written by `run`.
-- `src/projectfiles.js`: `projectKeys`, `projectParts`, `projectZip`: the Workbench's parts and export files as a project ZIP (`../../shared/src/project.js`).
+- `src/projectfiles.js`: `projectKeys`, `projectParts`, `projectZip`: the Workbench's parts and export files as a project ZIP (`../../shared/src/project.js`). The FSM part is `fsm.json` (role `fsm`, `fsm/0.1` text), written only when a machine is drawn; `fsmFromStored` is the FSM codec from `tools/figure-editor/src/fsmcodec.js`.
 - `src/projectimport.js`, `src/projectimport-ui.js`: open a project ZIP in the Workbench (PX1.3).
 - `src/slidedeck.js`: `slideDeck`, `deckEntries`, `deckSourceName`: the Workbench slide as a Slides deck (M2.7). Output: `deck/deck.md` and `deck/sources/`.
 - `src/upright.js`: letters and digits inside a symbol stay upright when the element is turned or mirrored (SE3); `pack.drawStem` draws from the derived copy. A vertical mirror is the horizontal one plus a half turn, so the file has no new field.
