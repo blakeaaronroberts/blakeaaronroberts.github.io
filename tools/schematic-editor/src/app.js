@@ -272,6 +272,10 @@ export async function mount(root, options = {}) {
     blocks: `<div class="fe-blocksec"></div>`,
     interface: `<div class="fe-ifsec"></div>`,
     fsm: `<div class="fe-fsmsec"></div>`,
+    spice: `<div class="fe-placeholder" data-placeholder="spice"></div>`,   // WB3.2: tabs with no tool yet (parts.placeholders names the ones a domain shows)
+    waveforms: `<div class="fe-placeholder" data-placeholder="waveforms"></div>`,
+    requirements: `<div class="fe-placeholder" data-placeholder="requirements"></div>`,
+    document: `<div class="fe-placeholder" data-placeholder="document"></div>`,
     function: `<div class="fe-function"></div>`,
     machine: `<div class="fe-machine"></div>`,
     sv: `<div class="fe-function fe-svsec"></div>`,
@@ -410,7 +414,8 @@ export async function mount(root, options = {}) {
       }
     });
   }
-  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), "slide"];
+  const placeholders = Array.isArray(parts.placeholders) ? parts.placeholders : [], placeholderKeys = placeholders.map((p) => p.key);
+  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), ...placeholderKeys, "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   /**
    * WB2.1: the sections share one cell of the stack. The one in view (opt.view) is on screen, with at most one more beside it
@@ -1550,6 +1555,10 @@ export async function mount(root, options = {}) {
     viewblocks: () => setView("blocks"),
     viewinterface: () => setView("interface"),
     viewfsm: () => setView("fsm"),
+    viewspice: () => setView("spice"),
+    viewwaveforms: () => setView("waveforms"),
+    viewrequirements: () => setView("requirements"),
+    viewdocument: () => setView("document"),
     viewslide: () => setView("slide"),
     // The two layout presets (Workbench): two sections open at once.
     layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
@@ -2757,6 +2766,8 @@ export async function mount(root, options = {}) {
     if (v === "blocks") mountBlocks();
     if (v === "interface") mountInterface();
     if (v === "fsm") mountFsm();
+    const holder = placeholders.find((p) => p.key === v);   // WB3.2: a plain panel: the tool's name and one sentence; no editor, no storage
+    if (holder) { const el = $(`.fe-placeholder[data-placeholder="${v}"]`); if (el && !el.firstChild) el.innerHTML = `<h2>${esc(holder.name)}</h2><p>${esc(holder.text)}</p>`; }
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
   }
   /** Open two sections at the given shares (WB2.1: never more, D1); the first is the one in view (its tab and side panes). */

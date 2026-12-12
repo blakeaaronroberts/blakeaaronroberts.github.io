@@ -13,7 +13,7 @@
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"]];
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: the last four are placeholders (domains.js)
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {
@@ -27,6 +27,10 @@ export const TAB_ICONS = {
   interface: '<rect x="2" y="3" width="4" height="10"/><rect x="10" y="3" width="4" height="10"/><path d="M6 6h4M9 5l1 1-1 1M10 10H6M7 9l-1 1 1 1"/>',
   fsm: '<circle cx="4" cy="8" r="2"/><circle cx="12" cy="8" r="2"/><path d="M6 8h4M9 7l1 1-1 1"/>',
   slide: '<rect x="2" y="2" width="12" height="8"/><path d="M8 10v3M5 13h6"/>',
+  spice: '<path d="M1 8h3l1.5-4 3 8L11 8h4"/>',
+  waveforms: '<path d="M2 12V8h4V4h4v4h4v4"/>',
+  requirements: '<rect x="3" y="2" width="10" height="12"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/>',
+  document: '<path d="M4 2h6l3 3v9H4z"/><path d="M10 2v3h3M6 8h5M6 11h5"/>',
 };
 
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */

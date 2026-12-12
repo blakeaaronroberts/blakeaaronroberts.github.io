@@ -22,8 +22,8 @@ css:
 <script type="module">
   // The code lives in tools/figure-editor/src/ (the tool's id stays "figure-editor", so saved work keeps its keys).
   import { mount } from "../figure-editor/src/index.js";
-  // EMB1.4: ?domain=digital|system and ?mode=combinational|sequential show only the tools that apply; no or invalid values: the full Workbench.
-  import { fromSearch, storageFor } from "../figure-editor/src/domains.js";
+  // EMB1.4, WB3: ?domain=digital|analog|system and ?mode=combinational|sequential show only the tools that apply. A page with no domain opens the remembered one (default Digital, D4); an embed with none keeps the full set.
+  import { chooseDomain, fromSearch, resolve, storageFor } from "../figure-editor/src/domains.js";
   // The samples ship with the Schematic Editor: ?open=examples/... means its examples.
   const open = new URLSearchParams(location.search).get("open");
   // ?open=sim-examples/<id> opens one of the Simulator's examples (listed in ../simulator/examples/index.json).
@@ -36,7 +36,8 @@ css:
     } catch { return null; }
   })();
   const embedded = new URLSearchParams(location.search).has("embed");   // an embed has its own storage
-  const picked = fromSearch(location.search);   // { domain, mode } or null
+  const safeStore = (() => { try { return localStorage; } catch { return null; } })();
+  const picked = fromSearch(location.search) ?? (embedded ? null : resolve(chooseDomain(location.search, safeStore), new URLSearchParams(location.search).get("mode")));   // { domain, mode } or null
   // INT4: a tool page handed its state over (?handoff): read it once, before the editor mounts.
   const handed = !embedded && new URLSearchParams(location.search).has("handoff") ? await (async () => {
     const { take, circuitOf } = await import("../shared/src/handoff.js");
@@ -46,6 +47,7 @@ css:
   const tool = await mount(document.getElementById("figure-editor"), {
     ...(embedded ? { storage: "embed/figure-editor/", ...(picked ? { storage: storageFor(picked.domain, true) } : {}), timingStorage: "embed/timing-diagram/", migrate: false } : {}),
     ...(picked ? { domain: picked.domain, ...(new URLSearchParams(location.search).has("mode") ? { mode: picked.mode } : {}) } : {}),   // no ?mode=: the saved mode, else Combinational (EMB1.5)
+    onRemount: (again) => { window.figureEditorTool = again; window.figureEditor = again.app; },   // WB3.7: a domain switch mounts a new editor
     pack: "../schematic-editor/symbol-pack/",
     open: handed?.text ? URL.createObjectURL(new Blob([handed.text], { type: "application/json" })) : open && open.startsWith("examples/") ? `../schematic-editor/${open}` : simExample?.circuit ?? open,
     ...(simExample?.scenario ? { openScenario: simExample.scenario } : {}),   // the Simulator section opens it with the circuit
