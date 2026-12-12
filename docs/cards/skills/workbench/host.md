@@ -7,8 +7,9 @@ covers:
   - tools/figure-editor/src/index.js
   - tools/shared/src/handoff.js
   - tools/shared/src/openurl.js
+  - tools/figure-editor/src/tofsm.js
 needs: [skills/editor-core, skills/checks]
-verified: wb3c
+verified: wb3d
 ---
 
 # Workbench host
@@ -28,6 +29,7 @@ verified: wb3c
 - New on-screen strings are unapproved; list them in your Status cell.
 - Circuit file is `circuit/0.4`; the symbol pack is pinned (`skills/schematic/symbol-pack`).
 - Simulator to Timing (WAVE1B): the host mounts the Simulator with `options.sendToTiming`; `tools/schematic-editor/src/sendtiming.js` does `timing.load("trace", text)` then selects the Timing tab. No trace: status message, nothing loads. The helper resolves true on success, false on every error path (message still shown); the pane may use it.
+- Open in FSM Editor (WB3d, `tofsm.js`): a tab-bar button (not System, not an embed). It reads the circuit with `readMachine` first; a circuit that is not a machine gets a sentence and nothing is stored or shown. The FSM tab present: `app.loadFsm` loads it in place and selects the tab. No FSM tab: the circuit goes into the hand-off store and the page goes to `/tools/fsm-editor/?handoff=1` (its loader reads it once). A selected SystemVerilog source is not handed over yet (needs an `index.js` export from the FSM Editor).
 - An embed (`?embed`) uses `embed/*` storage.
 - The tool's `destroy()` is the Figure Editor's (`lifetime.js`). A browser that refuses storage still mounts (SAVES1).
 
