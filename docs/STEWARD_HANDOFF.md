@@ -225,3 +225,4 @@ Original full text: `docs/handoff-archive.md`, "Note for the Steward".
 
 2026-12-11 builder-editor | WB3 built on `wb3b` (see docs/batches/WB3.md). Decisions D1 to D8 took the plan's defaults. Suites pass; scenarios wbdomain (extended), wbplaceholder, wbswitch written, unrun. Open project does not auto-switch domain (helper only).
 2026-12-11 SHELL2 | Plan, branch shell2-plan: proposals/shell2-plan.md, 14 steps (2.1-2.5 R3 parity, 2.6-2.7 embed, 2.8-2.14 tools). Top decision: D1 does "interfaces disconnected" mean tool-to-tool links off in an embed? Default yes.
+2026-12-12 SHELL1.12 | Review, branch shell1-12, 96bf4f1: editor-shell.css polish (type, focus, narrow), empty state via config.shell.empty (Block, Interface; FSM waits on FSM2.12), shell-polish test, scenarios at 3 widths unrun, READMEs. Tests: shared 369, schematic 561, block 58, interface 35, fsm 100. Decision: ink bar (not accent) on selected Tables row, per E2.6?

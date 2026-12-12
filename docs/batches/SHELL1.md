@@ -117,3 +117,13 @@ Default block sizes enlarged so an 8-character name fits at 25 px: box/rect 7x4,
 - Not done: `docs/PROJECT_FORMAT.md` and the project-zip card need the `fsm` role (Scribe). FSM positions are not in fsm.json (fsm/0.1 has none): a reopened machine is laid out again. Interface tab loses nothing of its own (its views are projections).
 - Unapproved strings: tab names "Interface" and "FSM"; statuses "Could not open the Interface section: ...", "Could not open the FSM section: ..."; project list "State machine" (title), "<n> states, <n> transitions"; "this page cannot open a state machine".
 - Decision for Blake: keep fsm.json as plain fsm/0.1 (portable, layout lost on reopen) or carry the editor's own file (layout kept, FSM-only format)?
+
+## SHELL1.12 result (builder-editor, branch shell1-12, 96bf4f1)
+- CSS (tools/shared/editor-shell.css, roles only): status line mono 0.7 rem muted, error bold ink plus glyph; pane heads small-caps mono muted; Tables pane header sticky, selected row ink bar (E2.6 forbids accent on selected); focus ring offset -2 on rail, canvas, status cells; empty-state block; narrow: 0.85 rem fields, 44 px targets, heavier handles, tool cell hidden.
+- Core: `config.shell.empty = {title, hint, is(doc)}` builds a `.fe-empty` in the stage, hidden at the first item (editor.js, 4 lines). Set in Block and Interface config.
+- Tests: new shared/test/shell-polish.test.js (no literal colour or drop shadow, every colour a role, no ring dropped, min 0.7 rem, ink/muted 4.5:1 and accent 3:1 from the blueprint theme files in light and dark, empty state, data-fit 480/800/1280). Shared 369, schematic 561, block 58, interface 35, fsm 100: all pass.
+- Scenarios bdshell, fsmshell, ifshell extended: three widths x light/dark (data-fit, overflow, status colour, empty text, canvas focus ring). Written, not run.
+- READMEs: new shell/README.md; polish lines in block and interface READMEs.
+- Not done: split of .fe-* chrome out of editor.css (Blake 2026-12-11: later, needs full browser run). FSM empty state (needs fsm-editor/src/config.js, held by FSM2.12): add `shell.empty` {"Empty state machine", "Choose State, then click the canvas to add one."}. Drawing label 12/10/11 px not applied (Blake: 18 pt). Computed styles in a browser not run (contrast read from theme files). Not touched: themes/, schematic JS.
+- Unapproved strings: "Empty diagram", "Empty interface diagram", "Choose a symbol in the Symbols pane, then click the canvas." (ux spec section 12; Tables selected-row and More sheet not built).
+- Decision for Blake: spec asks an accent bar on the selected Tables row; E2.6 test bans accent on selected states. Keep ink bar?
