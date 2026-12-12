@@ -371,7 +371,7 @@ export function createEditor(root, config, options = {}) {
     if (!el || !(x.onField || x.onAction)) continue;
     const apply = (r) => { if (r?.doc) commit(r.doc, r.message, !!x.bypass); else if (r) commit(r, undefined, !!x.bypass); };
     if (x.onField) stops.push(onFieldChange(el, (field, value, target) => apply(x.onField(doc, field, value, { ...(target?.dataset ?? {}) }))));
-    if (x.onAction) on(el, "click", (e) => { const b = e.target?.closest?.("[data-action]"); if (b) apply(x.onAction(doc, b.dataset.action, { ...b.dataset })); });
+    if (x.onAction) on(el, "click", (e) => { const b = e.target?.closest?.("[data-action]"); if (b) apply(x.onAction(doc, b.dataset.action, { ...b.dataset }, paneCtx())); });
   }
   if (config.onAction) {   // a pane button: `data-action` names it, and the rest of its `data-*` come as `args`
     const click = (e) => {
@@ -399,6 +399,8 @@ export function createEditor(root, config, options = {}) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const exp = createExports(config.exports, { ready, doc: () => doc, untypeset, name: stem, tool: format.id, cache });
+  // FSM2.10: what a rail pane's buttons get besides the document: the status line, the file writer, the export gate and the project ZIP.
+  const paneCtx = () => ({ say, download, settled: exp.settled, exportAll: async () => (await exp.project()).bytes, name: stem });
   if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram");
   // The Export window (SHELL1.5): built when first opened. Figures (SVG, PNG, slide frame) and Project (ZIP), named <id>_<kind>.
   let exportWinNode = null;

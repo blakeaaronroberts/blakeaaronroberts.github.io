@@ -2,3 +2,5 @@
 .fe-canvas .fsm-state { cursor: move; }
 .fe-canvas .fsm-arc { cursor: pointer; }
 .fsm-hint { margin: 0; font-size: .72rem; color: var(--role-muted); }
+.fsm-out-row { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--role-rule, currentColor); }
+.fsm-out-label { flex: 1 0 100%; font-size: .8rem; }

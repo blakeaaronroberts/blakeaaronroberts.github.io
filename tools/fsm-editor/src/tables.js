@@ -29,12 +29,16 @@ export function tablesOf(doc) {
   };
 }
 
-/** The LaTeX of the machine: the figure, the state table, the transition table. `stem` names the exported picture. */
-export function latexOf(doc, stem) {
+/** The two tables as LaTeX (state encoding, state transitions), without the figure. */
+export function tablesLatex(doc) {
   const t = tablesOf(doc);
   return [
-    `\\includegraphics{${stem}}`,
     `\\begin{table}\n\\centering\n\\caption{State encoding}\n${tabular(t.codes.head, t.codes.rows)}\n\\end{table}`,
     `\\begin{table}\n\\centering\n\\caption{State transitions}\n${tabular(t.transitions.head, t.transitions.rows)}\n\\end{table}`,
   ].join("\n\n") + "\n";
+}
+
+/** The LaTeX of the machine: the figure, the state table, the transition table. `stem` names the exported picture. */
+export function latexOf(doc, stem) {
+  return `\\includegraphics{${stem}}\n\n${tablesLatex(doc)}`;
 }

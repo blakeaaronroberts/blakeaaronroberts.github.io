@@ -112,12 +112,12 @@ Deno.test("exports: project files hold the fsm, its layout and the drawing; the 
   const d = D.fromFsm(fsm), cache = new Map();
   const files = (x) => new Map(config.exports.projectFiles(x, { cache }).map((f) => [f.path, f]));
   const f = files(d), stem = projectSlug(d.machine.title);
-  eq([...f.keys()].sort(), ["fsm-layout.json", "fsm.json", `${stem}_fsm.svg`, `${stem}_fsm.tex`].sort(), "four files");
+  for (const n of ["fsm-layout.json", "fsm-options.json", "fsm.json", `${stem}_fsm.svg`, `${stem}_fsm.tex`]) assert(f.has(n), `${n} is in the project`);   // the outputs are listed in fsm2d.test.js
   eq([f.get("fsm.json").role, f.get("fsm-layout.json").role], ["source", "diagram"]);
   eq(JSON.parse(f.get("fsm.json").data), fsm, "fsm.json is the machine, unchanged and without positions");
   eq(Object.keys(JSON.parse(f.get("fsm-layout.json").data).states), fsm.states.map((x) => x.id), "positions keyed by state id");
   const cut = D.removeArc(d, d.arcs[0].id), g = files(cut);
-  assert(g.has("fsm.json") && !g.has(`${stem}_fsm.tex`), "an incomplete machine gives no tables");
+  assert(g.has("fsm.json") && g.has("fsm-options.json") && !g.has(`${stem}_fsm.tex`) && g.size === 4, "an incomplete machine gives no tables");
   assert(config.exports.latex(d).includes("State transitions"));
 });
 
@@ -126,7 +126,7 @@ Deno.test("the page is the shared shell: a States pane holds the State button, t
   eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help"]);
   eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["state"]);
   assert(!p.bar().querySelector('[data-cmd="state"]'), "State is placed only from its pane");
-  eq(ed.panes().map((x) => x.title), ["States", "Selection", "Machine", "Encoding", "Tables", "Equations"]);
+  eq(ed.panes().map((x) => x.title), ["States", "Selection", "Machine", "Encoding", "Tables", "Equations", "Output"]);
   eq(p.root.querySelector(".fe-sb-tool").textContent, "States 1");
   ed.commit(D.addState(ed.doc, [300, 100]).doc); eq(p.root.querySelector(".fe-sb-tool").textContent, "States 2");
   ed.destroy();

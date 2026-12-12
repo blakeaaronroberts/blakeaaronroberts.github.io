@@ -11,6 +11,7 @@
 //     cache     the typeset Map (TeX to drawing); each spec function is called as fn(doc, { cache })
 //   x.formats        suppliers for mountOutputActions (latex, markdown, svg, png), each awaits ready()
 //   x.svg(), x.png() the same, direct
+//   x.settled()      waits for the queue and refuses while a label is untypeset; resolves to the document
 //   x.project(extra) a project ZIP { manifest, bytes }: spec.projectFiles(doc) plus any extra files
 //   x.mount(output, label)  mountOutputActions on `output`
 
@@ -30,7 +31,7 @@ export function createExports(spec = {}, { ready, doc, untypeset, name = () => "
   const png = spec.png ? via(spec.png) : svg && (async () => pngOfPx(await svg()));
   const formats = Object.fromEntries(Object.entries({ latex: via(spec.latex), markdown: via(spec.markdown), svg, png }).filter(([, v]) => v));
   return {
-    formats, svg, png,
+    formats, svg, png, settled,
     async project(extra = []) {
       const d = await settled();
       const files = [...(await spec.projectFiles?.(d, { cache }) ?? []), ...extra];

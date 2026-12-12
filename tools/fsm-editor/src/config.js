@@ -5,6 +5,8 @@ import * as D from "./doc.js";
 import { distToArc, geometry } from "./arcs.js";
 import { arcTex, diagramBody, diagramSvg, labelBox, plainPack, typesetNeeded } from "./draw.js";
 import { latexOf } from "./tables.js";
+import { createOutputPane } from "./output.js";
+import { extraFiles } from "./files.js";
 import { convertLabel } from "./labels.js";
 import { encodingPane, equationsPane, guard, machinePane, tablesPane } from "./panes.js";
 import { choice, esc, field, group } from "../../shared/src/editor/pane.js";
@@ -217,7 +219,7 @@ export const createConfig = (pack = plainPack) => ({
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", view: "machine", symbols: "States", info: { machine: machinePane, encoding: encodingPane, tables: tablesPane, equations: equationsPane }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: "State machine editor", view: "machine", symbols: "States", info: { machine: machinePane, encoding: encodingPane, tables: tablesPane, equations: equationsPane, output: createOutputPane() }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
   guard,
   modes,
   buttons,
@@ -247,7 +249,8 @@ export const createConfig = (pack = plainPack) => ({
         { path: "fsm-layout.json", role: "diagram", data: D.layoutText(d) },
         { path: `${stem}_fsm.svg`, role: "derived", data: diagramSvg(d, { pack, typeset: cache }) },
       ];
-      if (!D.problems(d).length) files.push({ path: `${stem}_fsm.tex`, role: "derived", data: latexOf(d, `${stem}_fsm`) });   // tables only for a machine that is complete
+      files.push({ path: "fsm-options.json", role: "settings", data: D.optionsText(d) });   // the editor's own options, until fsm/0.2 carries them
+      if (!D.problems(d).length) files.push({ path: `${stem}_fsm.tex`, role: "derived", data: latexOf(d, `${stem}_fsm`) }, ...extraFiles(d, { stem }));   // tables, code and steps only for a machine that is complete
       return files;
     },
   },

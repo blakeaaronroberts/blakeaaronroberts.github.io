@@ -25,3 +25,10 @@ Draw a finite-state machine: states as circles, arcs as transitions. A configura
 - A state's `dontCares` (input patterns such as `0-`) mark unspecified rows as don't cares: no flag, `dontcare` status in the table.
 - Tests: `quarto run tools/fsm-editor/test/run.js`.
 - Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_fsm.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.
+
+## Output pane and exports (FSM2.10, FSM2.11)
+- `output.js`: the Output rail pane. Each output has Copy and Download (PNG too for the two images); the circuit opens in the schematic page through the shared hand-off store (`handoff.js`); the timing source (WaveDrom, from an input sequence) is written to `timing-diagram/source` and the Timing Diagram opens. Export all downloads the project ZIP.
+- `files.js`: the outputs as text: circuit JSON, SystemVerilog, worked steps (Markdown), equations and tables as LaTeX, state and transition tables as CSV, equations and tables as SVG, timing JSON. Inputs: the document. Outputs: text or a sentence saying why not.
+- Project ZIP adds `fsm-options.json` and, for a complete machine, `<name>_fsm.sv`, `_fsm_circuit.json` (when D flip-flops and default options allow), `_fsm_steps.md`, `_fsm_equations.tex|svg`, `_fsm_tables.tex|svg`, `_fsm_state_table.csv`, `_fsm_transition_table.csv`.
+- Downloads and Export all wait for the typeset queue and refuse while a label is untypeset (core rule). Copy does not.
+- Core change (additive): a rail pane's `onAction` gets a fourth argument `{ say, download, settled, exportAll, name }`; `createExports` returns `settled`.
