@@ -12,3 +12,4 @@ A WYSIWYG block diagram editor (batch BD1). Page: `tools/block-diagram/`.
 - All text (names, tags, descriptions, edge labels) is typeset with the shared MathJax (`typesetNeeded` in `src/draw.js`); plain words become `\text{...}`. Until it loads, the source text is drawn; an export refuses while any label is untypeset.
 - Storage key stays `<storage>source`.
 - Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_block_diagram.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.
+- Polish (SHELL1.12): empty-state text from `config.shell.empty`; chrome look is `tools/shared/editor-shell.css` (roles only).

@@ -29,3 +29,34 @@
 .fe-info-body table { border-collapse: collapse; margin: 0 0 .6rem; }
 .fe-info-body caption { caption-side: top; text-align: left; padding: .2rem 0; }
 .fe-info-body th, .fe-info-body td { border: 1px solid var(--role-rule, currentColor); padding: .1rem .4rem; text-align: center; }
+
+/* ---- SHELL1.12: typography, focus, empty state, narrow layouts (ux spec sections 5 to 11). Roles only; no literal colour. ---- */
+.fe-status { font-family: var(--ui-font-mono); font-size: .7rem; color: var(--role-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-status[data-error] { color: var(--role-ink); font-weight: 700; }
+.fe-sym-head { font-family: var(--ui-font-mono); font-size: .72rem; font-weight: 600; font-variant: small-caps; letter-spacing: .06em; color: var(--role-muted); }
+.fe-sym-head:hover { color: var(--role-ink); }
+.fe-sym-popover, .fe-info-body, .fe-symbols-pane { font-size: .72rem; }
+.fe-info-body th { font-family: var(--ui-font-mono); font-variant: small-caps; letter-spacing: .06em; color: var(--role-muted); position: sticky; top: 0; background: var(--role-background); }
+.fe-info-body td { font-family: var(--ui-font-mono); }
+.fe-info-body tr[data-selected] td:first-child { box-shadow: inset 2px 0 0 var(--role-ink); }
+.fe-sym-search { font-size: .72rem; }
+.fe-sym-search::placeholder { color: var(--role-muted); }
+.fe-btn:disabled, .fe-btn[aria-disabled="true"] { color: var(--role-muted); }
+
+/* focus: one ring everywhere (editor.css sets .fe :focus-visible); inside clipped boxes it moves in */
+.fe-rail-btn:focus-visible, .fe-sym-head:focus-visible, .fe-sb-zoom:focus-visible, .fe-sb-grid:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.fe-canvas:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+
+/* empty state (centred in the viewport, muted; gone at the first item) */
+.fe-stage > .fe-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; pointer-events: none; text-align: center; padding: 1rem; color: var(--role-muted); }
+.fe-stage > .fe-empty[hidden] { display: none; }
+.fe-stage > .fe-empty h2 { margin: 0; font-size: .9rem; font-weight: 600; color: var(--role-muted); }
+.fe-stage > .fe-empty p { margin: 0; max-width: 20rem; font-size: .75rem; color: var(--role-muted); }
+
+/* narrow (data-fit from the editor's own box): bigger fields, 44 px targets, larger handles */
+.fe[data-fit="narrow"] .fe-sym-search, .fe[data-fit="narrow"] .fe-info-body, .fe[data-fit="narrow"] .fe-sym-popover { font-size: .85rem; }
+.fe[data-fit="narrow"] .fe-btn, .fe[data-fit="narrow"] .fe-rail-btn, .fe[data-fit="narrow"] .fe-sym-head { min-height: var(--ui-h-touch, 44px); }
+.fe[data-fit="narrow"] .fe-canvas .fe-handle { stroke-width: 3; }
+.fe[data-fit="narrow"] .fe-sb-tool { display: none; }
+.fe[data-fit="compact"] .fe-sym-popover { max-width: 11rem; }
+@media (prefers-reduced-motion: reduce) { .fe-sym-head, .fe-stage > .fe-empty { transition: none; } }
