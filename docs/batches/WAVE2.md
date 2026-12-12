@@ -16,3 +16,5 @@ Waveforms, Zoom in, Zoom out, Fit, Pan left, Pan right, Move up, Move down, Sign
 
 ## Messages
 - builder-sim: done, see above.
+
+Strings approved by Blake 2026-12-11 (in chat, via merge approval).

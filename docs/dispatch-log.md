@@ -229,3 +229,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-11 | reviewer-ip | n/a | n/a | n/a | stopped (agent a6dce785103f3ac4d)
 2026-12-11 | builder-editor | n/a | n/a | n/a | stopped (agent aeacb27d3cde78be9)
 2026-12-11 | builder-sim | feature | WAVE2 | sonnet/low
+2026-12-11 | local-runner | render check | RC6 | haiku/high
+2026-12-12 | builder-sim | n/a | n/a | n/a | stopped (agent ad30cf5e8e9ab73ab)
+2026-12-11 | builder-editor | one-line fix | WAVE2B | sonnet/low

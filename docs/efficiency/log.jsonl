@@ -74,3 +74,4 @@
 {"date":"2026-12-11","id":"a1bdf2dfac1d51334","role":"reviewer-ip","model":"n/a","tokens":31087,"cached":195853,"tools":4,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
 {"date":"2026-12-11","id":"a6dce785103f3ac4d","role":"reviewer-ip","model":"n/a","tokens":30630,"cached":193300,"tools":4,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
 {"date":"2026-12-11","id":"aeacb27d3cde78be9","role":"builder-editor","model":"n/a","tokens":48010,"cached":737679,"tools":12,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
+{"date":"2026-12-12","id":"ad30cf5e8e9ab73ab","role":"builder-sim","model":"n/a","tokens":82961,"cached":1006852,"tools":14,"min":null,"msgs":null,"d":null,"done":null,"briefed":null,"rework":0,"outcome":"n/a","flags":"","note":""}
