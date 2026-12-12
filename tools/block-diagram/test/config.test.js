@@ -13,7 +13,7 @@ const key = (p, k) => p.root.l.keydown({ key: k, target: { tagName: "svg" }, pre
 /** Two blocks, one port on each, ready to join: a at (0,0), b at (200,0), both 60 by 60. */
 function twoBlocks() {
   let doc = D.newDoc("T"), a, b, pa, pb;
-  ({ doc, id: a } = D.addBlock(doc, "square", [0, 0])); ({ doc, id: b } = D.addBlock(doc, "square", [200, 0]));
+  ({ doc, id: a } = D.addBlock(doc, "square", [0, 0], [3, 3])); ({ doc, id: b } = D.addBlock(doc, "square", [200, 0], [3, 3]));
   ({ doc, port: pa } = D.addPort(doc, a, "e", 0.5)); ({ doc, port: pb } = D.addPort(doc, b, "w", 0.5));
   return { doc, a, b, pa, pb };
 }

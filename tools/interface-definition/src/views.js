@@ -56,7 +56,7 @@ function systemView(doc) {
   const crossing = doc.edges.filter((e) => inside.has(e.from.block) !== inside.has(e.to.block));
   const xs = inner.flatMap((b) => [b.x, b.x + b.w]), ys = inner.flatMap((b) => [b.y, b.y + b.h]);
   const x = inner.length ? Math.min(...xs) : 0, y = inner.length ? Math.min(...ys) : 0;
-  const w = inner.length ? Math.max(80, Math.max(...xs) - x) : 120, h = inner.length ? Math.max(60, Math.max(...ys) - y) : 80;
+  const w = inner.length ? Math.max(140, Math.max(...xs) - x) : 140, h = inner.length ? Math.max(80, Math.max(...ys) - y) : 80;
   const cx = x + w / 2, cy = y + h / 2, want = [];
   for (const e of crossing) {
     const out = inside.has(e.from.block) ? e.to.block : e.from.block, o = block(doc, out);

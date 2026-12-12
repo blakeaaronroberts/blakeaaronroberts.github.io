@@ -136,7 +136,7 @@ Deno.test("plain words typeset as text, not as maths", () => {
 // The export golden: a fixed diagram drawn with the real pack. Regenerate (and say why) when the drawing is meant to change.
 function golden() {
   let doc = D.newDoc("Golden"), a, b, pa, pb;
-  ({ doc, id: a } = D.addBlock(doc, "box", [40, 40])); ({ doc, id: b } = D.addBlock(doc, "diamond", [240, 40]));
+  ({ doc, id: a } = D.addBlock(doc, "box", [40, 40])); ({ doc, id: b } = D.addBlock(doc, "diamond", [280, 40]));
   ({ doc, port: pa } = D.addPort(doc, a, "e", 0.5)); ({ doc, port: pb } = D.addPort(doc, b, "w", 0.5));
   ({ doc } = D.addEdge(doc, { block: a, port: pa }, { block: b, port: pb }));
   return D.setBlockField(doc, a, "tag", "U1");

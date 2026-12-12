@@ -18,7 +18,7 @@ Deno.test("the six place buttons make symbol blocks, snapped to the grid, whole 
 });
 
 Deno.test("resize is whole modules, the opposite side stays, and never goes below what the pins need", () => {
-  const { doc, id } = one("box", [100, 100]);
+  const { doc, id } = D.addBlock(D.newDoc("t"), "box", [100, 100], [4, 3]);
   const b0 = D.block(doc, id);
   eq([b0.w, b0.h], [80, 60]);
   const e = D.block(D.resizeBlock(doc, id, "e", 25, 0), id);
@@ -62,7 +62,7 @@ Deno.test("a pin sits on the block box on the grid, for every shape and side; pi
 });
 
 Deno.test("clicking near a side finds the side and place for a new pin; far from it finds none", () => {
-  const { doc, id } = one("box", [100, 100]);
+  const { doc, id } = D.addBlock(D.newDoc("t"), "box", [100, 100], [4, 3]);
   const b = D.block(doc, id);
   const hit = D.nearestEdge(b, [b.x + b.w * 0.25 + 2, b.y - 3]);
   eq(hit.side, "n"); assert(Math.abs(hit.t - 0.25) < 0.06, "t near 0.25");
@@ -229,4 +229,16 @@ Deno.test("an old-form block (the Interface Definition's system view builds them
   eq(D.pinsOf(legacy), [{ id: "q1", side: "e" }]);
   eq(D.portPoint(doc, "s", "q1").dir, [1, 0]);
   eq(D.portPoint(doc, "s", "q1").at[0], 80);
+});
+
+Deno.test("default sizes fit an 8-character name at 25 px, on whole modules; stored sizes stay", () => {
+  const text = 8 * 0.55 * 25;
+  for (const s of D.PLACEABLE) {
+    const [w, h] = D.sizeFor(s, "medium");
+    assert(w * D.MODULE >= text * D.FIT_FACTOR[s] + 20, `${s} is ${w} modules wide`);
+    assert(h * D.MODULE >= 25 * 2 + 10 || s === "triangle" || s === "diamond" || h >= 4, `${s} is ${h} high`);
+  }
+  assert(D.sizeFor("box", "small")[0] < D.sizeFor("box", "medium")[0] && D.sizeFor("box", "large")[0] > D.sizeFor("box", "medium")[0]);
+  const old = { id: "s", shape: "rounded", x: 0, y: 0, w: 80, h: 60, name: "", tag: "", desc: "", link: "", ports: [] };
+  eq([D.migrateBlock(old).w, D.migrateBlock(old).h], [80, 60], "a stored size is kept");
 });

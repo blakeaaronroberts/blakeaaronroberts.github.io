@@ -35,7 +35,10 @@ export const PLACEABLE = Object.freeze(["square", "circle", "triangle", "box", "
 /** The sizes a family pop-over offers, as a factor on the shape's default size (SHELL1.8). */
 export const SIZES = Object.freeze({ small: 0.75, medium: 1, large: 1.5 });
 const LEGACY = { square: "rect", rounded: "rect", box: "rect", circle: "circle", triangle: "triangle", diamond: "diamond" };
-const DEFAULT_SIZE = { rect: [4, 3], box: [4, 3], square: [3, 3], rounded: [4, 3], circle: [3, 3], triangle: [4, 3], diamond: [4, 3], chevron: [4, 3] };
+// Defaults fit an 8-character name at LABEL_PX (25 px) with room: see FIT_FACTOR and the "default sizes fit" test. Stored sizes are never changed.
+const DEFAULT_SIZE = { rect: [7, 4], box: [7, 4], square: [7, 7], rounded: [7, 4], circle: [10, 10], triangle: [10, 6], diamond: [10, 6], chevron: [8, 4] };
+/** Text area of a shape as a multiple of the name's width (a point, a curve or a slant takes room from the text). */
+export const FIT_FACTOR = Object.freeze({ rect: 1, box: 1, square: 1, rounded: 1, circle: 1.5, triangle: 1.5, diamond: 1.5, chevron: 1.25 });
 const KEY = { n: "top", e: "right", s: "bottom", w: "left" };
 const OUT = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };   // out of the block, y down
 

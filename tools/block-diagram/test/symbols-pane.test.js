@@ -15,7 +15,7 @@ const typed = (p, text) => { const i = p.root.querySelector(".fe-sym-search"); i
 /** a at (0,0), b at (200,0), 60 by 60, one pin each facing the other, joined; the edge carries a label. */
 function joined() {
   let doc = D.newDoc("T"), a, b, pa, pb;
-  ({ doc, id: a } = D.addBlock(doc, "square", [0, 0])); ({ doc, id: b } = D.addBlock(doc, "square", [200, 0]));
+  ({ doc, id: a } = D.addBlock(doc, "square", [0, 0], [3, 3])); ({ doc, id: b } = D.addBlock(doc, "square", [200, 0], [3, 3]));
   ({ doc, port: pa } = D.addPort(doc, a, "e", 0.5)); ({ doc, port: pb } = D.addPort(doc, b, "w", 0.5));
   const e = D.addEdge(doc, { block: a, port: pa }, { block: b, port: pb });
   doc = D.setEdgeLabel(e.doc, e.id, { text: "go", mode: "text", t: 0.5 });

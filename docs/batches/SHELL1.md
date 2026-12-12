@@ -87,3 +87,8 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Not done: no wide-block check at 25 px (long names can exceed a small block); Workbench host not touched.
 - Unapproved strings: "Views" (pane), "Abbreviated (type only)" and "Full (from_to_type)" are now button labels (existed as options).
 - Decision for Blake: 25 px labels overflow small blocks (3 modules = 60 px). Keep fixed 25, or grow the default block sizes?
+
+
+## SHELL1.9b result (builder-editor, branch shell1-9b)
+
+Default block sizes enlarged so an 8-character name fits at 25 px: box/rect 7x4, square 7x7, circle 10x10, triangle and diamond 10x6, chevron 8x4 modules (Small x0.75, Large x1.5 of these, Symbols pane pop-over reads them from block-diagram; symbols-pane.js unchanged). Interface system block floor 140x80 (was 80x60 / 120x80 empty). Stored sizes untouched. Golden two_blocks.svg regenerated (diamond moved to x 280). Tests: block 58, interface 35, shared 361, schematic 557. Unapproved strings: none.

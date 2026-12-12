@@ -80,3 +80,8 @@ Deno.test("every view draws through the symbols at the schematic's label size", 
     assert(svg.includes(`font-size="${D.LABEL_PX}"`), `${view}: labels at ${D.LABEL_PX} px`);
   }
 });
+
+Deno.test("the system block is at least 140 by 80 so a 25 px name fits; an empty system has the same floor", () => {
+  const sys = project(D.newDoc("S"), { view: "system" }).blocks[0];
+  assert(sys.w >= 140 && sys.h >= 80 && sys.w % 20 === 0 && sys.h % 20 === 0, `${sys.w} by ${sys.h}`);
+});
