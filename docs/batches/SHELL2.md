@@ -1,0 +1,26 @@
+# SHELL2: the shared shell on every tool (plan first)
+
+Status: Plan written (builder-editor, branch `shell2-plan`, 2026-12-11), waiting for Blake's decisions D1 to D9. No code changed. Plan: `proposals/shell2-plan.md`.
+
+## Request (Blake, 2026-12-11)
+The shared shell on every tool (including truth table, K-map, solver, timing, requirements, simulator pane, slides where it makes sense), dockable in a workbench, embeddable with interfaces disconnected. Includes R3: the schematic's own pointer, selection and clipboard code unified with the core, with parity tests.
+
+## Plan summary
+- Audit: Schematic, Block, Interface, FSM are on the shell. Timing (own TM4 shell), truth table, K-map, solver, analyzer, number systems, ER, Doc Generator, Simulator pane and Slides are not.
+- Three tiers: A drawing editors (core), B form tools (shell chrome only, new `viewport: "custom"`), C panes (dock into a host).
+- 14 steps. 2.1 to 2.5 R3 (parity table first, then selection, clipboard, pointer and hit, camera and keys). 2.6 to 2.7 embed helper and test. 2.8 Tier B kit. 2.9 Timing, 2.10 ER, 2.11 logic tools, 2.12 Slides and Doc Generator, 2.13 Simulator pane, 2.14 Workbench takes the panes.
+- Steps 2.11 to 2.13 are in other builders' paths; Steward dispatches them.
+
+## Decisions for Blake (recommended default first)
+- D1 "Interfaces disconnected" = tool-to-tool links and hand-offs off in an embed (not the Interface Definition tool). Default yes.
+- D2 Scope by tier (A core, B chrome, C panes). Default yes.
+- D3 Run the unrun SHELL1 scenarios before 2.4. Default yes.
+- D4 ux-designer pass on Tier B before 2.10. Default yes.
+- D5 Do the `.fe-*` CSS split inside 2.5. Default yes.
+- D6 Schematic gets Ctrl+X cut if missing. Default yes.
+- D7 Timing on `createShell`, chrome only. Default yes.
+- D8 Release split: 2.1 to 2.8, then per-tool steps; may stop after 2.5. Default yes.
+- D9 R3 steps merge only when all suites and scenarios pass. Default yes.
+
+## Results
+(none yet)
