@@ -5,10 +5,10 @@ const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${
 
 const one = (shape = "box", at = [40, 40]) => D.addBlock(D.newDoc("t"), shape, at);
 
-Deno.test("the five place buttons make symbol blocks, snapped to the grid, whole modules in size", () => {
+Deno.test("the six place buttons make symbol blocks, snapped to the grid, whole modules in size", () => {
   let doc = D.newDoc("t");
   for (const [i, s] of D.PLACEABLE.entries()) ({ doc } = D.addBlock(doc, s, [13 + i * 100, 27]));
-  eq(doc.blocks.map((b) => b.params.shape), ["rect", "circle", "triangle", "rect", "diamond"]);
+  eq(doc.blocks.map((b) => b.params.shape), ["rect", "circle", "triangle", "rect", "diamond", "chevron"]);
   for (const b of doc.blocks) {
     assert(b.symbol === "block" && b.x % D.GRID === 0 && b.y % D.GRID === 0, "snapped");
     assert(b.w === b.params.w * D.MODULE && b.h === b.params.h * D.MODULE && b.w % D.MODULE === 0, "whole modules");

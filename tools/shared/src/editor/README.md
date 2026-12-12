@@ -6,6 +6,7 @@ Parts any editor can use. Imports nothing outside `tools/shared/`. Draft.
   loader (`loadMathJax`, browser only), `typesetAll(needed, cache)`, and `createTypesetQueue({ needed, cache, redraw })`
   (one run at a time, reruns if asked again). Moved from the Schematic Editor (EC1.1); its `labels.js` and `mathjax.js`
   re-export.
+- `symbols-pane.js`: the Symbols pane from `config.shell.catalog` (categories, search, family pop-over; SHELL1.8). `createEditor` mounts it; a chosen size reaches the mode as `ctx.args`.
 - `xml.js`: small XML reader and writer (`parseXml`, `attr`, `writeXml`, `walk`). No DOM.
 - `camera.js`: `createCamera(svg, {onApply, scale, margin})` gives `cam` (centre, units per pixel), `applyCamera`, `toWorld(evt)`,
   `zoomAt(factor, evt)` (clamped 0.004 to 1), `panBy`, `fit(box, {cover})` (the cover element, such as a flyout, is passed in),

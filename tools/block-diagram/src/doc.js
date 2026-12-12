@@ -31,7 +31,9 @@ export const BLOCK_FIELDS = Object.freeze(["name", "tag", "desc", "link"]);
 export const GRID = 10, MODULE = 20, STEP = 10, PORT_PICK = 6;
 export const MIN_SIZE = MODULE;
 /** The shapes the place buttons offer (a square is a box of equal sides). */
-export const PLACEABLE = Object.freeze(["square", "circle", "triangle", "box", "diamond"]);
+export const PLACEABLE = Object.freeze(["square", "circle", "triangle", "box", "diamond", "chevron"]);
+/** The sizes a family pop-over offers, as a factor on the shape's default size (SHELL1.8). */
+export const SIZES = Object.freeze({ small: 0.75, medium: 1, large: 1.5 });
 const LEGACY = { square: "rect", rounded: "rect", box: "rect", circle: "circle", triangle: "triangle", diamond: "diamond" };
 const DEFAULT_SIZE = { rect: [4, 3], box: [4, 3], square: [3, 3], rounded: [4, 3], circle: [3, 3], triangle: [4, 3], diamond: [4, 3], chevron: [4, 3] };
 const KEY = { n: "top", e: "right", s: "bottom", w: "left" };
@@ -88,11 +90,21 @@ export const minModules = (b) => minSize(normalizeBlock(S(b).params).pins);
 /** The block's own frame: where its centre is, in px. */
 export const centreOf = (b) => { const s = S(b); return [s.x + s.w / 2, s.y + s.h / 2]; };
 
-export function addBlock(doc, shape, at = [0, 0]) {
+/** The size in modules a shape is placed at: its default, or `size` ("small" | "medium" | "large", or [w, h]). */
+export function sizeFor(shape, size = "medium") {
+  const base = DEFAULT_SIZE[shape];
+  if (!base) throw new Error(`not a shape: ${shape}`);
+  if (Array.isArray(size)) return [Math.max(1, Math.round(size[0])), Math.max(1, Math.round(size[1]))];
+  const f = SIZES[size];
+  if (!f) throw new Error(`not a size: ${size}`);
+  return base.map((v) => Math.max(2, Math.round(v * f)));
+}
+
+export function addBlock(doc, shape, at = [0, 0], size = "medium") {
   const kind = LEGACY[shape] ?? shape;
   if (!SHAPES.includes(kind) || !DEFAULT_SIZE[shape]) throw new Error(`not a shape: ${shape}`);
   const [d, id] = next(doc, "b");
-  const [w, h] = DEFAULT_SIZE[shape];
+  const [w, h] = sizeFor(shape, size);
   const b = make({ id, x: snap(at[0]), y: snap(at[1]) }, { shape: kind, w, h });
   return { doc: { ...d, blocks: [...d.blocks, b] }, id };
 }

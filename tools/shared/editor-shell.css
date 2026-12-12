@@ -17,3 +17,11 @@
 .fe-canvas[data-pan="held"][data-hit], .fe-canvas[data-pan="held"] { cursor: grab; }
 .fe-canvas[data-pan="drag"][data-hit], .fe-canvas[data-pan="drag"] { cursor: grabbing; }
 .fe-sb-grid { cursor: pointer; }
+
+/* ---- Symbols pane catalog (SHELL1.8): search, categories, size pop-over. Roles only. ---- */
+.fe-sym-search { margin: 0 0 .4rem; width: 100%; }
+.fe-sym-head { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--role-rule, currentColor); padding: .25rem 0; cursor: pointer; color: inherit; }
+.fe-sym-cat .fe-symbols { display: flex; flex-wrap: wrap; gap: 2px; padding: .3rem 0 .5rem; }
+.fe-sym-popover { border: 1px solid var(--role-rule, currentColor); padding: .4rem; margin-top: .3rem; }
+.fe-sym-popover fieldset { border: 0; padding: 0; margin: 0 0 .3rem; }
+.fe-sym-popover .fe-pop-values { display: flex; gap: 2px; }

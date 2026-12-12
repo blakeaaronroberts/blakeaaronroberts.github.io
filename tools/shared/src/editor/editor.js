@@ -20,6 +20,7 @@ import { createShell } from "./shell/index.js";
 import { normalizeRail } from "./shell/rail.js";
 import { createStatus } from "./status.js";
 import { ICONS } from "../icons.js";
+import { mountSymbols } from "./symbols-pane.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const DRAG_PX = 3, HANDLE_PX = 6;
@@ -44,7 +45,7 @@ export function createEditor(root, config, options = {}) {
   const on = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); stops.push(() => target.removeEventListener(type, fn, opts)); };
 
   const home = config.defaultMode ?? null;   // the mode Escape and a second click on a mode button return to
-  let doc = format.newDoc(), selection = sel.none(), mode = home, spaceHeld = false, clip = null, pastes = 0, destroyed = false;
+  let modeArgs = null, doc = format.newDoc(), selection = sel.none(), mode = home, spaceHeld = false, clip = null, pastes = 0, destroyed = false;
   let panes = null;   // the rail and flyout (shell/panes.js), once mounted
   const flags = {};   // the toggle buttons' state, by id
   let titleShow = () => {};
@@ -61,9 +62,9 @@ export function createEditor(root, config, options = {}) {
   const nameOf = (x) => strings[x.id] ?? x.label ?? x.id;
   const ICON_OF = { select: "select", port: "port", connect: "wire", undo: "undo", redo: "redo", remove: "delete", open: "open", saveProject: "projectzip", saveJson: "save", copy: "copy", paste: "paste", exportWindow: "export", zoomOut: "zoomout", zoomIn: "zoomin", fit: "fit", help: "help" };
   /** A command button: an icon with its name as tooltip and accessible name, or its text when no icon is drawn for it. */
-  const cmdHtml = (id, text, { title, pressed, key, iconless } = {}) => {
+  const cmdHtml = (id, text, { title, pressed, key, iconless, family } = {}) => {
     const icon = !iconless && ICONS[ICON_OF[id]], tip = title ? `${text}. ${title}` : text;
-    return `<button type="button" class="btn btn-sm fe-btn" data-cmd="${e2(id)}" data-tip="${e2(tip)}" title="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : e2(text)}</button>`;
+    return `<button type="button" class="btn btn-sm fe-btn" data-cmd="${e2(id)}"${family ? ' data-family="1" aria-haspopup="dialog"' : ""} data-tip="${e2(tip)}" title="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : e2(text)}</button>`;
   };
   const inSymbols = (m) => !!m.pane;   // a mode that places something: its button lives in the Symbols pane only
   const toolbar = new Map();
@@ -85,7 +86,9 @@ export function createEditor(root, config, options = {}) {
   const symbolModes = modes.filter(inSymbols);
   const paneBtns = extraButtons.filter((x) => x.pane);
   const paneDefs = [];
-  if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true })).join("")}</div>` });
+  const catalog = shellCfg.catalog, itemTile = (i) => { const m = modes.find((x) => x.id === i.mode); return cmdHtml(i.mode, i.label, { title: i.title, pressed: false, key: m?.key, iconless: true, family: i.family?.length }); };
+  if (symbolModes.length && catalog?.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<input type="search" class="fe-sym-search form-control form-control-sm" placeholder="${e2(shellCfg.search ?? "Search symbols")}" aria-label="${e2(shellCfg.search ?? "Search symbols")}"><div class="fe-sym-list"></div><div class="fe-sym-pop"></div>` });
+  else if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true })).join("")}</div>` });
   paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: x.toggle ? false : undefined, iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
   if (hasExport) paneDefs.push({ title: "Export", cls: "fe-pane fe-export-pane", views: [view], name: "fe-doc", html: `<section class="fe-export-body" aria-label="Export"></section>` });
   const toolCell = shellCfg.count ? [{ cls: "fe-sb-tool", text: shellCfg.count(doc) }] : [];
@@ -116,6 +119,11 @@ export function createEditor(root, config, options = {}) {
   const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
   const modeButtons = new Map(modes.map((m) => [m.id, cmds.get(m.id)]));
   const barButtons = new Map(extraButtons.map((x) => [x.id, cmds.get(x.id)]));
+  let symbolsUi = null;   // the Symbols pane's catalog (symbols-pane.js): its tiles are redrawn by the search box and the accordion
+  if (catalog?.length) {
+    const refresh = () => { for (const b of shell.el.querySelectorAll(".fe-symbols-pane [data-cmd]")) { modeButtons.set(b.dataset.cmd, b); b.setAttribute("aria-pressed", String(b.dataset.cmd === mode)); } };
+    symbolsUi = mountSymbols(shell.el.querySelector(".fe-symbols-pane"), { catalog, tile: itemTile, place: (m, args) => setMode(m, args), rendered: refresh, listen: on });
+  }
   const gridCell = shell.el.querySelector(".fe-sb-grid"), zoomCell = shell.el.querySelector(".fe-sb-zoom"), toolCellEl = shell.el.querySelector(".fe-sb-tool");
   let fitScale = 0, shownTool = "";
   const zoomText = () => `${Math.round(100 * (fitScale || camera.cam.scale) / camera.cam.scale)}%`;
@@ -128,8 +136,8 @@ export function createEditor(root, config, options = {}) {
     if (sayTimer) { win?.clearTimeout?.(sayTimer); sayTimer = null; }
     if (!error && text && win?.setTimeout) { const rev = statusLine.revision; sayTimer = win.setTimeout(() => { if (rev === statusLine.revision) statusLine.say(""); }, 6000); }
   };
-  function setMode(id) {
-    mode = id ?? home;
+  function setMode(id, args = null) {
+    mode = id ?? home; modeArgs = id ? args : null;
     for (const [k, b] of modeButtons) b?.setAttribute("aria-pressed", String(k === mode));
     svg.dataset.mode = mode ?? "";
     if (config.onMode) config.onMode(mode, say);
@@ -210,7 +218,7 @@ export function createEditor(root, config, options = {}) {
   const undo = () => step(history.undo(doc)), redo = () => step(history.redo(doc));
   const moveSelected = (base, delta, info) => names.reduce((dc, k) => (selection[k].length ? kinds[k].move(dc, selection[k], delta, info) : dc), base);
   const removeSelected = () => names.reduce((dc, k) => (selection[k].length && kinds[k].remove ? kinds[k].remove(dc, selection[k]) : dc), doc);
-  const modeCtx = () => ({ doc, commit, say, select, setMode, snap, selection });
+  const modeCtx = () => ({ doc, commit, say, select, setMode, snap, selection, args: modeArgs });
   const buttonCtx = () => ({
     ...modeCtx(), flags, root, canUndo: history.canUndo, canRedo: history.canRedo, undo, redo, remove: () => actions.delete(),
     load: (fmt, text) => api.load(fmt, text), save: () => format.serialize(doc), download, exports: exp, guard, fileName: stem,

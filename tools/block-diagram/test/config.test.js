@@ -63,8 +63,10 @@ Deno.test("place a shape: the button, then a click; snapped, selected, one Undo,
   eq(sel(ed).block, [ed.doc.blocks[0].id]);
   eq(p.status().textContent, "Square placed."); assert(p.svg().dataset.mode === "select", "back to Select");
   ed.undo(); eq(ed.doc.blocks.length, 0);
-  for (const s of ["Circle", "Triangle", "Box", "Diamond"]) { p.press(s); m.click(100, 100); }
-  eq(ed.doc.blocks.map((b) => b.params.shape), ["circle", "triangle", "rect", "diamond"]);
+  p.press("Shapes");
+  for (const s of ["Circle", "Triangle", "Diamond"]) { p.press(s); m.click(100, 100); }
+  p.press("Boxes"); p.press("Box"); m.click(100, 100);
+  eq(ed.doc.blocks.map((b) => b.params.shape), ["circle", "triangle", "diamond", "rect"]);
 });
 
 Deno.test("add a pin on any side of any shape by a click near that side; a click away from a side says so", () => {
@@ -207,8 +209,9 @@ Deno.test("the page is the shared shell: toolbar groups, place only in the Symbo
   const toolbar = p.bar().querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);
   assert(!toolbar.some((id) => id.startsWith("place:")) && !toolbar.includes("scaleAll"), "no place button and no Scale all in the toolbar");
   const symbols = p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd);
-  eq(symbols, ["place:square", "place:circle", "place:triangle", "place:box", "place:diamond"], "the five shapes");
-  assert(symbols.length === 5);
+  eq(symbols, ["place:square", "place:box"], "the first category is open: boxes");
+  p.press("Shapes");
+  eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["place:circle", "place:triangle", "place:diamond", "place:chevron"], "the shapes");
   assert(p.root.querySelector(".fe-selection-pane").querySelector('[data-cmd="scaleAll"]'), "Scale all sits in the Selection pane");
   eq(p.root.querySelector(".fe-name-title").textContent, "Block diagram");
   ed.commit({ ...ed.doc, title: "Half adder" }); eq(p.root.querySelector(".fe-name-title").textContent, "Half adder");

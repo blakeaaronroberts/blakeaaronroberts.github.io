@@ -19,7 +19,16 @@ export const STRINGS = {
   none: "Nothing selected. Select a block or an edge to edit its labels.",
 };
 
-export const PLACE_NAMES = { square: "Square", circle: "Circle", triangle: "Triangle", box: "Box", diamond: "Diamond" };
+export const PLACE_NAMES = { square: "Square", circle: "Circle", triangle: "Triangle", box: "Box", diamond: "Diamond", chevron: "Chevron" };
+export const SIZE_NAMES = { small: "Small", medium: "Medium", large: "Large" };
+
+/** The Symbols pane (SHELL1.8): categories of tiles; each shape is a family with a size pop-over. The pack's own block element is the symbol. */
+const family = [{ name: "size", label: "Size", values: Object.keys(D.SIZES).map((k) => [k, SIZE_NAMES[k]]), default: "medium" }];
+const tile = (s) => ({ mode: `place:${s}`, label: PLACE_NAMES[s], title: STRINGS.place(PLACE_NAMES[s]), family });
+export const CATALOG = Object.freeze([
+  { id: "boxes", title: "Boxes", items: ["square", "box"].map(tile) },
+  { id: "shapes", title: "Shapes", items: ["circle", "triangle", "diamond", "chevron"].map(tile) },
+]);
 export const SHAPE_NAMES = { rect: "Box", circle: "Circle", triangle: "Triangle", diamond: "Diamond", chevron: "Chevron" };
 export const BLOCK_MARGIN = 4, EDGE_PICK = 5, HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const none = () => ({ block: [], edge: [] });
@@ -95,8 +104,8 @@ const edge = {
 
 const placeMode = (s) => ({
   id: `place:${s}`, label: PLACE_NAMES[s], title: STRINGS.place(PLACE_NAMES[s]), pane: true,
-  down({ doc, commit, setMode, select }, p) {
-    const r = D.addBlock(doc, s, [p[0] - 40, p[1] - 30]);
+  down({ doc, commit, setMode, select, args }, p) {
+    const r = D.addBlock(doc, s, [p[0] - 40, p[1] - 30], args?.size ?? "medium");
     setMode(null);
     commit(r.doc, `${PLACE_NAMES[s]} placed.`);
     select({ block: [r.id], edge: [] });
@@ -250,7 +259,7 @@ export const createConfig = (pack = plainPack) => ({
   },
   defaultMode: "select",
   shell: {
-    label: "Block diagram editor", view: "blocks", symbols: "Symbols", count: (d) => `Blocks ${d.blocks.length}`,
+    label: "Block diagram editor", view: "blocks", symbols: "Symbols", catalog: CATALOG, search: "Search symbols", count: (d) => `Blocks ${d.blocks.length}`,
     keys: [["Click a block or an edge", "Select it; the Selection pane edits its name, tag and labels"]],
   },
   modes,

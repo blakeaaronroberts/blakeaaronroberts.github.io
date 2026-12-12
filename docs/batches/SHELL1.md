@@ -70,3 +70,11 @@ Block Diagram and Interface Definition look awful. All tools must feel the same.
 - Unapproved strings: "Box" (button, "Box placed.", "Place Box"), "Chevron" (pane title).
 - Decision for Blake: format is 0.3 not 0.2 (0.2 taken). Keep?
 
+
+## SHELL1.8 result (builder-editor, branch shell1-8)
+- Symbols pane: `shared/src/editor/symbols-pane.js` (categories accordion, search, family size pop-over) from `config.shell.catalog`; Block and Interface share it (Boxes, Shapes; Chevron now placeable; `D.sizeFor`, `addBlock(..., size)`). Tile click starts placing at default and opens the pop-over; a size restarts the mode with `ctx.args`.
+- Edges: already pin-anchored with the shared router, re-routed live from the pins, label drag along the edge; now pinned by tests (move, resize, one Undo step each, right angles, label drag).
+- Scenario `bdroute` written in figure-editor scenarios.js, not run. CSS added to `tools/shared/editor-shell.css` (outside the card list; Steward to confirm).
+- Not done: label sizes vs schematic (schematic default is 18 pt = about 25 px; Block uses 13/12/11/9 px; changing resizes every golden and block).
+- Tests: block 56, interface 28, shared 361, schematic 557, fsm 74. All pass.
+- Unapproved strings: "Search symbols", "No symbols match.", "Boxes", "Shapes", "Small", "Medium", "Large", "Choose a size", "Place", "Default: ... Esc closes."

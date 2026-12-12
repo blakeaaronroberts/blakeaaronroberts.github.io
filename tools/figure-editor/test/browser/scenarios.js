@@ -4921,3 +4921,45 @@ async function shellPage(ctx, path, want) {
 scenarios.bdshell = (ctx) => shellPage(ctx, "block-diagram/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "symbols", count: /^Blocks \d+$/ });
 scenarios.fsmshell = (ctx) => shellPage(ctx, "fsm-editor/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "states", count: /^States \d+$/ });
 scenarios.ifshell = (ctx) => shellPage(ctx, "interface-definition/", { groups: ["Tool", "View level", "File", "Help"], pane: "symbols", count: /^Interfaces \d+$/ });
+
+// SHELL1.8: Block Diagram connections: edges anchored to pins, re-routed on move, one Undo step, label drag, Symbols pane search.
+// Written, not yet run (the 1.8 batch had no browser run).
+scenarios.bdroute = async (ctx) => {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url.replace(/workbench\/$/, "") + "block-diagram/");
+    await page.waitFor(`!!window.blockDiagram && !!document.querySelector(".fe-canvas")`);
+    await page.eval(`(() => {
+      const pins = (k) => ({ left: [], right: [], top: [], bottom: [], ...k });
+      const doc = { format: "block-diagram/0.3", title: "Route", seq: 3, blocks: [
+        { id: "b1", symbol: "block", x: 0, y: 0, params: { shape: "rect", w: 3, h: 3, pins: pins({ right: ["out"] }) }, name: "", tag: "", desc: "", link: "" },
+        { id: "b2", symbol: "block", x: 200, y: 0, params: { shape: "rect", w: 3, h: 3, pins: pins({ left: ["in"] }) }, name: "", tag: "", desc: "", link: "" }],
+        edges: [{ id: "e3", from: { block: "b1", port: "out" }, to: { block: "b2", port: "in" }, arrows: "end", label: { text: "go", mode: "text", t: 0.5 }, props: {} }] };
+      window.blockDiagram.load("block-diagram", JSON.stringify(doc));
+    })()`);
+    await page.sleep(500);
+    const tip = () => page.eval(`(() => { const d = document.querySelector('.bd-edge[data-edge="e3"] path').getAttribute("d"); const n = d.split(/[ML]/).filter(Boolean).pop().split(",").map(Number); return JSON.stringify(n); })()`).then(JSON.parse);
+    const t0 = await tip();
+    const box = JSON.parse(await page.eval(`(() => { const r = document.querySelector('.bd-block[data-block="b2"] path, .bd-block[data-block="b2"]').getBoundingClientRect(); return JSON.stringify([r.x + r.width / 2, r.y + r.height / 2]); })()`));
+    await page.drag(box, [box[0], box[1] + 60]);
+    await page.sleep(300);
+    const t1 = await tip();
+    res.push([t1[1] > t0[1], `the edge end followed its pin down (${t0} to ${t1})`]);
+    await page.eval(`document.querySelector(".fe-canvas").focus()`);
+    await page.key("z", "KeyZ", 90, 2);
+    await page.sleep(300);
+    const t2 = await tip();
+    res.push([t2[0] === t0[0] && t2[1] === t0[1], `one Undo undoes the whole move (${t2})`]);
+    // the Symbols pane: search narrows, a family tile offers sizes
+    await page.eval(`(() => { const i = document.querySelector(".fe-sym-search"); i.value = "chev"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
+    await page.sleep(200);
+    res.push([await page.eval(`[...document.querySelectorAll(".fe-symbols-pane [data-cmd]")].map((b) => b.dataset.cmd).join() === "place:chevron"`), "search 'chev' leaves the Chevron tile"]);
+    await page.eval(`document.querySelector('.fe-symbols-pane [data-cmd="place:chevron"]').click()`);
+    await page.sleep(200);
+    res.push([await page.eval(`document.querySelectorAll(".fe-sym-popover [data-v]").length === 3`), "the family pop-over offers three sizes"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `bdroute crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+};
