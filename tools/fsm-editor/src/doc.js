@@ -19,6 +19,7 @@ export const OPTIONS_FORMAT = "fsm-options/0.1";
 export const OPTION_VALUES = { clockEdge: ["rising", "falling"], resetStyle: ["sync", "async"], resetLevel: ["high", "low"], unused: ["reset", "dontcare"] };
 export const SOURCES = ["diagram", "table", "equations"];
 export const LABEL_MODES = ["expression", "vector"];
+export const FLIPFLOP_TYPES = ["d", "jk", "t", "sr"];   // sr is the editor's own until fsm/0.2: toFsm leaves it out
 export const defaultOptions = () => ({ clockEdge: "rising", resetStyle: "sync", resetLevel: "high", unused: "reset", registeredOutputs: [] });
 export const defaultSource = () => ({ kind: "diagram", edited: false });
 export const GRID = 10, RADIUS = 70;   // a 7-module circle: an 8-character name at 25 px fits (see the "state fits" test)
@@ -131,6 +132,7 @@ export const whenText = (when) => (Array.isArray(when) ? when.join(", ") : Strin
 
 export const setWhen = (doc, id, value) => mapArc(doc, id, (a) => ({ ...a, when: whenOf(text(value, 400)) || "1" }));
 export const setArcOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapArc(doc, id, (a) => ({ ...a, outputs: { ...a.outputs, [name]: level } })) : doc);
+export const mapArcWhen = (doc, id, when) => mapArc(doc, id, (a) => ({ ...a, when }));
 export const removeArc = (doc, id) => ({ ...doc, arcs: doc.arcs.filter((a) => a.id !== id) });
 
 // ---- the machine ----
@@ -168,6 +170,8 @@ export function setMachine(doc, name, value) {
     case "reset": return state(doc, value) ? { ...doc, machine: { ...m, reset: value } } : doc;
     case "encoding": return setEncoding(doc, value);
     case "options": return setOptions(doc, value);
+    case "flipflop": return FLIPFLOP_TYPES.includes(value) ? { ...doc, machine: { ...m, flipflop: value } } : doc;
+    case "unlisted": { const { unlisted: _u, ...rest } = m; return value === "stay" && m.kind === "moore" ? { ...doc, machine: { ...rest, unlisted: "stay" } } : value === "error" ? { ...doc, machine: rest } : doc; }
     default: return doc;
   }
 }
@@ -202,6 +206,21 @@ export function setSource(doc, kind, edited = false) {
 
 /** How an arc's label reads: "expression" (Boolean) or "vector" (input patterns). Stored on the arc; the condition itself is not rewritten. */
 export const setLabelMode = (doc, id, mode) => (LABEL_MODES.includes(mode) ? mapArc(doc, id, (a) => ({ ...a, labelMode: mode })) : doc);
+
+/** An arc's bend: how far, in px, the middle of its curve is from the straight line (sign: which side). Not a number clears it (the route is worked out again). */
+export function setCurve(doc, id, value) {
+  const v = value === null || value === "" || value === undefined ? null : Number(value);
+  if (v !== null && !Number.isFinite(v)) return doc;
+  const a = arc(doc, id);
+  if (!a) return doc;
+  return mapArc(doc, id, (x) => { const { curve: _c, ...rest } = x; return v === null ? rest : { ...rest, curve: Math.max(-300, Math.min(300, Math.round(v))) }; });
+}
+
+/** What the tables and equations are made of: the machine without its options, encoding and title, the states' outputs and don't cares, the arcs' ends, conditions and outputs. Positions, curves and label modes are not in it. */
+export function structure(doc) {
+  const { options: _o, encoding: _e, title: _t, flipflop: _f, ...m } = doc.machine;
+  return JSON.stringify({ m, s: doc.states.map((s) => [s.id, s.outputs, s.dontCares ?? []]), a: doc.arcs.map((a) => [a.from, a.to, a.when, a.outputs, a.dontCares ?? []]) });
+}
 
 /** Mark or unmark one of a Mealy arc's outputs as a don't care. Marking sets the level to "-"; unmarking sets "0". Only marked ones count (D7). */
 export function setArcDontCare(doc, id, name, on) {
@@ -252,7 +271,7 @@ export function toFsm(doc) {
   };
   if (m.unlisted) fsm.unlisted = m.unlisted;
   if (m.encoding) fsm.encoding = JSON.parse(JSON.stringify(m.encoding));
-  if (m.flipflop) fsm.flipflop = m.flipflop;
+  if (m.flipflop && m.flipflop !== "sr") fsm.flipflop = m.flipflop;
   return fsm;
 }
 
@@ -309,6 +328,7 @@ export function parse(textIn) {
   if (!options) throw new Error("the machine options are not allowed values");
   if (d.source != null && !(SOURCES.includes(d.source.kind))) throw new Error("the source is not diagram, table or equations");
   if (d.arcs.some((a) => (a.labelMode != null && !LABEL_MODES.includes(a.labelMode)) || (a.dontCares != null && (!Array.isArray(a.dontCares) || a.dontCares.some((n) => !m.outputs.includes(n)))))) throw new Error("an arc has a label mode or don't care that is not allowed");
+  if (d.arcs.some((a) => a.curve != null && !Number.isFinite(a.curve))) throw new Error("an arc has a curve that is not a number");
   return {
     format: FORMAT, seq: Number.isFinite(d.seq) ? d.seq : d.arcs.length,
     machine: { ...m, kind: m.kind === "mealy" ? "mealy" : "moore", title: text(m.title ?? "", 80), options },

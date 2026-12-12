@@ -2,6 +2,7 @@
 // use `ink` (currentColor unless given); a quieter line is the same ink at lower opacity. All text is typeset: the plain <text>
 // fallback shows only while MathJax has not answered, and an export waits for it (editor/exports.js).
 import { RADIUS, toFsm, whenText } from "./doc.js";
+import { analyze } from "./analysis.js";
 import { entryArrow, geometry } from "./arcs.js";
 import { encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
@@ -81,7 +82,12 @@ export function labelBox(at, tex, typeset = null, plain = tex) {
   return { min: [at[0] - half, at[1] - 16], max: [at[0] + half, at[1] + 16] };
 }
 
-function body(doc, { ink = "currentColor", paper = "none", selection = {}, typeset = null, pack = plainPack } = {}) {
+/** A flag: a small ringed "!" the live drawing shows where the machine has a flaw (never in an export). */
+const flagMark = (at, ink, what, name) => `<g class="fsm-flag" data-flag="${esc(what)}" data-for="${esc(name)}"><circle cx="${n(at[0])}" cy="${n(at[1])}" r="9" fill="none" stroke="${ink}" stroke-width="1"/><text x="${n(at[0])}" y="${n(at[1] + 5)}" text-anchor="middle" font-size="14" fill="${ink}">!</text></g>`;
+
+function body(doc, { ink = "currentColor", paper = "none", selection = {}, typeset = null, pack = plainPack, flags = false } = {}) {
+  const found = flags ? analyze(doc) : null;
+  const overlapping = new Set((found?.overlaps ?? []).flatMap((o) => o.arcs)), gaps = new Set((found?.unspecified ?? []).filter((u) => !u.stay && !u.dc).map((u) => u.state));
   const wire = n(lineWidth(pack.theme) * MODULE);   // arcs, the entry arrow and the reset ring draw at the symbols' line weight
   const parts = [], pts = [], pick = (k) => [].concat(selection[k] ?? []);
   const codes = codesOf(doc), geo = geometry(doc), ts = (tex) => { const t = typeset?.get(tex); return t?.ok ? t : null; };
@@ -102,6 +108,7 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, types
       const em = LABEL_PX / 1000, y = g.label[1] + (t.height - t.depth) * em / 2;
       parts.push(`${paper === "none" ? "" : `<rect x="${n(box.min[0])}" y="${n(box.min[1])}" width="${n(box.max[0] - box.min[0])}" height="${n(box.max[1] - box.min[1])}" fill="${paper}" stroke="none"/>`}${glyphs("fsm-label fsm-tex", t, g.label[0], y, LABEL_PX, ink, ` data-arc-label="${esc(a.id)}"`)}`);
     } else parts.push(`<text class="fsm-label" data-arc-label="${esc(a.id)}" x="${n(g.label[0])}" y="${n(g.label[1] + LABEL_PX * 0.3)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(whenText(a.when))}</text>`);
+    if (overlapping.has(a.id)) parts.push(flagMark([g.label[0] + 0, g.label[1] - 24], ink, "overlap", a.id));
     parts.push("</g>");
   }
   for (const s of doc.states) {
@@ -117,6 +124,7 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, types
       const y = top + i * LINE_STEP, t = ts(l.tex), op = l.quiet ? ' opacity="0.6"' : "";
       parts.push(t ? `<g${op}>${glyphs(`fsm-line fsm-tex`, t, s.x, y, l.px, ink)}</g>` : `<text class="fsm-line" x="${n(s.x)}" y="${n(y)}" text-anchor="middle" font-size="${l.px}" fill="${ink}"${op}>${esc(l.text)}</text>`);
     });
+    if (gaps.has(s.id)) parts.push(flagMark([s.x + RADIUS * 0.72, s.y - RADIUS * 0.72], ink, "unspecified", s.id));
     parts.push("</g>");
   }
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);

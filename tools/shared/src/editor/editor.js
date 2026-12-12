@@ -218,8 +218,16 @@ export function createEditor(root, config, options = {}) {
     if (needed().some((t) => !cache.has(t) || cache.get(t).retry)) ready();
   }
   /** One edit, one Undo step. */
-  function commit(next, message) {
+  function commit(next, message, bypass = false) {
     if (same(next, doc)) return false;
+    if (!bypass && config.guard) {   // FSM2.9: a tool may ask first ({ ask, doc }: the question, and the edit to make if the answer is yes)
+      const g = config.guard(doc, next);
+      if (g) {
+        const ask = options.confirm ?? (win?.confirm ? (q) => win.confirm(q) : () => true);
+        if (!ask(g.ask)) { if (g.declined) say(g.declined); render(); return false; }
+        next = g.doc;
+      }
+    }
     history.record(doc, next); doc = next;
     if (message) say(message);
     changed();
@@ -357,6 +365,14 @@ export function createEditor(root, config, options = {}) {
     if (!next) return;
     if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);   // {doc, selection}: a rename keeps its selection
   }));
+  // FSM2.9: an info pane may take edits (a field changed, a button pressed); `bypass: true` skips the tool's guard (the pane that holds the source).
+  for (const [name, x] of infos) {
+    const el = infoEls.get(name);
+    if (!el || !(x.onField || x.onAction)) continue;
+    const apply = (r) => { if (r?.doc) commit(r.doc, r.message, !!x.bypass); else if (r) commit(r, undefined, !!x.bypass); };
+    if (x.onField) stops.push(onFieldChange(el, (field, value, target) => apply(x.onField(doc, field, value, { ...(target?.dataset ?? {}) }))));
+    if (x.onAction) on(el, "click", (e) => { const b = e.target?.closest?.("[data-action]"); if (b) apply(x.onAction(doc, b.dataset.action, { ...b.dataset })); });
+  }
   if (config.onAction) {   // a pane button: `data-action` names it, and the rest of its `data-*` come as `args`
     const click = (e) => {
       const el = e.target?.closest?.("[data-action]");
