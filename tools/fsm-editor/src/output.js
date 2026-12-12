@@ -3,13 +3,13 @@
 // the rail and sends the buttons back with a context { say, download, settled, exportAll, name }. Nothing here writes without `ctx.settled()`
 // first for a download, so a label still being typeset refuses the export as the figure does.
 import { esc } from "../../shared/src/editor/pane.js";
-import { stash } from "../../shared/src/handoff.js";
+import { stash, workbenchUrl } from "../../shared/src/handoff.js";
 import { pngOfPx } from "../../shared/src/svg-png.js";
 import { circuitOf } from "./circuit.js";
 import { exportItems, timingWave } from "./files.js";
 
 export const OUTPUT_STRINGS = {
-  title: "Output", copy: "Copy", download: "Download", png: "PNG", schematic: "Open in schematic", timing: "Open in Timing Diagram", exportAll: "Export all (ZIP)",
+  title: "Output", copy: "Copy", download: "Download", png: "PNG", schematic: "Open in schematic", workbench: "Open in Workbench", replaceTiming: "Replace the Timing Diagram's current diagram with this run?", timing: "Open in Timing Diagram", exportAll: "Export all (ZIP)",
   sequence: "Input sequence", sequenceHint: "One 0 or 1 per input in each cycle, for example 1011.", timingHead: "Timing",
   copied: "Copied.", noClipboard: "This browser would not copy.", noSequence: "Type an input sequence first, for example 1011.",
   noStorage: "This browser would not keep the hand-off.", timingReplaced: "The Timing Diagram now shows this run.",
@@ -38,6 +38,7 @@ export function createOutputPane(env = {}) {
   let sequence = "";
   const storage = () => env.storage ?? globalThis.localStorage, href = () => (env.href ? env.href() : globalThis.location.href);
   const go = (url) => (env.go ? env.go(url) : globalThis.location.assign(url.href));
+  const ask = (q) => (env.confirm ? env.confirm(q) : globalThis.confirm ? globalThis.confirm(q) : true);
   const clip = () => env.clipboard ?? globalThis.navigator?.clipboard;
   const items = (doc, stem = "machine") => exportItems(doc, { stem, sequence });
   const made = new WeakMap();   // doc -> Map(id -> error text or ""), so a redraw does not build every output again
@@ -52,7 +53,7 @@ export function createOutputPane(env = {}) {
   const row = (doc, item) => {
     const bad = why(doc, item), dis = bad ? " disabled" : "";
     const png = item.image ? btn("download", S.png, ` data-item="${item.id}" data-format="png"${dis}`) : "";
-    return `<div class="fsm-out-row" data-item="${item.id}"><span class="fsm-out-label">${esc(item.label)}</span>${btn("copy", S.copy, ` data-item="${item.id}"${dis}`)}${btn("download", S.download, ` data-item="${item.id}"${dis}`)}${png}${item.id === "circuit" ? btn("schematic", S.schematic, dis) : ""}${bad ? `<p class="fsm-hint">${esc(bad)}</p>` : ""}</div>`;
+    return `<div class="fsm-out-row" data-item="${item.id}"><span class="fsm-out-label">${esc(item.label)}</span>${btn("copy", S.copy, ` data-item="${item.id}"${dis}`)}${btn("download", S.download, ` data-item="${item.id}"${dis}`)}${png}${item.id === "circuit" ? btn("schematic", S.schematic, dis) + btn("workbench", S.workbench, dis) : ""}${bad ? `<p class="fsm-hint">${esc(bad)}</p>` : ""}</div>`;
   };
 
   const pane = {
@@ -79,9 +80,14 @@ export function createOutputPane(env = {}) {
           const made = circuitHandoff(doc);
           if (!stash(storage(), made)) throw new Error(S.noStorage);
           go(schematicUrl(href()));
+        } else if (action === "workbench") {
+          if (!stash(storage(), circuitHandoff(doc))) throw new Error(S.noStorage);
+          go(workbenchUrl(href()));
         } else if (action === "timing") {
-          const wave = timingHandoff(doc, sequence);
-          try { storage().setItem(TIMING_KEY, JSON.stringify(wave)); } catch { throw new Error(S.noStorage); }
+          const wave = JSON.stringify(timingHandoff(doc, sequence));
+          let old = null; try { old = storage().getItem(TIMING_KEY); } catch { /* unreadable: nothing to lose */ }
+          if (old && old.trim() && old !== wave && !ask(S.replaceTiming)) return;   // declined: nothing changes
+          try { storage().setItem(TIMING_KEY, wave); } catch { throw new Error(S.noStorage); }
           ctx.say(S.timingReplaced); go(timingUrl(href()));
         } else if (action === "exportAll") {
           await ctx.settled();
