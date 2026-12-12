@@ -14,6 +14,7 @@ import { dockSettings, dockShell, pageShell, viewTabs } from "./shell.js";
 import { fromTrace } from "./trace.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
+import { stepExportPlan, stepCaption, withStepCaption, untypesetLabels } from "./stepexport.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { watchTheme } from "./themewatch.js";
@@ -74,6 +75,7 @@ export function mount(root, {
     return waves.length === 3 && waves.every((w, i) => w === LEGACY[i]) ? empty() : resetTimingLook(fromWaveDrom(r.value), { keepSizes: true });   // the look (colours, line weights; not sizes or grid) starts from the defaults on every load; the waves, arrows and signal options are kept
   })();
   let natural = null, custom = false;   // custom: the reader set the size by hand
+  let stepMark = null;   // T2.3: while exporting steps, the step to mark
   let nodes = [], frameNames = [], frame = -1, selectedNodes = new Set();
   const nameTypesets = new Map();
   let nameTypesetting = false;
@@ -139,7 +141,7 @@ export function mount(root, {
     return drawTiming(toWaveDrom(value), {
       width: exporting && !custom ? natural.w : Number(wIn.value) || natural.w, height: exporting && !custom ? natural.h : Number(hIn.value) || natural.h,
       ink, accent, scale: imageScaleOf(value), ...sizeOptions(),
-      dataFills: dataColoursOf(value, dataDefaults(dark)), paper: role(dark ? "--fig-dark-background" : "--fig-background"), marker: frame >= 0 && frame < frameNames.length ? frame : null,
+      dataFills: dataColoursOf(value, dataDefaults(dark)), paper: role(dark ? "--fig-dark-background" : "--fig-background"), marker: stepMark ?? (frame >= 0 && frame < frameNames.length ? frame : null),
       ...(betaFeatures ? {
         lineWidth: lineWidthOf(value), signalLineColour: signalLineColourOf(value, ink),
         levelFills: { unknown: role(dark ? "--fig-dark-unknown" : "--fig-unknown"), floating: role(dark ? "--fig-dark-floating" : "--fig-floating") },
@@ -650,6 +652,24 @@ export function mount(root, {
     }
     frame = keep; frameSel.value = String(keep); render();
     say(`Exported ${frameNames.length} diagrams, each with its step marked (${stem()}-01 to ${String(frameNames.length).padStart(2, "0")}).`);
+  });
+
+  // T2.3: one SVG and one PNG per step (frames, when the editor has them, add the frame name); refused while labels are untypeset
+  root.addEventListener("click", async (e) => {
+    if (!e.target.closest("[data-do=steps-export]")) return;
+    if (!value.signal.length) return say("Nothing to export yet.", true);
+    const wait = betaFeatures && typesetSignalNames ? untypesetLabels([...value.signal.map((s) => s?.name), ...edgesOf(value).map((x) => x.label)], nameTypesets) : [];
+    if (wait.length) return say(`Labels are not typeset yet (${wait.join(", ")}); export refused.`, true);
+    const steps = stepCount(value), plan = stepExportPlan({ stem: stem(), steps, frames: frameNames });
+    try {
+      for (const f of plan) {
+        stepMark = f.step;
+        const xml = withStepCaption(svgText(), stepCaption({ step: f.step, steps, frame: f.frame }), f.frame);
+        save(f.format === "svg" ? new Blob([xml], { type: "image/svg+xml" }) : await pngBlob(xml), f.name);
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      say(`Exported ${plan.length} files, one SVG and one PNG per step (${plan[0]?.name} to ${plan.at(-1)?.name}).`);
+    } catch (err) { say(err.message, true); } finally { stepMark = null; }
   });
 
   /** Start over: no signals, no frames, nothing sent to the slide. The Workbench's New calls this too. */

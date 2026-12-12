@@ -129,7 +129,7 @@ const controlsOf = (html) => new Set([...html.matchAll(/data-(do|strip-do|arrow-
 const workbenchHtml = () => dockShell("b", true, true) + dockSettings("b");
 Deno.test("TM5.1: every page control is in the Workbench dock, except the listed ones", () => {
   const page = controlsOf(pageShell("b")), dock = controlsOf(workbenchHtml());
-  const intentionallyAbsent = new Set(["do:export", "do:export-png"]);   // the host's Export menu owns them (timingTool.exportSvg / exportPng)
+  const intentionallyAbsent = new Set(["do:export", "do:export-png", "do:steps-export"]);   // T2.3: steps-export is page-only until the host offers it; the host's Export menu owns them (timingTool.exportSvg / exportPng)
   const missing = [...page].filter((c) => !dock.has(c) && !intentionallyAbsent.has(c));
   assert(missing.length === 0, "missing from the dock: " + missing.join(", "));
   for (const c of ["do:src-apply", "do:src-upload", "do:src-copy", "do:src-save", "do:src-clear", "do:natural", "do:fit", "do:fit-slide", "do:new", "do:add-spacer", "do:open-trace"]) assert(dock.has(c), "dock lacks " + c);

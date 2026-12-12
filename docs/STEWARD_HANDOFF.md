@@ -129,7 +129,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | F11 | Figure editor: animated SVG, animated PNG and per-transition exports | In progress; open: animated SVG/APNG (F11.1, F11.3) (audit 2026-12-11). | 2026-11-13 |
 | F13 | Figure editor: KiCad import | Open | 2026-11-13 |
 | F14 | Promote the beta editor to stable | Done. | 2026-11-13 |
-| T2 | Timing tool: transition timing, arrows between transitions, per-transition exports | In progress; open: T2.3 per-transition export (audit 2026-12-11). | 2026-11-13 |
+| T2 | Timing tool: transition timing, arrows between transitions, per-transition exports | T2.3 per-step export built on t2-3, in review (2026-12-11); T2.1, T2.2 open. | 2026-11-13 |
 | F18 | One stable Figure Editor with a minimisable Timing pane | Done. | 2026-11-14 |
 | F19 | Slide export: sizes, regions, layouts, parts and whole | Done. | 2026-11-14 |
 | F20 | Frames: frame window or playhead, per-frame export | Open | 2026-11-14 |

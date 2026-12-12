@@ -147,6 +147,7 @@ export const pageShell = (B) => `
         <button type="button" class="${B}" data-do="new" title="Start over: clears the diagram and the figure">New</button>
         <button type="button" class="${B}" data-do="export">Export SVG</button>
         <button type="button" class="${B}" data-do="export-png" title="PNG at 300 dpi">Export PNG</button>
+        <button type="button" class="${B}" data-do="steps-export" title="One SVG and one PNG per step, each with its step marked">Export steps</button>
         <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>
       </div>
       <div class="fe-group td-viewbar">${viewTabs(B)}</div>
