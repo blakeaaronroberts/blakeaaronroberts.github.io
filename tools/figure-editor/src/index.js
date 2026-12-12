@@ -34,7 +34,7 @@ import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { leaving } from "../../shared/src/embed.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { clampSearch, clampView, domainForProject, embedSnippet, inheritKeys, kindOf, loadCircuitDomain, loadMode, modeFor, modeOptions, partsToDrop, placeholderFor, resolve, saveDomain, saveMode, storageFor, SYSTEM_INHERIT, switchOffer, switchOptions, tabsFor } from "./domains.js";
+import { clampSearch, clampView, domainForProject, embedSnippet, inheritKeys, kindOf, loadCircuitDomain, loadMode, modeFor, modeOptions, partsToDrop, placeholderFor, resolve, saveDomain, saveMode, storageFor, SYSTEM_INHERIT, switchOffer, switchOptions, tabsFor, viewFor } from "./domains.js";
 
 /** The tabs that mount a tool (the full list a host without a domain shows). */
 const REAL = SECTIONS.filter(([k]) => kindOf(k) === "real").map(([k]) => k);
@@ -298,7 +298,8 @@ export async function mount(element, options = {}) {
     const fixed = clampSearch(location.search, picked.domain, picked.mode);
     if (fixed !== location.search) history.replaceState(null, "", `${location.pathname}${fixed}${location.hash}`);
   }
-  const view = picked ? clampView(picked.domain, picked.mode, rest.view) : rest.view;
+  // No view asked: leave it to the editor, which restores the saved tab or pair; only a domain that does not open on the Schematic names its own first tab.
+  const view = !picked ? rest.view : rest.view || viewFor(picked.domain) !== "figure" ? clampView(picked.domain, picked.mode, rest.view) : undefined;
   lent.placeholders = picked ? tabsFor(picked.domain, picked.mode).map(placeholderFor).filter(Boolean) : [];   // WB3.2: tabs with no tool; the editor draws their panels
   const prefix = rest.storage ?? storageFor(picked?.domain, false);   // WB3.6: a domain keeps its own circuit
   if (picked?.domain === "system" && !embedded) inheritKeys(store, "figure-editor/", prefix, SYSTEM_INHERIT);   // the diagram saved before the domains is still there
