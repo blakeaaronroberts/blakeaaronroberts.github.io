@@ -1,7 +1,13 @@
 import * as D from "../src/doc.js";
-import { diagramSvg, exportFormats, outputName, shapePath, texFor, typesetNeeded } from "../src/draw.js";
+import { diagramSvg, exportFormats, outputName, plainPack, texFor, typesetNeeded } from "../src/draw.js";
+import { loadPack } from "../../shared/src/editor/symbols/pack.js";
+import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
+
+const packDir = new URL("../../schematic-editor/symbol-pack/", import.meta.url);
+const pack = await loadPack((name) => Deno.readTextFile(new URL(name, packDir)));
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
+const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
 function sample() {
   let doc = D.newDoc("Demo"); let a, b, pa, pb;
@@ -13,8 +19,37 @@ function sample() {
   return doc;
 }
 
-Deno.test("every shape has an outline path", () => {
-  for (const s of D.SHAPES) { const b = { shape: s, x: 0, y: 0, w: 60, h: 40 }; assert(/^<(rect|ellipse|polygon)/.test(shapePath(b)), s); }
+const blocks = (svg) => svg.split('<g class="bd-block"').slice(1).map((g) => g.split("</g>")[0]);
+
+Deno.test("every shape draws as one outline path and one lead per pin, through symbolNodes", () => {
+  for (const shape of D.SHAPES) {
+    let { doc, id } = D.addBlock(D.newDoc("t"), shape, [0, 0]);
+    doc = D.addPort(D.addPort(doc, id, "w", 0.5).doc, id, "e", 0.5).doc;
+    const [g] = blocks(diagramSvg(doc, { pack }));
+    const want = symbolNodes(pack, { type: "block", params: doc.blocks[0].params }, "currentColor").length;
+    assert((g.match(/<path /g) ?? []).length === want && want >= 1, `${shape}: the outline and a lead where the pin is off the outline (${want} nodes)`);
+    assert(g.includes('transform="translate('), `${shape}: drawn in its own frame, scaled to px`);
+  }
+});
+
+Deno.test("block line weight is the pack's: the same stroke-width as the schematic's block, and the same with no pack loaded", () => {
+  const { doc, id } = D.addBlock(D.newDoc("t"), "box", [0, 0]);
+  const lw = String(lineWidth(pack.theme)), svg = diagramSvg(doc, { pack });
+  const nodes = symbolNodes(pack, { type: "block", params: doc.blocks[0].params }, "currentColor");
+  const width = nodes[0].attrs.find(([k]) => k === "stroke-width")[1];
+  assert(Number(width) === Number(lw), `the schematic's width ${width}`);
+  assert(svg.includes(`stroke-width="${width}"`), "the diagram draws the same width");
+  eq(lineWidth(plainPack.theme), lineWidth(pack.theme), "the built-in line weight is the pack's");
+  eq(diagramSvg(doc, { pack }), diagramSvg(doc), "the same drawing with no pack");
+  assert(id);
+});
+
+Deno.test("wires draw at the symbols' line weight; a selected block keeps its weight and gains a dashed box", () => {
+  const doc = sample(), svg = diagramSvg(doc, { selection: { block: [doc.blocks[0].id], edge: [] } });
+  const wire = Math.round(lineWidth(pack.theme) * D.MODULE * 100) / 100;
+  assert(svg.includes(`stroke-width="${wire}"`), `wire width ${wire}`);
+  assert(!svg.includes('stroke-width="1.4"') && !svg.includes('stroke-width="2.4"'), "the old weights are gone");
+  assert(svg.includes('class="bd-selected"') && !diagramSvg(doc).includes("bd-selected"), "selection shows as a box");
 });
 
 Deno.test("the SVG shows name, tag, description and the edge label, escaped, with arrowheads at both ends", () => {
@@ -96,4 +131,17 @@ Deno.test("plain words typeset as text, not as maths", () => {
   assert(texFor("") === "");
   assert(texFor("A <&> B").includes("\\text{") || texFor("A <&> B").length > 0);
   assert(typesetNeeded(D.newDoc("T")).length === 0);
+});
+
+// The export golden: a fixed diagram drawn with the real pack. Regenerate (and say why) when the drawing is meant to change.
+function golden() {
+  let doc = D.newDoc("Golden"), a, b, pa, pb;
+  ({ doc, id: a } = D.addBlock(doc, "box", [40, 40])); ({ doc, id: b } = D.addBlock(doc, "diamond", [240, 40]));
+  ({ doc, port: pa } = D.addPort(doc, a, "e", 0.5)); ({ doc, port: pb } = D.addPort(doc, b, "w", 0.5));
+  ({ doc } = D.addEdge(doc, { block: a, port: pa }, { block: b, port: pb }));
+  return D.setBlockField(doc, a, "tag", "U1");
+}
+Deno.test("export golden: the SVG of a fixed diagram does not change", async () => {
+  const want = await Deno.readTextFile(new URL("./golden/two_blocks.svg", import.meta.url));
+  eq(diagramSvg(golden(), { pack }), want.trimEnd());
 });

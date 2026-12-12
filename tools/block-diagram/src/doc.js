@@ -1,28 +1,41 @@
 // The Block Diagram document and every edit to it. No DOM. Every edit returns a new document; none changes one in place,
 // so shared/src/history.js can keep whole values.
 //
-// A document (format "block-diagram/0.2"; 0.1 files open and gain empty props):
+// A document (format "block-diagram/0.3"; 0.1 and 0.2 files open and are migrated):
 //   { format, title, seq, blocks: [Block], edges: [Edge] }
-//   Block: { id, shape, x, y, w, h, name, tag, desc, link, ports: [{ id, side, t }] }
+//   Block: { id, symbol: "block", x, y, params, name, tag, desc, link }   (SHELL1.7: the schematic's built-in block element)
+//     x, y   the top-left corner, in px, on the 10 px grid
+//     params { shape: rect | circle | triangle | diamond | chevron, w, h (whole modules), pins?: { left, right, top, bottom: [name | {name, label}] } }
+//            the symbols module's block params, so a block draws and resizes exactly as in the schematic; a module is 20 px
+//     w, h, ports   the size in px and the pins as { id, side n/e/s/w, t } (as old files had them), derived from params and kept on
+//            the in-memory block for readers (the Interface Definition's views); never saved
 //     name  the text inside the shape       tag   the free label, drawn outside      desc  a small line under the name
 //     link  the file name of a child diagram (not followed in v1; no nesting)
-//     port  side "n" "e" "s" "w", t 0..1 along that side of the block's box (the point is where the outline is crossed)
+//   Pins replace the old free ports: a pin is one module apart from the next on its side, centred; an edge joins pins by name.
+//   Old files (0.1, 0.2: { shape, w, h in px, ports: [{ id, side n/e/s/w, t }] }) are read by migrateBlock: the shape maps
+//   square/rounded -> rect, size rounds up to whole modules, a port becomes a pin on its side in the order of its t, keeping its id as name.
 //   Edge: { id, from: { block, port }, to: { block, port }, arrows: "none" | "start" | "end" | "both",
 //           label: { text, mode: "text" | "tex", t } | null, props: { <name>: <string> } }
-//     one label per edge, t along the route; props are the interface properties (set by interface-definition)
+//     port is a pin name. One label per edge, t along the route; props are the interface properties (set by interface-definition)
 // Fields a later interface-definition tool fills go through fillFields(); nothing else is needed to feed them.
 
 import { route } from "../../shared/src/editor/router.js";
+import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
 
-export const FORMAT = "block-diagram/0.2";
-export const OLD_FORMATS = Object.freeze(["block-diagram/0.1"]);   // read, then migrated forward (edges gain props: {})
-export const SHAPES = Object.freeze(["square", "circle", "triangle", "rounded", "diamond"]);
+export const FORMAT = "block-diagram/0.3";
+export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2"]);   // read, then migrated forward
+export const SHAPES = Object.freeze([...BLOCK_SHAPES]);
 export const SIDES = Object.freeze(["n", "e", "s", "w"]);
 export const ARROWS = Object.freeze(["none", "start", "end", "both"]);
 export const BLOCK_FIELDS = Object.freeze(["name", "tag", "desc", "link"]);
-export const GRID = 10, MIN_SIZE = 30, PORT_PICK = 6;
-const DEFAULT_SIZE = { square: [60, 60], circle: [60, 60], triangle: [70, 60], rounded: [80, 50], diamond: [80, 60] };
-const OUT = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
+export const GRID = 10, MODULE = 20, STEP = 10, PORT_PICK = 6;
+export const MIN_SIZE = MODULE;
+/** The shapes the place buttons offer (a square is a box of equal sides). */
+export const PLACEABLE = Object.freeze(["square", "circle", "triangle", "box", "diamond"]);
+const LEGACY = { square: "rect", rounded: "rect", box: "rect", circle: "circle", triangle: "triangle", diamond: "diamond" };
+const DEFAULT_SIZE = { rect: [4, 3], box: [4, 3], square: [3, 3], rounded: [4, 3], circle: [3, 3], triangle: [4, 3], diamond: [4, 3], chevron: [4, 3] };
+const KEY = { n: "top", e: "right", s: "bottom", w: "left" };
+const OUT = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] };   // out of the block, y down
 
 const snap = (v) => Math.round(v / GRID) * GRID;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -31,18 +44,56 @@ const text = (v, max = 400) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g,
 export const newDoc = (title = "Block diagram") => ({ format: FORMAT, title: text(title, 80), seq: 0, blocks: [], edges: [] });
 export const block = (doc, id) => doc.blocks.find((b) => b.id === id) ?? null;
 export const edge = (doc, id) => doc.edges.find((e) => e.id === id) ?? null;
-const replaceBlock = (doc, id, fn) => ({ ...doc, blocks: doc.blocks.map((b) => (b.id === id ? fn(b) : b)) });
+const replaceBlock = (doc, id, fn) => ({ ...doc, blocks: doc.blocks.map((b) => (b.id === id ? fn(S(b)) : b)) });
 const need = (doc, id) => block(doc, id) ?? (() => { throw new Error(`no block "${id}"`); })();
 const next = (doc, prefix) => { const seq = doc.seq + 1; return [{ ...doc, seq }, `${prefix}${seq}`]; };
 
-/** Whether this shape keeps equal width and height. */
-export const keepsSquare = (shape) => shape === "square" || shape === "circle";
+/** A block in symbol form with its size in px. */
+function make(b, params) {
+  const p = canonicalParams(params);
+  const w = p.w * MODULE, h = p.h * MODULE, ports = [];
+  for (const [id, q] of Object.entries(geometryOf(p).pins)) {
+    const side = { left: "w", right: "e", top: "n", bottom: "s" }[q.side], across = side === "w" || side === "e";
+    ports.push({ id, side, t: Math.round((across ? (h / 2 - q.tip[1] * STEP) / h : (w / 2 + q.tip[0] * STEP) / w) * 100) / 100 });
+  }
+  return { id: String(b.id), symbol: "block", x: b.x, y: b.y, w, h, ports, params: p, name: b.name ?? "", tag: b.tag ?? "", desc: b.desc ?? "", link: b.link ?? "" };
+}
+
+/** Read an old block ({ shape, w, h in px, ports }) as a symbol block. A block already in symbol form comes back as is. */
+export function migrateBlock(o) {
+  if (o.params) return o.w > 0 && o.h > 0 ? o : make(o, o.params);
+  const shape = LEGACY[o.shape];
+  if (!shape) throw new Error(`Block ${o.id}: "${o.shape}" is not a shape`);
+  const pins = { left: [], right: [], top: [], bottom: [] };
+  for (const side of SIDES) {
+    pins[KEY[side]] = (o.ports ?? []).filter((q) => q.side === side).sort((a, b) => (Number(a.t) || 0.5) - (Number(b.t) || 0.5)).map((q) => ({ name: String(q.id) }));
+  }
+  const params = { shape, w: Math.max(1, Math.ceil(o.w / MODULE)), h: Math.max(1, Math.ceil(o.h / MODULE)), pins };
+  return make({ ...o, x: snap(o.x), y: snap(o.y) }, params);
+}
+/** Any block of a document in symbol form (the Interface Definition's projections still build old-form blocks). */
+export const asSymbol = (b) => S(b);
+const S = (b) => (b.params && b.w > 0 ? b : migrateBlock(b));
+
+/** The pins of a block, in drawing order: [{ id, side: "n" | "e" | "s" | "w", label }]. */
+export function pinsOf(b) {
+  const p = normalizeBlock(S(b).params).pins, out = [];
+  for (const side of SIDES) for (const q of p[KEY[side]]) out.push({ id: q.name, side, ...(q.label ? { label: q.label } : {}) });
+  return out;
+}
+
+/** The size the pins need: the smallest w and h, in modules. */
+export const minModules = (b) => minSize(normalizeBlock(S(b).params).pins);
+
+/** The block's own frame: where its centre is, in px. */
+export const centreOf = (b) => { const s = S(b); return [s.x + s.w / 2, s.y + s.h / 2]; };
 
 export function addBlock(doc, shape, at = [0, 0]) {
-  if (!SHAPES.includes(shape)) throw new Error(`not a shape: ${shape}`);
+  const kind = LEGACY[shape] ?? shape;
+  if (!SHAPES.includes(kind) || !DEFAULT_SIZE[shape]) throw new Error(`not a shape: ${shape}`);
   const [d, id] = next(doc, "b");
   const [w, h] = DEFAULT_SIZE[shape];
-  const b = { id, shape, x: snap(at[0]), y: snap(at[1]), w, h, name: "", tag: "", desc: "", link: "", ports: [] };
+  const b = make({ id, x: snap(at[0]), y: snap(at[1]) }, { shape: kind, w, h });
   return { doc: { ...d, blocks: [...d.blocks, b] }, id };
 }
 
@@ -51,31 +102,37 @@ export function moveBlock(doc, id, dx, dy) {
   return replaceBlock(doc, id, (b) => ({ ...b, x: b.x + Math.round(dx), y: b.y + Math.round(dy) }));
 }
 
-/** Resize one block by dragging a handle ("n" "e" "s" "w" "ne" "nw" "se" "sw") by (dx, dy). The opposite side stays put. */
+const setParams = (b, patch) => ({ ...make(b, { ...b.params, ...patch }) });
+
+/**
+ * Resize one block by dragging a handle ("n" "e" "s" "w" "ne" "nw" "se" "sw") by (dx, dy). The size is whole modules and never
+ * less than its pins need; the opposite side stays put.
+ */
 export function resizeBlock(doc, id, handle, dx, dy) {
   need(doc, id);
   return replaceBlock(doc, id, (b) => {
-    let { x, y, w, h } = b;
-    const right = x + w, bottom = y + h;
-    if (handle.includes("e")) w = Math.max(MIN_SIZE, snap(w + dx));
-    if (handle.includes("w")) { w = Math.max(MIN_SIZE, snap(w - dx)); x = right - w; }
-    if (handle.includes("s")) h = Math.max(MIN_SIZE, snap(h + dy));
-    if (handle.includes("n")) { h = Math.max(MIN_SIZE, snap(h - dy)); y = bottom - h; }
-    if (keepsSquare(b.shape)) {
-      const s = Math.max(w, h);
-      if (handle.includes("w")) x = right - s;
-      if (handle.includes("n")) y = bottom - s;
-      w = h = s;
-    }
-    return { ...b, x, y, w, h };
+    const min = minModules(b), q = (px) => Math.round(px / MODULE);
+    let { x, y } = b, w = b.params.w, h = b.params.h;
+    const right = x + b.w, bottom = y + b.h;
+    if (handle.includes("e")) w = Math.max(min.w, q(b.w + dx));
+    if (handle.includes("w")) { w = Math.max(min.w, q(b.w - dx)); x = right - w * MODULE; }
+    if (handle.includes("s")) h = Math.max(min.h, q(b.h + dy));
+    if (handle.includes("n")) { h = Math.max(min.h, q(b.h - dy)); y = bottom - h * MODULE; }
+    return { ...setParams({ ...b, x, y }, { w, h }) };
   });
 }
 
 /** Scale every block's position (about `about`) and size by `factor`, so the whole diagram grows or shrinks together. */
 export function scaleAll(doc, factor, about = [0, 0]) {
   if (!(factor > 0)) throw new Error("the scale factor must be positive");
-  const s = (v, o) => Math.round(o + (v - o) * factor);
-  return { ...doc, blocks: doc.blocks.map((b) => ({ ...b, x: s(b.x, about[0]), y: s(b.y, about[1]), w: Math.max(MIN_SIZE, Math.round(b.w * factor)), h: Math.max(MIN_SIZE, Math.round(b.h * factor)) })) };
+  const s = (v, o) => snap(o + (v - o) * factor);
+  return {
+    ...doc,
+    blocks: doc.blocks.map((raw) => {
+      const b = S(raw), min = minModules(b);
+      return setParams({ ...b, x: s(b.x, about[0]), y: s(b.y, about[1]) }, { w: Math.max(min.w, Math.round(b.params.w * factor)), h: Math.max(min.h, Math.round(b.params.h * factor)) });
+    }),
+  };
 }
 
 export function setBlockField(doc, id, field, value) {
@@ -84,68 +141,48 @@ export function setBlockField(doc, id, field, value) {
   return replaceBlock(doc, id, (b) => ({ ...b, [field]: text(value, field === "desc" ? 200 : 120) }));
 }
 
-// ---- ports and the outline ----
+// ---- pins ----
 
-/** The outline point of a block for a side and t (0..1 along that side of the box): where a line along the box side meets the shape. */
-export function outlinePoint(b, side, t) {
-  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-  if (side === "n" || side === "s") {
-    const x = b.x + t * b.w, u = Math.abs((x - cx) / (b.w / 2));   // 0 at the middle, 1 at the sides
-    const up = side === "n";
-    switch (b.shape) {
-      case "circle": { const r = Math.sqrt(Math.max(0, 1 - u * u)); return [x, cy + (up ? -1 : 1) * (b.h / 2) * r]; }
-      case "diamond": return [x, cy + (up ? -1 : 1) * (b.h / 2) * (1 - u)];
-      case "triangle": return [x, up ? b.y + b.h * u : b.y + b.h];   // apex up
-      default: return [x, up ? b.y : b.y + b.h];
-    }
-  }
-  const y = b.y + t * b.h, v = Math.abs((y - cy) / (b.h / 2));
-  const east = side === "e";
-  switch (b.shape) {
-    case "circle": { const r = Math.sqrt(Math.max(0, 1 - v * v)); return [cx + (east ? 1 : -1) * (b.w / 2) * r, y]; }
-    case "diamond": return [cx + (east ? 1 : -1) * (b.w / 2) * (1 - v), y];
-    case "triangle": { const half = (b.w / 2) * t; return [cx + (east ? 1 : -1) * half, y]; }
-    default: return [east ? b.x + b.w : b.x, y];
-  }
-}
-
-/** Distance from the outline polygon (sampled) to p is at most `tol`. */
-export function onOutline(b, p, tol = 2) {
-  return outlineSamples(b).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) <= tol) || distToOutline(b, p) <= tol;
-}
-function outlineSamples(b) {
-  const out = [];
-  for (const side of SIDES) for (let i = 0; i <= 20; i++) out.push(outlinePoint(b, side, i / 20));
-  return out;
-}
-function distToOutline(b, p) {
-  // Nearest sampled point is enough for picking: the samples are 1/20 of a side apart.
-  return Math.min(...outlineSamples(b).map((q) => Math.hypot(q[0] - p[0], q[1] - p[1])));
-}
-
-/** For a click at p: the side and t of the nearest outline point within PORT_PICK px, or null. */
-export function nearestEdge(b, p, pick = PORT_PICK) {
+/** For a click at p: the side ("n" "e" "s" "w") and t (0..1 along it) of the box side nearest p within `pick` px, or null. */
+export function nearestEdge(raw, p, pick = PORT_PICK) {
+  const b = S(raw), sides = { n: [b.x, b.y, b.x + b.w, b.y], s: [b.x, b.y + b.h, b.x + b.w, b.y + b.h], w: [b.x, b.y, b.x, b.y + b.h], e: [b.x + b.w, b.y, b.x + b.w, b.y + b.h] };
   let best = null;
-  for (const side of SIDES) {
-    for (let i = 1; i <= 19; i++) {
-      const t = i / 20, q = outlinePoint(b, side, t), d = Math.hypot(q[0] - p[0], q[1] - p[1]);
-      if (d <= pick && (!best || d < best.d)) best = { side, t, d };
-    }
+  for (const [side, [x0, y0, x1, y1]] of Object.entries(sides)) {
+    const dx = x1 - x0, dy = y1 - y0, f = clamp(((p[0] - x0) * dx + (p[1] - y0) * dy) / (dx * dx + dy * dy), 0, 1);
+    const d = Math.hypot(x0 + dx * f - p[0], y0 + dy * f - p[1]);
+    if (d <= pick && (!best || d < best.d)) best = { side, t: Math.round(f * 100) / 100, d };
   }
-  return best ? { side: best.side, t: Math.round(best.t * 100) / 100 } : null;
+  return best && { side: best.side, t: best.t };
 }
 
+/** Where along its side (0..1) each pin of a block is: { <pin name>: t }. */
+function pinTs(b) {
+  const g = geometryOf(b.params), ts = {};
+  for (const [name, q] of Object.entries(g.pins)) ts[name] = q.side === "left" || q.side === "right" ? (b.h / 2 - q.tip[1] * STEP) / b.h : (b.w / 2 + q.tip[0] * STEP) / b.w;
+  return ts;
+}
+
+/** Add a pin on a side ("n" "e" "s" "w"), in the slot nearest t. The block grows by a module where the pin rule needs it. */
 export function addPort(doc, id, side, t = 0.5) {
   if (!SIDES.includes(side)) throw new Error(`not a side: ${side}`);
   need(doc, id);
   const [d, port] = next(doc, "p");
-  const nd = replaceBlock(d, id, (b) => ({ ...b, ports: [...b.ports, { id: port, side, t: clamp(Math.round(t * 100) / 100, 0.05, 0.95) }] }));
+  const nd = replaceBlock(d, id, (b) => {
+    const pins = structuredClone(normalizeBlock(b.params).pins), key = KEY[side], ts = pinTs(b);
+    const at = pins[key].filter((q) => ts[q.name] < t).length;
+    pins[key].splice(at, 0, { name: port });
+    return setParams(b, { pins });
+  });
   return { doc: nd, port };
 }
 
 export function removePort(doc, id, port) {
   need(doc, id);
-  const nd = replaceBlock(doc, id, (b) => ({ ...b, ports: b.ports.filter((p) => p.id !== port) }));
+  const nd = replaceBlock(doc, id, (b) => {
+    const pins = structuredClone(normalizeBlock(b.params).pins);
+    for (const k of Object.keys(pins)) pins[k] = pins[k].filter((q) => q.name !== port);
+    return setParams(b, { pins });
+  });
   return { ...nd, edges: nd.edges.filter((e) => !touches(e, id, port)) };
 }
 const touches = (e, id, port) => (e.from.block === id && (!port || e.from.port === port)) || (e.to.block === id && (!port || e.to.port === port));
@@ -155,12 +192,12 @@ export function removeBlock(doc, id) {
   return { ...doc, blocks: doc.blocks.filter((b) => b.id !== id), edges: doc.edges.filter((e) => !touches(e, id)) };
 }
 
-/** Where a port is, and which way it points out of the block. */
+/** Where a pin's tip is (px), and which way it points out of the block. */
 export function portPoint(doc, id, port) {
-  const b = need(doc, id), p = b.ports.find((q) => q.id === port);
-  if (!p) throw new Error(`no port "${port}" on ${id}`);
-  const [x, y] = outlinePoint(b, p.side, p.t);
-  return { at: [Math.round(x), Math.round(y)], dir: OUT[p.side] };
+  const b = S(need(doc, id)), q = geometryOf(b.params)?.pins[port];
+  if (!q) throw new Error(`no pin "${port}" on ${id}`);
+  const [cx, cy] = centreOf(b);
+  return { at: [Math.round(cx + q.tip[0] * STEP), Math.round(cy - q.tip[1] * STEP)], dir: OUT[q.side] };
 }
 
 // ---- edges ----
@@ -259,23 +296,30 @@ export function fillFields(doc, patch = {}) {
 
 // ---- file ----
 
-export const serialize = (doc) => JSON.stringify(doc, null, 2);
+/** The file text: blocks in symbol form without their derived px size. */
+export const serialize = (doc) => JSON.stringify({ ...doc, format: FORMAT, blocks: doc.blocks.map((raw) => { const { id, symbol, x, y, params, name, tag, desc, link } = S(raw); return { id, symbol, x, y, params, name, tag, desc, link }; }) }, null, 2);
 
-/** Read a document from text; throws a sentence saying what is wrong. */
+/** Read a document from text; throws a sentence saying what is wrong. Old files are migrated (see the top of this file). */
 export function parse(source) {
   let o;
   try { o = JSON.parse(source); } catch (e) { throw new Error(`Not a block diagram file: ${e.message}`); }
   if (!o || ![FORMAT, ...OLD_FORMATS].includes(o.format)) throw new Error(`Not a block diagram file: its format is ${JSON.stringify(o?.format)}, not "${FORMAT}"`);
   if (!Array.isArray(o.blocks) || !Array.isArray(o.edges)) throw new Error("Not a block diagram file: blocks and edges are missing");
   const num = (v) => Number.isFinite(v);
-  for (const b of o.blocks) {
-    if (!SHAPES.includes(b.shape)) throw new Error(`Block ${b.id}: "${b.shape}" is not a shape`);
-    if (![b.x, b.y, b.w, b.h].every(num)) throw new Error(`Block ${b.id}: its position or size is not a number`);
+  const blocks = o.blocks.map((b) => {
+    if (!num(b.x) || !num(b.y)) throw new Error(`Block ${b.id}: its position is not a number`);
+    const fields = { name: text(b.name, 120), tag: text(b.tag, 120), desc: text(b.desc, 200), link: text(b.link, 120) };
+    if (b.params) {
+      try { return { ...make({ ...b, ...fields }, b.params) }; } catch (e) { throw new Error(`Block ${b.id}: ${e.message}`); }
+    }
+    if (!(b.shape in LEGACY)) throw new Error(`Block ${b.id}: "${b.shape}" is not a shape`);
+    if (!num(b.w) || !num(b.h)) throw new Error(`Block ${b.id}: its size is not a number`);
     for (const p of b.ports ?? []) if (!SIDES.includes(p.side)) throw new Error(`Port ${p.id}: "${p.side}" is not a side`);
-  }
-  const doc = { format: FORMAT, title: text(o.title, 80), seq: Number.isInteger(o.seq) ? o.seq : o.blocks.length + o.edges.length, blocks: o.blocks.map((b) => ({ id: String(b.id), shape: b.shape, x: b.x, y: b.y, w: b.w, h: b.h, name: text(b.name, 120), tag: text(b.tag, 120), desc: text(b.desc, 200), link: text(b.link, 120), ports: (b.ports ?? []).map((p) => ({ id: String(p.id), side: p.side, t: clamp(Number(p.t) || 0.5, 0, 1) })) })), edges: [] };
+    try { return migrateBlock({ ...b, ...fields }); } catch (e) { throw new Error(`Block ${b.id}: ${e.message}`); }
+  });
+  const doc = { format: FORMAT, title: text(o.title, 80), seq: Number.isInteger(o.seq) ? o.seq : o.blocks.length + o.edges.length, blocks, edges: [] };
   for (const e of o.edges) {
-    try { portPoint(doc, e.from?.block, e.from?.port); portPoint(doc, e.to?.block, e.to?.port); } catch { throw new Error(`Edge ${e.id}: it joins a port that does not exist`); }
+    try { portPoint(doc, e.from?.block, e.from?.port); portPoint(doc, e.to?.block, e.to?.port); } catch { throw new Error(`Edge ${e.id}: it joins a pin that does not exist`); }
     const label = e.label?.text ? { text: text(e.label.text, 200), mode: e.label.mode === "tex" ? "tex" : "text", t: clamp(Number(e.label.t) || 0.5, 0, 1) } : null;
     doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props) });
   }

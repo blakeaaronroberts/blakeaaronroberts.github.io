@@ -1,24 +1,20 @@
 // The Block Diagram as SVG text (the view and every export draw from this one function). No DOM, no literal colours:
 // strokes and text use `ink` (currentColor unless given), which a page sets from a role. Text is set in the figure font.
-import { block, edgePath, outlinePoint, pointAlong } from "./doc.js";
+import { MODULE, STEP, asSymbol, block, edgePath, pinsOf, pointAlong, portPoint } from "./doc.js";
+import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
+import { geometryOf } from "../../shared/src/editor/symbols/block.js";
 import { escapeText, texOf } from "../../shared/src/editor/typeset.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const n = (v) => Math.round(v * 100) / 100;
 export const FONT = "'STIX Two Text', 'STIX Two', serif";
-const HEAD = 9, HALF = 4, MARGIN = 24, PORT_R = 3;
+const HEAD = 9, HALF = 4, MARGIN = 24, PORT_R = 3, SEL_GAP = 4, SEL_FACTOR = 1.7;
 
-/** The outline of a block, as one SVG element. */
-export function shapePath(b) {
-  const { x, y, w, h } = b, cx = x + w / 2, cy = y + h / 2;
-  switch (b.shape) {
-    case "circle": return `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(w / 2)}" ry="${n(h / 2)}"/>`;
-    case "triangle": return `<polygon points="${n(cx)},${n(y)} ${n(x + w)},${n(y + h)} ${n(x)},${n(y + h)}"/>`;
-    case "diamond": return `<polygon points="${n(cx)},${n(y)} ${n(x + w)},${n(cy)} ${n(cx)},${n(y + h)} ${n(x)},${n(cy)}"/>`;
-    case "rounded": return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${Math.min(12, h / 4)}"/>`;
-    default: return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/>`;
-  }
-}
+/**
+ * What a page without a loaded symbol pack draws with: the pack's own line weight and style (symbols/0.5 theme.json), ink as the
+ * page's colour. Blocks need nothing else from a pack, so they look the same either way.
+ */
+export const plainPack = Object.freeze({ theme: Object.freeze({ roles: Object.freeze({ ink: "currentColor" }), line: Object.freeze({ width_module: 0.07732, cap: "butt", join: "round" }) }) });
 
 function head(at, from, ink) {   // a filled arrowhead with its tip at `at`, pointing away from `from`
   const dx = at[0] - from[0], dy = at[1] - from[1], len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
@@ -89,8 +85,8 @@ export function labelBox(path, e, typeset = null) {
  * `typeset`: a Map from TeX to labels.js parseTypeset's result. A LaTeX label found there as ok is drawn as outlined glyphs;
  * any other is drawn as its `$..$` source.
  */
-function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports = false, typeset = null, handles = true } = {}) {
-  const parts = [], pts = [];
+function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports = false, typeset = null, handles = true, pack = plainPack } = {}) {
+  const parts = [], pts = [], wire = lineWidth(pack.theme) * MODULE;   // wires draw at the symbols' line weight
   const picked = (k) => [].concat(selection[k] ?? []);   // one id (the old form) or a list (the editor core's)
   const typed = (text) => { const k = texFor(text), ts = k && typeset?.get(k); return ts?.ok ? ts : null; };
   const take = (...ps) => ps.forEach((p) => pts.push(p));
@@ -99,7 +95,7 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     take(...path);
     const d = path.map((p, i) => `${i ? "L" : "M"}${n(p[0])},${n(p[1])}`).join(" ");
     const sel = picked("edge").includes(e.id);
-    parts.push(`<g class="bd-edge" data-edge="${esc(e.id)}"><path d="${d}" fill="none" stroke="${ink}" stroke-width="${sel ? 2.4 : 1.4}"/>`);
+    parts.push(`<g class="bd-edge" data-edge="${esc(e.id)}"><path d="${d}" fill="none" stroke="${ink}" stroke-width="${n(sel ? wire * SEL_FACTOR : wire)}"/>`);
     if (e.arrows === "end" || e.arrows === "both") parts.push(head(path[path.length - 1], path[path.length - 2] ?? path[0], ink));
     if (e.arrows === "start" || e.arrows === "both") parts.push(head(path[0], path[1] ?? path[path.length - 1], ink));
     if (e.label) {
@@ -112,22 +108,26 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     }
     parts.push("</g>");
   }
-  for (const b of doc.blocks) {
+  for (const raw of doc.blocks) {
+    const b = asSymbol(raw), [cx, cy] = [b.x + b.w / 2, b.y + b.h / 2], sel = picked("block").includes(b.id), pins = pinsOf(b);
     take([b.x, b.y], [b.x + b.w, b.y + b.h]);
-    const cx = b.x + b.w / 2, sel = picked("block").includes(b.id);
-    parts.push(`<g class="bd-block" data-block="${esc(b.id)}" fill="${paper}" stroke="${ink}" stroke-width="${sel ? 2.4 : 1.4}">${shapePath(b)}</g>`);
-    const nameY = b.y + b.h / 2 + 4 - (b.desc ? 5 : 0);
+    // The block is the schematic's built-in element, drawn by the same function in its own frame (modules, y down) and scaled to px.
+    const nodes = symbolNodes(pack, { type: "block", params: b.params, body: ink, leads: Object.fromEntries(pins.map((q) => [q.id, ink])) }, ink);
+    parts.push(`<g class="bd-block" data-block="${esc(b.id)}" transform="translate(${n(cx)},${n(cy)}) scale(${MODULE})">${nodesText(nodes, ink)}</g>`);
+    if (sel) parts.push(`<rect class="bd-selected" x="${n(b.x - SEL_GAP)}" y="${n(b.y - SEL_GAP)}" width="${n(b.w + 2 * SEL_GAP)}" height="${n(b.h + 2 * SEL_GAP)}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3"/>`);
+    const mid = geometryOf(b.params).centre, mx = cx + mid[0] * STEP;
+    const nameY = cy - mid[1] * STEP + 4 - (b.desc ? 5 : 0);
     // Text is typeset (EC1.8); the plain <text> shows only while MathJax has not answered yet, or for a string it could not set.
     const tn = b.name && typed(b.name), td = b.desc && typed(b.desc), tt = b.tag && typed(b.tag);
-    if (b.name) parts.push(tn ? glyphText("bd-name bd-tex", tn, cx, nameY, 13, "middle", ink) : `<text class="bd-name" x="${n(cx)}" y="${n(nameY)}" text-anchor="middle" font-size="13" fill="${ink}">${esc(b.name)}</text>`);
-    if (b.desc) parts.push(td ? glyphText("bd-desc bd-tex", td, cx, nameY + 15, 9, "middle", ink) : `<text class="bd-desc" x="${n(cx)}" y="${n(nameY + 15)}" text-anchor="middle" font-size="9" fill="${ink}">${esc(b.desc)}</text>`);
+    if (b.name) parts.push(tn ? glyphText("bd-name bd-tex", tn, mx, nameY, 13, "middle", ink) : `<text class="bd-name" x="${n(mx)}" y="${n(nameY)}" text-anchor="middle" font-size="13" fill="${ink}">${esc(b.name)}</text>`);
+    if (b.desc) parts.push(td ? glyphText("bd-desc bd-tex", td, mx, nameY + 15, 9, "middle", ink) : `<text class="bd-desc" x="${n(mx)}" y="${n(nameY + 15)}" text-anchor="middle" font-size="9" fill="${ink}">${esc(b.desc)}</text>`);
     if (b.tag) { parts.push(tt ? glyphText("bd-tag bd-tex", tt, b.x, b.y - 6, 11, "start", ink) : `<text class="bd-tag" x="${n(b.x)}" y="${n(b.y - 6)}" font-size="11" fill="${ink}">${esc(b.tag)}</text>`); take([b.x, b.y - 18], [b.x + 7 * b.tag.length, b.y]); }
-    for (const p of b.ports) {
-      const [px, py] = outlinePoint(b, p.side, p.t);
-      if (ports || sel) parts.push(`<circle class="bd-port" data-port="${esc(p.id)}" data-block="${esc(b.id)}" cx="${n(px)}" cy="${n(py)}" r="${PORT_R}" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);
+    if (ports || sel) for (const q of pins) {
+      const [px, py] = portPoint(doc, b.id, q.id).at;
+      parts.push(`<circle class="bd-port" data-port="${esc(q.id)}" data-block="${esc(b.id)}" cx="${n(px)}" cy="${n(py)}" r="${PORT_R}" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);
     }
   }
-  const one = picked("block").length === 1 ? picked("block")[0] : null, sb = handles && one ? block(doc, one) : null;
+  const one = picked("block").length === 1 ? picked("block")[0] : null, sb = handles && one ? block(doc, one) && asSymbol(block(doc, one)) : null;
   if (sb) {
     const hs = { nw: [sb.x, sb.y], n: [sb.x + sb.w / 2, sb.y], ne: [sb.x + sb.w, sb.y], e: [sb.x + sb.w, sb.y + sb.h / 2], se: [sb.x + sb.w, sb.y + sb.h], s: [sb.x + sb.w / 2, sb.y + sb.h], sw: [sb.x, sb.y + sb.h], w: [sb.x, sb.y + sb.h / 2] };
     for (const [k, [hx, hy]] of Object.entries(hs)) parts.push(`<rect class="bd-handle" data-handle="${k}" x="${n(hx - 3)}" y="${n(hy - 3)}" width="6" height="6" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);

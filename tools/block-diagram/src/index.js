@@ -1,9 +1,10 @@
 // The Block Diagram, as a tool (interface 1, tools/shared/src/tool.js). Its own page is tools/block-diagram/; the Workbench
 // mounts the same code as a tab. Other tools import only this file.
 //
-//   const tool = await mount(element, { storage })      storage: a key prefix for the autosave (none: nothing is kept)
+//   const tool = await mount(element, { storage, pack })   storage: a key prefix for the autosave (none: nothing is kept)
+//     pack: the symbol pack the blocks are drawn with: a URL of the pack folder, a loadPack result, or a read function (none: the built-in line weight)
 //
-// Format: load and save "block-diagram" (block-diagram/0.1 JSON text). Events: change (the text, read on demand; none while a load runs), status.
+// Format: load and save "block-diagram" (block-diagram/0.3 JSON text; 0.1 and 0.2 open and migrate). Events: change (the text, read on demand; none while a load runs), status.
 // Fields another tool fills (an interface definition) go through fillFields(); see doc.js.
 
 import { requireFormat } from "../../shared/src/tool.js";
@@ -14,14 +15,25 @@ export const meta = {
   interface: 1,
   reads: ["block-diagram"],
   writes: ["block-diagram"],
-  options: ["storage", "embedded"],
+  options: ["storage", "embedded", "pack"],
   cannotShow: [],
 };
 
+/** The pack option as a loaded pack: a loadPack result as is, a read function or the URL of the pack folder through loadPack. Null for none. */
+export async function readPack(option) {
+  if (!option) return null;
+  if (typeof option === "object" && option.theme) return option;
+  const { loadPack } = await import("../../shared/src/editor/symbols/pack.js");
+  if (typeof option === "function") return loadPack(option);
+  const base = new URL(String(option).replace(/\/?$/, "/"), globalThis.document?.baseURI ?? import.meta.url);
+  return loadPack(async (name) => { const r = await fetch(new URL(name, base)); if (!r.ok) throw new Error(`symbol pack: ${name} not found (${r.status})`); return r.text(); });
+}
+
 export async function mount(element, options = {}) {
   // On demand, so the exports below stay DOM-free: the shared editor core and this tool's configuration for it.
-  const [{ createEditor }, { config }, { newDoc }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
-  const raw = createEditor(element, config, { storage: options.storage, className: options.embedded ? "bd bd-embedded" : "bd" });
+  const [{ createEditor }, { createConfig }, { newDoc }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
+  const pack = await readPack(options.pack);
+  const raw = createEditor(element, createConfig(pack ?? undefined), { storage: options.storage, className: options.embedded ? "bd bd-embedded" : "bd" });
   const clear = () => { raw.commit(newDoc(raw.doc.title), "Cleared."); raw.select({ block: [], edge: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   return Object.assign(raw, {
@@ -37,6 +49,6 @@ export async function mount(element, options = {}) {
 }
 
 export * from "./doc.js";
-export { diagramBody, diagramSvg, exportFormats, outputName, typesetNeeded } from "./draw.js";
+export { diagramBody, diagramSvg, exportFormats, outputName, plainPack, typesetNeeded } from "./draw.js";
 // For a tool that is a configuration of the same editor core (Interface Definition, IF1): this config and its strings.
-export { config, STRINGS } from "./config.js";
+export { config, createConfig, STRINGS } from "./config.js";
