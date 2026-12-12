@@ -254,7 +254,9 @@ function openInFsmButton(element, tool) {
   button.addEventListener("click", () => {
     say("");
     let circuit = "";
-    try { circuit = tool.save("circuit"); } catch { /* said below */ }
+    const sel = element.querySelector('.fe-tabs [data-tab="sv"][aria-selected="true"]') && element.querySelector(".fe-svsec textarea:not([readonly])");
+    if (sel) circuit = { sv: sel.value };   // the SystemVerilog tab is on screen: its source is the one to hand over
+    else try { circuit = tool.save("circuit"); } catch { /* said below */ }
     const here = !!element.querySelector('.fe-tabs [data-tab="fsm"]');
     openInFsm(circuit, {
       inPlace: here,

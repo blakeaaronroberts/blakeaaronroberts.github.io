@@ -5,8 +5,9 @@
 //     inPlace: the FSM tab is on screen: load the machine into it and show it (load may be async; a refusal is { cannotShow })
 //     otherwise: stash the circuit for the FSM page's ?handoff loader and go there (the page reads it once)
 import { readMachine } from "../../shared/src/logic/machine.js";
+import { circuitOf, docOfSv, toFsmText } from "../../fsm-editor/src/index.js";
 
-export const STRINGS = { open: "Open in FSM Editor", noCircuit: "There is no circuit to hand over.", noStorage: "This browser would not keep the hand-off." };
+export const STRINGS = { open: "Open in FSM Editor", noCircuit: "There is no circuit to hand over.", noStorage: "This browser would not keep the hand-off.", noSv: "There is no SystemVerilog to hand over." };
 
 export function fsmOfCircuit(text) {
   let circuit;
@@ -14,6 +15,12 @@ export function fsmOfCircuit(text) {
   const m = readMachine(circuit);
   if (m.refusal || !m.fsm) return { error: m.refusal ?? "This circuit could not be read as a state machine." };
   return { text: JSON.stringify({ ...m.fsm, schema: "fsm/0.1" }) };
+}
+
+/** A selected SystemVerilog source (the FSM Editor's own text) as fsm/0.1: { text }, or { error } a sentence. */
+export function fsmOfSv(sv) {
+  if (typeof sv !== "string" || !sv.trim()) return { error: STRINGS.noSv };
+  try { return { text: toFsmText(docOfSv(sv)) }; } catch (e) { return { error: String(e.message ?? e) }; }
 }
 
 /** The FSM page from a Workbench address, with ?handoff. */
@@ -24,15 +31,20 @@ export function fsmPageUrl(page) {
   return url;
 }
 
-export async function openInFsm(circuit, { inPlace, load, show, stash, go, say }) {
-  if (typeof circuit !== "string" || !circuit.trim()) { say(STRINGS.noCircuit, true); return false; }
-  const read = fsmOfCircuit(circuit);   // refuse first: nothing is written for a circuit that is not a machine
+export async function openInFsm(source, { inPlace, load, show, stash, go, say }) {
+  const isSv = source && typeof source === "object";   // { sv } a selected SystemVerilog source; a string is a circuit
+  if (!isSv && (typeof source !== "string" || !source.trim())) { say(STRINGS.noCircuit, true); return false; }
+  const read = isSv ? fsmOfSv(source.sv) : fsmOfCircuit(source);   // refuse first: nothing is written for a source that is not a machine
   if (read.error) { say(read.error, true); return false; }
   if (inPlace) {
     const r = await load(read.text);
     if (r?.cannotShow) { say(String(r.message ?? read.error ?? "The FSM Editor could not show this machine."), true); return false; }
     show();
     return true;
+  }
+  let circuit = source;
+  if (isSv) {   // the hand-off store carries circuits: the FSM page reads the machine back from this one
+    try { circuit = JSON.stringify(circuitOf(docOfSv(source.sv))); } catch (e) { say(String(e.message ?? e), true); return false; }
   }
   if (!stash({ format: "circuit", text: circuit })) { say(STRINGS.noStorage, true); return false; }
   go();

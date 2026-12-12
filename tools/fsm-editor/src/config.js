@@ -219,7 +219,7 @@ export const createConfig = (pack = plainPack) => ({
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", view: "machine", symbols: "States", info: { machine: machinePane, encoding: encodingPane, tables: tablesPane, equations: equationsPane, output: createOutputPane() }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: "State machine editor", view: "machine", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: machinePane, encoding: encodingPane, tables: tablesPane, equations: equationsPane, output: createOutputPane() }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
   guard,
   modes,
   buttons,

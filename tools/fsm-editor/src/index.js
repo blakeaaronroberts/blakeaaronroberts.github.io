@@ -65,3 +65,6 @@ export async function mount(element, options = {}) {
 
 export { addArc, addState, fromFsm, newDoc, problems, toFsm, toLayout } from "./doc.js";
 export { diagramSvg } from "./draw.js";
+export { docOfCircuit, docOfSv } from "./reverse.js";
+export { circuitOf } from "./circuit.js";
+export { toFsmText } from "./doc.js";

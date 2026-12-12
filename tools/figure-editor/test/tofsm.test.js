@@ -1,7 +1,7 @@
 // WB3d: Open in FSM Editor (Workbench host): a machine circuit lands in the FSM tab; others are refused with a sentence; no storage write before the hand-off.
 import { circuitOf } from "../../fsm-editor/src/circuit.js";
 import { fromFsm } from "../../fsm-editor/src/index.js";
-import { fsmOfCircuit, fsmPageUrl, openInFsm, STRINGS } from "../src/tofsm.js";
+import { fsmOfCircuit, fsmOfSv, fsmPageUrl, openInFsm, STRINGS } from "../src/tofsm.js";
 import { KEY, take } from "../../shared/src/handoff.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m); };
@@ -52,4 +52,34 @@ Deno.test("a refusal from the tab itself is shown and the tab is not selected", 
 Deno.test("fsmPageUrl: the FSM page on the same site with ?handoff", () => {
   eq(fsmPageUrl("https://x.test/site/tools/workbench/?domain=digital").href, "https://x.test/site/tools/fsm-editor/?handoff=1", "subpath");
   eq(fsmPageUrl("https://x.test/tools/workbench/").href, "https://x.test/tools/fsm-editor/?handoff=1", "root");
+});
+
+// FSM2.14: a selected SystemVerilog source (this tool's own text) hands over like a circuit.
+import { toSv } from "../../fsm-editor/src/sv.js";
+const svOf = async () => toSv(fromFsm(JSON.parse(await Deno.readTextFile(new URL("../../shared/src/logic/model/examples/fsm/detector_1011.json", import.meta.url)))));
+
+Deno.test("SV source: read as a machine and loaded in the FSM tab", async () => {
+  const sv = await svOf(), read = fsmOfSv(sv);
+  assert(read.text, `read: ${read.error}`); eq(JSON.parse(read.text).schema, "fsm/0.1", "schema");
+  const { log, h } = host();
+  assert(await openInFsm({ sv }, h), "handed over");
+  eq([log.loaded.length, log.shown, log.went], [1, 1, 0], "in place");
+});
+
+Deno.test("SV source with no FSM tab: stashed as a circuit for the FSM page", async () => {
+  const sv = await svOf(), got = [];
+  const { log, h } = host({ inPlace: false, stash: (e) => { got.push(e); return true; } });
+  assert(await openInFsm({ sv }, h), "handed over");
+  eq([got[0].format, log.went], ["circuit", 1], "circuit stashed, page change");
+  assert(!fsmOfCircuit(got[0].text).error, "the page can read it");
+});
+
+Deno.test("SV that is not a machine, or empty, is refused with a sentence; nothing happens", async () => {
+  for (const sv of ["module m; endmodule", "", "  "]) {
+    const { log, h } = host({ stash: () => { throw new Error("stashed"); } });
+    assert(!(await openInFsm({ sv }, h)), "refused");
+    eq([log.loaded.length, log.shown, log.went], [0, 0, 0], "nothing happened");
+    assert(log.said.length === 1 && log.said[0][1] && log.said[0][0].length > 10, `worded: ${JSON.stringify(log.said)}`);
+  }
+  eq(fsmOfSv("").error, STRINGS.noSv, "empty sentence");
 });

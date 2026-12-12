@@ -177,3 +177,12 @@ Deno.test("createConfig(pack): a pack's line weight reaches the drawing", () => 
   const svg = createConfig(pack).draw(D.newDoc("x"), { selection: { state: [], arc: [] }, cache: new Map() });
   assert(svg.includes('stroke-width="0.2"'), "the circle symbol carries the pack's width"); void seen;
 });
+
+// FSM2.14: the empty state (config.shell.empty), worded like the Block Diagram's.
+Deno.test("empty state: an empty machine shows a title and a hint naming the State tool; a first state clears it", () => {
+  const e = config.shell.empty;
+  eq(e.title, "Empty state machine", "title");
+  assert(e.hint.includes("State tool") && e.hint.includes("click the canvas"), `hint: ${e.hint}`);
+  assert(!e.is(D.newDoc()), "a new machine has its first state"); assert(e.is({ ...D.newDoc(), states: [], arcs: [] }), "no states is empty");
+  assert(!e.is(D.addState({ ...D.newDoc(), states: [], arcs: [] }, [0, 0]).doc), "one state is not empty");
+});
