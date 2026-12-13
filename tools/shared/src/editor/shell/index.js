@@ -2,7 +2,8 @@
 // stack (one or more sections), the status bar and the Keys panel. The Schematic Editor is the reference. A tool gives data (groups,
 // pane definitions, sections, status cells, key rows); the shell draws it and owns the chrome's behaviour.
 //
-//   const shell = createShell(root, spec, { host?, life?, win?, doc? });
+//   const shell = createShell(root, spec, { host?, life?, win?, doc?, embed? });
+//   embed: the tool is disconnected (embed.js isDisconnected): no link leaves the page and leaving() nodes are removed.
 //   spec: { label,                      the toolbar's and viewport's accessible name
 //           groups, inputs,             toolbar groups (toolbar.js) and hidden inputs placed last in the bar
 //           panes,                      pane definitions (panes.js): the flyout's contents
@@ -18,6 +19,7 @@ import { toolbarHtml } from "./toolbar.js";
 import { panesHtml, mountPanes } from "./panes.js";
 import { statusHtml } from "./status.js";
 import { createKeysPanel } from "./keys-panel.js";
+import { cutLinks } from "../../embed.js";
 
 export const RESIZER_HTML = `<div class="fe-resizer" data-resize="left" role="separator" aria-label="Resize controls pane" aria-orientation="vertical" tabindex="0"></div>`;
 export const leftHtml = (panes) => `<div class="fe-left" role="region" aria-label="Editor controls">${panesHtml(panes)}</div>`;
@@ -42,6 +44,7 @@ export function createShell(root, spec, opts = {}) {
   } else {
     root.innerHTML = shellHtml(spec);
   }
+  if (opts.embed) { cutLinks(root); root.querySelector(".fe")?.setAttribute("data-embed", ""); }
   const el = root.querySelector(".fe"), left = root.querySelector(".fe-left");
   const keys = createKeysPanel(root.querySelector(".fe-help"));
   return {

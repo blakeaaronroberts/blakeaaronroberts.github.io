@@ -22,6 +22,21 @@ export function embedded(win = globalThis) {
 /** A browser-storage key for a setting that is the site's own: an embed keeps its own copy, under "embed/", never the site's. */
 export const storageKey = (key, win = globalThis) => (embedded(win) ? `embed/${key}` : key);
 
+/**
+ * Whether a tool is cut off from the rest of the site (SHELL2.6): on an ?embed page always; mounted `embedded` unless the
+ * host says `links: true` (the Workbench); or with `links: false`.
+ */
+export const isDisconnected = (options = {}, win = globalThis) => embedded(win) || options.links === false || (!!options.embedded && options.links !== true);
+
+/** A storage prefix as a disconnected tool keeps it: under "embed/". */
+export const embedStorage = (prefix) => (prefix && !prefix.startsWith("embed/") ? `embed/${prefix}` : prefix);
+
+/** Take the ways out of `root`: what leaving() marked is removed, and any other link to another page loses its address. */
+export function cutLinks(root) {
+  for (const n of [...root.querySelectorAll("[data-leaves]")]) n.remove();
+  for (const a of root.querySelectorAll("a[href]")) if (!a.hasAttribute("download") && !a.getAttribute("href").startsWith("#")) a.toggleAttribute("href", false);
+}
+
 /** Shown when the browser will not keep anything (a blocked or full storage). */
 export const NOT_KEPT = "Your edits are not kept.";
 
