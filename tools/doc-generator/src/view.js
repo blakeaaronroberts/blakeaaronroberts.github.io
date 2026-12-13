@@ -3,7 +3,10 @@
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { zipStore } from "../../shared/src/zip-write.js";
 import { pngOfPx } from "../../shared/src/svg-png.js";
-import { presetById, PRESETS, parseOutline } from "./outline.js";
+import { presetById, PRESETS } from "./outline.js";
+import { diffOutlines, MAX_FILE, parseOutlineFile, serializeOutline, serializeOutlines } from "./outline-io.js";
+import { needsBlock } from "./outline-edit.js";
+import { projectSlug } from "../../shared/src/projectname.js";
 import { readFile, emptySources } from "./sources.js";
 import { buildDocProject, stem } from "./projectio.js";
 import { sectionContent, outlineOf } from "./model.js";
@@ -50,15 +53,12 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
   const outlineSel = h("select", { class: "ui-select", onchange: (e) => {
     const v = e.target.value, current = session.doc.outline ? "__own" : session.doc.outlineId;
     if (v === "__custom") { outlineFile.open(); e.target.value = current; return; }
-    if (v !== current && v !== "__own" && confirm(S.confirmNew)) session.use(presetById(v)); else e.target.value = current;
+    const next = v.startsWith("lib:") ? session.library.get(v.slice(4))?.outline : presetById(v);
+    if (v !== current && next && confirm(S.confirmNew)) session.use(next); else e.target.value = current;
   } });
   const undoBtn = h("button", { class: "ui-btn", type: "button", text: S.undo, onclick: () => session.undo() });
   const redoBtn = h("button", { class: "ui-btn", type: "button", text: S.redo, onclick: () => session.redo() });
-  const outlineFile = pickFile(".json,application/json", async (f) => {
-    const r = parseOutline(await f.text());
-    if (!r.outline) { say(`${S.outlineFailed}: ${r.problems[0]}`, true); return; }
-    session.use(r.outline); say(S.opened);
-  });
+  const outlineFile = pickFile(".json,application/json", async (f) => importText(f.size > MAX_FILE ? null : await f.text()));
   const openFile = pickFile(".zip,.json,application/zip,application/json", async (f) => {
     try {
       const r = await readFile(f.name, new Uint8Array(await f.arrayBuffer()));
@@ -132,10 +132,12 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
   // ---- sections
   const secBox = h("div", { class: "dg" });
   const rows = new Map();   // item id -> { el, badge, item }
+  const noBlock = (it) => !it.instance && !session.doc.front.block?.trim() && needsBlock(session.outline, it.id);
+  const badgeText = (it, status) => (status === "empty" && noBlock(it) ? S.statusNeedsBlock : STATUS[status] ?? S.statusNone);
   const paintStatus = () => {
     for (const r of rows.values()) {
       const status = session.status(r.item);
-      r.el.dataset.status = status; r.badge.textContent = STATUS[status] ?? S.statusNone;
+      r.el.dataset.status = status; r.badge.textContent = badgeText(r.item, status);
 
     }
   };
@@ -145,7 +147,7 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       const head = (badge) => h("div", { class: "dg-head" }, h(`h${Math.min(it.depth + 2, 6)}`, { text: it.title }), badge);
       if (!it.hasBody) return h("section", { class: "dg-sec", "data-status": "none" }, head(null), it.hint ? h("p", { class: "dg-hint", text: it.hint }) : null);
       const c = session.content(it), status = session.status(it);
-      const badge = h("span", { class: "dg-badge", text: STATUS[status] });
+      const badge = h("span", { class: "dg-badge", text: badgeText(it, status) });
       const area = h("textarea", { class: "ui-editor", value: c.body, "aria-label": S.fieldLabel(it.title),
         oninput: (e) => { typing = true; session.type(it.id, e.target.value); typing = false; paintStatus(); paintResult(); } });
       const up = pickFile(".md,.markdown,.txt,text/markdown,text/plain", async (f) => { session.setBody(it.id, await f.text()); });
@@ -191,6 +193,69 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       }))] : []));
   };
 
+  // ---- saved outlines and outline files
+  let incoming = [];   // outlines read from a file, waiting for the person to choose
+  const importBox = h("div", {});
+  const libraryBox = h("div", {});
+  const button = (fk, text, onclick, props = {}) => h("button", { class: "ui-btn", type: "button", "data-fk": fk, text, onclick, ...props });
+  function importText(text) {
+    const r = text === null ? { outlines: [], problems: [S.tooLarge] } : parseOutlineFile(text);
+    incoming = r.outlines;
+    say(r.problems.length ? `${S.outlineFailed}: ${r.problems[0]}` : "", r.problems.length > 0);
+    paintImport();
+  }
+  const paintImport = () => {
+    const done = () => { incoming = []; paintImport(); };
+    importBox.replaceChildren(...(incoming.length ? [h("section", { class: "dg-panel" }, h("h2", { text: S.importHead }),
+      h("ul", { class: "dg-list" }, ...incoming.map((o) => h("li", { text: o.name }))),
+      h("div", { class: "dg-row" },
+        button("imp-save", S.importSave, () => {
+          const error = incoming.map((o) => session.library.add(o).error).find(Boolean);
+          if (error) { say(error, true); return; }
+          say(S.savedOutline); done(); repaint("imp-open");
+        }),
+        incoming.length === 1 ? button("imp-use", S.importUse, () => {
+          if (!confirm(S.confirmNew)) return;
+          const [o] = incoming; done(); session.use(o); say(S.opened);
+        }) : null,
+        button("imp-cancel", S.cancel, done)))] : []));
+  };
+  const changeSummary = (d) => [d.added.length ? S.diffAdded(d.added.join(", ")) : "", d.removed.length ? S.diffRemoved(d.removed.join(", ")) : "",
+    d.renamed.length ? S.diffRenamed(d.renamed.map(([a, b]) => `${a} -> ${b}`).join(", ")) : ""].filter(Boolean).map((t) => `\n${t}`).join("");
+  const downloadOutline = (o) => save(`${projectSlug(o.name)}.outline.json`, serializeOutline(o), "application/json");
+  /** After a library change (the document did not change): rebuild and put focus on `fk`. */
+  const repaint = (fk) => { paint(); (root.querySelector(`[data-fk="${fk}"]`) ?? root.querySelector('[data-fk="lib-save"]'))?.focus(); };
+  const act = (r, fk) => { say(r.error ?? "", !!r.error); repaint(fk); };
+  const paintLibrary = () => {
+    const list = session.library.list();
+    libraryBox.replaceChildren(h("section", { class: "dg-panel" }, h("h2", { text: S.myOutlines }), h("p", { class: "dg-hint", text: S.libraryHelp }),
+      h("div", { class: "dg-row" },
+        button("lib-save", S.saveOutline, () => {
+          const old = session.doc.outline && session.library.get(session.doc.outline.id);
+          if (old && !confirm(S.confirmReplace(old.name))) return;
+          nextFocus = "lib-save";
+          const r = session.saveToLibrary();
+          say(r.error ?? S.savedOutline, !!r.error);
+        }),
+        button("lib-download", S.downloadOutline, () => downloadOutline(session.outline)),
+        button("imp-open", S.importOutline, outlineFile.open),
+        button("lib-all", S.exportAll, () => save("my_outlines.json", serializeOutlines(session.library.list().map((e) => e.outline)), "application/json"), { disabled: !list.length })),
+      list.length ? null : h("p", { text: S.noOutlines }),
+      ...list.map((e) => h("div", { class: "dg-row" },
+        field(S.savedName, h("input", { class: "ui-input", type: "text", "data-fk": `lib-name:${e.id}`, value: e.name, onchange: (ev) => act(session.library.rename(e.id, ev.target.value), `lib-name:${e.id}`) })),
+        h("span", { class: "dg-hint", text: S.versionLabel(e.version) }),
+        button(`lib-use:${e.id}`, S.useOutline, () => { if (confirm(S.confirmNew)) session.use(e.outline); }),
+        session.doc.outline?.id === e.id ? button(`lib-update:${e.id}`, S.updateDoc, () => {
+          if (!confirm(S.confirmUpdate(changeSummary(diffOutlines(session.outline, e.outline))))) return;
+          nextFocus = "lib-save";
+          const error = session.updateFromLibrary(e.id);
+          if (error) say(error, true);
+        }) : null,
+        button(`lib-copy:${e.id}`, S.duplicate, () => act(session.library.duplicate(e.id), `lib-copy:${e.id}`)),
+        button(`lib-file:${e.id}`, S.download, () => downloadOutline(e.outline)),
+        button(`lib-del:${e.id}`, S.deleteOutline, () => { if (confirm(S.confirmDelete(e.name))) act(session.library.remove(e.id), "lib-save"); })))));
+  };
+
   // ---- result: warnings, LaTeX, downloads
   const warnBox = h("section", { class: "dg-panel" });
   const texPre = h("pre", { class: "dg-tex", tabindex: 0, "aria-label": S.outputHead });
@@ -225,17 +290,19 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
   };
   mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex } });
 
-  root.append(bar, msg, liveRegion, frontBox, sourceBox, repeatBox, warnBox, editBox, secBox, orphanBox, attachBox, outBox);
+  root.append(bar, msg, liveRegion, importBox, frontBox, sourceBox, repeatBox, warnBox, editBox, libraryBox, secBox, orphanBox, attachBox, outBox);
 
   const paint = () => {
+    const mine = session.library.list();
     outlineSel.replaceChildren(...PRESETS.map((p) => h("option", { value: p.id, text: p.name })),
+      ...(mine.length ? [h("optgroup", { label: S.myOutlines }, ...mine.map((e) => h("option", { value: `lib:${e.id}`, text: e.name })))] : []),
       ...(session.doc.outline ? [h("option", { value: "__own", text: S.ownOutline(session.doc.outline.name) })] : []), h("option", { value: "__custom", text: S.customOutline }));
     outlineSel.value = session.doc.outline ? "__own" : session.doc.outlineId;
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
     paintFront(); paintSources(); paintAttach(); paintOrphans(); paintResult();
     repeatBox.hidden = secBox.hidden = editing;
-    if (editing) { rows.clear(); secBox.replaceChildren(); repeatBox.replaceChildren(); editBox.replaceChildren(editor()); }
-    else { editBox.replaceChildren(); paintRepeats(); paintSections(); }
+    if (editing) { rows.clear(); secBox.replaceChildren(); repeatBox.replaceChildren(); editBox.replaceChildren(editor()); paintLibrary(); }
+    else { editBox.replaceChildren(); libraryBox.replaceChildren(); paintRepeats(); paintSections(); }
   };
   const off = session.subscribe(() => {
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;

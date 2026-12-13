@@ -7,11 +7,13 @@
 //   s.use(outline)  s.setFront(k, v)  s.setBody(id, text)  s.setAuto(id, on)  s.addInstance(repeat, patch)  s.setInstance(...)  s.removeInstance(...)
 //   s.useBlocksFromDiagram(repeatId)  s.setSources(patch)  s.attach(name, bytes)  s.detach(name)  s.loadDocument(doc)
 //   s.editOutline(fn, field?) -> error text | null  s.endTyping()  s.restoreOrphan(i, id)   fn(outline) returns an outline-edit.js result; one Undo step.   s.resetOutline() -> error text | null
+//   s.library (library.js)  s.saveToLibrary() -> { id, outline, error }  s.updateFromLibrary(id) -> error text | null
 //   s.undo()  s.redo()  s.subscribe(fn) -> unsubscribe
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { diagramBlocks } from "./autofill.js";
 import * as M from "./model.js";
+import { createLibrary } from "./library.js";
 import { reset } from "./outline-edit.js";
 import { expand, presetById, PRESETS } from "./outline.js";
 import { emptySources, readSources } from "./sources.js";
@@ -22,6 +24,7 @@ export const STORE_VERSION = 1;   // the autosave envelope: { version, doc, sour
 export function createSession({ storage, key, onFail, live = () => emptySources() } = {}) {
   const store = createStore({ key, storage, onFail });
   const history = createHistory({ limit: 200, encode: JSON.stringify, decode: JSON.parse });
+  const library = createLibrary({ key: key ? key.replace(/[^/]*$/, "outlines") : null, storage });
   const listeners = new Set();
   const attached = new Map();
   let doc = M.newDoc(PRESETS[0]), sources = emptySources(), cache = null, typing = null;
@@ -50,6 +53,7 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
   const s = {
     get doc() { return doc; },
     get sources() { return sources; },
+    get library() { return library; },
     get attached() { return attached; },
     get canUndo() { return history.canUndo; },
     get canRedo() { return history.canRedo; },
@@ -97,6 +101,19 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
       const copy = reset(doc.outline), target = copy && presetById(copy.id);
       if (!target) return "The shipped outline this one came from is not available.";
       edit(M.reconcile(doc, target)); return null;
+    },
+    /** Keep this document's outline in "My outlines"; the document then carries the saved id and version. */
+    saveToLibrary() {
+      const own = doc.outline ?? { ...M.outlineOf(doc), origin: { preset: doc.outlineId, presetVersion: M.outlineOf(doc).version ?? 1 } };
+      const r = library.save(own);
+      if (!r.error) edit({ ...doc, outlineId: r.id, outline: r.outline });
+      return r;
+    },
+    /** Take the saved outline's current shape; text follows section ids. */
+    updateFromLibrary(id) {
+      const e = library.get(id);
+      if (!e) return "That saved outline is gone.";
+      edit(M.reconcile(doc, e.outline)); return null;
     },
     loadDocument(next) { history.push(doc); doc = next; changed(); },
     undo() { typing = null; const p = history.undo(doc); if (p === null || p === undefined) return false; doc = p; changed(); return true; },

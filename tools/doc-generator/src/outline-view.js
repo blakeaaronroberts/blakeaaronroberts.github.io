@@ -83,6 +83,7 @@ export function outlineEditor({ h, field, session, say, focusNext, typed, afterT
       box(`nobody:${id}`, S.headingOnly, n.body === false, (on) => apply((x) => E.setBody(x, id, !on))),
       field(S.autofillLabel, select(`auto:${id}`, auto, [["", S.sourceNone], ...ADAPTERS.map((a) => [a, a])], (e) => { if (!apply((x) => E.setAutofill(x, id, e.target.value))) e.target.value = auto; })),
       auto ? h("p", { class: "dg-hint", text: S.needs[NEEDS[auto]] }) : null,
+      E.needsBlock(o, id) ? h("p", { class: "ui-err", text: S.needsBlockHint }) : null,
       box(`repeat:${id}`, S.repeatLabel, !!n.repeat, (on) => apply((x) => E.setRepeat(x, id, on ? { id: `r-${id}`, label: n.title } : null))),
       n.repeat ? field(S.repeatName, text(`replabel:${id}`, n.repeat.label ?? "", (x, v) => E.setRepeat(x, id, { id: n.repeat.id, label: v }))) : null,
       field(S.starterLabel, text(`starter:${id}`, n.starter ?? "", (x, v) => E.setStarter(x, id, v), { rows: 3 })),

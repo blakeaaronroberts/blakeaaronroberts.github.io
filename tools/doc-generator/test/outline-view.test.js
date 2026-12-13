@@ -177,3 +177,32 @@ Deno.test("an id used in two places edits the section that was clicked (jd1)", (
   t.click("down:details-group/blocks/description");
   eq(at("details-group").children[1].children.map((n) => n.id).slice(1, 3), ["interfaces", "description"]);
 });
+
+Deno.test("my outlines: save, rename, duplicate, delete, picker, new document", () => {
+  const t = open();
+  t.click("lib-save"); const id = t.session.doc.outlineId;
+  eq(id, "u-t"); eq(t.focused(), "lib-save");
+  t.pick(`lib-name:${id}`, "Mine"); eq(t.session.library.get(id).name, "Mine");
+  t.click(`lib-copy:${id}`); eq(t.session.library.list().map((e) => e.name), ["Mine", "Mine copy"]);
+  t.click(`lib-del:${id}`); eq(asked, [S.confirmDelete("Mine")]); eq(t.session.library.list().length, 1);
+  const other = t.session.library.list()[0];
+  const sel = t.root.querySelectorAll("select")[0];
+  sel.value = `lib:${other.id}`; sel.fire("change"); eq(t.session.doc.outlineId, other.id);
+});
+
+Deno.test("my outlines: update this document shows what changes", () => {
+  const t = open();
+  t.click("lib-save"); const id = t.session.doc.outlineId;
+  t.session.library.save({ ...t.session.library.get(id).outline, sections: [{ id: "a", title: "A2" }, { id: "b", title: "B" }] });
+  t.click("mode"); t.click("mode");
+  t.click(`lib-update:${id}`);
+  eq(asked, [S.confirmUpdate(`\n${S.diffRenamed("A -> A2")}`)]); eq(t.session.outline.sections[0].title, "A2");
+});
+
+Deno.test("needs a block: flagged in the options and the writing view", () => {
+  const t = open();
+  t.pick("auto:a", "block-diagram");
+  assert(t.root.querySelectorAll("p").some((p) => p.textContent === S.needsBlockHint));
+  t.click("mode");
+  assert(t.root.querySelectorAll("span").some((p) => p.textContent === S.statusNeedsBlock));
+});

@@ -27,7 +27,7 @@ export function outlineProblems(o) {
   if (typeof o.name !== "string" || !o.name.trim()) out.push("The outline needs a name.");
   if (o.front !== undefined) {
     if (!Array.isArray(o.front)) out.push("front must be a list.");
-    else for (const f of o.front) if (!f || typeof f.key !== "string" || !ID.test(f.key) || typeof f.label !== "string") out.push("A front field needs a key and a label.");
+    else for (const f of o.front) if (!f || typeof f.key !== "string" || !ID.test(f.key) || BAD_ID.has(f.key) || typeof f.label !== "string") out.push("A front field needs a key and a label.");
   }
   if (!Array.isArray(o.sections) || !o.sections.length) return [...out, "The outline needs a list of sections."];
   if (o.nextId !== undefined && !(Number.isInteger(o.nextId) && o.nextId >= 0)) out.push("nextId must be a whole number.");
@@ -45,7 +45,7 @@ export function outlineProblems(o) {
       if (n.autofill !== undefined && !ADAPTERS.includes(n.autofill)) out.push(`Section ${n.id}: unknown autofill "${n.autofill}".`);
       if (n.hint !== undefined && typeof n.hint !== "string") out.push(`Section ${n.id}: hint must be text.`);
       if (n.repeat !== undefined) {
-        if (!n.repeat || typeof n.repeat.id !== "string" || !ID.test(n.repeat.id)) out.push(`Section ${n.id}: repeat needs an id.`);
+        if (!n.repeat || typeof n.repeat.id !== "string" || !ID.test(n.repeat.id) || BAD_ID.has(n.repeat.id)) out.push(`Section ${n.id}: repeat needs an id.`);
         else if (repeats.has(n.repeat.id)) out.push(`Repeat "${n.repeat.id}" is used twice.`);
         else repeats.add(n.repeat.id);
       }
