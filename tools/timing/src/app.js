@@ -36,7 +36,8 @@ export function mount(root, {
   docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = true,
   // TM4: viewTabsRoot is the host bar that holds the Diagram and Source tabs
   controlsRoot = null, viewTabsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey: figureKey = EDITOR_KEY,
-  siteLinks = true,   // SHELL2.6: false in an embed: no link out, and the Workbench's figure is neither read nor cleared mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
+  siteLinks = true,   // SHELL2.6: false in an embed: no link out, and the Workbench's figure is neither read nor cleared
+  mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
   signalLabel = null, onSignalLabel = null,   // W3: the label a signal is shown with (the host's), and saving an edit of it
   onLinkedUndo = null, onLinkedRedo = null,   // FX3: the host undoes or redoes the circuit side of a lane rename together with this pane's Undo or Redo
   onRenameNode = null,   // FX2: the host renames a circuit net (old, new) -> { ok } or { error }; a renamed lane that is a node goes through it
