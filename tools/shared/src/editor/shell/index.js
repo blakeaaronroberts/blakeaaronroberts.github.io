@@ -4,7 +4,8 @@
 //
 //   const shell = createShell(root, spec, { host?, life?, win?, doc?, embed? });
 //   embed: the tool is disconnected (embed.js isDisconnected): no link leaves the page and leaving() nodes are removed.
-//   spec: { label,                      the toolbar's and viewport's accessible name
+//   spec: { viewport,                   "custom": the sections hold the tool's own DOM, no drawing: no zoom cell (form.js)
+//           label,                      the toolbar's and viewport's accessible name
 //           groups, inputs,             toolbar groups (toolbar.js) and hidden inputs placed last in the bar
 //           panes,                      pane definitions (panes.js): the flyout's contents
 //           sections: [{ name, html }], the viewport stack's sections (one cell, the one in view shows)
@@ -25,6 +26,12 @@ export const RESIZER_HTML = `<div class="fe-resizer" data-resize="left" role="se
 export const leftHtml = (panes) => `<div class="fe-left" role="region" aria-label="Editor controls">${panesHtml(panes)}</div>`;
 const sectionHtml = (s) => `<div class="fe-sec" data-sec="${s.name}">${s.html}</div>`;
 
+/** A custom viewport has no camera, so no zoom cell. */
+const statusOf = (spec) => {
+  const s = spec.status ?? {};
+  return spec.viewport === "custom" ? { ...s, cells: (s.cells ?? []).filter((c) => !c.cls.split(" ").includes("fe-sb-zoom")) } : s;
+};
+
 /** The page's html for a spec (no host). */
 export const shellHtml = (spec) => `
   <div class="fe">
@@ -32,18 +39,19 @@ export const shellHtml = (spec) => `
     ${spec.resizer ?? RESIZER_HTML}
     <div class="fe-stack" role="region" aria-label="${spec.label}">
       ${spec.sections.map(sectionHtml).join("")}
-    </div>${statusHtml(spec.status ?? {})}
+    </div>${statusHtml(statusOf(spec))}
   </div>`;
 
 export function createShell(root, spec, opts = {}) {
   const life = opts.life ?? lifetime();
   if (opts.host) {
     const slot = (name, html) => { const el = root.querySelector(`[data-slot="${name}"]`); if (el) el.outerHTML = html; };
-    slot("left", leftHtml(spec.panes)); slot("resizer", spec.resizer ?? RESIZER_HTML); slot("status", statusHtml(spec.status ?? {}) + (spec.inputs ?? ""));
+    slot("left", leftHtml(spec.panes)); slot("resizer", spec.resizer ?? RESIZER_HTML); slot("status", statusHtml(statusOf(spec)) + (spec.inputs ?? ""));
     for (const s of spec.sections) { const sec = root.querySelector(`.fe-sec[data-sec="${s.name}"]`); if (sec) sec.innerHTML = s.html; }
   } else {
     root.innerHTML = shellHtml(spec);
   }
+  if (spec.viewport) root.querySelector(".fe")?.setAttribute("data-viewport", spec.viewport);
   if (opts.embed) { cutLinks(root); root.querySelector(".fe")?.setAttribute("data-embed", ""); }
   const el = root.querySelector(".fe"), left = root.querySelector(".fe-left");
   const keys = createKeysPanel(root.querySelector(".fe-help"));

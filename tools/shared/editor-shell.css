@@ -1,6 +1,8 @@
 /* SHELL1.3: what the shared editor core adds to schematic-editor/editor.css so Block, Interface and FSM wear the same chrome.
    Roles only (--role-*, --fig-*); no literal colour. Pages load editor.css first, then this. */
 .fe-sec[data-sec="editor"] { grid-template-rows: minmax(0, 1fr); }
+.fe[data-viewport="custom"] .fe-sec { grid-template-rows: minmax(0, 1fr); overflow: auto; }
+.fe-form-warnings { margin: 0 0 .5rem; padding-left: 1.1rem; color: var(--role-accent); }
 .fe[data-embedded] { position: relative; inset: auto; height: 100%; z-index: auto; }
 .fe-canvas { color: var(--fig-ink, var(--role-ink)); font-family: "STIX Two Text", "STIX Two", serif; }
 .fe-canvas[data-mode^="place"], .fe-canvas[data-mode="port"], .fe-canvas[data-mode="connect"],
