@@ -18,3 +18,10 @@ Status: queued (not dispatched).
 
 ## Results
 (none yet)
+
+## Decisions (Blake, 2026-12-13)
+- Plan: proposals/str1-strings-plan.md (16 steps), merged.
+- Documents in top-level `strings/`.
+- All 16 steps now (not just 1-4).
+- `/updatestrings` may edit any strings.js, whoever owns the module.
+- Scope: tools and toys (toys add about one step, owner builder-toys). Engine error messages left out (default).
