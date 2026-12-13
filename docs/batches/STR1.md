@@ -1,0 +1,20 @@
+# STR1: strings documents and /updatestrings
+
+Status: queued (not dispatched).
+
+## Request (Blake, 2026-12-13)
+- Nicely formatted Markdown documents of the strings used in each module. Blake edits these; they replace string approvals.
+- Builders put in the strings they think best on initial build.
+- A new skill, `/updatestrings`, applies Blake's edits to the code.
+- A script reports what changed in the documents since it last read them, so the documents need not be read in full.
+
+## Work
+1. One Markdown document per module (location to decide in the plan, e.g. `docs/strings/<module>.md`), each string with a stable key.
+2. Gather strings that are not yet in a `strings.js` (only number-systems, requirements and doc-generator have one).
+3. Script: diff each document against the last-read state (a stored commit SHA or hashes), print changed keys with old and new text, and record the new state only after the changes are applied.
+4. Skill `/updatestrings`: run the script, apply the changes in code, run the affected tests.
+5. A test that documents and code agree, so new strings cannot be left out.
+6. Retire the string-approval step: role cards, `docs/STRINGS_TO_APPROVE.md`, batch templates.
+
+## Results
+(none yet)
