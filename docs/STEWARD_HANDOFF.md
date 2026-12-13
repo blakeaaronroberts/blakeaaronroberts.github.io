@@ -25,9 +25,6 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
-## Steward state
-Written 2026-12-13. Hand-back count reset to 0. Agents running: none. Merges waiting: none. Decisions pending: none. main local is ahead of origin (STR1 plan merge, not pushed).
-Open: (1) dispatch STR1 step 1 (builder-site: scripts, strings/, CI), then step 2 (/updatestrings, Steward), then 3+ per batches/STR1.md; (2) browser scenarios not rerun since DG2.3 and SHELL2.6-2.8; (3) worktrees site-dg23, site-shell26, site-scen, site-str1 are finished.
 
 2026-12-11 builder-editor | T2.3 on branch t2-3: Export steps (page) writes SVG+PNG per step with step marker, IEEE title, frame name as desc; refused if labels untypeset. timing 185, shared 369, figure-editor 153 pass; scenarios unrun. Strings listed in batches/T2.md. Decision: per-step button is page-only; Workbench host needs a button (host change).
 2026-12-11 builder-editor | FSM-18 on branch fsm-18 (89abf1f): FSM text 25 px, 7-module states; fsm 84, shared 362, schematic 557 pass; no new strings; scenarios unrun. Decision: overlap in old tight files, add a spread command? Not merged.
