@@ -76,3 +76,16 @@ Deno.test("session: undo steps, typing is one step per section, blocks come from
   assert(s.result().tex.includes("Block 1: CPU (owner: Ann)"));
   s.attach("a.png", new Uint8Array(1)); assert(s.attached.has("a.png")); s.detach("a.png"); assert(!s.attached.size);
 });
+
+// Autosaves from before the shared symbols (block-diagram/0.2: sizes in px, ports, no params) keep the diagram as it was.
+Deno.test("an old autosave with old-form blocks still restores and autofills", () => {
+  const blocks = [{ id: "b1", shape: "square", x: 100, y: 100, w: 90, h: 90, name: "CPU", tag: "", desc: "", link: "", ports: [{ id: "q1", side: "e", t: 0.5 }] },
+    { id: "b2", shape: "box", x: 400, y: 100, w: 140, h: 80, name: "Host", tag: "external", desc: "", link: "", ports: [{ id: "q2", side: "w", t: 0.5 }] }];
+  const diagram = { format: "block-diagram/0.2", title: "Old", seq: 5, blocks, edges: [{ id: "e1", from: { block: "b1", port: "q1" }, to: { block: "b2", port: "q2" }, arrows: "end", label: null, props: {} }] };
+  const st = mem();
+  st.setItem("doc-generator/document", JSON.stringify({ version: 1, doc: M.newDoc(presetById("system-doc")), sources: { diagram, requirements: null } }));
+  const s = createSession({ key: "doc-generator/document", storage: () => st });
+  const figures = s.result().figures.map((f) => f.name);
+  assert(figures.includes("system_block_diagram") && figures.includes("top_level_architecture"), figures.join());
+  eq(classify(JSON.stringify(diagram)).kind, "diagram");
+});

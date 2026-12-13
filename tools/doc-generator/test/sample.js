@@ -12,7 +12,7 @@ export function sampleDiagram({ props = true } = {}) {
   const down = edge(host, h1, cpu, c2, "Host_CPU_usb");
   const up = edge(mem, m2, host, h2, "Mem_Host_log");
   if (props) { doc = D.setEdgeProps(doc, down, { voltage: "5 V", "max current": "500 mA", "data rate": "12 Mb/s" }); doc = D.setEdgeProps(doc, up, { rate: "1 kB/s" }); }
-  return { doc: JSON.parse(D.serialize(doc)), cpu, mem, host, internal, down, up };
+  return { doc: D.parse(D.serialize(doc)), cpu, mem, host, internal, down, up };
 }
 
 export const sampleRequirements = () => ({ version: 1, title: "Reqs", requirements: [
