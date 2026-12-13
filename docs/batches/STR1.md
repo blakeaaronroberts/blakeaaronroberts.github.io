@@ -25,3 +25,4 @@ Step 1 built on str1-1: scripts/strings.js, strings/ (empty manifest), scripts/t
 - All 16 steps now (not just 1-4).
 - `/updatestrings` may edit any strings.js, whoever owns the module.
 - Scope: tools and toys (toys add about one step, owner builder-toys). Engine error messages left out (default).
+- Decision (Blake, 2026-12-13): onboarding builders may edit strings/ (manifest, --write). Step 1 merged.
