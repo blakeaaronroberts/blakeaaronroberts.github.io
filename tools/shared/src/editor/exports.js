@@ -37,6 +37,6 @@ export function createExports(spec = {}, { ready, doc, untypeset, name = () => "
       const files = [...(await spec.projectFiles?.(d, { cache }) ?? []), ...extra];
       return buildProject({ name: name(), tool, files });
     },
-    mount: (output, label = "Output") => mountOutputActions(output, { label, formats }),
+    mount: (output, label = "Output", { embed } = {}) => mountOutputActions(output, { label, formats, embed }),
   };
 }

@@ -7,6 +7,7 @@
 // Format: load and save "block-diagram" (block-diagram/0.3 JSON text; 0.1 and 0.2 open and migrate). Events: change (the text, read on demand; none while a load runs), status.
 // Fields another tool fills (an interface definition) go through fillFields(); see doc.js.
 
+import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 import { requireFormat } from "../../shared/src/tool.js";
 
 export const meta = {
@@ -15,7 +16,7 @@ export const meta = {
   interface: 1,
   reads: ["block-diagram"],
   writes: ["block-diagram"],
-  options: ["storage", "embedded", "pack"],
+  options: ["storage", "embedded", "links", "pack"],
   cannotShow: [],
 };
 
@@ -33,7 +34,8 @@ export async function mount(element, options = {}) {
   // On demand, so the exports below stay DOM-free: the shared editor core and this tool's configuration for it.
   const [{ createEditor }, { createConfig }, { newDoc }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
   const pack = await readPack(options.pack);
-  const raw = createEditor(element, createConfig(pack ?? undefined), { storage: options.storage, className: options.embedded ? "bd bd-embedded" : "bd" });
+  const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
+  const raw = createEditor(element, createConfig(pack ?? undefined), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
   const clear = () => { raw.commit(newDoc(raw.doc.title), "Cleared."); raw.select({ block: [], edge: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const core = { load: raw.load.bind(raw), save: raw.save.bind(raw) };   // Object.assign below replaces these on raw

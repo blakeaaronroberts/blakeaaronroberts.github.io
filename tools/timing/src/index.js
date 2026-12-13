@@ -8,6 +8,7 @@
 // the returned object for the composite.
 
 import { changes, emitter, requireFormat, shown } from "../../shared/src/tool.js";
+import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 import { parseSource } from "./wave.js";
 import { nodesOf, unknownNames } from "./nodes.js";
 import { fromTrace } from "./trace.js";
@@ -33,7 +34,7 @@ export const meta = {
   interface: 1,
   reads: ["wavedrom", "trace"],
   writes: ["wavedrom"],
-  options: ["embedded", "storage", "docked", "onSend", "onStatus", "onChange", "onFrameChange", "betaFeatures", "controlsRoot", "viewTabsRoot", "storageKey", "sendKey", "editorKey", "mergeConnectedNodes", "allowTexSignalNames", "typesetSignalNames", "texSignalName", "signalLabel", "onSignalLabel", "onRenameNode", "onLinkedUndo", "onLinkedRedo"],
+  options: ["embedded", "links", "storage", "docked", "onSend", "onStatus", "onChange", "onFrameChange", "betaFeatures", "controlsRoot", "viewTabsRoot", "storageKey", "sendKey", "editorKey", "mergeConnectedNodes", "allowTexSignalNames", "typesetSignalNames", "texSignalName", "signalLabel", "onSignalLabel", "onRenameNode", "onLinkedUndo", "onLinkedRedo"],
   cannotShow: [],
 };
 
@@ -42,10 +43,14 @@ export async function mount(element, options = {}) {
   const events = changes(bus, meta.id);
   const { onChange, onStatus, onFrameChange, embedded, storage, ...rest } = options;
   const { mount: mountRaw } = await import("./app.js");   // loaded on demand: the exports below stay DOM-free
+  const linked = !isDisconnected(options);
+  const keys = linked ? storage : embedStorage(storage ?? "timing-diagram/");
+  delete rest.links;
   let raw = null;
   raw = mountRaw(element, {
+    siteLinks: linked,
     docked: embedded ?? rest.docked ?? false,
-    ...(storage ? { storageKey: `${storage}source`, sendKey: `${storage}send` } : {}),
+    ...(keys ? { storageKey: `${keys}source`, sendKey: `${keys}send` } : {}),
     ...rest,
     onChange: (...a) => { onChange?.(...a); events.report("wavedrom", undefined, () => raw.source); },
     onStatus: (m, err) => { onStatus?.(m, err); bus.emit("status", { text: m, error: !!err }); },

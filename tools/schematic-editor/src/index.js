@@ -7,6 +7,7 @@
 // Formats: load and save "circuit" (circuit/0.2 text). Events: change (with the circuit as text, read on demand; none
 // while a load runs), status, frame.
 
+import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 import { changes, emitter, requireFormat, shown } from "../../shared/src/tool.js";
 
 export const meta = {
@@ -15,7 +16,7 @@ export const meta = {
   interface: 1,
   reads: ["circuit"],
   writes: ["circuit"],
-  options: ["storage", "pack", "open", "openScenario", "host", "parts", "timingStorage", "migrate", "view"],
+  options: ["embedded", "links", "storage", "pack", "open", "openScenario", "host", "parts", "timingStorage", "migrate", "view"],
   cannotShow: [],
 };
 
@@ -25,7 +26,8 @@ export async function mount(element, options = {}) {
   let app = null;
   const emit = (event, payload) => (event === "change" ? events.report(payload.format, undefined, () => app.save()) : bus.emit(event, payload));
   const { mount: mountApp } = await import("./app.js");   // loaded on demand: the exports below stay DOM-free
-  app = await mountApp(element, { storage: "schematic-editor/", ...options, emit });
+  const off = isDisconnected(options), storage = options.storage ?? "schematic-editor/";
+  app = await mountApp(element, { ...options, storage: off ? embedStorage(storage) : storage, embed: off, emit });
   return {
     load(format, data) {
       requireFormat(meta, "load", format);

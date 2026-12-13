@@ -48,6 +48,7 @@ export function element(tag, doc) {
   el.append = (...c) => c.forEach((x) => { if (typeof x === "string") el.text += x; else adopt(el, x); });
   el.prepend = (...c) => { c.forEach((x) => (x.parent = el)); el.children.unshift(...c); };
   el.replaceChildren = (...c) => { el.children = []; el.text = ""; delete el.raw; c.forEach((x) => adopt(el, x)); };
+  el.after = (...c) => { const i = el.parent.children.indexOf(el); c.forEach((x) => (x.parent = el.parent)); el.parent.children.splice(i + 1, 0, ...c); };
   el.replaceWith = (n) => { const i = el.parent.children.indexOf(el); n.parent = el.parent; el.parent.children.splice(i, 1, n); el.parent = null; };
   Object.defineProperty(el, "parentNode", { get: () => el.parent });
   if (tag === "svg") {

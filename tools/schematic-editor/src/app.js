@@ -296,7 +296,7 @@ export async function mount(root, options = {}) {
       cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: "Grid ½" }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: "No frames" }],
       keys: keyRows,
     },
-  }, { host: !!options.host, life });
+  }, { host: !!options.host, life, embed: !!options.embed });
 
   const $ = (s) => root.querySelector(s);
   const svg = $(".fe-canvas"), statusEl = $(".fe-status"), fileInput = $(".fe-file"), projectInput = $(".fe-project-file"), themeInput = $(".fe-theme-file");
@@ -2650,24 +2650,24 @@ export async function mount(root, options = {}) {
     try { const text = blocksSection.save("block-diagram"); if (text !== ifSection.save("block-diagram")) ifSection.load("block-diagram", text); } finally { relaying = false; }
   };
   async function mountBlocks() {
-    blocksMounting ??= (async () => { blocksSection = await parts.blocks.mount($(".fe-blocksec"), { embedded: true, storage: `${prefix}block-diagram/` }); relay(blocksSection, { save: (f) => ifSection?.save(f), load: (f, t) => ifSection?.load(f, t) }); })();
+    blocksMounting ??= (async () => { blocksSection = await parts.blocks.mount($(".fe-blocksec"), { embedded: true, links: !options.embed, storage: `${prefix}block-diagram/` }); relay(blocksSection, { save: (f) => ifSection?.save(f), load: (f, t) => ifSection?.load(f, t) }); })();
     try { await blocksMounting; if (ifSection) syncDiagram(); }
     catch (e) { blocksMounting = null; status(`Could not open the Block Diagram section: ${e.message}`, true); }
   }
   async function mountInterface() {   // SHELL1.11: the same storage key as the Block Diagram, so a fresh page starts from one document
-    ifMounting ??= (async () => { ifSection = await parts.interface.mount($(".fe-ifsec"), { embedded: true, storage: `${prefix}block-diagram/` }); relay(ifSection, { save: (f) => blocksSection?.save(f), load: (f, t) => blocksSection?.load(f, t) }); })();
+    ifMounting ??= (async () => { ifSection = await parts.interface.mount($(".fe-ifsec"), { embedded: true, links: !options.embed, storage: `${prefix}block-diagram/` }); relay(ifSection, { save: (f) => blocksSection?.save(f), load: (f, t) => blocksSection?.load(f, t) }); })();
     try { await ifMounting; syncDiagram(); }
     catch (e) { ifMounting = null; status(`Could not open the Interface section: ${e.message}`, true); }
   }
   async function mountFsm() {
-    fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, storage: `${prefix}fsm-editor/` }); })();
+    fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, links: !options.embed, storage: `${prefix}fsm-editor/` }); })();
     try { await fsmMounting; }
     catch (e) { fsmMounting = null; status(`Could not open the FSM section: ${e.message}`, true); }
   }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
   async function mountSim() {
-    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, storage: `${prefix}simulator/`, sendToTiming: (text) => sendToTiming(text, { mountTiming: async () => { await mountTiming(); return timingTool; }, show: setView, say: status }) }); })();
+    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, links: !options.embed, storage: `${prefix}simulator/`, sendToTiming: (text) => sendToTiming(text, { mountTiming: async () => { await mountTiming(); return timingTool; }, show: setView, say: status }) }); })();
     try {
       await simMounting; simSection.load("circuit", D.serialize(designDoc(), pack));
       // An opened example brings its scenario (?open=sim-examples/<id>): loaded once, after its circuit.

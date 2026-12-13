@@ -121,7 +121,7 @@ export function createEditor(root, config, options = {}) {
     ["?", "Show or hide this list"],
   ];
   const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg>${shellCfg.empty ? `<div class="fe-empty" hidden><h2>${e2(shellCfg.empty.title)}</h2><p>${e2(shellCfg.empty.hint)}</p></div>` : ""}</div>`;
-  const shell = createShell(root, { label, groups, panes: paneDefs, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d });
+  const shell = createShell(root, { label, groups, panes: paneDefs, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d, embed: options.embed });
   if (classes.some((c) => /embedded/.test(c))) shell.el.setAttribute("data-embedded", "");
   const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
   const stageEl = svg.parentNode, paneEl = shell.el.querySelector(".fe-props-body"), statusEl = shell.statusEl;
@@ -199,7 +199,7 @@ export function createEditor(root, config, options = {}) {
     content.innerHTML = config.draw(doc, { selection, cache, scale: camera.cam.scale, mode });
     overlay.innerHTML = overlayMarkup();
     if (config.pane) renderPane(paneEl, config.pane(doc, selection), paneState);
-    for (const [name, x] of infos) { const el = infoEls.get(name), html = x.html(doc); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; } }
+    for (const [name, x] of infos) { const el = infoEls.get(name), html = x.html(doc, { linked: !options.embed }); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; } }
     syncBar();
     titleShow();
   }
@@ -402,8 +402,8 @@ export function createEditor(root, config, options = {}) {
   };
   const exp = createExports(config.exports, { ready, doc: () => doc, untypeset, name: stem, tool: format.id, cache });
   // FSM2.10: what a rail pane's buttons get besides the document: the status line, the file writer, the export gate and the project ZIP.
-  const paneCtx = () => ({ say, download, settled: exp.settled, exportAll: async () => (await exp.project()).bytes, name: stem });
-  if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram");
+  const paneCtx = () => ({ linked: !options.embed, say, download, settled: exp.settled, exportAll: async () => (await exp.project()).bytes, name: stem });
+  if (config.exports?.svg && options.actions !== false) exp.mount(shell.el.querySelector(".fe-export-body"), config.outputLabel ? () => config.outputLabel(doc) : strings.output ?? "Diagram", { embed: options.embed });
   // The Export window (SHELL1.5): built when first opened. Figures (SVG, PNG, slide frame) and Project (ZIP), named <id>_<kind>.
   let exportWinNode = null;
   const exportWin = () => exportWinNode ??= createExportWindow({
@@ -426,7 +426,7 @@ export function createEditor(root, config, options = {}) {
   stops.push(store.attach(d.defaultView, d));
   camera.applyCamera();
   fitView();
-  const railKey = `fe-rail/${format.id}`;
+  const railKey = `${options.embed ? "embed/" : ""}fe-rail/${format.id}`;
   const rail = normalizeRail((() => { try { return JSON.parse(win?.localStorage?.getItem(railKey) ?? "null") ?? undefined; } catch { return undefined; } })());
   const saveRail = () => { try { win?.localStorage?.setItem(railKey, JSON.stringify(rail)); } catch { /* the layout is not kept */ } };
   panes = shell.mountPanes({ rail, getView: () => view, sheet: false, save: saveRail, onRefit: () => { if (camera.isFitted()) { camera.refit(); fitScale = camera.cam.scale; } }, selectionPane: shell.left.querySelector(".fe-selection-pane") });
