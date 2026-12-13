@@ -170,7 +170,7 @@ export function compile(doc, sources = {}, attached = [], options = {}) {
       body.push(bib.tex);
       continue;
     }
-    body.push(`\\${cmd}{${inline(it.title)}}\\label{sec:${labelId(it.id)}}`);
+    body.push(`\\${cmd}{${texEscape(it.title)}}\\label{sec:${labelId(it.id)}}`);
     if (!it.hasBody) continue;
     const c = sectionContent(doc, it, sources);
     c.notes.forEach((n) => warn(it, "autofill", n));

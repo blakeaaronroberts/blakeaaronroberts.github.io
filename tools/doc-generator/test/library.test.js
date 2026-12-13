@@ -112,3 +112,9 @@ Deno.test("depth limit: a subtree cannot be moved below five levels", () => {
   const o = { ...tiny(), sections: [deep(1), { id: "x", title: "X", children: [{ id: "y", title: "Y" }] }] };
   assert(E.moveSection(o, "x", "d4").error);
 });
+
+Deno.test("LaTeX: math and markdown in outline titles are literal text", () => {
+  const o = { ...tiny(), sections: [{ id: "a", title: "Cost $x_1$ **b** [@k] `c`" }] };
+  const tex = M.compile(M.setBody(M.newDoc(o), "a", "w")).tex;
+  assert(tex.includes("\\section{Cost \\$x\\_1\\$ **b** [@k] `c`}"), tex);
+});
