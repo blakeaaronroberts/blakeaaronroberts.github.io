@@ -10,6 +10,10 @@ quarto run scripts/efficiency.js flags [--since ...]
 quarto run scripts/efficiency.js tail --n 10
 ```
 
+The SubagentStop hook appends a row every time an agent finishes, and the Steward appends a scored row with
+`add --agent <agentId>`. `summary` and `flags` count each agent once (latest usage, with the score). Always pass
+`--agent`, or the agent is counted twice.
+
 ## Fields
 Usage: with `--agent <agentId>` the script fills `tokens` (output + new input, cache excluded), `tools` (turns) and `cached` (cache re-reads, the context-leak signal) from the transcript. Check live usage any time: `quarto run scripts/agent-usage.js <agentId>`. Otherwise `tokens` (total), `tools`, `min` (wall clock), `msgs` (follow-ups after the brief). Use `n/a` when unknown.
 `d` difficulty 1-5: 1 doc or one-line edit; 2 small isolated change with tests; 3 one feature in one tool;

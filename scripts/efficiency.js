@@ -1,10 +1,11 @@
 // Efficiency log tool. Run: quarto run scripts/efficiency.js <command> [--key value ...]
-//   add      append a row (Steward). --agent <agentId> fills tokens (output + new input), tools (turns) and cached from the transcript. Needs --id --role --model --d --done --briefed;
+//   add      append a row (Steward); summary and flags count each --agent once. --agent <agentId> fills tokens (output + new input), tools (turns) and cached from the transcript. Needs --id --role --model --d --done --briefed;
 //            optional --tokens --tools --min --msgs --rework --outcome --flags --note
 //   summary  per role+model totals and mean yield (reviewer). Filters: --since YYYY-MM-DD --role X --flag R
 //   flags    count of each flag letter (reviewer). Same filters.
 //   tail     last N rows, default 10 (--n 20)
 // Nobody reads docs/efficiency/log.jsonl directly; use this script.
+import { upsert } from "./efficiency-rows.js";
 const LOG = new URL("../docs/efficiency/log.jsonl", import.meta.url);
 const [cmd = "summary", ...rest] = Deno.args;
 const o = {};
@@ -20,7 +21,8 @@ const score = (r) => {
   const cost = r.tokens != null ? r.tokens / 100000 : null;
   return { delivered, cost, yield: delivered != null && cost ? +(delivered / cost).toFixed(2) : null };
 };
-const filt = (rows) => rows.filter((r) =>
+// The log is append-only; reports fold each agent's rows into one so it is counted once.
+const filt = (rows) => rows.reduce(upsert, []).filter((r) =>
   (!o.since || r.date >= o.since) && (!o.role || r.role === o.role) &&
   (!o.flag || (r.flags || "").includes(o.flag)));
 const mean = (a) => { a = a.filter((x) => x != null); return a.length ? +(a.reduce((s, x) => s + x, 0) / a.length).toFixed(2) : null; };
@@ -35,6 +37,7 @@ if (cmd === "add") {
     tokens: num(o.tokens), cached: num(o.cached), tools: num(o.tools), min: num(o.min), msgs: num(o.msgs), d: num(o.d),
     done: num(o.done), briefed: num(o.briefed), rework: num(o.rework) ?? 0, outcome: o.outcome || "merged",
     flags: o.flags || "", note: o.note || "" };
+  if (o.agent) row.agent = o.agent;
   Deno.writeTextFileSync(LOG, JSON.stringify(row) + "\n", { append: true });
   console.log("logged", row.id, "yield", score(row).yield);
 } else if (cmd === "tail") {
