@@ -1,4 +1,5 @@
-import { dockSettings, dockShell, pageShell, viewTabs } from "../src/shell.js";
+import { dockSettings, dockShell, mountPage, pageShell, viewTabs } from "../src/shell.js";
+import { element, fakeEnv } from "../../shared/test/shell-dom.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const count = (html, s) => html.split(s).length - 1;
@@ -32,9 +33,9 @@ Deno.test("TM4: Diagram and Source are one tab list with icons, in the page's to
   assert(tabs.includes(">Diagram<") && tabs.includes(">Source<"), "the tab names");
   assert(!/#[\da-f]{3,6}\b|style="[^"]*colou?r/i.test(tabs), "no colours in the markup: the icons use currentColor");
   const { page, dock, workbench } = layouts();
-  const bar = page.slice(page.indexOf('class="fe-toolbar"'), page.indexOf('class="fe-palette"'));
+  const bar = page.slice(page.indexOf('class="fe-toolbar"'), page.indexOf('class="fe-left"'));
   assert(bar.includes('data-view="diagram"') && bar.includes('data-view="source"'), "on the page the tabs are in the toolbar with New and Export");
-  assert(!page.slice(page.indexOf("<main")).includes('role="tablist"'), "and no longer above the drawing");
+  assert(!page.slice(page.indexOf('class="fe-stack"')).includes('role="tablist"'), "and no longer above the drawing");
   assert(dock.includes('data-view="diagram"') && dock.includes('data-view="source"'), "a dock without a host bar keeps its own tabs");
   assert(!workbench.includes('data-view="diagram"') && !workbench.includes('role="tablist"'), "the Workbench's tabs are not inside the pane");
 });
@@ -113,7 +114,7 @@ Deno.test("TM4: every control of the old Edit view has a place in the Diagram vi
 Deno.test("TM2: every title, tick and look setting appears exactly once in each layout, inside Look", () => {
   const keys = ['data-band="head" data-key="text"', 'data-band="head" data-key="tick"', 'data-band="head" data-key="tock"', 'data-band="foot" data-key="text"', 'data-band="foot" data-key="every"', 'data-look="grid"', 'data-look="tickAbove"', 'data-size="hscale"', 'data-size="w"'];
   const all = {
-    page: [pageShell("b"), 'class="td-view-look"'],
+    page: [pageShell("b"), "td-side-look"],
     dock: [dockShell("b"), 'class="td-view-look"'],
     workbench: [dockShell("b", true, true) + dockSettings("b"), "td-side-look"],
   };
@@ -142,4 +143,27 @@ Deno.test("TM5.2/5/7: Source buttons come from the shared helper; New and Open t
   assert(src(dock).includes('data-do="new"') && src(dock).includes('data-do="open-trace"') && src(dock).includes("Open trace…"), "dock Source view has New and Open trace");
   assert(!src(page).includes('data-do="open-trace"'), "the page's Source view is unchanged");
   assert(dock.includes("+ Spacer") && dock.includes('data-do="add-spacer"'), "the canvas bar has + Spacer");
+});
+
+// SHELL2.9: the page's chrome is the shared shell; the dock keeps its own (its host is the shell).
+globalThis.MutationObserver ??= class { observe() {} disconnect() {} };
+globalThis.ResizeObserver ??= class { observe() {} disconnect() {} };
+globalThis.requestAnimationFrame ??= (f) => f();
+
+Deno.test("SHELL2.9: the page is the shared shell: toolbar groups, one stack section, status bar", () => {
+  const html = pageShell("b");
+  for (const part of ['class="fe"', 'class="fe-toolbar" role="toolbar"', 'class="fe-left"', 'class="fe-stack"', 'data-sec="timing"', 'class="fe-statusbar"']) assert(html.includes(part), part);
+  assert(!html.includes('class="fe-palette"') && !html.includes('class="fe-side"') && !html.includes("data-look-split"), "no columns or splitter of its own");
+  for (const label of ["File", "View", "Frames"]) assert(html.includes('role="group" aria-label="' + label + '"'), "group " + label);
+  assert(!dockShell("b").includes('class="fe-stack"'), "the dock has no shell of its own");
+});
+
+Deno.test("SHELL2.9: mountPage puts the look controls in a rail pane and keeps the hooks app.js uses", () => {
+  const env = fakeEnv(), root = element("div", env.doc), saved = [];
+  const page = mountPage(root, "b", { win: env.win, doc: env.doc, save: (s) => saved.push(s) });
+  assert(root.querySelector(".td-status")?.getAttribute("role") === "status", "status line");
+  assert(root.querySelector(".td-frames").hidden, "frames stay hidden until there are frames");
+  assert(root.querySelector(".td-side-look [data-look=slant]") && root.querySelector(".td-side-look [data-size=w]"), "look and size controls in the pane");
+  const ctl = page.mountRail();
+  assert(ctl.listedNow().map((p) => p.title).join() === "Look and size,Slide,About", ctl.listedNow().map((p) => p.title).join());
 });

@@ -11,7 +11,7 @@ import { nodesOf, unknownNames, framesIn } from "./nodes.js";
 import { editorDataOf } from "../../schematic-editor/src/index.js";
 import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, charCount, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
 import { attachProjectName } from "../../shared/src/shell.js";
-import { dockSettings, dockShell, pageShell, viewTabs } from "./shell.js";
+import { dockSettings, dockShell, mountPage, viewTabs } from "./shell.js";
 import { fromTrace } from "./trace.js";
 import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
@@ -43,14 +43,18 @@ export function mount(root, {
 } = {}) {
   const editorKey = siteLinks ? figureKey : null;
   const life = lifetime();   // what the pane registers on window and document; destroy() gives it back
-  root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Workbench's shell (editor.css); docked: a pane inside the editor
+  root.classList.add(...(docked ? ["td-dock"] : ["td-page"]));   // standalone: the shared shell inside; docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
   if (!docked) startFrame();   // --ui-top: the standalone page sits below the navbar (shared/src/frame.js)
   const B = "btn btn-sm fe-btn";
   const externalControls = docked && betaFeatures && controlsRoot;
-  root.innerHTML = docked ? dockShell(B, !!externalControls, !!viewTabsRoot) : pageShell(B);
+  const railKey = storageKey.replace(/source$/, "") + "rail";
+  let page = null;
+  if (docked) root.innerHTML = dockShell(B, !!externalControls, !!viewTabsRoot);
+  else page = mountPage(root, B, { life, embed: !siteLinks, saved: store.get(railKey), save: (v) => store.set(railKey, v) });
   if (!siteLinks) cutLinks(root);
-  if (!siteLinks) for (const b of [...root.querySelectorAll("[data-do=fit-slide]"), ...(controlsRoot?.querySelectorAll("[data-do=fit-slide]") ?? [])]) (b.closest("details:not(.td-side-size)") ?? b).remove();
+  if (!siteLinks) for (const b of [...root.querySelectorAll("[data-do=fit-slide]"), ...(controlsRoot?.querySelectorAll("[data-do=fit-slide]") ?? [])]) (b.closest("details:not(.td-side-size, .td-side-look)") ?? b).remove();
+  page?.mountRail();
   const project = docked ? null : attachProjectName(root.querySelector(".fe-toolbar"), "Timing Diagram");
   const stem = () => project?.stem() ?? "timing-diagram";
   if (externalControls) controlsRoot.innerHTML = dockSettings(B);
