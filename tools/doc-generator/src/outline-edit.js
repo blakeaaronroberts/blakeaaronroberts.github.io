@@ -8,8 +8,22 @@ import { KINDS, MAX_DEPTH, outlineProblems, presetById } from "./outline.js";
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const refuse = (error) => ({ outline: null, error });
 
-/** The list holding a node: { list, index, parent, depth } or null. `parent` is null at top level. */
+/**
+ * The list holding a node: { list, index, parent, depth } or null. `parent` is null at top level.
+ * `id` is a section id (the first match) or a path "parent/child", for outlines that use an id in two places.
+ * Every function below that takes an id takes either.
+ */
 export function locate(o, id) {
+  if (String(id).includes("/")) {
+    let list = o.sections, parent = null, at = null, depth = 0;
+    for (const part of String(id).split("/")) {
+      const index = (list ?? []).findIndex((n) => n.id === part);
+      if (index < 0) return null;
+      at = { list, index, parent, depth: ++depth };
+      parent = list[index]; list = parent.children;
+    }
+    return at;
+  }
   const walk = (list, parent, depth) => {
     for (let i = 0; i < list.length; i++) {
       if (list[i].id === id) return { list, index: i, parent, depth };
@@ -89,7 +103,8 @@ export function moveSection(o, id, newParentId = null, index) {
   const c = clone(o), at = locate(c, id);
   if (!at) return refuse(`There is no section "${id}".`);
   const node = at.list[at.index];
-  if (newParentId === id || (newParentId !== null && locate({ sections: [node] }, newParentId))) return refuse("A section cannot move into itself.");
+  const target = newParentId === null ? null : locate(c, newParentId);
+  if (target) { const n = target.list[target.index]; if (n === node || (node.children && locate({ sections: node.children }, n.id)?.list.includes(n))) return refuse("A section cannot move into itself."); }
   at.list.splice(at.index, 1);
   if (at.parent && !at.list.length) delete at.parent.children;
   // Moving within the same list: the index was given in the list without the node.

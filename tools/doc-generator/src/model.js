@@ -91,6 +91,15 @@ export function reconcile(doc, outline) {
   return { ...doc, outlineId: outline.id, outline: preset ? null : outline, sections, orphans };
 }
 
+/** Removed text `index` put into section `id`, after any text typed there. */
+export function restoreOrphan(doc, index, id) {
+  const o = doc.orphans?.[index];
+  if (!o || !id) return doc;
+  const old = doc.sections[id];
+  const body = old && !old.auto && !isBlank(old.body) ? `${old.body}\n\n${o.body}` : o.body;
+  return { ...setBody(doc, id, body), orphans: doc.orphans.filter((_, i) => i !== index) };
+}
+
 /** An edited outline (from outline-edit.js) as the document's own. A preset's first edit makes a copy that remembers its origin. */
 export function useEditedOutline(doc, outline) {
   const out = outline.origin || !presetById(doc.outlineId) ? outline : { ...outline, origin: { preset: doc.outlineId, presetVersion: outline.version ?? 1 } };

@@ -302,3 +302,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-13 | builder-editor | build | DG2.3 | sonnet/low
 2026-12-13 | builder-editor | build | SHELL2.6-2.8 | sonnet/low
 2026-12-13 | local-runner | checks | browser scenario rerun | haiku/medium
+2026-12-13 | n/a | n/a | n/a | n/a | stopped (agent ad114f50ac8ea902b)
+2026-12-13 | builder-editor | n/a | n/a | n/a | stopped (agent abe3b8e02fa07f255)
+2026-12-13 | builder-editor | n/a | n/a | n/a | stopped (agent a13416463b1e9ea9d)
+2026-12-13 | n/a | n/a | n/a | n/a | stopped (agent ade6c37181eb73dd3)
