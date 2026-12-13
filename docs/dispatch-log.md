@@ -299,3 +299,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-12 | builder-editor | fix | wbtabs/wbswitch schematic-editor | sonnet/low
 2026-12-12 | builder-editor | fix | wbtabs/wbswitch schematic-editor (Blake approved) | sonnet/low
 2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a8c7d741faa97c094)
+2026-12-13 | builder-editor | build | DG2.3 | sonnet/low
+2026-12-13 | builder-editor | build | SHELL2.6-2.8 | sonnet/low
+2026-12-13 | local-runner | checks | browser scenario rerun | haiku/medium
