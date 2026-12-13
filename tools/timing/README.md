@@ -87,7 +87,9 @@ characters. Editing steps of a lane that still holds `<...>` is not supported.
 
 ## Page and Workbench dock (TM5)
 
-One `app.js` serves the standalone page and the Workbench dock; only the shell (`src/shell.js`) differs. The dock offers the
+One `app.js` serves the standalone page and the Workbench dock; only the shell (`src/shell.js`) differs.
+SHELL2.9: the page is drawn by the shared shell (`createShell`, `mountPage`): tabs and frames in the toolbar, Look and size,
+Slide and About as rail panes (open pane saved under `timing-diagram/rail`). Needs `shared/editor-shell.css`. The dock is unchanged. The dock offers the
 same edit options as the page, with Export in the host's menu and the Edit tab retired. Dock additions: `+ Spacer` in the
 canvas bar (one Undo step); in the Source view the shared button row (`tools/shared/src/source-buttons.js`: Use this source,
 Upload source, Clear, Save source, Copy), plus New (one Undo step) and Open trace… (a `trace/0.1` file); in the Size pane

@@ -1,7 +1,9 @@
 import { sourceButtonsHtml } from "../../shared/src/source-buttons.js";
+import { createShell, shellHtml } from "../../shared/src/editor/shell/index.js";
+import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 // The timing tool's layouts. All carry the same hooks (classes, data-do, data-size), so app.js drives any of them.
-// pageShell: the standalone Timing Diagram page (the Workbench's shell, editor.css). dockShell: the pane docked in the
-// Workbench. TM4: one editor in both. The middle is two swappable views: Diagram (the drawing, which is the editor) and
+// pageShell: the standalone Timing Diagram page, on the shared shell (SHELL2.9; mountPage). dockShell: the pane docked in the
+// Workbench, which is already a shell. TM4: one editor in both. The middle is two swappable views: Diagram (the drawing, which is the editor) and
 // WaveDrom source. Their tabs (viewTabs) sit in the toolbar with Frame and Export, never above the drawing; the dock
 // keeps its own copy only when no host bar takes them. The old Edit tab and the truth-table tab are gone.
 
@@ -25,10 +27,8 @@ export const viewTabs = (B) => `<div class="td-tabs" role="tablist" aria-label="
         <button type="button" class="${B}" role="tab" data-view="source" aria-selected="false" title="Save or copy the WaveDrom source, or paste one in">${TAB_ICONS.source}<span>Source</span></button>
       </div>`;
 
-// The Look controls that sit under the drawing (the page and a dock with no host sidebar).
-const lookInView = (B) => `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
-          <details class="td-view-look"><summary>Look and size</summary>
-          <div class="td-view-look-controls">
+// The Look and size controls: under the drawing in a dock with no host sidebar, a rail pane on the page.
+const lookControls = (B) => `<div class="td-view-look-controls">
             ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
               <div class="td-presets" role="group" aria-label="Edge style">
@@ -62,7 +62,10 @@ const lookInView = (B) => `<button type="button" class="td-view-split" role="sep
               <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
             </fieldset>
             ${sizeFields(B, true)}
-          </div>
+          </div>`;
+const lookInView = (B) => `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
+          <details class="td-view-look"><summary>Look and size</summary>
+          ${lookControls(B)}
         </details>`;
 
 // TM5 (D2): the dock's Source view also holds New (one Undo step) and Open trace… (a simulator trace/0.1 file).
@@ -137,33 +140,48 @@ const sizeFields = (B, showFit = false) => `<fieldset class="td-band"><legend cl
             ${showFit ? '<label class="form-check"><input class="form-check-input" type="checkbox" data-size="lockAspect"> <span class="form-check-label">Lock aspect ratio</span></label>' : ""}
             <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="natural">Natural size</button>${showFit ? `<button type="button" class="${B}" data-do="fit">Fit</button>` : ""}</div>
             </fieldset>`;
-const framesPane = (B) => `
-        <details class="fe-pane td-frames" open hidden><summary class="label-mono">Frames</summary><div class="td-pad"><label class="form-label">Frame <select class="form-select form-select-sm" data-do="frame"></select></label><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="frames-export">Export frames</button></div></div></details>`;
 const credit = `<p class="fe-hint td-credit">Source format based on <a href="https://wavedrom.com">WaveDrom</a>. The drawing is this site's own code.</p>`;
 
-export const pageShell = (B) => `
-    <div class="fe-toolbar">
-      <div class="fe-group">
+/** SHELL2.9: the page as a createShell spec. */
+export const pageSpec = (B) => ({
+  label: "Timing Diagram",
+  groups: [
+    { label: "File", html: `
         <button type="button" class="${B}" data-do="new" title="Start over: clears the diagram and the figure">New</button>
         <button type="button" class="${B}" data-do="export">Export SVG</button>
         <button type="button" class="${B}" data-do="export-png" title="PNG at 300 dpi">Export PNG</button>
         <button type="button" class="${B}" data-do="steps-export" title="One SVG and one PNG per step, each with its step marked">Export steps</button>
-        <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>
-      </div>
-      <div class="fe-group td-viewbar">${viewTabs(B)}</div>
-    </div>
-    <div class="fe-palette">${framesPane(B)}</div>
-    <main class="td-center">${views(B)}</main>
-    <div class="fe-side">
-      <details class="fe-pane" open>
-        <summary class="label-mono">Slide</summary>
-        <div class="td-pad">
-          <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div>
-        </div>
-      </details>
-      <details class="fe-pane" open><summary class="label-mono">About</summary><div class="td-pad">${credit}</div></details>
-    </div>
-    <p class="fe-status td-status" role="status" aria-live="polite"></p>`;
+        <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>` },
+    { label: "View", html: viewTabs(B) },
+    { label: "Frames", html: `<span class="td-barframes td-frames" hidden><label>Frame <select class="form-select form-select-sm" data-do="frame"></select></label><button type="button" class="${B}" data-do="frames-export">Export frames</button></span>` },
+  ],
+  panes: [
+    { title: "Look and size", cls: "fe-pane td-side-look", views: ["timing"], html: lookControls(B) },
+    { title: "Slide", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>` },
+    { title: "About", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad">${credit}</div>` },
+  ],
+  resizer: "",
+  sections: [{ name: "timing", html: `<div class="td-center">${views(B, { look: false })}</div>` }],
+  status: {},
+});
+export const pageShell = (B) => shellHtml(pageSpec(B));
+
+/** Draw the page in `root`. `mountRail` wires the side panes; call it once any pane that is not wanted has been removed. */
+export function mountPage(root, B, { life, embed, win, doc, saved = null, save = () => {} } = {}) {
+  const shell = createShell(root, pageSpec(B), { life, embed, win, doc });
+  shell.statusEl.classList.add("td-status");
+  return {
+    shell,
+    mountRail() {
+      let kept = null;
+      try { kept = JSON.parse(saved); } catch { /* a bad saved value: the defaults */ }
+      const rail = normalizeRail(kept);
+      const ctl = shell.mountPanes({ rail, getView: () => "timing", sheet: false, save: () => save(JSON.stringify(rail)) });
+      ctl.railShow();
+      return ctl;
+    },
+  };
+}
 
 export const dockSettings = (B) => `
         <details class="fe-pane td-side-look" data-views="timing">
