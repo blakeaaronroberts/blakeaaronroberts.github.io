@@ -7,7 +7,7 @@
 //   workbenchUrl(page, view)               the Workbench address from a tool page, with ?handoff (and ?view when given)
 //   addOpenInWorkbench(root, { get, view, ... })   add the button; false (and nothing added) in an embed
 
-import { isEmbed, leaving } from "./embed.js";
+import { embedded, isEmbed, leaving } from "./embed.js";
 import { buildCircuit } from "./logic/build.js";
 import { functionsOf } from "./logic/functions.js";
 import { fromExpression } from "./logic/model/logic/index.mjs";
@@ -18,11 +18,13 @@ export const STRINGS = { open: "Open in Workbench" };
 const FORMATS = ["circuit", "function"];
 
 export function stash(storage, { format, text }, now = Date.now()) {
+  if (embedded()) return false;   // SHELL2.6: an embed hands nothing over and takes nothing
   if (!FORMATS.includes(format) || typeof text !== "string" || !text) return false;
   try { storage.setItem(KEY, JSON.stringify({ format, text, at: now })); return true; } catch { return false; }
 }
 
 export function take(storage, now = Date.now()) {
+  if (embedded()) return null;
   let raw = null;
   try { raw = storage.getItem(KEY); storage.removeItem(KEY); } catch { return null; }
   try {

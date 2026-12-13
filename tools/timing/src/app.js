@@ -1,6 +1,7 @@
 // The timing tool, one module for both places: the standalone Timing Diagram page and the pane docked in the Workbench
 // (F18). Three swappable views: Edit, a step editor that exposes every WaveDrom feature without typing source; Diagram,
 // our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Workbench live.
+import { cutLinks } from "../../shared/src/embed.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { parseSource, tidy } from "./wave.js";
 import { drawTiming, naturalSize, lanesOf, stepsOf } from "./draw.js";
@@ -34,11 +35,13 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export function mount(root, {
   docked = false, onSend = null, onStatus = null, onChange = null, onFrameChange = null, betaFeatures = true,
   // TM4: viewTabsRoot is the host bar that holds the Diagram and Source tabs
-  controlsRoot = null, viewTabsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey = EDITOR_KEY, mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
+  controlsRoot = null, viewTabsRoot = null, storageKey = KEY, sendKey = SEND_KEY, editorKey: figureKey = EDITOR_KEY,
+  siteLinks = true,   // SHELL2.6: false in an embed: no link out, and the Workbench's figure is neither read nor cleared mergeConnectedNodes = false, allowTexSignalNames = false, typesetSignalNames = null, texSignalName = null,
   signalLabel = null, onSignalLabel = null,   // W3: the label a signal is shown with (the host's), and saving an edit of it
   onLinkedUndo = null, onLinkedRedo = null,   // FX3: the host undoes or redoes the circuit side of a lane rename together with this pane's Undo or Redo
   onRenameNode = null,   // FX2: the host renames a circuit net (old, new) -> { ok } or { error }; a renamed lane that is a node goes through it
 } = {}) {
+  const editorKey = siteLinks ? figureKey : null;
   const life = lifetime();   // what the pane registers on window and document; destroy() gives it back
   root.classList.add(...(docked ? ["td-dock"] : ["fe", "td-page"]));   // standalone: the Workbench's shell (editor.css); docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
@@ -46,6 +49,8 @@ export function mount(root, {
   const B = "btn btn-sm fe-btn";
   const externalControls = docked && betaFeatures && controlsRoot;
   root.innerHTML = docked ? dockShell(B, !!externalControls, !!viewTabsRoot) : pageShell(B);
+  if (!siteLinks) cutLinks(root);
+  if (!siteLinks) for (const b of [...root.querySelectorAll("[data-do=fit-slide]"), ...(controlsRoot?.querySelectorAll("[data-do=fit-slide]") ?? [])]) (b.closest("details:not(.td-side-size)") ?? b).remove();
   const project = docked ? null : attachProjectName(root.querySelector(".fe-toolbar"), "Timing Diagram");
   const stem = () => project?.stem() ?? "timing-diagram";
   if (externalControls) controlsRoot.innerHTML = dockSettings(B);
@@ -475,7 +480,7 @@ export function mount(root, {
     }
     if (act === "fit") fitToView();
     if (act === "export") exportSvg();
-    if (act === "new" && docked) {   // TM5 (D3): in the Workbench New is one Undo step; the host owns the figure, so only the diagram empties
+    if (act === "new" && (docked || !siteLinks)) {   // TM5 (D3): in the Workbench New is one Undo step; the host owns the figure, so only the diagram empties
       if (!window.confirm("Start over? This empties the diagram. Undo brings it back.")) return;
       custom = false; open.clear();
       commit(empty(), "New: the diagram is empty. Undo brings it back.");
@@ -574,7 +579,7 @@ export function mount(root, {
     if (names.join("\u0001") !== frameNames.join("\u0001")) setFrames(names);
     renderChips();
   }
-  if (!docked) life.on(window, "storage", (e) => { if (e.key === editorKey && e.newValue) setCircuit(e.newValue); });   // the editor in another tab
+  if (!docked && siteLinks) life.on(window, "storage", (e) => { if (e.key === editorKey && e.newValue) setCircuit(e.newValue); });   // the editor in another tab
   $("[data-do=open]").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
@@ -707,7 +712,7 @@ export function mount(root, {
   listen("click", (e) => {
     if (!e.target.closest("[data-do=fit-slide]")) return;
     let region = null;
-    try { region = (editorDataOf(JSON.parse(store.get(editorKey) ?? "{}")).slide?.regions ?? []).find((r) => r?.kind === "timing"); } catch { region = null; }
+    try { region = (editorDataOf(JSON.parse((editorKey && store.get(editorKey)) || "{}")).slide?.regions ?? []).find((r) => r?.kind === "timing"); } catch { region = null; }
     if (!region) return say("The slide has no timing region: pick a layout with one in the Workbench's Slide pane.", true);
     const px = (m) => Math.round(((m * 0.5) / 2.54) * 96 * 100) / 100;
     wIn.value = px(region.w); hIn.value = px(region.h);
@@ -715,7 +720,7 @@ export function mount(root, {
     say(`Sized to ${(region.w * 0.5).toFixed(1)} x ${(region.h * 0.5).toFixed(1)} cm: the slide's timing region.`);
   });
 
-  const fromEditor = store.get(editorKey);
+  const fromEditor = editorKey && store.get(editorKey);
   if (fromEditor) setCircuit(fromEditor);
   showView("diagram");
   render();

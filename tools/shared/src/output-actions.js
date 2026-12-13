@@ -2,7 +2,7 @@
 // every action reflects the current stage rather than the state when the toolbar was first mounted.
 // Copy is one click, in the format of the TeX/MD switch: one setting for the whole site, kept in localStorage.
 import { iconSvg } from "./icons.js";
-import { storageKey } from "./embed.js";
+import { embedStorage, storageKey } from "./embed.js";
 
 let nextMenuId = 1;
 
@@ -19,6 +19,8 @@ const CHANGED = "fe-copy-format-change";
 let chosen = null;   // the choice made on this page: it holds even when storage refuses it
 
 const siteStorage = () => { try { return globalThis.localStorage; } catch { return null; } };
+/** SHELL2.7: the same storage for an embedded tool: its keys under "embed/" even on a page without ?embed. */
+const embedOnly = (s) => ({ getItem: (k) => s?.getItem(embedStorage(k)), setItem: (k, v) => s?.setItem(embedStorage(k), v) });
 
 /** The format Copy writes: this page's choice, else the stored one, else "latex". */
 export function copyFormat(storage = siteStorage()) {
@@ -128,7 +130,8 @@ function menu(doc, name, entries) {
  * `exports` lists the Export menu items (default `["svg", "png"]`); `[]` leaves out the menu.
  * `formats` maps `latex`, `markdown`, `svg` and `png` to strings/Blobs or current-state suppliers.
  */
-export function mountOutputActions(output, { label = "Output", formats = {}, exports: exportKinds } = {}) {
+export function mountOutputActions(output, { label = "Output", formats = {}, exports: exportKinds, embed = false } = {}) {
+  const kept = () => (embed ? embedOnly(siteStorage()) : siteStorage());
   if (!output?.after || !output.ownerDocument) throw new TypeError("An output element is required.");
   const doc = output.ownerDocument;
   const currentLabel = () => String(typeof label === "function" ? label() : label);
@@ -156,7 +159,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
   const format = formatSwitch(doc);
   const copy = button(doc, "copy", "Copy output", "Copy output");
   const showFormat = () => {
-    const kind = copyFormat();
+    const kind = copyFormat(kept());
     copy.dataset.outputFormat = kind;
     copy.title = `Copy output as ${OUTPUT_FORMATS[kind].label}`;
     copy.setAttribute("aria-label", copy.title);
@@ -216,7 +219,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
   actions.addEventListener("click", async (event) => {
     const choice = event.target.closest("[data-copy-choice]");
     if (choice) {
-      setCopyFormat(choice.dataset.copyChoice);
+      setCopyFormat(choice.dataset.copyChoice, kept());
       doc.dispatchEvent(new view.Event(CHANGED));
       live.textContent = `Copy now writes ${OUTPUT_FORMATS[choice.dataset.copyChoice].label}.`;
       return;
