@@ -17,7 +17,7 @@ Status: queued (not dispatched).
 6. Retire the string-approval step: role cards, `docs/STRINGS_TO_APPROVE.md`, batch templates.
 
 ## Results
-(none yet)
+Step 1 built on str1-1: scripts/strings.js, strings/ (empty manifest), scripts/test/strings.test.js, CI step. Onboarding (steps 3+): add the module to strings/manifest.json, run --write. See scripts/README.strings.md.
 
 ## Decisions (Blake, 2026-12-13)
 - Plan: proposals/str1-strings-plan.md (16 steps), merged.
