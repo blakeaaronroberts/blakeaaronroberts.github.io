@@ -1,6 +1,6 @@
 // Every on-screen string of the Documentation Generator, in one place. All are unapproved (DG1) until Blake approves them.
 export const S = {
-  outlineLabel: "Outline", customOutline: "Load your own outline (JSON)...", outlineFailed: "That outline cannot be used",
+  outlineLabel: "Outline", customOutline: "Load an outline file...", outlineFailed: "That outline cannot be used",
   undo: "Undo", redo: "Redo", openFile: "Open file...", saveProject: "Save project", openFailed: "Could not open that file",
   opened: "Opened.", newDoc: "New document", confirmNew: "Start a new document from this outline? Your text is replaced; Undo brings it back.",
   frontHead: "Document", titleDefault: "Title", authorsDefault: "Authors, one per line",
@@ -30,5 +30,17 @@ export const S = {
   fieldName: "Field name", newField: "New field", addField: "Add field", resetOutline: "Reset to default",
   confirmRemove: "Remove this section? Its text is kept under Removed text.", confirmMoveText: "This moves some of your text to Removed text. Continue?",
   confirmRemoveField: "Remove this field and its input?", confirmReset: "Reset the outline to the default? Text of sections it does not have is kept under Removed text.",
+  // DG2.4 to DG2.6: saved outlines, outline files, warnings
+  myOutlines: "My outlines", noOutlines: "No saved outlines yet.", saveOutline: "Save to my outlines", savedOutline: "Outline saved.",
+  confirmReplace: (name) => `Replace your saved outline "${name}" with this one?`,
+  libraryHelp: "Saved outlines stay in this browser. Download them to share or move them.",
+  savedName: "Saved outline name", versionLabel: (n) => `version ${n}`, useOutline: "New document", duplicate: "Duplicate", deleteOutline: "Delete",
+  confirmDelete: (name) => `Delete the saved outline "${name}"? Documents made from it keep their own copy.`,
+  updateDoc: "Update this document", confirmUpdate: (d) => `Update this document's outline from the saved one?${d}\nText of removed sections is kept under Removed text.`,
+  diffAdded: (t) => `Added: ${t}`, diffRemoved: (t) => `Removed: ${t}`, diffRenamed: (t) => `Renamed: ${t}`,
+  download: "Download", downloadOutline: "Download outline", exportAll: "Export all my outlines", importOutline: "Import outline file...",
+  importHead: "Outline file", importSave: "Save to my outlines", importUse: "Use for a new document", cancel: "Cancel",
+  tooLarge: "The file is too large for an outline.",
+  statusNeedsBlock: "Needs a block", needsBlockHint: "This autofill needs a block. Put the section under one that repeats for each block.",
   removedHead: "Removed text", removedHelp: "Text of sections no longer in the outline. It is not in the LaTeX.", restoreInto: "Put into", restore: "Restore",
 };

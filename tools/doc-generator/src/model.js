@@ -153,7 +153,7 @@ const PREAMBLE = [
 export function compile(doc, sources = {}, attached = [], options = {}) {
   const todo = options.todoMarkers !== false;
   const unfilledTex = (t) => `% UNFILLED: ${t}` + (todo ? `\n\\textcolor{red}{TODO: ${texEscape(t)}}` : "");
-  const outline = outlineOf(doc), items = expand(outline, doc.repeats);
+  const outline = outlineOf(doc), items = expand(outline, doc.repeats).map((it) => ({ ...it, title: it.title.replace(/[\r\n]+/g, " ") }));   // a line break would leave a % comment
   const warnings = [], empty = [], figures = new Map(), cites = new Map(), named = new Set();
   const warn = (item, code, message) => warnings.push({ id: item?.id ?? null, title: item?.title ?? "", code, message });
   const body = [];

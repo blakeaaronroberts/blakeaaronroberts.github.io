@@ -2,7 +2,8 @@
 // files and the generated output. Open it again to carry on. No DOM, no storage.
 import { buildProject } from "../../shared/src/project.js";
 import { projectSlug } from "../../shared/src/projectname.js";
-import { serializeDoc } from "./model.js";
+import { outlineOf, serializeDoc } from "./model.js";
+import { serializeOutline } from "./outline-io.js";
 
 export const DOC_FILE = "doc-generator.json";
 export const stem = (doc) => projectSlug(doc.front.title || doc.outlineId) || "document";
@@ -15,7 +16,7 @@ export const stem = (doc) => projectSlug(doc.front.title || doc.outlineId) || "d
  * @returns {Promise<{ manifest: object, bytes: Uint8Array }>}
  */
 export function buildDocProject(doc, sources, out, attached = new Map()) {
-  const files = [{ path: DOC_FILE, role: "source", data: serializeDoc(doc) }];
+  const files = [{ path: DOC_FILE, role: "source", data: serializeDoc(doc) }, { path: "outline.json", role: "source", data: serializeOutline(outlineOf(doc)) }];   // outline.json is for reuse; on reopen the one in the document wins
   if (sources.diagram) files.push({ path: "diagram.json", role: "diagram", data: JSON.stringify(sources.diagram, null, 2) + "\n" });
   if (sources.requirements) files.push({ path: "requirements.json", role: "source", data: JSON.stringify(sources.requirements, null, 2) + "\n" });
   for (const [name, data] of attached) files.push({ path: `figures/${name}`, role: "image", data });

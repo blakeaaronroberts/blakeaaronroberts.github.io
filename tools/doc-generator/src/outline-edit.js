@@ -117,6 +117,15 @@ export function moveSection(o, id, newParentId = null, index) {
 export const setFrontFields = (o, front) => { const c = clone(o); c.front = clone(front); return done(c); };
 export const setName = (o, name) => (String(name ?? "").trim() ? done({ ...clone(o), name: String(name) }) : refuse("The outline needs a name."));
 
+const BLOCK_ADAPTERS = ["block-diagram", "block-interfaces"];
+/** True when section `id` autofills from one block but nothing says which: not under a repeat, and no `block` front field. */
+export function needsBlock(o, id) {
+  const at = locate(o, id), node = at?.list[at.index];
+  if (!node || !BLOCK_ADAPTERS.includes(node.autofill) || (o.front ?? []).some((f) => f.key === "block")) return false;
+  const repeated = (list, inside) => list.some((n) => (n === node ? inside || !!n.repeat : repeated(n.children ?? [], inside || !!n.repeat)));
+  return !repeated(o.sections, false);
+}
+
 /** A copy of the preset the outline came from (`origin.preset`, else the default). Null when that preset is not known. */
 export function reset(o) {
   const p = presetById(o?.origin?.preset ?? "system-doc");
