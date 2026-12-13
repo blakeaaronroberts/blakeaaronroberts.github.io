@@ -21,6 +21,9 @@ clear. Never clear with unsaved work.
 4. Stop. Then the session is cleared (Steward does it, or Blake).
 
 ## Steward
+**Every step below is mandatory (Blake, 2026-12-13).** Skip one only with
+Blake's explicit approval; running low on work or time is not approval. If a
+step cannot be done, say so and ask before reporting anything as saved.
 Order, always:
 1. Ask each running agent to syncandclear (`SendMessage`); wait for each
    "Saved" reply. Do not clear an agent that has not replied; report it.

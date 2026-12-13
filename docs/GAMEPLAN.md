@@ -1,12 +1,12 @@
-# Gameplan, 2026-12-11
+# Gameplan, 2026-12-13
 
-**Where we are:** `main` pushed (WBFX1, WBFX2, CODE1, WAVE1, WAVE1B, FONT2, WAVE2, WAVE2B merged). No agents running. Render check RC6 clean (35 pages, 16 suites) on a state before WAVE2. Surfer dropped; the simulator has its own waveform viewer and Send to Timing.
+**Where we are:** `main` pushed. No agents running. SHELL1.5-1.12, FSM2.8-2.14, ER6, WB3, TM5 and T2.3 merged; SHELL2 planned. The failing browser scenarios were fixed, but the whole file has not been re-run since.
 
 **Next:**
-1. Drop the okabe-ito fonts include from site pages in `_quarto.yml` (all 35 pages still call Google Fonts); self-host STIX Two Text and Fira Mono for figures (FONT3).
-2. Browser run (about 10 min, Blake's OK for screenshots) for tab bar, rail, code entry, waveform viewer. Confirm Plex Latin1 are IBM prebuilt; Scribe logs font gap in DECISIONS.md.
-3. SHELL2 plan (shell on every tool, dock and embed), WB3 plan (digital, analog, system workbenches), TM5 (legacy timing edit options). FSM2.8 onward, DG2.3 after DG1 review.
+1. Decide SHELL2.1-2.5 (changes how the schematic handles pointer, selection, clipboard); SHELL2.6+ waits on it.
+2. Full browser-scenario rerun.
+3. Review E1 (CSS restyle, not on main) and E2.3 (branch e2-3).
 
-**Later:** step durations in the trace (waveforms draw one width per step); per-class doc outlines; TikZ site-wide; split `.fe-*` chrome into editor-shell.css.
+**Later:** FSM2.13 (mixed and registered outputs, needs repin); DG2.3 after DG1 review; L2 converters; F4 (needs circuit-model packs); spread command for overlapping FSM states; `sv` hand-off format; split `.fe-*` CSS.
 
-**Known issues:** browser scenarios not run for WBFX1/2, CODE1, WAVE1/2; `saves` scenario fails (storage blocked); `sv.test.mjs` fails 6 (yosys missing); startup task 8 (trim dispatch skill) open; stale rows E1, F22.1c, F22.4, T-fix, HF1-3.
+**Known issues:** SV with non-D flip-flops is refused when handed to the FSM Editor without an FSM tab; timing Export steps is not in the Workbench dock.

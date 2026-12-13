@@ -261,3 +261,41 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-12 | builder-editor | feature steps | FSM2.8-2.9 | sonnet/low
 2026-12-12 | n/a | n/a | n/a | n/a | stopped (agent ace220f266070959c)
 2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a92b2865f9bfb5ede)
+2026-12-12 | builder-editor | feature steps | WB3.0-3.10 | sonnet/low
+2026-12-12 | scribe | docs | SHELL1 fsm role, docs | haiku/medium
+2026-12-12 | local-runner | render check | SHELL1.11 TM5 FSM18 | haiku/high
+2026-12-12 | n/a | n/a | n/a | n/a | stopped (agent a170ed5f33b99f0c9)
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent af323fc196212b05e)
+2026-12-12 | scribe | n/a | n/a | n/a | stopped (agent a30e5919e4e9fbd95)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a6e5ea86a557192c4)
+2026-12-12 | builder-editor | feature steps | FSM2.10-2.11 | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a393907df9d345687)
+2026-12-12 | builder-editor | small step | WB3b open-project domain switch | sonnet/low
+2026-12-12 | builder-editor | plan | SHELL2 | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a329ad958d5459d9f)
+2026-12-12 | n/a | n/a | n/a | n/a | stopped (agent ad860191ffbef8812)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a039b7f61d22e1ab1)
+2026-12-12 | builder-editor | feature steps | FSM2.11b+2.12 | sonnet/low
+2026-12-12 | builder-editor | feature step | SHELL1.12 | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent ad424a47b6523fc37)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a14b697bf8a5fccd0)
+2026-12-12 | builder-editor | small step | WB3d Open in FSM Editor | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent aa2198f7afecb5d30)
+2026-12-12 | local-runner | browser scenarios | all | haiku/high
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent ab9244292cc047bbd)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent ad41a8ca53d1bf22c)
+2026-12-12 | builder-editor | small steps | FSM SV hand-off + empty state | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent aeb5d404bb222362f)
+2026-12-12 | builder-editor | feature | T2.3 per-transition export | sonnet/low
+2026-12-12 | n/a | n/a | n/a | n/a | stopped (agent a1c0a161952fbe4db)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a99c6ed83a2fc7799)
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent ab9244292cc047bbd)
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent ab9244292cc047bbd)
+2026-12-12 | local-runner | n/a | n/a | n/a | stopped (agent ab9244292cc047bbd)
+2026-12-12 | builder-editor | fix | scenario failures workbench | sonnet/low
+2026-12-12 | builder-editor | fix | scenario failures shell | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent aa6a71eed6c7b61c2)
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a2f5c428d4e5494f4)
+2026-12-12 | builder-editor | fix | wbtabs/wbswitch schematic-editor | sonnet/low
+2026-12-12 | builder-editor | fix | wbtabs/wbswitch schematic-editor (Blake approved) | sonnet/low
+2026-12-12 | builder-editor | n/a | n/a | n/a | stopped (agent a8c7d741faa97c094)
