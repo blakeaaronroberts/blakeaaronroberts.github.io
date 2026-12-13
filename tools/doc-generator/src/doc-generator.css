@@ -13,5 +13,11 @@
 .dg-hint { margin: 0; color: var(--role-muted); font-size: 0.9em; }
 .dg-sec textarea { width: 100%; min-height: 7rem; font-family: var(--ui-font-mono, monospace); box-sizing: border-box; }
 .dg-sec.is-auto textarea { opacity: 0.8; }
+.dg-tree { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dg-tree .dg-tree { margin-top: 6px; padding-left: 1.5rem; }
+.dg-node { display: grid; gap: 6px; border-left: 1px solid var(--role-edge); padding-left: 10px; }
+.dg-options > * { margin-top: 6px; }
+.dg-check { display: flex; gap: 6px; align-items: center; }
+.dg-orphan { display: grid; gap: 6px; }
 .dg-list { margin: 0; padding-left: 1.2em; }
 .dg-tex { max-height: 24rem; overflow: auto; margin: 0; padding: 8px; border: 1px solid var(--role-edge); font: 400 0.85em/1.4 var(--ui-font-mono, monospace); white-space: pre; }

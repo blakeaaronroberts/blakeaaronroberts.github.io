@@ -6,7 +6,7 @@
 //   s.doc  s.sources  s.attached  s.items()  s.content(item)  s.status(item)  s.result()
 //   s.use(outline)  s.setFront(k, v)  s.setBody(id, text)  s.setAuto(id, on)  s.addInstance(repeat, patch)  s.setInstance(...)  s.removeInstance(...)
 //   s.useBlocksFromDiagram(repeatId)  s.setSources(patch)  s.attach(name, bytes)  s.detach(name)  s.loadDocument(doc)
-//   s.editOutline(fn) -> error text | null   fn(outline) returns an outline-edit.js result; one Undo step.   s.resetOutline() -> error text | null
+//   s.editOutline(fn, field?) -> error text | null  s.endTyping()  s.restoreOrphan(i, id)   fn(outline) returns an outline-edit.js result; one Undo step.   s.resetOutline() -> error text | null
 //   s.undo()  s.redo()  s.subscribe(fn) -> unsubscribe
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
@@ -81,7 +81,16 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
     attach(name, bytes) { attached.set(name, bytes); changed(); },
     detach(name) { attached.delete(name); changed(); },
     /** Edit this document's own copy of the outline. `fn` gets the current outline and returns { outline, error }. Text follows its section. */
-    editOutline(fn) { const r = fn(M.outlineOf(doc)); if (r.error || !r.outline) return r.error ?? "The edit gave no outline."; edit(M.useEditedOutline(doc, r.outline)); return null; },
+    editOutline(fn, field) {
+      const r = fn(M.outlineOf(doc));
+      if (r.error || !r.outline) return r.error ?? "The edit gave no outline.";
+      const next = M.useEditedOutline(doc, r.outline), run = field ? `outline:${field}` : null;
+      if (run && typing === run) { doc = next; changed(); } else { edit(next); typing = run; }   // typing in one field is one Undo step
+      return null;
+    },
+    /** The field being typed in was left: the next keystroke starts a new Undo step. */
+    endTyping() { typing = null; },
+    restoreOrphan: (index, id) => edit(M.restoreOrphan(doc, index, id)),
     /** Back to the shipped outline this one came from (text stays where its section id still exists, the rest goes to orphans). */
     resetOutline() {
       if (!doc.outline) return null;

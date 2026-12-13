@@ -8,6 +8,7 @@ import { readFile, emptySources } from "./sources.js";
 import { buildDocProject, stem } from "./projectio.js";
 import { sectionContent, outlineOf } from "./model.js";
 import { S } from "./strings.js";
+import { outlineEditor } from "./outline-view.js";
 
 const h = (tag, props = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -35,7 +36,7 @@ const STATUS = { empty: S.statusEmpty, filled: S.statusFilled, auto: S.statusAut
 export function createView(root, session, { live = () => emptySources() } = {}) {
   root.replaceChildren();
   root.classList.add("dg");
-  let typing = false;
+  let typing = false, editing = false, nextFocus = null;
 
   const liveRegion = h("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
   const msg = h("p", { class: "ui-err", role: "status" });
@@ -47,9 +48,9 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
 
   // ---- bar: outline, undo/redo, files
   const outlineSel = h("select", { class: "ui-select", onchange: (e) => {
-    const v = e.target.value;
-    if (v === "__custom") { outlineFile.open(); e.target.value = session.doc.outlineId; return; }
-    if (v !== session.doc.outlineId && confirm(S.confirmNew)) session.use(presetById(v)); else e.target.value = session.doc.outlineId;
+    const v = e.target.value, current = session.doc.outline ? "__own" : session.doc.outlineId;
+    if (v === "__custom") { outlineFile.open(); e.target.value = current; return; }
+    if (v !== current && v !== "__own" && confirm(S.confirmNew)) session.use(presetById(v)); else e.target.value = current;
   } });
   const undoBtn = h("button", { class: "ui-btn", type: "button", text: S.undo, onclick: () => session.undo() });
   const redoBtn = h("button", { class: "ui-btn", type: "button", text: S.redo, onclick: () => session.redo() });
@@ -73,7 +74,9 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
     const { bytes } = await buildDocProject(session.doc, session.sources, { tex: out.tex, figures: out.figures }, new Map([...session.attached, ...figs.pngs]));
     save(`${stem(session.doc)}.zip`, bytes, "application/zip"); say(S.saved);
   };
-  const bar = h("div", { class: "dg-row" }, field(S.outlineLabel, outlineSel), undoBtn, redoBtn,
+  const modeBtn = h("button", { class: "ui-btn", type: "button", "data-fk": "mode", "aria-pressed": "false", text: S.editOutline,
+    onclick: () => { editing = !editing; modeBtn.setAttribute("aria-pressed", String(editing)); paint(); } });
+  const bar = h("div", { class: "dg-row" }, field(S.outlineLabel, outlineSel), modeBtn, undoBtn, redoBtn,
     h("button", { class: "ui-btn", type: "button", text: S.openFile, onclick: openFile.open }),
     h("button", { class: "ui-btn", type: "button", text: S.saveProject, onclick: () => saveProject().catch((e) => say(e.message, true)) }), outlineFile.input, openFile.input);
 
@@ -164,6 +167,30 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
     ...[...session.attached.keys()].map((n) => h("div", { class: "dg-row" }, h("span", { text: n }), h("button", { class: "ui-btn is-quiet", type: "button", text: S.detach, onclick: () => session.detach(n) }))),
     h("button", { class: "ui-btn", type: "button", text: S.attach, onclick: attachFile.open }), attachFile.input);
 
+  // ---- outline editor and removed text
+  const editBox = h("div", { class: "dg" });
+  const editor = outlineEditor({ h, field, session, say,
+    focusNext: (fk) => { nextFocus = fk; },
+    typed: (run) => { typing = true; run(); typing = false; },
+    afterTyping: () => {
+      paintFront(); paintResult();
+      const reset = editBox.querySelector('[data-fk="reset"]');
+      if (reset) reset.disabled = !session.doc.outline;
+    } });
+  const orphanBox = h("div", {});
+  const paintOrphans = () => {
+    const list = session.doc.orphans ?? [];
+    const targets = session.items().filter((it) => it.hasBody);
+    orphanBox.replaceChildren(...(list.length ? [h("section", { class: "dg-panel" }, h("h2", { text: S.removedHead }), h("p", { class: "dg-hint", text: S.removedHelp }),
+      ...list.map((o, i) => {
+        const into = h("select", { class: "ui-select", "data-fk": `into:${i}` }, ...targets.map((it) => h("option", { value: it.id, text: it.title })));
+        into.value = (targets.find((it) => it.id === o.id) ?? targets.find((it) => session.status(it) === "empty") ?? targets[0])?.id ?? "";
+        return h("div", { class: "dg-orphan" }, h("h3", { text: o.title }), h("pre", { class: "dg-tex", tabindex: 0, text: o.body }),
+          h("div", { class: "dg-row" }, field(S.restoreInto, into),
+            h("button", { class: "ui-btn", type: "button", "data-fk": `restore:${i}`, text: S.restore, disabled: !targets.length, onclick: () => { nextFocus = "mode"; session.restoreOrphan(i, into.value); } })));
+      }))] : []));
+  };
+
   // ---- result: warnings, LaTeX, downloads
   const warnBox = h("section", { class: "dg-panel" });
   const texPre = h("pre", { class: "dg-tex", tabindex: 0, "aria-label": S.outputHead });
@@ -191,23 +218,37 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
     const r = session.result();
     texPre.textContent = r.tex;
     const list = r.warnings.filter((w) => w.code !== "unfilled");
-    warnBox.replaceChildren(h("h2", { text: S.warnHead }),
+    warnBox.replaceChildren(...[h("h2", { text: S.warnHead }),
       r.unfilled.length ? h("div", {}, h("h3", { text: `${S.unfilledHead} (${r.unfilled.length})` }), h("ul", { class: "dg-list" }, ...r.unfilled.map((u) => h("li", { text: u.title })))) : null,
       list.length ? h("ul", { class: "dg-list" }, ...list.map((w) => h("li", { text: w.title ? `${w.title}: ${w.message}` : w.message }))) : null,
-      !r.unfilled.length && !list.length ? h("p", { text: S.noWarn }) : null);
+      !r.unfilled.length && !list.length ? h("p", { text: S.noWarn }) : null].filter(Boolean));
   };
   mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex } });
 
-  root.append(bar, msg, liveRegion, frontBox, sourceBox, repeatBox, warnBox, secBox, attachBox, outBox);
+  root.append(bar, msg, liveRegion, frontBox, sourceBox, repeatBox, warnBox, editBox, secBox, orphanBox, attachBox, outBox);
 
   const paint = () => {
     outlineSel.replaceChildren(...PRESETS.map((p) => h("option", { value: p.id, text: p.name })),
-      ...(session.doc.outline ? [h("option", { value: session.doc.outline.id, text: session.doc.outline.name })] : []), h("option", { value: "__custom", text: S.customOutline }));
-    outlineSel.value = session.doc.outlineId;
+      ...(session.doc.outline ? [h("option", { value: "__own", text: S.ownOutline(session.doc.outline.name) })] : []), h("option", { value: "__custom", text: S.customOutline }));
+    outlineSel.value = session.doc.outline ? "__own" : session.doc.outlineId;
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
-    paintFront(); paintSources(); paintRepeats(); paintSections(); paintAttach(); paintResult();
+    paintFront(); paintSources(); paintAttach(); paintOrphans(); paintResult();
+    repeatBox.hidden = secBox.hidden = editing;
+    if (editing) { rows.clear(); secBox.replaceChildren(); repeatBox.replaceChildren(); editBox.replaceChildren(editor()); }
+    else { editBox.replaceChildren(); paintRepeats(); paintSections(); }
   };
-  const off = session.subscribe(() => { undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo; if (!typing) paint(); });
+  const off = session.subscribe(() => {
+    undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
+    if (typing) return;
+    const fk = nextFocus ?? document.activeElement?.getAttribute?.("data-fk");
+    nextFocus = null;
+    paint();
+    if (!fk) return;
+    // A control that is now disabled cannot take focus: fall back to the section's title.
+    let el = root.querySelector(`[data-fk="${fk}"]`);
+    if (!el || el.disabled) el = root.querySelector(`[data-fk="title:${fk.slice(fk.indexOf(":") + 1)}"]`) ?? el;
+    el?.focus();
+  });
   paint();
   return { say, strings: S, destroy() { off(); root.replaceChildren(); } };
 }

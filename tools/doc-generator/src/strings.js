@@ -19,4 +19,16 @@ export const S = {
   outputHead: "LaTeX", downloadTex: "Download .tex", downloadFigs: "Download figures (ZIP)", figsNone: "No figure files yet.",
   copyLabel: "LaTeX", saved: "Saved.", storageFailed: "Your edits are not kept in this browser. Save the project to keep them.",
   figsFailed: "Could not make the figures ZIP",
+  // DG2.3: outline editing
+  editOutline: "Edit outline", ownOutline: (name) => `${name} (this document)`,
+  editHelp: "Changes apply to this document only. On a title, Alt+Up or Down moves the section; Alt+Right or Left nests or un-nests it.",
+  outlineName: "Outline name", sectionsHead: "Sections", sectionTitle: "Title", hintField: "Hint", newSection: "New section",
+  up: "Up", down: "Down", indent: "Indent", outdent: "Outdent", addSection: "Add section", addSub: "Add subsection",
+  options: "Options", kindLabel: "Kind", kinds: { text: "Text", references: "References", toc: "Table of contents" }, headingOnly: "Heading only",
+  autofillLabel: "Autofill", needs: { diagram: "Needs a Block Diagram or Interface Definition.", requirements: "Needs engineering requirements." },
+  repeatLabel: "Repeat for each block", repeatName: "Name of the block list", starterLabel: "Starter text", resetSection: "Reset this section",
+  fieldName: "Field name", newField: "New field", addField: "Add field", resetOutline: "Reset to default",
+  confirmRemove: "Remove this section? Its text is kept under Removed text.", confirmMoveText: "This moves some of your text to Removed text. Continue?",
+  confirmRemoveField: "Remove this field and its input?", confirmReset: "Reset the outline to the default? Text of sections it does not have is kept under Removed text.",
+  removedHead: "Removed text", removedHelp: "Text of sections no longer in the outline. It is not in the LaTeX.", restoreInto: "Put into", restore: "Restore",
 };
