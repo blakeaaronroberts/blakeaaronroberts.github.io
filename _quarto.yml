@@ -47,9 +47,7 @@ website:
         text: Home
       - text: Tools
         menu:
-          - text: Workbench
-            href: tools/workbench/index.qmd
-          - text: Module pages          # a menu heading (no href); the module pages follow
+          - text: Circuits            # a menu heading (no href)
           - text: Schematic Editor
             href: tools/schematic-editor/index.qmd
           - text: Timing Diagram
@@ -60,16 +58,21 @@ website:
             href: tools/logic/solver/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd
-          - text: Block Diagram
-            href: tools/block-diagram/index.qmd
           - text: FSM Editor
             href: tools/fsm-editor/index.qmd
-          - text: Interface Definition
-            href: tools/interface-definition/index.qmd
+          - text: "---"
+          - text: Systems
           - text: Requirements
             href: tools/requirements/index.qmd
+          - text: Interface Definition
+            href: tools/interface-definition/index.qmd
+          - text: Block Diagram
+            href: tools/block-diagram/index.qmd
           - text: Documentation Generator
             href: tools/doc-generator/index.qmd
+          - text: "---"
+          - text: Workbench
+            href: tools/workbench/index.qmd
           - text: Slides
             href: tools/slides/index.qmd
           - text: Aftercurrent
