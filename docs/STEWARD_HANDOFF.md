@@ -1,4 +1,4 @@
----
+﻿---
 title: "Steward handoff: site"
 repo: blakeaaronroberts.github.io
 doc-type: handoff
@@ -185,7 +185,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG6 | Truth Table standalone/workbench parity, controls into the shell, K-map export bar, Number Systems rail. After BUG5. | Approved 2026-12-14, not dispatched. [Detail](batches/BUG6.md) | 2026-12-14 |
 | BUG7 | Block Diagram and FSM: centered text, dotted background, wire-like arcs. | In progress (dispatched 2026-12-14). [Detail](batches/BUG7.md) | 2026-12-14 |
 | BUG8 | Slides: feels like the rest of the site; WYSIWYG with source access. | Approved 2026-12-14, not dispatched. [Detail](batches/BUG8.md) | 2026-12-14 |
-| PLAN1 | Planning only: requirements, interfaces, block diagram, documentation design flow. | In progress (dispatched 2026-12-14). [Detail](batches/PLAN1.md) | 2026-12-14 |
+| PLAN1 | Planning only: requirements, interfaces, block diagram, documentation design flow. | Plan proposed 2026-12-14 (proposals/plan1-design-flow.md); approved (all batches); build starts after BUG4/5/7. [Detail](batches/PLAN1.md) | 2026-12-14 |
 | DG2 | Doc Generator: edit outlines and add new outlines (default outline applies to all documents until then). | DG2.1 to 2.6 merged (2.4 to 2.6 on 2026-12-13, not browser-checked). [Detail](batches/DG2.md) | Blake 2026-12-11; 2026-12-13 |
 | ER6 | Streamline the Engineering Requirement tool: sentence builder plus live checker, grouped by customer requirement, optional fields collapsed. Plan first. | ER6.0 merged; ER6.1 to 6.7 merged 2026-12-11; render check passed 2026-12-12 (34/34 pages); strings approved. ER6 done. [Detail](batches/ER6.md) | Blake 2026-12-11 (plan) |
 | FX6 | figures.test.js slide fixture uses key "figure-editor"; add real-key test. | Merged and pushed 2026-12-11; figure-editor 135 pass. Open: reader merges all annotation keys (schematic-editor/src/annotations.js:25). [Detail](batches/FX6.md) | Blake 2026-12-11 |
