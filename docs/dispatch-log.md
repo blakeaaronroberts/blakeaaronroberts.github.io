@@ -345,3 +345,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-13 | builder-editor | code | E1, E2.3b redo | sonnet/low
 2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent af8c2038fd14b9a01)
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent aa3417b471c9c2b92)
+2026-12-13 | claude | render-check | STR1.5, STR1.8, SHELL2.10 | haiku/high
