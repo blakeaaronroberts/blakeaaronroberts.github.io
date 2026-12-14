@@ -1,0 +1,190 @@
+{
+  "format": "design-interfaces/0.1",
+  "seq": 2,
+  "interfaces": [
+    {
+      "id": "I1",
+      "type": "acpwr",
+      "from": "outside",
+      "to": "b1",
+      "fromLabel": "Wall",
+      "erIds": [
+        "R2"
+      ],
+      "pseq": 3,
+      "properties": [
+        {
+          "id": "P1",
+          "name": "Vnominal",
+          "value": "120 VAC",
+          "why": {
+            "kind": "er",
+            "ref": "R2",
+            "text": "Supply limit"
+          },
+          "how": {
+            "kinds": [
+              "datasheet"
+            ],
+            "text": "Part datasheet"
+          },
+          "checks": {
+            "b1": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            }
+          }
+        },
+        {
+          "id": "P2",
+          "name": "Inominal",
+          "value": "100 mA",
+          "why": {
+            "kind": "er",
+            "ref": "R2",
+            "text": "Supply limit"
+          },
+          "how": {
+            "kinds": [
+              "datasheet"
+            ],
+            "text": "Part datasheet"
+          },
+          "checks": {
+            "b1": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            }
+          }
+        },
+        {
+          "id": "P3",
+          "name": "Ipeak",
+          "value": "500 mA",
+          "why": {
+            "kind": "er",
+            "ref": "R2",
+            "text": "Supply limit"
+          },
+          "how": {
+            "kinds": [
+              "datasheet"
+            ],
+            "text": "Part datasheet"
+          },
+          "checks": {
+            "b1": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "type": "dcpwr",
+      "from": "b1",
+      "to": "b2",
+      "erIds": [],
+      "pseq": 3,
+      "properties": [
+        {
+          "id": "P1",
+          "name": "Vmin",
+          "value": "4.4 V",
+          "why": {
+            "kind": "block",
+            "ref": "b2",
+            "text": "Logger minimum"
+          },
+          "how": {
+            "kinds": [
+              "datasheet"
+            ],
+            "text": "Part datasheet"
+          },
+          "checks": {
+            "b1": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            },
+            "b2": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            }
+          }
+        },
+        {
+          "id": "P2",
+          "name": "Vmax",
+          "value": "5.25 V",
+          "why": {
+            "kind": "block",
+            "ref": "b2",
+            "text": "Logger maximum"
+          },
+          "how": {
+            "kinds": [
+              "datasheet"
+            ],
+            "text": "Part datasheet"
+          },
+          "checks": {
+            "b1": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            },
+            "b2": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            }
+          }
+        },
+        {
+          "id": "P3",
+          "name": "Ipeak",
+          "value": "500 mA",
+          "why": {
+            "kind": "components",
+            "text": "Regulator limit"
+          },
+          "how": {
+            "kinds": [
+              "datasheet"
+            ],
+            "text": "Part datasheet"
+          },
+          "checks": {
+            "b1": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            },
+            "b2": {
+              "setup": "Bench",
+              "steps": "Measure",
+              "passRule": "Within value",
+              "result": "pass"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

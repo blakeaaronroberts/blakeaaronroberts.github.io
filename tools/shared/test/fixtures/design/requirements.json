@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "title": "Fixture logger",
+  "customers": [{ "id": "C1", "text": "Log temperature." }, { "id": "C2", "text": "Run from a wall supply." }],
+  "requirements": [
+    { "id": "R1", "customerIds": ["C1"], "statement": "The system shall log temperature every 10 s.", "opener": "shall",
+      "approval": { "by": "Approver", "date": "2026-01-01" },
+      "check": { "setup": "Bench", "steps": "Log for 1 min", "passRule": "6 rows", "result": "pass" } },
+    { "id": "R2", "customerIds": ["C2", "C1"], "statement": "The system shall draw less than 500 mA.", "opener": "shall",
+      "approval": { "by": "Approver", "date": "2026-01-01" },
+      "check": { "setup": "Meter", "steps": "Read current", "passRule": "< 500 mA", "result": "pass" } }
+  ]
+}

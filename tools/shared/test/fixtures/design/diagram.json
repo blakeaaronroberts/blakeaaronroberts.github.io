@@ -1,0 +1,14 @@
+{
+  "format": "block-diagram/0.3",
+  "title": "Fixture logger",
+  "seq": 6,
+  "blocks": [
+    { "id": "b1", "name": "Supply", "tag": "" },
+    { "id": "b2", "name": "Logger", "tag": "" },
+    { "id": "b3", "name": "Wall", "tag": "external" }
+  ],
+  "edges": [
+    { "id": "e4", "from": { "block": "b3", "port": "p1" }, "to": { "block": "b1", "port": "p1" }, "arrows": "end", "label": null, "props": {}, "interfaceId": "I1" },
+    { "id": "e5", "from": { "block": "b2", "port": "p1" }, "to": { "block": "b1", "port": "p2" }, "arrows": "start", "label": null, "props": {}, "interfaceId": "I2" }
+  ]
+}
