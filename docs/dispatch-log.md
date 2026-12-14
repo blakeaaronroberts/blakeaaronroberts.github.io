@@ -349,3 +349,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a886f286acccfc130)
 2026-12-14 | claude | n/a | n/a | n/a | stopped (agent ad4922a5f602b4f87)
 2026-12-13 | builder-logic | shell-tier-b | SHELL2.11 | sonnet/low
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a71b8651148dc32d2)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a1a99b916ebeb98c9)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent ab5feea9bbd2c61b5)
+2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent a3ae35cc5e5bccb52)
+2026-12-13 | builder-editor | bug-fix | BUG3 (Workbench Function tab freeze) | sonnet/medium
