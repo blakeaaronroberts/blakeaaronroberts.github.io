@@ -1,14 +1,18 @@
 // The DOM view of the Documentation Generator. All logic is in state.js and model.js; this builds and updates elements.
 // Typing in a section never rebuilds the page (so focus stays); structure changes rebuild the section list.
+// SHELL2.12: the page is the shared shell's form chrome without rail panes: toolbar, Export window, status line.
 import { mountOutputActions } from "../../shared/src/output-actions.js";
-import { zipStore } from "../../shared/src/zip-write.js";
 import { pngOfPx } from "../../shared/src/svg-png.js";
 import { presetById, PRESETS } from "./outline.js";
 import { diffOutlines, MAX_FILE, parseOutlineFile, serializeOutline, serializeOutlines } from "./outline-io.js";
 import { needsBlock } from "./outline-edit.js";
+import { createShell } from "../../shared/src/editor/shell/index.js";
+import { formSpec } from "../../shared/src/editor/shell/form.js";
+import { BUTTON } from "../../shared/src/editor/shell/html.js";
+import { leaving } from "../../shared/src/embed.js";
+import { docProvider } from "./export-provider.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { readFile, emptySources } from "./sources.js";
-import { buildDocProject, stem } from "./projectio.js";
 import { sectionContent, outlineOf } from "./model.js";
 import { S, fill, plural } from "./strings.js";
 import { outlineEditor } from "./outline-view.js";
@@ -36,28 +40,35 @@ const save = (name, data, mime) => {
 const repeatsOf = (nodes, out = []) => { for (const n of nodes) { if (n.repeat) out.push(n.repeat); repeatsOf(n.children ?? [], out); } return out; };
 const STATUS = { empty: S.statusEmpty, filled: S.statusFilled, auto: S.statusAuto };
 
-export function createView(root, session, { live = () => emptySources() } = {}) {
-  root.replaceChildren();
-  root.classList.add("dg");
+// options: embed (disconnected: no reading of other tools, no links); embedded (mounted in a host's box); win, doc;
+// exportWindow() replaces the Export window.
+export function createView(root, session, options = {}) {
+  const { live = () => emptySources(), embed = false, embedded = false } = options;
+  const win = options.win ?? globalThis.window, doc = options.doc ?? globalThis.document;
   let typing = false, editing = false, nextFocus = null;
 
-  const liveRegion = h("p", { class: "visually-hidden", role: "status", "aria-live": "polite" });
-  const msg = h("p", { class: "ui-err", role: "status" });
-  const say = (text, bad = false) => { liveRegion.textContent = text; msg.textContent = text; msg.style.color = bad ? "var(--role-ink)" : ""; };
+  const spec = formSpec({ label: S.title, openable: true, main: '<div class="dg dg-main"></div>' });
+  spec.panes = [];
+  spec.resizer = "";
+  spec.status.keys = spec.status.keys.filter(([k]) => k !== "Ctrl+B");
+  const shell = createShell(root, spec, { embed, win, doc });
+  shell.el.classList.add("dg-shell");
+  if (embedded) shell.el.setAttribute("data-embedded", "");
+  const work = root.querySelector(".dg-main");
+  const say = (text, bad = false) => { shell.statusEl.textContent = text; shell.statusEl.title = text; shell.statusEl.toggleAttribute("data-error", bad); };
   const pickFile = (accept, onFile) => {
     const input = h("input", { type: "file", accept, hidden: true, onchange: async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) await onFile(f); } });
     return { input, open: () => input.click() };
   };
 
-  // ---- bar: outline, undo/redo, files
+  // ---- outline choice (in the work area) and the Open picker
   const outlineSel = h("select", { class: "ui-select", onchange: (e) => {
     const v = e.target.value, current = session.doc.outline ? "__own" : session.doc.outlineId;
     if (v === "__custom") { outlineFile.open(); e.target.value = current; return; }
     const next = v.startsWith("lib:") ? session.library.get(v.slice(4))?.outline : presetById(v);
     if (v !== current && next && confirm(S.confirmNew)) session.use(next); else e.target.value = current;
   } });
-  const undoBtn = h("button", { class: "ui-btn", type: "button", text: S.undo, onclick: () => session.undo() });
-  const redoBtn = h("button", { class: "ui-btn", type: "button", text: S.redo, onclick: () => session.redo() });
+  const undoBtn = root.querySelector('[data-cmd="undo"]'), redoBtn = root.querySelector('[data-cmd="redo"]');
   const outlineFile = pickFile(".json,application/json", async (f) => importText(f.size > MAX_FILE ? null : await f.text()));
   const openFile = pickFile(".zip,.json,application/zip,application/json", async (f) => {
     try {
@@ -69,16 +80,9 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       say(S.opened);
     } catch (err) { say(`${S.openFailed}: ${err.message}`, true); }
   });
-  const saveProject = async () => {
-    const out = session.result(), figs = await withPng(out.figures);
-    const { bytes } = await buildDocProject(session.doc, session.sources, { tex: out.tex, figures: out.figures }, new Map([...session.attached, ...figs.pngs]));
-    save(`${stem(session.doc)}.zip`, bytes, "application/zip"); say(S.saved);
-  };
   const modeBtn = h("button", { class: "ui-btn", type: "button", "data-fk": "mode", "aria-pressed": "false", text: S.editOutline,
     onclick: () => { editing = !editing; modeBtn.setAttribute("aria-pressed", String(editing)); paint(); } });
-  const bar = h("div", { class: "dg-row" }, field(S.outlineLabel, outlineSel), modeBtn, undoBtn, redoBtn,
-    h("button", { class: "ui-btn", type: "button", text: S.openFile, onclick: openFile.open }),
-    h("button", { class: "ui-btn", type: "button", text: S.saveProject, onclick: () => saveProject().catch((e) => say(e.message, true)) }), outlineFile.input, openFile.input);
+  const bar = h("div", { class: "dg-row" }, field(S.outlineLabel, outlineSel), modeBtn, outlineFile.input, openFile.input);
 
   // ---- front matter and sources
   const frontBox = h("section", { class: "dg-panel" });
@@ -97,7 +101,7 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       h("p", {}, h("b", { text: `${S.sourceReqs}: ` }), h("span", { text: s.requirements ? plural(S.sourceReqCount, s.requirements.requirements.length) : S.sourceNone })),
       h("p", { class: "dg-hint", text: S.sourcesHelp }),
       h("div", { class: "dg-row" },
-        h("button", { class: "ui-btn", type: "button", text: S.refresh, onclick: () => { const l = live(); if (!l.diagram && !l.requirements) say(S.noneFound); else { session.setSources(l); say(S.refreshed); } } }),
+        embed ? null : leaving(h("button", { class: "ui-btn", type: "button", text: S.refresh, onclick: () => { const l = live(); if (!l.diagram && !l.requirements) say(S.noneFound); else { session.setSources(l); say(S.refreshed); } } })),
         h("button", { class: "ui-btn", type: "button", text: S.loadSource, onclick: sourceFile.open }),
         h("button", { class: "ui-btn is-quiet", type: "button", text: S.clearSources, onclick: () => session.clearSources() }), sourceFile.input));
   };
@@ -265,20 +269,8 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
     for (const f of figures) { try { pngs.set(`${f.name}.png`, new Uint8Array(await (await pngOfPx(f.svg)).arrayBuffer())); } catch { /* no PNG outside a browser */ } }
     return { pngs: new Map([...pngs].filter(([, v]) => v.length)) };
   };
-  const downloadFigs = async () => {
-    const out = session.result();
-    const files = out.figures.map((f) => ({ name: `figures/${f.name}.svg`, data: f.svg }));
-    const { pngs } = await withPng(out.figures);
-    for (const [n, d] of pngs) files.push({ name: `figures/${n}`, data: d });
-    for (const [n, d] of session.attached) files.push({ name: `figures/${n}`, data: d });
-    if (!files.length) { say(S.figsNone); return; }
-    save("figures.zip", await zipStore(files), "application/zip");
-  };
-  outBox.append(h("h2", { text: S.outputHead }),
-    h("div", { class: "dg-row" },
-      h("button", { class: "ui-btn is-primary", type: "button", text: S.downloadTex, onclick: () => save(`${stem(session.doc)}.tex`, session.result().tex, "application/x-tex") }),
-      h("button", { class: "ui-btn", type: "button", text: S.downloadFigs, onclick: () => downloadFigs().catch((e) => say(`${S.figsFailed}: ${e.message}`, true)) })),
-    texPre);
+  const pngs = async (figures) => (await withPng(figures)).pngs;
+  outBox.append(h("h2", { text: S.outputHead }), texPre);
   const paintResult = () => {
     const r = session.result();
     texPre.textContent = r.tex;
@@ -288,9 +280,9 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       list.length ? h("ul", { class: "dg-list" }, ...list.map((w) => h("li", { text: w.title ? `${w.title}: ${w.message}` : w.message }))) : null,
       !r.unfilled.length && !list.length ? h("p", { text: S.noWarn }) : null].filter(Boolean));
   };
-  mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex } });
+  mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex }, exports: [], embed });
 
-  root.append(bar, msg, liveRegion, importBox, frontBox, sourceBox, repeatBox, warnBox, editBox, libraryBox, secBox, orphanBox, attachBox, outBox);
+  work.append(bar, importBox, frontBox, sourceBox, repeatBox, warnBox, editBox, libraryBox, secBox, orphanBox, attachBox, outBox);
 
   const paint = () => {
     const mine = session.library.list();
@@ -316,6 +308,27 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
     if (!el || el.disabled) el = root.querySelector(`[data-fk="title:${fk.slice(fk.indexOf(":") + 1)}"]`) ?? el;
     el?.focus();
   });
+  // ---- toolbar, Export window (made on first use), keys
+  let xw = null;
+  const openExport = options.exportWindow ?? (async () => {
+    if (!xw) {
+      const { createExportWindow } = await import("../../shared/src/editor/shell/export-window.js");
+      xw = createExportWindow({ root: shell.el, buttonClass: BUTTON, status: say, provider: docProvider({ session, pngs, download: save }) });
+    }
+    xw.open({ target: "data" });
+  });
+  const commands = { undo: () => session.undo(), redo: () => session.redo(), open: () => openFile.open(), exportWindow: () => openExport(), help: () => shell.keys.toggle() };
+  shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
+  const onKey = (e) => {
+    const inField = /^(input|textarea|select)$/i.test(e.target.tagName), mod = e.ctrlKey || e.metaKey;
+    if (e.target.closest?.("dialog")) return;
+    if (mod && e.key === "Enter") { e.preventDefault(); openExport(); return; }
+    if (inField) return;
+    if (e.key === "?") { e.preventDefault(); shell.keys.toggle(); }
+    else if (mod && e.key === "z" && !e.shiftKey) { e.preventDefault(); session.undo(); }
+    else if (mod && (e.key === "y" || e.key === "Z" || e.key === "z")) { e.preventDefault(); session.redo(); }
+  };
+  root.addEventListener("keydown", onKey);
   paint();
-  return { say, strings: S, destroy() { off(); root.replaceChildren(); } };
+  return { say, strings: S, destroy() { off(); root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); } };
 }

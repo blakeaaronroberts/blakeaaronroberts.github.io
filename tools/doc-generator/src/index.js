@@ -2,11 +2,13 @@
 // Students build a design document from an outline, write or upload Markdown per section, and compile it to LaTeX (IEEE labels
 // and references). Sections can autofill from the Block Diagram, Interface Definition and Requirements tools.
 //
-//   const tool = await mount(element, { storage })   storage: a key prefix for the autosave (none: nothing is kept)
+//   const tool = await mount(element, { storage, embedded, links })   storage: a key prefix for the autosave (none: nothing is kept).
+//   A disconnected tool (embed) keeps its own copy under "embed/" and never reads other tools' storage.
 //   tool.load(text) / tool.save()                      the document's own JSON (format doc-generator/1)
 //   Events: change (no payload).
 // Reads no shared format through the interface: sources are read from the other tools' own autosave keys and from files.
 import { emitter } from "../../shared/src/tool.js";
+import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 
 export const meta = {
   id: "doc-generator",
@@ -14,18 +16,19 @@ export const meta = {
   interface: 1,
   reads: [],
   writes: [],
-  options: ["storage", "embedded"],
+  options: ["storage", "embedded", "links"],
   cannotShow: [],
 };
 
 export async function mount(element, options = {}) {
   const [{ createSession, STORAGE_NAME }, { createView }, { parseDoc, serializeDoc }, { readSources }] =
     await Promise.all([import("./state.js"), import("./view.js"), import("./model.js"), import("./sources.js")]);
-  const key = options.storage ? `${options.storage}${STORAGE_NAME}` : null;
+  const off = isDisconnected(options), prefix = off ? embedStorage(options.storage) : options.storage;
+  const key = prefix ? `${prefix}${STORAGE_NAME}` : null;
   const bus = emitter({ origin: "doc-generator" });
-  const live = () => readSources(options.sourceStorage ?? globalThis.localStorage);
+  const live = () => (off ? {} : readSources(options.sourceStorage ?? globalThis.localStorage));
   const session = createSession({ key, live, onFail: () => view.say(view.strings.storageFailed, true) });
-  const view = createView(element, session, { live });
+  const view = createView(element, session, { live, embed: off, embedded: !!options.embedded });
   const detach = session.attachPage(globalThis.window, globalThis.document);
   session.subscribe(() => bus.emit("change", {}));
   return {

@@ -1,5 +1,10 @@
 /* Documentation Generator. Tokens and roles only (tools/shared/ui.css supplies the controls). Square, hairline, no shadow. */
 .dg { display: grid; gap: 16px; font: 400 var(--ui-text-body)/1.45 var(--ui-font-text); color: var(--role-ink); max-width: 72rem; }
+/* SHELL2.12: shell chrome without a rail; the whole width is the work area. */
+.fe.dg-shell { grid-template-columns: minmax(0, 1fr); }
+.fe.dg-shell > .fe-left { display: none; }
+.fe.dg-shell > .fe-stack { grid-column: 1; grid-row: 2; }
+.dg-main { align-content: start; width: 100%; box-sizing: border-box; padding: 16px; background: var(--role-background); min-width: 0; }
 .dg h2, .dg h3 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-body)/1.25 var(--ui-font-text); }
 .dg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .dg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 8px; }

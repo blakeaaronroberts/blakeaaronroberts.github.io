@@ -2,7 +2,7 @@
 // {name} slots are filled with `fill`. Plurals are .one and .other.
 export const S = {
   outlineLabel: "Outline", customOutline: "Load an outline file...", outlineFailed: "That outline cannot be used",
-  undo: "Undo", redo: "Redo", openFile: "Open file...", saveProject: "Save project", openFailed: "Could not open that file",
+  title: "Documentation Generator", openFailed: "Could not open that file",
   opened: "Opened.", newDoc: "New document", confirmNew: "Start a new document from this outline? Your text is replaced; Undo brings it back.",
   frontHead: "Document", titleDefault: "Title", authorsDefault: "Authors, one per line",
   sourcesHead: "Sources for autofill", sourceDiagram: "Block diagram and interfaces", sourceReqs: "Engineering requirements",
@@ -17,7 +17,7 @@ export const S = {
   manualNote: "Typed by hand. Autofill is off for this section.", attachHead: "Figure files", attach: "Attach image...", detach: "Remove",
   attachHelp: "Name each file in the text, as ![Caption](name.png){#fig:id}. Attached files go in the project ZIP and the figures ZIP.",
   warnHead: "To fix before you submit", unfilledHead: "Sections still empty", noWarn: "Nothing to fix.",
-  outputHead: "LaTeX", downloadTex: "Download .tex", downloadFigs: "Download figures (ZIP)", figsNone: "No figure files yet.",
+  outputHead: "LaTeX", exportTex: "LaTeX (.tex)", exportFigs: "Figures (ZIP)", exportProject: "Project (ZIP)", figsNone: "No figure files yet.",
   copyLabel: "LaTeX", saved: "Saved.", storageFailed: "Your edits are not kept in this browser. Save the project to keep them.",
   figsFailed: "Could not make the figures ZIP",
   // DG2.3: outline editing

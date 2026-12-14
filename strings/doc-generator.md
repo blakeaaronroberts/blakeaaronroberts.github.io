@@ -11,17 +11,8 @@ Load an outline file...
 ### `S.outlineFailed`
 That outline cannot be used
 
-### `S.undo`
-Undo
-
-### `S.redo`
-Redo
-
-### `S.openFile`
-Open file...
-
-### `S.saveProject`
-Save project
+### `S.title`
+Documentation Generator
 
 ### `S.openFailed`
 Could not open that file
@@ -161,11 +152,14 @@ Nothing to fix.
 ### `S.outputHead`
 LaTeX
 
-### `S.downloadTex`
-Download .tex
+### `S.exportTex`
+LaTeX (.tex)
 
-### `S.downloadFigs`
-Download figures (ZIP)
+### `S.exportFigs`
+Figures (ZIP)
+
+### `S.exportProject`
+Project (ZIP)
 
 ### `S.figsNone`
 No figure files yet.
