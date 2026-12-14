@@ -19,6 +19,30 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
+1. 
+
+## Features
+
+1. 
+
+## Other
+
+1.  
+
+## Triage
+
+### Approved 2026-12-14 (BUG4-8, PLAN1; combined function tool is named Function Lab)
+
+- BUG4 (builder-editor): Workbench shell: domain selector, merge workbenches, Draw/Analyze removal, split mode, number-systems and embed buttons, FSM tab.
+- BUG5 (builder-logic): unify Truth Table, Analyzer and K-map; algebraic steps; wrapping; solver variable and substeps.
+- BUG6 (builder-logic): Truth Table standalone/workbench parity, controls into the shell, K-map export bar, Number Systems rail.
+- BUG7 (builder-editor): Block Diagram and FSM: centered text, dotted background, wire-like arcs.
+- BUG8 (builder-slides): Slides WYSIWYG with source access.
+- PLAN1 (Plan agent, then Blake): requirements, interface, block diagram and documentation design flow.
+- Note for DG2: keep Markdown import and LaTeX export modular.
+
+#### Blake's text
+
 - The navigation bar with the tabs for each tool is too crowded with the new circuits/systems digital/analog selector stuff.
   - Figure out a better place to put this selector.
     - Does it need this many options to be visible at all times?
@@ -128,21 +152,8 @@ This is the new update file from Blake. It will be edited live on the repo from 
 - Slides
   - This needs to feel more like the rest of the site. It is too bare bones. I want more WYSIWYG with access to the source .md underenath more manual edits. 
 
-           
-            
+#### Log
 
-
-
-
-## Features
-
-1. 
-
-## Other
-
-1.  
-
-## Triage
 
 Move items here when they are in progress. When completed, delete them from this file (the old text stays in git history).
 
@@ -152,3 +163,4 @@ Move items here when they are in progress. When completed, delete them from this
 - Startup 2026-12-13 (Steward, /thesteward): main 4e1dfc9, 4 ahead of origin. Agents running: none. New inbox items: none. Waiting on Blake: push, STR1 step 1 dispatch, finished worktree removal.
 - Startup 2026-12-13 (Steward, /thesteward): main 3e76e86, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: STR1 steps 5/8 dispatch, E1 and e2-3 branches, finished worktree removal.
 - Startup 2026-12-13 (Steward, /thesteward): main 645c99c, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: next dispatch, finished worktree removal.
+- Startup 2026-12-14 (Steward, /thesteward): main 774a921, in sync with origin. Agents running: none. New inbox items: Bugs (7 proposed groups above). Approved: BUG4-8, PLAN1; name Function Lab.
