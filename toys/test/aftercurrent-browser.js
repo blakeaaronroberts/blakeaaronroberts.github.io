@@ -108,7 +108,7 @@ try {
         await new Promise((r) => setTimeout(r, 250));
       }
       await ev(
-        "document.querySelector('#modes').lastElementChild.click();document.querySelector('#tabs').children[1].click()",
+        "document.querySelector('#modes').value='Crystal';document.querySelector('#modes').dispatchEvent(new Event('change'));document.querySelector('#tabs').children[1].click()",
       );
       await new Promise((r) => setTimeout(r, 500));
       check(

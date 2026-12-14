@@ -1,9 +1,10 @@
+import { artModes, projection } from "./aftercurrent-model.js";
 import { spectrum } from "./aftercurrent-analysis.js";
 export const fmt = (v, n = 3) => Number.isFinite(v) ? v.toFixed(n) : "—";
-export function palette() {
+export function palette(dark = false) {
   let style = getComputedStyle(document.body),
     tmp = document.createElement("canvas").getContext("2d");
-  let prefix = document.body.classList.contains("quarto-light")
+  let prefix = !dark && document.body.classList.contains("quarto-light")
     ? "--fig-"
     : "--fig-dark-";
   return [
@@ -43,6 +44,14 @@ export function field($, worlds, data, index, pal, cursor, brush, fresh) {
   legend.hidden = $("ac").classList.contains("clean") || !s.view.legend;
   legend.textContent = diff
     ? "|A − B|  ·  RMS " + fmt(data.separation)
+    : artModes.includes(s.view.mode)
+    ? s.view.mode + " · " +
+      [
+        "phase current",
+        "voltage relief",
+        "folded phase",
+        "neighbor coupling",
+      ][artModes.indexOf(s.view.mode)]
     : s.view.mode === "Crystal"
     ? "log(1 + |FFT|)  ·  cycles / lattice"
     : s.view.mode === "Storm"
@@ -70,8 +79,8 @@ export function field($, worlds, data, index, pal, cursor, brush, fresh) {
       frame = data.frames[id];
     let layer = layers[id] ??= document.createElement("canvas");
     let buf = layer.getContext("2d");
-    if (layer.width !== n || layer.key !== frame.key) {
-      layer.width = layer.height = n;
+    if (layer.width !== frame.width || layer.key !== frame.key) {
+      layer.width = layer.height = frame.width;
       layer.key = frame.key;
       layer.ready = false;
     }
@@ -109,7 +118,7 @@ export function field($, worlds, data, index, pal, cursor, brush, fresh) {
       ctx.strokeText(label, x + r + 2, y + 4);
       ctx.fillText(label, x + r + 2, y + 4);
     }
-    if (!$("panel").hidden && !diff && v.mode !== "Crystal") {
+    if (!$("panel").hidden && !diff && !projection(v.mode)) {
       if (v.markers) {
         for (let [x, y, sign] of m.defects) {
           if (m.defects.length > 180) {
@@ -130,7 +139,7 @@ export function field($, worlds, data, index, pal, cursor, brush, fresh) {
         );
       }
     }
-    if (!$("panel").hidden && cursor?.id === id && v.mode !== "Crystal") {
+    if (!$("panel").hidden && cursor?.id === id && !projection(v.mode)) {
       mark(
         (cursor.x + .5) * unit,
         (cursor.y + .5) * unit,
