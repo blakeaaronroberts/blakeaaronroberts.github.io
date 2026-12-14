@@ -1,12 +1,13 @@
-# Gameplan, 2026-12-13
+# Gameplan (2026-12-14)
 
-**Where we are:** `main` pushed and live. No agents running. BUG3 (Workbench freeze) fixed. SHELL2.11-2.14 merged: logic, Slides and Doc Generator on the shared shell; simulator docks; Workbench has Truth table, K-map, Solver and Number systems tabs. Strings documents now sit beside their modules.
+**Where we are.** BUG4-11 and PLAN1 step 1 are live. Nothing was checked by eye before merging; your review found the gaps.
 
-**Next:**
-1. STR1 step 6 onward (parked).
-2. Save the new Workbench tabs in the project ZIP (your decision).
-3. Doc Generator preset outline titles and hints as editable strings.
+**Next (queued, waiting for your go).**
+- BUG12 Function Lab duplicate link; BUG16 Workbench State Machine is the FSM Editor; BUG13 circuits/systems switch and Systems Workbench.
+- BUG14 Boolean Solver; BUG15 Number Systems floating point.
+- BUG17 Block Diagram ports and palette; BUG19 Slides layout.
+- BUG18 Interface Definition and Requirements, with PLAN1 steps 2-6.
 
-**Later:** SHELL2.1-2.5 (held); FSM2.13 (needs repin); L2 converters; F4; split `.fe-*` CSS.
+**Later.** REV1 reviewers, then SCRIBE1 (both parked until the bugs are fixed).
 
-**Known issues:** new layouts not viewed by eye; DG2 not browser-checked; Ctrl+Enter and ? do nothing inside docked Workbench panes; System workbench opens on Blocks; ex1a and ex1b worktrees hold uncommitted files.
+**Known issues.** Simulator has only the digital engine; 4 browser checks are stale; new strings are unapproved.

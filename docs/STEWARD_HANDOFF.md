@@ -14,12 +14,13 @@ file.
 
 ## Steward state
 
-- 2026-12-14: BUG4-BUG11 and PLAN1A merged and pushed; no agents running. Nothing browser- or eye-checked; Blake to look at the live site.
-- REV1 and SCRIBE1 are proposed: do not dispatch either until Blake has looked at the live site and approves them.
-- Next in PLAN1: steps 2-3 (ER) and 4-6 (interface, Block Diagram); see proposals/plan1-design-flow.md. Parser drops `interfaceId`; ER tool reuses deleted IDs.
-- Unapproved strings from BUG4-10 live in the modules' strings documents; 4 browser scenarios stale (interface, wbmachine x2, menus).
-- Not built: simulator engine picking (only digital sim; builder-sim). DG2 note: keep Markdown import and LaTeX export modular.
-- Kept: ex1a, ex1b, stash from ex1a; codex/aftercurrent worktree is not the Steward's.
+- 2026-12-14: BUG4-11 and PLAN1A merged, pushed and deployed. No agents running.
+- BUG12-BUG19 (Blake's second review) are queued, not dispatched: "just pull the updates and batch them". Ask before launching.
+- REV1 and SCRIBE1 are parked until those bugs are fixed.
+- Suggested order: BUG12, BUG16, BUG13 (Workbench, one at a time: same files); BUG14, BUG15, BUG17, BUG19 can run alongside; BUG18 with PLAN1 steps 2-6.
+- BUG13 reverses part of the "One Workbench" decision (circuits/systems switch comes back).
+- Carry: PLAN1A parser drops `interfaceId`, ER tool reuses deleted IDs; unapproved strings in module strings documents; 4 stale browser scenarios.
+- Keep: ex1a, ex1b, ex1a stash; codex/aftercurrent worktree is not the Steward's. Images in docs/ not opened.
 
 ## Current state
 
@@ -34,6 +35,9 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
+
+2026-12-14 Steward | Resume: no agents running; BUG4-11 and PLAN1A live. Queued BUG12-19 (not dispatched); REV1 and SCRIBE1 parked. Next three: BUG12, BUG14, BUG17.
+2026-12-14 Steward | Gameplan change: one Workbench, Function Lab, diagram corners, Slides editor, design-data contract merged; second review queued as BUG12-19.
 
 2026-12-13 Steward | Resume: no agents running; main pushed. Merged: BUG3, STRFIX, SHELL2.11-2.14, STR1 layout (strings docs beside modules). Open: STR1 step 6 on (parked); browser look at new layouts; new Workbench tabs not in project ZIP (decision); next three: STR1.6-7, project ZIP for new tabs, DG outline strings.
 2026-12-13 Steward | Gameplan change: SHELL2.11-2.14 merged (logic, Slides, Doc Generator on shell; sim dock; Workbench panes and four new tabs); strings documents moved into module folders.
@@ -194,12 +198,20 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG6 | Truth Table standalone/workbench parity, controls into the shell, K-map export bar, Number Systems rail. After BUG5. | Merged 2026-12-14 (4b56bd8), CI passes, not browser-checked. [Detail](batches/BUG6.md) | 2026-12-14 |
 | BUG7 | Block Diagram and FSM: centered text, dotted background, wire-like arcs. | Merged 2026-12-14 (3371927), suites pass, not browser-checked. [Detail](batches/BUG7.md) | 2026-12-14 |
 | BUG8 | Slides: feels like the rest of the site; WYSIWYG with source access. | Merged 2026-12-14 (df00850), CI passes, not browser-checked. [Detail](batches/BUG8.md) | 2026-12-14 |
-| BUG9 | Block Diagram and FSM edges: clickable corner points like schematic wires (file format bump). | Merged 2026-12-14, CI passes, not browser-checked. [Detail](batches/BUG9.md) | 2026-12-14 |
+| BUG9 | Block Diagram and FSM edges: clickable corner points like schematic wires (file format bump). | Merged and pushed 2026-12-14 (4a805a3), CI passes, not browser-checked. [Detail](batches/BUG9.md) | 2026-12-14 |
 | BUG10 | Function Lab into the Workbench and navbar (replaces the three links), import old analog-Workbench circuits, update browser scenarios, Truth Table pane extras. | Merged 2026-12-14 (2bf1567), CI passes; 4 stale browser checks. [Detail](batches/BUG10.md) | 2026-12-14 |
-| BUG11 | Drop the Truth table and K-map Workbench tabs (Function Lab has one). | Merged 2026-12-14, CI passes, not browser-checked. [Detail](batches/BUG11.md) | 2026-12-14 |
-| PLAN1A | PLAN1 step 1: design-data contract in tools/shared/src/design. | Merged 2026-12-14, CI passes, not browser-checked. [Plan](../proposals/plan1-design-flow.md) | 2026-12-14 |
+| BUG11 | Drop the Truth table and K-map Workbench tabs (Function Lab has one). | Merged and pushed 2026-12-14 (7479968), CI passes, not browser-checked. [Detail](batches/BUG11.md) | 2026-12-14 |
+| PLAN1A | PLAN1 step 1: design-data contract in tools/shared/src/design. | Merged and pushed 2026-12-14 (e5aab0f), CI passes, not browser-checked. [Plan](../proposals/plan1-design-flow.md) | 2026-12-14 |
 | PLAN1 | Planning only: requirements, interfaces, block diagram, documentation design flow. | Plan proposed 2026-12-14 (proposals/plan1-design-flow.md); approved (all batches); build starts after BUG4/5/7. [Detail](batches/PLAN1.md) | 2026-12-14 |
-| REV1 | Reviewers in parallel: code (BUG4-11 merges), engineer (Function Lab, old logic tools, Workbench, design contract), security (changes since last run). After BUG9, BUG11, PLAN1A merge. | Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
+| BUG12 | Function Lab links to a dead page while "Function" opens it: find the duplicate and unify (menu and Workbench). | Queued 2026-12-14, not dispatched. [Detail](batches/BUG12.md) | 2026-12-14 |
+| BUG13 | Workbench: bring back the circuits/systems switch, fewer tabs; ER, Interface Definition, Block Diagram and Doc Gen live in the Systems Workbench. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG13.md) | 2026-12-14 |
+| BUG14 | Boolean Solver: full-width SOP, substeps option into export menu, "Your turn" as a mode, header and intro text cleanup, hide the internal check (error instead). | Queued 2026-12-14, not dispatched. [Detail](batches/BUG14.md) | 2026-12-14 |
+| BUG15 | Number Systems: restore floating point tools, all conversions a digital designer needs, fix the glitch in image-7. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG15.md) | 2026-12-14 |
+| BUG16 | Workbench State Machine becomes the FSM Editor (one tool); state symbol in the left pane. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG16.md) | 2026-12-14 |
+| BUG17 | Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). | Queued 2026-12-14, not dispatched. [Detail](batches/BUG17.md) | 2026-12-14 |
+| BUG18 | Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG18.md) | 2026-12-14 |
+| BUG19 | Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG19.md) | 2026-12-14 |
+| REV1 | Reviewers in parallel: code (BUG4-11 merges), engineer (Function Lab, old logic tools, Workbench, design contract), security (changes since last run). After BUG9, BUG11, PLAN1A merge. | Parked until BUG12-19 are fixed (Blake). Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
 | SCRIBE1 | Scribe documentation catch-up, including batch Status cells and Messages builders skipped. After REV1 fixes. | Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
 | DG2 | Doc Generator: edit outlines and add new outlines (default outline applies to all documents until then). | DG2.1 to 2.6 merged (2.4 to 2.6 on 2026-12-13, not browser-checked). [Detail](batches/DG2.md) | Blake 2026-12-11; 2026-12-13 |
 | ER6 | Streamline the Engineering Requirement tool: sentence builder plus live checker, grouped by customer requirement, optional fields collapsed. Plan first. | ER6.0 merged; ER6.1 to 6.7 merged 2026-12-11; render check passed 2026-12-12 (34/34 pages); strings approved. ER6 done. [Detail](batches/ER6.md) | Blake 2026-12-11 (plan) |

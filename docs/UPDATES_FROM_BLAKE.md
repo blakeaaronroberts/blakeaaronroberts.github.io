@@ -19,53 +19,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
-- On the workbench and on the Tool menu, Function lab links to a non-working page, while Function links to what looks like the Function Lab tool. 
-  - We must have a duplicate floating around. 
-  - Find it and unify. 
-- It looks like we lost the circuits and systems switch for the workbench altogether. Either that or I can't find it. 
-  - Put this back somewhere or let me know where it is. 
-  - There are too many tabs on the workbench. 
-- In the Boolean Solver, 
-  - the SOP form is in a narrow column, while the rest fill the window. 
-    - I like the filled window. 
-  - Move the "include substeps" option into the export menu. That doesn't need to be on the main bar at all times.
-  - "Your turn" should be more like a mode switch. It could also be in the menus.
-- In the Number Systems tab,
-  - We lost all of our floating point tools. We need those back. 
-  - This needs to have all numerical conversions available that a digital designer might need. 
-  - ![alt text](image-7.png)
-  - Also this glitch in the image above.
-- State Machine in the workbench is not the FSM Editor.
-  - Another duplicate tool. Unify and replace this with the FSM Editor.
-- Engineering Requirements, Interface Definition, Block Diagram, and Doc Gen should be in the Systems Workbench. 
-- Boolean Solver 
-  - doesn't need "Work a Boolean expression step by step, with the law named on each line, or prove two expressions equal." above the worked problem. 
-  - Make "Minimal product of sums (POS): 26 steps. Inputs: A, B, C, D." (or whatever it is for other forms) a header or get rid of it. 
-  - Boolean Solver doesn't need "Algebra from canonical sum of minterms to the minimal form" below. This tool is what provides that to other tools. 
-  - Don't display "Every line equals the original expression on all 16 rows of its truth table (checked in code before it is shown)." below. That's an internal check. Just don't display the work if it doesn't and throw an error. 
-- BLock Diagram
-  - The user shouldn't have to add ports. They should be available on every grid mark on the box. 
-    - The flow should just be lay a box down and connect it to another box. No muss, no fuss.
-  - The boxes should be displayed in the left menus like they are in schematic editor. 
-  - the labels are still not centered by default  
-![alt text](image-9.png)
-
-- FSM Editor
-  - Give me a symbol in the left pane for states. Even if it's a single circle.
-- Interface Definition 
-  - This looks like it's still just BLock Diagram. LEt's swap this out for the real tool that is linked to the other Systems tools. 
-- Requirements
-  - STilll looks the same too. Make sure there are not multiple copies of these.
-- Slides
-  - Move Figures and Equations and Circuits stuff into the left pane.
-  - Only show the markdown and slide on the main window.
-  - The markdown entry needs to inherit the code block class and have markdown highlighting
-    - It should take up about 1/3rd of the main window and haev a vertical orientation. 
-    - The slide itself should fill the rest. 
-  - 
-
-
-        
+1. 
 
 ## Features
 
@@ -76,6 +30,18 @@ This is the new update file from Blake. It will be edited live on the repo from 
 1.  
 
 ## Triage
+
+### Queued 2026-12-14 (review 2; dispatch on Blake's go)
+
+- BUG12 (builder-editor): Function Lab links to a dead page while "Function" opens it: find the duplicate and unify (menu and Workbench). [batch](batches/BUG12.md)
+- BUG13 (builder-editor): Workbench: bring back the circuits/systems switch, fewer tabs; ER, Interface Definition, Block Diagram and Doc Gen live in the Systems Workbench. [batch](batches/BUG13.md)
+- BUG14 (builder-logic): Boolean Solver: full-width SOP, substeps option into export menu, "Your turn" as a mode, header and intro text cleanup, hide the internal check (error instead). [batch](batches/BUG14.md)
+- BUG15 (builder-logic): Number Systems: restore floating point tools, all conversions a digital designer needs, fix the glitch in image-7. [batch](batches/BUG15.md)
+- BUG16 (builder-editor): Workbench State Machine becomes the FSM Editor (one tool); state symbol in the left pane. [batch](batches/BUG16.md)
+- BUG17 (builder-editor): Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). [batch](batches/BUG17.md)
+- BUG18 (builder-editor): Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. [batch](batches/BUG18.md)
+- BUG19 (builder-slides): Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. [batch](batches/BUG19.md)
+
 
 ### Approved 2026-12-14 (BUG4-8, PLAN1; combined function tool is named Function Lab)
 
