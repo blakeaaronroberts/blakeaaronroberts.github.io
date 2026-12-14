@@ -123,7 +123,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     el("label", { className: "tt-label" }, S.inputsField, rowsInputs),
     el("label", { className: "tt-label" }, S.outputsField, outputsField),
     el("div", { className: "an-bar" }, button(S.addInput, () => change(addInput(now()))), button(S.removeInput, () => change(removeInput(now())), S.removeInputTitle)),
-    el("div", { className: "an-bar" }, button(S.addOutput, () => change(addOutput(now(), ""))), button(S.removeOutput, () => change(removeOutput(now(), now().outputs.length - 1))), button(S.all0, () => fill("0")), button(S.all1, () => fill("1"))),
+    el("div", { className: "an-bar" }, button(S.addOutput, () => change(addOutput(now(), ""))), button(S.removeOutput, () => change(removeOutput(now(), now().outputs.length - 1))), button(S.all0, () => fillCells("0")), button(S.all1, () => fillCells("1"))),
     el("details", { className: "tt-paste-box" }, el("summary", { textContent: S.paste }),
       el("p", { className: "an-hint", textContent: S.pasteHint }),
       pasteBox, el("div", { className: "an-bar" }, button(S.usePasted, usePasted))),
@@ -132,7 +132,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const now = () => state ?? blank(["A", "B"], ["F"]);
   /** A new table state from a button: the fields follow it. */
   const change = (s) => { state = s; syncRowsFields(); say(""); draw(); };
-  const fill = (ch) => { state = { ...now(), outputs: now().outputs.map((o) => ({ name: o.name, table: ch.repeat(o.table.length) })) }; draw(); };
+  const fillCells = (ch) => { state = { ...now(), outputs: now().outputs.map((o) => ({ name: o.name, table: ch.repeat(o.table.length) })) }; draw(); };
   const status = el("p", { className: "an-status", role: "status" });
   const side = el("div", { className: "an-side" }, ...when("expression", exprPane), ...when("rows", rowsPane), status);
   const results = el("div", { className: "an-results" });
