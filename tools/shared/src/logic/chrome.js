@@ -78,11 +78,13 @@ export function mountLogicShell(root, { current, title: heading, chrome = false,
     shell.toolbar.append(g);
     return g;
   };
+  // Held, not looked up again: a host (the Workbench) moves the pane out of `root`, and tasks built later still add to it.
+  const inputsPane = root.querySelector(".lg-inputs");
   const inputGroup = (label, ...nodes) => {
     const g = group(label, ...nodes);
     g.className += " lg-group";
     g.prepend(make("span", { className: "lg-heading label-mono", textContent: label }));
-    root.querySelector(".lg-inputs").append(g);
+    inputsPane.append(g);
     return g;
   };
   const labelled = (text, control) => make("label", {}, make("span", { className: "fe-grouplabel label-mono", textContent: text }), control);

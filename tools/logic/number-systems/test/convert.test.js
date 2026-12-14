@@ -121,7 +121,7 @@ Deno.test("steps come from the computation: keys name strings, labels carry only
   eq(say("group", { k: 4 }), "Group the bits in 4s from the point");
   eq(say("repeats", { k: 2 }), "The fraction repeats from row 2");
   eq(say("stopped", { k: 16 }), "Stopped after 16 digits");
-  assert(UI.tasks.length === 6 && UI.answer === "Answer");
+  assert(UI.tasks.length === 7 && UI.answer === "Answer");
 });
 
 Deno.test("every integer 0 to 4095 in every base pair 2 to 16 agrees with BigInt toString, and the last step is the answer", () => {
