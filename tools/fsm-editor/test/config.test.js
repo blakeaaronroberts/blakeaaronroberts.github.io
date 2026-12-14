@@ -186,3 +186,9 @@ Deno.test("empty state: an empty machine shows a title and a hint naming the Sta
   assert(!e.is(D.newDoc()), "a new machine has its first state"); assert(e.is({ ...D.newDoc(), states: [], arcs: [] }), "no states is empty");
   assert(!e.is(D.addState({ ...D.newDoc(), states: [], arcs: [] }, [0, 0]).doc), "one state is not empty");
 });
+
+Deno.test("the left pane's State button carries a circle symbol", () => {
+  const { p } = mounted();
+  const b = p.root.querySelector('.fe-symbols-pane [data-cmd="state"]');
+  assert(b && b.querySelector("svg.fsm-art circle"), "a drawn state");
+});

@@ -76,10 +76,13 @@ const arc = {
   },
 };
 
+/** The state's symbol in the left pane: the circle it draws. */
+const STATE_ART = '<svg class="fsm-art" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
 const modes = [
   { id: "select", label: STRINGS.select, group: "Tool" },
   {
-    id: "state", label: STRINGS.state, pane: true, key: "s",
+    id: "state", label: STRINGS.state, pane: true, key: "s", art: STATE_ART,
     down({ doc, commit, say, select }, p) {
       if (doc.states.some((s) => dist([s.x, s.y], p) < 2 * D.RADIUS)) { say(STRINGS.tooClose); return true; }
       const r = D.addState(doc, p);

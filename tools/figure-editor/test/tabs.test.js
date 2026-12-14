@@ -5,19 +5,19 @@ import { keyChips } from "../../schematic-editor/src/tour.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const eq = (a, b, message) => assert(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
-const KEYS = ["figure", "timing", "sim", "function", "solver", "numbers", "machine", "sv", "blocks", "interface", "fsm", "slide", "spice", "waveforms", "requirements", "document"];   // SPICE, Waveforms and Document are placeholders (WB3.1)
+const KEYS = ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "blocks", "interface", "slide", "spice", "waveforms", "requirements", "document"];   // SPICE, Waveforms and Document are placeholders (WB3.1)
 
-Deno.test("the seventeen modules (fourteen real, three placeholders), in order, with the State machine after Function, then Block Diagram, Interface and FSM before Slide", () => {
+Deno.test("the fifteen modules (twelve real, three placeholders), in order: the State machine tab is the FSM Editor", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "Solver", "Number systems", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide", "SPICE", "Waveforms", "Requirements", "Document"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "Solver", "Number systems", "State machine", "SystemVerilog", "Block Diagram", "Interface", "Slide", "SPICE", "Waveforms", "Requirements", "Document"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {
-  eq(stepTab(KEYS.slice(0, 12), "figure", 1), "timing", "next");
-  eq(stepTab(KEYS.slice(0, 12), "slide", 1), "figure", "next wraps");
-  eq(stepTab(KEYS.slice(0, 12), "figure", -1), "slide", "previous wraps");
-  eq(stepTab(KEYS.slice(0, 12), "sim", -1), "timing", "previous");
-  eq(stepTab(KEYS.slice(0, 12), "nope", 1), "figure", "an unknown tab goes to the first");
+  eq(stepTab(KEYS.slice(0, 11), "figure", 1), "timing", "next");
+  eq(stepTab(KEYS.slice(0, 11), "slide", 1), "figure", "next wraps");
+  eq(stepTab(KEYS.slice(0, 11), "figure", -1), "slide", "previous wraps");
+  eq(stepTab(KEYS.slice(0, 11), "sim", -1), "timing", "previous");
+  eq(stepTab(KEYS.slice(0, 11), "nope", 1), "figure", "an unknown tab goes to the first");
   eq(stepTab([], "figure", 1), null, "no tabs");
 });
 
@@ -115,8 +115,7 @@ Deno.test("toolbarShows: the timing view tabs show only on the Timing tab", () =
 Deno.test("BD2: the Block Diagram tab is a module, reached by Alt+PageDown from SystemVerilog, and shows only the shared toolbar groups", () => {
   eq(stepTab(KEYS, "sv", 1), "blocks", "after SystemVerilog");
   eq(stepTab(KEYS, "blocks", 1), "interface", "then Interface");
-  eq(stepTab(KEYS, "interface", 1), "fsm", "then FSM");
-  eq(stepTab(KEYS, "fsm", 1), "slide", "then Slide");
+  eq(stepTab(KEYS, "interface", 1), "slide", "then Slide");
   for (const v of ["blocks", "interface", "fsm"]) for (const g of ["tool", "edit", "history", "clipboard", "grid", "timingviews"]) eq(toolbarShows(g, v), false, `${g} on ${v}`);
   eq(toolbarShows("file", "blocks"), true, "file");
 });
@@ -129,4 +128,10 @@ Deno.test("BUG11: the retired Truth table and K-map keys open Function Lab, from
   eq([m.view, m.panes.figure, m.panes.function], ["figure", 60, 40], "a pair");
   m = migrateLayout({ view: "truth", workspacePanes: { truth: 55, kmap: 45 } }, KEYS);
   eq([m.view, m.panes.function], ["function", 100], "both were the retired ones");
+});
+
+Deno.test("BUG16: the old State machine key opens the FSM Editor, from links and saved layouts", () => {
+  eq(tabKey("machine"), "fsm", "key");
+  const m = migrateLayout({ view: "machine", workspacePanes: { machine: 100 } }, KEYS);
+  eq([m.view, m.panes.fsm], ["fsm", 100], "one module");
 });

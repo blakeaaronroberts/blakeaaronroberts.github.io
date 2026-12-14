@@ -109,7 +109,7 @@ export function embedSnippet(page, view) {
 export function nextStep(kind, mode) {
   switch (kind) {
     case "no-function": return "Add an input and an output in the Schematic, or write a function here.";
-    case "stores-state": return mode === "combinational" ? "This circuit stores state. Switch to Sequential to see its state and outputs." : mode === "sequential" ? "This circuit stores state. See State machine for its next-state and output functions." : null;
+    case "stores-state": return mode === "combinational" ? "This circuit stores state. Switch to Sequential to see its state and outputs." : mode === "sequential" ? "This circuit stores state." : null;
     case "no-machine-functions": return "Add a flip-flop in the Schematic to start a state machine.";
     case "no-truth-table": return mode === "combinational" ? "This circuit stores state. Switch to Sequential to draw its state table." : null;
     case "hidden-part": return mode === "sequential" ? "This part is drawn in Combinational mode only." : null;
