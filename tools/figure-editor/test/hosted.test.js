@@ -8,7 +8,7 @@ import { dockPanes, showPanes } from "../../schematic-editor/src/hosted.js";
 import { fakeEnv } from "../../shared/test/shell-dom.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
-const KEYS = ["truth", "kmap", "solver", "numbers", "requirements"];
+const KEYS = ["lab", "truth", "kmap", "solver", "numbers", "requirements"];
 
 Deno.test("the module tabs: each has a section, and Requirements is real", () => {
   assert(MODULES.map((m) => m.key).join() === KEYS.join(), MODULES.map((m) => m.key).join());

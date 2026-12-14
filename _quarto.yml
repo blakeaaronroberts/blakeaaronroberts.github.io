@@ -54,14 +54,10 @@ website:
             href: tools/schematic-editor/index.qmd
           - text: Timing Diagram
             href: tools/timing-diagram/index.qmd
-          - text: Truth Table
-            href: tools/logic/truth-table/index.qmd
-          - text: K-map
-            href: tools/logic/kmap/index.qmd
+          - text: Function Lab
+            href: tools/logic/function-lab/index.qmd
           - text: Boolean Solver
             href: tools/logic/solver/index.qmd
-          - text: Circuit Analyzer
-            href: tools/logic/analyze/index.qmd
           - text: Number Systems
             href: tools/logic/number-systems/index.qmd
           - text: Block Diagram

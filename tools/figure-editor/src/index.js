@@ -31,7 +31,7 @@ import { MODULES } from "./modules.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { adoptSystemDiagram, kindOf } from "./domains.js";
+import { adoptAnalogCircuits, adoptSystemDiagram, kindOf } from "./domains.js";
 
 /** The tabs that mount a tool. */
 const REAL = SECTIONS.filter(([k]) => kindOf(k) === "real").map(([k]) => k);
@@ -151,7 +151,11 @@ export async function mount(element, options = {}) {
   element.innerHTML = shell(await schematic.toolbarGroups());
   phoneMore(element);
   // The diagram saved in the old Systems Workbench comes over once. SAVES1: a browser that refuses storage still mounts.
-  if (!embedded && !options.storage) adoptSystemDiagram((() => { try { return globalThis.localStorage ?? null; } catch { return null; } })());
+  if (!embedded && !options.storage) {
+    const store = (() => { try { return globalThis.localStorage ?? null; } catch { return null; } })();
+    adoptSystemDiagram(store);
+    adoptAnalogCircuits(store);
+  }
   const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts: { ...parts } });
   tabKeys(element, tool, life);
   sectionMenus(element, tool, life);

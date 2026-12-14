@@ -3,13 +3,13 @@
 // links. The theme and fonts are copied from a rendered tool page. No dependency (Quarto's Deno). See embeds/README.md.
 
 /** Modules a manifest may name, and each one's folder. */
-export const MODULES = { "truth-table": "tools/logic/truth-table", kmap: "tools/logic/kmap", solver: "tools/logic/solver", analyze: "tools/logic/analyze", "schematic-editor": "tools/schematic-editor", timing: "tools/timing", simulator: "tools/simulator", "block-diagram": "tools/block-diagram", "number-systems": "tools/logic/number-systems" };
+export const MODULES = { "truth-table": "tools/logic/truth-table", kmap: "tools/logic/kmap", solver: "tools/logic/solver", analyze: "tools/logic/analyze", "schematic-editor": "tools/schematic-editor", timing: "tools/timing", simulator: "tools/simulator", "block-diagram": "tools/block-diagram", "number-systems": "tools/logic/number-systems", "function-lab": "tools/logic/function-lab" };
 /** The format each one loads. */
-export const READS = { "truth-table": "function", kmap: "function", solver: "function", analyze: "circuit", "schematic-editor": "circuit", timing: "wavedrom", simulator: "circuit", "block-diagram": "block-diagram", "number-systems": undefined };
+export const READS = { "truth-table": "function", kmap: "function", solver: "function", analyze: "circuit", "schematic-editor": "circuit", timing: "wavedrom", simulator: "circuit", "block-diagram": "block-diagram", "number-systems": undefined, "function-lab": "function" };
 /** Whose page lists a module's stylesheets, where that is not its own folder. */
 const PAGES = { timing: "tools/timing-diagram" };
 /** Folders a module fetches from at run time, by an address the page gives it. */
-const ASSETS = { analyze: ["tools/shared/src/logic/model/examples/"], "schematic-editor": ["tools/schematic-editor/symbol-pack/", "tools/schematic-editor/examples/"] };
+const ASSETS = { "function-lab": ["tools/schematic-editor/symbol-pack/"], analyze: ["tools/shared/src/logic/model/examples/"], "schematic-editor": ["tools/schematic-editor/symbol-pack/", "tools/schematic-editor/examples/"] };
 /** The two editors fill the space they are given; the others grow with what they show. */
 const EDITORS = ["schematic-editor", "timing", "block-diagram"];
 
@@ -111,6 +111,7 @@ ${imports}
   const keep = (text) => { try { if (keeps) sessionStorage.setItem(key, text); } catch { /* storage unavailable */ } };
   // What each module is mounted with: its own storage, and the files this folder carries.
   const options = (id) => ({
+    "function-lab": { embedded: true, storage: key + "/function-lab/" },
     analyze: { examples: "./tools/shared/src/logic/model/examples/" },
     "schematic-editor": { storage: key + "/schematic/", pack: "./tools/schematic-editor/symbol-pack/", migrate: false },
     timing: { storage: key + "/timing/", editorKey: key + "/schematic/autosave" },

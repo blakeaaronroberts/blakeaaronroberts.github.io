@@ -6,6 +6,7 @@
 //   storageFor(domain, embedded)     the saved-work prefix: "figure-editor/", or "embed/figure-editor/<old domain>/"
 //   moduleStorage(prefix, tab)       the storage prefix of Block, Interface (shared) and FSM under a host prefix (SHELL1.11)
 //   adoptSystemDiagram(storage)      carry the old Systems Workbench's diagram into the one Workbench, once
+//   adoptAnalogCircuits(storage)     the same for the old analog Workbench's circuits, never over current work
 //   domainForProject(parts)          the old domain a project's contents point to, or null (projectimport.js routing)
 //   embedUrl(page, view)             the address of this page as an embed, carrying embed and the tab in view (EMB1.9)
 //   embedSnippet(page, view)         the iframe text to paste into Canvas
@@ -55,6 +56,34 @@ export function adoptSystemDiagram(storage) {
     storage.setItem(done, "1");
     return true;
   } catch { return false; }   // storage blocked or full: nothing is lost, the old key stays
+}
+
+/**
+ * The analog Workbench saved its circuits apart. Once: its autosave becomes the current one only if there is none; else it,
+ * and the analog saved list, are added after the current saved list (one entry per text). Old keys are never removed.
+ * Returns true when it copied.
+ */
+export function adoptAnalogCircuits(storage) {
+  const main = "figure-editor/", old = "figure-editor/analog/", done = "figure-editor/adopted-analog";
+  const list = (text) => { try { const v = JSON.parse(text ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+  try {
+    if (storage.getItem(done)) return false;
+    const auto = storage.getItem(`${old}autosave`), theirs = list(storage.getItem(`${old}saves`));
+    if (auto === null && !theirs.length) return false;
+    const mine = list(storage.getItem(`${main}saves`)), have = new Set(mine.map((s) => s?.text)), added = [];
+    const add = (s) => { if (s?.text && !have.has(s.text)) { have.add(s.text); added.push(s); } };
+    let current = storage.getItem(`${main}autosave`);
+    if (current === null && auto !== null) { storage.setItem(`${main}autosave`, auto); current = auto; }
+    else if (auto !== null && auto !== current) {
+      let id = "figure";
+      try { id = JSON.parse(auto).id ?? id; } catch { /* kept as it is */ }
+      add({ id: `${id} (analog autosave)`, saved: new Date().toISOString(), text: auto });
+    }
+    theirs.forEach(add);
+    if (added.length) storage.setItem(`${main}saves`, JSON.stringify([...mine, ...added]));
+    storage.setItem(done, "1");
+    return true;
+  } catch { return false; }   // storage blocked or full: nothing is lost, the old keys stay
 }
 
 /** EMB1.9: this page as an embed. Only embed and the tab in view are carried. */

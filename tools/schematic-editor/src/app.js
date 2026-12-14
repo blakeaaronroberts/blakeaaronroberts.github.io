@@ -272,6 +272,7 @@ export async function mount(root, options = {}) {
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
     sim: `<div class="fe-simsec"></div>`,
+    lab: `<div class="fe-modsec" data-mod="lab"></div>`,   // BUG10: Function Lab
     truth: `<div class="fe-modsec" data-mod="truth"></div>`,   // SHELL2.14: tool tabs (parts.modules)
     kmap: `<div class="fe-modsec" data-mod="kmap"></div>`,
     solver: `<div class="fe-modsec" data-mod="solver"></div>`,
@@ -1576,6 +1577,7 @@ export async function mount(root, options = {}) {
     viewrequirements: () => setView("requirements"),
     viewdocument: () => setView("document"),
     viewslide: () => setView("slide"),
+    viewlab: () => setView("lab"),
     viewtruth: () => setView("truth"),
     viewkmap: () => setView("kmap"),
     viewsolver: () => setView("solver"),

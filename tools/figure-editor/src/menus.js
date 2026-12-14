@@ -104,7 +104,7 @@ export function sectionMenus(element, tool, life) {
 
 /** Split menu, "Layouts": the two modules each one shows side by side or stacked (first one in view). */
 export const LAYOUT_PAIRS = [["figure", "timing"], ["figure", "function"], ["figure", "sim"], ["figure", "sv"], ["figure", "machine"],
-  ["figure", "truth"], ["figure", "kmap"], ["fsm", "timing"], ["blocks", "interface"]];
+  ["figure", "lab"], ["fsm", "timing"], ["blocks", "interface"]];
 /**
  * The Split menu, at the end of the tab bar before the ⋯ (WB2.2). It opens a menu: Side by side, Stacked (and Automatic,
  * by width), Close split, "Open beside" each other module, and the layouts (LAYOUT_PAIRS). The editor (.fe) says what is
