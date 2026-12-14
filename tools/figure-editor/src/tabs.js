@@ -14,7 +14,7 @@
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["lab", "Function Lab"], ["solver", "Solver"], ["numbers", "Number systems"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: SPICE, Waveforms and Document are placeholders (domains.js)
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["lab", "Function Lab"], ["solver", "Solver"], ["numbers", "Number systems"], ["fsm", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: SPICE, Waveforms and Document are placeholders (domains.js)
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {
@@ -25,7 +25,6 @@ export const TAB_ICONS = {
   lab: '<path d="M6 2h4M7 2v4l-4 8h10L9 6V2M5 10h6"/>',
   solver: '<path d="M2 4h7M2 8h12M2 12h9"/><path d="M12 2l2 2-2 2"/>',
   numbers: '<path d="M4 3l-1 10M8 3L7 13M2 6h8M2 10h8M12 5v6M14 5v6"/>',
-  machine: '<circle cx="8" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M10 5.5Q12.5 7 12.5 10M11 14Q8 15 5 14M3.5 10Q3.5 7 6 5.5"/><path d="M11 8l1.5 2 1.5-2M6.5 15L5 14l1.5-1.5M5 7.5L6 5.5 4 5"/>',
   sv: '<path d="M5 4L1.5 8 5 12M11 4l3.5 4L11 12M9 4L7 12"/>',
   blocks: '<rect x="2" y="5" width="4" height="6"/><rect x="10" y="5" width="4" height="6"/><path d="M6 8h4"/>',
   interface: '<rect x="2" y="3" width="4" height="10"/><rect x="10" y="3" width="4" height="10"/><path d="M6 6h4M9 5l1 1-1 1M10 10H6M7 9l-1 1 1 1"/>',
@@ -38,7 +37,7 @@ export const TAB_ICONS = {
 };
 
 /** BUG11: tabs that are gone, and the tab that opens for their old saved layouts and links. */
-const RETIRED = { truth: "lab", kmap: "lab" };
+const RETIRED = { truth: "lab", kmap: "lab", machine: "fsm" };   // BUG16: the State machine tab is the FSM Editor
 export const tabKey = (key) => (Object.hasOwn(RETIRED, key) ? RETIRED[key] : key);
 
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */
