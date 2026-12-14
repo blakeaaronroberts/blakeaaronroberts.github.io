@@ -26,6 +26,8 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
+2026-12-14 Steward | Usage limit hit. Merged locally, not pushed: BUG12, BUG14, origin's Aftercurrent commit. BUG15 done on bug15 (c9c236d), awaiting Blake's merge OK. BUG17 and BUG20 were still running (check their worktrees/branches). Render check not run. BUG16 not yet approved.
+
 2026-12-14 Steward | Open threads: BUG12-19 queued, not dispatched; order BUG12, BUG16, BUG13 (same files, one at a time), BUG14/15/17/19 alongside, BUG18 with PLAN1 steps 2-6. REV1 and SCRIBE1 parked until then. BUG13 brings back the circuits/systems switch. Carry: PLAN1A parser drops `interfaceId`, ER tool reuses deleted IDs, 4 stale browser scenarios. Keep ex1a, ex1b, ex1a stash; codex/aftercurrent is not the Steward's.
 
 2026-12-14 Steward | Resume: no agents running; BUG4-11 and PLAN1A live. Queued BUG12-19 (not dispatched); REV1 and SCRIBE1 parked. Next three: BUG12, BUG14, BUG17.
