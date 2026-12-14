@@ -3,7 +3,9 @@
 export const S = {
   title: "Engineering Requirement",
   docTitle: "Document title",
-  undo: "Undo", redo: "Redo", saveFile: "Save JSON", loadFile: "Load JSON",
+  count: "{n} requirements", countOne: "1 requirement",
+  exportMd: "Markdown (requirements.md)", exportTex: "LaTeX (requirements.tex)", exportJson: "JSON (requirements.json)",
+  exported: "Exported {names}.",
   customersHead: "Customer requirements",
   customerLabel: "Customer requirement",
   customerHelp: "A need in the customer's words, for example \"Customers want it small.\"",

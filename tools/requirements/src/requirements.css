@@ -1,11 +1,14 @@
 /* Engineering Requirement tool. Tokens and roles only (tools/shared/ui.css supplies the controls). Square, hairline, no shadow. */
-.rq { display: grid; gap: 16px; font: 400 var(--ui-text-body)/1.45 var(--ui-font-text); color: var(--role-ink); max-width: 64rem; }
-.rq h2, .rq h3 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); }
-.rq h3 { font-size: var(--ui-text-body); }
-.rq-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.rq, .rq-pane-body { display: grid; gap: 16px; align-content: start; font: 400 var(--ui-text-body)/1.45 var(--ui-font-text); color: var(--role-ink); }
+.rq { max-width: 64rem; width: 100%; box-sizing: border-box; padding: 16px; background: var(--role-background); min-width: 0; }
+.rq-pane-body { padding: .4rem; }
+.rq h3, .rq-pane-body h3 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); }
+.rq h3, .rq-pane-body h3 { font-size: var(--ui-text-body); }
 .rq-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .rq-scroll { overflow-x: auto; }
 .rq-empty { color: var(--role-muted); }
+.rq-custs { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.rq-result { text-align: left; white-space: normal; }
 .rq .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ER6.5 layout. Roles only; state is carried by the word and the mark, never colour alone. */
@@ -32,3 +35,7 @@
 .rq-ers { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .rq-er { display: grid; grid-template-columns: 3rem 1fr auto; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--role-rule-soft); }
 .rq-er .rq-sum { font: 600 var(--ui-text-micro)/1.2 var(--ui-font-mono); }
+
+/* narrow: one column, 44 px targets */
+.fe[data-fit="narrow"] .ui-btn { min-height: var(--ui-h-touch, 44px); }
+.fe[data-fit="narrow"] .rq-er { grid-template-columns: 1fr; }
