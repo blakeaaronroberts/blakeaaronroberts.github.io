@@ -3,15 +3,17 @@
 // No DOM here, so tests can import it.
 //
 // `path` is relative to the tools/ folder and ends with a slash, as the page is served. `name` is the text the navbar shows.
+// `nav: false`: the page stays (old addresses work) but the navbar does not link it.
 
 export const TOOLS = [
   { id: "figure-editor", name: "Workbench", path: "workbench/", group: "Main tool" },
   { id: "schematic-editor", name: "Schematic Editor", path: "schematic-editor/", group: "Module pages" },
   { id: "timing-diagram", name: "Timing Diagram", path: "timing-diagram/", group: "Module pages" },
-  { id: "truth-table", name: "Truth Table", path: "logic/truth-table/", group: "Module pages" },
-  { id: "kmap", name: "K-map", path: "logic/kmap/", group: "Module pages" },
+  { id: "function-lab", name: "Function Lab", path: "logic/function-lab/", group: "Module pages" },
+  { id: "truth-table", nav: false, name: "Truth Table", path: "logic/truth-table/", group: "Module pages" },
+  { id: "kmap", nav: false, name: "K-map", path: "logic/kmap/", group: "Module pages" },
   { id: "solver", name: "Boolean Solver", path: "logic/solver/", group: "Module pages" },
-  { id: "analyze", name: "Circuit Analyzer", path: "logic/analyze/", group: "Module pages" },
+  { id: "analyze", nav: false, name: "Circuit Analyzer", path: "logic/analyze/", group: "Module pages" },
   { id: "number-systems", name: "Number Systems", path: "logic/number-systems/", group: "Module pages" },
   { id: "block-diagram", name: "Block Diagram", path: "block-diagram/", group: "Module pages" },
   { id: "fsm-editor", name: "FSM Editor", path: "fsm-editor/", group: "Module pages" },

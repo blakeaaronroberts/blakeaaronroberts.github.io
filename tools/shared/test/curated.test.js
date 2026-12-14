@@ -13,6 +13,8 @@ Deno.test("an embed ships only the chosen modules and shared code", async () => 
     if (id !== "simulator") assert(files.includes(`${MODULES[id]}/src/${page}`), `${id}: the page code, loaded on demand, is found`);
     // The Timing Diagram and Block Diagram read circuits through the Schematic Editor's index.js, so it brings that module with it.
     const own = [`${MODULES[id]}/`, "tools/shared/", ...(id === "timing" || id === "block-diagram" ? ["tools/schematic-editor/"] : [])];
+    // Function Lab's views are the other function modules; its circuit view draws with the Schematic Editor.
+    if (id === "function-lab") own.push("tools/logic/truth-table/", "tools/logic/kmap/", "tools/logic/solver/", "tools/logic/analyze/", "tools/schematic-editor/");
     const other = files.filter((f) => !own.some((p) => f.startsWith(p)));
     assert(!other.length, `${id} ships ${other.join(", ")}`);
     for (const f of files) await Deno.stat(new URL(f, root));
@@ -36,6 +38,15 @@ Deno.test("every manifest can be built, and its page has no link and keeps its o
     assert(!manifestProblems(m, "x").length, manifestProblems(m, "x").join("; "));
     assert(!/<a\s/i.test(pageFor(m, [], { light: "l.css", dark: "d.css", fonts: [] })));
   }
+});
+
+Deno.test("BUG10: Function Lab can be embedded, with its own storage and its symbol pack", async () => {
+  assert(MODULES["function-lab"] === "tools/logic/function-lab");
+  const m = { id: "x", title: "t", modules: ["function-lab"], start: { format: "function", file: "a.json" } };
+  assert(!manifestProblems(m, "x").length, manifestProblems(m, "x").join("; "));
+  const page = pageFor(m, [], { light: "l.css", dark: "d.css", fonts: [] });
+  assert(page.includes('storage: key + "/function-lab/"') && !page.includes("localStorage"));
+  assert((await Deno.readTextFile(new URL("scripts/embeds-lib.js", root))).includes('"function-lab": ["tools/schematic-editor/symbol-pack/"]'));
 });
 
 Deno.test("the quick embeds of the editors keep their own storage", async () => {

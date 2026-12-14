@@ -85,13 +85,13 @@ Deno.test("the navbar's Tools menu is the only one: the main tool, a Module page
   const yml = await read("_quarto.yml");
   const at = (name) => yml.indexOf(`- text: ${name}`);
   assert(TOOLS[0].id === "figure-editor" && TOOLS.slice(1).every((t) => t.group === "Module pages"));
-  assert(at("Module pages") > at(TOOLS[0].name) && TOOLS.slice(1).every((t) => at(t.name) > at("Module pages")), "order");
+  assert(at("Module pages") > at(TOOLS[0].name) && TOOLS.slice(1).filter((t) => t.nav !== false).every((t) => at(t.name) > at("Module pages")), "order");
   for (const p of ["tools/shared/src/shell.js", "tools/timing/src/shell.js", "tools/shared/shell.css"]) assert(!/navHtml|ts-menu/.test(await read(p)), `${p} still has a toolbar Tools menu`);
 });
 
 const CSS = ["tools/shared/shell.css", "tools/shared/svinput.css", "tools/schematic-editor/editor.css", "tools/timing/src/timing.css",
   "tools/shared/logic.css", "tools/logic/kmap/src/kmap.css", "tools/logic/truth-table/src/table.css",
-  "tools/logic/solver/src/solver.css", "tools/logic/number-systems/src/numbers.css"];
+  "tools/logic/solver/src/solver.css", "tools/logic/number-systems/src/numbers.css", "tools/logic/function-lab/src/lab.css"];
 
 Deno.test("tool stylesheets have square corners (circles stay round)", async () => {
   for (const p of CSS) {

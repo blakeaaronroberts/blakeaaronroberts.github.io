@@ -11,13 +11,24 @@ const read = (p) => Deno.readTextFile(new URL(p, repo));
 
 Deno.test("every tool in the list is in the site navbar with the same name, and is rendered by _quarto.yml", async () => {
   const yml = await read("_quarto.yml");
-  for (const t of TOOLS) {
+  for (const t of TOOLS.filter((t) => t.nav !== false)) {
     const entry = new RegExp(`- text: ${t.name.replace(/[()]/g, "\\$&")}\\s+href: tools/${t.path}index\\.qmd`);
     assert(entry.test(yml), `${t.name} (tools/${t.path}) is in the navbar with this name`);
     await read(`tools/${t.path}index.qmd`);
   }
   const listed = [...yml.matchAll(/href: (tools\/[^\s]+\/index\.qmd)/g)].map((m) => m[1]);
   for (const h of listed) assert(TOOLS.some((t) => `tools/${t.path}index.qmd` === h), `${h} is in the navbar but not in tools/shared/src/tools.js`);
+});
+
+Deno.test("BUG10: Function Lab takes the navbar place of the three function tools, whose pages stay", async () => {
+  const yml = await read("_quarto.yml");
+  assert(TOOLS.find((t) => t.id === "function-lab")?.nav !== false, "listed");
+  for (const id of ["truth-table", "kmap", "analyze"]) {
+    const t = toolById(id);
+    assert(t.nav === false && !yml.includes(`href: tools/${t.path}index.qmd`), `${id} has no link`);
+    await read(`tools/${t.path}index.qmd`);
+  }
+  assert(/addOpenInWorkbench\(/.test(await read("tools/logic/function-lab/index.qmd")), "Open in Workbench");
 });
 
 Deno.test("tool addresses are absolute, end in a slash, and ids are unique", () => {

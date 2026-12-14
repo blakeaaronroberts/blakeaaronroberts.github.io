@@ -13,7 +13,7 @@
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["truth", "Truth table"], ["kmap", "K-map"], ["solver", "Solver"], ["numbers", "Number systems"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: SPICE, Waveforms and Document are placeholders (domains.js)
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["lab", "Function Lab"], ["truth", "Truth table"], ["kmap", "K-map"], ["solver", "Solver"], ["numbers", "Number systems"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: SPICE, Waveforms and Document are placeholders (domains.js)
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {
@@ -21,6 +21,7 @@ export const TAB_ICONS = {
   timing: '<circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/>',
   sim: '<path d="M4 2v12l9-6z"/>',
   function: '<rect x="4" y="2" width="10" height="12"/><path d="M2 5h4M2 8h4M2 11h4M8 5h4M8 8h4M8 11h3"/>',
+  lab: '<path d="M6 2h4M7 2v4l-4 8h10L9 6V2M5 10h6"/>',
   truth: '<rect x="2" y="2" width="12" height="12"/><path d="M2 6h12M2 10h12M8 2v12"/>',
   kmap: '<rect x="4" y="4" width="10" height="10"/><path d="M9 4v10M4 9h10M2 2l2 2"/>',
   solver: '<path d="M2 4h7M2 8h12M2 12h9"/><path d="M12 2l2 2-2 2"/>',

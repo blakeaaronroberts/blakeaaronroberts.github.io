@@ -126,6 +126,8 @@ export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(
 import { casesHtml } from "./function-cases.js";
 
 const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
+/** The controls that fill the Timing Diagram from a truth table (function-cases.js): a view apart, so the truth table is the tool's own. */
+const CASES = ["cases", "Cases"];
 
 export async function mount(element, host) {
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -175,9 +177,10 @@ export async function mount(element, host) {
   }
 
   const views = [];
-  // FN1: the Cases controls (the truth table that fills the Timing Diagram) sit inside the Truth table view; the host wires them (casesPane)
+  // The Cases controls (the truth table that fills the Timing Diagram); the host wires them (casesPane)
   const cases = make("div", { className: "fe-fn-cases", innerHTML: casesHtml("btn btn-sm fe-btn") });
-  const select = (id) => { for (const v of views) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
+  const shownViews = [];
+  const select = (id) => { for (const v of shownViews) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
   const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
   for (const [id, label, module] of VIEWS) {
     const el = make("div", { className: "fe-fn-view" });
@@ -188,6 +191,7 @@ export async function mount(element, host) {
     tabs.append(tab);
     const view = { id, element: el, tab, key: null, tool: await module.mount(el, { schemaUrl, ...(id === "solver" ? { features: ["solver.goal", "solver.turn", "solver.export", "solver.input"] } : {}) }) };
     views.push(view);
+    shownViews.push(view);
     view.tool.on("change", (change) => {
       const list = functionsOf(change.text), key = keyOf(list);
       if (shownList && keyOf(shownList) === key) return;
@@ -196,7 +200,15 @@ export async function mount(element, host) {
       if (!autoBuild(list)) host.write(list);
     });
   }
-  views.find((v) => v.id === "truth-table").element.append(cases);
+  const [casesId, casesLabel] = CASES;
+  const casesView = make("div", { className: "fe-fn-view" });
+  casesView.dataset.fn = casesId;
+  casesView.append(cases);
+  body.append(casesView);
+  const casesTab = button(casesLabel, () => select(casesId));
+  casesTab.setAttribute("role", "tab");
+  tabs.append(casesTab);
+  shownViews.push({ id: casesId, element: casesView, tab: casesTab });
   select("truth-table");
 
   // The solver works on one expression: with several outputs, this picks which.
