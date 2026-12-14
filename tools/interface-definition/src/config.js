@@ -5,24 +5,14 @@ import * as BD from "../../block-diagram/src/index.js";
 import { choice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { PRESETS, TYPES, preset, typeInfo } from "./types.js";
+import { STRINGS as OWN } from "./strings.js";
 import { fullName, NAMES, project, syncNames, SYSTEM_ID, typeOf, VIEWS } from "./views.js";
 
 const { config: base, STRINGS: BD_STRINGS } = BD;
 
-export const STRINGS = {
-  ...BD_STRINGS,
-  viewGroup: "View", system: "System", architecture: "Architecture", block: "Block",
-  systemTitle: "One block, with only the interfaces that cross to outside blocks (tag a block \"external\" to put it outside)",
-  architectureTitle: "Every block and every interface",
-  blockTitle: "The selected block and the blocks it joins to",
-  names: "Interface names", full: "Full (from_to_type)", abbreviated: "Abbreviated (type only)",
-  type: "Type", interface: "Interface", typePick: "Choose a type", preset: "Example list", presetPick: "Fill from an example",
-  common: "Common properties", possible: "Possible properties", more: "Other properties",
-  systemLocked: "Switch to the Architecture or Block view to add ports or edges.",
-  none: "Nothing selected. Select a block or an interface to edit it.",
-};
+export const STRINGS = { ...BD_STRINGS, ...OWN };
 
-const ARROWS = [["end", "Arrow at end"], ["start", "Arrow at start"], ["both", "Arrows at both ends"], ["none", "No arrows"]];
+const ARROWS = [["end", STRINGS.arrowEnd], ["start", STRINGS.arrowStart], ["both", STRINGS.arrowBoth], ["none", STRINGS.arrowNone]];
 
 export function createConfig() {
   const state = { view: "architecture", blockId: null, names: "full" };
@@ -96,7 +86,7 @@ export function createConfig() {
       for (const k of [...listed, ...extra]) values[`prop:${k}`] = have[k] ?? "";
       return {
         key: `iface:${e.id}:${type}:${extra.join("|")}`,
-        html: `<h2 class="bd-side-title label-mono">${STRINGS.interface} ${esc(e.id)}</h2><p class="fe-hint" data-text="name"></p>${choice(STRINGS.type, "type", types)}${choice(STRINGS.preset, "preset", presets)}${lists}${choice("Arrows", "arrows", ARROWS)}${field("Name position along the edge (%)", "t", 'type="range" min="0" max="100" step="1"')}`,
+        html: `<h2 class="bd-side-title label-mono">${STRINGS.interface} ${esc(e.id)}</h2><p class="fe-hint" data-text="name"></p>${choice(STRINGS.type, "type", types)}${choice(STRINGS.preset, "preset", presets)}${lists}${choice(STRINGS.arrows, "arrows", ARROWS)}${field(STRINGS.namePosition, "t", 'type="range" min="0" max="100" step="1"')}`,
         text: { name: e.label?.text ?? "" },
         values,
       };
@@ -125,7 +115,7 @@ export function createConfig() {
 
   return {
     ...base,
-    format: { ...base.format, newDoc: () => BD.newDoc("Interface definition") },
+    format: { ...base.format, newDoc: () => BD.newDoc(STRINGS.newTitle) },
     kinds,
     connect: {
       portAt: (d, p, c) => (state.view === "system" ? null : base.connect.portAt(view(d), p, c)),
@@ -133,8 +123,8 @@ export function createConfig() {
     },
     modes,
     buttons,
-    shell: { ...base.shell, label: "Interface editor", panes: { views: "Views" }, count: (d) => `Interfaces ${d.edges.length}`,
-      empty: { title: "Empty interface diagram", hint: "Choose a symbol in the Symbols pane, then click the canvas.", is: (d) => !d.blocks.length } },
+    shell: { ...base.shell, label: STRINGS.editorLabel, panes: { views: STRINGS.views }, count: (d) => STRINGS.count.replace("{n}", d.edges.length),
+      empty: { title: STRINGS.emptyTitle, hint: STRINGS.emptyHint, is: (d) => !d.blocks.length } },
     units: { ...base.units, fit: (d) => base.units.fit(view(d)) },
     click: (ctx, info) => { if (state.view !== "system") base.click(ctx, info); },
     draw: (d, opts) => base.draw(view(d), opts),

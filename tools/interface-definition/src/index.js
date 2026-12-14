@@ -7,10 +7,11 @@
 
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 import { requireFormat } from "../../shared/src/tool.js";
+import { STRINGS } from "./strings.js";
 
 export const meta = {
   id: "interface-definition",
-  name: "Interface Definition",
+  name: STRINGS.toolName,
   interface: 1,
   reads: ["block-diagram"],
   writes: ["block-diagram"],
@@ -19,11 +20,11 @@ export const meta = {
 };
 
 export async function mount(element, options = {}) {
-  const [{ createEditor }, { createConfig }, { newDoc }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("../../block-diagram/src/index.js")]);
+  const [{ createEditor }, { createConfig }, { newDoc, STRINGS: BD_STRINGS }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("../../block-diagram/src/index.js")]);
   const config = createConfig();
   const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
   const raw = createEditor(element, config, { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
-  const clear = () => { raw.commit(newDoc(raw.doc.title), "Cleared."); raw.select({ block: [], edge: [] }); };
+  const clear = () => { raw.commit(newDoc(raw.doc.title), BD_STRINGS.cleared); raw.select({ block: [], edge: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const core = { load: raw.load.bind(raw), save: raw.save.bind(raw) };   // Object.assign below replaces these on raw
   return Object.assign(raw, {

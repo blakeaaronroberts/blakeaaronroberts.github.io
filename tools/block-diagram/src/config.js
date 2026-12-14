@@ -7,29 +7,17 @@ import { choice, esc, field } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
+import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
 
-export const STRINGS = {
-  select: "Select", port: "Add port", connect: "Connect", undo: "Undo", redo: "Redo", remove: "Delete",
-  scaleAll: "Scale all", scaleAllTitle: "Drag a handle to resize every block together (Shift does the same while held)",
-  open: "Open", saveProject: "Save project", saveJson: "Save file",
-  place: (s) => `Place ${s}`,
-  hintSelect: "Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Click a selected block's edge to add a port.",
-  hintPort: "Click the edge of a block to add a port.",
-  hintConnect: "Drag from one port to another to join them.",
-  none: "Nothing selected. Select a block or an edge to edit its labels.",
-};
-
-export const PLACE_NAMES = { square: "Square", circle: "Circle", triangle: "Triangle", box: "Box", diamond: "Diamond", chevron: "Chevron" };
-export const SIZE_NAMES = { small: "Small", medium: "Medium", large: "Large" };
+export { STRINGS, PLACE_NAMES, SIZE_NAMES, SHAPE_NAMES };
 
 /** The Symbols pane (SHELL1.8): categories of tiles; each shape is a family with a size pop-over. The pack's own block element is the symbol. */
-const family = [{ name: "size", label: "Size", values: Object.keys(D.SIZES).map((k) => [k, SIZE_NAMES[k]]), default: "medium" }];
-const tile = (s) => ({ mode: `place:${s}`, label: PLACE_NAMES[s], title: STRINGS.place(PLACE_NAMES[s]), family });
+const family = [{ name: "size", label: STRINGS.size, values: Object.keys(D.SIZES).map((k) => [k, SIZE_NAMES[k]]), default: "medium" }];
+const tile = (s) => ({ mode: `place:${s}`, label: PLACE_NAMES[s], title: fill(STRINGS.place, { name: PLACE_NAMES[s] }), family });
 export const CATALOG = Object.freeze([
-  { id: "boxes", title: "Boxes", items: ["square", "box"].map(tile) },
-  { id: "shapes", title: "Shapes", items: ["circle", "triangle", "diamond", "chevron"].map(tile) },
+  { id: "boxes", title: STRINGS.boxes, items: ["square", "box"].map(tile) },
+  { id: "shapes", title: STRINGS.shapes, items: ["circle", "triangle", "diamond", "chevron"].map(tile) },
 ]);
-export const SHAPE_NAMES = { rect: "Box", circle: "Circle", triangle: "Triangle", diamond: "Diamond", chevron: "Chevron" };
 export const BLOCK_MARGIN = 4, EDGE_PICK = 5, HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const none = () => ({ block: [], edge: [] });
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -103,11 +91,11 @@ const edge = {
 };
 
 const placeMode = (s) => ({
-  id: `place:${s}`, label: PLACE_NAMES[s], title: STRINGS.place(PLACE_NAMES[s]), pane: true,
+  id: `place:${s}`, label: PLACE_NAMES[s], title: fill(STRINGS.place, { name: PLACE_NAMES[s] }), pane: true,
   down({ doc, commit, setMode, select, args }, p) {
     const r = D.addBlock(doc, s, [p[0] - 40, p[1] - 30], args?.size ?? "medium");
     setMode(null);
-    commit(r.doc, `${PLACE_NAMES[s]} placed.`);
+    commit(r.doc, fill(STRINGS.placed, { name: PLACE_NAMES[s] }));
     select({ block: [r.id], edge: [] });
     return true;
   },
@@ -120,9 +108,9 @@ const modes = [
     down({ doc, commit, say, select }, p) {
       for (const b of [...doc.blocks].reverse()) {
         const hit = D.nearestEdge(b, p);
-        if (hit) { const r = D.addPort(doc, b.id, hit.side, hit.t); commit(r.doc, "Port added."); select({ block: [b.id], edge: [] }); return true; }
+        if (hit) { const r = D.addPort(doc, b.id, hit.side, hit.t); commit(r.doc, STRINGS.portAdded); select({ block: [b.id], edge: [] }); return true; }
       }
-      say("Click closer to a block's edge.");
+      say(STRINGS.portMiss);
       return true;
     },
   },
@@ -130,7 +118,7 @@ const modes = [
     id: "connect", label: STRINGS.connect, group: "Tool", key: "w",
     down({ doc, say }, p) {
       if (portNear(doc, p)) return false;   // the core starts the edge from this port
-      say("Start the edge on a port.");
+      say(STRINGS.connectStart);
       return true;
     },
   },
@@ -139,7 +127,7 @@ const modes = [
 
 // ---- the sidebar ----
 
-const ARROW_OPTIONS = [["end", "Arrow at end"], ["start", "Arrow at start"], ["both", "Arrows at both ends"], ["none", "No arrows"]];
+const ARROW_OPTIONS = [["end", STRINGS.arrowEnd], ["start", STRINGS.arrowStart], ["both", STRINGS.arrowBoth], ["none", STRINGS.arrowNone]];
 const only = (selection) => {
   return {
     block: selection.block.length === 1 && !selection.edge.length ? selection.block[0] : null,
@@ -150,10 +138,10 @@ const only = (selection) => {
 function pane(doc, selection) {
   const one = only(selection), b = one.block && D.block(doc, one.block) && D.asSymbol(D.block(doc, one.block)), e = one.edge && D.edge(doc, one.edge);
   if (b) {
-    const pins = D.pinsOf(b), ports = pins.map((p) => `<div class="bd-port-row"><span>Port ${esc(p.id)}, side ${p.side.toUpperCase()}</span><button type="button" class="btn btn-sm fe-btn" data-action="remove-port" data-block="${esc(b.id)}" data-port="${esc(p.id)}">Remove</button></div>`).join("");
+    const pins = D.pinsOf(b), ports = pins.map((p) => `<div class="bd-port-row"><span>${esc(fill(STRINGS.portRow, { id: p.id, side: p.side.toUpperCase() }))}</span><button type="button" class="btn btn-sm fe-btn" data-action="remove-port" data-block="${esc(b.id)}" data-port="${esc(p.id)}">${esc(STRINGS.removePort)}</button></div>`).join("");
     return {
       key: `block:${b.id}:${pins.map((p) => p.id + p.side).join(",")}`,
-      html: `<h2 class="bd-side-title label-mono">${SHAPE_NAMES[b.params.shape]} ${esc(b.id)}</h2>${field("Name (inside)", "name")}${field("Tag (outside)", "tag")}${field("Description (under the name)", "desc")}${field("Link to child diagram", "link")}${ports}`,
+      html: `<h2 class="bd-side-title label-mono">${SHAPE_NAMES[b.params.shape]} ${esc(b.id)}</h2>${field(STRINGS.fieldName, "name")}${field(STRINGS.fieldTag, "tag")}${field(STRINGS.fieldDesc, "desc")}${field(STRINGS.fieldLink, "link")}${ports}`,
       values: { name: b.name, tag: b.tag, desc: b.desc, link: b.link },
     };
   }
@@ -161,7 +149,7 @@ function pane(doc, selection) {
     const l = e.label ?? { text: "", mode: "text", t: 0.5 };
     return {
       key: `edge:${e.id}`,
-      html: `<h2 class="bd-side-title label-mono">Edge ${esc(e.id)}</h2>${choice("Arrows", "arrows", ARROW_OPTIONS)}${field("Label", "label")}${choice("Label is", "mode", [["text", "Text"], ["tex", "LaTeX"]])}${field("Label position along the edge (%)", "t", 'type="range" min="0" max="100" step="1"')}`,
+      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
       values: { arrows: e.arrows, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
     };
   }
@@ -190,12 +178,12 @@ async function openFile(c, file) {
       const r = await openProject(new Uint8Array(await file.arrayBuffer()));
       if (!r.ok) throw new Error(r.problems.map((p) => p.message).join(" "));
       const bytes = r.files.get("diagram.json");
-      if (!bytes) throw new Error("This project has no block diagram in it.");
+      if (!bytes) throw new Error(STRINGS.noDiagram);
       text = new TextDecoder().decode(bytes);
     } else text = await file.text();
     c.load("block-diagram", text);
-    c.say(`Opened ${file.name}.`);
-  } catch (err) { c.say(`Could not open ${file.name}: ${err.message}`, true); }
+    c.say(fill(STRINGS.opened, { name: file.name }));
+  } catch (err) { c.say(fill(STRINGS.openFailed, { name: file.name, message: err.message }), true); }
 }
 
 function pickFile(c) {
@@ -220,12 +208,12 @@ const buttons = [
     run: (c) => c.guard(async () => {
       const { bytes } = await c.exports.project();
       c.download(bytes, `${c.fileName()}.zip`, "application/zip");
-      c.say(`Downloaded ${c.fileName()}.zip.`);
+      c.say(fill(STRINGS.downloaded, { name: `${c.fileName()}.zip` }));
     })(),
   },
   {
     id: "saveJson", label: STRINGS.saveJson, group: "File",
-    run: (c) => { const name = `${c.fileName()}_block_diagram.json`; c.download(c.save(), name, "application/json"); c.say(`Downloaded ${name}.`); },
+    run: (c) => { const name = `${c.fileName()}_block_diagram.json`; c.download(c.save(), name, "application/json"); c.say(fill(STRINGS.downloaded, { name })); },
   },
 ];
 
@@ -244,24 +232,24 @@ function fit(d) {
 /** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the blocks), or none for the built-in line weight. */
 export const createConfig = (pack = plainPack) => ({
   // The saved diagram keeps its key from before the core: `${storage}source`.
-  format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc("Block diagram"), parse: D.parse, serialize: D.serialize },
+  format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc(STRINGS.newTitle), parse: D.parse, serialize: D.serialize },
   units: { grid: D.GRID, scale: 1, margin: 0, fit },
   kinds: { block, edge },
   connect: {
     portAt: (d, p, { mode }) => (mode === "connect" ? portNear(d, p) : null),
     join(d, from, to) {
-      if (from.port === to.port) return { error: "Drop the edge on another port." };
+      if (from.port === to.port) return { error: STRINGS.connectMiss };
       try {
         const r = D.addEdge(d, { block: from.block, port: from.port }, { block: to.block, port: to.port });
-        return { doc: r.doc, message: "Edge added.", selection: { block: [], edge: [r.id] } };
+        return { doc: r.doc, message: STRINGS.edgeAdded, selection: { block: [], edge: [r.id] } };
       } catch (err) { return { error: err.message }; }
     },
   },
   defaultMode: "select",
   shell: {
-    label: "Block diagram editor", view: "blocks", symbols: "Symbols", catalog: CATALOG, search: "Search symbols", count: (d) => `Blocks ${d.blocks.length}`,
-    empty: { title: "Empty diagram", hint: "Choose a symbol in the Symbols pane, then click the canvas.", is: (d) => !d.blocks.length },
-    keys: [["Click a block or an edge", "Select it; the Selection pane edits its name, tag and labels"]],
+    label: STRINGS.editorLabel, view: "blocks", symbols: STRINGS.symbols, catalog: CATALOG, search: STRINGS.search, count: (d) => fill(STRINGS.count, { n: d.blocks.length }),
+    empty: { title: STRINGS.emptyTitle, hint: STRINGS.emptyHint, is: (d) => !d.blocks.length },
+    keys: [[STRINGS.keysDo, STRINGS.keysResult]],
   },
   modes,
   buttons,
@@ -272,18 +260,18 @@ export const createConfig = (pack = plainPack) => ({
     const r = D.pasteBlocks(d, clip, offset);
     return { doc: r.doc, selection: { block: r.blocks, edge: r.edges } };
   },
-  onMode(mode, say) { say(mode === "port" ? STRINGS.hintPort : mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? STRINGS.place(PLACE_NAMES[mode.slice(6)]) : STRINGS.hintSelect); },
+  onMode(mode, say) { say(mode === "port" ? STRINGS.hintPort : mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? fill(STRINGS.place, { name: PLACE_NAMES[mode.slice(6)] }) : STRINGS.hintSelect); },
   // A click on the edge of the block that is already selected adds a port there.
   click({ doc, commit }, { top, wasSelected, shift, p }) {
     if (shift || !wasSelected || top?.kind !== "block") return;
     const b = D.block(doc, top.id), hit = b && D.nearestEdge(b, p, EDGE_PICK);
-    if (hit) commit(D.addPort(doc, b.id, hit.side, hit.t).doc, "Port added.");
+    if (hit) commit(D.addPort(doc, b.id, hit.side, hit.t).doc, STRINGS.portAdded);
   },
   draw: (d, { selection, cache, mode }) => diagramBody(d, { pack, ink: "currentColor", selection, ports: mode === "port" || mode === "connect", typeset: cache, handles: false }),
   texNeeded: typesetNeeded,
   pane,
   onField,
-  onAction(d, action, data) { return action === "remove-port" ? { doc: D.removePort(d, data.block, data.port), message: "Port removed." } : null; },
+  onAction(d, action, data) { return action === "remove-port" ? { doc: D.removePort(d, data.block, data.port), message: STRINGS.portRemoved } : null; },
   title: { get: (d) => d.title, set: (d, name) => ({ ...d, title: name }) },
   fileStem: (d) => projectSlug(d.title),
   exportKind: "block_diagram",   // file names: <id>_block_diagram.svg (filenames: shell/export-helpers.js)
@@ -298,9 +286,9 @@ export const createConfig = (pack = plainPack) => ({
     ],
   },
   strings: {
-    removed: { block: "Block removed.", edge: "Edge removed." },
-    connectMiss: "Drop the edge on another port.",
-    storageFailed: "Could not save to this browser.",
+    removed: { block: STRINGS.blockRemoved, edge: STRINGS.edgeRemoved },
+    connectMiss: STRINGS.connectMiss,
+    storageFailed: STRINGS.storageFailed,
   },
 });
 

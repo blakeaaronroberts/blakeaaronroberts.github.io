@@ -6,6 +6,7 @@ A WYSIWYG block diagram editor (batch BD1). Page: `tools/block-diagram/`.
 - Input: `block-diagram` text (`block-diagram/0.2` JSON; 0.1 files still open; edges carry `props`), or a project ZIP holding `diagram.json`.
 - Output: the same JSON, SVG, PNG, LaTeX and Markdown image references, and a project ZIP.
 - Files: `src/doc.js` (pure model), `src/draw.js` (SVG), `src/config.js` (the Block Diagram as a config of the shared editor core), `src/index.js` (mounts `createEditor`; tool interface 1). `app.js` is gone (EC1.8).
+- Strings: `src/strings.js`; editable copy `strings/block-diagram.md` (`scripts/strings.js`).
 - Smoke (headless Chromium, no quarto): `node tools/block-diagram/test/smoke.mjs`. Needs playwright. Typeset assertions are skipped when MathJax (jsDelivr) is unreachable.
 - Another tool fills labels with `fillFields(doc, patch)`.
 - Workbench (BD2): the "Block Diagram" tab mounts `src/index.js` with `{ embedded: true, storage }`; the diagram rides in the Workbench project ZIP as `diagram.json`.
