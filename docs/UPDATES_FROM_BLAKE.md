@@ -19,7 +19,120 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
-1. 
+- The navigation bar with the tabs for each tool is too crowded with the new circuits/systems digital/analog selector stuff.
+  - Figure out a better place to put this selector.
+    - Does it need this many options to be visible at all times?
+    - It may need to be on this tab bar, but does it need to be so big?
+  - I don't think we need separate sequential and combinational workbenches. 
+    - The tools already detect if they are usable with the current circuit and disable themselves.
+    - Let's continue down this line. Perhaps we don't even need a digital/analog workbench. 
+      - Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements. 
+  - Get rid of the "Draw" and "Analyze" buttons.
+    - Keep a fully-featured split mode selector. Ensure that when in split mode, alll left rail controls are preserved. 
+      - Add more options to the "layouts" section of the split mode selector.
+      - The right split window may need its own left rail.
+  - Pressing the number systems button the upper rail does this:   
+![alt text](image-2.png)
+
+  - The embed code button does this:
+   ![alt text](image-3.png)
+
+  - Get rid of the "Open in FSM Editor" button. This should be available as a tab.
+- There are a couple issues within the family of "function tools"
+  - Truth Table, Circuit Analyzer, and K-map are all too closely related to be independent tools. 
+    - Let's unify these and rename the combination. 
+    - Suggest names.
+    - All these tools must provide steps from canonical to minimal forms. 
+        - The steps must be minimized by default. 
+        - These should be steps provided by the Boolean Solver tool.
+          - It currently shows the steps using grid minimization.
+          - It must show Algebraic steps. 
+            - Apply this to all of these tools. 
+    - When an expression is too large to fit into the div, it must wrap. 
+      - They currently overflow out of the window. 
+  - Truth Table
+    - The version in the workbench and the standalone tool are not the same.
+      - All the stuff from timing diagram is appended to the bottom the tool in the workbench. 
+        - Unify these tools.
+      
+      - The whole tool needs a revamp. Most of the controls need moved into the shell. 
+        - Especially copy/export controls that aren't just the TEx/MD copy and export buttons. 
+        - If this is already a SHELL batch that hasn't run, then disregard. 
+          - Otherwise, make it a batch. 
+  - K-map
+    - The copy/export controls currently look like this  
+![alt text](image-4.png)
+
+    - These must be moved anyway, but be aware that this bug is there if you're going to reuse code. 
+  - Boolean Solver
+    - MAke sure you are showing the funciton variable in the steps like F=ABC+AB
+      - IF no function variable is provided, use F
+        - Otherwise, use the provided variable. 
+    - I'd like to minimize the steps taken without skipping anything.
+      - If expanding an expression will minimize steps, do that. 
+      - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not. 
+      - Suggest any other ways that we could make this a more practical learning tool. 
+  - Number Systems
+    - The new left rail controls are not clear.  
+![alt text](image-6.png)
+
+     - If this is in an upcoming batch, leave it for then. 
+          - Otherwise, schedule it. 
+- I think there is some misunderstanding of how the block diagram, interface definition, engineering requirements, and documentation generator link together. 
+  - Start a planning session for this, but I will give you a short description of the main ideas below. 
+  - Overall design flow
+    - Project Definition
+      - Students start the design process with customer requirements (CRs) and a general project concept. 
+        - They synthesize those CRs into engineering requirement (ERs).
+          - The ER tool should allow for more dynamic construction of these. 
+            - I like the current setup that enforces a measure and unit.
+              - I want it to be more freeform and less like a form they fill out. They should be able to add components of ERs to the editor using a WYSIWYG like editor. 
+                - Suggest what these components are. 
+            - The Checker should have sections that clearly say what is being checked by the site and what the student should check themselves. 
+        - Once they have all their ERs linked to CRs and approved, they move onto the first design phase. 
+    - Design Details and Validation
+      - Note that all interfaces must have at least three properties.
+      - System-level interfaces
+        - These are the itnerfaces and that go from_outside_type or outside_to_type
+        - These are syntehsized directly from the ERs.
+          - Linking them to ERs like the ERs are linked to CRs would be good. 
+        - Interfaces are the directed edges in our block diagram. 
+          - Each edge (arrow) needs to have a linked interface definition. 
+          - These interface definitions are the chosen properties and their validation. To remind you: (use the original phrasing)
+            - Value
+            - Why is this value what it is?
+              - Typically enforced by an ER, another block, or this block components.
+            - How do you know your deisgn will meet this value?
+              - Validated by calculation, simulation, and/or datasheets
+      - Once the system-level interfaces are defined they move onto top-level architecture
+        - This is the main block diagram of the system showing all blocks and interfaces
+          - Blocks all have interfaces to other blocks and/or outside. 
+        - In each class there are different number of required blocks.
+      - Once the top-level architecture is drafted, students begin work on idividual blocks at a schematic level to satisfy the necessary interfaces. 
+      - Each block has its own validation of all interfaces and properties. 
+      - Once design details and validation are complete, they build the block.
+      - Verification must be rigorously performed to show the block meets its properties. 
+      - Once all blocks are verified, the students perform system integration, bringing the whole system together. 
+      - The last step is system verificatio which verifies the ERs, since all interfaces were verified in block verifications. 
+  - I want you to make sure that all the connectivity is there and that the tools aren't overlapping.
+    - Currently the interface definition tool loads a block editor. This is incorrect. 
+      - The interface definition tool should look more like the ER tool.
+  - Let's run a planning session on these tools to make sure we are on the same page. 
+- Block Diagram and FSM
+  - All text on diagrams should be centered by default.
+  - The backgrounds should be dotted like the schematic.
+  - The arc drawing should feel more like drawing wires in schematic editor. 
+    - These don't feel like the same core currently. Unify.
+- Documentation Generator
+  - This is looking pretty good so far, but I want to keep an eye on the student import of markdown and export of latex, let's make sure to keep this felxible and modular. 
+- Slides
+  - This needs to feel more like the rest of the site. It is too bare bones. I want more WYSIWYG with access to the source .md underenath more manual edits. 
+
+           
+            
+
+
+
 
 ## Features
 
