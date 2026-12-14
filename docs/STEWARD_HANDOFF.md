@@ -26,6 +26,8 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
+2026-12-14 Steward | BUG12,14,15,16,17,20,21 pushed (supersedes earlier usage-limit notes). Open: BUG13,18,19 queued; BUG16 follow-up 'From schematic' button undecided; _includes/embed.html ?theme= probably a no-op; finished agent worktrees not removed.
+
 2026-12-14 Steward | Second usage limit. BUG15 merged locally. Blake APPROVED: (1) builder-editor updates tools/ embed.test.js:84 on bug20 (expects headings Circuits, Systems, every nav tool), then merge; Workbench stays below the groups; (2) dispatch BUG16. Neither started. BUG17 may be cut off. Render check not run; nothing pushed.
 
 2026-12-14 Steward | Usage limit hit. Merged locally, not pushed: BUG12, BUG14, origin's Aftercurrent commit. BUG15 done on bug15 (c9c236d), awaiting Blake's merge OK. BUG17 and BUG20 were still running (check their worktrees/branches). Render check not run. BUG16 not yet approved.
@@ -199,16 +201,16 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG11 | Drop the Truth table and K-map Workbench tabs (Function Lab has one). | Merged and pushed 2026-12-14 (7479968), CI passes, not browser-checked. [Detail](batches/BUG11.md) | 2026-12-14 |
 | PLAN1A | PLAN1 step 1: design-data contract in tools/shared/src/design. | Merged and pushed 2026-12-14 (e5aab0f), CI passes, not browser-checked. [Plan](../proposals/plan1-design-flow.md) | 2026-12-14 |
 | PLAN1 | Planning only: requirements, interfaces, block diagram, documentation design flow. | Plan proposed 2026-12-14 (proposals/plan1-design-flow.md); approved (all batches); build starts after BUG4/5/7. [Detail](batches/PLAN1.md) | 2026-12-14 |
-| BUG12 | Function Lab links to a dead page while "Function" opens it: find the duplicate and unify (menu and Workbench). | Merged locally 2026-12-14 (ef11fe9), not pushed; dead link not reproduced, menu page kept. [Detail](batches/BUG12.md) | 2026-12-14 |
+| BUG12 | Function Lab links to a dead page while "Function" opens it: find the duplicate and unify (menu and Workbench). | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG12.md) | 2026-12-14 |
 | BUG13 | Workbench: bring back the circuits/systems switch, fewer tabs; ER, Interface Definition, Block Diagram and Doc Gen live in the Systems Workbench. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG13.md) | 2026-12-14 |
-| BUG14 | Boolean Solver: full-width SOP, substeps option into export menu, "Your turn" as a mode, header and intro text cleanup, hide the internal check (error instead). | Built on bug14 (f567647), not rendered or looked at; merged locally 2026-12-14, not pushed; Blake to look. [Detail](batches/BUG14.md) | 2026-12-14 |
-| BUG15 | Number Systems: restore floating point tools, all conversions a digital designer needs, fix the glitch in image-7. | In progress (dispatched 2026-12-14). [Detail](batches/BUG15.md) | 2026-12-14 |
-| BUG16 | Workbench State Machine becomes the FSM Editor (one tool); state symbol in the left pane. | In progress (dispatched 2026-12-14). [Detail](batches/BUG16.md) | 2026-12-14 |
-| BUG17 | Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). | Built on bug17 (8a1796b); awaiting merge and block-diagram/0.5 format OK. [Detail](batches/BUG17.md) | 2026-12-14 |
+| BUG14 | Boolean Solver: full-width SOP, substeps option into export menu, "Your turn" as a mode, header and intro text cleanup, hide the internal check (error instead). | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG14.md) | 2026-12-14 |
+| BUG15 | Number Systems: restore floating point tools, all conversions a digital designer needs, fix the glitch in image-7. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG15.md) | 2026-12-14 |
+| BUG16 | Workbench State Machine becomes the FSM Editor (one tool); state symbol in the left pane. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG16.md) | 2026-12-14 |
+| BUG17 | Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG17.md) | 2026-12-14 |
 | BUG18 | Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG18.md) | 2026-12-14 |
 | BUG19 | Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG19.md) | 2026-12-14 |
-| BUG20 | Main Tools dropdown grouped into Circuits and Systems subsections. | Merged locally 2026-12-14, not pushed or rendered. [Detail](batches/BUG20.md) | 2026-12-14 |
-| BUG21 | Shared shell respects the light/dark mode switch. | In progress (dispatched 2026-12-14); before BUG13. [Detail](batches/BUG21.md) | 2026-12-14 |
+| BUG20 | Main Tools dropdown grouped into Circuits and Systems subsections. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG20.md) | 2026-12-14 |
+| BUG21 | Shared shell respects the light/dark mode switch. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG21.md) | 2026-12-14 |
 | REV1 | Reviewers in parallel: code (BUG4-11 merges), engineer (Function Lab, old logic tools, Workbench, design contract), security (changes since last run). After BUG9, BUG11, PLAN1A merge. | Parked until BUG12-19 are fixed (Blake). Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
 | SCRIBE1 | Scribe documentation catch-up, including batch Status cells and Messages builders skipped. After REV1 fixes. | Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
 | DG2 | Doc Generator: edit outlines and add new outlines (default outline applies to all documents until then). | DG2.1 to 2.6 merged (2.4 to 2.6 on 2026-12-13, not browser-checked). [Detail](batches/DG2.md) | Blake 2026-12-11; 2026-12-13 |
