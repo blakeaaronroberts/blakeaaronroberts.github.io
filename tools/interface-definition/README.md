@@ -14,3 +14,4 @@ Block/Interface Definition tool (batch IF1, Blake's Feature 2). A configuration 
 - Not done: "Send to block diagram" through `handoff.js`; its formats are `circuit` and `function` and the Workbench reads them. Types are free text until Blake's list.
 - Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_interfaces.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.
 - Polish (SHELL1.12): empty-state text from `config.shell.empty`; chrome look is `tools/shared/editor-shell.css` (roles only).
+- Strings: `src/strings.js`; editable copy `strings/interface-definition.md` (`scripts/strings.js`).

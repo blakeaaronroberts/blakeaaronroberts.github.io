@@ -21,6 +21,7 @@
 
 import { route } from "../../shared/src/editor/router.js";
 import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
+import { STRINGS } from "./strings.js";
 
 export const FORMAT = "block-diagram/0.3";
 export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2"]);   // read, then migrated forward
@@ -46,7 +47,7 @@ const snap = (v) => Math.round(v / GRID) * GRID;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const text = (v, max = 400) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, max);
 
-export const newDoc = (title = "Block diagram") => ({ format: FORMAT, title: text(title, 80), seq: 0, blocks: [], edges: [] });
+export const newDoc = (title = STRINGS.newTitle) => ({ format: FORMAT, title: text(title, 80), seq: 0, blocks: [], edges: [] });
 export const block = (doc, id) => doc.blocks.find((b) => b.id === id) ?? null;
 export const edge = (doc, id) => doc.edges.find((e) => e.id === id) ?? null;
 const replaceBlock = (doc, id, fn) => ({ ...doc, blocks: doc.blocks.map((b) => (b.id === id ? fn(S(b)) : b)) });
