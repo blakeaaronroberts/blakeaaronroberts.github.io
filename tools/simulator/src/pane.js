@@ -135,18 +135,24 @@ export function createPane(element, options = {}, hooks = {}) {
     waveSvgBox.innerHTML = lanes.length ? waveSvg(lanes, view, { cursor: pb.stepIndex, width: waveWidth(), paint: THEME_PAINT }) : "";
     if (!lanes.length) waveSvgBox.textContent = S.waveNone;
   }
+  // SHELL2.13: with dock "host" the stimulus column is three panes in the shared pane classes, for the host's flyout.
+  const hosted = options.dock === "host";
+  const panes = !hosted ? [] : [["sim-stimulus", S.stimulus, [fillBox, gridBox]], ["sim-state", S.state, [stateBox]], ["sim-breakpoints", S.breakpoints, [bpBox]]].map(([id, title, parts]) => ({
+    id, title, element: make("details", { className: "fe-pane sim-pane", open: id === "sim-stimulus", dataset: { pane: id, title } }, make("summary", { className: "label-mono", textContent: title }), ...parts),
+  }));
   const logSec = make("section", { className: "sim-logsec" }, make("h3", { className: "sim-h", textContent: "Log" }), logBar, logPre);
 
-  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, waveSec, status, coverage, notYet, make("div", { className: "sim-body" }, stim, logSec));
+  const root = make("div", { className: "sim", tabIndex: -1 }, circuitRow, transport, waveSec, status, coverage, notYet, make("div", { className: "sim-body" }, ...(hosted ? [logSec] : [stim, logSec])));
+  if (hosted) root.dataset.dock = "host";
   if (options.embedded) root.dataset.embedded = "true";
   element.replaceChildren(root);
   let proj = null;   // NB3: the project name; output file names start with its stem
   if (!options.embedded) { const titleBar = make("div", { className: "ts sim-titlebar" }); root.prepend(titleBar); proj = attachProjectName(titleBar, "Simulator"); }
   // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
   // and the formats are read at each click: the whole run of the log (not only up to the playhead), the grid as it is now.
-  mountOutputActions(logPre, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputLog}`, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });
-  mountOutputActions(waveSvgBox, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputWave}`, exports: ["svg", "png"], formats: waveFormats(() => (pb && view ? { lanes: waveLanes(), view, cursor: pb.stepIndex, label: S.outputWave } : null)) });
-  mountOutputActions(gridBox, { label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputGrid}`, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
+  mountOutputActions(logPre, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputLog}`, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });
+  mountOutputActions(waveSvgBox, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputWave}`, exports: ["svg", "png"], formats: waveFormats(() => (pb && view ? { lanes: waveLanes(), view, cursor: pb.stepIndex, label: S.outputWave } : null)) });
+  mountOutputActions(gridBox, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputGrid}`, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
 
   // ---- circuit picker (standalone page only) ----
   if (!options.embedded && options.examples?.length) {
@@ -397,7 +403,7 @@ export function createPane(element, options = {}, hooks = {}) {
   const keyOf = () => `scenario/${circuit?.id ?? ""}`;
   function persist() { if (circuit && scenario) store.set(keyOf(), stringify(scenario)); }
 
-  root.addEventListener("keydown", (e) => {
+  const onKey = (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.altKey && !(e.target instanceof HTMLInputElement && e.target.type === "text") && ["z", "y"].includes(e.key.toLowerCase())) {
       e.preventDefault(); undoRedo(e.key.toLowerCase() === "y" || e.shiftKey ? "redo" : "undo"); return;
     }
@@ -405,9 +411,11 @@ export function createPane(element, options = {}, hooks = {}) {
     if (e.key === " ") { e.preventDefault(); if (timer !== null) stop(); else start(); }
     else if (e.key === "ArrowRight") { e.preventDefault(); step(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
-  });
+  };
+  for (const n of [root, ...panes.map((x) => x.element)]) n.addEventListener("keydown", onKey);
 
   const api = {
+    panes,
     /** The circuit (an object). The scenario follows it: kept (and fitted) when it fits, else a new one. */
     setCircuit(c) {
       if (!c || typeof c !== "object" || !Array.isArray(c.elements ?? [])) throw new Error("not a circuit file");
@@ -439,7 +447,7 @@ export function createPane(element, options = {}, hooks = {}) {
         default: throw new Error(`unknown command "${name}"`);
       }
     },
-    destroy() { stop(); element.replaceChildren(); },
+    destroy() { stop(); for (const x of panes) x.element.remove(); element.replaceChildren(); },
   };
   renderAll();
   say(S.noCircuit);

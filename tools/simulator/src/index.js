@@ -1,7 +1,9 @@
 // The Simulator: the circuit's simulation with a terminal-style log, a stimulus grid and transport controls (run, pause,
 // step, back, reset, speed, run to time, breakpoints). A module in the tool interface (tools/shared/src/tool.js):
 //
-//   const tool = await mount(element, { embedded, storage, examples })
+//   const tool = await mount(element, { embedded, links, storage, examples, dock })
+//
+// dock: "host" (SHELL2.13) leaves the Stimulus, Start state and Breakpoints panes to the host: panes() returns them.
 //
 // It shares one circuit with its host: `load("circuit", text)` hands it the circuit again after each edit; it never
 // holds a copy of its own to edit. It reads and writes a scenario, and writes the trace it plays back. The timing
@@ -14,17 +16,19 @@ import { parse, stringify } from "./scenario.js";
 export const meta = {
   id: "simulator", name: "Simulator", interface: 1,
   reads: ["circuit", "scenario"], writes: ["scenario", "trace"],
-  options: ["embedded", "storage", "examples", "engine"], cannotShow: [],
+  options: ["embedded", "links", "storage", "examples", "engine", "dock"], cannotShow: [],
 };
 
-import { isEmbed } from "../../shared/src/embed.js";
+import { embedStorage, isDisconnected, isEmbed } from "../../shared/src/embed.js";
 
 /** The saved-work prefix: an embed in an outside page has its own, never the site's. */
 export const storageFor = (search) => (isEmbed(search) ? "embed/simulator/" : "simulator/");
 
 export async function mount(element, options = {}) {
   const bus = emitter({ origin: meta.id }), gate = changes(bus, meta.id);
-  const pane = createPane(element, options, {
+  // Disconnected (an embed): saved work under "embed/", no hand-off to another tool.
+  const cut = isDisconnected(options);
+  const pane = createPane(element, cut ? { ...options, embed: true, storage: embedStorage(options.storage), sendToTiming: undefined } : options, {
     scenario: (s) => gate.report("scenario", JSON.stringify(s), () => stringify(s)),
     trace: (t) => gate.report("trace", undefined, () => JSON.stringify(t)),
   });
@@ -51,7 +55,7 @@ export async function mount(element, options = {}) {
     on: bus.on, off: bus.off,
     command: (name, args) => pane.command(name, args),
     commands: () => ["run", "pause", "step", "back", "reset", "goto"],
-    panes: () => [],
+    panes: () => pane.panes,
     destroy: () => pane.destroy(),
   };
   return tool;

@@ -7,6 +7,10 @@ separate from the Timing Diagram and draws no waveform. Plan: [proposals/sim1-si
 
 - **One circuit.** The pane keeps no circuit of its own: its host hands it the circuit with `load("circuit", text)`
   after each edit. The Workbench shows it as the Simulator section; `tools/simulator/index.qmd` mounts it alone.
+- **Dock (SHELL2.13).** `mount(element, { dock: "host" })` leaves out the stimulus column; `panes()` returns `{ id, title, element }`
+  for Stimulus, Start state and forces, and Breakpoints (`<details class="fe-pane sim-pane" data-pane data-title>`) for the host's
+  flyout. The host adds `data-views`. The default, `own`, is unchanged and `panes()` is empty. There is no shell of its own.
+- **Embed.** When disconnected (`isDisconnected`, `shared/src/embed.js`) storage goes under `embed/` and Send to Timing is left out.
 - **State.** The page holds UI state only (cursor, speed, filter, breakpoints). The trace is the single source, so any edit
   of the circuit or the scenario simulates again and the cursor stays at the same time.
 - **Coverage.** Whatever `describe(circuit)` lists as not simulated is named in the log ("has no simulation model"),

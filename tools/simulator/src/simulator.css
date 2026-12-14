@@ -99,3 +99,10 @@ a.sim-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sim-waveitem { display: flex; align-items: center; gap: .2rem; }
 .sim-wavesvg { flex: 1 1 0; min-width: 0; overflow-x: auto; cursor: crosshair; color: var(--role-ink); }
 .sim-wavesvg svg { display: block; max-width: 100%; }
+
+/* SHELL2.13: panes docked in a host's flyout (dock: "host"); the pane frame and summary are the host's .fe-pane rules */
+.sim[data-dock="host"] .sim-body { grid-template-columns: minmax(0, 1fr); }
+.sim-pane { color: var(--role-ink); font-size: .85rem; }
+.sim-pane.fe-pane > :not(summary) { margin: 0; }
+.sim-pane .sim-h { display: none; }
+.sim-pane :is(button, input, select):focus-visible { outline: 2px solid var(--role-accent); outline-offset: 1px; }
