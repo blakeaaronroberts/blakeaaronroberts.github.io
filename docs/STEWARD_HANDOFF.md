@@ -25,6 +25,8 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
+
+2026-12-13 Steward | Merged: BUG3 (Workbench Function tab freeze, STR1.5 fill() shadowing) and SHELL2.11. Open: browser check.
 2026-12-13 Steward | Resume: no agents running. Merged and pushed: STR1.5, STR1.8, SHELL2.10, E2.3b (61d37f6). Defaults: requirements autosave kept. Next three dispatches: STR1 step 6 onward; Doc Generator outline strings; SHELL2.11 logic tools. Kept: ex1a, ex1b (uncommitted files).
 2026-12-13 Steward | Gameplan change: logic, block and interface strings moved to strings/; requirements tool on the shared shell; shell text sizes on --ui-text.
 
