@@ -660,3 +660,14 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-fly-head .fe-fly-close { margin-left: auto; padding: 0 4px; }
 .fe-fly-head .fe-btn:disabled { color: var(--role-muted); }
 .fe[data-sheet] :is(.fe-rail, .fe-fly-head) { display: none; }
+
+/* SHELL2.14: a module tool in a tab of the host (.fe-modsec). Its own shell sits in the section: no fixed page, no rail, side panes or
+   name (they are in the host's), no second Export or Keys button (the host's press them). */
+.fe .fe-sec[data-sec] > .fe-modsec { grid-row: 1 / -1; min-width: 0; min-height: 0; overflow: auto; }
+.fe .fe-modsec, .fe .fe-mod { height: 100%; }
+.fe .fe-modsec .fe { position: static; height: 100%; padding: 0; grid-template-columns: minmax(0, 1fr) !important; }
+.fe .fe-modsec .fe > :is(.fe-rail, .fe-left, .fe-resizer) { display: none !important; }
+.fe .fe-modsec .fe > :is(.fe-toolbar, .fe-stack, .fe-statusbar) { grid-column: 1 !important; }
+.fe .fe-modsec .fe-stack { overflow: auto; }
+.fe .fe-modsec .fe-toolbar :is(.fe-name, [data-cmd="exportWindow"], [data-cmd="help"]) { display: none; }
+.fe .fe-mod-pane > :not(summary) { margin: .4rem; }

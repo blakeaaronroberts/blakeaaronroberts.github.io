@@ -5,7 +5,7 @@
 //
 //   pane definition: { title, cls, views?, name? (panes with one name open one at a time), tip?, html, tag?: "details"|"div", pane?, hidden? }
 //   panesHtml(defs)            the flyout's panes
-//   mountPanes(ctx)            wires the rail, flyout, keys and listeners; returns { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, destroy }
+//   mountPanes(ctx)            wires the rail, flyout, keys and listeners; returns { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, adopt }
 //     ctx: { root, editor, leftEl, rail (the saved rail state, kept in place), getView(), sheet, life, save(), onRefit(wasPush, push), selectionPane, win?, doc? }
 import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, openFor, paneKey, railPanes, SINGLE_BELOW, togglePane } from "./rail.js";
 import { ICONS } from "../../icons.js";
@@ -42,7 +42,9 @@ export function mountPanes(ctx) {
   function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
   let railSig = "", railLayoutSig = "", railPush = false;
   function railRecord() {   // the open panes of the module in view, saved
-    const open = listedNow().filter((p) => isOpen(p.el)).map((p) => p.key);
+    const listed = listedNow();
+    if (!listed.length) return;   // SHELL2.14: a tool still loading lists no pane yet; its saved (or first-visit) state stays
+    const open = listed.filter((p) => isOpen(p.el)).map((p) => p.key);
     if (JSON.stringify(rail.open[getView()]) !== JSON.stringify(open)) { rail.open[getView()] = open; saveOptions(); }
   }
   /** Draw the rail for the module in view and size the flyout. Called on every change of module, open pane, width or warning. */
@@ -92,13 +94,17 @@ export function mountPanes(ctx) {
     railRecord(); railSync();
     if (returnFocus) (railEl.querySelector(`[data-pane="${at ?? open[0]}"]`) ?? railEl.querySelector("button"))?.focus();
   }
+  /** Watch a pane's open state; a host calls it for a pane added after the mount (SHELL2.14). */
+  function adopt(el) {
+    el.addEventListener("toggle", () => {
+      if (isOpen(el)) for (const q of listedNow()) if (q.el !== el && isOpen(q.el)) setOpen(q.el, false);   // WBFX2: whatever opens a pane (rail, selection, code) closes the other
+      railRecord(); railSync();
+    });
+  }
   if (RAIL) {
     leftEl.insertAdjacentHTML("afterbegin", FLY_HEAD);
     editor.dataset.rail = "off"; editor.dataset.fly = "closed"; editor.dataset.push = "no"; editor.dataset.dock = rail.dock;
-    for (const p of paneDescs()) p.el.addEventListener("toggle", () => {
-      if (isOpen(p.el)) for (const q of listedNow()) if (q.el !== p.el && isOpen(q.el)) setOpen(q.el, false);   // WBFX2: whatever opens a pane (rail, selection, code) closes the other
-      railRecord(); railSync();
-    });
+    for (const p of paneDescs()) adopt(p.el);
     const warnings = leftEl.querySelector(".fe-warnings");   // only a tool with a Warnings pane has one
     if (warnings) life.observe(new MutationObserver(railSync), warnings, { attributes: true, attributeFilter: ["hidden"] });
     life.observe(new ResizeObserver(railSync), editor);
@@ -140,5 +146,5 @@ export function mountPanes(ctx) {
       railRecord(); railSync();
     }, true);
   }
-  return { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, isOpen, setOpen };
+  return { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, isOpen, setOpen, adopt };
 }

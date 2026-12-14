@@ -16,6 +16,10 @@ Toolbar groups show per tab (`TOOLBAR_VIEWS` in `src/tabs.js`); the layout follo
 - **Slide** (`src/slide.js`, `src/frame.js`): a 16:9 or 4:3 frame with header and
   footer bands and regions that hold a schematic, a timing diagram or text;
   exported as one SVG.
+- **Tool tabs** (`src/modules.js`): Truth table, K-map, Solver, Number systems and
+  Requirements mount whole in a tab. Their side panes go to the host's rail and the
+  host's Export and Keys buttons press theirs
+  (`tools/schematic-editor/src/hosted.js`). In: the mount options; out: the tool's `panes`.
 - **ZIP export** (`src/zip.js`) and the **LaTeX truth table** (`src/latex-table.js`).
 
 **API:** `mount(element, { pack, open })` from `src/index.js`; the shared

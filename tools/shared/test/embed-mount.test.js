@@ -80,7 +80,7 @@ Deno.test("Timing and Schematic: the mounts cut links and pass the flag on", asy
   for (const html of [pageShell("b"), dockShell("b", true, true)]) assert(!/<a [^>]*href="(?!https:\/\/wavedrom)/.test(html), "the credit is the only link, and cutLinks takes its address");
   const sIndex = await read("../../schematic-editor/src/index.js"), sApp = await read("../../schematic-editor/src/app.js");
   assert(sIndex.includes("isDisconnected(options)") && sApp.includes("embed: !!options.embed"), "schematic shell");
-  eq([...sApp.matchAll(/embedded: true, links: !options\.embed,/g)].length, 4, "its sections");
+  eq([...sApp.matchAll(/embedded: true, links: !options\.embed,/g)].length, 5, "its sections");
   assert(!/<a [^>]*href=|shared\/src\/handoff/.test(sApp), "no link and no hand-off in the editor itself");
 });
 

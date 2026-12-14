@@ -4493,7 +4493,7 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "SystemVerilog", "Slide"];   // WB3: the Digital workbench, a bare URL's default
+  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "Truth table", "K-map", "Solver", "Number systems", "SystemVerilog", "Slide"];   // WB3: the Digital workbench, a bare URL's default
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
@@ -4508,7 +4508,7 @@ scenarios.wbtabs = async function (ctx) {
         bars: document.querySelectorAll("[data-sec-bar], [data-stack-resize]").length, figure: Math.round(document.querySelector('[data-sec="figure"]').getBoundingClientRect().height) };
     })())`));
     res.push([bar.gapAbove === 0 && bar.gapBelow >= 0 && bar.gapBelow <= 1, `the tab bar sits right under the navbar, above the toolbar (${bar.gapAbove}, ${bar.gapBelow} px)`]);
-    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `six tabs in order: ${bar.names.join(" | ")}`]);
+    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `the tabs in order: ${bar.names.join(" | ")}`]);
     res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
     res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
     res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);
@@ -4787,15 +4787,15 @@ scenarios.wbrail = async function (ctx) {
     await page.sleep(400);
     const dr = JSON.parse(await page.eval(`JSON.stringify({ rail: Math.round(document.querySelector(".fe-rail").getBoundingClientRect().right), fly: Math.round(document.querySelector(".fe-left").getBoundingClientRect().right), w: innerWidth })`));
     res.push([dr.rail === dr.w && dr.fly === dr.w - 44, `Dock right: the rail is at the right edge and the flyout beside it (${JSON.stringify(dr)})`]);
-    // per-module panes, saved across reload; no rail on the Simulator
+    // per-module panes, saved across reload; the Simulator docks its panes in the rail (SHELL2.14)
     await page.eval(`window.figureEditor.command("viewtiming")`);
     await page.sleep(800);
     r = JSON.parse(await page.eval(rail));
     res.push([r.n >= 5 && r.n <= 6, `Timing tab: its own rail (${r.n} buttons)`]);
     await page.eval(`window.figureEditor.command("viewsim")`);
-    await page.sleep(800);
-    const sim = JSON.parse(await page.eval(`JSON.stringify({ hidden: document.querySelector(".fe-rail").hidden, left: Math.round(document.querySelector(".fe-stack").getBoundingClientRect().left) })`));
-    res.push([sim.hidden && sim.left === 0, `Simulator tab: no rail, the module starts at the edge (${JSON.stringify(sim)})`]);
+    await page.waitFor(`document.querySelectorAll(".sim-pane").length === 3 && document.querySelectorAll(".fe-rail-btn:not([hidden])").length === 3`).catch(() => {});
+    const sim = JSON.parse(await page.eval(`JSON.stringify({ hidden: document.querySelector(".fe-rail").hidden, buttons: document.querySelectorAll(".fe-rail-btn:not([hidden])").length })`));
+    res.push([!sim.hidden && sim.buttons === 3, `Simulator tab: its three panes are in the rail (${JSON.stringify(sim)})`]);
     await page.eval(`window.figureEditor.command("viewfigure")`);
     await page.sleep(500);
     await page.eval(`location.reload()`);
@@ -5090,7 +5090,7 @@ scenarios.wbdomain = async (ctx) => {
     await bare.goto(ctx.url);
     await bare.waitFor(ready);
     const t = await tabs(bare);
-    res.push([!t.includes("blocks") && !t.includes("interface") && t.includes("figure") && t.length === 6, `bare URL: Digital, no Block tab (${t.join(", ")})`]);
+    res.push([!t.includes("blocks") && !t.includes("interface") && t.includes("figure") && t.length === 10, `bare URL: Digital, no Block tab (${t.join(", ")})`]);
     res.push([bare.errors.length === 0, "bare URL: no page errors"]);
   } finally { await bare.close(); }
   const old = await ctx.launch({ scheme: "light", port: nextPort++ });
@@ -5224,5 +5224,58 @@ scenarios.wbopenfsm = async (ctx) => {
     res.push([await page.eval(`localStorage.getItem("ts-handoff/v1") === null`), "in place: the FSM tab shows the machine and no hand-off was written"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
+  return res;
+};
+
+/** SHELL2.14: every Workbench tab mounts and switches, in each domain and mode, and a saved module tab comes back. No screenshots. */
+scenarios.wbmodules = async (ctx) => {
+  const res = [];
+  const MODS = ["truth", "kmap", "solver", "numbers", "requirements"];
+  const click = async (page, key) => { await page.eval(`document.querySelector('.fe-tabs [data-tab="${key}"]').click()`); await page.sleep(400); };
+  // what the tab in view shows: the selected tab, its section, the host's panes for it, and any other view's pane left showing
+  const look = (key) => `(() => {
+    const root = document.querySelector(".fe"), sec = root.querySelector(':scope > .fe-stack > .fe-sec[data-sec="${key}"]');
+    const panes = [...document.querySelectorAll(".fe-left > [data-views]")].filter((p) => !p.closest(".fe-modsec"));
+    const box = sec?.querySelector(".fe-mod")?.getBoundingClientRect();
+    return { selected: document.querySelector('.fe-tabs [aria-selected="true"]')?.dataset.tab, off: sec?.hasAttribute("data-off"),
+      mounted: !!sec?.querySelector(".fe-mod .fe"), size: box ? [box.width, box.height] : null,
+      own: panes.filter((p) => !p.hidden && p.dataset.views.split(" ").includes("${key}")).length,
+      open: panes.filter((p) => !p.hidden && p.open).length,
+      stray: panes.filter((p) => !p.hidden && !p.dataset.views.split(" ").includes("${key}")).length,
+      rail: document.querySelectorAll(".fe > .fe-rail [data-pane]").length };
+  })()`;
+  for (const query of ["", "?domain=digital&mode=combinational", "?domain=digital&mode=sequential", "?domain=system", "?domain=analog"]) {
+    const page = await ctx.launch({ scheme: "light", port: nextPort++ }), where = query || "full";
+    try {
+      await page.goto(ctx.url + query);
+      await page.waitFor(ready);
+      await startExample(page);
+      await page.sleep(800);
+      const keys = await page.eval(`[...document.querySelectorAll(".fe-tabs [data-tab]")].map((t) => t.dataset.tab)`);
+      for (const key of [...keys, ...keys.slice(0, 2)]) {
+        await click(page, key);
+        if (MODS.includes(key)) await page.waitFor(`!!document.querySelector('.fe-sec[data-sec="${key}"] .fe-mod .fe') && !!document.querySelector('.fe-left > [data-views="${key}"]')`, 15000);
+        if (key === "sim") await page.waitFor(`!!document.querySelector('.fe-left > .sim-pane')`, 15000);
+        const at = await page.eval(look(key));
+        const lends = key === "fsm" || key === "interface";   // these keep the State machine's and Block Diagram's panes
+        res.push([at.selected === key && at.off === false && (lends || at.stray === 0), `${where}: ${key} opens (${JSON.stringify(at)})`]);
+        if (MODS.includes(key)) res.push([at.mounted && at.size[0] > 200 && at.size[1] > 200 && at.own > 0 && at.rail > 0, `${where}: ${key} fills its tab and lists its panes`]);
+        if (MODS.includes(key)) res.push([at.open === 1, `${where}: ${key} opens its first pane in the flyout (${at.open})`]);
+        if (key === "sim") res.push([at.own >= 3, `${where}: the Simulator's panes are in the rail (${at.own})`]);
+      }
+      const saved = keys.find((k) => k === "kmap") ?? keys.find((k) => k === "solver") ?? keys.find((k) => k === "requirements");
+      if (saved && !query.includes("system")) {   // System always opens on Blocks (EMB1)
+        await click(page, saved);
+        await page.sleep(600);
+        await page.goto(ctx.url + query);
+        await page.waitFor(ready);
+        await page.waitFor(`!!document.querySelector('.fe-sec[data-sec="${saved}"] .fe-mod .fe') && !!document.querySelector('.fe-left > [data-views="${saved}"]')`, 15000).catch(() => {});
+        await page.sleep(300);
+        const at = await page.eval(look(saved));
+        res.push([at.selected === saved && at.mounted && at.own > 0, `${where}: the saved ${saved} tab comes back (${JSON.stringify(at)})`]);
+      }
+      res.push([page.errors.length === 0, `${where}: no page errors${page.errors.length ? ": " + page.errors.slice(0, 3).join(" | ") : ""}`]);
+    } finally { await page.close(); }
+  }
   return res;
 };

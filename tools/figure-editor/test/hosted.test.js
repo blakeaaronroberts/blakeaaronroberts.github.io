@@ -1,0 +1,88 @@
+// SHELL2.14: the Workbench's module tabs. Each listed module mounts whole on the DOM stand-in with its chrome, its panes dock
+// into the host's flyout under the module's view, and the views switch without one losing another. The same through a real
+// browser, every tab of every domain and a restored tab, is the wbtabs scenario (test/browser).
+import { MODULES } from "../src/modules.js";
+import { DOMAINS, tabsFor, placeholderFor } from "../src/domains.js";
+import { SECTIONS } from "../src/tabs.js";
+import { dockPanes, showPanes } from "../../schematic-editor/src/hosted.js";
+import { fakeEnv } from "../../shared/test/shell-dom.js";
+
+const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
+const KEYS = ["truth", "kmap", "solver", "numbers", "requirements"];
+
+Deno.test("the new tabs: per domain and mode (EMB1), and Requirements is real", () => {
+  assert(MODULES.map((m) => m.key).join() === KEYS.join(), MODULES.map((m) => m.key).join());
+  for (const k of KEYS) assert(SECTIONS.some(([s]) => s === k), `no section ${k}`);
+  assert(!placeholderFor("requirements"), "requirements is still a placeholder");
+  const comb = tabsFor("digital", "combinational"), seq = tabsFor("digital", "sequential");
+  for (const k of ["truth", "kmap", "solver", "numbers"]) assert(comb.includes(k), `combinational lacks ${k}`);
+  assert(!seq.includes("truth") && !seq.includes("kmap") && seq.includes("solver") && seq.includes("numbers"), seq.join());
+  assert(tabsFor("system").includes("requirements") && !DOMAINS.analog.tabs.some((k) => KEYS.includes(k)), "domains");
+  for (const k of KEYS) assert(tabsFor(null).includes(k), `the full Workbench lacks ${k}`);
+});
+
+/** Stand-in globals for the modules' pages; returns what puts the real ones back. */
+function page() {
+  const { win, doc } = fakeEnv(), kept = new Map();
+  doc.head = doc.createElement("head");
+  doc.documentElement = doc.createElement("html");
+  doc.querySelector = (s) => doc.body.querySelector(s);
+  doc.querySelectorAll = (s) => doc.body.querySelectorAll(s);
+  doc.getElementById = () => null;
+  const make = doc.createElement;
+  doc.createTextNode = (t) => Object.assign(make("#text"), { textContent: t });
+  doc.createElement = (tag) => {
+    const node = make(tag);
+    node.classList.toggle = (name, on) => node.classList[on ?? !node.classList.contains(name) ? "add" : "remove"](name);
+    node.click = () => node.fire("click");
+    if (tag === "select") {   // a select with nothing chosen shows its first option
+      let chosen = null;
+      Object.defineProperty(node, "value", { get: () => chosen ?? ((o) => o?.value ?? o?.attrs.value)(node.querySelector("option")) ?? "", set: (v) => { chosen = String(v); } });
+    }
+    return Object.assign(node, ["input", "textarea"].includes(tag) ? { value: "" } : {});
+  };
+  win.MathJax = { typesetPromise: async () => {}, typesetClear() {}, startup: { promise: Promise.resolve() } };
+  win.location = { search: "", href: "http://x/tools/workbench/", pathname: "/tools/workbench/", origin: "http://x" };
+  win.innerWidth = 1280;
+  const stubs = {
+    document: doc, window: win, location: win.location,
+    localStorage: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) },
+    MutationObserver: class { observe() {} disconnect() {} }, ResizeObserver: class { observe() {} disconnect() {} },
+    requestAnimationFrame: (f) => { f(); return 0; }, MathJax: win.MathJax,
+    fetch: async (url) => { const text = await Deno.readTextFile(new URL(url)); return { ok: true, json: async () => JSON.parse(text), text: async () => text }; },
+  };
+  const had = Object.keys(stubs).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  for (const [k, value] of Object.entries(stubs)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  return { doc, win, restore: () => { for (const [k, d] of had) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k]; } };
+}
+
+Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and switching shows only its own", sanitizeOps: false, sanitizeResources: false, fn: async () => {
+  const { doc, restore } = page();
+  const tools = [];
+  try {
+    const host = doc.createElement("div"), left = doc.createElement("div"), stack = doc.createElement("div");
+    left.innerHTML = '<details class="fe-pane fe-warnings"><summary>Warnings</summary></details>';
+    host.append(left, stack); doc.body.append(host);
+    const docked = {}, adopted = [];
+    for (const m of MODULES) {
+      const el = doc.createElement("div"); stack.append(el);
+      const tool = await m.mount(el, { embedded: true, links: true, storage: `figure-editor/${m.store}/` });
+      tools.push(tool);
+      const panes = typeof tool.panes === "function" ? tool.panes() : tool.panes;
+      docked[m.key] = dockPanes(left, m.key, panes, { adopt: (p) => adopted.push(p), borrow: true });
+      assert(docked[m.key].length >= 1, `${m.key} docked no pane`);
+      assert(docked[m.key].every((p) => p.parent === left && p.dataset.views === m.key), `${m.key} pane not in the flyout`);
+      assert(docked[m.key].some((p) => p.children.length > 1), `${m.key} pane came without its content`);
+    }
+    assert(adopted.length === Object.values(docked).flat().length, "a docked pane was not handed to the rail");
+    assert(left.children.at(-1).classList.contains("fe-warnings"), "Warnings stays last");
+    const own = doc.createElement("div"); own.className = "fe-modsec";
+    const inner = doc.createElement("div"); inner.dataset.views = "form"; own.append(inner); host.append(own);
+    for (const view of [...KEYS, ...KEYS].concat(KEYS[2])) {
+      showPanes(host, view);
+      for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== view)), `on ${view}, ${k} panes hidden wrong`);
+      assert(!inner.hidden, "a tool's own pane was hidden by the host");
+    }
+    for (const t of tools.splice(0)) t.destroy();
+  } finally { for (const t of tools) t.destroy?.(); restore(); }
+} });

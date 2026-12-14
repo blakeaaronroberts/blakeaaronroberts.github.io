@@ -13,7 +13,7 @@
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: the last four are placeholders (domains.js)
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["truth", "Truth table"], ["kmap", "K-map"], ["solver", "Solver"], ["numbers", "Number systems"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: SPICE, Waveforms and Document are placeholders (domains.js)
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {
@@ -21,6 +21,10 @@ export const TAB_ICONS = {
   timing: '<circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/>',
   sim: '<path d="M4 2v12l9-6z"/>',
   function: '<rect x="4" y="2" width="10" height="12"/><path d="M2 5h4M2 8h4M2 11h4M8 5h4M8 8h4M8 11h3"/>',
+  truth: '<rect x="2" y="2" width="12" height="12"/><path d="M2 6h12M2 10h12M8 2v12"/>',
+  kmap: '<rect x="4" y="4" width="10" height="10"/><path d="M9 4v10M4 9h10M2 2l2 2"/>',
+  solver: '<path d="M2 4h7M2 8h12M2 12h9"/><path d="M12 2l2 2-2 2"/>',
+  numbers: '<path d="M4 3l-1 10M8 3L7 13M2 6h8M2 10h8M12 5v6M14 5v6"/>',
   machine: '<circle cx="8" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M10 5.5Q12.5 7 12.5 10M11 14Q8 15 5 14M3.5 10Q3.5 7 6 5.5"/><path d="M11 8l1.5 2 1.5-2M6.5 15L5 14l1.5-1.5M5 7.5L6 5.5 4 5"/>',
   sv: '<path d="M5 4L1.5 8 5 12M11 4l3.5 4L11 12M9 4L7 12"/>',
   blocks: '<rect x="2" y="5" width="4" height="6"/><rect x="10" y="5" width="4" height="6"/><path d="M6 8h4"/>',
