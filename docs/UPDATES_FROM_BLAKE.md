@@ -33,17 +33,9 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ### Approved 2026-12-14 (BUG4-8, PLAN1; combined function tool is named Function Lab)
 
-- BUG4 (builder-editor): Workbench shell: domain selector, merge workbenches, Draw/Analyze removal, split mode, number-systems and embed buttons, FSM tab.
-- BUG5 (builder-logic): unify Truth Table, Analyzer and K-map; algebraic steps; wrapping; solver variable and substeps.
-- BUG6 (builder-logic): Truth Table standalone/workbench parity, controls into the shell, K-map export bar, Number Systems rail.
-- BUG7 (builder-editor): Block Diagram and FSM: centered text, dotted background, wire-like arcs.
-- BUG8 (builder-slides): Slides WYSIWYG with source access.
-- PLAN1 (Plan agent, then Blake): requirements, interface, block diagram and documentation design flow.
-- Note for DG2: keep Markdown import and LaTeX export modular.
 
 #### Blake's text
 
-- The navigation bar with the tabs for each tool is too crowded with the new circuits/systems digital/analog selector stuff.
   - Figure out a better place to put this selector.
     - Does it need this many options to be visible at all times?
     - It may need to be on this tab bar, but does it need to be so big?
@@ -62,7 +54,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
    ![alt text](image-3.png)
 
   - Get rid of the "Open in FSM Editor" button. This should be available as a tab.
-- There are a couple issues within the family of "function tools"
   - Truth Table, Circuit Analyzer, and K-map are all too closely related to be independent tools. 
     - Let's unify these and rename the combination. 
     - Suggest names.

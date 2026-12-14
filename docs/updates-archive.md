@@ -34,3 +34,12 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - Startup 2026-12-11 (Steward, /thesteward #5): main 091b4a0, in sync with origin. Agents running: none. New inbox items: none (script's 6 are old Features 1-5 and done Startup 1; Bugs, Other empty). Waiting on Blake: ER6 render check and strings, DG2.3 after DG1 review, SHELL1/FSM2/ER6 next-dispatch order.
 - Startup 2026-12-11 (Steward, /thesteward #6, after Blake's merge fix): main 020e224, conflict markers in this file repaired (both sides kept). Agents running: none. New: Bugs 1-2, Features 1-5 triaged to WBFX1, WBFX2, SHELL2, WB3, TM5, CODE1 (Proposed). Waiting on Blake: approval of those, SHELL1.5/1.6 merges, ER6 render check, DG1 review.
 - Startup 2026-12-11 (Steward, /thesteward #7): main 67979da, in sync with origin. Agents running: none found. New inbox items: 0 (Blake has local uncommitted trims of this file and updates-archive.md, left alone). Waiting on Blake: SHELL1.5/1.6 merges, ER6 render check and strings, DG1 review before DG2.3, WBFX1/WBFX2 dispatch.
+- BUG4 (builder-editor): Workbench shell: domain selector, merge workbenches, Draw/Analyze removal, split mode, number-systems and embed buttons, FSM tab.
+- BUG5 (builder-logic): unify Truth Table, Analyzer and K-map; algebraic steps; wrapping; solver variable and substeps.
+- BUG6 (builder-logic): Truth Table standalone/workbench parity, controls into the shell, K-map export bar, Number Systems rail.
+- BUG7 (builder-editor): Block Diagram and FSM: centered text, dotted background, wire-like arcs.
+- BUG8 (builder-slides): Slides WYSIWYG with source access.
+- PLAN1 (Plan agent, then Blake): requirements, interface, block diagram and documentation design flow.
+- Note for DG2: keep Markdown import and LaTeX export modular.
+- The navigation bar with the tabs for each tool is too crowded with the new circuits/systems digital/analog selector stuff.
+- There are a couple issues within the family of "function tools"
