@@ -14,3 +14,5 @@ A WYSIWYG block diagram editor (batch BD1). Page: `tools/block-diagram/`.
 - Storage key stays `<storage>source`.
 - Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_block_diagram.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.
 - Polish (SHELL1.12): empty-state text from `config.shell.empty`; chrome look is `tools/shared/editor-shell.css` (roles only).
+- Ports (BUG17): every 10 px grid mark on a box border is one (corners excluded); no adding. Drag border to border in Select, or use Connect (W). Edge port `@<side><k>`; format `block-diagram/0.5` (0.1-0.4 open). Saved named pins still load and can be removed.
+- Labels: names centred and shrunk to fit; connector labels sit above a horizontal run, right of a vertical one.

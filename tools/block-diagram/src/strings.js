@@ -2,18 +2,17 @@
 // {name} slots are filled with `fill`. Interface Definition reuses these through ./index.js.
 export const STRINGS = {
   toolName: "Block Diagram", newTitle: "Block diagram",
-  select: "Select", port: "Add port", connect: "Connect", undo: "Undo", redo: "Redo", remove: "Delete",
+  select: "Select", connect: "Connect", undo: "Undo", redo: "Redo", remove: "Delete",
   scaleAll: "Scale all", scaleAllTitle: "Drag a handle to resize every block together (Shift does the same while held)",
   open: "Open", saveProject: "Save project", saveJson: "Save file",
   place: "Place {name}",
-  hintSelect: "Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Click a selected block's edge to add a port.",
-  hintPort: "Click the edge of a block to add a port.",
+  hintSelect: "Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Drag from a box's border to connect.",
   hintConnect: "Drag from one port to another to join them.",
   none: "Nothing selected. Select a block or an edge to edit its labels.",
 
   size: "Size", boxes: "Boxes", shapes: "Shapes",
-  placed: "{name} placed.", portAdded: "Port added.", portRemoved: "Port removed.", edgeAdded: "Edge added.", cleared: "Cleared.",
-  portMiss: "Click closer to a block's edge.", connectStart: "Start the edge on a port.", connectMiss: "Drop the edge on another port.",
+  placed: "{name} placed.", portRemoved: "Port removed.", edgeAdded: "Edge added.", cleared: "Cleared.",
+  connectStart: "Start the edge on a port.", connectMiss: "Drop the edge on another port.",
   blockRemoved: "Block removed.", edgeRemoved: "Edge removed.", storageFailed: "Could not save to this browser.",
   opened: "Opened {name}.", openFailed: "Could not open {name}: {message}", noDiagram: "This project has no block diagram in it.",
   downloaded: "Downloaded {name}.",

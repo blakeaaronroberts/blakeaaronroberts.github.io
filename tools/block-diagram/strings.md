@@ -11,9 +11,6 @@ Block diagram
 ### `STRINGS.select`
 Select
 
-### `STRINGS.port`
-Add port
-
 ### `STRINGS.connect`
 Connect
 
@@ -45,10 +42,7 @@ Save file
 Place {name}
 
 ### `STRINGS.hintSelect`
-Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Click a selected block's edge to add a port.
-
-### `STRINGS.hintPort`
-Click the edge of a block to add a port.
+Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Drag from a box's border to connect.
 
 ### `STRINGS.hintConnect`
 Drag from one port to another to join them.
@@ -68,9 +62,6 @@ Shapes
 ### `STRINGS.placed`
 {name} placed.
 
-### `STRINGS.portAdded`
-Port added.
-
 ### `STRINGS.portRemoved`
 Port removed.
 
@@ -79,9 +70,6 @@ Edge added.
 
 ### `STRINGS.cleared`
 Cleared.
-
-### `STRINGS.portMiss`
-Click closer to a block's edge.
 
 ### `STRINGS.connectStart`
 Start the edge on a port.

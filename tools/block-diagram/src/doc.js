@@ -1,7 +1,7 @@
 // The Block Diagram document and every edit to it. No DOM. Every edit returns a new document; none changes one in place,
 // so shared/src/history.js can keep whole values.
 //
-// A document (format "block-diagram/0.4"; 0.1 to 0.3 files open and are migrated; 0.4 adds an edge's optional
+// A document (format "block-diagram/0.5"; 0.1 to 0.4 files open and are migrated; 0.5 adds grid ports; 0.4 added an edge's optional
 // corners, via: [[x, y], ...] in px, which the route passes through):
 //   { format, title, seq, blocks: [Block], edges: [Edge] }
 //   Block: { id, symbol: "block", x, y, params, name, tag, desc, link }   (SHELL1.7: the schematic's built-in block element)
@@ -17,15 +17,16 @@
 //   square/rounded -> rect, size rounds up to whole modules, a port becomes a pin on its side in the order of its t, keeping its id as name.
 //   Edge: { id, from: { block, port }, to: { block, port }, arrows: "none" | "start" | "end" | "both",
 //           label: { text, mode: "text" | "tex", t } | null, props: { <name>: <string> } }
-//     port is a pin name. One label per edge, t along the route; props are the interface properties (set by interface-definition)
+//     port is a pin name, or a grid port "@<side><k>": the k-th 10 px grid mark along side n/e/s/w, from the left or the top
+//     (BUG17: every mark on the border is a port, no pin needed; k past the end of a shrunken side is its last mark). One label per edge, t along the route; props are the interface properties (set by interface-definition)
 // Fields a later interface-definition tool fills go through fillFields(); nothing else is needed to feed them.
 
 import { route } from "../../shared/src/editor/router.js";
-import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
+import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, leadEnd, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
 import { STRINGS } from "./strings.js";
 
-export const FORMAT = "block-diagram/0.4";
-export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3"]);   // read, then migrated forward
+export const FORMAT = "block-diagram/0.5";
+export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3", "block-diagram/0.4"]);   // read, then migrated forward
 export const SHAPES = Object.freeze([...BLOCK_SHAPES]);
 export const SIDES = Object.freeze(["n", "e", "s", "w"]);
 export const ARROWS = Object.freeze(["none", "start", "end", "both"]);
@@ -212,10 +213,36 @@ export function removeBlock(doc, id) {
 
 /** Where a pin's tip is (px), and which way it points out of the block. */
 export function portPoint(doc, id, port) {
-  const b = S(need(doc, id)), q = geometryOf(b.params)?.pins[port];
+  const b = S(need(doc, id)), mark = GRID_PORT.exec(port);
+  if (mark) return markPoint(b, mark[1], Number(mark[2]));
+  const q = geometryOf(b.params)?.pins[port];
   if (!q) throw new Error(`no pin "${port}" on ${id}`);
   const [cx, cy] = centreOf(b);
   return { at: [Math.round(cx + q.tip[0] * STEP), Math.round(cy - q.tip[1] * STEP)], dir: OUT[q.side] };
+}
+
+/** A grid port's id: its side and which grid mark along it. */
+const GRID_PORT = /^@([nesw])([1-9]\d*)$/;
+const markCount = (b, side) => (side === "n" || side === "s" ? b.w : b.h) / GRID - 1;   // corners are no port: they point two ways
+function markPoint(b, side, k) {
+  const d = GRID * Math.min(k, markCount(b, side));
+  const at = side === "n" ? [b.x + d, b.y] : side === "s" ? [b.x + d, b.y + b.h] : side === "w" ? [b.x, b.y + d] : [b.x + b.w, b.y + d];
+  return { at: at.map(Math.round), dir: OUT[KEY[side]] };
+}
+
+/** Every grid port of a block: [{ id, at, dir }]. */
+export function gridMarks(doc, id) {
+  const b = S(need(doc, id));
+  return SIDES.flatMap((side) => Array.from({ length: markCount(b, side) }, (_, i) => ({ id: `@${side}${i + 1}`, ...markPoint(b, side, i + 1) })));
+}
+
+/** For a grid port on a shape whose outline is inside its box: the lead [from, to] (px) from the port to the outline, else null. */
+export function markLead(doc, id, port) {
+  if (!GRID_PORT.test(port)) return null;
+  const b = S(need(doc, id)), { at, dir } = portPoint(doc, id, port), [cx, cy] = centreOf(b);
+  const tip = [(at[0] - cx) / STEP, (cy - at[1]) / STEP];
+  const end = leadEnd(b.params, tip, [-dir[0], dir[1]]), to = [cx + end[0] * STEP, cy - end[1] * STEP];
+  return Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.5 ? [at, to] : null;
 }
 
 // ---- edges ----

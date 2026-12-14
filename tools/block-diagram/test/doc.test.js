@@ -190,7 +190,7 @@ const OLD = (format) => JSON.stringify({
 Deno.test("migration: a 0.1 or 0.2 file opens with symbol blocks; shapes, sizes and ports map as the plan says", () => {
   for (const fmt of ["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3"]) {
     const d = D.parse(OLD(fmt));
-    eq(d.format, "block-diagram/0.4"); eq(d.seq, 7); eq(d.title, "Old");
+    eq(d.format, "block-diagram/0.5"); eq(d.seq, 7); eq(d.title, "Old");
     const a = D.block(d, "b1");
     eq([a.symbol, a.params.shape, a.params.w, a.params.h], ["block", "rect", 5, 3], "rounded -> rect; 81 x 50 px round up to 5 x 3 modules");
     eq([a.x, a.y, a.w, a.h], [40, 20, 100, 60], "position snapped to the grid, size in px");
@@ -208,7 +208,7 @@ Deno.test("migration: a 0.1 or 0.2 file opens with symbol blocks; shapes, sizes 
 
 Deno.test("migration: the saved file is 0.3, has no px size, ports or shape, and reads back to the same document", () => {
   const d = D.parse(OLD("block-diagram/0.2")), o = JSON.parse(D.serialize(d));
-  eq(o.format, "block-diagram/0.4");
+  eq(o.format, "block-diagram/0.5");
   eq(Object.keys(o.blocks[0]), ["id", "symbol", "x", "y", "params", "name", "tag", "desc", "link"]);
   eq(D.parse(D.serialize(d)), d);
   eq(D.serialize(D.parse(D.serialize(d))), D.serialize(d), "stable");
@@ -249,7 +249,7 @@ Deno.test("BUG9: corners save in 0.4; 0.3 opens unchanged; paste and scale move 
   ({ doc: d, port: pa } = D.addPort(d, a, "e", 0.5)); ({ doc: d, port: pb } = D.addPort(d, b, "w", 0.5));
   ({ doc: d, id: e } = D.addEdge(d, { block: a, port: pa }, { block: b, port: pb }, "end", [[100, 200]]));
   const o = JSON.parse(D.serialize(d));
-  eq(o.format, "block-diagram/0.4"); eq(o.edges[0].via, [[100, 200]]);
+  eq(o.format, "block-diagram/0.5"); eq(o.edges[0].via, [[100, 200]]);
   eq(D.edge(D.parse(D.serialize(d)), e).via, [[100, 200]]);
   const old = { ...o, format: "block-diagram/0.3", edges: o.edges.map(({ via, ...rest }) => rest) };
   eq(D.parse(JSON.stringify(old)).edges[0].via, undefined);

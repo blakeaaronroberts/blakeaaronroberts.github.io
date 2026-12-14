@@ -71,7 +71,7 @@ Deno.test("switching view drops selected items that the new view hides", () => {
 
 Deno.test("structure edits are refused in the system view, with a message", () => {
   const { p, ed, m } = mounted();
-  p.press("System"); p.press("Add port");
+  p.press("System"); p.press("Connect");
   const n = JSON.stringify(ed.doc);
   m.click(100, 100);
   eq(JSON.stringify(ed.doc), n);

@@ -1,6 +1,6 @@
 // The Block Diagram as SVG text (the view and every export draw from this one function). No DOM, no literal colours:
 // strokes and text use `ink` (currentColor unless given), which a page sets from a role. Text is set in the figure font.
-import { MODULE, STEP, asSymbol, block, edgePath, pinsOf, pointAlong, portPoint } from "./doc.js";
+import { FIT_FACTOR, MODULE, STEP, asSymbol, block, edgePath, gridMarks, markLead, pinsOf, pointAlong, portPoint } from "./doc.js";
 import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
 import { geometryOf } from "../../shared/src/editor/symbols/block.js";
 import { escapeText, texOf } from "../../shared/src/editor/typeset.js";
@@ -56,30 +56,48 @@ const nodesText = (nodes, ink) => nodes.map((nd) => {
   return nd.children.length ? `<${nd.tag}${a}>${nodesText(nd.children, ink)}</${nd.tag}>` : `<${nd.tag}${a}/>`;
 }).join("");
 
-/** A typeset label (labels.js parseTypeset's result) as a group centred on `at`, its baseline just above it. */
-function typesetLabel(id, ts, at, ink, paper) {
-  const em = LABEL_PX / 1000, w = ts.width * em, x = at[0] - w / 2 - ts.left * em, y = at[1] - 5;
-  const bx = x + ts.left * em, by = y - ts.height * em, bw = w, bh = (ts.height + ts.depth) * em;
+/** A typeset result's sizes are in em; its nodes are in thousandths of an em. */
+const scaleOf = (px) => px / 1000;
+
+/**
+ * Where an edge label of this size (px) goes so that it is clear of the line: centred above a horizontal run, to the
+ * right of a vertical one. { x: its centre, y: its baseline }.
+ */
+function labelSpot(path, t, w, height, depth) {
+  const at = pointAlong(path, t), total = path.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - path[i][0], q[1] - path[i][1]), 0);
+  let left = Math.min(1, Math.max(0, t)) * total, i = 1;
+  while (i < path.length - 1) { const len = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); if (left <= len) break; left -= len; i++; }
+  const upright = path.length > 1 && Math.abs(path[i][1] - path[i - 1][1]) > Math.abs(path[i][0] - path[i - 1][0]);
+  return upright ? { x: at[0] + 6 + w / 2, y: at[1] + (height - depth) / 2 } : { x: at[0], y: at[1] - 5 - depth };
+}
+
+/** A typeset label (labels.js parseTypeset's result) as a group centred on spot.x, on the baseline spot.y. */
+function typesetLabel(id, ts, spot, ink, paper) {
+  const em = scaleOf(LABEL_PX), w = ts.width * LABEL_PX, x = spot.x - w / 2 - ts.left * LABEL_PX, y = spot.y;
+  const bx = spot.x - w / 2, by = y - ts.height * LABEL_PX, bw = w, bh = (ts.height + ts.depth) * LABEL_PX;
   const halo = paper === "none" ? "" : `<rect x="${n(bx - 2)}" y="${n(by - 2)}" width="${n(bw + 4)}" height="${n(bh + 4)}" fill="${paper}" stroke="none"/>`;
   return `<g class="bd-edge-label bd-tex" data-edge-label="${esc(id)}">${halo}<g transform="translate(${n(x)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g><rect x="${n(bx)}" y="${n(by)}" width="${n(bw)}" height="${n(bh)}" fill="none" stroke="none" pointer-events="all"/></g>`;
 }
 
 /** Typeset text at (x, y) on its baseline, `anchor` "start" or "middle", `px` tall. The group is clickable text: pass `attrs` for its data. */
 function glyphText(cls, ts, x, y, px, anchor, ink, attrs = "") {
-  const em = px / 1000, w = ts.width * em, left = anchor === "middle" ? x - w / 2 : x;
-  return `<g class="${cls}"${attrs}><g transform="translate(${n(left - ts.left * em)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g></g>`;
+  const em = scaleOf(px), w = ts.width * px, left = anchor === "middle" ? x - w / 2 : x;
+  return `<g class="${cls}"${attrs}><g transform="translate(${n(left - ts.left * px)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g></g>`;
 }
 
 /** The box a label takes, for picking: from its typeset size when known, else a guess from its length. */
 export function labelBox(path, e, typeset = null) {
-  const at = pointAlong(path, e.label.t), ts = typeset?.get(labelKey(e.label));
-  if (ts?.ok) {
-    const em = LABEL_PX / 1000, w = ts.width * em;
-    return { min: [at[0] - w / 2 - 2, at[1] - 5 - ts.height * em - 2], max: [at[0] + w / 2 + 2, at[1] - 5 + ts.depth * em + 2] };
-  }
-  const half = Math.max(10, 0.275 * LABEL_PX * String(e.label.text).length);
-  return { min: [at[0] - half, at[1] - LABEL_PX - 6], max: [at[0] + half, at[1] + 4] };
+  const ts = typeset?.get(labelKey(e.label));
+  const w = ts?.ok ? ts.width * LABEL_PX : Math.max(20, TEXT_EM * LABEL_PX * String(e.label.text).length);
+  const height = (ts?.ok ? ts.height : 0.75) * LABEL_PX, depth = (ts?.ok ? ts.depth : 0.25) * LABEL_PX;
+  const { x, y } = labelSpot(path, e.label.t, w, height, depth);
+  return { min: [x - w / 2 - 2, y - height - 2], max: [x + w / 2 + 2, y + depth + 2] };
 }
+
+/** A guess at one character's width in em, for text MathJax has not set yet. */
+const TEXT_EM = 0.55;
+/** The size for text `em` wide inside block `b`: LABEL_PX, or less so that it stays inside the outline. */
+const fitPx = (b, em) => Math.min(LABEL_PX, (b.w - 8) / (FIT_FACTOR[b.params.shape] ?? 1) / Math.max(em, 0.01));
 
 /**
  * Everything drawn, as { parts, box }. `selection`: { block, edge } adds handles and a heavier line.
@@ -100,12 +118,18 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     if (e.arrows === "end" || e.arrows === "both") parts.push(head(path[path.length - 1], path[path.length - 2] ?? path[0], ink));
     if (e.arrows === "start" || e.arrows === "both") parts.push(head(path[0], path[1] ?? path[path.length - 1], ink));
     if (e.label) {
-      const at = pointAlong(path, e.label.t);
-      take([at[0] - 20, at[1] - LABEL_PX - 6], [at[0] + 20, at[1] + 4]);
+      const box = labelBox(path, e, typeset);
+      take(box.min, box.max);
       const ts = typeset?.get(labelKey(e.label));
       const shown = e.label.mode === "tex" ? `$${e.label.text}$` : e.label.text;
-      if (ts?.ok) parts.push(typesetLabel(e.id, ts, at, ink, paper));
-      else parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(at[0])}" y="${n(at[1] - 5)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
+      const height = (ts?.ok ? ts.height : 0.75) * LABEL_PX, depth = (ts?.ok ? ts.depth : 0.25) * LABEL_PX;
+      const spot = labelSpot(path, e.label.t, box.max[0] - box.min[0] - 4, height, depth);
+      if (ts?.ok) parts.push(typesetLabel(e.id, ts, spot, ink, paper));
+      else parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(spot.x)}" y="${n(spot.y)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
+    }
+    for (const end of [e.from, e.to]) {   // a grid port on a slant or a curve: a lead to the outline
+      const lead = markLead(doc, end.block, end.port);
+      if (lead) parts.push(`<path class="bd-lead" d="M${lead[0].map(n)}L${lead[1].map(n)}" fill="none" stroke="${ink}" stroke-width="${n(wire)}"/>`);
     }
     parts.push("</g>");
   }
@@ -120,9 +144,15 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     const nameY = cy - mid[1] * STEP + LABEL_PX * 0.3 - (b.desc ? LABEL_PX * 0.55 : 0), descY = nameY + LABEL_PX * 1.1;
     // Text is typeset (EC1.8); the plain <text> shows only while MathJax has not answered yet, or for a string it could not set.
     const tn = b.name && typed(b.name), td = b.desc && typed(b.desc), tt = b.tag && typed(b.tag);
-    if (b.name) parts.push(tn ? glyphText("bd-name bd-tex", tn, mx, nameY, LABEL_PX, "middle", ink) : `<text class="bd-name" x="${n(mx)}" y="${n(nameY)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(b.name)}</text>`);
-    if (b.desc) parts.push(td ? glyphText("bd-desc bd-tex", td, mx, descY, LABEL_PX, "middle", ink) : `<text class="bd-desc" x="${n(mx)}" y="${n(descY)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(b.desc)}</text>`);
+    // Name and description shrink together with their box, so neither runs past the outline.
+    const line = (cls, text, ts, y) => {
+      const px = n(fitPx(b, ts ? ts.width : TEXT_EM * text.length));
+      parts.push(ts ? glyphText(`${cls} bd-tex`, ts, mx, y, px, "middle", ink) : `<text class="${cls}" x="${n(mx)}" y="${n(y)}" text-anchor="middle" font-size="${px}" fill="${ink}">${esc(text)}</text>`);
+    };
+    if (b.name) line("bd-name", b.name, tn, nameY);
+    if (b.desc) line("bd-desc", b.desc, td, descY);
     if (b.tag) { parts.push(tt ? glyphText("bd-tag bd-tex", tt, mx, b.y - 6, LABEL_PX, "middle", ink) : `<text class="bd-tag" text-anchor="middle" x="${n(mx)}" y="${n(b.y - 6)}" font-size="${LABEL_PX}" fill="${ink}">${esc(b.tag)}</text>`); const half = 0.275 * LABEL_PX * b.tag.length; take([mx - half, b.y - LABEL_PX - 6], [mx + half, b.y]); }
+    if (ports) for (const m of gridMarks(doc, b.id)) parts.push(`<circle class="bd-mark" cx="${n(m.at[0])}" cy="${n(m.at[1])}" r="1.5" fill="${ink}"/>`);
     if (ports || sel) for (const q of pins) {
       const [px, py] = portPoint(doc, b.id, q.id).at;
       parts.push(`<circle class="bd-port" data-port="${esc(q.id)}" data-block="${esc(b.id)}" cx="${n(px)}" cy="${n(py)}" r="${PORT_R}" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);

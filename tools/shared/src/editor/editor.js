@@ -62,9 +62,9 @@ export function createEditor(root, config, options = {}) {
   const nameOf = (x) => strings[x.id] ?? x.label ?? x.id;
   const ICON_OF = { select: "select", port: "port", connect: "wire", undo: "undo", redo: "redo", remove: "delete", open: "open", saveProject: "projectzip", saveJson: "save", copy: "copy", paste: "paste", exportWindow: "export", zoomOut: "zoomout", zoomIn: "zoomin", fit: "fit", help: "help" };
   /** A command button: an icon with its name as tooltip and accessible name, or its text when no icon is drawn for it. */
-  const cmdHtml = (id, text, { title, pressed, key, iconless, family } = {}) => {
+  const cmdHtml = (id, text, { title, pressed, key, iconless, family, art } = {}) => {
     const icon = !iconless && ICONS[ICON_OF[id]], tip = title ? `${text}. ${title}` : text;
-    return `<button type="button" class="btn btn-sm fe-btn" data-cmd="${e2(id)}"${family ? ' data-family="1" aria-haspopup="dialog"' : ""} data-tip="${e2(tip)}" title="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : e2(text)}</button>`;
+    return `<button type="button" class="btn btn-sm fe-btn${art ? " fe-part" : ""}" data-cmd="${e2(id)}"${family ? ' data-family="1" aria-haspopup="dialog"' : ""} data-tip="${e2(tip)}" title="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : art ? `${art}<span>${e2(text)}</span>` : e2(text)}</button>`;
   };
   const pressedAttr = (x) => (x.toggle || x.pressed ? false : undefined);
   const inSymbols = (m) => !!m.pane;   // a mode that places something: its button lives in the Symbols pane only
@@ -87,7 +87,7 @@ export function createEditor(root, config, options = {}) {
   const symbolModes = modes.filter(inSymbols);
   const paneBtns = extraButtons.filter((x) => x.pane === true);
   const paneDefs = [];
-  const catalog = shellCfg.catalog, itemTile = (i) => { const m = modes.find((x) => x.id === i.mode); return cmdHtml(i.mode, i.label, { title: i.title, pressed: false, key: m?.key, iconless: true, family: i.family?.length }); };
+  const catalog = shellCfg.catalog, itemTile = (i) => { const m = modes.find((x) => x.id === i.mode); return cmdHtml(i.mode, i.label, { title: i.title, pressed: false, key: m?.key, iconless: true, family: i.family?.length, art: i.art }); };
   if (symbolModes.length && catalog?.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<input type="search" class="fe-sym-search form-control form-control-sm" placeholder="${e2(shellCfg.search ?? "Search symbols")}" aria-label="${e2(shellCfg.search ?? "Search symbols")}"><div class="fe-sym-list"></div><div class="fe-sym-pop"></div>` });
   else if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true })).join("")}</div>` });
   // A button with `pane: "<name>"` lives in a rail pane of its own (SHELL1.9: the Interface views), titled by config.shell.panes[name].
@@ -295,8 +295,8 @@ export function createEditor(root, config, options = {}) {
     svg.setPointerCapture?.(e.pointerId);
     const m = modes.find((x) => x.id === mode);
     if (m?.down && m.down(modeCtx(), p, e) !== false) return;   // a mode with no `down`, or one returning false, leaves the press to the default handling
-    const port = connect?.portAt(doc, p, { mode });
-    if (port) { gesture.begin("connect", null, { from: port, at: p, to: null, screen: [e.clientX, e.clientY], moved: false }); hover = null; render(); return; }
+    const port = connect?.portAt(doc, p, { mode, selection });
+    if (port) { gesture.begin("connect", null, { from: port, at: p, to: null, screen: [e.clientX, e.clientY], moved: false, shift: e.shiftKey }); hover = null; render(); return; }
     const one = single(), px = camera.cam.scale;
     const grab = one && (kinds[one.kind].handles?.(doc, one.id) ?? []).find((h) => within(p, { min: [h.p[0] - HANDLE_PX * px, h.p[1] - HANDLE_PX * px], max: [h.p[0] + HANDLE_PX * px, h.p[1] + HANDLE_PX * px] }));
     if (grab) { gesture.begin("resize", doc, { ...one, handle: grab.name, start: p }); return; }
@@ -316,7 +316,7 @@ export function createEditor(root, config, options = {}) {
   });
   on(svg, "pointermove", (e) => {
     if (!gesture.active && connect?.wire) {
-      const p = at(e), port = connect.portAt(doc, p, { mode, over: !!wiring });
+      const p = at(e), port = connect.portAt(doc, p, { mode, selection, over: !!wiring });
       if (wiring) { wiring.at = p; wiring.to = port; overlay.innerHTML = overlayMarkup(); return; }
       if (port || hover) { hover = port; overlay.innerHTML = overlayMarkup(); }
     }
@@ -345,6 +345,10 @@ export function createEditor(root, config, options = {}) {
     const { kind, ctx, changed: did } = gesture.end();
     if (kind === "pan") svg.dataset.pan = spaceHeld ? "held" : "";
     if (kind === "connect") {
+      if (!ctx.moved && ctx.from.soft) {   // a press on a port that is only a click: select what is there (BUG17)
+        const top = hitAt(providers, doc, ctx.at, { cache })[0];
+        return select(!top ? sel.none() : ctx.shift ? sel.toggle(selection, top.kind, top.id) : sel.only(top.kind, top.id));
+      }
       if (connect.wire && !ctx.moved) { wiring = { from: ctx.from, at: ctx.at, to: null, via: [] }; render(); return; }   // a click: the wire stays on the pointer
       if (!ctx.to) { if (strings.connectMiss) say(strings.connectMiss); render(); return; }
       join(ctx.from, ctx.to);
