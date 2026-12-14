@@ -80,7 +80,7 @@ function tableView(state, onCell) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null, chrome = false, embedded = false, links, storage } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null, chrome = false, embedded = false, links, storage, exportSlot = null } = {}) {
   const can = shows(features, "truth-table"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let mode = "expr", state = null, schema = null, notice = "", names = null;
   /** The state as shown and copied: with the host's display names, if it gave any. */
@@ -96,6 +96,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const file = el("input", { type: "file", accept: ".json,application/json", multiple: true, hidden: true });
   const upload = toolButton(S.open, () => file.click(), S.openTitle);
   const shell = mountLogicShell(root, { current: "truth-table", chrome, options: { embedded, links, storage }, exports: can("export") ? () => exportItems() : null });
+  /** Where the copy and export controls go: the host's element, else the Results pane; without either, under the table. */
+  const slot = exportSlot ?? shell.outputs;
   const EXPR = S.fromExpressions, ROWS = S.enterRows;
   const modeTabs = shell.tabs(S.input, [[EXPR, () => setMode("expr")], [ROWS, () => setMode("rows")]]);
   const some = [...when("samples", sample), ...when("files", upload, file)];
@@ -148,6 +150,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     modeTabs.select(mode === "expr" ? EXPR : ROWS);
     exprPane.hidden = mode !== "expr"; rowsPane.hidden = mode !== "rows";
     results.replaceChildren();
+    slot?.replaceChildren();
     if (!state) { results.append(el("p", { className: "an-note", textContent: mode === "expr" ? S.typeExpression : S.nameInputs })); return; }
     const g = groupOf(view());
     results.append(el("p", { className: "an-info", textContent: fill(S.summary, { inputs: count(S.inputCount, g.inputs.length), outputs: count(S.outputCount, g.outputs.length), rows: g.rows.length }) + (g.dontCares ? fill(S.summaryDontCares, { cells: count(S.dontCareCells, g.dontCares) }) : "") }));
@@ -159,8 +162,9 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     } : null);
     results.append(table);
     mountLogicOutput(table, { label: S.tableLabel, formats: () => ({ latex: latexTable(view()), markdown: markdownTable(view()) }) });
-    if (mode === "expr" && can("rows")) results.append(el("div", { className: "an-bar" }, button(S.editRows, () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, S.editRowsTitle)));
-    if (can("export")) results.append(exportView());
+    // In the chrome the "Enter rows" tab does this.
+    if (mode === "expr" && can("rows") && !(shell.inputs && can("mode"))) results.append(el("div", { className: "an-bar" }, button(S.editRows, () => { state = { variables: state.variables, outputs: state.outputs.map((o) => ({ name: o.name, table: o.table })) }; mode = "rows"; syncRowsFields(); draw(); }, S.editRowsTitle)));
+    if (can("export")) (slot ?? results).append(exportView());
     const forms = can("forms") ? formsForState(view(), schema) : { outputs: [] };
     if (forms.error) results.append(el("p", { className: "an-error", role: "alert", textContent: forms.error }));
     else for (const o of forms.outputs) {
@@ -294,6 +298,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   else runExpr();
   return {
     state: () => state,
+    /** The files the Export window offers now, for a host's own. */
+    exports: () => (can("export") ? exportItems() : []),
     /** Display names for the inputs and outputs ({ id: { text, tex } }), from a host; null for the tool's own. */
     setNames: (n) => { names = n; if (state) syncRowsFields(); draw(); },
     setExpressions: (t) => { editor.value = t; runExpr(); },
@@ -301,6 +307,6 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     setState: (s) => { clearTimeout(timer); state = s; mode = can("rows") ? "rows" : "expr"; syncRowsFields(); say(""); draw(); },
     ready: schemaReady,
     schema: () => schema,
-    destroy: () => { clearTimeout(timer); typesetting.stop(); shell.destroy(); },
+    destroy: () => { clearTimeout(timer); typesetting.stop(); slot?.replaceChildren(); shell.destroy(); },
   };
 }

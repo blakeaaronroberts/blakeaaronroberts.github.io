@@ -19,7 +19,7 @@ const KIND_OF = { fixed: "fixed", float: "float" };   // the task name given to 
 export function mount(root, { params, chrome = false, embedded = false, links, storage } = {}) {
   const shell = mountLogicShell(root, { current: "number-systems", chrome, options: { embedded, links, storage } });
   // In the chrome the task tabs stay in the toolbar and each task's inputs go to the Inputs pane.
-  const panel = shell.inputs ? { ...shell, group: (label, ...nodes) => { const g = shell.group(label, ...nodes); shell.inputs.append(g); return g; } } : shell;
+  const panel = { ...shell, group: shell.inputGroup };
   const q = params ?? new URLSearchParams();   // the page passes its address; a host passes nothing
   const p = readParams(q);
   const taskTabs = shell.tabs(UI.task, TASKS.map((t) => [TASK_NAMES[t], () => setTask(t)]), TASK_NAMES[p.task]);

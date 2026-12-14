@@ -21,7 +21,12 @@ export const expressionsOf = (list) => list.map((fn) => `${fn.output ?? fn.id} =
 export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, chrome = false, embedded, links, storage, onState, fromCircuit, drawing } = {}) {
   const can = shows(features, "function-lab");
   const names = VIEW_NAMES.filter((n) => views.includes(n) && can(n));
-  const shell = mountLogicShell(root, { current: "function-lab", title: S.name, chrome, options: { embedded, links, storage }, exports: () => [{ id: "function", label: S.exportFunction, files: () => (state ? [{ name: "function.json", text: state }] : []) }] });
+  /** The function file, then what the view on show can export (its own function file is the same one, so it is left out). */
+  const exportItems = () => [
+    { id: "function", label: S.exportFunction, files: () => (state ? [{ name: "function.json", text: state }] : []) },
+    ...(mounted.get(active)?.tool.app.exports?.() ?? []).filter((i) => i.id !== "function").map((i) => ({ ...i, id: `${active}-${i.id}`, label: `${LABELS[active]}: ${i.label}` })),
+  ];
+  const shell = mountLogicShell(root, { current: "function-lab", title: S.name, chrome, options: { embedded, links, storage }, exports: exportItems });
   const input = el("textarea", { className: "an-editor", spellcheck: false, rows: 3, ariaLabel: S.expression });
   input.setAttribute("autocapitalize", "off");
   const file = el("input", { type: "file", accept: ".json,application/json", hidden: true });
@@ -33,6 +38,9 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
   const panels = new Map(names.map((n) => [n, el("section", { className: "fl-view", hidden: true, ariaLabel: LABELS[n] })]));
   const notices = new Map(names.map((n) => [n, el("p", { className: "an-error", role: "alert" })]));
   for (const [n, panel] of panels) panel.append(notices.get(n));
+  // In the chrome each view's copy and export controls go to the Results pane, and follow the view on show.
+  const slots = new Map(shell.outputs ? names.map((n) => [n, el("div", { className: "fl-export", hidden: n !== names[0] })]) : []);
+  shell.outputs?.append(...slots.values());
 
   let schema = null, state = null, active = names[0], seen = 0;
   const mounted = new Map(), loaded = new Map();
@@ -77,7 +85,7 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
       if (!mounted.has(name)) {
         const holder = el("div", {});
         panels.get(name).append(holder);
-        mounted.set(name, await mountView(name, holder, { schemaUrl, embedded, storage, params, drawing, onEdit: (text) => edited(name, text) }));
+        mounted.set(name, await mountView(name, holder, { schemaUrl, embedded, storage, params, drawing, exportSlot: slots.get(name), onEdit: (text) => edited(name, text) }));
       }
       if (loaded.get(name) === seen) return;
       loaded.set(name, seen);
@@ -99,6 +107,7 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
   function show(name) {
     active = name;
     for (const [n, panel] of panels) panel.hidden = n !== name;
+    for (const [n, slot] of slots) slot.hidden = n !== name;
     tabs.select(LABELS[name]);
     outputRow.hidden = !(name === "steps" && output.options?.length > 1);
     return refresh();
@@ -132,6 +141,7 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
     state: () => state,
     schema: () => schema,
     view: (name) => mounted.get(name),
+    exports: exportItems,
     settled: () => queue,
     setFunction(text) { setState(text); return refresh(); },
     destroy() { for (const v of mounted.values()) v.destroy(); mounted.clear(); shell.destroy(); },
