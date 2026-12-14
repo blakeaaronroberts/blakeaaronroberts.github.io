@@ -3,3 +3,9 @@
 .fe-canvas .bd-edge { cursor: pointer; }
 .fe-canvas .bd-edge-label { cursor: ew-resize; }
 .bd-port-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .72rem; }
+/* BUG17: the palette as drawn tiles (the Schematic Editor's), and Selection labels above their fields so none is cut off. */
+.bd .fe-sym-cat .fe-symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .3rem; }
+.bd .fe-symbols .fe-part { display: flex; flex-direction: column; align-items: center; gap: .15rem; height: auto; }
+.bd .fe-symbols .bd-art { flex: none; }
+.bd .fe-pane .fe-props .form-label { display: block; }
+.bd .fe-pane .fe-props .form-label > span { display: block; white-space: normal; }

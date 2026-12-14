@@ -6,6 +6,7 @@ import { diagramBody, diagramSvg, exportFormats, labelBox, outputName, plainPack
 import { choice, esc, field } from "../../shared/src/editor/pane.js";
 import { route } from "../../shared/src/editor/router.js";
 import { within } from "../../shared/src/editor/hit.js";
+import { geometryOf, outlinePath } from "../../shared/src/editor/symbols/block.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
 import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
@@ -14,7 +15,13 @@ export { STRINGS, PLACE_NAMES, SIZE_NAMES, SHAPE_NAMES };
 
 /** The Symbols pane (SHELL1.8): categories of tiles; each shape is a family with a size pop-over. The pack's own block element is the symbol. */
 const family = [{ name: "size", label: STRINGS.size, values: Object.keys(D.SIZES).map((k) => [k, SIZE_NAMES[k]]), default: "medium" }];
-const tile = (s) => ({ mode: `place:${s}`, label: PLACE_NAMES[s], title: fill(STRINGS.place, { name: PLACE_NAMES[s] }), family });
+/** A tile's drawing: the shape's own outline, at its default proportions. */
+function art(s) {
+  const [w, h] = D.sizeFor(s), pad = 0.3;
+  const d = outlinePath(geometryOf({ shape: D.asSymbol(D.addBlock(D.newDoc(), s).doc.blocks[0]).params.shape, w, h }));
+  return `<svg class="bd-art" width="48" height="32" viewBox="${-w / 2 - pad} ${-h / 2 - pad} ${w + 2 * pad} ${h + 2 * pad}" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const tile = (s) => ({ art: art(s), mode: `place:${s}`, label: PLACE_NAMES[s], title: fill(STRINGS.place, { name: PLACE_NAMES[s] }), family });
 export const CATALOG = Object.freeze([
   { id: "boxes", title: STRINGS.boxes, items: ["square", "box"].map(tile) },
   { id: "shapes", title: STRINGS.shapes, items: ["circle", "triangle", "diamond", "chevron"].map(tile) },
@@ -35,14 +42,22 @@ function distToPath(path, p) {
 }
 const pathOf = (doc, e) => { try { return D.edgePath(doc, e); } catch { return null; } };
 
-/** The port nearest p within PORT_PICK, over every block: { p, block, port } or null. */
-function portNear(doc, p) {
+/** The port nearest p within `pick` px, a saved pin before a grid mark in the same place: { p, block, port } or null. */
+function portNear(doc, p, pick = D.PORT_PICK) {
   let best = null;
-  for (const b of doc.blocks) for (const port of D.pinsOf(b)) {
-    const at = D.portPoint(doc, b.id, port.id).at, d = dist(at, p);
-    if (d <= D.PORT_PICK && (!best || d < best.d)) best = { p: at, block: b.id, port: port.id, d };
-  }
+  const take = (at, block, port) => { const d = dist(at, p); if (d <= pick && (!best || d < best.d)) best = { p: at, block, port, d }; };
+  for (const b of doc.blocks) for (const pin of D.pinsOf(b)) take(D.portPoint(doc, b.id, pin.id).at, b.id, pin.id);
+  for (const b of doc.blocks) for (const mark of D.gridMarks(doc, b.id)) take(mark.at, b.id, mark.id);
   return best && { p: best.p, block: best.block, port: best.port };
+}
+
+/** In the Select tool a press on a port that does not drag selects instead (`soft`), and the selected block's handles win. */
+const SELECT_PICK = 4, HANDLE_REACH = 6;
+function selectPort(doc, p, selection) {
+  const one = selection && only(selection).block;
+  if (one && block.handles(doc, one).some((h) => dist(h.p, p) <= HANDLE_REACH)) return null;
+  const port = portNear(doc, p, SELECT_PICK);
+  return port && { ...port, soft: true };
 }
 
 const block = {
@@ -110,17 +125,6 @@ const placeMode = (s) => ({
 
 const modes = [
   { id: "select", label: STRINGS.select, group: "Tool" },
-  {
-    id: "port", label: STRINGS.port, group: "Tool", key: "p",
-    down({ doc, commit, say, select }, p) {
-      for (const b of [...doc.blocks].reverse()) {
-        const hit = D.nearestEdge(b, p);
-        if (hit) { const r = D.addPort(doc, b.id, hit.side, hit.t); commit(r.doc, STRINGS.portAdded); select({ block: [b.id], edge: [] }); return true; }
-      }
-      say(STRINGS.portMiss);
-      return true;
-    },
-  },
   {
     id: "connect", label: STRINGS.connect, group: "Tool", key: "w",
     down({ doc, say }, p) {
@@ -244,7 +248,7 @@ export const createConfig = (pack = plainPack) => ({
   kinds: { block, edge },
   connect: {
     wire: true,
-    portAt: (d, p, { mode }) => (mode === "connect" ? portNear(d, p) : null),
+    portAt: (d, p, { mode, selection, over }) => (mode === "connect" || over ? portNear(d, p) : mode === "select" || !mode ? selectPort(d, p, selection) : null),
     // The rubber is the route the edge will take (the schematic's router).
     corners: true,
     rubber(d, from, at, to, via = []) {
@@ -252,7 +256,7 @@ export const createConfig = (pack = plainPack) => ({
       return "M " + route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }, via).map((q) => q.join(" ")).join(" L ");
     },
     join(d, from, to, via) {
-      if (from.port === to.port) return { error: STRINGS.connectMiss };
+      if (from.block === to.block && from.port === to.port) return { error: STRINGS.connectMiss };
       try {
         const r = D.addEdge(d, { block: from.block, port: from.port }, { block: to.block, port: to.port }, "end", via);
         return { doc: r.doc, message: STRINGS.edgeAdded, selection: { block: [], edge: [r.id] } };
@@ -274,14 +278,9 @@ export const createConfig = (pack = plainPack) => ({
     const r = D.pasteBlocks(d, clip, offset);
     return { doc: r.doc, selection: { block: r.blocks, edge: r.edges } };
   },
-  onMode(mode, say) { say(mode === "port" ? STRINGS.hintPort : mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? fill(STRINGS.place, { name: PLACE_NAMES[mode.slice(6)] }) : STRINGS.hintSelect); },
-  // A click on the edge of the block that is already selected adds a port there.
-  click({ doc, commit }, { top, wasSelected, shift, p }) {
-    if (shift || !wasSelected || top?.kind !== "block") return;
-    const b = D.block(doc, top.id), hit = b && D.nearestEdge(b, p, EDGE_PICK);
-    if (hit) commit(D.addPort(doc, b.id, hit.side, hit.t).doc, STRINGS.portAdded);
-  },
-  draw: (d, { selection, cache, mode }) => diagramBody(d, { pack, ink: "currentColor", selection, ports: mode === "port" || mode === "connect", typeset: cache, handles: false }),
+  onMode(mode, say) { say(mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? fill(STRINGS.place, { name: PLACE_NAMES[mode.slice(6)] }) : STRINGS.hintSelect); },
+  click() {},   // a click adds nothing: every grid mark is a port already
+  draw: (d, { selection, cache, mode }) => diagramBody(d, { pack, ink: "currentColor", selection, ports: mode === "connect", typeset: cache, handles: false }),
   texNeeded: typesetNeeded,
   pane,
   onField,
