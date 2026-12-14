@@ -56,6 +56,16 @@ export function startEmbed(tool, { win = window, doc = document, always = false 
   if (!always && !isEmbed(win.location.search)) return false;   // `always`: a curated embed, which is nothing else
   doc.documentElement.classList.add("ts-embed");
 
+  // BUG21: the embedding page's light or dark switch reaches this frame as a storage event; ?theme= pins the colours.
+  win.addEventListener?.("storage", (e) => {
+    if (e.key !== "quarto-color-scheme" || !["default", "alternate"].includes(e.newValue) || doc.documentElement.dataset?.embedTheme) return;
+    // Swap the stylesheets here: Quarto's own toggle reads the stored value, which the other page has already changed.
+    const dark = e.newValue === "alternate";
+    for (const l of doc.querySelectorAll("link.quarto-color-scheme.quarto-color-alternate")) l.rel = dark ? "stylesheet" : "disabled-stylesheet";
+    doc.body.classList.toggle("quarto-dark", dark);
+    doc.body.classList.toggle("quarto-light", !dark);
+  });
+
   // A link that leads away keeps its text (a credit stays a credit) and stops being a link, however late it is drawn.
   const unlink = () => {
     for (const a of doc.querySelectorAll("a[href]")) {
