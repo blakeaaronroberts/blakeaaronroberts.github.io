@@ -357,3 +357,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a36f41439405d9eba)
 2026-12-13 | builder-logic | ci-fix | STRFIX (solver literal) | sonnet/low
 2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent a9f626b5ecb0325c8)
+2026-12-13 | builder-logic | strings-extract | STR1.6-7 | sonnet/low
+2026-12-13 | builder-slides | shell-tier-b | SHELL2.12 slides | sonnet/low
+2026-12-13 | builder-editor | shell-tier-b | SHELL2.12 doc-generator | sonnet/low
