@@ -18,7 +18,7 @@ export const meta = {
   interface: 1,
   reads: ["function"],
   writes: ["function"],
-  options: ["initial", "params", "schemaUrl", "features", "links", "chrome", "embedded", "storage"],   // no module draws a link, whatever links says
+  options: ["initial", "params", "schemaUrl", "features", "links", "chrome", "embedded", "storage", "exportSlot"],   // no module draws a link, whatever links says
   cannotShow: ["too-many-inputs"],
 };
 

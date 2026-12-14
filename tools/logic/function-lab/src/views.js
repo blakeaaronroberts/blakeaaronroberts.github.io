@@ -31,7 +31,7 @@ const MODULES = {
 /** The circuit file text for functions, in a gate style. */
 export const circuitText = (functions, style = "sop") => JSON.stringify(buildCircuit(functions, { style }), null, 2) + "\n";
 
-const hosted = (name, { schemaUrl, embedded, storage, params }) => ({ schemaUrl, embedded, storage, params, chrome: false, features: FEATURES[name] });
+const hosted = (name, { schemaUrl, embedded, storage, params, exportSlot }) => ({ schemaUrl, embedded, storage, params, exportSlot, chrome: false, features: FEATURES[name] });
 
 /** A module view: `onEdit(text)` hears the edits the module makes itself (a clicked table or map cell). */
 async function moduleView(name, element, options) {

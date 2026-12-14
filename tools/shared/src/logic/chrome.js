@@ -5,7 +5,9 @@
 //   mountLogicShell(root, { current, chrome, options, exports?, win?, doc? })
 //     options   the mount options: embedded, links and storage decide whether the tool is disconnected (embed.js)
 //     exports() the files the Export window offers now: [{ id, label, files() -> [{ name, text }] }]; leave out for a tool with none
-//   Returns mountShell's { main, group, labelled, tabs } plus { inputs (the Inputs pane, or null), say(text, bad), destroy() }.
+//   Returns mountShell's { main, group, labelled, tabs } plus { inputs (the Inputs pane, or null), outputs (the Results pane's
+//   body, or null: copy and export controls go here), inputGroup(label, ...nodes), say(text, bad), destroy() }.
+//   inputGroup is `group` for controls that belong in the Inputs pane: in the chrome, a headed block of labelled fields there.
 import { createShell } from "../editor/shell/index.js";
 import { formSpec, FORM_VIEW } from "../editor/shell/form.js";
 import { BUTTON } from "../editor/shell/html.js";
@@ -44,13 +46,13 @@ const store = () => { try { return globalThis.localStorage ?? null; } catch { re
 export function mountLogicShell(root, { current, title: heading, chrome = false, options = {}, exports = null, win = globalThis.window, doc = globalThis.document } = {}) {
   if (!chrome) {
     const plain = mountShell(root, { current, title: heading });
-    return { ...plain, inputs: null, say() {}, destroy() { root.replaceChildren(); } };
+    return { ...plain, inputs: null, outputs: null, inputGroup: plain.group, say() {}, destroy() { root.replaceChildren(); } };
   }
   const title = heading ?? toolById(current)?.name ?? "";
   const cut = isDisconnected(options, win);
   const key = (k) => (cut ? embedStorage(k) : storageKey(k, win));
   const intro = root.querySelector(".ts-intro");
-  const spec = formSpec({ label: title, main: '<div class="lg-work ts-main"></div>', inputs: '<div class="lg-inputs"></div>', results: "", exportable: !!exports });
+  const spec = formSpec({ label: title, main: '<div class="lg-work ts-main"></div>', inputs: '<div class="lg-inputs"></div>', results: '<div class="lg-results"></div>', exportable: !!exports });
   spec.groups = spec.groups.filter((g) => g.label !== "Edit");   // no history
   spec.status.keys = spec.status.keys.filter((k) => k[0] !== "Ctrl+Z, Ctrl+Y");
   const shell = createShell(root, spec, { embed: cut, win, doc });
@@ -74,6 +76,13 @@ export function mountLogicShell(root, { current, title: heading, chrome = false,
     const g = make("div", { className: "fe-group" }, ...nodes);
     g.setAttribute("role", "group"); g.setAttribute("aria-label", label);
     shell.toolbar.append(g);
+    return g;
+  };
+  const inputGroup = (label, ...nodes) => {
+    const g = group(label, ...nodes);
+    g.className += " lg-group";
+    g.prepend(make("span", { className: "lg-heading label-mono", textContent: label }));
+    root.querySelector(".lg-inputs").append(g);
     return g;
   };
   const labelled = (text, control) => make("label", {}, make("span", { className: "fe-grouplabel label-mono", textContent: text }), control);
@@ -119,7 +128,7 @@ export function mountLogicShell(root, { current, title: heading, chrome = false,
   ctl.railShow();
 
   return {
-    shell, toolbar: shell.toolbar, main, group, labelled, tabs, say, inputs: root.querySelector(".lg-inputs"),
+    shell, toolbar: shell.toolbar, main, group, labelled, tabs, say, inputGroup, inputs: root.querySelector(".lg-inputs"), outputs: root.querySelector(".lg-results"),
     destroy() { root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); },
   };
 }

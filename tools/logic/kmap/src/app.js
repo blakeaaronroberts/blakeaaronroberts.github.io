@@ -75,7 +75,7 @@ function legendSwatch(n) {
 const equationPieces = (expression, texName, names) => pieces(parse(expression), texName, names ? (t) => latexExpr(t, names) : undefined);
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null, chrome = false, embedded = false, links, storage } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null, chrome = false, embedded = false, links, storage, exportSlot = null } = {}) {
   const can = shows(features, "kmap"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let state = blank(["A", "B", "C"], ["F"]), out = 0, kind = "sop", cover = 0, schema = null, fromHand = false, names = null;
   const view = () => (names ? { ...state, names } : state);
@@ -93,6 +93,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const coverSel = el("select", { ariaLabel: S.coverLabel });
   const latexSel = el("select", { ariaLabel: S.latexExport }, ...LATEX_KINDS.map((k) => el("option", { value: k.id, textContent: k.label })));
   const shell = mountLogicShell(root, { current: "kmap", chrome, options: { embedded, links, storage }, exports: can("export") ? () => exportItems() : null });
+  /** Where the copy and export controls go: the host's element, else the Results pane; without either, under the map. */
+  const slot = exportSlot ?? shell.outputs;
   const coverBox = shell.labelled(S.form, coverSel);
   const outBox = shell.labelled(S.output, outSel);
   const some = [...when("samples", sample), ...when("files", upload, file), ...when("clear", toolButton(S.clear, () => { state = blank(state.variables, state.outputs.map((o) => o.name)); fromHand = true; draw(); }))];
@@ -121,6 +123,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     coverSel.value = cover; coverBox.hidden = n < 2;
     kindSel.value = kind; inputs.placeholder = state.variables.map((v) => shownName(names, v)).join(" ");
     results.replaceChildren();
+    slot?.replaceChildren();
     const m = mapOf(view(), out, kind, cover);
     if (m.error) { results.append(el("p", { className: "an-error", role: "alert", textContent: m.error })); return; }
     const figure = drawMap(m, (r, c) => {
@@ -152,7 +155,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
       mountLogicOutput(steps, { label: fill(S.stepsLabel, { name }) });
     }
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: fill(S.equallySmall, { forms: count(S.forms, m.covers) }) }));
-    if (can("export")) results.append(exportBar(m, name));
+    if (can("export")) (slot ?? results).append(exportBar(m, name));
   }
 
   /** What the Export window offers: the map's expression, its LaTeX and the function file. */
@@ -169,19 +172,21 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
 
   function exportBar(m, name) {
     const box = el("section", { className: "an-export" }, el("h3", { textContent: S.export }));
-    const bar = el("div", { className: "an-bar" });
+    const bar = el("div", { className: "an-bar" }), latexBar = el("div", { className: "an-bar" });
     const text = `${name} = ${m.expression}`;
     bar.append(
       button(S.copyExpression, (b) => copyText(text, b)),
-      el("label", { className: "km-ctl" }, S.latex, latexSel),
-      button(S.copyLatex, (b) => copyText(kmapLatex(m, latexSel.value, name, names?.[state.outputs[out].name]?.tex ?? name), b)),
-      button(S.downloadLatex, () => download(`${fileName(name)}.${latexSel.value}.${latexSel.value === "answer" ? "txt" : "tex"}`, kmapLatex(m, latexSel.value, name, names?.[state.outputs[out].name]?.tex ?? name))),
       button(S.downloadFunction, () => {
         try { const fn = toFunctions(state, schema)[out]; download(`${fileName(name)}.function.json`, JSON.stringify(fn, null, 2) + "\n"); }
         catch (e) { say(fill(S.noFunctionFile, { message: e.message }), true); }
       }, S.downloadFunctionTitle),
     );
-    box.append(bar);
+    latexBar.append(
+      el("label", { className: "km-latex" }, S.latex, latexSel),
+      button(S.copyLatex, (b) => copyText(kmapLatex(m, latexSel.value, name, names?.[state.outputs[out].name]?.tex ?? name), b)),
+      button(S.downloadLatex, () => download(`${fileName(name)}.${latexSel.value}.${latexSel.value === "answer" ? "txt" : "tex"}`, kmapLatex(m, latexSel.value, name, names?.[state.outputs[out].name]?.tex ?? name))),
+    );
+    box.append(bar, latexBar);
     return box;
   }
 
@@ -229,12 +234,14 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   return {
     draw,
     state: () => state,
+    /** The files the Export window offers now, for a host's own. */
+    exports: () => (can("export") ? exportItems() : []),
     /** Display names for the inputs and outputs ({ id: { text, tex } }), from a host; null for the tool's own. */
     setNames: (n) => { names = n; draw(); },
     /** Show a table state (as a function file opens: from hand, first output, first form), with no message. */
     setState: (s) => { clearTimeout(timer); state = s; fromHand = true; out = 0; cover = 0; inputs.value = ""; say(""); draw(); },
     ready: schemaReady,
     schema: () => schema,
-    destroy: () => { clearTimeout(timer); typesetting.stop(); shell.destroy(); },
+    destroy: () => { clearTimeout(timer); typesetting.stop(); slot?.replaceChildren(); shell.destroy(); },
   };
 }
