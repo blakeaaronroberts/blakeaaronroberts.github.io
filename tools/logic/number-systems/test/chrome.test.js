@@ -42,6 +42,18 @@ Deno.test({ name: "number systems: hosted mount keeps the plain toolbar", saniti
   tool.destroy();
 });
 
+// BUG15: the Workbench moves the Inputs pane out of the tool; a task built after that must still put its inputs in the pane.
+Deno.test({ name: "number systems: fixed and floating point open after the host has docked the panes", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const { root, tool } = await page({ chrome: true });
+  const inputs = root.querySelector(".lg-inputs");
+  const before = inputs.children.length;
+  inputs.remove();
+  tool.app.setTask("fixed");
+  tool.app.setTask("float");
+  assert(inputs.children.length > before, "inputs added to the docked pane");
+  tool.destroy();
+});
+
 // BUG6: every control in the Inputs pane says what it is.
 Deno.test({ name: "number systems: the Inputs pane groups have headings and labelled fields", sanitizeOps: false, sanitizeResources: false }, async () => {
   const { root, tool } = await page({ chrome: true });

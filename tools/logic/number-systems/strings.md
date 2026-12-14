@@ -131,6 +131,27 @@ Add each pair of digits and the carry as 4-bit numbers; if the sum is more than 
 ### `STEP.bcdJoin`
 Write the corrected digits; a final carry is a new leading digit 0001
 
+### `STEP.grayEncode`
+Keep the leftmost bit; each next Gray bit is the XOR of two neighboring binary bits
+
+### `STEP.grayDecode`
+Keep the leftmost bit; each next binary bit is the last binary bit XOR the Gray bit
+
+### `STEP.xs3Encode`
+Add 3 to each decimal digit and write it as 4 bits
+
+### `STEP.xs3Decode`
+Read each group of 4 bits and subtract 3
+
+### `STEP.offsetBias`
+The bias for {n} bits is half of the number of patterns
+
+### `STEP.offsetAdd`
+Add the bias to the value
+
+### `STEP.offsetSubtract`
+Read the bits as unsigned, then subtract the bias
+
 ### `STEP.text`
 {label}
 
@@ -189,6 +210,27 @@ Fixed point
 
 ### `UI.tasks.5`
 Floating point
+
+### `UI.tasks.6`
+Codes
+
+### `UI.codeModes.gray`
+Binary to Gray
+
+### `UI.codeModes.ungray`
+Gray to binary
+
+### `UI.codeModes.xs3`
+Decimal to excess-3
+
+### `UI.codeModes.unxs3`
+Excess-3 to decimal
+
+### `UI.codeModes.offset`
+Decimal to offset binary
+
+### `UI.codeModes.unoffset`
+Offset binary to decimal
 
 ### `UI.task`
 Task
@@ -318,6 +360,9 @@ Exponent bits
 
 ### `UI.fractionBits`
 Fraction bits
+
+### `UI.outputs.codes`
+Code conversion
 
 ### `UI.outputs.add`
 Binary addition
@@ -636,6 +681,21 @@ Use at most {max} digits ({bits} bits).
 ### `ERRORS.bitsOnly`
 Type bits only (0 and 1).
 
+### `ERRORS.groupsOf4`
+Use bits 0 and 1, in groups of 4.
+
+### `ERRORS.notXs3`
+{group} is not an excess-3 digit. The digits run from 0011 to 1100.
+
+### `ERRORS.integerOnly`
+Type a whole number, such as -45.
+
+### `ERRORS.offsetRange`
+The value does not fit. The range is {min} to {max}.
+
+### `ERRORS.tooManyBits`
+The pattern has more than {n} bits.
+
 ### `ERRORS.notBcd`
 {g} is not a BCD digit: it is {v} in decimal. A BCD digit is 0000 to 1001.
 
@@ -649,6 +709,24 @@ Choose a system.
 The new width must be a whole number larger than {n}, up to {max}.
 
 ## TEXT
+
+### `TEXT.codeOut.gray`
+Gray
+
+### `TEXT.codeOut.ungray`
+Binary
+
+### `TEXT.codeOut.xs3`
+Excess-3
+
+### `TEXT.codeOut.unxs3`
+Decimal
+
+### `TEXT.codeOut.offset`
+Offset binary
+
+### `TEXT.codeOut.unoffset`
+Decimal
 
 ### `TEXT.column`
 column {i}: {terms} = {rest}: write {digit}, carry {carry}
@@ -990,6 +1068,24 @@ Q4.4: 1.5625 x 1.5625
 
 ### `SAMPLE_LABELS.fixed.4`
 Q4.4 sign-magnitude: encode -0
+
+### `SAMPLE_LABELS.codes.0`
+1010 binary to Gray
+
+### `SAMPLE_LABELS.codes.1`
+1111 Gray to binary
+
+### `SAMPLE_LABELS.codes.2`
+395 to excess-3
+
+### `SAMPLE_LABELS.codes.3`
+Excess-3 to decimal
+
+### `SAMPLE_LABELS.codes.4`
+-45 in 8-bit offset binary
+
+### `SAMPLE_LABELS.codes.5`
+01010011 offset binary to decimal
 
 ### `SAMPLE_LABELS.float.0`
 Single: encode -6.25

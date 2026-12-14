@@ -6,7 +6,7 @@
 // Old addresses still work: mode=fixed and mode=ieee open Fixed point and Floating point; n, base, w or sys with no task
 // open Signed, which is the old Integers view (it reads n, base, w, sys as before). No address opens Convert.
 
-export const TASKS = ["convert", "signed", "add", "bcd", "fixed", "float"];
+export const TASKS = ["convert", "signed", "add", "bcd", "fixed", "float", "codes"];
 const MODES = { fixed: "fixed", ieee: "float", float: "float" };
 
 const base = (v, fallback) => {
@@ -24,5 +24,7 @@ export function readParams(q = new URLSearchParams()) {
   task ??= "convert";
   const add = { a: q.get("a") ?? "", b: q.get("b") ?? "", base: base(q.get("radix"), 2), w: q.get("w") ?? "", op: q.get("op") === "sub" ? "sub" : "add" };
   const bcd = { mode: ["encode", "decode", "add"].includes(q.get("mode")) ? q.get("mode") : "encode", a: q.get("a") ?? "", b: q.get("b") ?? "" };
-  return { task, legacy, convert: { n: q.get("n") ?? "", from: base(q.get("from"), 10), to: base(q.get("to"), 2) }, add, bcd };
+  // Codes (BUG15): code (gray, ungray, xs3, unxs3, offset or unoffset), a, and w (offset binary only).
+  const codes = { mode: q.get("code") ?? "", a: q.get("a") ?? "", w: q.get("w") ?? "" };
+  return { task, legacy, codes, convert: { n: q.get("n") ?? "", from: base(q.get("from"), 10), to: base(q.get("to"), 2) }, add, bcd };
 }

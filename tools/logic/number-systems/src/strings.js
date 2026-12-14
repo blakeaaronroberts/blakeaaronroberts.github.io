@@ -49,6 +49,14 @@ export const STEP = {
   bcdRead: "Read each group as a decimal digit",
   bcdAdd: "Add each pair of digits and the carry as 4-bit numbers; if the sum is more than 1001 (9), add 0110",
   bcdJoin: "Write the corrected digits; a final carry is a new leading digit 0001",
+  // BUG15: Codes (all unapproved)
+  grayEncode: "Keep the leftmost bit; each next Gray bit is the XOR of two neighboring binary bits",
+  grayDecode: "Keep the leftmost bit; each next binary bit is the last binary bit XOR the Gray bit",
+  xs3Encode: "Add 3 to each decimal digit and write it as 4 bits",
+  xs3Decode: "Read each group of 4 bits and subtract 3",
+  offsetBias: "The bias for {n} bits is half of the number of patterns",
+  offsetAdd: "Add the bias to the value",
+  offsetSubtract: "Read the bits as unsigned, then subtract the bias",
   // N1.6: Fixed point and Floating point (all unapproved). "text" shows a label the shared fixed-point and IEEE modules already write.
   text: "{label}",
   fxScale: "Multiply by 2^{n} to get the raw integer",
@@ -75,7 +83,8 @@ export function say(key, params = {}) {
 }
 
 export const UI = {
-  tasks: ["Convert", "Signed", "Add and subtract", "BCD", "Fixed point", "Floating point"],
+  tasks: ["Convert", "Signed", "Add and subtract", "BCD", "Fixed point", "Floating point", "Codes"],
+  codeModes: { gray: "Binary to Gray", ungray: "Gray to binary", xs3: "Decimal to excess-3", unxs3: "Excess-3 to decimal", offset: "Decimal to offset binary", unoffset: "Offset binary to decimal" },
   task: "Task",
   number: "Number",
   fromBase: "From base",
@@ -116,7 +125,7 @@ export const UI = {
   fractionBitsN: "Fraction bits, n",
   exponentBits: "Exponent bits",
   fractionBits: "Fraction bits",
-  outputs: { add: "Binary addition", bcd: "BCD conversion", convert: "Base conversion", signed: "Signed number", fixed: "Fixed-point output", float: "Floating-point output" },
+  outputs: { codes: "Code conversion", add: "Binary addition", bcd: "BCD conversion", convert: "Base conversion", signed: "Signed number", fixed: "Fixed-point output", float: "Floating-point output" },
 };
 
 // N1.2: the frame's strings (all unapproved).
@@ -184,6 +193,11 @@ export const ERRORS = {
   maxDigitsBits: "Use at most {max} digits ({bits} bits).",
   decimalOnly: "{which}: type decimal digits only (0 to 9).",
   bitsOnly: "Type bits only (0 and 1).",
+  groupsOf4: "Use bits 0 and 1, in groups of 4.",
+  notXs3: "{group} is not an excess-3 digit. The digits run from 0011 to 1100.",
+  integerOnly: "Type a whole number, such as -45.",
+  offsetRange: "The value does not fit. The range is {min} to {max}.",
+  tooManyBits: "The pattern has more than {n} bits.",
   notBcd: "{g} is not a BCD digit: it is {v} in decimal. A BCD digit is 0000 to 1001.",
   chooseSystem: "Choose a system.",
   tooWide: "{source} needs {len} bits, but the width is {n}. The largest pattern is {largest}.",
@@ -192,6 +206,7 @@ export const ERRORS = {
 
 /** Text written into worked steps and answer lines. */
 export const TEXT = {
+  codeOut: { gray: "Gray", ungray: "Binary", xs3: "Excess-3", unxs3: "Decimal", offset: "Offset binary", unoffset: "Decimal" },
   column: "column {i}: {terms} = {rest}: write {digit}, carry {carry}",
   carryOut: "carry out {c}",
   withCarry: "{sum}, carry out {c}",
@@ -286,6 +301,7 @@ export const SAMPLE_LABELS = {
   convert: ["2A.C hexadecimal to decimal", "156 decimal to hexadecimal", "0.3 decimal to binary", "10110110.1 binary to hexadecimal", "45.25 decimal to binary"],
   bcd: ["395 to BCD", "0011 1001 0101 to decimal", "58 + 27 in BCD", "99 + 99 in BCD", "1010 is not a BCD digit"],
   fixed: ["Q4.4: encode -2.75", "Q1.15: encode 0.1", "Q4.4: 7.5 + 1 overflows", "Q4.4: 1.5625 x 1.5625", "Q4.4 sign-magnitude: encode -0"],
+  codes: ["1010 binary to Gray", "1111 Gray to binary", "395 to excess-3", "Excess-3 to decimal", "-45 in 8-bit offset binary", "01010011 offset binary to decimal"],
   float: ["Single: encode -6.25", "Single: encode 0.1", "Half: encode 1/3", "Single: 0.1 + 0.2", "Half: 65504 + 16 overflows", "Single: infinity - infinity", "Custom e = 4, f = 3: encode 0.1"],
 };
 const labelled = (group, rows) => rows.map((r, i) => [SAMPLE_LABELS[group][i], ...r]);
@@ -316,6 +332,16 @@ export const CONVERT_SAMPLES = labelled("convert", [
   ["0.3", 10, 2],
   ["10110110.1", 2, 16],
   ["45.25", 10, 2],
+]);
+
+/** Samples for Codes: [label, mode, a, width]. */
+export const CODE_SAMPLES = labelled("codes", [
+  ["gray", "1010", ""],
+  ["ungray", "1111", ""],
+  ["xs3", "395", ""],
+  ["unxs3", "0110 1100 1000", ""],
+  ["offset", "-45", "8"],
+  ["unoffset", "01010011", "8"],
 ]);
 
 /** Fill the {name} slots of `text` from `params`. */
