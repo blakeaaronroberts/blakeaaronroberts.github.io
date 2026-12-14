@@ -12,16 +12,6 @@ The Steward writes it, and adds a batch only after Blake approves it. Blake
 starts a batch by pointing a builder at it by name. VISION.md outranks this
 file.
 
-## Steward state
-
-- 2026-12-14: BUG4-11 and PLAN1A merged, pushed and deployed. No agents running.
-- BUG12-BUG19 (Blake's second review) are queued, not dispatched: "just pull the updates and batch them". Ask before launching.
-- REV1 and SCRIBE1 are parked until those bugs are fixed.
-- Suggested order: BUG12, BUG16, BUG13 (Workbench, one at a time: same files); BUG14, BUG15, BUG17, BUG19 can run alongside; BUG18 with PLAN1 steps 2-6.
-- BUG13 reverses part of the "One Workbench" decision (circuits/systems switch comes back).
-- Carry: PLAN1A parser drops `interfaceId`, ER tool reuses deleted IDs; unapproved strings in module strings documents; 4 stale browser scenarios.
-- Keep: ex1a, ex1b, ex1a stash; codex/aftercurrent worktree is not the Steward's. Images in docs/ not opened.
-
 ## Current state
 
 Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction. Facts only; work lives in the batches below and in `docs/batches/<ID>.md`. Dispatch history: `docs/dispatch-log.md`. Blake's inbox: `docs/UPDATES_FROM_BLAKE.md` (read at session start, triage into batches). Strings waiting: none (`docs/STRINGS_TO_APPROVE.md`).
@@ -35,6 +25,8 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 ## Messages
+
+2026-12-14 Steward | Open threads: BUG12-19 queued, not dispatched; order BUG12, BUG16, BUG13 (same files, one at a time), BUG14/15/17/19 alongside, BUG18 with PLAN1 steps 2-6. REV1 and SCRIBE1 parked until then. BUG13 brings back the circuits/systems switch. Carry: PLAN1A parser drops `interfaceId`, ER tool reuses deleted IDs, 4 stale browser scenarios. Keep ex1a, ex1b, ex1a stash; codex/aftercurrent is not the Steward's.
 
 2026-12-14 Steward | Resume: no agents running; BUG4-11 and PLAN1A live. Queued BUG12-19 (not dispatched); REV1 and SCRIBE1 parked. Next three: BUG12, BUG14, BUG17.
 2026-12-14 Steward | Gameplan change: one Workbench, Function Lab, diagram corners, Slides editor, design-data contract merged; second review queued as BUG12-19.
