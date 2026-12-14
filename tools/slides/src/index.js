@@ -4,7 +4,7 @@
 
 import { emitter, requireFormat } from "../../shared/src/tool.js";
 
-export const meta = { id: "slides", name: "Slides", interface: 1, reads: [], writes: [], options: ["initial", "storage"], cannotShow: [] };
+export const meta = { id: "slides", name: "Slides", interface: 1, reads: [], writes: [], options: ["initial", "storage", "embedded", "links"], cannotShow: [] };
 
 import { isEmbed } from "../../shared/src/embed.js";
 import { EDIT_STORAGE } from "./edit.js";

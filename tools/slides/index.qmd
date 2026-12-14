@@ -4,11 +4,13 @@ page-layout: full
 search: false
 css:
   - ../shared/shell.css
+  - ../schematic-editor/editor.css
+  - ../shared/editor-shell.css
   - slides.css
 ---
 
 ```{=html}
-<div id="slides"></div>
+<div id="slides" class="fe-mount"></div>
 <noscript><p>Slides needs JavaScript.</p></noscript>
 <script type="module">
   import { mount, storageFor } from "./src/index.js";
