@@ -26,7 +26,7 @@ Deno.test("stripMarks turns a marked render back into the plain one", async () =
   const { createDeck, SAMPLE_DECKS } = await import("./decks.js");
   const { stripMarks } = await import("../src/deck.js");
   const deck = createDeck(Marp, "/* @theme t */");
-  for (const md of SAMPLE_DECKS) assertEquals(stripMarks(deck.render(md, {}, {}, { marks: true }).html), deck.render(md).html);
+  for (const md of SAMPLE_DECKS) assertEquals(stripMarks(deck.render(md, new Map(), new Map(), { marks: true }).html), deck.render(md, new Map(), new Map()).html);
 });
 Deno.test("every kind of block is marked with its source lines, also with CRLF and in a layout", () => {
   for (const eol of ["\n", "\r\n"]) {
