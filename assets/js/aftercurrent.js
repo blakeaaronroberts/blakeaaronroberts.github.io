@@ -1,3 +1,4 @@
+import { viewport } from "./aftercurrent-camera.js";
 import {
   make,
   modes,
@@ -242,12 +243,21 @@ tabs.forEach((v, i) =>
     "ui-tab",
   ).setAttribute("role", "tab")
 );
-select("tool", ["Probe", "Impulse", "Drive", "Detune", "Erase", "Inspect"]);
+select("tool", [
+  "Probe",
+  "Vortex pair",
+  "Impulse",
+  "Drive",
+  "Detune",
+  "Erase",
+  "Inspect",
+]);
 select("size", sizes);
 let probe = 0;
 const setProbe = segment("probeChoice", ["A", "B"], (i) => {
   probe = i;
   $("tool").value = "Probe";
+  redraw();
 });
 select("modes", modes);
 $("modes").onchange = () => view("mode", $("modes").value);
@@ -308,7 +318,52 @@ $("periodic").onchange = (e) => {
   targets().forEach((s) => s.p.periodic = e.target.checked);
   dirty = true;
 };
-$("info").onclick = () => $("guide").showModal();
+function expand(open) {
+  cursor = null;
+  $("panel").classList.toggle("compact", !open);
+  $("instruments").setAttribute("aria-expanded", open);
+  $("instruments").textContent = open ? "Less" : "Instruments";
+  redraw();
+}
+$("instruments").onclick = () =>
+  expand($("panel").classList.contains("compact"));
+$("fit").onclick = () => {
+  const fit = $("fit").getAttribute("aria-pressed") !== "true";
+  $("fit").setAttribute("aria-pressed", fit);
+  $("fit").textContent = fit ? "Fill" : "Fit grid";
+  $("ac").classList.toggle("fitted", fit);
+  cursor = null;
+  redraw();
+};
+$("info").onclick = () => {
+  $("guide").showModal();
+  $("guide").scrollTop = 0;
+  guide();
+};
+function guide() {
+  if (!data || !$("guide").open || data.revision !== revision) return;
+  const { n, id, view } = current(),
+    m = data.metrics[index],
+    samples = data.samples[index];
+  $("reading").textContent = presets[id] + " · " + view.mode;
+  $("population").textContent = (n * n).toLocaleString("en-US") +
+    " oscillators · " + (m.plus + m.minus) + " spiral cores (+" + m.plus +
+    " / −" + m.minus + ")";
+  $("guideMode").textContent = [
+    "Blue and pink filaments pick out different parts of each voltage cycle. The faint trails follow the local change in phase. Texture and glow help separate the wavefronts.",
+    "Slopes in the voltage surface catch the light. A ripple marks a change in the voltages of neighboring cells.",
+    "Eight mirrored sectors sample the same field. A single change appears in many places. Switch to Flow to locate the original cell.",
+    "Each trace follows a local phase gradient. Its color changes as the cells move through their cycles. The paths show which way phase changes fastest.",
+    "Color follows the angle of the oscillator. Brightness depends on both phase and amplitude. Look for places where every hue meets.",
+    "Brightness tracks the rate of voltage change. The signs count opposite directions of phase winding around a cell.",
+    "The center represents the spatial average. Peaks farther out correspond to more closely spaced waves. Return to Flow to edit individual cells.",
+  ][modes.indexOf(view.mode)];
+  const d = samples[0].phi - samples[1].phi;
+  $("phaseReading").textContent = Number.isFinite(d)
+    ? "Phase difference  " +
+      fmt(Math.atan2(Math.sin(d), Math.cos(d)) * 180 / Math.PI, 0) + "°"
+    : "Phase undefined at low amplitude";
+}
 $("experiments").onclick = () => $("library").showModal();
 presets.forEach((name, i) => {
   let p = make(i, 8).p;
@@ -321,6 +376,7 @@ presets.forEach((name, i) => {
         "Single winding",
         "Two coherent drives",
         "Disordered phases",
+        "Eight alternating spiral cores",
       ][i] + " · μ " + p.mu + " · K " + p.K + " · α " + p.alpha + " · β " +
       p.beta,
     () => {
@@ -341,6 +397,7 @@ $("fork").onclick = async () => {
     let [s] = await snapshot();
     load([s, structuredClone(s)]);
     $("layout").value = "Side by side";
+    expand(true);
     tab("compare");
     target(1);
     index = 1;
@@ -409,6 +466,19 @@ function clean(v) {
   redraw();
 }
 $("hidePanel").onclick = () => clean(true);
+document.addEventListener("keydown", (e) => {
+  if (
+    $("guide").open || document.querySelector("#ac dialog[open]") ||
+    e.target.matches("input,select,textarea,button") || e.ctrlKey ||
+    e.metaKey || e.altKey
+  ) return;
+  if (e.key.toLowerCase() === "h" && !e.repeat) clean(!$("panel").hidden);
+  if (e.key === "Escape" && $("panel").hidden) clean(false);
+  if (e.key === " " && !e.repeat && e.target !== canvas) {
+    e.preventDefault();
+    run(!running);
+  }
+});
 $("showPanel").onclick = () => clean(false);
 for (
   let [tag, cls] of [["button", "ui-btn"], ["select", "ui-select"], [
@@ -439,24 +509,41 @@ function apply(point, tool = $("tool").value, settings = brush) {
     }
   }
 }
+$("tool").onchange = () => {
+  if ($("tool").value === "Vortex pair") {
+    brush.radius = Math.round(current().n * .17);
+    bindings.forEach((fn) => fn());
+  } else if ($("tool").value === "Probe") cursor = null;
+  redraw();
+};
 const canvas = $("field");
+function mapping() {
+  return viewport(
+    $,
+    worlds.length === 2 && $("layout").value === "Side by side",
+  );
+}
 function locate(e) {
-  let rect = canvas.getBoundingClientRect(), n = current().n;
-  let x = Math.min(rect.width - .001, Math.max(0, e.clientX - rect.left)) /
-    rect.height;
-  let id = rect.width > rect.height ? Math.floor(x) : index;
-  cursor = {
-    id,
-    x: Math.floor(x % 1 * n),
-    y: Math.max(
-      0,
-      Math.min(n - 1, Math.floor((e.clientY - rect.top) / rect.height * n)),
-    ),
-  };
+  const rect = canvas.getBoundingClientRect(), box = mapping();
+  const { col, x, y, inside } = box.pick(
+    e.clientX - rect.left,
+    e.clientY - rect.top,
+    current().n,
+  );
+  cursor = inside
+    ? {
+      id: worlds.length === 2 && $("layout").value === "Side by side"
+        ? col
+        : index,
+      x,
+      y,
+    }
+    : null;
+  return !!cursor;
 }
 canvas.onpointerdown = (e) => {
   if (!data) return;
-  locate(e);
+  if (!locate(e)) return;
   if (!both && index !== cursor.id) {
     index = cursor.id;
     sync();
@@ -468,7 +555,7 @@ canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId);
   if ($("tool").value === "Probe") {
     let near = current().probes.findIndex(([x, y]) =>
-      Math.hypot(x - cursor.x, y - cursor.y) < current().n * .025
+      Math.hypot(x - cursor.x, y - cursor.y) * mapping().size / current().n < 25
     );
     if (near >= 0) {
       probe = near;
@@ -479,9 +566,13 @@ canvas.onpointerdown = (e) => {
 };
 canvas.onpointermove = (e) => {
   if (!data) return;
-  locate(e);
+  if (!locate(e)) {
+    redraw();
+    return;
+  }
   if (
-    canvas.hasPointerCapture(e.pointerId) && $("tool").value !== "Impulse" &&
+    canvas.hasPointerCapture(e.pointerId) &&
+    !["Impulse", "Vortex pair"].includes($("tool").value) &&
     !projection(current().view.mode)
   ) apply(cursor);
   redraw();
@@ -506,6 +597,7 @@ canvas.onkeydown = (e) => {
   let k = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key);
   if (k >= 0) {
     e.preventDefault();
+    if (mapping().turn) k = [3, 2, 0, 1][k];
     let a = k < 2 ? "x" : "y";
     cursor[a] = Math.max(
       0,
@@ -529,7 +621,20 @@ window.addEventListener("message", (e) => {
 });
 function redraw(fresh = false) {
   if (!data || data.revision !== revision) return;
-  field($, worlds, data, index, pal, cursor, brush, fresh);
+  field(
+    $,
+    worlds,
+    data,
+    index,
+    pal,
+    cursor,
+    brush,
+    fresh,
+    history,
+    probe,
+    artPalette,
+  );
+  guide();
   if (!$("measure").hidden || !$("compare").hidden) {
     instruments($, data, frozen || history, index, pal, {
       ...opt,
@@ -662,19 +767,7 @@ function tick(now) {
     steps,
     palette: pal,
     artPalette,
-    resolution: Math.min(
-      960,
-      Math.round(
-        devicePixelRatio *
-          Math.min(
-            $("stage").clientHeight,
-            $("stage").clientWidth /
-              (diff || worlds.length === 1 || $("layout").value === "Selected"
-                ? 1
-                : 2),
-          ),
-      ),
-    ),
+    resolution: Math.round(devicePixelRatio * mapping().size),
     diff,
   });
   reset = null;

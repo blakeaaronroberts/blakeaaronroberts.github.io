@@ -72,6 +72,8 @@ website:
             href: tools/doc-generator/index.qmd
           - text: Slides
             href: tools/slides/index.qmd
+          - text: Aftercurrent
+            href: toys/aftercurrent.qmd
       - text: Toys
         menu:
           - text: Conway's Game of Life

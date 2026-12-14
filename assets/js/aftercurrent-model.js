@@ -15,6 +15,7 @@ export const presets = [
   "Spiral formation",
   "Wave interference",
   "Turbulence",
+  "Vortex ring",
 ];
 export const sizes = [64, 96, 128, 256];
 export const artModes = [
@@ -69,6 +70,21 @@ export function make(id, n, seed = 7021) {
       : Math.atan2(y, x + .22) - Math.atan2(y, x - .22);
     phi -= 65 * r;
     let amp = Math.tanh(r * n / 2);
+    if (id === 5) {
+      let radius = 1;
+      phi = 0;
+      for (let k = 0; k < 8; k++) {
+        const angle = (k + .5) * Math.PI / 4,
+          dx = x - .2 * Math.cos(angle),
+          dy = y - .2 * Math.sin(angle);
+        phi += (k % 2 ? -1 : 1) * Math.atan2(dy, dx);
+        radius = Math.min(radius, Math.hypot(dx, dy));
+      }
+      phi -= 49 * radius;
+      amp = Math.tanh(radius * n / 2);
+      map[4 * i + 1] = .24 * Math.sin(4 * Math.atan2(y, x)) *
+        Math.min(1, 8 * Math.hypot(x, y));
+    }
     if (id === 1 || id === 4) {
       phi = (rand() - .5) * (id === 1 ? 5.4 : 2 * Math.PI);
       amp = 1;
@@ -97,7 +113,7 @@ export function make(id, n, seed = 7021) {
       ? [-4, 4].map((d) => [n / 2 + d, n / 2])
       : [.36, .64].map((x) => [Math.floor(x * n), Math.floor(n * .54)]),
     view: {
-      mode: artModes[[0, 3, 1, 0, 1][id]],
+      mode: artModes[[0, 3, 1, 0, 1, 0][id]],
       persistence: .22,
       intensity: id === 3 ? 2.6 : 1,
       contrast: id === 3 ? .48 : 1,
@@ -115,7 +131,23 @@ export function paint(s, tool, x, y, r, strength, phase) {
     let d = Math.hypot(j % n - x, Math.floor(j / n) - y);
     if (d >= r) continue;
     let w = strength * (1 + Math.cos(Math.PI * d / r)) / 2;
-    if (tool === "Detune") map[4 * j + 1] = w;
+    if (tool === "Vortex pair") {
+      // A compact vortex dipole. Smooth the phase to zero outside both cores.
+      const dx = j % n - x - .5, dy = Math.floor(j / n) - y - .5;
+      const u = dx * Math.cos(phase) + dy * Math.sin(phase),
+        v = dy * Math.cos(phase) - dx * Math.sin(phase);
+      const gap = r * .33;
+      const turn = Math.atan2(-2 * gap * v, u * u + v * v - gap * gap);
+      const edge = Math.max(0, Math.min(1, (1 - d / r) * 2));
+      const taper = edge * edge * (3 - 2 * edge);
+      const near = Math.hypot(Math.abs(u) - gap, v);
+      const angle = taper *
+        ((strength < 0 ? -turn : turn) - .5 * Math.abs(strength) * near);
+      const gain = 1 - taper * (1 - Math.tanh(near / 1.7));
+      const a = z[2 * j], b = z[2 * j + 1];
+      z[2 * j] = gain * (a * Math.cos(angle) - b * Math.sin(angle));
+      z[2 * j + 1] = gain * (a * Math.sin(angle) + b * Math.cos(angle));
+    } else if (tool === "Detune") map[4 * j + 1] = w;
     else if (tool === "Erase") map.fill(0, 4 * j + 1, 4 * j + 4);
     else if (tool === "Drive") {
       map[4 * j + 2] = w * Math.cos(phase);

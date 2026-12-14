@@ -142,7 +142,10 @@ function raster(state, s, pal, mode) {
       grain = filament[k];
     if (mode === 0) {
       // The field's two quadratures illuminate different families of filaments.
+      // Filaments split along local ridges as the quadratures rotate.
       let warp = haze * .8 + grain * .48, dist = Y + .68 * warp + .14 * X;
+      const satellite = glow(94 * (dist - .17 - .16 * grain - .09 * X * haze));
+      const vein = glow(115 * (dist + .16 + .13 * haze * Y));
       let ridge = glow(6 * dist),
         thread = glow(64 * dist),
         mist = sq(sat(.54 + .42 * grain + .22 * haze));
@@ -150,7 +153,9 @@ function raster(state, s, pal, mode) {
       let tint = sat(.5 + .42 * X + .48 * haze);
       cold = radiance * (1 - tint) * 2.5 + .06 * mist;
       warm = radiance * tint * 1.35 + .24 * glow(17 * (dist + .2)) * mist;
-      green = .45 * glow(26 * (dist - .1)) * mist;
+      green = (.45 * glow(26 * (dist - .1)) + .72 * satellite) * mist;
+      warm += .84 * vein * mist;
+      cold += .83 * satellite * mist;
       white = 1.5 * thread * mist + .33 * glow(90 * (dist - .055)) * mist;
     } else if (mode === 1) {
       // Approximate the normal of an embossed, phase-modulated voltage surface.
@@ -237,6 +242,26 @@ function currents(state, s, pal, liquid) {
   ctx.globalCompositeOperation = "lighter";
   ctx.globalAlpha = Math.min(1, s.view.intensity);
   ctx.drawImage(trail, 0, 0);
+  if (!liquid) {
+    // Glints ride the same particles as the trails. Their brightness comes from local voltage.
+    ctx.fillStyle = ink(pal, 5);
+    for (let i = 0; i < stars.length; i += 3) {
+      const depth = stars[i + 2];
+      if (depth < .64) continue;
+      const u = stars[i],
+        v = stars[i + 1],
+        j = 2 * (Math.floor(u * (n - 1)) + Math.floor(v * (n - 1)) * n);
+      const light = sat(Math.abs(z[j]) * .9 + Math.abs(z[j + 1]) * .12);
+      const r = .28 + .72 * depth * light;
+      ctx.globalAlpha = sat(depth * light * s.view.intensity);
+      ctx.fillRect(u * w - r / 2, v * w - r / 2, r, r);
+      if (depth > .965 && light > .78) {
+        ctx.globalAlpha *= .48;
+        ctx.fillRect(u * w - 2.4, v * w - .25, 4.8, .5);
+        ctx.fillRect(u * w - .25, v * w - 2.4, .5, 4.8);
+      }
+    }
+  }
   ctx.restore();
 }
 function routes({ ctx, w, n, z }, s, pal) {

@@ -33,15 +33,54 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
 }
 #ac #stage {
   position: absolute;
-  inset: 0 0 0 calc(var(--rail) + 20px);
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 }
-#ac.clean #stage {
-  inset: 0;
+#ac #panel.compact {
+  bottom: auto;
+  height: auto;
+  max-height: 100%;
 }
+#ac #panel.compact > :not(.fe-toolbar,#quick) {
+  display: none;
+}
+#ac #showPanel {
+  background: var(--role-background);
+}
+#ac #panel .fe-toolbar {
+  flex-wrap: wrap;
+}
+#ac #panel #quick {
+  padding-block: 6px;
+}
+#ac #guide form {
+  position: sticky;
+  top: -14px;
+  background: var(--role-background);
+  z-index: 2;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--role-rule);
+}
+#ac .live-readout {
+  font: var(--ui-text-control)/1.65 var(--ui-font-mono);
+  padding: 10px;
+  background: var(--role-surface);
+  border-left: 3px solid var(--role-accent);
+  margin: 12px 0;
+}
+#ac #guide p {
+  margin: 0 0 .85rem;
+}
+#ac #guide summary {
+  margin-bottom: 1rem;
+}
+#ac.fitted:has(#panel:not(.compact)):not(.clean) #stage {
+  left: calc(var(--rail) + 20px);
+}
+
 #ac #field {
   touch-action: none;
   cursor: crosshair;
@@ -53,7 +92,13 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
   width: 0;
 }
 #ac #legend {
-  padding: 5px;
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  pointer-events: none;
+  background: color-mix(in srgb,var(--role-background) 90%,transparent);
+  border: 1px solid var(--role-rule);
+  padding: 5px 9px;
   text-align: center;
   max-width: 100%;
 }
@@ -212,8 +257,20 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
     width: auto;
     height: 52%;
   }
-  #ac #stage {
+  #ac #panel.compact {
+    top: auto;
+    bottom: 0;
+  }
+  #ac #legend {
+    top: 6px;
+    bottom: auto;
+    right: 6px;
+  }
+  #ac.fitted:has(#panel:not(.compact)):not(.clean) #stage {
     inset: 0 0 52%;
+  }
+  #ac.fitted:has(#panel.compact):not(.clean) #stage {
+    bottom: 90px;
   }
   #ac .range {
     grid-template-columns: 8.5em 1fr 5.5em;
@@ -239,7 +296,15 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
     width: 340px;
     overflow: auto;
   }
-  #ac #stage {
+  #ac #panel.compact {
+    top: 0;
+    bottom: auto;
+  }
+  #ac.fitted:has(#panel:not(.compact)):not(.clean) #stage {
     inset: 0 0 0 340px;
+  }
+  #ac #legend {
+    top: auto;
+    bottom: 8px;
   }
 }
