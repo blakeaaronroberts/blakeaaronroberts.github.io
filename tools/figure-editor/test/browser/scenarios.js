@@ -5109,6 +5109,9 @@ scenarios.wbfunctionlab = async (ctx) => {
     await page.eval(`document.querySelector('.fe-tabs [data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector('[data-sec="function"] [data-fn="truth-table"] table')`, 15000);
     res.push([await page.eval(`!document.querySelector('[data-fn="truth-table"] .td-truth') && !!document.querySelector('[data-fn="cases"] .td-truth')`), "the truth table has the Cases controls in their own view"]);
+    await page.goto(ctx.url + "?view=kmap");
+    await page.waitFor(ready);
+    res.push([await page.eval(`document.querySelector('.fe-tabs [aria-selected="true"]')?.dataset.tab === "lab"`), "an old K-map link opens Function Lab"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
   return res;
@@ -5117,7 +5120,7 @@ scenarios.wbfunctionlab = async (ctx) => {
 /** SHELL2.14: every Workbench tab mounts and switches, and a saved module tab comes back. No screenshots. */
 scenarios.wbmodules = async (ctx) => {
   const res = [];
-  const MODS = ["lab", "truth", "kmap", "solver", "numbers", "requirements"];
+  const MODS = ["lab", "solver", "numbers", "requirements"];
   const click = async (page, key) => { await page.eval(`document.querySelector('.fe-tabs [data-tab="${key}"]').click()`); await page.sleep(400); };
   // what the tab in view shows: the selected tab, its section, the host's panes for it, and any other view's pane left showing
   const look = (key) => `(() => {
@@ -5150,7 +5153,7 @@ scenarios.wbmodules = async (ctx) => {
         if (MODS.includes(key)) res.push([at.open === 1, `${where}: ${key} opens its first pane in the flyout (${at.open})`]);
         if (key === "sim") res.push([at.own >= 3, `${where}: the Simulator's panes are in the rail (${at.own})`]);
       }
-      const saved = keys.find((k) => k === "kmap") ?? keys.find((k) => k === "solver") ?? keys.find((k) => k === "requirements");
+      const saved = keys.find((k) => k === "solver") ?? keys.find((k) => k === "requirements");
       if (saved) {
         await click(page, saved);
         await page.sleep(600);

@@ -16,7 +16,7 @@ const read = (p) => Deno.readTextFile(new URL(p, import.meta.url));
 
 Deno.test("one Workbench: every real tab, FSM among them; no domain, mode or Open in FSM Editor controls", async () => {
   eq([...shell(tg).matchAll(/data-tab="(\w+)"/g)].map((m) => m[1]), REAL, "tabs");
-  assert(REAL.includes("fsm") && REAL.includes("truth") && REAL.includes("machine") && REAL.includes("blocks"), "no tool is hidden");
+  assert(REAL.includes("fsm") && REAL.includes("lab") && REAL.includes("machine") && REAL.includes("blocks"), "no tool is hidden");
   for (const gone of ["DOMAINS", "tabsFor", "modeOptions", "switchOptions", "chooseDomain"]) assert(!(gone in domains), `${gone} is gone`);
   const src = await read("../src/index.js");
   for (const gone of ["domainControl", "modeControl", "openInFsm", "fe-domain", "fe-mode"]) assert(!src.includes(gone), `index.js still has ${gone}`);
@@ -67,7 +67,7 @@ Deno.test("tab bar: Split only, no Draw or Analyze; its menu offers several layo
 Deno.test("split view: the rail lists the panes of both modules, the second one's marked as next", () => {
   const panes = [
     { key: "elements", views: ["figure"] }, { key: "timing", views: ["timing"] }, { key: "frames", views: ["figure", "timing"] },
-    { key: "inputs", views: ["truth"] }, { key: "warnings", views: null, present: true },
+    { key: "inputs", views: ["solver"] }, { key: "warnings", views: null, present: true },
   ];
   const keys = (views) => railPanes(panes, views).map((p) => p.key);
   eq(keys("figure"), ["elements", "frames", "warnings"], "one module, as before");

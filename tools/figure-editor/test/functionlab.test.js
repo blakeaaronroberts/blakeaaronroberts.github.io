@@ -17,7 +17,10 @@ Deno.test("Function Lab is a Workbench tab with its own module, icon, command, l
   assert((await read("../../schematic-editor/src/app.js")).includes('viewlab: () => setView("lab")'), "view command");
   assert(LAYOUT_PAIRS.some((p) => p.join() === "figure,lab"), "beside the schematic");
   assert(!LAYOUT_PAIRS.some((p) => p.includes("truth") || p.includes("kmap")), "it replaces the Truth table and K-map layouts");
-  for (const key of ["truth", "kmap", "solver"]) assert(MODULES.some((m) => m.key === key), `${key} still mounts alone`);
+  for (const key of ["truth", "kmap"]) assert(!MODULES.some((m) => m.key === key) && !SECTIONS.some(([k]) => k === key) && !TAB_ICONS[key], `${key} tab is gone`);
+  for (const name of ["truth-table", "kmap"]) assert(typeof (await import(`../../logic/${name}/src/index.js`)).mount === "function", `${name} still mounts alone`);
+  const app = await read("../../schematic-editor/src/app.js");
+  assert(app.includes("parts.tabs?.tabKey(v)") && !/data-mod="(truth|kmap)"/.test(app), "old links open Function Lab; no old sections");
   assert((await read("../../workbench/index.qmd")).includes("../logic/function-lab/src/lab.css"), "styles on the page");
 });
 
