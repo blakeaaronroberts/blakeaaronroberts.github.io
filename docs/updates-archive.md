@@ -43,3 +43,11 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - Note for DG2: keep Markdown import and LaTeX export modular.
 - The navigation bar with the tabs for each tool is too crowded with the new circuits/systems digital/analog selector stuff.
 - There are a couple issues within the family of "function tools"
+- BUG12 (builder-editor): Function Lab links to a dead page while "Function" opens it: find the duplicate and unify (menu and Workbench). [batch](batches/BUG12.md)
+- BUG13 (builder-editor): Workbench: bring back the circuits/systems switch, fewer tabs; ER, Interface Definition, Block Diagram and Doc Gen live in the Systems Workbench. [batch](batches/BUG13.md)
+- BUG14 (builder-logic): Boolean Solver: full-width SOP, substeps option into export menu, "Your turn" as a mode, header and intro text cleanup, hide the internal check (error instead). [batch](batches/BUG14.md)
+- BUG15 (builder-logic): Number Systems: restore floating point tools, all conversions a digital designer needs, fix the glitch in image-7. [batch](batches/BUG15.md)
+- BUG16 (builder-editor): Workbench State Machine becomes the FSM Editor (one tool); state symbol in the left pane. [batch](batches/BUG16.md)
+- BUG17 (builder-editor): Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). [batch](batches/BUG17.md)
+- BUG18 (builder-editor): Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. [batch](batches/BUG18.md)
+- BUG19 (builder-slides): Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. [batch](batches/BUG19.md)

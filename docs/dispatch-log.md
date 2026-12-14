@@ -392,3 +392,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | builder-editor | build | BUG9 | sonnet
 2026-12-14 | builder-editor | build | BUG11 | sonnet
 2026-12-14 | builder-editor | build | PLAN1A | sonnet
+2026-12-14 | builder-editor | build | BUG12 | sonnet/low
+2026-12-14 | builder-logic | build | BUG14 | sonnet/low
+2026-12-14 | general-purpose | image | BUG15+17 | haiku/high
+2026-12-14 | general-purpose | n/a | n/a | n/a | stopped (agent a8abce60416f38e1b)
+2026-12-14 | builder-logic | build | BUG15 | sonnet/low
+2026-12-14 | builder-editor | build | BUG17 | sonnet/low
+2026-12-14 | builder-site | build | BUG20 | sonnet/low
+2026-12-14 | builder-editor | test fix | BUG20 | sonnet/low
+2026-12-14 | builder-editor | build | BUG16 | sonnet/low
+2026-12-14 | builder-editor | build | BUG21 | sonnet/low

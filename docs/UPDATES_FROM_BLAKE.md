@@ -33,14 +33,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
-- BUG12 (builder-editor): Function Lab links to a dead page while "Function" opens it: find the duplicate and unify (menu and Workbench). [batch](batches/BUG12.md)
-- BUG13 (builder-editor): Workbench: bring back the circuits/systems switch, fewer tabs; ER, Interface Definition, Block Diagram and Doc Gen live in the Systems Workbench. [batch](batches/BUG13.md)
-- BUG14 (builder-logic): Boolean Solver: full-width SOP, substeps option into export menu, "Your turn" as a mode, header and intro text cleanup, hide the internal check (error instead). [batch](batches/BUG14.md)
-- BUG15 (builder-logic): Number Systems: restore floating point tools, all conversions a digital designer needs, fix the glitch in image-7. [batch](batches/BUG15.md)
-- BUG16 (builder-editor): Workbench State Machine becomes the FSM Editor (one tool); state symbol in the left pane. [batch](batches/BUG16.md)
-- BUG17 (builder-editor): Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). [batch](batches/BUG17.md)
-- BUG18 (builder-editor): Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. [batch](batches/BUG18.md)
-- BUG19 (builder-slides): Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. [batch](batches/BUG19.md)
 
 
 ### Approved 2026-12-14 (BUG4-8, PLAN1; combined function tool is named Function Lab)
@@ -167,3 +159,4 @@ Move items here when they are in progress. When completed, delete them from this
 - Startup 2026-12-13 (Steward, /thesteward): main 3e76e86, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: STR1 steps 5/8 dispatch, E1 and e2-3 branches, finished worktree removal.
 - Startup 2026-12-13 (Steward, /thesteward): main 645c99c, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: next dispatch, finished worktree removal.
 - Startup 2026-12-14 (Steward, /thesteward): main 774a921, in sync with origin. Agents running: none. New inbox items: Bugs (7 proposed groups above). Approved: BUG4-8, PLAN1; name Function Lab.
+- Startup 2026-12-14 (Steward, /thesteward): main ca60c1b, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: BUG12-19 dispatch.
