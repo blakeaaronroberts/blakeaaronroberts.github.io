@@ -1,23 +1,23 @@
 // WB2.1: the tab bar's pure state (tabs.js) and its keys in the Keys list.
-import { clampRatio, dividerKey, migrateLayout, NEXT_KEY, orientationFor, PANE_KEY, PREVIOUS_KEY, ratioOf, rovingIndex, SECTIONS, shownPair, SPLIT_KEY, stepTab, toolbarShows } from "../src/tabs.js";
+import { clampRatio, dividerKey, migrateLayout, NEXT_KEY, orientationFor, PANE_KEY, PREVIOUS_KEY, ratioOf, rovingIndex, SECTIONS, shownPair, SPLIT_KEY, stepTab, tabKey, toolbarShows } from "../src/tabs.js";
 import { MODULE_KEYS } from "../../schematic-editor/src/app.js";
 import { keyChips } from "../../schematic-editor/src/tour.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const eq = (a, b, message) => assert(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
-const KEYS = ["figure", "timing", "sim", "function", "lab", "truth", "kmap", "solver", "numbers", "machine", "sv", "blocks", "interface", "fsm", "slide", "spice", "waveforms", "requirements", "document"];   // SPICE, Waveforms and Document are placeholders (WB3.1)
+const KEYS = ["figure", "timing", "sim", "function", "lab", "solver", "numbers", "machine", "sv", "blocks", "interface", "fsm", "slide", "spice", "waveforms", "requirements", "document"];   // SPICE, Waveforms and Document are placeholders (WB3.1)
 
-Deno.test("the nineteen modules (sixteen real, three placeholders), in order, with the State machine after Function, then Block Diagram, Interface and FSM before Slide", () => {
+Deno.test("the seventeen modules (fourteen real, three placeholders), in order, with the State machine after Function, then Block Diagram, Interface and FSM before Slide", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "Function Lab", "Truth table", "K-map", "Solver", "Number systems", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide", "SPICE", "Waveforms", "Requirements", "Document"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "Function Lab", "Solver", "Number systems", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide", "SPICE", "Waveforms", "Requirements", "Document"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {
-  eq(stepTab(KEYS.slice(0, 15), "figure", 1), "timing", "next");
-  eq(stepTab(KEYS.slice(0, 15), "slide", 1), "figure", "next wraps");
-  eq(stepTab(KEYS.slice(0, 15), "figure", -1), "slide", "previous wraps");
-  eq(stepTab(KEYS.slice(0, 15), "sim", -1), "timing", "previous");
-  eq(stepTab(KEYS.slice(0, 15), "nope", 1), "figure", "an unknown tab goes to the first");
+  eq(stepTab(KEYS.slice(0, 13), "figure", 1), "timing", "next");
+  eq(stepTab(KEYS.slice(0, 13), "slide", 1), "figure", "next wraps");
+  eq(stepTab(KEYS.slice(0, 13), "figure", -1), "slide", "previous wraps");
+  eq(stepTab(KEYS.slice(0, 13), "sim", -1), "timing", "previous");
+  eq(stepTab(KEYS.slice(0, 13), "nope", 1), "figure", "an unknown tab goes to the first");
   eq(stepTab([], "figure", 1), null, "no tabs");
 });
 
@@ -119,4 +119,14 @@ Deno.test("BD2: the Block Diagram tab is a module, reached by Alt+PageDown from 
   eq(stepTab(KEYS, "fsm", 1), "slide", "then Slide");
   for (const v of ["blocks", "interface", "fsm"]) for (const g of ["tool", "edit", "history", "clipboard", "grid", "timingviews"]) eq(toolbarShows(g, v), false, `${g} on ${v}`);
   eq(toolbarShows("file", "blocks"), true, "file");
+});
+
+Deno.test("BUG11: the retired Truth table and K-map keys open Function Lab, from links and saved layouts", () => {
+  eq(["truth", "kmap", "lab", "figure", "constructor"].map(tabKey), ["lab", "lab", "lab", "figure", "constructor"], "keys");
+  let m = migrateLayout({ view: "kmap", workspacePanes: { kmap: 100 } }, KEYS);
+  eq([m.view, m.panes.lab], ["lab", 100], "one module");
+  m = migrateLayout({ view: "figure", workspacePanes: { figure: 60, truth: 40 } }, KEYS);
+  eq([m.view, m.panes.figure, m.panes.lab], ["figure", 60, 40], "a pair");
+  m = migrateLayout({ view: "truth", workspacePanes: { truth: 55, kmap: 45 } }, KEYS);
+  eq([m.view, m.panes.lab], ["lab", 100], "both were the retired ones");
 });
