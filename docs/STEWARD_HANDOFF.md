@@ -26,6 +26,10 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
+2026-12-13 | Builder E1 -> Steward | E1 (801a790) already on main as c269a72: nothing to redo, no commit.
+
+2026-12-13 | Builder E2 -> Steward | E2.3b redone on branch e1-e23 (104c036): shell name, save line, status bar on --ui-text; shared 390, figure 155, schematic 564 pass, rendered. Not merged.
+
 2026-12-13 builder-editor | DG2.4-2.6 on branch dg2-4: My outlines, outline file import/export, update from library, needs-block warning. 75 tests pass; no render or browser check. New strings unapproved. Blake: escape outline titles in .tex; done (c726fb6, 76 pass).
 2026-12-11 builder-editor | T2.3 on branch t2-3: Export steps (page) writes SVG+PNG per step with step marker, IEEE title, frame name as desc; refused if labels untypeset. timing 185, shared 369, figure-editor 153 pass; scenarios unrun. Strings listed in batches/T2.md. Decision: per-step button is page-only; Workbench host needs a button (host change).
 2026-12-11 builder-editor | FSM-18 on branch fsm-18 (89abf1f): FSM text 25 px, 7-module states; fsm 84, shared 362, schematic 557 pass; no new strings; scenarios unrun. Decision: overlap in old tight files, add a spread command? Not merged.
