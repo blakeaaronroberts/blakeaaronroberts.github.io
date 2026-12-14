@@ -381,3 +381,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a88b227efb8b64588)
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a88b227efb8b64588)
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a88b227efb8b64588)
+2026-12-14 | builder-editor | build | BUG4 | sonnet/medium
+2026-12-14 | builder-logic | build | BUG5 | sonnet/medium
+2026-12-14 | builder-editor | build | BUG7 | sonnet/low
+2026-12-14 | Plan | plan | PLAN1 | sonnet/medium
