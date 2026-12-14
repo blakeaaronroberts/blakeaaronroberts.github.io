@@ -161,6 +161,12 @@ function firstHit(outline, from, dir) {
   return best;
 }
 
+/** Where a straight lead from `tip` going `into` the block meets its outline (grid steps, y up): for a port that is no pin. */
+export function leadEnd(params, tip, into) {
+  const g = geometryOf(params), hit = g && firstHit(g.outline, tip, into);
+  return hit ? [tip[0] + into[0] * hit.t, tip[1] + into[1] * hit.t] : tip;
+}
+
 /** Where the label in the middle of the block is centred, in grid steps. */
 function centreOf(p) {
   if (p.shape === "chevron") return [notchDepth(p.w) / 2, 0];

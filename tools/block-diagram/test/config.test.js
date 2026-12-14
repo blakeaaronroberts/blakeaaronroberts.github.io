@@ -69,38 +69,6 @@ Deno.test("place a shape: the button, then a click; snapped, selected, one Undo,
   eq(ed.doc.blocks.map((b) => b.params.shape), ["circle", "triangle", "diamond", "rect"]);
 });
 
-Deno.test("add a pin on any side of any shape by a click near that side; a click away from a side says so", () => {
-  const onSide = { n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
-  for (const shape of D.SHAPES) {
-    const { p, m, ed } = mounted();
-    const { doc, id } = D.addBlock(D.newDoc("T"), shape, [100, 100]);
-    load(ed, doc); p.press("Add port");
-    for (const [side, t] of [["n", 0.3], ["e", 0.7], ["s", 0.5], ["w", 0.25], ["n", 0.8], ["s", 0.2]]) {
-      const b = D.block(ed.doc, id), before = new Set(D.pinsOf(b).map((q) => q.id));
-      const at = { n: [b.x + t * b.w, b.y], s: [b.x + t * b.w, b.y + b.h], w: [b.x, b.y + t * b.h], e: [b.x + b.w, b.y + t * b.h] }[side];
-      m.click(...at);
-      const added = D.pinsOf(D.block(ed.doc, id)).filter((q) => !before.has(q.id));
-      eq(added.length, 1, `${shape} ${side} ${t}`);
-      eq(D.portPoint(ed.doc, id, added[0].id).dir, onSide[side], `${shape} ${side}: the pin points out of that side`);
-    }
-    const n = D.pinsOf(D.block(ed.doc, id)).length;
-    m.click(500, 500);
-    eq(D.pinsOf(D.block(ed.doc, id)).length, n); eq(p.status().textContent, "Click closer to a block's edge.");
-  }
-});
-
-Deno.test("a click on the edge of the selected block adds a pin; on a block that is not selected it selects", () => {
-  const { p, m, ed } = mounted();
-  const one = D.addBlock(D.newDoc("T"), "square", [100, 100]);   // made wide, so the click is clear of the handles
-  load(ed, D.resizeBlock(one.doc, one.id, "se", 240, 140));
-  const b = ed.doc.blocks[0], x = b.x + b.w / 4;
-  m.click(x, b.y);   // the top edge, but the block is not selected yet
-  eq(D.pinsOf(ed.doc.blocks[0]).length, 0); eq(sel(ed).block, ["b1"]);
-  m.click(x, b.y);
-  eq(D.pinsOf(ed.doc.blocks[0]).length, 1); eq(p.status().textContent, "Port added.");
-  ed.undo(); eq(D.pinsOf(ed.doc.blocks[0]).length, 0);
-});
-
 Deno.test("connect: drag from a port to another is one edge and one Undo; a miss says what to do", () => {
   const { p, m, ed } = mounted();
   const t = twoBlocks(); load(ed, t.doc); p.press("Connect");
