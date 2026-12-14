@@ -20,7 +20,7 @@ export const meta = {
   interface: 1,
   reads: ["circuit"],
   writes: ["function", "fsm"],
-  options: ["initial", "params", "examples", "features", "links", "machineOnly"],   // it draws no link, whatever links says
+  options: ["initial", "params", "examples", "features", "links", "machineOnly", "chrome", "embedded", "storage"],   // it draws no link, whatever links says
   cannotShow: ["sequential", "not-combinational", "not-a-state-machine", "too-many-inputs"],
 };
 
@@ -96,7 +96,7 @@ export async function mount(element, options = {}) {
     off: bus.off,
     command(name) { throw new Error(`the ${meta.name} has no command "${name}"`); },
     commands: () => [],
-    panes: () => [],
+    panes: () => [...element.querySelectorAll(".fe-pane")],
     destroy() { app.destroy(); },
     /** The page's own API (set, run, editor), for the page and tests. */
     app,

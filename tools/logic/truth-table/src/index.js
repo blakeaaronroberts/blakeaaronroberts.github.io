@@ -16,7 +16,7 @@ export const meta = {
   interface: 1,
   reads: ["function"],
   writes: ["function"],
-  options: ["initial", "params", "schemaUrl", "features", "links"],   // no module draws a link, whatever links says
+  options: ["initial", "params", "schemaUrl", "features", "links", "chrome", "embedded", "storage"],   // no module draws a link, whatever links says
   cannotShow: ["too-many-inputs"],
 };
 
@@ -65,7 +65,7 @@ export async function mount(element, options = {}) {
     off: bus.off,
     command(name) { throw new Error(`the ${meta.name} has no command "${name}"`); },
     commands: () => [],
-    panes: () => [],
+    panes: () => [...element.querySelectorAll(".fe-pane")],
     destroy() { app.destroy(); },
     /** The page's own API (state, setExpressions), for the page and tests. */
     app,

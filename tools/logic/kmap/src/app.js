@@ -10,7 +10,8 @@ import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { el, button, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { outputFileName } from "../../../shared/src/output-actions.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
-import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { toolButton } from "../../../shared/src/shell.js";
+import { mountLogicShell } from "../../../shared/src/logic/chrome.js";
 import { shows } from "../../../shared/src/tool.js";
 
 const SAMPLES = Object.fromEntries(["M = AB + AC + BC", "F = B'D' + AC", "F = A'B' + BC' + AC", "F = AB + CD"].map((t, i) => [S.samples[i], t]));
@@ -69,7 +70,7 @@ function legendSwatch(n) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null, chrome = false, embedded = false, links, storage } = {}) {
   const can = shows(features, "kmap"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let state = blank(["A", "B", "C"], ["F"]), out = 0, kind = "sop", cover = 0, schema = null, fromHand = false, names = null;
   const view = () => (names ? { ...state, names } : state);
@@ -86,7 +87,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const kindSel = el("select", { ariaLabel: S.whatToGroup }, el("option", { value: "sop", textContent: S.groupOnes }), el("option", { value: "pos", textContent: S.groupZeros }));
   const coverSel = el("select", { ariaLabel: S.coverLabel });
   const latexSel = el("select", { ariaLabel: S.latexExport }, ...LATEX_KINDS.map((k) => el("option", { value: k.id, textContent: k.label })));
-  const shell = mountShell(root, { current: "kmap" });
+  const shell = mountLogicShell(root, { current: "kmap", chrome, options: { embedded, links, storage }, exports: can("export") ? () => exportItems() : null });
   const coverBox = shell.labelled(S.form, coverSel);
   const outBox = shell.labelled(S.output, outSel);
   const some = [...when("samples", sample), ...when("files", upload, file), ...when("clear", toolButton(S.clear, () => { state = blank(state.variables, state.outputs.map((o) => o.name)); fromHand = true; draw(); }))];
@@ -100,9 +101,10 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
       el("label", { className: "km-ctl" }, S.inputsField, inputs)),
     status);
   const results = el("div", { className: "an-results" });
-  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  if (shell.inputs) { shell.inputs.append(side); shell.main.append(results); }
+  else shell.main.append(el("div", { className: "an-layout" }, side, results));
   const typesetting = typesetWhenDrawn(shell.main);   // every redraw of the map and its equations is typeset, whichever control caused it
-  const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };
+  const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; shell.say(m, bad); };
 
   function draw() {
     onState?.(state);
@@ -146,6 +148,18 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     }
     if (m.covers > 1) results.append(el("p", { className: "an-note", textContent: fill(S.equallySmall, { forms: count(S.forms, m.covers) }) }));
     if (can("export")) results.append(exportBar(m, name));
+  }
+
+  /** What the Export window offers: the map's expression, its LaTeX and the function file. */
+  function exportItems() {
+    const m = mapOf(view(), out, kind, cover);
+    if (m.error) return [];
+    const id = state.outputs[out].name, name = shownName(names, id), stem = fileName(name);
+    return [
+      { id: "expression", label: S.copyExpression, files: () => [{ name: `${stem}.expression.txt`, text: `${name} = ${m.expression}\n` }] },
+      ...LATEX_KINDS.map((k) => ({ id: k.id, label: k.label, files: () => [{ name: `${stem}.${k.id}.${k.id === "answer" ? "txt" : "tex"}`, text: kmapLatex(m, k.id, name, names?.[id]?.tex ?? name) }] })),
+      { id: "function", label: S.downloadFunction, files: () => [{ name: `${stem}.function.json`, text: JSON.stringify(toFunctions(state, schema)[out], null, 2) + "\n" }] },
+    ];
   }
 
   function exportBar(m, name) {
@@ -216,6 +230,6 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     setState: (s) => { clearTimeout(timer); state = s; fromHand = true; out = 0; cover = 0; inputs.value = ""; say(""); draw(); },
     ready: schemaReady,
     schema: () => schema,
-    destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },
+    destroy: () => { clearTimeout(timer); typesetting.stop(); shell.destroy(); },
   };
 }

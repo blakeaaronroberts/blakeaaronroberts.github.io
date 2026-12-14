@@ -4,17 +4,19 @@ page-layout: full
 css:
   - ../../shared/ui.css
   - ../../shared/shell.css
+  - ../../schematic-editor/editor.css
+  - ../../shared/editor-shell.css
   - ../../shared/logic.css
   - ../truth-table/src/table.css
   - src/numbers.css
 ---
 
 ```{=html}
-<div id="number-systems"><p class="ts-intro">Convert between binary, decimal and hexadecimal in unsigned, sign-magnitude, ones' complement and two's complement, and see the range for a chosen width. Fixed point (Qm.n, where m counts the sign bit of a signed format) and IEEE 754 half, single, double and custom widths: encode, decode, bit fields, add, subtract and multiply, with the rounding shown.</p></div>
+<div id="number-systems" class="fe-mount" data-embed-root><p class="ts-intro">Convert between binary, decimal and hexadecimal in unsigned, sign-magnitude, ones' complement and two's complement, and see the range for a chosen width. Fixed point (Qm.n, where m counts the sign bit of a signed format) and IEEE 754 half, single, double and custom widths: encode, decode, bit fields, add, subtract and multiply, with the rounding shown.</p></div>
 <noscript><p>The number systems converter needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/app.js";
-  window.numberSystems = mount(document.getElementById("number-systems"), { params: new URLSearchParams(location.search) });
+  window.numberSystems = mount(document.getElementById("number-systems"), { chrome: true, params: new URLSearchParams(location.search) });
   const { startEmbed } = await import("../../shared/src/embed.js");
   startEmbed("number-systems");
 </script>

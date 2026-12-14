@@ -9,7 +9,8 @@ import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { stepsOf } from "../../../shared/src/logic/steps.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
-import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { toolButton } from "../../../shared/src/shell.js";
+import { mountLogicShell } from "../../../shared/src/logic/chrome.js";
 import { shows } from "../../../shared/src/tool.js";
 import { SV_FILE, mountSvInput } from "../../../shared/src/svinput-panel.js";
 import { loadModule } from "../../../shared/src/svinput.js";
@@ -220,7 +221,7 @@ function checkView(c) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and hears each analysis (`onResult`).
-export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null, machineOnly = false, mode = null } = {}) {
+export function mount(root, { examples = "../../shared/src/logic/model/examples/", params = new URLSearchParams(), onResult = null, features = null, machineOnly = false, mode = null, chrome = false, embedded = false, links, storage } = {}) {
   const can = shows(features, "analyze"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   const editor = el("textarea", { className: "code-entry an-editor", spellcheck: false, rows: 18, ariaLabel: "Circuit or expressions" });
   editor.setAttribute("autocapitalize", "off");
@@ -229,7 +230,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   const file = el("input", { type: "file", accept: ".json,.txt,.sv,.svh,.v,.vh,application/json,text/plain", multiple: true, hidden: true });
   const upload = toolButton("Open file…", () => file.click(), "A circuit, expressions as text, function files, or SystemVerilog");
   const clear = toolButton("Clear", () => { editor.value = ""; sample.value = ""; run(); editor.focus(); });
-  const shell = mountShell(root, { current: "analyze" });
+  const shell = mountLogicShell(root, { current: "analyze", chrome, options: { embedded, links, storage }, exports: can("export") ? () => exportItems() : null });
   const some = [...when("samples", sample), ...when("files", upload, clear, file)];
   if (some.length) shell.group("Sample and files", ...some);
   const status = el("span", { className: "an-status" });
@@ -257,10 +258,27 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
   side.append(...when("check", el("section", { className: "an-check" }, el("h3", { textContent: "Check my answer" }),
     el("p", { className: "an-hint", textContent: "Type what the circuit should do, as an expression or a compact table (first input is the most significant bit, X is a don't care). The first rows where it differs are listed." }),
     expected, checkOut)));
-  shell.main.append(el("div", { className: machineOnly ? "an-layout an-wide" : "an-layout" }, side, results));
+  if (shell.inputs) { shell.inputs.append(side); shell.main.append(results); }
+  else shell.main.append(el("div", { className: machineOnly ? "an-layout an-wide" : "an-layout" }, side, results));
   const typesetting = typesetWhenDrawn(shell.main);   // the equations, and the check's, are typeset after every run
 
   let timer = 0, last = null, start, dontCare = false;   // start: the start code chosen when there is no reset (D2); dontCare: D5
+  /** What the Export window offers: the same texts as "Copy and export" under the tables. */
+  function exportItems() {
+    const r = last;
+    if (!r?.groups?.length) return [];
+    const all = (fn) => r.groups.map(fn).join("\n\n") + "\n";
+    const one = (id, label, name, text) => ({ id, label, files: () => [{ name, text: text() }] });
+    return [
+      one("markdown", "Markdown", "analysis.md", () => markdown(r)),
+      one("latex-table", "LaTeX table", "analysis.table.tex", () => all((g) => latexTable(g, r))),
+      one("latex", "LaTeX equations", "analysis.tex", () => all((g) => latexEquations(g.forms))),
+      one("latex-all", "LaTeX, all outputs in one block", "analysis.all.tex", () => all((g) => latexEquations(g.forms, { all: true }))),
+      one("csv", "CSV", "analysis.csv", () => all(csv)),
+      one("verilog", "Verilog assign", "analysis.v", () => verilogFor(r)),
+      { id: "function", label: "Function files", files: () => r.groups.flatMap((g) => g.functions.map((fn) => ({ name: `${(fn.output ?? fn.id).replace(/[^A-Za-z0-9_-]/g, "_")}.function.json`, text: functionFile(fn) }))) },
+    ];
+  }
   const check = () => checkOut.replaceChildren(checkView(checkAnswer(last, expected.value)));
   let ctimer = 0;
   expected.addEventListener("input", () => { clearTimeout(ctimer); ctimer = setTimeout(check, 150); });
@@ -275,6 +293,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     check();
     status.textContent = r.error ? "" : r.empty ? "" : `${r.mode === "circuit" ? "Circuit" : "Expressions"}${r.title ? `: ${r.title}` : ""}`;
     root.dispatchEvent(new CustomEvent("analyzed", { detail: r }));
+    shell.say(r.error ?? status.textContent, !!r.error);
     onResult?.(r);
   };
   const soon = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
@@ -285,10 +304,10 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     if (name in EXPRESSION_SAMPLES) editor.value = EXPRESSION_SAMPLES[name];
     else if (name in FSM_SAMPLES) {
       try { editor.value = JSON.stringify(toCircuit(await (await fetch(`${examples}${FSM_SAMPLES[name]}.json`)).json()), null, 2) + "\n"; }
-      catch { status.textContent = "Could not load the sample."; return; }
+      catch { status.textContent = "Could not load the sample."; shell.say(status.textContent, true); return; }
     } else {
       try { editor.value = await (await fetch(`${examples}${CIRCUIT_SAMPLES[name]}.json`)).text(); }
-      catch { status.textContent = "Could not load the sample."; return; }
+      catch { status.textContent = "Could not load the sample."; shell.say(status.textContent, true); return; }
     }
     run();
   });
@@ -301,7 +320,7 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     const lines = texts.map((t) => { try { const fn = JSON.parse(t); return fn?.schema === "function/0.1" ? `${fn.output ?? fn.id} = ${expressionOfFunction(fn) ?? "0"}` : null; } catch { return null; } });
     if (lines.every(Boolean)) editor.value = lines.join("\n") + "\n";
     else if (files.length === 1) editor.value = texts[0];
-    else { status.textContent = "Open one circuit at a time, or several function files together."; return; }
+    else { status.textContent = "Open one circuit at a time, or several function files together."; shell.say(status.textContent, true); return; }
     sample.value = ""; run();
   });
   run();
@@ -315,6 +334,6 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     /** Show this text (as opening a file does) and return the analysis. */
     load: (text) => { clearTimeout(timer); editor.value = text; sample.value = ""; start = undefined; run(); return last; },
     result: () => last,
-    destroy: () => { clearTimeout(timer); clearTimeout(ctimer); typesetting.stop(); root.replaceChildren(); },
+    destroy: () => { clearTimeout(timer); clearTimeout(ctimer); typesetting.stop(); shell.destroy(); },
   };
 }
