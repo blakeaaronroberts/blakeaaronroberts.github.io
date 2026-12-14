@@ -2,7 +2,7 @@
 
 Build a design document from an outline. Write or upload Markdown for each section, then compile to LaTeX (IEEEtran, IEEE labels and references).
 
-- Page: `tools/doc-generator/index.qmd`. Module: `src/index.js` (`meta`, `mount(el, { storage })`).
+- Page: `tools/doc-generator/index.qmd`. Module: `src/index.js` (`meta`, `mount(el, { storage, embedded, links })`). Shared shell chrome: Undo, Redo, Open, Export (.tex, figures ZIP, project ZIP), Keys, status line. An embed keeps its own storage and reads no other tool.
 - Input: outline (presets in `src/presets/`, or your own JSON, format `doc-outline/1`); Markdown per section; sources for autofill (Block Diagram, Interface Definition, Requirements files or the autosave of the first two); attached figure files.
 - Output: one `.tex`, a figures ZIP (SVG, PNG, attached files), and a project ZIP (document, sources, images, tex). Autosave key `doc-generator/document`.
 - Edit outline: add, rename, reorder (Alt+arrows on a title), nest, remove, hints, per-section options, front fields, "Reset to default". Edits apply to the document's own outline copy; text of removed sections is listed under "Removed text" and can be restored.
