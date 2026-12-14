@@ -348,3 +348,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-13 | claude | render-check | STR1.5, STR1.8, SHELL2.10 | haiku/high
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a886f286acccfc130)
 2026-12-14 | claude | n/a | n/a | n/a | stopped (agent ad4922a5f602b4f87)
+2026-12-13 | builder-logic | shell-tier-b | SHELL2.11 | sonnet/low
