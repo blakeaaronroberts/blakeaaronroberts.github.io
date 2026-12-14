@@ -389,3 +389,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | builder-logic | build | BUG6 | sonnet/medium
 2026-12-14 | builder-slides | build | BUG8 | sonnet/medium
 2026-12-14 | builder-editor | build | BUG10 | sonnet/medium
+2026-12-14 | builder-editor | build | BUG9 | sonnet
+2026-12-14 | builder-editor | build | BUG11 | sonnet
+2026-12-14 | builder-editor | build | PLAN1A | sonnet
