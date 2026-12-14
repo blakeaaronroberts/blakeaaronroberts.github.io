@@ -1,0 +1,50 @@
+export function audio($, warn) {
+  let ctx, channels = [], enabled = false;
+  $("audio").onclick = async () => {
+    try {
+      if (!ctx) {
+        ctx = new AudioContext();
+        let stereo = ctx.createChannelMerger(2),
+          limit = ctx.createDynamicsCompressor();
+        limit.threshold.value = -9;
+        limit.ratio.value = 18;
+        stereo.connect(limit).connect(ctx.destination);
+        channels = [0, 1].map((i) => {
+          let tone = ctx.createOscillator(), gain = ctx.createGain();
+          gain.gain.value = 0;
+          tone.connect(gain);
+          gain.connect(stereo, 0, i);
+          tone.start();
+          return { tone, gain };
+        });
+      }
+      enabled = !enabled;
+      if (enabled) await ctx.resume();
+      else await ctx.suspend();
+      $("audio").textContent = enabled ? "Disable sound" : "Enable sound";
+    } catch (e) {
+      enabled = false;
+      warn(e.message);
+    }
+  };
+  window.addEventListener("pagehide", () => ctx?.close());
+  return (samples, active, settings) => {
+    let hz =
+      samples?.map((v) => Math.abs(v.w) * settings.rate / (2 * Math.PI)) || [];
+    $("tones").textContent = hz.map((v, i) =>
+      "AB"[i] + " " + (Number.isFinite(v) ? v.toFixed(1) : "—") + " Hz"
+    ).join(" · ");
+    if (!ctx || !enabled) return;
+    channels.forEach(({ tone, gain }, i) => {
+      let f = hz[i],
+        on = active && f >= 20 && f < Math.min(18000, ctx.sampleRate * .45) &&
+          ["Stereo", "AB"[i]].includes($("monitor").value);
+      if (on) tone.frequency.setTargetAtTime(f, ctx.currentTime, .018);
+      gain.gain.setTargetAtTime(
+        on ? Math.min(1, samples[i].r) * settings.gain : 0,
+        ctx.currentTime,
+        .012,
+      );
+    });
+  };
+}

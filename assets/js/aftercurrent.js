@@ -1,0 +1,671 @@
+import {
+  make,
+  modes,
+  presets,
+  ranges,
+  sizes,
+  validImpulse,
+  visuals,
+} from "./aftercurrent-model.js";
+import { field, fmt, instruments, palette } from "./aftercurrent-display.js";
+import { storage } from "./aftercurrent-storage.js";
+import { audio } from "./aftercurrent-audio.js";
+const $ = (id) => document.getElementById(id);
+const worker = new Worker(
+  new URL("./aftercurrent-worker.js", import.meta.url),
+  { type: "module" },
+);
+const brush = { radius: 6, strength: 1, phase: 0 },
+  opt = {
+    speed: 2,
+    window: 40,
+    length: 10,
+    trail: .8,
+    scale: 0,
+    rate: 1000,
+    gain: .12,
+  };
+let worlds = [],
+  index = 0,
+  both = false,
+  busy = true,
+  running = true,
+  dirty = false,
+  reset = null,
+  restore = false,
+  actions = [],
+  capture = null;
+let pal = palette(),
+  data,
+  history = [],
+  frozen,
+  cursor,
+  revision = 0,
+  activeRevision = 0,
+  submitted,
+  elapsed = 0,
+  previous = performance.now(),
+  reported = previous,
+  baseTime = 0,
+  speed = 0,
+  lastStep = 0,
+  manual = 0;
+const current = () => worlds[index],
+  targets = (linked = false) => both || linked ? worlds : [current()];
+let timer;
+function warn(message) {
+  clearTimeout(timer);
+  $("notice").hidden = false;
+  $("notice").textContent = message;
+  timer = setTimeout(() => $("notice").hidden = true, 7000);
+}
+const sound = audio($, warn);
+function event(action, extra = {}) {
+  if (
+    parent !== window &&
+    new URLSearchParams(location.search).get("embed") === "1"
+  ) {
+    parent.postMessage({
+      protocol: "toybench-v1",
+      type: "aftercurrent:change",
+      action,
+      ...extra,
+    }, location.origin);
+  }
+}
+function run(value) {
+  running = value;
+  elapsed = 0;
+  $("run").textContent = value ? "Pause" : "Run";
+  event(value ? "run" : "pause");
+  if (!value) {
+    sound(null, false, opt);
+    dirty = true;
+  }
+}
+function clear() {
+  history = [];
+  frozen = null;
+  $("freeze").textContent = "Freeze";
+}
+function load(list) {
+  revision++;
+  reset = list;
+  worlds = list;
+  index = 0;
+  both = false;
+  dirty = true;
+  actions = [];
+  manual = 0;
+  cursor = null;
+  restore = false;
+  $("inspect").textContent = "";
+  baseTime = list[0].t;
+  lastStep = 0;
+  speed = 0;
+  reported = performance.now();
+  elapsed = 0;
+  clear();
+  sync();
+}
+function snapshot() {
+  return new Promise((resolve, reject) => {
+    if (capture) return reject(Error("Capture in progress"));
+    capture = { resolve, reject };
+    dirty = true;
+  });
+}
+storage($, snapshot, (list) => {
+  run(false);
+  load(list);
+});
+function button(container, label, fn, cls = "ui-btn") {
+  let btn = document.createElement("button");
+  btn.className = cls;
+  btn.textContent = label;
+  btn.onclick = fn;
+  $(container).append(btn);
+  return btn;
+}
+function select(id, entries) {
+  $(id).replaceChildren(...entries.map((x) => new Option(x, x)));
+}
+function segment(id, entries, fn) {
+  let buttons = entries.map((v, i) =>
+    button(id, v, () => {
+      set(i);
+      fn(i);
+    })
+  );
+  function set(n) {
+    buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === n));
+  }
+  set(0);
+  return set;
+}
+const bindings = [];
+function sliders(id, spec, get, update) {
+  for (let [key, [label, min, max, step]] of Object.entries(spec)) {
+    let row = document.createElement("div");
+    row.className = "range";
+    row.textContent = label;
+    let controls = ["range", "number"].map((type) => {
+      let input = document.createElement("input");
+      Object.assign(input, { type, min, max, step });
+      if (type === "number") input.className = "ui-field";
+      input.setAttribute(
+        "aria-label",
+        label + (type === "range" ? " slider" : ""),
+      );
+      input[type === "range" ? "oninput" : "onchange"] = () => {
+        let v = input.valueAsNumber;
+        if (Number.isFinite(v) && v >= min && v <= max) {
+          if (update) update(key, v);
+          else get()[key] = v;
+          dirty = true;
+        }
+        refresh();
+      };
+      row.append(input);
+      return input;
+    });
+    function refresh() {
+      for (let c of controls) c.value = get()[key];
+    }
+    bindings.push(refresh);
+    $(id).append(row);
+  }
+}
+sliders("parameters", ranges, () => current().p, (k, v) => {
+  for (let s of targets(k === "dt")) s.p[k] = v;
+  if (k === "dt") clear();
+});
+sliders("visuals", visuals, () => current().view, view);
+sliders("transport", { speed: ["Speed ×", .1, 10, .1] }, () => opt);
+sliders("brush", {
+  radius: ["Radius", 1, 50, 1],
+  strength: ["Strength", -3, 3, .01],
+  phase: ["Phase", -3.15, 3.15, .01],
+}, () => brush);
+sliders("scope", {
+  window: ["Window t", 1, 120, 1],
+  scale: ["Scale · 0 auto", 0, 6, .1],
+  length: ["Portrait t", 1, 120, 1],
+  trail: ["Trail fade", 0, 1, .01],
+}, () => opt);
+sliders("levels", {
+  rate: ["t / second", 100, 5000, 10],
+  gain: ["Gain", 0, .4, .01],
+}, () => opt);
+function view(k, v) {
+  for (let s of targets($("linkViews").checked)) s.view[k] = v;
+  dirty = true;
+}
+for (let k of ["probes", "markers", "legend"]) {
+  let l = document.createElement("label"), c = document.createElement("input");
+  c.type = "checkbox";
+  c.onchange = () => view(k, c.checked);
+  l.append(c, k);
+  $("visibility").append(l);
+  bindings.push(() => c.checked = current().view[k]);
+}
+for (
+  let [id, name] of Object.entries({
+    trace: "Oscilloscope",
+    portrait: "Phase portrait",
+    frequency: "Frequency spectrum",
+    phase: "Phase difference",
+    coherence: "Synchronization",
+  })
+) {
+  let d = document.createElement("details");
+  d.open = id === "trace";
+  d.innerHTML = "<summary>" + name + '</summary><canvas id="' + id +
+    '"></canvas><div class="caption"></div>';
+  $("plots").append(d);
+}
+let tabs = ["system", "measure", "compare", "sound"];
+function tab(id) {
+  tabs.forEach((v, i) => {
+    $(v).hidden = v !== id;
+    $("tabs").children[i].setAttribute("aria-selected", v === id);
+  });
+  redraw();
+}
+tabs.forEach((v, i) =>
+  button(
+    "tabs",
+    ["System", "Measure", "Compare", "Sound"][i],
+    () => tab(v),
+    "ui-tab",
+  ).setAttribute("role", "tab")
+);
+select("tool", ["Probe", "Impulse", "Drive", "Detune", "Erase", "Inspect"]);
+select("size", sizes);
+let probe = 0;
+const setProbe = segment("probeChoice", ["A", "B"], (i) => {
+  probe = i;
+  $("tool").value = "Probe";
+});
+const setMode = segment("modes", modes, (i) => view("mode", modes[i]));
+const target = segment("target", ["A", "B", "Both"], (i) => {
+  index = i === 1 ? 1 : 0;
+  both = i === 2;
+  sync();
+  dirty = true;
+});
+function place(j, x, y) {
+  for (let s of targets($("linkProbes").checked)) s.probes[j] = [x, y];
+  dirty = true;
+  positions();
+}
+let coords = [];
+for (let j = 0; j < 2; j++) {
+  let row = document.createElement("div");
+  row.className = "ac-row";
+  row.textContent = "AB"[j] + " · x, y";
+  coords[j] = [0, 1].map((k) => {
+    let c = document.createElement("input");
+    c.type = "number";
+    c.min = 0;
+    c.className = "ui-field";
+    c.setAttribute("aria-label", "AB"[j] + " " + "xy"[k]);
+    c.onchange = () => {
+      let pt = [...current().probes[j]];
+      pt[k] = Math.max(0, Math.min(current().n - 1, Math.round(+c.value)));
+      place(j, ...pt);
+    };
+    row.append(c);
+    return c;
+  });
+  $("positions").append(row);
+}
+function positions() {
+  coords.forEach((row, j) =>
+    row.forEach((c, k) => {
+      c.max = current().n - 1;
+      c.value = current().probes[j][k];
+    })
+  );
+}
+function sync() {
+  let s = current();
+  $("preset").textContent = presets[s.id] + " · " + s.seed;
+  $("size").value = s.n;
+  $("periodic").checked = s.p.periodic;
+  $("tabs").children[2].disabled = worlds.length < 2;
+  $("fork").disabled = worlds.length > 1;
+  if (worlds.length === 1 && !$("compare").hidden) tab("system");
+  bindings.forEach((fn) => fn());
+  positions();
+  setMode(modes.indexOf(s.view.mode));
+  target(both ? 2 : index);
+}
+$("periodic").onchange = (e) => {
+  targets().forEach((s) => s.p.periodic = e.target.checked);
+  dirty = true;
+};
+$("info").onclick = () => $("guide").showModal();
+$("experiments").onclick = () => $("library").showModal();
+presets.forEach((name, i) => {
+  let p = make(i, 8).p;
+  button(
+    "choices",
+    name + " · " +
+      [
+        "Opposite winding · detuning ±0.09",
+        "Random phases",
+        "Single winding",
+        "Two coherent drives",
+        "Disordered phases",
+      ][i] + " · μ " + p.mu + " · K " + p.K + " · α " + p.alpha + " · β " +
+      p.beta,
+    () => {
+      load([make(i, current().n)]);
+      $("library").close();
+      tab("system");
+    },
+  );
+});
+$("run").onclick = () => run(!running);
+$("step").onclick = () => {
+  run(false);
+  manual++;
+  event("step");
+};
+$("fork").onclick = async () => {
+  try {
+    let [s] = await snapshot();
+    load([s, structuredClone(s)]);
+    $("layout").value = "Side by side";
+    tab("compare");
+    target(1);
+    index = 1;
+    sync();
+  } catch (e) {
+    warn(e.message);
+  }
+};
+for (let i = 0; i < 2; i++) {
+  $("keep" + "AB"[i]).onclick = async () => {
+    let copies = await snapshot();
+    load([copies[i]]);
+  };
+}
+$("linkProbes").onchange = () => {
+  if ($("linkProbes").checked) {
+    for (const s of worlds) s.probes = structuredClone(current().probes);
+  }
+  dirty = true;
+};
+$("linkViews").onchange = () => {
+  if ($("linkViews").checked) {
+    for (const s of worlds) s.view = { ...current().view };
+  }
+  dirty = true;
+};
+$("layout").onchange = () => {
+  dirty = true;
+};
+$("freeze").onclick = () => {
+  frozen = frozen ? null : history.slice();
+  $("freeze").textContent = frozen ? "Resume" : "Freeze";
+  redraw();
+};
+$("reset").onclick = () => load([make(current().id, current().n)]);
+for (let id of ["restart", "seed", "rebuild"]) {
+  $(id).onclick = () => {
+    let seed = id === "seed"
+      ? crypto.getRandomValues(new Uint32Array(1))[0]
+      : current().seed;
+    load(
+      worlds.map((s) => ({
+        ...make(s.id, id === "rebuild" ? +$("size").value : s.n, seed),
+        p: s.p,
+        view: s.view,
+      })),
+    );
+  };
+}
+$("recover").onclick = () => {
+  run(false);
+  restore = true;
+  dirty = true;
+  clear();
+};
+$("reduce").checked = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if ($("reduce").checked) run(false);
+$("reduce").onchange = () => {
+  if ($("reduce").checked) run(false);
+};
+function clean(v) {
+  $("ac").classList.toggle("clean", v);
+  $("panel").hidden = v;
+  $("showPanel").hidden = !v;
+  cursor = null;
+  redraw();
+}
+$("hidePanel").onclick = () => clean(true);
+$("showPanel").onclick = () => clean(false);
+for (
+  let [tag, cls] of [["button", "ui-btn"], ["select", "ui-select"], [
+    "input[type=checkbox]",
+    "ui-check",
+  ], ["#name", "ui-field"]]
+) {
+  document.querySelectorAll("#ac " + tag).forEach((el) => {
+    if (!el.className) el.className = cls;
+  });
+}
+
+function apply(point, tool = $("tool").value, settings = brush) {
+  if (tool === "Probe") place(probe, point.x, point.y);
+  else {
+    for (let i = 0; i < worlds.length; i++) {
+      if (i === point.id || both) {
+        actions.push({ ...settings, ...point, tool, i });
+      }
+    }
+    dirty = true;
+    if (tool !== "Inspect") {
+      event("perturbation", {
+        tool,
+        x: point.x / (current().n - 1),
+        y: point.y / (current().n - 1),
+      });
+    }
+  }
+}
+const canvas = $("field");
+function locate(e) {
+  let rect = canvas.getBoundingClientRect(), n = current().n;
+  let x = Math.min(rect.width - .001, Math.max(0, e.clientX - rect.left)) /
+    rect.height;
+  let id = rect.width > rect.height ? Math.floor(x) : index;
+  cursor = {
+    id,
+    x: Math.floor(x % 1 * n),
+    y: Math.max(
+      0,
+      Math.min(n - 1, Math.floor((e.clientY - rect.top) / rect.height * n)),
+    ),
+  };
+}
+canvas.onpointerdown = (e) => {
+  if (!data) return;
+  locate(e);
+  if (!both && index !== cursor.id) {
+    index = cursor.id;
+    sync();
+  }
+  if (current().view.mode === "Crystal") {
+    warn("Select Flow or Storm to edit cells");
+    return;
+  }
+  canvas.setPointerCapture(e.pointerId);
+  if ($("tool").value === "Probe") {
+    let near = current().probes.findIndex(([x, y]) =>
+      Math.hypot(x - cursor.x, y - cursor.y) < current().n * .025
+    );
+    if (near >= 0) {
+      probe = near;
+      setProbe(near);
+    }
+  }
+  apply(cursor);
+};
+canvas.onpointermove = (e) => {
+  if (!data) return;
+  locate(e);
+  if (
+    canvas.hasPointerCapture(e.pointerId) && $("tool").value !== "Impulse" &&
+    current().view.mode !== "Crystal"
+  ) apply(cursor);
+  redraw();
+};
+canvas.onpointerleave = () => {
+  cursor = null;
+  redraw();
+};
+canvas.onkeydown = (e) => {
+  if (!data) return;
+  if (e.key === " ") {
+    e.preventDefault();
+    run(!running);
+    return;
+  }
+  cursor ??= {
+    id: index,
+    x: current().probes[probe][0],
+    y: current().probes[probe][1],
+  };
+  if (e.key === "Enter" && current().view.mode !== "Crystal") apply(cursor);
+  let k = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key);
+  if (k >= 0) {
+    e.preventDefault();
+    let a = k < 2 ? "x" : "y";
+    cursor[a] = Math.max(
+      0,
+      Math.min(current().n - 1, cursor[a] + (k % 2 ? 1 : -1)),
+    );
+    redraw();
+  }
+};
+window.addEventListener("message", (e) => {
+  if (
+    parent === window || parent !== e.source || e.origin !== location.origin ||
+    new URLSearchParams(location.search).get("embed") !== "1" ||
+    !validImpulse(e.data) || !worlds.length
+  ) return;
+  let { x, y, strength = 1 } = e.data, n = current().n;
+  apply(
+    { x: Math.round(x * (n - 1)), y: Math.round(y * (n - 1)), id: index },
+    "Impulse",
+    { ...brush, strength },
+  );
+});
+function redraw(fresh = false) {
+  if (!data || data.revision !== revision) return;
+  field($, worlds, data, index, pal, cursor, brush, fresh);
+  if (!$("measure").hidden || !$("compare").hidden) {
+    instruments($, data, frozen || history, index, pal, {
+      ...opt,
+      dt: current().p.dt,
+    });
+  }
+}
+window.addEventListener("resize", () => {
+  pal = palette();
+  dirty = true;
+  redraw();
+});
+document.addEventListener("visibilitychange", () => {
+  previous = performance.now();
+  if (document.hidden) sound(null, false, opt);
+});
+$("drawer").addEventListener("toggle", () => redraw(), true);
+$("drawer").addEventListener("change", () => {
+  dirty = true;
+  redraw();
+});
+worker.onerror = (e) => {
+  run(false);
+  warn(e.message);
+};
+worker.onmessage = ({ data: r }) => {
+  if (r.inspect) {
+    $("inspect").textContent = "(" + r.inspect.slice(0, 2).join(", ") +
+      ")   x " + fmt(r.inspect[2]) + "   y " + fmt(r.inspect[3]);
+    return;
+  }
+  busy = false;
+  if (r.error) {
+    run(false);
+    dirty = false;
+    manual = 0;
+    warn(r.error + " · Restore checkpoint");
+    capture?.reject(Error(r.error));
+    capture = null;
+    return;
+  }
+  if (r.init) {
+    load(r.init);
+    tab("system");
+    return;
+  }
+  if (r.restored) {
+    load(r.restored);
+    return;
+  }
+  if (r.capture) {
+    capture.resolve(r.capture);
+    capture = null;
+    return;
+  }
+  if (activeRevision !== revision) {
+    r.frames.forEach((f) => f.close());
+    return;
+  }
+  let now = performance.now();
+  if (now - reported >= 800) {
+    speed = (r.t - baseTime) * 1000 / (now - reported);
+    reported = now;
+    baseTime = r.t;
+  }
+  if (r.h) lastStep = r.h;
+  $("status").textContent = (r.cpu ? "CPU" : "GPU") + " · " + current().n +
+    "² · t " + fmt(r.t, 2) + " · h " + fmt(lastStep, 4) + " · " +
+    fmt(running ? speed : 0, 1) + "×";
+  r.metrics ??= data?.metrics;
+  r.revision = revision;
+  r.frames.forEach((f, i) => {
+    f.flip = !r.cpu && !submitted.diff &&
+      submitted.config[i].view.mode !== "Crystal";
+    f.key = [
+      revision,
+      submitted.diff,
+      submitted.config[i].view.mode,
+      pal.join(),
+    ].join("/");
+  });
+  data?.frames.forEach((f) => f.close());
+  data = r;
+  if (submitted.config[0].p.dt === current().p.dt) {
+    for (let row of r.history) {
+      history.push({
+        ...row,
+        R: r.metrics.map((m) => m.R),
+        D: r.separation,
+      });
+    }
+  }
+  if (history.length > 24000) history.splice(0, 1000);
+  sound(r.samples[index], running && !document.hidden, opt);
+  redraw(true);
+};
+function tick(now) {
+  requestAnimationFrame(tick);
+  let gap = Math.min(.1, (now - previous) / 1000);
+  previous = now;
+  if (!worlds.length || document.hidden) return;
+  let dt = current().p.dt;
+  if (running) {
+    elapsed = Math.min(
+      4 * dt,
+      elapsed + gap * ($("reduce").checked ? .15 : opt.speed),
+    );
+  }
+  if (busy) return;
+  let steps = manual ? 1 : running ? Math.floor(elapsed / dt) : 0;
+  if (!steps && !dirty && !capture) return;
+
+  activeRevision = revision;
+  busy = true;
+  let config = worlds.map(({ p, view, probes }) => ({ p, view, probes }));
+  if (capture && !reset && !actions.length) {
+    worker.postMessage({ capture: true, config });
+    return;
+  }
+  if (manual) manual--;
+  else elapsed -= steps * dt;
+  let diff = worlds.length > 1 && $("layout").value === "Difference";
+  submitted = structuredClone({ config, diff });
+  worker.postMessage({
+    worlds: reset,
+    restore,
+    actions,
+    config,
+    steps,
+    palette: pal,
+    diff,
+  });
+  reset = null;
+  restore = false;
+  actions = [];
+  dirty = false;
+}
+worker.postMessage({
+  init: true,
+  cpu: new URLSearchParams(location.search).get("backend") === "cpu",
+});
+requestAnimationFrame(tick);

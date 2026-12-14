@@ -19,3 +19,35 @@ Still Point accepts `{ protocol: "toybench-v1", type: "still-point:impulse",
 x, y }` from its same-origin parent, with normalized coordinates from 0 to 1.
 It sends `still-point:change` events to the parent for impulses, pause, resume
 and clear; impulse events include `x` and `y`.
+
+## Aftercurrent
+
+Open `/toys/aftercurrent.html` on the rendered Quarto site. Append
+`?backend=cpu` to force the worker solver or `?embed=1` to hide site navigation.
+The worker uses WebGL2 float targets when available. Both paths require
+OffscreenCanvas. Run `quarto run toys/test/run.js` for the model checks and
+`quarto run toys/test/aftercurrent-browser.js` after a full render for Chrome.
+
+The inputs are a seeded complex lattice, oscillator parameters, boundary
+conditions, local drive weights, detuning and pointer or keyboard gestures.
+Outputs include field images, dual probe traces, spectra, optional stereo
+sonification, aggregate statistics and RMS separation for a fork. Global
+measurements refresh periodically and hold their last value between samples.
+The two audio oscillators track the absolute probe phase velocities with
+smoothed gain and pitch. The speed control changes playback independently.
+
+A version 1 JSON snapshot contains `name`, ISO `created`, numeric `version`
+and `worlds` (one lattice or a synchronized pair). Each world stores preset
+`id`, size `n`, `seed`, generator state `rng`, normalized time `t`, parameters
+`p`, field display `view`, two integer `probes`, row-major interleaved real
+and imaginary values `z`, and four `map` values per cell (unit disorder,
+detuning, real and imaginary drive weights). Files resume paused. Histories
+and audio sessions are transient. Named copies use local IndexedDB.
+
+An embedded same-origin parent may send
+`{protocol:"toybench-v1", type:"aftercurrent:impulse", x, y, strength}`.
+Coordinates run from 0 to 1 starting at the top left. Optional strength
+ranges from −3 to 3 and defaults to 1. Radius and phase use the current brush.
+The toy replies to its parent with `{protocol:"toybench-v1",
+type:"aftercurrent:change", action}` for run, pause, step and perturbation.
+Perturbations include the tool and normalized x and y.

@@ -1,0 +1,100 @@
+---
+title: Aftercurrent
+page-layout: full
+toc: false
+---
+
+```{=html}
+<script src="../assets/js/toy-embed.js"></script>
+<link rel="stylesheet" href="../tools/shared/ui.css">
+<link rel="stylesheet" href="../tools/shared/shell.css">
+<link rel="stylesheet" href="../assets/css/aftercurrent.css">
+<section id="ac" aria-label="Aftercurrent">
+ <div id="stage">
+  <canvas id="field" tabindex="0" aria-label="Oscillator lattice. Arrow keys move the cursor. Enter applies the tool. Space pauses."></canvas>
+  <div id="legend"></div>
+ </div>
+ <button id="showPanel" hidden>Controls</button>
+ <div id="panel">
+ <div class="fe-toolbar">
+ <strong>Aftercurrent</strong>
+ <button id="info">Info</button><button id="experiments">Experiments</button>
+ <button id="hidePanel" aria-label="Hide controls" title="Hide controls">−</button>
+ </div>
+ <div class="ac-row"><button id="run">Pause</button><button id="step">Step</button><button id="fork">Fork</button><button id="files">Snapshots</button>
+ <label><input type="checkbox" id="reduce"> Reduce motion</label></div>
+ <div id="status" role="status">Initializing…</div>
+ <div class="ac-row"><select id="tool" aria-label="Tool"></select><div id="probeChoice" class="ui-seg"></div><div class="ui-seg" id="modes"></div></div>
+ <div id="inspect"></div>
+ <div class="ui-tabs" id="tabs" role="tablist"></div>
+ <div id="drawer">
+ <div id="system">
+ <details open><summary id="preset"></summary>
+ <div id="transport"></div><div class="ac-row"><button id="restart">Restart</button><button id="seed">New seed</button><button id="reset">Reset</button><button id="recover">Restore checkpoint</button></div>
+ <div class="ac-row"><select id="size" aria-label="Lattice resolution"></select><button id="rebuild">Rebuild lattice</button><label><input id="periodic" type="checkbox"> Periodic</label></div></details>
+ <details open><summary>Oscillators</summary><div id="parameters"></div></details>
+ <details><summary>Brush</summary><div id="brush"></div></details>
+ <details><summary>Field display</summary><div id="visuals"></div><div class="ac-row" id="visibility"></div></details>
+ </div>
+ <div id="measure" hidden><details open><summary>Probes</summary><div id="positions"></div><div id="values"></div></details>
+ <details open><summary>Scope settings</summary><div class="ac-row"><select id="signal" aria-label="Signal"><option value="x">Real</option><option value="y">Imaginary</option><option value="r">Amplitude</option></select><button id="freeze">Freeze</button><label><input type="checkbox" id="log"> Log spectrum</label></div><div id="scope"></div></details>
+ <div id="plots"></div></div>
+ <div id="compare" hidden><details open><summary>Forked experiments</summary>
+ <div class="ac-row">Edit <div id="target" class="ui-seg"></div><select id="layout" aria-label="Comparison"><option>Side by side</option><option>Difference</option><option>Selected</option></select></div>
+ <div class="ac-row"><label><input id="linkProbes" type="checkbox" checked> Link probes</label><label><input id="linkViews" type="checkbox" checked> Link displays</label></div>
+ <div class="ac-row"><button id="keepA">Keep A</button><button id="keepB">Keep B</button><label><input id="logD" type="checkbox"> Log RMS</label></div>
+ <canvas id="distance"></canvas><div id="rms"></div></details></div>
+ <div id="sound" hidden><details open><summary>Probe sonification</summary>
+ <div class="ac-row"><button id="audio">Enable sound</button><select id="monitor" aria-label="Monitor"><option>Stereo</option><option>A</option><option>B</option></select></div><div id="levels"></div><div id="tones"></div></details></div>
+ </div>
+ </div>
+ <output id="notice" hidden></output>
+ <dialog id="library"><form method="dialog"><strong>Experiments</strong><button>Close</button></form><div id="choices"></div></dialog>
+ <dialog id="storage"><form method="dialog"><strong>Snapshots</strong><button>Close</button></form>
+ <input id="name" maxlength="100" value="Experiment" aria-label="Snapshot name">
+ <div class="ac-row"><button id="save">Save</button><button id="export">Export current</button><button id="import">Import</button><input hidden type="file" id="upload" accept=".json"></div>
+ <select id="saved" aria-label="Saved snapshots"></select>
+ <div class="ac-row"><button id="restore">Load</button><button id="rename">Rename</button><button id="duplicate">Duplicate</button><button id="delete">Delete</button></div><div id="fileStatus" role="status"></div></dialog>
+ <dialog id="guide"><form method="dialog"><strong>Aftercurrent</strong><button>Close</button></form>
+```
+
+**Field** — Drag A or B to sample a cell. Choose Impulse to perturb the field. Fork copies the lattice at the current time. Use Compare to choose which copy receives a change. Space pauses the focused field. Arrow keys move the cursor and Enter applies the tool.
+
+**Quadrature voltages** — $z_j=x_j+iy_j=A_j e^{i\phi_j}$ in normalized units. Each cell evolves according to
+
+$$
+\begin{aligned}
+\dot z_j &= (\mu+i\omega_j)z_j-(1+i\beta)|z_j|^2z_j\\
+&+K(1+i\alpha)\sum_{k\sim j}(z_k-z_j)+F_j(t).
+\end{aligned}
+$$
+
+The four neighbors wrap at periodic boundaries. Insulated edges have zero outward flux. $K$ diffuses the voltage differences and $K\alpha$ rotates their contribution by a quarter turn. Local detuning adds to seeded frequency disorder. Drive paints the weight $c_j$ in $F_j=F c_j e^{i\omega_d t}$.
+
+**Isolated oscillator** — Set $K=F=0$. Linear gain competes with cubic saturation. For $\mu>0$ and a nonzero initial voltage,
+
+$$
+\dot A=\mu A-A^3,\quad \dot\phi=\omega-\beta A^2
+$$
+
+$$
+A_{\rm ss}=\sqrt{\mu},\quad \Omega_{\rm ss}=\omega-\beta\mu .
+$$
+
+**Measurements** — Flow uses phase and amplitude. Storm measures $|\dot z|$. Signed defects count wrapped phase turns around each clockwise cell loop in screen coordinates. Phase and $\dot\phi=\operatorname{Im}(\bar z\dot z)/|z|^2$ are undefined at $A\le10^{-5}$. The phase meter wraps $\arg(z_A z_B^*)$ into $[-\pi,\pi]$.
+
+Global coherence $R=|\sum e^{i\phi_j}|/M$ counts only the $M$ valid phases. Opposing ordered regions can cancel. Mean amplitude and mean squared amplitude include every cell.
+
+**Fourier analysis** — Crystal displays $\log(1+|\mathcal F_{2D}(z)|)$ centered at zero. A mode $(k_x,k_y)$ has wavelength $N/\sqrt{k_x^2+k_y^2}$ cells. The transform assumes periodic continuation, so insulated edges may produce extra peaks. Crystal is a frequency map. Return to Flow or Storm to paint.
+
+The scope samples once per $\Delta t$. The spectrum uses the latest power-of-two sample window, removes its mean and applies a Hann window. Bin spacing is $1/(L\Delta t)$ cycles per time unit. Frequencies above $1/(2\Delta t)$ alias. Audio maps $|\dot\phi|/(2\pi)$ to hertz using the displayed time multiplier.
+
+**Comparison** — $D=\sqrt{\sum |z_j^{(A)}-z_j^{(B)}|^2/N^2}$ measures RMS separation. Growth can be transient. This measurement alone does not establish a positive Lyapunov exponent.
+
+**Integration** — Fourth-order Runge–Kutta subdivides each sampling interval according to the coefficients and measured peak amplitude. Compare smaller steps to test convergence. Speed changes playback. Rebuild resets the lattice. Restart retains parameter settings and starts from the seed. Reset restores the preset.
+
+```{=html}
+ </dialog>
+</section>
+<script type="module" src="../assets/js/aftercurrent.js"></script>
+```
