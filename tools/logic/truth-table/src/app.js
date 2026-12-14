@@ -7,7 +7,8 @@ import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS, termsMarkdown, termsLatex } from "../../../shared/src/logic/termforms.js";
 import { el, button, fileName, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
-import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { toolButton } from "../../../shared/src/shell.js";
+import { mountLogicShell } from "../../../shared/src/logic/chrome.js";
 import { shows } from "../../../shared/src/tool.js";
 import { S, fill, count } from "./strings.js";
 
@@ -79,7 +80,7 @@ function tableView(state, onCell) {
 }
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null, chrome = false, embedded = false, links, storage } = {}) {
   const can = shows(features, "truth-table"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
   let mode = "expr", state = null, schema = null, notice = "", names = null;
   /** The state as shown and copied: with the host's display names, if it gave any. */
@@ -94,7 +95,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   for (const name of Object.keys(SAMPLES)) sample.append(el("option", { value: name, textContent: name }));
   const file = el("input", { type: "file", accept: ".json,application/json", multiple: true, hidden: true });
   const upload = toolButton(S.open, () => file.click(), S.openTitle);
-  const shell = mountShell(root, { current: "truth-table" });
+  const shell = mountLogicShell(root, { current: "truth-table", chrome, options: { embedded, links, storage }, exports: can("export") ? () => exportItems() : null });
   const EXPR = S.fromExpressions, ROWS = S.enterRows;
   const modeTabs = shell.tabs(S.input, [[EXPR, () => setMode("expr")], [ROWS, () => setMode("rows")]]);
   const some = [...when("samples", sample), ...when("files", upload, file)];
@@ -136,10 +137,11 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const status = el("p", { className: "an-status", role: "status" });
   const side = el("div", { className: "an-side" }, ...when("expression", exprPane), ...when("rows", rowsPane), status);
   const results = el("div", { className: "an-results" });
-  shell.main.append(el("div", { className: "an-layout" }, side, results));
+  if (shell.inputs) { shell.inputs.append(side); shell.main.append(results); }
+  else shell.main.append(el("div", { className: "an-layout" }, side, results));
   const typesetting = typesetWhenDrawn(shell.main);   // the minterm and maxterm lists are maths; so is anything a later change draws
 
-  const say = (msg, bad = false) => { status.textContent = msg; status.className = bad ? "an-error" : "an-status"; };
+  const say = (msg, bad = false) => { status.textContent = msg; status.className = bad ? "an-error" : "an-status"; shell.say(msg, bad); };
 
   function draw() {
     onState?.(state);
@@ -193,6 +195,23 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     try { toFunctions(state, schema); } catch (e) { box.append(el("p", { className: "an-error", role: "alert", textContent: fill(S.noFunctionFiles, { message: e.message }) })); }
     box.append(el("p", { className: "an-hint", textContent: S.opensIn }));
     return box;
+  }
+
+  /** What the Export window offers: the same texts the buttons under the table copy, as files. */
+  function exportItems() {
+    if (!state) return [];
+    const stem = () => fileName(groupOf(view()).outputs[0]?.shown ?? "table");
+    const one = (id, label, suffix, text) => ({ id, label, files: () => [{ name: `${stem()}${suffix}`, text: text() }] });
+    const form = (id, label, suffix) => one(id, label, suffix, () => { const f = buildExport(id, view(), { schema }); if (f.error) throw new Error(f.error); return f[0].text; });
+    const [md, tex, texAll, csv, verilog] = FORM_EXPORTS.map((f) => f[1]);
+    return [
+      one("markdown", S.copyMarkdown, ".table.md", () => markdownTable(view())),
+      one("latex", S.copyLatexTable, ".table.tex", () => latexTable(view())),
+      one("csv", S.copyCsv, ".table.csv", () => csvTable(view())),
+      { id: "function", label: S.download, files: () => toFunctions(state, schema).map((fn) => ({ name: `${fileName(fn.output ?? fn.id)}.function.json`, text: functionFile(fn) })) },
+      form("forms-markdown", md, ".forms.md"), form("forms-latex", tex, ".forms.tex"), form("forms-latex-all", texAll, ".all-forms.tex"),
+      form("forms-csv", csv, ".forms.csv"), form("forms-verilog", verilog, ".v"),
+    ];
   }
 
   function syncRowsFields() {
@@ -282,6 +301,6 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     setState: (s) => { clearTimeout(timer); state = s; mode = can("rows") ? "rows" : "expr"; syncRowsFields(); say(""); draw(); },
     ready: schemaReady,
     schema: () => schema,
-    destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },
+    destroy: () => { clearTimeout(timer); typesetting.stop(); shell.destroy(); },
   };
 }

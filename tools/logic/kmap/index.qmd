@@ -4,16 +4,18 @@ page-layout: full
 css:
   - ../../shared/ui.css
   - ../../shared/shell.css
+  - ../../schematic-editor/editor.css
+  - ../../shared/editor-shell.css
   - ../../shared/logic.css
   - src/kmap.css
 ---
 
 ```{=html}
-<div id="kmap"><p class="ts-intro">Enter a function as an expression or on the map, and see its groups, minimal SOP and POS, with don't cares.</p></div>
+<div id="kmap" class="fe-mount" data-embed-root><p class="ts-intro">Enter a function as an expression or on the map, and see its groups, minimal SOP and POS, with don't cares.</p></div>
 <noscript><p>The K-map tool needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/index.js";
-  window.kmapTool = await mount(document.getElementById("kmap"), { params: new URLSearchParams(location.search) });
+  window.kmapTool = await mount(document.getElementById("kmap"), { chrome: true, params: new URLSearchParams(location.search) });
   const { addOpenInWorkbench } = await import("../../shared/src/handoff.js");
   addOpenInWorkbench(document.getElementById("kmap"), { view: "function", get: () => ({ format: "function", text: window.kmapTool.save("function") }) });
   const { startEmbed } = await import("../../shared/src/embed.js");

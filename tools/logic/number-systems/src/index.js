@@ -13,7 +13,7 @@ export const meta = {
   interface: 1,
   reads: [],
   writes: [],
-  options: ["params", "links"],   // it draws no link, whatever links says
+  options: ["params", "links", "chrome", "embedded", "storage"],   // it draws no link, whatever links says
   cannotShow: [],
 };
 
@@ -34,8 +34,8 @@ export async function mount(element, options = {}) {
     off: bus.off,
     command(name) { throw new Error(`the ${meta.name} has no command "${name}"`); },
     commands: () => [],
-    panes: () => [],
-    destroy() { element.replaceChildren(); },
+    panes: () => [...element.querySelectorAll(".fe-pane")],
+    destroy() { app.destroy(); },
     /** The page's own API, for the page and tests. */
     app,
   };

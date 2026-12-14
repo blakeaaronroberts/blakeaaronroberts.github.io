@@ -4,16 +4,18 @@ page-layout: full
 css:
   - ../../shared/ui.css
   - ../../shared/shell.css
+  - ../../schematic-editor/editor.css
+  - ../../shared/editor-shell.css
   - ../../shared/logic.css
   - src/table.css
 ---
 
 ```{=html}
-<div id="truth-table"><p class="ts-intro">Type Boolean expressions, or enter the rows by hand, and get the truth table, with each output's minterms, maxterms and canonical and minimal sum of products and product of sums.</p></div>
+<div id="truth-table" class="fe-mount" data-embed-root><p class="ts-intro">Type Boolean expressions, or enter the rows by hand, and get the truth table, with each output's minterms, maxterms and canonical and minimal sum of products and product of sums.</p></div>
 <noscript><p>The truth table generator needs JavaScript.</p></noscript>
 <script type="module">
   import { mount } from "./src/index.js";
-  window.truthTable = await mount(document.getElementById("truth-table"), { params: new URLSearchParams(location.search) });
+  window.truthTable = await mount(document.getElementById("truth-table"), { chrome: true, params: new URLSearchParams(location.search) });
   const { addOpenInWorkbench } = await import("../../shared/src/handoff.js");
   addOpenInWorkbench(document.getElementById("truth-table"), { view: "function", get: () => ({ format: "function", text: window.truthTable.save("function") }) });
   const { startEmbed } = await import("../../shared/src/embed.js");

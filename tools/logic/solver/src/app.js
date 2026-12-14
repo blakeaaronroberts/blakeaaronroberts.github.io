@@ -7,7 +7,8 @@ import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.j
 import { S, fill, count } from "./strings.js";
 import { el, button, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
-import { mountShell, toolButton } from "../../../shared/src/shell.js";
+import { toolButton } from "../../../shared/src/shell.js";
+import { mountLogicShell } from "../../../shared/src/logic/chrome.js";
 import { shows } from "../../../shared/src/tool.js";
 import { functionsFromExpressions } from "../../../shared/src/logic/table.js";
 import { functionText } from "../../../shared/src/logic/functions.js";
@@ -25,7 +26,7 @@ const SAMPLES = Object.fromEntries([
 ].map((x, i) => [S.samples[i], x]));
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`).
-export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), features = null, bus = null } = {}) {
+export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), features = null, bus = null, chrome = false, embedded = false, links, storage } = {}) {
   // INT5: with "solver.input" the expression box is a source: typing writes the function (every line; `;` also separates) as a change.
   const input = !!features?.includes("solver.input");
   const can0 = shows(features, "solver"), can = (name) => can0(name) || (input && name === "expression"), when = (name, ...nodes) => (can(name) ? nodes : []);   // what is left out is not drawn
@@ -48,7 +49,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const turn = el("input", { type: "checkbox", ariaLabel: S.yourTurn });
   const secondBox = el("div", {}, el("p", { className: "an-hint", textContent: S.secondHint }), second);
   const status = el("p", { className: "an-status", role: "status" });
-  const shell = mountShell(root, { current: "solver" });
+  const shell = mountLogicShell(root, { current: "solver", chrome, options: { embedded, links, storage }, exports: can("export") ? () => exportItems() : null });
   const some = [...when("samples", sample), ...when("files", upload, file)];
   if (some.length) shell.group(S.sampleGroup, ...some);
   const working = [...when("goal", shell.labelled(S.goal, goal)), ...when("turn", el("label", {}, turn, S.turnLabel))];
@@ -57,7 +58,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     ...when("expression", el("p", { className: "an-hint", textContent: S.hint }), first, secondBox),
     status);
   const results = el("div", { className: "an-results" });
-  shell.main.append(el("div", { className: "an-layout" }, side, el("div", { className: "sv-column" }, results)));   // the controls stay in the results column
+  if (shell.inputs) { shell.inputs.append(side); shell.main.append(el("div", { className: "sv-column" }, results)); }
+  else shell.main.append(el("div", { className: "an-layout" }, side, el("div", { className: "sv-column" }, results)));   // the controls stay in the results column
   mountLogicOutput(results, { label: S.workingLabel, formats: () => {
     // A counterexample or a message is read from the page, and so is the LaTeX of two reductions.
     if (current?.reductions) return { markdown: reductionsMarkdown(current.reductions.map(named)) };
@@ -67,7 +69,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   } });
   const typesetting = typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
 
-  const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; };
+  const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; shell.say(m, bad); };
   const isProve = () => goal.value === "prove";
 
   // ---- one line of a working ----
@@ -100,6 +102,26 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   // ---- text for copying ----
   const plain = (lines) => lines.map((l, i) => `${String(i + 1).padStart(2)}. ${l.expression}    [${l.rule}${l.law ? `: ${l.law}` : ""}]`).join("\n") + "\n";
   const tex = (lines) => ["\\begin{aligned}", lines.map((l) => `${l.latex} &\\quad \\text{${l.rule}}`.replace(/_/g, "\\_")).join(" \\\\\n"), "\\end{aligned}"].join("\n");
+
+  /** What the Export window offers: the working as text, LaTeX and Markdown, and the function file. "Your turn" keeps its answer. */
+  function exportItems() {
+    if (!current || current.error || turn.checked) return [];
+    const stem = current.goal ? fileName(outputNameOf(first.value)) : "working";
+    if (current.reductions) return [{ id: "markdown", label: "Markdown", files: () => [{ name: `${stem}.md`, text: reductionsMarkdown(current.reductions.map(named)) }] }];
+    if (!current.lines) return [];
+    const lines = named(current.lines), one = (id, label, name, text) => ({ id, label, files: () => [{ name, text: text() }] });
+    return [
+      one("steps", S.copySteps, `${stem}.steps.txt`, () => plain(lines)),
+      one("latex", S.copyLatex, `${stem}.tex`, () => tex(lines) + "\n"),
+      one("markdown", "Markdown", `${stem}.md`, () => stepsMarkdown(lines)),
+      ...(current.goal ? [one("function", S.download, `${stem}.function.json`, () => {
+        const name = outputNameOf(first.value), f = fromExpression(current.final, { id: name, output: name, variables: current.variables });
+        const p = schema ? checkFunction(schema, f) : [];
+        if (p.length) throw new Error(p[0]);
+        return JSON.stringify(f, null, 2) + "\n";
+      })] : []),
+    ];
+  }
 
   // ---- one expression, one goal ----
   function showSolution(r, text) {
@@ -243,6 +265,6 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     setExpression: (text) => { clearTimeout(timer); first.value = text; goal.value = "sop"; say(""); draw(); },
     ready: schemaReady,
     schema: () => schema,
-    destroy: () => { clearTimeout(timer); typesetting.stop(); root.replaceChildren(); },
+    destroy: () => { clearTimeout(timer); typesetting.stop(); shell.destroy(); },
   };
 }
