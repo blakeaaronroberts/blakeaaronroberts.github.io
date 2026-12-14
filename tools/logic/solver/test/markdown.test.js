@@ -18,7 +18,7 @@ Deno.test("a working is a numbered list of TeX lines, each with its law", () => 
   const { lines } = solve("(A + B)(A + C)", "sop");
   const md = stepsMarkdown(lines);
   assert(md.startsWith(`1. $${lines[0].latex}$ (given)\n2. $${lines[1].latex}$ (`), md);
-  assert(md.includes("(absorption: $X + XY = X$, $X(X + Y) = X$)"), md);
+  assert(md.includes("(distributive: $(X + Y)(X + Z) = X + YZ$)"), md);
   assert(!md.includes("'"), md);
   const two = reductionsMarkdown([lines, lines]);
   assert(two.includes("### First expression\n\n1. $") && two.includes("### Second expression\n\n1. $"), two);

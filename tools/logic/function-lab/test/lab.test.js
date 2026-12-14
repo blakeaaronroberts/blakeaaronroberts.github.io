@@ -1,0 +1,80 @@
+// BUG5: one function input; every view mounts alone and follows the one function.
+import { installDom } from "../../../requirements/test/dom.js";
+import { checkChrome } from "../../../shared/src/logic/chrome-check.js";
+import { mount, mountView, meta, VIEW_NAMES, functionOfCircuit } from "../src/index.js";
+import { circuitText } from "../src/views.js";
+import { expressionsOf } from "../src/app.js";
+import { metaProblems } from "../../../shared/src/tool.js";
+import { functionsFromExpressions } from "../../../shared/src/logic/table.js";
+import { functionsOf, functionText } from "../../../shared/src/logic/functions.js";
+
+const assert = (x, m) => { if (!x) throw new Error(m ?? "assertion failed"); };
+const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+const schemaUrl = new URL("../../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
+const fns = (text) => functionText(functionsFromExpressions(text).functions);
+const tables = (text) => functionsOf(text).map((f) => f.table);
+const dom = () => {
+  const { root, win } = installDom();
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: () => null, setItem() {} } });
+  globalThis.window = Object.assign(win, { MathJax: { typesetPromise: () => Promise.resolve(), typesetClear() {}, startup: { promise: Promise.resolve() } } });
+  return root;
+};
+const opts = { sanitizeOps: false, sanitizeResources: false };
+
+Deno.test("meta is complete", () => eq(metaProblems(meta), []));
+
+Deno.test("a function goes to a circuit in each style and comes back the same", () => {
+  const list = functionsOf(fns("F = AB + A'C"));
+  for (const style of ["sop", "pos", "nand"]) eq(tables(functionOfCircuit(circuitText(list, style)).text), tables(fns("F = AB + A'C")), style);
+});
+
+Deno.test("functions are written back as named expressions", () => {
+  eq(expressionsOf(functionsOf(fns("Y = A + B; Z = AB"))), "Y = A + B\nZ = AB");
+});
+
+for (const name of VIEW_NAMES) {
+  Deno.test({ name: `the ${name} view mounts alone`, ...opts }, async () => {
+    const root = dom();
+    const view = await mountView(name, root, { schemaUrl, drawing: false });
+    const r = view.load(fns("F = AB + A'C"));
+    assert(r.shown, r.message);
+    assert(!root.querySelector("textarea"), "a view has no input of its own");
+    view.destroy();
+  });
+}
+
+Deno.test({ name: "one input feeds every view; an edit in a view comes back to it", ...opts }, async () => {
+  const root = dom();
+  const tool = await mount(root, { schemaUrl, chrome: true, drawing: false });
+  checkChrome(root, assert);
+  const app = tool.app, changes = [];
+  tool.on("change", (e) => changes.push(e.text));
+  app.input.value = "Y = AB";
+  app.input.fire("input");
+  await app.settled();
+  eq(tables(tool.save("function")), ["0001"]);
+  for (const name of VIEW_NAMES) { await app.show(name); assert(app.view(name), name); }
+  eq(changes.length, 1);
+  eq(app.view("kmap").tool.save("function") && tables(app.view("kmap").tool.save("function")), ["0001"]);
+  await app.show("kmap");
+  app.view("kmap").tool.app.setState({ ...app.view("kmap").tool.app.state(), outputs: [{ name: "Y", table: "0111" }] });
+  await app.settled();
+  eq(tables(tool.save("function")), ["0111"]);
+  eq(app.input.value, "Y = A + B");
+  tool.destroy();
+});
+
+Deno.test({ name: "a circuit file gives its function (a change); a loaded function is not echoed", ...opts }, async () => {
+  const root = dom();
+  const tool = await mount(root, { schemaUrl, drawing: false, views: ["truth-table"] });
+  const changes = [];
+  tool.on("change", (e) => changes.push(e.text));
+  assert(tool.load("circuit", circuitText(functionsOf(fns("F = A + B")))).shown);
+  await tool.app.settled();
+  eq(tables(tool.save("function")), ["0111"]);
+  eq(changes.length, 1);
+  tool.load("function", fns("G = AB"));
+  await tool.app.settled();
+  eq(changes.length, 1);
+  tool.destroy();
+});

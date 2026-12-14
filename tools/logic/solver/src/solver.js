@@ -10,6 +10,7 @@ import { parse, toString, toLatex, truthTable, variablesOf, simplify, RULES, key
 import { compareNames, c, not, and, or } from "../../../shared/src/logic/model/logic/expr.mjs";
 import { MAX_INPUTS } from "../../../shared/src/logic/model/analyze/index.mjs";
 import { GOALS, S, fill } from "./strings.js";
+import { shortestRoute } from "./shortest.js";
 
 export const CAP = MAX_INPUTS;
 export { GOALS };
@@ -82,14 +83,18 @@ function finish(lines, goal, table, vars, extra = {}) {
   const bad = checkLines(lines, table, vars);
   if (bad.length) return { error: fill(S.failedCheck, { line: bad[0].index + 1 }) };
   const parts = withParts(lines);
-  return { goal, variables: vars, table, rows: table.length, lines: parts, final: parts.at(-1).expression, finalLatex: parts.at(-1).latex, finalTree: parts.at(-1).tree, checked: true, ...extra };
+  return { name: "F", goal, variables: vars, table, rows: table.length, lines: parts, final: parts.at(-1).expression, finalLatex: parts.at(-1).latex, finalTree: parts.at(-1).tree, checked: true, ...extra };
 }
 
 // ---- goals ----
 
 function sopLines(tree, vars) {
   const r = simplify(tree, { variables: vars });
-  return { lines: r.steps.map((s, i) => mk(i === 0 ? tree : parse(s.expression), s.rule)), minimal: r.minimal };
+  const lines = r.steps.map((s, i) => mk(i === 0 ? tree : parse(s.expression), s.rule));
+  // BUG5: fewer lines when a shorter chain of single laws exists (factoring or expanding first can be quicker).
+  const route = shortestRoute(tree, vars, truthTable(tree, vars), lines.length - 2);
+  if (!route) return { lines, minimal: r.minimal };
+  return { lines: [lines[0], ...route.map((x) => mk(parse(toString(x.tree)), x.rule, x.law ? { law: x.law } : {}))], minimal: true };
 }
 
 /** The structure of a sum of products as terms, each a list of literals; null when it is not one. */
@@ -176,6 +181,11 @@ function readExpression(text) {
  * or { error } (for a bad expression, too many inputs, or a failed check).
  */
 export function solve(text, goal = "sop") {
+  const r = solveTree(text, goal);
+  return r.error ? r : { ...r, name: outputNameOf(text) };
+}
+
+function solveTree(text, goal) {
   if (!(goal in GOALS)) return { error: fill(S.unknownGoal, { goal }) };
   let tree;
   try { tree = readExpression(text); } catch (e) { return { error: e.message }; }
@@ -253,3 +263,25 @@ export { compareFunctions };
 
 /** The output name written in front of an expression (`Y = A + B`), or "F". */
 export const outputNameOf = (text) => /^\s*([A-Za-z][A-Za-z0-9_]*)\s*=(?!=)/.exec(String(text))?.[1] ?? "F";
+
+// ---- BUG5: how a working is shown ----
+
+/** The line with the function's name in front: `F = AB + C`. */
+export const lhsLine = (l, name) => ({ ...l, expression: `${name} = ${l.expression}`, latex: `${toLatex({ t: "var", name })} = ${l.latex}` });
+
+/** Consecutive lines made by the same law are one step: [{ line: the last of them, subs: all of them, or [] for a single line }]. */
+export function groupLines(lines) {
+  const out = [];
+  lines.forEach((l, i) => {
+    const g = out.at(-1);
+    if (i > 1 && g && g.line.rule === l.rule && !g.line.reversed === !l.reversed) { g.subs = [...(g.subs.length ? g.subs : [g.line]), l]; g.line = l; }
+    else out.push({ line: l, subs: [] });
+  });
+  return out;
+}
+
+/** The sum of the minterms of a table, as text: where the canonical-to-minimal working starts. */
+export function canonicalSop(variables, table) {
+  const terms = [...table].flatMap((ch, row) => (ch !== "1" ? [] : [variables.map((n, i) => ((row >> (variables.length - 1 - i)) & 1 ? n : `${n}'`)).join(" ")]));
+  return terms.length ? terms.join(" + ") : "0";
+}

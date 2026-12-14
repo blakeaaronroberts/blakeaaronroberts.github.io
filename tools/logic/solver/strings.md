@@ -80,10 +80,25 @@ Working
 \sYour turn: I choose the law for each line
 
 ### `S.hint`
-Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. A leading  F =  is ignored.
+Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. Start with a name, such as  Y = , to label the steps; without one it is F.
 
 ### `S.workingLabel`
 Boolean working
+
+### `S.substeps.one`
+{n} substep
+
+### `S.substeps.other`
+{n} substeps
+
+### `S.times`
+\s×{n}
+
+### `S.includeSubsteps`
+\sInclude substeps in copies and exports
+
+### `S.canonical`
+Algebra from the canonical sum of minterms to the minimal form
 
 ### `S.backwards`
 Read backwards.\s

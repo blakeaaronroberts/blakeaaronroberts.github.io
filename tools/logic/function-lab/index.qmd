@@ -1,0 +1,24 @@
+---
+title: "Function Lab"
+page-layout: full
+css:
+  - ../../shared/ui.css
+  - ../../shared/shell.css
+  - ../../schematic-editor/editor.css
+  - ../../shared/editor-shell.css
+  - ../../shared/svinput.css
+  - ../../shared/logic.css
+  - ../truth-table/src/table.css
+  - ../kmap/src/kmap.css
+  - ../solver/src/solver.css
+  - src/lab.css
+---
+
+```{=html}
+<div id="functionLab" class="fe-mount" data-embed-root><p class="ts-intro">Type a Boolean function once and see its truth table, Karnaugh map, gate circuit and algebra steps.</p></div>
+<noscript><p>Function Lab needs JavaScript.</p></noscript>
+<script type="module">
+  import { mount } from "./src/index.js";
+  window.functionLab = await mount(document.getElementById("functionLab"), { chrome: true, params: new URLSearchParams(location.search) });
+</script>
+```
