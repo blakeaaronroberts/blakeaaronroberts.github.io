@@ -63,3 +63,14 @@
 .fe[data-fit="narrow"] .fe-sb-tool { display: none; }
 .fe[data-fit="compact"] .fe-sym-popover { max-width: 11rem; }
 @media (prefers-reduced-motion: reduce) { .fe-sym-head, .fe-stage > .fe-empty { transition: none; } }
+
+/* ---- BUG21: dark mode. The stage follows the site's switch (the body class): on it, and only on it, the figure roles
+   read the dark set, so the drawing, grid and overlay follow with no script. Exports never read the stage. ---- */
+body.quarto-dark .fe-editor .fe-stage {
+  --fig-ink: var(--fig-dark-ink); --fig-background: var(--fig-dark-background); --fig-grid: var(--fig-dark-grid);
+  --fig-accent: var(--fig-dark-accent); --fig-high: var(--fig-dark-high); --fig-flow: var(--fig-dark-flow);
+  --fig-highlight: var(--fig-dark-highlight); --fig-unknown: var(--fig-dark-unknown); --fig-floating: var(--fig-dark-floating);
+  --fig-muted: color-mix(in srgb, var(--fig-dark-ink) 62%, var(--fig-dark-background));
+  --fig-rule: color-mix(in srgb, var(--fig-dark-ink) 22%, var(--fig-dark-background));
+  background: var(--fig-background);
+}
