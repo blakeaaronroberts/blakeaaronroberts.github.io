@@ -2,6 +2,7 @@
 import { createShell } from "../src/editor/shell/index.js";
 import { normalizeRail } from "../src/editor/shell/rail.js";
 import { setWarnings } from "../src/editor/shell/form.js";
+import { targetList } from "../src/editor/shell/export-helpers.js";
 import { fakeEnv, element } from "./shell-dom.js";
 import { demoSpec } from "./form-config.js";
 
@@ -29,6 +30,15 @@ Deno.test("form shell: the toolbar is Undo, Redo, Export and Keys", () => {
 
 Deno.test("form shell: exportable false leaves out Export", () => {
   eq(mount({ exportable: false }).shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "help"]);
+});
+
+Deno.test("form shell: openable adds Open before Export", () => {
+  eq(mount({ openable: true }).shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "open", "exportWindow", "help"]);
+});
+
+Deno.test("export targets: figures can be left out (Data only)", () => {
+  eq(targetList({ data: true, figures: false, hardware: false }).map((t) => t.id), ["data"]);
+  eq(targetList({ hardware: false }).map((t) => t.id), ["figures"]);
 });
 
 Deno.test("viewport custom: the tool's own DOM, no drawing, no zoom cell even if asked for", () => {

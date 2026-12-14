@@ -51,9 +51,9 @@ export function nextTarget(index, key, count) {
   return null;
 }
 
-/** The targets shown: Project and Slides only where the Workbench lends the ZIP, Data only where it lends the function tables; frames: Figures alone. */
-export function targetList({ project, data, slides = false, frames = false, hardware = true }) {
-  const ids = frames ? ["figures"] : [...(project ? ["project"] : []), "figures", ...(hardware ? ["hardware"] : []), ...(data ? ["data"] : []), ...(slides ? ["slides"] : [])];
+/** `figures: false` leaves Figures out (a data-only tool). The targets shown: Project and Slides only where the Workbench lends the ZIP, Data only where it lends the function tables; frames: Figures alone. */
+export function targetList({ project, data, slides = false, frames = false, hardware = true, figures = true }) {
+  const ids = frames ? ["figures"] : [...(project ? ["project"] : []), ...(figures ? ["figures"] : []), ...(hardware ? ["hardware"] : []), ...(data ? ["data"] : []), ...(slides ? ["slides"] : [])];
   return ids.map((id) => ({ id, title: TITLES[id] }));
 }
 

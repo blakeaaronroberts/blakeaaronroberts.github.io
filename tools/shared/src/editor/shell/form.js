@@ -1,8 +1,8 @@
 // SHELL2.8: the chrome of a form tool (truth table, K-map, solver, ...; "Tier B"): Undo, Redo, Export and Keys in the toolbar, an
 // Inputs pane and a Results pane on the rail, the tool's own DOM as the work area (viewport "custom": no camera, no zoom cell).
 //
-//   formSpec({ label, main, inputs?, results?, cells?, keys?, exportable? })   a createShell spec
-//     The tool wires the [data-cmd] buttons (undo, redo, exportWindow, help) and mounts the panes with getView: () => "form", then calls railShow().
+//   formSpec({ label, main, inputs?, results?, cells?, keys?, exportable?, openable? })   a createShell spec
+//     The tool wires the [data-cmd] buttons (undo, redo, open, exportWindow, help) and mounts the panes with getView: () => "form", then calls railShow().
 //   setWarnings(root, list)    the warning lines at the top of the Results pane; an empty list hides them
 import { BUTTON, esc } from "./html.js";
 import { ICONS } from "../../icons.js";
@@ -14,9 +14,10 @@ const cmd = (id, text, icon, title) => {
   return `<button type="button" class="${BUTTON}" data-cmd="${id}" data-tip="${tip}" title="${tip}" aria-label="${text}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`;
 };
 
-export function formSpec({ label, main = "", inputs = "", results = "", cells = [], keys = [], exportable = true }) {
+export function formSpec({ label, main = "", inputs = "", results = "", cells = [], keys = [], exportable = true, openable = false }) {
   const groups = [{ label: "Edit", html: cmd("undo", "Undo", "undo") + cmd("redo", "Redo", "redo") }];
-  if (exportable) groups.push({ label: "File", html: cmd("exportWindow", "Export", "export", "Ctrl+Enter"), end: true });
+  const file = (openable ? cmd("open", "Open", "open") : "") + (exportable ? cmd("exportWindow", "Export", "export", "Ctrl+Enter") : "");
+  if (file) groups.push({ label: "File", html: file, end: true });
   groups.push({ label: "Help", html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>`, end: true });
   return {
     label, groups, viewport: "custom",

@@ -8,17 +8,23 @@ Engineering Requirement
 ### `S.docTitle`
 Document title
 
-### `S.undo`
-Undo
+### `S.count`
+{n} requirements
 
-### `S.redo`
-Redo
+### `S.countOne`
+1 requirement
 
-### `S.saveFile`
-Save JSON
+### `S.exportMd`
+Markdown (requirements.md)
 
-### `S.loadFile`
-Load JSON
+### `S.exportTex`
+LaTeX (requirements.tex)
+
+### `S.exportJson`
+JSON (requirements.json)
+
+### `S.exported`
+Exported {names}.
 
 ### `S.customersHead`
 Customer requirements
