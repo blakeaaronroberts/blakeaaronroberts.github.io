@@ -4,6 +4,7 @@
 import * as D from "./doc.js";
 import { diagramBody, diagramSvg, exportFormats, labelBox, outputName, plainPack, typesetNeeded } from "./draw.js";
 import { choice, esc, field } from "../../shared/src/editor/pane.js";
+import { route } from "../../shared/src/editor/router.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
@@ -233,10 +234,16 @@ function fit(d) {
 export const createConfig = (pack = plainPack) => ({
   // The saved diagram keeps its key from before the core: `${storage}source`.
   format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc(STRINGS.newTitle), parse: D.parse, serialize: D.serialize },
-  units: { grid: D.GRID, scale: 1, margin: 0, fit },
+  units: { dots: true, grid: D.GRID, scale: 1, margin: 0, fit },
   kinds: { block, edge },
   connect: {
+    wire: true,
     portAt: (d, p, { mode }) => (mode === "connect" ? portNear(d, p) : null),
+    // The rubber is the route the edge will take (the schematic's router).
+    rubber(d, from, at, to) {
+      const a = D.portPoint(d, from.block, from.port), b = to ? D.portPoint(d, to.block, to.port) : { at: at.map(Math.round), dir: null };
+      return "M " + route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }).map((q) => q.join(" ")).join(" L ");
+    },
     join(d, from, to) {
       if (from.port === to.port) return { error: STRINGS.connectMiss };
       try {

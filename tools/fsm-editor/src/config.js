@@ -207,10 +207,17 @@ function fit(d) {
 export const createConfig = (pack = plainPack) => ({
   // The editor's own document, with positions. The machine alone is fsm/0.1 (index.js load and save "fsm").
   format: { id: "fsm-diagram", storageName: "fsm", newDoc: () => D.newDoc("Machine"), parse: D.parse, serialize: D.serialize },
-  units: { grid: D.GRID, scale: 1, margin: 0, fit },
+  units: { dots: true, grid: D.GRID, scale: 1, margin: 0, fit },
   kinds: { state, arc },
   connect: {
+    wire: true,
     portAt: (d, p, { mode }) => (mode === "arc" ? stateAt(d, p) : null),
+    // Over a state the rubber is the arc (or loop) it will make; elsewhere the core's straight line.
+    rubber(d, from, at, to) {
+      if (!to) return null;
+      const r = D.addArc(d, from.state, to.state);
+      return geometry(r.doc).get(r.id)?.path;
+    },
     join(d, from, to) {
       try {
         const r = D.addArc(d, from.state, to.state);

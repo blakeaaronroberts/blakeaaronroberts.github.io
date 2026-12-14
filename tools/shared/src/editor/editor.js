@@ -23,7 +23,7 @@ import { ICONS } from "../icons.js";
 import { mountSymbols } from "./symbols-pane.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-const DRAG_PX = 3, HANDLE_PX = 6;
+const DRAG_PX = 3, HANDLE_PX = 6, SNAP_PX = 6, DOT_R = 1;
 /** onField may return the next document, or {doc, selection} (the selection to hold after the edit, as a rename needs). */
 const isFieldResult = (r) => typeof r === "object" && r !== null && "doc" in r && "selection" in r;
 const jsonSame = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -137,7 +137,16 @@ export function createEditor(root, config, options = {}) {
   const gridCell = shell.el.querySelector(".fe-sb-grid"), zoomCell = shell.el.querySelector(".fe-sb-zoom"), toolCellEl = shell.el.querySelector(".fe-sb-tool");
   let fitScale = 0, shownTool = "";
   const zoomText = () => `${Math.round(100 * (fitScale || camera.cam.scale) / camera.cam.scale)}%`;
-  const camera = createCamera(svg, { scale: units.scale ?? 1, margin: units.margin ?? 4, onApply: () => { if (zoomCell) zoomCell.textContent = zoomText(); } });
+  // The dot grid (units.dots), spaced and coloured as the schematic editor's: one dot per grid step. A CSS background of the
+  // canvas, so the drawing's DOM and the exports never hold it.
+  let gridView = null, wiring = null, hover = null;
+  function layGrid(box = gridView, scaleNow = camera.cam.scale) {
+    gridView = box;
+    if (!units.dots || !grid || !box) return;
+    const k = scaleNow, s = grid / k, r = Math.max(DOT_R / k, 0.6);
+    svg.setAttribute("style", `background-image: radial-gradient(circle, var(--fig-grid, var(--role-rule)) ${r}px, transparent ${r}px); background-size: ${s}px ${s}px; background-position: ${-box.x / k - s / 2}px ${-box.y / k - s / 2}px`);
+  }
+  const camera = createCamera(svg, { scale: units.scale ?? 1, margin: units.margin ?? 4, onApply: (box, cam) => { if (zoomCell) zoomCell.textContent = zoomText(); layGrid(box, cam.scale); } });
   const fitView = () => { camera.fit(fitBox()); fitScale = camera.cam.scale; if (zoomCell) zoomCell.textContent = zoomText(); };
   const statusLine = createStatus(statusEl, { alert: true, onSay: ({ text, error }) => bus.emit("status", { text, error }) });
   let sayTimer = null;
@@ -147,6 +156,7 @@ export function createEditor(root, config, options = {}) {
     if (!error && text && win?.setTimeout) { const rev = statusLine.revision; sayTimer = win.setTimeout(() => { if (rev === statusLine.revision) statusLine.say(""); }, 6000); }
   };
   function setMode(id, args = null) {
+    wiring = hover = null;
     mode = id ?? home; modeArgs = id ? args : null;
     for (const [k, b] of modeButtons) b?.setAttribute("aria-pressed", String(k === mode));
     svg.dataset.mode = mode ?? "";
@@ -165,6 +175,13 @@ export function createEditor(root, config, options = {}) {
   }
   setMode(null);
 
+  // ---- wire-style connect (connect.wire): click a port, the rubber follows the pointer, click the other; drag works too ----
+  function cancelWire() { if (!wiring) return false; wiring = hover = null; return true; }
+  function join(from, to) {
+    const r = connect.join(doc, from, to);
+    if (r.error) { say(r.error, true); render(); } else { commit(r.doc, r.message); if (r.selection) select(r.selection); }
+  }
+
   // ---- typesetting: one chain, so an export can wait for everything asked so far ----
   const needed = () => config.texNeeded?.(doc) ?? [];
   const untypeset = (dc) => (config.texNeeded?.(dc) ?? []).filter((t) => !cache.get(t)?.ok).length;
@@ -182,10 +199,15 @@ export function createEditor(root, config, options = {}) {
       const r = boxRect(g.start, g.end);
       out += `<rect class="fe-rubber" x="${r.min[0]}" y="${r.min[1]}" width="${r.max[0] - r.min[0]}" height="${r.max[1] - r.min[1]}" fill="none" stroke="currentColor" stroke-dasharray="${4 * px} ${3 * px}" stroke-width="${px}"/>`;
     }
-    if (gesture.kind === "connect" && g.at) {
-      const [x, y] = g.from.p;
-      out += `<line class="fe-rubber" x1="${x}" y1="${y}" x2="${g.at[0]}" y2="${g.at[1]}" stroke="currentColor" stroke-width="${px}"/>`;
+    const link = wiring ?? (gesture.kind === "connect" ? g : null);
+    if (link?.at) {
+      const path = connect.wire && connect.rubber?.(doc, link.from, link.at, link.to);
+      const [x, y] = link.from.p;
+      if (connect.wire) out += `<path class="fe-rubber fe-wire" d="${path || `M ${x} ${y} L ${link.at[0]} ${link.at[1]}`}" fill="none" stroke="currentColor" stroke-dasharray="${4 * px} ${3 * px}" stroke-width="${1.5 * px}"/>`;
+      else out += `<line class="fe-rubber" x1="${x}" y1="${y}" x2="${link.at[0]}" y2="${link.at[1]}" stroke="currentColor" stroke-width="${px}"/>`;
     }
+    const snapOn = connect?.wire ? (link ? link.to : hover) : null;
+    if (snapOn) out += `<circle class="fe-snap" cx="${snapOn.p[0]}" cy="${snapOn.p[1]}" r="${SNAP_PX * px}" fill="none" stroke="currentColor" stroke-width="${1.5 * px}"/>`;
     const one = single();
     for (const h of one && kinds[one.kind].handles?.(doc, one.id) || []) {
       out += `<rect class="fe-handle" data-handle="${h.name}" x="${h.p[0] - HANDLE_PX * px / 2}" y="${h.p[1] - HANDLE_PX * px / 2}" width="${HANDLE_PX * px}" height="${HANDLE_PX * px}" fill="currentColor"/>`;
@@ -211,6 +233,7 @@ export function createEditor(root, config, options = {}) {
   // ---- document changes ----
   const store = createStore({ key: options.storage ? `${options.storage}${format.storageName ?? format.id}` : null, onFail: () => say(strings.storageFailed ?? "Could not save to this browser.", true) });
   function changed() {
+    wiring = hover = null;   // the port under the wire may be gone
     const live = Object.fromEntries(names.map((k) => [k, (id) => kinds[k].list(doc).includes(id)]));
     const next = sel.prune(selection, live);
     if (!sel.equal(next, selection)) { selection = next; bus.emit("selection", { selection }); }
@@ -254,11 +277,16 @@ export function createEditor(root, config, options = {}) {
     const p = at(e);
     if (e.button === 1 || spaceHeld) { gesture.begin("pan", null, { x: e.clientX, y: e.clientY }); svg.dataset.pan = "drag"; svg.setPointerCapture?.(e.pointerId); return; }
     if (e.button) return;
+    if (wiring && e.button === 0) {   // the second click of a wire
+      const to = connect.portAt(doc, p, { mode, over: true });
+      if (!to) { if (strings.connectMiss) say(strings.connectMiss); return; }
+      const { from } = wiring; wiring = hover = null; join(from, to); render(); return;
+    }
     svg.setPointerCapture?.(e.pointerId);
     const m = modes.find((x) => x.id === mode);
     if (m?.down && m.down(modeCtx(), p, e) !== false) return;   // a mode with no `down`, or one returning false, leaves the press to the default handling
     const port = connect?.portAt(doc, p, { mode });
-    if (port) { gesture.begin("connect", null, { from: port, at: p, to: null }); render(); return; }
+    if (port) { gesture.begin("connect", null, { from: port, at: p, to: null, screen: [e.clientX, e.clientY], moved: false }); hover = null; render(); return; }
     const one = single(), px = camera.cam.scale;
     const grab = one && (kinds[one.kind].handles?.(doc, one.id) ?? []).find((h) => within(p, { min: [h.p[0] - HANDLE_PX * px, h.p[1] - HANDLE_PX * px], max: [h.p[0] + HANDLE_PX * px, h.p[1] + HANDLE_PX * px] }));
     if (grab) { gesture.begin("resize", doc, { ...one, handle: grab.name, start: p }); return; }
@@ -277,6 +305,11 @@ export function createEditor(root, config, options = {}) {
     render();
   });
   on(svg, "pointermove", (e) => {
+    if (!gesture.active && connect?.wire) {
+      const p = at(e), port = connect.portAt(doc, p, { mode, over: !!wiring });
+      if (wiring) { wiring.at = p; wiring.to = port; overlay.innerHTML = overlayMarkup(); return; }
+      if (port || hover) { hover = port; overlay.innerHTML = overlayMarkup(); }
+    }
     if (!gesture.active) { const h = mode === home ? hitAt(providers, doc, at(e), { cache })[0] : null; svg.dataset.hit = h?.kind ?? ""; return; }
     const g = gesture.ctx, p = at(e);
     switch (gesture.kind) {
@@ -294,7 +327,7 @@ export function createEditor(root, config, options = {}) {
         render();
         break;
       }
-      case "connect": g.at = p; g.to = connect.portAt(doc, p, { mode, over: true }); render(); break;
+      case "connect": g.moved ||= exceeds(g.screen, [e.clientX, e.clientY], DRAG_PX); g.at = p; g.to = connect.portAt(doc, p, { mode, over: true }); render(); break;
     }
   });
   on(svg, "pointerup", () => {
@@ -302,15 +335,16 @@ export function createEditor(root, config, options = {}) {
     const { kind, ctx, changed: did } = gesture.end();
     if (kind === "pan") svg.dataset.pan = spaceHeld ? "held" : "";
     if (kind === "connect") {
+      if (connect.wire && !ctx.moved) { wiring = { from: ctx.from, at: ctx.at, to: null }; render(); return; }   // a click: the wire stays on the pointer
       if (!ctx.to) { if (strings.connectMiss) say(strings.connectMiss); render(); return; }
-      const r = connect.join(doc, ctx.from, ctx.to);
-      if (r.error) { say(r.error, true); render(); } else { commit(r.doc, r.message); if (r.selection) select(r.selection); }
+      join(ctx.from, ctx.to);
     } else if (did) changed();
     else if (kind === "move" && !ctx.moved && config.click) { render(); config.click(modeCtx(), { p: ctx.start, top: ctx.top, wasSelected: ctx.wasSelected, shift: ctx.shift }); }
     else render();
     if (kind === "box") bus.emit("selection", { selection });
   });
   on(svg, "pointercancel", () => { if (gesture.cancel()) render(); svg.dataset.pan = spaceHeld ? "held" : ""; });
+  on(svg, "contextmenu", (e) => { if (cancelWire()) { e.preventDefault?.(); render(); } });
   on(svg, "wheel", (e) => { e.preventDefault?.(); camera.zoomAt(e.deltaY > 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR, e); });
 
   // ---- keys ----
@@ -326,15 +360,16 @@ export function createEditor(root, config, options = {}) {
       const step = (units.grid || 1) * pastes, r = config.paste(doc, clip, { offset: [step, step], n: pastes });
       if (r && commit(r.doc)) select(r.selection);
     },
-    grid: () => { if (!grids.length) return; grid = grids[(grids.indexOf(grid) + 1) % grids.length]; if (gridCell) gridCell.textContent = `Grid ${grid}`; say(`Grid ${grid}`); },
+    grid: () => { if (!grids.length) return; grid = grids[(grids.indexOf(grid) + 1) % grids.length]; if (gridCell) gridCell.textContent = `Grid ${grid}`; layGrid(); say(`Grid ${grid}`); },
     save: () => commands.saveProject(),
     export: () => commands.exportWindow(),
     delete: () => {
+      if (cancelWire()) { render(); return; }
       if (!sel.total(selection)) return;
       const first = names.find((k) => selection[k].length);
       commit(removeSelected(), strings.removed?.[first]);
     },
-    escape: () => { if (gesture.cancel()) render(); else if (mode !== home) setMode(null); else select(sel.none()); },
+    escape: () => { if (cancelWire() || gesture.cancel()) render(); else if (mode !== home) setMode(null); else select(sel.none()); },
     zoomIn: () => camera.zoomAt(1 / WHEEL_FACTOR), zoomOut: () => camera.zoomAt(WHEEL_FACTOR), fit: () => fitView(),
     move: (a) => commit(moveSelected(doc, a.dir.map((v) => v * (grid || 1)))),
     pan: (a) => camera.panBy(-a.by[0], -a.by[1]),
