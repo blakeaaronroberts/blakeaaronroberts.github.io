@@ -1,12 +1,12 @@
 # Gameplan, 2026-12-13
 
-**Where we are:** `main` pushed. No agents running. SHELL1.5-1.12, FSM2.8-2.14, ER6, WB3, TM5 and T2.3 merged; SHELL2 planned. The failing browser scenarios were fixed, but the whole file has not been re-run since.
+**Where we are:** `main` pushed. No agents running. STR1 steps 1-5 and 8, SHELL2.6-2.10, DG2 and E2.3b merged. None of today's work is browser-checked.
 
 **Next:**
-1. Decide SHELL2.1-2.5 (changes how the schematic handles pointer, selection, clipboard); SHELL2.6+ waits on it.
-2. Full browser-scenario rerun.
-3. Review E1 (CSS restyle, not on main) and E2.3 (branch e2-3).
+1. STR1 step 6 onward (editable strings).
+2. Doc Generator preset outline titles and hints as editable strings.
+3. SHELL2.11: logic tools on the shared shell.
 
-**Later:** FSM2.13 (mixed and registered outputs, needs repin); DG2.3 after DG1 review; L2 converters; F4 (needs circuit-model packs); spread command for overlapping FSM states; `sv` hand-off format; split `.fe-*` CSS.
+**Later:** SHELL2.1-2.5 (held); FSM2.13 (needs repin); L2 converters; F4; split `.fe-*` CSS.
 
-**Known issues:** SV with non-D flip-flops is refused when handed to the FSM Editor without an FSM tab; timing Export steps is not in the Workbench dock.
+**Known issues:** full browser-scenario rerun not done; old ex1a and ex1b worktrees hold uncommitted files.
