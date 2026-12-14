@@ -36,6 +36,8 @@ const EDITOR_CSS = ["../../schematic-editor/editor.css", "../../timing/src/timin
 
 export const SAMPLE = SAMPLE_DECK;
 
+/** A string from strings.js with its {name} slots filled. */
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (slot, key) => values[key] ?? slot);
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const button = (attrs, label) => `<button type="button" class="${BUTTON}" ${attrs}>${esc(label)}</button>`;
 const iconButton = (cmd, icon, label, tip) => `<button type="button" class="${BUTTON}" data-cmd="${cmd}" data-tip="${esc(tip)}" title="${esc(tip)}" aria-label="${esc(label)}" disabled><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`;
@@ -47,17 +49,17 @@ const MODES = [["slides", S.modeSlides], ["source", S.modeSource], ["both", S.mo
 
 /** The shared shell: toolbar, the Slides and Insert panes, the work area (slide and Markdown) and the status line. */
 const SPEC = {
-  label: "Slides",
+  label: S.appName,
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
     { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
   ],
   groups: [
-    { label: "File", html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
-    { label: "Edit", html: `${iconButton("undo", "undo", S.undo, `${S.undo}. Ctrl+Z`)}${iconButton("redo", "redo", S.redo, `${S.redo}. Ctrl+Y`)}` },
-    { label: "View", end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><span class="slides-modes" role="group">${MODES.map(([id, name]) => button(`data-mode="${id}" aria-pressed="false"`, name)).join("")}</span><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
-    { label: "Export", end: true, html: `<button type="button" class="${BUTTON} fe-export" data-cmd="exportWindow" title="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
-    { label: "Help", end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>` },
+    { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
+    { label: S.groupEdit, html: `${iconButton("undo", "undo", S.undo, `${S.undo}. Ctrl+Z`)}${iconButton("redo", "redo", S.redo, `${S.redo}. Ctrl+Y`)}` },
+    { label: S.groupView, end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><span class="slides-modes" role="group">${MODES.map(([id, name]) => button(`data-mode="${id}" aria-pressed="false"`, name)).join("")}</span><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
+    { label: S.groupExport, end: true, html: `<button type="button" class="${BUTTON} fe-export" data-cmd="exportWindow" title="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
+    { label: S.groupHelp, end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>` },
   ],
   inputs: `<input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden><input type="file" data-zip accept=".zip,application/zip" hidden><input type="file" data-folder webkitdirectory hidden>`,
   status: { keys: [["Ctrl+Enter", "Open the Export window"], ["Arrows, PageUp, PageDown, Space", "Previous and next slide (in the preview)"], ["F", "Full screen (in the preview)"], ["L", "List or slide view (in the preview)"], ["?", "Show or hide this list"], ["Enter", S.keyEdit], ["Escape", S.keyEscape], ["Ctrl+Z, Ctrl+Y", S.keyUndo], ["Delete", S.keyDelete]] },
@@ -135,7 +137,7 @@ export async function mount(element, options = {}) {
   const q = (s) => element.querySelector(s);
   const source = q("textarea"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
   status.classList.add("slides-status");
-  status.textContent = "Loading…";
+  status.textContent = S.loading;
   const [bPrint, bView] = [q("[data-print]"), q("[data-view]")];
   let ready = false;
   const setReady = (yes) => { ready = yes; bPrint.disabled = !yes; };
@@ -242,7 +244,7 @@ export async function mount(element, options = {}) {
         nav.refresh();
         canvas?.refresh();
         if (!needs.length) break;
-        status.textContent = "Loading…";
+        status.textContent = S.loading;
         for (const key of needs) await draw(key);
         if (run !== latest) return;   // the text changed while drawing
       }
@@ -369,7 +371,7 @@ export async function mount(element, options = {}) {
   q("[data-picture]").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
-    if (!imageType(f.name)) { status.textContent = `Not an image type: ${f.name}`; return; }
+    if (!imageType(f.name)) { status.textContent = fill(S.notImage, { name: f.name }); return; }
     await addImage(f);
     if (images.has(f.name)) await addBlock(`![${f.name.replace(/\.[^.]+$/, "")}](${f.name})`);
   });
@@ -432,14 +434,14 @@ export async function mount(element, options = {}) {
   /** A picture is used in Markdown by its file name: ![](name.png). */
   async function addImage(file, insert = false) {
     const type = imageType(file.name);
-    if (!type) { status.textContent = `Not an image type: ${file.name}`; return; }
+    if (!type) { status.textContent = fill(S.notImage, { name: file.name }); return; }
     if (type === "image/jpeg") {
       // The camera's location, time and device are not kept: the picture is added without its metadata.
       try {
         const { bytes, removed } = stripJpegMetadata(new Uint8Array(await file.arrayBuffer()));
         images.set(file.name, imageDataUrl(bytes, type));
         if (removed) { notice = `Removed location and camera data from ${file.name}.`; status.textContent = notice; }
-      } catch (e) { status.textContent = `Not added: ${file.name}. ${e.message}`; return; }
+      } catch (e) { status.textContent = fill(S.notAdded, { name: file.name, error: e.message }); return; }
     } else images.set(file.name, await dataUrl(file, type));
     if (insert) {
       const at = source.selectionStart ?? source.value.length;
@@ -453,7 +455,7 @@ export async function mount(element, options = {}) {
       if (imageType(f.name || "")) await addImage(f, insert);
       else if (/\.json$/i.test(f.name)) await attach(f.name, await f.text());
       else if (/\.(md|markdown|txt)$/i.test(f.name)) { canvas.finish(); commit(); source.value = await f.text(); commit(); store.set(source.value); }
-      else status.textContent = `Not used: ${f.name}`;
+      else status.textContent = fill(S.notUsed, { name: f.name });
     }
     await update();
   }
@@ -613,7 +615,7 @@ export async function mount(element, options = {}) {
         const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
         await w.write(f.data); await w.close();
       }
-      status.textContent = "Saved the deck folder.";
+      status.textContent = S.savedFolder;
     } catch (err) { if (err?.name !== "AbortError") failed(err); }
   });
 
@@ -644,8 +646,8 @@ export async function mount(element, options = {}) {
     drawerOpener = opener ?? null;
     host.classList.add("slides-editing");
     drawer.hidden = false;
-    drawer.querySelector("h2").textContent = `Edit figure: ${name}`;
-    drawerNote.textContent = "Loading…";
+    drawer.querySelector("h2").textContent = fill(S.editFigure, { name });
+    drawerNote.textContent = S.loading;
     drawer.querySelector("h2").focus();
     try {
       const circuit = await circuitText(name);
@@ -654,7 +656,7 @@ export async function mount(element, options = {}) {
       if (editor) editor.load("circuit", circuit); else editor = await mountEditor(circuit);
       if (wave !== undefined) editor.load("wavedrom", wave);
       drawerLink = connectEdit(editor, { wavedrom: wave !== undefined, onSource: (kind, t) => setSource(name, kind, t) });
-      drawerNote.textContent = "Changes reach the deck as you make them.";
+      drawerNote.textContent = S.editReach;
     } catch (e) { drawerNote.textContent = String(e?.message ?? e); }
   }
   function closeEditor() {
@@ -677,10 +679,10 @@ export async function mount(element, options = {}) {
       if (!f) return;
       const r = replaceSource(await f.text());
       if (r.error) { status.textContent = r.error; return; }
-      if (!drawer.hidden && drawer.querySelector("h2").textContent.endsWith(`: ${name}`)) closeEditor();
+      if (!drawer.hidden && drawer.querySelector("h2").textContent === fill(S.editFigure, { name })) closeEditor();
       await attach(`${name}.json`, r.text);
       await update();
-      status.textContent = `Replaced the ${r.kind === "wavedrom" ? "timing diagram" : "circuit"} of ${name} with ${f.name}.`;
+      status.textContent = fill(S.replaced, { kind: r.kind === "wavedrom" ? S.kindTiming : S.kindCircuit, name, file: f.name });
     });
     input.click();
   }

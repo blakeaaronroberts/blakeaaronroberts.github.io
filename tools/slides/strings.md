@@ -140,3 +140,60 @@ Undo and redo
 
 ### `S.keyDelete`
 Delete the selected block
+
+### `S.appName`
+Slides
+
+### `S.groupFile`
+File
+
+### `S.groupEdit`
+Edit
+
+### `S.groupView`
+View
+
+### `S.groupExport`
+Export
+
+### `S.groupHelp`
+Help
+
+### `S.loading`
+Loading…
+
+### `S.notImage`
+Not an image type: {name}
+
+### `S.notAdded`
+Not added: {name}. {error}
+
+### `S.notUsed`
+Not used: {name}
+
+### `S.savedFolder`
+Saved the deck folder.
+
+### `S.editFigure`
+Edit figure: {name}
+
+### `S.editReach`
+Changes reach the deck as you make them.
+
+### `S.replaced`
+Replaced the {kind} of {name} with {file}.
+
+### `S.kindTiming`
+timing diagram
+
+### `S.kindCircuit`
+circuit
+
+### `S.exportHtml`
+HTML (one file)
+
+### `S.exportMarkdown`
+Markdown
+
+### `S.exportDeck`
+Deck (ZIP)
