@@ -298,7 +298,7 @@ Deno.test("SHELL1.11: a project's fsm.json is reviewed, labelled, and written to
   const out = applyProject({ review: r, take: new Set(["circuit", "fsm"]), store, keysFor, now: "2026-12-12T00:00:00Z", fsmCodec });
   assert(out.ok && out.written.includes("fsm"), JSON.stringify(out));
   const saved = JSON.parse(store.get(keysFor(id).fsm));
-  assertEquals([saved.format, saved.states.length, saved.arcs.length], ["fsm-diagram/0.2", 2, 2]);
+  assertEquals([saved.format, saved.states.length, saved.arcs.length], ["fsm-diagram/0.3", 2, 2]);
 });
 
 Deno.test("SHELL1.11: a bad fsm.json is skipped with its reason; without a codec it is skipped; an older ZIP has no fsm part", async () => {

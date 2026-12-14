@@ -41,11 +41,11 @@ Deno.test("0.1 file loads with default options and diagram source; saves as 0.2 
   const old = JSON.parse(D.serialize(d1));
   old.format = "fsm-diagram/0.1"; delete old.source; delete old.machine.options;
   const loaded = D.parse(JSON.stringify(old));
-  eq(loaded.format, "fsm-diagram/0.2");
+  eq(loaded.format, "fsm-diagram/0.3");
   eq(loaded.machine.options, D.defaultOptions());
   eq(loaded.source, { kind: "diagram", edited: false });
   const text = D.serialize(loaded);
-  eq(JSON.parse(text).format, "fsm-diagram/0.2");
+  eq(JSON.parse(text).format, "fsm-diagram/0.3");
   eq(D.parse(text), loaded);
   eq(D.readAny(JSON.stringify(old)), loaded, "readAny takes 0.1 too");
 });

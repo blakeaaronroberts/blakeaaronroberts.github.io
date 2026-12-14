@@ -1,5 +1,6 @@
 // The FSM editor's document: pure, no DOM.
 import * as D from "../src/doc.js";
+import { diagramSvg } from "../src/draw.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
@@ -128,4 +129,21 @@ Deno.test("readAny: an fsm/0.1 file with its side file, an fsm/0.1 file alone, a
   eq(D.readLayout("not json"), {}); eq(D.readLayout('{"schema":"other"}'), {});
   try { D.readAny('{"schema":"circuit/0.2"}'); } catch (e) { assert(/not an fsm/.test(e.message)); return; }
   throw new Error("took a circuit");
+});
+
+Deno.test("BUG9: arc corners save in fsm-diagram/0.3 and the side file; older files open unchanged; fsm/0.1 has none", async () => {
+  let d = D.newDoc("T"), id;
+  ({ doc: d, id } = D.addState(d, [500, 100]));
+  ({ doc: d } = D.addArc(d, "S0", id, [[300, 300]]));
+  eq(JSON.parse(D.serialize(d)).format, "fsm-diagram/0.3");
+  eq(D.parse(D.serialize(d)).arcs[0].via, [[300, 300]]);
+  const old = JSON.parse(D.serialize(d)); old.format = "fsm-diagram/0.2"; delete old.arcs[0].via;
+  eq(D.parse(JSON.stringify(old)).arcs[0].via, undefined);
+  assert(!D.toFsmText(d).includes("via"));
+  eq(D.readAny(D.toFsmText(d), D.layoutText(d)).arcs[0].via, [[300, 300]], "project reopen keeps corners");
+  const oldSide = JSON.stringify({ schema: "fsm-layout/0.1", states: D.toLayout(d) });
+  eq(D.readAny(D.toFsmText(d), oldSide).arcs[0].via, undefined);
+  eq(D.pasteStates(d, D.copyStates(d, ["S0", id]), [10, 20]).doc.arcs[1].via, [[310, 320]]);
+  const svg = diagramSvg(d);
+  assert(/M [^"]*L 300 300 L /.test(svg), "export goes through the corner");
 });
