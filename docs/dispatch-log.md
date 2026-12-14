@@ -369,3 +369,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent afb5cb1bdf3a765b0)
 2026-12-13 | builder-sim | shell-pane | SHELL2.13 | sonnet/low
 2026-12-13 | builder-site | tooling | STR1 layout (strings docs beside modules) | sonnet/low
+2026-12-13 | builder-editor | shell-host | SHELL2.14 | sonnet/medium
