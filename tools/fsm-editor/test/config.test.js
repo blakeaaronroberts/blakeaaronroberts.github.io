@@ -62,7 +62,7 @@ Deno.test("arc: drag from one state to another is one arc and one Undo; a loop o
   eq(ed.doc.arcs.length, 1); eq([ed.doc.arcs[0].from, ed.doc.arcs[0].to], ["S0", "S1"]);
   eq(ed.selection.arc, [ed.doc.arcs[0].id]); eq(p.status().textContent, "Arc added.");
   ed.undo(); eq(ed.doc.arcs.length, 0);
-  m.drag([100, 100], [100, 100]); eq([ed.doc.arcs[0]?.from, ed.doc.arcs[0]?.to], ["S0", "S0"]);
+  m.click(100, 100); m.click(100, 100); eq([ed.doc.arcs[0]?.from, ed.doc.arcs[0]?.to], ["S0", "S0"]);
   m.drag([100, 100], [200, 300]); eq(ed.doc.arcs.length, 1); eq(p.status().textContent, "Drop the arc on a state.");
 });
 

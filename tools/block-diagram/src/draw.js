@@ -122,7 +122,7 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
     const tn = b.name && typed(b.name), td = b.desc && typed(b.desc), tt = b.tag && typed(b.tag);
     if (b.name) parts.push(tn ? glyphText("bd-name bd-tex", tn, mx, nameY, LABEL_PX, "middle", ink) : `<text class="bd-name" x="${n(mx)}" y="${n(nameY)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(b.name)}</text>`);
     if (b.desc) parts.push(td ? glyphText("bd-desc bd-tex", td, mx, descY, LABEL_PX, "middle", ink) : `<text class="bd-desc" x="${n(mx)}" y="${n(descY)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(b.desc)}</text>`);
-    if (b.tag) { parts.push(tt ? glyphText("bd-tag bd-tex", tt, b.x, b.y - 6, LABEL_PX, "start", ink) : `<text class="bd-tag" x="${n(b.x)}" y="${n(b.y - 6)}" font-size="${LABEL_PX}" fill="${ink}">${esc(b.tag)}</text>`); take([b.x, b.y - LABEL_PX - 6], [b.x + 0.55 * LABEL_PX * b.tag.length, b.y]); }
+    if (b.tag) { parts.push(tt ? glyphText("bd-tag bd-tex", tt, mx, b.y - 6, LABEL_PX, "middle", ink) : `<text class="bd-tag" text-anchor="middle" x="${n(mx)}" y="${n(b.y - 6)}" font-size="${LABEL_PX}" fill="${ink}">${esc(b.tag)}</text>`); const half = 0.275 * LABEL_PX * b.tag.length; take([mx - half, b.y - LABEL_PX - 6], [mx + half, b.y]); }
     if (ports || sel) for (const q of pins) {
       const [px, py] = portPoint(doc, b.id, q.id).at;
       parts.push(`<circle class="bd-port" data-port="${esc(q.id)}" data-block="${esc(b.id)}" cx="${n(px)}" cy="${n(py)}" r="${PORT_R}" fill="${paper}" stroke="${ink}" stroke-width="1"/>`);
