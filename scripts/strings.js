@@ -1,9 +1,10 @@
-// Strings documents (STR1). strings/<module>.md is the editable copy of a module's strings.js.
+// Strings documents (STR1). <module folder>/strings.md is the editable copy of a module's strings.js.
 //   quarto run scripts/strings.js            print changed keys, old and new
 //   quarto run scripts/strings.js --write    builder: refresh documents and state from code, keep pending edits
 //   quarto run scripts/strings.js --accept   after edits are applied and tests pass: record state
-// Reads only strings/manifest.json, the strings.js files it lists (plus their src folders for the
-// literal check, and _quarto.yml) and strings/. See scripts/README.strings.md.
+//   quarto run scripts/strings.js --migrate  move the central strings/ files into the module folders
+// Modules are folders under tools/ holding strings.json, plus any still listed in strings/manifest.json.
+// See scripts/README.strings.md.
 
 const EMAIL = new RegExp("[\\w.+-]+" + String.fromCharCode(64) + "[\\w-]+\\.[A-Za-z]{2,}");
 const PHONE = /(?<![\w.])(\+?1[-. ])?(\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?![\w])/;
@@ -11,7 +12,45 @@ const PHONE = /(?<![\w.])(\+?1[-. ])?(\(\d{3}\) ?|\d{3}[-. ])\d{3}[-. ]\d{4}(?![
 const read = async (p) => { try { return await Deno.readTextFile(p); } catch (e) { if (e instanceof Deno.errors.NotFound) return null; throw e; } };
 const sha = async (s) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
 const fileUrl = (p) => new URL("file:///" + p.replace(/\\/g, "/").replace(/^\//, "").split("/").map((s, i) => (i === 0 && /^[A-Za-z]:$/.test(s) ? s : encodeURIComponent(s))).join("/")).href;
-const manifest = async (root) => JSON.parse((await read(`${root}/strings/manifest.json`)) ?? "{}");
+const json = async (p) => {
+  try { return JSON.parse((await read(p)) ?? "{}"); } catch (e) { throw new Error(`${p}: ${e.message}`); }
+};
+
+// ---- where the files are ----
+const FILES = ["strings.md", "strings.json", "strings.state.json"];
+export const moduleFiles = (folder) => FILES.map((f) => `${folder}/${f}`);
+
+async function walk(root, dir, out) {
+  try {
+    for await (const e of Deno.readDir(`${root}/${dir}`)) {
+      if (e.isDirectory && e.name !== "node_modules") await walk(root, `${dir}/${e.name}`, out);
+      else if (e.isFile && FILES.includes(e.name)) out.push(`${dir}/${e.name}`);
+    }
+  } catch (e) { if (!(e instanceof Deno.errors.NotFound)) throw e; }
+  return out;
+}
+
+const central = (root) => json(`${root}/strings/manifest.json`);
+
+// Every module, by name: paths are relative to root.
+async function modules(root) {
+  const out = new Map();
+  const add = (name, m) => {
+    if (out.has(name)) throw new Error(`module ${name} is configured twice (${out.get(name).doc} and ${m.doc})`);
+    out.set(name, m);
+  };
+  for (const [name, entry] of Object.entries(await central(root))) {
+    add(name, { ...entry, doc: `strings/${name}.md`, state: `strings/.state/${name}.json` });
+  }
+  for (const file of (await walk(root, "tools", [])).filter((f) => f.endsWith("/strings.json")).sort()) {
+    const folder = file.slice(0, file.lastIndexOf("/"));
+    const config = await json(`${root}/${file}`);
+    add(config.name ?? folder.slice(folder.lastIndexOf("/") + 1), {
+      ...config, path: `${folder}/${config.path ?? "src/strings.js"}`, doc: `${folder}/strings.md`, state: `${folder}/strings.state.json`,
+    });
+  }
+  return out;
+}
 
 // ---- code side ----
 function flatten(value, key, out) {
@@ -72,9 +111,9 @@ const slots = (s) => (s.match(/\{\w+\}/g) ?? []).sort().join(" ");
 
 async function inspectModule(root, name, entry) {
   const code = await fromCode(root, entry);
-  const md = await read(`${root}/strings/${name}.md`);
+  const md = await read(`${root}/${entry.doc}`);
   const { strings: doc, twice } = parse(md ?? "");
-  const state = JSON.parse((await read(`${root}/strings/.state/${name}.json`)) ?? "{}");
+  const state = await json(`${root}/${entry.state}`);
   const changes = [], rejected = twice.map((k) => `${name}: key repeated in document: ${k}`);
   for (const key of new Set([...code.keys(), ...doc.keys(), ...Object.keys(state)])) {
     const c = code.get(key), d = doc.get(key), s = state[key];
@@ -91,20 +130,21 @@ async function inspectModule(root, name, entry) {
       else add(dh === s ? "code" : "conflict");
     }
   }
-  return { name, code, doc, state, changes, rejected };
+  return { name, entry, code, doc, state, changes, rejected };
 }
 
 export async function inspect(root) {
   const out = [];
-  for (const [name, entry] of Object.entries(await manifest(root))) out.push(await inspectModule(root, name, entry));
+  for (const [name, entry] of await modules(root)) out.push(await inspectModule(root, name, entry));
   return out;
 }
 
 async function record(root, m, doc, state) {
-  await Deno.mkdir(`${root}/strings/.state`, { recursive: true });
-  if (doc !== null) await Deno.writeTextFile(`${root}/strings/${m.name}.md`, doc);
+  const stateFile = `${root}/${m.entry.state}`;
+  await Deno.mkdir(stateFile.slice(0, stateFile.lastIndexOf("/")), { recursive: true });
+  if (doc !== null) await Deno.writeTextFile(`${root}/${m.entry.doc}`, doc);
   const sorted = Object.fromEntries(Object.keys(state).sort().map((k) => [k, state[k]]));
-  await Deno.writeTextFile(`${root}/strings/.state/${m.name}.json`, JSON.stringify(sorted, null, 1) + "\n");
+  await Deno.writeTextFile(stateFile, JSON.stringify(sorted, null, 1) + "\n");
 }
 
 const show = (v) => (v === undefined ? "(none)" : JSON.stringify(v));
@@ -150,6 +190,39 @@ export async function run(root, mode) {
   return { ok, text: lines.join("\n") || (mode ? "done" : "no changes") };
 }
 
+// ---- migrate ----
+const exists = async (p) => { try { await Deno.stat(p); return true; } catch (e) { if (e instanceof Deno.errors.NotFound) return false; throw e; } };
+
+// Moves each central entry's document and state into its module folder. Checks every target first.
+export async function migrate(root) {
+  const plan = [], folders = new Set();
+  for (const [name, { path, exports, allow }] of Object.entries(await central(root))) {
+    const folder = path.endsWith("/src/strings.js") ? path.slice(0, -"/src/strings.js".length) : path.slice(0, path.lastIndexOf("/"));
+    if (!folder.startsWith("tools/")) throw new Error(`${name}: ${path} is not under tools/`);
+    if (folders.has(folder)) throw new Error(`${name}: two modules share ${folder}`);
+    folders.add(folder);
+    for (const file of moduleFiles(folder)) if (await exists(`${root}/${file}`)) throw new Error(`${file} already exists; nothing moved`);
+    const inside = path.slice(folder.length + 1);
+    const config = {
+      ...(folder.endsWith(`/${name}`) ? {} : { name }),
+      ...(inside === "src/strings.js" ? {} : { path: inside }),
+      exports, allow: allow ?? [],
+    };
+    plan.push({ name, folder, config });
+  }
+  for (const { name, folder, config } of plan) {
+    for (const [from, to] of [[`strings/${name}.md`, "strings.md"], [`strings/.state/${name}.json`, "strings.state.json"]]) {
+      if (await exists(`${root}/${from}`)) await Deno.rename(`${root}/${from}`, `${root}/${folder}/${to}`);
+    }
+    await Deno.writeTextFile(`${root}/${folder}/strings.json`, JSON.stringify(config) + "\n");
+  }
+  if (plan.length) {
+    await Deno.remove(`${root}/strings/manifest.json`);
+    try { await Deno.remove(`${root}/strings/.state`); } catch { /* absent, or holds files the manifest does not list */ }
+  }
+  return plan.map((p) => `${p.name} -> ${p.folder}`);
+}
+
 // ---- agreement ----
 // String literals put straight on screen. A pattern check: strings built another way slip past it.
 const PROP = "textContent|title|placeholder|label|ariaLabel";
@@ -170,7 +243,12 @@ async function jsFiles(dir) {
   return out;
 }
 
-export function quartoProblems(yml) {
+const glob = (pattern) => new RegExp("^" + pattern.replace(/^\.?\//, "").replace(/\/$/, "/**")
+  .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+  .replace(/\*\*\/|\*\*|\*/g, (w) => ({ "**/": "(?:.*/)?", "**": ".*", "*": "[^/]*" })[w]) + "$");
+
+// files: strings files (relative paths) that no render or resources pattern may pick up.
+export function quartoProblems(yml, files = []) {
   const lists = {};
   let list = null;
   for (const line of yml.split(/\r?\n/)) {
@@ -180,24 +258,42 @@ export function quartoProblems(yml) {
     else if (list && item) list.push(item[1]);
     else if (!/^\s*(#.*)?$/.test(line)) list = null;
   }
-  const out = Object.entries(lists).flatMap(([name, items]) => items
-    .filter((i) => /^(\.?\/)?(strings|\*\*)(\/|$)/.test(i))
-    .map((i) => `_quarto.yml ${name} includes strings/: ${i}`));
+  const out = [];
+  for (const [name, items] of Object.entries(lists)) {
+    out.push(...items.filter((i) => /^(\.?\/)?(strings|\*\*)(\/|$)/.test(i)).map((i) => `_quarto.yml ${name} includes strings/: ${i}`));
+    const not = items.filter((i) => i.startsWith("!")).map((i) => glob(i.slice(1)));
+    const yes = items.filter((i) => !i.startsWith("!")).map((i) => [i, glob(i)]);
+    for (const file of files) {
+      const hit = yes.find(([, re]) => re.test(file));
+      if (hit && !not.some((re) => re.test(file))) out.push(`_quarto.yml ${name} publishes ${file}: ${hit[0]}`);
+    }
+  }
   if (!lists.render?.length) out.push("_quarto.yml has no render list, so strings/ would be rendered");
   return out;
 }
 
 export async function agreement(root) {
-  const problems = quartoProblems((await read(`${root}/_quarto.yml`)) ?? "");
-  const entries = await manifest(root);
-  for await (const e of Deno.readDir(`${root}/strings`)) {
-    if (!e.isFile) continue;
-    const text = await Deno.readTextFile(`${root}/strings/${e.name}`);
-    if (EMAIL.test(text)) problems.push(`strings/${e.name}: email pattern`);
-    if (PHONE.test(text)) problems.push(`strings/${e.name}: phone pattern`);
-    if (e.name.endsWith(".md") && e.name !== "README.md" && !(e.name.slice(0, -3) in entries)) problems.push(`strings/${e.name}: not in the manifest`);
+  let entries;
+  try { entries = await modules(root); } catch (e) { return [e.message]; }
+  const loose = await walk(root, "tools", []);
+  const planned = [...entries.values()].flatMap((m) => moduleFiles(m.path.replace(/(\/src)?\/[^/]+$/, "")));
+  const problems = quartoProblems((await read(`${root}/_quarto.yml`)) ?? "", [...new Set([...planned, ...loose])]);
+  const texts = [...loose];
+  if (await exists(`${root}/strings`)) {
+    for await (const e of Deno.readDir(`${root}/strings`)) {
+      if (!e.isFile) continue;
+      texts.push(`strings/${e.name}`);
+      if (e.name.endsWith(".md") && e.name !== "README.md" && !entries.has(e.name.slice(0, -3))) problems.push(`strings/${e.name}: not in the manifest`);
+    }
   }
-  for (const [name, entry] of Object.entries(entries)) {
+  const configured = new Set([...entries.values()].map((m) => m.doc));
+  for (const file of texts) {
+    const text = await Deno.readTextFile(`${root}/${file}`);
+    if (EMAIL.test(text)) problems.push(`${file}: email pattern`);
+    if (PHONE.test(text)) problems.push(`${file}: phone pattern`);
+    if (file.startsWith("tools/") && file.endsWith("/strings.md") && !configured.has(file)) problems.push(`${file}: no strings.json beside it`);
+  }
+  for (const [name, entry] of entries) {
     try {
       const m = await inspectModule(root, name, entry);
       problems.push(...m.rejected);
@@ -220,10 +316,13 @@ export async function agreement(root) {
 
 if (import.meta.main) {
   const root = Deno.cwd().replace(/\\/g, "/");
-  const mode = Deno.args.includes("--write") ? "write" : Deno.args.includes("--accept") ? "accept" : undefined;
-  const bad = Deno.args.filter((a) => a !== "--write" && a !== "--accept");
-  if (bad.length || Deno.args.length > 1) { console.error("usage: strings.js [--write | --accept]"); Deno.exit(2); }
-  const result = await run(root, mode);
-  console.log(result.text);
-  if (!result.ok) Deno.exit(1);
+  const modes = ["--write", "--accept", "--migrate"];
+  if (Deno.args.length > 1 || Deno.args.some((a) => !modes.includes(a))) { console.error(`usage: strings.js [${modes.join(" | ")}]`); Deno.exit(2); }
+  const mode = Deno.args[0]?.slice(2);
+  if (mode === "migrate") console.log((await migrate(root)).join("\n") || "nothing to migrate");
+  else {
+    const result = await run(root, mode);
+    console.log(result.text);
+    if (!result.ok) Deno.exit(1);
+  }
 }

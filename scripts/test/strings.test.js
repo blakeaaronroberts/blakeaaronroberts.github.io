@@ -1,5 +1,5 @@
 // Tests for scripts/strings.js, then the agreement check on this repository.  quarto run scripts/test/strings.test.js
-import { agreement, inspect, literals, quartoProblems, run } from "../strings.js";
+import { agreement, inspect, literals, migrate, moduleFiles, quartoProblems, run } from "../strings.js";
 
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error("FAIL: " + m); } else console.log("ok: " + m); };
@@ -101,8 +101,78 @@ ok((await agreement(root)).length === 0, "allow list passes it");
 
 await Deno.remove(root, { recursive: true });
 
+// ---- module folders ----
+const r2 = await Deno.makeTempDir();
+const put = async (p, t) => { await Deno.mkdir(`${r2}/${p}`.replace(/\/[^/]*$/, ""), { recursive: true }); await Deno.writeTextFile(`${r2}/${p}`, t); };
+const there = async (p) => { try { await Deno.stat(`${r2}/${p}`); return true; } catch { return false; } };
+const get = (p) => Deno.readTextFile(`${r2}/${p}`);
+const excl = '    - "!tools/**/strings.md"\n    - "!tools/**/strings.json"\n    - "!tools/**/strings.state.json"\n';
+const yml = `project:\n  render:\n    - "*.qmd"\n  resources:\n    - "tools/*/src/**"\n${excl}`;
+await put("_quarto.yml", yml);
+
+// a module with its own config, no central manifest and no strings/ folder
+await put("tools/own/src/strings.js", 'export const S = { a: "Own" };\n');
+await put("tools/own/strings.json", JSON.stringify({ exports: ["S"] }));
+ok((await run(r2, "write")).ok && (await there("tools/own/strings.md")) && (await there("tools/own/strings.state.json")), "module config: document and state sit in the folder");
+ok((await get("tools/own/strings.md")).startsWith("# own\n") && !(await there("strings")), "module config: named after the folder, nothing central");
+ok((await agreement(r2)).length === 0, "module config: agreement passes without a strings/ folder");
+await put("tools/own/strings.md", (await get("tools/own/strings.md")).replace("Own", "Mine"));
+ok((await run(r2)).text.includes("own S.a: edited"), "module config: edits are reported");
+await put("tools/own/src/app.js", 'el.title = "Left out";\n');
+ok((await agreement(r2)).some((m) => m.includes("Left out")), "module config: literal check covers its src");
+await Deno.remove(`${r2}/tools/own/src/app.js`);
+await put("tools/own/strings.md", (await get("tools/own/strings.md")).replace("Mine", "Own"));
+await put("tools/lost/strings.md", "# lost\n");
+ok((await agreement(r2)).some((m) => m.includes("tools/lost/strings.md")), "document without a config fails");
+await Deno.remove(`${r2}/tools/lost`, { recursive: true });
+const mail = "a" + String.fromCharCode(64) + "example.invalid";
+const clean = await get("tools/own/strings.md");
+await put("tools/own/strings.md", clean.replace("Own", mail));
+ok((await agreement(r2)).some((m) => m.includes("email pattern")), "module document is checked for email");
+await put("tools/own/strings.md", clean);
+
+// central modules keep working, then --migrate moves them
+await put("tools/logic/kmap/src/strings.js", 'export const S = { a: "Map" };\n');
+await put("tools/shared/src/logic/strings.js", 'export const S = { a: "Shared" };\n');
+await put("strings/manifest.json", JSON.stringify({
+  kmap: { path: "tools/logic/kmap/src/strings.js", exports: ["S"], allow: ["x"] },
+  "shared-logic": { path: "tools/shared/src/logic/strings.js", exports: ["S"] },
+}));
+await put("strings/README.md", "# Strings\n");
+ok((await run(r2, "write")).ok && (await there("strings/kmap.md")) && (await there("strings/.state/kmap.json")), "central manifest still works");
+ok((await agreement(r2)).length === 0, "central and module configs agree together");
+await put("strings/kmap.md", (await get("strings/kmap.md")).replace("Map", "Grid"));
+const before = await get("strings/kmap.md"), state = await get("strings/.state/kmap.json");
+await put("tools/logic/kmap/strings.md", "in the way\n");
+let threw = false;
+try { await migrate(r2); } catch { threw = true; }
+ok(threw && (await there("strings/kmap.md")) && !(await there("tools/shared/src/logic/strings.md")), "migrate: stops before moving anything if a target exists");
+await Deno.remove(`${r2}/tools/logic/kmap/strings.md`);
+ok((await migrate(r2)).length === 2, "migrate: moves every central module");
+ok((await get("tools/logic/kmap/strings.md")) === before && (await get("tools/logic/kmap/strings.state.json")) === state, "migrate: document with pending edit and state unchanged");
+ok(!(await there("strings/manifest.json")) && !(await there("strings/.state")) && !(await there("strings/kmap.md")) && (await there("strings/README.md")), "migrate: central files gone, README kept");
+const logic = JSON.parse(await get("tools/shared/src/logic/strings.json"));
+ok(logic.name === "shared-logic" && logic.path === "strings.js", "migrate: shared logic lives in its own folder");
+ok((await run(r2)).text.includes("kmap S.a: edited") && (await agreement(r2)).length === 0, "migrate: same report and agreement afterwards");
+ok((await migrate(r2)).length === 0, "migrate: second run does nothing");
+await put("strings/manifest.json", JSON.stringify({ own: { path: "tools/own/src/strings.js", exports: ["S"] } }));
+ok((await agreement(r2)).some((m) => m.includes("twice")), "same module in manifest and folder fails");
+await Deno.remove(`${r2}/strings/manifest.json`);
+
+// Quarto
+const files = moduleFiles("tools/shared/src/logic");
+ok(quartoProblems(yml, files).length === 0, "quarto: excluded strings files are fine");
+ok(quartoProblems(yml.replace(excl, ""), files).length === 3, "quarto: a resources glob that publishes them fails");
+ok(quartoProblems('project:\n  render:\n    - "tools/**/*.md"\n', ["tools/own/strings.md"]).length === 1, "quarto: rendering them fails");
+await put("_quarto.yml", yml.replace(excl, ""));
+ok((await agreement(r2)).some((m) => m.includes("tools/shared/src/logic/strings.md")), "agreement catches published module files");
+await Deno.remove(r2, { recursive: true });
+
 const here = decodeURIComponent(new URL("../..", import.meta.url).pathname).replace(/^\/([A-Za-z]:)/, "$1").replace(/\/$/, "");
 const problems = await agreement(here);
+const yml0 = await Deno.readTextFile(`${here}/_quarto.yml`);
+const planned = ["tools/shared/src/logic", "tools/logic/kmap", "tools/requirements"].flatMap(moduleFiles);
+ok(quartoProblems(yml0, planned).length === 0, "repository: Quarto neither renders nor publishes module strings files");
 ok(problems.length === 0, "repository: code, documents and state agree" + problems.map((p) => "\n  " + p).join(""));
 
 if (fails) { console.error(`${fails} failed`); Deno.exit(1); }

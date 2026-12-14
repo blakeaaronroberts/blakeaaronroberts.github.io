@@ -26,6 +26,9 @@ project:
     - "tools/*/symbol-pack/**"   # the figure editor's pinned symbol pack (fetched at run time)
     - "tools/*/examples/*.json"  # sample figures (open with ?open=examples/<file>.json)
     - "tools/*/examples/*.svg"    # the same samples as drawings (the editor's start chooser shows the full adder)
+    - "!tools/**/strings.md"     # strings documents, configs and state (STR1) stay out of the site
+    - "!tools/**/strings.json"
+    - "!tools/**/strings.state.json"
 
 shortcodes:
   - _includes/tool.lua     # {{< tool <id> >}}: a curated embed on a page
