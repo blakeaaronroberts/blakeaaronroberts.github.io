@@ -12,6 +12,15 @@ The Steward writes it, and adds a batch only after Blake approves it. Blake
 starts a batch by pointing a builder at it by name. VISION.md outranks this
 file.
 
+## Steward state
+
+- 2026-12-14: BUG4-BUG11 and PLAN1A merged and pushed; no agents running. Nothing browser- or eye-checked; Blake to look at the live site.
+- REV1 and SCRIBE1 are proposed: do not dispatch either until Blake has looked at the live site and approves them.
+- Next in PLAN1: steps 2-3 (ER) and 4-6 (interface, Block Diagram); see proposals/plan1-design-flow.md. Parser drops `interfaceId`; ER tool reuses deleted IDs.
+- Unapproved strings from BUG4-10 live in the modules' strings documents; 4 browser scenarios stale (interface, wbmachine x2, menus).
+- Not built: simulator engine picking (only digital sim; builder-sim). DG2 note: keep Markdown import and LaTeX export modular.
+- Kept: ex1a, ex1b, stash from ex1a; codex/aftercurrent worktree is not the Steward's.
+
 ## Current state
 
 Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction. Facts only; work lives in the batches below and in `docs/batches/<ID>.md`. Dispatch history: `docs/dispatch-log.md`. Blake's inbox: `docs/UPDATES_FROM_BLAKE.md` (read at session start, triage into batches). Strings waiting: none (`docs/STRINGS_TO_APPROVE.md`).
