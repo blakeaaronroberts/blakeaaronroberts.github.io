@@ -149,6 +149,23 @@ export function createDeck(Marp, theme) {
     }
     state.tokens = out;
   });
+  // BUG8: with `marks`, each block carries the source lines it came from, for the slide canvas. Off for exports.
+  marp.markdown.core.ruler.push("slide_marks", (state) => {
+    if (!state.env?.slides?.marks) return;
+    const KIND = { heading_open: "heading", paragraph_open: "paragraph", list_item_open: "item", blockquote_open: "quote", table_open: "table", fence: "code", slide_math_block: "math" };
+    let inside = 0;   // in a list item or a quote a paragraph belongs to that block
+    for (const t of state.tokens) {
+      if (t.type === "list_item_close" || t.type === "blockquote_close") inside--;
+      const nested = inside > 0;
+      if (t.type === "list_item_open" || t.type === "blockquote_open") inside++;
+      let kind = KIND[t.type];
+      if (!kind || !t.map || (t.type === "paragraph_open" && (nested || t.hidden))) continue;
+      if (kind === "code" && ["figure", "circuit"].includes(t.info.trim())) kind = "figure";
+      t.meta = { ...t.meta, mark: { lines: `${t.map[0]}:${t.map[1]}`, kind } };
+      if (kind !== "figure" && kind !== "math") { t.attrSet("data-md", t.meta.mark.lines); t.attrSet("data-md-kind", kind); }
+    }
+  });
+  const mark = (t) => (t.meta?.mark ? ` data-md="${t.meta.mark.lines}" data-md-kind="${t.meta.mark.kind}"` : "");
   const px = (v) => `${v}px`;
   marp.markdown.renderer.rules.slide_region_open = (tokens, i) => {
     const b = tokens[i].meta;
@@ -171,7 +188,7 @@ export function createDeck(Marp, theme) {
     ? `<code class="slide-error">${esc(`Not allowed in slide maths: ${tex.match(MATH_DENIED)[0]}`)}</code>`
     : show(env, mathKey(tex, display), tex);
   md.renderer.rules.slide_math = (t, i, _o, env) => math(env, t[i].content, false);
-  md.renderer.rules.slide_math_block = (t, i, _o, env) => `<div class="slide-math">${math(env, t[i].content, true)}</div>\n`;
+  md.renderer.rules.slide_math_block = (t, i, _o, env) => `<div class="slide-math"${mark(t[i])}>${math(env, t[i].content, true)}</div>\n`;
   const fence = md.renderer.rules.fence;
   md.renderer.rules.fence = (t, i, o, env, self) => {
     const info = t[i].info.trim();
@@ -179,20 +196,20 @@ export function createDeck(Marp, theme) {
       // M2.3: the block of shared/figure-ref.js. A block that does not parse is shown as its errors; one that does is
       // listed in `figures` and drawn by the page under its key.
       const { ref, errors } = parseFigure(t[i].content);
-      if (!ref) return `<div class="slide-figure"><code class="slide-error">${esc(errors.join(" "))}</code></div>\n`;
+      if (!ref) return `<div class="slide-figure"${mark(t[i])}><code class="slide-error">${esc(errors.join(" "))}</code></div>\n`;
       const key = figureKey(ref);
       env.slides.figures.push({ key, ref, line: t[i].map?.[0] ?? null });
-      return `<div class="slide-figure">${show(env, key, ref.source)}</div>\n`;
+      return `<div class="slide-figure"${mark(t[i])}>${show(env, key, ref.source)}</div>\n`;
     }
     if (info !== "circuit") return fence(t, i, o, env, self);
     const name = t[i].content.trim();
-    return `<div class="slide-circuit">${show(env, `C:${name}`, name)}</div>\n`;
+    return `<div class="slide-circuit"${mark(t[i])}>${show(env, `C:${name}`, name)}</div>\n`;
   };
 
   return {
-    render(markdown, drawn = new Map(), images = new Map()) {
+    render(markdown, drawn = new Map(), images = new Map(), { marks = false } = {}) {
       const needs = new Set(), figures = [], layouts = [], shown = new Set();
-      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts, shown } });
+      const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts, shown, marks } });
       const h = blockRemote(html), c = blockRemote(css);
       return { html: h.text, css: c.text, needs: [...needs], shown: [...shown], figures, layouts, blocked: h.blocked + c.blocked };
     },
@@ -200,6 +217,8 @@ export function createDeck(Marp, theme) {
 }
 
 /** The key a `figure` block is drawn under, and the reference back from a key. */
+/** A marked render (the slide canvas's) as the plain one, for exports. */
+export const stripMarks = (html) => html.replace(/ data-md="\d+:\d+" data-md-kind="[a-z]+"/g, "");
 export const figureKey = (ref) => `F:${writeFigure(ref).replace(/\n/g, "|")}`;
 export const refOfKey = (key) => parseFigure(key.slice(2).replace(/\|/g, "\n")).ref;
 

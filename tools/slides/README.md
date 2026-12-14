@@ -3,7 +3,11 @@
 Unlisted `noindex` draft (MARP M1), page `tools/slides/`, in the Tools menu. Markdown on the left; on the right the deck,
 one slide fitted to the pane (Slide view) or all stacked (List view). Marp is vendored and pinned (MIT), see below.
 
-The page wears the shared shell (SHELL2.12): toolbar, Export window, status line and Keys (`?`). No side panes. An
+Click a block on the slide to type in it; click a table, code, equation or figure twice for its Markdown. The bar above
+sets bold, italic, code, block style, order and delete. Slides, Markdown or Both chooses the views; the Markdown is the
+only source and an edit changes only its block's lines. Undo and redo cover every way of editing.
+
+The page wears the shared shell (SHELL2.12): toolbar, Export window, status line and Keys (`?`), and two side panes (Slides: the slide list; Insert: blocks, figures, files). An
 embed (`?embed`, or mounted `embedded` without `links: true`) is disconnected: no links out, storage under `embed/`.
 
 | Control | What it does |
@@ -21,6 +25,9 @@ embed (`?embed`, or mounted `embedded` without `links: true`) is disconnected: n
 | File | What it holds |
 |---|---|
 | `src/index.js` | `meta` and `mount` (interface 1; no shared format is read or written yet) |
+| `src/blocks.js` | No DOM: a block's source lines to editable text and back; block and slide operations on the Markdown |
+| `src/canvas.js` | Browser only: editing on the slide, driven from the page (no script runs in the preview) |
+| `src/strings.js` | On-screen strings of the editor; edit them in `strings.md` |
 | `src/app.js` | The page: preview iframe (no scripts run in it), circuit drawing, MathJax, files, printing |
 | `src/deck.js` | No DOM except `installNav`: Marp set-up, `$` maths, `circuit` block, pictures, HTML export |
 | `src/jpeg.js` | No DOM: removes EXIF (GPS), XMP, IPTC and comments from a JPEG when it is added; keeps only the orientation |
