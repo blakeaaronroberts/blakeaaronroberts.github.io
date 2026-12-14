@@ -371,3 +371,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-13 | builder-site | tooling | STR1 layout (strings docs beside modules) | sonnet/low
 2026-12-13 | builder-editor | shell-host | SHELL2.14 | sonnet/medium
 2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a55774e38c7ca3d61)
+2026-12-14 | builder-site | n/a | n/a | n/a | stopped (agent a196deebd05dcab2e)
+2026-12-14 | builder-sim | n/a | n/a | n/a | stopped (agent a556fc59621ef2aa1)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent aa0b962c76e7dd179)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a7eea6dd23b237f1d)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent afacfc71238e83e25)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent abe5ef242cf8fb3bf)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a2dd7c8c164b66560)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a88b227efb8b64588)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a88b227efb8b64588)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a88b227efb8b64588)
