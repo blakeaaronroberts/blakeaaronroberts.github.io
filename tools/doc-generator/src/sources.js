@@ -1,5 +1,6 @@
 // The sources autofill reads: the Block Diagram or Interface Definition document, and the Requirements document. No DOM.
 // Read from browser storage (the keys those tools autosave to), from a JSON file, or from a project ZIP. Never a sweep of storage.
+import { S } from "./strings.js";
 import { parse as parseDiagram } from "../../block-diagram/src/index.js";
 import { fromJSON as parseRequirements } from "../../logic/requirements/src/index.js";
 import { openProject } from "../../shared/src/project.js";
@@ -14,7 +15,7 @@ export const emptySources = () => ({ diagram: null, requirements: null });
 /** What a piece of text is: { kind: "diagram" | "requirements" | "document", value } or { kind: null, why }. */
 export function classify(text) {
   let o;
-  try { o = JSON.parse(text); } catch { return { kind: null, why: "Not a JSON file." }; }
+  try { o = JSON.parse(text); } catch { return { kind: null, why: S.problem.notJsonFile }; }
   if (o && typeof o.format === "string" && o.format.startsWith("block-diagram/")) {
     try { return { kind: "diagram", value: parseDiagram(text) }; } catch (e) { return { kind: null, why: e.message }; }
   }
@@ -26,7 +27,7 @@ export function classify(text) {
   }
   // the Requirements autosave wraps its document: { version, doc }
   if (o && o.doc && Array.isArray(o.doc.requirements)) return classify(JSON.stringify(o.doc));
-  return { kind: null, why: "Not a block diagram, interface, requirements or document file." };
+  return { kind: null, why: S.problem.unknownFile };
 }
 
 /** Sources kept by the tools in this browser. `storage` is a Storage or null. */
@@ -58,7 +59,7 @@ export async function readFile(name, bytes) {
   };
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) {   // "PK": a ZIP
     const p = await openProject(bytes);
-    if (!p.ok) { out.notes.push(p.problems[0]?.message ?? "Not a usable project file."); return out; }
+    if (!p.ok) { out.notes.push(p.problems[0]?.message ?? S.problem.notProject); return out; }
     for (const [path, data] of p.files) {
       if (/\.json$/i.test(path)) take(path, dec.decode(data), true);
       else if (/^figures\/.+\.(png|jpe?g|pdf)$/i.test(path)) out.images.push({ name: path.replace(/^figures\//, ""), data });

@@ -5,6 +5,7 @@
 //               sections: { <section id>: { body, auto } }, repeats: { <repeat id>: [{ key, name, owner }] }, seq,
 //               orphans: [{ id, title, body }] }   text of sections an outline edit removed; kept, never compiled
 //   A section with an autofill adapter follows its source (`auto`, the default) until its text is typed; "Autofill again" turns it back on.
+import { S, fill } from "./strings.js";
 import { ADAPTERS, autofill } from "./autofill.js";
 import { bibItems, inline, labelId, mdToLatex, texEscape } from "./markdown.js";
 import { expand, outlineProblems, presetById } from "./outline.js";
@@ -15,7 +16,7 @@ const SECTION_CMD = ["", "section", "subsection", "subsubsection", "paragraph", 
 export const outlineOf = (doc) => doc.outline ?? presetById(doc.outlineId);
 export function newDoc(outline) {
   const problems = outlineProblems(outline);
-  if (problems.length) throw new Error(`Not a usable outline: ${problems[0]}`);
+  if (problems.length) throw new Error(fill(S.problem.notUsable, { problem: problems[0] }));
   const preset = presetById(outline.id) === outline;
   return { format: FORMAT, outlineId: outline.id, outline: preset ? null : outline, front: {}, sections: {}, repeats: {}, seq: 0, orphans: [] };
 }
@@ -23,12 +24,12 @@ export function newDoc(outline) {
 /** The document read back from text. Throws with a plain message when it cannot be used. */
 export function parseDoc(text) {
   let o;
-  try { o = JSON.parse(text); } catch { throw new Error("Not a Documentation Generator file."); }
-  if (!o || o.format !== FORMAT) throw new Error(`Not a Documentation Generator file: its format is ${JSON.stringify(o?.format ?? null)}.`);
+  try { o = JSON.parse(text); } catch { throw new Error(S.problem.notDocFile); }
+  if (!o || o.format !== FORMAT) throw new Error(fill(S.problem.docFormat, { format: JSON.stringify(o?.format ?? null) }));
   const outline = o.outline ?? presetById(o.outlineId);
-  if (!outline) throw new Error(`The outline "${o.outlineId}" is not one this tool has.`);
+  if (!outline) throw new Error(fill(S.problem.unknownOutline, { id: o.outlineId }));
   const problems = outlineProblems(outline);
-  if (problems.length) throw new Error(`Not a usable outline: ${problems[0]}`);
+  if (problems.length) throw new Error(fill(S.problem.notUsable, { problem: problems[0] }));
   const str = (v) => (typeof v === "string" ? v : "");
   const sections = {};
   for (const [k, v] of Object.entries(o.sections ?? {})) if (v && typeof v === "object") sections[k] = { body: str(v.body), auto: v.auto === true };
@@ -76,7 +77,7 @@ export const isBlank = (text) => String(text ?? "").split("\n").every((l) => BLA
  */
 export function reconcile(doc, outline) {
   const problems = outlineProblems(outline);
-  if (problems.length) throw new Error(`Not a usable outline: ${problems[0]}`);
+  if (problems.length) throw new Error(fill(S.problem.notUsable, { problem: problems[0] }));
   const oldItems = expand(outlineOf(doc), doc.repeats), newItems = expand(outline, doc.repeats);
   const sections = {}, orphans = [...(doc.orphans ?? [])];
   const used = new Set();
@@ -164,7 +165,7 @@ export function compile(doc, sources = {}, attached = [], options = {}) {
     if (it.kind === "toc") { body.push("\\tableofcontents"); continue; }
     if (it.kind === "references") {
       const c = sectionContent(doc, it, sources);
-      if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", `${it.title} is empty.`); body.push(unfilledTex(it.title)); continue; }
+      if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", fill(S.warn.empty, { title: it.title })); body.push(unfilledTex(it.title)); continue; }
       bib = bibItems(c.body);
       bib.warnings.forEach((w) => warn(it, w.code, w.message));
       body.push(bib.tex);
@@ -174,7 +175,7 @@ export function compile(doc, sources = {}, attached = [], options = {}) {
     if (!it.hasBody) continue;
     const c = sectionContent(doc, it, sources);
     c.notes.forEach((n) => warn(it, "autofill", n));
-    if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", `${it.title} is empty.`); body.push(unfilledTex(it.title)); continue; }
+    if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", fill(S.warn.empty, { title: it.title })); body.push(unfilledTex(it.title)); continue; }
     c.figures.forEach((f) => figures.set(f.name, f));
     const r = mdToLatex(c.body, { depth: it.depth, prefix: labelId(it.id) });
     r.warnings.forEach((w) => warn(it, w.code, w.message));
@@ -185,16 +186,16 @@ export function compile(doc, sources = {}, attached = [], options = {}) {
 
   if (bib) {
     const keys = new Set(bib.items.map((b) => b.key));
-    for (const [k, it] of cites) if (!keys.has(k)) warn(it, "cite-undefined", `Citation [@${k}] has no entry in References.`);
-    for (const k of keys) if (!cites.has(k)) warn(null, "ref-uncited", `Reference ${k} is never cited.`);
-  } else if (cites.size) for (const [k, it] of cites) warn(it, "cite-undefined", `Citation [@${k}] has no References section to point to.`);
+    for (const [k, it] of cites) if (!keys.has(k)) warn(it, "cite-undefined", fill(S.warn.citeUndefined, { key: k }));
+    for (const k of keys) if (!cites.has(k)) warn(null, "ref-uncited", fill(S.warn.refUncited, { key: k }));
+  } else if (cites.size) for (const [k, it] of cites) warn(it, "cite-undefined", fill(S.warn.citeNoRefs, { key: k }));
 
   const have = new Set([...attached].map((n) => n.toLowerCase()));
   const files = [...named].filter((n) => !figures.has(n.replace(/\.svg$/i, "")) && !have.has(n.toLowerCase()));
-  for (const n of files) warn(null, "figure-missing", `Figure file ${n} is named in the text but not attached.`);
+  for (const n of files) warn(null, "figure-missing", fill(S.warn.figureMissing, { name: n }));
 
   const title = (doc.front.title ?? "").trim();
-  if (!title) warn(null, "title", "The document has no title.");
+  if (!title) warn(null, "title", S.warn.noTitle);
   const authors = (doc.front.authors ?? "").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   const tex = [...PREAMBLE, ...(todo && empty.length ? ["\\usepackage{xcolor}"] : []), `\\title{${title ? texEscape(title) : "Untitled"}}`, `\\author{${authors.map(texEscape).join(", ")}}`,
     "\\begin{document}", "\\maketitle", "", body.join("\n\n"), "", "\\end{document}", ""].join("\n");

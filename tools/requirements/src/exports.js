@@ -1,5 +1,6 @@
 // Engineering Requirement exports, v2 model (ER6.4). Pure, no DOM. Grouped by customer requirement; flags are marked, never block.
 // ERs with no customer requirement come last under UNGROUPED. CSV is gone (ER6 plan).
+import { S } from "./strings.js";
 import { VERSION, UNGROUPED, groupsOf, toJson as modelToJson } from "./model.js";
 import { parseDocument } from "./migrate.js";
 import { check } from "./check.js";
@@ -8,7 +9,7 @@ const label = (c) => (c ? `${c.id}: ${c.text}` : UNGROUPED);
 // Compact checker summary: the auto-checked properties that need a fix, else "no problem found".
 const summary = (statement) => {
   const fix = check(statement).properties.filter((p) => p.state === "fix").map((p) => p.label);
-  return fix.length ? { ok: false, text: `Fix: ${fix.join(", ")}` } : { ok: true, text: "no problem found" };
+  return fix.length ? { ok: false, text: `${S.summaryFix} ${fix.join(", ")}` } : { ok: true, text: S.summaryOk };
 };
 const verif = (r) => String(r.verification ?? "").trim();
 
@@ -19,7 +20,7 @@ export function toMarkdown(doc) {
   const out = [`# ${mdHead(doc.title) || "Requirements"}`];
   for (const g of groupsOf(doc)) {
     out.push("", `## ${mdHead(label(g.customer))}`, "");
-    if (!g.ers.length) { out.push("No engineering requirements yet."); continue; }
+    if (!g.ers.length) { out.push(S.noERs); continue; }
     out.push("| ID | Requirement | Verification | Check |", "| --- | --- | --- | --- |");
     for (const r of g.ers) out.push(`| ${mdCell(r.id)} | ${mdCell(r.statement)} | ${mdCell(verif(r))} | ${mdCell(summary(r.statement).text)} |`);
   }

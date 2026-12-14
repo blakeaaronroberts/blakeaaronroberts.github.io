@@ -5,14 +5,15 @@
 //   const lib = createLibrary({ key, storage, now })   key: none = kept for this visit only
 //   lib.list()  lib.get(id)  lib.save(outline)  lib.add(outline)  lib.rename(id, name)  lib.duplicate(id)  lib.remove(id)
 //   Changes return { id, outline, error }.
+import { S, fill } from "./strings.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { outlineProblems } from "./outline.js";
 import { cleanOutline } from "./outline-io.js";
 
 export const LIBRARY_VERSION = 1;
-const FOREIGN = "Your saved outlines cannot be read by this version, so they were left as they are.";
-const FULL = "The outline was not saved: this browser refused to store it.";
-const GONE = "That saved outline is gone.";
+const FOREIGN = S.problem.libraryForeign;
+const FULL = S.problem.libraryFull;
+const GONE = S.problem.libraryGone;
 
 export function createLibrary({ key, storage = () => globalThis.localStorage, now = () => Date.now() } = {}) {
   let memory = null;
@@ -67,13 +68,13 @@ export function createLibrary({ key, storage = () => globalThis.localStorage, no
     rename: (id, name) => change((all) => {
       const e = find(all, id);
       if (!e) return { error: GONE };
-      if (!String(name ?? "").trim()) return { error: "The outline needs a name." };
+      if (!String(name ?? "").trim()) return { error: S.problem.needsName };
       return put(all, id, { ...e.outline, name: String(name) }, (e.version ?? 1) + 1);
     }),
     duplicate: (id) => change((all) => {
       const e = find(all, id);
       if (!e) return { error: GONE };
-      const copy = { ...e.outline, name: `${e.outline.name} copy` };
+      const copy = { ...e.outline, name: fill(S.copyName, { name: e.outline.name }) };
       return put(all, freeId(all, { ...copy, id: "" }), copy, 1);
     }),
     remove: (id) => change((all) => ({ all: all.filter((e) => e?.id !== id), id })),
