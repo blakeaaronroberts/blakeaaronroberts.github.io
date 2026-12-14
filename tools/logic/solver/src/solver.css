@@ -10,18 +10,20 @@
 .sv-math { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .25em; }   /* BUG5: long expressions wrap between pieces */
 .sv-math > span { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .sv-steps li > .sv-subs { grid-column: 2 / -1; min-width: 0; }
-.sv-subs summary, .sv-canonical summary { cursor: pointer; color: var(--role-muted); font: 500 var(--ui-text-micro)/1.8 var(--ui-font-mono); }
-.sv-canonical { margin: var(--ui-space-3) 0; }
+.sv-subs summary { cursor: pointer; color: var(--role-muted); font: 500 var(--ui-text-micro)/1.8 var(--ui-font-mono); }
 .sv-why { font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); min-width: 0; }
 .sv-rule { display: inline-block; font: 500 var(--ui-text-micro)/1.6 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--role-rule); border-radius: 0; padding: 0 var(--ui-space-2); margin-right: var(--ui-space-2); background: var(--role-background); }
 .sv-law { display: block; color: var(--role-muted); font: 400 var(--ui-text-micro)/1.4 var(--ui-font-mono); margin-top: var(--ui-space-1); }
 .sv-part { display: block; color: var(--role-muted); margin-top: var(--ui-space-1); }
 .sv-part code { color: var(--role-ink); }
-.sv-checked { margin: var(--ui-space-3) 0; font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); color: var(--role-muted); }
-.sv-checked::before { content: "✓ "; color: var(--role-ink); font-weight: 700; }
 .sv-turn { padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-3); margin: var(--ui-space-3) 0; background: var(--role-surface); border-left: 3px solid var(--role-accent); }
 .sv-msg { margin: var(--ui-space-2) 0; font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); }
 .sv-ce { margin: var(--ui-space-2) 0; }
 @media (max-width: 700px) { .sv-steps li { grid-template-columns: 1.6rem 1fr; } .sv-steps li .sv-why { grid-column: 2; } }
 .an-side [hidden], .an-results [hidden] { display: none; }
 .sv-column { min-width: 0; }
+/* BUG14: the shell centers .ts-main by auto margins, which shrinks it to its content; the work fills the window for every form. */
+.lg-work.ts-main:has(.sv-column) { width: 100%; box-sizing: border-box; }
+.sv-head { font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); letter-spacing: -.01em; margin: 0; border: 0; }
+:is(.fe, .ts) .fe-toolbar .fe-seg.ts-tabs .fe-btn { width: auto; min-width: 0; padding: 0 var(--ui-space-3); }
+:is(.fe, .ts) .fe-toolbar .fe-seg.ts-tabs .fe-btn[aria-selected="true"] { background: var(--role-ink); color: var(--role-background); }
