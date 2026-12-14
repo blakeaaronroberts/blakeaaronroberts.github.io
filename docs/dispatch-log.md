@@ -360,3 +360,10 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-13 | builder-logic | strings-extract | STR1.6-7 | sonnet/low
 2026-12-13 | builder-slides | shell-tier-b | SHELL2.12 slides | sonnet/low
 2026-12-13 | builder-editor | shell-tier-b | SHELL2.12 doc-generator | sonnet/low
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a377e5f7b54571e98)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a81496bbddba41638)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a5ca7226461401c39)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent ac7ebc9a2c519c60e)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a1aafe981f952a67d)
+2026-12-14 | builder-slides | n/a | n/a | n/a | stopped (agent a70fdc08724cb9e8e)
+2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent afb5cb1bdf3a765b0)
