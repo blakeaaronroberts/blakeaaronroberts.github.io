@@ -24,7 +24,7 @@ toc: false
  <div class="ac-row"><button id="run">Pause</button><button id="step">Step</button><button id="fork">Fork</button><button id="files">Snapshots</button>
  <label><input type="checkbox" id="reduce"> Reduce motion</label></div>
  <div id="status" role="status">Initializing…</div>
- <div class="ac-row"><select id="tool" aria-label="Tool"></select><div id="probeChoice" class="ui-seg"></div><div class="ui-seg" id="modes"></div></div>
+ <div class="ac-row"><select id="tool" aria-label="Tool"></select><div id="probeChoice" class="ui-seg"></div><select id="modes" aria-label="Visualization"></select></div>
  <div id="inspect"></div>
  <div class="ui-tabs" id="tabs" role="tablist"></div>
  <div id="drawer">
@@ -81,11 +81,13 @@ $$
 A_{\rm ss}=\sqrt{\mu},\quad \Omega_{\rm ss}=\omega-\beta\mu .
 $$
 
+**Visualizations** — Electric Nebula illuminates phase contours and carries tracers along the local phase current. Liquid Electricity shades the voltage surface by its slope. Mathematical Hallucination repeats a folded polar sample of the lattice. Living Circuitry maps neighboring phase differences to luminous connections. These are illustrative views. Flow, Storm and Crystal show the measurement scales. The folded view and Crystal disable painting because their coordinates differ from the lattice.
+
 **Measurements** — Flow uses phase and amplitude. Storm measures $|\dot z|$. Signed defects count wrapped phase turns around each clockwise cell loop in screen coordinates. Phase and $\dot\phi=\operatorname{Im}(\bar z\dot z)/|z|^2$ are undefined at $A\le10^{-5}$. The phase meter wraps $\arg(z_A z_B^*)$ into $[-\pi,\pi]$.
 
 Global coherence $R=|\sum e^{i\phi_j}|/M$ counts only the $M$ valid phases. Opposing ordered regions can cancel. Mean amplitude and mean squared amplitude include every cell.
 
-**Fourier analysis** — Crystal displays $\log(1+|\mathcal F_{2D}(z)|)$ centered at zero. A mode $(k_x,k_y)$ has wavelength $N/\sqrt{k_x^2+k_y^2}$ cells. The transform assumes periodic continuation, so insulated edges may produce extra peaks. Crystal is a frequency map. Return to Flow or Storm to paint.
+**Fourier analysis** — Crystal displays $\log(1+|\mathcal F_{2D}(z)|)$ centered at zero. A mode $(k_x,k_y)$ has wavelength $N/\sqrt{k_x^2+k_y^2}$ cells. The transform assumes periodic continuation, so insulated edges may produce extra peaks. Crystal is a frequency map. Return to a spatial view to paint.
 
 The scope samples once per $\Delta t$. The spectrum uses the latest power-of-two sample window, removes its mean and applies a Hann window. Bin spacing is $1/(L\Delta t)$ cycles per time unit. Frequencies above $1/(2\Delta t)$ alias. Audio maps $|\dot\phi|/(2\pi)$ to hertz using the displayed time multiplier.
 

@@ -47,6 +47,11 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
   cursor: crosshair;
   display: block;
 }
+#ac #modes {
+  flex: 1;
+  min-width: 100px;
+  width: 0;
+}
 #ac #legend {
   padding: 5px;
   text-align: center;

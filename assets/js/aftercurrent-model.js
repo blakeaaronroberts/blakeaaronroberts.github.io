@@ -17,7 +17,15 @@ export const presets = [
   "Turbulence",
 ];
 export const sizes = [64, 96, 128, 256];
-export const modes = ["Flow", "Storm", "Crystal"];
+export const artModes = [
+  "Electric Nebula",
+  "Liquid Electricity",
+  "Mathematical Hallucination",
+  "Living Circuitry",
+];
+export const modes = [...artModes, "Flow", "Storm", "Crystal"];
+export const projection = (mode) =>
+  mode === "Mathematical Hallucination" || mode === "Crystal";
 export const visuals = {
   persistence: ["Persistence", 0, .96, .01],
   intensity: ["Intensity", .1, 3, .01],
@@ -89,12 +97,12 @@ export function make(id, n, seed = 7021) {
       ? [-4, 4].map((d) => [n / 2 + d, n / 2])
       : [.36, .64].map((x) => [Math.floor(x * n), Math.floor(n * .54)]),
     view: {
-      mode: id === 4 ? "Storm" : "Flow",
-      persistence: .38,
+      mode: artModes[[0, 3, 1, 0, 1][id]],
+      persistence: .22,
       intensity: id === 3 ? 2.6 : 1,
       contrast: id === 3 ? .48 : 1,
       offset: 0,
-      markers: true,
+      markers: id !== 1 && id !== 4,
       probes: true,
       legend: true,
     },

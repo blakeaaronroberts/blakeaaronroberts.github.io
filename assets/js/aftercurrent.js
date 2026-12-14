@@ -2,6 +2,7 @@ import {
   make,
   modes,
   presets,
+  projection,
   ranges,
   sizes,
   validImpulse,
@@ -35,7 +36,8 @@ let worlds = [],
   restore = false,
   actions = [],
   capture = null;
-let pal = palette(),
+let artPalette = palette(true),
+  pal = palette(),
   data,
   history = [],
   frozen,
@@ -247,7 +249,8 @@ const setProbe = segment("probeChoice", ["A", "B"], (i) => {
   probe = i;
   $("tool").value = "Probe";
 });
-const setMode = segment("modes", modes, (i) => view("mode", modes[i]));
+select("modes", modes);
+$("modes").onchange = () => view("mode", $("modes").value);
 const target = segment("target", ["A", "B", "Both"], (i) => {
   index = i === 1 ? 1 : 0;
   both = i === 2;
@@ -298,7 +301,7 @@ function sync() {
   if (worlds.length === 1 && !$("compare").hidden) tab("system");
   bindings.forEach((fn) => fn());
   positions();
-  setMode(modes.indexOf(s.view.mode));
+  $("modes").value = s.view.mode;
   target(both ? 2 : index);
 }
 $("periodic").onchange = (e) => {
@@ -458,8 +461,8 @@ canvas.onpointerdown = (e) => {
     index = cursor.id;
     sync();
   }
-  if (current().view.mode === "Crystal") {
-    warn("Select Flow or Storm to edit cells");
+  if (projection(current().view.mode)) {
+    warn("Select a spatial view to edit cells");
     return;
   }
   canvas.setPointerCapture(e.pointerId);
@@ -479,7 +482,7 @@ canvas.onpointermove = (e) => {
   locate(e);
   if (
     canvas.hasPointerCapture(e.pointerId) && $("tool").value !== "Impulse" &&
-    current().view.mode !== "Crystal"
+    !projection(current().view.mode)
   ) apply(cursor);
   redraw();
 };
@@ -499,7 +502,7 @@ canvas.onkeydown = (e) => {
     x: current().probes[probe][0],
     y: current().probes[probe][1],
   };
-  if (e.key === "Enter" && current().view.mode !== "Crystal") apply(cursor);
+  if (e.key === "Enter" && !projection(current().view.mode)) apply(cursor);
   let k = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key);
   if (k >= 0) {
     e.preventDefault();
@@ -535,6 +538,7 @@ function redraw(fresh = false) {
   }
 }
 window.addEventListener("resize", () => {
+  artPalette = palette(true);
   pal = palette();
   dirty = true;
   redraw();
@@ -600,7 +604,7 @@ worker.onmessage = ({ data: r }) => {
   r.revision = revision;
   r.frames.forEach((f, i) => {
     f.flip = !r.cpu && !submitted.diff &&
-      submitted.config[i].view.mode !== "Crystal";
+      ["Flow", "Storm"].includes(submitted.config[i].view.mode);
     f.key = [
       revision,
       submitted.diff,
@@ -657,6 +661,20 @@ function tick(now) {
     config,
     steps,
     palette: pal,
+    artPalette,
+    resolution: Math.min(
+      960,
+      Math.round(
+        devicePixelRatio *
+          Math.min(
+            $("stage").clientHeight,
+            $("stage").clientWidth /
+              (diff || worlds.length === 1 || $("layout").value === "Selected"
+                ? 1
+                : 2),
+          ),
+      ),
+    ),
     diff,
   });
   reset = null;

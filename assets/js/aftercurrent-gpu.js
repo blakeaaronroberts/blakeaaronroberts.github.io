@@ -27,6 +27,13 @@ void main(){
  vec2 sum=stage==0?d:v.zw+(stage==3?1.:2.)*d;
  vec2 start=texelFetch(base,i,0).xy;
  result=vec4(start+(stage==3?h*sum/6.:(stage==2?h:.5*h)*d),sum);
+ }else if(stage==7){
+ vec2 at=gl_FragCoord.xy*vec2(textureSize(current,0))/h-.5;
+ ivec2 cell=ivec2(floor(at));
+ vec2 f=fract(at);
+ vec2 a=mix(get(cell),get(cell+ivec2(1,0)),f.x);
+ vec2 b=mix(get(cell+ivec2(0,1)),get(cell+ivec2(1,1)),f.x);
+ result=vec4(mix(a,b,f.y),0.,1.);
  }else if(stage==6){
  result=vec4(z,d);
  }else{
@@ -152,6 +159,23 @@ export function createGPU(n) {
       for (let i = 0; i < n * n; i++) {
         s.z[i * 2] = raw[i * 4];
         s.z[i * 2 + 1] = raw[i * 4 + 1];
+      }
+    },
+    // A small linear sample for the four illustrative views. Keep the full state on the GPU.
+    preview(s, size, out) {
+      uniforms(s);
+      target((index + 1) % 3);
+      g.uniform1f(loc.h, size);
+      g.viewport(0, 0, size, size);
+      try {
+        draw(s, 7, s.t);
+        g.readPixels(0, 0, size, size, g.RGBA, g.FLOAT, raw);
+        for (let j = 0; j < size * size; j++) {
+          out[2 * j] = raw[4 * j];
+          out[2 * j + 1] = raw[4 * j + 1];
+        }
+      } finally {
+        g.viewport(0, 0, n, n);
       }
     },
     sample(s) {

@@ -1,5 +1,7 @@
 import { derivative, make, paint, step } from "./aftercurrent-model.js";
 import { rms, spatial, stats } from "./aftercurrent-analysis.js";
+import { illustrate } from "./aftercurrent-art.js";
+import { artModes } from "./aftercurrent-model.js";
 import { createGPU } from "./aftercurrent-gpu.js";
 let worlds = [],
   engines = [],
@@ -165,6 +167,9 @@ self.onmessage = ({ data: m }) => {
       if (!m.actions.length) checkpoint = structuredClone(worlds);
     }
     let frames = worlds.map((s, i) => {
+      if (!diff && artModes.includes(s.view.mode)) {
+        return illustrate(s, engines[i], m.artPalette, m.resolution);
+      }
       if (diff || s.view.mode === "Crystal" || !engines[i]) {
         return render(
           s,

@@ -28,6 +28,15 @@ The worker uses WebGL2 float targets when available. Both paths require
 OffscreenCanvas. Run `quarto run toys/test/run.js` for the model checks and
 `quarto run toys/test/aftercurrent-browser.js` after a full render for Chrome.
 
+The visualization menu offers four illustrative mappings of the lattice
+alongside Flow, Storm and Crystal. Electric Nebula and Liquid Electricity
+advect 3,600 tracers with local phase current and its perpendicular.
+Living Circuitry connects sampled neighbors along quantized phase gradients.
+Mathematical Hallucination folds the field into eight mirrored sectors.
+Projection views disable direct cell editing. Tracers and optical grain are
+display effects and never enter measurements or snapshots. Run
+`quarto run toys/test/aftercurrent-views.js` to check all four views.
+
 The inputs are a seeded complex lattice, oscillator parameters, boundary
 conditions, local drive weights, detuning and pointer or keyboard gestures.
 Outputs include field images, dual probe traces, spectra, optional stereo
