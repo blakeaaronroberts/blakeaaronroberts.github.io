@@ -14,7 +14,6 @@ import * as schematic from "../../schematic-editor/src/index.js";
 import * as timing from "../../timing/src/index.js";
 import * as slide from "./slide.js";
 import * as func from "./function.js";
-import * as machine from "./machine.js";
 import * as sv from "./systemverilog.js";
 import * as simulator from "../../simulator/src/index.js";
 import * as blocks from "../../block-diagram/src/index.js";
@@ -43,7 +42,6 @@ export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench",
 export const parts = {
   slide: { ...slide, FORMATS },
   func,
-  machine,
   sv,
   sim: simulator,
   blocks,   // BD2: the Block Diagram, mounted as a tab (its own model; saved in the project ZIP as diagram.json)

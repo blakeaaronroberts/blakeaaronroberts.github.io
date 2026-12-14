@@ -93,3 +93,10 @@ Deno.test("stored positions are kept: loading a layout does not move states", as
   const d = D.fromFsm(fsm, pos);
   eq(Object.fromEntries(d.states.map((s) => [s.id, [s.x, s.y]])), pos, "positions");
 });
+
+Deno.test("labels are centred: the typeset sizes are in em, the nodes in thousandths", async () => {
+  const d = await example("traffic_light"), cache = new Map(typesetNeeded(d).map((k) => [k, { ok: true, nodes: [], width: 2, height: 0.7, depth: 0, left: 0 }]));
+  const svg = diagramSvg(d, { typeset: cache }), s = d.states[0];
+  const xs = [...svg.matchAll(/class="fsm-line fsm-tex"><g transform="translate\(([-\d.]+),/g)].map((m) => Number(m[1]));
+  assert(xs.includes(s.x - 25), `a 2 em name at 25 px starts 25 px left of the centre: ${xs}`);
+});

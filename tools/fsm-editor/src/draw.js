@@ -67,15 +67,15 @@ const nodesText = (nodes, ink) => nodes.map((nd) => {
 
 /** Typeset text centred on x, with its baseline at y, `px` tall. */
 function glyphs(cls, ts, x, y, px, ink, extra = "") {
-  const em = px / 1000, w = ts.width * em;
-  return `<g class="${cls}"${extra}><g transform="translate(${n(x - w / 2 - ts.left * em)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g></g>`;
+  const em = px / 1000, w = ts.width * px;   // the sizes are in em, the nodes in thousandths of an em
+  return `<g class="${cls}"${extra}><g transform="translate(${n(x - w / 2 - ts.left * px)},${n(y)}) scale(${em})" fill="${ink}">${nodesText(ts.nodes, ink)}</g></g>`;
 }
 
 /** The box a label takes, for picking: from its typeset size when known, else a guess from its length. */
 export function labelBox(at, tex, typeset = null, plain = tex) {
   const ts = typeset?.get(tex);
   if (ts?.ok) {
-    const em = LABEL_PX / 1000, w = ts.width * em, h = (ts.height + ts.depth) * em;
+    const w = ts.width * LABEL_PX, h = (ts.height + ts.depth) * LABEL_PX;
     return { min: [at[0] - w / 2 - 2, at[1] - h / 2 - 2], max: [at[0] + w / 2 + 2, at[1] + h / 2 + 2] };
   }
   const half = Math.max(14, 0.55 * LABEL_PX * String(plain).length);
@@ -105,7 +105,7 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, types
     const box = labelBox(g.label, tex, typeset, whenText(a.when));
     pts.push(box.min, box.max);
     if (t) {
-      const em = LABEL_PX / 1000, y = g.label[1] + (t.height - t.depth) * em / 2;
+      const y = g.label[1] + (t.height - t.depth) * LABEL_PX / 2;
       parts.push(`${paper === "none" ? "" : `<rect x="${n(box.min[0])}" y="${n(box.min[1])}" width="${n(box.max[0] - box.min[0])}" height="${n(box.max[1] - box.min[1])}" fill="${paper}" stroke="none"/>`}${glyphs("fsm-label fsm-tex", t, g.label[0], y, LABEL_PX, ink, ` data-arc-label="${esc(a.id)}"`)}`);
     } else parts.push(`<text class="fsm-label" data-arc-label="${esc(a.id)}" x="${n(g.label[0])}" y="${n(g.label[1] + LABEL_PX * 0.3)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}">${esc(whenText(a.when))}</text>`);
     if (overlapping.has(a.id)) parts.push(flagMark([g.label[0] + 0, g.label[1] - 24], ink, "overlap", a.id));
