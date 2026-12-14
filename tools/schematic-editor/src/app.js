@@ -272,7 +272,6 @@ export async function mount(root, options = {}) {
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
     sim: `<div class="fe-simsec"></div>`,
-    lab: `<div class="fe-modsec" data-mod="lab"></div>`,   // BUG10: Function Lab
     solver: `<div class="fe-modsec" data-mod="solver"></div>`,
     numbers: `<div class="fe-modsec" data-mod="numbers"></div>`,
     blocks: `<div class="fe-blocksec"></div>`,
@@ -1575,7 +1574,6 @@ export async function mount(root, options = {}) {
     viewrequirements: () => setView("requirements"),
     viewdocument: () => setView("document"),
     viewslide: () => setView("slide"),
-    viewlab: () => setView("lab"),
     viewsolver: () => setView("solver"),
     viewnumbers: () => setView("numbers"),
     // The two layout presets (Workbench): two sections open at once.

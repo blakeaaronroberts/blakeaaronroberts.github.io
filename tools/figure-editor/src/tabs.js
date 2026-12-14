@@ -2,7 +2,7 @@
 // preset shows a second module beside it, never more (D1). The shell (index.js) draws the bar and the Schematic Editor's
 // setView/setLayout (app.js, through parts.tabs) keep the shares.
 //
-//   tabKey(key)                       the tab for a key: a retired one (Truth table, K-map) is Function Lab (BUG11)
+//   tabKey(key)                       the tab for a key: a retired one (Truth table, K-map, the second lab tab) is Function Lab (BUG11, BUG12)
 //   stepTab(keys, current, delta)       the next (1) or previous (-1) module, wrapping round
 //   rovingIndex(count, at, key)         the tab to focus for Left, Right, Home, End; null for any other key
 //   shownPair(shares, keys, active)     the modules on screen: the active one, then at most one more
@@ -14,15 +14,14 @@
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function"], ["lab", "Function Lab"], ["solver", "Solver"], ["numbers", "Number systems"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: SPICE, Waveforms and Document are placeholders (domains.js)
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function Lab"], ["solver", "Solver"], ["numbers", "Number systems"], ["machine", "State machine"], ["sv", "SystemVerilog"], ["blocks", "Block Diagram"], ["interface", "Interface"], ["fsm", "FSM"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Requirements"], ["document", "Document"]];   // WB3.1: SPICE, Waveforms and Document are placeholders (domains.js)
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {
   figure: '<path d="M5 2v12l8-6z"/><path d="M2 5h3M2 11h3M13 8h1M7 6h2M8 5v2M7 10h2"/>',
   timing: '<circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/>',
   sim: '<path d="M4 2v12l9-6z"/>',
-  function: '<rect x="4" y="2" width="10" height="12"/><path d="M2 5h4M2 8h4M2 11h4M8 5h4M8 8h4M8 11h3"/>',
-  lab: '<path d="M6 2h4M7 2v4l-4 8h10L9 6V2M5 10h6"/>',
+  function: '<path d="M6 2h4M7 2v4l-4 8h10L9 6V2M5 10h6"/>',
   solver: '<path d="M2 4h7M2 8h12M2 12h9"/><path d="M12 2l2 2-2 2"/>',
   numbers: '<path d="M4 3l-1 10M8 3L7 13M2 6h8M2 10h8M12 5v6M14 5v6"/>',
   machine: '<circle cx="8" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><path d="M10 5.5Q12.5 7 12.5 10M11 14Q8 15 5 14M3.5 10Q3.5 7 6 5.5"/><path d="M11 8l1.5 2 1.5-2M6.5 15L5 14l1.5-1.5M5 7.5L6 5.5 4 5"/>',
@@ -38,7 +37,7 @@ export const TAB_ICONS = {
 };
 
 /** BUG11: tabs that are gone, and the tab that opens for their old saved layouts and links. */
-const RETIRED = { truth: "lab", kmap: "lab" };
+const RETIRED = { truth: "function", kmap: "function", lab: "function" };   // BUG12: one Function Lab
 export const tabKey = (key) => (Object.hasOwn(RETIRED, key) ? RETIRED[key] : key);
 
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */

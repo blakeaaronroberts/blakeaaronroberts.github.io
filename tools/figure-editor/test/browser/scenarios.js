@@ -3867,7 +3867,7 @@ scenarios.menus = async function (ctx) {
         await page.eval(`document.querySelector('[data-tab="${section}"]').click()`);
         await page.sleep(300);
         const label = await page.eval(`document.querySelector("[data-tab-more]").getAttribute("aria-label")`);
-        res.push([label === `${{ function: "Function", sv: "SystemVerilog", figure: "Schematic Editor" }[section]}: export`, `${scheme}: the ⋯ is labelled for the ${section} tab (${label})`]);
+        res.push([label === `${{ function: "Function Lab", sv: "SystemVerilog", figure: "Schematic Editor" }[section]}: export`, `${scheme}: the ⋯ is labelled for the ${section} tab (${label})`]);
         await page.eval(`window.__saved.length = 0; document.querySelector("[data-tab-more]").click()`);
         await page.sleep(200);
         if (section === "function") await page.shot(`${ctx.out}/menus-more-${scheme}.png`);
@@ -4494,7 +4494,7 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function", "Function Lab", "Truth table", "K-map", "Solver", "Number systems", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide", "Requirements"];   // the one Workbench (BUG4, BUG10)
+  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "Truth table", "K-map", "Solver", "Number systems", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide", "Requirements"];   // the one Workbench (BUG4, BUG10)
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
@@ -5090,7 +5090,7 @@ scenarios.wbproject = async (ctx) => {
   return res;
 };
 
-// BUG10: Function Lab has a tab, the Function section's truth table has nothing below it, and the old analog
+// BUG10, BUG12: Function Lab has one tab, the Function section's truth table has nothing below it, and the old analog
 // Workbench's saved circuit is carried in without replacing the current one. No screenshots.
 scenarios.wbfunctionlab = async (ctx) => {
   const res = [];
@@ -5103,15 +5103,12 @@ scenarios.wbfunctionlab = async (ctx) => {
     await page.waitFor(ready);
     res.push([await page.eval(`(localStorage.getItem("figure-editor/saves") ?? "").includes("amp") && localStorage.getItem("figure-editor/adopted-analog") === "1"`), "the analog circuit is in the saved list"]);
     await startExample(page);
-    await page.eval(`document.querySelector('.fe-tabs [data-tab="lab"]').click()`);
-    await page.waitFor(`!!document.querySelector('.fe-sec[data-sec="lab"] .fe-mod .fl-work textarea, .fe-left > [data-views="lab"] textarea')`, 15000);
-    res.push([true, "the Function Lab tab opens"]);
     await page.eval(`document.querySelector('.fe-tabs [data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector('[data-sec="function"] [data-fn="truth-table"] table')`, 15000);
     res.push([await page.eval(`!document.querySelector('[data-fn="truth-table"] .td-truth') && !!document.querySelector('[data-fn="cases"] .td-truth')`), "the truth table has the Cases controls in their own view"]);
     await page.goto(ctx.url + "?view=kmap");
     await page.waitFor(ready);
-    res.push([await page.eval(`document.querySelector('.fe-tabs [aria-selected="true"]')?.dataset.tab === "lab"`), "an old K-map link opens Function Lab"]);
+    res.push([await page.eval(`document.querySelector('.fe-tabs [aria-selected="true"]')?.dataset.tab === "function"`), "an old K-map link opens Function Lab"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
   return res;
@@ -5120,7 +5117,7 @@ scenarios.wbfunctionlab = async (ctx) => {
 /** SHELL2.14: every Workbench tab mounts and switches, and a saved module tab comes back. No screenshots. */
 scenarios.wbmodules = async (ctx) => {
   const res = [];
-  const MODS = ["lab", "solver", "numbers", "requirements"];
+  const MODS = ["solver", "numbers", "requirements"];
   const click = async (page, key) => { await page.eval(`document.querySelector('.fe-tabs [data-tab="${key}"]').click()`); await page.sleep(400); };
   // what the tab in view shows: the selected tab, its section, the host's panes for it, and any other view's pane left showing
   const look = (key) => `(() => {
