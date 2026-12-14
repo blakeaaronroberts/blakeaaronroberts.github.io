@@ -330,3 +330,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a1651090b4ee16e64)
 2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent a2d7955a9766e3360)
 2026-12-13 | builder-editor | code | STR1.4 | sonnet/low
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a96122ef0a4e774c9)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent afc84ff2ca45b880a)

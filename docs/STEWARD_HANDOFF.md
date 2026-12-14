@@ -65,6 +65,10 @@ Two-way channel between the Steward and this repository's builder, so Blake does
 
 Older messages, and the open decisions for Blake in them, are in `docs/handoff-archive.md` (section "Archived 2026-12-03").
 
+## Steward state
+Written 2026-12-13 (checkpoint). Hand-back count reset to 0. Agents running: none. Merges waiting: none. Decisions pending: none. main pushed.
+Open: (1) STR1 step 5 (logic: kmap, solver, truth-table) and step 8 (editor: block, interface) can run in parallel; (2) follow-up, Blake 2026-12-13: preset outline titles and hints become editable strings (doc-generator); (3) Blake may edit strings/ (number-systems, doc-generator, requirements), then /updatestrings; (4) other candidates: SHELL2.10 (needs ux pass, D4), DG follow-ups; (5) screenshot scenarios and shell-check.mjs not run; Scribe owes skill cards (DG2) and docs.
+
 ## How builders use this file
 
 - Do only the batch Blake names, in step order, and stop at every review stop. Batch details (intent, step tables, status detail, unapproved strings) are in `docs/batches/<ID>.md`; the table below keeps one row per batch.

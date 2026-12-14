@@ -30,3 +30,4 @@ Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its p
 - `/updatestrings` may edit any strings.js, whoever owns the module.
 - Scope: tools and toys (toys add about one step, owner builder-toys). Engine error messages left out (default).
 - Decision (Blake, 2026-12-13): onboarding builders may edit strings/ (manifest, --write). Step 1 merged.
+- Decision (Blake, 2026-12-13): preset outline titles and hints in Doc Generator also become editable strings (follow-up step).
