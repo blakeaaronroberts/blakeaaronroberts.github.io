@@ -33,12 +33,12 @@ export function signedView(shell, initial = {}) {
   const system = el("select", { ariaLabel: UI.system });
   for (const s of SYSTEMS) system.append(el("option", { value: s, textContent: SYSTEM_NAMES[s], selected: s === init.sys }));
   const extend = el("input", { type: "number", className: "tt-field ns-width", min: 2, max: MAX_WIDTH, step: 1, value: init.extend, ariaLabel: UI.extendTo });
-  const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: FRAME.sample }));
+  const sample = el("select", { ariaLabel: UI.sample }, el("option", { value: "", textContent: FRAME.sample }));
   SIGNED_SAMPLES.forEach(([label], i) => sample.append(el("option", { value: String(i), textContent: label })));
   const groups = [
-    shell.group("Value", shell.labelled(UI.number, number), shell.labelled(UI.enteredAs, base), shell.labelled(UI.width, width)),
+    shell.group(UI.valueGroup, shell.labelled(UI.number, number), shell.labelled(UI.enteredAs, base), shell.labelled(UI.width, width)),
     shell.group(UI.system, shell.labelled(UI.system, system), shell.labelled(UI.extendTo, extend)),
-    shell.group("Sample", sample),
+    shell.group(UI.sample, sample),
   ];
 
   const through = el("input", { type: "checkbox", id: "ns-signed-through" });
@@ -69,7 +69,7 @@ export function signedView(shell, initial = {}) {
     prev.disabled = upto <= 1; next.disabled = upto >= n;
     where.textContent = stepping ? fill(FRAME.stepOf, { i: upto, n }) : "";
     results.append(el("section", { className: "an-card" }, el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls), toDom(stepsNode(r.steps, upto))));
-    mountStepOutputActions(results, "Signed number");
+    mountStepOutputActions(results, UI.outputs.signed);
   }
 
   for (const c of [number, base, width, system, extend]) c.addEventListener("input", () => draw(true));

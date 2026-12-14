@@ -1,1 +1,1 @@
-{}
+{ "number-systems": { "path": "tools/logic/number-systems/src/strings.js", "exports": ["STEP", "UI", "COLS", "FRAME", "NAMES", "ERRORS", "TEXT", "SAMPLE_LABELS"], "allow": ["2D.4"] } }

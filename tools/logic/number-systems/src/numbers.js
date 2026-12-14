@@ -1,19 +1,19 @@
 // L2.1: number systems. Pure functions, no page code. Values and bit patterns are BigInt, so 32 bits is exact.
 // Systems: unsigned, sign-magnitude, ones' complement, two's complement.
 
+import { STEP, NAMES, ERRORS, TEXT, fill } from "./strings.js";
+
 export const MAX_WIDTH = 32;
 export const SYSTEMS = ["unsigned", "signmag", "ones", "twos"];
-export const SYSTEM_NAMES = { unsigned: "Unsigned", signmag: "Sign-magnitude", ones: "Ones' complement", twos: "Two's complement" };
-export const BASES = { 2: "Binary", 10: "Decimal", 16: "Hexadecimal" };
+export const SYSTEM_NAMES = NAMES.system;
+export const BASES = NAMES.base;
 
 const DIGITS = { 2: "01", 10: "0123456789", 16: "0123456789ABCDEF" };
-const DIGIT_HELP = { 2: "use 0 and 1", 10: "use 0 to 9", 16: "use 0 to 9 and A to F" };
-const BASE_WORD = { 2: "binary", 10: "decimal", 16: "hexadecimal" };
 
 const pow2 = (k) => 1n << BigInt(k);
 const mask = (n) => pow2(n) - 1n;
 
-export const checkWidth = (n) => (Number.isInteger(n) && n >= 1 && n <= MAX_WIDTH ? null : `The width must be a whole number from 1 to ${MAX_WIDTH}.`);
+export const checkWidth = (n) => (Number.isInteger(n) && n >= 1 && n <= MAX_WIDTH ? null : fill(ERRORS.width, { max: MAX_WIDTH }));
 export const toBits = (pattern, n) => pattern.toString(2).padStart(n, "0");
 export const toHex = (pattern, n) => pattern.toString(16).toUpperCase().padStart(Math.ceil(n / 4), "0");
 const invert = (bits) => [...bits].map((b) => (b === "0" ? "1" : "0")).join("");
@@ -33,15 +33,15 @@ export function parseNumber(text, base) {
   if (s === "") return { empty: true };
   let negative = false;
   if (s[0] === "-" || s[0] === "+") {
-    if (base !== 10) return { error: `A sign goes only with decimal entry. A ${BASE_WORD[base]} entry is a bit pattern; choose decimal to enter a negative number.` };
+    if (base !== 10) return { error: fill(ERRORS.signNotDecimal, { base: NAMES.baseWord[base] }) };
     negative = s[0] === "-"; s = s.slice(1);
-    if (s === "") return { error: "A sign needs digits after it." };
+    if (s === "") return { error: ERRORS.signNeedsDigits };
   }
   if (base === 2) s = s.replace(/^0[bB]/, "");
   if (base === 16) s = s.replace(/^0[xX]/, "");
-  if (s === "") return { error: `No digits after the prefix.` };
+  if (s === "") return { error: ERRORS.noDigits };
   for (const ch of s) {
-    if (!DIGITS[base].includes(ch.toUpperCase())) return { error: `"${ch}" is not a ${BASE_WORD[base]} digit (${DIGIT_HELP[base]}).` };
+    if (!DIGITS[base].includes(ch.toUpperCase())) return { error: fill(ERRORS.notDigit, { ch, base: NAMES.baseWord[base], help: NAMES.digitHelp[base] }) };
   }
   const value = base === 10 ? BigInt(s) : BigInt((base === 2 ? "0b" : "0x") + s);
   return { value: negative ? -value : value, negative };
@@ -58,14 +58,14 @@ export function encode(value, n, system) {
   if (value >= 0n) pattern = value;
   else {
     const mag = -value, magBits = toBits(mag, n);
-    steps.push({ label: `Magnitude ${mag} in ${n} bits`, bits: magBits });
-    if (system === "signmag") { pattern = pow2(n - 1) | mag; steps.push({ label: "Set the sign bit to 1", bits: toBits(pattern, n) }); }
-    else if (system === "ones") { pattern = BigInt("0b" + invert(magBits)); steps.push({ label: "Invert every bit", bits: toBits(pattern, n) }); }
+    steps.push({ label: fill(TEXT.magnitudeIn, { mag, n }), bits: magBits });
+    if (system === "signmag") { pattern = pow2(n - 1) | mag; steps.push({ label: TEXT.setSign, bits: toBits(pattern, n) }); }
+    else if (system === "ones") { pattern = BigInt("0b" + invert(magBits)); steps.push({ label: STEP.invertAll, bits: toBits(pattern, n) }); }
     else {
       const inv = invert(magBits);
-      steps.push({ label: "Invert every bit", bits: inv });
+      steps.push({ label: STEP.invertAll, bits: inv });
       pattern = BigInt("0b" + addOne(inv));
-      steps.push({ label: "Add 1", bits: toBits(pattern, n) });
+      steps.push({ label: TEXT.addOne, bits: toBits(pattern, n) });
     }
   }
   return { ok: true, pattern, bits: toBits(pattern, n), steps };
@@ -90,10 +90,10 @@ export function decode(pattern, n, system) {
   const steps = [];
   const negative = system !== "unsigned" && bits[0] === "1";
   if (negative && !negativeZero) {
-    if (system === "signmag") steps.push({ label: "Clear the sign bit", bits: toBits(pattern & mask(n - 1), n) });
-    else if (system === "ones") steps.push({ label: "Invert every bit", bits: invert(bits) });
-    else { const inv = invert(bits); steps.push({ label: "Invert every bit", bits: inv }, { label: "Add 1", bits: addOne(inv) }); }
-    steps.push({ label: `Magnitude ${-value}, so the value is ${value}`, bits: null });
+    if (system === "signmag") steps.push({ label: TEXT.clearSign, bits: toBits(pattern & mask(n - 1), n) });
+    else if (system === "ones") steps.push({ label: STEP.invertAll, bits: invert(bits) });
+    else { const inv = invert(bits); steps.push({ label: STEP.invertAll, bits: inv }, { label: TEXT.addOne, bits: addOne(inv) }); }
+    steps.push({ label: fill(TEXT.magnitudeValue, { mag: -value, value }), bits: null });
   }
   return { bits, terms, sum, signBit, value, negativeZero, steps };
 }

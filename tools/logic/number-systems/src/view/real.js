@@ -14,29 +14,26 @@ import { fixedWorked } from "../worked/fixed.js";
 import { floatWorked } from "../worked/float.js";
 import { stepsNode, addAnswerNode } from "./steps.js";
 import { toDom } from "./vnode.js";
-import { UI, FRAME, fill } from "../strings.js";
+import { UI, FRAME, SAMPLE_LABELS, fill } from "../strings.js";
 
-const FIXED_SAMPLES = {
-  "Q4.4: encode -2.75": { m: 4, n: 4, op: "convert", a: "-2.75" },
-  "Q1.15: encode 0.1": { m: 1, n: 15, op: "convert", a: "0.1" },
-  "Q4.4: 7.5 + 1 overflows": { m: 4, n: 4, op: "add", a: "7.5", b: "1" },
-  "Q4.4: 1.5625 x 1.5625": { m: 4, n: 4, op: "mul", a: "1.5625", b: "1.5625" },
-  "Q4.4 sign-magnitude: encode -0": { m: 4, n: 4, signed: "sm", op: "convert", a: "-0" },
-};
-const FLOAT_SAMPLES = {
-  "Single: encode -6.25": { fmt: "single", op: "convert", a: "-6.25" },
-  "Single: encode 0.1": { fmt: "single", op: "convert", a: "0.1" },
-  "Half: encode 1/3": { fmt: "half", op: "convert", a: "1/3" },
-  "Single: 0.1 + 0.2": { fmt: "single", op: "add", a: "0.1", b: "0.2" },
-  "Half: 65504 + 16 overflows": { fmt: "half", op: "add", a: "65504", b: "16" },
-  "Single: infinity - infinity": { fmt: "single", op: "sub", a: "inf", b: "inf" },
-  "Custom e = 4, f = 3: encode 0.1": { fmt: "custom", e: 4, f: 3, op: "convert", a: "0.1" },
-};
+const byLabel = (group, rows) => Object.fromEntries(rows.map((r, i) => [SAMPLE_LABELS[group][i], r]));
 
-const HINTS = {
-  fixed: "Qm.n has m integer bits and n fraction bits, m + n bits in all. In a signed (two's complement or sign-magnitude) format the sign bit is one of the m integer bits, so Q1.15 is 16 bits. An unsigned format is written UQm.n. A value is a decimal such as -2.75 or a fraction such as 1/3; a bit pattern is hexadecimal, or binary with the prefix 0b.",
-  float: "A value is a decimal such as 0.1, a fraction such as 1/3, or inf, -inf, nan or -0. A bit pattern is hexadecimal, or binary with the prefix 0b. With the entry set to Value, each operand is first rounded to the format.",
-};
+const FIXED_SAMPLES = byLabel("fixed", [
+  { m: 4, n: 4, op: "convert", a: "-2.75" },
+  { m: 1, n: 15, op: "convert", a: "0.1" },
+  { m: 4, n: 4, op: "add", a: "7.5", b: "1" },
+  { m: 4, n: 4, op: "mul", a: "1.5625", b: "1.5625" },
+  { m: 4, n: 4, signed: "sm", op: "convert", a: "-0" },
+]);
+const FLOAT_SAMPLES = byLabel("float", [
+  { fmt: "single", op: "convert", a: "-6.25" },
+  { fmt: "single", op: "convert", a: "0.1" },
+  { fmt: "half", op: "convert", a: "1/3" },
+  { fmt: "single", op: "add", a: "0.1", b: "0.2" },
+  { fmt: "half", op: "add", a: "65504", b: "16" },
+  { fmt: "single", op: "sub", a: "inf", b: "inf" },
+  { fmt: "custom", e: 4, f: 3, op: "convert", a: "0.1" },
+]);
 
 const select = (label, names, value) => {
   const s = el("select", { ariaLabel: label });
@@ -52,23 +49,23 @@ const textBox = (label, placeholder) => {
 
 export function realView(kind, shell, params = new URLSearchParams()) {
   const fixed = kind === "fixed", samples = fixed ? FIXED_SAMPLES : FLOAT_SAMPLES;
-  const sample = select("Sample", { "": FRAME.sample, ...Object.fromEntries(Object.keys(samples).map((k) => [k, k])) }, "");
+  const sample = select(UI.sample, { "": FRAME.sample, ...Object.fromEntries(Object.keys(samples).map((k) => [k, k])) }, "");
   const c = {
     ...(fixed ? {
-      m: el("input", { type: "number", className: "tt-field ns-width", min: 0, max: MAX_WIDTH, step: 1, value: 4, ariaLabel: "Integer bits, m" }),
-      n: el("input", { type: "number", className: "tt-field ns-width", min: 0, max: MAX_WIDTH, step: 1, value: 4, ariaLabel: "Fraction bits, n" }),
-      signed: select("Representation", REPRESENTATIONS, "1"),
+      m: el("input", { type: "number", className: "tt-field ns-width", min: 0, max: MAX_WIDTH, step: 1, value: 4, ariaLabel: UI.integerBits }),
+      n: el("input", { type: "number", className: "tt-field ns-width", min: 0, max: MAX_WIDTH, step: 1, value: 4, ariaLabel: UI.fractionBitsN }),
+      signed: select(UI.representation, REPRESENTATIONS, "1"),
     } : {
-      fmt: select("Format", FLOAT_NAMES, "single"),
-      e: el("input", { type: "number", className: "tt-field ns-width", min: CUSTOM_LIMITS.e[0], max: CUSTOM_LIMITS.e[1], step: 1, value: 4, ariaLabel: "Exponent bits" }),
-      f: el("input", { type: "number", className: "tt-field ns-width", min: CUSTOM_LIMITS.f[0], max: CUSTOM_LIMITS.f[1], step: 1, value: 3, ariaLabel: "Fraction bits" }),
+      fmt: select(UI.format, FLOAT_NAMES, "single"),
+      e: el("input", { type: "number", className: "tt-field ns-width", min: CUSTOM_LIMITS.e[0], max: CUSTOM_LIMITS.e[1], step: 1, value: 4, ariaLabel: UI.exponentBits }),
+      f: el("input", { type: "number", className: "tt-field ns-width", min: CUSTOM_LIMITS.f[0], max: CUSTOM_LIMITS.f[1], step: 1, value: 3, ariaLabel: UI.fractionBits }),
     }),
-    op: select("Operation", OPS, "convert"),
-    entry: select("Entered as", ENTRIES, "value"),
+    op: select(UI.operation, OPS, "convert"),
+    entry: select(UI.enteredAs, ENTRIES, "value"),
     a: textBox("A", fixed ? "-2.75" : "-6.25"),
     b: textBox("B", fixed ? "1" : "0.2"),
-    rounding: select("Rounding", Object.fromEntries(MODES.map((x) => [x, MODE_NAMES[x]])), "nearest-even"),
-    ...(fixed ? { overflow: select("On overflow", OVERFLOWS, "wrap") } : {}),
+    rounding: select(UI.rounding, Object.fromEntries(MODES.map((x) => [x, MODE_NAMES[x]])), "nearest-even"),
+    ...(fixed ? { overflow: select(UI.onOverflow, OVERFLOWS, "wrap") } : {}),
   };
   for (const [name, control] of Object.entries(c)) {
     const v = params.get(name);
@@ -78,13 +75,13 @@ export function realView(kind, shell, params = new URLSearchParams()) {
   }
 
   const L = shell.labelled;
-  const bLabel = L("B", c.b), overflowLabel = fixed ? L("On overflow", c.overflow) : null;
-  const customLabels = fixed ? [] : [L("Exponent bits", c.e), L("Fraction bits", c.f)];
+  const bLabel = L("B", c.b), overflowLabel = fixed ? L(UI.onOverflow, c.overflow) : null;
+  const customLabels = fixed ? [] : [L(UI.exponentBits, c.e), L(UI.fractionBits, c.f)];
   const groups = [
-    shell.group("Sample", sample),
-    shell.group("Format", ...(fixed ? [L("m", c.m), L("n", c.n), L("Representation", c.signed)] : [L("Format", c.fmt), ...customLabels])),
-    shell.group("Operands", L("Operation", c.op), L("Entered as", c.entry), L("A", c.a), bLabel),
-    shell.group("Rounding", L("Rounding", c.rounding), ...(fixed ? [overflowLabel] : [])),
+    shell.group(UI.sample, sample),
+    shell.group(UI.format, ...(fixed ? [L("m", c.m), L("n", c.n), L(UI.representation, c.signed)] : [L(UI.format, c.fmt), ...customLabels])),
+    shell.group(UI.operands, L(UI.operation, c.op), L(UI.enteredAs, c.entry), L("A", c.a), bLabel),
+    shell.group(UI.rounding, L(UI.rounding, c.rounding), ...(fixed ? [overflowLabel] : [])),
   ];
 
   const through = el("input", { type: "checkbox", id: `ns-${kind}-through` });
@@ -93,7 +90,7 @@ export function realView(kind, shell, params = new URLSearchParams()) {
   const where = el("span", { className: "ns-where", ariaLive: "polite" });
   const controls = el("div", { className: "ns-through" }, el("label", { htmlFor: `ns-${kind}-through` }, through, " ", UI.stepThrough), prev, next, where);
   const results = el("div", { className: "an-results", "aria-live": "polite" });
-  const pane = el("div", {}, el("p", { className: "an-hint", textContent: HINTS[kind] }), results);
+  const pane = el("div", {}, el("p", { className: "an-hint", textContent: FRAME.hints[kind] }), results);
 
   const read = () => {
     const input = Object.fromEntries(Object.entries(c).map(([k, v]) => [k, v.value]));
@@ -111,7 +108,7 @@ export function realView(kind, shell, params = new URLSearchParams()) {
     const r = (fixed ? fixedWorked : floatWorked)(input);
     last = r;
     results.replaceChildren();
-    if (r.empty) { results.append(el("p", { className: "an-note", textContent: fill("Type {name}, or choose a sample.", { name: r.operand }) })); return; }
+    if (r.empty) { results.append(el("p", { className: "an-note", textContent: fill(FRAME.typeName, { name: r.operand }) })); return; }
     if (r.error) { results.append(el("p", { className: "an-error", role: "alert", textContent: r.operand ? `${r.operand}: ${r.error}` : r.error })); return; }
     const n = r.steps.length, stepping = through.checked && n > 0, upto = stepping ? Math.min(shown, n) : n;
     if (!stepping || upto === n) results.append(toDom(addAnswerNode(r)));
@@ -119,7 +116,7 @@ export function realView(kind, shell, params = new URLSearchParams()) {
     prev.disabled = upto <= 1; next.disabled = upto >= n;
     where.textContent = stepping ? fill(FRAME.stepOf, { i: upto, n }) : "";
     results.append(el("section", { className: "an-card" }, el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls), toDom(stepsNode(r.steps, upto))));
-    mountStepOutputActions(results, kind === "fixed" ? "Fixed-point output" : "Floating-point output");
+    mountStepOutputActions(results, UI.outputs[kind]);
   }
   for (const control of Object.values(c)) control.addEventListener("input", () => draw(true));
   through.addEventListener("change", () => draw(true));

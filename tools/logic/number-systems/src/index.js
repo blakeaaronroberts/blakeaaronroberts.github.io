@@ -5,10 +5,11 @@
 //   const tool = await mount(element, { params })       params: URLSearchParams (n, base, w, sys, mode); none by default
 
 import { emitter, requireFormat } from "../../../shared/src/tool.js";
+import { UI } from "./strings.js";
 
 export const meta = {
   id: "number-systems",
-  name: "Number systems converter",
+  name: UI.name,
   interface: 1,
   reads: [],
   writes: [],

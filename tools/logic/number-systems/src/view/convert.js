@@ -28,11 +28,11 @@ export function convertView(shell, init) {
   const number = el("input", { type: "text", className: "tt-field ns-text", ariaLabel: UI.number, spellcheck: false, placeholder: "2D.4", value: init.n });
   number.setAttribute("autocomplete", "off");
   const from = baseSelect(UI.fromBase, init.from), to = baseSelect(UI.toBase, init.to);
-  const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: FRAME.sample }));
+  const sample = el("select", { ariaLabel: UI.sample }, el("option", { value: "", textContent: FRAME.sample }));
   CONVERT_SAMPLES.forEach(([label], i) => sample.append(el("option", { value: String(i), textContent: label })));
   const groups = [
-    shell.group("Value", shell.labelled(UI.number, number), shell.labelled(UI.fromBase, from), shell.labelled(UI.toBase, to)),
-    shell.group("Sample", sample),
+    shell.group(UI.valueGroup, shell.labelled(UI.number, number), shell.labelled(UI.fromBase, from), shell.labelled(UI.toBase, to)),
+    shell.group(UI.sample, sample),
   ];
 
   const through = el("input", { type: "checkbox", id: "ns-through" });
@@ -64,7 +64,7 @@ export function convertView(shell, init) {
     const head = el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls);
     results.append(el("section", { className: "an-card" }, head,
       n ? toDom(stepsNode(r.steps, upto)) : el("p", { className: "an-note", textContent: "" })));
-    mountStepOutputActions(results, "Base conversion");
+    mountStepOutputActions(results, UI.outputs.convert);
   }
 
   for (const c of [number, from, to]) c.addEventListener("input", () => draw(true));

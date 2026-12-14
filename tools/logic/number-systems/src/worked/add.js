@@ -11,7 +11,7 @@
 
 import { DIGITS, parseNumeral, withBase } from "../../../../shared/src/logic/positional.js";
 import { rangeFor, checkWidth, MAX_WIDTH } from "../numbers.js";
-import { FRAME, fill } from "../strings.js";
+import { FRAME, UI, ERRORS, TEXT, fill } from "../strings.js";
 
 export const MAX_DIGITS = 64;
 const step = (key, params, layout, rows, result, extra = {}) => ({ key, params, layout, rows, result, ...extra });
@@ -21,8 +21,8 @@ function entry(text, base, which) {
   const r = parseNumeral(text, base);
   if (r.empty) return { empty: true };
   if (r.error) return { error: r.error };
-  if (r.neg || /^[\s_]*[-+]/.test(String(text))) return { error: `${which}: a sign is not used here. Type the digits only.` };
-  if (r.frac !== "" || /\./.test(String(text))) return { error: `${which}: only whole numbers are added here.` };
+  if (r.neg || /^[\s_]*[-+]/.test(String(text))) return { error: fill(ERRORS.noSign, { which }) };
+  if (r.frac !== "" || /\./.test(String(text))) return { error: fill(ERRORS.wholeOnly, { which }) };
   return { digits: r.int };
 }
 
@@ -31,14 +31,14 @@ function columnLines(cols, base) {
   return cols.map((c) => {
     const terms = [DIGITS[c.a], DIGITS[c.b]].concat(c.carryIn ? ["1"] : []);
     const rest = c.carryOut ? `${c.sum} = 1·${base} + ${c.digit}` : `${c.sum}`;
-    return `column ${c.i}: ${terms.join(" + ")} = ${rest}: write ${DIGITS[c.digit]}, carry ${c.carryOut}`;
+    return fill(TEXT.column, { i: c.i, terms: terms.join(" + "), rest, digit: DIGITS[c.digit], carry: c.carryOut });
   });
 }
 
 /** See the header. */
 export function addWorked({ a, b, base, width, op = "add" }) {
-  if (!Number.isInteger(base) || base < 2 || base > 16) return { error: "A base must be a whole number from 2 to 16." };
-  const A = entry(a, base, "First number"), B = entry(b, base, "Second number");
+  if (!Number.isInteger(base) || base < 2 || base > 16) return { error: ERRORS.baseRange };
+  const A = entry(a, base, UI.firstNumber), B = entry(b, base, UI.secondNumber);
   if (A.empty || B.empty) return { empty: true };
   if (A.error) return { error: A.error };
   if (B.error) return { error: B.error };
@@ -48,13 +48,13 @@ export function addWorked({ a, b, base, width, op = "add" }) {
     const bad = checkWidth(width);
     if (bad) return { error: bad };
     n = width;
-    for (const [d, w] of [[A.digits, "First"], [B.digits, "Second"]]) {
+    for (const [d, w] of [[A.digits, ERRORS.firstTooWide], [B.digits, ERRORS.secondTooWide]]) {
       const len = d === "0" ? 1 : d.length;
-      if (len > n) return { error: `${w} number needs ${len} bits, but the width is ${n}.` };
+      if (len > n) return { error: fill(w, { len, n }) };
     }
   } else {
     n = Math.max(A.digits.length, B.digits.length);
-    if (n > MAX_DIGITS) return { error: `Use at most ${MAX_DIGITS} digits.` };
+    if (n > MAX_DIGITS) return { error: fill(ERRORS.maxDigits, { max: MAX_DIGITS }) };
   }
   const ad = A.digits.padStart(n, "0"), bd = B.digits.padStart(n, "0");
   const bn = BigInt(base), top = base - 1;
@@ -76,11 +76,11 @@ export function addWorked({ a, b, base, width, op = "add" }) {
   }
   const carryOut = c;
   const digits = cols.map((x) => DIGITS[x.digit]).reverse().join("");
-  steps.push(step(sub ? "addInverted" : "addColumns", { b: base }, "lines", columnLines(cols, base), `carry out ${carryOut}`));
+  steps.push(step(sub ? "addInverted" : "addColumns", { b: base }, "lines", columnLines(cols, base), fill(TEXT.carryOut, { c: carryOut })));
   const sumText = bin ? digits : carryOut ? "1" + digits : digits.replace(/^0+(?=.)/, "");
   const opSign = sub ? "−" : "+";
-  steps.push(step("columnGrid", {}, "columns", cols, bin ? `${ad} ${opSign} ${bd} = ${digits}, carry out ${carryOut}` : (sub ? `${ad} ${opSign} ${bd} = ${digits}, carry out ${carryOut}` : `${A.digits} + ${B.digits} = ${sumText}`),
-    { grid: { sub, bin, base, aText: ad, bText: bd, bRow: sub ? (bin ? "Inverted B" : `${m} − B digits`) : "B" } }));
+  steps.push(step("columnGrid", {}, "columns", cols, bin || sub ? fill(TEXT.withCarry, { sum: `${ad} ${opSign} ${bd} = ${digits}`, c: carryOut }) : `${A.digits} + ${B.digits} = ${sumText}`,
+    { grid: { sub, bin, base, aText: ad, bText: bd, bRow: sub ? (bin ? TEXT.invertedB : fill(TEXT.complementedB, { m })) : "B" } }));
 
   // values by BigInt (the check path)
   const av = big(ad, base), bv = big(bd, base), pn = bn ** BigInt(n);
@@ -91,18 +91,18 @@ export function addWorked({ a, b, base, width, op = "add" }) {
 
   if (sub) {
     const fitsU = av >= bv;
-    steps.push(step("borrow", { c: carryOut }, "lines", [], carryOut === 1 ? "A is not less than B, so there is no borrow and the answer is not negative" : "A is less than B: there is a borrow, so the answer is negative"));
+    steps.push(step("borrow", { c: carryOut }, "lines", [], carryOut === 1 ? TEXT.noBorrow : TEXT.hasBorrow));
     ok = ok && (carryOut === 1) === fitsU;
-    if (!bin) lines.push({ label: "Difference", text: withBase(digits, base) });
+    if (!bin) lines.push({ label: TEXT.difference, text: withBase(digits, base) });
     if (!bin) {
-      checkText = `${av} − ${bv} = ${av - bv}` + (fitsU ? "" : ` (the digits are ${base}^${n} − ${bv - av} = ${wantDigits})`);
-      lines.push({ label: "Borrow", text: fitsU ? `no, ${av} − ${bv} = ${av - bv}` : `yes, ${av} − ${bv} is negative`, flag: !fitsU });
+      checkText = fitsU ? `${av} − ${bv} = ${av - bv}` : fill(TEXT.wrapped, { a: av, b: bv, d: av - bv, base, n, m: bv - av, want: wantDigits });
+      lines.push({ label: TEXT.borrow, text: fitsU ? fill(TEXT.borrowNo, { a: av, b: bv, d: av - bv }) : fill(TEXT.borrowYes, { a: av, b: bv }), flag: !fitsU });
     }
   } else if (!bin) {
     const total = av + bv;
     ok = ok && big(sumText, base) === total;
     checkText = `${av} + ${bv} = ${total}`;
-    lines.push({ label: "Sum", text: withBase(sumText, base) });
+    lines.push({ label: TEXT.sum, text: withBase(sumText, base) });
   }
 
   if (bin) {
@@ -116,18 +116,18 @@ export function addWorked({ a, b, base, width, op = "add" }) {
     const uFits = ures >= u.min && ures <= u.max, tFits = sres >= r.min && sres <= r.max;
     ok = ok && uOut === !uFits && tOut === !tFits;
     if (!sub) {
-      steps.push(step("unsignedOverflow", { n }, "lines", [], uOut ? "carry out 1: the sum does not fit, so unsigned overflow" : "carry out 0: the sum fits, so no unsigned overflow"));
+      steps.push(step("unsignedOverflow", { n }, "lines", [], uOut ? TEXT.unsignedOver : TEXT.unsignedFits));
     }
-    steps.push(step("twosFlag", {}, "lines", [`carry into the sign column: ${into}`, `carry out of the sign column: ${out}`], tOut ? "different, so two's-complement overflow" : "the same, so no two's-complement overflow"));
+    steps.push(step("twosFlag", {}, "lines", [fill(TEXT.carryIn, { c: into }), fill(TEXT.carryOff, { c: out })], tOut ? TEXT.twosOver : TEXT.twosFits));
     const sg = sub ? "−" : "+";
     const uLine = `${av} ${sg} ${bv} = ${ures}`, tLine = `${sa} ${sg} ${sb} = ${sres}`;
-    steps.push(step("checkValue", {}, "lines", [`unsigned: ${uLine}, range ${u.min} to ${u.max}: ${uFits ? "fits" : "does not fit"}`, `two's complement: ${tLine}, range ${r.min} to ${r.max}: ${tFits ? "fits" : "does not fit"}`], `the flags agree with the range test: ${ok ? "yes" : "no"}`));
-    lines.push({ label: sub ? "Difference" : "Sum", text: `${digits}, carry out ${carryOut}` });
-    lines.push({ label: "Unsigned", text: `${uLine}: ${uFits ? "fits" : fill(FRAME.addOverflow, { n })}`, flag: !uFits });
-    lines.push({ label: "Two's complement", text: `${tLine}: ${tFits ? "fits" : fill(FRAME.addOverflow, { n })}`, flag: !tFits });
+    steps.push(step("checkValue", {}, "lines", [fill(TEXT.unsignedRange, { line: uLine, min: u.min, max: u.max, fit: uFits ? TEXT.fits : TEXT.doesNotFit }), fill(TEXT.twosRange, { line: tLine, min: r.min, max: r.max, fit: tFits ? TEXT.fits : TEXT.doesNotFit })], fill(TEXT.flagsAgree, { answer: ok ? FRAME.yes : FRAME.no })));
+    lines.push({ label: sub ? TEXT.difference : TEXT.sum, text: fill(TEXT.withCarry, { sum: digits, c: carryOut }) });
+    lines.push({ label: TEXT.unsigned, text: `${uLine}: ${uFits ? TEXT.fits : fill(FRAME.addOverflow, { n })}`, flag: !uFits });
+    lines.push({ label: TEXT.twos, text: `${tLine}: ${tFits ? TEXT.fits : fill(FRAME.addOverflow, { n })}`, flag: !tFits });
     checkText = `${uLine}; ${tLine}`;
     return { mode: "binary", op, base, n, steps, digits, sumText, carryOut, flags: { unsigned: uOut, twos: tOut }, values: { unsigned: ures, twos: sres }, answer: { lines }, check: { ok, text: checkText } };
   }
-  steps.push(step("checkValue", {}, "lines", [checkText], ok ? "the digits agree" : "the digits do not agree"));
+  steps.push(step("checkValue", {}, "lines", [checkText], ok ? TEXT.digitsAgree : TEXT.digitsDisagree));
   return { mode: "columns", op, base, n, steps, digits, sumText, carryOut, answer: { lines }, check: { ok, text: checkText } };
 }
