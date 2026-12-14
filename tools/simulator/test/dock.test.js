@@ -1,0 +1,76 @@
+// SHELL2.13: the dock contract (a host takes the panes) and the disconnected embed, on the DOM stand-in.
+import { element, fakeDocument } from "../../shared/test/shell-dom.js";
+import { mount, meta } from "../src/index.js";
+import { assert, assertEquals, circuit } from "./fixtures.js";
+
+async function withDom(fn) {
+  const doc = fakeDocument(), keys = [], m = new Map();
+  const note = (k) => (keys.push(k), k);
+  doc.defaultView = { addEventListener() {}, removeEventListener() {} };
+  const create = doc.createElement;   // the stand-in has no removeAttribute
+  doc.createElement = (t) => { const n = create(t); n.removeAttribute = (k) => { delete n.attrs[k]; }; return n; };
+  doc.createTextNode = (t) => { const n = element("#text", doc); n.textContent = t; return n; };
+  doc.createDocumentFragment = () => element("#fragment", doc);
+  const fakes = {
+    document: doc, HTMLInputElement: class {},
+    localStorage: { getItem: (k) => m.get(note(k)) ?? null, setItem: (k, v) => { m.set(note(k), String(v)); }, removeItem: (k) => { m.delete(note(k)); } },
+  };
+  const real = Object.keys(fakes).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  for (const [k, value] of Object.entries(fakes)) Object.defineProperty(globalThis, k, { configurable: true, value });
+  try { return await fn(element("div", doc), keys); }
+  finally { for (const [k, d] of real) if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; }
+}
+const load = (tool) => tool.load("circuit", JSON.stringify(circuit("d_flipflop")));
+
+Deno.test("by default the pane draws its own stimulus column and offers no panes", () => withDom(async (root) => {
+  const tool = await mount(root, { embedded: true, links: true });
+  load(tool);
+  assertEquals(tool.panes(), []);
+  assert(root.querySelector(".sim-stim"), "own column");
+  tool.destroy();
+}));
+
+Deno.test("dock host: the panes go to the host, in the shared pane classes, with no shell", () => withDom(async (root) => {
+  const tool = await mount(root, { embedded: true, links: true, dock: "host" });
+  load(tool);
+  const panes = tool.panes();
+  assertEquals(panes.map((p) => [p.id, p.title]), [["sim-stimulus", "Stimulus"], ["sim-state", "Start state and forces"], ["sim-breakpoints", "Breakpoints"]]);
+  for (const p of panes) {
+    assert(p.element.tagName === "details" && p.element.matches(".fe-pane.sim-pane"), p.id);
+    assertEquals([p.element.dataset.pane, p.element.dataset.title], [p.id, p.title]);
+    assert(!root.contains(p.element), `${p.id} is the host's to place`);
+  }
+  assert(panes[0].element.querySelector(".sim-grid"), "the grid is in the Stimulus pane");
+  assert(panes[2].element.querySelector(".sim-bprow"), "breakpoints are drawn");
+  assertEquals([root.querySelector(".sim-stim"), root.querySelector(".fe"), root.querySelector(".fe-toolbar"), root.querySelector(".fe-rail")], [null, null, null, null]);
+  const host = element("div", root.ownerDocument);
+  host.append(...panes.map((p) => p.element));
+  tool.destroy();
+  assertEquals(host.children.length, 0, "destroy takes the panes back from the host");
+}));
+
+Deno.test("embed: no link out, no Send to Timing, only embed/ storage keys", () => withDom(async (root, keys) => {
+  let sent = 0;
+  const tool = await mount(root, { embedded: true, storage: "simulator/", dock: "host", sendToTiming: () => { sent++; }, examples: [{ name: "x", url: "x.json" }] });
+  load(tool);
+  tool.pane.setScenario(tool.pane.scenario);
+  const all = [root, ...tool.panes().map((p) => p.element)];
+  for (const n of all) assertEquals([n.querySelectorAll("a[href]").length, n.querySelector("[data-leaves]")], [0, null]);
+  assertEquals(root.querySelector('[data-sim="send-timing"]'), null);
+  assert(keys.length, "it did use storage");
+  assertEquals(keys.filter((k) => !k.startsWith("embed/")), []);
+  assertEquals(sent, 0);
+  tool.destroy();
+}));
+
+Deno.test("the Workbench (links: true) keeps its keys and Send to Timing", () => withDom(async (root, keys) => {
+  const tool = await mount(root, { embedded: true, links: true, storage: "simulator/", sendToTiming: () => {} });
+  load(tool);
+  assert(root.querySelector('[data-sim="send-timing"]'));
+  assert(keys.some((k) => k.startsWith("simulator/")));
+  tool.destroy();
+}));
+
+Deno.test("meta lists the options the dock contract uses", () => {
+  assert(meta.options.includes("dock") && meta.options.includes("links"));
+});
