@@ -124,6 +124,9 @@ Every line equals its own expression on all {rows} of the truth table.
 ### `S.copySteps`
 Copy steps
 
+### `S.markdown`
+Markdown
+
 ### `S.copyLatex`
 Copy LaTeX
 

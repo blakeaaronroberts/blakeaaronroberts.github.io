@@ -38,6 +38,7 @@ export const S = {
   checkedBoth: "Every line equals both expressions on all {rows} of the truth table (checked in code before it is shown).",
   checkedOwn: "Every line equals its own expression on all {rows} of the truth table.",
   copySteps: "Copy steps",
+  markdown: "Markdown",
   copyLatex: "Copy LaTeX",
   copyLatexTitle: "An aligned block, one line per step, with the law named",
   download: "Download function file",

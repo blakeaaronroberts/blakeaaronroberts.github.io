@@ -107,13 +107,13 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   function exportItems() {
     if (!current || current.error || turn.checked) return [];
     const stem = current.goal ? fileName(outputNameOf(first.value)) : "working";
-    if (current.reductions) return [{ id: "markdown", label: "Markdown", files: () => [{ name: `${stem}.md`, text: reductionsMarkdown(current.reductions.map(named)) }] }];
+    if (current.reductions) return [{ id: "markdown", label: S.markdown, files: () => [{ name: `${stem}.md`, text: reductionsMarkdown(current.reductions.map(named)) }] }];
     if (!current.lines) return [];
     const lines = named(current.lines), one = (id, label, name, text) => ({ id, label, files: () => [{ name, text: text() }] });
     return [
       one("steps", S.copySteps, `${stem}.steps.txt`, () => plain(lines)),
       one("latex", S.copyLatex, `${stem}.tex`, () => tex(lines) + "\n"),
-      one("markdown", "Markdown", `${stem}.md`, () => stepsMarkdown(lines)),
+      one("markdown", S.markdown, `${stem}.md`, () => stepsMarkdown(lines)),
       ...(current.goal ? [one("function", S.download, `${stem}.function.json`, () => {
         const name = outputNameOf(first.value), f = fromExpression(current.final, { id: name, output: name, variables: current.variables });
         const p = schema ? checkFunction(schema, f) : [];
