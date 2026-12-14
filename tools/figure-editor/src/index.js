@@ -30,11 +30,12 @@ import { latexTable, parseTable } from "./latex-table.js";
 import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
 import { layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 import * as tabs from "./tabs.js";
+import { MODULES } from "./modules.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { leaving } from "../../shared/src/embed.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { clampSearch, clampView, domainForProject, embedSnippet, inheritKeys, kindOf, loadCircuitDomain, loadMode, modeFor, modeOptions, partsToDrop, placeholderFor, resolve, saveDomain, saveMode, storageFor, SYSTEM_INHERIT, switchOffer, switchOptions, tabsFor, viewFor } from "./domains.js";
+import { clampSearch, clampView, DOMAINS, domainForProject, embedSnippet, inheritKeys, kindOf, loadCircuitDomain, loadMode, modeFor, modeOptions, partsToDrop, placeholderFor, resolve, saveDomain, saveMode, storageFor, SYSTEM_INHERIT, switchOffer, switchOptions, tabsFor, viewFor } from "./domains.js";
 
 /** The tabs that mount a tool (the full list a host without a domain shows). */
 const REAL = SECTIONS.filter(([k]) => kindOf(k) === "real").map(([k]) => k);
@@ -59,6 +60,7 @@ export const parts = {
   report: { fileSafe, reportTex, texEscape, truthTableTex },
   figures,   // M2.2: the parts of a design as SVG, drawn from text (artifacts() calls it)
   tabs,   // WB2.1: the modules as tabs (which are on screen; old saved layouts)
+  modules: MODULES,   // SHELL2.14: the tools with a tab of their own
 };
 
 /** One tab of the bar; the first is selected. */
@@ -288,6 +290,7 @@ export async function mount(element, options = {}) {
   const here = () => picked?.mode ?? null;
   const lent = Object.fromEntries(Object.entries(parts).filter(([k]) => !drop.includes(k)));
   let simSection = null, machineSection = null;
+  if (picked) lent.modules = MODULES.filter((m) => DOMAINS[picked.domain].tabs.includes(m.key));   // by domain: a mode only filters tabs
   if (picked?.mode) {   // the Function section and the figures follow the mode (EMB1.6)
     lent.func = { ...func, mount: async (el, host) => (funcSection = await func.mount(el, { ...host, mode: here })) };
     if (lent.machine) lent.machine = { ...machine, mount: async (el, host) => { const s = await machine.mount(el, { ...host, mode: here }); machineSection = s; return s; } };

@@ -34,7 +34,6 @@ import { SECTIONS } from "./tabs.js";
 export const PLACEHOLDERS = {
   spice: { name: "SPICE", text: "SPICE simulation is not built yet." },
   waveforms: { name: "Waveforms", text: "Waveform viewing comes with SPICE." },
-  requirements: { name: "Requirements", text: "Requirements tools are not built yet." },
   document: { name: "Document", text: "Document tools are not built yet." },
 };
 export const kindOf = (tab) => (Object.hasOwn(PLACEHOLDERS, tab) ? "placeholder" : "real");
@@ -42,9 +41,9 @@ export const placeholderFor = (key) => (Object.hasOwn(PLACEHOLDERS, key) ? { key
 
 /** Multi-module is not offered (decision D6): no mode of that name exists. */
 export const DOMAINS = {
-  digital: { name: "Digital Workbench", tabs: ["figure", "timing", "sim", "function", "machine", "fsm", "sv", "slide"], modes: ["combinational", "sequential"], defaultMode: "combinational", view: "figure" },
+  digital: { name: "Digital Workbench", tabs: ["figure", "timing", "sim", "function", "truth", "kmap", "solver", "numbers", "machine", "fsm", "sv", "slide"], modes: ["combinational", "sequential"], defaultMode: "combinational", view: "figure" },
   analog: { name: "Analog Workbench", tabs: ["figure", "spice", "waveforms", "slide"], modes: [], view: "figure" },   // WB3.3: the Schematic is real (digital symbol pack, D3); SPICE and Waveforms wait for the simulator
-  system: { name: "System Workbench", tabs: ["requirements", "blocks", "interface", "document", "slide"], modes: [], view: "blocks" },   // WB3.4: Block and Interface share one document; Requirements and Document are placeholders
+  system: { name: "System Workbench", tabs: ["requirements", "blocks", "interface", "document", "slide"], modes: [], view: "blocks" },   // WB3.4: Block and Interface share one document; Document is a placeholder
 };
 
 /** Short forms the plan's URLs use. */
@@ -66,7 +65,8 @@ export function resolve(domain, mode) {
 export function tabsFor(domain, mode) {
   const r = resolve(domain, mode);
   if (!r) return known(domain) ? [...DOMAINS[domain].tabs] : [...ALL];
-  const tabs = DOMAINS[r.domain].tabs.filter((k) => !(r.mode === "combinational" && (k === "machine" || k === "fsm")));
+  // SHELL2.14: Truth table and K-map are for one function of the inputs (Combinational); the state tools for Sequential.
+  const tabs = DOMAINS[r.domain].tabs.filter((k) => !(r.mode === "combinational" && (k === "machine" || k === "fsm")) && !(r.mode === "sequential" && (k === "truth" || k === "kmap")));
   if (r.mode === "sequential") return ["figure", "machine", "fsm", ...tabs.filter((k) => !["figure", "machine", "fsm"].includes(k))];
   return tabs;
 }

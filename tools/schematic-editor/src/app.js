@@ -7,6 +7,7 @@
 // only decides which one to call and records it for undo.
 
 import { lifetime } from "../../shared/src/editor/lifetime.js";
+import { dockPanes, forward, showPanes } from "./hosted.js";
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
@@ -182,6 +183,8 @@ export async function mount(root, options = {}) {
   if (parts.timing) ({ drawTiming, parseEdge, arrowLabelSizeOf, lineWidthOf, signalNameSizeOf, textSizeOf } = parts.timing);
   if (parts.zip) ({ zipStore } = parts.zip);
   if (parts.latex) ({ latexTable, parseTable } = parts.latex);
+  const modules = parts.modules ?? [];   // SHELL2.14: tools with a tab of their own (figure-editor/src/modules.js)
+  const moduleKeys = modules.map((m) => m.key);
   const emit = options.emit ?? (() => {});
   if (options.migrate) migrateR1((k) => { try { return localStorage.getItem(k); } catch { return null; } }, (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } });
   const base = new URL(options.pack ?? "./symbol-pack/", document.baseURI);
@@ -269,6 +272,10 @@ export async function mount(root, options = {}) {
       </div>`,
     timing: `<div class="fe-timing-body"></div>`,
     sim: `<div class="fe-simsec"></div>`,
+    truth: `<div class="fe-modsec" data-mod="truth"></div>`,   // SHELL2.14: tool tabs (parts.modules)
+    kmap: `<div class="fe-modsec" data-mod="kmap"></div>`,
+    solver: `<div class="fe-modsec" data-mod="solver"></div>`,
+    numbers: `<div class="fe-modsec" data-mod="numbers"></div>`,
     blocks: `<div class="fe-blocksec"></div>`,
     interface: `<div class="fe-ifsec"></div>`,
     fsm: `<div class="fe-fsmsec"></div>`,
@@ -282,6 +289,7 @@ export async function mount(root, options = {}) {
     slide: `<div class="fe-slidebar" role="toolbar" aria-label="Slide layouts"></div>
         <svg class="fe-slideview" role="img" aria-label="Slide view: drag a region to move it, drag its corner to resize it" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>`,
   };
+  for (const key of moduleKeys) sectionHtml[key] = `<div class="fe-modsec" data-mod="${key}"></div>`;   // Requirements stops being a placeholder
   const keyRows = [...KEYS, ...(parts.tabs ? MODULE_KEYS : MODULE_KEYS.filter(([k]) => k === "Ctrl+B"))];
   // SHELL1.2: the page is the shared shell's: this tool lists its groups, panes, sections, status cells and keys
   const shell = createShell(root, {
@@ -415,7 +423,7 @@ export async function mount(root, options = {}) {
     });
   }
   const placeholders = Array.isArray(parts.placeholders) ? parts.placeholders : [], placeholderKeys = placeholders.map((p) => p.key);
-  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), ...placeholderKeys, "slide"];
+  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.machine ? ["machine"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), ...moduleKeys, ...placeholderKeys, "slide"];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   /**
    * WB2.1: the sections share one cell of the stack. The one in view (opt.view) is on screen, with at most one more beside it
@@ -442,6 +450,7 @@ export async function mount(root, options = {}) {
     if (pair) editor.dataset.split = how; else delete editor.dataset.split;
     editor.dataset.splitChoice = opt.splitChoice || "auto";
     for (const sec of root.querySelectorAll(".fe-stack > .fe-sec")) {
+      if (sec.closest(".fe-modsec")) continue;   // SHELL2.14: a module tool's own section
       const at = shown.indexOf(sec.dataset.sec), track = String(at * 2 + 1);
       sec.style.gridColumn = side && at >= 0 ? track : "1 / -1";
       sec.style.gridRow = !side && at >= 0 ? track : "1 / -1";
@@ -1515,7 +1524,7 @@ export async function mount(root, options = {}) {
     openblock: () => openBlock(),
     closeblock: () => closeBlock(),
     async export(format) {
-      if (!format) return exportWin.open({ mode: "view" });
+      if (!format) return moduleCommand("exportWindow") || exportWin.open({ mode: "view" });
       if (format === "sv" || format === "tb") return commands.exportsv(format);
       if (format !== "svg" && format !== "png") return status("Choose SVG or PNG.", true);
       if (opt.view === "timing") {
@@ -1538,7 +1547,7 @@ export async function mount(root, options = {}) {
     },
     // PX1.3: Open project (the Workbench only).
     openproject: () => projectInput.click(),
-    exportwindow: () => exportWin.open({ mode: "view" }),
+    exportwindow: () => moduleCommand("exportWindow") || exportWin.open({ mode: "view" }),
     /** The Workbench's ⋯ menu: one Function or Hardware file straight to a download, as the old Export menu did. */
     exportfunction(item) {
       const r = textFiles(item);
@@ -1560,6 +1569,10 @@ export async function mount(root, options = {}) {
     viewrequirements: () => setView("requirements"),
     viewdocument: () => setView("document"),
     viewslide: () => setView("slide"),
+    viewtruth: () => setView("truth"),
+    viewkmap: () => setView("kmap"),
+    viewsolver: () => setView("solver"),
+    viewnumbers: () => setView("numbers"),
     // The two layout presets (Workbench): two sections open at once.
     layoutdraw: () => setLayout({ figure: 55, timing: 45 }),
     layoutanalyze: () => setLayout({ figure: 45, function: 55 }),
@@ -1670,7 +1683,7 @@ export async function mount(root, options = {}) {
         status(`Exported ${exportName(doc.id, "frames_slide", "svg")} and .png: ${frames.length} frames on one slide, SVG and PNG.`);
       } catch (e) { status(e.message, true); }
     },
-    help() { shell.keys.toggle(); },
+    help() { if (!moduleCommand("help")) shell.keys.toggle(); },
     tour() { if (!startUi?.isOpen) tourUi?.start(); },
     theme: () => themeInput.click(),
     themereset() {
@@ -2186,6 +2199,7 @@ export async function mount(root, options = {}) {
 
   // ---- input -------------------------------------------------------------------------------
   root.addEventListener("click", (e) => {
+    if (e.target.closest(".fe-modsec, .fe-mod-pane")) return;   // SHELL2.14: a module tool's own buttons
     const b = e.target.closest("[data-cmd]");
     if (b && commands[b.dataset.cmd]) commands[b.dataset.cmd]();
   });
@@ -2667,7 +2681,7 @@ export async function mount(root, options = {}) {
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
   async function mountSim() {
-    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, links: !options.embed, storage: `${prefix}simulator/`, sendToTiming: (text) => sendToTiming(text, { mountTiming: async () => { await mountTiming(); return timingTool; }, show: setView, say: status }) }); })();
+    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, links: !options.embed, storage: `${prefix}simulator/`, dock: "host", sendToTiming: (text) => sendToTiming(text, { mountTiming: async () => { await mountTiming(); return timingTool; }, show: setView, say: status }) }); if (!destroyed) dock("sim", (simSection.panes?.() ?? []).map((p) => p.element), false); })();
     try {
       await simMounting; simSection.load("circuit", D.serialize(designDoc(), pack));
       // An opened example brings its scenario (?open=sim-examples/<id>): loaded once, after its circuit.
@@ -2678,6 +2692,43 @@ export async function mount(root, options = {}) {
       }
     }
     catch (e) { simMounting = null; status(`Could not open the Simulator section: ${e.message}`, true); }
+  }
+  // ---- SHELL2.14: the module tabs (parts.modules): each tool mounts whole in its section; its panes go to the flyout ----
+  const moduleState = new Map();   // key -> { element, tool, panes, ready }
+  function dock(key, panes, borrow) {
+    const docked = dockPanes($(".fe-left"), key, panes, { adopt: panesCtl.adopt, borrow });
+    for (const p of docked) p.hidden = opt.view !== key;
+    if (opt.view === key) railShow();
+    return docked;
+  }
+  async function mountModule(key) {
+    const spec = modules.find((m) => m.key === key);
+    if (!spec) return;
+    let at = moduleState.get(key);
+    if (!at) {
+      moduleState.set(key, (at = { element: document.createElement("div"), tool: null, panes: [] }));
+      at.element.className = "fe-mod";
+      $(`.fe-modsec[data-mod="${key}"]`).append(at.element);
+      at.ready = (async () => {
+        await typesetAll(["x"], typeset);   // the editor's MathJax loads first; the modules then use it
+        const made = await spec.mount(at.element, { embedded: true, links: !options.embed, storage: `${prefix}${spec.store}/` });
+        if (destroyed) { made.destroy(); return; }
+        at.tool = made;
+        at.panes = dock(key, typeof made.panes === "function" ? made.panes() : made.panes, true);
+      })();
+    }
+    try { await at.ready; }
+    catch (e) {
+      at.element.remove(); moduleState.delete(key);
+      status(`Could not open this tab: ${e.message}`, true);
+    }
+  }
+  /** One Export and one Keys button: on a module tab they press the module's own. False elsewhere. */
+  function moduleCommand(cmd) {
+    if (!moduleKeys.includes(opt.view)) return false;
+    const at = moduleState.get(opt.view);
+    if (!forward(at?.element, cmd) && cmd === "exportWindow") status("This tab has nothing to export.");
+    return true;
   }
   // ---- the SystemVerilog section: the host's side of parts.sv -------------------------------------------
   let svSection = null, svMounting = null;
@@ -2747,7 +2798,7 @@ export async function mount(root, options = {}) {
     if (!workspaceViews.includes(v)) v = "figure";
     opt.view = v; opt.slideView = v === "slide";
     root.dataset.workspace = v;
-    for (const p of root.querySelectorAll("[data-views]")) p.hidden = !p.dataset.views.split(" ").includes(v);
+    showPanes(root, v);
     if (parts.tabs) for (const g of root.querySelectorAll(".fe-toolbar [data-tb]")) g.hidden = !parts.tabs.toolbarShows(g.dataset.tb, v);   // WB2.4: the toolbar follows the tab
     railShow();
     setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, key === v ? 100 : 0])));
@@ -2768,6 +2819,7 @@ export async function mount(root, options = {}) {
     if (v === "blocks") mountBlocks();
     if (v === "interface") mountInterface();
     if (v === "fsm") mountFsm();
+    mountModule(v);
     const holder = placeholders.find((p) => p.key === v);   // WB3.2: a plain panel: the tool's name and one sentence; no editor, no storage
     if (holder) { const el = $(`.fe-placeholder[data-placeholder="${v}"]`); if (el && !el.firstChild) el.innerHTML = `<h2>${esc(holder.name)}</h2><p>${esc(holder.text)}</p>`; }
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
@@ -2786,6 +2838,7 @@ export async function mount(root, options = {}) {
     if ("blocks" in shares) mountBlocks();
     if ("interface" in shares) mountInterface();
     if ("fsm" in shares) mountFsm();
+    for (const key of Object.keys(shares)) mountModule(key);
     setTimeout(() => {   // after the sections have taken their sizes
       window.dispatchEvent(new Event("resize"));
       timingTool?.render();
@@ -3418,7 +3471,7 @@ export async function mount(root, options = {}) {
     if (!helpEl.open && !startUi?.isOpen) commands.fit();
   }, true);
   root.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec, .fe-ifsec, .fe-fsmsec")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
+    if (e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec, .fe-ifsec, .fe-fsmsec, .fe-modsec, .fe-mod-pane, .sim-pane")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
@@ -3603,6 +3656,6 @@ export async function mount(root, options = {}) {
     levels: () => levels.map((l) => ({ module: l.name, instance: l.instance })),
     typesetting: () => queueTypeset(),
     /** Gives back the listeners and observers on window and document, stops the timers, and destroys the lent parts. */
-    destroy() { destroyed = true; life.dispose(); clearTimeout(swapTimer); timingTool?.destroy?.(); },
+    destroy() { destroyed = true; life.dispose(); clearTimeout(swapTimer); timingTool?.destroy?.(); for (const at of moduleState.values()) at.tool?.destroy?.(); },
   };
 }

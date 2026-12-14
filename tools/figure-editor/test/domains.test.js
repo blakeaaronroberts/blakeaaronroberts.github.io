@@ -18,8 +18,8 @@ Deno.test("DOMAINS: Digital, Analog and System; every tab is a section", () => {
 });
 
 Deno.test("tabsFor: Digital by mode, System, Analog", () => {
-  eq(tabsFor("digital", "combinational"), ["figure", "timing", "sim", "function", "sv", "slide"], "combinational: no State machine, no FSM");
-  eq(tabsFor("digital", "sequential"), ["figure", "machine", "fsm", "timing", "sim", "function", "sv", "slide"], "sequential: State machine and FSM after the Schematic");
+  eq(tabsFor("digital", "combinational"), ["figure", "timing", "sim", "function", "truth", "kmap", "solver", "numbers", "sv", "slide"], "combinational: no State machine, no FSM");
+  eq(tabsFor("digital", "sequential"), ["figure", "machine", "fsm", "timing", "sim", "function", "solver", "numbers", "sv", "slide"], "sequential: State machine and FSM after the Schematic, no Truth table or K-map");
   eq(tabsFor("system"), ["requirements", "blocks", "interface", "document", "slide"], "system: Requirements, Block, Interface, Document, Slide");
   eq(tabsFor("system", "sequential"), tabsFor("system"), "System has no modes");
   eq(tabsFor("analog"), ["figure", "spice", "waveforms", "slide"], "analog: Schematic, SPICE, Waveforms, Slide");
@@ -70,12 +70,12 @@ Deno.test("viewFor, partsToDrop and storageFor", () => {
 });
 
 Deno.test("shell: tab count per domain and mode; default unchanged", () => {
-  eq(tabsOf(shell(tg)), REAL, "default: the ten real tabs, in order");
+  eq(tabsOf(shell(tg)), REAL, "default: the real tabs, in order");
   assert(shell(tg) === shell(tg, REAL), "default shell is the explicit full one");
-  eq(tabsOf(shell(tg, tabsFor("digital", "combinational"))).length, 6, "combinational");
-  eq(tabsOf(shell(tg, tabsFor("digital", "sequential"))).length, 8, "sequential");
+  eq(tabsOf(shell(tg, tabsFor("digital", "combinational"))).length, 10, "combinational");
+  eq(tabsOf(shell(tg, tabsFor("digital", "sequential"))).length, 10, "sequential");
   eq(tabsOf(shell(tg, tabsFor("system"))), DOMAINS.system.tabs, "system");
-  eq(tabsOf(shell(tg, tabsFor("bogus", "x"))).length, 10, "invalid domain: ten real tabs");
+  eq(tabsOf(shell(tg, tabsFor("bogus", "x"))).length, REAL.length, "invalid domain: every real tab");
   const html = shell(tg, tabsFor("system"));
   assert(html.includes('id="fe-tab-requirements"') && html.includes('aria-selected="true"') && !html.includes('id="fe-tab-figure"'), "first tab selected, others absent");
   assert(ALL.every((k) => html.includes(`id="fe-sec-${k}"`)), "every panel stays in the stack");
