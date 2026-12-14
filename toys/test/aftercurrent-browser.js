@@ -18,7 +18,7 @@ try {
     });
     try {
       let url = "http://127.0.0.1:4197/toys/aftercurrent.html";
-      await page.goto(url + (width < 500 ? "?backend=cpu&embed=1" : ""));
+      await page.goto(url + (width < 500 ? "?backend=cpu" : ""));
       let ev = page.eval.bind(page);
       await page.waitFor(
         "document.querySelector('#status')?.textContent.includes('²')",
@@ -27,20 +27,21 @@ try {
       let click = async (id) =>
         await ev("document.getElementById('" + id + "').click()");
       await new Promise((r) => setTimeout(r, 1500));
-      console.log(
-        await ev(
-          "[document.body.className,document.querySelector('#status').textContent,document.querySelector('#notice').textContent,document.querySelector('#panel').scrollWidth,document.querySelector('#panel').clientWidth]",
-        ),
+      console.log(await ev("document.querySelector('#status').textContent"));
+      check(
+        await ev(`(()=>{
+        const b=document.querySelector('#field').getBoundingClientRect();
+        const top=document.querySelector('#quarto-header').getBoundingClientRect().bottom;
+        return Math.abs(b.top-top)<2 && Math.abs(b.bottom-innerHeight)<2 && b.width===innerWidth
+      })()`),
+        "field fills viewport below navbar",
       );
-      console.log(
-        await ev(
-          `[getComputedStyle(document.querySelector('#run')).display,Array.from(document.styleSheets).filter(s=>s.href?.includes('shared')).map(s=>s.href),document.querySelector('#run').className]`,
-        ),
-      );
-      console.log(
-        await ev(
-          `[getComputedStyle(document.querySelector('#run')).border,getComputedStyle(document.querySelector('#run')).height,getComputedStyle(document.querySelector('.fe-toolbar')).display,document.querySelector('#run').outerHTML]`,
-        ),
+      check(
+        await ev(`(async()=>{
+        const doc=new DOMParser().parseFromString(await(await fetch('/home.html')).text(),'text/html');
+        return Array.from(doc.querySelectorAll('.navbar .dropdown')).some(el=>el.querySelector('.dropdown-toggle')?.textContent.trim()==='Tools'&&el.querySelector('a[href$="toys/aftercurrent.html"]'))
+      })()`),
+        "Tools menu on Home",
       );
       if (Deno.args[0]) await page.shot(Deno.args[0] + "/ac" + width + ".png");
       check(
@@ -63,6 +64,24 @@ try {
         if (delta !== null) check(delta < .00005, "GPU matches CPU");
       }
       await click("run");
+      const xy = await ev(
+        `(()=>{const b=document.querySelector('#field').getBoundingClientRect();return {x:b.width/2,y:b.y+b.height/2}})()`,
+      );
+      for (let type of ["mousePressed", "mouseReleased"]) {
+        await page.send("Input.dispatchMouseEvent", {
+          type,
+          ...xy,
+          button: "left",
+          clickCount: 1,
+        });
+      }
+      check(
+        await ev(
+          "Array.from(document.querySelectorAll('#positions input')).slice(0,2).every(x=>Math.abs(x.valueAsNumber-" +
+            (width < 500 ? 48 : 128) + ")<=1)",
+        ),
+        "center maps to correct probe cell",
+      );
       await click("hidePanel");
       check(await ev("document.querySelector('#panel').hidden"), "collapse");
       await click("showPanel");
@@ -71,13 +90,24 @@ try {
         "math",
         await ev("document.querySelectorAll('#guide mjx-container').length"),
       );
-      check(await ev("document.querySelector('#guide').open"), "Info");
+      check(
+        await ev(
+          "document.querySelector('#guide').open&&document.querySelector('#population').textContent.includes('oscillators')&&document.querySelector('#guide details').textContent.includes('Integration')",
+        ),
+        "Live Info and equations",
+      );
+      if (Deno.args[0] && width > 500) {
+        await page.shot(Deno.args[0] + "/info.png");
+      }
       await ev("document.querySelector('#guide').close()");
       await page.send("Input.dispatchMouseEvent", {
         type: "mouseMoved",
         x: 100,
         y: 120,
       });
+      await click("instruments");
+      await click("fit");
+      await click("fit");
       await click("fork");
       await page.waitFor("!document.querySelector('#compare').hidden");
       await page.waitFor(
@@ -99,7 +129,7 @@ try {
       await page.waitFor("!document.querySelector('#storage').open");
       await click("keepA");
       await page.waitFor("!document.querySelector('#fork').disabled");
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 6; i++) {
         await click("experiments");
         await ev(
           "document.querySelector('#choices').children[" + i + "].click()",
@@ -118,6 +148,7 @@ try {
         "Crystal and instruments",
       );
       await click("reset");
+      await click("instruments");
       await new Promise((r) => setTimeout(r, 200));
       await ev("document.querySelector('#tool').value='Inspect'");
       let pt = await ev(

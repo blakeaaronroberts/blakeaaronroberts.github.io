@@ -28,6 +28,12 @@ The worker uses WebGL2 float targets when available. Both paths require
 OffscreenCanvas. Run `quarto run toys/test/run.js` for the model checks and
 `quarto run toys/test/aftercurrent-browser.js` after a full render for Chrome.
 
+Aftercurrent fills the area beneath the navbar by cropping a square field.
+Tall views turn the lattice clockwise. Instruments → Fit grid restores the
+entire domain. A and B show local phase, amplitude and recent real voltage.
+The Vortex pair brush rotates the complex voltage around two opposite cores,
+tapering the change to zero at the edge. Vortex ring starts with four pairs.
+
 The visualization menu offers four illustrative mappings of the lattice
 alongside Flow, Storm and Crystal. Electric Nebula and Liquid Electricity
 advect 3,600 tracers with local phase current and its perpendicular.

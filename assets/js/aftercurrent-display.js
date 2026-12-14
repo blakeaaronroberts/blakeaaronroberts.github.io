@@ -1,3 +1,5 @@
+import { viewport } from "./aftercurrent-camera.js";
+import { drawProbe } from "./aftercurrent-probe.js";
 import { artModes, projection } from "./aftercurrent-model.js";
 import { spectrum } from "./aftercurrent-analysis.js";
 export const fmt = (v, n = 3) => Number.isFinite(v) ? v.toFixed(n) : "—";
@@ -35,7 +37,19 @@ function surface(c, w, h) {
   return ctx;
 }
 const layers = [];
-export function field($, worlds, data, index, pal, cursor, brush, fresh) {
+export function field(
+  $,
+  worlds,
+  data,
+  index,
+  pal,
+  cursor,
+  brush,
+  fresh,
+  history,
+  probe,
+  artPalette,
+) {
   let stage = $("stage"), canvas = $("field"), layout = $("layout").value;
   let pair = worlds.length === 2,
     split = pair && layout === "Side by side",
@@ -58,20 +72,16 @@ export function field($, worlds, data, index, pal, cursor, brush, fresh) {
     ? "|dz/dt|  ·  + / − winding"
     : "−π     ·     0     ·     +π     /     |z| max " +
       fmt(data.metrics[index].max, 2);
-  let size = Math.max(
-    1,
-    Math.floor(
-      Math.min(
-        stage.clientWidth / ids.length,
-        stage.clientHeight - legend.offsetHeight - 3,
-      ),
-    ),
-  );
-  let w = size * ids.length;
+  const box = viewport($, split), { size, width, height, left, top } = box;
+  const w = stage.clientWidth, h = stage.clientHeight;
   canvas.style.width = w + "px";
-  canvas.style.height = size + "px";
-  let ctx = surface(canvas, w, size);
-  ctx.clearRect(0, 0, w, size);
+  canvas.style.height = h + "px";
+  let ctx = surface(canvas, w, h);
+  ctx.fillStyle = color(pal, 6);
+  ctx.fillRect(0, 0, w, h);
+  const font = getComputedStyle(document.body).getPropertyValue(
+    "--ui-font-mono",
+  );
   ids.forEach((id, col) => {
     let { n, view: v, probes } = worlds[id],
       m = data.metrics[id],
@@ -96,71 +106,111 @@ export function field($, worlds, data, index, pal, cursor, brush, fresh) {
       layer.ready = true;
     }
     ctx.save();
-    ctx.translate(col * size, 0);
+    ctx.translate(...box.origin(col));
     ctx.beginPath();
-    ctx.rect(0, 0, size, size);
+    ctx.rect(0, 0, width, height);
     ctx.clip();
+    ctx.save();
+    ctx.translate(left, top);
+    if (box.turn) {
+      ctx.translate(size, 0);
+      ctx.rotate(Math.PI / 2);
+    }
+    ctx.imageSmoothingQuality = "medium";
     ctx.drawImage(layer, 0, 0, size, size);
+    ctx.restore();
+    const colors = artModes.includes(v.mode) ? artPalette : pal;
     ctx.font = "bold 13px " +
       getComputedStyle(document.body).getPropertyValue("--fig-font");
-    function mark(x, y, label, c, r) {
+    function core(x, y, sign) {
+      // Positive winding follows the clockwise traversal used by stats().
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, sign);
+      const ink = color(colors, sign > 0 ? 2 : 0);
+      ctx.fillStyle = color(colors, 6);
+      ctx.globalAlpha = .84;
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.strokeStyle = color(pal, 6);
-      ctx.lineWidth = 4;
+      ctx.arc(0, 0, 10, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, .28, Math.PI * 2 - .38);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
-      ctx.strokeStyle = color(pal, c);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.fillStyle = color(pal, c);
-      ctx.strokeStyle = color(pal, 6);
-      ctx.lineWidth = 3;
-      ctx.strokeText(label, x + r + 2, y + 4);
-      ctx.fillText(label, x + r + 2, y + 4);
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+      ctx.moveTo(10, 1);
+      ctx.lineTo(5, -4);
+      ctx.lineTo(12, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = color(colors, 5);
+      ctx.fillRect(-3.5, -.9, 7, 1.8);
+      if (sign > 0) ctx.fillRect(-.9, -3.5, 1.8, 7);
+      ctx.restore();
     }
     if (!$("panel").hidden && !diff && !projection(v.mode)) {
       if (v.markers) {
         for (let [x, y, sign] of m.defects) {
-          if (m.defects.length > 180) {
-            ctx.fillStyle = color(pal, sign > 0 ? 2 : 0);
-            ctx.fillRect(x * unit - 1, y * unit - 1, 2, 2);
-          } else {mark(
-              x * unit,
-              y * unit,
-              sign > 0 ? "+" : "−",
-              sign > 0 ? 2 : 0,
-              3,
-            );}
+          const [px, py] = box.project(x / n, y / n);
+          if (m.defects.length > 40) {
+            ctx.fillStyle = color(colors, sign > 0 ? 2 : 0);
+            ctx.fillRect(px - 1, py - 1, 2, 2);
+          } else core(px, py, sign);
         }
       }
       if (v.probes) {
         probes.forEach(([x, y], j) =>
-          mark((x + .5) * unit, (y + .5) * unit, "AB"[j], j ? 2 : 0, 8)
+          drawProbe(
+            ctx,
+            ...box.project((x + .5) / n, (y + .5) / n),
+            j,
+            data.samples[id][j],
+            history,
+            id,
+            color(colors, j ? 2 : 0),
+            color(colors, 5),
+            color(colors, 6),
+            box,
+            font,
+            j === probe,
+          )
         );
       }
     }
-    if (!$("panel").hidden && cursor?.id === id && !projection(v.mode)) {
-      mark(
-        (cursor.x + .5) * unit,
-        (cursor.y + .5) * unit,
-        "",
-        5,
-        Math.max(3, unit * brush.radius),
+    if (
+      !$("panel").hidden && $("tool").value !== "Probe" && cursor?.id === id &&
+      !projection(v.mode)
+    ) {
+      const [cx, cy] = box.project((cursor.x + .5) / n, (cursor.y + .5) / n);
+      ctx.beginPath();
+      ctx.arc(
+        cx,
+        cy,
+        $("tool").value === "Inspect" ? 4 : Math.max(3, unit * brush.radius),
+        0,
+        Math.PI * 2,
       );
+      ctx.strokeStyle = color(colors, 6);
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.strokeStyle = color(colors, 5);
+      ctx.lineWidth = 1;
+      ctx.stroke();
     }
     if (pair && !$("panel").hidden) {
       ctx.fillStyle = color(pal, 6);
-      ctx.fillRect(0, 0, 90, 24);
+      ctx.fillRect(width - 90, 0, 90, 24);
       ctx.fillStyle = color(pal, 5);
-      ctx.fillText(diff ? "|A − B|" : "World " + "AB"[id], 6, 17);
+      ctx.fillText(diff ? "|A − B|" : "World " + "AB"[id], width - 84, 17);
     }
     if (!legend.hidden && !diff && v.mode === "Flow") {
-      let grad = ctx.createLinearGradient(size * .3, 0, size * .7, 0);
+      const grad = ctx.createLinearGradient(width * .3, 0, width * .7, 0);
       for (let i = 0; i <= 6; i++) grad.addColorStop(i / 6, color(pal, i % 6));
-      ctx.fillStyle = color(pal, 6);
-      ctx.fillRect(size * .3 - 2, size - 11, size * .4 + 4, 10);
       ctx.fillStyle = grad;
-      ctx.fillRect(size * .3, size - 9, size * .4, 6);
+      ctx.fillRect(width * .3, height - 7, width * .4, 5);
     }
     ctx.restore();
   });
