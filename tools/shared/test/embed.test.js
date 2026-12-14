@@ -81,11 +81,12 @@ Deno.test("an embed hides the navbar, the footer and everything marked as leadin
     assert(!/Open in |Send to|Copy and send|sendToFigureEditor/.test(src), `${app} has no control that sends its work to another tool`);
   }
 });
-Deno.test("the navbar's Tools menu is the only one: the main tool, a Module pages heading, then the module pages", async () => {
-  const yml = await read("_quarto.yml");
-  const at = (name) => yml.indexOf(`- text: ${name}`);
-  assert(TOOLS[0].id === "figure-editor" && TOOLS.slice(1).every((t) => t.group === "Module pages"));
-  assert(at("Module pages") > at(TOOLS[0].name) && TOOLS.slice(1).filter((t) => t.nav !== false).every((t) => at(t.name) > at("Module pages")), "order");
+Deno.test("the navbar's Tools menu is the only one: Circuits and Systems headings, and every nav tool", async () => {
+  const yml = (await read("_quarto.yml")).replace(/\r/g, "");
+  const menu = yml.slice(yml.indexOf("- text: Tools\n"), yml.indexOf("- text: Toys\n"));
+  const at = (name) => menu.search(new RegExp(`- text: ${name}( +#.*)?\n`));
+  assert(at("Circuits") >= 0 && at("Systems") > at("Circuits"), "headings");
+  for (const t of TOOLS.filter((t) => t.nav !== false)) assert(at(t.name) >= 0, `${t.name} is in the Tools menu`);
   for (const p of ["tools/shared/src/shell.js", "tools/timing/src/shell.js", "tools/shared/shell.css"]) assert(!/navHtml|ts-menu/.test(await read(p)), `${p} still has a toolbar Tools menu`);
 });
 
