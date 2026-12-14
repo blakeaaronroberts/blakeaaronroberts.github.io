@@ -8,7 +8,7 @@ import { dockPanes, showPanes } from "../../schematic-editor/src/hosted.js";
 import { fakeEnv } from "../../shared/test/shell-dom.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
-const KEYS = ["lab", "solver", "numbers", "requirements"];
+const KEYS = ["solver", "numbers", "requirements"];
 
 Deno.test("the module tabs: each has a section, and Requirements is real", () => {
   assert(MODULES.map((m) => m.key).join() === KEYS.join(), MODULES.map((m) => m.key).join());
@@ -78,8 +78,8 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
       for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== view)), `on ${view}, ${k} panes hidden wrong`);
       assert(!inner.hidden, "a tool's own pane was hidden by the host");
     }
-    showPanes(host, ["lab", "solver"]);   // a split view shows both
-    for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== "lab" && k !== "solver")), `split, ${k} panes hidden wrong`);
+    showPanes(host, ["numbers", "solver"]);   // a split view shows both
+    for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== "numbers" && k !== "solver")), `split, ${k} panes hidden wrong`);
     for (const t of tools.splice(0)) t.destroy();
   } finally { for (const t of tools) t.destroy?.(); restore(); }
 } });

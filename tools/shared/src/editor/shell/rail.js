@@ -17,8 +17,8 @@
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
 export const WIDTH_MIN = 160, WIDTH_MAX = 480, WIDTH_STEP = 16;
 /** A first visit to the Schematic tab shows the parts palette; every other module starts with the flyout closed. */
-const FIRST_OPEN = { figure: ["elements"], blocks: ["symbols"], machine: ["states"], form: ["inputs"], lab: ["inputs"], truth: ["inputs"], kmap: ["inputs"], solver: ["inputs"], numbers: ["inputs"], requirements: ["inputs"] };
-const VIEWS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "slide", "form", "lab", "truth", "kmap", "solver", "numbers", "requirements"];
+const FIRST_OPEN = { figure: ["elements"], blocks: ["symbols"], machine: ["states"], form: ["inputs"], truth: ["inputs"], kmap: ["inputs"], solver: ["inputs"], numbers: ["inputs"], requirements: ["inputs"] };
+const VIEWS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks", "slide", "form", "truth", "kmap", "solver", "numbers", "requirements"];
 
 export const paneKey = (title) => String(title).trim().toLowerCase().replace(/\s+/g, "-");
 
