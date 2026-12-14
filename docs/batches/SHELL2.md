@@ -24,3 +24,4 @@ The shared shell on every tool (including truth table, K-map, solver, timing, re
 
 ## Results
 - 2.9 (shell2-9, 2026-12-13): Timing page on `createShell`; Frames in toolbar; Look and size, Slide, About as rail panes; look splitter gone on the page. Dock unchanged. `app.js`: mount lines only. timing 187, figure-editor 155, shared 390, schematic 564 pass. Not browser-checked.
+- 2.10 (shell2-10 ab461f6, 2026-12-13): requirements page on `createShell`/`formSpec`; Open in toolbar, Data-only export (MD, TeX, JSON); Inputs and Results panes; page now autosaves (`requirements/`). requirements 64, shared 392, strings pass. Not browser-checked.
