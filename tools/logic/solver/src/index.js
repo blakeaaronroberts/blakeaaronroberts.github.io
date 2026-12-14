@@ -12,10 +12,11 @@ import { functionsOf, inputsOf } from "../../../shared/src/logic/functions.js";
 import { expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 import { checkFunction } from "../../../shared/src/logic/model/logic/index.mjs";
 import { CAP } from "./solver.js";
+import { S, fill } from "./strings.js";
 
 export const meta = {
   id: "solver",
-  name: "Boolean Solver",
+  name: S.name,
   interface: 1,
   reads: ["function"],
   writes: [],
@@ -30,12 +31,12 @@ export const formats = {
     requireFormat(meta, "load", format);
     const fn = functionsOf(text)[0];
     const n = inputsOf([fn]);
-    if (n > CAP) return { result: cannotShow("too-many-inputs", `${n} inputs is too many: this tool takes at most ${CAP}.`, { inputs: n, most: CAP }) };
-    if (!schema) throw new Error("The function schema did not load, so the file cannot be checked.");
+    if (n > CAP) return { result: cannotShow("too-many-inputs", fill(S.tooMany, { n, max: CAP }), { inputs: n, most: CAP }) };
+    if (!schema) throw new Error(S.noSchema);
     const problems = checkFunction(schema, fn);
     if (problems.length) throw new Error(problems[0]);
     const expression = expressionOfFunction(fn);
-    if (!expression) throw new Error("This function has no expression or sum of products to work on.");
+    if (!expression) throw new Error(S.noFormHere);
     return { state: { text: `${fn.output ?? fn.id} = ${expression}` }, result: shown() };
   },
   write(format) { requireFormat(meta, "save", format); },
