@@ -65,10 +65,6 @@ Two-way channel between the Steward and this repository's builder, so Blake does
 
 Older messages, and the open decisions for Blake in them, are in `docs/handoff-archive.md` (section "Archived 2026-12-03").
 
-## Steward state
-Written 2026-12-13 (checkpoint). Hand-back count reset to 0. Agents running: none. Merges waiting: none. Push: see git status.
-Open: (1) STR1 step 6 onward, plus Doc Generator outline titles/hints as editable strings; (2) SHELL2.11 logic tools next; (3) .worktrees/ex1a, ex1b kept (uncommitted files); finished worktrees str1-5, str1-8, shell2-10, shell2-ux, e1-e23 removable; (4) browser check of the merged work not done; Scribe owes skill cards and docs.
-
 ## How builders use this file
 
 - Do only the batch Blake names, in step order, and stop at every review stop. Batch details (intent, step tables, status detail, unapproved strings) are in `docs/batches/<ID>.md`; the table below keeps one row per batch.
