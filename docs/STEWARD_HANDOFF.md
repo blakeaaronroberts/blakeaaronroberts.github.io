@@ -184,7 +184,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG5 | Function Lab: unify Truth Table, Circuit Analyzer and K-map; algebraic steps, wrapping, solver variable and substeps. | Merged 2026-12-14 (28da455), CI passes, not browser-checked. [Detail](batches/BUG5.md) | 2026-12-14 |
 | BUG6 | Truth Table standalone/workbench parity, controls into the shell, K-map export bar, Number Systems rail. After BUG5. | Merged 2026-12-14 (4b56bd8), CI passes, not browser-checked. [Detail](batches/BUG6.md) | 2026-12-14 |
 | BUG7 | Block Diagram and FSM: centered text, dotted background, wire-like arcs. | Merged 2026-12-14 (3371927), suites pass, not browser-checked. [Detail](batches/BUG7.md) | 2026-12-14 |
-| BUG8 | Slides: feels like the rest of the site; WYSIWYG with source access. | In progress (dispatched 2026-12-14). [Detail](batches/BUG8.md) | 2026-12-14 |
+| BUG8 | Slides: feels like the rest of the site; WYSIWYG with source access. | Merged 2026-12-14 (df00850), CI passes, not browser-checked. [Detail](batches/BUG8.md) | 2026-12-14 |
 | BUG9 | Block Diagram and FSM edges: clickable corner points like schematic wires (file format bump). | Approved 2026-12-14, not dispatched. | 2026-12-14 |
 | BUG10 | Function Lab into the Workbench and navbar (replaces the three links), import old analog-Workbench circuits, update browser scenarios, Truth Table pane extras. | In progress (dispatched 2026-12-14). [Detail](batches/BUG10.md) | 2026-12-14 |
 | PLAN1 | Planning only: requirements, interfaces, block diagram, documentation design flow. | Plan proposed 2026-12-14 (proposals/plan1-design-flow.md); approved (all batches); build starts after BUG4/5/7. [Detail](batches/PLAN1.md) | 2026-12-14 |
