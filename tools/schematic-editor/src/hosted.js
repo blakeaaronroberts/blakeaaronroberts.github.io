@@ -5,7 +5,7 @@
 //     borrow   the tool drew its own shell (.fe-pane in its element): its contents move to a pane of the host's, its own stays
 //              empty (so its open state is not the host's). Without it the pane element itself moves (the Simulator, dock: "host").
 //     adopt    called for each new pane, so the rail follows its open state
-//   showPanes(root, view)                               show the panes that list `view`, hide the others (not a tool's own, inside .fe-modsec)
+//   showPanes(root, view)                               show the panes that list `view` (or one of an array of views), hide the others (not a tool's own, inside .fe-modsec)
 //   forward(element, cmd)                               press the module's own button for `cmd`; false if it has none
 import { paneKey } from "../../shared/src/editor/shell/rail.js";
 
@@ -37,7 +37,8 @@ export function dockPanes(leftEl, view, panes, { adopt = () => {}, borrow = fals
 }
 
 export function showPanes(root, view) {
-  for (const p of root.querySelectorAll("[data-views]")) if (!p.closest(".fe-modsec")) p.hidden = !p.dataset.views.split(" ").includes(view);
+  const views = [view].flat();
+  for (const p of root.querySelectorAll("[data-views]")) if (!p.closest(".fe-modsec")) p.hidden = !p.dataset.views.split(" ").some((v) => views.includes(v));
 }
 
 export function forward(element, cmd) {

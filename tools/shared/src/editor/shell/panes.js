@@ -6,7 +6,7 @@
 //   pane definition: { title, cls, views?, name? (panes with one name open one at a time), tip?, html, tag?: "details"|"div", pane?, hidden? }
 //   panesHtml(defs)            the flyout's panes
 //   mountPanes(ctx)            wires the rail, flyout, keys and listeners; returns { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, adopt }
-//     ctx: { root, editor, leftEl, rail (the saved rail state, kept in place), getView(), sheet, life, save(), onRefit(wasPush, push), selectionPane, win?, doc? }
+//     ctx: { root, editor, leftEl, rail (the saved rail state, kept in place), getView(), getShown?() (both modules of a split view), sheet, life, save(), onRefit(wasPush, push), selectionPane, win?, doc? }
 import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, openFor, paneKey, railPanes, SINGLE_BELOW, togglePane } from "./rail.js";
 import { ICONS } from "../../icons.js";
 import { BUTTON, esc } from "./html.js";
@@ -37,7 +37,7 @@ export function mountPanes(ctx) {
     const title = el.dataset.title ?? el.querySelector(":scope > summary")?.textContent.trim() ?? "";
     return { el, key: el.dataset.pane ?? paneKey(title), title, views: el.dataset.views?.split(" ") ?? null, group: el.getAttribute("name") === "fe-doc", present: !el.hidden };
   });
-  const listedNow = () => railPanes(paneDescs(), getView());
+  const listedNow = () => railPanes(paneDescs(), ctx.getShown?.() ?? getView());   // a split view lists both modules' panes
   /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
   function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
   let railSig = "", railLayoutSig = "", railPush = false;
@@ -54,10 +54,10 @@ export function mountPanes(ctx) {
     const L = flyoutLayout({ width, keep: rail.keep, dock: rail.dock, panes: listed.length, open: open.length, sheet: SHEET });
     editor.dataset.fit = fitFor(width);   // WB2.4: the layout's width class is the editor's own box (editor.css reads data-fit), not the window's
     editor.toggleAttribute("data-sheet", SHEET && width < SINGLE_BELOW);
-    const sig = listed.map((p) => p.key).join(" ");
+    const sig = listed.map((p) => `${p.key}${p.next ? "|" : ""}`).join(" ");
     if (sig !== railSig) {
       railSig = sig;
-      railEl.innerHTML = listed.map((p) => `<button type="button" class="${BUTTON} fe-rail-btn" data-pane="${esc(p.key)}" data-tip="${esc(p.title)}" aria-label="${esc(p.title)}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${RAIL_ICONS[p.key] ?? RAIL_ICONS.figure}</svg></button>`).join("");
+      railEl.innerHTML = listed.map((p) => `<button type="button" class="${BUTTON} fe-rail-btn${p.next ? " fe-rail-next" : ""}" data-pane="${esc(p.key)}" data-tip="${esc(p.title)}" aria-label="${esc(p.title)}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${RAIL_ICONS[p.icon ?? p.key] ?? RAIL_ICONS.figure}</svg></button>`).join("");
     }
     for (const b of railEl.children) b.setAttribute("aria-pressed", String(open.some((p) => p.key === b.dataset.pane)));
     railEl.hidden = !L.rail;

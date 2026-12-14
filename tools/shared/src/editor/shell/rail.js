@@ -22,9 +22,25 @@ const VIEWS = ["figure", "timing", "sim", "function", "machine", "sv", "blocks",
 
 export const paneKey = (title) => String(title).trim().toLowerCase().replace(/\s+/g, "-");
 
-/** `panes`: [{ key, title, views (an array, or null for a pane with its own rule), group (one at a time), present }]. */
+/**
+ * `panes`: [{ key, title, views (an array, or null for a pane with its own rule), group (one at a time), present }]. `view` is one
+ * module, or both modules of a split view (the one in view first): the second one's own panes follow, its first marked `next`,
+ * and a key the first one already used gets a number (its icon stays).
+ */
 export function railPanes(panes, view) {
-  const listed = panes.filter((p) => (p.views ? p.views.includes(view) : false));
+  const listed = [], seen = new Set(), keys = new Set();
+  [view].flat().forEach((v, i) => {
+    let first = i > 0;
+    for (const p of panes) {
+      if (!p.views?.includes(v) || seen.has(p)) continue;
+      seen.add(p);
+      let key = p.key;
+      for (let n = 2; keys.has(key); n++) key = `${p.key}-${n}`;
+      keys.add(key);
+      listed.push(key === p.key && !first ? p : { ...p, key, icon: p.key, ...(first ? { next: true } : {}) });
+      first = false;
+    }
+  });
   const own = panes.filter((p) => !p.views && p.present);
   return listed.length ? [...listed, ...own] : [];
 }
