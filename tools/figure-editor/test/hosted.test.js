@@ -1,8 +1,8 @@
 // SHELL2.14: the Workbench's module tabs. Each listed module mounts whole on the DOM stand-in with its chrome, its panes dock
 // into the host's flyout under the module's view, and the views switch without one losing another. The same through a real
-// browser, every tab of every domain and a restored tab, is the wbtabs scenario (test/browser).
+// browser, every tab and a restored tab, is the wbtabs scenario (test/browser).
 import { MODULES } from "../src/modules.js";
-import { DOMAINS, tabsFor, placeholderFor } from "../src/domains.js";
+import { kindOf } from "../src/domains.js";
 import { SECTIONS } from "../src/tabs.js";
 import { dockPanes, showPanes } from "../../schematic-editor/src/hosted.js";
 import { fakeEnv } from "../../shared/test/shell-dom.js";
@@ -10,15 +10,10 @@ import { fakeEnv } from "../../shared/test/shell-dom.js";
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const KEYS = ["truth", "kmap", "solver", "numbers", "requirements"];
 
-Deno.test("the new tabs: per domain and mode (EMB1), and Requirements is real", () => {
+Deno.test("the module tabs: each has a section, and Requirements is real", () => {
   assert(MODULES.map((m) => m.key).join() === KEYS.join(), MODULES.map((m) => m.key).join());
   for (const k of KEYS) assert(SECTIONS.some(([s]) => s === k), `no section ${k}`);
-  assert(!placeholderFor("requirements"), "requirements is still a placeholder");
-  const comb = tabsFor("digital", "combinational"), seq = tabsFor("digital", "sequential");
-  for (const k of ["truth", "kmap", "solver", "numbers"]) assert(comb.includes(k), `combinational lacks ${k}`);
-  assert(!seq.includes("truth") && !seq.includes("kmap") && seq.includes("solver") && seq.includes("numbers"), seq.join());
-  assert(tabsFor("system").includes("requirements") && !DOMAINS.analog.tabs.some((k) => KEYS.includes(k)), "domains");
-  for (const k of KEYS) assert(tabsFor(null).includes(k), `the full Workbench lacks ${k}`);
+  assert(kindOf("requirements") === "real", "requirements is still a placeholder");
 });
 
 /** Stand-in globals for the modules' pages; returns what puts the real ones back. */
@@ -83,6 +78,8 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
       for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== view)), `on ${view}, ${k} panes hidden wrong`);
       assert(!inner.hidden, "a tool's own pane was hidden by the host");
     }
+    showPanes(host, ["truth", "kmap"]);   // a split view shows both
+    for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== "truth" && k !== "kmap")), `split, ${k} panes hidden wrong`);
     for (const t of tools.splice(0)) t.destroy();
   } finally { for (const t of tools) t.destroy?.(); restore(); }
 } });

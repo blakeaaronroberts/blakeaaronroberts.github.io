@@ -387,8 +387,9 @@ export async function mount(root, options = {}) {
   opt.rail = normalizeRail(opt.rail);
   if (railFresh && !SHEET && fitFor(root.querySelector(".fe")?.clientWidth) === "narrow") opt.rail.open.figure = [];   // a first visit on a phone starts with the canvas clear
   const leftEl = shell.left;
+  let shownNow = [], panesFor = null;   // the modules on screen, first one left or top; panesFor: those the panes follow
   const panesCtl = shell.mountPanes({
-    rail: opt.rail, getView: () => opt.view, sheet: SHEET, save: saveOptions, selectionPane,
+    rail: opt.rail, getView: () => opt.view, getShown: () => (shownNow.length ? shownNow : null), sheet: SHEET, save: saveOptions, selectionPane,
     onRefit: (wasPush, push) => { if (opt.view === "figure" && needsRefit(wasPush, push, view.isFitted())) view.refit(); },   // the canvas moved with the flyout: a view still at its fit is fitted again, once
   });
   const { railEl, railShow, openSelectionPane } = panesCtl;
@@ -465,8 +466,14 @@ export async function mount(root, options = {}) {
       tab.tabIndex = on ? 0 : -1;
       tab.toggleAttribute("data-shown", !on && shown.includes(tab.dataset.tab));
     }
+    if (panesFor !== null && panesFor !== shown.join()) followPanes();
   }
-  let shownNow = [];   // the modules on screen, first one left or top
+  /** The side panes and rail list every module on screen (both of a split view). */
+  function followPanes() {
+    panesFor = shownNow.join();
+    showPanes(root, shownNow);
+    railShow();
+  }
   /** WB2.2: the divider between a pair (a separator: drag it, or arrows, Home and End); made once, in the stack. */
   let divider = null;
   function placeDivider(pair, side, ratio) {
@@ -2247,7 +2254,7 @@ export async function mount(root, options = {}) {
     });
     if (destroyed) { timingTool?.destroy?.(); timingTool = null; return; }
     if (!$("[data-do=calculate-timing]")) {   // TM2: in the Logic pane, beside "Calculate logic levels"; shown in the Timing tab
-      $(".fe-logic-mode").insertAdjacentHTML("beforeend", `<div class="fe-theme-buttons" data-views="timing"${opt.view === "timing" ? "" : " hidden"}><button type="button" class="btn btn-sm fe-btn" data-do="calculate-timing">Calculate timing from schematic</button></div>`);
+      $(".fe-logic-mode").insertAdjacentHTML("beforeend", `<div class="fe-theme-buttons" data-views="timing"${shownNow.includes("timing") ? "" : " hidden"}><button type="button" class="btn btn-sm fe-btn" data-do="calculate-timing">Calculate timing from schematic</button></div>`);
       $("[data-do=calculate-timing]").addEventListener("click", calculateTiming);
     }
     timingTool.setCircuit(D.serialize(designDoc(), pack));
@@ -2697,8 +2704,8 @@ export async function mount(root, options = {}) {
   const moduleState = new Map();   // key -> { element, tool, panes, ready }
   function dock(key, panes, borrow) {
     const docked = dockPanes($(".fe-left"), key, panes, { adopt: panesCtl.adopt, borrow });
-    for (const p of docked) p.hidden = opt.view !== key;
-    if (opt.view === key) railShow();
+    for (const p of docked) p.hidden = !shownNow.includes(key);
+    if (shownNow.includes(key)) railShow();
     return docked;
   }
   async function mountModule(key) {
@@ -2798,10 +2805,10 @@ export async function mount(root, options = {}) {
     if (!workspaceViews.includes(v)) v = "figure";
     opt.view = v; opt.slideView = v === "slide";
     root.dataset.workspace = v;
-    showPanes(root, v);
+    panesFor = null;
     if (parts.tabs) for (const g of root.querySelectorAll(".fe-toolbar [data-tb]")) g.hidden = !parts.tabs.toolbarShows(g.dataset.tb, v);   // WB2.4: the toolbar follows the tab
-    railShow();
     setWorkspacePanes(Object.fromEntries(workspaceViews.map((key) => [key, key === v ? 100 : 0])));
+    followPanes();
     saveOptions();
     if (v === "figure" || v === "slide") {
       if (timingTool) populateFromTiming({ auto: true, quiet: true });

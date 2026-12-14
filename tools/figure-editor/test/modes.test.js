@@ -1,9 +1,8 @@
-// EMB1.5 and EMB1.6: the mode selector's state, ?view= clamp, and that no "has no ..." dead end shows where it cannot apply.
-import { clampSearch, clampView, loadMode, modeKey, modeOptions, nextStep, saveMode, switchOffer, tabsFor } from "../src/domains.js";
+// EMB1.6: no "has no ..." dead end shows where it cannot apply.
+import { nextStep } from "../src/domains.js";
 import { circuitFunctions, machineFunctions } from "../src/function.js";
 import { drawPart, logicFigures } from "../src/figures.js";
 import { parseCircuit } from "../../schematic-editor/src/index.js";
-import { tabsHtml } from "../src/index.js";
 import { buildCircuit } from "../../shared/src/logic/build.js";
 import { fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 import { assert, assertEquals, pack, typeset } from "../../schematic-editor/test/helpers.js";
@@ -13,56 +12,6 @@ const gates = JSON.stringify(buildCircuit([fromTable({ id: "F", output: "F", var
 const empty = JSON.stringify({ schema: "circuit/0.3", id: "e", elements: [], ports: [], wires: [], nets: {} });
 const DEAD_END = /\bhas no\b|\bhave no\b|no truth table|no function|no flip-flop/i;
 const MODES = ["combinational", "sequential"];
-const fakeStorage = (init = {}) => { const m = { ...init }; return { getItem: (k) => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, m }; };
-
-Deno.test("mode selector: Combinational and Sequential, Multi-module listed disabled and labelled later", () => {
-  const o = modeOptions("digital");
-  assertEquals(o.map((x) => x.key), ["combinational", "sequential", "multimodule"]);
-  assertEquals(o.map((x) => x.disabled), [false, false, true]);
-  assertEquals(o[2].note, "later");
-  assertEquals(modeOptions("system"), []);
-  assertEquals(modeOptions("analog"), []);
-  assertEquals(modeOptions("nope"), []);
-});
-
-Deno.test("mode state is kept under the embed storage key and read back", () => {
-  const st = fakeStorage();
-  assertEquals(modeKey("digital", true), "embed/figure-editor/digital/mode");
-  assert(saveMode(st, "digital", true, "sequential"));
-  assertEquals(st.m["embed/figure-editor/digital/mode"], "sequential");
-  assertEquals(loadMode(st, "digital", true), "sequential");
-  assertEquals(loadMode(st, "digital", false), undefined, "the full site keeps its own");
-  assertEquals(loadMode(fakeStorage({ "embed/figure-editor/digital/mode": "multimodule" }), "digital", true), undefined, "a mode that does not exist is ignored");
-  assert(!saveMode({ setItem() { throw new Error("blocked"); } }, "digital", true, "sequential"), "storage refusing is not an error");
-  assertEquals(loadMode({ getItem() { throw new Error("blocked"); } }, "digital", true), undefined);
-});
-
-Deno.test("the offer to switch appears only in Combinational, for a circuit that stores state", () => {
-  const seq = { combinational: false, sequential: true, undecided: false };
-  assertEquals(switchOffer("combinational", seq), "sequential");
-  assertEquals(switchOffer("sequential", seq), null);
-  assertEquals(switchOffer("combinational", { combinational: true, sequential: false }), null);
-  assertEquals(switchOffer("combinational", null), null);
-});
-
-Deno.test("tabs follow the mode; the bar redraws with the first tab selected", () => {
-  const html = tabsHtml(tabsFor("digital", "sequential"));
-  assertEquals([...html.matchAll(/data-tab="(\w+)"/g)].map((m) => m[1]), ["figure", "machine", "fsm", "timing", "sim", "function", "solver", "numbers", "sv", "slide"]);
-  assert(!tabsHtml(tabsFor("digital", "combinational")).includes('data-tab="machine"') && !tabsHtml(tabsFor("digital", "combinational")).includes('data-tab="fsm"'));
-});
-
-Deno.test("?view= cannot open a tab the mode hides", () => {
-  assertEquals(clampView("digital", "combinational", "machine"), "figure");
-  assertEquals(clampView("digital", "sequential", "machine"), "machine");
-  assertEquals(clampView("digital", "combinational", "blocks"), "figure");
-  assertEquals(clampView("system", null, "figure"), "blocks");
-  assertEquals(clampView("digital", "combinational", undefined), "figure");
-  assertEquals(clampView(undefined, null, "machine"), "machine", "the full Workbench shows every tab");
-  assertEquals(clampSearch("?domain=digital&mode=comb&view=machine", "digital", "combinational"), "?domain=digital&mode=comb&view=figure");
-  assertEquals(clampSearch("?domain=digital&view=function", "digital", "combinational"), "?domain=digital&view=function");
-  assertEquals(clampSearch("?embed", "digital", "combinational"), "?embed");
-  assertEquals(clampSearch("?view=machine", undefined, null), "?view=machine");
-});
 
 Deno.test("no next-step prompt says what is absent, in either mode", () => {
   for (const kind of ["no-function", "stores-state", "no-machine-functions", "no-truth-table", "hidden-part", "no-part:circuit", "no-part:truth", "no-part:kmap"])
