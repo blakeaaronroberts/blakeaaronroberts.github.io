@@ -67,6 +67,12 @@ Prove two expressions equal
 ### `S.yourTurn`
 Your turn
 
+### `S.mode`
+Mode
+
+### `S.solveMode`
+Solve
+
 ### `S.secondHint`
 Second expression:
 
@@ -75,9 +81,6 @@ Sample and files
 
 ### `S.working`
 Working
-
-### `S.turnLabel`
-\sYour turn: I choose the law for each line
 
 ### `S.hint`
 Type one expression. A' or ~A is NOT, AB or A*B is AND, + is OR, ^ is XOR. Start with a name, such as  Y = , to label the steps; without one it is F.
@@ -95,10 +98,7 @@ Boolean working
 \s×{n}
 
 ### `S.includeSubsteps`
-\sInclude substeps in copies and exports
-
-### `S.canonical`
-Algebra from the canonical sum of minterms to the minimal form
+Include substeps
 
 ### `S.backwards`
 Read backwards.\s
@@ -126,15 +126,6 @@ This form is correct but the tool could not confirm it is the smallest.
 
 ### `S.rows.other`
 {n} rows
-
-### `S.checked`
-Every line equals the original expression on all {rows} of its truth table (checked in code before it is shown).
-
-### `S.checkedBoth`
-Every line equals both expressions on all {rows} of the truth table (checked in code before it is shown).
-
-### `S.checkedOwn`
-Every line equals its own expression on all {rows} of the truth table.
 
 ### `S.copySteps`
 Copy steps
@@ -216,15 +207,6 @@ First expression
 
 ### `S.secondExpressionHeading`
 Second expression
-
-### `S.steps.one`
-{n} step
-
-### `S.steps.other`
-{n} steps
-
-### `S.summary`
-{goal}: {steps}. Inputs: {inputs}.
 
 ### `S.badJson`
 {file} is not valid JSON: {message}

@@ -4,7 +4,8 @@
 //
 //   mountLogicShell(root, { current, chrome, options, exports?, win?, doc? })
 //     options   the mount options: embedded, links and storage decide whether the tool is disconnected (embed.js)
-//     exports() the files the Export window offers now: [{ id, label, files() -> [{ name, text }] }]; leave out for a tool with none
+//     exports() the files the Export window offers now: [{ id, label, files(values) -> [{ name, text }] }]; leave out for a tool with none
+//     exportOptions()  option rows for that window (export-window.js); `values` above are what is chosen
 //   Returns mountShell's { main, group, labelled, tabs } plus { inputs (the Inputs pane, or null), outputs (the Results pane's
 //   body, or null: copy and export controls go here), inputGroup(label, ...nodes), say(text, bad), destroy() }.
 //   inputGroup is `group` for controls that belong in the Inputs pane: in the chrome, a headed block of labelled fields there.
@@ -24,14 +25,15 @@ const make = (tag, props = {}, ...kids) => {
 };
 
 /** The Export window's provider for a list of text files. */
-export function filesProvider(exports, save = download) {
+/** `options()`: the window's option rows; their values are passed to each item's files(values). */
+export function filesProvider(exports, save = download, options = () => []) {
   let list = [];
-  const made = (item) => { try { const files = item.files(); return files.length ? { files } : { why: "Nothing to export yet." }; } catch (e) { return { why: e.message }; } };
-  const ticked = (state) => list.filter((i) => state.items.includes(i.id) && i.files);
+  const made = (item) => { try { const files = item.files({}); return files.length ? { files, make: item.files } : { why: "Nothing to export yet." }; } catch (e) { return { why: e.message }; } };
+  const ticked = (state) => list.filter((i) => state.items.includes(i.id) && i.files).map((i) => ({ files: i.make(state.values ?? {}) }));
   return {
     targets: { project: false, data: true, figures: false, hardware: false },
     begin() { list = exports().map((i) => ({ id: i.id, label: i.label, ...made(i) })); },
-    describe: () => ({ items: list.map((i) => ({ id: i.id, label: i.label, checked: !!i.files, disabled: !i.files, why: i.why ?? "" })), options: [] }),
+    describe: () => ({ items: list.map((i) => ({ id: i.id, label: i.label, checked: !!i.files, disabled: !i.files, why: i.why ?? "" })), options: options() }),
     files: (_, state) => ({ files: ticked(state).flatMap((i) => i.files.map((f) => ({ path: f.name, data: f.text, size: f.text.length }))) }),
     run(_, state) {
       const files = ticked(state).flatMap((i) => i.files);
@@ -43,7 +45,7 @@ export function filesProvider(exports, save = download) {
 
 const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
-export function mountLogicShell(root, { current, title: heading, chrome = false, options = {}, exports = null, win = globalThis.window, doc = globalThis.document } = {}) {
+export function mountLogicShell(root, { current, title: heading, chrome = false, options = {}, exports = null, exportOptions, win = globalThis.window, doc = globalThis.document } = {}) {
   if (!chrome) {
     const plain = mountShell(root, { current, title: heading });
     return { ...plain, inputs: null, outputs: null, inputGroup: plain.group, say() {}, destroy() { root.replaceChildren(); } };
@@ -105,7 +107,7 @@ export function mountLogicShell(root, { current, title: heading, chrome = false,
     if (!exports) return;
     if (!xw) {
       const { createExportWindow } = await import("../editor/shell/export-window.js");
-      xw = createExportWindow({ root: shell.el, buttonClass: BUTTON, status: say, provider: filesProvider(exports) });
+      xw = createExportWindow({ root: shell.el, buttonClass: BUTTON, status: say, provider: filesProvider(exports, download, exportOptions) });
     }
     xw.open();
   };

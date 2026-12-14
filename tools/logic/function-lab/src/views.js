@@ -18,7 +18,7 @@ export const FEATURES = {
   "truth-table": ["truth-table.forms", "truth-table.export"],
   kmap: ["kmap.group", "kmap.steps", "kmap.export"],
   circuit: ["analyze.export"],
-  steps: ["solver.goal", "solver.turn", "solver.export", "solver.canonical"],
+  steps: ["solver.goal", "solver.turn", "solver.export"],
 };
 export const VIEW_NAMES = Object.keys(FEATURES);
 
