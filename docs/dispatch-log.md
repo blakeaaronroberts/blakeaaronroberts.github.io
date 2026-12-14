@@ -332,3 +332,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-13 | builder-editor | code | STR1.4 | sonnet/low
 2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a96122ef0a4e774c9)
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent afc84ff2ca45b880a)
+2026-12-13 | builder-logic | code | STR1.5 | sonnet/low
+2026-12-13 | builder-editor | code | STR1.8 | sonnet/low
+2026-12-13 | ux-designer | design | SHELL2.10 | sonnet/low
+2026-12-13 | claude | render-check | E1, E2.3b | haiku/high
