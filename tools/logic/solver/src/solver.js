@@ -9,14 +9,10 @@
 import { parse, toString, toLatex, truthTable, variablesOf, simplify, RULES, key, minimize, cubesOfSop, cubesOfPos, compareFunctions } from "../../../shared/src/logic/model/logic/index.mjs";
 import { compareNames, c, not, and, or } from "../../../shared/src/logic/model/logic/expr.mjs";
 import { MAX_INPUTS } from "../../../shared/src/logic/model/analyze/index.mjs";
+import { GOALS, S, fill } from "./strings.js";
 
 export const CAP = MAX_INPUTS;
-export const GOALS = {
-  sop: "Minimal sum of products (SOP)",
-  pos: "Minimal product of sums (POS)",
-  nand: "NAND-only form",
-  nor: "NOR-only form",
-};
+export { GOALS };
 /** The laws a student can choose from (everything but the starting line). */
 export const LAWS = Object.keys(RULES).filter((k) => k !== "given");
 
@@ -84,7 +80,7 @@ export function checkLines(lines, table, vars) {
 
 function finish(lines, goal, table, vars, extra = {}) {
   const bad = checkLines(lines, table, vars);
-  if (bad.length) return { error: `A step failed its check against the truth table (line ${bad[0].index + 1}), so no steps are shown. This is a fault in the tool, not in your expression; please report the expression.` };
+  if (bad.length) return { error: fill(S.failedCheck, { line: bad[0].index + 1 }) };
   const parts = withParts(lines);
   return { goal, variables: vars, table, rows: table.length, lines: parts, final: parts.at(-1).expression, finalLatex: parts.at(-1).latex, finalTree: parts.at(-1).tree, checked: true, ...extra };
 }
@@ -123,7 +119,7 @@ function posLines(tree, vars) {
     return { lines, minimal: inner.minimal };
   }
   const terms = termsOf(s);
-  if (!terms) return { error: "The simplifier did not end in a sum of products." };
+  if (!terms) return { error: S.notSop };
   let cur;
   if (terms.length === 1) {
     cur = mkOr(terms[0].map(negate));
@@ -180,11 +176,11 @@ function readExpression(text) {
  * or { error } (for a bad expression, too many inputs, or a failed check).
  */
 export function solve(text, goal = "sop") {
-  if (!(goal in GOALS)) return { error: `Unknown goal "${goal}".` };
+  if (!(goal in GOALS)) return { error: fill(S.unknownGoal, { goal }) };
   let tree;
   try { tree = readExpression(text); } catch (e) { return { error: e.message }; }
   const vars = variablesOf(tree);
-  if (vars.length > CAP) return { error: `This expression uses ${vars.length} inputs; the tool takes at most ${CAP}.` };
+  if (vars.length > CAP) return { error: fill(S.usesInputs, { n: vars.length, max: CAP }) };
   const table = truthTable(tree, vars.length ? vars : ["A"]);
   const v = vars.length ? vars : ["A"];
   try {
@@ -205,11 +201,7 @@ export function solve(text, goal = "sop") {
   } catch (e) { return { error: e.message }; }
 }
 
-const noteFor = (kind, trivial) => trivial
-  ? "This function is a constant or a single literal, so it needs no gates beyond an inverter at most."
-  : kind === "nand"
-    ? "Two levels of NAND gates: the first level has one NAND for each product term of the minimal SOP, and the second NANDs their outputs. A complemented input needs an inverter, which is a NAND with its inputs tied together."
-    : "Two levels of NOR gates: the first level has one NOR for each sum of the minimal POS, and the second NORs their outputs. A complemented input needs an inverter, which is a NOR with its inputs tied together.";
+const noteFor = (kind, trivial) => (trivial ? S.trivial : kind === "nand" ? S.nandNote : S.norNote);
 
 // ---- prove two expressions equal ----
 
@@ -220,10 +212,10 @@ const noteFor = (kind, trivial) => trivial
  */
 export function prove(textA, textB) {
   let a, b;
-  try { a = readExpression(textA); } catch (e) { return { error: `First expression: ${e.message}` }; }
-  try { b = readExpression(textB); } catch (e) { return { error: `Second expression: ${e.message}` }; }
+  try { a = readExpression(textA); } catch (e) { return { error: fill(S.firstError, { message: e.message }) }; }
+  try { b = readExpression(textB); } catch (e) { return { error: fill(S.secondError, { message: e.message }) }; }
   const vars = [...new Set([...variablesOf(a), ...variablesOf(b)])].sort(compareNames);
-  if (vars.length > CAP) return { error: `These expressions use ${vars.length} inputs; the tool takes at most ${CAP}.` };
+  if (vars.length > CAP) return { error: fill(S.useInputs, { n: vars.length, max: CAP }) };
   const v = vars.length ? vars : ["A"];
   const ta = truthTable(a, v), tb = truthTable(b, v);
   const n = v.length;
@@ -245,7 +237,7 @@ export function prove(textA, textB) {
   const x = finish(la, "prove", ta, v), y = finish(lb, "prove", tb, v);
   if (x.error || y.error) return { error: (x.error ?? y.error) };
   return { equal: true, variables: v, rows: ta.length, lines: null, reductions: [x.lines, y.lines], checked: true,
-    note: "The truth tables match, so the expressions are equal. Their reductions end in two different sums of products of the same size, so one chain of laws does not join them; each reduction is shown." };
+    note: S.twoReductions };
 }
 
 // ---- "your turn" ----

@@ -8,10 +8,11 @@
 import { cannotShow, changes, emitter, requireFormat, shown } from "../../../shared/src/tool.js";
 import { CAP, fromFunctions, toFunctions } from "../../../shared/src/logic/table.js";
 import { functionsOf, functionText, inputsOf } from "../../../shared/src/logic/functions.js";
+import { S, fill } from "./strings.js";
 
 export const meta = {
   id: "truth-table",
-  name: "Truth Table",
+  name: S.name,
   interface: 1,
   reads: ["function"],
   writes: ["function"],
@@ -26,15 +27,15 @@ export const formats = {
     requireFormat(meta, "load", format);
     const list = functionsOf(text);
     const n = inputsOf(list);
-    if (n > CAP) return { result: cannotShow("too-many-inputs", `${n} inputs is too many: this tool takes at most ${CAP}.`, { inputs: n, most: CAP }) };
-    if (!schema) throw new Error("The function schema did not load, so the file cannot be checked.");
+    if (n > CAP) return { result: cannotShow("too-many-inputs", fill(S.tooMany, { n, max: CAP }), { inputs: n, most: CAP }) };
+    if (!schema) throw new Error(S.noSchema);
     const r = fromFunctions(list, schema);
     if (r.error) throw new Error(r.error);
     return { state: r.state, result: shown() };
   },
   write(format, state, { schema } = {}) {
     requireFormat(meta, "save", format);
-    if (!state) throw new Error("There is no table yet.");
+    if (!state) throw new Error(S.noTable);
     return functionText(toFunctions(state, schema));
   },
 };

@@ -10,10 +10,11 @@ import { cannotShow, changes, emitter, requireFormat, shown } from "../../../sha
 import { CAP, fromFunctions, toFunctions } from "../../../shared/src/logic/table.js";
 import { functionsOf, functionText, inputsOf } from "../../../shared/src/logic/functions.js";
 import { MAX_VARS, mapOf } from "./kmap.js";
+import { S, fill } from "./strings.js";
 
 export const meta = {
   id: "kmap",
-  name: "K-map",
+  name: S.name,
   interface: 1,
   reads: ["function"],
   writes: ["function"],
@@ -28,8 +29,8 @@ export const formats = {
     requireFormat(meta, "load", format);
     const list = functionsOf(text);
     const n = inputsOf(list);
-    if (n > CAP) return { result: cannotShow("too-many-inputs", `${n} inputs is too many: this tool takes at most ${CAP}.`, { inputs: n, most: MAX_VARS }) };
-    if (!schema) throw new Error("The function schema did not load, so the file cannot be checked.");
+    if (n > CAP) return { result: cannotShow("too-many-inputs", fill(S.tooMany, { n, max: CAP }), { inputs: n, most: MAX_VARS }) };
+    if (!schema) throw new Error(S.noSchema);
     const r = fromFunctions(list, schema);
     if (r.error) throw new Error(r.error);
     if (n > MAX_VARS) return { state: r.state, result: cannotShow("too-many-inputs", mapOf(r.state, 0).error, { inputs: n, most: MAX_VARS }) };

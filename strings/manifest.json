@@ -2,5 +2,8 @@
   "doc-generator": {"path": "tools/doc-generator/src/strings.js", "exports": ["S"], "allow": ["Block title", "Owner and team members", "Block name in the diagram", "Block-Level Block Diagram", "Description", "Interface Validation Table", "Artifacts", "Verification Process", "References", "Project title", "Team members", "Table of contents", "Video link", "Team Member Work Distribution", "System Level Block Diagram", "System Description", "System Design Details and Validation", "Top Level Architecture", "Block {n}: {name} (owner: {owner})", "Block", "Verification Process (exceptional work)", "System Level Interface Validation Table", "Engineering Requirements", "System Design Details", "Block Design Documents List", "Future Recommendations", "tbl:${label}"]},
   "requirements": {"path": "tools/requirements/src/strings.js", "exports": ["S", "PROPERTY", "REASON", "EXAMPLES", "PROBLEM"], "allow": []},
   "block-diagram": {"path": "tools/block-diagram/src/strings.js", "exports": ["STRINGS", "PLACE_NAMES", "SIZE_NAMES", "SHAPE_NAMES"], "allow": []},
-  "interface-definition": {"path": "tools/interface-definition/src/strings.js", "exports": ["STRINGS"], "allow": []}
+  "interface-definition": {"path": "tools/interface-definition/src/strings.js", "exports": ["STRINGS"], "allow": []},
+  "kmap": {"path": "tools/logic/kmap/src/strings.js", "exports": ["S"], "allow": ["F = AB + A'C", "A B C"]},
+  "solver": {"path": "tools/logic/solver/src/strings.js", "exports": ["GOALS", "S"], "allow": []},
+  "truth-table": {"path": "tools/logic/truth-table/src/strings.js", "exports": ["S"], "allow": ["A B C", "F", "A B F\\n0 0 0\\n0 1 1\\n1 0 1\\n1 1 0"]}
 }
