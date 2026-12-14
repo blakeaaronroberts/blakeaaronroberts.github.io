@@ -3,7 +3,7 @@
 //
 //   const tool = await mount(element, { storage })      storage: a key prefix for the autosave (none: nothing is kept)
 //
-// Format: load and save "block-diagram" (block-diagram/0.1 JSON text). No format of its own. Events: change, status.
+// Format: load and save "block-diagram" (block-diagram/0.5 JSON text). No format of its own. Events: change, status.
 
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 import { requireFormat } from "../../shared/src/tool.js";

@@ -99,3 +99,21 @@ Deno.test("a connector label is clear of its line: above a horizontal run, besid
     assert(labelBox(down, e, cache).min[0] > 100, "right of the line");
   }
 });
+
+Deno.test("format 0.5: 0.1 to 0.4 files load, and every new save says 0.5", () => {
+  const { doc, a, b } = two();
+  const pa = D.addPort(doc, a, "e", 0.5), pb = D.addPort(pa.doc, b, "w", 0.5);
+  const now = JSON.parse(D.serialize(D.addEdge(pb.doc, { block: a, port: pa.port }, { block: b, port: pb.port }).doc));
+  eq(now.format, "block-diagram/0.5");
+  eq(JSON.parse(D.serialize(D.newDoc())).format, "block-diagram/0.5", "new diagram");
+  for (const v of ["0.1", "0.2", "0.3", "0.4"]) {
+    const old = v === "0.4" || v === "0.3" ? { ...now, format: `block-diagram/${v}` } : {
+      format: `block-diagram/${v}`, title: "T", seq: 3,
+      blocks: [{ id: "b1", shape: "box", x: 0, y: 0, w: 60, h: 60, ports: [{ id: "p1", side: "e", t: 0.5 }] }, { id: "b2", shape: "box", x: 200, y: 0, w: 60, h: 60, ports: [{ id: "p2", side: "w", t: 0.5 }] }],
+      edges: [{ id: "e3", from: { block: "b1", port: "p1" }, to: { block: "b2", port: "p2" }, arrows: "end", label: null }],
+    };
+    const d = D.parse(JSON.stringify(old));
+    eq([d.blocks.length, d.edges.length], [2, 1], v);
+    eq(JSON.parse(D.serialize(d)).format, "block-diagram/0.5", v);
+  }
+});
