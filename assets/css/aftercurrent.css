@@ -56,13 +56,75 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
 #ac #panel #quick {
   padding-block: 6px;
 }
-#ac #guide form {
+#ac #guide #guideBar {
   position: sticky;
-  top: -14px;
+  top: 0;
+  z-index: 5;
   background: var(--role-background);
-  z-index: 2;
-  padding: 12px 0;
+  padding: 10px 16px;
   border-bottom: 1px solid var(--role-rule);
+}
+#ac #acGuideTitle {
+  margin-right: auto;
+}
+#ac #guide #guideJump {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#ac #guideText {
+  padding: 0 clamp(14px,4vw,42px) 24px;
+  overflow-wrap: anywhere;
+}
+#ac #guideSamples {
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+#ac #guideReference {
+  border-left: 3px solid var(--role-rule);
+  padding-left: 12px;
+}
+#ac #guide .ac-chapter {
+  margin: 0;
+  padding: 0;
+}
+#ac #guide .ac-chapter[open] {
+  padding-bottom: 1rem;
+}
+#ac #guide .ac-chapter summary {
+  padding: 12px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--role-ink);
+  margin: 0;
+}
+#ac #guide .ac-chapter[open] summary {
+  margin: 1rem 0;
+}
+#ac #guide li {
+  margin-bottom: .5rem;
+}
+#ac #guide .math.display {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: .2rem 0;
+}
+#ac #guide mjx-container[display="true"] {
+  margin: .5rem 0!important;
+  min-width: max-content;
+}
+@media (max-width:540px) {
+  #ac #guide #guideBar {
+    padding: 6px 10px;
+  }
+  #ac #acGuideTitle {
+    width: 100%;
+  }
+  #ac #guide .math.display {
+    font-size: .86em;
+  }
 }
 #ac .live-readout {
   font: var(--ui-text-control)/1.65 var(--ui-font-mono);
@@ -74,9 +136,7 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
 #ac #guide p {
   margin: 0 0 .85rem;
 }
-#ac #guide summary {
-  margin-bottom: 1rem;
-}
+
 #ac.fitted:has(#panel:not(.compact)):not(.clean) #stage {
   left: calc(var(--rail) + 20px);
 }
@@ -229,7 +289,12 @@ body:has(#ac) :is(#title-block-header,.quarto-title-block,#quarto-margin-sidebar
   padding: 14px;
 }
 #ac #guide {
-  font: 1rem/1.55 var(--bs-body-font-family);
+  font: 1rem/1.62 var(--bs-body-font-family);
+  width: min(96vw,820px);
+  max-height: 90dvh;
+  padding: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 #ac form {
   justify-content: space-between;

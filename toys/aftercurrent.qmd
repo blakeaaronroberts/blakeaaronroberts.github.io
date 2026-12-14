@@ -56,65 +56,28 @@ toc: false
  <div class="ac-row"><button id="save">Save</button><button id="export">Export current</button><button id="import">Import</button><input hidden type="file" id="upload" accept=".json"></div>
  <select id="saved" aria-label="Saved snapshots"></select>
  <div class="ac-row"><button id="restore">Load</button><button id="rename">Rename</button><button id="duplicate">Duplicate</button><button id="delete">Delete</button></div><div id="fileStatus" role="status"></div></dialog>
- <dialog id="guide" aria-label="Reading the field">
- <form method="dialog"><strong>Reading the field</strong><button>Close</button></form>
- <div class="live-readout"><strong id="reading"></strong><div id="population"></div><div id="phaseReading"></div></div>
+ <dialog id="guide" aria-labelledby="acGuideTitle">
+ <form method="dialog" id="guideBar">
+  <strong id="acGuideTitle">Aftercurrent · Field guide</strong>
+  <button id="guideOutline" type="button" aria-controls="guideText">Outline</button>
+  <button>Close</button>
+  <select id="guideJump" aria-label="Jump to section"><option>Live readings</option></select>
+ </form>
+ <div id="guideText">
+ <div class="live-readout">
+   <strong id="reading"></strong>
+   <div id="population"></div>
+   <div id="phaseReading"></div>
+   <div id="guideSamples"></div>
+ </div>
  <p id="guideMode"></p>
+ <p id="guideReference"></p>
 ```
 
-**What makes a wave?** Imagine a grid of tiny clocks. Each hand represents a pair of oscillating voltages. The direction it points is the *phase*. Its length is the *amplitude*. Each clock turns at its own rate, but its four neighbors tug on it. A bright band moves as one row after another reaches the same part of the cycle. The cells stay put.
-
-**Why spirals?** Follow a circle around a spiral core. The phases make a full turn along that path. The + and − signs mark opposite winding directions. At the center the amplitude dips and the phase becomes hard to define. In the opening experiment the two halves have slightly different natural frequencies. Watch the seam where the waves meet.
-
-**Read A and B.** Drag either probe. The bright bead tracks phase, the needle tracks amplitude, and the small trace shows the real voltage over the last six simulation time units. When the beads keep the same angular separation, the two cells are phase locked. A drifting separation means their frequencies differ.
-
-**Try an experiment.** Put A near a core and B on a bright band. Open Instruments → Measure to compare their amplitudes. Under Sound, enable stereo to hear the two local frequencies. Then try Experiments → Vortex ring. Pause and Step to see the eight wavefronts move.
-
-**Change the field.** Under Instruments, choose Vortex pair and tap the field to twist two new cores into the waves. Brush radius sets their spacing. Impulse gives the local voltages a single kick. Drive applies a continuing signal. Detune changes the local clock rate. Fork makes two identical copies so you can perturb just one and measure how far they diverge.
-
-**View controls.** The default view crops the edges to fill the screen. Tall views turn the lattice a quarter turn. Instruments → Fit grid shows all cells. Use the minus button or H to hide the controls. Space pauses the field. With the field focused, move the cursor with the arrow keys and press Enter to apply the tool.
+{{< include _aftercurrent-guide.md >}}
 
 ```{=html}
-<details><summary>Equations, units and numerical limits</summary>
-```
-
-**Quadrature voltages** — $z_j=x_j+iy_j=A_j e^{i\phi_j}$ in normalized units. Each cell evolves according to
-
-$$
-\begin{aligned}
-\dot z_j &= (\mu+i\omega_j)z_j-(1+i\beta)|z_j|^2z_j\\
-&+K(1+i\alpha)\sum_{k\sim j}(z_k-z_j)+F_j(t).
-\end{aligned}
-$$
-
-The four neighbors wrap at periodic boundaries. Insulated edges have zero outward flux. $K$ diffuses the voltage differences and $K\alpha$ rotates their contribution by a quarter turn. Local detuning adds to seeded frequency disorder. Drive paints the weight $c_j$ in $F_j=F c_j e^{i\omega_d t}$.
-
-**Isolated oscillator** — Set $K=F=0$. Linear gain competes with cubic saturation. For $\mu>0$ and a nonzero initial voltage,
-
-$$
-\dot A=\mu A-A^3,\quad \dot\phi=\omega-\beta A^2
-$$
-
-$$
-A_{\rm ss}=\sqrt{\mu},\quad \Omega_{\rm ss}=\omega-\beta\mu .
-$$
-
-**Visualizations** — Electric Nebula illuminates phase contours and carries tracers along the local phase current. Liquid Electricity shades the voltage surface by its slope. Mathematical Hallucination repeats a folded polar sample of the lattice. Living Circuitry maps neighboring phase differences to luminous connections. These are illustrative views. Flow, Storm and Crystal show the measurement scales. The folded view and Crystal disable painting because their coordinates differ from the lattice.
-
-**Measurements** — Flow uses phase and amplitude. Storm measures $|\dot z|$. Signed defects count wrapped phase turns around each clockwise cell loop in screen coordinates. Phase and $\dot\phi=\operatorname{Im}(\bar z\dot z)/|z|^2$ are undefined at $A\le10^{-5}$. The phase meter wraps $\arg(z_A z_B^*)$ into $[-\pi,\pi]$.
-
-Global coherence $R=|\sum e^{i\phi_j}|/M$ counts only the $M$ valid phases. Opposing ordered regions can cancel. Mean amplitude and mean squared amplitude include every cell.
-
-**Fourier analysis** — Crystal displays $\log(1+|\mathcal F_{2D}(z)|)$ centered at zero. A mode $(k_x,k_y)$ has wavelength $N/\sqrt{k_x^2+k_y^2}$ cells. The transform assumes periodic continuation, so insulated edges may produce extra peaks. Crystal is a frequency map. Return to a spatial view to paint.
-
-The scope samples once per $\Delta t$. The spectrum uses the latest power-of-two sample window, removes its mean and applies a Hann window. Bin spacing is $1/(L\Delta t)$ cycles per time unit. Frequencies above $1/(2\Delta t)$ alias. Audio maps $|\dot\phi|/(2\pi)$ to hertz using the displayed time multiplier.
-
-**Comparison** — $D=\sqrt{\sum |z_j^{(A)}-z_j^{(B)}|^2/N^2}$ measures RMS separation. Growth can be transient. This measurement alone does not establish a positive Lyapunov exponent.
-
-**Integration** — Fourth-order Runge–Kutta subdivides each sampling interval according to the coefficients and measured peak amplitude. Compare smaller steps to test convergence. Speed changes playback. Rebuild resets the lattice. Restart retains parameter settings and starts from the seed. Reset restores the preset.
-
-```{=html}
- </details>
+ </div>
  </dialog>
 </section>
 <script type="module" src="../assets/js/aftercurrent.js"></script>

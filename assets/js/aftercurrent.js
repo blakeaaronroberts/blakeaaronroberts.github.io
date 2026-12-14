@@ -335,29 +335,76 @@ $("fit").onclick = () => {
   cursor = null;
   redraw();
 };
+const chapters = Array.from($("guideText").querySelectorAll(".ac-chapter"));
+const guideJump = $("guideJump");
+for (const chapter of chapters) {
+  guideJump.add(new Option(chapter.querySelector("summary").textContent));
+}
+function positionGuide(chapter) {
+  const dialog = $("guide");
+  dialog.scrollTop = chapter
+    ? dialog.scrollTop + chapter.getBoundingClientRect().top -
+      $("guideBar").getBoundingClientRect().bottom - 8
+    : 0;
+}
+guideJump.onchange = () => {
+  const chapter = chapters[guideJump.selectedIndex - 1];
+  if (chapter) chapter.open = true;
+  positionGuide(chapter);
+};
+$("guideOutline").onclick = () => {
+  const expand = !chapters.some((ch) => ch.open);
+  chapters.forEach((ch) => ch.open = expand);
+  positionGuide(null);
+};
+$("guide").addEventListener("toggle", () => {
+  $("guideOutline").textContent = chapters.some((ch) => ch.open)
+    ? "Outline"
+    : "Expand all";
+}, true);
+$("guide").addEventListener("scroll", () => {
+  const edge = $("guideBar").getBoundingClientRect().bottom + 14;
+  guideJump.selectedIndex = chapters.filter((ch) =>
+    ch.getBoundingClientRect().top <= edge
+  ).length;
+});
 $("info").onclick = () => {
   $("guide").showModal();
-  $("guide").scrollTop = 0;
+  positionGuide(null);
   guide();
 };
 function guide() {
   if (!data || !$("guide").open || data.revision !== revision) return;
-  const { n, id, view } = current(),
+  const { n, id, view, p } = current(),
     m = data.metrics[index],
     samples = data.samples[index];
-  $("reading").textContent = presets[id] + " · " + view.mode;
+  const difference = worlds.length === 2 && $("layout").value === "Difference";
+  $("reading").textContent =
+    (worlds.length === 2 ? "World " + "AB"[index] + " · " : "") + presets[id] +
+    " · " + (difference ? "Difference" : view.mode);
+  $("guideSamples").textContent = samples.map(({ r, w }, i) =>
+    "AB"[i] + "   |z| " + fmt(r) + "   ·   ω " + fmt(w) + " rad/t"
+  ).join("\n");
+  $("guideReference").textContent = p.mu > 0
+    ? "Isolated reference at the current settings, with zero detuning, drive and coupling. The attracting radius is " +
+      fmt(Math.sqrt(p.mu)) + " and the steady angular frequency is " +
+      fmt(p.omega - p.beta * p.mu) +
+      " rad/t. Compare the probe rates above with this prediction."
+    : "At this gain, a nonzero isolated oscillator without forcing decays toward zero. The late-time phase becomes unreliable as the amplitude vanishes.";
   $("population").textContent = (n * n).toLocaleString("en-US") +
-    " oscillators · " + (m.plus + m.minus) + " spiral cores (+" + m.plus +
+    " oscillators · " + (m.plus + m.minus) + " winding detections (+" + m.plus +
     " / −" + m.minus + ")";
-  $("guideMode").textContent = [
-    "Blue and pink filaments pick out different parts of each voltage cycle. The faint trails follow the local change in phase. Texture and glow help separate the wavefronts.",
-    "Slopes in the voltage surface catch the light. A ripple marks a change in the voltages of neighboring cells.",
-    "Eight mirrored sectors sample the same field. A single change appears in many places. Switch to Flow to locate the original cell.",
-    "Each trace follows a local phase gradient. Its color changes as the cells move through their cycles. The paths show which way phase changes fastest.",
-    "Color follows the angle of the oscillator. Brightness depends on both phase and amplitude. Look for places where every hue meets.",
-    "Brightness tracks the rate of voltage change. The signs count opposite directions of phase winding around a cell.",
-    "The center represents the spatial average. Peaks farther out correspond to more closely spaced waves. Return to Flow to edit individual cells.",
-  ][modes.indexOf(view.mode)];
+  $("guideMode").textContent = difference
+    ? "Each pixel encodes the magnitude of the local complex voltage difference. Section 12 derives the RMS measurement. The readings above describe the selected world."
+    : [
+      "Blue and pink filaments pick out different parts of each voltage cycle. The faint trails follow the local change in phase. Texture and glow help separate the wavefronts.",
+      "Slopes in the voltage surface catch the light. A ripple marks a change in the voltages of neighboring cells.",
+      "Eight mirrored sectors sample the same field. A single change appears in many places. Switch to Flow to locate the original cell.",
+      "Each trace follows a local phase gradient. Its color changes as the cells move through their cycles. The paths show which way phase changes fastest.",
+      "Color follows the angle of the oscillator. Brightness depends on both phase and amplitude. Look for places where every hue meets.",
+      "Brightness tracks the magnitude of the voltage derivative. Even a perfectly steady oscillation has a nonzero derivative. The signs indicate the direction of spatial phase winding.",
+      "The central Fourier coefficient is the sum of all complex cell voltages. Peaks farther out correspond to more closely spaced waves. Return to Flow to edit individual cells.",
+    ][modes.indexOf(view.mode)];
   const d = samples[0].phi - samples[1].phi;
   $("phaseReading").textContent = Number.isFinite(d)
     ? "Phase difference  " +
