@@ -47,3 +47,26 @@ Deno.test("the Export window's file list: ticked files download, one that cannot
   p.run("data", { items: ["a", "b"] });
   assert(saved.join() === "a.txt", "downloaded");
 });
+
+// BUG6: the copy controls sit in the shell, not under the table.
+const withTable = () => new URLSearchParams("expr=F = AB");
+const quiet = { sanitizeOps: false, sanitizeResources: false };
+Deno.test({ name: "truth table: copy and export sit in the Results pane", ...quiet }, async () => {
+  const { root, tool } = await page({ chrome: true, params: withTable() });
+  assert(root.querySelector(".lg-results .an-export button"), "in the Results pane");
+  assert(!root.querySelector(".an-results .an-export"), "not under the table");
+  assert(!root.querySelector(".an-results .an-bar"), "the Enter rows tab replaces Edit as rows");
+  assert(tool.app.exports().some((i) => i.id === "csv"), "the same files are offered to a host");
+  tool.destroy();
+});
+
+Deno.test({ name: "truth table: a host may say where copy and export go; without one they follow the table", ...quiet }, async () => {
+  const slot = (await page({})).root.ownerDocument.createElement("div");
+  const hosted = await page({ params: withTable(), exportSlot: slot });
+  assert(slot.querySelector(".an-export") && !hosted.root.querySelector(".an-export"), "in the slot");
+  hosted.tool.destroy();
+  assert(!slot.querySelector(".an-export"), "destroy empties the slot");
+  const plain = await page({ params: withTable() });
+  assert(plain.root.querySelector(".an-results .an-export"), "under the table");
+  plain.tool.destroy();
+});

@@ -41,3 +41,13 @@ Deno.test({ name: "number systems: hosted mount keeps the plain toolbar", saniti
   assert(!root.querySelector(".fe") && root.querySelector(".ts-toolbar"), "plain");
   tool.destroy();
 });
+
+// BUG6: every control in the Inputs pane says what it is.
+Deno.test({ name: "number systems: the Inputs pane groups have headings and labelled fields", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const { root, tool } = await page({ chrome: true });
+  const groups = root.querySelectorAll(".lg-inputs .lg-group");
+  assert(groups.length > 1, "groups in the pane");
+  for (const g of groups) assert(g.children[0].className.includes("lg-heading") && g.children[0].textContent === g.getAttribute("aria-label"), "visible heading");
+  assert(root.querySelector(".lg-inputs .fe-grouplabel"), "field labels");
+  tool.destroy();
+});

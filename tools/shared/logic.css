@@ -59,3 +59,17 @@
 .an-diff { font-size: var(--ui-text-control); }
 .an-link { align-self: center; color: var(--role-accent); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
 @media (prefers-reduced-motion: reduce) { .an-bar button, .an-sv summary::after { transition: none !important; } }
+
+/* BUG6: the shell's panes. Fields are stacked and labelled (shell.css hides .fe-grouplabel outside a toolbar); copy and export
+   controls are one column. */
+.lg-inputs .lg-group { display: flex; flex-direction: column; align-items: stretch; gap: var(--ui-space-2); margin: 0 0 var(--ui-space-4); padding: 0; border: 0; }
+.lg-inputs .lg-heading { font-weight: 600; border-bottom: 1px solid var(--role-rule); padding-bottom: var(--ui-space-2); }
+.lg-inputs .lg-group label { display: flex; flex-direction: column; gap: var(--ui-space-2); margin: 0; }
+.lg-inputs .fe-grouplabel { display: inline; }
+.lg-inputs .lg-group :is(input, select, button) { box-sizing: border-box; width: 100%; height: var(--ui-h); padding: 0 var(--ui-space-3); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }
+.lg-inputs .lg-group input:is([type="checkbox"], [type="radio"]) { width: auto; }
+.lg-inputs [hidden] { display: none; }
+.lg-results .an-export { margin: 0; padding: 0; border: 0; }
+.an-export .an-bar { align-items: center; }
+.lg-results .an-bar { flex-direction: column; align-items: stretch; }
+.km-latex { display: inline-flex; align-items: center; gap: var(--ui-space-2); margin: 0; }

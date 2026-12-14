@@ -32,3 +32,25 @@ Deno.test({ name: "K-map: hosted mount keeps the plain toolbar", sanitizeOps: fa
   assert(!root.querySelector(".fe") && root.querySelector(".ts-toolbar"), "plain");
   tool.destroy();
 });
+
+// BUG6: the copy controls sit in the shell, and the LaTeX choice is one row with its buttons.
+const quiet = { sanitizeOps: false, sanitizeResources: false };
+Deno.test({ name: "K-map: copy and export sit in the Results pane", ...quiet }, async () => {
+  const { root, tool } = await page({ chrome: true });
+  assert(root.querySelector(".lg-results .an-export .km-latex select"), "in the Results pane");
+  assert(!root.querySelector(".an-results .an-export"), "not under the map");
+  assert(!root.querySelector(".km-ctl select"), "the LaTeX choice is not a stacked field");
+  assert(tool.app.exports().some((i) => i.id === "expression"), "the same files are offered to a host");
+  tool.destroy();
+});
+
+Deno.test({ name: "K-map: a host may say where copy and export go; without one they follow the map", ...quiet }, async () => {
+  const slot = (await page({})).root.ownerDocument.createElement("div");
+  const hosted = await page({ exportSlot: slot });
+  assert(slot.querySelector(".an-export") && !hosted.root.querySelector(".an-export"), "in the slot");
+  hosted.tool.destroy();
+  assert(!slot.querySelector(".an-export"), "destroy empties the slot");
+  const plain = await page({});
+  assert(plain.root.querySelector(".an-results .an-export"), "under the map");
+  plain.tool.destroy();
+});

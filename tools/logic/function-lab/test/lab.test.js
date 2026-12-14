@@ -78,3 +78,32 @@ Deno.test({ name: "a circuit file gives its function (a change); a loaded functi
   eq(changes.length, 1);
   tool.destroy();
 });
+
+// BUG6: the lab's shell carries the shown view's copy and export controls.
+Deno.test({ name: "the shown view's copy and export controls are in the lab's Results pane", ...opts }, async () => {
+  const root = dom();
+  const tool = await mount(root, { schemaUrl, chrome: true, drawing: false });
+  const app = tool.app;
+  const shown = () => root.querySelectorAll(".lg-results .fl-export").filter((e) => !e.hidden);
+  for (const name of ["truth-table", "kmap"]) {
+    await app.show(name);
+    eq(shown().length, 1, name);
+    assert(shown()[0].querySelector(".an-export button"), name);
+    assert(!root.querySelector(".fl-view .an-export"), "not inside the view");
+    const ids = app.exports().map((i) => i.id);
+    assert(ids[0] === "function" && ids.length > 2 && ids.slice(1).every((i) => i.startsWith(name + "-")), ids.join());
+    eq(new Set(ids).size, ids.length);
+  }
+  await app.show("circuit");
+  eq(app.exports().map((i) => i.id), ["function"]);
+  tool.destroy();
+});
+
+Deno.test("the lab's Output and Gates labels are shown", async () => {
+  const css = await Deno.readTextFile(new URL("../src/lab.css", import.meta.url));
+  assert(/\.fl-output \.fe-grouplabel[^{]*\{[^}]*display: inline/.test(css), "labels shown");
+  // the shell's panes (number systems): shell.css hides .fe-grouplabel outside a toolbar; shown again, and a hidden field stays hidden
+  const panes = await Deno.readTextFile(new URL("../../../shared/logic.css", import.meta.url));
+  assert(/\.lg-inputs \.fe-grouplabel[^{]*\{[^}]*display: inline/.test(panes), "pane labels shown");
+  assert(/\.lg-inputs \[hidden\][^{]*\{[^}]*display: none/.test(panes), "hidden stays hidden");
+});
