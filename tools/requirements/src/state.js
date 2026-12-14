@@ -9,6 +9,7 @@
 //   s.check(statement)                           live checker result (check.js)
 //   s.undo()  s.redo()  s.load(text)  s.save()  s.setTitle(t)  s.subscribe(fn) -> unsubscribe
 // Every document change is one Undo step. Autosave is { version: 2, doc }; a v1 autosave is migrated (keeping `_legacy`).
+import { S, fill } from "./strings.js";
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { newDocument, newCustomer, newER, nextId, toJson, VERSION, OPENERS, groupsOf } from "./model.js";
@@ -57,18 +58,18 @@ export function createSession({ storage, key, onFail } = {}) {
 
     addCustomer(text = "") {
       const id = nextId("C", doc.customers);
-      edit({ ...doc, customers: [...doc.customers, newCustomer(id, String(text))] }, `Added ${id}.`);
+      edit({ ...doc, customers: [...doc.customers, newCustomer(id, String(text))] }, fill(S.added, { id }));
       return id;
     },
     editCustomer(id, text) {
       if (!doc.customers.some((c) => c.id === id)) return false;
-      edit({ ...doc, customers: doc.customers.map((c) => (c.id === id ? { ...c, text: String(text) } : c)) }, `Saved ${id}.`);
+      edit({ ...doc, customers: doc.customers.map((c) => (c.id === id ? { ...c, text: String(text) } : c)) }, fill(S.saved, { id }));
       return true;
     },
     removeCustomer(id) {
       if (!doc.customers.some((c) => c.id === id)) return false;
       edit({ ...doc, customers: doc.customers.filter((c) => c.id !== id),
-        requirements: doc.requirements.map((r) => (r.customerId === id ? { ...r, customerId: null } : r)) }, `Deleted ${id}.`);
+        requirements: doc.requirements.map((r) => (r.customerId === id ? { ...r, customerId: null } : r)) }, fill(S.deleted, { id }));
       return true;
     },
 
@@ -77,7 +78,7 @@ export function createSession({ storage, key, onFail } = {}) {
       const text = String(statement).trim();
       if (!text || !hasCustomer(customerId) || (opener != null && !OPENER_IDS.includes(opener))) return null;
       const id = nextId("R", doc.requirements);
-      edit({ ...doc, requirements: [...doc.requirements, newER(id, { customerId, statement: text, opener, verification, type })] }, `Added ${id}.`);
+      edit({ ...doc, requirements: [...doc.requirements, newER(id, { customerId, statement: text, opener, verification, type })] }, fill(S.added, { id }));
       return id;
     },
     editER(id, patch = {}) {
@@ -87,22 +88,22 @@ export function createSession({ storage, key, onFail } = {}) {
       for (const k of EDITABLE) if (k in patch) next[k] = patch[k];
       if (typeof next.statement !== "string" || !next.statement.trim() || !hasCustomer(next.customerId) || (next.opener != null && !OPENER_IDS.includes(next.opener))) return false;
       next.statement = next.statement.trim();
-      edit({ ...doc, requirements: doc.requirements.map((x) => (x.id === id ? next : x)) }, `Saved ${id}.`);
+      edit({ ...doc, requirements: doc.requirements.map((x) => (x.id === id ? next : x)) }, fill(S.saved, { id }));
       return true;
     },
     removeER(id) {
       if (!doc.requirements.some((r) => r.id === id)) return false;
-      edit({ ...doc, requirements: doc.requirements.filter((r) => r.id !== id) }, `Deleted ${id}.`);
+      edit({ ...doc, requirements: doc.requirements.filter((r) => r.id !== id) }, fill(S.deleted, { id }));
       return true;
     },
 
     groups() { return groupsOf(doc); },
     check(statement) { return check(statement); },
 
-    undo() { const prev = history.undo(doc); if (!prev) return false; doc = prev; changed("Undone."); return true; },
-    redo() { const next = history.redo(doc); if (!next) return false; doc = next; changed("Redone."); return true; },
+    undo() { const prev = history.undo(doc); if (!prev) return false; doc = prev; changed(S.undone); return true; },
+    redo() { const next = history.redo(doc); if (!next) return false; doc = next; changed(S.redone); return true; },
     setTitle(t) { edit({ ...doc, title: String(t) }); },
-    load(text) { const next = parseDocument(text); history.push(doc); doc = next; changed("Loaded."); },
+    load(text) { const next = parseDocument(text); history.push(doc); doc = next; changed(S.loaded); },
     save() { return toJson(doc); },
   };
 }

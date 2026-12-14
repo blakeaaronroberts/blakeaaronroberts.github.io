@@ -9,6 +9,7 @@
 //   s.editOutline(fn, field?) -> error text | null  s.endTyping()  s.restoreOrphan(i, id)   fn(outline) returns an outline-edit.js result; one Undo step.   s.resetOutline() -> error text | null
 //   s.library (library.js)  s.saveToLibrary() -> { id, outline, error }  s.updateFromLibrary(id) -> error text | null
 //   s.undo()  s.redo()  s.subscribe(fn) -> unsubscribe
+import { S } from "./strings.js";
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { diagramBlocks } from "./autofill.js";
@@ -87,7 +88,7 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
     /** Edit this document's own copy of the outline. `fn` gets the current outline and returns { outline, error }. Text follows its section. */
     editOutline(fn, field) {
       const r = fn(M.outlineOf(doc));
-      if (r.error || !r.outline) return r.error ?? "The edit gave no outline.";
+      if (r.error || !r.outline) return r.error ?? S.problem.noEdit;
       const next = M.useEditedOutline(doc, r.outline), run = field ? `outline:${field}` : null;
       if (run && typing === run) { doc = next; changed(); } else { edit(next); typing = run; }   // typing in one field is one Undo step
       return null;
@@ -99,7 +100,7 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
     resetOutline() {
       if (!doc.outline) return null;
       const copy = reset(doc.outline), target = copy && presetById(copy.id);
-      if (!target) return "The shipped outline this one came from is not available.";
+      if (!target) return S.problem.noShipped;
       edit(M.reconcile(doc, target)); return null;
     },
     /** Keep this document's outline in "My outlines"; the document then carries the saved id and version. */
@@ -112,7 +113,7 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
     /** Take the saved outline's current shape; text follows section ids. */
     updateFromLibrary(id) {
       const e = library.get(id);
-      if (!e) return "That saved outline is gone.";
+      if (!e) return S.problem.libraryGone;
       edit(M.reconcile(doc, e.outline)); return null;
     },
     loadDocument(next) { history.push(doc); doc = next; changed(); },

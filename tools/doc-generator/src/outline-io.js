@@ -1,6 +1,7 @@
 // Outline files (DG2.5). Pure, no DOM. A shared file is untrusted: size cap, JSON only, checked with outlineProblems, and copied
 // field by field so nothing unknown (or `__proto__`) comes along.
 //   one outline: a doc-outline/1 object        all of them: a JSON array of those objects
+import { S } from "./strings.js";
 import { outlineProblems } from "./outline.js";
 
 export const MAX_OUTLINE = 1024 * 1024;       // one outline
@@ -39,17 +40,17 @@ export const serializeOutlines = (list) => JSON.stringify(list, null, 2) + "\n";
 /** `{ outlines, problems }`: every usable outline in the file, and a plain message for each that is not. */
 export function parseOutlineFile(text) {
   const refuse = (m) => ({ outlines: [], problems: [m] });
-  if (String(text).length > MAX_FILE) return refuse("The file is too large for an outline.");
+  if (String(text).length > MAX_FILE) return refuse(S.problem.tooLargeItem);
   let o;
-  try { o = JSON.parse(text); } catch { return refuse("The outline is not readable JSON."); }
+  try { o = JSON.parse(text); } catch { return refuse(S.problem.notJsonPlain); }
   const outlines = [], problems = [];
   for (const item of Array.isArray(o) ? o : [o]) {
     let p;
-    try { p = JSON.stringify(item).length > MAX_OUTLINE ? ["The file is too large for an outline."] : outlineProblems(item); }
-    catch { p = ["The outline is not usable."]; }
+    try { p = JSON.stringify(item).length > MAX_OUTLINE ? [S.problem.tooLargeItem] : outlineProblems(item); }
+    catch { p = [S.problem.notUsableItem]; }
     if (p.length) problems.push(p[0]); else outlines.push(cleanOutline(item));
   }
-  return outlines.length || problems.length ? { outlines, problems } : refuse("The file holds no outline.");
+  return outlines.length || problems.length ? { outlines, problems } : refuse(S.problem.noOutline);
 }
 
 /** What changes from outline `a` to `b`, by section place (ids): { added: [title], removed: [title], renamed: [[old, new]] }. */

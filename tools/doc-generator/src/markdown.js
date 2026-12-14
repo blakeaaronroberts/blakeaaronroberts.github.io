@@ -8,6 +8,7 @@
 // line before or after), figures (`![caption](file.png){#fig:id}` alone on a line), display maths (`$$ ... $$ {#eq:id}`), and inline
 // bold, italic, code, links, maths, line breaks (`<br>`), citations `[@key; @key2]` and cross references `@fig:id` `@tbl:id` `@eq:id` `@sec:id`.
 // IEEE labels come from the class (IEEEtran prints "Fig. 1" and "TABLE I"); references to them read "Fig. 1" and "Table I".
+import { S, fill } from "./strings.js";
 
 const SPECIAL = { "\\": "\\textbackslash{}", "&": "\\&", "%": "\\%", "$": "\\$", "#": "\\#", "_": "\\_", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}", "<": "\\textless{}", ">": "\\textgreater{}", "|": "\\textbar{}" };
 export const texEscape = (s) => String(s ?? "").replace(/[\\&%$#_{}~^<>|]/g, (c) => SPECIAL[c]);
@@ -49,7 +50,7 @@ export function inline(s, ctx = { cites: new Set(), warnings: [] }) {
       const id = g.xid.replace(/[.:]+$/, ""), tail = g.xid.slice(id.length);
       out += `${REF_WORD[g.xk]}\\ref{${g.xk}:${labelId(id)}}${g.xk === "eq" ? ")" : ""}${tail ? texEscape(tail) : ""}`;
     } else if (g.lurl !== undefined) {
-      if (g.img) { ctx.warnings.push({ code: "inline-image", message: "An image inside a line of text is dropped; put it alone on its own line." }); }
+      if (g.img) { ctx.warnings.push({ code: "inline-image", message: S.warn.inlineImage }); }
       else out += /^(https?:|mailto:)/i.test(g.lurl) ? `\\href{${url(g.lurl)}}{${inline(g.ltext, ctx)}}` : `${inline(g.ltext, ctx)}`;
     } else if (g.b1 !== undefined || g.b2 !== undefined) out += `\\textbf{${inline(g.b1 ?? g.b2, ctx)}}`;
     else if (g.i1 !== undefined || g.i2 !== undefined) out += `\\emph{${inline(g.i1 ?? g.i2, ctx)}}`;
@@ -121,7 +122,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
     tblN++;
     const label = labelId(id ? id.replace(/^tbl:/, "tbl:") : `tbl:${prefix}-${tblN}`);
     const lab = label.startsWith("tbl:") ? label : `tbl:${label}`;
-    if (!caption) ctx.warnings.push({ code: "table-no-caption", message: "A table has no caption. Add a line `Table: caption {#tbl:id}` before it." });
+    if (!caption) ctx.warnings.push({ code: "table-no-caption", message: S.warn.tableNoCaption });
     tables.push({ label: lab, caption: caption ?? "" });
     const n = head.length, spec = `|${head.map((_, k) => colSpec(aligns[k])).join("|")}|`;
     const row = (r) => Array.from({ length: n }, (_, k) => inline(r[k] ?? "", ctx)).join(" & ") + " \\\\";
@@ -150,7 +151,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
       pendingCaption = { text: m[1], id: m[2] };
       i++;
       while (i < lines.length && !lines[i].trim()) i++;
-      if (!(i < lines.length && /^\s*\|/.test(lines[i]))) { ctx.warnings.push({ code: "caption-orphan", message: "A `Table:` caption has no table next to it." }); pendingCaption = null; }
+      if (!(i < lines.length && /^\s*\|/.test(lines[i]))) { ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan }); pendingCaption = null; }
     } else if (/^\s*\|/.test(line) && i + 1 < lines.length && SEP.test(lines[i + 1]) && /\|/.test(lines[i + 1])) {
       const head = cells(line), aligns = cells(lines[i + 1]).map((c) => (/^:-+:$/.test(c) ? "c" : /-:$/.test(c) ? "r" : "l"));
       i += 2;
@@ -167,7 +168,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
       figN++;
       const file = m[2].replace(/\.svg$/i, ""), label = m[3] ? (m[3].startsWith("fig:") ? m[3] : `fig:${m[3]}`) : `fig:${prefix}-${figN}`;
       figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
-      if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: `Figure ${m[2]} has no caption.` });
+      if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
       out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=\\linewidth]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}"].join("\n"));
       i++;
     } else if (/^\s*\$\$/.test(line)) {
@@ -192,7 +193,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
       out.push(body.map((l, k) => (/( {2,}|\\)$/.test(lines[i - body.length + k] ?? "") && k < body.length - 1 ? `${inline(l.replace(/\\$/, ""), ctx)}\\\\` : inline(l, ctx))).join("\n"));
     }
   }
-  if (pendingCaption) ctx.warnings.push({ code: "caption-orphan", message: "A `Table:` caption has no table next to it." });
+  if (pendingCaption) ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan });
   return { tex: out.join("\n\n"), cites: ctx.cites, figures, tables, warnings: ctx.warnings };
 }
 
@@ -213,8 +214,8 @@ export function bibItems(md) {
   const out = items.map((it, n) => {
     const km = /^(?:\[@?([\w:.-]+)\]|@([\w:.-]+)[:\s])\s*(.*)$/.exec(it.text);
     let key = km ? labelId(km[1] ?? km[2]) : `ref${n + 1}`;
-    if (!km) warnings.push({ code: "ref-no-key", message: `Reference ${n + 1} has no key; written as ref${n + 1}. Start the item with [key].` });
-    if (seen.has(key)) { warnings.push({ code: "ref-duplicate", message: `Reference key ${key} is used twice.` }); key = `${key}-${n + 1}`; }
+    if (!km) warnings.push({ code: "ref-no-key", message: fill(S.warn.refNoKey, { n: n + 1 }) });
+    if (seen.has(key)) { warnings.push({ code: "ref-duplicate", message: fill(S.warn.refDuplicate, { key }) }); key = `${key}-${n + 1}`; }
     seen.add(key);
     return { key, text: km ? km[3] : it.text };
   });

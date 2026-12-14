@@ -10,7 +10,7 @@ import { projectSlug } from "../../shared/src/projectname.js";
 import { readFile, emptySources } from "./sources.js";
 import { buildDocProject, stem } from "./projectio.js";
 import { sectionContent, outlineOf } from "./model.js";
-import { S } from "./strings.js";
+import { S, fill, plural } from "./strings.js";
 import { outlineEditor } from "./outline-view.js";
 
 const h = (tag, props = {}, ...kids) => {
@@ -93,8 +93,8 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
   const paintSources = () => {
     const s = session.sources;
     sourceBox.replaceChildren(h("h2", { text: S.sourcesHead }),
-      h("p", {}, h("b", { text: `${S.sourceDiagram}: ` }), h("span", { text: s.diagram ? S.sourceBlocks(s.diagram.blocks.length) : S.sourceNone })),
-      h("p", {}, h("b", { text: `${S.sourceReqs}: ` }), h("span", { text: s.requirements ? S.sourceReqCount(s.requirements.requirements.length) : S.sourceNone })),
+      h("p", {}, h("b", { text: `${S.sourceDiagram}: ` }), h("span", { text: s.diagram ? plural(S.sourceBlocks, s.diagram.blocks.length) : S.sourceNone })),
+      h("p", {}, h("b", { text: `${S.sourceReqs}: ` }), h("span", { text: s.requirements ? plural(S.sourceReqCount, s.requirements.requirements.length) : S.sourceNone })),
       h("p", { class: "dg-hint", text: S.sourcesHelp }),
       h("div", { class: "dg-row" },
         h("button", { class: "ui-btn", type: "button", text: S.refresh, onclick: () => { const l = live(); if (!l.diagram && !l.requirements) say(S.noneFound); else { session.setSources(l); say(S.refreshed); } } }),
@@ -118,7 +118,7 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
     const o = outlineOf(session.doc);
     repeatBox.replaceChildren(...repeatsOf(o.sections).map((rp) => {
       const list = session.doc.repeats[rp.id] ?? [];
-      return h("section", { class: "dg-panel" }, h("h2", { text: S.blocksHead(rp.label ?? rp.id) }),
+      return h("section", { class: "dg-panel" }, h("h2", { text: fill(S.blocksHead, { label: rp.label ?? rp.id }) }),
         ...list.map((r) => h("div", { class: "dg-row" },
           field(S.blockName, h("input", { class: "ui-input", type: "text", value: r.name, onchange: (e) => session.setInstance(rp.id, r.key, { name: e.target.value }) })),
           field(S.blockOwner, h("input", { class: "ui-input", type: "text", value: r.owner, onchange: (e) => session.setInstance(rp.id, r.key, { owner: e.target.value }) })),
@@ -148,7 +148,7 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       if (!it.hasBody) return h("section", { class: "dg-sec", "data-status": "none" }, head(null), it.hint ? h("p", { class: "dg-hint", text: it.hint }) : null);
       const c = session.content(it), status = session.status(it);
       const badge = h("span", { class: "dg-badge", text: badgeText(it, status) });
-      const area = h("textarea", { class: "ui-editor", value: c.body, "aria-label": S.fieldLabel(it.title),
+      const area = h("textarea", { class: "ui-editor", value: c.body, "aria-label": fill(S.fieldLabel, { title: it.title }),
         oninput: (e) => { typing = true; session.type(it.id, e.target.value); typing = false; paintStatus(); paintResult(); } });
       const up = pickFile(".md,.markdown,.txt,text/markdown,text/plain", async (f) => { session.setBody(it.id, await f.text()); });
       const tools = h("div", { class: "dg-row" },
@@ -220,8 +220,8 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
         }) : null,
         button("imp-cancel", S.cancel, done)))] : []));
   };
-  const changeSummary = (d) => [d.added.length ? S.diffAdded(d.added.join(", ")) : "", d.removed.length ? S.diffRemoved(d.removed.join(", ")) : "",
-    d.renamed.length ? S.diffRenamed(d.renamed.map(([a, b]) => `${a} -> ${b}`).join(", ")) : ""].filter(Boolean).map((t) => `\n${t}`).join("");
+  const changeSummary = (d) => [d.added.length ? fill(S.diffAdded, { list: d.added.join(", ") }) : "", d.removed.length ? fill(S.diffRemoved, { list: d.removed.join(", ") }) : "",
+    d.renamed.length ? fill(S.diffRenamed, { list: d.renamed.map(([a, b]) => `${a} -> ${b}`).join(", ") }) : ""].filter(Boolean).map((t) => `\n${t}`).join("");
   const downloadOutline = (o) => save(`${projectSlug(o.name)}.outline.json`, serializeOutline(o), "application/json");
   /** After a library change (the document did not change): rebuild and put focus on `fk`. */
   const repaint = (fk) => { paint(); (root.querySelector(`[data-fk="${fk}"]`) ?? root.querySelector('[data-fk="lib-save"]'))?.focus(); };
@@ -232,7 +232,7 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       h("div", { class: "dg-row" },
         button("lib-save", S.saveOutline, () => {
           const old = session.doc.outline && session.library.get(session.doc.outline.id);
-          if (old && !confirm(S.confirmReplace(old.name))) return;
+          if (old && !confirm(fill(S.confirmReplace, { name: old.name }))) return;
           nextFocus = "lib-save";
           const r = session.saveToLibrary();
           say(r.error ?? S.savedOutline, !!r.error);
@@ -243,17 +243,17 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
       list.length ? null : h("p", { text: S.noOutlines }),
       ...list.map((e) => h("div", { class: "dg-row" },
         field(S.savedName, h("input", { class: "ui-input", type: "text", "data-fk": `lib-name:${e.id}`, value: e.name, onchange: (ev) => act(session.library.rename(e.id, ev.target.value), `lib-name:${e.id}`) })),
-        h("span", { class: "dg-hint", text: S.versionLabel(e.version) }),
+        h("span", { class: "dg-hint", text: fill(S.versionLabel, { n: e.version }) }),
         button(`lib-use:${e.id}`, S.useOutline, () => { if (confirm(S.confirmNew)) session.use(e.outline); }),
         session.doc.outline?.id === e.id ? button(`lib-update:${e.id}`, S.updateDoc, () => {
-          if (!confirm(S.confirmUpdate(changeSummary(diffOutlines(session.outline, e.outline))))) return;
+          if (!confirm(fill(S.confirmUpdate, { changes: changeSummary(diffOutlines(session.outline, e.outline)) }))) return;
           nextFocus = "lib-save";
           const error = session.updateFromLibrary(e.id);
           if (error) say(error, true);
         }) : null,
         button(`lib-copy:${e.id}`, S.duplicate, () => act(session.library.duplicate(e.id), `lib-copy:${e.id}`)),
         button(`lib-file:${e.id}`, S.download, () => downloadOutline(e.outline)),
-        button(`lib-del:${e.id}`, S.deleteOutline, () => { if (confirm(S.confirmDelete(e.name))) act(session.library.remove(e.id), "lib-save"); })))));
+        button(`lib-del:${e.id}`, S.deleteOutline, () => { if (confirm(fill(S.confirmDelete, { name: e.name }))) act(session.library.remove(e.id), "lib-save"); })))));
   };
 
   // ---- result: warnings, LaTeX, downloads
@@ -296,7 +296,7 @@ export function createView(root, session, { live = () => emptySources() } = {}) 
     const mine = session.library.list();
     outlineSel.replaceChildren(...PRESETS.map((p) => h("option", { value: p.id, text: p.name })),
       ...(mine.length ? [h("optgroup", { label: S.myOutlines }, ...mine.map((e) => h("option", { value: `lib:${e.id}`, text: e.name })))] : []),
-      ...(session.doc.outline ? [h("option", { value: "__own", text: S.ownOutline(session.doc.outline.name) })] : []), h("option", { value: "__custom", text: S.customOutline }));
+      ...(session.doc.outline ? [h("option", { value: "__own", text: fill(S.ownOutline, { name: session.doc.outline.name }) })] : []), h("option", { value: "__custom", text: S.customOutline }));
     outlineSel.value = session.doc.outline ? "__own" : session.doc.outlineId;
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
     paintFront(); paintSources(); paintAttach(); paintOrphans(); paintResult();

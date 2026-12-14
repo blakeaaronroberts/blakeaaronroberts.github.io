@@ -5,6 +5,7 @@
 //   autofill(name, sources, ctx) -> { body: string, figures: [{ name, svg }], notes: [string] }
 //     sources  { diagram: block-diagram doc | null, requirements: requirements doc | null }
 //     ctx      { block: name of the block this section is about, if any }
+import { S, fill } from "./strings.js";
 import { diagramSvg } from "../../block-diagram/src/index.js";
 import { parseName, project } from "../../interface-definition/src/index.js";
 import { assembleStatement } from "../../logic/requirements/src/index.js";
@@ -23,7 +24,7 @@ const blockByName = (doc, name) => {
 };
 const none = (note) => ({ body: "", figures: [], notes: [note] });
 
-const MISSING = { diagram: "No Block Diagram or Interface Definition was found. Draw one there, or load its project or JSON file here.", requirements: "No engineering requirements were found. Write them in the Requirements tool, or load its JSON file here." };
+const MISSING = { diagram: S.note.noDiagram, requirements: S.note.noRequirements };
 const figure = (doc, view, file, caption, id) => {
   const svg = diagramSvg(view);
   return { md: `![${caption}](${file}.svg){#fig:${id}}`, fig: { name: file, svg } };
@@ -34,9 +35,9 @@ function interfaceTables(doc, edges, direction, notes) {
   for (const e of edges) {
     const name = e.label?.text?.trim() || "unnamed interface";
     const props = Object.entries(e.props ?? {}).filter(([k]) => k.trim());
-    if (!e.label?.text?.trim()) notes.push(`An interface has no name; name it from_to_type in the Interface tool.`);
-    else if (!parseName(name)) notes.push(`Interface ${name} is not named from_to_type.`);
-    if (props.length < MIN_PROPERTIES) notes.push(`Interface ${name} has ${props.length} of the ${MIN_PROPERTIES} properties the course asks for.`);
+    if (!e.label?.text?.trim()) notes.push(S.note.unnamed);
+    else if (!parseName(name)) notes.push(fill(S.note.badName, { name }));
+    if (props.length < MIN_PROPERTIES) notes.push(fill(S.note.fewProps, { name, n: props.length, min: MIN_PROPERTIES }));
     out.push([`Table: Interface ${name} (${direction(e)}) {#tbl:if-${slug(name)}}`, "",
       "| Interface property | Why is this property this value? | How do you know it will be met? |", "| :--- | :--- | :--- |",
       ...(props.length ? props.map(([k, v]) => `| ${cell(k)} = ${cell(v)} |  |  |`) : ["|  |  |  |"])].join("\n"));
@@ -67,27 +68,27 @@ const A = {
   "block-list"(src) {
     if (!src.diagram) return none(MISSING.diagram);
     const bs = src.diagram.blocks.filter((b) => !isExternal(b) && b.name.trim());
-    return bs.length ? { body: bs.map((b) => `- ${b.name}${b.desc ? `: ${b.desc}` : ""}`).join("\n"), figures: [], notes: [] } : none("The diagram has no named blocks.");
+    return bs.length ? { body: bs.map((b) => `- ${b.name}${b.desc ? `: ${b.desc}` : ""}`).join("\n"), figures: [], notes: [] } : none(S.note.noNamedBlocks);
   },
   "system-interfaces"(src) {
     if (!src.diagram) return none(MISSING.diagram);
     const { inside, edges } = systemEdges(src.diagram), notes = [];
-    if (!edges.length) return none("No interface crosses the system boundary. Tag the blocks outside the system \"external\" in the Interface tool.");
+    if (!edges.length) return none(S.note.noCrossing);
     return { body: interfaceTables(src.diagram, edges, (e) => (inside.has(e.to.block) ? "input" : "output"), notes), figures: [], notes };
   },
   "block-diagram"(src, ctx) {
     if (!src.diagram) return none(MISSING.diagram);
     const b = blockByName(src.diagram, ctx.block);
-    if (!b) return none(ctx.block ? `The diagram has no block named ${ctx.block}.` : "Name the block to pick its diagram.");
+    if (!b) return none(ctx.block ? fill(S.note.noBlockNamed, { name: ctx.block }) : S.note.pickDiagram);
     const { md, fig } = figure(src.diagram, project(src.diagram, { view: "block", blockId: b.id, names: "full" }), `block_${slug(b.name || b.id)}_diagram`, `${b.name || b.id} block diagram`, `block-${slug(b.name || b.id)}`);
     return { body: md, figures: [fig], notes: [] };
   },
   "block-interfaces"(src, ctx) {
     if (!src.diagram) return none(MISSING.diagram);
     const b = blockByName(src.diagram, ctx.block);
-    if (!b) return none(ctx.block ? `The diagram has no block named ${ctx.block}.` : "Name the block to pick its interfaces.");
+    if (!b) return none(ctx.block ? fill(S.note.noBlockNamed, { name: ctx.block }) : S.note.pickInterfaces);
     const edges = src.diagram.edges.filter((e) => e.from.block === b.id || e.to.block === b.id), notes = [];
-    if (!edges.length) return none(`Block ${b.name || b.id} has no interfaces.`);
+    if (!edges.length) return none(fill(S.note.noInterfaces, { name: b.name || b.id }));
     return { body: interfaceTables(src.diagram, edges, (e) => (e.to.block === b.id ? "input" : "output"), notes), figures: [], notes };
   },
 };
@@ -95,7 +96,7 @@ const A = {
 /** Run one adapter. An unknown name gives an empty result with a note. */
 export function autofill(name, sources, ctx = {}) {
   const f = A[name];
-  return f ? f(sources ?? {}, ctx) : none(`Unknown autofill "${name}".`);
+  return f ? f(sources ?? {}, ctx) : none(fill(S.note.unknown, { name }));
 }
 
 /** The block names in a diagram (for the repeat import): blocks inside the system with a name. */

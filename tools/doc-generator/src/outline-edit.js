@@ -2,6 +2,7 @@
 //   { outline, id?, error: null }   the edited copy (checked with outlineProblems), `id` is the new section's id
 //   { outline: null, error }        refused, with a plain message
 // Section ids are never made from titles and never reused, so renaming or moving a section keeps its text attached.
+import { S, fill } from "./strings.js";
 import { ADAPTERS } from "./autofill.js";
 import { KINDS, MAX_DEPTH, outlineProblems, presetById } from "./outline.js";
 
@@ -51,7 +52,7 @@ const done = (o, extra = {}) => {
 /** Edit a copy of the node `id` with `fn(node)`; `fn` may return a message to refuse. */
 function editNode(o, id, fn) {
   const c = clone(o), at = locate(c, id);
-  if (!at) return refuse(`There is no section "${id}".`);
+  if (!at) return refuse(fill(S.problem.noSection, { id }));
   const bad = fn(at.list[at.index], at);
   return bad ? refuse(bad) : done(c);
 }
@@ -60,9 +61,9 @@ const insert = (c, parentId, index, node) => {
   let list = c.sections;
   if (parentId !== null && parentId !== undefined) {
     const p = locate(c, parentId);
-    if (!p) return `There is no section "${parentId}".`;
+    if (!p) return fill(S.problem.noSection, { id: parentId });
     const n = p.list[p.index];
-    if (p.depth + 1 > MAX_DEPTH) return `Sections nest at most ${MAX_DEPTH} levels deep.`;
+    if (p.depth + 1 > MAX_DEPTH) return fill(S.problem.tooDeep, { max: MAX_DEPTH });
     n.children ??= [];
     list = n.children;
   }
@@ -71,17 +72,17 @@ const insert = (c, parentId, index, node) => {
 };
 
 /** A new empty section under `parentId` (null: top level) at `index` (default: last). Result has `id`. */
-export function addSection(o, parentId = null, index, title = "New section") {
+export function addSection(o, parentId = null, index, title = S.newSection) {
   const c = clone(o), id = nextId(c);
   const bad = insert(c, parentId, index, { id, title });
   if (bad) return refuse(bad);
   c.nextId = Number(id.slice(1));
   return done(c, { id });
 }
-export const renameSection = (o, id, title) => editNode(o, id, (n) => (String(title ?? "").trim() ? void (n.title = String(title)) : "A section needs a title."));
+export const renameSection = (o, id, title) => editNode(o, id, (n) => (String(title ?? "").trim() ? void (n.title = String(title)) : S.problem.titleNeeded));
 export const setHint = (o, id, hint) => editNode(o, id, (n) => void clean(n, "hint", hint === undefined ? undefined : String(hint)));
-export const setKind = (o, id, kind) => editNode(o, id, (n) => (kind === "text" || kind === undefined ? void delete n.kind : KINDS.includes(kind) ? void (n.kind = kind) : `Unknown kind "${kind}".`));
-export const setAutofill = (o, id, name) => editNode(o, id, (n) => (!name ? void delete n.autofill : ADAPTERS.includes(name) ? void (n.autofill = name) : `Unknown autofill "${name}".`));
+export const setKind = (o, id, kind) => editNode(o, id, (n) => (kind === "text" || kind === undefined ? void delete n.kind : KINDS.includes(kind) ? void (n.kind = kind) : fill(S.problem.unknownKind, { kind })));
+export const setAutofill = (o, id, name) => editNode(o, id, (n) => (!name ? void delete n.autofill : ADAPTERS.includes(name) ? void (n.autofill = name) : fill(S.problem.unknownAutofill, { name })));
 /** `repeat`: { id, label } or null to clear. */
 export const setRepeat = (o, id, repeat) => editNode(o, id, (n) => (repeat ? void (n.repeat = { id: repeat.id, label: repeat.label ?? "" }) : void delete n.repeat));
 /** `body` false: a heading only. */
@@ -91,8 +92,8 @@ export const setStarter = (o, id, text) => editNode(o, id, (n) => void clean(n, 
 /** Remove a section and everything under it. A parent left with no children and no body is refused (give it a body first). */
 export function removeSection(o, id) {
   const c = clone(o), at = locate(c, id);
-  if (!at) return refuse(`There is no section "${id}".`);
-  if (c.sections.length === 1 && !at.parent) return refuse("An outline needs at least one section.");
+  if (!at) return refuse(fill(S.problem.noSection, { id }));
+  if (c.sections.length === 1 && !at.parent) return refuse(S.problem.lastSection);
   at.list.splice(at.index, 1);
   if (at.parent && !at.list.length) delete at.parent.children;
   return done(c);
@@ -101,10 +102,10 @@ export function removeSection(o, id) {
 /** Move a section (with its children) to `newParentId` (null: top level) at `index` (default: last). Reorders, nests and un-nests. */
 export function moveSection(o, id, newParentId = null, index) {
   const c = clone(o), at = locate(c, id);
-  if (!at) return refuse(`There is no section "${id}".`);
+  if (!at) return refuse(fill(S.problem.noSection, { id }));
   const node = at.list[at.index];
   const target = newParentId === null ? null : locate(c, newParentId);
-  if (target) { const n = target.list[target.index]; if (n === node || (node.children && locate({ sections: node.children }, n.id)?.list.includes(n))) return refuse("A section cannot move into itself."); }
+  if (target) { const n = target.list[target.index]; if (n === node || (node.children && locate({ sections: node.children }, n.id)?.list.includes(n))) return refuse(S.problem.intoItself); }
   at.list.splice(at.index, 1);
   if (at.parent && !at.list.length) delete at.parent.children;
   // Moving within the same list: the index was given in the list without the node.
@@ -115,7 +116,7 @@ export function moveSection(o, id, newParentId = null, index) {
 
 /** Replace the front matter fields: [{ key, label, hint? }]. */
 export const setFrontFields = (o, front) => { const c = clone(o); c.front = clone(front); return done(c); };
-export const setName = (o, name) => (String(name ?? "").trim() ? done({ ...clone(o), name: String(name) }) : refuse("The outline needs a name."));
+export const setName = (o, name) => (String(name ?? "").trim() ? done({ ...clone(o), name: String(name) }) : refuse(S.problem.needsName));
 
 const BLOCK_ADAPTERS = ["block-diagram", "block-interfaces"];
 /** True when section `id` autofills from one block but nothing says which: not under a repeat, and no `block` front field. */

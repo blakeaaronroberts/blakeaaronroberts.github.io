@@ -1,5 +1,5 @@
 // Every on-screen string of the tool, in one place. All are unapproved (listed in docs/batches/ER6.md).
-import { UNGROUPED } from "./model.js";
+// {name} slots are filled with `fill`.
 export const S = {
   title: "Engineering Requirement",
   docTitle: "Document title",
@@ -21,9 +21,63 @@ export const S = {
   add: "Add to list", save: "Save changes", cancelEdit: "Cancel edit",
   edit: "Edit", del: "Delete",
   listHead: "Requirements", empty: "Add a customer requirement first, or write an engineering requirement without one.",
-  ungrouped: UNGROUPED, noERs: "No engineering requirements yet.",
+  ungrouped: "No customer requirement yet", noERs: "No engineering requirements yet.",
   summaryOk: "no problem found", summaryFix: "Fix:",
   needsStatement: "Write or build a sentence first.",
   loaded: "Loaded.", loadFailed: "Could not load that file",
   storageFailed: "Could not save to this browser.",
+  exportName: "Requirements",
+  added: "Added {id}.", saved: "Saved {id}.", deleted: "Deleted {id}.", undone: "Undone.", redone: "Redone.",
 };
+
+// Property names follow ISO/IEC/IEEE 29148:2018 (see model.js).
+export const PROPERTY = {
+  necessary: { label: "Necessary", ask: "Would the customer be unhappy if this were missing?" },
+  appropriate: { label: "Appropriate", ask: "Does it say what, not how?" },
+  unambiguous: { label: "Unambiguous", ask: "Can it be read only one way?" },
+  complete: { label: "Complete", ask: "Is every value, unit and comparison stated?" },
+  singular: { label: "Singular", ask: "Is it one requirement?" },
+  feasible: { label: "Feasible", ask: "Can it be built within the project's limits?" },
+  verifiable: { label: "Verifiable", ask: "Can a test show it is met?" },
+  correct: { label: "Correct", ask: "Does it match what the customer actually needs?" },
+  conforming: { label: "Conforming", ask: "Does it use an approved opener?" },
+};
+
+export const REASON = {
+  opener: "Start with 'The system shall', 'The system must' or '9 out of 10 users'.",
+  vague: "Vague word: '{word}'. Say how much.",
+  comparative: "Compared with nothing: '{word}'. Add 'than' and a value.",
+  number: "Has a unit but no number.",
+  unit: "Needs a unit.",
+  noMeasure: "Needs a number and a unit.",
+  usersTime: "Name a task and a time ('...complete setup in under 5 minutes').",
+  compound: "Two requirements in one sentence. Split it.",
+  andOr: "Check that '{word}' joins one thing, not two requirements.",
+  how: "Names how, not what: '{word}'. If it is truly mandated, it is a constraint.",
+};
+
+export const EXAMPLES = {
+  vague: { weak: "The system shall be fast.", strong: "The system shall respond within 200 ms." },
+  vagueDoc: { weak: "The system can transmit long distances.", strong: "The system can transmit at least 100'." },
+  comparative: { weak: "The system must be bigger.", strong: "The system must be bigger than 4 inches." },
+  unit: { weak: "The system shall run for 8.", strong: "The system shall run for 8 hours." },
+  number: { weak: "The system shall run for hours.", strong: "The system shall run for 8 hours." },
+  noMeasure: { weak: "The system shall be accurate.", strong: "The system shall be accurate to within 0.5 %." },
+  users: { weak: "Users will like it.", strong: "9 out of 10 users shall complete setup in under 5 minutes." },
+  usersTime: { weak: "9 out of 10 users shall like it.", strong: "9 out of 10 users shall complete setup in under 5 minutes." },
+  compound: { weak: "The system shall log and upload data.", strong: "Two sentences: \"The system shall log data.\" and \"The system shall upload data.\"" },
+  how: { weak: "The system must use an 802.11 wireless network.", strong: "The system must communicate over a distance of 100 feet." },
+  howShort: { weak: "The system must use an 802.11 router.", strong: "The system must connect to a local network." },
+  opener: { weak: "It should be quick.", strong: "The system shall respond within 200 ms." },
+  // Not checkable by a tool: shown as author prompts (feasible/verifiable by test).
+  testable: { weak: "The system will operate without error for 9 months.", strong: "The system will work at a pressure of 226 mmHg or less and a temperature of -46.64C or lower." },
+};
+export const PROBLEM = {
+  notDocument: "Not a requirements document", version: "Unsupported version {version}", invalid: "Invalid requirements document: {list}",
+  notObject: "not an object", badVersion: "version {version}", customersList: "customers is not a list", requirementsList: "requirements is not a list",
+  customerRow: "bad customer row", duplicateCustomer: "duplicate customer id {id}", requirementRow: "bad requirement row",
+  duplicateRequirement: "duplicate requirement id {id}", statementText: "{id}: statement is not text",
+  unknownCustomer: "{id}: unknown customer {customer}", unknownOpener: "{id}: unknown opener {opener}",
+};
+
+export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));

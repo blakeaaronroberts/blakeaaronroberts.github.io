@@ -3,7 +3,7 @@ import { fakeDocument } from "../../shared/test/shell-dom.js";
 import { createView } from "../src/view.js";
 import { createSession } from "../src/state.js";
 import { expand, outlineProblems, PRESETS } from "../src/outline.js";
-import { S } from "../src/strings.js";
+import { S, fill } from "../src/strings.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -48,7 +48,7 @@ Deno.test("edit mode toggles; the writing view is unchanged when off", () => {
   eq(t.focused(), "mode");
   t.click("mode");
   eq(t.all("title:a").length, 0);
-  assert(t.root.querySelectorAll("textarea").some((x) => x.getAttribute("aria-label") === S.fieldLabel("A")));
+  assert(t.root.querySelectorAll("textarea").some((x) => x.getAttribute("aria-label") === fill(S.fieldLabel, { title: "A" })));
 });
 
 Deno.test("add section and subsection, focus on the new title", () => {
@@ -184,7 +184,7 @@ Deno.test("my outlines: save, rename, duplicate, delete, picker, new document", 
   eq(id, "u-t"); eq(t.focused(), "lib-save");
   t.pick(`lib-name:${id}`, "Mine"); eq(t.session.library.get(id).name, "Mine");
   t.click(`lib-copy:${id}`); eq(t.session.library.list().map((e) => e.name), ["Mine", "Mine copy"]);
-  t.click(`lib-del:${id}`); eq(asked, [S.confirmDelete("Mine")]); eq(t.session.library.list().length, 1);
+  t.click(`lib-del:${id}`); eq(asked, [fill(S.confirmDelete, { name: "Mine" })]); eq(t.session.library.list().length, 1);
   const other = t.session.library.list()[0];
   const sel = t.root.querySelectorAll("select")[0];
   sel.value = `lib:${other.id}`; sel.fire("change"); eq(t.session.doc.outlineId, other.id);
@@ -196,7 +196,7 @@ Deno.test("my outlines: update this document shows what changes", () => {
   t.session.library.save({ ...t.session.library.get(id).outline, sections: [{ id: "a", title: "A2" }, { id: "b", title: "B" }] });
   t.click("mode"); t.click("mode");
   t.click(`lib-update:${id}`);
-  eq(asked, [S.confirmUpdate(`\n${S.diffRenamed("A -> A2")}`)]); eq(t.session.outline.sections[0].title, "A2");
+  eq(asked, [fill(S.confirmUpdate, { changes: `\n${fill(S.diffRenamed, { list: "A -> A2" })}` })]); eq(t.session.outline.sections[0].title, "A2");
 });
 
 Deno.test("needs a block: flagged in the options and the writing view", () => {
