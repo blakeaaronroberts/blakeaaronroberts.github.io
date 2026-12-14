@@ -15,3 +15,4 @@ Status: approved 2026-12-14. Role: builder-logic.
       - If expanding an expression will minimize steps, do that. 
       - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not. 
       - Suggest any other ways that we could make this a more practical learning tool.
+- One page, one input: "I still want to be able to embed each sub-module on its own later. Remember, we want everything as modular as possible."

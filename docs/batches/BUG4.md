@@ -22,3 +22,6 @@ Status: approved 2026-12-14. Role: builder-editor.
    ![alt text](../image-3.png)
 
   - Get rid of the "Open in FSM Editor" button. This should be available as a tab.
+
+## Decisions (Blake, 2026-12-14)
+- One Workbench: drop digital/analog and combinational/sequential; tools disable themselves; the simulator picks its engine from the circuit's parts.
