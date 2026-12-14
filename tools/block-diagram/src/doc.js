@@ -1,7 +1,8 @@
 // The Block Diagram document and every edit to it. No DOM. Every edit returns a new document; none changes one in place,
 // so shared/src/history.js can keep whole values.
 //
-// A document (format "block-diagram/0.3"; 0.1 and 0.2 files open and are migrated):
+// A document (format "block-diagram/0.4"; 0.1 to 0.3 files open and are migrated; 0.4 adds an edge's optional
+// corners, via: [[x, y], ...] in px, which the route passes through):
 //   { format, title, seq, blocks: [Block], edges: [Edge] }
 //   Block: { id, symbol: "block", x, y, params, name, tag, desc, link }   (SHELL1.7: the schematic's built-in block element)
 //     x, y   the top-left corner, in px, on the 10 px grid
@@ -23,8 +24,8 @@ import { route } from "../../shared/src/editor/router.js";
 import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
 import { STRINGS } from "./strings.js";
 
-export const FORMAT = "block-diagram/0.3";
-export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2"]);   // read, then migrated forward
+export const FORMAT = "block-diagram/0.4";
+export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3"]);   // read, then migrated forward
 export const SHAPES = Object.freeze([...BLOCK_SHAPES]);
 export const SIDES = Object.freeze(["n", "e", "s", "w"]);
 export const ARROWS = Object.freeze(["none", "start", "end", "both"]);
@@ -144,6 +145,7 @@ export function scaleAll(doc, factor, about = [0, 0]) {
   const s = (v, o) => snap(o + (v - o) * factor);
   return {
     ...doc,
+    edges: doc.edges.map((e) => moved(e, (q) => [s(q[0], about[0]), s(q[1], about[1])])),
     blocks: doc.blocks.map((raw) => {
       const b = S(raw), min = minModules(b);
       return setParams({ ...b, x: s(b.x, about[0]), y: s(b.y, about[1]) }, { w: Math.max(min.w, Math.round(b.params.w * factor)), h: Math.max(min.h, Math.round(b.params.h * factor)) });
@@ -218,12 +220,24 @@ export function portPoint(doc, id, port) {
 
 // ---- edges ----
 
-export function addEdge(doc, from, to, arrows = "end") {
+const isPoint = (q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
+const moved = (e, f) => (e.via ? { ...e, via: e.via.map(f) } : e);
+
+/** The corners of the edges whose two blocks are both among `ids`, moved by (dx, dy) with them. */
+export function shiftCorners(doc, ids, dx, dy) {
+  const set = new Set(ids);
+  return { ...doc, edges: doc.edges.map((e) => (set.has(e.from.block) && set.has(e.to.block) ? moved(e, (q) => [q[0] + Math.round(dx), q[1] + Math.round(dy)]) : e)) };
+}
+
+/** Move corner `i` of an edge to `at`. */
+export const moveCorner = (doc, id, i, at) => ({ ...doc, edges: doc.edges.map((e) => (e.id === id && e.via?.[i] ? { ...e, via: e.via.map((q, j) => (j === i ? at.map(Math.round) : q)) } : e)) });
+
+export function addEdge(doc, from, to, arrows = "end", via = []) {
   for (const end of [from, to]) portPoint(doc, end.block, end.port);   // both ends must exist
   if (from.block === to.block && from.port === to.port) throw new Error("an edge needs two different ports");
   if (!ARROWS.includes(arrows)) throw new Error(`not an arrow mode: ${arrows}`);
   const [d, id] = next(doc, "e");
-  return { doc: { ...d, edges: [...d.edges, { id, from: { ...from }, to: { ...to }, arrows, label: null, props: {} }] }, id };
+  return { doc: { ...d, edges: [...d.edges, { id, from: { ...from }, to: { ...to }, arrows, label: null, props: {}, ...(via.length ? { via: via.map((q) => [...q]) } : {}) }] }, id };
 }
 
 export function setEdge(doc, id, patch) {
@@ -256,7 +270,7 @@ export function setEdgeProps(doc, id, props) {
 /** The corners of an edge: right angles only, leaving and entering each port along its side's normal. */
 export function edgePath(doc, e) {
   const a = portPoint(doc, e.from.block, e.from.port), b = portPoint(doc, e.to.block, e.to.port);
-  const pts = route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir });
+  const pts = route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }, e.via ?? []);
   return pts.length < 2 ? [a.at, b.at] : pts;
 }
 
@@ -336,8 +350,9 @@ export function parse(source) {
   const doc = { format: FORMAT, title: text(o.title, 80), seq: Number.isInteger(o.seq) ? o.seq : o.blocks.length + o.edges.length, blocks, edges: [] };
   for (const e of o.edges) {
     try { portPoint(doc, e.from?.block, e.from?.port); portPoint(doc, e.to?.block, e.to?.port); } catch { throw new Error(`Edge ${e.id}: it joins a pin that does not exist`); }
+    if (e.via != null && !(Array.isArray(e.via) && e.via.every(isPoint))) throw new Error(`Edge ${e.id}: a corner is not a point`);
     const label = e.label?.text ? { text: text(e.label.text, 200), mode: e.label.mode === "tex" ? "tex" : "text", t: clamp(Number(e.label.t) || 0.5, 0, 1) } : null;
-    doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props) });
+    doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props), ...(e.via?.length ? { via: e.via.map((q) => [...q]) } : {}) });
   }
   return doc;
 }
@@ -360,7 +375,7 @@ export function pasteBlocks(doc, clip, offset = [0, 0]) {
   for (const e of clip.edges) {
     let id; [d, id] = next(d, "e");
     edges.push(id);
-    d = { ...d, edges: [...d.edges, { ...structuredClone(e), id, from: { ...e.from, block: map.get(e.from.block) }, to: { ...e.to, block: map.get(e.to.block) } }] };
+    d = { ...d, edges: [...d.edges, { ...moved(structuredClone(e), (q) => [q[0] + offset[0], q[1] + offset[1]]), id, from: { ...e.from, block: map.get(e.from.block) }, to: { ...e.to, block: map.get(e.to.block) } }] };
   }
   return { doc: d, blocks, edges };
 }

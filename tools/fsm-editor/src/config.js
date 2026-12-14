@@ -41,7 +41,7 @@ const state = {
   list: (d) => d.states.map((s) => s.id),
   hits: (d, p) => d.states.map((s) => ({ id: s.id, d: dist([s.x, s.y], p), part: "body" })).filter((h) => h.d <= D.RADIUS + STATE_PICK),
   inBox: (d, box) => d.states.filter((s) => within([s.x, s.y], box)).map((s) => s.id),
-  move: (d, ids, [dx, dy]) => ids.reduce((acc, id) => D.moveState(acc, id, dx, dy), d),
+  move: (d, ids, [dx, dy]) => ids.reduce((acc, id) => D.moveState(acc, id, dx, dy), D.shiftCorners(d, ids, dx, dy)),
   remove: (d, ids) => ids.reduce((acc, id) => D.removeState(acc, id), d),
 };
 
@@ -62,8 +62,15 @@ const arc = {
   move: (d) => d,
   remove: (d, ids) => ids.reduce((acc, id) => D.removeArc(acc, id), d),
   // The curve handle (FSM2.8): one square on the middle of the selected arc; dragging it sideways bends the arc (one Undo step per drag).
-  handles(d, id) { const g = geometry(d).get(id); return g && g.kind !== "loop" ? [{ name: "curve", p: g.handle }] : []; },
-  resize(base, id, _handle, [dx, dy]) {
+  // An arc with corners (BUG9) has a square on each corner instead.
+  handles(d, id) {
+    const via = D.arc(d, id)?.via;
+    if (via?.length) return via.map((p, i) => ({ name: `corner${i}`, p }));
+    const g = geometry(d).get(id);
+    return g && g.kind !== "loop" ? [{ name: "curve", p: g.handle }] : [];
+  },
+  resize(base, id, handle, [dx, dy]) {
+    if (handle !== "curve") { const i = Number(handle.slice(6)), q = D.arc(base, id).via[i]; return D.moveCorner(base, id, i, [q[0] + dx, q[1] + dy]); }
     const g = geometry(base).get(id);
     return g && g.kind !== "loop" ? D.setCurve(base, id, g.peak + dx * g.nrm[0] + dy * g.nrm[1]) : base;
   },
@@ -196,7 +203,7 @@ const buttons = [
 
 /** The extent to show: the machine with room round it, never smaller than a working area. */
 function fit(d) {
-  const xs = d.states.map((s) => s.x), ys = d.states.map((s) => s.y), pad = D.RADIUS + 70;
+  const pts = [...d.states.map((s) => [s.x, s.y]), ...d.arcs.flatMap((a) => a.via ?? [])], xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]), pad = D.RADIUS + 70;
   let [x0, y0, x1, y1] = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
   if (x1 - x0 < 600) { const c = (x0 + x1) / 2; x0 = c - 300; x1 = c + 300; }
   if (y1 - y0 < 400) { const c = (y0 + y1) / 2; y0 = c - 200; y1 = c + 200; }
@@ -212,15 +219,16 @@ export const createConfig = (pack = plainPack) => ({
   connect: {
     wire: true,
     portAt: (d, p, { mode }) => (mode === "arc" ? stateAt(d, p) : null),
-    // Over a state the rubber is the arc (or loop) it will make; elsewhere the core's straight line.
-    rubber(d, from, at, to) {
-      if (!to) return null;
-      const r = D.addArc(d, from.state, to.state);
+    corners: true,
+    // Over a state the rubber is the arc (or loop) it will make; elsewhere the corners so far, then the pointer.
+    rubber(d, from, at, to, via = []) {
+      if (!to) return via.length ? `M ${[from.p, ...via, at].map((q) => q.join(" ")).join(" L ")}` : null;
+      const r = D.addArc(d, from.state, to.state, via);
       return geometry(r.doc).get(r.id)?.path;
     },
-    join(d, from, to) {
+    join(d, from, to, via) {
       try {
-        const r = D.addArc(d, from.state, to.state);
+        const r = D.addArc(d, from.state, to.state, via);
         return { doc: r.doc, message: "Arc added.", selection: { state: [], arc: [r.id] } };
       } catch (err) { return { error: err.message }; }
     },

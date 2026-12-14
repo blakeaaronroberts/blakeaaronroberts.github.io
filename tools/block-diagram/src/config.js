@@ -52,7 +52,7 @@ const block = {
     .map((b) => ({ id: b.id, d: dist(p, [b.x + b.w / 2, b.y + b.h / 2]), part: "body" })),
   inBox: (d, { min, max }) => d.blocks.filter((b) => b.x >= min[0] && b.y >= min[1] && b.x + b.w <= max[0] && b.y + b.h <= max[1]).map((b) => b.id),
   // A drag that began on an edge's label moves the label, not the blocks selected with it.
-  move: (d, ids, [dx, dy], info) => (info?.top && info.top.kind !== "block" ? d : ids.reduce((acc, id) => D.moveBlock(acc, id, dx, dy), d)),
+  move: (d, ids, [dx, dy], info) => (info?.top && info.top.kind !== "block" ? d : ids.reduce((acc, id) => D.moveBlock(acc, id, dx, dy), D.shiftCorners(d, ids, dx, dy))),
   remove: (d, ids) => ids.reduce((acc, id) => D.removeBlock(acc, id), d),
   handles(d, id) {
     const b = D.asSymbol(D.block(d, id)), at = { nw: [b.x, b.y], n: [b.x + b.w / 2, b.y], ne: [b.x + b.w, b.y], e: [b.x + b.w, b.y + b.h / 2], se: [b.x + b.w, b.y + b.h], s: [b.x + b.w / 2, b.y + b.h], sw: [b.x, b.y + b.h], w: [b.x, b.y + b.h / 2] };
@@ -89,6 +89,12 @@ const edge = {
     return e?.label && path ? D.setEdgeLabel(d, e.id, { t: D.nearestT(path, info.p) }) : d;
   },
   remove: (d, ids) => ids.reduce((acc, id) => D.removeEdge(acc, id), d),
+  // BUG9: one square on each corner of the selected edge; dragging it moves that corner.
+  handles: (d, id) => (D.edge(d, id)?.via ?? []).map((p, i) => ({ name: `corner${i}`, p })),
+  resize(base, id, handle, [dx, dy]) {
+    const i = Number(handle.slice(6)), q = D.edge(base, id).via[i];
+    return D.moveCorner(base, id, i, [q[0] + dx, q[1] + dy]);
+  },
 };
 
 const placeMode = (s) => ({
@@ -223,7 +229,7 @@ const buttons = [
 /** The extent to show: the diagram with room round it, never smaller than a working area; an empty diagram is the 1200 by 800 area it always had. */
 function fit(d) {
   if (!d.blocks.length) return { min: [0, 0], max: [1200, 800] };
-  const xs = d.blocks.flatMap((b) => [b.x, b.x + b.w]), ys = d.blocks.flatMap((b) => [b.y, b.y + b.h]);
+  const via = d.edges.flatMap((e) => e.via ?? []), xs = [...d.blocks.flatMap((b) => [b.x, b.x + b.w]), ...via.map((q) => q[0])], ys = [...d.blocks.flatMap((b) => [b.y, b.y + b.h]), ...via.map((q) => q[1])];
   let [x0, y0, x1, y1] = [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
   if (x1 - x0 < 600) { const c = (x0 + x1) / 2; x0 = c - 300; x1 = c + 300; }
   if (y1 - y0 < 400) { const c = (y0 + y1) / 2; y0 = c - 200; y1 = c + 200; }
@@ -240,14 +246,15 @@ export const createConfig = (pack = plainPack) => ({
     wire: true,
     portAt: (d, p, { mode }) => (mode === "connect" ? portNear(d, p) : null),
     // The rubber is the route the edge will take (the schematic's router).
-    rubber(d, from, at, to) {
+    corners: true,
+    rubber(d, from, at, to, via = []) {
       const a = D.portPoint(d, from.block, from.port), b = to ? D.portPoint(d, to.block, to.port) : { at: at.map(Math.round), dir: null };
-      return "M " + route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }).map((q) => q.join(" ")).join(" L ");
+      return "M " + route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }, via).map((q) => q.join(" ")).join(" L ");
     },
-    join(d, from, to) {
+    join(d, from, to, via) {
       if (from.port === to.port) return { error: STRINGS.connectMiss };
       try {
-        const r = D.addEdge(d, { block: from.block, port: from.port }, { block: to.block, port: to.port });
+        const r = D.addEdge(d, { block: from.block, port: from.port }, { block: to.block, port: to.port }, "end", via);
         return { doc: r.doc, message: STRINGS.edgeAdded, selection: { block: [], edge: [r.id] } };
       } catch (err) { return { error: err.message }; }
     },

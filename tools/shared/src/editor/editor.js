@@ -177,8 +177,14 @@ export function createEditor(root, config, options = {}) {
 
   // ---- wire-style connect (connect.wire): click a port, the rubber follows the pointer, click the other; drag works too ----
   function cancelWire() { if (!wiring) return false; wiring = hover = null; return true; }
-  function join(from, to) {
-    const r = connect.join(doc, from, to);
+  const toGrid = (p) => (grid ? p.map((v) => Math.round(v / grid) * grid) : p.map(Math.round));
+  function addCorner(p) {
+    const q = toGrid(p), last = wiring.via[wiring.via.length - 1];
+    if (!last || last[0] !== q[0] || last[1] !== q[1]) wiring.via.push(q);
+    overlay.innerHTML = overlayMarkup();
+  }
+  function join(from, to, via = []) {
+    const r = connect.join(doc, from, to, via);
     if (r.error) { say(r.error, true); render(); } else { commit(r.doc, r.message); if (r.selection) select(r.selection); }
   }
 
@@ -201,7 +207,7 @@ export function createEditor(root, config, options = {}) {
     }
     const link = wiring ?? (gesture.kind === "connect" ? g : null);
     if (link?.at) {
-      const path = connect.wire && connect.rubber?.(doc, link.from, link.at, link.to);
+      const path = connect.wire && connect.rubber?.(doc, link.from, link.at, link.to, link.via ?? []);
       const [x, y] = link.from.p;
       if (connect.wire) out += `<path class="fe-rubber fe-wire" d="${path || `M ${x} ${y} L ${link.at[0]} ${link.at[1]}`}" fill="none" stroke="currentColor" stroke-dasharray="${4 * px} ${3 * px}" stroke-width="${1.5 * px}"/>`;
       else out += `<line class="fe-rubber" x1="${x}" y1="${y}" x2="${link.at[0]}" y2="${link.at[1]}" stroke="currentColor" stroke-width="${px}"/>`;
@@ -279,8 +285,12 @@ export function createEditor(root, config, options = {}) {
     if (e.button) return;
     if (wiring && e.button === 0) {   // the second click of a wire
       const to = connect.portAt(doc, p, { mode, over: true });
-      if (!to) { if (strings.connectMiss) say(strings.connectMiss); return; }
-      const { from } = wiring; wiring = hover = null; join(from, to); render(); return;
+      if (!to) {
+        if (connect.corners) addCorner(p);   // as the schematic's wires: a click off a port is a corner
+        else if (strings.connectMiss) say(strings.connectMiss);
+        return;
+      }
+      const { from, via } = wiring; wiring = hover = null; join(from, to, via); render(); return;
     }
     svg.setPointerCapture?.(e.pointerId);
     const m = modes.find((x) => x.id === mode);
@@ -335,7 +345,7 @@ export function createEditor(root, config, options = {}) {
     const { kind, ctx, changed: did } = gesture.end();
     if (kind === "pan") svg.dataset.pan = spaceHeld ? "held" : "";
     if (kind === "connect") {
-      if (connect.wire && !ctx.moved) { wiring = { from: ctx.from, at: ctx.at, to: null }; render(); return; }   // a click: the wire stays on the pointer
+      if (connect.wire && !ctx.moved) { wiring = { from: ctx.from, at: ctx.at, to: null, via: [] }; render(); return; }   // a click: the wire stays on the pointer
       if (!ctx.to) { if (strings.connectMiss) say(strings.connectMiss); render(); return; }
       join(ctx.from, ctx.to);
     } else if (did) changed();
@@ -363,7 +373,8 @@ export function createEditor(root, config, options = {}) {
     grid: () => { if (!grids.length) return; grid = grids[(grids.indexOf(grid) + 1) % grids.length]; if (gridCell) gridCell.textContent = `Grid ${grid}`; layGrid(); say(`Grid ${grid}`); },
     save: () => commands.saveProject(),
     export: () => commands.exportWindow(),
-    delete: () => {
+    delete: (e) => {
+      if (e?.key === "Backspace" && wiring?.via.length) { wiring.via.pop(); render(); return; }   // takes back one corner
       if (cancelWire()) { render(); return; }
       if (!sel.total(selection)) return;
       const first = names.find((k) => selection[k].length);
@@ -375,7 +386,7 @@ export function createEditor(root, config, options = {}) {
     pan: (a) => camera.panBy(-a.by[0], -a.by[1]),
   };
   stops.push(bindKeys(root, {
-    handle: (a, e) => (typeof a === "string" ? actions[a]() : actions[a.action](a, e)),
+    handle: (a, e) => (typeof a === "string" ? actions[a](e) : actions[a.action](a, e)),
     letter: (e) => {
       if (e.key === "?") { shell.keys.toggle(); return; }
       const m = modes.find((x) => x.key && x.key === e.key.toLowerCase());

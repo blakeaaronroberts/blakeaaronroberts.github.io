@@ -1,6 +1,6 @@
 // The FSM editor's document and every edit to it. No DOM. Every edit returns a new document; none changes one in place.
 //
-// A document (format "fsm-diagram/0.2", the editor's own; 0.1 files load with default options: it is NOT a suite format; the machine itself is fsm/0.1):
+// A document (format "fsm-diagram/0.3", the editor's own; 0.3 adds an arc's optional corners, via: [[x, y], ...]; 0.1 files load with default options: it is NOT a suite format; the machine itself is fsm/0.1):
 //   { format, seq, machine, source, states: [State], arcs: [Arc] }
 //   machine: the fsm/0.1 fields that are not states or transitions { schema, id, title, kind, inputs, outputs, reset,
 //            reset_input?, unlisted?, encoding?, flipflop?, options }  (options is the editor's, see OPTION_VALUES)
@@ -12,8 +12,8 @@ import { encode, toTable } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
 import { layoutFsm } from "../../shared/src/logic/fsmdiagram.js";
 
-export const FORMAT = "fsm-diagram/0.2";
-export const FORMATS = ["fsm-diagram/0.1", FORMAT];
+export const FORMAT = "fsm-diagram/0.3";
+export const FORMATS = ["fsm-diagram/0.1", "fsm-diagram/0.2", FORMAT];
 export const OPTIONS_FORMAT = "fsm-options/0.1";
 /** The machine options (editor-only until the site repins to model-v0.21.0; layer 2, never in fsm/0.1). The first value of each is the default. */
 export const OPTION_VALUES = { clockEdge: ["rising", "falling"], resetStyle: ["sync", "async"], resetLevel: ["high", "low"], unused: ["reset", "dontcare"] };
@@ -27,6 +27,8 @@ export const ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/, VAR_RE = /^[A-Za-z][0-9]*$/, LEV
 export const ENCODINGS = ["binary", "gray", "one_hot", "user"];
 
 const snap = (v) => Math.round(v / GRID) * GRID;
+const isPoint = (q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
+const moved = (a, dx, dy) => (a.via ? { ...a, via: a.via.map((q) => [q[0] + Math.round(dx), q[1] + Math.round(dy)]) } : a);
 const text = (v, max = 1000) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, max);
 const zeros = (names) => Object.fromEntries(names.map((n) => [n, "0"]));
 /** `outputs` with exactly the names given: levels kept where there, "0" for a new name. */
@@ -73,10 +75,19 @@ export function pasteStates(doc, clip, offset = [0, 0]) {
   for (const a of clip.arcs) {
     const seq = d.seq + 1, id = `a${seq}`;
     arcs.push(id);
-    d = { ...d, seq, arcs: [...d.arcs, { ...structuredClone(a), id, from: map.get(a.from), to: map.get(a.to) }] };
+    d = { ...d, seq, arcs: [...d.arcs, { ...moved(structuredClone(a), offset[0], offset[1]), id, from: map.get(a.from), to: map.get(a.to) }] };
   }
   return { doc: d, states: [...map.values()], arcs };
 }
+
+/** The corners of the arcs whose two states are both among `ids`, moved by (dx, dy) with them. */
+export function shiftCorners(doc, ids, dx, dy) {
+  const set = new Set(ids);
+  return { ...doc, arcs: doc.arcs.map((a) => (set.has(a.from) && set.has(a.to) ? moved(a, dx, dy) : a)) };
+}
+
+/** Move corner `i` of an arc to `at`. */
+export const moveCorner = (doc, id, i, at) => mapArc(doc, id, (a) => (a.via?.[i] ? { ...a, via: a.via.map((q, j) => (j === i ? at.map(Math.round) : q)) } : a));
 
 export const moveState = (doc, id, dx, dy) => mapState(doc, id, (s) => ({ ...s, x: s.x + Math.round(dx), y: s.y + Math.round(dy) }));
 
@@ -106,10 +117,10 @@ export function renameState(doc, id, to) {
 export const setStateTitle = (doc, id, title) => mapState(doc, id, (s) => { const { title: _t, ...rest } = s; const t = text(title, 200); return t ? { ...rest, title: t } : rest; });
 export const setStateOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapState(doc, id, (s) => ({ ...s, outputs: { ...s.outputs, [name]: level } })) : doc);
 
-export function addArc(doc, from, to) {
+export function addArc(doc, from, to, via = []) {
   if (!state(doc, from) || !state(doc, to)) throw new Error("an arc joins two states");
   const seq = doc.seq + 1, id = `a${seq}`;
-  return { doc: { ...doc, seq, arcs: [...doc.arcs, { id, from, to, when: "1", outputs: zeros(doc.machine.outputs) }] }, id };
+  return { doc: { ...doc, seq, arcs: [...doc.arcs, { id, from, to, when: "1", outputs: zeros(doc.machine.outputs), ...(via.length ? { via: via.map((q) => [...q]) } : {}) }] }, id };
 }
 
 /** Per-state don't-care input patterns: each a string of 0, 1, - as long as the inputs. Duplicates dropped. */
@@ -329,6 +340,7 @@ export function parse(textIn) {
   if (d.source != null && !(SOURCES.includes(d.source.kind))) throw new Error("the source is not diagram, table or equations");
   if (d.arcs.some((a) => (a.labelMode != null && !LABEL_MODES.includes(a.labelMode)) || (a.dontCares != null && (!Array.isArray(a.dontCares) || a.dontCares.some((n) => !m.outputs.includes(n)))))) throw new Error("an arc has a label mode or don't care that is not allowed");
   if (d.arcs.some((a) => a.curve != null && !Number.isFinite(a.curve))) throw new Error("an arc has a curve that is not a number");
+  if (d.arcs.some((a) => a.via != null && !(Array.isArray(a.via) && a.via.every(isPoint)))) throw new Error("an arc has a corner that is not a point");
   return {
     format: FORMAT, seq: Number.isFinite(d.seq) ? d.seq : d.arcs.length,
     machine: { ...m, kind: m.kind === "mealy" ? "mealy" : "moore", title: text(m.title ?? "", 80), options },
@@ -359,12 +371,33 @@ export function problems(doc) {
 
 // ---- the side file and reading either file ----
 
-export const LAYOUT = "fsm-layout/0.1";
-/** The positions as the side file's text: { schema, states: { stateId: [x, y] } }. */
-export const layoutText = (doc) => `${JSON.stringify({ schema: LAYOUT, states: toLayout(doc) }, null, 2)}\n`;
+export const LAYOUT = "fsm-layout/0.2";
+const LAYOUTS = ["fsm-layout/0.1", LAYOUT];
+const arcKey = (a) => JSON.stringify([a.from, a.to, a.when]);
+/** The arcs that have corners, as { from, to, when, via }: fsm/0.1 has no arc ids, so the ends and the condition name them. */
+export const toCorners = (doc) => doc.arcs.filter((a) => a.via?.length).map((a) => ({ from: a.from, to: a.to, when: a.when, via: a.via }));
+/** `doc` with those corners put back, each on the first matching arc that has none. */
+export function withCorners(doc, corners) {
+  const arcs = [...doc.arcs];
+  for (const c of Array.isArray(corners) ? corners : []) {
+    if (!Array.isArray(c?.via) || !c.via.every(isPoint)) continue;
+    const i = arcs.findIndex((a) => !a.via && arcKey(a) === arcKey(c));
+    if (i >= 0) arcs[i] = { ...arcs[i], via: c.via.map((q) => [...q]) };
+  }
+  return { ...doc, arcs };
+}
+/** The positions and arc corners as the side file's text: { schema, states: { stateId: [x, y] }, corners? }. */
+export const layoutText = (doc) => {
+  const corners = toCorners(doc);
+  return `${JSON.stringify({ schema: LAYOUT, states: toLayout(doc), ...(corners.length ? { corners } : {}) }, null, 2)}\n`;
+};
 /** The positions in a side file's text; {} when it is not one (the layout then places the states). */
 export function readLayout(t) {
-  try { const l = JSON.parse(t); return l?.schema === LAYOUT && l.states && typeof l.states === "object" ? l.states : {}; } catch { return {}; }
+  try { const l = JSON.parse(t); return LAYOUTS.includes(l?.schema) && l.states && typeof l.states === "object" ? l.states : {}; } catch { return {}; }
+}
+/** The arc corners in a side file's text; [] when there are none. */
+export function readCorners(t) {
+  try { const l = JSON.parse(t); return l?.schema === LAYOUT && Array.isArray(l.corners) ? l.corners : []; } catch { return []; }
 }
 
 /** The options as the project's fsm-options.json text (fsm-options/0.1), until fsm/0.2 carries them. */
@@ -374,5 +407,5 @@ export const optionsText = (doc) => `${JSON.stringify({ schema: OPTIONS_FORMAT, 
 export function readAny(t, layout = "") {
   let j;
   try { j = JSON.parse(t); } catch { throw new Error("this is not a state machine file"); }
-  return FORMATS.includes(j?.format) ? parse(t) : fromFsm(j, readLayout(layout));
+  return FORMATS.includes(j?.format) ? parse(t) : withCorners(fromFsm(j, readLayout(layout)), readCorners(layout));
 }

@@ -79,3 +79,48 @@ Deno.test("wire: FSM click state, click state; same state twice makes a loop; th
   m.click(...s1); eq(ed.doc.arcs.map((a) => [a.from, a.to]), [["S0", id]]);
   m.click(...s1); m.click(...s1); eq(ed.doc.arcs.length, 2, "loop");
 });
+
+// ---- BUG9: clickable corners, as the schematic's wires ----
+Deno.test("corners: block edge takes clicked corners on the grid, Backspace removes one, one Undo step", () => {
+  const { p, m, ed, from, to } = blocks();
+  m.click(...from); m.click(103, 41); m.click(150, 180);
+  key(p, "Backspace");
+  m.move(150, 60);
+  assert(overlay(p).includes("100 40"), "rubber goes through the corner");
+  m.click(...to);
+  eq(ed.doc.edges[0].via, [[100, 40]]);
+  assert(B.edgePath(ed.doc, ed.doc.edges[0]).some((q) => q[0] === 100 || q[1] === 40), "path follows it");
+  ed.undo(); eq(ed.doc.edges.length, 0);
+});
+
+Deno.test("corners: Escape drops the whole wire with its corners; Backspace with none cancels", () => {
+  const { p, m, ed, from, to } = blocks();
+  m.click(...from); m.click(100, 40); key(p, "Escape"); assert(!overlay(p).includes("fe-wire"));
+  m.click(...from); key(p, "Backspace"); assert(!overlay(p).includes("fe-wire"));
+  m.click(...from); m.click(...to); eq(ed.doc.edges[0].via, undefined, "no corners, no field");
+});
+
+Deno.test("corners: a selected edge's corner drags; blocks moved together carry it", () => {
+  const { p, m, ed, from, to } = blocks();
+  m.click(...from); m.click(100, 40); m.click(...to);
+  key(p, "Escape");
+  ed.select({ block: [], edge: [ed.doc.edges[0].id] });
+  m.drag([100, 40], [120, 60]);
+  eq(ed.doc.edges[0].via, [[120, 60]]);
+  ed.select({ block: ed.doc.blocks.map((b) => b.id), edge: [] });
+  key(p, "ArrowRight");
+  eq(ed.doc.edges[0].via, [[130, 60]]);
+});
+
+Deno.test("corners: FSM arc runs through clicked corners and keeps them", () => {
+  const { p, m, ed } = mounted(fsm);
+  let d = F.newDoc("T"), id;
+  ({ doc: d, id } = F.addState(d, [500, 100]));
+  ed.load("fsm-diagram", F.serialize(d));
+  const [s0, s1] = ed.doc.states.map((s) => [s.x, s.y]);
+  key(p, "w");
+  m.click(...s0); m.click(310, 300);
+  m.move(400, 300); assert(/fe-wire" d="M[^"]*310 300/.test(overlay(p)), "rubber through the corner");
+  m.click(...s1);
+  eq([ed.doc.arcs[0].to, ed.doc.arcs[0].via], [id, [[310, 300]]]);
+});

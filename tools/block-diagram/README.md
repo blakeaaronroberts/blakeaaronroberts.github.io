@@ -3,7 +3,7 @@
 A WYSIWYG block diagram editor (batch BD1). Page: `tools/block-diagram/`.
 
 - Run: `quarto preview`, open the Block Diagram page. Tests: `quarto run tools/block-diagram/test/run.js`.
-- Input: `block-diagram` text (`block-diagram/0.2` JSON; 0.1 files still open; edges carry `props`), or a project ZIP holding `diagram.json`.
+- Input: `block-diagram` text (`block-diagram/0.4` JSON; 0.1 to 0.3 files still open; edges carry `props` and optional corners `via`), or a project ZIP holding `diagram.json`.
 - Output: the same JSON, SVG, PNG, LaTeX and Markdown image references, and a project ZIP.
 - Files: `src/doc.js` (pure model), `src/draw.js` (SVG), `src/config.js` (the Block Diagram as a config of the shared editor core), `src/index.js` (mounts `createEditor`; tool interface 1). `app.js` is gone (EC1.8).
 - Strings: `src/strings.js`; editable copy `strings/block-diagram.md` (`scripts/strings.js`).

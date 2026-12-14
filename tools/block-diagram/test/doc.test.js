@@ -188,9 +188,9 @@ const OLD = (format) => JSON.stringify({
 });
 
 Deno.test("migration: a 0.1 or 0.2 file opens with symbol blocks; shapes, sizes and ports map as the plan says", () => {
-  for (const fmt of ["block-diagram/0.1", "block-diagram/0.2"]) {
+  for (const fmt of ["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3"]) {
     const d = D.parse(OLD(fmt));
-    eq(d.format, "block-diagram/0.3"); eq(d.seq, 7); eq(d.title, "Old");
+    eq(d.format, "block-diagram/0.4"); eq(d.seq, 7); eq(d.title, "Old");
     const a = D.block(d, "b1");
     eq([a.symbol, a.params.shape, a.params.w, a.params.h], ["block", "rect", 5, 3], "rounded -> rect; 81 x 50 px round up to 5 x 3 modules");
     eq([a.x, a.y, a.w, a.h], [40, 20, 100, 60], "position snapped to the grid, size in px");
@@ -208,7 +208,7 @@ Deno.test("migration: a 0.1 or 0.2 file opens with symbol blocks; shapes, sizes 
 
 Deno.test("migration: the saved file is 0.3, has no px size, ports or shape, and reads back to the same document", () => {
   const d = D.parse(OLD("block-diagram/0.2")), o = JSON.parse(D.serialize(d));
-  eq(o.format, "block-diagram/0.3");
+  eq(o.format, "block-diagram/0.4");
   eq(Object.keys(o.blocks[0]), ["id", "symbol", "x", "y", "params", "name", "tag", "desc", "link"]);
   eq(D.parse(D.serialize(d)), d);
   eq(D.serialize(D.parse(D.serialize(d))), D.serialize(d), "stable");
@@ -241,4 +241,20 @@ Deno.test("default sizes fit an 8-character name at 25 px, on whole modules; sto
   assert(D.sizeFor("box", "small")[0] < D.sizeFor("box", "medium")[0] && D.sizeFor("box", "large")[0] > D.sizeFor("box", "medium")[0]);
   const old = { id: "s", shape: "rounded", x: 0, y: 0, w: 80, h: 60, name: "", tag: "", desc: "", link: "", ports: [] };
   eq([D.migrateBlock(old).w, D.migrateBlock(old).h], [80, 60], "a stored size is kept");
+});
+
+Deno.test("BUG9: corners save in 0.4; 0.3 opens unchanged; paste and scale move them", () => {
+  let d = D.newDoc("T"), a, b, pa, pb, e;
+  ({ doc: d, id: a } = D.addBlock(d, "square", [0, 0], [3, 3])); ({ doc: d, id: b } = D.addBlock(d, "square", [200, 100], [3, 3]));
+  ({ doc: d, port: pa } = D.addPort(d, a, "e", 0.5)); ({ doc: d, port: pb } = D.addPort(d, b, "w", 0.5));
+  ({ doc: d, id: e } = D.addEdge(d, { block: a, port: pa }, { block: b, port: pb }, "end", [[100, 200]]));
+  const o = JSON.parse(D.serialize(d));
+  eq(o.format, "block-diagram/0.4"); eq(o.edges[0].via, [[100, 200]]);
+  eq(D.edge(D.parse(D.serialize(d)), e).via, [[100, 200]]);
+  const old = { ...o, format: "block-diagram/0.3", edges: o.edges.map(({ via, ...rest }) => rest) };
+  eq(D.parse(JSON.stringify(old)).edges[0].via, undefined);
+  const clip = D.copyBlocks(d, [a, b]), r = D.pasteBlocks(d, clip, [10, 20]);
+  eq(D.edge(r.doc, r.edges[0]).via, [[110, 220]]);
+  eq(D.edge(D.scaleAll(d, 2), e).via, [[200, 400]]);
+  let threw = false; try { D.parse(JSON.stringify({ ...o, edges: [{ ...o.edges[0], via: [["x", 1]] }] })); } catch { threw = true; } assert(threw, "bad corner refused");
 });

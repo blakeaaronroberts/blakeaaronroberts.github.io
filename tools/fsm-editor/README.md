@@ -6,7 +6,7 @@ Draw a finite-state machine: states as circles, arcs as transitions. A configura
 **Run:** open `tools/fsm-editor/index.qmd` (quarto preview), or `mount(element, { storage })` from `src/index.js`.
 **Test:** `deno run -A tools/fsm-editor/test/run.js`.
 
-- **Reads and writes:** `fsm` (fsm/0.1 JSON). Positions are not in fsm/0.1; they go in `fsm-layout.json` (`fsm-layout/0.1`,
+- **Reads and writes:** `fsm` (fsm/0.1 JSON). Positions are not in fsm/0.1; they go in `fsm-layout.json` (`fsm-layout/0.2`, with arc corners; 0.1 still read;,
   `{ schema, states: { <id>: [x, y] } }`) inside the project ZIP. A machine without positions is laid out by `fsmdiagram.js`.
 - **Moore or Mealy** is the machine's `kind`. Moore outputs sit on states, Mealy outputs on arcs.
 - **Arcs** store no ports: rims, bends for two-way pairs and loops are worked out when drawn (`src/arcs.js`).
@@ -14,8 +14,8 @@ Draw a finite-state machine: states as circles, arcs as transitions. A configura
   (`fsm.json`, `fsm-layout.json`, `<name>_fsm.svg`, and `<name>_fsm.tex` when the machine is complete).
 - **Files:** `doc.js` (document and edits), `arcs.js` (geometry), `draw.js` (SVG), `tables.js` (LaTeX), `config.js`, `index.js`.
 
-## fsm-diagram/0.2 and tables (FSM2.1, FSM2.2; logic only)
-- `doc.js`: format `fsm-diagram/0.2` (reads 0.1 with defaults). `machine.options` (clockEdge, resetStyle, resetLevel, unused, registeredOutputs) and `source` live here, not in fsm/0.1 (`optionsText` gives `fsm-options.json`). Edits: `setOptions`, `setSource`, `setLabelMode`, `setArcDontCare`.
+## fsm-diagram/0.3 and tables (FSM2.1, FSM2.2; logic only)
+- `doc.js`: format `fsm-diagram/0.3` (reads 0.1 with defaults, and 0.2; arcs may carry corners `via`). `machine.options` (clockEdge, resetStyle, resetLevel, unused, registeredOutputs) and `source` live here, not in fsm/0.1 (`optionsText` gives `fsm-options.json`). Edits: `setOptions`, `setSource`, `setLabelMode`, `setArcDontCare`.
 - `analysis.js`: `analyze(doc)` (cached per document): overlaps, unspecified, problems; `flagText`.
 - `tabled.js`: `stateTable`, `transitionTable` (equals the model's `toTable` when complete), `tableToDoc`.
 - Tests: `quarto run tools/fsm-editor/test/run.js`.

@@ -1,4 +1,4 @@
-// Where each arc runs. Nothing about an arc's route is stored: this works it out from the state positions every time, with the
+// Where each arc runs. Only the corners the user clicked (arc.via) are stored; the rest is worked out from the state positions every time, with the
 // rules of the suite's state diagram (shared/src/logic/fsmdiagram.js): an arc ends on the rim of its states, two arcs between
 // the same states bend apart, a self-loop sits outside the machine. No DOM.
 import { RADIUS } from "./doc.js";
@@ -15,14 +15,34 @@ export const arrowAt = (tip, dir, len = 10, half = 4.5) => {
 
 export const LOOP = 44, LOOP_STEP = 34, SAMPLES = 20;
 
-/** The arcs of a document as a Map from arc id to { kind: "line" | "bend" | "loop", path, samples, arrow, label }. */
+/** An arc with corners: straight legs from the rim, through every corner, to the rim. */
+function through(A, B, via, r, loop) {
+  const turn = (v, k) => [v[0] * Math.cos(k) - v[1] * Math.sin(k), v[0] * Math.sin(k) + v[1] * Math.cos(k)];
+  const rim = (c, to, k) => { const u = turn(norm(to[0] - c[0], to[1] - c[1]), k); return [c[0] + u[0] * r, c[1] + u[1] * r]; };
+  // A loop leaves and returns a little to either side, so one corner does not fold it onto itself.
+  const pts = [rim(A, via[0], loop ? -0.25 : 0), ...via.map((q) => [q[0], q[1]]), rim(B, via[via.length - 1], loop ? 0.25 : 0)];
+  const legs = pts.slice(1).map((q, i) => [pts[i], q]);
+  const lens = legs.map(([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]));
+  let want = lens.reduce((t, v) => t + v, 0) / 2, i = 0;
+  while (i < legs.length - 1 && want > lens[i]) want -= lens[i++];
+  const [p, q] = legs[i], u = norm(q[0] - p[0], q[1] - p[1]), up = -u[0] > 0 || (u[0] === 0 && u[1] > 0) ? -1 : 1;
+  const end = pts[pts.length - 1], before = pts[pts.length - 2];
+  return {
+    kind: "corners", path: pts.map((v, n) => `${n ? "L" : "M"} ${R2(v[0])} ${R2(v[1])}`).join(" "),
+    samples: legs.flatMap(([s, e]) => Array.from({ length: SAMPLES + 1 }, (_, n) => [s[0] + (e[0] - s[0]) * n / SAMPLES, s[1] + (e[1] - s[1]) * n / SAMPLES])),
+    arrow: arrowAt(end, norm(end[0] - before[0], end[1] - before[1])),
+    label: [R2(p[0] + u[0] * want - u[1] * up * 20), R2(p[1] + u[1] * want + u[0] * up * 20)],
+  };
+}
+
+/** The arcs of a document as a Map from arc id to { kind: "line" | "bend" | "loop" | "corners", path, samples, arrow, label }. */
 export function geometry(doc, r = RADIUS) {
   const at = new Map(doc.states.map((s) => [s.id, [s.x, s.y]]));
   const cx = doc.states.reduce((t, s) => t + s.x, 0) / doc.states.length, cy = doc.states.reduce((t, s) => t + s.y, 0) / doc.states.length;
   const pairKey = (a) => [a.from, a.to].sort().join("\u0000");
   const pairs = new Map();
   for (const a of doc.arcs) {
-    if (a.from === a.to) continue;
+    if (a.from === a.to || a.via?.length) continue;   // an arc with corners leaves the others alone
     const g = pairs.get(pairKey(a)) ?? [];
     g.push(a); pairs.set(pairKey(a), g);
   }
@@ -30,6 +50,7 @@ export function geometry(doc, r = RADIUS) {
   for (const a of doc.arcs) {
     const A = at.get(a.from), B = at.get(a.to);
     if (!A || !B) continue;
+    if (a.via?.length) { out.set(a.id, through(A, B, a.via, r, a.from === a.to)); continue; }
     if (a.from === a.to) {
       const j = loops.get(a.from) ?? 0; loops.set(a.from, j + 1);
       const away = doc.states.length > 1 && Math.hypot(A[0] - cx, A[1] - cy) > 1 ? Math.atan2(A[1] - cy, A[0] - cx) : -Math.PI / 2, loop = LOOP + LOOP_STEP * j;

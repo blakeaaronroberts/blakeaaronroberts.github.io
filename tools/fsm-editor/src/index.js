@@ -39,7 +39,7 @@ export async function mount(element, options = {}) {
       try {
         const fsm = JSON.parse(String(data));
         const keep = D.toLayout(raw.doc);
-        doc = D.fromFsm(fsm, keep);
+        doc = D.withCorners(D.fromFsm(fsm, keep), D.toCorners(raw.doc));   // corners, like places, are not in fsm/0.1
         const opts = D.cleanOptions(raw.doc.machine.options, doc.machine.outputs);   // options are not in fsm/0.1: the tool keeps its own
         if (opts) doc = { ...doc, machine: { ...doc.machine, options: opts } };
       } catch (err) { return cannotShow("not-a-state-machine", `This is not a state machine: ${err.message}`); }
