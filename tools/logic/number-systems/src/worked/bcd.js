@@ -10,6 +10,8 @@
 // The check does not reuse the steps: encode and decode read the groups back with parseInt in base 2; add compares the digits
 // with BigInt addition.
 
+import { UI, ERRORS, TEXT, fill } from "../strings.js";
+
 export const MAX_DIGITS = 32;
 const step = (key, params, layout, rows, result) => ({ key, params, layout, rows, result });
 const nib = (d) => d.toString(2).padStart(4, "0");
@@ -20,15 +22,15 @@ const strip = (d) => d.replace(/^0+(?=.)/, "");
 function decimal(text, which) {
   const t = String(text ?? "").replace(/[\s_]/g, "");
   if (t === "") return { empty: true };
-  if (!/^\d+$/.test(t)) return { error: `${which}: type decimal digits only (0 to 9).` };
-  if (t.length > MAX_DIGITS) return { error: `Use at most ${MAX_DIGITS} digits.` };
+  if (!/^\d+$/.test(t)) return { error: fill(ERRORS.decimalOnly, { which }) };
+  if (t.length > MAX_DIGITS) return { error: fill(ERRORS.maxDigits, { max: MAX_DIGITS }) };
   return { digits: t };
 }
 
 const nibbleRows = (digits) => [...digits].map((c) => ({ digit: c, bits: nib(Number(c)) }));
 
 function encode(a) {
-  const A = decimal(a, "Number");
+  const A = decimal(a, UI.bcdNumber);
   if (A.empty) return { empty: true };
   if (A.error) return { error: A.error };
   const d = A.digits, bcd = spaced(d), plain = BigInt(d).toString(2);
@@ -36,37 +38,37 @@ function encode(a) {
   const back = rows.map((r) => parseInt(r.bits, 2)).join("");
   const ok = back === d && rows.every((r) => parseInt(r.bits, 2) <= 9);
   const steps = [
-    step("bcdEncode", { name: "the number" }, "nibbles", rows, bcd),
-    step("bcdPlain", {}, "lines", [`${strip(d)} in plain binary = ${plain.replace(/(?=(\d{4})+$)/g, " ").trim()}`], `BCD has ${rows.length * 4} bits; plain binary has ${plain.length}`),
-    step("checkValue", {}, "lines", [`read each group as a digit: ${back}`], ok ? "the digits agree" : "the digits do not agree"),
+    step("bcdEncode", { name: TEXT.theNumber }, "nibbles", rows, bcd),
+    step("bcdPlain", {}, "lines", [fill(TEXT.plainBinary, { d: strip(d), plain: plain.replace(/(?=(\d{4})+$)/g, " ").trim() })], fill(TEXT.bcdBits, { bcd: rows.length * 4, plain: plain.length })),
+    step("checkValue", {}, "lines", [fill(TEXT.readGroups, { back })], ok ? TEXT.digitsAgree : TEXT.digitsDisagree),
   ];
-  const lines = [{ label: "BCD", text: `${d} = ${bcd}` }, { label: "Plain binary", text: `${strip(d)} = ${plain.replace(/(?=(\d{4})+$)/g, " ").trim()}` }];
-  return { mode: "encode", steps, bcd, plain, answer: { lines }, check: { ok, text: `${bcd} reads back as ${back}` } };
+  const lines = [{ label: TEXT.bcd, text: `${d} = ${bcd}` }, { label: TEXT.plainBinaryLabel, text: `${strip(d)} = ${plain.replace(/(?=(\d{4})+$)/g, " ").trim()}` }];
+  return { mode: "encode", steps, bcd, plain, answer: { lines }, check: { ok, text: fill(TEXT.readsBack, { bcd, back }) } };
 }
 
 function decode(a) {
   const raw = String(a ?? "").replace(/[\s_]/g, "");
   if (raw === "") return { empty: true };
-  if (!/^[01]+$/.test(raw)) return { error: "Type bits only (0 and 1)." };
-  if (raw.length > MAX_DIGITS * 4) return { error: `Use at most ${MAX_DIGITS} digits (${MAX_DIGITS * 4} bits).` };
+  if (!/^[01]+$/.test(raw)) return { error: ERRORS.bitsOnly };
+  if (raw.length > MAX_DIGITS * 4) return { error: fill(ERRORS.maxDigitsBits, { max: MAX_DIGITS, bits: MAX_DIGITS * 4 }) };
   const padded = raw.padStart(Math.ceil(raw.length / 4) * 4, "0");
   const groups = padded.match(/.{4}/g);
   for (const g of groups) {
     const v = parseInt(g, 2);
-    if (v > 9) return { error: `${g} is not a BCD digit: it is ${v} in decimal. A BCD digit is 0000 to 1001.` };
+    if (v > 9) return { error: fill(ERRORS.notBcd, { g, v }) };
   }
   const digits = groups.map((g) => String(parseInt(g, 2))).join("");
   const value = strip(digits), steps = [];
-  if (padded.length !== raw.length) steps.push(step("bcdPad", { k: padded.length - raw.length }, "lines", [`${raw} → ${padded}`], `${padded.length} bits`));
-  steps.push(step("bcdGroup", {}, "lines", [groups.join(" ")], `${groups.length} group${groups.length === 1 ? "" : "s"} of 4 bits`));
+  if (padded.length !== raw.length) steps.push(step("bcdPad", { k: padded.length - raw.length }, "lines", [`${raw} → ${padded}`], fill(TEXT.bitCount, { n: padded.length })));
+  steps.push(step("bcdGroup", {}, "lines", [groups.join(" ")], fill(TEXT.groupCount[groups.length === 1 ? "one" : "other"], { n: groups.length })));
   steps.push(step("bcdRead", {}, "nibbles", groups.map((g) => ({ digit: String(parseInt(g, 2)), bits: g })), value));
   const again = spaced(digits), ok = again === groups.join(" ");
-  steps.push(step("checkValue", {}, "lines", [`write each digit of ${value} as 4 bits: ${spaced(value)}`], ok ? "the groups agree (leading zero groups aside)" : "the groups do not agree"));
-  return { mode: "decode", steps, value, answer: { lines: [{ label: "Decimal", text: `${groups.join(" ")} = ${value}` }] }, check: { ok, text: `${value} = ${spaced(value)}` } };
+  steps.push(step("checkValue", {}, "lines", [fill(TEXT.writeDigits, { value, bits: spaced(value) })], ok ? TEXT.groupsAgree : TEXT.groupsDisagree));
+  return { mode: "decode", steps, value, answer: { lines: [{ label: TEXT.decimal, text: `${groups.join(" ")} = ${value}` }] }, check: { ok, text: `${value} = ${spaced(value)}` } };
 }
 
 function add(a, b) {
-  const A = decimal(a, "First number"), B = decimal(b, "Second number");
+  const A = decimal(a, UI.firstNumber), B = decimal(b, UI.secondNumber);
   if (A.empty || B.empty) return { empty: true };
   if (A.error) return { error: A.error };
   if (B.error) return { error: B.error };
@@ -88,14 +90,14 @@ function add(a, b) {
   const steps = [
     step("bcdEncode", { name: "A" }, "nibbles", nibbleRows(ad), spaced(ad)),
     step("bcdEncode", { name: "B" }, "nibbles", nibbleRows(bd), spaced(bd)),
-    step("bcdAdd", {}, "bcdcols", cols, fixes ? `${fixes} digit${fixes === 1 ? "" : "s"} corrected` : "no digit needed correcting"),
+    step("bcdAdd", {}, "bcdcols", cols, fixes ? fill(TEXT.corrected[fixes === 1 ? "one" : "other"], { n: fixes }) : TEXT.noneCorrected),
     step("bcdJoin", {}, "lines", [bcdFull], `${bcdFull} = ${sum}`),
   ];
   const total = BigInt(ad) + BigInt(bd);
   const digitsOk = digitList.every((d) => d <= 9);
   const ok = digitsOk && BigInt(all) === total && strip(all) === total.toString();
-  steps.push(step("checkValue", {}, "lines", [`${BigInt(ad)} + ${BigInt(bd)} = ${total}`], ok ? "the digits agree" : "the digits do not agree"));
-  const lines = [{ label: "Sum", text: `${strip(ad)} + ${strip(bd)} = ${sum}` }, { label: "BCD", text: `${spaced(ad)} + ${spaced(bd)} = ${bcdFull}` }];
+  steps.push(step("checkValue", {}, "lines", [`${BigInt(ad)} + ${BigInt(bd)} = ${total}`], ok ? TEXT.digitsAgree : TEXT.digitsDisagree));
+  const lines = [{ label: TEXT.sum, text: `${strip(ad)} + ${strip(bd)} = ${sum}` }, { label: TEXT.bcd, text: `${spaced(ad)} + ${spaced(bd)} = ${bcdFull}` }];
   return { mode: "add", steps, sum, bcd, answer: { lines }, check: { ok, text: `${BigInt(ad)} + ${BigInt(bd)} = ${total}` } };
 }
 

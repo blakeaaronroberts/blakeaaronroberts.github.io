@@ -12,11 +12,12 @@ import { fixedCompute } from "../real.js";
 import { fxDecode } from "../../../../shared/src/logic/fixedpoint.js";
 import { parseRational } from "../../../../shared/src/logic/rounding.js";
 import { grp } from "./signed.js";
+import { TEXT, fill } from "../strings.js";
 
 const step = (key, params, layout, rows, result) => ({ key, params, layout, rows, result });
 const g4left = (b) => b.replace(/(.{4})(?=.)/g, "$1 ");
 /** "1101 . 0100": integer bits grouped from the right, fraction bits from the left. */
-export const pointed = (f, bits) => `${grp(bits.slice(0, f.m)) || "(none)"} . ${g4left(bits.slice(f.m)) || "(none)"}`;
+export const pointed = (f, bits) => `${grp(bits.slice(0, f.m)) || TEXT.none} . ${g4left(bits.slice(f.m)) || TEXT.none}`;
 const hex = (bits) => `0x${BigInt(`0b${bits}`).toString(16).toUpperCase().padStart(Math.ceil(bits.length / 4), "0")}`;
 const flip = (b) => [...b].map((c) => (c === "1" ? "0" : "1")).join("");
 
@@ -60,12 +61,12 @@ function decodeSteps(o) { return passThrough(o.decoded.steps); }
 function checkResult(f, r, res, typed, extra) {
   const raw = rawFromBits(f, res.bits), parts = [];
   let ok = raw === res.raw || (f.signmag && raw === 0n && res.raw === 0n);
-  parts.push(`the bits read back as raw ${f.signmag && raw === 0n && res.bits[0] === "1" ? "-0" : raw}, which is ${res.value}`);
+  parts.push(fill(TEXT.readsRaw, { raw: f.signmag && raw === 0n && res.bits[0] === "1" ? "-0" : raw, value: res.value }));
   if (typed) {
     // |typed - raw / 2^n| < one step, in raw units: |typed.num * 2^n - raw * typed.den| < typed.den
     const diff = typed.num * (1n << BigInt(f.n)) - raw * typed.den;
     ok = ok && (diff < 0n ? -diff : diff) < typed.den;
-    parts.push("within one step of what was typed");
+    parts.push(TEXT.withinStep);
   }
   if (extra) { const e = extra(raw); ok = ok && e.ok; if (e.text) parts.push(e.text); }
   return { ok, text: parts.join("; ") };
@@ -78,8 +79,7 @@ export function fixedWorked(input) {
   const f = r.format, steps = [], op = input.op ?? "convert";
   if (r.overflow) {
     steps.push(...passThrough(r.overflow.steps));
-    const text_ = `${r.overflow.name}: ${r.overflow.message}`;
-    return { format: f, steps, answer: { lines: [{ label: f.name, text: `! overflow, ${text_}`, flag: true }] }, check: { ok: true, text: `the range is ${r.range.min} to ${r.range.max}` } };
+    return { format: f, steps, answer: { lines: [{ label: f.name, text: fill(TEXT.overflowLine, { name: r.overflow.name, message: r.overflow.message }), flag: true }] }, check: { ok: true, text: fill(TEXT.rangeIs, { min: r.range.min, max: r.range.max }) } };
   }
   const res = r.result, lines = [];
   if (op === "convert") {
@@ -88,24 +88,24 @@ export function fixedWorked(input) {
   } else {
     for (const o of r.operands) {
       const d = o.decoded;
-      steps.push(step("fxOperand", { name: o.name }, "lines", [`${o.text} = raw ${d.negativeZero ? "-0" : d.raw} = ${pointed(f, d.bits)}`], ""));
+      steps.push(step("fxOperand", { name: o.name }, "lines", [fill(TEXT.rawLine, { text: o.text, raw: d.negativeZero ? "-0" : d.raw, bits: pointed(f, d.bits) })], ""));
     }
     steps.push(...passThrough(res.steps));
   }
   steps.push(step("weights", {}, "lines", [weightLine(op === "convert" ? r.operands[0].decoded : fxDecode(f, BigInt(`0b${res.bits}`)))], ""));
   const shown = res.value;
   lines.push({ label: f.name, text: `${op === "convert" && r.operands[0].text ? `${r.operands[0].text} ${res.inexact ? "≈" : "="}` : `${shown} =`} ${pointed(f, res.bits)}` });
-  lines.push({ label: "Hexadecimal", text: hex(res.bits) });
-  if (op !== "convert") lines.unshift({ label: "Value", text: `${r.operands[0].text} ${{ add: "+", sub: "−", mul: "×" }[op]} ${r.operands[1].text} = ${shown}` });
-  if (res.inexact) lines.push({ label: "Rounded", text: `stored as ${shown}${op === "convert" && r.operands[0].encoded ? `; stored minus typed is ${r.operands[0].encoded.error}` : ""}` });
-  if (res.overflow) lines.push({ label: "Overflow", text: `! overflow (${input.overflow === "saturate" ? "saturated" : "wrapped around"}); the exact result ${res.exact} does not fit`, flag: true });
+  lines.push({ label: TEXT.hex, text: hex(res.bits) });
+  if (op !== "convert") lines.unshift({ label: TEXT.value, text: `${r.operands[0].text} ${{ add: "+", sub: "−", mul: "×" }[op]} ${r.operands[1].text} = ${shown}` });
+  if (res.inexact) lines.push({ label: TEXT.rounded, text: fill(TEXT.storedAs, { value: shown }) + (op === "convert" && r.operands[0].encoded ? fill(TEXT.storedError, { error: r.operands[0].encoded.error }) : "") });
+  if (res.overflow) lines.push({ label: TEXT.overflow, text: fill(input.overflow === "saturate" ? TEXT.saturated : TEXT.wrappedAround, { exact: res.exact }), flag: true });
   const typed = op === "convert" && r.operands[0].encoded ? parseRational(r.operands[0].text) : null;
   const extra = (raw) => {
     if (op === "convert" || res.overflow || res.inexact) return { ok: true };
     const [x, y] = r.operands.map((o) => rawFromBits(f, o.decoded.bits));
     const want = op === "add" ? x + y : op === "sub" ? x - y : (x * y) / (1n << BigInt(f.n));
     const exact = op !== "mul" || (x * y) % (1n << BigInt(f.n)) === 0n;
-    return { ok: !exact || want === raw, text: `raw ${x} ${{ add: "+", sub: "-", mul: "x" }[op]} ${y} agrees` };
+    return { ok: !exact || want === raw, text: fill(TEXT.rawAgrees, { x, op: { add: "+", sub: "-", mul: "x" }[op], y }) };
   };
   const check = checkResult(f, r, res, typed && !typed.error ? typed : null, extra);
   return { format: f, steps, answer: { lines }, check };

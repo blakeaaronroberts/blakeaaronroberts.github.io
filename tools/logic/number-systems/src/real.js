@@ -1,14 +1,15 @@
 // HF4.1: what the fixed-point and IEEE 754 views of the number systems page show. No DOM: this reads what the person typed, calls
 // the shared modules (../../../shared/src/logic/) and writes the TeX. The arithmetic and the rounding live in those modules, not here.
 
+import { NAMES } from "./strings.js";
 import { makeFormat, fxRange, fxDecode, fxEncode, fxAdd, fxSub, fxMul } from "../../../shared/src/logic/fixedpoint.js";
 import { FORMATS, makeFloatFormat, parseBits, decode, encode, add, sub, mul } from "../../../shared/src/logic/ieee754.js";
 
-export const OPS = { convert: "Convert", add: "Add", sub: "Subtract", mul: "Multiply" };
-export const ENTRIES = { value: "Value", bits: "Bit pattern" };
-export const FLOAT_NAMES = { half: "Half (16 bits)", single: "Single (32 bits)", double: "Double (64 bits)", custom: "Custom" };
-export const REPRESENTATIONS = { 1: "Two's complement", sm: "Sign-magnitude", 0: "Unsigned" };
-export const OVERFLOWS = { wrap: "Wrap around", saturate: "Saturate" };
+export const OPS = NAMES.op;
+export const ENTRIES = NAMES.entry;
+export const FLOAT_NAMES = NAMES.float;
+export const REPRESENTATIONS = NAMES.representation;
+export const OVERFLOWS = NAMES.overflow;
 export const CLASS_NAMES = { zero: "Zero", subnormal: "Subnormal", normal: "Normal", infinity: "Infinity", nan: "NaN" };
 
 /** The longest fraction (after trailing zeros are dropped) written out inside an equation; a longer one is written f. */

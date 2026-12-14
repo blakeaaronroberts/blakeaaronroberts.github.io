@@ -15,7 +15,7 @@
 // A step with no rows shows only its label and result. The digit or term a step names is class "ns-hit" (accent, bold, underline).
 
 import { h } from "./vnode.js";
-import { say, COLS, FRAME, UI, fill } from "../strings.js";
+import { say, COLS, FRAME, UI, NAMES, fill } from "../strings.js";
 import { SYSTEM_NAMES } from "../numbers.js";
 import { grp } from "../worked/signed.js";
 import { sub, DIGITS } from "../../../../shared/src/logic/positional.js";
@@ -112,7 +112,7 @@ function bcdColsBody(s) {
 /** N1.6: the sign, exponent and fraction side by side: a name row over a bits row. */
 function fieldsBody(s) {
   const g4 = (b) => b.replace(/(.{4})(?=.)/g, "$1 ");
-  return table("ns-groups ns-fieldrow", head(s.rows.map((r) => `${r.name} (${r.bits.length})`)), h("tbody", {}, h("tr", {}, s.rows.map((r) => h("td", {}, hit(r.name === "Fraction" ? g4(r.bits) : r.bits))))));
+  return table("ns-groups ns-fieldrow", head(s.rows.map((r) => `${r.name} (${r.bits.length})`)), h("tbody", {}, h("tr", {}, s.rows.map((r) => h("td", {}, hit(r.name === NAMES.field.fraction ? g4(r.bits) : r.bits))))));
 }
 
 /** The working block of one step (or null). */

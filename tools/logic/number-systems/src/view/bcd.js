@@ -26,11 +26,11 @@ export function bcdView(shell, initial = {}) {
   const mode = el("select", { ariaLabel: UI.operation });
   for (const [k, name] of Object.entries(UI.bcdModes)) mode.append(el("option", { value: k, textContent: name, selected: k === init.mode }));
   const a = field(UI.bcdNumber, init.a), b = field(UI.secondNumber, init.b);
-  const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: FRAME.sample }));
+  const sample = el("select", { ariaLabel: UI.sample }, el("option", { value: "", textContent: FRAME.sample }));
   BCD_SAMPLES.forEach(([label], i) => sample.append(el("option", { value: String(i), textContent: label })));
   const groups = [
-    shell.group("Value", shell.labelled(UI.operation, mode), shell.labelled(UI.bcdNumber, a), shell.labelled(UI.secondNumber, b)),
-    shell.group("Sample", sample),
+    shell.group(UI.valueGroup, shell.labelled(UI.operation, mode), shell.labelled(UI.bcdNumber, a), shell.labelled(UI.secondNumber, b)),
+    shell.group(UI.sample, sample),
   ];
 
   const through = el("input", { type: "checkbox", id: "ns-bcd-through" });
@@ -58,7 +58,7 @@ export function bcdView(shell, initial = {}) {
     prev.disabled = upto <= 1; next.disabled = upto >= n;
     where.textContent = stepping ? fill(FRAME.stepOf, { i: upto, n }) : "";
     results.append(el("section", { className: "an-card" }, el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls), toDom(stepsNode(r.steps, upto))));
-    mountStepOutputActions(results, "BCD conversion");
+    mountStepOutputActions(results, UI.outputs.bcd);
   }
 
   for (const c of [a, b, mode]) c.addEventListener("input", () => draw(true));

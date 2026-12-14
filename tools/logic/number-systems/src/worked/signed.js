@@ -10,7 +10,7 @@
 // weights, which is a different path from the steps, and tests compare every pattern with numbers.js.
 
 import { SYSTEMS, SYSTEM_NAMES, MAX_WIDTH, checkWidth, parseNumber, rangeFor } from "../numbers.js";
-import { UI, FRAME, fill } from "../strings.js";
+import { UI, FRAME, ERRORS, TEXT, fill } from "../strings.js";
 import { withBase } from "../../../../shared/src/logic/positional.js";
 
 export const SIGNED_SYSTEMS = SYSTEMS;   // unsigned, signmag, ones, twos
@@ -55,7 +55,7 @@ function encodeWorked(v, n) {
   });
   const fit = ranges.filter((r) => r.fits).map((r) => r.system);
   const no = ranges.filter((r) => !r.fits).map((r) => SYSTEM_NAMES[r.system]);
-  const steps = [step("range", { n }, "range", ranges, `${v} ${fit.length ? `fits in ${fit.map((s) => SYSTEM_NAMES[s]).join(", ")}` : "fits in none"}${fit.length && no.length ? `; does not fit in ${no.join(", ")}` : ""}`)];
+  const steps = [step("range", { n }, "range", ranges, (fit.length ? fill(TEXT.fitsIn, { v, list: fit.map((s) => SYSTEM_NAMES[s]).join(", ") }) : fill(TEXT.fitsNone, { v })) + (fit.length && no.length ? fill(TEXT.notIn, { list: no.join(", ") }) : ""))];
   const patterns = {};
   if (fit.length) {
     const m = mag.toString(2).padStart(n, "0");
@@ -86,7 +86,7 @@ function decodeWorked(parsed, text, base, n, system, extend) {
   let magnitudeBits = b;
   if (system !== "unsigned") {
     const neg = b[0] === "1";
-    steps.push(step("lookSign", {}, "bits", [bits(b)], `${b[0]}, so the number is ${neg ? "negative" : "not negative"}`));
+    steps.push(step("lookSign", {}, "bits", [bits(b)], fill(neg ? TEXT.negative : TEXT.notNegative, { bit: b[0] })));
     if (neg) {
       if (system === "signmag") { magnitudeBits = "0" + b.slice(1); steps.push(step("clearSign", {}, "bits", [bits(b)], `= ${grp(magnitudeBits)}`)); }
       else {
@@ -95,7 +95,7 @@ function decodeWorked(parsed, text, base, n, system, extend) {
       }
       const mag = BigInt("0b" + magnitudeBits);
       const value = mag === 0n ? 0n : -mag;
-      steps.push(step("readMagnitude", {}, "bits", [bits(magnitudeBits)], `${grp(magnitudeBits)} = ${mag}, so the value is ${value}${mag === 0n ? " (negative zero)" : ""}`));
+      steps.push(step("readMagnitude", {}, "bits", [bits(magnitudeBits)], fill(TEXT.valueIs, { bits: grp(magnitudeBits), mag, value }) + (mag === 0n ? TEXT.negativeZero : "")));
     } else {
       steps.push(step("readValue", {}, "bits", [bits(b)], `${grp(b)} = ${BigInt("0b" + b)}`));
     }
@@ -131,17 +131,17 @@ export function signedWorked({ text, base, width, system = "twos", extend = null
     const lines = SYSTEMS.map((s) => ({ system: s, label: SYSTEM_NAMES[s], fits: s in r.patterns, text: s in r.patterns ? grp(r.patterns[s]) : "" }));
     return { mode: "encode", n, source, steps: r.steps, answer: { value: String(p.value), lines }, check: r.check };
   }
-  if (!SYSTEMS.includes(system)) return { error: "Choose a system." };
+  if (!SYSTEMS.includes(system)) return { error: ERRORS.chooseSystem };
   if (p.value >= p2(n)) {
-    return { error: `${source} needs ${p.value.toString(2).length} bits, but the width is ${n}. The largest pattern is ${"1".repeat(n)}.` };
+    return { error: fill(ERRORS.tooWide, { source, len: p.value.toString(2).length, n, largest: "1".repeat(n) }) };
   }
   let ext = null;
   if (extend !== null && extend !== undefined) {
-    if (!Number.isInteger(extend) || extend <= n || extend > MAX_WIDTH) return { error: `The new width must be a whole number larger than ${n}, up to ${MAX_WIDTH}.` };
+    if (!Number.isInteger(extend) || extend <= n || extend > MAX_WIDTH) return { error: fill(ERRORS.newWidth, { n, max: MAX_WIDTH }) };
     ext = extend;
   }
   const r = decodeWorked(p.value, source, base, n, system, ext);
-  const lines = [{ label: UI.value, text: String(r.value) + (r.value === 0n && r.bits !== "0".repeat(n) && (system === "signmag" || system === "ones") ? " (negative zero)" : "") }];
+  const lines = [{ label: UI.value, text: String(r.value) + (r.value === 0n && r.bits !== "0".repeat(n) && (system === "signmag" || system === "ones") ? TEXT.negativeZero : "") }];
   if (r.wide) lines.push({ label: fill(FRAME.extendedTo, { k: ext }), text: grp(r.wide), extended: true });
   return { mode: "decode", n, system, source, steps: r.steps, bits: r.bits, answer: { value: String(r.value), lines }, check: r.check };
 }

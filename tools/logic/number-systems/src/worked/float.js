@@ -11,6 +11,7 @@
 
 import { floatCompute, flagNames } from "../real.js";
 import { parseRational } from "../../../../shared/src/logic/rounding.js";
+import { NAMES, TEXT, fill } from "../strings.js";
 
 const step = (key, params, layout, rows, result) => ({ key, params, layout, rows, result });
 const g4left = (b) => b.replace(/(.{4})(?=.)/g, "$1 ");
@@ -44,33 +45,33 @@ function checkResult(fmt, res, typed, operands, op) {
   if (b.value) {
     const e = exactOf(res);
     ok = ok && !!e && rEq(b.value, e);
-    parts.push(`the fields rebuild ${res.exact}`);
+    parts.push(fill(TEXT.rebuild, { exact: res.exact }));
     const finite = !res.flags?.overflow;
-    if (finite && typed) { ok = ok && rLe(rAbs(rSub(typed, b.value)), b.ulp); parts.push("within one unit of the last place of what was typed"); }
+    if (finite && typed) { ok = ok && rLe(rAbs(rSub(typed, b.value)), b.ulp); parts.push(TEXT.withinUlpTyped); }
     if (finite && operands) {
       const [x, y] = operands.map((o) => readBack(fmt, o.decoded.bits));
       if (x.value && y.value) {
         const exact = op === "add" ? rAdd(x.value, y.value) : op === "sub" ? rSub(x.value, y.value) : rMul(x.value, y.value);
         ok = ok && (res.flags?.inexact ? rLe(rAbs(rSub(exact, b.value)), b.ulp) : rEq(exact, b.value));
-        parts.push(res.flags?.inexact ? "within one unit of the last place of the exact result" : "equals the exact result");
+        parts.push(res.flags?.inexact ? TEXT.withinUlpExact : TEXT.equalsExact);
       }
     }
-  } else parts.push(`the exponent bits are all 1s: ${b.cls === "nan" ? "NaN" : "infinity"}`);
+  } else parts.push(b.cls === "nan" ? TEXT.allOnesNan : TEXT.allOnesInf);
   return { ok, text: parts.join("; ") };
 }
 
 // ---- steps -----------------------------------------------------------------------------------------------------
-const fieldRows = (d) => [{ name: "Sign", bits: d.fields.sign }, { name: "Exponent", bits: d.fields.exponent }, { name: "Fraction", bits: d.fields.fraction }];
+const fieldRows = (d) => [{ name: NAMES.field.sign, bits: d.fields.sign }, { name: NAMES.field.exponent, bits: d.fields.exponent }, { name: NAMES.field.fraction, bits: d.fields.fraction }];
 const passThrough = (steps) => steps.map((s) => step("text", { label: s.label }, "lines", [s.detail], ""));
 
 /** The steps that build the fields of `d`: sign, exponent plus bias, fraction, then the packed fields. */
 function fieldSteps(fmt, d) {
-  const out = [step("flSign", {}, "lines", [`${d.sign ? "negative" : "not negative"}, so the sign bit is ${d.sign}`], String(d.sign))];
+  const out = [step("flSign", {}, "lines", [fill(d.sign ? TEXT.signNeg : TEXT.signPos, { s: d.sign })], String(d.sign))];
   const E = d.fields.exponent;
   if (d.class === "normal") out.push(step("flExponent", { bias: fmt.bias }, "lines", [`${d.exponent} + ${fmt.bias} = ${d.expField} = ${grp(E)}`], E));
-  else if (d.class === "subnormal") out.push(step("flExponent", { bias: fmt.bias }, "lines", [`field 0 stands for 2^${fmt.emin}, and the leading bit is 0`], E));
-  else out.push(step("flExponent", { bias: fmt.bias }, "lines", [d.class === "zero" ? "all exponent bits are 0" : "all exponent bits are 1"], E));
-  if (d.class === "normal" || d.class === "subnormal") out.push(step("flFraction", {}, "lines", [`significand ${d.significand}; drop the leading ${d.class === "normal" ? 1 : 0}`], g4left(d.fields.fraction)));
+  else if (d.class === "subnormal") out.push(step("flExponent", { bias: fmt.bias }, "lines", [fill(TEXT.subnormalField, { emin: fmt.emin })], E));
+  else out.push(step("flExponent", { bias: fmt.bias }, "lines", [d.class === "zero" ? TEXT.expZero : TEXT.expOnes], E));
+  if (d.class === "normal" || d.class === "subnormal") out.push(step("flFraction", {}, "lines", [fill(TEXT.significand, { s: d.significand, lead: d.class === "normal" ? 1 : 0 })], g4left(d.fields.fraction)));
   out.push(step("flPack", {}, "fields", fieldRows(d), `= ${d.hex}`));
   return out;
 }
@@ -95,11 +96,11 @@ export function floatWorked(input) {
     steps.push(...all.slice(0, cut < 0 ? all.length : cut), ...fieldSteps(fmt, res), ...(cut < 0 ? [] : all.slice(cut + 1)));
   }
   const flags = flagNames(res.flags), lines = [];
-  if (op !== "convert") lines.push({ label: "Value", text: `${r.operands[0].text} ${OPSIGN[op]} ${r.operands[1].text} = ${res.exact}` });
-  else lines.push({ label: "Value", text: `${r.operands[0].text}${r.operands[0].encoded ? ` ${res.flags?.inexact ? "≈" : "="} ${res.exact}` : ` = ${res.exact}`}` });
-  lines.push({ label: "Bits", text: `${res.fields.sign} ${res.fields.exponent} ${g4left(res.fields.fraction)}` }, { label: "Hexadecimal", text: res.hex });
-  for (const k of flags) lines.push({ label: "Flag", text: ["invalid", "overflow"].includes(k) ? `! ${k}` : k, flag: k === "invalid" || k === "overflow" });
-  if (res.class !== "normal" && res.class !== "zero") lines.push({ label: "Class", text: res.class === "nan" ? "NaN" : res.class });
+  if (op !== "convert") lines.push({ label: TEXT.value, text: `${r.operands[0].text} ${OPSIGN[op]} ${r.operands[1].text} = ${res.exact}` });
+  else lines.push({ label: TEXT.value, text: `${r.operands[0].text}${r.operands[0].encoded ? ` ${res.flags?.inexact ? "≈" : "="} ${res.exact}` : ` = ${res.exact}`}` });
+  lines.push({ label: TEXT.bits, text: `${res.fields.sign} ${res.fields.exponent} ${g4left(res.fields.fraction)}` }, { label: TEXT.hex, text: res.hex });
+  for (const k of flags) lines.push({ label: TEXT.flag, text: ["invalid", "overflow"].includes(k) ? `! ${NAMES.flag[k]}` : NAMES.flag[k], flag: k === "invalid" || k === "overflow" });
+  if (res.class !== "normal" && res.class !== "zero") lines.push({ label: TEXT.cls, text: NAMES.floatClass[res.class] });
   const typed = op === "convert" && r.operands[0].encoded ? parseRational(r.operands[0].text) : null;
   const check = checkResult(fmt, res, typed && !typed.error ? R(typed.num, typed.den) : null, op === "convert" ? null : r.operands, op);
   return { format: fmt, steps, answer: { lines }, check };

@@ -19,6 +19,8 @@ Status: queued (not dispatched).
 ## Results
 Step 1 built on str1-1: scripts/strings.js, strings/ (empty manifest), scripts/test/strings.test.js, CI step. Onboarding (steps 3+): add the module to strings/manifest.json, run --write. See scripts/README.strings.md.
 
+Step 3 built on str1-3: number-systems onboarded. Shared messages shown on its page (positional, rounding, fixed point, IEEE 754) wait for step 7.
+
 ## Decisions (Blake, 2026-12-13)
 - Plan: proposals/str1-strings-plan.md (16 steps), merged.
 - Documents in top-level `strings/`.

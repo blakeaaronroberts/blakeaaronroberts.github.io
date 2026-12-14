@@ -30,12 +30,12 @@ export function addView(shell, initial = {}) {
   const base = el("select", { ariaLabel: UI.enteredAs });
   for (let n = 2; n <= 16; n++) base.append(el("option", { value: String(n), textContent: String(n), selected: String(n) === init.base }));
   const width = el("input", { type: "number", className: "tt-field ns-width", min: 1, max: MAX_WIDTH, step: 1, value: init.w, ariaLabel: UI.width });
-  const sample = el("select", { ariaLabel: "Sample" }, el("option", { value: "", textContent: FRAME.sample }));
+  const sample = el("select", { ariaLabel: UI.sample }, el("option", { value: "", textContent: FRAME.sample }));
   ADD_SAMPLES.forEach(([label], i) => sample.append(el("option", { value: String(i), textContent: label })));
   const groups = [
-    shell.group("Value", shell.labelled(UI.firstNumber, a), shell.labelled(UI.operation, op), shell.labelled(UI.secondNumber, b)),
+    shell.group(UI.valueGroup, shell.labelled(UI.firstNumber, a), shell.labelled(UI.operation, op), shell.labelled(UI.secondNumber, b)),
     shell.group(UI.system, shell.labelled(UI.enteredAs, base), shell.labelled(UI.width, width)),
-    shell.group("Sample", sample),
+    shell.group(UI.sample, sample),
   ];
 
   const through = el("input", { type: "checkbox", id: "ns-add-through" });
@@ -63,7 +63,7 @@ export function addView(shell, initial = {}) {
     prev.disabled = upto <= 1; next.disabled = upto >= n;
     where.textContent = stepping ? fill(FRAME.stepOf, { i: upto, n }) : "";
     results.append(el("section", { className: "an-card" }, el("div", { className: "ns-stepshead" }, el("h3", { textContent: UI.workedSteps }), controls), toDom(stepsNode(r.steps, upto))));
-    mountStepOutputActions(results, "Binary addition");
+    mountStepOutputActions(results, UI.outputs.add);
   }
 
   for (const c of [a, b, op, base, width]) c.addEventListener("input", () => draw(true));
