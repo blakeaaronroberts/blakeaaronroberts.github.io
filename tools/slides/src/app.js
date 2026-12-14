@@ -3,7 +3,12 @@
 import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
 import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, VIEW_CSS } from "./deck.js";
-import { attachProjectName } from "../../shared/src/shell.js";
+import { editableName } from "../../shared/src/shell.js";
+import { createShell } from "../../shared/src/editor/shell/index.js";
+import { BUTTON } from "../../shared/src/editor/shell/html.js";
+import { embedStorage, isDisconnected, storageKey } from "../../shared/src/embed.js";
+import { projectSlug } from "../../shared/src/projectname.js";
+import { slidesExports } from "./export.js";
 import { stripJpegMetadata } from "./jpeg.js";
 import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
@@ -25,56 +30,20 @@ const EDITOR_CSS = ["../../schematic-editor/editor.css", "../../timing/src/timin
 
 export const SAMPLE = SAMPLE_DECK;
 
-const text = async (url) => {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`${url.pathname}: HTTP ${r.status}`);
-  return r.text();
-};
-const dataUrl = (file, type) => new Promise((ok, no) => {
-  const r = new FileReader();
-  r.onload = () => ok(`data:${type};base64,${r.result.split(",")[1]}`);
-  r.onerror = () => no(r.error);
-  r.readAsDataURL(file);
-});
-const save = (name, content, type) => {
-  const a = Object.assign(document.createElement("a"), { download: name, href: URL.createObjectURL(new Blob([content], { type })) });
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-};
-const draftStore = (key) => ({
-  get: () => { try { return localStorage.getItem(key); } catch { return null; } },
-  set: (v) => { try { localStorage.setItem(key, v); } catch { /* private window or blocked: the draft is not kept */ } },
-});
-
-export async function mount(element, options = {}) {
-  const store = draftStore(options.storage?.draft ?? DRAFT), editStorage = options.storage?.edit ?? EDIT_STORAGE;
-  element.innerHTML = `
-    <div class="slides-bar ts">
-      <button type="button" class="btn fe-btn" data-open>Open .md</button>
-      <button type="button" class="btn fe-btn" data-save>Save .md</button>
-      <button type="button" class="btn fe-btn" data-open-deck>Open deck</button>
-      <button type="button" class="btn fe-btn" data-save-deck>Save deck</button>
-      <button type="button" class="btn fe-btn" data-open-folder>Open deck folder</button>
-      <button type="button" class="btn fe-btn" data-save-folder hidden>Save deck folder</button>
-      <button type="button" class="btn fe-btn" data-insert aria-haspopup="dialog">Insert figure</button>
-      <button type="button" class="btn fe-btn" data-layout aria-haspopup="dialog">Layout</button>
-      <button type="button" class="btn fe-btn" data-sample>Sample deck</button>
-      <label class="slides-attach btn fe-btn">Add images <input type="file" data-images accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" multiple hidden></label>
-      <label class="slides-attach btn fe-btn">Attach circuit <input type="file" data-circuit accept=".json,application/json" multiple hidden></label>
-      <label class="slides-attach btn fe-btn">Attach timing diagram <input type="file" data-wavedrom accept=".json,application/json" multiple hidden></label>
-      <input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden>
-      <input type="file" data-zip accept=".zip,application/zip" hidden>
-      <input type="file" data-folder webkitdirectory hidden>
-      <span class="slides-gap"></span>
-      <p role="status" class="slides-status">Loading…</p>
-      <button type="button" class="btn fe-btn" data-view aria-pressed="true">Slide view</button>
-      <button type="button" class="btn fe-btn" data-prev aria-label="Previous slide">&larr;</button>
-      <span class="slides-count" aria-live="polite">–</span>
-      <button type="button" class="btn fe-btn" data-next aria-label="Next slide">&rarr;</button>
-      <button type="button" class="btn fe-btn" data-present>Present</button>
-      <button type="button" class="btn fe-btn" data-html disabled>Download HTML</button>
-      <button type="button" class="btn fe-btn" data-print disabled>Print / PDF</button>
-    </div>
+/** The shared shell's toolbar and status line (SHELL2.12); no side panes: the work area is the Markdown box and the preview. */
+const SPEC = {
+  label: "Slides", panes: [], resizer: "",
+  groups: [
+    { label: "File", html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
+    { label: "Insert", html: `<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><label class="slides-attach ${BUTTON}">Add images <input type="file" data-images accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" multiple hidden></label><label class="slides-attach ${BUTTON}">Attach circuit <input type="file" data-circuit accept=".json,application/json" multiple hidden></label><label class="slides-attach ${BUTTON}">Attach timing diagram <input type="file" data-wavedrom accept=".json,application/json" multiple hidden></label>` },
+    { label: "View", end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
+    { label: "Export", end: true, html: `<button type="button" class="${BUTTON}" data-cmd="exportWindow" title="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
+    { label: "Help", end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>` },
+  ],
+  inputs: `<input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden><input type="file" data-zip accept=".zip,application/zip" hidden><input type="file" data-folder webkitdirectory hidden>`,
+  status: { keys: [["Ctrl+Enter", "Open the Export window"], ["Arrows, PageUp, PageDown, Space", "Previous and next slide (in the preview)"], ["F", "Full screen (in the preview)"], ["L", "List or slide view (in the preview)"], ["?", "Show or hide this list"]] },
+  sections: [{ name: "slides", html: `
+  <div class="slides-work">
     <textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
     <section class="slides-drawer" data-drawer aria-labelledby="slides-drawer-title" hidden>
@@ -104,13 +73,59 @@ export async function mount(element, options = {}) {
         <div class="slides-layouts" role="group" aria-label="Layouts"></div>
         <div class="slides-actions"><button type="button" class="btn fe-btn" data-remove>No layout</button><button type="button" class="btn fe-btn" data-cancel>Close</button></div>
       </form>
-    </dialog>`;
+    </dialog>
+  </div>` }],
+};
+
+
+const text = async (url) => {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url.pathname}: HTTP ${r.status}`);
+  return r.text();
+};
+const dataUrl = (file, type) => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(`data:${type};base64,${r.result.split(",")[1]}`);
+  r.onerror = () => no(r.error);
+  r.readAsDataURL(file);
+});
+const save = (name, content, type) => {
+  const a = Object.assign(document.createElement("a"), { download: name, href: URL.createObjectURL(new Blob([content], { type })) });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+const draftStore = (key) => ({
+  get: () => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (v) => { try { localStorage.setItem(key, v); } catch { /* private window or blocked: the draft is not kept */ } },
+});
+
+export async function mount(element, options = {}) {
+  // A disconnected (embedded) tool keeps its draft, drawer work and project name under "embed/".
+  const off = isDisconnected(options);
+  const own = (k) => (off ? embedStorage(k) : k);
+  const store = draftStore(own(options.storage?.draft ?? DRAFT)), edit = options.storage?.edit ?? EDIT_STORAGE;
+  const editStorage = { ...edit, storage: own(edit.storage), timingStorage: own(edit.timingStorage) };
+  const win = globalThis.window, doc = document;
+  const shell = createShell(element, SPEC, { embed: off, win, doc });
+  if (options.embedded) shell.el.setAttribute("data-embedded", "");
   const q = (s) => element.querySelector(s);
-  const source = q("textarea"), frame = q("iframe"), status = q(".slides-status"), count = q(".slides-count");
-  const [bPrint, bHtml, bView] = [q("[data-print]"), q("[data-html]"), q("[data-view]")];
+  const source = q("textarea"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
+  status.classList.add("slides-status");
+  status.textContent = "Loading…";
+  const [bPrint, bView] = [q("[data-print]"), q("[data-view]")];
+  let ready = false;
+  const setReady = (yes) => { ready = yes; bPrint.disabled = !yes; };
   source.value = options.initial?.text ?? store.get() ?? SAMPLE;
 
-  const titled = attachProjectName(element.querySelector(".slides-bar"), "Slides");
+  // The project name, shared by the tools; a disconnected tool keeps its own.
+  const nameStore = draftStore(own(storageKey("project-name")));
+  let projectName = nameStore.get() || "Slides";
+  const titleEl = Object.assign(document.createElement("span"), { className: "fe-name-title", textContent: projectName });
+  editableName(titleEl, { get: () => projectName, set: (name) => { projectName = name; titleEl.textContent = name; nameStore.set(name); } });
+  const nameBox = Object.assign(document.createElement("div"), { className: "fe-name" });
+  nameBox.append(titleEl);
+  shell.toolbar.prepend(nameBox);
+  const stem = () => projectSlug(projectName);
   const [{ Marp }, theme] = await Promise.all([import("./third_party/marp/marp.js"), text(new URL("marp-theme.css", import.meta.url))]);
   const deck = createDeck(Marp, theme);
 
@@ -180,7 +195,7 @@ export async function mount(element, options = {}) {
   let latest = 0;
   async function update() {
     const run = ++latest;
-    bPrint.disabled = bHtml.disabled = true;
+    setReady(false);
     try {
       for (let pass = 0; pass < 3; pass++) {
         const { html, css, needs, figures, layouts: used, blocked: refused, shown } = deck.render(source.value, drawn, images);
@@ -202,7 +217,7 @@ export async function mount(element, options = {}) {
       const notes = [...(notice ? [notice] : []), ...(blocked ? [`${blocked} picture address(es) outside the deck were not loaded.`] : []), ...layouts.flatMap((l) => l.problems.map((p) => `Slide ${l.slide}: ${p}`)), ...describeOverflow(overflowOf(measured()))];
       status.textContent = notes.join(" ");
       status.title = notes.join("\n"); notice = "";
-      bPrint.disabled = bHtml.disabled = false;
+      setReady(true);
     } catch (e) { status.textContent = String(e.message ?? e); }
   }
 
@@ -249,7 +264,7 @@ export async function mount(element, options = {}) {
   const rasterOf = (svg) => (unitOf(svg) === "cm" ? pngOf(svg) : pngOfPx(svg));
 
   let timer = 0;
-  source.addEventListener("input", () => { clearTimeout(timer); bPrint.disabled = bHtml.disabled = true; timer = setTimeout(() => { store.set(source.value); update(); }, 250); });
+  source.addEventListener("input", () => { clearTimeout(timer); setReady(false); timer = setTimeout(() => { store.set(source.value); update(); }, 250); });
 
   /** A circuit block names an attached file by its name, with or without .json. */
   async function attach(name, content) {
@@ -290,7 +305,7 @@ export async function mount(element, options = {}) {
   q("[data-wavedrom]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-md]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-open]").addEventListener("click", () => q("[data-md]").click());
-  q("[data-save]").addEventListener("click", () => save(`${titled.stem()}.md`, source.value, "text/markdown"));
+  q("[data-save]").addEventListener("click", () => save(`${stem()}.md`, source.value, "text/markdown"));
   source.addEventListener("dragover", (e) => e.preventDefault());
   source.addEventListener("drop", (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); take([...e.dataTransfer.files], true); } });
   source.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length) { e.preventDefault(); take(f.map((x) => (x.name ? x : new File([x], `pasted-${Date.now()}.${x.type.split("/")[1]?.replace("svg+xml", "svg") ?? "png"}`, { type: x.type }))), true); } });
@@ -448,7 +463,7 @@ export async function mount(element, options = {}) {
   });
 
   // ---- Edit figure: the Workbench in a drawer, through interface 1 only (M2.6) ----
-  const drawer = q("[data-drawer]"), drawerNote = q("[data-drawer-note]"), drawerMount = q(".slides-drawer-mount"), host = element;
+  const drawer = q("[data-drawer]"), drawerNote = q("[data-drawer-note]"), drawerMount = q(".slides-drawer-mount"), host = q(".slides-work");
   let editor = null, drawerLink = null, drawerOpener = null, pushTimer = 0;
   const hasSource = (name) => attached.has(name) || EXAMPLES.includes(name);
   /** The source text under a name: an attached file, else the example. */
@@ -518,14 +533,39 @@ export async function mount(element, options = {}) {
   const print = () => { setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
   const present = () => { setView(true); frame.contentWindow.focus(); nav.full(); };
   const title = () => (/^#{1,2}\s+(.+)$/m.exec(source.value)?.[1] ?? "Slides").replace(/[*_`$]/g, "");
-  const download = () => { if (last) save(`${titled.stem()}.html`, exportHtml({ title: title(), ...last, roles: rolesText(), fonts }), "text/html"); };
+  const download = () => { if (last) save(`${stem()}.html`, exportHtml({ title: title(), ...last, roles: rolesText(), fonts }), "text/html"); };
   q("[data-prev]").addEventListener("click", () => { setView(true); nav.prev(); });
   q("[data-next]").addEventListener("click", () => { setView(true); nav.next(); });
   bView.addEventListener("click", () => setView(bView.getAttribute("aria-pressed") !== "true"));
   q("[data-present]").addEventListener("click", present);
-  bHtml.addEventListener("click", download);
   bPrint.addEventListener("click", print);
+  // ---- Export window (made on first use), Keys, and their shortcuts
+  let xw = null;
+  async function openExport() {
+    drawerLink?.flush();
+    if (!xw) {
+      const { createExportWindow } = await import("../../shared/src/editor/shell/export-window.js");
+      xw = createExportWindow({
+        root: shell.el, buttonClass: BUTTON, status: (msg) => { status.textContent = msg; },
+        provider: slidesExports({
+          stem, ready: () => ready && !!last, save,
+          html: () => exportHtml({ title: title(), ...last, roles: rolesText(), fonts }),
+          markdown: () => source.value,
+          deck: () => buildDeckZip(deckState()),
+        }),
+      });
+    }
+    xw.open();
+  }
+  const commands = { exportWindow: openExport, help: () => shell.keys.toggle() };
+  shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
+  const onKey = (e) => {
+    if (e.target.closest?.("dialog, .slides-drawer")) return;   // the drawer's Workbench has its own keys
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); openExport(); }
+    else if (e.key === "?" && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); shell.keys.toggle(); }
+  };
+  element.addEventListener("keydown", onKey);
   await update();
 
-  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.replaceChildren(); } };
+  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
 }
