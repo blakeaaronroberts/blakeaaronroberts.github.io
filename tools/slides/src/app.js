@@ -1,8 +1,8 @@
-// The Slides page: a Markdown box, and the deck in an iframe that runs no script. Browser only.
+// The Slides page: the deck in an iframe that runs no script, edited on the slide or in its Markdown. Browser only.
 
 import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
-import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, VIEW_CSS } from "./deck.js";
+import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, stripMarks, VIEW_CSS } from "./deck.js";
 import { editableName } from "../../shared/src/shell.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
@@ -15,11 +15,17 @@ import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
 import { watchTheme } from "./themewatch.js";
 import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
-import { applyEdit, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
+import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
 import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
 import { defaultSlide, layoutThumb, LAYOUTS } from "../../shared/src/slide-layout.js";
+import { deleteSlide, duplicateSlide, insertBlock, moveSlide, newSlide, slidesOf, STYLES, titleOf } from "./blocks.js";
+import { EDIT_CSS, installCanvas } from "./canvas.js";
+import { createHistory } from "../../shared/src/history.js";
+import { ICONS } from "../../shared/src/icons.js";
+import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
+import { S } from "./strings.js";
 
 const EDITOR = new URL("../../schematic-editor/", import.meta.url);
 /** The theme roles the deck uses (custom.scss publishes them); their values are copied into the iframe. */
@@ -30,20 +36,40 @@ const EDITOR_CSS = ["../../schematic-editor/editor.css", "../../timing/src/timin
 
 export const SAMPLE = SAMPLE_DECK;
 
-/** The shared shell's toolbar and status line (SHELL2.12); no side panes: the work area is the Markdown box and the preview. */
+/** A string from strings.js with its {name} slots filled. */
+const fill = (text, values) => text.replace(/\{(\w+)\}/g, (slot, key) => values[key] ?? slot);
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const button = (attrs, label) => `<button type="button" class="${BUTTON}" ${attrs}>${esc(label)}</button>`;
+const iconButton = (cmd, icon, label, tip) => `<button type="button" class="${BUTTON}" data-cmd="${cmd}" data-tip="${esc(tip)}" title="${esc(tip)}" aria-label="${esc(label)}" disabled><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`;
+const attach = (label, data, accept, many = " multiple") => `<label class="slides-attach ${BUTTON}">${label} <input type="file" ${data} accept="${accept}"${many} hidden></label>`;
+const PICTURES = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml", JSON_FILES = ".json,application/json";
+const STYLE_NAMES = { text: S.styleText, h1: S.styleH1, h2: S.styleH2, h3: S.styleH3, bullet: S.styleBullet, number: S.styleNumber };
+const SNIPPETS = { text: [S.addText, S.textSnippet], heading: [S.addHeading, S.headingSnippet], list: [S.addList, S.listSnippet], table: [S.addTable, S.tableSnippet], equation: [S.addEquation, S.equationSnippet] };
+const MODES = [["slides", S.modeSlides], ["source", S.modeSource], ["both", S.modeBoth]];
+
+/** The shared shell: toolbar, the Slides and Insert panes, the work area (slide and Markdown) and the status line. */
 const SPEC = {
-  label: "Slides", panes: [], resizer: "",
+  label: S.appName,
+  panes: [
+    { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
+    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
+  ],
   groups: [
-    { label: "File", html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
-    { label: "Insert", html: `<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><label class="slides-attach ${BUTTON}">Add images <input type="file" data-images accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml" multiple hidden></label><label class="slides-attach ${BUTTON}">Attach circuit <input type="file" data-circuit accept=".json,application/json" multiple hidden></label><label class="slides-attach ${BUTTON}">Attach timing diagram <input type="file" data-wavedrom accept=".json,application/json" multiple hidden></label>` },
-    { label: "View", end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
-    { label: "Export", end: true, html: `<button type="button" class="${BUTTON}" data-cmd="exportWindow" title="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
-    { label: "Help", end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>` },
+    { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
+    { label: S.groupEdit, html: `${iconButton("undo", "undo", S.undo, `${S.undo}. Ctrl+Z`)}${iconButton("redo", "redo", S.redo, `${S.redo}. Ctrl+Y`)}` },
+    { label: S.groupView, end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><span class="slides-modes" role="group">${MODES.map(([id, name]) => button(`data-mode="${id}" aria-pressed="false"`, name)).join("")}</span><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
+    { label: S.groupExport, end: true, html: `<button type="button" class="${BUTTON} fe-export" data-cmd="exportWindow" title="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
+    { label: S.groupHelp, end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>` },
   ],
   inputs: `<input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden><input type="file" data-zip accept=".zip,application/zip" hidden><input type="file" data-folder webkitdirectory hidden>`,
-  status: { keys: [["Ctrl+Enter", "Open the Export window"], ["Arrows, PageUp, PageDown, Space", "Previous and next slide (in the preview)"], ["F", "Full screen (in the preview)"], ["L", "List or slide view (in the preview)"], ["?", "Show or hide this list"]] },
+  status: { keys: [["Ctrl+Enter", "Open the Export window"], ["Arrows, PageUp, PageDown, Space", "Previous and next slide (in the preview)"], ["F", "Full screen (in the preview)"], ["L", "List or slide view (in the preview)"], ["?", "Show or hide this list"], ["Enter", S.keyEdit], ["Escape", S.keyEscape], ["Ctrl+Z, Ctrl+Y", S.keyUndo], ["Delete", S.keyDelete]] },
   sections: [{ name: "slides", html: `
-  <div class="slides-work">
+  <div class="slides-work" data-mode="both">
+    <div class="slides-format" role="toolbar" aria-label="${S.formatBar}">
+      ${[["bold", S.bold], ["italic", S.italic], ["code", S.code]].map(([id, name]) => button(`data-format="${id}" disabled`, name)).join("")}
+      <select data-style aria-label="${S.style}" disabled>${STYLES.map((id) => `<option value="${id}">${STYLE_NAMES[id]}</option>`).join("")}</select>
+      ${[["up", S.blockUp], ["down", S.blockDown], ["source", S.blockSource], ["remove", S.blockDelete]].map(([id, name]) => button(`data-act="${id}" disabled`, name)).join("")}
+    </div>
     <textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
     <section class="slides-drawer" data-drawer aria-labelledby="slides-drawer-title" hidden>
@@ -111,7 +137,7 @@ export async function mount(element, options = {}) {
   const q = (s) => element.querySelector(s);
   const source = q("textarea"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
   status.classList.add("slides-status");
-  status.textContent = "Loading…";
+  status.textContent = S.loading;
   const [bPrint, bView] = [q("[data-print]"), q("[data-view]")];
   let ready = false;
   const setReady = (yes) => { ready = yes; bPrint.disabled = !yes; };
@@ -137,13 +163,20 @@ export async function mount(element, options = {}) {
   const roleStyle = inner.head.appendChild(inner.createElement("style"));
   const viewStyle = inner.head.appendChild(inner.createElement("style")), deckStyle = inner.head.appendChild(inner.createElement("style"));
   viewStyle.textContent = VIEW_CSS;
+  inner.head.appendChild(inner.createElement("style")).textContent = EDIT_CSS;
   const rolesText = () => { const from = getComputedStyle(document.documentElement); return ROLES.map((r) => `${r}:${from.getPropertyValue(r)}`).join(";"); };
   const copyRoles = () => { roleStyle.textContent = `:root{${rolesText()}}`; };
   copyRoles();
   // The toggle swaps a body class and stylesheets one after the other: wait for it to settle, copy the roles, draw figures and circuits again.
   const stopTheme = watchTheme(document, () => { copyRoles(); for (const k of [...drawn.keys()]) if (/^[FC]:/.test(k)) drawn.delete(k); update(); });
 
-  const nav = installNav(inner, (i, n) => { count.textContent = n ? `${i + 1} / ${n}` : "–"; });
+  // Undo and redo cover the whole text, however it was changed: on the slide, in the box, by a dialog or a pane.
+  const history = createHistory({ limit: 200 });
+  let committed = source.value, canvas = null, nav = null;
+  const bUndo = q('[data-cmd="undo"]'), bRedo = q('[data-cmd="redo"]');
+  const historyState = () => { bUndo.disabled = !history.canUndo && source.value === committed; bRedo.disabled = !history.canRedo; };
+  const commit = () => { history.record(committed, source.value); committed = source.value; historyState(); };
+  nav = installNav(inner, (i, n) => { count.textContent = n ? `${i + 1} / ${n}` : "–"; if (nav) markSlide(); });
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
 
   const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
@@ -194,20 +227,24 @@ export async function mount(element, options = {}) {
   const measured = () => { inner.body.classList.add("measuring"); const m = measureRegions(inner); inner.body.classList.remove("measuring"); return m; };
   let latest = 0;
   async function update() {
+    listSlides();
+    if (canvas?.editing) return;   // drawn again when the edit on the slide ends
     const run = ++latest;
     setReady(false);
     try {
       for (let pass = 0; pass < 3; pass++) {
-        const { html, css, needs, figures, layouts: used, blocked: refused, shown } = deck.render(source.value, drawn, images);
+        const { html, css, needs, figures, layouts: used, blocked: refused, shown } = deck.render(source.value, drawn, images, { marks: true });
         layouts = used; blocked = refused;
-        last = { html, css };
+        last = { html: stripMarks(html), css };
         showFigures(figures);
         showOthers(shown);
         deckStyle.textContent = css;
+        if (canvas?.editing) return;
         inner.body.innerHTML = html;
         nav.refresh();
+        canvas?.refresh();
         if (!needs.length) break;
-        status.textContent = "Loading…";
+        status.textContent = S.loading;
         for (const key of needs) await draw(key);
         if (run !== latest) return;   // the text changed while drawing
       }
@@ -264,7 +301,129 @@ export async function mount(element, options = {}) {
   const rasterOf = (svg) => (unitOf(svg) === "cm" ? pngOf(svg) : pngOfPx(svg));
 
   let timer = 0;
-  source.addEventListener("input", () => { clearTimeout(timer); setReady(false); timer = setTimeout(() => { store.set(source.value); update(); }, 250); });
+  source.addEventListener("input", () => {
+    canvas?.abandon(); bUndo.disabled = false;
+    clearTimeout(timer); setReady(false); timer = setTimeout(() => { commit(); store.set(source.value); update(); }, 250);
+  });
+
+  /** A whole new text from a pane, a dialog or the block bar: one undo step. */
+  function apply(next) {
+    canvas?.finish();
+    commit();
+    source.value = next;
+    commit(); store.set(next);
+    return update();
+  }
+  function step(back) {
+    canvas?.finish();
+    commit();
+    const next = back ? history.undo(source.value) : history.redo(source.value);
+    if (next === null) return;
+    source.value = committed = next; store.set(next);
+    historyState();
+    update();
+  }
+  // The box's caret follows what is chosen on the slide, so the Insert figure and Layout dialogs act there.
+  const caretTo = (at) => { if (document.activeElement !== source) source.setSelectionRange?.(at, at); };
+  const slideEnd = (i) => { const sl = slidesOf(source.value)[i]; return sl ? sl.start + source.value.slice(sl.start, sl.end).trimEnd().length : source.value.length; };
+
+  // ---- the slide list ----
+  const slideList = q(".slides-list");
+  let listed = "";
+  function listSlides() {
+    const titles = slidesOf(source.value).map((sl) => titleOf(source.value, sl) || S.untitled);
+    if (titles.join("\n") !== listed) {
+      listed = titles.join("\n");
+      slideList.replaceChildren(...titles.map((t, i) => {
+        const li = document.createElement("li"), b = Object.assign(document.createElement("button"), { type: "button", className: "slides-item", textContent: t });
+        b.dataset.index = i;
+        li.append(b);
+        return li;
+      }));
+    }
+    markSlide();
+  }
+  function markSlide() {
+    for (const [i, li] of [...(slideList.children ?? [])].entries()) li.children[0]?.setAttribute("aria-current", String(i === nav.index));
+  }
+  const goSlide = (i) => { canvas?.finish(); canvas?.select(null); setView(true); nav.go(i); caretTo(slideEnd(i)); };
+  slideList.addEventListener("click", (e) => { const b = e.target.closest("[data-index]"); if (b) goSlide(Number(b.dataset.index)); });
+  const SLIDE_OPS = {
+    new: (md, i) => newSlide(md, i, S.newSlideText), duplicate: duplicateSlide, delete: deleteSlide,
+    up: (md, i) => moveSlide(md, i, -1), down: (md, i) => moveSlide(md, i, 1),
+  };
+  for (const [id, op] of Object.entries(SLIDE_OPS)) q(`[data-slide="${id}"]`).addEventListener("click", async () => {
+    canvas?.finish(); canvas?.select(null);
+    const r = op(source.value, nav.index);
+    await apply(r.text);
+    goSlide(r.index);
+  });
+  for (const [id, [, snippet]] of Object.entries(SNIPPETS)) q(`[data-block="${id}"]`).addEventListener("click", () => addBlock(snippet));
+  /** A new block after the selected one (else at the end of the slide in view), ready to type in. */
+  async function addBlock(snippet) {
+    canvas.finish();
+    const r = insertBlock(source.value, nav.index, canvas.selected, snippet);
+    await apply(r.text);
+    setView(true);
+    canvas.select(r.line);
+    if (mode !== "source") canvas.begin(r.line);
+  }
+  q("[data-picture]").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (!imageType(f.name)) { status.textContent = fill(S.notImage, { name: f.name }); return; }
+    await addImage(f);
+    if (images.has(f.name)) await addBlock(`![${f.name.replace(/\.[^.]+$/, "")}](${f.name})`);
+  });
+
+  // ---- editing on the slide ----
+  const format = q(".slides-format"), styleSelect = q("[data-style]");
+  const FORMATS = ["bold", "italic", "code"], ACTS = { up: () => canvas.move(-1), down: () => canvas.move(1), source: () => canvas.editSource(), remove: () => canvas.remove() };
+  const barButtons = [...FORMATS.map((k) => q(`[data-format="${k}"]`)), ...Object.keys(ACTS).map((a) => q(`[data-act="${a}"]`))];
+  canvas = installCanvas({
+    inner, label: S.blockSourceLabel,
+    text: () => source.value,
+    live: (next) => { source.value = next; bUndo.disabled = false; setReady(false); store.set(next); listSlides(); },
+    commit, render: () => update(), undo: () => step(true), redo: () => step(false), exportWindow: () => openExport(),
+    changed: (info) => {
+      barButtons.forEach((b, i) => { b.disabled = !info || (i < FORMATS.length && !info.rich); });
+      styleSelect.disabled = !info?.rich;
+      if (!info) return;
+      styleSelect.value = info.style;
+      const l = linesOf(source.value)[info.block.last];
+      caretTo(l.at + l.text.length);
+    },
+  });
+  format.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });   // the words stay selected
+  for (const k of FORMATS) q(`[data-format="${k}"]`).addEventListener("click", () => canvas.format(k));
+  for (const [a, fn] of Object.entries(ACTS)) q(`[data-act="${a}"]`).addEventListener("click", fn);
+  styleSelect.addEventListener("change", () => canvas.style(styleSelect.value));
+  // In the box, the caret's slide is the one shown.
+  const follow = () => {
+    const at = source.selectionStart ?? 0, i = slidesOf(source.value).findIndex((sl) => at <= sl.end);
+    if (i >= 0 && i !== nav.index) nav.go(i);
+  };
+  source.addEventListener("keyup", follow);
+  source.addEventListener("click", follow);
+  source.addEventListener("keydown", (e) => {   // one undo for every way of editing
+    const k = e.key.toLowerCase();
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || (k !== "z" && k !== "y")) return;
+    e.preventDefault(); clearTimeout(timer); store.set(source.value); step(k === "z" && !e.shiftKey);
+  });
+
+  // ---- slide, Markdown or both ----
+  const work = q(".slides-work"), modeStore = draftStore(own("slides-mode"));
+  let mode = "both";
+  function setMode(next, keep = true) {
+    canvas.finish();
+    mode = MODES.some(([id]) => id === next) ? next : "both";
+    work.setAttribute("data-mode", mode);
+    for (const [id] of MODES) q(`[data-mode="${id}"]`).setAttribute("aria-pressed", String(id === mode));
+    if (keep) modeStore.set(mode);
+  }
+  for (const [id] of MODES) q(`[data-mode="${id}"]`).addEventListener("click", () => setMode(id));
+  setMode(modeStore.get(), false);
+  const focusText = () => (mode === "slides" ? frame.contentWindow.focus?.() : source.focus());
 
   /** A circuit block names an attached file by its name, with or without .json. */
   async function attach(name, content) {
@@ -275,19 +434,19 @@ export async function mount(element, options = {}) {
   /** A picture is used in Markdown by its file name: ![](name.png). */
   async function addImage(file, insert = false) {
     const type = imageType(file.name);
-    if (!type) { status.textContent = `Not an image type: ${file.name}`; return; }
+    if (!type) { status.textContent = fill(S.notImage, { name: file.name }); return; }
     if (type === "image/jpeg") {
       // The camera's location, time and device are not kept: the picture is added without its metadata.
       try {
         const { bytes, removed } = stripJpegMetadata(new Uint8Array(await file.arrayBuffer()));
         images.set(file.name, imageDataUrl(bytes, type));
         if (removed) { notice = `Removed location and camera data from ${file.name}.`; status.textContent = notice; }
-      } catch (e) { status.textContent = `Not added: ${file.name}. ${e.message}`; return; }
+      } catch (e) { status.textContent = fill(S.notAdded, { name: file.name, error: e.message }); return; }
     } else images.set(file.name, await dataUrl(file, type));
     if (insert) {
       const at = source.selectionStart ?? source.value.length;
       source.setRangeText(`![${file.name.replace(/\.[^.]+$/, "")}](${file.name})`, at, source.selectionEnd ?? at, "end");
-      store.set(source.value);
+      commit(); store.set(source.value);
     }
   }
   /** Any file given to the page (chosen, dropped or pasted): by its type. */
@@ -295,8 +454,8 @@ export async function mount(element, options = {}) {
     for (const f of files) {
       if (imageType(f.name || "")) await addImage(f, insert);
       else if (/\.json$/i.test(f.name)) await attach(f.name, await f.text());
-      else if (/\.(md|markdown|txt)$/i.test(f.name)) { source.value = await f.text(); store.set(source.value); }
-      else status.textContent = `Not used: ${f.name}`;
+      else if (/\.(md|markdown|txt)$/i.test(f.name)) { canvas.finish(); commit(); source.value = await f.text(); commit(); store.set(source.value); }
+      else status.textContent = fill(S.notUsed, { name: f.name });
     }
     await update();
   }
@@ -310,14 +469,10 @@ export async function mount(element, options = {}) {
   source.addEventListener("drop", (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); take([...e.dataTransfer.files], true); } });
   source.addEventListener("paste", (e) => { const f = [...(e.clipboardData?.files ?? [])]; if (f.length) { e.preventDefault(); take(f.map((x) => (x.name ? x : new File([x], `pasted-${Date.now()}.${x.type.split("/")[1]?.replace("svg+xml", "svg") ?? "png"}`, { type: x.type }))), true); } });
 
-  /** An edit from insert.js applied to the box as typing, so the browser's own undo still works. */
+  /** An edit from insert.js, the caret left after it. */
   function applyToBox(edit) {
-    const before = source.value, want = applyEdit(before, edit);
-    source.focus();
-    source.setSelectionRange(edit.from, edit.to);
-    let done = false;
-    try { done = document.execCommand("insertText", false, edit.insert) && source.value === want; } catch { /* not offered: set the text below */ }
-    if (!done) { source.value = want; source.setSelectionRange(edit.from + edit.insert.length, edit.from + edit.insert.length); source.dispatchEvent(new Event("input", { bubbles: true })); }
+    apply(applyEdit(source.value, edit));
+    source.setSelectionRange?.(edit.from + edit.insert.length, edit.from + edit.insert.length);
   }
 
   // Insert figure: the form writes a `figure` block, shown as it will be inserted.
@@ -404,7 +559,7 @@ export async function mount(element, options = {}) {
   layDialog.querySelector("[data-remove]").addEventListener("click", () => { applyToBox(setLayout(source.value, caretAt, null)); layDialog.close(); });
   for (const d of [insDialog, layDialog]) {
     d.querySelector("[data-cancel]").addEventListener("click", () => d.close());
-    d.addEventListener("close", () => source.focus());
+    d.addEventListener("close", focusText);
   }
   q("[data-sample]").addEventListener("click", () => applyToBox({ from: 0, to: source.value.length, insert: SAMPLE_DECK }));
 
@@ -414,12 +569,14 @@ export async function mount(element, options = {}) {
   /** Replace the whole deck: the text, the attached sources and the pictures. */
   async function useDeck(d, from) {
     closeEditor();
+    canvas.abandon(); canvas.select(null); history.clear();
     attached.clear(); waves.clear(); images.clear(); drawn.clear();
     for (const [n, t] of d.circuits) for (const k of namesOf(n)) attached.set(k, t);
     for (const [n, t] of d.waves) for (const k of namesOf(n)) waves.set(k, t);
     for (const [n, u] of d.images) images.set(n, u);
     project = d.project ?? null;
-    source.value = d.markdown; store.set(source.value);
+    source.value = committed = d.markdown; store.set(source.value);
+    historyState();
     await update();
     const kept = (d.project?.before.length ?? 0) + (d.project?.after.length ?? 0);
     const note = `Opened ${from}: ${d.circuits.size} circuit(s), ${d.waves.size} timing diagram(s), ${d.images.size} picture(s).${kept ? ` The other ${kept} file(s) of the project are kept when you save.` : ""}`;
@@ -458,7 +615,7 @@ export async function mount(element, options = {}) {
         const w = await (await dir.getFileHandle(parts.at(-1), { create: true })).createWritable();
         await w.write(f.data); await w.close();
       }
-      status.textContent = "Saved the deck folder.";
+      status.textContent = S.savedFolder;
     } catch (err) { if (err?.name !== "AbortError") failed(err); }
   });
 
@@ -489,8 +646,8 @@ export async function mount(element, options = {}) {
     drawerOpener = opener ?? null;
     host.classList.add("slides-editing");
     drawer.hidden = false;
-    drawer.querySelector("h2").textContent = `Edit figure: ${name}`;
-    drawerNote.textContent = "Loading…";
+    drawer.querySelector("h2").textContent = fill(S.editFigure, { name });
+    drawerNote.textContent = S.loading;
     drawer.querySelector("h2").focus();
     try {
       const circuit = await circuitText(name);
@@ -499,7 +656,7 @@ export async function mount(element, options = {}) {
       if (editor) editor.load("circuit", circuit); else editor = await mountEditor(circuit);
       if (wave !== undefined) editor.load("wavedrom", wave);
       drawerLink = connectEdit(editor, { wavedrom: wave !== undefined, onSource: (kind, t) => setSource(name, kind, t) });
-      drawerNote.textContent = "Changes reach the deck as you make them.";
+      drawerNote.textContent = S.editReach;
     } catch (e) { drawerNote.textContent = String(e?.message ?? e); }
   }
   function closeEditor() {
@@ -522,16 +679,16 @@ export async function mount(element, options = {}) {
       if (!f) return;
       const r = replaceSource(await f.text());
       if (r.error) { status.textContent = r.error; return; }
-      if (!drawer.hidden && drawer.querySelector("h2").textContent.endsWith(`: ${name}`)) closeEditor();
+      if (!drawer.hidden && drawer.querySelector("h2").textContent === fill(S.editFigure, { name })) closeEditor();
       await attach(`${name}.json`, r.text);
       await update();
-      status.textContent = `Replaced the ${r.kind === "wavedrom" ? "timing diagram" : "circuit"} of ${name} with ${f.name}.`;
+      status.textContent = fill(S.replaced, { kind: r.kind === "wavedrom" ? S.kindTiming : S.kindCircuit, name, file: f.name });
     });
     input.click();
   }
 
-  const print = () => { setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
-  const present = () => { setView(true); frame.contentWindow.focus(); nav.full(); };
+  const print = () => { if (mode === "source") setMode("both", false); canvas.finish(); setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
+  const present = () => { if (mode === "source") setMode("both", false); canvas.finish(); canvas.select(null); setView(true); frame.contentWindow.focus(); nav.full(); };
   const title = () => (/^#{1,2}\s+(.+)$/m.exec(source.value)?.[1] ?? "Slides").replace(/[*_`$]/g, "");
   const download = () => { if (last) save(`${stem()}.html`, exportHtml({ title: title(), ...last, roles: rolesText(), fonts }), "text/html"); };
   q("[data-prev]").addEventListener("click", () => { setView(true); nav.prev(); });
@@ -557,7 +714,7 @@ export async function mount(element, options = {}) {
     }
     xw.open();
   }
-  const commands = { exportWindow: openExport, help: () => shell.keys.toggle() };
+  const commands = { undo: () => step(true), redo: () => step(false), exportWindow: openExport, help: () => shell.keys.toggle() };
   shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
   const onKey = (e) => {
     if (e.target.closest?.("dialog, .slides-drawer")) return;   // the drawer's Workbench has its own keys
@@ -565,7 +722,13 @@ export async function mount(element, options = {}) {
     else if (e.key === "?" && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); shell.keys.toggle(); }
   };
   element.addEventListener("keydown", onKey);
+  // The shared shell's icon rail and flyout; which pane is open is kept.
+  const railStore = draftStore(own("slides-rail"));
+  const saved = () => { try { return JSON.parse(railStore.get()); } catch { return null; } };
+  const rail = normalizeRail(saved() ?? { open: { slide: ["slides"] } });
+  shell.mountPanes({ root: shell.el, rail, getView: () => "slide", sheet: false, save: () => railStore.set(JSON.stringify(rail)) }).railShow();
+  historyState();
   await update();
 
-  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, destroy() { clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
+  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, canvas, destroy() { canvas.destroy(); clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
 }

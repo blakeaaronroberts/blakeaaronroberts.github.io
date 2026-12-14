@@ -1,0 +1,1 @@
+{"exports": ["S"], "allow": [":root{${rolesText()}}", "use_strict", "func.def", "shebang", "setup draw", "interpol", "symbol"]}

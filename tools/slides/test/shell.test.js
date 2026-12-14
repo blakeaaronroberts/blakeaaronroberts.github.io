@@ -14,11 +14,12 @@ async function withMount(options, fn) {
   } finally { dom.restore(); }
 }
 
-Deno.test("mount() draws the shell: toolbar, status line, no side panes", () => withMount({}, (el) => {
+Deno.test("mount() draws the shell: toolbar, status line, side panes, undo and the views", () => withMount({}, (el) => {
   const h = el.innerHTML;
   assert(h.includes("fe-toolbar") && h.includes("fe-statusbar") && h.includes('class="fe-help"'));
   assert(h.includes('data-cmd="exportWindow"') && h.includes('data-cmd="help"'));
-  for (const gone of ["data-html", "fe-pane", "fe-resizer", 'data-cmd="undo"']) assert(!h.includes(gone), gone);
+  assert(!h.includes("data-html"), "data-html");
+  for (const added of ["fe-resizer", 'class="slides-pane"', 'data-cmd="undo"', 'data-cmd="redo"', 'data-mode="slides"', 'data-mode="source"', 'data-slide="duplicate"', 'data-block="table"', "slides-format", "fe-export"]) assert(h.includes(added), added);
   for (const kept of ["data-open", "data-save-deck", "data-insert", "data-layout", "data-present", "data-print", "<textarea", "<iframe"]) assert(h.includes(kept), kept);
   assert(!/<a [^>]*href/.test(h), "a link out");
 }));

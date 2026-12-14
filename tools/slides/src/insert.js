@@ -12,7 +12,7 @@ const SEPARATOR = /^ {0,3}([-*_])( *\1){2,} *$/;
 const LAYOUT_LINE = /^<!--\s*(_?layout)\s*:\s*([^\s>]*)\s*-->$/;
 
 /** The lines of a deck: the text without its line break, and the offset where each starts. */
-function linesOf(text) {
+export function linesOf(text) {
   const out = [];
   let at = 0;
   for (const raw of String(text).split("\n")) { out.push({ at, len: raw.length, text: raw.replace(/\r$/, "") }); at += raw.length + 1; }
@@ -23,7 +23,7 @@ function linesOf(text) {
  * What each line is: "front" (front matter), "fence" (a fenced block, fences included), "sep" (a slide break), or "".
  * `end[i]` is the last line of the front matter or fenced block that holds line i.
  */
-function classify(lines) {
+export function classify(lines) {
   const kind = lines.map(() => ""), end = lines.map((_, i) => i);
   let i = 0;
   if (lines[0]?.text === "---") {

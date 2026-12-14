@@ -1,8 +1,10 @@
 // SHELL2.12: what the Export window offers for a deck: the HTML, the Markdown and the deck ZIP. No DOM; `save` is passed in.
+import { S } from "./strings.js";
+
 const ITEMS = [
-  { id: "html", label: "HTML (one file)", type: "text/html", path: (stem) => `${stem}.html` },
-  { id: "markdown", label: "Markdown", type: "text/markdown", path: (stem) => `${stem}.md` },
-  { id: "deck", label: "Deck (ZIP)", type: "application/zip", path: () => "deck.zip" },
+  { id: "html", label: S.exportHtml, type: "text/html", path: (stem) => `${stem}.html` },
+  { id: "markdown", label: S.exportMarkdown, type: "text/markdown", path: (stem) => `${stem}.md` },
+  { id: "deck", label: S.exportDeck, type: "application/zip", path: () => "deck.zip" },
 ];
 
 /** The shell Export window's provider. `html`, `markdown` and `deck` give each file's content; `ready()`: the deck is drawn. */

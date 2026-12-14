@@ -18,7 +18,7 @@ Deno.test("mount() runs without throwing and wires listeners and the theme watch
   const tool = await mount(dom.element(), {});
   assert(typeof tool.destroy === "function" && tool.commands().includes("print"), "tool shape");
   assert(dom.log.listeners.size > 0, "no listeners wired");
-  assert(dom.log.observers.size === 3, `theme watch observers: ${dom.log.observers.size}`);
+  assert(dom.log.observers.size === 4, `theme watch and pane observers: ${dom.log.observers.size}`);
   tool.destroy();
 }));
 
@@ -52,7 +52,7 @@ Deno.test("mount after destroy works, and the two mounts do not share state", ()
   const a = await mount(dom.element(), {});
   a.destroy();
   const b = await mount(dom.element(), {});
-  assert(dom.log.observers.size === 3, `observers: ${dom.log.observers.size}`);
+  assert(dom.log.observers.size === 4, `observers: ${dom.log.observers.size}`);
   b.destroy();
   assert(dom.log.observers.size === 0 && dom.log.timers.size === 0, "left over");
 }));
