@@ -518,14 +518,14 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 
 .fe-toolbar .fe-stepper { display: inline-flex; align-items: center; gap: 0; margin: 0; padding: 0; border: 1px solid var(--role-edge); }
 .fe .fe-toolbar .fe-stepper .fe-btn { min-width: 26px; width: 26px; height: 26px; padding: 0; }
-.fe-stepword { padding-left: 4px; font-family: var(--ui-font-mono); font-size: 11.5px; }
-.fe-toolbar .fe-stepinput { width: 2ch; min-width: 2ch; height: 22px; padding: 0; border: 0; background: transparent; text-align: right; font-size: 11.5px; }
-.fe-toolbar .fe-stepno { min-width: 3ch; padding-right: 4px; text-align: left; font-size: 11.5px; color: var(--role-muted); }
+.fe-stepword { padding-left: 4px; font-family: var(--ui-font-mono); font-size: var(--ui-text-micro); }
+.fe-toolbar .fe-stepinput { width: 2ch; min-width: 2ch; height: 22px; padding: 0; border: 0; background: transparent; text-align: right; font-size: var(--ui-text-micro); }
+.fe-toolbar .fe-stepno { min-width: 3ch; padding-right: 4px; text-align: left; font-size: var(--ui-text-micro); color: var(--role-muted); }
 .fe .fe-toolbar .fe-export { gap: 6px; margin-left: 4px; padding: 0 12px; font-family: inherit; font-size: 13px; font-weight: 600; background: var(--role-accent); border-color: var(--role-accent); color: var(--role-background); }
 .fe .fe-toolbar .fe-export:hover { background: var(--role-accent-hover); border-color: var(--role-accent-hover); color: var(--role-background); }
 .fe .fe-toolbar .fe-export .fe-icon { width: 14px; height: 14px; }
 
-.fe-statusbar { grid-column: 1 / -1; box-sizing: border-box; height: var(--ui-h-status); display: flex; align-items: center; gap: var(--ui-space-5); padding: 0 var(--ui-space-4); background: var(--role-surface); border-top: 1px solid var(--role-rule); font-family: var(--ui-font-mono); font-size: 11.5px; color: var(--role-muted); }
+.fe-statusbar { grid-column: 1 / -1; box-sizing: border-box; height: var(--ui-h-status); display: flex; align-items: center; gap: var(--ui-space-5); padding: 0 var(--ui-space-4); background: var(--role-surface); border-top: 1px solid var(--role-rule); font-family: var(--ui-font-mono); font-size: var(--ui-text-micro); color: var(--role-muted); }
 .fe-statusbar .fe-status { flex: 1 1 auto; min-width: 0; min-height: 0; display: block; padding: 0; background: none; border: 0; font-size: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fe-sbar-right { flex: none; display: flex; align-items: center; gap: var(--ui-space-5); white-space: nowrap; }
 .fe-tourbtn { height: 20px; padding: 0 8px; border: 1px solid var(--role-edge); border-radius: 0; background: transparent; color: var(--role-ink); font: inherit; line-height: 1; cursor: pointer; }
@@ -542,7 +542,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-sk-left { display: grid; align-content: start; gap: 8px; padding: 12px; }
 .fe-sk-centre { grid-column: 2 / -1; grid-row: 2; display: grid; place-items: center; }
 .fe-sk-centre p, .fe-sk-status { font-family: var(--ui-font-mono); font-size: 12px; color: var(--role-muted); }
-.fe-sk-status { font-size: 11.5px; }
+.fe-sk-status { font-size: var(--ui-text-micro); }
 @media (prefers-reduced-motion: no-preference) {
   .fe-sk-progress i { animation: fe-sk-slide 1s cubic-bezier(.4, 0, .2, 1) infinite; }
   @keyframes fe-sk-slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
