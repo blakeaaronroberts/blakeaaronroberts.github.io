@@ -4,7 +4,9 @@
 import { MAX_VARS, mapOf, coverCount } from "./kmap.js";
 import { S, fill, count } from "./strings.js";
 import { LATEX_KINDS, kmapLatex } from "./latex.js";
-import { shownName } from "../../../shared/src/logic/forms.js";
+import { shownName, latexExpr } from "../../../shared/src/logic/forms.js";
+import { pieces } from "../../../shared/src/logic/wrap.js";
+import { parse } from "../../../shared/src/logic/model/logic/index.mjs";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { el, button, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -68,6 +70,9 @@ function legendSwatch(n) {
   s.append(svg("line", { x1: 2, y1: 7, x2: 40, y2: 7, class: `km-line km-g${(n - 1) % 5}`, "stroke-dasharray": DASH[(n - 1) % 5] }));
   return s;
 }
+
+/** BUG5: the map's equation in pieces, so a long one wraps. */
+const equationPieces = (expression, texName, names) => pieces(parse(expression), texName, names ? (t) => latexExpr(t, names) : undefined);
 
 // The page mounts this through index.js, which passes the address bar's parameters (`params`) and listens through `onState`.
 export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/function.schema.json", params = new URLSearchParams(), onState = null, features = null, chrome = false, embedded = false, links, storage } = {}) {
@@ -138,7 +143,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     }
     if (!m.groups.length) list.append(el("li", {}, el("span"), el("span", { textContent: kind === "sop" ? S.noOnes : S.noZeros })));
     results.append(list);
-    const equation = el("div", { className: "km-eq", textContent: `\\[${texName} = ${m.expressionLatex}\\]` });
+    const equation = el("div", { className: "km-eq" }, ...equationPieces(m.expression, texName, names).flatMap((p) => [el("span", { textContent: `\\(${p}\\)` }), " "]));
     results.append(equation);
     mountLogicOutput(equation, { label: fill(S.equationLabel, { name }), formats: () => ({ latex: `\\[${texName} = ${m.expressionLatex}\\]\n`, markdown: `$${texName} = ${m.expressionLatex}$\n` }) });
     if (can("steps")) {

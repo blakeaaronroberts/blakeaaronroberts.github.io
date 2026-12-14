@@ -2,8 +2,9 @@
 // "Your turn": the student picks the law for the next line; lines appear as they are got right (or hinted, or shown).
 
 import { latexExpr, plainExpr } from "../../../shared/src/logic/forms.js";
-import { stepsMarkdown, reductionsMarkdown } from "./markdown.js";
-import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf } from "./solver.js";
+import { pieces } from "../../../shared/src/logic/wrap.js";
+import { plainText, latexText, stepsMarkdown, reductionsMarkdown } from "./markdown.js";
+import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf, groupLines, lhsLine, canonicalSop } from "./solver.js";
 import { S, fill, count } from "./strings.js";
 import { el, button, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
@@ -47,12 +48,14 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   for (const [k, label] of Object.entries(GOALS)) goal.append(el("option", { value: k, textContent: label }));
   if (can("expression")) goal.append(el("option", { value: "prove", textContent: S.prove }));   // it needs a second expression
   const turn = el("input", { type: "checkbox", ariaLabel: S.yourTurn });
+  const subs = el("input", { type: "checkbox", ariaLabel: S.includeSubsteps.trim() });
+  const withSubs = () => ({ substeps: subs.checked });
   const secondBox = el("div", {}, el("p", { className: "an-hint", textContent: S.secondHint }), second);
   const status = el("p", { className: "an-status", role: "status" });
   const shell = mountLogicShell(root, { current: "solver", chrome, options: { embedded, links, storage }, exports: can("export") ? () => exportItems() : null });
   const some = [...when("samples", sample), ...when("files", upload, file)];
   if (some.length) shell.group(S.sampleGroup, ...some);
-  const working = [...when("goal", shell.labelled(S.goal, goal)), ...when("turn", el("label", {}, turn, S.turnLabel))];
+  const working = [...when("goal", shell.labelled(S.goal, goal)), ...when("turn", el("label", {}, turn, S.turnLabel)), ...when("export", el("label", {}, subs, S.includeSubsteps))];
   if (working.length) shell.group(S.working, ...working);
   const side = el("div", { className: "an-side" },
     ...when("expression", el("p", { className: "an-hint", textContent: S.hint }), first, secondBox),
@@ -62,15 +65,19 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   else shell.main.append(el("div", { className: "an-layout" }, side, el("div", { className: "sv-column" }, results)));   // the controls stay in the results column
   mountLogicOutput(results, { label: S.workingLabel, formats: () => {
     // A counterexample or a message is read from the page, and so is the LaTeX of two reductions.
-    if (current?.reductions) return { markdown: reductionsMarkdown(current.reductions.map(named)) };
+    const name = outputName();
+    if (current?.reductions) return { markdown: reductionsMarkdown(current.reductions.map(named), name, withSubs()) };
     if (!current?.lines) return {};
-    const visible = named(current.lines.slice(0, Math.max(1, results.querySelectorAll(".sv-steps li").length)));
-    return { latex: `\\[\n${tex(visible)}\n\\]\n`, markdown: stepsMarkdown(visible) };
+    const visible = named(turn.checked ? current.lines.slice(0, Math.max(1, results.querySelectorAll(".sv-steps li").length)) : current.lines);
+    return { latex: `\\[\n${latexText(visible, name, withSubs())}\n\\]\n`, markdown: stepsMarkdown(visible, name, withSubs()) };
   } });
   const typesetting = typesetWhenDrawn(shell.main);   // every line, hint and "your turn" reveal is typeset, however it was drawn
 
   const say = (m, bad = false) => { status.textContent = m; status.className = bad ? "an-error" : "an-status"; shell.say(m, bad); };
   const isProve = () => goal.value === "prove";
+  /** The line being worked on (input mode: the first), and the function name its lines carry. */
+  const workingText = () => (input ? first.value.split(/;|\r?\n/).find((l) => l.trim()) ?? "" : first.value);
+  const outputName = () => outputNameOf(workingText());
 
   // ---- one line of a working ----
   function partView(l) {
@@ -83,37 +90,60 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     if (p.after !== null) box.append(S.giving, el("span", { className: "sv-inline", textContent: `\\(${p.afterLatex}\\)` }));
     return box;
   }
-  function lineView(l, i, last) {
+  /** The expression as `F = ...`, in pieces the browser can wrap between. */
+  function mathView(l) {
+    const render = names ? (t) => latexExpr(t, names) : undefined;
+    const lhs = lhsLine({ expression: "", latex: "" }, outputName()).latex.replace(/ = $/, "");
+    return el("span", { className: "sv-math" }, ...pieces(l.tree, lhs, render).flatMap((p) => [el("span", { textContent: `\\(${p}\\)` }), " "]));
+  }
+  function lineView(l, last, { group = 0, part: showPart = true } = {}) {
     const li = el("li", { className: last ? "sv-final" : "" });
-    li.append(el("span", { className: "sv-math", textContent: `\\(${l.latex}\\)` }));
+    li.append(mathView(l));
     const why = el("span", { className: "sv-why" });
     if (l.rule === "given") why.append(el("span", { className: "sv-rule", textContent: S.given }));
     else {
-      why.append(el("span", { className: "sv-rule", textContent: l.rule }));
+      why.append(el("span", { className: "sv-rule", textContent: l.rule + (group > 1 ? fill(S.times, { n: group }) : "") }));
       if (l.law) why.append(el("span", { className: "sv-law", textContent: l.law }));
-      const part = partView(l);
+      const part = showPart && partView(l);
       if (part) why.append(part);
     }
     li.append(why);
     return li;
   }
-  const stepsList = (lines, upto = lines.length) => el("ol", { className: "sv-steps" }, ...named(lines).slice(0, upto).map((l, i) => lineView(l, i, i === lines.length - 1 && upto === lines.length && i > 0)));
+  /** The working. A law used several times in a row is one step, its substeps folded away; `flat` (your turn) shows every line. */
+  const stepsList = (lines, upto = lines.length, { flat = false } = {}) => {
+    const shownLines = named(lines).slice(0, upto);
+    const groups = flat ? shownLines.map((line) => ({ line, subs: [] })) : groupLines(shownLines);
+    return el("ol", { className: "sv-steps" }, ...groups.map((g, i) => {
+      const last = i === groups.length - 1 && upto === lines.length && i > 0;
+      const li = lineView(g.line, last, { group: g.subs.length, part: !g.subs.length });
+      if (g.subs.length) li.append(el("details", { className: "sv-subs" }, el("summary", { textContent: count(S.substeps, g.subs.length) }), el("ol", { className: "sv-steps" }, ...g.subs.map((l) => lineView(l, false)))));
+      return li;
+    }));
+  };
 
-  // ---- text for copying ----
-  const plain = (lines) => lines.map((l, i) => `${String(i + 1).padStart(2)}. ${l.expression}    [${l.rule}${l.law ? `: ${l.law}` : ""}]`).join("\n") + "\n";
-  const tex = (lines) => ["\\begin{aligned}", lines.map((l) => `${l.latex} &\\quad \\text{${l.rule}}`.replace(/_/g, "\\_")).join(" \\\\\n"), "\\end{aligned}"].join("\n");
+  /** BUG5: from the canonical sum of minterms to the minimal form, built when the reader opens it. */
+  function canonicalView(r) {
+    const box = el("details", { className: "sv-canonical" }, el("summary", { textContent: S.canonical }));
+    box.addEventListener("toggle", () => {
+      if (!box.open || box.childElementCount > 1) return;
+      const c = solve(canonicalSop(r.variables, r.table), r.goal === "pos" || r.goal === "nor" ? "pos" : "sop");
+      box.append(c.error ? el("p", { className: "an-error", role: "alert", textContent: c.error }) : stepsList(c.lines));
+    });
+    return box;
+  }
 
   /** What the Export window offers: the working as text, LaTeX and Markdown, and the function file. "Your turn" keeps its answer. */
   function exportItems() {
     if (!current || current.error || turn.checked) return [];
     const stem = current.goal ? fileName(outputNameOf(first.value)) : "working";
-    if (current.reductions) return [{ id: "markdown", label: S.markdown, files: () => [{ name: `${stem}.md`, text: reductionsMarkdown(current.reductions.map(named)) }] }];
+    if (current.reductions) return [{ id: "markdown", label: S.markdown, files: () => [{ name: `${stem}.md`, text: reductionsMarkdown(current.reductions.map(named), outputName(), withSubs()) }] }];
     if (!current.lines) return [];
-    const lines = named(current.lines), one = (id, label, name, text) => ({ id, label, files: () => [{ name, text: text() }] });
+    const lines = named(current.lines), name = outputName(), one = (id, label, name, text) => ({ id, label, files: () => [{ name, text: text() }] });
     return [
-      one("steps", S.copySteps, `${stem}.steps.txt`, () => plain(lines)),
-      one("latex", S.copyLatex, `${stem}.tex`, () => tex(lines) + "\n"),
-      one("markdown", S.markdown, `${stem}.md`, () => stepsMarkdown(lines)),
+      one("steps", S.copySteps, `${stem}.steps.txt`, () => plainText(lines, name, withSubs())),
+      one("latex", S.copyLatex, `${stem}.tex`, () => latexText(lines, name, withSubs()) + "\n"),
+      one("markdown", S.markdown, `${stem}.md`, () => stepsMarkdown(lines, name, withSubs())),
       ...(current.goal ? [one("function", S.download, `${stem}.function.json`, () => {
         const name = outputNameOf(first.value), f = fromExpression(current.final, { id: name, output: name, variables: current.variables });
         const p = schema ? checkFunction(schema, f) : [];
@@ -127,6 +157,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   function showSolution(r, text) {
     const out = [];
     if (r.minimal === false) out.push(el("p", { className: "an-note", textContent: S.notSmallest }));
+    if (can("canonical") && r.variables.length <= 6) out.push(canonicalView(r));
     out.push(el("p", { className: "sv-checked", textContent: fill(S.checked, { rows: count(S.rows, r.rows) }) }));
     if (r.note) out.push(el("p", { className: "an-note", textContent: r.note }));
     return out;
@@ -138,8 +169,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const name = outputNameOf(text);
     const fn = () => fromExpression(r.final, { id: name, output: name, variables: r.variables });
     bar.append(
-      button(S.copySteps, (b) => copyText(plain(named(r.lines)), b)),
-      button(S.copyLatex, (b) => copyText(tex(named(r.lines)) + "\n", b), S.copyLatexTitle),
+      button(S.copySteps, (b) => copyText(plainText(named(r.lines), name, withSubs()), b)),
+      button(S.copyLatex, (b) => copyText(latexText(named(r.lines), name, withSubs()) + "\n", b), S.copyLatexTitle),
       button(S.download, () => {
         try { const f = fn(); if (schema) { const p = checkFunction(schema, f); if (p.length) throw new Error(p[0]); } download(`${fileName(name)}.function.json`, JSON.stringify(f, null, 2) + "\n"); }
         catch (e) { say(fill(S.noFunctionFile, { message: e.message }), true); }
@@ -165,7 +196,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const showNext = button(S.showNext, () => reveal());
     const reveal = () => { shown++; draw(); };
     const draw = () => {
-      list.replaceChildren(stepsList(r.lines, shown));
+      list.replaceChildren(stepsList(r.lines, shown, { flat: true }));
       if (shown >= r.lines.length) { controls.replaceChildren(el("p", { className: "sv-msg", textContent: S.lastLine })); wrap.append(...showSolution(r), actions(r, first.value)); return; }
       controls.replaceChildren(el("p", { className: "sv-msg", textContent: fill(S.whichLaw, { from: shown, to: shown + 1 }) }), el("div", { className: "an-bar" }, pick, check, hint, showNext), msg);
     };
@@ -189,7 +220,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   function draw() {
     secondBox.hidden = !isProve();
     results.replaceChildren();
-    const text = input ? first.value.split(/;|\r?\n/).find((l) => l.trim()) ?? "" : first.value;   // the working is of the first line
+    const text = workingText();
     if (!text.trim() || (isProve() && !second.value.trim())) { results.append(el("p", { className: "an-note", textContent: isProve() ? S.typeTwo : S.typeOne })); current = null; return; }
     if (isProve()) {
       const r = prove(text, second.value);
@@ -204,7 +235,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
         const wantLines = r.lines;
         const sol = { lines: wantLines, final: wantLines.at(-1).expression, variables: r.variables, goal: "prove", rows: r.rows };
         results.append(turn.checked ? turnView(sol) : stepsList(wantLines), ...(turn.checked ? [] : [el("p", { className: "sv-checked", textContent: fill(S.checkedBoth, { rows: count(S.rows, r.rows) }) })]));
-        if (!turn.checked && can("export")) results.append(el("div", { className: "an-bar" }, button(S.copySteps, (b) => copyText(plain(wantLines), b)), button(S.copyLatex, (b) => copyText(tex(wantLines) + "\n", b))));
+        if (!turn.checked && can("export")) results.append(el("div", { className: "an-bar" }, button(S.copySteps, (b) => copyText(plainText(wantLines, outputName(), withSubs()), b)), button(S.copyLatex, (b) => copyText(latexText(wantLines, outputName(), withSubs()) + "\n", b))));
         results.append(el("p", { className: "an-note", textContent: S.chain }));
       } else {
         results.append(el("p", { className: "an-note", textContent: r.note }));

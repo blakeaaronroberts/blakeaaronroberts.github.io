@@ -41,12 +41,12 @@ export function filesProvider(exports, save = download) {
 
 const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
-export function mountLogicShell(root, { current, chrome = false, options = {}, exports = null, win = globalThis.window, doc = globalThis.document } = {}) {
+export function mountLogicShell(root, { current, title: heading, chrome = false, options = {}, exports = null, win = globalThis.window, doc = globalThis.document } = {}) {
   if (!chrome) {
-    const plain = mountShell(root, { current });
+    const plain = mountShell(root, { current, title: heading });
     return { ...plain, inputs: null, say() {}, destroy() { root.replaceChildren(); } };
   }
-  const title = toolById(current)?.name ?? "";
+  const title = heading ?? toolById(current)?.name ?? "";
   const cut = isDisconnected(options, win);
   const key = (k) => (cut ? embedStorage(k) : storageKey(k, win));
   const intro = root.querySelector(".ts-intro");

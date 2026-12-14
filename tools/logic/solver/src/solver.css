@@ -7,7 +7,11 @@
 .sv-steps li:last-child { border-bottom: 0; }
 .sv-steps li::before { content: counter(step); color: var(--role-muted); text-align: right; font: 400 var(--ui-text-micro)/1 var(--ui-font-mono); font-variant-numeric: tabular-nums; }
 .sv-steps li.sv-final { background-color: var(--role-surface); background-image: linear-gradient(var(--role-accent), var(--role-accent)); background-repeat: no-repeat; background-size: 2px 100%; }
-.sv-math { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.sv-math { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .25em; }   /* BUG5: long expressions wrap between pieces */
+.sv-math > span { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.sv-steps li > .sv-subs { grid-column: 2 / -1; min-width: 0; }
+.sv-subs summary, .sv-canonical summary { cursor: pointer; color: var(--role-muted); font: 500 var(--ui-text-micro)/1.8 var(--ui-font-mono); }
+.sv-canonical { margin: var(--ui-space-3) 0; }
 .sv-why { font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); min-width: 0; }
 .sv-rule { display: inline-block; font: 500 var(--ui-text-micro)/1.6 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--role-rule); border-radius: 0; padding: 0 var(--ui-space-2); margin-right: var(--ui-space-2); background: var(--role-background); }
 .sv-law { display: block; color: var(--role-muted); font: 400 var(--ui-text-micro)/1.4 var(--ui-font-mono); margin-top: var(--ui-space-1); }
