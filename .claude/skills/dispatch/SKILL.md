@@ -106,3 +106,11 @@ No screenshots, image analysis or image generation without Blake's prior approva
 ## Efficiency rules (Blake, 2026-12-11, EFF1)
 - Before launching parallel agents, run `quarto run scripts/overlap-check.js <branchA> <branchB>`; split or serialise any that touch the same files.
 - After each merge group, dispatch a Haiku (high effort) `quarto render` check without asking (standing permission, no screenshots).
+
+## Cost rules (Blake, 2026-12-14, efficiency review)
+- **Split big jobs.** Split any difficulty-5 or multi-part shell job; every brief says "stop and report at 40 turns".
+- **Bundle small bugs.** Give one agent 3-5 small bugs from the same area and role; no solo difficulty 1-2 dispatch unless nothing else is queued there. This overrides "one goal" for such bundles.
+- **Preflight.** Builders run with `isolation: "worktree"`; the brief says "first do a test write in an owned path; if denied, stop and report". Keep the role guard.
+- **Effort low.** Pass `effort: low` on every builder dispatch; medium only after low fails.
+- **Name the files.** Every brief lists "Files to read" (exact paths, line ranges where known) and says no repo sweeps.
+- **Log the Steward too.** At each checkpoint, log this session's own usage (`scripts/efficiency.js add --id STEWARD --role steward ...`).
