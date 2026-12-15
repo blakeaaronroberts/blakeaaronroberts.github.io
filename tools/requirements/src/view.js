@@ -2,8 +2,9 @@
 // The builder (draft) lives here; the session holds only committed documents, so every Add or Save is one Undo step.
 // SHELL2.10: the page is the shared shell's form chrome (formSpec): Inputs pane, work area, Results pane, status line.
 // Static controls are built once, so typing never loses focus; the checker, groups and list are repainted.
-import { OPENERS } from "./model.js";
-import { S, fill } from "./strings.js";
+import { OPENERS, crIdsOf, approvalWarnings } from "./model.js";
+import { newPart, statementOf, partsFromStatement, moveItem } from "./parts.js";
+import { S, PART, fill } from "./strings.js";
 import { dataProvider } from "./export-provider.js";
 import { loadExports } from "./exports-loader.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
@@ -34,16 +35,15 @@ const download = (name, text, mime) => {
 };
 const STATE_WORD = { ok: S.stateOk, fix: S.stateFix, hint: S.stateHint, ask: S.stateAsk };
 const MARK = { ok: "\u2713", fix: "\u2717", hint: "?", ask: "?" };
-const openerText = (id) => OPENERS.find((o) => o.id === id)?.text ?? "";
-const blankDraft = (customerId = null) => ({ customerId, opener: "shall", what: "", measure: "", unit: "", statement: "", edited: false, verification: "", type: "", editingId: null });
-
+const blankDraft = (customerIds = []) => ({ customerIds: [...customerIds], parts: [], verification: "", type: "", editingId: null, by: "", date: "" });
+const KINDS = ["opener", "action", "object", "measure", "condition", "time", "environment", "reference"];
 // options: actions(listEl, formats) mounts the copy actions (tests pass a stub); embed (disconnected: own storage, no links);
 // embedded (mounted in a host's box); railStore { read(), write(text) } keeps the rail; exportWindow() replaces the Export window.
 export function createView(root, session, options = {}) {
   const { embed = false, embedded = false, railStore } = options;
   const win = options.win ?? globalThis.window, doc = options.doc ?? globalThis.document;
   const mountActions = options.actions ?? ((el, formats) => mountOutputActions(el, { label: S.exportName, formats, exports: [], embed }));
-  let draft = blankDraft(), editingCustomer = null;
+  let draft = blankDraft(), editingCustomer = null, lastFocus = null;
 
   const spec = formSpec({
     label: S.title, openable: true,
@@ -71,7 +71,7 @@ export function createView(root, session, options = {}) {
     const text = custIn.value.trim();
     if (!text) return;
     if (editingCustomer) { session.editCustomer(editingCustomer, text); editingCustomer = null; }
-    else draft.customerId = session.addCustomer(text);
+    else draft.customerIds = [...draft.customerIds, session.addCustomer(text)];
     custIn.value = "";
     paintBuilder(); render();
   } });
@@ -80,22 +80,26 @@ export function createView(root, session, options = {}) {
   const custBox = h("section", { "data-role": "customers" }, h("h3", { text: S.customersHead }), h("p", { class: "ui-note", text: S.customerHelp }),
     field(S.customerLabel, custIn), h("div", { class: "rq-row" }, custBtn, custCancel), custList);
 
-  // ---- builder: opener, slots, sentence, checker, more
-  const forSel = h("select", { class: "ui-select", "data-role": "for", onchange: (e) => { draft.customerId = e.target.value || null; } });
-  const openerBox = h("div", { class: "rq-openers", role: "group", "aria-label": S.openerHead });
-  const slot = (key, label) => field(label, h("input", { class: "ui-input", type: "text", "data-slot": key, oninput: (e) => { draft[key] = e.target.value; syncSentence(); paintChecker(); } }));
-  const sentence = h("textarea", { class: "ui-editor", rows: 3, "data-role": "sentence", oninput: (e) => { draft.statement = e.target.value; draft.edited = true; paintChecker(); } });
-  const rebuild = h("button", { class: "ui-btn is-quiet", type: "button", text: S.rebuild, onclick: () => { draft.edited = false; syncSentence(); paintChecker(); } });
+  // ---- builder: linked CRs, insertable parts in one sentence, checker, approval, more
+  const forBox = h("div", { class: "rq-for", role: "group", "aria-label": S.forCustomers, "data-role": "for" });
+  const insertBar = h("div", { class: "rq-insert", role: "toolbar", "aria-label": S.insertHead, "data-role": "insert" },
+    h("b", { text: S.insertHead }),
+    h("button", { class: "ui-btn", type: "button", "data-insert": "text", text: S.textPart, onclick: () => insert("text") }),
+    ...KINDS.map((k) => h("button", { class: "ui-btn", type: "button", "data-insert": k, text: PART[k], onclick: () => insert(k) })));
+  const partsBox = h("div", { class: "rq-parts", "data-role": "parts" });
+  const sentence = h("p", { class: "rq-sentence", "data-role": "sentence", "aria-live": "polite" });
   const checker = h("section", { "data-role": "checker", "aria-live": "polite" });
   const verifyIn = h("input", { class: "ui-input", type: "text", "data-role": "verify", oninput: (e) => { draft.verification = e.target.value; } });
   const typeIn = h("input", { class: "ui-input", type: "text", "data-role": "type", oninput: (e) => { draft.type = e.target.value; } });
   const more = h("details", { class: "rq-more", "data-role": "more" }, h("summary", { text: S.more }), h("div", { class: "rq-slots" }, field(S.verifyLabel, verifyIn), field(S.typeLabel, typeIn)));
+  const byIn = h("input", { class: "ui-input", type: "text", "data-role": "approver", oninput: (e) => { draft.by = e.target.value; } });
+  const dateIn = h("input", { class: "ui-input", type: "text", "data-role": "approval-date", oninput: (e) => { draft.date = e.target.value; } });
+  const approval = h("section", { "data-role": "approval" }, h("h3", { text: S.approvalHead }), h("div", { class: "rq-slots" }, field(S.approvedBy, byIn), field(S.approvedOn, dateIn)));
   const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "add", onclick: () => commit() });
-  const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancelEdit, hidden: true, onclick: () => { draft = blankDraft(draft.customerId); paintBuilder(); } });
+  const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancelEdit, hidden: true, onclick: () => { draft = blankDraft(draft.customerIds); paintBuilder(); } });
   const builder = h("section", { "data-role": "builder" }, h("h3", { text: S.builderHead }),
-    field(S.forCustomer, forSel), h("div", {}, h("b", { text: S.openerHead }), openerBox),
-    h("div", { class: "rq-slots" }, slot("what", S.slotWhat), slot("measure", S.slotMeasure), slot("unit", S.slotUnit)),
-    field(S.sentenceLabel, sentence), rebuild, checker, more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
+    h("div", {}, h("b", { text: S.forCustomers }), forBox), insertBar, partsBox,
+    h("div", {}, h("b", { text: S.sentencePreview }), sentence), checker, approval, more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
 
   // ---- list
   const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
@@ -104,51 +108,83 @@ export function createView(root, session, options = {}) {
   inputs.append(field(S.docTitle, titleIn), custBox, fileInput);
 
   // ---- builder logic
-  const assembled = () => [openerText(draft.opener), draft.what, draft.measure, draft.unit].map((x) => x.trim()).filter(Boolean).join(" ");
-  function syncSentence() { if (!draft.edited) { draft.statement = assembled(); sentence.value = draft.statement; } }
+  const statement = () => statementOf(draft.parts);
+  const ctxOf = () => ({ crCount: draft.customerIds.length });
+  function insert(kind) {
+    const at = lastFocus == null ? draft.parts.length : Math.min(lastFocus + 1, draft.parts.length);
+    const part = kind === "opener" && draft.parts.some((p) => p.kind === "opener") ? newPart("text") : newPart(kind, kind === "opener" ? { id: "shall" } : {});
+    draft.parts = [...draft.parts.slice(0, at), part, ...draft.parts.slice(at)];
+    lastFocus = at; paintParts(); partsBox.querySelector(`[data-index="${at}"] input, [data-index="${at}"] select`)?.focus?.(); paintLive();
+  }
+  const setPart = (i, patch) => { draft.parts = draft.parts.map((p, j) => (j === i ? { ...p, ...patch } : p)); paintLive(); };
+  const partInput = (i, key, label, value, extra = {}) => h("input", { class: "ui-input rq-pin", type: "text", "aria-label": label, "data-field": key, value, ...extra,
+    onfocus: () => { lastFocus = i; }, oninput: (e) => setPart(i, { [key]: e.target.value }) });
+  const partSelect = (i, key, label, value, options) => h("select", { class: "ui-select", "aria-label": label, "data-field": key,
+    onfocus: () => { lastFocus = i; }, onchange: (e) => setPart(i, { [key]: e.target.value }) },
+    ...options.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
+  function paintParts() {
+    partsBox.replaceChildren(...draft.parts.map((p, i) => {
+      const name = p.kind === "text" ? S.textPart : PART[p.kind];
+      let body;
+      if (p.kind === "opener") body = [partSelect(i, "id", PART.opener, p.id, OPENERS.map((o) => [o.id, o.text]))];
+      else if (p.kind === "measure") body = [partInput(i, "cmp", PART.cmp, p.cmp, { list: "rq-cmps" }), partInput(i, "value", PART.value, p.value), partInput(i, "unit", PART.unit, p.unit)];
+      else if (p.kind === "condition" || p.kind === "time") body = [partInput(i, "lead", PART.lead, p.lead), partInput(i, "text", name, p.text)];
+      else body = [partInput(i, "text", name, p.text)];
+      return h("span", { class: p.kind === "text" ? "rq-part" : "rq-part rq-chip", "data-kind": p.kind, "data-index": String(i) },
+        p.kind === "text" ? null : h("small", { text: name }), ...body,
+        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-earlier", "aria-label": `${S.movePartUp}`, text: "\u2190", disabled: i === 0, onclick: () => { draft.parts = moveItem(draft.parts, i, i - 1); paintParts(); paintLive(); } }),
+        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-later", "aria-label": `${S.movePartDown}`, text: "\u2192", disabled: i === draft.parts.length - 1, onclick: () => { draft.parts = moveItem(draft.parts, i, i + 1); paintParts(); paintLive(); } }),
+        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-remove", "aria-label": `${S.removePart} ${name}`, text: "\u00d7", onclick: () => { draft.parts = draft.parts.filter((_, j) => j !== i); lastFocus = null; paintParts(); paintLive(); } }));
+    }), h("datalist", { id: "rq-cmps" }, ...PART.cmps.map((c) => h("option", { value: c }))));
+  }
+  function paintLive() { sentence.textContent = statement() || S.sentenceEmpty; paintChecker(); }
 
   function commit() {
-    const text = draft.statement.trim();
-    if (!text || OPENERS.some((o) => o.text === text)) { say(S.needsStatement, true); return; }
-    const patch = { customerId: draft.customerId, statement: text, opener: session.check(text).opener, verification: draft.verification.trim() || undefined, type: draft.type.trim() || undefined };
+    const text = statement().trim();
+    if (!text) { say(S.needsStatement, true); return; }
+    const approved = draft.by.trim() && draft.date.trim() ? { by: draft.by.trim(), date: draft.date.trim() } : null;
+    const patch = { customerIds: draft.customerIds, parts: draft.parts, verification: draft.verification.trim() || undefined, type: draft.type.trim() || undefined, approval: approved };
     if (draft.editingId) { if (!session.editER(draft.editingId, { ...patch, verification: patch.verification ?? "", type: patch.type ?? "" })) { say(S.needsStatement, true); return; } }
     else if (!session.addER(patch)) { say(S.needsStatement, true); return; }
-    draft = blankDraft(draft.customerId);
+    const warn = approved ? approvalWarnings({ customerIds: draft.customerIds, parts: draft.parts }) : [];
+    draft = blankDraft(draft.customerIds);
     paintBuilder();
+    if (warn.length) say(fill(S.approvalWarn, { list: warn.join(" ") }));
   }
 
-  function paintOpeners() {
-    openerBox.replaceChildren(...OPENERS.map((o) => h("button", { class: "ui-btn rq-opener", type: "button", "data-opener": o.id, "aria-pressed": String(draft.opener === o.id), text: o.text,
-      onclick: () => { draft.opener = o.id; paintOpeners(); syncSentence(); paintChecker(); } })));
-  }
   function paintFor() {
-    forSel.replaceChildren(h("option", { value: "", text: S.noCustomer, selected: !draft.customerId }),
-      ...session.doc.customers.map((c) => h("option", { value: c.id, text: `${c.id}: ${c.text}`, selected: draft.customerId === c.id })));
-    forSel.value = draft.customerId ?? "";
+    const cs = session.doc.customers;
+    forBox.replaceChildren(...(cs.length ? cs.map((c) => h("label", { class: "rq-cr" },
+      h("input", { type: "checkbox", "data-cr": c.id, checked: draft.customerIds.includes(c.id),
+        onchange: (e) => { draft.customerIds = e.target.checked ? [...draft.customerIds, c.id] : draft.customerIds.filter((x) => x !== c.id); paintChecker(); } }),
+      h("span", { text: `${c.id}: ${c.text}` }))) : [h("p", { class: "rq-empty", text: S.noCustomersYet })]));
   }
-  // Checker: one row per property (state word and mark, never colour alone), then the flags with their weak-to-strong example.
+  // Checker: two headed sections. What the site checks (state word and mark, never colour alone; flags with weak-to-strong example),
+  // then what only the student can judge.
   function paintChecker() {
-    const c = session.check(draft.statement);
-    if (c.empty) { checker.replaceChildren(h("h3", { text: S.checkerHead }), h("p", { class: "rq-empty", text: S.emptySentence })); return; }
-    checker.replaceChildren(h("h3", { text: S.checkerHead }),
-      h("ul", { class: "rq-props" }, ...c.properties.map((p) => h("li", { class: "rq-prop", "data-state": p.state, "data-property": p.id },
-        h("b", {}, h("span", { text: p.label }), h("span", { text: `${MARK[p.state]} ${STATE_WORD[p.state]}` })), h("small", { text: p.reason })))),
-      h("h3", { text: S.flagsHead }),
-      c.flags.length ? h("ul", { class: "rq-flags" }, ...c.flags.map((f) => h("li", { class: "rq-flag", "data-rule": f.rule }, h("span", { text: f.reason }),
-        h("q", { text: `${S.weak} ${f.example.weak}` }), h("q", { text: `${S.strong} ${f.example.strong}` })))) : h("p", { class: "rq-empty", text: S.noFlags }));
+    const c = session.check(statement(), ctxOf());
+    const site = c.sections.site, you = c.sections.student;
+    checker.replaceChildren(
+      h("section", { class: "rq-site", "data-role": "checks-site" }, h("h3", { text: S.siteHead }), h("p", { class: "ui-note", text: S.siteNote }),
+        c.empty ? h("p", { class: "rq-empty", text: S.emptySentence }) : h("ul", { class: "rq-props" }, ...site.properties.map((p) => h("li", { class: "rq-prop", "data-state": p.state, "data-property": p.id },
+          h("b", {}, h("span", { text: p.label }), h("span", { text: `${MARK[p.state]} ${STATE_WORD[p.state]}` })), h("small", { text: p.reason })))),
+        c.empty ? null : h("h4", { text: S.flagsHead }),
+        c.empty ? null : site.flags.length ? h("ul", { class: "rq-flags" }, ...site.flags.map((f) => h("li", { class: "rq-flag", "data-rule": f.rule }, h("span", { text: f.reason }),
+          f.example ? h("q", { text: `${S.weak} ${f.example.weak}` }) : null, f.example ? h("q", { text: `${S.strong} ${f.example.strong}` }) : null))) : h("p", { class: "rq-empty", text: S.noFlags })),
+      h("section", { class: "rq-you", "data-role": "checks-you" }, h("h3", { text: S.youHead }), h("p", { class: "ui-note", text: S.youNote }),
+        h("ul", { class: "rq-ask" }, ...you.items.map((i) => h("li", { "data-ask": i.id }, h("small", { text: i.ask }))))));
   }
   function paintBuilder() {
-    paintOpeners(); paintFor();
-    for (const k of ["what", "measure", "unit"]) builder.querySelector(`[data-slot="${k}"]`).value = draft[k];
-    sentence.value = draft.statement; verifyIn.value = draft.verification; typeIn.value = draft.type;
+    paintFor(); paintParts();
+    verifyIn.value = draft.verification; typeIn.value = draft.type; byIn.value = draft.by; dateIn.value = draft.date;
     more.open = !!(draft.verification || draft.type);
     addBtn.textContent = draft.editingId ? S.save : S.add; cancelBtn.hidden = !draft.editingId;
     custBtn.textContent = editingCustomer ? S.saveCustomer : S.addCustomer; custCancel.hidden = !editingCustomer;
-    paintChecker();
+    paintLive();
   }
 
   // ---- list, grouped by customer requirement
-  const fixes = (r) => session.check(r.statement).properties.filter((p) => p.state === "fix").map((p) => p.label);
+  const fixes = (r) => session.check(r.statement, { crCount: crIdsOf(r).length }).properties.filter((p) => p.state === "fix").map((p) => p.label);
   const marks = (r) => { const fix = fixes(r); return fix.length ? `${MARK.fix} ${S.summaryFix} ${fix.join(", ")}` : `${MARK.ok} ${S.summaryOk}`; };
   function paintList() {
     const groups = session.groups();
@@ -159,28 +195,30 @@ export function createView(root, session, options = {}) {
         h("header", {}, h("h4", { text: c ? `${c.id}: ${c.text}` : S.ungrouped })),
         g.ers.length ? h("ul", { class: "rq-ers" }, ...g.ers.map((r) => h("li", { class: "rq-er", "data-id": r.id },
           h("b", { text: r.id }), h("span", { text: r.statement }), h("span", { class: "rq-sum", text: marks(r) }),
+          h("small", { class: "rq-meta", "data-role": "meta", text: [crIdsOf(r).length > 1 ? `${S.forCustomers}: ${crIdsOf(r).join(", ")}` : "", r.approval ? fill(S.approvedLine, r.approval) : S.notApproved].filter(Boolean).join(" ") }),
           h("span", { class: "rq-row" },
             h("button", { class: "ui-btn", type: "button", text: S.edit, "aria-label": `${S.edit} ${r.id}`, onclick: () => editRequirement(r) }),
-            h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${r.id}`, onclick: () => { session.removeER(r.id); if (draft.editingId === r.id) draft = blankDraft(draft.customerId); paintBuilder(); say(session.message); } }))))) : h("p", { class: "rq-empty", text: S.noERs }));
+            h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${r.id}`, onclick: () => { session.removeER(r.id); if (draft.editingId === r.id) draft = blankDraft(draft.customerIds); paintBuilder(); say(session.message); } }))))) : h("p", { class: "rq-empty", text: S.noERs }));
     }));
   }
 
   function editRequirement(r) {
-    draft = { ...blankDraft(r.customerId), opener: r.opener ?? "shall", statement: r.statement, edited: true, verification: r.verification ?? "", type: r.type ?? "", editingId: r.id };
-    paintBuilder(); builder.scrollIntoView?.();
+    draft = { ...blankDraft(crIdsOf(r)), parts: r.parts?.length ? r.parts.map((p) => ({ ...p })) : partsFromStatement(r.statement), verification: r.verification ?? "", type: r.type ?? "",
+      editingId: r.id, by: r.approval?.by ?? "", date: r.approval?.date ?? "" };
+    lastFocus = null; paintBuilder(); builder.scrollIntoView?.();
   }
   function paintCustomers() {
     custList.replaceChildren(...session.doc.customers.map((c) => h("li", { "data-customer": c.id },
       h("span", { text: `${c.id}: ${c.text}` }),
       h("span", { class: "rq-row" },
         h("button", { class: "ui-btn", type: "button", text: S.edit, "aria-label": `${S.edit} ${c.id}`, onclick: () => { editingCustomer = c.id; custIn.value = c.text; paintBuilder(); custIn.focus(); } }),
-        h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${c.id}`, onclick: () => { session.removeCustomer(c.id); if (draft.customerId === c.id) draft.customerId = null; paintBuilder(); say(session.message); } })))));
+        h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${c.id}`, onclick: () => { session.removeCustomer(c.id); draft.customerIds = draft.customerIds.filter((x) => x !== c.id); paintBuilder(); say(session.message); } })))));
   }
   function paintResults() {
     const rows = session.doc.requirements.map((r) => ({ r, fix: fixes(r) })).filter((x) => x.fix.length);
     if (!rows.length) { results.replaceChildren(h("p", { class: "rq-empty", text: S.summaryOk })); return; }
     results.replaceChildren(...rows.map(({ r, fix }) => h("button", { class: "ui-btn rq-result", type: "button", "data-result": r.id, text: `${r.id} ${S.summaryFix} ${fix.join(", ")}`,
-      onclick: () => { editRequirement(r); sentence.focus(); if (shell.el.dataset.push === "no") ctl.railClose(false); } })));
+      onclick: () => { editRequirement(r); partsBox.querySelector("input, select")?.focus?.(); if (shell.el.dataset.push === "no") ctl.railClose(false); } })));
   }
 
   let actionsMounted = false;
@@ -233,7 +271,7 @@ export function createView(root, session, options = {}) {
     else if (mod && (e.key === "y" || e.key === "Z" || e.key === "z")) { e.preventDefault(); session.redo(); }
   };
   root.addEventListener("keydown", onKey);
-  syncSentence(); paintBuilder(); render();
+  paintBuilder(); render();
   return {
     say, strings: S, panes: [...root.querySelectorAll(".fe-pane")],
     storageFailed() { setWarnings(root, [S.storageFailed]); say(S.storageFailed, true); },

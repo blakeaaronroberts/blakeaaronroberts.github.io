@@ -24,88 +24,111 @@ function setup({ width = 1280, saved, doc: docText, options = {} } = {}) {
   return { root, doc, session, view, q, all, click, cmd, key, type, addCustomer, exported, kept };
 }
 
-Deno.test("builds the single page: customers, builder, checker, list; no modes", () => {
+const ins = (t, kind) => t.click(t.q(`[data-insert="${kind}"]`));
+const typeIn = (t, i, field, v) => t.type(t.q(`[data-index="${i}"] [data-field="${field}"]`), v);
+const quick = (t, text) => { ins(t, "text"); typeIn(t, t.all(".rq-part").length - 1, "text", text); };
+
+Deno.test("builds the single page: customers, insert bar, parts, checker, list; no modes", () => {
   const { root, q, all } = setup();
-  assert(q('[data-role="customers"]') && q('[data-role="builder"]') && q('[data-role="checker"]') && q('[data-role="list"]'), "sections");
-  eq(all("button").filter((b) => b.attrs["data-opener"]).map((b) => b.textContent), ["The system shall", "The system must", "9 out of 10 users"]);
+  assert(q('[data-role="customers"]') && q('[data-role="builder"]') && q('[data-role="checker"]') && q('[data-role="list"]') && q('[data-role="parts"]'), "sections");
+  eq(all("button").filter((b) => b.attrs["data-insert"]).map((b) => b.attrs["data-insert"]), ["text", "opener", "action", "object", "measure", "condition", "time", "environment", "reference"]);
+  assert(!q('[data-slot="what"]') && !q("textarea"), "old slot form gone");
   assert(root.textContent.includes(S.empty), "empty message");
 });
 
+Deno.test("inserted parts build the sentence in order; chips edit in place; remove and move", () => {
+  const t = setup();
+  ins(t, "opener"); ins(t, "action"); typeIn(t, 1, "text", "respond"); ins(t, "measure");
+  typeIn(t, 2, "cmp", "within"); typeIn(t, 2, "value", "200"); typeIn(t, 2, "unit", "ms");
+  eq(t.q('[data-role="sentence"]').textContent, "The system shall respond within 200 ms");
+  t.click(t.q('[data-index="2"] [data-role="part-earlier"]'));
+  eq(t.q('[data-role="sentence"]').textContent, "The system shall within 200 ms respond");
+  t.click(t.q('[data-index="1"] [data-role="part-remove"]'));
+  eq(t.q('[data-role="sentence"]').textContent, "The system shall respond");
+});
+
 Deno.test("details starts collapsed and holds verification and type", () => {
-  const { q, type } = setup();
+  const { q } = setup();
   const more = q('[data-role="more"]');
   eq(more.tagName, "details");
   assert(more.open === false, "collapsed");
   assert(more.querySelectorAll('[data-role="verify"]').length === 1 && more.querySelectorAll('[data-role="type"]').length === 1, "optional fields inside");
 });
 
-Deno.test("slots assemble into the sentence; typing detaches; rebuild restores", () => {
-  const { q, click, type } = setup();
-  type(q('[data-slot="what"]'), "respond"); type(q('[data-slot="measure"]'), "within 200"); type(q('[data-slot="unit"]'), "ms");
-  eq(q('[data-role="sentence"]').value, "The system shall respond within 200 ms");
-  type(q('[data-role="sentence"]'), "My own words");
-  type(q('[data-slot="unit"]'), "s");
-  eq(q('[data-role="sentence"]').value, "My own words", "typing detaches the slots");
-  click(q('button.ui-btn.is-quiet'));
-  eq(q('[data-role="sentence"]').value, "The system shall respond within 200 s", "rebuild");
-});
-
-Deno.test("live checker shows property rows with word and mark, and flags with weak/stronger", () => {
-  const { q, all, type } = setup();
-  type(q('[data-role="sentence"]'), "The system shall be fast");
-  const rows = all("li.rq-prop");
-  eq(rows.length, 9);
+Deno.test("checker has two headed sections: site checks and you check", () => {
+  const t = setup();
+  quick(t, "The system shall be fast");
+  const site = t.q('[data-role="checks-site"]'), you = t.q('[data-role="checks-you"]');
+  assert(site.textContent.includes(S.siteHead) && you.textContent.includes(S.youHead), "headings");
+  const rows = site.querySelectorAll("li.rq-prop");
+  eq(rows.length, 6);
   const unamb = rows.find((r) => r.attrs["data-property"] === "unambiguous");
   eq(unamb.attrs["data-state"], "fix");
   assert(unamb.textContent.includes("\u2717 fix"), "mark and word: " + unamb.textContent);
-  const flag = all("li.rq-flag").find((f) => f.attrs["data-rule"] === "vague");
+  const flag = site.querySelectorAll("li.rq-flag").find((f) => f.attrs["data-rule"] === "vague");
   assert(flag && flag.textContent.includes(S.weak) && flag.textContent.includes(S.strong), "example shown");
+  eq(you.querySelectorAll("li").length, 8);
+  assert(!site.querySelectorAll("li").some((l) => l.attrs["data-ask"]), "student items stay out of the site section");
 });
 
 Deno.test("add is never blocked by flags; empty is refused", () => {
-  const { root, session, q, click, type } = setup();
-  click(q('[data-role="add"]'));
-  eq(session.doc.requirements.length, 0);
-  assert(root.textContent.includes(S.needsStatement), "message");
-  type(q('[data-role="sentence"]'), "be fast");
-  click(q('[data-role="add"]'));
-  eq(session.doc.requirements.length, 1);
-  eq(session.doc.requirements[0].customerId, null);
+  const t = setup();
+  t.click(t.q('[data-role="add"]'));
+  eq(t.session.doc.requirements.length, 0);
+  assert(t.root.textContent.includes(S.needsStatement), "message");
+  quick(t, "be fast");
+  t.click(t.q('[data-role="add"]'));
+  eq(t.session.doc.requirements.length, 1);
+  eq(t.session.doc.requirements[0].customerId, null);
 });
 
-Deno.test("list groups by customer, ungrouped last; removing a customer moves its ERs there", () => {
-  const { session, q, all, click, type, addCustomer } = setup();
-  addCustomer("Small."); addCustomer("Cheap.");
-  eq(session.doc.customers.length, 2);
-  eq(q('[data-role="for"]').value, "C2", "new customer becomes the active group");
-  type(q('[data-role="sentence"]'), "The system shall weigh under 2 kg"); click(q('[data-role="add"]'));
-  q('[data-role="for"]').value = "C1"; q('[data-role="for"]').fire("change", { target: q('[data-role="for"]') });
-  type(q('[data-role="sentence"]'), "The system must cost under 5 USD"); click(q('[data-role="add"]'));
-  eq(all("section.rq-group").map((g) => g.attrs["data-group"]), ["C1", "C2"]);
-  eq(q('[data-group="C1"]').querySelectorAll("li.rq-er").map((e) => e.attrs["data-id"]), ["R2"]);
-  const del = all("button").find((b) => b.attrs["aria-label"] === `${S.del} C2`);
-  click(del);
-  eq(all("section.rq-group").map((g) => g.attrs["data-group"]), ["C1", "none"]);
-  const none = q('[data-group="none"]');
-  assert(none.textContent.includes(UNGROUPED) && none.querySelectorAll("li.rq-er").length === 1, "ER kept in ungrouped");
+Deno.test("an ER links to many CRs; list groups by the first; removing a CR drops only that link", () => {
+  const t = setup();
+  t.addCustomer("Small."); t.addCustomer("Cheap.");
+  eq(t.session.doc.customers.length, 2);
+  eq(t.all('[data-cr]').map((c) => c.checked === true || c.attrs.checked !== undefined), [true, true], "each new customer is linked to the draft");
+  quick(t, "The system shall weigh under 2 kg"); t.click(t.q('[data-role="add"]'));
+  eq(t.session.doc.requirements[0].customerIds, ["C1", "C2"]);
+  eq(t.all("section.rq-group").map((g) => g.attrs["data-group"]), ["C1", "C2"]);
+  eq(t.q('[data-group="C2"]').querySelectorAll("li.rq-er").length, 0, "grouped under the first CR only");
+  assert(t.q('[data-group="C1"] [data-role="meta"]').textContent.includes("C1, C2"), "all links shown");
+  t.click(t.all("button").find((b) => b.attrs["aria-label"] === `${S.del} C1`));
+  eq(t.session.doc.requirements[0].customerIds, ["C2"]);
+  eq(t.all("section.rq-group").map((g) => g.attrs["data-group"]), ["C2"]);
 });
 
-Deno.test("edit loads the ER into the builder; save is one undo step; details opens when it has content", () => {
-  const { session, q, all, click, type } = setup();
-  type(q('[data-role="sentence"]'), "be fast"); click(q('[data-role="add"]'));
-  type(q('[data-role="verify"]'), "stopwatch");
-  const edit = all("button").find((b) => b.attrs["aria-label"] === `${S.edit} R1`);
-  click(edit);
-  eq(q('[data-role="sentence"]').value, "be fast");
-  eq(q('[data-role="add"]').textContent, S.save);
-  type(q('[data-role="sentence"]'), "The system shall respond within 200 ms");
-  type(q('[data-role="verify"]'), "stopwatch");
-  click(q('[data-role="add"]'));
-  eq(session.doc.requirements[0].statement, "The system shall respond within 200 ms");
-  eq(session.doc.requirements[0].verification, "stopwatch");
-  session.undo();
-  eq(session.doc.requirements[0].statement, "be fast");
-  eq(q('[data-role="add"]').textContent, S.add, "back to add mode");
+Deno.test("ERs with no CR list under ungrouped, last", () => {
+  const t = setup();
+  t.addCustomer("Small.");
+  quick(t, "The system shall weigh under 2 kg"); t.click(t.q('[data-role="add"]'));
+  t.click(t.all("button").find((b) => b.attrs["aria-label"] === `${S.del} C1`));
+  assert(t.q('[data-group="none"]').textContent.includes(UNGROUPED), "ungrouped");
+});
+
+Deno.test("edit loads an old statement as one text part; save is one undo step", () => {
+  const t = setup();
+  quick(t, "be fast"); t.click(t.q('[data-role="add"]'));
+  t.click(t.all("button").find((b) => b.attrs["aria-label"] === `${S.edit} R1`));
+  eq(t.q('[data-role="sentence"]').textContent, "be fast");
+  eq(t.q('[data-role="add"]').textContent, S.save);
+  typeIn(t, 0, "text", "The system shall respond within 200 ms");
+  t.type(t.q('[data-role="verify"]'), "stopwatch");
+  t.click(t.q('[data-role="add"]'));
+  eq(t.session.doc.requirements[0].statement, "The system shall respond within 200 ms");
+  eq(t.session.doc.requirements[0].verification, "stopwatch");
+  t.session.undo();
+  eq(t.session.doc.requirements[0].statement, "be fast");
+  eq(t.q('[data-role="add"]').textContent, S.add, "back to add mode");
+});
+
+Deno.test("approval is recorded with a warning when items are open; never blocks", () => {
+  const t = setup();
+  quick(t, "The system shall weigh under 2 kg");
+  t.type(t.q('[data-role="approver"]'), "Pat"); t.type(t.q('[data-role="approval-date"]'), "2026-12-15");
+  t.click(t.q('[data-role="add"]'));
+  eq(t.session.doc.requirements[0].approval, { by: "Pat", date: "2026-12-15" });
+  assert(t.q(".fe-status").textContent.includes(S.approvalWarn.slice(0, 10)), "warned: " + t.q(".fe-status").textContent);
+  assert(t.q('[data-role="meta"]').textContent.includes("Pat"), "shown in list");
 });
 
 Deno.test("customer edit uses the same box and is one step", () => {
@@ -154,7 +177,7 @@ Deno.test("undo and redo: toolbar, disabled when empty; keys outside text fields
   assert(q('[data-cmd="undo"]').disabled && q('[data-cmd="redo"]').disabled, "empty");
   addCustomer("Small.");
   assert(!q('[data-cmd="undo"]').disabled, "enabled");
-  key("z", { ctrlKey: true }, q('[data-role="sentence"]'));
+  key("z", { ctrlKey: true }, q('[data-role="verify"]'));
   eq(session.doc.customers.length, 1, "native text undo");
   key("z", { ctrlKey: true });
   eq(session.doc.customers.length, 0);
@@ -165,32 +188,32 @@ Deno.test("undo and redo: toolbar, disabled when empty; keys outside text fields
 Deno.test("Export: toolbar and Ctrl+Enter, also from a text field; ? opens Keys outside fields", () => {
   const { q, cmd, key, exported } = setup();
   cmd("exportWindow");
-  key("Enter", { ctrlKey: true }, q('[data-role="sentence"]'));
+  key("Enter", { ctrlKey: true }, q('[data-role="verify"]'));
   eq(exported.length, 2);
-  key("?", {}, q('[data-role="sentence"]'));
+  key("?", {}, q('[data-role="verify"]'));
   assert(!q(".fe-help").open, "typed in a field");
   key("?");
   assert(q(".fe-help").open, "keys");
 });
 
 Deno.test("Results rows: one per requirement to fix; a row loads it into the builder", () => {
-  const { q, all, type, click, doc, session } = setup();
+  const t = setup(); const { q, all, click, doc, session } = t;
   assert(q(".rq-results").textContent.includes(S.summaryOk), "none");
-  type(q('[data-role="sentence"]'), "The system shall be fast"); click(q('[data-role="add"]'));
+  quick(t, "The system shall be fast"); click(q('[data-role="add"]'));
   const rows = all(".rq-results button");
   eq(rows.length, 1);
   assert(rows[0].textContent.includes("R1") && rows[0].textContent.includes(S.summaryFix), rows[0].textContent);
   click(rows[0]);
-  eq(q('[data-role="sentence"]').value, "The system shall be fast");
-  assert(doc.activeElement === q('[data-role="sentence"]'), "focus");
+  eq(q('[data-role="sentence"]').textContent, "The system shall be fast");
+  assert(doc.activeElement === q('[data-index="0"] [data-field="text"]'), "focus");
   eq(q('[data-role="add"]').textContent, S.save);
   eq(session.doc.requirements.length, 1);
 });
 
 Deno.test("status line counts requirements; storage failure warns in Results", () => {
-  const { q, view, type, click } = setup();
+  const t = setup(); const { q, view, click } = t;
   eq(q(".rq-count").textContent, "0 requirements");
-  type(q('[data-role="sentence"]'), "be fast"); click(q('[data-role="add"]'));
+  quick(t, "be fast"); click(q('[data-role="add"]'));
   eq(q(".rq-count").textContent, "1 requirement");
   view.storageFailed();
   assert(q(".fe-results-pane .fe-form-warnings").textContent.includes(S.storageFailed), "warning");
@@ -198,8 +221,8 @@ Deno.test("status line counts requirements; storage failure warns in Results", (
 });
 
 Deno.test("Open: a bad file reports and leaves the document", async () => {
-  const { q, session, type, click } = setup();
-  type(q('[data-role="sentence"]'), "be fast"); click(q('[data-role="add"]'));
+  const t = setup(); const { q, session, click } = t;
+  quick(t, "be fast"); click(q('[data-role="add"]'));
   const input = q('[data-role="open-file"]');
   input.files = [{ text: () => Promise.resolve("nonsense") }];
   input.fire("change", { target: input });
