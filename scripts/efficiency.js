@@ -1,11 +1,11 @@
 // Efficiency log tool. Run: quarto run scripts/efficiency.js <command> [--key value ...]
 //   add      append a row (Steward); summary and flags count each --agent once. --agent <agentId> fills tokens (output + new input), tools (turns) and cached from the transcript. Needs --id --role --model --d --done --briefed;
-//            optional --tokens --tools --min --msgs --rework --outcome --flags --note
+//            optional --effort low|medium|high|n/a --tokens --tools --min --msgs --rework --outcome --flags --note
 //   summary  per role+model totals and mean yield (reviewer). Filters: --since YYYY-MM-DD --role X --flag R
 //   flags    count of each flag letter (reviewer). Same filters.
 //   tail     last N rows, default 10 (--n 20)
 // Nobody reads docs/efficiency/log.jsonl directly; use this script.
-import { upsert } from "./efficiency-rows.js";
+import { upsert, fixFlags, skipRow, tokensByEffort } from "./efficiency-rows.js";
 const LOG = new URL("../docs/efficiency/log.jsonl", import.meta.url);
 const [cmd = "summary", ...rest] = Deno.args;
 const o = {};
@@ -24,7 +24,7 @@ const score = (r) => {
 // The log is append-only; reports fold each agent's rows into one so it is counted once.
 const filt = (rows) => rows.reduce(upsert, []).filter((r) =>
   (!o.since || r.date >= o.since) && (!o.role || r.role === o.role) &&
-  (!o.flag || (r.flags || "").includes(o.flag)));
+  (!o.flag || fixFlags(r).includes(o.flag)));
 const mean = (a) => { a = a.filter((x) => x != null); return a.length ? +(a.reduce((s, x) => s + x, 0) / a.length).toFixed(2) : null; };
 if (cmd === "add") {
   if (o.agent) {
@@ -37,7 +37,10 @@ if (cmd === "add") {
     tokens: num(o.tokens), cached: num(o.cached), tools: num(o.tools), min: num(o.min), msgs: num(o.msgs), d: num(o.d),
     done: num(o.done), briefed: num(o.briefed), rework: num(o.rework) ?? 0, outcome: o.outcome || "merged",
     flags: o.flags || "", note: o.note || "" };
+  if (o.effort) row.effort = o.effort;
   if (o.agent) row.agent = o.agent;
+  if (skipRow(row)) { console.log("skipped: no usage and no role"); Deno.exit(0); }
+  row.flags = fixFlags(row);
   Deno.writeTextFileSync(LOG, JSON.stringify(row) + "\n", { append: true });
   console.log("logged", row.id, "yield", score(row).yield);
 } else if (cmd === "tail") {
@@ -45,15 +48,17 @@ if (cmd === "add") {
   for (const r of rows.slice(-n)) console.log(JSON.stringify({ ...r, ...score(r) }));
 } else if (cmd === "flags") {
   const c = {};
-  for (const r of filt(read())) for (const f of (r.flags || "")) c[f] = (c[f] || 0) + 1;
+  for (const r of filt(read())) for (const f of fixFlags(r)) c[f] = (c[f] || 0) + 1;
   console.log(JSON.stringify(c));
 } else if (cmd === "summary") {
-  const g = {};
-  for (const r of filt(read())) (g[r.role + " / " + r.model] ||= []).push(r);
+  const g = {}, all = filt(read());
+  for (const r of all) (g[r.role + " / " + r.model] ||= []).push(r);
   for (const [k, rs] of Object.entries(g)) {
     const sc = rs.map(score);
     console.log(`${k}: n=${rs.length} tokens_k=${Math.round(rs.reduce((s, r) => s + (r.tokens || 0), 0) / 1000)} ` +
       `yield=${mean(sc.map((s) => s.yield))} msgs=${mean(rs.map((r) => r.msgs))} rework=${mean(rs.map((r) => r.rework))} ` +
       `completion=${mean(rs.map((r) => r.done != null && r.briefed ? r.done / r.briefed : null))}`);
   }
+  const e = tokensByEffort(all);
+  if (Object.keys(e).length) console.log("mean tokens by effort: " + Object.entries(e).map(([k, v]) => `${k}=${v}`).join(" "));
 } else { console.error("unknown command"); Deno.exit(1); }
