@@ -328,6 +328,14 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-tab[aria-selected="true"] { font-weight: 600; background: var(--role-background); color: var(--role-ink); box-shadow: inset 0 -1px 0 var(--role-ink); margin-bottom: -1px; height: calc(100% + 1px); }
 .fe-tab[data-shown] { color: var(--role-ink); box-shadow: inset 0 -1px 0 var(--role-rule); }
 .fe-tab:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.fe-tab[hidden] { display: none; }
+/* BUG13: the Circuits / Systems switch: two small buttons at the start of the tab bar, hairline rules, no fill when off */
+.fe-wb { display: flex; flex: none; align-items: stretch; border-right: 1px solid var(--role-rule); }
+.fe-wb-btn { padding: 0 10px; border: 0; background: transparent; color: var(--role-muted); font: 500 12px/1 var(--ui-font-text); cursor: pointer; }
+.fe-wb-btn + .fe-wb-btn { border-left: 1px solid var(--role-rule); }
+.fe-wb-btn:hover { color: var(--role-ink); }
+.fe-wb-btn[aria-pressed="true"] { color: var(--role-ink); font-weight: 600; box-shadow: inset 0 -1px 0 var(--role-ink); }
+.fe-wb-btn:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
 .fe-tabs-end { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 .5rem; border-left: 1px solid var(--role-rule); }
 @media (max-width: 600px) { .fe-tabs-end { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow-x: auto; } }
 .fe-tab-more { width: 30px; height: 24px; padding: 0; border: 1px solid transparent; background: transparent; color: var(--role-muted); line-height: 1; }

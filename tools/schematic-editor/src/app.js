@@ -3173,6 +3173,7 @@ export async function mount(root, options = {}) {
         if (result.switched) { status(`Opened project ${review.name ?? ""}: ${result.written.join(", ")}. Switched to ${result.domain}.`); parts.project.switchTo(result.domain); return; }   // WB3.8: the data is already in that domain's storage; its page reads it on mount
         const text = (part) => review.parts.find((p) => p.part === part)?.text;
         const taken = new Set(result.written);
+        parts.onProject?.(Object.fromEntries([...taken].map((k) => [k, true])));   // BUG13: the host opens the Circuits or Systems workbench the project belongs to
         try {
           if (taken.has("circuit")) load(text("circuit"), false);   // clean Undo history: the opened project is the starting point
           if (taken.has("timing")) setTimingSource(text("timing"));

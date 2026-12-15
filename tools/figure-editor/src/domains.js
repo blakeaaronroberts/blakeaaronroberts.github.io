@@ -7,7 +7,9 @@
 //   moduleStorage(prefix, tab)       the storage prefix of Block, Interface (shared) and FSM under a host prefix (SHELL1.11)
 //   adoptSystemDiagram(storage)      carry the old Systems Workbench's diagram into the one Workbench, once
 //   adoptAnalogCircuits(storage)     the same for the old analog Workbench's circuits, never over current work
-//   domainForProject(parts)          the old domain a project's contents point to, or null (projectimport.js routing)
+//   WORKBENCHES, workbenchOf(tab)    BUG13: the two tab sets, "circuits" and "systems", and the one a tab belongs to
+//   tabsOf(workbench, keys)          the keys of `keys` that belong to a workbench, in order
+//   workbenchForProject(parts)       the workbench an opened project's contents point to: any circuit part Circuits, a diagram or requirements alone Systems, else null
 //   embedUrl(page, view)             the address of this page as an embed, carrying embed and the tab in view (EMB1.9)
 //   embedSnippet(page, view)         the iframe text to paste into Canvas
 //   nextStep(kind, mode)             what to say instead of "has no ...": a next-step prompt, or null to hide the part
@@ -18,7 +20,6 @@
 export const PLACEHOLDERS = {
   spice: { name: "SPICE", text: "SPICE simulation is not built yet." },
   waveforms: { name: "Waveforms", text: "Waveform viewing comes with SPICE." },
-  document: { name: "Document", text: "Document tools are not built yet." },
 };
 export const kindOf = (tab) => (Object.hasOwn(PLACEHOLDERS, tab) ? "placeholder" : "real");
 const DOMAINS = ["digital", "analog", "system"];
@@ -121,12 +122,20 @@ export function nextStep(kind, mode) {
 }
 
 /**
- * WB3.8: which domain an opened project belongs to, from the parts it carries ({ circuit, diagram, fsm, timing } as present
- * or not): a diagram without a circuit is System; any circuit is Circuits (the current circuit domain); nothing: null.
+ * BUG13: Blake's two workbenches are one tab set each over the one Workbench's storage; they filter the tab bar and nothing else.
+ * Circuits: the circuit tools. Systems: Requirements, Interface, Block Diagram and the Document generator. Slide stays with
+ * Circuits (the batch did not move it). A tab in neither (none now) would count as Circuits.
  */
-export function domainForProject(parts, current) {
+export const WORKBENCHES = {
+  circuits: ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "slide", "spice", "waveforms"],
+  systems: ["requirements", "interface", "blocks", "document"],
+};
+export const workbenchOf = (tab) => (WORKBENCHES.systems.includes(tab) ? "systems" : "circuits");
+export const tabsOf = (workbench, keys) => keys.filter((k) => workbenchOf(k) === workbench);
+/** `parts` is { circuit, diagram, fsm, timing, requirements } as present or not; any circuit part means Circuits (a mixed project follows the circuit), nothing: null. */
+export function workbenchForProject(parts) {
   const has = (k) => !!parts?.[k];
-  if (has("circuit") || has("timing") || has("fsm")) return current === "analog" ? "analog" : "digital";
-  if (has("diagram") || has("requirements")) return "system";
+  if (has("circuit") || has("timing") || has("fsm")) return "circuits";
+  if (has("diagram") || has("requirements")) return "systems";
   return null;
 }

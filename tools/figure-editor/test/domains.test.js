@@ -1,5 +1,5 @@
 // What is left of the old domains (domains.js): placeholders, storage keys, the embed code and project routing.
-import { domainForProject, embedSnippet, embedUrl, kindOf, moduleStorage, PLACEHOLDERS } from "../src/domains.js";
+import { embedSnippet, embedUrl, kindOf, moduleStorage, PLACEHOLDERS, tabsOf, WORKBENCHES, workbenchForProject, workbenchOf } from "../src/domains.js";
 import { SECTIONS } from "../src/tabs.js";
 import { projectKeys } from "../../schematic-editor/src/projectfiles.js";
 import { STORAGE_KEYS } from "../../shared/src/project.js";
@@ -37,11 +37,23 @@ Deno.test("SHELL1.11: storage keys per module and per prefix match the project's
   assert(moduleStorage("embed/figure-editor/system/", "fsm") !== moduleStorage("embed/figure-editor/digital/", "fsm"), "per prefix");
 });
 
-Deno.test("WB3.8: domainForProject: the contents choose the domain", () => {
-  eq(domainForProject({ circuit: "x" }, "analog"), "analog", "a circuit stays in the current circuit domain");
-  eq(domainForProject({ circuit: "x" }, "system"), "digital", "a circuit opened in System goes to Digital");
-  eq(domainForProject({ diagram: "x" }, "digital"), "system", "a diagram alone is System");
-  eq(domainForProject({ circuit: "x", diagram: "y" }, "digital"), "digital", "a mixed project follows the circuit");
-  eq(domainForProject({}, "digital"), null, "empty: no change");
-  eq(domainForProject(undefined, "digital"), null, "nothing: no change");
+Deno.test("BUG13: every tab belongs to one workbench; Systems holds ER, Interface, Block Diagram and Doc Generator", () => {
+  eq(WORKBENCHES.systems, ["requirements", "interface", "blocks", "document"], "systems tabs");
+  const all = [...WORKBENCHES.circuits, ...WORKBENCHES.systems];
+  eq([...all].sort(), [...ALL].sort(), "every section is in exactly one set");
+  assert(new Set(all).size === all.length, "no tab twice");
+  for (const k of ["figure", "timing", "sim", "function", "fsm", "slide"]) eq(workbenchOf(k), "circuits", k);
+  for (const k of ["requirements", "interface", "blocks", "document"]) eq(workbenchOf(k), "systems", k);
+  eq(tabsOf("systems", ALL), ["requirements", "interface", "blocks", "document"], "in section order");
+  assert(tabsOf("circuits", ALL).length < ALL.length - 3, "fewer tabs on Circuits");
+  assert(kindOf("document") === "real", "Doc Generator is a real tab");
+});
+
+Deno.test("BUG13: an opened project picks the workbench by its contents", () => {
+  eq(workbenchForProject({ circuit: "x" }), "circuits", "a circuit");
+  eq(workbenchForProject({ diagram: "x" }), "systems", "a diagram alone");
+  eq(workbenchForProject({ requirements: "x" }), "systems", "requirements alone");
+  eq(workbenchForProject({ circuit: "x", diagram: "y" }), "circuits", "a mixed project follows the circuit");
+  eq(workbenchForProject({}), null, "empty");
+  eq(workbenchForProject(undefined), null, "nothing");
 });

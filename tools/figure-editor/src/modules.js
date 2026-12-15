@@ -3,6 +3,7 @@
 import * as solver from "../../logic/solver/src/index.js";
 import * as numbers from "../../logic/number-systems/src/index.js";
 import * as requirements from "../../requirements/src/index.js";
+import * as docgen from "../../doc-generator/src/index.js";
 
 /** The function schema, addressed from here: the tools' own default is relative to their own pages. */
 const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
@@ -13,4 +14,5 @@ export const MODULES = [
   module("solver", "solver", solver, { schemaUrl }),
   module("numbers", "number-systems", numbers),
   module("requirements", "requirements", requirements),
+  module("document", "doc-generator", docgen),   // BUG13: the Documentation Generator, the Systems Workbench's last tab
 ];

@@ -5,7 +5,8 @@
 // (slide, ZIP, LaTeX table, the Timing Diagram) and reaches the other tools only through their index.js.
 //
 //   const tool = await mount(element, { pack, open, openScenario, view })   view: the module to open first (as ?view=)
-//   One Workbench (BUG4): every tool has a tab; a tool that does not suit the circuit says so itself.
+//   One Workbench (BUG4): every tool has a tab; a tool that does not suit the circuit says so itself. BUG13: a Circuits / Systems
+//   switch on the tab bar shows one tab set at a time (workbench.js).
 //
 // Same interface as the tools it is built from (tools/shared/src/tool.js); saved work lives under "figure-editor/".
 
@@ -30,7 +31,8 @@ import { MODULES } from "./modules.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
-import { adoptAnalogCircuits, adoptSystemDiagram, kindOf } from "./domains.js";
+import { adoptAnalogCircuits, adoptSystemDiagram, kindOf, workbenchForProject } from "./domains.js";
+import { visibleTabs, workbenchSwitch } from "./workbench.js";
 
 /** The tabs that mount a tool. */
 const REAL = SECTIONS.filter(([k]) => kindOf(k) === "real").map(([k]) => k);
@@ -96,7 +98,7 @@ export function shell(tg, tabKeys = REAL) {
  * The selected tab scrolls into view (on a phone the tabs are one row that scrolls sideways).
  */
 export function tabKeys(element, tool, life) {
-  const list = element.querySelector(".fe-tabs"), tabs = () => [...list.querySelectorAll("[data-tab]")];
+  const list = element.querySelector(".fe-tabs"), tabs = () => visibleTabs(list);
   list.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     const all = tabs(), at = all.indexOf(document.activeElement);
@@ -154,7 +156,10 @@ export async function mount(element, options = {}) {
     adoptSystemDiagram(store);
     adoptAnalogCircuits(store);
   }
-  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts: { ...parts } });
+  let workbench = null;   // BUG13: the Circuits / Systems switch, made once the editor is up
+  const onProject = (present) => workbench?.choose(workbenchForProject(present) ?? workbench.current());   // an opened project opens the workbench its contents belong to
+  const tool = await schematic.mount(element, { storage: "figure-editor/", timingStorage: "timing-diagram/", migrate: true, ...options, host: true, parts: { ...parts, onProject } });
+  workbench = workbenchSwitch(element, tool, life);
   tabKeys(element, tool, life);
   sectionMenus(element, tool, life);
   layoutPresets(element, tool, life);

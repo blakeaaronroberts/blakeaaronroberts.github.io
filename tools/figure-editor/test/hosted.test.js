@@ -8,9 +8,9 @@ import { dockPanes, showPanes } from "../../schematic-editor/src/hosted.js";
 import { fakeEnv } from "../../shared/test/shell-dom.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
-const KEYS = ["solver", "numbers", "requirements"];
+const KEYS = ["solver", "numbers", "requirements", "document"];
 
-Deno.test("the module tabs: each has a section, and Requirements is real", () => {
+Deno.test("the module tabs: each has a section, and Requirements and Doc Generator are real", () => {
   assert(MODULES.map((m) => m.key).join() === KEYS.join(), MODULES.map((m) => m.key).join());
   for (const k of KEYS) assert(SECTIONS.some(([s]) => s === k), `no section ${k}`);
   assert(kindOf("requirements") === "real", "requirements is still a placeholder");
@@ -59,7 +59,7 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
     left.innerHTML = '<details class="fe-pane fe-warnings"><summary>Warnings</summary></details>';
     host.append(left, stack); doc.body.append(host);
     const docked = {}, adopted = [];
-    for (const m of MODULES) {
+    for (const m of MODULES.filter((x) => x.key !== "document")) {   // BUG13: the Doc Generator is checked in a browser, not in this stand-in
       const el = doc.createElement("div"); stack.append(el);
       const tool = await m.mount(el, { embedded: true, links: true, storage: `figure-editor/${m.store}/` });
       tools.push(tool);
@@ -73,13 +73,14 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
     assert(left.children.at(-1).classList.contains("fe-warnings"), "Warnings stays last");
     const own = doc.createElement("div"); own.className = "fe-modsec";
     const inner = doc.createElement("div"); inner.dataset.views = "form"; own.append(inner); host.append(own);
-    for (const view of [...KEYS, ...KEYS].concat(KEYS[1])) {
+    const DOCKED = KEYS.filter((k) => k !== "document");
+    for (const view of [...DOCKED, ...DOCKED].concat(DOCKED[1])) {
       showPanes(host, view);
-      for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== view)), `on ${view}, ${k} panes hidden wrong`);
+      for (const k of DOCKED) assert(docked[k].every((p) => p.hidden === (k !== view)), `on ${view}, ${k} panes hidden wrong`);
       assert(!inner.hidden, "a tool's own pane was hidden by the host");
     }
     showPanes(host, ["numbers", "solver"]);   // a split view shows both
-    for (const k of KEYS) assert(docked[k].every((p) => p.hidden === (k !== "numbers" && k !== "solver")), `split, ${k} panes hidden wrong`);
+    for (const k of DOCKED) assert(docked[k].every((p) => p.hidden === (k !== "numbers" && k !== "solver")), `split, ${k} panes hidden wrong`);
     for (const t of tools.splice(0)) t.destroy();
   } finally { for (const t of tools) t.destroy?.(); restore(); }
 } });
