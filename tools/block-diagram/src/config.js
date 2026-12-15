@@ -160,8 +160,8 @@ function pane(doc, selection) {
     const l = e.label ?? { text: "", mode: "text", t: 0.5 };
     return {
       key: `edge:${e.id}`,
-      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
-      values: { arrows: e.arrows, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
+      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${field(STRINGS.interfaceId, "interfaceId")}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
+      values: { arrows: e.arrows, interfaceId: e.interfaceId ?? "", label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
     };
   }
   return { key: "none", html: `<p class="fe-hint">${esc(STRINGS.none)}</p>`, values: {} };
@@ -173,6 +173,7 @@ function onField(doc, name, value, selection) {
   const e = one.edge && D.edge(doc, one.edge);
   if (!e) return doc;
   if (name === "arrows") return D.setEdge(doc, e.id, { arrows: value });
+  if (name === "interfaceId") return D.setEdgeInterface(doc, e.id, value);
   if (name === "label") return D.setEdgeLabel(doc, e.id, { text: value });
   if (!e.label) return doc;   // the mode and the position belong to a label that is there
   if (name === "mode") return D.setEdgeLabel(doc, e.id, { mode: value });

@@ -21,6 +21,7 @@ export const STRINGS = {
   portRow: "Port {id}, side {side}", removePort: "Remove",
   fieldName: "Name (inside)", fieldTag: "Tag (outside)", fieldDesc: "Description (under the name)", fieldLink: "Link to child diagram",
   edgeTitle: "Edge {id}", edgeLabel: "Label", labelIs: "Label is", labelText: "Text", labelTex: "LaTeX",
+  interfaceId: "Interface (id)",
   labelPosition: "Label position along the edge (%)",
 
   editorLabel: "Block diagram editor", symbols: "Symbols", search: "Search symbols", count: "Blocks {n}",

@@ -4,7 +4,7 @@
 //   const tool = await mount(element, { storage, pack })   storage: a key prefix for the autosave (none: nothing is kept)
 //     pack: the symbol pack the blocks are drawn with: a URL of the pack folder, a loadPack result, or a read function (none: the built-in line weight)
 //
-// Format: load and save "block-diagram" (block-diagram/0.5 JSON text; 0.1 to 0.4 open and migrate). Events: change (the text, read on demand; none while a load runs), status.
+// Format: load and save "block-diagram" (block-diagram/0.6 JSON text; 0.1 to 0.5 open and migrate). Events: change (the text, read on demand; none while a load runs), status.
 // Fields another tool fills (an interface definition) go through fillFields(); see doc.js.
 
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
@@ -53,6 +53,7 @@ export async function mount(element, options = {}) {
 }
 
 export * from "./doc.js";
+export { EXTERNAL, NAMES, SYSTEM_ID, VIEWS, fullName, parseName, part, project, syncNames, typeOf } from "./views.js";
 export { diagramBody, diagramSvg, exportFormats, LABEL_PX, outputName, plainPack, typesetNeeded } from "./draw.js";
 // For a tool that is a configuration of the same editor core (Interface Definition, IF1): this config and its strings.
 export { config, createConfig, STRINGS } from "./config.js";

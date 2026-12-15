@@ -34,7 +34,7 @@ Deno.test("grid ports save and load; an old 0.4 file with pins still loads", () 
   const back = D.parse(D.serialize(r.doc));
   eq(back.edges[0].from, { block: a, port: "@e3" });
   const old = D.addPort(doc, a, "e", 0.5);
-  eq(D.parse(D.serialize(old.doc).replace("block-diagram/0.5", "block-diagram/0.4")).blocks.length, 2);
+  eq(D.parse(D.serialize(old.doc).replace("block-diagram/0.6", "block-diagram/0.4")).blocks.length, 2);
 });
 
 Deno.test("select tool: drag from a border mark to another wires them, even when both marks have the same id", () => {
@@ -104,8 +104,8 @@ Deno.test("format 0.5: 0.1 to 0.4 files load, and every new save says 0.5", () =
   const { doc, a, b } = two();
   const pa = D.addPort(doc, a, "e", 0.5), pb = D.addPort(pa.doc, b, "w", 0.5);
   const now = JSON.parse(D.serialize(D.addEdge(pb.doc, { block: a, port: pa.port }, { block: b, port: pb.port }).doc));
-  eq(now.format, "block-diagram/0.5");
-  eq(JSON.parse(D.serialize(D.newDoc())).format, "block-diagram/0.5", "new diagram");
+  eq(now.format, "block-diagram/0.6");
+  eq(JSON.parse(D.serialize(D.newDoc())).format, "block-diagram/0.6", "new diagram");
   for (const v of ["0.1", "0.2", "0.3", "0.4"]) {
     const old = v === "0.4" || v === "0.3" ? { ...now, format: `block-diagram/${v}` } : {
       format: `block-diagram/${v}`, title: "T", seq: 3,
@@ -114,6 +114,6 @@ Deno.test("format 0.5: 0.1 to 0.4 files load, and every new save says 0.5", () =
     };
     const d = D.parse(JSON.stringify(old));
     eq([d.blocks.length, d.edges.length], [2, 1], v);
-    eq(JSON.parse(D.serialize(d)).format, "block-diagram/0.5", v);
+    eq(JSON.parse(D.serialize(d)).format, "block-diagram/0.6", v);
   }
 });
