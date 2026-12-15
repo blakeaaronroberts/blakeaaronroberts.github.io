@@ -1,17 +1,12 @@
 # Interface Definition
 
-Block/Interface Definition tool (batch IF1, Blake's Feature 2). A configuration of the shared editor core on the Block Diagram's document. Page: `tools/interface-definition/`. Draft.
+A form tool (BUG18b, PLAN1 steps 4-5), laid out like the Engineering Requirement page (`tools/shared/src/editor/shell/form.js`). Page: `tools/interface-definition/`.
 
 - Run: `quarto preview`, open the Interface Definition page. Tests: `quarto run tools/interface-definition/test/run.js`.
-- Input and output: the `block-diagram` format (JSON or project ZIP with `diagram.json`). No format of its own; the saved file opens in the Block Diagram.
-- Naming rule: an interface edge's label is `from_to_type`: the two block names (blanks and `_` become `-`; a blank name uses the block id), then the type, which is free text and may hold `_`. Editing the Type field or renaming a block rewrites the names (one Undo step).
-- Three views, each a projection of the one model (`src/views.js`, nothing copied or stored):
-  - System: one block (the document title) and the blocks tagged `external`; only the edges that cross the boundary, ending on ports of the system block. Structure edits are refused here.
-  - Architecture: all blocks and interfaces.
-  - Block: the selected block, the blocks it joins to, and their edges (button enabled with one block selected).
-- Pane option "Interface names": full (`from_to_type`) or abbreviated (type only). It is a view option, not in the file.
-- Files: `src/views.js` (naming and views, pure), `src/config.js` (`createConfig()`), `src/index.js` (tool interface 1; `meta.id` `interface-definition`). Imports the Block Diagram only through its `src/index.js`.
-- Not done: "Send to block diagram" through `handoff.js`; its formats are `circuit` and `function` and the Workbench reads them. Types are free text until Blake's list.
-- Export window (SHELL1.5): Export button or Ctrl+Enter; Figures (`<id>_interfaces.svg|png`, slide frame `_slide`) and Project (ZIP). Provider: shared `editor/shell/export-provider.js`; test `test/export.test.js`.
-- Polish (SHELL1.12): empty-state text from `config.shell.empty`; chrome look is `tools/shared/editor-shell.css` (roles only).
-- Strings: `src/strings.js`; editable copy `strings/interface-definition.md` (`scripts/strings.js`).
+- Input and output: its own JSON, `design-interfaces/0.1` (`tools/shared/src/design/`), through `load(text)` and `save()`. No shared format. Autosave `interface-definition/interfaces`.
+- One card per interface: ends (`outside`, `system` or a block), type (`src/types.js`), ER ids, then properties. Each property has a Value, why (enforced by an ER, another block, or this block's components) and how (calculation, simulation, datasheet). An interface with fewer than three properties is flagged, on its card and in the Results pane. System interfaces are `outside_to_type` or `from_outside_type` and need an ER.
+- Names (`from_to_type`) are derived from the ends, never stored (`interfaceName`). Rules and edits are pure functions in `tools/shared/src/design/interface.js`; `src/state.js` holds the value, Undo and autosave; `src/view.js` the DOM.
+- Links: when connected it reads the Requirements and Block Diagram autosaves (never writes them) to offer ids and check them. Embedded alone (`?embed`) it reads nothing of theirs and keeps its own copy under `embed/`.
+- Old data: arrow `props` in an older Block Diagram autosave (`interface-definition/source`, `block-diagram/source`) move over once as interfaces. If the two copies differ the page asks which to use.
+- `src/views.js` (naming and the system, architecture and block views) stays for the Doc Generator until PLAN1 step 6 moves it.
+- Strings: `src/strings.js`; editable copy `strings.md`.

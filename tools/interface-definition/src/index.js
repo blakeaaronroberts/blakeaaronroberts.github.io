@@ -1,43 +1,63 @@
-// Interface Definition, as a tool (interface 1, tools/shared/src/tool.js). The block-diagram document format, drawn as
-// system, architecture and one-block views, with interface edges named from_to_type. Its own page is tools/interface-definition/.
+// Interface Definition, as a tool (interface 1, tools/shared/src/tool.js). A form tool: interfaces and their properties
+// (value, why, how), linked by id to the Engineering Requirements and the Block Diagram. Its own page is tools/interface-definition/.
 //
-//   const tool = await mount(element, { storage })      storage: a key prefix for the autosave (none: nothing is kept)
+//   const tool = await mount(element, { storage, embedded, links })   storage: a key prefix for the autosave and the rail (none: nothing kept)
 //
-// Format: load and save "block-diagram" (block-diagram/0.5 JSON text). No format of its own. Events: change, status.
-
+// Format: its own JSON, design-interfaces/0.1 (tools/shared/src/design/), through load(text) and save(); no shared format, so `reads`
+// and `writes` are empty. The link to the other tools is severable: a disconnected tool (embed) reads nothing of theirs and keeps its
+// own copy under "embed/"; when connected it reads the Requirements and Block Diagram autosaves to offer and check ids, and
+// writes nothing to them. Events: change (no payload; read save() on demand).
+import { emitter } from "../../shared/src/tool.js";
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
-import { requireFormat } from "../../shared/src/tool.js";
-import { STRINGS } from "./strings.js";
 
 export const meta = {
   id: "interface-definition",
-  name: STRINGS.toolName,
+  name: "Interface Definition",
   interface: 1,
-  reads: ["block-diagram"],
-  writes: ["block-diagram"],
+  reads: [],
+  writes: [],
   options: ["storage", "embedded", "links"],
   cannotShow: [],
 };
 
+const OTHERS = Object.freeze({ requirements: "requirements/requirements", diagram: "block-diagram/source" });
+const OLD_OWN = "interface-definition/source";   // before PLAN1 this tool kept its own copy of the diagram
+
+const stored = (key) => { try { return globalThis.localStorage?.getItem(key) ?? null; } catch { return null; } };
+const json = (text) => { try { return text ? JSON.parse(text) : null; } catch { return null; } };
+
+/** What the connected tool may read of the other tools; nothing when disconnected. */
+export function readContext(off) {
+  if (off) return {};
+  const req = json(stored(OTHERS.requirements));
+  return { requirements: req?.doc ?? req ?? undefined, diagram: json(stored(OTHERS.diagram)) ?? undefined };
+}
+
 export async function mount(element, options = {}) {
-  const [{ createEditor }, { createConfig }, { newDoc, STRINGS: BD_STRINGS }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("../../block-diagram/src/index.js")]);
-  const config = createConfig();
-  const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
-  const raw = createEditor(element, config, { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
-  const clear = () => { raw.commit(newDoc(raw.doc.title), BD_STRINGS.cleared); raw.select({ block: [], edge: [] }); };
-  const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
-  const core = { load: raw.load.bind(raw), save: raw.save.bind(raw) };   // Object.assign below replaces these on raw
-  return Object.assign(raw, {
-    view: config.state,
-    load(format, data) { requireFormat(meta, "load", format); return core.load(format, String(data)); },
-    save(format) { requireFormat(meta, "save", format); return core.save(format); },
-    command(name) {
-      const map = { new: clear, export: exportSvg, exportPng, undo: raw.undo, redo: raw.redo };
-      if (!map[name]) throw new Error(`Interface Definition has no command "${name}"`);
-      return map[name]();
-    },
-    commands: () => ["new", "export", "exportPng", "undo", "redo"],
-  });
+  const [{ createSession, STORAGE_NAME }, { createView }] = await Promise.all([import("./state.js"), import("./view.js")]);
+  const off = isDisconnected(options), prefix = off ? embedStorage(options.storage) : options.storage;
+  const key = prefix ? `${prefix}${STORAGE_NAME}` : null, railKey = key ? `${key}-rail` : null;
+  const railStore = {
+    read() { return railKey ? stored(railKey) : null; },
+    write(text) { try { if (railKey) globalThis.localStorage?.setItem(railKey, text); } catch { /* refused: not kept */ } },
+  };
+  const legacyKeys = off ? [prefix && `${prefix}source`] : [prefix && `${prefix}source`, OLD_OWN, OTHERS.diagram];
+  const legacy = () => [...new Set(legacyKeys.filter(Boolean).map(stored).filter(Boolean))];
+  const bus = emitter({ origin: "interface-definition" });
+  const session = createSession({ key, legacy, onFail: () => view.storageFailed() });
+  session.setContext(readContext(off));
+  const view = createView(element, session, { embed: off, embedded: !!options.embedded, railStore });
+  const detach = session.attach(element.ownerDocument?.defaultView ?? globalThis.window, element.ownerDocument ?? globalThis.document);
+  session.subscribe(() => bus.emit("change", {}));
+  return {
+    meta, session, panes: view.panes,
+    load(text) { session.load(String(text)); return { shown: true }; },
+    save() { return session.save(); },
+    refresh() { session.setContext(readContext(off)); },
+    on: bus.on.bind(bus), off: bus.off.bind(bus),
+    undo: () => session.undo(), redo: () => session.redo(),
+    destroy() { detach(); session.flush(); view.destroy(); },
+  };
 }
 
 export { parseName, project, syncNames, typeOf, fullName, VIEWS, NAMES } from "./views.js";

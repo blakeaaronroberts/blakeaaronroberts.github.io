@@ -204,7 +204,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG15 | Number Systems: restore floating point tools, all conversions a digital designer needs, fix the glitch in image-7. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG15.md) | 2026-12-14 |
 | BUG16 | Workbench State Machine becomes the FSM Editor (one tool); state symbol in the left pane. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG16.md) | 2026-12-14 |
 | BUG17 | Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG17.md) | 2026-12-14 |
-| BUG18 | Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG18.md) | 2026-12-14 |
+| BUG18 | Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. | BUG18b (steps 4-5) built on branch worktree-agent-a973d83865940a9fc 2026-12-15, awaiting review; steps 3, 6 open. [Detail](batches/BUG18.md) | 2026-12-14 |
 | BUG19 | Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG19.md) | 2026-12-14 |
 | BUG20 | Main Tools dropdown grouped into Circuits and Systems subsections. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG20.md) | 2026-12-14 |
 | BUG21 | Shared shell respects the light/dark mode switch. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG21.md) | 2026-12-14 |

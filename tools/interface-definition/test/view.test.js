@@ -1,0 +1,91 @@
+// The Interface Definition page: the shared form layout, one card per interface, flags in the Results pane.
+import { installDom } from "./form-dom.js";
+import { createSession } from "../src/state.js";
+import { createView } from "../src/view.js";
+import { OUTSIDE } from "../../shared/src/design/index.js";
+
+const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
+const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
+
+function setup(make) {
+  const { root, doc, win } = installDom();
+  const session = createSession();
+  make?.(session);
+  const view = createView(root, session, { doc, win });
+  const q = (sel) => root.querySelector(sel), all = (sel) => root.querySelectorAll(sel);
+  const type = (el, v) => { el.value = v; el.fire("change", { target: el }); };
+  const click = (el) => el.fire("click", { target: el });
+  return { root, session, view, q, all, type, click };
+}
+
+Deno.test("uses the shared form chrome: Inputs and Results panes, Undo and Redo, no block-diagram editor", () => {
+  const { root, q, all } = setup();
+  assert(q(".fe-inputs-pane") && q(".fe-results-pane"), "panes");
+  assert(q('[data-cmd="undo"]') && q('[data-cmd="redo"]'), "undo redo");
+  eq(all("svg.bd-canvas, .fe-views-pane, .fe-symbols-pane").length, 0, "no editor leftovers");
+  assert(root.textContent.includes("No interfaces yet"), "empty text");
+});
+
+Deno.test("adding a system interface in each direction makes a card named from its ends", () => {
+  const { q, all, click, session } = setup();
+  click(q('[data-role="add-in"]')); click(q('[data-role="add-out"]'));
+  eq(all('[data-role="card"]').length, 2);
+  eq(session.doc.interfaces.map((i) => [i.from, i.to]), [[OUTSIDE, "system"], ["system", OUTSIDE]]);
+  eq(all('[data-role="card-name"]').map((n) => n.textContent), ["outside_system_other", "system_outside_other"]);
+});
+
+Deno.test("each property has value, why and how fields", () => {
+  const { all, q } = setup((s) => { const id = s.addInterface({ from: OUTSIDE, to: "b1", type: "other" }); s.addProperty(id, { name: "Vmax" }); });
+  eq(all('[data-role="property"]').length, 1);
+  for (const r of ["prop-name", "prop-value", "why-kind", "why-ref", "why-text", "how-calculation", "how-simulation", "how-datasheet", "how-text"]) assert(q(`[data-role="${r}"]`), r);
+});
+
+Deno.test("typing a value is one Undo step and keeps the card (no redraw)", () => {
+  const { all, q, type, session } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "Vmax" }); });
+  const card = q('[data-role="card"]');
+  type(q('[data-role="prop-value"]'), "5 V");
+  eq(session.doc.interfaces[0].properties[0].value, "5 V");
+  assert(q('[data-role="card"]') === card, "card redrawn");
+  session.undo();
+  eq(session.doc.interfaces[0].properties[0].value, "");
+  eq(all('[data-role="card"]').length, 1);
+});
+
+Deno.test("why and how choices are stored on the property", () => {
+  const { q, type, click, session } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, {}); });
+  type(q('[data-role="why-kind"]'), "block"); type(q('[data-role="why-ref"]'), "b2"); type(q('[data-role="why-text"]'), "fits");
+  const cb = q('[data-role="how-datasheet"]'); cb.checked = true; cb.fire("change", { target: cb });
+  const p = session.doc.interfaces[0].properties[0];
+  eq(p.why, { kind: "block", ref: "b2", text: "fits" });
+  eq(p.how.kinds, ["datasheet"]);
+});
+
+Deno.test("an interface under three properties is flagged on its card and in the Results pane", () => {
+  const { q, all, root } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "a" }); });
+  assert(q('[data-role="card-flags"]').textContent.includes("fewer than three"), "card flag");
+  assert(q(".fe-form-warnings").textContent.includes("fewer than three"), "results flag");
+  assert(!q(".fe-form-warnings").hidden, "warnings shown");
+  assert(root.textContent.includes("Interfaces 1"), "count");
+  eq(all('[data-role="card"]').length, 1);
+});
+
+Deno.test("two differing old copies ask; choosing one moves its props over", () => {
+  const d = (v) => JSON.stringify({ format: "block-diagram/0.5", blocks: [{ id: "b1", name: "A" }, { id: "b2", name: "B" }], edges: [{ id: "e1", from: { block: "b1" }, to: { block: "b2" }, label: { text: "A_B_bus" }, props: { v } }] });
+  const { root, doc, win } = installDom();
+  const session = createSession({ legacy: () => [d("1"), d("2")] });
+  const view = createView(root, session, { doc, win });
+  const buttons = root.querySelectorAll('[data-role="legacy-choice"]');
+  eq(buttons.length, 2);
+  buttons[1].fire("click", { target: buttons[1] });
+  eq(session.doc.interfaces[0].properties[0].value, "2");
+  eq(root.querySelectorAll('[data-role="legacy-choice"]').length, 0);
+  view.destroy();
+});
+
+Deno.test("with no ER document known the ER field is free text; with one it offers the ERs", () => {
+  const { q, session } = setup((s) => s.addInterface({ from: OUTSIDE, to: "b1", type: "other" }));
+  eq(q('[data-role="er-ids"]').tagName, "input");
+  eq(q('[data-role="er-list"]'), null);
+  session.setContext({ requirements: { customers: [], requirements: [{ id: "R1", statement: "x" }] } });
+  eq(q('[data-role="er-list"]').querySelectorAll("option").length, 1);
+});

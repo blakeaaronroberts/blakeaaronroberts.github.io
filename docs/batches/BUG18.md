@@ -9,3 +9,13 @@ Note: Overlaps proposals/plan1-design-flow.md; plan them together.
   - This looks like it's still just BLock Diagram. LEt's swap this out for the real tool that is linked to the other Systems tools. 
 - Requirements
   - STilll looks the same too. Make sure there are not multiple copies of these.
+
+## BUG18b: Interface Definition form tool (PLAN1 steps 4-5), builder-editor, 2026-12-15
+Done on branch worktree-agent-a973d83865940a9fc.
+- Model: `tools/shared/src/design/interface.js` (new): `setInterface`, `setProperty`, `removeProperty`, `boundary`, `fromArrows` (arrow `props` to interfaces via `populate`), `arrowsDiffer`, `interfaceFlags` (trace flags the form shows; verification flags not shown). Not yet exported from `design/index.js` (another agent edits design/): import from `design/interface.js`.
+- Tool: `src/state.js` (session, Undo, autosave), `src/view.js` (formSpec page, one card per interface), `src/index.js` (own JSON, `reads`/`writes` empty). Old block-editor `config.js` and its tests removed; `views.js` kept for Doc Generator until step 6.
+- Why and how are editable per property; under three properties is flagged on the card and in Results. Interfaces link to ERs by id (datalist when the ER autosave is readable, else free text).
+- Severable: embed (`?embed`) reads no other tool and keeps `embed/` storage. Connected, it only reads `requirements/requirements` and `block-diagram/source`.
+- Migration: one legacy diagram autosave (own `interface-definition/source`, `block-diagram/source`) moves over silently; two that differ ask which to use; own autosave wins.
+- Tests: `quarto run tools/interface-definition/test/run.js` (new model, state, view tests). Run here under Node with a Deno shim (no Deno on this box): interface-definition 36/36, doc-generator 79/79, block-diagram 66/66, shared boundary 9/9.
+- Open for Steward: (1) `figure-editor/src/domains.js` `MODULE_STORAGE.interface` still `block-diagram/`: change to `interface-definition/` (workbench tab keeps working, the legacy move reads that key too). (2) `doc-generator/src/sources.js` reads `interface-definition/source` (no longer written) and `autofill.js` fills from arrow props: needs the new `interface-definition/interfaces` key (PLAN1 step 7). (3) `docs/cards/skills/interface-definition` card is stale. (4) Browser scenarios `ifshell`, `coreExportPage(... "interface-definition/" ...)` in `figure-editor/test/browser/scenarios.js` test the old editor: retire or rewrite. (5) Export window omitted; add if wanted. (6) New strings unapproved (strings.md). (7) Block Diagram does not yet store `interfaceId` (step 6), so no arrow link yet.
