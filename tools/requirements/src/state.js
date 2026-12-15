@@ -12,7 +12,8 @@
 import { S, fill } from "./strings.js";
 import { createHistory } from "../../shared/src/history.js";
 import { createStore } from "../../shared/src/editor/store.js";
-import { newDocument, newCustomer, newER, nextId, toJson, VERSION, OPENERS, groupsOf } from "./model.js";
+import { newDocument, newCustomer, newER, nextId, toJson, VERSION, OPENERS, groupsOf, crIdsOf, approvalWarnings } from "./model.js";
+import { statementOf } from "./parts.js";
 import { migrate, parseDocument } from "./migrate.js";
 import { check } from "./check.js";
 
@@ -20,7 +21,7 @@ export const STORAGE_NAME = "requirements";
 export const STORE_VERSION = VERSION;   // autosave envelope: { version, doc }; version 1 envelopes are read and migrated
 
 const OPENER_IDS = OPENERS.map((o) => o.id);
-const EDITABLE = ["customerId", "statement", "opener", "verification", "type"];
+const EDITABLE = ["customerId", "customerIds", "statement", "opener", "verification", "type", "parts", "approval"];
 
 export function createSession({ storage, key, onFail } = {}) {
   const store = createStore({ key, storage, onFail });
@@ -46,6 +47,18 @@ export function createSession({ storage, key, onFail } = {}) {
   };
   const edit = (next, msg) => { history.push(doc); doc = next; changed(msg); };
   const hasCustomer = (id) => id == null || doc.customers.some((c) => c.id === id);
+  const hasCustomers = (ids) => Array.isArray(ids) && ids.every((id) => hasCustomer(id));
+  // A patch with parts derives the statement and opener; one with customerIds keeps customerId as the first.
+  const derive = (p) => {
+    const out = { ...p };
+    if (Array.isArray(out.parts) && out.parts.length) {
+      out.statement = statementOf(out.parts);
+      const o = out.parts.find((x) => x.kind === "opener");
+      if (o) out.opener = o.id; else if ("opener" in out || "parts" in out) out.opener = check(out.statement).opener;
+    }
+    if (Array.isArray(out.customerIds)) out.customerId = out.customerIds[0] ?? null;
+    return out;
+  };
 
   return {
     get doc() { return doc; },
@@ -69,27 +82,46 @@ export function createSession({ storage, key, onFail } = {}) {
     removeCustomer(id) {
       if (!doc.customers.some((c) => c.id === id)) return false;
       edit({ ...doc, customers: doc.customers.filter((c) => c.id !== id),
-        requirements: doc.requirements.map((r) => (r.customerId === id ? { ...r, customerId: null } : r)) }, fill(S.deleted, { id }));
+        requirements: doc.requirements.map((r) => {
+          if (!crIdsOf(r).includes(id)) return r;
+          const ids = crIdsOf(r).filter((x) => x !== id), next = { ...r, customerId: ids[0] ?? null };
+          if (Array.isArray(r.customerIds)) next.customerIds = ids;
+          return next;
+        }) }, fill(S.deleted, { id }));
       return true;
     },
 
     // Never blocked by the checker; an empty statement or an unknown customer is the only refusal.
-    addER({ customerId = null, statement = "", opener = null, verification, type } = {}) {
-      const text = String(statement).trim();
-      if (!text || !hasCustomer(customerId) || (opener != null && !OPENER_IDS.includes(opener))) return null;
+    addER(input = {}) {
+      const p = derive(input);
+      const { customerId = null, customerIds, opener = null, verification, type, parts, approval } = p;
+      const text = String(p.statement ?? "").trim();
+      if (!text || !hasCustomer(customerId) || (customerIds != null && !hasCustomers(customerIds)) || (opener != null && !OPENER_IDS.includes(opener))) return null;
       const id = nextId("R", doc.requirements);
-      edit({ ...doc, requirements: [...doc.requirements, newER(id, { customerId, statement: text, opener, verification, type })] }, fill(S.added, { id }));
+      edit({ ...doc, requirements: [...doc.requirements, newER(id, { customerId, customerIds, statement: text, opener, verification, type, parts, approval })] }, fill(S.added, { id }));
       return id;
     },
     editER(id, patch = {}) {
       const r = doc.requirements.find((x) => x.id === id);
       if (!r) return false;
       const next = { ...r };
-      for (const k of EDITABLE) if (k in patch) next[k] = patch[k];
-      if (typeof next.statement !== "string" || !next.statement.trim() || !hasCustomer(next.customerId) || (next.opener != null && !OPENER_IDS.includes(next.opener))) return false;
+      const p = derive(patch);
+      for (const k of EDITABLE) if (k in p) next[k] = p[k];
+      if (next.approval == null) delete next.approval;
+      if (typeof next.statement !== "string" || !next.statement.trim() || !hasCustomer(next.customerId) || (next.customerIds != null && !hasCustomers(next.customerIds)) || (next.opener != null && !OPENER_IDS.includes(next.opener))) return false;
       next.statement = next.statement.trim();
       edit({ ...doc, requirements: doc.requirements.map((x) => (x.id === id ? next : x)) }, fill(S.saved, { id }));
       return true;
+    },
+    // Warn only: approval is recorded even with open items; the warnings come back. null clears it.
+    setApproval(id, approval) {
+      const r = doc.requirements.find((x) => x.id === id);
+      if (!r) return { ok: false, warnings: [] };
+      const next = { ...r };
+      if (approval) next.approval = { by: String(approval.by ?? ""), date: String(approval.date ?? "") }; else delete next.approval;
+      const warnings = approval ? approvalWarnings(next) : [];
+      edit({ ...doc, requirements: doc.requirements.map((x) => (x.id === id ? next : x)) }, warnings.length ? fill(S.approvalWarn, { list: warnings.join(" ") }) : fill(S.saved, { id }));
+      return { ok: true, warnings };
     },
     removeER(id) {
       if (!doc.requirements.some((r) => r.id === id)) return false;
@@ -98,7 +130,7 @@ export function createSession({ storage, key, onFail } = {}) {
     },
 
     groups() { return groupsOf(doc); },
-    check(statement) { return check(statement); },
+    check(statement, ctx) { return check(statement, ctx); },
 
     undo() { const prev = history.undo(doc); if (!prev) return false; doc = prev; changed(S.undone); return true; },
     redo() { const next = history.redo(doc); if (!next) return false; doc = next; changed(S.redone); return true; },

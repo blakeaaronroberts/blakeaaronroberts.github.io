@@ -28,6 +28,18 @@ export const S = {
   needsStatement: "Write or build a sentence first.",
   loaded: "Loaded.", loadFailed: "Could not load that file",
   storageFailed: "Could not save to this browser.",
+  // BUG18a: freeform parts editor, approval, two-section checker (all unapproved)
+  insertHead: "Insert", textPart: "Text", removePart: "Remove", movePartUp: "Move earlier", movePartDown: "Move later",
+  partWord: "Words", partStart: "Words after the opener",
+  sentencePreview: "Sentence", sentenceEmpty: "Insert a part or type words to build the sentence.",
+  forCustomers: "Linked customer requirements", noCustomersYet: "No customer requirements yet.",
+  approvalHead: "Approval", approvedBy: "Approved by", approvedOn: "Date", approve: "Record approval", unapprove: "Clear approval",
+  approvedLine: "Approved by {by} on {date}.", notApproved: "Not approved.",
+  approvalWarn: "Approved with open items: {list}.",
+  measureIncomplete: "Measure needs a value and a unit.",
+  siteHead: "Checked by this site", siteNote: "Hints only. \"No problem found\" is not proof.",
+  youHead: "You check", youNote: "The site cannot judge these. Answer each yourself.",
+  linkedCount: "{n} linked",
   exportName: "Requirements",
   added: "Added {id}.", saved: "Saved {id}.", deleted: "Deleted {id}.", undone: "Undone.", redone: "Redone.",
 };
@@ -45,7 +57,27 @@ export const PROPERTY = {
   conforming: { label: "Conforming", ask: "Does it use an approved opener?" },
 };
 
+export const PART = {
+  opener: "Opener", action: "Action", object: "Object", measure: "Measure", condition: "Condition", time: "Time", environment: "Environment", reference: "Reference",
+  cmp: "Comparator", value: "Value", unit: "Unit", lead: "Lead word",
+  cmps: ["at least", "at most", "exactly", "less than", "more than"],
+  conditionLeads: ["when", "while", "after"], timeLeads: ["within", "for", "every"],
+};
+
+// What only the student can judge (BUG18a, from PLAN1 section 5). The first three are the old manual properties.
+export const STUDENT = {
+  necessary: "Would the customer be unhappy if this were missing?",
+  feasible: "Can it be built within the project's limits?",
+  correct: "Does it match what the customer actually needs?",
+  level: "Is it at the right level: not a design choice, not a vague wish?",
+  oneMeaning: "Would another reader take exactly one meaning from it?",
+  nothingMissing: "Is anything missing: a value, a condition, a case?",
+  singular: "Is it truly one requirement?",
+  testable: "Can you test it with the equipment you have?",
+};
+
 export const REASON = {
+  noCustomer: "Link at least one customer requirement.",
   opener: "Start with 'The system shall', 'The system must' or '9 out of 10 users'.",
   vague: "Vague word: '{word}'. Say how much.",
   comparative: "Compared with nothing: '{word}'. Add 'than' and a value.",
@@ -79,6 +111,7 @@ export const PROBLEM = {
   notObject: "not an object", badVersion: "version {version}", customersList: "customers is not a list", requirementsList: "requirements is not a list",
   customerRow: "bad customer row", duplicateCustomer: "duplicate customer id {id}", requirementRow: "bad requirement row",
   duplicateRequirement: "duplicate requirement id {id}", statementText: "{id}: statement is not text",
+  badParts: "{id}: bad parts", badApproval: "{id}: bad approval",
   unknownCustomer: "{id}: unknown customer {customer}", unknownOpener: "{id}: unknown opener {opener}",
 };
 

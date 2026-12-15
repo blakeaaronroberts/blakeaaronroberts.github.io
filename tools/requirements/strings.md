@@ -384,3 +384,7 @@ duplicate requirement id {id}
 
 ### `PROBLEM.unknownOpener`
 {id}: unknown opener {opener}
+
+## BUG18a additions (unapproved; apply with /updatestrings)
+
+Freeform parts editor: `S.insertHead` Insert; `S.textPart` Text; `S.removePart` Remove; `S.movePartUp` Move earlier; `S.movePartDown` Move later; `S.partWord` Words; `S.sentencePreview` Sentence; `S.sentenceEmpty`; `S.forCustomers` Linked customer requirements; `S.noCustomersYet`; `S.approvalHead` Approval; `S.approvedBy` Approved by; `S.approvedOn` Date; `S.approve` Record approval; `S.unapprove` Clear approval; `S.approvedLine`; `S.notApproved`; `S.approvalWarn`; `S.measureIncomplete`; `S.siteHead` Checked by this site; `S.siteNote`; `S.youHead` You check; `S.youNote`; `S.linkedCount`. Part names in `PART`; the eight student questions in `STUDENT`; `REASON.noCustomer`. Exact wording is in `src/strings.js`.

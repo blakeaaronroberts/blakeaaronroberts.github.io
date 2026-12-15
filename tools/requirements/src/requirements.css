@@ -39,3 +39,10 @@
 /* narrow: one column, 44 px targets */
 .fe[data-fit="narrow"] .ui-btn { min-height: var(--ui-h-touch, 44px); }
 .fe[data-fit="narrow"] .rq-er { grid-template-columns: 1fr; }
+.rq-insert, .rq-parts, .rq-for { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.rq-part { display: inline-flex; gap: 4px; align-items: center; padding: 2px 4px; border: 1px solid transparent; }
+.rq-chip { border: 1px solid currentColor; }
+.rq-pin { width: 8rem; }
+.rq-sentence { margin: 4px 0; font-style: italic; }
+.rq-cr { display: flex; gap: 6px; align-items: center; }
+.rq-meta { display: block; opacity: 0.8; }

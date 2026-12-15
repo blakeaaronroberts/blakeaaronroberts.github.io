@@ -1,6 +1,6 @@
 // Engineering Requirement tool, v2 model (ER6.1). DOM-free. Reuses the logic core's v1 reader; see migrate.js.
 // v2: { version, title, customers: [{id, text}], requirements: [{id, customerId|null, statement, opener, verification?, type?}] }
-import { S, PROPERTY, PROBLEM, fill } from "./strings.js";
+import { S, PROPERTY, PROBLEM, REASON, fill } from "./strings.js";
 export const VERSION = 2;
 
 // Property names: ISO/IEC/IEEE 29148:2018 (Blake, ER6 D1). IEEE Std 1233-1998 is cited as predecessor only.
@@ -18,20 +18,34 @@ export const PROPERTIES = [
   { id: "correct", label: PROPERTY.correct.label, auto: false, ask: PROPERTY.correct.ask },
   { id: "conforming", label: PROPERTY.conforming.label, auto: true, ask: PROPERTY.conforming.ask },
 ];
-export const OPENERS = [
-  { id: "shall", text: "The system shall" },
-  { id: "must", text: "The system must" },
-  { id: "users", text: "9 out of 10 users" },
-];
+import { OPENERS } from "./model-openers.js";
+import { partOk, measureProblems } from "./parts.js";
+export { OPENERS };
 const OPENER_IDS = OPENERS.map((o) => o.id);
 
 export const newDocument = (title = "") => ({ version: VERSION, title, customers: [], requirements: [] });
 export const newCustomer = (id, text = "") => ({ id, text });
-export function newER(id, { customerId = null, statement = "", opener = null, verification, type } = {}) {
-  const er = { id, customerId, statement, opener };
+// Many CR links: `customerIds` (optional); `customerId` stays the first of them, so older readers keep working.
+export function newER(id, { customerId = null, customerIds, statement = "", opener = null, verification, type, parts, approval } = {}) {
+  const ids = customerIds ?? (customerId != null ? [customerId] : []);
+  const er = { id, customerId: ids[0] ?? null, statement, opener };
+  if (customerIds) er.customerIds = [...ids];
+  if (parts) er.parts = parts;
+  if (approval) er.approval = { by: approval.by, date: approval.date };
   if (verification) er.verification = verification;
   if (type) er.type = type;
   return er;
+}
+
+// Every CR an ER links to, in order (old ERs: the one customerId, or none).
+export const crIdsOf = (r) => (Array.isArray(r.customerIds) ? [...r.customerIds] : r.customerId != null ? [r.customerId] : []);
+
+// Open items at approval (warn only, never blocks): CR link, measures without value or unit.
+export function approvalWarnings(r) {
+  const out = [];
+  if (!crIdsOf(r).length) out.push(REASON.noCustomer);
+  if (measureProblems(r.parts).length) out.push(S.measureIncomplete);
+  return out;
 }
 
 // Next free id with a prefix ("C" or "R"): max numeric suffix + 1.
@@ -55,6 +69,9 @@ export function problems(d) {
     if (rids.has(r.id)) out.push(fill(PROBLEM.duplicateRequirement, { id: r.id })); rids.add(r.id);
     if (typeof r.statement !== "string") out.push(fill(PROBLEM.statementText, { id: r.id }));
     if (r.customerId != null && !cids.has(r.customerId)) out.push(fill(PROBLEM.unknownCustomer, { id: r.id, customer: r.customerId }));
+    if (r.customerIds != null && (!Array.isArray(r.customerIds) || r.customerIds.some((c) => !cids.has(c)))) out.push(fill(PROBLEM.unknownCustomer, { id: r.id, customer: String(r.customerIds) }));
+    if (r.parts != null && (!Array.isArray(r.parts) || !r.parts.every(partOk))) out.push(fill(PROBLEM.badParts, { id: r.id }));
+    if (r.approval != null && (typeof r.approval.by !== "string" || typeof r.approval.date !== "string")) out.push(fill(PROBLEM.badApproval, { id: r.id }));
     if (r.opener != null && !OPENER_IDS.includes(r.opener)) out.push(fill(PROBLEM.unknownOpener, { id: r.id, opener: r.opener }));
   }
   return out;

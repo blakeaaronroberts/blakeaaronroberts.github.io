@@ -1,0 +1,45 @@
+// ER parts (BUG18a, PLAN1 section 4). DOM-free. An ER sentence is a list of parts: free text and chips.
+// Part: { kind, ... }. text {text}; opener {id}; action|object|environment|reference {text}; measure {cmp, value, unit};
+// condition|time {lead, text}. The statement is derived from the parts; old ERs have no parts and read as free text.
+import { OPENERS } from "./model-openers.js";
+
+export const PART_KINDS = ["text", "opener", "action", "object", "measure", "condition", "time", "environment", "reference"];
+const LEADS = { condition: "when", time: "within" };
+const str = (v) => (typeof v === "string" ? v : "");
+
+export function newPart(kind, p = {}) {
+  if (!PART_KINDS.includes(kind)) throw new Error(`unknown part kind ${kind}`);
+  if (kind === "opener") return { kind, id: OPENERS.some((o) => o.id === p.id) ? p.id : "shall" };
+  if (kind === "measure") return { kind, cmp: str(p.cmp) || "at most", value: str(p.value), unit: str(p.unit) };
+  if (kind === "condition" || kind === "time") return { kind, lead: str(p.lead) || LEADS[kind], text: str(p.text) };
+  return { kind, text: str(p.text) };
+}
+
+export function partText(p) {
+  switch (p.kind) {
+    case "opener": return OPENERS.find((o) => o.id === p.id)?.text ?? "";
+    case "measure": return [p.cmp, p.value, p.unit].map((x) => str(x).trim()).filter(Boolean).join(" ");
+    case "condition": case "time": return [p.lead, p.text].map((x) => str(x).trim()).filter(Boolean).join(" ");
+    default: return str(p.text).trim();
+  }
+}
+export const statementOf = (parts) => (parts ?? []).map(partText).filter(Boolean).join(" ");
+export const partsFromStatement = (s) => (String(s ?? "").trim() ? [{ kind: "text", text: String(s).trim() }] : []);
+
+// Measures missing a value or a unit: [{ index, missing: ["value"|"unit"] }]. A draft may keep them; approval warns.
+export function measureProblems(parts) {
+  const out = [];
+  (parts ?? []).forEach((p, index) => {
+    if (p.kind !== "measure") return;
+    const missing = ["value", "unit"].filter((k) => !str(p[k]).trim());
+    if (missing.length) out.push({ index, missing });
+  });
+  return out;
+}
+
+export const partOk = (p) => !!p && PART_KINDS.includes(p.kind) && (p.kind !== "opener" || OPENERS.some((o) => o.id === p.id));
+
+export function moveItem(list, from, to) {
+  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
+  const out = [...list]; const [x] = out.splice(from, 1); out.splice(to, 0, x); return out;
+}
