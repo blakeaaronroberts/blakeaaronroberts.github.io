@@ -114,3 +114,9 @@ No screenshots, image analysis or image generation without Blake's prior approva
 - **Effort low.** Pass `effort: low` on every builder dispatch; medium only after low fails.
 - **Name the files.** Every brief lists "Files to read" (exact paths, line ranges where known) and says no repo sweeps.
 - **Log the Steward too.** At each checkpoint, log this session's own usage (`scripts/efficiency.js add --id STEWARD --role steward ...`).
+
+## Enforcement (Blake, 2026-12-15, efficiency review)
+- **Bundle or hold.** Never dispatch a solo difficulty 1-2 bug while 2+ same-area bugs are queued; the dispatch-log row lists the bundle IDs.
+- **d5 briefs** must be split into d3 steps, each ending "stop and report at 40 turns"; the Steward rejects a d5 brief without it.
+- **Hand-back check.** The Steward reads `tools` on every hand-back; over 40 turns is flag T. Log effort with `--effort` on every `add`, and run `add --agent` for every agent before clearing it (no n/a rows).
+- **Review outcomes** are not scored V; one local-runner browser batch per day covers review items.

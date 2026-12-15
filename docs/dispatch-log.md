@@ -419,3 +419,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent aeb4575c0aa4d8058)
 2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent af352477715c6f202)
 2026-12-15 | reviewer-process | efficiency review (all collected data) | EFFREV | sonnet/medium
+2026-12-15 | reviewer-process | efficiency review rerun (deno) | EFFREV | sonnet/medium
+2026-12-15 | builder-site | efficiency script fixes | EFF2 | sonnet/low
