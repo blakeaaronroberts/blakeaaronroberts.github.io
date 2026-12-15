@@ -92,13 +92,32 @@ try {
       );
       check(
         await ev(
-          "document.querySelector('#guide').open&&document.querySelector('#population').textContent.includes('oscillators')&&document.querySelector('#guide details').textContent.includes('Integration')",
+          "document.querySelector('#guide').open&&document.querySelector('#population').textContent.includes('oscillators')&&document.querySelectorAll('#guide .ac-chapter').length===14&&document.querySelector('#guideText').textContent.includes('Integration scheme')",
         ),
         "Live Info and equations",
       );
       if (Deno.args[0] && width > 500) {
         await page.shot(Deno.args[0] + "/info.png");
       }
+      await click("guideOutline");
+      check(
+        await ev(
+          "document.querySelectorAll('#guide details[open]').length===0",
+        ),
+        "chapter outline",
+      );
+      await ev(
+        "document.querySelector('#guideJump').selectedIndex=6;document.querySelector('#guideJump').dispatchEvent(new Event('change'))",
+      );
+      await page.waitFor(
+        "document.querySelector('#guide details[open] summary')?.textContent.startsWith('06')",
+      );
+      check(
+        await ev(
+          "document.querySelector('#guide').scrollWidth<=document.querySelector('#guide').clientWidth+1 && !document.querySelector('#guide mjx-merror, #guide [data-mjx-error]')",
+        ),
+        "guide fits and contains no MathJax errors",
+      );
       await ev("document.querySelector('#guide').close()");
       await page.send("Input.dispatchMouseEvent", {
         type: "mouseMoved",

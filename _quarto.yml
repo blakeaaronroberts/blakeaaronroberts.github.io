@@ -47,7 +47,13 @@ website:
         text: Home
       - text: Tools
         menu:
-          - text: Circuits            # a menu heading (no href)
+          - text: General             # a menu heading (no href)
+          - text: Workbench
+            href: tools/workbench/index.qmd
+          - text: Slides
+            href: tools/slides/index.qmd
+          - text: "---"
+          - text: Circuits
           - text: Schematic Editor
             href: tools/schematic-editor/index.qmd
           - text: Timing Diagram
@@ -70,13 +76,6 @@ website:
             href: tools/block-diagram/index.qmd
           - text: Documentation Generator
             href: tools/doc-generator/index.qmd
-          - text: "---"
-          - text: Workbench
-            href: tools/workbench/index.qmd
-          - text: Slides
-            href: tools/slides/index.qmd
-          - text: Aftercurrent
-            href: toys/aftercurrent.qmd
       - text: Toys
         menu:
           - text: Conway's Game of Life
@@ -89,6 +88,8 @@ website:
             href: toys/playbench.qmd
           - text: Still Point
             href: toys/still-point.qmd
+          - text: Aftercurrent
+            href: toys/aftercurrent.qmd
     right:
       - icon: github
         href: https://github.com/blakeaaronroberts
