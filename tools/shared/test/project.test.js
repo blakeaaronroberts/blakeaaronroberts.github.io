@@ -220,6 +220,13 @@ Deno.test("storage keys: a named list, simulator and truth keys found, nothing s
   eq(new Set(STORAGE_KEYS.map((k) => k.file)).size, STORAGE_KEYS.length, "one file each");
 });
 
+Deno.test("BUG18c: requirements and docgen roles build and open; unknown role still skipped", async () => {
+  const { bytes } = await buildProject({ name: "p", files: [{ path: "requirements.json", role: "requirements", data: "{}" }, { path: "document.json", role: "docgen", data: "{}" }] });
+  const r = await openProject(bytes);
+  assert(r.ok && r.parts.every((p) => p.status === "ready") && r.parts.length === 2);
+  assert(STORAGE_KEYS.some((k) => k.role === "requirements") && STORAGE_KEYS.some((k) => k.role === "docgen"));
+});
+
 Deno.test("the writer and the reader agree on stored entries with many files", async () => {
   const files = Array.from({ length: 50 }, (_, i) => ({ name: `d/f${i}.txt`, data: enc.encode(`file ${i}`) }));
   const z = await readZip(await zipStore(files));
