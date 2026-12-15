@@ -8,6 +8,8 @@ import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
 import { normalizeRail, KEEP_FROM } from "../../shared/src/editor/shell/rail.js";
 import { OUTSIDE, SYSTEM, readDiagram, readRequirements } from "../../shared/src/design/index.js";
+import { BUTTON } from "../../shared/src/editor/shell/html.js";
+import { dataProvider } from "./export-provider.js";
 import { boundary } from "../../shared/src/design/interface.js";
 
 let page = null;   // the document the view builds in (set by createView)
@@ -31,6 +33,11 @@ const FLAG_TEXT = {
   "few-properties": S.flagFewProperties, "no-value": S.flagNoValue, "no-why": S.flagNoWhy, "unknown-why": S.flagUnknownWhy, "no-how": S.flagNoHow, "no-arrow": S.flagNoArrow,
 };
 const flagText = (f) => fill(FLAG_TEXT[f.code] ?? "{id}", { id: f.id });
+const download = (name, text, mime) => {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+  const a = h("a", { href: url, download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 const csv = (text) => text.split(",").map((x) => x.trim()).filter(Boolean);
 
 // options: win, doc (tests pass a stand-in); embed (disconnected); embedded (in a host's box); railStore { read(), write(text) }.
@@ -39,7 +46,7 @@ export function createView(root, session, options = {}) {
   const doc = options.doc ?? root.ownerDocument ?? globalThis.document, win = options.win ?? doc?.defaultView ?? globalThis.window;
   page = doc;
   const spec = formSpec({
-    label: S.title, exportable: false,
+    label: S.title, exportable: true,
     main: '<div class="if"></div>', inputs: '<div class="if-pane-body if-inputs"></div>', results: '<div class="if-pane-body if-results"></div>',
     cells: [{ cls: "if-count" }],
   });
@@ -146,7 +153,16 @@ export function createView(root, session, options = {}) {
     paintFlags();
   }
 
-  const commands = { undo: () => session.undo(), redo: () => session.redo(), help: () => shell.keys.toggle() };
+  // ---- Export window (made on first use); options.exportWindow() replaces it in tests
+  let xw = null;
+  const openExport = options.exportWindow ?? (async () => {
+    if (!xw) {
+      const { createExportWindow } = await import("../../shared/src/editor/shell/export-window.js");
+      xw = createExportWindow({ root: shell.el, buttonClass: BUTTON, status: say, provider: dataProvider({ doc: () => session.doc, download }) });
+    }
+    xw.open();
+  });
+  const commands = { undo: () => session.undo(), redo: () => session.redo(), exportWindow: () => openExport(), help: () => shell.keys.toggle() };
   shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
   let saved = null;
   try { saved = JSON.parse(railStore?.read() ?? null); } catch { /* a bad saved value: the defaults */ }
@@ -158,6 +174,8 @@ export function createView(root, session, options = {}) {
   const unsub = session.subscribe((kind) => { render(kind); if (session.message) say(session.message); });
   const onKey = (e) => {
     const field = /^(input|textarea|select)$/i.test(e.target.tagName), mod = e.ctrlKey || e.metaKey;
+    if (e.target.closest?.("dialog")) return;
+    if (mod && e.key === "Enter") { e.preventDefault(); openExport(); return; }
     if (field) return;
     if (e.key === "?") { e.preventDefault(); shell.keys.toggle(); }
     else if (mod && e.key === "z" && !e.shiftKey) { e.preventDefault(); session.undo(); }

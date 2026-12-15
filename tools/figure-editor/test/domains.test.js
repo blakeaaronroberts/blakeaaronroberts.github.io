@@ -29,7 +29,7 @@ Deno.test("SHELL1.11: storage keys per module and per prefix match the project's
   for (const prefix of ["figure-editor/", "embed/figure-editor/system/", "embed/figure-editor/digital/"]) {
     const keys = projectKeys({ prefix, id: "x" });
     assert(moduleStorage(prefix, "blocks") + "source" === keys.diagram, `diagram key under ${prefix}`);
-    assert(moduleStorage(prefix, "interface") === moduleStorage(prefix, "blocks"), "Block and Interface share one document");
+    assert(moduleStorage(prefix, "interface") === `${prefix}interface-definition/`, "Interface keeps its own form-tool storage");
     assert(moduleStorage(prefix, "fsm") + "fsm" === keys.fsm, `fsm key under ${prefix}`);
   }
   assert(moduleStorage("p/", "figure") === null, "other tabs have none");
