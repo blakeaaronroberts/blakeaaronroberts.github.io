@@ -161,14 +161,26 @@ self.onmessage = ({ data: m }) => {
       worlds.some((s) => s.view.mode === "Crystal");
     if (measure) {
       read();
-      metrics = worlds.map((s) => ({ ...stats(s), ...spatial(s) }));
+      metrics = worlds.map((s) => {
+        const values = stats(s);
+        if (s.view.mode === "Crystal" || m.spectrum) {
+          Object.assign(values, spatial(s));
+        }
+        return values;
+      });
       separation = worlds.length === 2 ? rms(...worlds) : 0;
       last = performance.now();
       if (!m.actions.length) checkpoint = structuredClone(worlds);
     }
     let frames = worlds.map((s, i) => {
       if (!diff && artModes.includes(s.view.mode)) {
-        return illustrate(s, engines[i], m.artPalette, m.resolution);
+        return illustrate(
+          s,
+          engines[i],
+          m.artPalette,
+          m.resolution,
+          m.visibleRows,
+        );
       }
       if (diff || s.view.mode === "Crystal" || !engines[i]) {
         return render(
@@ -187,7 +199,8 @@ self.onmessage = ({ data: m }) => {
       t: worlds[0].t,
       cpu,
       separation,
-      metrics: measure ? metrics : null,
+      // The transform image stays in the worker. Only send scalar peaks and marker positions.
+      metrics: measure ? metrics.map(({ mag, ...summary }) => summary) : null,
       samples: history.at(-1)?.values ||
         worlds.map((s, i) => probes(s, engines[i])),
     }, frames);

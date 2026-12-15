@@ -56,7 +56,7 @@ export function field(
     diff = pair && layout === "Difference";
   let ids = split ? [0, 1] : [index], s = worlds[index], legend = $("legend");
   legend.hidden = $("ac").classList.contains("clean") || !s.view.legend;
-  legend.textContent = diff
+  const label = diff
     ? "|A − B|  ·  RMS " + fmt(data.separation)
     : artModes.includes(s.view.mode)
     ? s.view.mode + " · " +
@@ -72,6 +72,7 @@ export function field(
     ? "|dz/dt|  ·  + / − winding"
     : "−π     ·     0     ·     +π     /     |z| max " +
       fmt(data.metrics[index].max, 2);
+  if (legend.textContent !== label) legend.textContent = label;
   const box = viewport($, split), { size, width, height, left, top } = box;
   const w = stage.clientWidth, h = stage.clientHeight;
   canvas.style.width = w + "px";

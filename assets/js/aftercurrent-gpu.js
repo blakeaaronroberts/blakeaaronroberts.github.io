@@ -1,3 +1,4 @@
+import { createShade } from "./aftercurrent-shade.js";
 const vertex = `#version 300 es
 void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`;
 const fragment = `#version 300 es
@@ -7,6 +8,7 @@ uniform sampler2D base,current,params;
 uniform vec4 p,q;
 uniform vec2 drive;
 uniform int periodic,stage;
+uniform ivec4 probePair;
 uniform float h;
 uniform vec3 colors[7];
 uniform vec3 visual;
@@ -18,6 +20,7 @@ vec2 get(ivec2 i){
 vec2 rot(vec2 x){return vec2(-x.y,x.x);}
 void main(){
  ivec2 i=ivec2(gl_FragCoord.xy);
+ if(stage==6)i=i.x==0?probePair.xy:probePair.zw;
  vec4 v=texelFetch(current,i,0),m=texelFetch(params,i,0);
  vec2 z=v.xy;
  vec2 lap=get(i+ivec2(1,0))+get(i-ivec2(1,0))+get(i+ivec2(0,1))+get(i-ivec2(0,1))-4.*z;
@@ -76,7 +79,8 @@ export function createGPU(n) {
   g.useProgram(program);
   g.disable(g.DITHER);
   const loc = Object.fromEntries(
-    "base current params p q drive periodic stage h colors visual".split(" ")
+    "base current params p q drive periodic stage h colors visual probePair"
+      .split(" ")
       .map((k) => [k, g.getUniformLocation(program, k)]),
   );
   const fb = g.createFramebuffer(), raw = new Float32Array(n * n * 4);
@@ -89,7 +93,8 @@ export function createGPU(n) {
     }
     return t;
   });
-  let index = 0;
+  let index = 0, shade;
+  const pair = new Float32Array(8);
   function target(i) {
     g.bindFramebuffer(g.FRAMEBUFFER, fb);
     g.framebufferTexture2D(
@@ -181,17 +186,34 @@ export function createGPU(n) {
     sample(s) {
       uniforms(s);
       target((index + 1) % 3);
-      g.enable(g.SCISSOR_TEST);
-      let data = s.probes.map(([x, y]) => {
-        g.scissor(x, y, 1, 1);
+      g.uniform4i(loc.probePair, ...s.probes[0], ...s.probes[1]);
+      g.viewport(0, 0, 2, 1);
+      try {
         draw(s, 6, s.t);
-        g.readPixels(x, y, 1, 1, g.RGBA, g.FLOAT, raw);
-        return raw.slice(0, 4);
-      });
-      g.disable(g.SCISSOR_TEST);
-      return data;
+        g.readPixels(0, 0, 2, 1, g.RGBA, g.FLOAT, pair);
+        return [pair.subarray(0, 4), pair.subarray(4)];
+      } finally {
+        g.viewport(0, 0, n, n);
+      }
+    },
+    shade(tile, view, palette, mode) {
+      if (shade === false) return false;
+      try {
+        shade ??= createShade(g, vertex);
+        shade(tile, view, palette, mode, tex[(index + 1) % 3]);
+        return true;
+      } catch (err) {
+        if (g.isContextLost()) throw Error("Graphics context lost");
+        console.warn("Falling back to CPU shading", err);
+        shade = false;
+        return false;
+      } finally {
+        g.useProgram(program);
+        g.viewport(0, 0, n, n);
+      }
     },
     frame(s, palette) {
+      if (canvas.width !== n) canvas.width = canvas.height = n;
       uniforms(s);
       g.bindFramebuffer(g.FRAMEBUFFER, null);
       g.uniform3fv(loc.colors, palette.map((v) => v / 255));

@@ -229,6 +229,7 @@ for (
 }
 let tabs = ["system", "measure", "compare", "sound"];
 function tab(id) {
+  dirty = true;
   tabs.forEach((v, i) => {
     $(v).hidden = v !== id;
     $("tabs").children[i].setAttribute("aria-selected", v === id);
@@ -319,6 +320,7 @@ $("periodic").onchange = (e) => {
   dirty = true;
 };
 function expand(open) {
+  dirty = true;
   cursor = null;
   $("panel").classList.toggle("compact", !open);
   $("instruments").setAttribute("aria-expanded", open);
@@ -331,6 +333,7 @@ $("fit").onclick = () => {
   const fit = $("fit").getAttribute("aria-pressed") !== "true";
   $("fit").setAttribute("aria-pressed", fit);
   $("fit").textContent = fit ? "Fill" : "Fit grid";
+  dirty = true;
   $("ac").classList.toggle("fitted", fit);
   cursor = null;
   redraw();
@@ -370,6 +373,18 @@ $("guide").addEventListener("scroll", () => {
 });
 $("info").onclick = () => {
   $("guide").showModal();
+  const body = $("guideText");
+  if (
+    body.classList.contains("tex2jax_ignore") &&
+    window.MathJax?.startup?.promise
+  ) {
+    body.classList.remove("tex2jax_ignore");
+    MathJax.startup.promise.then(() => MathJax.typesetPromise([body])).catch(
+      () => {
+        body.classList.add("tex2jax_ignore");
+      },
+    );
+  }
   positionGuide(null);
   guide();
 };
@@ -506,6 +521,7 @@ $("reduce").onchange = () => {
   if ($("reduce").checked) run(false);
 };
 function clean(v) {
+  dirty = true;
   $("ac").classList.toggle("clean", v);
   $("panel").hidden = v;
   $("showPanel").hidden = !v;
@@ -682,7 +698,10 @@ function redraw(fresh = false) {
     artPalette,
   );
   guide();
-  if (!$("measure").hidden || !$("compare").hidden) {
+  if (
+    !$("panel").hidden && !$("panel").classList.contains("compact") &&
+    (!$("measure").hidden || !$("compare").hidden)
+  ) {
     instruments($, data, frozen || history, index, pal, {
       ...opt,
       dt: current().p.dt,
@@ -756,17 +775,17 @@ worker.onmessage = ({ data: r }) => {
   r.revision = revision;
   r.frames.forEach((f, i) => {
     f.flip = !r.cpu && !submitted.diff &&
-      ["Flow", "Storm"].includes(submitted.config[i].view.mode);
+      ["Flow", "Storm"].includes(submitted.modes[i]);
     f.key = [
       revision,
       submitted.diff,
-      submitted.config[i].view.mode,
+      submitted.modes[i],
       pal.join(),
     ].join("/");
   });
   data?.frames.forEach((f) => f.close());
   data = r;
-  if (submitted.config[0].p.dt === current().p.dt) {
+  if (submitted.dt === current().p.dt) {
     for (let row of r.history) {
       history.push({
         ...row,
@@ -777,10 +796,15 @@ worker.onmessage = ({ data: r }) => {
   }
   if (history.length > 24000) history.splice(0, 1000);
   sound(r.samples[index], running && !document.hidden, opt);
+  // Queue the next due step while the main thread composites this frame.
+  pump(performance.now());
   redraw(true);
 };
-function tick(now) {
+function tick() {
   requestAnimationFrame(tick);
+  pump(performance.now());
+}
+function pump(now) {
   let gap = Math.min(.1, (now - previous) / 1000);
   previous = now;
   if (!worlds.length || document.hidden) return;
@@ -805,16 +829,20 @@ function tick(now) {
   if (manual) manual--;
   else elapsed -= steps * dt;
   let diff = worlds.length > 1 && $("layout").value === "Difference";
-  submitted = structuredClone({ config, diff });
+  submitted = { modes: config.map((c) => c.view.mode), dt, diff };
+  const box = mapping();
   worker.postMessage({
     worlds: reset,
     restore,
     actions,
     config,
     steps,
+    spectrum: !$("measure").hidden && !$("panel").hidden &&
+      !$("panel").classList.contains("compact"),
     palette: pal,
     artPalette,
-    resolution: Math.round(devicePixelRatio * mapping().size),
+    resolution: Math.round(devicePixelRatio * box.size),
+    visibleRows: Math.min(1, (box.turn ? box.width : box.height) / box.size),
     diff,
   });
   reset = null;

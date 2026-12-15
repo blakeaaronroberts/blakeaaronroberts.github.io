@@ -114,12 +114,19 @@ function raster(state, s, pal, mode) {
     const power = e[0] * cold + e[1] * green + e[2] * warm + e[3] * white;
     return l[3 * Math.min(2047, (power * intensity * 2) | 0) + offset];
   }
+  const key = [s.view.intensity, s.view.contrast, ...pal].join("/");
+  if (state.lutKey !== key) {
+    state.lut = lut(pal, s.view);
+    state.lutKey = key;
+  }
   let pixels = image.data,
-    l = lut(pal, s.view),
+    l = state.lut,
     co = Math.cos(s.view.offset),
     si = Math.sin(s.view.offset);
   // Interpolate complex voltages before computing phase to avoid a branch-cut seam.
-  for (let k = 0; k < w * w; k++) {
+  // Keep two extra rows for filtering at the viewport boundary.
+  const skip = state.skip * w;
+  for (let k = skip; k < w * w - skip; k++) {
     let u = uv[2 * k],
       v = uv[2 * k + 1],
       i = u | 0,
@@ -313,7 +320,7 @@ function routes({ ctx, w, n, z }, s, pal) {
   ctx.fill(pads);
   ctx.restore();
 }
-export function illustrate(s, gpu, pal, resolution) {
+export function illustrate(s, gpu, pal, resolution, visibleRows = 1) {
   let mode = artModes.indexOf(s.view.mode), n = gpu ? Math.min(s.n, 96) : s.n;
   let w = Math.max(
     256,
@@ -324,9 +331,10 @@ export function illustrate(s, gpu, pal, resolution) {
     state = setup(n, w, mode === 2);
     memories.set(s, state);
   }
+  state.skip = Math.max(0, Math.floor((1 - visibleRows) * w / 2) - 2);
   if (gpu) gpu.preview(s, n, state.z);
   else state.z.set(s.z);
-  raster(state, s, pal, mode);
+  if (!gpu?.shade(state, s.view, pal, mode)) raster(state, s, pal, mode);
   if (mode === 0 || mode === 1) currents(state, s, pal, mode === 1);
   if (mode === 3) routes(state, s, pal);
   return state.canvas.transferToImageBitmap();

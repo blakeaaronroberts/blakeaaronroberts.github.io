@@ -39,9 +39,9 @@ try {
       check(
         await ev(`(async()=>{
         const doc=new DOMParser().parseFromString(await(await fetch('/home.html')).text(),'text/html');
-        return Array.from(doc.querySelectorAll('.navbar .dropdown')).some(el=>el.querySelector('.dropdown-toggle')?.textContent.trim()==='Tools'&&el.querySelector('a[href$="toys/aftercurrent.html"]'))
+        return Array.from(doc.querySelectorAll('.navbar .dropdown')).some(el=>el.querySelector('.dropdown-toggle')?.textContent.trim()==='Toys'&&el.querySelector('a[href$="toys/aftercurrent.html"]'))
       })()`),
-        "Tools menu on Home",
+        "Toys menu on Home",
       );
       if (Deno.args[0]) await page.shot(Deno.args[0] + "/ac" + width + ".png");
       check(
@@ -57,6 +57,23 @@ try {
  let a=make(3,64),b=make(3,64);
  if(!new OffscreenCanvas(1,1).getContext('webgl2')?.getExtension('EXT_color_buffer_float'))return null;
  let gpu=createGPU(64);gpu.upload(b);
+ const {illustrate}=await import('/assets/js/aftercurrent-art.js');
+ const {artModes}=await import('/assets/js/aftercurrent-model.js');
+ const {palette}=await import('/assets/js/aftercurrent-display.js');
+ const shade=gpu.shade;
+ gpu.shade=(...args)=>{if(!shade(...args))throw Error("GPU shading unavailable");return true};
+ const ctx=new OffscreenCanvas(256,256).getContext('2d',{willReadFrequently:true});
+ function pixels(s,g){
+   const frame=illustrate(s,g,palette(true),256);
+   ctx.drawImage(frame,0,0);frame.close();
+   return ctx.getImageData(0,0,256,256).data;
+ }
+ for(const mode of artModes){
+   a.view.mode=b.view.mode=mode;
+   const cpu=pixels(a,null),gl=pixels(b,gpu);
+   const mae=gl.reduce((sum,x,i)=>sum+Math.abs(x-cpu[i]),0)/gl.length;
+   if(mae>1)throw Error(mode+" channel error "+mae);
+ }
  for(let i=0;i<12;i++){step(a,.025);gpu.step(b,.025)}
  gpu.read(b);gpu.close();return Math.max(...a.z.map((x,i)=>Math.abs(x-b.z[i])))
  })()`);
@@ -86,6 +103,10 @@ try {
       check(await ev("document.querySelector('#panel').hidden"), "collapse");
       await click("showPanel");
       await click("info");
+      await page.waitFor(
+        "document.querySelectorAll('#guide mjx-container').length>=427",
+        30000,
+      );
       console.log(
         "math",
         await ev("document.querySelectorAll('#guide mjx-container').length"),

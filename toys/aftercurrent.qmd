@@ -63,7 +63,7 @@ toc: false
   <button>Close</button>
   <select id="guideJump" aria-label="Jump to section"><option>Live readings</option></select>
  </form>
- <div id="guideText">
+ <div id="guideText" class="tex2jax_ignore">
  <div class="live-readout">
    <strong id="reading"></strong>
    <div id="population"></div>
