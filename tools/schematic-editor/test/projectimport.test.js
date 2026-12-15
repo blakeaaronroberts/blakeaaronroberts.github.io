@@ -5,7 +5,7 @@ import { buildProject, FORMAT } from "../../shared/src/project.js";
 import { zipStore } from "../../shared/src/zip-write.js";
 import * as D from "../src/doc.js";
 import { buildFullAdder } from "../examples/full-adder.js";
-import { domainForProject, storageFor } from "../../figure-editor/src/domains.js";
+import { workbenchForProject, storageFor } from "../../figure-editor/src/domains.js";
 import { assert, assertEquals, pack } from "./helpers.js";
 
 const doc = buildFullAdder(pack), id = doc.id;
@@ -313,8 +313,8 @@ Deno.test("SHELL1.11: a bad fsm.json is skipped with its reason; without a codec
   assert(old.ok && !old.parts.some((x) => x.part === "fsm"), "older ZIP");
 });
 
-// WB3.8: Open project reads first, then writes to the domain its contents point to.
-const host = (domain) => ({ domain, domainFor: domainForProject, prefixFor: (d) => storageFor(d, false), keysFor: (prefix, i) => projectKeys({ prefix, id: i }) });
+// WB3.8 (BUG13): Open project reads first, then reports the workbench its contents point to. Saved work has one key set.
+const host = (domain) => ({ domain, domainFor: workbenchForProject, prefixFor: (d) => storageFor(d, false), keysFor: (prefix, i) => projectKeys({ prefix, id: i }) });
 const run = async (parts, domain, take) => {
   const r = await reviewProject(await zipOf(parts), { checkCircuit: check });
   const store = fakeStore();
@@ -322,19 +322,19 @@ const run = async (parts, domain, take) => {
   return { out, store };
 };
 const CIRC = { role: "circuit", path: "circuit.json", data: circuitText }, DIAG = { role: "diagram", path: "diagram.json", data: BD };
-Deno.test("WB3.8: a system project opened from Digital lands in System storage, nothing in Digital's", async () => {
-  const { out, store } = await run([DIAG], "digital");
-  assert(out.ok && out.switched && out.domain === "system", JSON.stringify(out));
-  assertEquals(store.get("figure-editor/system/block-diagram/source"), BD);
-  assertEquals([...store.m.keys()].filter((k) => !k.startsWith("figure-editor/system/")), []);
+Deno.test("WB3.8: a system project opened from Circuits points to Systems and writes the one key set", async () => {
+  const { out, store } = await run([DIAG], "circuits");
+  assert(out.ok && out.switched && out.domain === "systems", JSON.stringify(out));
+  assertEquals(store.get("figure-editor/block-diagram/source"), BD);
+  assertEquals([...store.m.keys()].filter((k) => !k.startsWith("figure-editor/")), []);
 });
-Deno.test("WB3.8: no domain hint stays in the current domain; a circuit stays in its circuit domain", async () => {
-  const a = await run([CIRC], "analog");
-  assert(a.out.ok && !a.out.switched && a.out.domain === "analog", JSON.stringify(a.out));
-  assert(a.store.get("figure-editor/analog/autosave"), "analog key");
-  const s = await run([CIRC, { role: "settings", path: "settings.json", data: "{}" }], "digital", new Set(["settings"]));
-  assert(s.out.ok && !s.out.switched && s.out.domain === "digital", "settings alone: no hint");
-  assert(s.store.get("figure-editor/options") !== null, "digital key");
+Deno.test("WB3.8: no hint stays in the current workbench; a circuit stays in Circuits", async () => {
+  const a = await run([CIRC], "circuits");
+  assert(a.out.ok && !a.out.switched && a.out.domain === "circuits", JSON.stringify(a.out));
+  assert(a.store.get("figure-editor/autosave"), "circuit key");
+  const s = await run([CIRC, { role: "settings", path: "settings.json", data: "{}" }], "systems", new Set(["settings"]));
+  assert(s.out.ok && !s.out.switched && s.out.domain === "systems", "settings alone: no hint");
+  assert(s.store.get("figure-editor/options") !== null, "options key");
 });
 Deno.test("WB3.8: older ZIPs and a host with no project hook are unchanged", async () => {
   const r = await reviewProject(await zipOf([CIRC]), { checkCircuit: check });

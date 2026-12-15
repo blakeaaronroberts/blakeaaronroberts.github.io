@@ -11,11 +11,12 @@ function setup(make) {
   const { root, doc, win } = installDom();
   const session = createSession();
   make?.(session);
-  const view = createView(root, session, { doc, win });
+  const exported = [];
+  const view = createView(root, session, { doc, win, exportWindow: () => exported.push(1) });
   const q = (sel) => root.querySelector(sel), all = (sel) => root.querySelectorAll(sel);
   const type = (el, v) => { el.value = v; el.fire("change", { target: el }); };
   const click = (el) => el.fire("click", { target: el });
-  return { root, session, view, q, all, type, click };
+  return { root, session, view, q, all, type, click, exported };
 }
 
 Deno.test("uses the shared form chrome: Inputs and Results panes, Undo and Redo, no block-diagram editor", () => {
@@ -73,7 +74,8 @@ Deno.test("two differing old copies ask; choosing one moves its props over", () 
   const d = (v) => JSON.stringify({ format: "block-diagram/0.5", blocks: [{ id: "b1", name: "A" }, { id: "b2", name: "B" }], edges: [{ id: "e1", from: { block: "b1" }, to: { block: "b2" }, label: { text: "A_B_bus" }, props: { v } }] });
   const { root, doc, win } = installDom();
   const session = createSession({ legacy: () => [d("1"), d("2")] });
-  const view = createView(root, session, { doc, win });
+  const exported = [];
+  const view = createView(root, session, { doc, win, exportWindow: () => exported.push(1) });
   const buttons = root.querySelectorAll('[data-role="legacy-choice"]');
   eq(buttons.length, 2);
   buttons[1].fire("click", { target: buttons[1] });
@@ -88,4 +90,10 @@ Deno.test("with no ER document known the ER field is free text; with one it offe
   eq(q('[data-role="er-list"]'), null);
   session.setContext({ requirements: { customers: [], requirements: [{ id: "R1", statement: "x" }] } });
   eq(q('[data-role="er-list"]').querySelectorAll("option").length, 1);
+});
+
+Deno.test("Export: the toolbar button opens the Export window", () => {
+  const { q, click, exported } = setup();
+  click(q('[data-cmd="exportWindow"]'));
+  eq(exported.length, 1);
 });

@@ -3161,6 +3161,36 @@ async function coreExportPage(ctx, path, kind) {
   finally { await page.close(); }
   return res;
 }
+/** BUG18g: the Export window of a form tool (no canvas): Ctrl+Enter, Data target only, the named files listed, Export writes them. Written, may be unrun. */
+async function formExportPage(ctx, path, names) {
+  const res = [], tag = path;
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url.replace(/workbench\/$/, "") + path);
+    await page.waitFor(`!!document.querySelector('[data-cmd="exportWindow"]') && !!document.querySelector(".if")`);
+    await page.sleep(800);
+    await page.eval(`(() => {
+      window.__saved = [];
+      HTMLAnchorElement.prototype.click = function() { if (this.download) window.__saved.push(this.download); };
+      document.querySelector('[data-role="add-in"]').click();
+    })()`);
+    await page.eval(`document.querySelector('[data-cmd="help"]').focus()`);
+    await page.key("Enter", "Enter", 13, 2);
+    await page.waitFor(`document.querySelector(".fe-xw")?.open === true`);
+    await page.waitFor(`document.querySelectorAll(".fe-xw-pick").length > 0`, 30000);
+    const tabs = JSON.parse(await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-xw-tab")].map((t) => t.dataset.target))`));
+    res.push([tabs.join() === "data", `${tag}: Ctrl+Enter opens the Export window with Data only (${tabs})`]);
+    const files = JSON.parse(await page.eval(`JSON.stringify([...document.querySelectorAll(".fe-xw-pick")].map((b) => b.dataset.path))`));
+    res.push([files.join() === names.join(), `${tag}: Data lists ${names} (${files})`]);
+    await page.eval(`document.querySelector(".fe-xw-go").click()`);
+    await page.waitFor(`document.querySelector(".fe-xw")?.open === false`, 30000);
+    const saved = JSON.parse(await page.eval(`JSON.stringify(window.__saved)`));
+    res.push([saved.join() === names.join(), `${tag}: Export writes the files (${saved})`]);
+    res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `${tag} export window crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+}
 scenarios.bdexport = (ctx) => coreExportPage(ctx, "block-diagram/", "block_diagram");
 scenarios.exportwin = async (ctx) => {
   const res = [];
@@ -3265,7 +3295,7 @@ scenarios.exportwin = async (ctx) => {
       res.push([page.errors.length === 0, `${tag}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } finally { await page.close(); }
   }
-  res.push(...await coreExportPage(ctx, "fsm-editor/", "fsm"), ...await coreExportPage(ctx, "interface-definition/", "interfaces"));   // SHELL1.5
+  res.push(...await coreExportPage(ctx, "fsm-editor/", "fsm"), ...await formExportPage(ctx, "interface-definition/", ["interfaces.json", "interfaces.md"]));   // SHELL1.5; BUG18g: Interface Definition is a form tool
   return res;
 };
 
@@ -4933,7 +4963,36 @@ scenarios.fsmsymbols = async (ctx) => {
   finally { await page.close(); }
   return res;
 };
-scenarios.ifshell = (ctx) => shellPage(ctx, "interface-definition/", { groups: ["Tool", "File", "Help"], pane: "symbols", count: /^Interfaces \d+$/, empty: true });
+// BUG18g: the Interface Definition is a form tool (formSpec): Edit, File and Help groups, Inputs and Results panes, no canvas.
+// Written, may be unrun. Read from the DOM, no screenshots.
+scenarios.ifshell = async (ctx) => {
+  const res = [], path = "interface-definition/";
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(ctx.url.replace(/workbench\/$/, "") + path);
+    await page.waitFor(`document.querySelectorAll(".fe-rail-btn").length > 0 && !!document.querySelector(".if")`);
+    await page.sleep(800);
+    const g = JSON.parse(await page.eval(`JSON.stringify({
+      bar: document.querySelector(".fe-toolbar")?.getAttribute("role"),
+      groups: [...document.querySelectorAll(".fe-toolbar .fe-group")].map((x) => x.getAttribute("aria-label")),
+      cmds: [...document.querySelectorAll(".fe-toolbar [data-cmd]")].map((b) => b.dataset.cmd),
+      panes: !!document.querySelector(".fe-inputs-pane") && !!document.querySelector(".fe-results-pane"),
+      count: document.querySelector(".if-count")?.textContent,
+      old: !!document.querySelector(".bd-canvas, .fe-views-pane, .fe-symbols-pane, .fe-canvas"),
+    })`));
+    res.push([g.bar === "toolbar" && ["Edit", "File", "Help"].every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups})`]);
+    res.push([["undo", "redo", "exportWindow", "help"].every((c) => g.cmds.includes(c)), `toolbar commands (${g.cmds})`]);
+    res.push([g.panes, "Inputs and Results panes"]);
+    res.push([/^Interfaces \d+$/.test(g.count ?? ""), `status count (${g.count})`]);
+    res.push([!g.old, "no block-editor canvas or panes"]);
+    await page.eval(`document.querySelector('[data-role="add-in"]')?.click()`);
+    await page.waitFor(`document.querySelectorAll('[data-role="card"]').length === 1`);
+    res.push([true, "Add interface from outside makes one card"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `${path} crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+};
 
 // SHELL1.9: Interface views: the Views rail pane switches System, Architecture and Block; names buttons relabel; 25 px labels.
 // Written, not yet run.

@@ -38,7 +38,7 @@ export function storageFor(domain, embedded) {
  * SHELL1.11: where each module keeps its work under the host's storage prefix (see storageFor).
  * Block and Interface are two views of one document, so they share one key; the FSM has its own.
  */
-export const MODULE_STORAGE = { blocks: "block-diagram/", interface: "block-diagram/", fsm: "fsm-editor/" };
+export const MODULE_STORAGE = { blocks: "block-diagram/", interface: "interface-definition/", fsm: "fsm-editor/" };
 export const moduleStorage = (prefix, tab) => (MODULE_STORAGE[tab] ? `${prefix}${MODULE_STORAGE[tab]}` : null);
 
 /**

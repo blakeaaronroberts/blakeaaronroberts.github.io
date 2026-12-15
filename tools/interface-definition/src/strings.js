@@ -28,5 +28,6 @@ export const STRINGS = {
   legacyChoice: "Use copy {n}: {props}", legacyNone: "Start empty",
   legacyUsed: "Moved the properties over.", legacyDeclined: "Started empty.",
   storageFailed: "The browser would not keep this work. Save the file to keep it.",
+  exportJson: "JSON (interfaces.json)", exportMd: "Markdown (interfaces.md)", exported: "Exported {names}.",
   save: "Save a copy", loadFailed: "Could not open that file",
 };

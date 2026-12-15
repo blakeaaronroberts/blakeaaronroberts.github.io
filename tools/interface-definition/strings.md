@@ -199,3 +199,12 @@ Save a copy
 
 ### `STRINGS.loadFailed`
 Could not open that file
+
+### `STRINGS.exportJson`
+JSON (interfaces.json)
+
+### `STRINGS.exportMd`
+Markdown (interfaces.md)
+
+### `STRINGS.exported`
+Exported {names}.
