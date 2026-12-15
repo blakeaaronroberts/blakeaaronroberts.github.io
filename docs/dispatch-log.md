@@ -425,3 +425,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-15 | builder-editor | Block Diagram arrows link to interfaces (PLAN1 6) | BUG18e | sonnet/low
 2026-12-15 | builder-editor | Doc Generator adapters (PLAN1 7) | BUG18f | sonnet/low
 2026-12-15 | builder-editor | Interface fixups bundle | BUG18g | sonnet/low
+2026-12-15 | builder-editor | Block arrow interface dropdown + stub button | BUG18h | sonnet/low
