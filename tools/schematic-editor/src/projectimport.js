@@ -66,6 +66,22 @@ const READERS = {
       return `${count(v.states.length, "state")}, ${count((v.transitions ?? []).length, "transition")}`;
     },
   },
+  requirements: {   // BUG18d: the tab's autosave envelope { version, doc }
+    title: "Requirements",
+    read(text) {
+      const v = object(text, "the requirements file");
+      if (!Number.isInteger(v.version) || !v.doc || typeof v.doc !== "object" || Array.isArray(v.doc)) throw new Error("it is not a requirements autosave");
+      return count(Array.isArray(v.doc.requirements) ? v.doc.requirements.length : 0, "requirement");
+    },
+  },
+  docgen: {   // BUG18d: the Doc Generator's autosave envelope { version, doc, sources }
+    title: "Document",
+    read(text) {
+      const v = object(text, "the document file");
+      if (!Number.isInteger(v.version) || !v.doc || typeof v.doc !== "object" || Array.isArray(v.doc) || typeof v.doc.format !== "string" || !v.doc.format.startsWith("doc-generator/")) throw new Error("it is not a Doc Generator autosave");
+      return "document";
+    },
+  },
   history: {
     title: "Earlier saves",
     read(text) {
@@ -78,7 +94,7 @@ const READERS = {
   },
 };
 const ENTRY = Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s]));
-export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "diagram", "fsm"]);
+export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "diagram", "fsm", "requirements", "docgen"]);
 const NOT_READ_YET = new Set(["deck", "source", "image"]);   // the Slides deck is opened by Slides (PX1.5)
 const dec = new TextDecoder("utf-8");
 
@@ -133,7 +149,7 @@ export async function reviewProject(bytes, { checkCircuit, current = {}, limits,
     item.replaces = item.status !== "skipped" && typeof here === "string" && here.trim() !== "" && !sameText(here, text);
     out.parts.push(item);
   }
-  if (!out.parts.some((p) => p.part === "circuit") && !out.parts.some((p) => p.part === "diagram")) return fail("no-circuit", "The project holds no circuit file (circuit.json).");
+  if (!out.parts.some((p) => ["circuit", "diagram", "requirements", "docgen"].includes(p.part))) return fail("no-circuit", "The project holds no circuit file (circuit.json).");
 
   for (const p of r.parts) {
     if (p.status === "ignored") out.ignored.push(p.path);
