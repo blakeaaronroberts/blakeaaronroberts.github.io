@@ -3154,7 +3154,7 @@ export async function mount(root, options = {}) {
     const currentParts = () => {
       const k = keysFor(designDoc().id);
       const get = (key) => { try { return store.get(key); } catch { return null; } };
-      return { circuit: liveDoc(), timing: timingTool?.source ?? get(k.timing), truth: get(k.truth), simulator: get(k.simulator), settings: get(k.settings), history: get(k.history), diagram: (blocksSection ?? ifSection)?.save("block-diagram") ?? get(k.diagram), fsm: fsmSection?.save("fsm") ?? get(k.fsm) };
+      return { circuit: liveDoc(), timing: timingTool?.source ?? get(k.timing), truth: get(k.truth), simulator: get(k.simulator), settings: get(k.settings), history: get(k.history), diagram: (blocksSection ?? ifSection)?.save("block-diagram") ?? get(k.diagram), fsm: fsmSection?.save("fsm") ?? get(k.fsm), requirements: get(k.requirements), docgen: get(k.docgen) };
     };
     const checkCircuit = (text) => {
       const c = circuitChecker(D, pack)(text);
@@ -3181,6 +3181,10 @@ export async function mount(root, options = {}) {
           if (taken.has("simulator") && simSection) simSection.load("scenario", text("simulator"));
           if (taken.has("diagram") && (blocksSection || ifSection)) { (blocksSection ?? ifSection).load("block-diagram", text("diagram")); syncDiagram(); }   // the other view follows through the relay
           if (taken.has("fsm") && fsmSection) fsmSection.load("fsm", text("fsm"));   // SHELL1.11: not mounted yet: it reads the stored copy when it opens   // BD2: not mounted yet: it reads the stored copy when it opens
+          for (const [part, key] of [["requirements", "requirements"], ["docgen", "document"]]) {   // BUG18d: a mounted tab shows the opened copy now; an unmounted one reads the stored copy when it opens
+            const tool = taken.has(part) ? moduleState.get(key)?.tool : null;
+            if (tool) tool.load(JSON.stringify(JSON.parse(text(part)).doc));
+          }
           if (taken.has("settings")) {
             const s = JSON.parse(text("settings"));
             for (const [k, ok] of Object.entries(SIMPLE)) if (k in s && ok(s[k])) opt[k] = s[k];

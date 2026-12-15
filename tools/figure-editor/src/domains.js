@@ -137,6 +137,6 @@ export const tabsOf = (workbench, keys) => keys.filter((k) => WORKBENCHES[workbe
 export function workbenchForProject(parts) {
   const has = (k) => !!parts?.[k];
   if (has("circuit") || has("timing") || has("fsm")) return "circuits";
-  if (has("diagram") || has("requirements")) return "systems";
+  if (has("diagram") || has("requirements") || has("docgen")) return "systems";
   return null;
 }

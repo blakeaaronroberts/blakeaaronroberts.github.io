@@ -14,11 +14,13 @@ export function projectKeys({ prefix, tprefix = `${prefix}timing-`, id }) {
     history: `${prefix}saves`,
     diagram: `${prefix}block-diagram/source`,   // BD2: the Block Diagram section keeps its source under its own prefix; the Interface tab shares it (SHELL1.11)
     fsm: `${prefix}fsm-editor/fsm`,   // SHELL1.11: the FSM module's own file
+    requirements: `${prefix}requirements/requirements`,   // BUG18d: the Requirements tab's autosave (storage name "requirements" under module store "requirements/")
+    docgen: `${prefix}doc-generator/document`,   // BUG18d: the Doc Generator's autosave (storage name "document" under module store "doc-generator/")
   };
 }
 
 /** The files each part has in the ZIP, in the order written. `history` only with `include.history`. */
-const PART_FILES = [["circuit", "circuit.json"], ["timing", "timing.json"], ["truth", "truth-table.json"], ["simulator", "simulator.json"], ["settings", "settings.json"], ["history", "history/saves.json"], ["diagram", "diagram.json"], ["fsm", "fsm.json"]];
+const PART_FILES = [["circuit", "circuit.json"], ["timing", "timing.json"], ["truth", "truth-table.json"], ["simulator", "simulator.json"], ["settings", "settings.json"], ["history", "history/saves.json"], ["diagram", "diagram.json"], ["fsm", "fsm.json"], ["requirements", "requirements.json"], ["docgen", "document.json"]];
 /** A Block Diagram with nothing drawn is not worth a file. */
 const hasBlocks = (text) => { try { return JSON.parse(text).blocks.length > 0; } catch { return false; } };
 
