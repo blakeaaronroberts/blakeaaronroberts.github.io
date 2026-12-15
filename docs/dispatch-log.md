@@ -422,3 +422,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-15 | reviewer-process | efficiency review rerun (deno) | EFFREV | sonnet/medium
 2026-12-15 | builder-site | efficiency script fixes | EFF2 | sonnet/low
 2026-12-15 | builder-editor | Workbench circuits/systems switch, tab move | BUG13 | sonnet/low
+2026-12-15 | builder-slides | Slides layout | BUG19 | sonnet/low
+2026-12-15 | builder-editor | ER model+page (PLAN1 2-3) | BUG18a | sonnet/low
+2026-12-15 | builder-editor | Interface model+page (PLAN1 4-5) | BUG18b | sonnet/low
