@@ -10,3 +10,9 @@ Status: queued 2026-12-14, not dispatched. Role: builder-slides.
     - It should take up about 1/3rd of the main window and haev a vertical orientation. 
     - The slide itself should fill the rest. 
   -
+
+## Builder report 2026-12-15
+- Figures, Equations and circuits lists moved to a left pane (S.paneFigures). Work area: format bar, Markdown column (1fr) and slide (2fr).
+- Markdown box: .code-entry textarea over a .code-entry highlight layer (src/mdhighlight.js). Strings added to strings.md and strings.js; strings.state.json not refreshed (run /updatestrings).
+- Systems: domains.js WORKBENCHES.systems lists "slide"; a tab in both sets stays put (tabsOf, workbenchOf, workbench.js adjusted; outside owned paths, one-line brief widened).
+- Tests written (mdhighlight.test.js, shell.test.js, domains.test.js); not run: no quarto/deno here.

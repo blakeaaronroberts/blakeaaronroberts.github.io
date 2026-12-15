@@ -23,6 +23,15 @@ Slides
 ### `S.paneInsert`
 Insert
 
+### `S.paneFigures`
+Figures
+
+### `S.figuresTitle`
+Figures
+
+### `S.othersTitle`
+Equations and circuits
+
 ### `S.newSlide`
 New slide
 

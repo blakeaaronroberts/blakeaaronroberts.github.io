@@ -128,10 +128,11 @@ export function nextStep(kind, mode) {
  */
 export const WORKBENCHES = {
   circuits: ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "slide", "spice", "waveforms"],
-  systems: ["requirements", "interface", "blocks", "document"],
+  systems: ["requirements", "interface", "blocks", "document", "slide"],
 };
-export const workbenchOf = (tab) => (WORKBENCHES.systems.includes(tab) ? "systems" : "circuits");
-export const tabsOf = (workbench, keys) => keys.filter((k) => workbenchOf(k) === workbench);
+// A tab in both sets (Slide) is a Circuits tab that Systems also lists.
+export const workbenchOf = (tab) => (WORKBENCHES.systems.includes(tab) && !WORKBENCHES.circuits.includes(tab) ? "systems" : "circuits");
+export const tabsOf = (workbench, keys) => keys.filter((k) => WORKBENCHES[workbench].includes(k));
 /** `parts` is { circuit, diagram, fsm, timing, requirements } as present or not; any circuit part means Circuits (a mixed project follows the circuit), nothing: null. */
 export function workbenchForProject(parts) {
   const has = (k) => !!parts?.[k];

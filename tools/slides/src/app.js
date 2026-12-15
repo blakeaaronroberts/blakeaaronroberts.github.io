@@ -1,5 +1,6 @@
 // The Slides page: the deck in an iframe that runs no script, edited on the slide or in its Markdown. Browser only.
 
+import { highlight } from "./mdhighlight.js";
 import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
 import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, stripMarks, VIEW_CSS } from "./deck.js";
@@ -53,6 +54,7 @@ const SPEC = {
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
     { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
+    { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
   ],
   groups: [
     { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
@@ -70,14 +72,12 @@ const SPEC = {
       <select data-style aria-label="${S.style}" disabled>${STYLES.map((id) => `<option value="${id}">${STYLE_NAMES[id]}</option>`).join("")}</select>
       ${[["up", S.blockUp], ["down", S.blockDown], ["source", S.blockSource], ["remove", S.blockDelete]].map(([id, name]) => button(`data-act="${id}" disabled`, name)).join("")}
     </div>
-    <textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea>
+    <div class="slides-source-wrap"><pre class="code-entry slides-hl" aria-hidden="true"></pre><textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea></div>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
     <section class="slides-drawer" data-drawer aria-labelledby="slides-drawer-title" hidden>
       <div class="slides-drawer-head"><h2 id="slides-drawer-title" tabindex="-1">Edit figure</h2><p role="status" class="slides-note" data-drawer-note></p><button type="button" class="btn fe-btn" data-drawer-close>Close</button></div>
       <div class="slides-drawer-mount fe-mount"></div>
     </section>
-    <div class="slides-figures" hidden><h2 class="slides-figures-title">Figures</h2><ul class="slides-figure-list"></ul></div>
-    <div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">Equations and circuits</h2><ul class="slides-figure-list"></ul></div>
     <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
       <form method="dialog" class="slides-form">
         <h2 id="slides-insert-title">Insert figure</h2>
@@ -135,7 +135,7 @@ export async function mount(element, options = {}) {
   const shell = createShell(element, SPEC, { embed: off, win, doc });
   if (options.embedded) shell.el.setAttribute("data-embedded", "");
   const q = (s) => element.querySelector(s);
-  const source = q("textarea"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
+  const source = q("textarea"), hl = q(".slides-hl"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
   status.classList.add("slides-status");
   status.textContent = S.loading;
   const [bPrint, bView] = [q("[data-print]"), q("[data-view]")];
@@ -226,7 +226,12 @@ export async function mount(element, options = {}) {
   /** Region sizes of every slide: all are shown for a moment, since a hidden slide measures as zero. */
   const measured = () => { inner.body.classList.add("measuring"); const m = measureRegions(inner); inner.body.classList.remove("measuring"); return m; };
   let latest = 0;
+  /** BUG19: the coloured copy of the Markdown behind the transparent box. */
+  const paintSource = () => { hl.innerHTML = `${highlight(source.value)}\n`; hl.scrollTop = source.scrollTop; hl.scrollLeft = source.scrollLeft; };
+  source.addEventListener("scroll", () => { hl.scrollTop = source.scrollTop; hl.scrollLeft = source.scrollLeft; });
+  source.addEventListener("input", paintSource);
   async function update() {
+    paintSource();
     listSlides();
     if (canvas?.editing) return;   // drawn again when the edit on the slide ends
     const run = ++latest;

@@ -38,13 +38,14 @@ Deno.test("SHELL1.11: storage keys per module and per prefix match the project's
 });
 
 Deno.test("BUG13: every tab belongs to one workbench; Systems holds ER, Interface, Block Diagram and Doc Generator", () => {
-  eq(WORKBENCHES.systems, ["requirements", "interface", "blocks", "document"], "systems tabs");
-  const all = [...WORKBENCHES.circuits, ...WORKBENCHES.systems];
+  eq(WORKBENCHES.systems, ["requirements", "interface", "blocks", "document", "slide"], "systems tabs");
+  const all = [...new Set([...WORKBENCHES.circuits, ...WORKBENCHES.systems])];
   eq([...all].sort(), [...ALL].sort(), "every section is in exactly one set");
-  assert(new Set(all).size === all.length, "no tab twice");
+  assert(WORKBENCHES.circuits.every((k) => k === "slide" || !WORKBENCHES.systems.includes(k)), "only Slide is in both sets");
+  eq(tabsOf("systems", ALL), ["slide", "requirements", "interface", "blocks", "document"], "Slide on Systems, in section order");
   for (const k of ["figure", "timing", "sim", "function", "fsm", "slide"]) eq(workbenchOf(k), "circuits", k);
   for (const k of ["requirements", "interface", "blocks", "document"]) eq(workbenchOf(k), "systems", k);
-  eq(tabsOf("systems", ALL), ["requirements", "interface", "blocks", "document"], "in section order");
+  eq(tabsOf("circuits", ALL).includes("slide"), true, "Slide on Circuits");
   assert(tabsOf("circuits", ALL).length < ALL.length - 3, "fewer tabs on Circuits");
   assert(kindOf("document") === "real", "Doc Generator is a real tab");
 });
