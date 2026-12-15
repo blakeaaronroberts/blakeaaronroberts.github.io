@@ -1,0 +1,17 @@
+/* Interface Definition. Tokens and roles only (tools/shared/ui.css supplies the controls). Square, hairline, no shadow. */
+.if, .if-pane-body { display: grid; gap: 16px; align-content: start; font: 400 var(--ui-text-body)/1.45 var(--ui-font-text); color: var(--role-ink); }
+.if { max-width: 72rem; width: 100%; box-sizing: border-box; padding: 16px; background: var(--role-background); min-width: 0; }
+.if-pane-body { padding: .4rem; }
+.if h3, .if h4, .if-pane-body h3 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-body)/1.25 var(--ui-font-text); }
+.if-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+.if-row .ui-label { flex: 1 1 10rem; }
+.if-empty { color: var(--role-muted); }
+.if-card { display: grid; gap: 10px; padding: 10px 12px; border: 1px solid var(--role-rule); background: var(--role-background); }
+.if-props { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.if-prop { display: grid; gap: 8px; padding: 8px 10px; border-left: 3px solid var(--role-rule); background: var(--role-surface); }
+.if-prop fieldset { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: end; margin: 0; padding: 4px 8px; border: 1px solid var(--role-rule); border-radius: 0; }
+.if-prop legend { font-weight: 600; padding: 0 4px; }
+.if-flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.if-flags li { padding: 4px 10px; background: var(--role-surface); border-left: 3px solid var(--role-accent); }
+.if-flags:empty { display: none; }
+.if-legacy { display: grid; gap: 8px; padding: 10px 12px; border: 1px dashed var(--role-ink); }

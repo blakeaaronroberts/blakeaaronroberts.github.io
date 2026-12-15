@@ -1,7 +1,6 @@
 // SHELL1.8: the Symbols pane (categories, search, family pop-over), pins as anchors, routing, one Undo step per edit, label drag.
 import * as D from "../src/doc.js";
 import { config } from "../src/config.js";
-import { createConfig as ifConfig } from "../../interface-definition/src/config.js";
 import { filterCatalog } from "../../shared/src/editor/symbols-pane.js";
 import { createEditor } from "../../shared/src/editor/editor.js";
 import { mouse, page } from "./dom.js";
@@ -55,12 +54,6 @@ Deno.test("family pop-over: a tile starts placing at the default and offers a si
   eq([ed.doc.blocks[0].params.w, ed.doc.blocks[0].params.h], D.sizeFor("square", "large"));
   assert(D.sizeFor("square", "large")[0] > D.sizeFor("square", "small")[0], "large is larger than small");
   ed.undo(); eq(ed.doc.blocks.length, 0, "one Undo removes the block");
-});
-
-Deno.test("the Interface Definition shares the catalog and the pane", () => {
-  const { p } = mounted(ifConfig());
-  eq(cmds(p), ["place:square", "place:box"]);
-  assert(p.root.querySelector(".fe-sym-search"), "search box");
 });
 
 Deno.test("anchoring: moving a block moves the edge end with its pin, in one Undo step", () => {

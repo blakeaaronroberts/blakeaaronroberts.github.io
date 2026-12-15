@@ -5,80 +5,197 @@
 ### `STRINGS.toolName`
 Interface Definition
 
-### `STRINGS.newTitle`
-Interface definition
-
-### `STRINGS.viewGroup`
-View
-
-### `STRINGS.system`
-System
-
-### `STRINGS.architecture`
-Architecture
-
-### `STRINGS.block`
-Block
-
-### `STRINGS.systemTitle`
-One block, with only the interfaces that cross to outside blocks (tag a block "external" to put it outside)
-
-### `STRINGS.architectureTitle`
-Every block and every interface
-
-### `STRINGS.blockTitle`
-The selected block and the blocks it joins to
-
-### `STRINGS.names`
-Interface names
-
-### `STRINGS.full`
-Full (from_to_type)
-
-### `STRINGS.abbreviated`
-Abbreviated (type only)
-
-### `STRINGS.type`
-Type
-
-### `STRINGS.interface`
-Interface
-
-### `STRINGS.typePick`
-Choose a type
-
-### `STRINGS.preset`
-Example list
-
-### `STRINGS.presetPick`
-Fill from an example
-
-### `STRINGS.common`
-Common properties
-
-### `STRINGS.possible`
-Possible properties
-
-### `STRINGS.more`
-Other properties
-
-### `STRINGS.systemLocked`
-Switch to the Architecture or Block view to add ports or edges.
-
-### `STRINGS.none`
-Nothing selected. Select a block or an interface to edit it.
-
-### `STRINGS.namePosition`
-Name position along the edge (%)
-
-### `STRINGS.editorLabel`
-Interface editor
-
-### `STRINGS.views`
-Views
+### `STRINGS.title`
+Interface Definition
 
 ### `STRINGS.count`
 Interfaces {n}
 
-### `STRINGS.emptyTitle`
-Empty interface diagram
+### `STRINGS.empty`
+No interfaces yet. Add one from the Inputs pane, or from the Block Diagram.
+
+### `STRINGS.add`
+Add interface
+
+### `STRINGS.addIn`
+From outside
+
+### `STRINGS.addOut`
+To outside
+
+### `STRINGS.addInternal`
+Between blocks
+
+### `STRINGS.addHelp`
+A system interface comes from an engineering requirement: from outside (outside_to_type) or to outside (from_outside_type).
+
+### `STRINGS.added`
+Added {id}.
+
+### `STRINGS.removed`
+Removed {id}.
+
+### `STRINGS.undone`
+Undone.
+
+### `STRINGS.redone`
+Redone.
+
+### `STRINGS.loaded`
+Loaded.
+
+### `STRINGS.remove`
+Remove interface
+
+### `STRINGS.removeProperty`
+Remove property
+
+### `STRINGS.addProperty`
+Add property
+
+### `STRINGS.fillCommon`
+Add the common properties
+
+### `STRINGS.nameLabel`
+Name
+
+### `STRINGS.from`
+From
+
+### `STRINGS.to`
+To
+
+### `STRINGS.type`
+Type
+
+### `STRINGS.typePick`
+Choose a type
+
+### `STRINGS.ers`
+Engineering requirements (ids, separated by commas)
+
+### `STRINGS.outside`
+Outside
+
+### `STRINGS.system`
+System (block not chosen)
+
+### `STRINGS.unset`
+Not set
+
+### `STRINGS.outsideLabel`
+Name of what is outside
+
+### `STRINGS.boundaryIn`
+System interface, in (outside_to_type)
+
+### `STRINGS.boundaryOut`
+System interface, out (from_outside_type)
+
+### `STRINGS.propertiesHead`
+Properties ({n}; at least 3)
+
+### `STRINGS.propName`
+Property
+
+### `STRINGS.propValue`
+Value
+
+### `STRINGS.whyHead`
+Why is this value what it is?
+
+### `STRINGS.whyKind`
+Enforced by
+
+### `STRINGS.whyEr`
+An engineering requirement
+
+### `STRINGS.whyBlock`
+Another block
+
+### `STRINGS.whyComponents`
+This block's components
+
+### `STRINGS.whyRef`
+Which
+
+### `STRINGS.whyText`
+Because
+
+### `STRINGS.howHead`
+How do you know your design meets it?
+
+### `STRINGS.howCalculation`
+Calculation
+
+### `STRINGS.howSimulation`
+Simulation
+
+### `STRINGS.howDatasheet`
+Datasheet
+
+### `STRINGS.howText`
+Where is the evidence
+
+### `STRINGS.resultsHead`
+Flags
+
+### `STRINGS.noFlags`
+No problem found.
+
+### `STRINGS.flagMissingEnd`
+{id}: an end is not set.
+
+### `STRINGS.flagUnknownBlock`
+{id}: an end names a block that is not in the Block Diagram.
+
+### `STRINGS.flagOrphanInterface`
+{id}: a system interface needs an engineering requirement.
+
+### `STRINGS.flagUnknownEr`
+{id}: an engineering requirement id is not in the Requirements.
+
+### `STRINGS.flagFewProperties`
+{id}: has fewer than three properties.
+
+### `STRINGS.flagNoValue`
+{id}: has no value.
+
+### `STRINGS.flagNoWhy`
+{id}: does not say why.
+
+### `STRINGS.flagUnknownWhy`
+{id}: the requirement or block it names is not known.
+
+### `STRINGS.flagNoHow`
+{id}: does not say how you know.
+
+### `STRINGS.flagNoArrow`
+{id}: no arrow in the Block Diagram yet.
+
+### `STRINGS.legacyHead`
+Two older copies of the interface properties differ
+
+### `STRINGS.legacyHelp`
+The Interface Definition and the Block Diagram each kept their own copy. Choose the one to move over; the other is left untouched.
+
+### `STRINGS.legacyChoice`
+Use copy {n}: {props}
+
+### `STRINGS.legacyNone`
+Start empty
+
+### `STRINGS.legacyUsed`
+Moved the properties over.
+
+### `STRINGS.legacyDeclined`
+Started empty.
+
+### `STRINGS.storageFailed`
+The browser would not keep this work. Save the file to keep it.
+
+### `STRINGS.save`
+Save a copy
+
+### `STRINGS.loadFailed`
+Could not open that file
