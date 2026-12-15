@@ -1,7 +1,7 @@
 // The Block Diagram document and every edit to it. No DOM. Every edit returns a new document; none changes one in place,
 // so shared/src/history.js can keep whole values.
 //
-// A document (format "block-diagram/0.5"; 0.1 to 0.4 files open and are migrated; 0.5 adds grid ports; 0.4 added an edge's optional
+// A document (format "block-diagram/0.6"; 0.6 adds an edge's optional interfaceId, the link to an interface definition; 0.1 to 0.5 files open and are migrated; 0.5 adds grid ports; 0.4 added an edge's optional
 // corners, via: [[x, y], ...] in px, which the route passes through):
 //   { format, title, seq, blocks: [Block], edges: [Edge] }
 //   Block: { id, symbol: "block", x, y, params, name, tag, desc, link }   (SHELL1.7: the schematic's built-in block element)
@@ -25,8 +25,8 @@ import { route } from "../../shared/src/editor/router.js";
 import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, leadEnd, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
 import { STRINGS } from "./strings.js";
 
-export const FORMAT = "block-diagram/0.5";
-export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3", "block-diagram/0.4"]);   // read, then migrated forward
+export const FORMAT = "block-diagram/0.6";
+export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3", "block-diagram/0.4", "block-diagram/0.5"]);   // read, then migrated forward
 export const SHAPES = Object.freeze([...BLOCK_SHAPES]);
 export const SIDES = Object.freeze(["n", "e", "s", "w"]);
 export const ARROWS = Object.freeze(["none", "start", "end", "both"]);
@@ -273,6 +273,16 @@ export function setEdge(doc, id, patch) {
   return { ...doc, edges: doc.edges.map((e) => (e.id === id ? { ...e, ...(patch.arrows ? { arrows: patch.arrows } : {}) } : e)) };
 }
 
+/** Link an arrow to an interface definition by id; null or "" removes the link. Without an interface tool the arrow keeps its props and nothing flags it. */
+export function setEdgeInterface(doc, id, interfaceId) {
+  if (!edge(doc, id)) throw new Error(`no edge "${id}"`);
+  const v = text(interfaceId, 80).trim();
+  return { ...doc, edges: doc.edges.map((e) => { if (e.id !== id) return e; const { interfaceId: _, ...rest } = e; return v ? { ...rest, interfaceId: v } : rest; }) };
+}
+
+/** Store links from the interface tool: [{ arrowId, interfaceId }]. Unknown arrows are skipped. */
+export const applyLinks = (doc, links = []) => links.reduce((d, l) => (edge(d, l.arrowId) ? setEdgeInterface(d, l.arrowId, l.interfaceId) : d), doc);
+
 export const removeEdge = (doc, id) => ({ ...doc, edges: doc.edges.filter((e) => e.id !== id) });
 
 /** The single label of an edge: a patch of { text, mode, t }. Empty text removes the label. */
@@ -379,7 +389,7 @@ export function parse(source) {
     try { portPoint(doc, e.from?.block, e.from?.port); portPoint(doc, e.to?.block, e.to?.port); } catch { throw new Error(`Edge ${e.id}: it joins a pin that does not exist`); }
     if (e.via != null && !(Array.isArray(e.via) && e.via.every(isPoint))) throw new Error(`Edge ${e.id}: a corner is not a point`);
     const label = e.label?.text ? { text: text(e.label.text, 200), mode: e.label.mode === "tex" ? "tex" : "text", t: clamp(Number(e.label.t) || 0.5, 0, 1) } : null;
-    doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props), ...(e.via?.length ? { via: e.via.map((q) => [...q]) } : {}) });
+    doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props), ...(typeof e.interfaceId === "string" && e.interfaceId.trim() ? { interfaceId: text(e.interfaceId, 80).trim() } : {}), ...(e.via?.length ? { via: e.via.map((q) => [...q]) } : {}) });
   }
   return doc;
 }
