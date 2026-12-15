@@ -160,3 +160,4 @@ Move items here when they are in progress. When completed, delete them from this
 - Startup 2026-12-13 (Steward, /thesteward): main 645c99c, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: next dispatch, finished worktree removal.
 - Startup 2026-12-14 (Steward, /thesteward): main 774a921, in sync with origin. Agents running: none. New inbox items: Bugs (7 proposed groups above). Approved: BUG4-8, PLAN1; name Function Lab.
 - Startup 2026-12-14 (Steward, /thesteward): main ca60c1b, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: BUG12-19 dispatch.
+- Startup 2026-12-15 (Steward, /thesteward): main cdb73e9, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: efficiency review dispatch, BUG13/BUG18/BUG19 dispatch, REV1 and SCRIBE1 go after live-site look.
