@@ -402,3 +402,19 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-14 | builder-editor | test fix | BUG20 | sonnet/low
 2026-12-14 | builder-editor | build | BUG16 | sonnet/low
 2026-12-14 | builder-editor | build | BUG21 | sonnet/low
+2026-12-15 | reviewer-process | n/a | n/a | n/a | stopped (agent a9dcb11a8255be165)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a89b9134bfb0d01de)
+2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent a216b45781c4f646b)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a7dbd0412fad7041a)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a36e7d5127b941342)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a3c64572745ae8947)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a48862fb6f9093bcd)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a4efea68c5ca58013)
+2026-12-15 | builder-site | n/a | n/a | n/a | stopped (agent a7a5384fef49557e1)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent a807213a9e4e29eb0)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent aa2cd8c71e18af778)
+2026-12-14 | builder-logic | n/a | n/a | n/a | stopped (agent ab8a197c4a1d72b5a)
+2026-12-14 | builder-site | n/a | n/a | n/a | stopped (agent af1289a50b2768223)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent a2b81b03901698c16)
+2026-12-14 | n/a | n/a | n/a | n/a | stopped (agent aeb4575c0aa4d8058)
+2026-12-14 | builder-editor | n/a | n/a | n/a | stopped (agent af352477715c6f202)

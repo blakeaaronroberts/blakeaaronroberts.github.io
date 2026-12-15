@@ -1,13 +1,14 @@
 # Gameplan (2026-12-14)
 
-**Where we are.** BUG4-11 and PLAN1 step 1 are live. Nothing was checked by eye before merging; your review found the gaps.
+**Where we are.** BUG12, 14-17 and 20-22 are pushed. Nothing was checked by eye; please look at the live site, including dark mode.
 
 **Next (queued, waiting for your go).**
-- BUG12 Function Lab duplicate link; BUG16 Workbench State Machine is the FSM Editor; BUG13 circuits/systems switch and Systems Workbench.
-- BUG14 Boolean Solver; BUG15 Number Systems floating point.
-- BUG17 Block Diagram ports and palette; BUG19 Slides layout.
+- BUG13 circuits/systems switch and Systems Workbench.
 - BUG18 Interface Definition and Requirements, with PLAN1 steps 2-6.
+- BUG19 Slides layout.
 
-**Later.** REV1 reviewers, then SCRIBE1 (both parked until the bugs are fixed).
+**Decide.** Add a "From schematic" button to the FSM tab?
 
-**Known issues.** Simulator has only the digital engine; 4 browser checks are stale; new strings are unapproved.
+**Later.** Full efficiency review (12/15, 9:00), then REV1 and SCRIBE1.
+
+**Known issues.** Simulator has only the digital engine; some browser checks are stale; new strings are unapproved; embed `?theme=` likely does nothing.

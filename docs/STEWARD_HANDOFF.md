@@ -26,16 +26,13 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
-2026-12-14 Steward | BUG12,14,15,16,17,20,21 pushed (supersedes earlier usage-limit notes). Open: BUG13,18,19 queued; BUG16 follow-up 'From schematic' button undecided; _includes/embed.html ?theme= probably a no-op; finished agent worktrees not removed.
+2026-12-14 Steward | Resume: no agents running; BUG12, 14-17, 20-22 pushed. Next three: BUG13, BUG18 (with PLAN1 steps 2-6), BUG19. Open: 'From schematic' button for the FSM tab undecided; _includes/embed.html ?theme= probably a no-op; full efficiency review scheduled 2026-12-15 09:00; REV1, SCRIBE1 parked.
+2026-12-14 Steward | Gameplan change: FSM Editor replaces the State machine tab, one Function Lab, block-diagram/0.5 ports, Solver and Number Systems fixes, grouped Tools menu, shell follows dark mode, dispatch cost rules adopted.
 
-2026-12-14 Steward | Second usage limit. BUG15 merged locally. Blake APPROVED: (1) builder-editor updates tools/ embed.test.js:84 on bug20 (expects headings Circuits, Systems, every nav tool), then merge; Workbench stays below the groups; (2) dispatch BUG16. Neither started. BUG17 may be cut off. Render check not run; nothing pushed.
 
-2026-12-14 Steward | Usage limit hit. Merged locally, not pushed: BUG12, BUG14, origin's Aftercurrent commit. BUG15 done on bug15 (c9c236d), awaiting Blake's merge OK. BUG17 and BUG20 were still running (check their worktrees/branches). Render check not run. BUG16 not yet approved.
 
-2026-12-14 Steward | Open threads: BUG12-19 queued, not dispatched; order BUG12, BUG16, BUG13 (same files, one at a time), BUG14/15/17/19 alongside, BUG18 with PLAN1 steps 2-6. REV1 and SCRIBE1 parked until then. BUG13 brings back the circuits/systems switch. Carry: PLAN1A parser drops `interfaceId`, ER tool reuses deleted IDs, 4 stale browser scenarios. Keep ex1a, ex1b, ex1a stash; codex/aftercurrent is not the Steward's.
 
-2026-12-14 Steward | Resume: no agents running; BUG4-11 and PLAN1A live. Queued BUG12-19 (not dispatched); REV1 and SCRIBE1 parked. Next three: BUG12, BUG14, BUG17.
-2026-12-14 Steward | Gameplan change: one Workbench, Function Lab, diagram corners, Slides editor, design-data contract merged; second review queued as BUG12-19.
+
 
 2026-12-13 Steward | Resume: no agents running; main pushed. Merged: BUG3, STRFIX, SHELL2.11-2.14, STR1 layout (strings docs beside modules). Open: STR1 step 6 on (parked); browser look at new layouts; new Workbench tabs not in project ZIP (decision); next three: STR1.6-7, project ZIP for new tabs, DG outline strings.
 2026-12-13 Steward | Gameplan change: SHELL2.11-2.14 merged (logic, Slides, Doc Generator on shell; sim dock; Workbench panes and four new tabs); strings documents moved into module folders.
@@ -211,6 +208,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG19 | Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. | Queued 2026-12-14, not dispatched. [Detail](batches/BUG19.md) | 2026-12-14 |
 | BUG20 | Main Tools dropdown grouped into Circuits and Systems subsections. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG20.md) | 2026-12-14 |
 | BUG21 | Shared shell respects the light/dark mode switch. | Merged and pushed 2026-12-14; not checked by eye. [Detail](batches/BUG21.md) | 2026-12-14 |
+| BUG22 | Tools menu General section (Workbench, Slides); Aftercurrent under Toys. | Merged and pushed 2026-12-14; not checked by eye. | 2026-12-14 |
 | REV1 | Reviewers in parallel: code (BUG4-11 merges), engineer (Function Lab, old logic tools, Workbench, design contract), security (changes since last run). After BUG9, BUG11, PLAN1A merge. | Parked until BUG12-19 are fixed (Blake). Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
 | SCRIBE1 | Scribe documentation catch-up, including batch Status cells and Messages builders skipped. After REV1 fixes. | Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
 | DG2 | Doc Generator: edit outlines and add new outlines (default outline applies to all documents until then). | DG2.1 to 2.6 merged (2.4 to 2.6 on 2026-12-13, not browser-checked). [Detail](batches/DG2.md) | Blake 2026-12-11; 2026-12-13 |
