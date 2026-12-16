@@ -2731,7 +2731,7 @@ scenarios.truthGrid = async (ctx) => {
     await page.waitFor(`!!document.querySelector("[data-truth-mode]")`, 10000);
     const state = await page.eval(`(() => {
       document.querySelector('[data-tab="function"]').click();
-      [...document.querySelectorAll(".fe-fn-tabs button")].find((b) => b.textContent === "Cases").click();   // BUG10: the cases controls are their own view
+      [...document.querySelectorAll(".fe-fn-tabs button")].find((b) => b.textContent === "Truth table").click();   // FL2: the cases controls share the Truth table tab
       const mode = document.querySelector("[data-truth-mode]");
       mode.value = "arbitrary"; mode.dispatchEvent(new Event("change", { bubbles: true }));
       document.querySelector("[data-truth-inputs]").value = "A, B";
@@ -5100,7 +5100,7 @@ scenarios.wbfunctionlab = async (ctx) => {
     await startExample(page);
     await page.eval(`document.querySelector('.fe-tabs [data-tab="function"]').click()`);
     await page.waitFor(`!!document.querySelector('[data-sec="function"] [data-fn="truth-table"] table')`, 15000);
-    res.push([await page.eval(`!document.querySelector('[data-fn="truth-table"] .td-truth') && !!document.querySelector('[data-fn="cases"] .td-truth')`), "the truth table has the Cases controls in their own view"]);
+    res.push([await page.eval(`!!document.querySelector('[data-fn="truth-table"] .td-truth') && !document.querySelector('[data-fn="cases"]')`), "the Truth table tab holds the Cases controls"]);
     await page.goto(ctx.url + "?view=kmap");
     await page.waitFor(ready);
     res.push([await page.eval(`document.querySelector('.fe-tabs [aria-selected="true"]')?.dataset.tab === "function"`), "an old K-map link opens Function Lab"]);
