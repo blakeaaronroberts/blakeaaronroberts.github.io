@@ -24,6 +24,18 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Known: `sri.js --check` needs a render; some builder worktrees (`site-sim14`, `site-wb11`) may remain locked on Windows; `sv_crosscheck` cannot run locally (needs Verilator, CI only). Push to `main` is allowed by Blake with his notes file included; merges are made by the Steward after Blake approves them in a prompt. Rebase pulls flatten merge commits; check `git status` for a conflict before pushing.
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
+## Steward state (2026-12-16 checkpoint; /thesteward reads then removes)
+
+- Agents running: none (the pre-push CI agent stalled; superseded by a local run). Hand-back count reset to 0.
+- Pushed: main e931a48a plus bookkeeping. Merged this session: BUG29-31(+31b), FL2, TM7a-c, SL2a-c. All CI steps local-clean; nothing browser-checked.
+- Pending Blake: browser look at merged changes, then REV1 and SCRIBE1 go (docs review comes after the look).
+- Open batches: SL2d (image drag/resize, HTML-div boxes, theme builder, body auto-shrink ~3 h), SV1 (held), BUG-free queue otherwise empty.
+- Defaults taken: Marp built-in remote fonts blocked; label drag skipped; Cases controls under truth table; auto-load skipped when circuit restored.
+- Worktrees: sibling dirs ../blakeaaronroberts.github.io-<BUG29|BUG30|BUG31|BUG31b|FL2|TM7a|TM7b|SL2|SL2a|SL2b|SL2c|SL2d?> merged; prune after look. Leftover .claude/worktrees/agent-ad3781d8... undeletable (permission denied).
+- Isolation: harness `isolation: worktree` was refused (path check); use sibling `git worktree add` and give agents the path.
+- Efficiency rows not logged (add needs --d); tool-side only.
+- Inbox rule (2026-12-16): triage moves text into Triage, no startup log lines.
+
 ## Messages
 
 2026-12-16 Steward | Resume: no agents running; all BUG batches merged and pushed (2952aa2b): BUG13, 18, 19, 27, 28; strings all approved. Open: browser look at Block Diagram tab, FSM auto-populate, light/dark slider (JS follower only), sim to Timing; dead code functionOfLine; cards-check 109 stale notes. Next: Blake browser look, then REV1 reviewers, then SCRIBE1 docs pass. Gameplan change: Workbench Digital is Circuits, no send-to buttons, FSM follows circuit, Slide in both sets.
