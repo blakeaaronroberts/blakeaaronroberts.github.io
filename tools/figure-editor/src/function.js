@@ -127,8 +127,6 @@ import { casesHtml } from "./function-cases.js";
 import { W } from "./strings.js";
 
 const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
-/** The controls that fill the Timing Diagram from a truth table (function-cases.js): a view apart, so the truth table is the tool's own. */
-const CASES = ["cases", "Cases"];
 
 export async function mount(element, host) {
   const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
@@ -181,7 +179,8 @@ export async function mount(element, host) {
   // The Cases controls (the truth table that fills the Timing Diagram); the host wires them (casesPane)
   const cases = make("div", { className: "fe-fn-cases", innerHTML: casesHtml("btn btn-sm fe-btn") });
   const shownViews = [];
-  const select = (id) => { for (const v of shownViews) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
+  // FL2: the retired "cases" view id opens the truth table
+  const select = (raw) => { const id = raw === "cases" ? "truth-table" : raw; for (const v of shownViews) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
   const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
   for (const [id, label, module] of VIEWS) {
     const el = make("div", { className: "fe-fn-view" });
@@ -201,15 +200,8 @@ export async function mount(element, host) {
       if (!autoBuild(list)) host.write(list);
     });
   }
-  const [casesId, casesLabel] = CASES;
-  const casesView = make("div", { className: "fe-fn-view" });
-  casesView.dataset.fn = casesId;
-  casesView.append(cases);
-  body.append(casesView);
-  const casesTab = button(casesLabel, () => select(casesId));
-  casesTab.setAttribute("role", "tab");
-  tabs.append(casesTab);
-  shownViews.push({ id: casesId, element: casesView, tab: casesTab });
+  // FL2: the Cases controls share the Truth table tab (below the table)
+  views.find((v) => v.id === "truth-table").element.append(cases);
   select("truth-table");
 
   // The solver works on one expression: with several outputs, this picks which.

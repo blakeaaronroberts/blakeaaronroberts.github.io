@@ -10,9 +10,12 @@ Deno.test("TM4: the truth-table controls the Timing Diagram had are in Function:
   assert(!/#[\da-f]{3,6}\b|style="[^"]*colou?r/i.test(html), "no colours in the markup");
 });
 
-Deno.test("BUG10: the Truth table view is the standalone tool's; the Cases controls have a view of their own", () => {
+Deno.test("FL2: Truth table and Cases are one tab; the Cases controls sit in the truth table's view, and a \"cases\" view id still resolves", () => {
   const src = Deno.readTextFileSync(new URL("../src/function.js", import.meta.url));
-  assert(!/v\.id === "truth-table"\)\.element\.append/.test(src), "nothing is appended below the truth table");
-  assert(/\["cases", "Cases"\]/.test(src), "a Cases view");
+  assert(!/\["cases", "Cases"\]/.test(src), "no Cases tab");
+  assert(!/casesTab|casesView/.test(src), "no separate Cases view");
+  assert(/"truth-table"\)\.element\.append\(cases\)/.test(src), "the cases controls are in the truth table's view");
+  assert(/raw === "cases" \? "truth-table"/.test(src), "the retired cases id selects the truth table");
   assert(/casesPane: cases/.test(src), "the host still gets casesPane");
+  assert(!/"Cases"/.test(src), "no Cases label");
 });
