@@ -464,3 +464,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent af108fee48de30ee5)
 2026-12-16 | n/a | n/a | n/a | n/a | stopped (agent aba97072c7bfca0ce)
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent af6c7dc6a46760d3d)
+2026-12-16 | builder-editor | timing always publishes WaveDrom to all destinations | TM6 | sonnet/low (worktree ../blakeaaronroberts.github.io-tm6)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a7b9f8862e38c453d)
