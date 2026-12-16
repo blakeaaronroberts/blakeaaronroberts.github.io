@@ -4,7 +4,7 @@
 
 This is the new update file from Blake. It will be edited live on the repo from now on, so Blake can give updates from work and home. It is structured as so:
 
-1.  Startup Tasks
+1. Startup Tasks
     - This section are tasks that should be done right away. They relate to workflow management, so they should be taken into account before performing any routine tasks, upcoming batches, action items int his document, etc.
 2.  Bugs
     - This is a section where I describe bugs I find while using the site. They must be moved to top priority and remedied immediately.
@@ -15,11 +15,17 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
-1. 
+- From now on, I want you to leave bullets instead of numbered lists in these section after you clean up.
+- We need to resolve whatever you working on when you were stopped abruptly last time.
+  - You were running BUG18f and BUG 18h
+  - Check if anything else got dropped. 
+- Resolve all current errors
 
 ## Bugs
 
-1. 
+- I still don't see a selector for digital vs. systems workbench.
+  - Insert a selector which brings only digital tools tabs or systems tools tabs
+
 
 ## Features
 
