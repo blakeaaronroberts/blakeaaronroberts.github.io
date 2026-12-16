@@ -224,7 +224,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG30 | State Machine tab left rail does nothing in the Workbench. Wave 1. | Done on branch, awaiting Blake 2026-12-16 | 2026-12-16 |
 | BUG31 | Simulator Run does nothing; README with instructions. Wave 1. | Done on branch, awaiting Blake 2026-12-16 | 2026-12-16 |
 | SL2 | Slides MARP parity: first a gap report (features and cost), then WYSIWYG boxes, directives, themes. Report in wave 1. | Report done 2026-12-16 (SL2 branch 8dc56b0c, ~70 h; docs/batches/SL2-report.md) | 2026-12-16 |
-| TM7 | Timing Diagram: fit to window, Look section, defaults, arrow labels, Source viewer; Frames renamed Cycles sitewide (Blake). After BUG29. | Approved 2026-12-16 | 2026-12-16 |
+| TM7 | Timing Diagram: fit to window, Look section, defaults, arrow labels, Source viewer; Frames renamed Cycles sitewide (Blake). After BUG29. | TM7a done (62357b37 on TM7a), TM7b running 2026-12-16 | 2026-12-16 |
 | FL2 | Function Lab: Truth Table and Cases in one tab. Wave 2. | Done on branch FL2 (51d99223), awaiting merge OK 2026-12-16 | 2026-12-16 |
 | TM6 | Timing Diagram always stores WaveDrom text; all consumers read it. | Merged and pushed 2026-12-16 (b3f567b2). [Detail](batches/TM6.md) | 2026-12-16 |
 | SL1 | Slides figures stay drawings; "Show source code" option for timing and circuit (insert, drawer, list). | Merged and pushed 2026-12-16 (3111b10e); drawer and list toggles not browser-checked. [Detail](batches/SL1.md) | 2026-12-16 |

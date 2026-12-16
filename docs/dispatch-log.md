@@ -499,3 +499,14 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-sim | n/a | n/a | n/a | stopped (agent a6a9cb3e9592100b5)
 2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a3820f655b6497c32)
 2026-12-16 | builder-slides | SL2a first items of report build order | SL2 | sonnet/low
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a1c7ae3ed6f9f25a3)
+2026-12-16 | builder-editor | TM7b arrows, node levels, source viewer, leftovers | TM7 | sonnet/low
+2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a045c0711ae913133)
+2026-12-16 | builder-slides | SL2b default Marp themes + custom theme loader | SL2 | sonnet/low
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a9da9cf8e52ba21ad)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a6a33b9a33d986363)
+2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a57aa84c23488c348)
+2026-12-16 | builder-slides | SL2c essentials (report item 4) | SL2 | sonnet/low
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a9da9cf8e52ba21ad)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a25e65ac4550c0193)
+2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a265a8a1f933e2661)
