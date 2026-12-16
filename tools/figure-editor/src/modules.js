@@ -38,7 +38,7 @@ let blocksTool = null;
 const blocksModule = {
   key: "blocks", store: "block-diagram",
   async mount(element, options) {
-    const tool = await blocks.mount(element, { ...options, chrome: true });
+    const tool = await blocks.mount(element, { pack: "../schematic-editor/symbol-pack/", ...options, chrome: true });
     blocksTool = tool;
     const owned = tool.destroy?.bind(tool);
     return Object.assign(tool, { panes: [...element.querySelectorAll(".fe-pane")], destroy() { if (blocksTool === tool) blocksTool = null; owned?.(); } });

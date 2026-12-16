@@ -268,7 +268,7 @@ function fit(d) {
 
 /** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the blocks), or none for the built-in line weight. */
 /** `interfaces`: a store from links.js ({ read, write }); none = the diagram stands alone and arrows keep a plain interface id field. */
-export const createConfig = (pack = plainPack, { interfaces = null } = {}) => ({
+export const createConfig = (pack = plainPack, { interfaces = null, workbench = false } = {}) => ({
   // The saved diagram keeps its key from before the core: `${storage}source`.
   format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc(STRINGS.newTitle), parse: D.parse, serialize: D.serialize },
   units: { dots: true, grid: D.GRID, scale: 1, margin: 0, fit },
@@ -316,7 +316,7 @@ export const createConfig = (pack = plainPack, { interfaces = null } = {}) => ({
     if (action !== "open-interface") return null;
     const e = D.edge(d, data.edge);
     if (!e || !interfaces?.read()) return null;
-    if (e.interfaceId && interfaces.read().interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(openTool("interface", e.interfaceId) ? STRINGS.interfaceOpened : STRINGS.interfaceLinkedOnly, { id: e.interfaceId }) };
+    if (e.interfaceId && interfaces.read().interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(openTool("interface", e.interfaceId, { workbench }) ? STRINGS.interfaceOpened : STRINGS.interfaceLinkedOnly, { id: e.interfaceId }) };
     const r = stubFor(d, e, interfaces);
     return r ? { doc: r.doc, message: fill(STRINGS.interfaceCreated, { id: r.id }) } : null;
   },

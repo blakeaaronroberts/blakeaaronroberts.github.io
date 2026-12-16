@@ -10,6 +10,7 @@
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 import { requireFormat } from "../../shared/src/tool.js";
 import { STRINGS } from "./strings.js";
+import { targetId } from "../../shared/src/design/nav.js";
 
 export const meta = {
   id: "block-diagram",
@@ -36,10 +37,20 @@ export async function mount(element, options = {}) {
   const [{ createEditor }, { createConfig }, { newDoc }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
   const pack = await readPack(options.pack);
   const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
-  const { storageInterfaces } = await import("./links.js");
-  const raw = createEditor(element, createConfig(pack ?? undefined, { interfaces: off ? null : storageInterfaces() }), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
+  const { storageInterfaces, interfacesKeyFor } = await import("./links.js");
+  const raw = createEditor(element, createConfig(pack ?? undefined, { interfaces: off ? null : storageInterfaces(undefined, interfacesKeyFor(options.storage)), workbench: !!options.embedded }), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
   const clear = () => { raw.commit(newDoc(raw.doc.title), STRINGS.cleared); raw.select({ block: [], edge: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
+  // BUG27: opened from another tool as #<block or arrow id> (shared/src/design/nav.js); an id that names nothing here is ignored.
+  const win = globalThis.window;
+  const goHash = () => {
+    const id = targetId(win?.location?.hash);
+    if (!id) return;
+    if (raw.doc.blocks.some((b) => b.id === id)) raw.select({ block: [id], edge: [] });
+    else if (raw.doc.edges.some((e) => e.id === id)) raw.select({ block: [], edge: [id] });
+  };
+  goHash(); win?.addEventListener?.("hashchange", goHash);
+  const ownDestroy = raw.destroy.bind(raw);
   const core = { load: raw.load.bind(raw), save: raw.save.bind(raw) };   // Object.assign below replaces these on raw
   return Object.assign(raw, {
     load(format, data) { requireFormat(meta, "load", format); return core.load(format, String(data)); },
@@ -50,6 +61,7 @@ export async function mount(element, options = {}) {
       return map[name]();
     },
     commands: () => ["new", "export", "exportPng", "undo", "redo"],
+    destroy() { win?.removeEventListener?.("hashchange", goHash); ownDestroy(); },
   });
 }
 
