@@ -83,7 +83,7 @@ Deno.test("external controls can live outside the timing drawing pane", () => {
   const controls = dockSettings("test-button");
   assert(!dock.includes("data-look-split"), "the diagram pane has no look-controls splitter");
   assert(!dock.includes("td-view-look"), "the diagram pane has no docked Look and Size controls");
-  assert(controls.includes("td-side-look") && controls.includes("td-side-size"), "Look and Size controls render in the external sidebar");
+  assert(controls.includes("td-side-look") && controls.includes("Appearance") && controls.includes("data-size=\"w\""), "Appearance controls render in the external sidebar");
 });
 
 Deno.test("E3.4: the bar has Add step, Remove step and Arrow; the arrow strip lists arrows, shapes and the label", () => {
@@ -154,7 +154,7 @@ Deno.test("SHELL2.9: the page is the shared shell: toolbar groups, one stack sec
   const html = pageShell("b");
   for (const part of ['class="fe"', 'class="fe-toolbar" role="toolbar"', 'class="fe-left"', 'class="fe-stack"', 'data-sec="timing"', 'class="fe-statusbar"']) assert(html.includes(part), part);
   assert(!html.includes('class="fe-palette"') && !html.includes('class="fe-side"') && !html.includes("data-look-split"), "no columns or splitter of its own");
-  for (const label of ["File", "View", "Frames"]) assert(html.includes('role="group" aria-label="' + label + '"'), "group " + label);
+  for (const label of ["File", "View", "Cycles"]) assert(html.includes('role="group" aria-label="' + label + '"'), "group " + label);
   assert(!dockShell("b").includes('class="fe-stack"'), "the dock has no shell of its own");
 });
 
@@ -165,5 +165,5 @@ Deno.test("SHELL2.9: mountPage puts the look controls in a rail pane and keeps t
   assert(root.querySelector(".td-frames").hidden, "frames stay hidden until there are frames");
   assert(root.querySelector(".td-side-look [data-look=slant]") && root.querySelector(".td-side-look [data-size=w]"), "look and size controls in the pane");
   const ctl = page.mountRail();
-  assert(ctl.listedNow().map((p) => p.title).join() === "Look and size,Slide,About", ctl.listedNow().map((p) => p.title).join());
+  assert(ctl.listedNow().map((p) => p.title).join() === "Appearance,Slide,About", ctl.listedNow().map((p) => p.title).join());
 });

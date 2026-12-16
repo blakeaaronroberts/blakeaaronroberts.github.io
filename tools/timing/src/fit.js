@@ -19,3 +19,16 @@ export function fitSize(natural, room, { steps = 1, hscale = 1, largeText = fals
   const h = Math.round(Math.max(minH, room.h > 0 ? room.h : natural.h));
   return { w, h, scrolls: (room.w > 0 && w > room.w + 1) || (room.h > 0 && h > room.h + 1) };
 }
+
+/** TM7a: the smallest a whole diagram is drawn (px wide); almost no one will try less. */
+export const MIN_DIAGRAM_W = 240;
+
+/**
+ * The factor that scales a whole laid-out diagram to fit the room: 1 when it fits (or the room is unknown), never
+ * above 1, never below what leaves it MIN_DIAGRAM_W wide.
+ */
+export function fitScale(layout, room) {
+  if (!(room?.w > 0) || !(room?.h > 0) || !(layout?.w > 0) || !(layout?.h > 0)) return 1;
+  const k = Math.min(1, room.w / layout.w, room.h / layout.h);
+  return Math.max(k, Math.min(1, MIN_DIAGRAM_W / layout.w));
+}

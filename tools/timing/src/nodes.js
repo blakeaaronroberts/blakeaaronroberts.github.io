@@ -105,5 +105,5 @@ export function framesIn(text) {
   try { doc = JSON.parse(String(text)); } catch { return []; }
   const list = editorDataOf(doc).frames;
   if (!Array.isArray(list)) return [];
-  return list.slice(0, 200).map((f, i) => (typeof f?.name === "string" && f.name.trim() ? f.name.trim().slice(0, 60) : `Frame ${i + 1}`));
+  return list.slice(0, 200).map((f, i) => (typeof f?.name === "string" && f.name.trim() ? f.name.trim().slice(0, 60) : `Cycle ${i + 1}`));
 }
