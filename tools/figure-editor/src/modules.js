@@ -11,6 +11,20 @@ import * as blocks from "../../block-diagram/src/index.js";
 /** The function schema, addressed from here: the tools' own default is relative to their own pages. */
 const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
 
+/** BUG26: the Interface tool reads the diagram the Block Diagram tab saves; in the Workbench that key has the host prefix. */
+export const sourceStorageFor = (storage) => (typeof storage === "string" ? storage.replace(/[^/]*\/$/, "") + "block-diagram/source" : undefined);
+/**
+ * BUG26: on the Slide tab's show, the Workbench's circuit (and its timing, when it is a WaveDrom text) go to the Slides tool by
+ * name, as if attached by hand. Existing slide content is untouched.
+ */
+export async function feedSlides(tool, { name, circuit, timing }) {
+  const attach = tool?.app?.attach;
+  if (!attach || !name || !circuit) return false;
+  await attach(`${name}.json`, circuit);
+  try { if (timing && Array.isArray(JSON.parse(timing).signal)) await attach(`${name}.json`, timing); } catch { /* not WaveDrom: left out */ }
+  return true;
+}
+
 const module = (key, store, tool, extra = {}) => ({ key, store, mount: (element, options) => tool.mount(element, { ...options, chrome: true, ...extra }) });
 
 /** BUG24b: the Slides tool wants { draft, edit } keys, not one prefix: a string prefix becomes the Workbench's own slides folder. */
@@ -48,11 +62,11 @@ export const legacy = { blocks: stand("blocks"), interface: stand("interface") }
 
 export const MODULES = [
   module("requirements", "requirements", requirements),
-  module("interface", "interface-definition", ifdef),   // BUG25: the form tool, with its rail panes docked (it was the Block Diagram's second view)
+  { key: "interface", store: "interface-definition", mount: (element, options) => ifdef.mount(element, { ...options, chrome: true, sourceStorage: sourceStorageFor(options.storage) }) },   // BUG25: the form tool, with its rail panes docked (it was the Block Diagram's second view)
   blocksModule,
   module("document", "doc-generator", docgen),
 
   module("solver", "solver", solver, { schemaUrl }),
   module("numbers", "number-systems", numbers),
-  { key: "slide", store: "slides", mount: (element, options) => slides.mount(element, { ...options, storage: slideStorage(options.storage) }) },   // BUG24b: the Slides tool replaces the built-in Slide view
+  { key: "slide", store: "slides", feed: feedSlides, mount: (element, options) => slides.mount(element, { ...options, storage: slideStorage(options.storage) }) },   // BUG24b: the Slides tool replaces the built-in Slide view
 ];

@@ -16,7 +16,7 @@ export const meta = {
   interface: 1,
   reads: [],
   writes: [],
-  options: ["storage", "embedded", "links"],
+  options: ["storage", "embedded", "links", "sourceStorage"],
   cannotShow: [],
 };
 
@@ -27,10 +27,10 @@ const stored = (key) => { try { return globalThis.localStorage?.getItem(key) ?? 
 const json = (text) => { try { return text ? JSON.parse(text) : null; } catch { return null; } };
 
 /** What the connected tool may read of the other tools; nothing when disconnected. */
-export function readContext(off) {
+export function readContext(off, diagramKey = OTHERS.diagram) {
   if (off) return {};
   const req = json(stored(OTHERS.requirements));
-  return { requirements: req?.doc ?? req ?? undefined, diagram: json(stored(OTHERS.diagram)) ?? undefined };
+  return { requirements: req?.doc ?? req ?? undefined, diagram: json(stored(diagramKey)) ?? undefined };
 }
 
 export async function mount(element, options = {}) {
@@ -41,11 +41,12 @@ export async function mount(element, options = {}) {
     read() { return railKey ? stored(railKey) : null; },
     write(text) { try { if (railKey) globalThis.localStorage?.setItem(railKey, text); } catch { /* refused: not kept */ } },
   };
-  const legacyKeys = off ? [prefix && `${prefix}source`] : [prefix && `${prefix}source`, OLD_OWN, OTHERS.diagram];
+  const diagramKey = options.sourceStorage ?? OTHERS.diagram;   // BUG26: the Workbench keeps the diagram under its own prefix
+  const legacyKeys = off ? [prefix && `${prefix}source`] : [prefix && `${prefix}source`, OLD_OWN, diagramKey];
   const legacy = () => [...new Set(legacyKeys.filter(Boolean).map(stored).filter(Boolean))];
   const bus = emitter({ origin: "interface-definition" });
   const session = createSession({ key, legacy, onFail: () => view.storageFailed() });
-  session.setContext(readContext(off));
+  session.setContext(readContext(off, diagramKey));
   const view = createView(element, session, { embed: off, embedded: !!options.embedded, railStore });
   const detach = session.attach(element.ownerDocument?.defaultView ?? globalThis.window, element.ownerDocument ?? globalThis.document);
   session.subscribe(() => bus.emit("change", {}));
@@ -53,7 +54,7 @@ export async function mount(element, options = {}) {
     meta, session, panes: view.panes,
     load(text) { session.load(String(text)); return { shown: true }; },
     save() { return session.save(); },
-    refresh() { session.setContext(readContext(off)); },
+    refresh() { session.setContext(readContext(off, diagramKey)); },
     on: bus.on.bind(bus), off: bus.off.bind(bus),
     undo: () => session.undo(), redo: () => session.redo(),
     destroy() { detach(); session.flush(); view.destroy(); },

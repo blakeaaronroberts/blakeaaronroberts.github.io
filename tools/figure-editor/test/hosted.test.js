@@ -93,3 +93,17 @@ Deno.test("BUG24b: the Slide tab is the Slides tool, and its saved work lives un
   assert(slideStorage(undefined) === undefined, "no prefix, no storage");
   assert(slideStorage({ draft: "d" }).draft === "d", "an object passes through");
 });
+
+Deno.test("BUG26: the Interface tool reads the host-prefixed diagram; the Slide tab is fed the circuit", async () => {
+  const { sourceStorageFor, feedSlides } = await import("../src/modules.js");
+  assert(sourceStorageFor("figure-editor/interface-definition/") === "figure-editor/block-diagram/source", sourceStorageFor("figure-editor/interface-definition/"));
+  assert(sourceStorageFor(undefined) === undefined, "no prefix, default key");
+  const got = [];
+  const tool = { app: { attach: async (n, c) => { got.push([n, c]); } } };
+  assert(await feedSlides(tool, { name: "ckt", circuit: "{}", timing: '{"signal":[]}' }), "not fed");
+  assert(got.length === 2 && got[0][0] === "ckt.json", JSON.stringify(got));
+  got.length = 0;
+  await feedSlides(tool, { name: "ckt", circuit: "{}", timing: '{"x":1}' });
+  assert(got.length === 1, "non-WaveDrom timing was attached");
+  assert(!(await feedSlides({}, { name: "a", circuit: "{}" })), "a tool without attach");
+});

@@ -2721,7 +2721,11 @@ export async function mount(root, options = {}) {
     catch (e) {
       at.element.remove(); moduleState.delete(key);
       status(`Could not open this tab: ${e.message}`, true);
+      return;
     }
+    // BUG26: a module that wants the Workbench's circuit (and timing) gets it each time its tab is shown
+    try { await spec.feed?.(at.tool, { name: designDoc().id, circuit: D.serialize(designDoc(), pack), timing: (() => { try { return localStorage.getItem(TIMING_SOURCE); } catch { return null; } })() }); }
+    catch (e) { status(`Could not pass the circuit on: ${e.message}`, true); }
   }
   /** One Export and one Keys button: on a module tab they press the module's own. False elsewhere. */
   function moduleCommand(cmd) {
