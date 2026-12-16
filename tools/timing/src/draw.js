@@ -137,9 +137,13 @@ const labelWidth = (lanes, nameTypeset = null, fontSize = FONT) => Math.ceil(Mat
 }))) + 8 + groupDepth(lanes) * GROUP_W;
 const stepCount = (lanes) => Math.max(1, ...lanes.map((l) => drawnSteps(l.wave.length, l.period)));   // the same count as model.stepCount
 const textOf = (t) => (typeof t === "string" ? t : Array.isArray(t) ? t.filter((x) => typeof x === "string" || Array.isArray(x)).map(textOf).join(" ") : "");
-const bandHeight = (b, fontSize = FONT, tickSize = fontSize * 10 / FONT) => (b && textOf(b.text) ? fontSize * 1.5 : 0) + (b && (b.tick !== undefined || b.tock !== undefined) ? tickSize * 1.4 : 0);
-const tickSizeIn = (value, fontSize) => Number(value?.config?.tickSize) || 24;
-const dataSizeIn = (value, fontSize) => Number(value?.config?.dataSize) || fontSize;
+const bandHeight = (b, fontSize = FONT, tickSize = fontSize * 10 / FONT) => (b && textOf(b.text) ? (b.textSize ?? fontSize) * 1.5 : 0) + (b && (b.tick !== undefined || b.tock !== undefined) ? tickSize * 1.4 : 0);
+const tickSizeIn = (value, fontSize) => Number(value?.config?.tickSize) || 18;
+const dataSizeIn = (value, fontSize) => Number(value?.config?.dataSize) || 24;
+const headSizeIn = (value) => Number(value?.config?.headSize) || 48;
+const footSizeIn = (value) => Number(value?.config?.footSize) || 18;
+const colourIn = (value, key, ink) => { const c = value?.config?.textColours?.[key]; return typeof c === "string" && /^#[\da-f]{6}$/i.test(c) ? c : ink; };
+const bandOf = (value, which) => value?.[which] ? { ...value[which], textSize: which === "head" ? headSizeIn(value) : footSizeIn(value) } : value?.[which];
 
 const textLayout = (value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText }) => {
   const normalLabelW = showNames ? labelWidth(lanes, nameTypeset, signalNameSize) : groupDepth(lanes) * GROUP_W;
@@ -159,7 +163,7 @@ const textLayout = (value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fo
     return widest;
   })));
   const sidePad = Math.max(arrowWidth, tickWidth) / 2 + 4;
-  const titleWidth = Math.max(textOf(value?.head?.text).length, textOf(value?.foot?.text).length) * fontSize * 0.7;
+  const titleWidth = Math.max(textOf(value?.head?.text).length * headSizeIn(value), textOf(value?.foot?.text).length * footSizeIn(value)) * 0.7;
   const dataWidth = Math.max(0, ...lanes.flatMap((lane) => lane.data.map((label) => label.length * dataSize * 0.7)));
   return {
     labelW: Math.max(normalLabelW, sidePad - 12),
@@ -176,11 +180,11 @@ export function naturalSize(value, hscale = Number(value?.config?.hscale) || 1, 
   const baseLabelW = showNames ? labelWidth(lanes, nameTypeset) : groupDepth(lanes) * GROUP_W;
   const tickSize = tickSizeIn(value, fontSize), ticks = tickSize;
   const base = { w: Math.round(baseLabelW + 12 + stepCount(lanes) * 40 * hscale + 10), h: Math.max(1, lanes.length) * 30 + 10 + bandHeight(value?.head, FONT, ticks) + bandHeight(value?.foot, FONT, ticks) };
-  if (!fitText || Math.max(fontSize, signalNameSize, arrowLabelSize, tickSize, dataSizeIn(value, fontSize)) <= 24) return base;
+  if (!fitText || Math.max(fontSize, signalNameSize, arrowLabelSize, tickSize, dataSizeIn(value, fontSize), value?.head ? headSizeIn(value) : 0, value?.foot ? footSizeIn(value) : 0) <= 24) return base;
   const t = textLayout(value, lanes, { nameTypeset, edgeLabelTypeset, showNames, fontSize, signalNameSize, arrowLabelSize, fitText });
   return {
     w: Math.ceil(Math.max(base.w, t.labelW + 12 + Math.max(t.plotMin, stepCount(lanes) * 40 * hscale) + t.right)),
-    h: Math.ceil(Math.max(base.h, 10 + t.topExtra + bandHeight(value?.head, fontSize, tickSize) + bandHeight(value?.foot, fontSize, tickSize) + Math.max(1, lanes.length) * t.laneMin)),
+    h: Math.ceil(Math.max(base.h, 10 + t.topExtra + bandHeight(bandOf(value, "head"), fontSize, tickSize) + bandHeight(bandOf(value, "foot"), fontSize, tickSize) + Math.max(1, lanes.length) * t.laneMin)),
   };
 }
 
@@ -211,7 +215,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
   const nat = naturalSize(value, Number(value?.config?.hscale) || 1, textOptions);
   const t = textLayout(value, lanes, textOptions);
   const tickSize = tickSizeIn(value, fontSize), dataSize = dataSizeIn(value, fontSize), numH = tickSize * 1.4;
-  const headH = bandHeight(value?.head, fontSize, tickSize), footH = bandHeight(value?.foot, fontSize, tickSize);
+  const headH = bandHeight(bandOf(value, "head"), fontSize, tickSize), footH = bandHeight(bandOf(value, "foot"), fontSize, tickSize);
   const W = Math.max(100, width ?? nat.w, fitText ? t.labelW + 12 + t.plotMin + t.right : 0);
   const H = Math.max(40, height ?? nat.h, fitText ? 10 + t.topExtra + headH + footH + Math.max(1, lanes.length) * t.laneMin : 0);
   const labelW = t.labelW, x0 = labelW + 12, gw = groupDepth(lanes) * GROUP_W;
@@ -233,40 +237,41 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
   const headSize = Math.max(2, Math.min(arrowHeadMax, Number(value?.config?.arrowHeadSize) || Number(arrowHeadSize) || 6));
   const stroke = `fill="none" stroke="${signalColour}" stroke-width="${n2(lw)}" stroke-linecap="round" stroke-linejoin="round"`;
   const out = [], nodes = new Map();
-  const text = (x, y, s, anchor = "middle", size = fontSize, extra = "") => `<text x="${n2(x)}" y="${n2(y)}" text-anchor="${anchor}" font-size="${n2(size)}" font-family="${FAMILY}" fill="${ink}"${extra}>${esc(s)}</text>`;
-  const mathText = (x, y, parsed, anchor = "end", size = fontSize, className = "td-name-math", ariaLabel = "typeset label") => {
+  const text = (x, y, s, anchor = "middle", size = fontSize, extra = "", fill = ink) => `<text x="${n2(x)}" y="${n2(y)}" text-anchor="${anchor}" font-size="${n2(size)}" font-family="${FAMILY}" fill="${fill}"${extra}>${esc(s)}</text>`;
+  const mathText = (x, y, parsed, anchor = "end", size = fontSize, className = "td-name-math", ariaLabel = "typeset label", fill = ink) => {
     const width = parsed.width * size, left = anchor === "end" ? x - width : anchor === "middle" ? x - width / 2 : x;
     const nodesSvg = (nodes) => nodes.map((node) => `<${node.tag}${node.attrs.map(([k, v]) => ` ${k}="${esc(v)}"`).join("")}>${nodesSvg(node.children)}</${node.tag}>`).join("");
-    return `<g class="${className}" aria-label="${esc(ariaLabel)}" color="${ink}" transform="translate(${n2(left)} ${n2(y)}) scale(${n4(size / 1000)}) translate(${n2(-parsed.left * 1000)} 0)">${nodesSvg(parsed.nodes)}</g>`;
+    return `<g class="${className}" aria-label="${esc(ariaLabel)}" color="${fill}" transform="translate(${n2(left)} ${n2(y)}) scale(${n4(size / 1000)}) translate(${n2(-parsed.left * 1000)} 0)">${nodesSvg(parsed.nodes)}</g>`;
   };
 
   // Head and foot: text, then numbered step edges (tick) or step middles (tock), every Nth. config.tickAbove puts the
   // step numbers on the lines too; the numbers are outside the lanes, so no line crosses them.
   const above = value?.config?.tickAbove === true;
-  const band = (b, yText, yNum) => {
+  const band = (b, yText, yNum, which) => {
+    const titleSize = which === "head" ? headSizeIn(value) : footSizeIn(value), titleFill = colourIn(value, which, ink), tickFill = colourIn(value, "tick", ink);
     if (!b) return;
-    if (textOf(b.text)) out.push(text(x0 + (steps * stepW) / 2, yText, textOf(b.text), "middle", fontSize, ' font-weight="bold"'));
+    if (textOf(b.text)) out.push(text(x0 + (steps * stepW) / 2, yText, textOf(b.text), "middle", titleSize, ' font-weight="bold"', titleFill));
     const every = Math.max(1, Number(b.every) || 1);
     const labels = (v, n) => (typeof v === "string" && /\s/.test(v.trim()) ? v.trim().split(/\s+/) : Array.from({ length: n }, (_, i) => String((Number(v) || 0) + i)));
     if (b.tick !== undefined) {
       const ls = labels(b.tick, steps + 1);
       for (let i = 0; i <= steps; i += every) {
-        out.push(text(x0 + i * stepW, yNum, ls[i] ?? "", "middle", tickSize));
+        out.push(text(x0 + i * stepW, yNum, ls[i] ?? "", "middle", tickSize, "", tickFill));
         out.push(`<line x1="${n2(x0 + i * stepW)}" y1="${n2(top0)}" x2="${n2(x0 + i * stepW)}" y2="${n2(top0 + lanes.length * laneH)}" stroke="${ink}" stroke-opacity="0.18" stroke-width="${n2(lw * 0.5 * tickSize / 10)}" stroke-dasharray="${n2(tickSize / 5)} ${n2(tickSize * 0.3)}"/>`);
       }
     }
     if (b.tock !== undefined && !(above && b.tick !== undefined)) {   // above: on the lines, where tick numbers (if any) already are
       const n = above ? steps + 1 : steps, ls = labels(b.tock, n);
-      for (let i = 0; i < n; i += every) out.push(text(x0 + (above ? i : i + 0.5) * stepW, yNum, ls[i] ?? "", "middle", tickSize));
+      for (let i = 0; i < n; i += every) out.push(text(x0 + (above ? i : i + 0.5) * stepW, yNum, ls[i] ?? "", "middle", tickSize, "", tickFill));
     }
   };
   // config.grid: a line at each tick, behind everything else.
   if (value?.config?.grid === true) for (let i = 0; i <= steps; i++) {
     out.push(`<line class="td-gridline" x1="${n2(x0 + i * stepW)}" y1="${n2(top0)}" x2="${n2(x0 + i * stepW)}" y2="${n2(top0 + lanes.length * laneH)}" stroke="${ink}" stroke-opacity="0.3" stroke-width="${n2(lw * 0.5)}"/>`);
   }
-  if (value?.head) band(value.head, fontSize * 1.5, 5 + (textOf(value.head.text) ? fontSize * 1.5 : 0) + tickSize);
+  if (value?.head) band(value.head, headSizeIn(value) * 1.5, 5 + (textOf(value.head.text) ? headSizeIn(value) * 1.5 : 0) + tickSize, "head");
   const lanesBottom = top0 + lanes.length * laneH;
-  if (value?.foot) band(value.foot, lanesBottom + (value.foot.tick !== undefined || value.foot.tock !== undefined ? numH : 0) + fontSize * 14 / FONT, lanesBottom + tickSize * 1.1);
+  if (value?.foot) band(value.foot, lanesBottom + (value.foot.tick !== undefined || value.foot.tock !== undefined ? numH : 0) + footSizeIn(value) * 14 / FONT, lanesBottom + tickSize * 1.1, "foot");
 
   // Group brackets, outermost at the left, with the group's name turned up the bracket.
   for (let depth = 0; depth < groupDepth(lanes); depth++) {
@@ -299,7 +304,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
     }
     if (showNames && lane.name && !lane.hideName) {
       const parsed = nameTypeset?.get(lane.name);
-      out.push(parsed?.ok ? mathText(labelW, ym + signalNameSize * 0.35, parsed, "end", signalNameSize) : text(labelW, ym + signalNameSize * 0.35, lane.name, "end", signalNameSize));
+      out.push(parsed?.ok ? mathText(labelW, ym + signalNameSize * 0.35, parsed, "end", signalNameSize, "td-name-math", "typeset label", colourIn(value, "name", ink)) : text(labelW, ym + signalNameSize * 0.35, lane.name, "end", signalNameSize, "", colourIn(value, "name", ink)));
     }
     if (lane.spacer) return;
     const base = stepsOf(lane.wave), w = stepW * lane.period;
@@ -398,7 +403,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
           out.push(`<path d="${shape}" ${fillOf(colour ?? signalColour, colour ? 0.35 : 0.08)} ${outline}/>`);
         }
       }
-      if (!hatch && run.label) out.push(text((start + xr) / 2 + slope / 2, ym + dataSize * 0.35, run.label, "middle", dataSize));
+      if (!hatch && run.label) out.push(text((start + xr) / 2 + slope / 2, ym + dataSize * 0.35, run.label, "middle", dataSize, "", colourIn(value, "data", ink)));
       run = null;
     };
     const gapMark = (x) => inPlot(x - 3) && inPlot(x + 5) && out.push(`<path d="M ${n2(x - 3)} ${n2(yl + 2)} L ${n2(x + 1)} ${n2(yh - 2)} M ${n2(x + 1)} ${n2(yl + 2)} L ${n2(x + 5)} ${n2(yh - 2)}" fill="none" stroke="${ink}" stroke-width="${n2(lw / 1.6)}"/>`);
@@ -521,10 +526,10 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
   pendingLabels.forEach((l, i) => {
     const { e, parsed } = l, p = placed[i], mx = p.x, my = p.y + 2.5 + arrowLabelSize / 2;   // the label's base point, as `mid` was
     l.geo.label = { x: r2(p.x), y: r2(p.y), w: r2(p.w), h: r2(p.h) };
-    if (paper) out.push(`<rect x="${n2(p.x - p.w / 2)}" y="${n2(p.y - p.h / 2)}" width="${n2(p.w)}" height="${n2(p.h)}" fill="${paper}"/>`);   // a small patch of the paper colour, so it reads over the lines
+    // TM7b: no patch behind a label; the arrow label is clear
     out.push(parsed?.ok
-      ? mathText(mx, my - 4, parsed, "middle", arrowLabelSize, "td-edge-label-math", e.label)
-      : text(mx, my - 4, e.label, "middle", arrowLabelSize));
+      ? mathText(mx, my - 4, parsed, "middle", arrowLabelSize, "td-edge-label-math", e.label, colourIn(value, "arrow", ink))
+      : text(mx, my - 4, e.label, "middle", arrowLabelSize, "", colourIn(value, "arrow", ink)));
   });
 
   if (marker !== null && marker >= 0 && marker < steps) {

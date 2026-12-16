@@ -1253,7 +1253,7 @@ scenarios.timing = async (ctx) => {
     await page.sleep(300);
     const controls = await page.eval(`(() => {
       const view = document.querySelector(".td-view");
-      const look = document.querySelector(".fe-left .td-side-look"), size = document.querySelector(".fe-left .td-side-size");
+      const look = document.querySelector(".fe-left .td-side-look");
       const chart = view.querySelector("#WaveDrom_Display_0"), chartBox = chart.getBoundingClientRect();
       return {
         shown: !view.hidden,
@@ -1381,7 +1381,7 @@ scenarios.timing = async (ctx) => {
     })()`);
     res.push([pane.visible && pane.editor[0] >= pane.pane[0] * 0.9 && pane.editor[1] >= pane.pane[1] * 0.65 && pane.wrap === "off" && pane.tab === "Source" && !pane.hint, `Source fills the pane as an unwrapped editor without the old hint (${JSON.stringify(pane)})`]);
 
-    await page.eval(`(() => { document.querySelector('[data-view="diagram"]').click(); document.querySelector(".td-side-look").open = true; document.querySelector(".td-side-size").open = true; })()`);
+    await page.eval(`(() => { document.querySelector('[data-view="diagram"]').click(); document.querySelector(".td-side-look").open = true; })()`);
     await page.sleep(250);
     await page.shot(`${ctx.out}/beta-timing-look.png`);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
@@ -2203,19 +2203,18 @@ scenarios.layoutAndFit = async (ctx) => {
     await page.sleep(300);
     await page.shot(`${ctx.out}/beta-workspace-layout.png`);
 
-    await page.eval(`(() => { document.querySelector('[data-view="diagram"]').click(); document.querySelector(".td-side-look").open = true; document.querySelector(".td-side-size").open = true; })()`);
+    await page.eval(`(() => { document.querySelector('[data-view="diagram"]').click(); document.querySelector(".td-side-look").open = true; })()`);
     await page.sleep(100);
     const external = await page.eval(`(() => {
       const view = document.querySelector(".td-view"), chart = document.querySelector("#WaveDrom_Display_0");
       const box = chart.getBoundingClientRect(), viewBox = view.getBoundingClientRect();
       return {
         look: document.querySelector(".fe-left").contains(document.querySelector(".td-side-look")),
-        size: document.querySelector(".fe-left").contains(document.querySelector(".td-side-size")),
         noSplitter: !document.querySelector("[data-look-split]"),
         chartFillsPane: box.width > 0 && box.height > 0 && box.width >= viewBox.width * 0.9,
       };
     })()`);
-    res.push([external.look && external.size && external.noSplitter && external.chartFillsPane, `Look and Size controls remain in the sidebar and the diagram fills its pane (${JSON.stringify(external)})`]);
+    res.push([external.look && external.noSplitter && external.chartFillsPane, `Appearance controls remain in the sidebar and the diagram fills its pane (${JSON.stringify(external)})`]);
 
     const fit = await page.eval(`(() => {
       const width = document.querySelector('[data-size="w"]');
@@ -2429,7 +2428,7 @@ scenarios.exports = async (ctx) => {
       timingOption: !!document.querySelector('[name="fe-frames-what"] option[value="timing"]'),
       title: document.querySelector("#fe-export-title").textContent,
     })`);
-    res.push([frames.timingOption && frames.title === "Export frames", `frame export offers timing diagrams and prompts for a format (${JSON.stringify(frames)})`]);
+    res.push([frames.timingOption && frames.title === "Export cycles", `frame export offers timing diagrams and prompts for a format (${JSON.stringify(frames)})`]);
     await page.eval(`document.querySelector(".fe-xw-go").click()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported 3 schematics as SVG")`, 15000);
     const frameExports = await page.eval(`Promise.all(window.__downloads.slice(1).map(async (file) => ({

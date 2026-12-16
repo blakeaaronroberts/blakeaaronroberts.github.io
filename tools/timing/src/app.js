@@ -7,10 +7,10 @@ import { setTheme } from "../../shared/src/theme.js";
 import { parseSource, tidy, waveText } from "./wave.js";
 import { drawTiming, naturalSize, lanesOf, stepsOf } from "./draw.js";
 import { stepLevels } from "./steplevels.js";
-import { fitSize } from "./fit.js";
+import { fitSize, fitScale } from "./fit.js";
 import { nodesOf, unknownNames, framesIn } from "./nodes.js";
 import { editorDataOf } from "../../schematic-editor/src/index.js";
-import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, charCount, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
+import { addEdge, addSignal, addSpacer, setLevelsAt, arrowHeadColourOf, arrowHeadSizeOf, arrowLabelSizeOf, cellsOf, charCount, dataAt, dataColoursOf, EDGE_OPS, edgeLineColourOf, edgeLineWidthOf, edgeStyleOf, edgeStylesFor, edgesOf, empty, fromWaveDrom, isCalculatedCell, isClock, LABEL, lineWidthOf, moveSignal, nextLetter, nextValue, nodeLetters, removeEdge, removeSignal, resetTimingColours, resetTimingLook, setArrowHeadSize, setArrowLabelSize, dataSizeOf, headSizeOf, footSizeOf, setHeadSize, setFootSize, setTextColour, textColourOf, gridOf, imageScaleOf, setDataSize, setGrid, setImageScale, setTickSize, tickSizeOf, setBand, setTickAbove, tickAboveOf, setCalculatedLevels, setCell, setClock, setDataColour, setDelay, setEdge, setEdgeLineWidth, setEdgeStyle, setHscale, setLineWidth, setNode, setProp, setShowNames, setSignalLineColour, setSignalNameSize, setSlant, setSteps, setTextSize, showNamesOf, signalLineColourOf, signalNameSizeOf, slantOf, stepCount, textSizeOf, toWaveDrom, WAVE } from "./model.js";
 import { attachProjectName } from "../../shared/src/shell.js";
 import { dockSettings, dockShell, mountPage, viewTabs } from "./shell.js";
 import { fromTrace } from "./trace.js";
@@ -21,7 +21,6 @@ import { startFrame } from "../../shared/src/frame.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { watchTheme } from "./themewatch.js";
 
-const MIN_STEP = 32;   // E3.2: on screen a step of the canvas is at least this wide (px); the view scrolls instead. Exports keep their own size.
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -148,11 +147,11 @@ export function mount(root, {
     arrowLabelSize: betaFeatures || value.config?.arrowLabelSize ? arrowLabelSizeOf(value) : textSizeOf(value) * 10 / 12,
   });
   /** drawTiming's whole result: the SVG, and the geometry the canvas hit-tests against. */
-  const drawResult = (dark, exporting = false) => {   // exporting: without a set size, an export is the natural size, not the window's
+  const drawResult = (dark, exporting = false, scaleTo = imageScaleOf(value)) => {   // exporting: without a set size, an export is the natural size, not the window's
     const role = figureRole, ink = role(dark ? "--fig-dark-ink" : "--fig-ink"), accent = role(dark ? "--fig-dark-accent" : "--fig-accent");
     return drawTiming(toWaveDrom(value), {
       width: exporting && !custom ? natural.w : Number(wIn.value) || natural.w, height: exporting && !custom ? natural.h : Number(hIn.value) || natural.h,
-      ink, accent, scale: imageScaleOf(value), ...sizeOptions(),
+      ink, accent, scale: scaleTo, ...sizeOptions(),
       dataFills: dataColoursOf(value, dataDefaults(dark)), paper: role(dark ? "--fig-dark-background" : "--fig-background"), marker: stepMark ?? (frame >= 0 && frame < frameNames.length ? frame : null),
       ...(betaFeatures ? {
         lineWidth: lineWidthOf(value), signalLineColour: signalLineColourOf(value, ink),
@@ -199,15 +198,19 @@ export function mount(root, {
     const n = value.signal.filter((s) => s.name || s.wave).length;
     if (!quiet && !status.hasAttribute("data-error")) say(n ? `${n} signal${n === 1 ? "" : "s"}, ${stepCount(value)} steps.` : "Empty: add a node from the circuit to start.");
   }
+  /** The free space in the view window for the drawing. */
+  function viewRoom() {
+    const p = view.parentElement, cs = getComputedStyle(p), gap = parseFloat(cs.rowGap) || 0;
+    const above = [...p.querySelectorAll(":scope > .td-canvas-bar, :scope > .td-flag:not(:empty), :scope > .td-strip")].filter((el) => !el.hidden).reduce((h, el) => h + el.offsetHeight + gap, 0);
+    return {
+      w: p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
+      h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - above,
+    };
+  }
   function drawDiagram() {
     natural = naturalSize(toWaveDrom(value), Number(value.config?.hscale) || 1, { ...sizeOptions(), ...(betaFeatures ? { nameTypeset: nameTypesets, showNames: showNamesOf(value) } : {}) });
     if (!custom) {   // on screen the diagram fits the view window in both directions (laid out again, not stretched); Natural size gives WaveDrom's own proportions
-      const p = view.parentElement, cs = getComputedStyle(p), gap = parseFloat(cs.rowGap) || 0;
-      const above = [...p.querySelectorAll(":scope > .td-canvas-bar, :scope > .td-flag:not(:empty), :scope > .td-strip")].filter((el) => !el.hidden).reduce((h, el) => h + el.offsetHeight + gap, 0);
-      const room = {
-        w: p.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0),
-        h: p.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - above,
-      };
+      const room = viewRoom();
       const largeText = betaFeatures && Math.max(textSizeOf(value), signalNameSizeOf(value), arrowLabelSizeOf(value)) > 24;
       const f = fitSize(natural, room, { steps: stepCount(value), hscale: Number(value.config?.hscale) || 1, largeText });
       wIn.value = f.w;
@@ -220,10 +223,12 @@ export function mount(root, {
     const signalNameIn = $("[data-look=signalNameSize]"), arrowLabelIn = $("[data-look=arrowLabelSize]");
     if (signalNameIn && document.activeElement !== signalNameIn) signalNameIn.value = String(sizeOptions().signalNameSize);
     if (arrowLabelIn && document.activeElement !== arrowLabelIn) arrowLabelIn.value = String(Math.round(sizeOptions().arrowLabelSize * 100) / 100);
-    for (const [key, shown] of [["tickSize", tickSizeOf(value)], ["dataSize", dataSizeOf(value)], ["imageScale", Math.round(imageScaleOf(value) * 100)]]) {
+    for (const [key, shown] of [["tickSize", tickSizeOf(value)], ["dataSize", dataSizeOf(value)], ["headSize", headSizeOf(value)], ["footSize", footSizeOf(value)], ["imageScale", Math.round(imageScaleOf(value) * 100)]]) {
       const input = $(`[data-look=${key}]`);
       if (input && document.activeElement !== input) input.value = String(shown);
     }
+    const inkNow = figureRole(root.closest('[data-canvas="dark"]') ? "--fig-dark-ink" : "--fig-ink");
+    for (const input of $$('[data-look="textColour"]')) if (document.activeElement !== input) input.value = pickerColour(textColourOf(value, input.dataset.textKey) ?? inkNow);
     const gridIn = $("[data-look=grid]");
     if (gridIn) gridIn.checked = gridOf(value);
     const aboveIn = $("[data-look=tickAbove]");
@@ -253,9 +258,9 @@ export function mount(root, {
     // The size is a layout input: steps and lanes are re-spaced to fit it, nothing is stretched.
     const darkNow = !!root.closest('[data-canvas="dark"]');
     let drawn = value.signal.length ? drawResult(darkNow) : null;
-    if (drawn && canvas && !custom && drawn.geometry.steps && drawn.geometry.stepW < MIN_STEP) {   // the canvas: steps wide enough to hit; the view scrolls sideways
-      wIn.value = String(Math.ceil(drawn.geometry.width + (MIN_STEP - drawn.geometry.stepW) * drawn.geometry.steps));
-      drawn = drawResult(darkNow);
+    if (drawn && !custom) {   // TM7a: a diagram bigger than the window is scaled down as a whole (never below 240 px wide), live as it is edited
+      const k = fitScale({ w: drawn.geometry.width, h: drawn.geometry.height }, viewRoom());
+      if (k < 1) drawn = drawResult(darkNow, false, imageScaleOf(value) * k);
     }
     geometry = drawn?.geometry ?? null;
     (canvas ? view.querySelector(".td-drawing") : view).innerHTML = drawn ? drawn.svg : `<p class="fe-hint td-emptynote">${editing ? "No signals yet: add a node in the Edit view." : "No signals yet: use + Signal to add one."}</p>`;
@@ -450,6 +455,9 @@ export function mount(root, {
     if (i.dataset?.look === "fontSize") { commit(setTextSize(value, i.value)); i.value = String(textSizeOf(value)); }
     if (i.dataset?.look === "signalNameSize") { commit(setSignalNameSize(value, i.value)); i.value = String(signalNameSizeOf(value)); }
     if (i.dataset?.look === "arrowLabelSize") { commit(setArrowLabelSize(value, i.value)); i.value = String(Math.round(arrowLabelSizeOf(value) * 100) / 100); }
+    if (i.dataset?.look === "headSize") commit(setHeadSize(value, i.value));
+    if (i.dataset?.look === "footSize") commit(setFootSize(value, i.value));
+    if (i.dataset?.look === "textColour") commit(setTextColour(value, i.dataset.textKey, i.value));
     if (i.dataset?.look === "tickSize") commit(setTickSize(value, i.value));
     if (i.dataset?.look === "dataSize") commit(setDataSize(value, i.value));
     if (i.dataset?.look === "imageScale") commit(setImageScale(value, Number(i.value) / 100));
@@ -577,7 +585,7 @@ export function mount(root, {
     if (flag) flag.textContent = bad.length ? `Not in the circuit: ${bad.join(", ")}` : "";
   }
   chips.addEventListener("click", (e) => { const b = e.target.closest("[data-node]"); if (b) commit(addSignal(value, b.dataset.node, { clock: CLOCK.test(b.dataset.node) }), `Added ${b.dataset.node}.`); });
-  /** The editor hands over its circuit: node names for the buttons and its frames for the Frame list. */
+  /** The editor hands over its circuit: node names for the buttons and its frames for the Cycle list. */
   function setCircuit(text) {
     const res = nodesOf(text, { mergeConnected: mergeConnectedNodes, allowTexNames: allowTexSignalNames });
     if (!res.ok) return;
@@ -713,7 +721,7 @@ export function mount(root, {
     const svg = drawNow(false, true), dimensions = /<svg[^>]* width="([\d.]+)" height="([\d.]+)"/.exec(svg);
     store.set(sendKey, JSON.stringify({ svg, w: Number(dimensions[1]), h: Number(dimensions[2]), signals: signalLevels(), source: toWaveDrom(value), at: Date.now() }));
     onSend?.();
-    say("Sent: the slide's timing regions show this diagram, and the editor's frames are filled from its steps.");
+    say("Sent: the slide's timing regions show this diagram, and the editor's cycles are filled from its steps.");
   });
   // Fit to the slide's first timing region (the slide is saved in the editor's figure, groups.slide; regions in 0.5 cm modules).
   listen("click", (e) => {

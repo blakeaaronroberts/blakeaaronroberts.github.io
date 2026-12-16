@@ -57,9 +57,9 @@ Deno.test("a step's column is 40 px wide at hscale 1 and follows hscale", async 
   assertEquals(stepColumn(2, 40), { x: 120, width: 40 });
   assertEquals(stepColumn(1, 40, 2), { x: 120, width: 80 });
 });
-Deno.test("frame names come from the circuit's groups, capped and trimmed", async () => {
+Deno.test("cycle names (saved as frames) come from the circuit's groups, capped and trimmed", async () => {
   const { framesIn } = await import("../src/nodes.js");
-  assertEquals(framesIn(JSON.stringify({ groups: { frames: [{ name: " Reset ", levels: {} }, { levels: {} }] } })), ["Reset", "Frame 2"]);
+  assertEquals(framesIn(JSON.stringify({ groups: { frames: [{ name: " Reset ", levels: {} }, { levels: {} }] } })), ["Reset", "Cycle 2"]);
   assertEquals(framesIn("nope"), []);
   assertEquals(framesIn("{}"), []);
 });
@@ -117,7 +117,7 @@ Deno.test("text size, line width and outlined TeX names are drawing inputs", asy
 Deno.test("large timing text reflows head and foot inside the unchanged diagram dimensions", async () => {
   const { drawTiming } = await import("../src/draw.js");
   const value = { signal: [{ name: "A", wave: "01" }], head: { text: "Clock", tick: 0 }, foot: { text: "Done", tock: 0 } };
-  const plain = drawTiming(value, {}), large = drawTiming(value, { fontSize: 24 });
+  const plain = drawTiming({ ...value, config: { headSize: 12, footSize: 12 } }, {}), large = drawTiming({ ...value, config: { headSize: 24, footSize: 24 } }, { fontSize: 24 });
   assert(large.geometry.top > plain.geometry.top, "the waveform moves down for the larger header");
   assert(large.geometry.laneH < plain.geometry.laneH, "the waveform uses the remaining fixed height");
   assertEquals(large.natural, plain.natural);
@@ -140,26 +140,26 @@ Deno.test("beta look settings persist in WaveDrom config with unchanged defaults
   assertEquals([textSizeOf(value), lineWidthOf(value), toWaveDrom(value).config.fontSize, toWaveDrom(value).config.lineWidth], [18, 2.4, 18, 2.4]);
   value = setTextSize(setLineWidth(value, 1.6), 12);
   assertEquals([textSizeOf(value), lineWidthOf(value), value.config.fontSize, value.config.lineWidth], [12, 1.6, undefined, 1.6]);
-  assertEquals([lineWidthOf(setLineWidth(value, 2)), setLineWidth(value, 2).config.lineWidth], [2, undefined]);
+  assertEquals([lineWidthOf(setLineWidth(value, 3)), setLineWidth(value, 3).config.lineWidth], [3, undefined]);
 });
 Deno.test("signal names and arrow labels have independently saved sizes up to 64", async () => {
   const { empty, textSizeOf, setTextSize, signalNameSizeOf, setSignalNameSize, arrowLabelSizeOf, setArrowLabelSize, resetTimingLook, fromWaveDrom, toWaveDrom } = await import("../src/model.js");
   let value = setTextSize(empty(), 64);
-  assertEquals([textSizeOf(value), signalNameSizeOf(value), arrowLabelSizeOf(value)], [64, 32, 30]);
+  assertEquals([textSizeOf(value), signalNameSizeOf(value), arrowLabelSizeOf(value)], [64, 32, 24]);
   value = setArrowLabelSize(setSignalNameSize(value, 40), 64);
   value = setTextSize(value, 18);
   assertEquals([textSizeOf(value), signalNameSizeOf(value), arrowLabelSizeOf(value)], [18, 40, 64]);
   assertEquals([signalNameSizeOf(fromWaveDrom(toWaveDrom(value))), arrowLabelSizeOf(fromWaveDrom(toWaveDrom(value)))], [40, 64]);
   assertEquals([signalNameSizeOf(setSignalNameSize(value, 100)), arrowLabelSizeOf(setArrowLabelSize(value, 2)), textSizeOf(setTextSize(value, 100))], [64, 6, 64]);
-  assertEquals([signalNameSizeOf(setSignalNameSize(value, "")), arrowLabelSizeOf(setArrowLabelSize(value, ""))], [32, 30]);
+  assertEquals([signalNameSizeOf(setSignalNameSize(value, "")), arrowLabelSizeOf(setArrowLabelSize(value, ""))], [32, 24]);
   const reset = resetTimingLook(value);
-  assertEquals([textSizeOf(reset), signalNameSizeOf(reset), arrowLabelSizeOf(reset)], [12, 32, 30]);
+  assertEquals([textSizeOf(reset), signalNameSizeOf(reset), arrowLabelSizeOf(reset)], [12, 32, 24]);
 });
 
 Deno.test("independent name and arrow sizes apply to plain and outlined labels, including large layouts", async () => {
   const { drawTiming } = await import("../src/draw.js");
   const parsed = { ok: true, left: 0, width: 0.9, height: 0.7, depth: 0.2, nodes: [{ tag: "path", attrs: [["d", "M0 0L1 1"]], children: [] }] };
-  const value = { signal: [{ name: "$Q$", wave: "01", node: ".a" }, { name: "D", wave: "01", node: ".b" }], edge: ["a->b $t$"], head: { text: "Title", tick: 0 }, foot: { text: "Foot" } };
+  const value = { signal: [{ name: "$Q$", wave: "01", node: ".a" }, { name: "D", wave: "01", node: ".b" }], edge: ["a->b $t$"], head: { text: "Title", tick: 0 }, foot: { text: "Foot" }, config: { headSize: 64 } };
   const names = new Map([["$Q$", parsed], ["$t$", parsed]]);
   const result = drawTiming(value, { width: 100, height: 40, fontSize: 64, signalNameSize: 40, arrowLabelSize: 32, nameTypeset: names, edgeLabelTypeset: names, fitText: true });
   assert(result.svg.includes('class="td-name-math"') && result.svg.includes("scale(0.04)"), "outlined names use their own size");

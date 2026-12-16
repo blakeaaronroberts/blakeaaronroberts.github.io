@@ -7,12 +7,17 @@ import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 // WaveDrom source. Their tabs (viewTabs) sit in the toolbar with Frame and Export, never above the drawing; the dock
 // keeps its own copy only when no host bar takes them. The old Edit tab and the truth-table tab are gone.
 
+// TM7a: every text field has its size and its colour together.
+const textRow = (label, key, colourKey, min = 6, max = 64) => `
+              <div class="td-textrow"><label class="form-label">${label} size (px) <input class="form-control form-control-sm" type="number" min="${min}" max="${max}" step="any" data-look="${key}"></label><label class="form-label">Colour <input class="form-control form-control-color" type="color" data-look="textColour" data-text-key="${colourKey}" data-colour-of="${key}" aria-label="${label} colour"></label></div>`;
 const textSizeFields = () => `
-              <label class="form-label">Text size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize"></label>
-              <label class="form-label">Signal name size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="signalNameSize"></label>
-              <label class="form-label">Arrow label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="arrowLabelSize"></label>
-              <label class="form-label">Tick label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="tickSize"></label>
-              <label class="form-label">Data label size (px) <input class="form-control form-control-sm" type="number" min="6" max="64" step="any" data-look="dataSize"></label>
+              ${textRow("Title (top)", "headSize", "head")}
+              ${textRow("Title (bottom)", "footSize", "foot")}
+              ${textRow("Signal name", "signalNameSize", "name", 8)}
+              ${textRow("Arrow label", "arrowLabelSize", "arrow")}
+              ${textRow("Tick label", "tickSize", "tick")}
+              ${textRow("Data label", "dataSize", "data")}
+              <label class="form-label">Other text size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize"></label>
               <label class="form-label">Image size (%) <input class="form-control form-control-sm" type="number" min="25" max="400" step="5" data-look="imageScale"></label>
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="grid"> <span class="form-check-label">Grid line at each tick</span></label>
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="tickAbove"> <span class="form-check-label">Tick labels above grid lines</span></label>`;
@@ -29,6 +34,10 @@ export const viewTabs = (B) => `<div class="td-tabs" role="tablist" aria-label="
 
 // The Look and size controls: under the drawing in a dock with no host sidebar, a rail pane on the page.
 const lookControls = (B) => `<div class="td-view-look-controls">
+            ${sizeFields(B, true)}
+            <fieldset class="td-band"><legend class="label-mono">Spacing</legend>
+              <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
+            </fieldset>
             ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
               <div class="td-presets" role="group" aria-label="Edge style">
@@ -58,13 +67,9 @@ const lookControls = (B) => `<div class="td-view-look-controls">
                   <label class="form-check"><input class="form-check-input" type="checkbox" data-look="edgeDotted" data-edge-type="${type}"> <span class="form-check-label">Dotted line</span></label>
                 </fieldset>`).join("")}</div>
             </fieldset>
-            <fieldset class="td-band"><legend class="label-mono">Spacing</legend>
-              <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
-            </fieldset>
-            ${sizeFields(B, true)}
           </div>`;
 const lookInView = (B) => `<button type="button" class="td-view-split" role="separator" aria-label="Resize diagram and look controls" aria-orientation="horizontal" aria-valuemin="80" aria-valuenow="180" aria-valuemax="400" data-look-split></button>
-          <details class="td-view-look"><summary>Look and size</summary>
+          <details class="td-view-look"><summary>Appearance</summary>
           ${lookControls(B)}
         </details>`;
 
@@ -130,9 +135,9 @@ const canvasLayer = `<div class="td-canvas-wrap"><div class="td-drawing"></div><
 
 const bandFields = () => ["head", "foot"].map((b) => `<fieldset class="td-band"><legend class="label-mono">${b === "head" ? "Title above the signals (head)" : "Title below the signals (foot)"}</legend>
             <label class="form-label">Text <input class="form-control form-control-sm" data-band="${b}" data-key="text"></label>
-            <label class="form-label">Number the step edges, starting at <input class="form-control form-control-sm" type="number" data-band="${b}" data-key="tick" placeholder="off"></label>
+            <label class="form-label">Number the step edges, starting at <input class="form-control form-control-sm" type="number" data-band="${b}" data-key="tick" placeholder="0" title="Blank: no step-edge numbers. Starts at 0 unless you type another number."></label>
             <label class="form-check"><input class="form-check-input" type="checkbox" data-band="${b}" data-key="tock"> <span class="form-check-label">Number the steps themselves (1, 2, 3, …)</span></label>
-            <label class="form-label">Number every <input class="form-control form-control-sm" type="number" min="1" step="1" data-band="${b}" data-key="every"></label></fieldset>`).join("");
+            <label class="form-label">Number every <input class="form-control form-control-sm" type="number" min="0" step="any" data-band="${b}" data-key="every"></label></fieldset>`).join("");
 
 const sizeFields = (B, showFit = false) => `<fieldset class="td-band"><legend class="label-mono">Size</legend>
             <label class="form-label">Width (px) <input class="form-control form-control-sm" type="number" min="100" max="4000" step="10" data-size="w"></label>
@@ -153,10 +158,10 @@ export const pageSpec = (B) => ({
         <button type="button" class="${B}" data-do="steps-export" title="One SVG and one PNG per step, each with its step marked">Export steps</button>
         <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>` },
     { label: "View", html: viewTabs(B) },
-    { label: "Frames", html: `<span class="td-barframes td-frames" hidden><label>Frame <select class="form-select form-select-sm" data-do="frame"></select></label><button type="button" class="${B}" data-do="frames-export">Export frames</button></span>` },
+    { label: "Cycles", html: `<span class="td-barframes td-frames" hidden><label>Cycle <select class="form-select form-select-sm" data-do="frame"></select></label><button type="button" class="${B}" data-do="frames-export">Export cycles</button></span>` },
   ],
   panes: [
-    { title: "Look and size", cls: "fe-pane td-side-look", views: ["timing"], html: lookControls(B) },
+    { title: "Appearance", cls: "fe-pane td-side-look", views: ["timing"], html: lookControls(B) },
     { title: "Slide", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>` },
     { title: "About", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad">${credit}</div>` },
   ],
@@ -185,8 +190,10 @@ export function mountPage(root, B, { life, embed, win, doc, saved = null, save =
 
 export const dockSettings = (B) => `
         <details class="fe-pane td-side-look" data-views="timing">
-          <summary class="label-mono">Look</summary>
+          <summary class="label-mono">Appearance</summary>
           <div class="td-view-look-controls">
+            ${sizeFields(B, true)}
+            <div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>
             ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
               <div class="td-presets" role="group" aria-label="Edge style">
@@ -217,11 +224,6 @@ export const dockSettings = (B) => `
                 </fieldset>`).join("")}</div>
             </fieldset>
           </div>
-        </details>
-        <details class="fe-pane td-side-size" data-views="timing">
-          <summary class="label-mono">Size</summary>
-          ${sizeFields(B, true)}
-          <div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>
         </details>`;
 
 

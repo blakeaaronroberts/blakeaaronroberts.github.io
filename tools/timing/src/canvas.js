@@ -28,7 +28,7 @@
 // chooses it: the arrow strip sets its shape and label, Delete removes it. Every gesture is one Undo step.
 
 import { lifetime } from "../../shared/src/editor/lifetime.js";
-import { hitTest } from "./hit.js";
+import { arrowGuide, hitTest } from "./hit.js";
 import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, gripsOf, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, stickyX, textField } from "./commands.js";
 import { EDGE_OPS, edgesOf, charCount, segmentAt, stepCount, transitionLimits } from "./model.js";
 
@@ -346,8 +346,8 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       const c = cellBox(g, arrowFrom.lane, arrowFrom.step);
       if (c) {
         out += `<rect class="td-ov-from" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}"/>`;
-        const q = arrowFrom.pointer ?? grab?.pointer;
-        if (q) out += `<line class="td-ov-rubber" x1="${c.x + c.w / 2}" y1="${c.y + c.h / 2}" x2="${q.x}" y2="${q.y}"/>`;
+        const q = arrowFrom.pointer ?? grab?.pointer, gl = arrowGuide(g, arrowFrom, q);   // TM7b: from the edge the arrow attaches to
+        if (q && gl) out += `<line class="td-ov-rubber" x1="${gl.x1}" y1="${gl.y1}" x2="${gl.x2}" y2="${gl.y2}"/>`;
       }
     }
     overlay.innerHTML = out;

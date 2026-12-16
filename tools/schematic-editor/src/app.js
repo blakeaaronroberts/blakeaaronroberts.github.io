@@ -162,7 +162,7 @@ export function toolbarGroups() {
     fileend: `${btn("open", "Open…")}${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
     frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous frame")}<span class="fe-stepword" aria-hidden="true">Frame</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to frame" title="Type a frame number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next frame")}</span>`,
-    frameexport: btn("navframes", "Export frames", "", "", "Export each frame in the active workspace as SVG or PNG"),
+    frameexport: btn("navframes", "Export cycles", "", "", "Export each frame in the active workspace as SVG or PNG"),
     help: btn("help", "Keys", "?"),
     // U1.5: the figure's name with its autosave state, over the left column
     name: `<div class="fe-name"><span class="fe-name-title">Untitled figure</span><span class="fe-save"><i class="fe-dot" data-state="none" aria-hidden="true"></i><span class="fe-save-text">Not saved yet</span></span></div>`,
@@ -249,13 +249,13 @@ export async function mount(root, options = {}) {
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected frame's step on the timing diagram</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>` },
     { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: "Timing", html: "" },
-    { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected frame.</p>
+    { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected cycle.</p><label class="form-label fe-nl-cycle-label">Cycle <select class="form-select form-select-sm fe-nl-cycle" aria-label="Cycle being edited"></select></label>
         <div class="fe-node-level-list"></div>` },
     { title: "Frames", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: "Frame 0 holds initial levels; later frames correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
         <ol class="fe-frame-list" aria-label="Frames"></ol>
         <div class="fe-theme-buttons" role="group" aria-label="Edit the selected frame">${btn("framerename", "Rename")}${btn("frameup", "Move up")}${btn("framedown", "Move down")}${btn("framedelete", "Delete")}</div>
         <label class="form-label">Export each frame as <select class="form-select form-select-sm" name="fe-frames-what"><option value="schematic">Schematic</option><option value="timing">Timing diagram</option><option value="slide">Slide</option></select></label>
-        <div class="fe-theme-buttons" role="group" aria-label="Export frames">${btn("framesexport", "Export frames")}${btn("framesslide", "Export all on one slide")}</div>` },
+        <div class="fe-theme-buttons" role="group" aria-label="Export cycles">${btn("framesexport", "Export cycles")}${btn("framesslide", "Export all on one slide")}</div>` },
     { title: "Backdrop", cls: "fe-pane fe-backdrop-pane", views: ["figure"], name: "fe-doc", html: `<div class="fe-theme-buttons">${btn("backdropopen", "Choose SVG or PNG…")}</div>
         <input type="file" class="fe-backdrop-file" accept=".svg,.png,image/svg+xml,image/png" hidden>
         <div class="fe-backdrop-controls" hidden>
@@ -1970,6 +1970,8 @@ export async function mount(root, options = {}) {
     for (const c of ["framerename", "framedelete"]) { const b = $(`[data-cmd="${c}"]`); if (b) b.disabled = selectedFrame <= 0; }
     { const b = $(`[data-cmd="frameup"]`); if (b) b.disabled = selectedFrame <= 1; }
     { const b = $(`[data-cmd="framedown"]`); if (b) b.disabled = selectedFrame <= 0 || selectedFrame >= frames.length - 1; }
+    const cycleSel = $(".fe-nl-cycle");   // TM7b: the Node levels pane shows which cycle is edited
+    if (cycleSel) { cycleSel.innerHTML = frames.map((f, i) => `<option value="${i}">${numbered(i, frames.length)} ${esc(f.name)}</option>`).join(""); cycleSel.disabled = !frames.length; if (frames.length) cycleSel.value = String(Math.max(0, selectedFrame)); }
     const ol = $(".fe-frame-list");
     ol.innerHTML = frames.length ? frames.map((f, i) => `<li><button type="button" class="fe-frame-item${i === selectedFrame ? " is-selected" : ""}" data-frame="${i}" aria-pressed="${i === selectedFrame}">${numbered(i, frames.length)} ${esc(f.name)}</button></li>`).join("") : `<li class="fe-hint">No frames yet.</li>`;
   }
@@ -2866,6 +2868,7 @@ export async function mount(root, options = {}) {
     renderFrames();
   }
   $(".fe-stepinput")?.addEventListener("change", (e) => goToFrame(Number(e.target.value)));
+  $(".fe-nl-cycle")?.addEventListener("change", (e) => goToFrame(Number(e.target.value)));
   $(".fe-stepinput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") goToFrame(Number(e.target.value)); e.stopPropagation(); });
   function stepFrame(by) {
     const frames = framesOf(doc);

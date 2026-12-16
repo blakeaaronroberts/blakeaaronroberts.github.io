@@ -545,7 +545,7 @@ export function setTextSize(v, x) {
 }
 
 export const signalNameSizeOf = (v) => Math.min(64, Math.max(8, Number(v?.config?.signalNameSize) || 32));
-export const arrowLabelSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.arrowLabelSize) || 30));
+export const arrowLabelSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.arrowLabelSize) || 24));
 const setLabelSize = (v, key, x, min) => {
   const d = clone(v);
   d.config = { ...(d.config ?? {}) };
@@ -557,11 +557,28 @@ export const setSignalNameSize = (v, x) => setLabelSize(v, "signalNameSize", x, 
 export const setArrowLabelSize = (v, x) => setLabelSize(v, "arrowLabelSize", x, 6);
 
 // TM1: optional settings. Data labels follow Text size until set. NB3: the tick size defaults to 24.
-export const DEFAULT_TICK_SIZE = 24;
+export const DEFAULT_TICK_SIZE = 18;
 export const tickSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.tickSize) || DEFAULT_TICK_SIZE));
-export const dataSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.dataSize) || textSizeOf(v)));
+export const dataSizeOf = (v) => Math.min(64, Math.max(6, Number(v?.config?.dataSize) || 24));
 export const setTickSize = (v, x) => setLabelSize(v, "tickSize", x, 6);
 export const setDataSize = (v, x) => setLabelSize(v, "dataSize", x, 6);
+// TM7a: title sizes (top 48, bottom 18) and one colour per text field (config.textColours: head, foot, name, arrow, tick, data).
+export const headSizeOf = (v) => Math.min(96, Math.max(6, Number(v?.config?.headSize) || 48));
+export const footSizeOf = (v) => Math.min(96, Math.max(6, Number(v?.config?.footSize) || 18));
+export const setHeadSize = (v, x) => setLabelSize(v, "headSize", x, 6);
+export const setFootSize = (v, x) => setLabelSize(v, "footSize", x, 6);
+export const TEXT_COLOUR_KEYS = ["head", "foot", "name", "arrow", "tick", "data"];
+export const textColourOf = (v, key) => { const c = v?.config?.textColours?.[key]; return typeof c === "string" && /^#[\da-f]{6}$/i.test(c) ? c : null; };
+export function setTextColour(v, key, colour) {
+  const d = clone(v);
+  if (!TEXT_COLOUR_KEYS.includes(key)) return d;
+  const map = { ...(d.config?.textColours ?? {}) };
+  if (/^#[\da-f]{6}$/i.test(colour ?? "")) map[key] = colour; else delete map[key];
+  d.config = { ...(d.config ?? {}) };
+  if (Object.keys(map).length) d.config.textColours = map; else delete d.config.textColours;
+  if (!Object.keys(d.config).length && !v.config) delete d.config;
+  return d;
+}
 /** The size of the whole image, on screen and in exports, as a factor. */
 export const imageScaleOf = (v) => Math.min(4, Math.max(0.25, Number(v?.config?.imageScale) || 1));
 export function setImageScale(v, x) {
@@ -585,13 +602,13 @@ export function setTickAbove(v, on) {
   if (on) d.config.tickAbove = true; else delete d.config.tickAbove;
   return d;
 }
-const SIZE_KEYS = ["tickAbove", "fontSize", "signalNameSize", "arrowLabelSize", "tickSize", "dataSize", "imageScale", "grid"];
+const SIZE_KEYS = ["headSize", "footSize", "tickAbove", "fontSize", "signalNameSize", "arrowLabelSize", "tickSize", "dataSize", "imageScale", "grid"];
 
-export const lineWidthOf = (v) => Math.min(4, Math.max(0.5, Number(v?.config?.lineWidth) || 2));
+export const lineWidthOf = (v) => Math.min(4, Math.max(0.5, Number(v?.config?.lineWidth) || 3));
 export function setLineWidth(v, x) {
-  const d = clone(v), k = Math.round(Math.max(0.5, Math.min(4, Number(x) || 2)) * 10) / 10;
+  const d = clone(v), k = Math.round(Math.max(0.5, Math.min(4, Number(x) || 3)) * 10) / 10;
   d.config = { ...(d.config ?? {}) };
-  if (k === 2) delete d.config.lineWidth; else d.config.lineWidth = k;
+  if (k === 3) delete d.config.lineWidth; else d.config.lineWidth = k;
   return d;
 }
 
@@ -695,7 +712,7 @@ export function resetTimingColours(v) {
 export function resetTimingLook(v, { keepSizes = false } = {}) {
   const d = clone(v);
   if (d.config) {
-    for (const key of ["hscale", "slant", ...(keepSizes ? [] : SIZE_KEYS), "lineWidth", "showNames", "signalLineColour", "dataColours", "edgeLineWidth", "edgeLineColour", "arrowHeadSize", "arrowHeadColour", "edgeStyles"]) {
+    for (const key of ["hscale", "slant", ...(keepSizes ? [] : SIZE_KEYS), "lineWidth", "showNames", "signalLineColour", "dataColours", "textColours", "edgeLineWidth", "edgeLineColour", "arrowHeadSize", "arrowHeadColour", "edgeStyles"]) {
       delete d.config[key];
     }
     if (!Object.keys(d.config).length) delete d.config;

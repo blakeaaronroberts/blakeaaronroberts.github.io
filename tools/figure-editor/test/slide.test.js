@@ -78,12 +78,12 @@ Deno.test("the slide timing region keeps the viewer's text and line settings and
   assert(svg.includes('class="td-name-math"') && svg.includes('class="td-edge-label-math"') && svg.includes('font-size="18"') && svg.includes('stroke-width="2.4"'));
 });
 
-Deno.test("slide timing uses the beta default sizes, line width and dotted accent arrows", () => {
+Deno.test("slide timing uses the TM7a default sizes, line width and dotted accent arrows", () => {
   const s = withLayout(defaultSlide(), "over"), region = s.regions.find((r) => r.kind === "timing");
   const source = { signal: [{ name: "A", wave: "01", node: ".a" }, { name: "B", wave: "01", node: ".b" }], edge: ["a->b delay"] };
   const svg = slideSvg(doc(), pack, s, { only: region.id, timing: { source } });
-  assert(/font-size="32"[^>]*>A<\/text>/.test(svg) && /font-size="30"[^>]*>delay<\/text>/.test(svg), "default label sizes reach the slide");
-  assert(svg.includes('stroke-width="2"') && svg.includes(`stroke="${pack.theme.roles.accent}" stroke-width="3" stroke-dasharray="6 6"`), "default lines and arrows reach the slide");
+  assert(/font-size="32"[^>]*>A<\/text>/.test(svg) && /font-size="24"[^>]*>delay<\/text>/.test(svg), "default label sizes reach the slide");
+  assert(svg.includes('stroke-width="3"') && svg.includes(`stroke="${pack.theme.roles.accent}" stroke-width="3" stroke-dasharray="6 6"`), "default lines and arrows reach the slide");
   const headLength = (markup) => {
     const m = new RegExp(`<path d="M ([\\d.]+) ([\\d.]+) L ([\\d.]+) ([\\d.]+) L [\\d.]+ [\\d.]+ Z" fill="${pack.theme.roles.accent}"`).exec(markup);
     assert(m, "slide arrowhead exists");
