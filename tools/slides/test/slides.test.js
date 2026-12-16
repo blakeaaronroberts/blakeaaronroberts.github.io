@@ -29,8 +29,8 @@ Deno.test("maths and circuit blocks are listed, then shown as drawn", () => {
   assert(!second.needs.length && [0, 1, 2].every((i) => second.html.includes(`data-k="${i}"`)), second.html);
 });
 
-Deno.test("raw HTML stays at Marp's allow-list; no script, no emoji images, one theme at 1280 by 720 with a print page", () => {
-  const { html, css } = deck.render('---\ntheme: gaia\n---\n\n<script>alert(1)</script> <img src="x" onerror="alert(1)"> <br> :smile: \u{1F600}\n');
+Deno.test("raw HTML stays at Marp's allow-list; no script, no emoji images, our theme (unknown name falls back) at 1280 by 720 with a print page", () => {
+  const { html, css } = deck.render('---\ntheme: nope\n---\n\n<script>alert(1)</script> <img src="x" onerror="alert(1)"> <br> :smile: \u{1F600}\n');
   assert(!/<script|<[^>]+onerror/i.test(html), html);
   assert(!/jsdelivr|twemoji/.test(html), html);
   assert(/@page\s*\{\s*size:\s*1280px 720px/.test(css), "page size");
