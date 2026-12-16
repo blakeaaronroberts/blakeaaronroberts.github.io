@@ -20,6 +20,17 @@ separate from the Timing Diagram and draws no waveform. Plan: [proposals/sim1-si
   `t=4  sum[3:0]  0011 -> 0101  (0x3 -> 0x5)`; the grid adds a word column after a run of input bits. Display only: the trace and the
   scenario stay per bit. A memory's words are in the trace only with `params.trace: "words"`.
 
+## How to run
+
+1. Open the Simulator page (`tools/simulator/`), or the Simulator section of the Workbench (it uses the circuit you drew).
+2. Standalone: pick a circuit from the **Circuit...** list, or press **Open circuit** and choose a circuit `.json`. An example brings its own stimulus.
+   Run has nothing to play until a circuit is loaded; it then says so in the status line.
+3. Edit the stimulus grid (one row per step, one column per input) or use a generator (clock, hold, count). Each edit simulates again at once.
+4. Press **Run** to play the finished trace one step at a time into the log. **Pause** stops, **Step** and **Back** move one step, **Reset** returns to the start, **Go** jumps to a time. **Speed** sets the pace; breakpoints stop the run.
+
+**Inputs:** a circuit (`.json`, from the Schematic Editor) and a scenario (the stimulus grid; saved as JSON).
+**Outputs:** the log, the waveform view, a scenario and a `trace/0.1` (copy or export as text, LaTeX, Markdown, SVG, PNG). Inside the Workbench every good run also goes to the Timing Diagram.
+
 | File | What | DOM |
 |---|---|---|
 | `src/playback.js` | Cursor over a trace: step, back, reset, seek, run to a time, step by scenario step, breakpoints | none |

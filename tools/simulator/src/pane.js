@@ -25,7 +25,7 @@ export const STRINGS = {
   stimulus: "Stimulus", fill: "Fill", fillWith: "with", period: "period", apply: "Apply", clock: "Clock", hold: "Hold",
   openScenario: "Open scenario", saveScenario: "Save scenario", circuit: "Circuit", openCircuit: "Open circuit", inWorkbench: "Open in the Workbench",
   breakpoints: "Breakpoints", breakOn: "Break on", anyChange: "any change", set: "Set", none: "None set.",
-  noCircuit: "No circuit loaded.", noInputs: "The circuit has no input ports.",
+  noCircuit: "No circuit loaded.", runNoCircuit: "Nothing to run: no circuit is loaded. Pick one from the Circuit list or open a circuit file.", noInputs: "The circuit has no input ports.",
   beforeRun: "Before the run. Press Step or Run.", copied: "Copied.", copyFailed: "Could not copy. Select the log and copy it by hand.",
   atEnd: "End of the run.",
   undo: "Undo", redo: "Redo", state: "Start state and forces", startState: "Start state", stateOf: "of", force: "Force", forceAt: "at", forceFrom: "from step", forceTo: "to step", addForce: "Add", clearState: "Not set",
@@ -208,7 +208,7 @@ export function createPane(element, options = {}, hooks = {}) {
 
   function stop() { if (timer !== null) { clearTimeout(timer); timer = null; } renderButtons(); }
   function start() {
-    if (!pb) return;
+    if (!pb) { say(!circuit ? S.runNoCircuit : result && !result.ok ? `Cannot simulate: ${result.error}` : S.runNoCircuit, true); return; }
     if (pb.atEnd) pb.reset();
     const tick = () => {
       const r = pb.next();
@@ -249,7 +249,7 @@ export function createPane(element, options = {}, hooks = {}) {
   function renderAll() { renderGrid(); renderFill(); renderState(); renderBreakpoints(); renderLog(); renderButtons(); cursorMoved(true); }
   function renderButtons() {
     const ok = !!pb, running = timer !== null;
-    bRun.disabled = !ok || running; bPause.disabled = !running;
+    bRun.disabled = running; bPause.disabled = !running;
     bStep.disabled = !ok || pb?.atEnd; bBack.disabled = !ok || pb?.atStart; bReset.disabled = !ok || pb?.atStart;
     bGo.disabled = !ok; gotoInput.disabled = !ok;
   }
