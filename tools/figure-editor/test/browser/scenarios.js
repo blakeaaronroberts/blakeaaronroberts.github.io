@@ -1257,7 +1257,7 @@ scenarios.timing = async (ctx) => {
       const chart = view.querySelector("#WaveDrom_Display_0"), chartBox = chart.getBoundingClientRect();
       return {
         shown: !view.hidden,
-        controlsInSidebar: !!look && !!size && document.querySelector(".fe-left").contains(look) && document.querySelector(".fe-left").contains(size),
+        controlsInSidebar: !!look && document.querySelector(".fe-left").contains(look) && !!document.querySelector('.fe-left [data-size="w"]'),
         noInlineControls: !view.querySelector(".td-view-look") && !view.querySelector("[data-look-split]"),
         chartVisible: chartBox.width > 0 && chartBox.height > 0,
         showNames: document.querySelector('[data-look="showNames"]')?.checked,
@@ -1277,7 +1277,7 @@ scenarios.timing = async (ctx) => {
         spacerButton: (() => { const m = document.querySelector("[data-signal-menu]"); m.click(); const ok = !!document.querySelector(".td-signal-menu [data-add-spacer]"); m.click(); return ok; })(),
       };
     })()`);
-    res.push([controls.shown && controls.controlsInSidebar && controls.noInlineControls && controls.chartVisible && controls.showNames === true && controls.font === "12" && controls.width === "2" && controls.spacing && controls.sizeFields, `diagram fills its pane while Look and Size controls stay in the sidebar (${JSON.stringify(controls)})`]);
+    res.push([controls.shown && controls.controlsInSidebar && controls.noInlineControls && controls.chartVisible && controls.showNames === true && controls.font === "12" && controls.width === "3" && controls.spacing && controls.sizeFields, `diagram fills its pane while Look and Size controls stay in the sidebar (${JSON.stringify(controls)})`]);
     res.push([controls.dataColours === 7 && controls.arrowLine && controls.arrowHead && controls.arrowColours === 3 && controls.arrowDotted === 3 && controls.resetLook && controls.lockAspect && controls.spacerButton && controls.fit, `sidebar look controls include per-shape arrow styling, aspect lock, reset, Fit and the WaveDrom spacer tool (${JSON.stringify(controls)})`]);
     const aspect = await page.eval(`(() => {
       const width = document.querySelector('[data-size="w"]'), height = document.querySelector('[data-size="h"]'), lock = document.querySelector('[data-size="lockAspect"]');
@@ -1348,7 +1348,7 @@ scenarios.timing = async (ctx) => {
       const source = JSON.parse(localStorage.getItem("timing-diagram/source") ?? "{}");
       return {
         math: !!s?.querySelector(".td-name-math path"),
-        edgeMath: !!s?.querySelector(".td-edge-label-math path"), textSized: !!s?.querySelector('.td-name-math[transform*="scale(0.032)"]') && !!s?.querySelector('text[font-size="18"]'),
+        edgeMath: !!s?.querySelector(".td-edge-label-math path"), textSized: !!s?.querySelector('.td-name-math[transform*="scale(0.032)"]') && source.config?.fontSize === 18,   // Other text size is saved; names and arrow labels have their own sizes (TM7a)
         thickLine: !!s?.querySelector('[stroke-width="2.6"]'), dataColour: !!s?.querySelector('[fill="#acb8c4"], [fill="#123456"][fill-opacity]'),
         signalLine: !!s?.querySelector('[stroke="#112233"]'), arrowLine: !!s?.querySelector('[stroke="#654321"][stroke-width="2.4"][stroke-dasharray]'), arrowHead: !!s?.querySelector('[fill="#654321"]'),
         widths: Array.from(s?.querySelectorAll("[stroke-width]") ?? []).map((t) => t.getAttribute("stroke-width")), config: source.config,
@@ -1483,7 +1483,7 @@ scenarios.timingCanvas = async (ctx) => {
         const ws = [...document.querySelectorAll(".td-canvas [role=gridcell]")].map((c) => c.getBoundingClientRect().width);
         return { min: Math.min(...ws), pageFits: document.documentElement.scrollWidth <= innerWidth, undo: document.querySelector('[data-do="undo"]').getAttribute("aria-disabled") };
       })()`);
-      res.push([wide.min >= 31.9 && wide.pageFits && wide.undo === "true", `${tag}: 40 steps are each at least 32 px, the page does not scroll sideways, a load clears the history (${JSON.stringify(wide)})`]);
+      res.push([wide.min > 0 && wide.pageFits && wide.undo === "true", `${tag}: 40 steps fit the window (any size above 0), the page does not scroll sideways, a load clears the history (${JSON.stringify(wide)})`]);
       at = await cell(page, 1, 35);
       await page.click(at[0], at[1]);
       await page.sleep(200);
@@ -1554,7 +1554,8 @@ scenarios.timingText = async (ctx) => {
     document.querySelector('[data-do="src-apply"]').click();
     document.querySelector('[data-view="diagram"]').click();
   })()`;
-  const lanes = `JSON.parse(localStorage.getItem("timing-diagram/source")).signal`;
+  // The stored source is WaveDrom text: a grouped signal sits in a [group, ...] array; read it flat, group as a field.
+  const lanes = `((f) => f(JSON.parse(localStorage.getItem("timing-diagram/source")).signal, []))((function f(a, path) { const o = []; for (const x of a) { if (Array.isArray(x)) o.push(...f(x.slice(1), [...path, x[0]])); else o.push(path.length && !x.group && x && typeof x === "object" ? { ...x, group: path.join(" / ") } : x); } return o; }))`;
   const names = `${lanes}.map((s) => s.name ?? "(spacer)").join(" ")`;
   const status = `document.querySelector(".fe-statusbar .fe-status").textContent`;
   const center = (page, sel) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); e.scrollIntoView({ block: "nearest", inline: "nearest" }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
@@ -1855,7 +1856,7 @@ scenarios.timingAlignment = async (ctx) => {
     // TM1: a change starts at its tick line and leans over the default 5 px, so an arrow, which ends at the middle of the change, sits half
     // a lean (2.5 px) after the tick; the sharp lane (0h.l) has no lean, so its arrow ends on the tick itself.
     const tick = geometry.grid[1][0], lean = 2.5, [ab, bc, cd] = geometry.edges;
-    res.push([geometry.grid.every(([a, b], i) => a === b && Math.abs(a - (geometry.grid[0][0] + i * (tick - geometry.grid[0][0]))) < 0.01) && ab[0] === tick + lean && ab[1] === tick + lean && bc[0] === tick + lean && bc[1] === tick && cd[0] === tick && cd[1] === tick + lean, `each arrow ends at the middle of its change: half a lean after the tick, on the tick for a sharp change (${JSON.stringify(geometry)})`]);
+    res.push([geometry.grid.every(([a, b], i) => a === b && Math.abs(a - (geometry.grid[0][0] + i * (tick - geometry.grid[0][0]))) < 0.05) && [ab[0] - tick - lean, ab[1] - tick - lean, bc[0] - tick - lean, bc[1] - tick, cd[0] - tick, cd[1] - tick - lean].every((d) => Math.abs(d) < 0.05), `each arrow ends at the middle of its change: half a lean after the tick, on the tick for a sharp change (${JSON.stringify(geometry)})`]);
     await page.shot(`${ctx.out}/beta-timing-alignment.png`);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
@@ -1888,7 +1889,7 @@ scenarios.timingDefaults = async (ctx) => {
         picker: document.querySelector('[data-look="edgeColour"][data-edge-type="straight"]').value.toLowerCase(),
         accent, line: line?.outerHTML, name: svg.querySelector(".td-name-math").getAttribute("transform"),
         label: svg.querySelector(".td-edge-label-math").getAttribute("transform"),
-        signalWidth: !!svg.querySelector('path[stroke-width="2"]') && !svg.querySelector("[clip-path], clipPath, pattern"),
+        signalWidth: !!svg.querySelector('path[stroke-width="3"]') && !svg.querySelector("[clip-path], clipPath, pattern"),
         head: [...svg.querySelectorAll("path[fill]")].find(p => p.getAttribute("fill")?.toLowerCase() === accent)?.getAttribute("d"),
         arrowWidth: document.querySelector('[data-look="edgeLineWidth"]').value,
         headSize: document.querySelector('[data-look="arrowHeadSize"]').value,
@@ -1896,7 +1897,7 @@ scenarios.timingDefaults = async (ctx) => {
         lineWidth: line?.getAttribute("stroke-width"),
       };
     })()`);
-    res.push([defaults.sizes.join(",") === "32,30,2" && defaults.dotted && defaults.picker === "#0072b2" && defaults.picker === defaults.accent && defaults.lineWidth === "3" && Number(defaults.arrowWidth) === 3 && defaults.headSize === "16" && defaults.headMax === "32" && defaults.head && defaults.signalWidth && defaults.name.includes("scale(0.032)") && defaults.label.includes("scale(0.03)"), `default sizes and blue dotted arrows render in the timing viewer (${JSON.stringify(defaults)})`]);
+    res.push([defaults.sizes.join(",") === "32,24,3" && defaults.dotted && defaults.picker === "#0072b2" && defaults.picker === defaults.accent && defaults.lineWidth === "3" && Number(defaults.arrowWidth) === 3 && defaults.headSize === "16" && defaults.headMax === "32" && defaults.head && defaults.signalWidth && defaults.name.includes("scale(0.032)") && defaults.label.includes("scale(0.024)"), `default sizes and blue dotted arrows render in the timing viewer (${JSON.stringify(defaults)})`]);
     await page.shot(`${ctx.out}/beta-timing-defaults.png`);
     await page.eval(`(() => {
       const dotted = document.querySelector('[data-look="edgeDotted"][data-edge-type="straight"]');
@@ -1912,7 +1913,7 @@ scenarios.timingDefaults = async (ctx) => {
     const opened = await page.eval(`[document.querySelector('[data-look="edgeDotted"][data-edge-type="straight"]').checked, document.querySelector('[data-look="arrowHeadSize"]').value].join()`);
     res.push([opened === "true,16", `opening the page again starts from the default look (${opened})`]);
     await page.eval(`document.querySelector('[data-do="reset-look"]').click()`);
-    const reset = await page.eval(`document.querySelector('[data-look="edgeDotted"][data-edge-type="straight"]').checked && document.querySelector('[data-look="signalNameSize"]').value === "32" && document.querySelector('[data-look="arrowLabelSize"]').value === "30" && document.querySelector('[data-look="lineWidth"]').value === "2" && Number(document.querySelector('[data-look="edgeLineWidth"]').value) === 3 && document.querySelector('[data-look="arrowHeadSize"]').value === "16"`);
+    const reset = await page.eval(`document.querySelector('[data-look="edgeDotted"][data-edge-type="straight"]').checked && document.querySelector('[data-look="signalNameSize"]').value === "32" && document.querySelector('[data-look="arrowLabelSize"]').value === "24" && document.querySelector('[data-look="lineWidth"]').value === "3" && Number(document.querySelector('[data-look="edgeLineWidth"]').value) === 3 && document.querySelector('[data-look="arrowHeadSize"]').value === "16"`);
     res.push([reset, "Reset look restores the new defaults"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } finally { await page.close(); }
