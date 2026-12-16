@@ -277,7 +277,7 @@ export async function mount(root, options = {}) {
     numbers: `<div class="fe-modsec" data-mod="numbers"></div>`,
     blocks: `<div class="fe-blocksec"></div>`,
     interface: `<div class="fe-ifsec"></div>`,
-    fsm: `<div class="fe-fsmsec"></div>`,
+    fsm: `<div class="fe-fsmsec fe-modsec"></div>`,   // BUG30: laid out as a module section (its rail panes are docked in the host rail)
     spice: `<div class="fe-placeholder" data-placeholder="spice"></div>`,   // WB3.2: tabs with no tool yet (parts.placeholders names the ones a domain shows)
     waveforms: `<div class="fe-placeholder" data-placeholder="waveforms"></div>`,
     requirements: `<div class="fe-placeholder" data-placeholder="requirements"></div>`,
@@ -2689,7 +2689,7 @@ export async function mount(root, options = {}) {
     fsmFollow.update();
   }
   async function mountFsm() {
-    fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, links: !options.embed, storage: `${prefix}fsm-editor/` }); })();
+    fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, links: !options.embed, storage: `${prefix}fsm-editor/` }); if (!destroyed) dock("fsm", [...$(".fe-fsmsec").querySelectorAll(".fe-pane")], true); })();   // BUG30: the FSM Editor rail panes go to the host rail, as the Block Diagram ones do
     try { await fsmMounting; }
     catch (e) { fsmMounting = null; status(`Could not open the FSM section: ${e.message}`, true); }
   }
