@@ -15,7 +15,7 @@ import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
 import { watchTheme } from "./themewatch.js";
-import { drawFigure, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
+import { drawFigure, figureCode, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
@@ -85,6 +85,7 @@ const SPEC = {
         <label>View <select name="view"><option value="circuit">Circuit</option><option value="timing">Timing diagram</option><option value="truth">Truth table</option><option value="kmap">K-map</option></select></label>
         <label data-output>Output <select name="output"></select></label>
         <label>Frame (optional) <input type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
+        <label class="slides-check" data-code><input type="checkbox" name="code"> ${S.insertAsCode}</label>
         <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>
         <pre class="slides-block" aria-label="Text to insert"></pre>
         <p class="slides-note" role="status"></p>
@@ -212,6 +213,7 @@ export async function mount(element, options = {}) {
     const root = getComputedStyle(document.documentElement);
     const r = await drawFigure(ref, { circuit, wavedrom: waves.get(ref.source), pack: await pack, figures: await figs, typeset, figureRoles: figureRolesOf((n) => root.getPropertyValue(n)) });
     if (r.svg) return { html: figureImg(r.svg, ref), svg: r.svg, ref };
+    if (r.code !== undefined) return { html: figureCode(r.code, r.lang), ref };
     return { error: r.error ?? r.cannot.message, ref };
   }
   async function draw(key) {
@@ -485,10 +487,11 @@ export async function mount(element, options = {}) {
   const field = (n) => insForm.elements[n];
   const circuitNames = () => [...new Set([...EXAMPLES, ...[...attached.keys()].filter((k) => !/\.json$/i.test(k))])];
   let caretAt = 0;
-  const formRef = () => refOfForm({ source: field("source").value, view: field("view").value, output: field("output").value, frame: field("frame").value });
+  const formRef = () => refOfForm({ source: field("source").value, view: field("view").value, output: field("output").value, frame: field("frame").value, code: field("code").checked });
   const showBlock = () => {
     const ref = formRef(), kmap = ref.show.view === "kmap";
     insForm.querySelector("[data-output]").hidden = !kmap;
+    insForm.querySelector("[data-code]").hidden = !["timing", "circuit"].includes(ref.show.view);
     const { ref: back, errors } = parseFigure(fencedFigure(ref).split("\n").slice(1, -1).join("\n"));
     insBlock.textContent = fencedFigure(ref);
     const note = errors.length ? errors.join(" ") : ref.show.view === "timing" && !waves.has(ref.source) ? `No timing diagram is attached for ${ref.source}.` : "";

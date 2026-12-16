@@ -131,3 +131,10 @@ Deno.test("sample deck: parses, names only full-adder, places its figures withou
   assert(/Fig\. 1\. Circuit, full-adder\./.test(SAMPLE_DECK), "factual caption");
   assert(!/(simply|obviously|trivially)/i.test(SAMPLE_DECK));
 });
+
+Deno.test("SL1: the insert form writes `as: code` only on request, and only for timing and circuit", async () => {
+  const { refOfForm } = await import("../src/insert.js");
+  same(refOfForm({ source: "a", view: "timing" }).as, undefined);
+  same(refOfForm({ source: "a", view: "timing", code: true }).as, "code");
+  same(refOfForm({ source: "a", view: "truth", code: true }).as, undefined);
+});

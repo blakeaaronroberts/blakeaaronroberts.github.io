@@ -4,6 +4,7 @@
 //   source: full-adder        # a circuit file attached to the deck, by name
 //   show: kmap S              # circuit | timing | truth | kmap <output> | slide [<region id>]
 //   frame: 2                  # optional: a frame of the circuit's levels
+//   as: code                  # optional (SL1): the source text (WaveDrom or circuit JSON) instead of the drawing; `as: diagram` is the default
 //   ```
 //
 // parseFigure(body) reads the lines between the fences; writeFigure(ref) writes them back in a fixed order, so
@@ -24,7 +25,7 @@ export function parseFigure(body) {
     if (!line) continue;
     const m = /^([a-z]+)\s*:\s*(.*)$/.exec(line);
     if (!m) { errors.push(`Line ${i + 1}: expected "key: value".`); continue; }
-    if (!["source", "show", "frame"].includes(m[1])) { errors.push(`Line ${i + 1}: unknown key "${m[1]}".`); continue; }
+    if (!["source", "show", "frame", "as"].includes(m[1])) { errors.push(`Line ${i + 1}: unknown key "${m[1]}".`); continue; }
     if (m[1] in seen) { errors.push(`Line ${i + 1}: "${m[1]}" is given twice.`); continue; }
     seen[m[1]] = m[2].trim();
   }
@@ -41,6 +42,9 @@ export function parseFigure(body) {
   if (seen.frame !== undefined) {
     if (/^-?\d+$/.test(seen.frame) && +seen.frame >= -1) ref.frame = +seen.frame; else errors.push(`Not a frame number: "${seen.frame}".`);
   }
+  if (seen.as !== undefined) {
+    if (seen.as === "code") ref.as = "code"; else if (seen.as !== "diagram") errors.push(`Not a form: "${seen.as}" (diagram or code).`);
+  }
   return { ref: errors.length ? null : ref, errors };
 }
 
@@ -48,6 +52,7 @@ export function parseFigure(body) {
 export function writeFigure(ref) {
   const out = [`source: ${ref.source}`, `show: ${ref.show?.view ?? "circuit"}${ref.show?.arg ? ` ${ref.show.arg}` : ""}`];
   if (Number.isInteger(ref.frame)) out.push(`frame: ${ref.frame}`);
+  if (ref.as === "code") out.push("as: code");
   return out.join("\n");
 }
 

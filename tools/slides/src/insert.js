@@ -160,8 +160,9 @@ $C_{out} = AB + C_{in}(A \\oplus B)$
 `;
 
 /** The reference a form describes: the source name, the view, the output (K-map only) and a frame (empty or a whole number >= 0). */
-export function refOfForm({ source, view = "circuit", output = "", frame = "" }) {
+export function refOfForm({ source, view = "circuit", output = "", frame = "", code = false }) {
   const ref = { source: String(source ?? "").trim(), show: view === "kmap" ? { view, arg: String(output).trim() } : { view } };
   if (String(frame).trim() !== "") ref.frame = Number(frame);
+  if (code && (view === "timing" || view === "circuit")) ref.as = "code";   // SL1: the drawing is the default
   return ref;
 }

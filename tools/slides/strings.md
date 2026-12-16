@@ -23,6 +23,9 @@ Slides
 ### `S.paneInsert`
 Insert
 
+### `S.insertAsCode`
+Insert the source code instead of the drawing
+
 ### `S.paneFigures`
 Figures
 

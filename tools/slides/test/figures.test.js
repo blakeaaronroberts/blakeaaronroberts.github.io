@@ -77,3 +77,38 @@ Deno.test("figure: show slide of full-adder is the circuit's own slide; a missin
   assertEquals((await say("source: nothing\nshow: slide", { circuit: undefined })).error, "Source not found: nothing");
   assertEquals((await say("source: full-adder\nshow: slide\nframe: 99")).cannot.code, "no-frame");
 });
+
+// SL1: an attached timing diagram is drawn by default; `as: code` shows its WaveDrom text instead.
+import { figureCode } from "../src/figures.js";
+
+Deno.test("SL1: a timing figure draws the diagram by default and the WaveDrom code with `as: code`", async () => {
+  const dflt = await drawFigure(ref("source: full-adder\nshow: timing"), ctx);
+  assert(dflt.svg?.includes("<svg") && dflt.code === undefined, "diagram by default");
+  const code = await drawFigure(ref("source: full-adder\nshow: timing\nas: code"), ctx);
+  assertEquals(code.svg, undefined);
+  assertEquals(code.lang, "wavedrom");
+  assertEquals(JSON.parse(code.code), JSON.parse(wavedrom));
+});
+
+Deno.test("SL1: `as: code` on a circuit shows its JSON; views with no source say so; a missing timing says so", async () => {
+  const c = await drawFigure(ref("source: full-adder\nshow: circuit\nas: code"), ctx);
+  assertEquals(c.lang, "json");
+  assertEquals(JSON.parse(c.code), JSON.parse(circuit));
+  assertEquals((await drawFigure(ref("source: full-adder\nshow: truth\nas: code"), ctx)).cannot.code, "no-code");
+  assertEquals((await drawFigure(ref("source: full-adder\nshow: timing\nas: code"), { ...ctx, wavedrom: undefined })).cannot.message, "No timing diagram is attached for full-adder.");
+});
+
+Deno.test("SL1: the reference round-trips `as`; `as: diagram` is the default and is not written", () => {
+  assertEquals(ref("source: a\nshow: timing\nas: code").as, "code");
+  assertEquals(ref("source: a\nshow: timing\nas: diagram").as, undefined);
+  assert(parseFigure("source: a\nas: pdf").errors.length > 0);
+  assertEquals(stemOf(ref("source: a\nshow: timing\nas: code")), "a-timing-code");
+});
+
+Deno.test("SL1: the deck shows the code block in preview/export html, escaped, and the drawing otherwise", async () => {
+  const deck = createDeck(Marp, await Deno.readTextFile(new URL("../src/marp-theme.css", here)));
+  const code = figureCode('{"a":"<b>"}', "wavedrom");
+  const r = deck.render("```figure\nsource: x\nshow: timing\nas: code\n```", new Map([[figureKey(ref("source: x\nshow: timing\nas: code")), { html: code }]]));
+  assert(r.html.includes('<pre class="slide-code"') && r.html.includes("&lt;b&gt;") && !r.html.includes("<b>"), r.html.slice(0, 300));
+  assertEquals(r.figures[0].ref.as, "code");
+});
