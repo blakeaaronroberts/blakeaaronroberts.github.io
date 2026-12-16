@@ -43,7 +43,7 @@ Deno.test("BUG13: Systems shows ER, Interface Definition, Block Diagram and Doc 
   const s = setup("figure");
   try {
     s.host.querySelector('[data-wb="systems"]').fire("click");
-    eq(shown(s.list), ["requirements", "interface", "blocks", "document"], "Systems tabs");
+    eq(shown(s.list), ["requirements", "interface", "blocks", "document", "slide"], "Systems tabs");
     eq(s.commands, ["viewrequirements"], "opens Engineering Requirements");
     s.host.querySelector('[data-wb="circuits"]').fire("click");
     eq(s.commands.at(-1), "viewfigure", "back to the Schematic");
@@ -69,14 +69,14 @@ Deno.test("BUG13: a tab opened from elsewhere (a project, a link, Alt+PageDown) 
     for (const t of s.host.querySelectorAll("[data-tab]")) t.setAttribute("aria-selected", String(t.dataset.tab === "document"));
     s.changed();
     eq(s.api.current(), "systems", "follows the tab in view");
-    eq(shown(s.list), ["requirements", "interface", "blocks", "document"], "Systems tabs");
+    eq(shown(s.list), ["requirements", "interface", "blocks", "document", "slide"], "Systems tabs");
     eq(s.commands, [], "no extra command");
   } finally { s.restore(); }
 });
 
 Deno.test("BUG13: opening on a Systems tab starts on Systems", () => {
   const s = setup("interface");
-  try { eq(s.api.current(), "systems", "workbench"); eq(shown(s.list).length, 4, "four tabs"); } finally { s.restore(); }
+  try { eq(s.api.current(), "systems", "workbench"); eq(shown(s.list).length, 5, "five tabs"); } finally { s.restore(); }
 });
 
 Deno.test("BUG23: the selector reads Digital | Systems, labelled, one pressed button, never hidden", () => {
