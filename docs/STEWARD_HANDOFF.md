@@ -34,6 +34,7 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Worktrees: sibling dirs ../blakeaaronroberts.github.io-<BUG29|BUG30|BUG31|BUG31b|FL2|TM7a|TM7b|SL2|SL2a|SL2b|SL2c|SL2d?> merged; prune after look. Leftover .claude/worktrees/agent-ad3781d8... undeletable (permission denied).
 - Isolation: harness `isolation: worktree` was refused (path check); use sibling `git worktree add` and give agents the path.
 - Efficiency rows not logged (add needs --d); tool-side only.
+- Browser check.js (not in CI): 39 checks failed on main e931a48a, names lost; rerun with full output to a file, triage stale vs real (earlier note: stale scenarios known). PNGs it wrote were deleted unviewed.
 - Inbox rule (2026-12-16): triage moves text into Triage, no startup log lines.
 
 ## Messages

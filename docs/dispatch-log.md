@@ -510,3 +510,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a9da9cf8e52ba21ad)
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a25e65ac4550c0193)
 2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a265a8a1f933e2661)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a9da9cf8e52ba21ad)
