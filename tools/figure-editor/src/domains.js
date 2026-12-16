@@ -123,12 +123,11 @@ export function nextStep(kind, mode) {
 
 /**
  * BUG13: Blake's two workbenches are one tab set each over the one Workbench's storage; they filter the tab bar and nothing else.
- * Circuits: the circuit tools. Systems: Requirements, Interface, Block Diagram and the Document generator. Slide stays with
- * Circuits (the batch did not move it). A tab in neither (none now) would count as Circuits.
+ * Circuits: the circuit tools. Systems: Requirements, Interface, Block Diagram and the Document generator. Slide is in both sets (BUG19). A tab in neither (none now) would count as Circuits.
  */
 export const WORKBENCHES = {
   circuits: ["figure", "timing", "sim", "function", "fsm", "sv", "spice", "waveforms", "solver", "numbers", "slide"],
-  systems: ["requirements", "interface", "blocks", "document"],
+  systems: ["requirements", "interface", "blocks", "document", "slide"],
 };
 // A tab in both sets (Slide) is a Circuits tab that Systems also lists.
 export const workbenchOf = (tab) => (WORKBENCHES.systems.includes(tab) && !WORKBENCHES.circuits.includes(tab) ? "systems" : "circuits");

@@ -24,6 +24,17 @@ Deno.test("mount() draws the shell: toolbar, status line, side panes, undo and t
   assert(!/<a [^>]*href/.test(h), "a link out");
 }));
 
+Deno.test("BUG19 layout: figures, equations and circuits in the left pane; the work area is the Markdown column and the slide only", () => withMount({}, (el) => {
+  const h = el.innerHTML, wi = h.indexOf("slides-work"), fi = h.indexOf("slides-figure-list");
+  assert(fi > 0 && fi < wi, "figure lists come before (left of) the work area");
+  const work = h.slice(wi);
+  assert(!work.includes("slides-figure-list"), "no figure list in the work area");
+  assert(work.indexOf("slides-source-wrap") < work.indexOf("slides-preview"), "Markdown before slide");
+  assert(/class="code-entry slides-hl"/.test(work) && /<textarea class="code-entry slides-source"/.test(work), "highlighted code-entry markdown box");
+  const css = Deno.readTextFileSync(new URL("../slides.css", import.meta.url));
+  assert(/\.slides-work \{[^}]*grid-template-columns: minmax\(14rem, 1fr\) minmax\(0, 2fr\)/.test(css), "one third and two thirds");
+}));
+
 Deno.test("an embedded mount is disconnected: marked, and it keeps its own draft", () => withMount({ embedded: true }, (el, tool) => {
   const fe = el.querySelector(".fe");
   assert("data-embed" in fe.attrs && "data-embedded" in fe.attrs);
