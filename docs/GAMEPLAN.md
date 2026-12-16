@@ -1,14 +1,14 @@
-# Gameplan (2026-12-14)
+# Gameplan (2026-12-16)
 
-**Where we are.** BUG12, 14-17 and 20-22 are pushed. Nothing was checked by eye; please look at the live site, including dark mode.
+**Where we are.** BUG23 (Digital|Systems selector), BUG18 through 18h and the shared test fixes are pushed (d2b147bc). Render and privacy scan pass; wbswitch passes in the browser. Please look at the live site, including the 375 px tab bar and dark mode.
 
-**Next (queued, waiting for your go).**
-- BUG13 circuits/systems switch and Systems Workbench.
-- BUG18 Interface Definition and Requirements, with PLAN1 steps 2-6.
-- BUG19 Slides layout.
+**Next (waiting for your go).**
+- wbtabs test fix (two null placeholder entries).
+- BUG19 Slides review (built, untested).
+- BUG18 open button: navigate to Interface Definition?
 
-**Decide.** Add a "From schematic" button to the FSM tab?
+**Decide.** "From schematic" button for the FSM tab. Digital label (taken) vs Circuits.
 
-**Later.** Full efficiency review (12/15, 9:00), then REV1 and SCRIBE1.
+**Later.** Efficiency review, then REV1 and SCRIBE1.
 
-**Known issues.** Simulator has only the digital engine; some browser checks are stale; new strings are unapproved; embed `?theme=` likely does nothing.
+**Known issues.** Agent isolation worktrees fail with a git redirect error (manual worktrees used); simulator has only the digital engine; new strings unapproved; embed `?theme=` likely does nothing.
