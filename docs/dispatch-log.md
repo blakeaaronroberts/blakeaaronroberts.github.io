@@ -516,3 +516,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a2cf94cf0c367c73c)
 2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a50445522910ceb77)
 2026-12-16 | builder-editor x3 | BUG33 theme data-canvas+slide regions; TM7d timing regressions; SCN1 stale scenarios | BUG33,TM7,SCN1 | sonnet/low
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a67114c93ccd82b0d)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent ab556e67302287ecb)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a8abcf07b94e113f6)
