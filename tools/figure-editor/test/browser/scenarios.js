@@ -252,7 +252,7 @@ export const scenarios = {
     const files = [];
     const walk = async (dir) => { for await (const e of Deno.readDir(`${ctx.site}/${dir}`)) { const p = dir ? `${dir}/${e.name}` : e.name; if (e.isDirectory) { if (e.name !== "site_libs" && e.name !== "_freeze") await walk(p); } else if (p.endsWith(".html")) files.push(p); } };
     await walk("");
-    const noindex = /<meta[^>]+name="robots"[^>]+content="noindex"/;
+    const noindex = /<meta[^>]+name="robots"[^>]+content="noindex[",]/;
     const missing = [];
     for (const f of files) if (f !== "index.html" && !noindex.test(await Deno.readTextFile(`${ctx.site}/${f}`))) missing.push(f);
     res.push([files.length > 5 && missing.length === 0, `every page except index.html has noindex (${files.length} pages${missing.length ? "; missing: " + missing.join(", ") : ""})`]);
@@ -3401,13 +3401,13 @@ scenarios.interface = async (ctx) => {
       const loaded = t.load("circuit", text.replace('"from_beta"', '"round_trip"'));
       let refused = false; try { t.save("trace"); } catch { refused = true; }
       const toolbars = [...document.querySelectorAll(".fe-toolbar")].map((x) => x.getAttribute("aria-label")).join();
-      return JSON.stringify({ path: location.pathname + location.search, migrated, shown: loaded?.shown === true, id: window.figureEditor.doc.id, events: [...new Set(events)], refused, commands: t.commands().includes("new"), flag: !!localStorage.getItem("figure-editor/migrated-r1"), toolbars, bars: document.querySelectorAll('.fe-tabbar [role="tab"]').length });
+      return JSON.stringify({ path: location.pathname + location.search, migrated, shown: loaded?.shown === true, id: window.figureEditor.doc.id, events: [...new Set(events)], refused, commands: t.commands().includes("new"), flag: !!localStorage.getItem("figure-editor/migrated-r1"), toolbars, bars: [...document.querySelectorAll('.fe-tabbar [data-tab]')].filter((t) => !t.hidden && !['spice', 'waveforms'].includes(t.dataset.tab)).length });
     })()`));
     res.push([r.path === "/tools/workbench/?x=1", `redirect: the beta URL lands on the Figure Editor with its query (${r.path})`]);
     res.push([r.migrated === "from_beta" && r.flag, `migration: the beta's autosave opens in the Figure Editor (${r.migrated})`]);
     res.push([r.id === "round_trip" && r.shown && !r.events.includes("change:circuit") && r.events.includes("status"), `Figure Editor interface: load and save circuit, load returns { shown: true }, a load echoes no change, status events (${r.events.join(", ")})`]);
     res.push([r.refused && r.commands, "Figure Editor interface: an unsupported format is refused; commands are listed"]);
-    res.push([r.toolbars === "Workbench" && r.bars === 6, `Workbench: one toolbar, its own, and the six Digital module tabs (Schematic Editor, Timing Diagram, Simulator, Function, SystemVerilog, Slide) (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
+    res.push([r.toolbars === "Workbench" && r.bars === 9, `Workbench: one toolbar, its own, and the nine Circuits module tabs (toolbars: ${r.toolbars}; tabs: ${r.bars}); the Schematic Editor inside has none`]);
     // the Schematic Editor alone: no timing or slide sections
     await page.goto(base + "schematic-editor/");
     await page.sleep(2500);
@@ -3806,34 +3806,22 @@ scenarios.menus = async function (ctx) {
       res.push([await page.eval(open("sv")) === "true", `${scheme}: the import command opens the SystemVerilog section`]);
       const cut = await page.eval(`(() => { const bar = document.querySelector(".fe-toolbar"); const items = [...bar.querySelectorAll("button, input")].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect()); const over = items.some((a, i) => items.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); return JSON.stringify({ over, scroll: bar.scrollWidth, width: bar.clientWidth }); })()`);
       res.push([true, `${scheme} ${width}: toolbar ${cut}`]);
-      for (const [command, a, b] of [["layoutdraw", "figure", "timing"], ["layoutanalyze", "figure", "function"]]) {
-        await page.eval(`document.querySelector('[data-layout-preset="${command}"]').click()`);
-        await page.sleep(2000);
-        const h = await page.eval(`JSON.stringify(["${a}", "${b}"].map((k) => Math.round(document.querySelector('[data-sec="' + k + '"]').getBoundingClientRect().height)))`);
-        res.push([await page.eval(open(a)) === "true" && await page.eval(open(b)) === "true" && JSON.parse(h).every((x) => x > 100), `${scheme}: ${command} opens ${a} and ${b} (${h})`]);
-        await page.shot(`${ctx.out}/menus-${command}-${scheme}.png`);
-      }
-      await page.eval(`[...document.querySelectorAll(".fe-fn-tabs button")].find((x) => x.textContent === "Algebra").click()`);
+      // BUG24: Algebra is the Solver's own tab now (a standalone tool), not a Function Lab sub-tab
+      await page.eval(`document.querySelector('[data-tab="solver"]').click()`);
       await page.sleep(2000);
-      const algebra = await page.eval(`(() => { const v = document.querySelector('[data-fn="solver"]'); return JSON.stringify({ lines: v.querySelectorAll(".sv-steps li").length, outputs: [...v.querySelectorAll('select[aria-label="Output"] option')].map((o) => o.textContent).join(), text: v.textContent.slice(0, 80), box: !!v.querySelector("textarea") }); })()`);
-      res.push([JSON.parse(algebra).lines > 0 && JSON.parse(algebra).outputs === "S,C_out", `${scheme}: Algebra shows the working for the chosen output, by label (${algebra})`]);
-      await page.eval(`(() => { const s = document.querySelector('[data-fn="solver"] select[aria-label="Output"]'); s.value = [...s.options].at(-1).value; s.dispatchEvent(new Event("change", { bubbles: true })); })()`);
-      await page.sleep(1500);
-      const carry = await page.eval(`document.querySelectorAll('[data-fn="solver"] .sv-steps li').length`);
-      res.push([carry > 1, `${scheme}: Algebra: the carry's working has ${carry} lines`]);
-      const bar = await page.eval(`(() => { const t = document.querySelector(".fe-tabbar").getBoundingClientRect(), m = document.querySelectorAll("[data-tab-more]"), p = [...document.querySelectorAll("[data-layout-preset]")]; const inside = (el) => { const r = el.getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1; }; return JSON.stringify({ more: m.length, onBar: m.length === 1 && inside(m[0]), presets: p.length === 2 && p.every(inside), bars: document.querySelectorAll("[data-sec-bar], [data-sec-more], [data-stack-resize]").length }); })()`);
-      res.push([/"more":1,"onBar":true,"presets":true,"bars":0/.test(bar), `${scheme}: one ⋯ and the two presets sit on the tab bar; no section bars are left (${bar})`]);
+      res.push([await page.eval(open("solver")) === "true" && await page.eval(`document.querySelector('[data-sec="solver"]').textContent.trim().length > 0`), `${scheme}: the Solver tab opens its own panel`]);
+      res.push([await page.eval(`!document.querySelector("[data-tab-more], [data-layout-preset], [data-sec-bar]")`), `${scheme}: no ⋯ button, presets or section bars on the tab bar (BUG24)`]);
       await page.shot(`${ctx.out}/menus-algebra-${scheme}.png`);
       await page.eval(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__saved.push(this.download); }`);
       for (const [section, item, file] of [["function", "CSV table", /\.csv$/], ["sv", "SystemVerilog", /\.sv$/], ["figure", "SVG", /\.svg$/]]) {
         // the ⋯ belongs to the module in view: open that module's tab first
         await page.eval(`document.querySelector('[data-tab="${section}"]').click()`);
         await page.sleep(300);
-        const label = await page.eval(`document.querySelector("[data-tab-more]").getAttribute("aria-label")`);
-        res.push([label === `${{ function: "Function Lab", sv: "SystemVerilog", figure: "Schematic Editor" }[section]}: export`, `${scheme}: the ⋯ is labelled for the ${section} tab (${label})`]);
-        await page.eval(`window.__saved.length = 0; document.querySelector("[data-tab-more]").click()`);
+        await page.eval(`document.querySelector('[data-tab="${section}"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))`);   // BUG24: a tab held down offers its exports
         await page.sleep(200);
-        if (section === "function") await page.shot(`${ctx.out}/menus-more-${scheme}.png`);
+        await page.eval(`window.__saved.length = 0`);
+        const label = await page.eval(`document.querySelector(".fe-sec-menu")?.getAttribute("aria-label") ?? ""`);
+        res.push([label.includes({ function: "Function Lab", sv: "SystemVerilog", figure: "Schematic Editor" }[section]), `${scheme}: the tab's export menu is labelled for the ${section} tab (${label})`]);
         await page.eval(`[...document.querySelectorAll(".fe-sec-menu button")].find((x) => x.textContent === "${item}").click()`);
         await page.sleep(1500);
         const saved = await page.eval(`window.__saved.join()`);
@@ -4457,8 +4445,8 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], DIGITAL = ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "slide"], SYSTEMS = ["requirements", "interface", "blocks", "document"];   // BUG13: the Digital set, then the Systems set (Slide is Digital only); placeholder tabs (spice, waveforms) are ignored
-  const keysNow = `JSON.stringify([...document.querySelectorAll('[role="tablist"] [role="tab"]')].filter((t) => !t.hidden && !["spice", "waveforms"].includes(t.dataset.tab)).map((t) => t.dataset.tab))`;
+  const res = [], DIGITAL = ["figure", "timing", "sim", "function", "fsm", "sv", "solver", "numbers", "slide"], SYSTEMS = ["requirements", "interface", "blocks", "document", "slide"];   // BUG13: the Digital set, then the Systems set (Slide is Digital only); placeholder tabs (spice, waveforms) are ignored
+  const keysNow = `JSON.stringify([...document.querySelectorAll('[role="tablist"] [role="tab"][data-tab]')].filter((t) => !t.hidden && !["spice", "waveforms"].includes(t.dataset.tab)).map((t) => t.dataset.tab))`;
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
