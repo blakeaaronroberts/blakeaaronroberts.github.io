@@ -24,3 +24,8 @@ Done on branch worktree-agent-a973d83865940a9fc.
 - Migration: one legacy diagram autosave (own `interface-definition/source`, `block-diagram/source`) moves over silently; two that differ ask which to use; own autosave wins.
 - Tests: `quarto run tools/interface-definition/test/run.js` (new model, state, view tests). Run here under Node with a Deno shim (no Deno on this box): interface-definition 36/36, doc-generator 79/79, block-diagram 66/66, shared boundary 9/9.
 - Open for Steward: (1) `figure-editor/src/domains.js` `MODULE_STORAGE.interface` still `block-diagram/`: change to `interface-definition/` (workbench tab keeps working, the legacy move reads that key too). (2) `doc-generator/src/sources.js` reads `interface-definition/source` (no longer written) and `autofill.js` fills from arrow props: needs the new `interface-definition/interfaces` key (PLAN1 step 7). (3) `docs/cards/skills/interface-definition` card is stale. (4) Browser scenarios `ifshell`, `coreExportPage(... "interface-definition/" ...)` in `figure-editor/test/browser/scenarios.js` test the old editor: retire or rewrite. (5) Export window omitted; add if wanted. (6) New strings unapproved (strings.md). (7) Block Diagram does not yet store `interfaceId` (step 6), so no arrow link yet.
+
+## Queued 2026-12-16 (Blake approved; not dispatched)
+- Interface cards: "Open requirement" link per ER id (use tools/shared/src/design/nav.js).
+- Doc Generator: hash handler so Systems tools can open it.
+- Retire browser scenario `ifviews` (targets the old canvas editor).

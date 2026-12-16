@@ -52,3 +52,10 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - BUG18 (builder-editor): Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. [batch](batches/BUG18.md)
 - BUG19 (builder-slides): Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. [batch](batches/BUG19.md)
 - I think there is some misunderstanding of how the block diagram, interface definition, engineering requirements, and documentation generator link together. 
+- Startup: bullets, not numbered lists, in the four sections after cleanup. Done (this edit).
+- Startup: resolve the abrupt stop. BUG18a-e, 18g merged. BUG18f and BUG18h have no commit and no worktree: dropped. Proposed: redispatch as BUG18f/BUG18h (scope in docs/batches/BUG18.md).
+- Startup: resolve all current errors. Proposed: Haiku high-effort render and test check first (standing permission), then fix list.
+- Bug: workbench digital/systems selector not visible. Blake's 2026-12-14 text below already asks for a smaller placement and dropping separate workbenches. Proposed: BUG23 (builder-editor), selector on the tab bar, compact.
+- Block Diagram and FSM
+- Documentation Generator
+- Slides

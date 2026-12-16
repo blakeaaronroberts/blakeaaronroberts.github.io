@@ -19,7 +19,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
-- The State Machine tab in the digital workbench looks like it's still the original one. 
+- (Triaged 2026-12-16 as BUG24 + BUG25, approved) The State Machine tab in the digital workbench looks like it's still the original one. 
   - Replace this with the new tool FSM Editor. 
     - Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one. 
 - Move Solver and Number Systems and Slides tabs to the end of hte list of tabs. 
@@ -46,10 +46,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ### Triaged 2026-12-16 (Proposed; Blake's go needed)
 
-- Startup: bullets, not numbered lists, in the four sections after cleanup. Done (this edit).
-- Startup: resolve the abrupt stop. BUG18a-e, 18g merged. BUG18f and BUG18h have no commit and no worktree: dropped. Proposed: redispatch as BUG18f/BUG18h (scope in docs/batches/BUG18.md).
-- Startup: resolve all current errors. Proposed: Haiku high-effort render and test check first (standing permission), then fix list.
-- Bug: workbench digital/systems selector not visible. Blake's 2026-12-14 text below already asks for a smaller placement and dropping separate workbenches. Proposed: BUG23 (builder-editor), selector on the tab bar, compact.
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
@@ -156,14 +152,11 @@ This is the new update file from Blake. It will be edited live on the repo from 
     - Currently the interface definition tool loads a block editor. This is incorrect. 
       - The interface definition tool should look more like the ER tool.
   - Let's run a planning session on these tools to make sure we are on the same page. 
-- Block Diagram and FSM
   - All text on diagrams should be centered by default.
   - The backgrounds should be dotted like the schematic.
   - The arc drawing should feel more like drawing wires in schematic editor. 
     - These don't feel like the same core currently. Unify.
-- Documentation Generator
   - This is looking pretty good so far, but I want to keep an eye on the student import of markdown and export of latex, let's make sure to keep this felxible and modular. 
-- Slides
   - This needs to feel more like the rest of the site. It is too bare bones. I want more WYSIWYG with access to the source .md underenath more manual edits. 
 
 #### Log
@@ -181,3 +174,4 @@ Move items here when they are in progress. When completed, delete them from this
 - Startup 2026-12-14 (Steward, /thesteward): main ca60c1b, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: BUG12-19 dispatch.
 - Startup 2026-12-15 (Steward, /thesteward): main cdb73e9, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: efficiency review dispatch, BUG13/BUG18/BUG19 dispatch, REV1 and SCRIBE1 go after live-site look.
 - Startup 2026-12-16 (Steward, /thesteward): main 305f21c9, in sync with origin. Agents running: none. New inbox items: 4 (3 startup, 1 bug). Waiting on Blake: BUG18f/h redispatch, error check, BUG23, BUG13/BUG19 dispatch, REV1/SCRIBE1.
+- Startup 2026-12-16 (Steward, /thesteward): main 53f463f0, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: BUG18f/h, BUG13/BUG19 dispatch, REV1/SCRIBE1; stray codex worktree (aftercurrent).

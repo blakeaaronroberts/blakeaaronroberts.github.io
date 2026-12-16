@@ -447,3 +447,20 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a82bf62f7b234b91b)
 2026-12-16 | builder-editor | wbtabs ignore null placeholder tabs | FIX-WBTABS | sonnet/low
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a3f22b7d20ac82dd3)
+2026-12-16 | local-runner | BUG19 tests + render check | CHK | haiku/high
+2026-12-16 | builder-editor | strings CI fix (infohub deploy blocked) | FIX-STRINGSCI | sonnet/low (manual worktree ../blakeaaronroberts.github.io-fixci; isolation refused by path check)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent ae95e8a45135da966)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a301d2f19d86c8eb8)
+2026-12-16 | builder-editor | BUG18 leftovers bundle (nav, storage key, scenarios) | BUG18 | sonnet/low (manual worktree ../blakeaaronroberts.github.io-bug18)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a6c591f90e126b136)
+2026-12-16 | builder-editor | BUG24 workbench tabs (fsm, order, ... button, slides) | BUG24 | sonnet/low (worktree ../blakeaaronroberts.github.io-bug20); BUG25 queued after
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a4933f89f91d9d174)
+2026-12-16 | builder-editor | BUG24b fsm tab + slides tab (widened to app.js) | BUG24 | sonnet/low (worktree ../blakeaaronroberts.github.io-bug24b)
+2026-12-16 | builder-editor | BUG25 systems tabs + BUG18 follow-ups | BUG25 | sonnet/low (worktree ../blakeaaronroberts.github.io-bug25; parallel with BUG24b, overlap-check before merge)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a9ae452bffc36f774)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a16017479fb1abf1f)
+2026-12-16 | builder-editor | BUG26 slides circuit feed + interface prefixed key | BUG26 | sonnet/low (worktree ../blakeaaronroberts.github.io-bug26)
+2026-12-16 | local-runner | render check after BUG24/25 | CHK | haiku/high
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent af108fee48de30ee5)
+2026-12-16 | n/a | n/a | n/a | n/a | stopped (agent aba97072c7bfca0ce)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent af6c7dc6a46760d3d)
