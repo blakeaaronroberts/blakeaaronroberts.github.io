@@ -2,6 +2,8 @@
 
 **Status: all 36 rows approved as written by Blake, 2026-12-10.** FSM1 and IF1 strings accepted as defaults.
 
+**Update 2026-12-16: Blake approved all UI strings in the tree, including every string added since 2026-12-10.**
+
 Checked by grep in the tree on branch `claude/modest-pascal-p1c5x3`, 2026-12-10. Sources: `docs/batches/EC1.md`, `docs/batches/EMB1.md`, `docs/STEWARD_HANDOFF.md`. Duplicates merged. Strings with `{...}` are built at run time; the literal is shown.
 
 ## Block Diagram (tools/block-diagram)
