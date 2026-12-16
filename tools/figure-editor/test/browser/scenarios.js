@@ -28,7 +28,7 @@ const SCENE = String.raw`(() => {
   const L = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
   const contrast = (a, b) => { const [x, y] = [L(a), L(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
   const paper = rgb(getComputedStyle(svg.querySelector(".fe-paper")).fill);
-  const out = { canvas: document.querySelector(".fe-mount").dataset.canvas, paper, strokes: 0, minStroke: 99, black: [], low: [] };
+  const out = { canvas: document.documentElement.dataset.canvas, paper, strokes: 0, minStroke: 99, black: [], low: [] };
   for (const el of svg.querySelectorAll(".fe-scene path, .fe-scene circle")) {
     const cs = getComputedStyle(el), s = cs.stroke !== "none" ? rgb(cs.stroke) : null;
     if (!s || !(parseFloat(cs.strokeWidth) > 0)) continue;
