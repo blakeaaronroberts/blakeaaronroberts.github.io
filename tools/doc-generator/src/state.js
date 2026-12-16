@@ -37,12 +37,12 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
       const env = JSON.parse(raw);
       if (env.version !== STORE_VERSION) return;
       doc = M.parseDoc(JSON.stringify(env.doc));
-      sources = { diagram: env.sources?.diagram ?? null, requirements: env.sources?.requirements ?? null };
+      sources = { diagram: env.sources?.diagram ?? null, requirements: env.sources?.requirements ?? null, interfaces: env.sources?.interfaces ?? null };
     } catch { /* unreadable autosave: start fresh */ }
   };
   restore();
   // First visit: take what the other tools have kept in this browser.
-  if (!sources.diagram && !sources.requirements) sources = { ...sources, ...Object.fromEntries(Object.entries(live()).filter(([, v]) => v)) };
+  if (!sources.diagram && !sources.requirements && !sources.interfaces) sources = { ...sources, ...Object.fromEntries(Object.entries(live()).filter(([, v]) => v)) };
 
   const changed = () => {
     cache = null;

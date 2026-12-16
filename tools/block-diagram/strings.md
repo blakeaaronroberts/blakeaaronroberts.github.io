@@ -146,6 +146,30 @@ Text
 ### `STRINGS.labelTex`
 LaTeX
 
+### `STRINGS.interfaceId`
+Interface (id)
+
+### `STRINGS.interfaceNone`
+(no interface)
+
+### `STRINGS.interfaceNew`
+New interface from this arrow
+
+### `STRINGS.interfaceMissing`
+{id} (not in the interface list)
+
+### `STRINGS.interfaceStub`
+Create interface stub
+
+### `STRINGS.interfaceOpen`
+Open linked interface
+
+### `STRINGS.interfaceCreated`
+Interface {id} created from this arrow and linked.
+
+### `STRINGS.interfaceOpened`
+Linked to interface {id}. Edit it in the Interface Definition tool.
+
 ### `STRINGS.labelPosition`
 Label position along the edge (%)
 
