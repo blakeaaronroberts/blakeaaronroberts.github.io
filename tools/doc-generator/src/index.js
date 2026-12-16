@@ -5,9 +5,11 @@
 //   const tool = await mount(element, { storage, embedded, links })   storage: a key prefix for the autosave (none: nothing is kept).
 //   A disconnected tool (embed) keeps its own copy under "embed/" and never reads other tools' storage.
 //   tool.load(text) / tool.save()                      the document's own JSON (format doc-generator/1)
+//   tool.panes: [] (none). Opened as #<id> from another tool, it scrolls to and focuses the element with that data-id, if any.
 //   Events: change (no payload).
 // Reads no shared format through the interface: sources are read from the other tools' own autosave keys and from files.
 import { emitter } from "../../shared/src/tool.js";
+import { focusTarget, targetId } from "../../shared/src/design/nav.js";
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 
 export const meta = {
@@ -31,12 +33,15 @@ export async function mount(element, options = {}) {
   const view = createView(element, session, { live, embed: off, embedded: !!options.embedded });
   const detach = session.attachPage(globalThis.window, globalThis.document);
   session.subscribe(() => bus.emit("change", {}));
+  // BUG25: opened from another tool as #<id> (design/nav.js); a hash that names nothing here is ignored, the tool still opens.
+  const win = globalThis.window, goHash = () => focusTarget(element, targetId(win?.location?.hash));
+  goHash(); win?.addEventListener?.("hashchange", goHash);
   return {
-    meta, session,
+    meta, session, panes: [],   // no rail panes: a host docks none (BUG25: the Workbench's tab needs the list)
     load(text) { session.loadDocument(parseDoc(String(text))); return { shown: true }; },
     save() { return serializeDoc(session.doc); },
     on: bus.on.bind(bus), off: bus.off.bind(bus),
     undo: () => session.undo(), redo: () => session.redo(),
-    destroy() { detach(); session.flush(); view.destroy(); },
+    destroy() { win?.removeEventListener?.("hashchange", goHash); detach(); session.flush(); view.destroy(); },
   };
 }

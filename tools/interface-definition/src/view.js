@@ -3,7 +3,7 @@
 // (state.js) and tools/shared/src/design/. A text edit keeps the cards as they are; only names and flags are repainted.
 import { STRINGS as S } from "./strings.js";
 import { fill } from "./fill.js";
-import { focusTarget, targetId } from "../../shared/src/design/nav.js";
+import { focusTarget, targetId, toolHref } from "../../shared/src/design/nav.js";
 import { TYPES } from "./types.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
@@ -112,6 +112,7 @@ export function createView(root, session, options = {}) {
         field(S.to, select(endOptions(i.to), i.to ?? "", "to", (v) => session.editInterface(i.id, { to: v || null }))),
         field(S.type, select(types, i.type, "type", (v) => session.editInterface(i.id, { type: v }))),
         field(S.ers, erIn)),
+      !embed && i.erIds.length > 0 && h("ul", { class: "if-er-links", "data-role": "er-links" }, ...i.erIds.map((id) => h("li", {}, h("a", { "data-role": "er-link", "data-er": id, href: toolHref("requirements", id, { workbench: embedded }), target: "_blank", rel: "noopener", text: fill(S.openRequirement, { id }) })))),
       k.ers && h("datalist", { id: `if-ers-${i.id}`, "data-role": "er-list" }, ...k.ers.map((e) => h("option", { value: e.id, text: e.statement }))),
       refs, outsideLabel("from"), outsideLabel("to"),
       h("h4", { "data-role": "prop-head", text: fill(S.propertiesHead, { n: i.properties.length }) }),

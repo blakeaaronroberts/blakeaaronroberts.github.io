@@ -29,5 +29,6 @@ export const STRINGS = {
   legacyUsed: "Moved the properties over.", legacyDeclined: "Started empty.",
   storageFailed: "The browser would not keep this work. Save the file to keep it.",
   exportJson: "JSON (interfaces.json)", exportMd: "Markdown (interfaces.md)", exported: "Exported {names}.",
+  openRequirement: "Open requirement {id}",
   save: "Save a copy", loadFailed: "Could not open that file",
 };

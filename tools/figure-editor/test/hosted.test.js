@@ -8,7 +8,7 @@ import { dockPanes, showPanes } from "../../schematic-editor/src/hosted.js";
 import { fakeEnv } from "../../shared/test/shell-dom.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
-const KEYS = ["solver", "numbers", "requirements", "document", "slide"];   // BUG24b: the Slide tab is the Slides tool
+const KEYS = ["requirements", "interface", "blocks", "document", "solver", "numbers", "slide"];   // BUG25: Interface and Block Diagram are tabs; BUG24b: the Slide tab is the Slides tool
 
 Deno.test("the module tabs: each has a section, and Requirements and Doc Generator are real", () => {
   assert(MODULES.map((m) => m.key).join() === KEYS.join(), MODULES.map((m) => m.key).join());
@@ -59,7 +59,7 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
     left.innerHTML = '<details class="fe-pane fe-warnings"><summary>Warnings</summary></details>';
     host.append(left, stack); doc.body.append(host);
     const docked = {}, adopted = [];
-    for (const m of MODULES.filter((x) => x.key !== "document" && x.key !== "slide")) {   // BUG13: the Doc Generator is checked in a browser, not in this stand-in
+    for (const m of MODULES.filter((x) => !["document", "blocks", "slide"].includes(x.key))) {   // BUG13: the Doc Generator, the Block Diagram editor and the Slides tool are checked in a browser, not in this stand-in
       const el = doc.createElement("div"); stack.append(el);
       const tool = await m.mount(el, { embedded: true, links: true, storage: `figure-editor/${m.store}/` });
       tools.push(tool);
@@ -73,7 +73,7 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
     assert(left.children.at(-1).classList.contains("fe-warnings"), "Warnings stays last");
     const own = doc.createElement("div"); own.className = "fe-modsec";
     const inner = doc.createElement("div"); inner.dataset.views = "form"; own.append(inner); host.append(own);
-    const DOCKED = KEYS.filter((k) => k !== "document" && k !== "slide");
+    const DOCKED = KEYS.filter((k) => k !== "document" && k !== "blocks" && k !== "slide");
     for (const view of [...DOCKED, ...DOCKED].concat(DOCKED[1])) {
       showPanes(host, view);
       for (const k of DOCKED) assert(docked[k].every((p) => p.hidden === (k !== view)), `on ${view}, ${k} panes hidden wrong`);

@@ -17,8 +17,6 @@ import * as slide from "./slide.js";
 import * as func from "./function.js";
 import * as sv from "./systemverilog.js";
 import * as simulator from "../../simulator/src/index.js";
-import * as blocks from "../../block-diagram/src/index.js";
-import * as ifdef from "../../interface-definition/src/index.js";
 import * as fsmTool from "../../fsm-editor/src/index.js";
 import { fsmCodec } from "./fsmcodec.js";
 import { FORMATS } from "./frame.js";
@@ -27,7 +25,7 @@ import { latexTable, parseTable } from "./latex-table.js";
 import { fileSafe, reportTex, texEscape, truthTableTex } from "./report.js";
 import { embedPanel, layoutPresets, numberPanel, sectionMenus } from "./menus.js";
 import * as tabs from "./tabs.js";
-import { MODULES } from "./modules.js";
+import { legacy, MODULES } from "./modules.js";
 import * as figures from "./figures.js";
 import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
@@ -46,8 +44,8 @@ export const parts = {
   func,
   sv,
   sim: simulator,
-  blocks,   // BD2: the Block Diagram, mounted as a tab (its own model; saved in the project ZIP as diagram.json)
-  interface: ifdef,   // SHELL1.11: Interface Definition on the Block Diagram's document (shared storage key, changes relayed)
+  blocks: legacy.blocks,   // BUG25: the host's hook for the diagram in the project ZIP (diagram.json); the tab itself is a module (modules.js)
+  interface: legacy.interface,   // BUG25: no longer a view of the diagram: a form-tool module (modules.js)
   fsm: { ...fsmTool, codec: fsmCodec },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
   timing,
   zip: { zipStore },

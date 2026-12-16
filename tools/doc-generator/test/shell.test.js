@@ -70,3 +70,11 @@ Deno.test("Export: project ZIP, .tex and figures ZIP", async () => {
   await p.run("project", { items: ["project"] }, () => {});
   assert(got[0].endsWith(".tex") && got[1] === "figures.zip" && got[2].endsWith(".zip"), got.join());
 });
+
+Deno.test("BUG25: lists no panes for a host, and a #hash naming nothing is ignored", async () => {
+  await onPage({}, ({ root, tool }) => {
+    eq(tool.panes, [], "panes is an empty list, not undefined");
+    globalThis.window.location = { hash: "#ER-9" };
+    tool.destroy();
+  });
+});

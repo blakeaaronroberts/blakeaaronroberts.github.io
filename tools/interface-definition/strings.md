@@ -203,6 +203,9 @@ Markdown (interfaces.md)
 ### `STRINGS.exported`
 Exported {names}.
 
+### `STRINGS.openRequirement`
+Open requirement {id}
+
 ### `STRINGS.save`
 Save a copy
 

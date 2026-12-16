@@ -5002,29 +5002,6 @@ scenarios.ifshell = async (ctx) => {
   return res;
 };
 
-// SHELL1.9: Interface views: the Views rail pane switches System, Architecture and Block; names buttons relabel; 25 px labels.
-// Written, not yet run.
-scenarios.ifviews = async (ctx) => {
-  const res = [];
-  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
-  try {
-    await page.goto(ctx.url.replace(/workbench\/$/, "") + "interface-definition/");
-    await page.waitFor(`!!document.querySelector(".fe-canvas")`);
-    res.push([await page.eval(`!!document.querySelector('.fe-rail-btn[data-pane="views"]')`), "the rail lists a Views pane"]);
-    await page.eval(`document.querySelector('.fe-rail-btn[data-pane="views"]').click()`);
-    await page.sleep(300);
-    const btn = (t) => `[...document.querySelectorAll(".fe-views-pane [data-cmd]")].find((b) => b.getAttribute("aria-label") === ${JSON.stringify(t)})`;
-    res.push([await page.eval(`${btn("Architecture")}.getAttribute("aria-pressed") === "true"`), "Architecture is the pressed view"]);
-    await page.eval(`${btn("System")}.click()`);
-    await page.sleep(300);
-    res.push([await page.eval(`${btn("System")}.getAttribute("aria-pressed") === "true"`), "System is pressed after a click"]);
-    res.push([await page.eval(`[...document.querySelectorAll(".fe-canvas text")].every((t) => !t.getAttribute("font-size") || +t.getAttribute("font-size") === 25)`), "labels are 25 px"]);
-    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
-  } catch (e) { res.push([false, `ifviews crashed: ${e.message} ${page.errors.join(" | ")}`]); }
-  finally { await page.close(); }
-  return res;
-};
-
 // SHELL1.8: Block Diagram connections: edges anchored to pins, re-routed on move, one Undo step, label drag, Symbols pane search.
 // Written, not yet run (the 1.8 batch had no browser run).
 scenarios.bdroute = async (ctx) => {

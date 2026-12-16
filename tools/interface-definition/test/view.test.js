@@ -97,3 +97,13 @@ Deno.test("Export: the toolbar button opens the Export window", () => {
   click(q('[data-cmd="exportWindow"]'));
   eq(exported.length, 1);
 });
+
+Deno.test("BUG25: each ER id on a card links to the Requirements tool; a disconnected tool has no links", () => {
+  const withIds = (s) => { const id = s.addInterface({ from: OUTSIDE, to: "system", type: "other" }); s.editInterface(id, { erIds: ["ER-1", "ER-2"] }); };
+  const { all } = setup(withIds);
+  eq(all('[data-role="er-link"]').map((a) => a.getAttribute("href")), ["../requirements/#ER-1", "../requirements/#ER-2"], "links");
+  const { root, doc, win } = installDom();
+  const session = createSession(); withIds(session);
+  createView(root, session, { doc, win, embed: true });
+  eq(root.querySelectorAll('[data-role="er-link"]').length, 0, "embed");
+});
