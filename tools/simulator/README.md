@@ -24,7 +24,7 @@ separate from the Timing Diagram and draws no waveform. Plan: [proposals/sim1-si
 
 1. Open the Simulator page (`tools/simulator/`), or the Simulator section of the Workbench (it uses the circuit you drew).
 2. Standalone: pick a circuit from the **Circuit...** list, or press **Open circuit** and choose a circuit `.json`. An example brings its own stimulus.
-   Run has nothing to play until a circuit is loaded; it then says so in the status line.
+   The page opens on the first example, so Run works at once. If that load fails, Run says no circuit is loaded in the status line.
 3. Edit the stimulus grid (one row per step, one column per input) or use a generator (clock, hold, count). Each edit simulates again at once.
 4. Press **Run** to play the finished trace one step at a time into the log. **Pause** stops, **Step** and **Back** move one step, **Reset** returns to the start, **Go** jumps to a time. **Speed** sets the pace; breakpoints stop the run.
 

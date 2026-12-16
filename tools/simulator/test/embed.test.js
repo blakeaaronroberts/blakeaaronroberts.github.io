@@ -19,3 +19,9 @@ Deno.test("the link to the Workbench is marked as leaving", async () => {
   const p = await Deno.readTextFile(new URL("../src/pane.js", import.meta.url));
   assert(/leaving\(make\("a", \{ className: "sim-btn", hidden: true, textContent: S\.inWorkbench/.test(p));
 });
+
+Deno.test("BUG31b: the standalone page opens on the first example", async () => {
+  const p = await Deno.readTextFile(new URL("../src/pane.js", import.meta.url));
+  assert(/if \(!circuit\) \{ pick\.value = "0"; loadExample\(\); \}/.test(p));
+  assert(p.includes("runNoCircuit"));
+});
