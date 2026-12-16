@@ -620,6 +620,8 @@ export async function mount(root, options = {}) {
   applyCanvas();
   // The site's toggle and the OS setting both swap its stylesheets; follow them when the canvas is on Auto.
   let swapTimer = null;
+  const onSheet = () => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); timingTool?.render(); } }, 0); };
+  document.addEventListener("site-theme-loaded", onSheet);   // BUG32: the sheet finished loading after the flip
   life.observe(new MutationObserver(() => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); timingTool?.render(); } }, 60); }), document.head, { subtree: true, attributes: true, attributeFilter: ["rel", "disabled", "href", "media"] });
 
   // ---- typesetting (MathJax, once per distinct label) -------------------------------------------
