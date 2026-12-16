@@ -49,7 +49,7 @@ Deno.test("dock host: the panes go to the host, in the shared pane classes, with
   assertEquals(host.children.length, 0, "destroy takes the panes back from the host");
 }));
 
-Deno.test("embed: no link out, no Send to Timing, only embed/ storage keys", () => withDom(async (root, keys) => {
+Deno.test("embed: no link out, no trace handoff, only embed/ storage keys", () => withDom(async (root, keys) => {
   let sent = 0;
   const tool = await mount(root, { embedded: true, storage: "simulator/", dock: "host", sendToTiming: () => { sent++; }, examples: [{ name: "x", url: "x.json" }] });
   load(tool);
@@ -63,10 +63,10 @@ Deno.test("embed: no link out, no Send to Timing, only embed/ storage keys", () 
   tool.destroy();
 }));
 
-Deno.test("the Workbench (links: true) keeps its keys and Send to Timing", () => withDom(async (root, keys) => {
+Deno.test("the Workbench (links: true) keeps its keys, no Send button", () => withDom(async (root, keys) => {
   const tool = await mount(root, { embedded: true, links: true, storage: "simulator/", sendToTiming: () => {} });
   load(tool);
-  assert(root.querySelector('[data-sim="send-timing"]'));
+  assertEquals(root.querySelector('[data-sim="send-timing"]'), null, "no button");
   assert(keys.some((k) => k.startsWith("simulator/")));
   tool.destroy();
 }));
