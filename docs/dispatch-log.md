@@ -466,3 +466,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent af6c7dc6a46760d3d)
 2026-12-16 | builder-editor | timing always publishes WaveDrom to all destinations | TM6 | sonnet/low (worktree ../blakeaaronroberts.github.io-tm6)
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a7b9f8862e38c453d)
+2026-12-16 | builder-slides | Slides embed rendered timing diagram, WaveDrom code as option | SL1 | sonnet/low (worktree ../blakeaaronroberts.github.io-sl1)
+2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a0bf136095a701cb2)
+2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a0bf136095a701cb2)
