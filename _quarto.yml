@@ -19,6 +19,7 @@ project:
     - "tools/logic/*/index.qmd"   # logic tools, one folder deeper (draft until Blake approves)
     - "toys/*.qmd"          # Toys hub subpages
   resources:
+    - "infohub/**"          # standalone demo, deliberately absent from navigation
     - "assets/**"           # static files referenced from includes (e.g. WaveDrom lecture skin)
     - "tools/*/src/**"      # web tools' ES modules, loaded by the page at run time
     - "tools/logic/*/src/**"      # the logic tools' modules and their pinned model copy

@@ -1,0 +1,123 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="robots" content="noindex,nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <style>body{grid-template-rows:auto minmax(0,1fr);height:100dvh;display:grid}body .workspace{height:100%}header{background:var(--tint);color:var(--accent);text-align:center;padding:.25rem;font-size:.875rem}</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <title>Information Hub</title>
+    <script type="module" crossorigin src="/infohub/assets/index-Dp0B21k1.js"></script>
+    <link rel="stylesheet" crossorigin href="/infohub/assets/index-2WywnGvs.css">
+  </head>
+  <body><header>Demo · Changes reset on reload</header>
+    <svg class="symbols" aria-hidden="true">
+      <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
+      <symbol id="flash" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
+      <symbol id="bin" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+      <symbol id="add" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    </svg>
+    <div class="workspace">
+      <nav aria-label="Notebook" id="notebook">
+        <div class="row brand">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 6l10-4 10 4-10 4zM2 11l10 4 10-4M2 16l10 4 10-4"/></svg>
+          <h1>Information Hub</h1>
+          <button id="collapse" aria-label="Hide notebook" title="Hide notebook"><svg aria-hidden="true"><use href="#panel"/></svg></button>
+        </div>
+        <button id="new" class="row"><svg aria-hidden="true"><use href="#add"/></svg>New note</button>
+        <div class="row tools">
+          <h2>Notebook</h2>
+          <button id="new-folder" title="New folder" aria-label="New folder"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11zM12 11v5m-2.5-2.5h5"/></svg></button>
+          <button id="refresh" title="Refresh" aria-label="Refresh"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg></button>
+        </div>
+        <p id="listing" role="status"></p>
+        <div id="tree"></div>
+        <div class="row utility">
+          <button id="trash"><svg aria-hidden="true"><use href="#bin"/></svg>Trash</button>
+          <button id="theme" aria-label="Light mode" aria-pressed="false" title="Light mode"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+        </div>
+        <div class="row connection">
+          <span id="status" role="status">Checking connection…</span>
+          <button id="retry" hidden>Retry connection</button>
+        </div>
+      </nav>
+      <main>
+        <div class="row top">
+          <button id="expand" aria-controls="notebook" aria-label="Show notebook" title="Show notebook"><svg aria-hidden="true"><use href="#panel"/></svg></button>
+          <div id="crumb" hidden>
+            <span id="parent"></span>
+            <h2 id="name"></h2>
+          </div>
+          <button id="capture" title="Quick capture (Ctrl+Alt+N)" aria-keyshortcuts="Control+Alt+n Meta+Alt+n" aria-label="Quick capture"><svg aria-hidden="true"><use href="#flash"/></svg></button>
+          <button id="focus" aria-pressed="false" aria-label="Zen mode" title="Zen mode" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+        </div>
+        <p id="message" role="alert"></p>
+        <section id="empty">
+          <h2>Start writing</h2>
+          <p>Open a note or capture a thought.</p>
+          <button id="start" class="primary"><svg aria-hidden="true"><use href="#flash"/></svg>Quick capture</button>
+        </section>
+        <section id="page" hidden>
+          <div class="row statusline">
+            <span id="state" role="status"></span>
+            <button id="save" aria-keyshortcuts="Control+s Meta+s">Save</button>
+          </div>
+          <div id="actions" hidden>
+            <button id="copy">Save a copy</button>
+            <button id="inspect">Inspect versions</button>
+            <p id="reference"></p>
+            <div id="versions"></div>
+          </div>
+          <div class="panes">
+            <textarea id="draft" aria-label="Markdown" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Start writing…"></textarea>
+            <article id="reading" aria-label="Reading view" tabindex="0" hidden></article>
+          </div>
+          <div class="dock">
+            <div id="suggestions" aria-label="Completions" role="group"></div>
+            <div id="checks"></div>
+            <div class="row controls">
+              <button id="mode" aria-controls="draft reading">Read</button>
+              <button id="live" aria-controls="reading" aria-pressed="false" aria-label="Live preview" title="Live preview"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M6 9h3m-3 3h3"/></svg></button>
+              <button id="suggest" title="Suggest (Ctrl+Space)" aria-label="Suggest"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg></button>
+              <button id="check" aria-expanded="false" aria-controls="checks" title="Writing checks" aria-label="Writing checks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13l4-10 4 10M5 9h4M10 18l3 3 8-9"/></svg></button>
+              <button id="move-note" title="Move or rename" aria-label="Move or rename"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20H4zM14 7l3 3"/></svg></button>
+              <button id="trash-note" title="Move to trash" aria-label="Move to trash"><svg aria-hidden="true"><use href="#bin"/></svg></button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <dialog aria-labelledby="title">
+      <form autocomplete="off">
+        <h2 id="title"></h2>
+        <label for="folder">Folder</label>
+        <select id="folder"></select>
+        <label for="filename">File name</label>
+        <input id="filename" required placeholder="Untitled.md" spellcheck="false">
+        <p id="error" role="alert"></p>
+        <div class="row">
+          <button type="button" id="cancel">Cancel</button>
+          <button class="primary" id="submit">Create</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="organize" aria-labelledby="organize-title">
+      <form id="operation" autocomplete="off">
+        <h2 id="organize-title"></h2>
+        <p id="detail"></p>
+        <div id="target">
+          <label for="destination">Path from notebook root</label>
+          <input id="destination" required spellcheck="false" autocapitalize="off" aria-describedby="hint">
+          <p id="hint"></p>
+        </div>
+        <div id="items"></div>
+        <p id="op-error" role="alert"></p>
+        <div class="row">
+          <button type="button" id="dismiss">Cancel</button>
+          <button id="apply" class="primary"></button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
