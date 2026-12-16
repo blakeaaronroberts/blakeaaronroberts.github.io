@@ -9,3 +9,10 @@ Deno.test("pane source: no Send button; each good run is handed to the host auto
   assert(/\.catch\(\(\) => \{\}\)/.test(src), "host failure never breaks the run");
   assert(!/surfer/i.test(src), "no Surfer code in the pane");
 });
+
+// BUG31: Run never looks dead. With no circuit it stays enabled and says why.
+Deno.test("pane source: Run is not disabled without a circuit and explains itself", () => {
+  const src = Deno.readTextFileSync(new URL("../src/pane.js", import.meta.url));
+  assert(/bRun\.disabled = running;/.test(src), "Run enabled without a trace");
+  assert(/if \(!pb\) \{ say\(.*runNoCircuit/.test(src), "start says why");
+});
