@@ -11,6 +11,7 @@ import { loadModule } from "../../shared/src/svinput.js";
 import { MAX_INPUT_BYTES } from "../../shared/src/svjob.js";
 import { codeView } from "./codeview.js";
 import { marksFor } from "./svmarks.js";
+import { W } from "./strings.js";
 
 const NOTE = `The import runs in this browser; nothing is uploaded. Code with always_comb or always_ff loads a synthesis engine (18 MB, once) when you load it. The limit is ${MAX_INPUT_BYTES / 1024} KB in all.`;
 
@@ -26,9 +27,9 @@ export async function mount(element, host) {
   const state = make("p", { className: "fe-fn-state" });
   state.setAttribute("role", "status");
   const tabs = make("span", { className: "fe-seg ts-tabs" });
-  tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "SystemVerilog files");
+  tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", W.svFiles);
   const source = make("div", { className: "fe-fn-view" });
-  const bench = make("textarea", { className: "code-entry svin-text", readOnly: true, spellcheck: false, rows: 20, ariaLabel: "SystemVerilog testbench" });
+  const bench = make("textarea", { className: "code-entry svin-text", readOnly: true, spellcheck: false, rows: 20, ariaLabel: W.svTestbench });
   bench.setAttribute("wrap", "off");
   const benchView = make("div", { className: "fe-fn-view" });
   benchView.append(bench);

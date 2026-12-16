@@ -5,12 +5,13 @@
 //
 //   sectionMenus(element, tool)    after the editor has mounted
 //   layoutPresets(element, tool)   the same: the Split menu, on the tab bar
-//   embedPanel(element, life)      the same: "Get embed code" and its panel
+//   embedPanel(element, life)      the same: W.embedGet and its panel
 //   numberPanel(element)           the same; its button is in the shell's Help group
 
 import { leaving } from "../../shared/src/embed.js";
 import { embedSnippet } from "./domains.js";
 import * as numberSystems from "../../logic/number-systems/src/index.js";
+import { W, fill } from "./strings.js";
 
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
@@ -52,7 +53,7 @@ export function sectionMenus(element, tool, life) {
     if (again || !SECTION_ITEMS[section]) return;
     const title = tabOf(section)?.textContent.trim() ?? section;
     const menu = make("div", { className: "fe-sec-menu" });
-    menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", `${title}: export`);
+    menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", fill(W.exportMenu, { title }));
     for (const [name, item] of SECTION_ITEMS[section]) {
       const b = make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: name });
       b.setAttribute("role", "menuitem");
@@ -72,7 +73,7 @@ export function sectionMenus(element, tool, life) {
   more.dataset.tabMore = "";
   more.setAttribute("aria-haspopup", "menu");
   more.setAttribute("aria-expanded", "false");
-  const name = () => { const t = `${tabOf(active())?.textContent.trim() ?? ""}: export`; more.setAttribute("aria-label", t); more.title = t; };
+  const name = () => { const t = fill(W.exportMenu, { title: tabOf(active())?.textContent.trim() ?? "" }); more.setAttribute("aria-label", t); more.title = t; };
   name();
   life.observe(new MutationObserver(name), list, { subtree: true, attributeFilter: ["aria-selected"] });
   more.addEventListener("click", () => show(active(), more));
@@ -107,8 +108,8 @@ export function layoutPresets(element, tool, life) {
   const end = element.querySelector(".fe-tabs-end"), editor = element.querySelector(".fe");
   if (!end) return;
   const group = make("span", { className: "fe-layouts" });
-  group.setAttribute("role", "group"); group.setAttribute("aria-label", "Layout");
-  const split = make("button", { type: "button", textContent: "Split", title: "Split view" });
+  group.setAttribute("role", "group"); group.setAttribute("aria-label", W.layout);
+  const split = make("button", { type: "button", textContent: W.split, title: W.splitView });
   split.dataset.splitMenu = ""; split.setAttribute("aria-haspopup", "menu"); split.setAttribute("aria-expanded", "false");
   group.append(split);
   end.prepend(group);
@@ -129,7 +130,7 @@ export function layoutPresets(element, tool, life) {
     const paired = Boolean(editor.dataset.split), choice = editor.dataset.splitChoice || "auto";
     const here = element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
     menu = make("div", { className: "fe-sec-menu" });
-    menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Split view");
+    menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", W.splitView);
     for (const [name, value] of [["Automatic", "auto"], ["Side by side", "side"], ["Stacked", "stacked"]]) item(menu, name, () => tool.command("splitorient", value), { role: "menuitemradio", checked: choice === value });
     item(menu, "Close split", () => tool.command("closesplit"), { disabled: !paired });
     heading("Open beside");
@@ -155,19 +156,19 @@ export function layoutPresets(element, tool, life) {
   }, true);
 }
 /**
- * EMB1.9: "Get embed code" in the tab bar's end: builds the iframe for this page and the tab in view, copies it and shows it
+ * EMB1.9: W.embedGet in the tab bar's end: builds the iframe for this page and the tab in view, copies it and shows it
  * in a panel under the button (not in the 32px bar). Marked as leaving, so an embed does not show it.
  */
 export function embedPanel(element, life) {
   const end = element.querySelector(".fe-tabs-end"), editor = element.querySelector(".fe");
   if (!end) return;
   const wrap = leaving(make("span", { className: "fe-embedcode" }));
-  const button = make("button", { type: "button", className: "btn btn-sm fe-btn fe-embedcode-btn", textContent: "Get embed code" });
+  const button = make("button", { type: "button", className: "btn btn-sm fe-btn fe-embedcode-btn", textContent: W.embedGet });
   button.setAttribute("aria-expanded", "false");
   const pop = make("div", { className: "fe-embedcode-pop", hidden: true });
-  pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", "Embed code");
+  pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", W.embedCode);
   const box = make("textarea", { className: "fe-embedcode-text", readOnly: true, rows: 5 });
-  box.setAttribute("aria-label", "Embed code");
+  box.setAttribute("aria-label", W.embedCode);
   const note = make("p", { className: "fe-embedcode-note" });
   note.setAttribute("role", "status");
   pop.append(box, note);
@@ -198,10 +199,10 @@ export function numberPanel(element) {
   const button = element.querySelector("[data-numbers]");
   if (!button) return;
   const panel = make("aside", { className: "fe-numbers", hidden: true });
-  panel.setAttribute("aria-label", "Number systems");
+  panel.setAttribute("aria-label", W.numberSystems);
   const head = make("div", { className: "fe-numbers-head" });
-  const shut = make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: "Close" });
-  head.append(make("span", { className: "label-mono", textContent: "Number systems" }), shut);
+  const shut = make("button", { type: "button", className: "btn btn-sm fe-btn", textContent: W.close });
+  head.append(make("span", { className: "label-mono", textContent: W.numberSystems }), shut);
   const body = make("div", {});
   panel.append(head, body);
   element.querySelector(".fe").append(panel);
@@ -210,7 +211,7 @@ export function numberPanel(element) {
     panel.hidden = !yes;
     button.setAttribute("aria-expanded", String(yes));
     if (!yes) { button.focus(); return; }
-    mounted ??= numberSystems.mount(body).catch((e) => { mounted = null; body.textContent = `Could not open Number systems: ${e.message}`; });
+    mounted ??= numberSystems.mount(body).catch((e) => { mounted = null; body.textContent = fill(W.numberFail, { message: e.message }); });
     await mounted;
     panel.querySelector("input")?.focus();
   };

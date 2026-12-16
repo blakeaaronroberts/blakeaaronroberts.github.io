@@ -194,12 +194,6 @@ Started empty.
 ### `STRINGS.storageFailed`
 The browser would not keep this work. Save the file to keep it.
 
-### `STRINGS.save`
-Save a copy
-
-### `STRINGS.loadFailed`
-Could not open that file
-
 ### `STRINGS.exportJson`
 JSON (interfaces.json)
 
@@ -208,3 +202,9 @@ Markdown (interfaces.md)
 
 ### `STRINGS.exported`
 Exported {names}.
+
+### `STRINGS.save`
+Save a copy
+
+### `STRINGS.loadFailed`
+Could not open that file

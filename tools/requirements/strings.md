@@ -155,6 +155,81 @@ Could not load that file
 ### `S.storageFailed`
 Could not save to this browser.
 
+### `S.insertHead`
+Insert
+
+### `S.textPart`
+Text
+
+### `S.removePart`
+Remove
+
+### `S.movePartUp`
+Move earlier
+
+### `S.movePartDown`
+Move later
+
+### `S.partWord`
+Words
+
+### `S.partStart`
+Words after the opener
+
+### `S.sentencePreview`
+Sentence
+
+### `S.sentenceEmpty`
+Insert a part or type words to build the sentence.
+
+### `S.forCustomers`
+Linked customer requirements
+
+### `S.noCustomersYet`
+No customer requirements yet.
+
+### `S.approvalHead`
+Approval
+
+### `S.approvedBy`
+Approved by
+
+### `S.approvedOn`
+Date
+
+### `S.approve`
+Record approval
+
+### `S.unapprove`
+Clear approval
+
+### `S.approvedLine`
+Approved by {by} on {date}.
+
+### `S.notApproved`
+Not approved.
+
+### `S.approvalWarn`
+Approved with open items: {list}.
+
+### `S.measureIncomplete`
+Measure needs a value and a unit.
+
+### `S.siteHead`
+Checked by this site
+
+### `S.siteNote`
+Hints only. "No problem found" is not proof.
+
+### `S.youHead`
+You check
+
+### `S.youNote`
+The site cannot judge these. Answer each yourself.
+
+### `S.linkedCount`
+{n} linked
+
 ### `S.exportName`
 Requirements
 
@@ -230,6 +305,9 @@ Conforming
 Does it use an approved opener?
 
 ## REASON
+
+### `REASON.noCustomer`
+Link at least one customer requirement.
 
 ### `REASON.opener`
 Start with 'The system shall', 'The system must' or '9 out of 10 users'.
@@ -379,12 +457,14 @@ duplicate requirement id {id}
 ### `PROBLEM.statementText`
 {id}: statement is not text
 
+### `PROBLEM.badParts`
+{id}: bad parts
+
+### `PROBLEM.badApproval`
+{id}: bad approval
+
 ### `PROBLEM.unknownCustomer`
 {id}: unknown customer {customer}
 
 ### `PROBLEM.unknownOpener`
 {id}: unknown opener {opener}
-
-## BUG18a additions (unapproved; apply with /updatestrings)
-
-Freeform parts editor: `S.insertHead` Insert; `S.textPart` Text; `S.removePart` Remove; `S.movePartUp` Move earlier; `S.movePartDown` Move later; `S.partWord` Words; `S.sentencePreview` Sentence; `S.sentenceEmpty`; `S.forCustomers` Linked customer requirements; `S.noCustomersYet`; `S.approvalHead` Approval; `S.approvedBy` Approved by; `S.approvedOn` Date; `S.approve` Record approval; `S.unapprove` Clear approval; `S.approvedLine`; `S.notApproved`; `S.approvalWarn`; `S.measureIncomplete`; `S.siteHead` Checked by this site; `S.siteNote`; `S.youHead` You check; `S.youNote`; `S.linkedCount`. Part names in `PART`; the eight student questions in `STUDENT`; `REASON.noCustomer`. Exact wording is in `src/strings.js`.

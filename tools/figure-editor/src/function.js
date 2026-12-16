@@ -124,6 +124,7 @@ export function exportFiles(id, circuitText, written, ports = null) {
 export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(",")})=${f.table}`).join(";");
 
 import { casesHtml } from "./function-cases.js";
+import { W } from "./strings.js";
 
 const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
 /** The controls that fill the Timing Diagram from a truth table (function-cases.js): a view apart, so the truth table is the tool's own. */
@@ -136,7 +137,7 @@ export async function mount(element, host) {
   state.setAttribute("role", "status");
   let shownList = null, readonly = false;   // readonly: the views hold a state machine's functions (D4)
   const style = make("select", { className: "fe-fn-style" });
-  style.setAttribute("aria-label", "Gates to build with");
+  style.setAttribute("aria-label", W.gatesLabel);
   style.append(...STYLE_NAMES.map(([value, text]) => make("option", { value, textContent: text })));
   const build = button("Build circuit from function", () => {
     // What was written last, even before the refresh that follows it has run (the host refreshes 150 ms after a change).
@@ -153,7 +154,7 @@ export async function mount(element, host) {
   const follow = button("Follow the circuit", () => host.write(null));
   follow.classList.add("fe-fn-follow");
   const tabs = make("span", { className: "fe-seg ts-tabs fe-fn-tabs" });
-  tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", "Function views");
+  tabs.setAttribute("role", "tablist"); tabs.setAttribute("aria-label", W.functionViews);
   const bar = make("div", { className: "fe-fn-bar" });
   bar.append(tabs, state, style, build, follow);
   const body = make("div", { className: "fe-fn-body" });
@@ -213,9 +214,9 @@ export async function mount(element, host) {
 
   // The solver works on one expression: with several outputs, this picks which.
   const algebra = views.find((v) => v.id === "solver");
-  const output = make("select", { ariaLabel: "Output" });
+  const output = make("select", { ariaLabel: W.output });
   const pick = make("label", { className: "fe-fn-pick", hidden: true }, );
-  pick.append(make("span", { className: "fe-grouplabel label-mono", textContent: "Output" }), output);
+  pick.append(make("span", { className: "fe-grouplabel label-mono", textContent: W.output }), output);
   const cannot = make("p", { className: "fe-fn-cannot", hidden: true });
   algebra.element.prepend(pick, cannot);
   output.addEventListener("change", () => { algebra.key = null; refresh(); });
