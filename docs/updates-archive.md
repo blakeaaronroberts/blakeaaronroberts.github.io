@@ -61,3 +61,12 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - Slides
 - Later (Blake, 2026-12-11): split the .fe-* chrome out of schematic-editor/editor.css into tools/shared/editor-shell.css when the next big sweeping job on the schematic editor runs. Tracked in docs/batches/SHELL1.md.
 - Startup 2026-12-13 (Steward, /thesteward): main 64d574f, in sync with origin. Agents running: none found. New inbox items: Startup 1 (triage cleanup) done; Bugs, Features, Other empty. Waiting on Blake: SHELL2.1-2.5 (R3), DG1 review, E1/E2, L2 authored pages.
+- This log is ugly. If you triage something, you have to move it to the triage section, so I know what you've done. Now you're going to waste usage looking at this and comparing the logs. Edit whatever card or skill or whatever you have to get this right. I am tired of it.
+- Timing Diagram is not switching correctly when Light Canvas is selected in the theme rail option. The controls in the main diagram tool are too light and the fields backgrounds stay dark.
+- Your new follower.js does not fix the shell light/dark mode issue. Let's not patch this, we need to figure out where it happened and fix the root.
+- In the State Machine tab in workbench, the left rail isn't working.
+- I'm not sure if the simulator just isn't working or what, but it either needs looked at or I need a README.md
+- Timing Diagram
+- I'm not sure if the simulator just isn't working or what, but it either needs looked at or I need a README.md
+- Slides
+- In Function Lab, Truth Table and Cases should be unified into the same tab.

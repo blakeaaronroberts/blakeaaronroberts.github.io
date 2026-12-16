@@ -33,6 +33,10 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ### Triaged 2026-12-16 (Proposed; Blake's go needed)
 
+#### BUG32 (Proposed 2026-12-16): site light/dark slider only flips the canvas and top nav (BUG29 did not fix it)
+
+- (Blake, 2026-12-16, in chat) In the logic tools, everything is still in dark mode. In the schematic editor, everything but the canvas is still dark. Systems tools are all still dark. Basically, when you flip the slider, the canvas and the very top site navigation go light mode and everything else stays dark.
+
 #### Startup task, done 2026-12-16 (inbox process fixed in steward card, steward and updateplan skills, /thesteward)
 
 - This log is ugly. If you triage something, you have to move it to the triage section, so I know what you've done. Now you're going to waste usage looking at this and comparing the logs. Edit whatever card or skill or whatever you have to get this right. I am tired of it.
