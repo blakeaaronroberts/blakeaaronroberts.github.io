@@ -66,7 +66,7 @@
 
 /* ---- BUG21: dark mode. The stage follows the site's switch (the body class): on it, and only on it, the figure roles
    read the dark set, so the drawing, grid and overlay follow with no script. Exports never read the stage. ---- */
-body.quarto-dark .fe-editor .fe-stage {
+[data-canvas="dark"] .fe-editor .fe-stage {
   --fig-ink: var(--fig-dark-ink); --fig-background: var(--fig-dark-background); --fig-grid: var(--fig-dark-grid);
   --fig-accent: var(--fig-dark-accent); --fig-high: var(--fig-dark-high); --fig-flow: var(--fig-dark-flow);
   --fig-highlight: var(--fig-dark-highlight); --fig-unknown: var(--fig-dark-unknown); --fig-floating: var(--fig-dark-floating);

@@ -37,3 +37,12 @@ Deno.test("BUG28b: a storage event from another page flips the shell", () => {
   p.storage("alternate"); assert(p.attrs["data-shell-theme"] === "dark" && p.classes.has("quarto-dark"));
   p.storage("default"); assert(p.attrs["data-shell-theme"] === "light" && p.classes.has("quarto-light"));
 });
+
+Deno.test("BUG29: site dark + canvas light, chrome, fields and ink agree", async () => {
+  const { setTheme } = await import("../src/theme.js");
+  const p = page({ cls: ["quarto-dark"] });
+  setTheme({ site: true, canvas: false }, p);
+  assert(p.attrs["data-canvas"] === "light" && p.attrs["data-shell-theme"] === "light", "one attribute pair");
+  setTheme({ site: true }, p);
+  assert(p.attrs["data-canvas"] === "dark" && p.attrs["data-shell-theme"] === "dark" && p.classes.has("quarto-dark"));
+});

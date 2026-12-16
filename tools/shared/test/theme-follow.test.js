@@ -6,7 +6,7 @@ const read = (p) => Deno.readTextFile(new URL(`../../../${p}`, import.meta.url))
 
 Deno.test("BUG21: in dark mode the editor core's drawing stage reads the dark figure roles", async () => {
   const css = await read("tools/shared/editor-shell.css");
-  const rule = css.match(/body\.quarto-dark \.fe-editor \.fe-stage \{([^}]*)\}/)?.[1] ?? "";
+  const rule = css.match(/\[data-canvas="dark"\] \.fe-editor \.fe-stage \{([^}]*)\}/)?.[1] ?? "";
   for (const r of ["ink", "background", "grid", "accent", "high", "flow", "highlight", "unknown", "floating"]) assert(rule.includes(`--fig-${r}: var(--fig-dark-${r});`), r);
   assert(/--fig-muted:/.test(rule) && /--fig-rule:/.test(rule), "muted and rule");
   for (const p of ["block-diagram", "fsm-editor", "interface-definition"]) assert((await read(`tools/${p}/index.qmd`)).includes("../shared/editor-shell.css"), p);
