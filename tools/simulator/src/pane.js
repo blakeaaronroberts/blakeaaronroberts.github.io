@@ -146,7 +146,7 @@ export function createPane(element, options = {}, hooks = {}) {
   // ---- circuit picker (standalone page only) ----
   if (!options.embedded && options.examples?.length) {
     const workbench = leaving(make("a", { className: "sim-btn", hidden: true, textContent: S.inWorkbench }));
-    const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: async () => {
+    const loadExample = async () => {
       if (!pick.value) return;
       const x = options.examples[Number(pick.value)];
       workbench.hidden = !(options.workbench && x.id);
@@ -155,13 +155,16 @@ export function createPane(element, options = {}, hooks = {}) {
         api.setCircuit(JSON.parse(await (await fetch(x.url)).text()));
         if (x.scenario) api.setScenario(parse(await (await fetch(x.scenario)).text()));   // an example brings a scenario that exercises it
       } catch (e) { say(`Could not open that circuit: ${e.message}`, true); }
-    } }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x, i) => make("option", { value: String(i), textContent: x.name })));
+    };
+    const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: loadExample }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x, i) => make("option", { value: String(i), textContent: x.name })));
     const file = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
       const f = file.files[0]; file.value = "";
       if (f) try { api.setCircuit(JSON.parse(await f.text())); } catch (e) { say(`Could not read that circuit: ${e.message}`, true); }
     } });
     circuitRow.hidden = false;
     circuitRow.append(make("span", { className: "sim-inline", textContent: S.circuit }), pick, btn(S.openCircuit, () => file.click()), file, workbench);
+    // BUG31b: open on the first example so Run works at once; a failed load leaves the "no circuit" message.
+    if (!circuit) { pick.value = "0"; loadExample(); }
   }
 
   // ---- helpers ----
