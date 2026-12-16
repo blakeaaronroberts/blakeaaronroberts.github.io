@@ -321,7 +321,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 @media (pointer: coarse) { .fe { --fe-tabbar-h: var(--ui-h-touch, 44px); } }
 .fe:has(.fe-tabbar) { padding-top: var(--fe-tabbar-h); box-sizing: border-box; }
 .fe-tabbar { position: absolute; top: 0; left: 0; right: 0; height: var(--fe-tabbar-h); z-index: 8; display: flex; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
-.fe-tabs { display: flex; flex: 1 1 auto; min-width: 0; overflow-x: auto; scroll-snap-type: x proximity; }
+.fe-tabs { display: flex; flex: 1 1 0; flex-wrap: nowrap; min-width: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
 .fe-tab { flex: none; height: 100%; padding: 0 14px; border: 0; border-right: 1px solid var(--role-rule); background: transparent; color: var(--role-muted); font: 500 13px/1 var(--ui-font-text); font-synthesis: none; white-space: nowrap; cursor: pointer; scroll-snap-align: center; -webkit-font-smoothing: auto; text-rendering: geometricPrecision; }
 .fe-tab-icon { width: 18px; height: 18px; margin-right: 6px; vertical-align: -4px; }
 .fe-tab:hover { color: var(--role-ink); }
@@ -337,6 +337,8 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-wb-btn:hover { color: var(--role-ink); }
 .fe-wb-btn[aria-pressed="true"] { color: var(--role-background); background: var(--role-ink); border-color: var(--role-ink); font-weight: 600; position: relative; }
 .fe-wb-btn:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 1px; }
+.fe-tabs::-webkit-scrollbar { display: none; }
+.fe-tabbar { max-width: 100%; box-sizing: border-box; flex-wrap: nowrap; }
 @media (max-width: 600px) { .fe-wb { padding: 0 4px; } .fe-wb-btn { padding: 0 6px; font-size: 11px; } }
 .fe-tabs-end { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 .5rem; border-left: 1px solid var(--role-rule); }
 @media (max-width: 600px) { .fe-tabs-end { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow-x: auto; } }

@@ -4458,7 +4458,8 @@ scenarios.ttlink = async function (ctx) {
 /** WB2.1: the modules as tabs under the navbar. One module at a time (a preset shows two); switching keeps each module's
  * state (camera, selection, undo, scroll, caret); the keyboard moves along the tabs; on a phone the tabs are one row. */
 scenarios.wbtabs = async function (ctx) {
-  const res = [], NAMES = ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "Truth table", "K-map", "Solver", "Number systems", "State machine", "SystemVerilog", "Block Diagram", "Interface", "FSM", "Slide", "Requirements"];   // the one Workbench (BUG4, BUG10)
+  const res = [], DIGITAL = ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "slide"], SYSTEMS = ["requirements", "interface", "blocks", "document"];   // BUG13: the Digital set, then the Systems set (Slide is Digital only); placeholder tabs (spice, waveforms) are ignored
+  const keysNow = `JSON.stringify([...document.querySelectorAll('[role="tablist"] [role="tab"]')].filter((t) => !t.hidden && !["spice", "waveforms"].includes(t.dataset.tab)).map((t) => t.dataset.tab))`;
   const selected = `[...document.querySelectorAll("[data-tab]")].filter((t) => t.getAttribute("aria-selected") === "true").map((t) => t.dataset.tab).join()`;
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
   try {
@@ -4468,12 +4469,13 @@ scenarios.wbtabs = async function (ctx) {
     const bar = JSON.parse(await page.eval(`JSON.stringify((() => {
       const head = document.querySelector("#quarto-header").getBoundingClientRect(), tabs = document.querySelector(".fe-tabbar").getBoundingClientRect(), tool = document.querySelector(".fe-toolbar").getBoundingClientRect();
       const list = document.querySelector('[role="tablist"]'), ts = [...list.querySelectorAll('[role="tab"]')];
-      return { gapAbove: Math.round(tabs.top - head.bottom), gapBelow: Math.round(tool.top - tabs.bottom), label: list.getAttribute("aria-label"), names: ts.map((t) => t.textContent.trim()),
+      return { gapAbove: Math.round(tabs.top - head.bottom), gapBelow: Math.round(tool.top - tabs.bottom), label: list.getAttribute("aria-label"), names: ts.filter((t) => !t.hidden).map((t) => t.textContent.trim()),
         panels: ts.every((t) => document.getElementById(t.getAttribute("aria-controls"))?.getAttribute("role") === "tabpanel"), oneStop: ts.filter((t) => t.tabIndex === 0).length,
         bars: document.querySelectorAll("[data-sec-bar], [data-stack-resize]").length, figure: Math.round(document.querySelector('[data-sec="figure"]').getBoundingClientRect().height) };
     })())`));
     res.push([bar.gapAbove === 0 && bar.gapBelow >= 0 && bar.gapBelow <= 1, `the tab bar sits right under the navbar, above the toolbar (${bar.gapAbove}, ${bar.gapBelow} px)`]);
-    res.push([bar.label === "Modules" && JSON.stringify(bar.names) === JSON.stringify(NAMES), `the tabs in order: ${bar.names.join(" | ")}`]);
+    const dk = await page.eval(keysNow);
+    res.push([bar.label === "Modules" && dk === JSON.stringify(DIGITAL), `the Digital tabs in order, label "${bar.label}" (want ${JSON.stringify(DIGITAL)}; got ${dk}; names ${bar.names.join(" | ")})`]);
     res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
     res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
     res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);
@@ -4486,9 +4488,15 @@ scenarios.wbtabs = async function (ctx) {
     await page.sleep(800);
     res.push([await page.eval(selected) === "sim" && await page.eval(`!document.querySelector('[data-sec="sim"]').hasAttribute("data-off") && document.querySelector('[data-sec="figure"]').hasAttribute("data-off")`), `Enter opens the Simulator; the Schematic Editor is put away (${await page.eval(selected)})`]);
     await page.key("End", "End", 35);
-    res.push([await page.eval(`document.activeElement?.dataset.tab ?? ""`) === "requirements", "End moves focus to the last tab"]);
+    const endTab = await page.eval(`document.activeElement?.dataset.tab ?? ""`);
+    res.push([endTab === "slide" || endTab === "waveforms", `End moves focus to the last visible tab (${endTab})`]);
     await page.key("Home", "Home", 36);
-    res.push([await page.eval(`document.activeElement?.dataset.tab ?? ""`) === "figure", "Home moves focus to the first tab"]);
+    const homeTab = await page.eval(`document.activeElement?.dataset.tab ?? ""`);
+    res.push([homeTab === "figure", `Home moves focus to the first tab (${homeTab})`]);
+    await page.eval(`document.querySelector('[data-wb="systems"]').click()`); await page.sleep(500);
+    const sk = await page.eval(keysNow);
+    res.push([sk === JSON.stringify(SYSTEMS), `the Systems tabs in order (want ${JSON.stringify(SYSTEMS)}; got ${sk})`]);
+    await page.eval(`document.querySelector('[data-wb="circuits"]').click()`); await page.sleep(500);
     await page.eval(`document.activeElement.blur()`);
     await page.key("PageDown", "PageDown", 34, 1);
     await page.sleep(600);
@@ -4567,9 +4575,9 @@ scenarios.wbtabs = async function (ctx) {
     await phone.eval(`document.querySelector('[data-tab="slide"]').click()`);
     await phone.sleep(1200);
     const row = JSON.parse(await phone.eval(`JSON.stringify((() => {
-      const list = document.querySelector('[role="tablist"]').getBoundingClientRect(), ts = [...document.querySelectorAll("[data-tab]")].map((t) => t.getBoundingClientRect());
+      const list = document.querySelector('[role="tablist"]').getBoundingClientRect(), ts = [...document.querySelectorAll("[data-tab]")].filter((t) => !t.hidden).map((t) => t.getBoundingClientRect());
       const sel = document.querySelector('[data-tab][aria-selected="true"]').getBoundingClientRect();
-      return { rows: new Set(ts.map((r) => Math.round(r.top))).size, inView: sel.left >= list.left - 1 && sel.right <= list.right + 1, page: document.documentElement.scrollWidth <= innerWidth, selected: document.querySelector('[data-tab][aria-selected="true"]').dataset.tab };
+      return { rows: new Set(ts.map((r) => Math.round(r.top))).size, inView: sel.left >= list.left - 1 && sel.right <= list.right + 1, page: document.documentElement.scrollWidth <= innerWidth, docW: document.documentElement.scrollWidth, barH: Math.round(document.querySelector(".fe-tabbar").getBoundingClientRect().height), selected: document.querySelector('[data-tab][aria-selected="true"]').dataset.tab };
     })())`));
     res.push([row.rows === 1 && row.inView && row.page && row.selected === "slide", `375: one row of tabs, the selected one in view, no sideways page scroll (${JSON.stringify(row)})`]);
     await phone.shot(`${ctx.out}/wbtabs-dark-375.png`);
