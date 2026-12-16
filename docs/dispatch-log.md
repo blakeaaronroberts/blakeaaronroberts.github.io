@@ -479,3 +479,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-sim | n/a | n/a | n/a | stopped (agent abeca74e45ef11d56)
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent ada7513f6d4c6f5da)
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent ab7b5bf59a64d2a2a)
+2026-12-16 | builder-logic | BUG28d remove no-op addOpenInWorkbench calls | BUG28 | sonnet/low (worktree ../blakeaaronroberts.github.io-bug28d)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a48fe563e71d72407)
