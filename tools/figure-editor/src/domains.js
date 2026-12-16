@@ -127,7 +127,7 @@ export function nextStep(kind, mode) {
  * Circuits (the batch did not move it). A tab in neither (none now) would count as Circuits.
  */
 export const WORKBENCHES = {
-  circuits: ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "slide", "spice", "waveforms"],
+  circuits: ["figure", "timing", "sim", "function", "fsm", "sv", "spice", "waveforms", "solver", "numbers", "slide"],
   systems: ["requirements", "interface", "blocks", "document"],
 };
 // A tab in both sets (Slide) is a Circuits tab that Systems also lists.

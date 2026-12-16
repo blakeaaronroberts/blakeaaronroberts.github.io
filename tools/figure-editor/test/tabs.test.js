@@ -5,17 +5,17 @@ import { keyChips } from "../../schematic-editor/src/tour.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const eq = (a, b, message) => assert(JSON.stringify(a) === JSON.stringify(b), `${message}: ${JSON.stringify(a)} != ${JSON.stringify(b)}`);
-const KEYS = ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "slide", "spice", "waveforms", "requirements", "interface", "blocks", "document"];   // SPICE and Waveforms are placeholders (WB3.1)
+const KEYS = ["figure", "timing", "sim", "function", "fsm", "sv", "spice", "waveforms", "requirements", "interface", "blocks", "document", "solver", "numbers", "slide"];   // SPICE and Waveforms are placeholders (WB3.1); BUG24: Solver, Number systems, Slide last
 
 Deno.test("the fifteen modules (thirteen real, two placeholders), in order: the State machine tab is the FSM Editor", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "Solver", "Number systems", "State machine", "SystemVerilog", "Slide", "SPICE", "Waveforms", "Engineering Requirements", "Interface Definition", "Block Diagram", "Doc Generator"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "State machine", "SystemVerilog", "SPICE", "Waveforms", "Engineering Requirements", "Interface Definition", "Block Diagram", "Doc Generator", "Solver", "Number systems", "Slide"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {
   eq(stepTab(KEYS.slice(0, 9), "figure", 1), "timing", "next");
-  eq(stepTab(KEYS.slice(0, 9), "slide", 1), "figure", "next wraps");
-  eq(stepTab(KEYS.slice(0, 9), "figure", -1), "slide", "previous wraps");
+  eq(stepTab(KEYS.slice(0, 9), "requirements", 1), "figure", "next wraps");
+  eq(stepTab(KEYS.slice(0, 9), "figure", -1), "requirements", "previous wraps");
   eq(stepTab(KEYS.slice(0, 9), "sim", -1), "timing", "previous");
   eq(stepTab(KEYS.slice(0, 9), "nope", 1), "figure", "an unknown tab goes to the first");
   eq(stepTab([], "figure", 1), null, "no tabs");

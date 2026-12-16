@@ -28,14 +28,14 @@ export const SECTION_ITEMS = {
 };
 
 export function sectionMenus(element, tool, life) {
-  const list = element.querySelector(".fe-tabs"), end = element.querySelector(".fe-tabs-end");
-  if (!list || !end) return;
+  const list = element.querySelector(".fe-tabs");
+  if (!list) return;
   const tabOf = (section) => list.querySelector(`[data-tab="${section}"]`);
   const active = () => list.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab ?? "figure";
   let open = null;
   const close = (focus = false) => {
     if (!open) return;
-    open.menu.remove(); more.setAttribute("aria-expanded", "false");
+    open.menu.remove();
     if (focus) open.anchor.focus();
     open = null;
   };
@@ -62,22 +62,12 @@ export function sectionMenus(element, tool, life) {
     }
     element.querySelector(".fe").append(menu);
     const at = anchor.getBoundingClientRect(), box = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(4, Math.min(innerWidth - box.width - 4, anchor === more ? at.right - box.width : at.left))}px`;
+    menu.style.left = `${Math.max(4, Math.min(innerWidth - box.width - 4, at.left))}px`;
     menu.style.top = `${at.bottom + box.height > innerHeight ? Math.max(4, at.top - box.height) : at.bottom}px`;
-    if (anchor === more) more.setAttribute("aria-expanded", "true");
     open = { anchor, section, menu };
     menu.querySelector("button").focus();
   }
-  // WB2.1: one ⋯ at the end of the tab bar, for the module in view; it is renamed when the tab changes
-  const more = make("button", { type: "button", className: "fe-tab-more", textContent: "⋯" });
-  more.dataset.tabMore = "";
-  more.setAttribute("aria-haspopup", "menu");
-  more.setAttribute("aria-expanded", "false");
-  const name = () => { const t = fill(W.exportMenu, { title: tabOf(active())?.textContent.trim() ?? "" }); more.setAttribute("aria-label", t); more.title = t; };
-  name();
-  life.observe(new MutationObserver(name), list, { subtree: true, attributeFilter: ["aria-selected"] });
-  more.addEventListener("click", () => show(active(), more));
-  end.append(more);
+  // BUG24: the ⋯ export button is gone; a tab held down still offers its exports.
   // a tab held down (a long press on a touch screen, or the context menu) offers that module's exports
   list.addEventListener("contextmenu", (e) => {
     const tab = e.target.closest("[data-tab]");

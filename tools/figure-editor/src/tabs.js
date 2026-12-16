@@ -14,7 +14,7 @@
 //   ratioOf(panes, first, second)       the first module's share of the pair, clamped
 
 /** The modules, in order: a key (the commands are view<key>, the panel is .fe-sec[data-sec=key]) and its tab's name. */
-export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function Lab"], ["solver", "Solver"], ["numbers", "Number systems"], ["fsm", "State machine"], ["sv", "SystemVerilog"], ["slide", "Slide"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Engineering Requirements"], ["interface", "Interface Definition"], ["blocks", "Block Diagram"], ["document", "Doc Generator"]];   // BUG13: Circuits tabs first, then the Systems tabs (domains.js WORKBENCHES); SPICE and Waveforms are placeholders
+export const SECTIONS = [["figure", "Schematic Editor"], ["timing", "Timing Diagram"], ["sim", "Simulator"], ["function", "Function Lab"], ["fsm", "State machine"], ["sv", "SystemVerilog"], ["spice", "SPICE"], ["waveforms", "Waveforms"], ["requirements", "Engineering Requirements"], ["interface", "Interface Definition"], ["blocks", "Block Diagram"], ["document", "Doc Generator"], ["solver", "Solver"], ["numbers", "Number systems"], ["slide", "Slide"]];   // BUG13: Circuits tabs first, then the Systems tabs (domains.js WORKBENCHES); SPICE and Waveforms are placeholders
 
 /** IC1: each tab's 16-unit line drawing (docs/design/icons.md), in currentColor; the tab bar draws it before the name. */
 export const TAB_ICONS = {

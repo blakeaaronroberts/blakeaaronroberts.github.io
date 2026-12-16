@@ -25,7 +25,7 @@ Deno.test("tabKeys, sectionMenus and layoutPresets leave nothing on window, docu
     tabKeys(element, tool, life);
     sectionMenus(element, tool, life);
     layoutPresets(element, tool, life);
-    assert(added >= 4 && observing >= 2, `the shell registers on window, document and observers (${added}, ${observing})`);
+    assert(added >= 4 && observing >= 1, `the shell registers on window, document and observers (${added}, ${observing})`);
     life.dispose();
     assert(removed === added, `every global listener is removed (${removed} of ${added})`);
     assert(disconnected === observing, `every observer is disconnected (${disconnected} of ${observing})`);
