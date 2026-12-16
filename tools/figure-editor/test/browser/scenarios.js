@@ -4572,11 +4572,11 @@ scenarios.wbtabs = async function (ctx) {
     await phone.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await phone.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await phone.sleep(1500);
-    await phone.eval(`document.querySelector('[data-tab="slide"]').click()`);
+    await phone.eval(`document.querySelector('[data-tab="slide"]')?.click()`);
     await phone.sleep(1200);
     const row = JSON.parse(await phone.eval(`JSON.stringify((() => {
       const list = document.querySelector('[role="tablist"]').getBoundingClientRect(), ts = [...document.querySelectorAll("[data-tab]")].filter((t) => !t.hidden).map((t) => t.getBoundingClientRect());
-      const sel = document.querySelector('[data-tab][aria-selected="true"]').getBoundingClientRect();
+      const selEl = document.querySelector('[data-tab][aria-selected="true"]'); if (!selEl) return { none: true }; const sel = selEl.getBoundingClientRect();
       return { rows: new Set(ts.map((r) => Math.round(r.top))).size, inView: sel.left >= list.left - 1 && sel.right <= list.right + 1, page: document.documentElement.scrollWidth <= innerWidth, docW: document.documentElement.scrollWidth, barH: Math.round(document.querySelector(".fe-tabbar").getBoundingClientRect().height), selected: document.querySelector('[data-tab][aria-selected="true"]').dataset.tab };
     })())`));
     res.push([row.rows === 1 && row.inView && row.page && row.selected === "slide", `375: one row of tabs, the selected one in view, no sideways page scroll (${JSON.stringify(row)})`]);
@@ -5145,7 +5145,7 @@ scenarios.wbmodules = async (ctx) => {
   return res;
 };
 
-/** BUG23: the Digital | Systems selector is on screen on the tab bar, small, and each side brings only its tabs (by DOM text). */
+/** BUG23: the Circuits | Systems selector is on screen on the tab bar, small, and each side brings only its tabs (by DOM text). */
 scenarios.wbswitch = async function (ctx) {
   const res = [];
   const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
@@ -5156,18 +5156,18 @@ scenarios.wbswitch = async function (ctx) {
       const g = document.querySelector(".fe-wb"), r = g.getBoundingClientRect(), bar = document.querySelector(".fe-tabbar").getBoundingClientRect(), cs = getComputedStyle(g);
       return { text: [...g.querySelectorAll("button")].map((b) => b.textContent.trim()), w: Math.round(r.width), h: Math.round(r.height), inBar: r.top >= bar.top && r.bottom <= bar.bottom + 1 && r.left >= bar.left, shown: cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 };
     })())`));
-    res.push([JSON.stringify(sw.text) === JSON.stringify(["Digital", "Systems"]) && sw.shown && sw.inBar, `the selector reads Digital | Systems and sits visible inside the tab bar (${JSON.stringify(sw)})`]);
+    res.push([JSON.stringify(sw.text) === JSON.stringify(["Circuits", "Systems"]) && sw.shown && sw.inBar, `the selector reads Circuits | Systems and sits visible inside the tab bar (${JSON.stringify(sw)})`]);
     res.push([sw.w <= 190, `and is compact (${sw.w} px wide)`]);
     const tabs = `JSON.stringify([...document.querySelectorAll(".fe-tabs [data-tab]")].filter((t) => !t.hidden && getComputedStyle(t).display !== "none").map((t) => t.textContent.trim()))`;
     const digital = JSON.parse(await page.eval(tabs));
-    res.push([!digital.some((n) => /Requirements|Interface|Block Diagram|Doc/.test(n)) && digital.length > 0, `Digital shows only digital tabs (${digital.join(" | ")})`]);
+    res.push([!digital.some((n) => /Requirements|Interface|Block Diagram|Doc/.test(n)) && digital.length > 0, `Circuits shows only digital tabs (${digital.join(" | ")})`]);
     await page.eval(`document.querySelector('[data-wb="systems"]').click()`);
     await page.sleep(800);
     const systems = JSON.parse(await page.eval(tabs));
     res.push([systems.length >= 4 && ["Requirements", "Interface", "Block Diagram", "Doc"].every((w) => systems.some((n) => n.includes(w))) && !systems.some((n) => /Simulator|Timing/.test(n)), `Systems shows only systems tabs (${systems.join(" | ")})`]);
     await page.eval(`document.querySelector('[data-wb="circuits"]').click()`);
     await page.sleep(500);
-    res.push([await page.eval(`document.querySelector('[data-wb="circuits"]').getAttribute("aria-pressed")`) === "true", "and Digital again brings its tabs back"]);
+    res.push([await page.eval(`document.querySelector('[data-wb="circuits"]').getAttribute("aria-pressed")`) === "true", "and Circuits again brings its tabs back"]);
   } finally { await page.close(); }
   return res;
 };

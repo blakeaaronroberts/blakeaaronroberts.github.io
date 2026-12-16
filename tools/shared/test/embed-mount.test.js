@@ -59,7 +59,7 @@ Deno.test("FSM Output pane: disconnected, no hand-off buttons, and the actions w
   const off = pane.html(doc, { linked: false });
   for (const a of ["schematic", "workbench", "timing"]) assert(!off.includes(`data-action="${a}"`), a);
   assert(off.includes('data-action="exportAll"') && off.includes('data-action="copy"'), "export and copy stay");
-  assert(pane.html(doc).includes('data-action="timing"'), "linked keeps them");
+  for (const a of ["schematic", "workbench", "timing"]) assert(!pane.html(doc).includes(`data-action="${a}"`), `BUG28: no ${a} button even linked`);
   for (const a of ["schematic", "workbench", "timing"]) await pane.run(doc, a, {}, ctx);
   eq([store.keys, gone], [[], []]);
 });

@@ -77,7 +77,7 @@ Deno.test("the Output pane lists every output and says why one is missing", asyn
   const d = await example("detector_1011"), out = createOutputPane({});
   const html = out.html(d);
   for (const id of ["circuit", "sv", "steps", "eq-tex", "tab-tex", "csv-state", "csv-trans", "eq-svg", "tab-svg"]) assert(html.includes(`data-item="${id}"`), id);
-  assert(html.includes('data-action="exportAll"') && html.includes('data-action="schematic"') && html.includes('data-action="timing"'));
+  assert(html.includes('data-action="exportAll"') && !html.includes('data-action="schematic"') && !html.includes('data-action="timing"') && !html.includes('data-action="workbench"'), "BUG28: no send-to buttons");
   const bad = out.html(D.removeArc(d, d.arcs[0].id));
   assert(bad.includes("fsm-hint"), "a hint for the machine that cannot be written");
 });

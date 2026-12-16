@@ -2,7 +2,7 @@
 
 export const W = {
   switchLabel: "Workbench",
-  circuits: "Digital",
+  circuits: "Circuits",
   systems: "Systems",
   gatesLabel: "Gates to build with",
   functionViews: "Function views",

@@ -53,7 +53,7 @@ export function createOutputPane(env = {}) {
   const row = (doc, item, linked) => {
     const bad = why(doc, item), dis = bad ? " disabled" : "";
     const png = item.image ? btn("download", S.png, ` data-item="${item.id}" data-format="png"${dis}`) : "";
-    return `<div class="fsm-out-row" data-item="${item.id}"><span class="fsm-out-label">${esc(item.label)}</span>${btn("copy", S.copy, ` data-item="${item.id}"${dis}`)}${btn("download", S.download, ` data-item="${item.id}"${dis}`)}${png}${linked && item.id === "circuit" ? btn("schematic", S.schematic, dis) + btn("workbench", S.workbench, dis) : ""}${bad ? `<p class="fsm-hint">${esc(bad)}</p>` : ""}</div>`;
+    return `<div class="fsm-out-row" data-item="${item.id}"><span class="fsm-out-label">${esc(item.label)}</span>${btn("copy", S.copy, ` data-item="${item.id}"${dis}`)}${btn("download", S.download, ` data-item="${item.id}"${dis}`)}${png}${bad ? `<p class="fsm-hint">${esc(bad)}</p>` : ""}</div>`;
   };
 
   const pane = {
@@ -61,7 +61,7 @@ export function createOutputPane(env = {}) {
     html(doc, { linked = true } = {}) {
       const list = items(doc);
       return list.filter((i) => i.id !== "timing").map((i) => row(doc, i, linked)).join("")
-        + `<div class="fsm-out-row" data-item="timing-source"><span class="fsm-out-label">${esc(S.timingHead)}</span><label class="form-label"><span>${esc(S.sequence)}</span> <input aria-label="${esc(S.sequence)}" class="form-control form-control-sm" data-field="sequence" spellcheck="false" value="${esc(sequence)}"></label><p class="fsm-hint">${esc(S.sequenceHint)}</p>${linked ? btn("timing", S.timing) : ""}${list.some((i) => i.id === "timing") ? btn("download", S.download, ' data-item="timing"') : ""}</div>`
+        + `<div class="fsm-out-row" data-item="timing-source"><span class="fsm-out-label">${esc(S.timingHead)}</span><label class="form-label"><span>${esc(S.sequence)}</span> <input aria-label="${esc(S.sequence)}" class="form-control form-control-sm" data-field="sequence" spellcheck="false" value="${esc(sequence)}"></label><p class="fsm-hint">${esc(S.sequenceHint)}</p>${list.some((i) => i.id === "timing") ? btn("download", S.download, ' data-item="timing"') : ""}</div>`
         + `<div class="fsm-out-row">${btn("exportAll", S.exportAll)}</div>`;
     },
     onField(doc, name, value) { if (name === "sequence") sequence = String(value); return null; },
