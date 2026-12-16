@@ -493,3 +493,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a1642f42adef854fe)
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent af266945a7fae8314)
 2026-12-16 | general-purpose (builder-logic card) | Truth Table + Cases one tab | FL2 | sonnet/low
+2026-12-16 | builder-editor | TM7a timing fit, Cycles rename, Look section | TM7 | sonnet/low
+2026-12-16 | builder-sim | BUG31b auto-load first example | BUG31 | sonnet/low
