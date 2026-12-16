@@ -19,7 +19,20 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
-- 
+- The State Machine tab in the digital workbench looks like it's still the original one. 
+  - Replace this with the new tool FSM Editor. 
+    - Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one. 
+- Move Solver and Number Systems and Slides tabs to the end of hte list of tabs. 
+- There is still a ... export button on the tab bar, but export controls are/should be in each tool and/or in the main export button on the top rail. 
+  - Get rid of the ... button
+- Slides in the digital workbench should be the new slide tool. 
+- Interface DEfinition tool is still showing a weird block diagram thing in the workbench.
+  - This should be the new tool.
+  - The left rail buttons do nothing
+- Block Diagram in the workbench seems to be off screen at the top
+  - Bring the editor into the main pane
+- Doc Generator in the workbench is nothing
+  - It should be the new tool.
 
 ## Features
 
