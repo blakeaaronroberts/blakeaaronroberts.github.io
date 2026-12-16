@@ -325,3 +325,20 @@ Deno.test("step levels: a whole-step phase shifts left, a delay right (holding t
     if (r.exact) throw new Error(`exact for period ${period}, phase ${phase}, delay ${delay}`);
   }
 });
+
+Deno.test("TM6: the stored key text is WaveDrom, grouped signals nested, and reads back", async () => {
+  const { fromWaveDrom } = await import("../src/model.js");
+  const { waveText, parseSource: ps } = await import("../src/wave.js");
+  const flat = fromWaveDrom({ signal: [["bus", { name: "a", wave: "01" }], { name: "clk", wave: "p." }] });
+  assert(flat.signal[0].group === "bus", "fixture has the editor's flat group field");
+  const text = waveText(flat);
+  const r = ps(text);
+  assert(r.ok && Array.isArray(r.value.signal[0]) && r.value.signal[0][0] === "bus", "not WaveDrom nesting: " + text);
+  assert(!text.includes('"group"'), "editor-only field leaked");
+  assertEquals(waveText(fromWaveDrom(r.value)), text);
+});
+Deno.test("TM6: every write of the store key goes through waveText", () => {
+  const app = Deno.readTextFileSync(new URL("../src/app.js", import.meta.url));
+  assert(!/store\.set\(storageKey, tidy\(/.test(app), "a write stores the flat model");
+  assert((app.match(/store\.set\(storageKey, waveText\(value\)\)/g) ?? []).length >= 3, "commit, clear and mount must write waveText");
+});

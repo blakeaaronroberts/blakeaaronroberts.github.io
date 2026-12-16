@@ -31,6 +31,8 @@ Architecture: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
   `tools/schematic-editor/src/index.js`. Its page also loads the Schematic
   Editor's `editor.css` (see ARCHITECTURE.md section 8).
 
+**Store key:** every change (edit, import, load, undo, clear) writes the diagram as tidy WaveDrom text (`waveText`, `src/wave.js`) to the `source` key; Slides, projects and exports read that key.
+
 **Command**
 
 ```

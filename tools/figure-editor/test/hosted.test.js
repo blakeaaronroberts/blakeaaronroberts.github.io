@@ -107,3 +107,12 @@ Deno.test("BUG26: the Interface tool reads the host-prefixed diagram; the Slide 
   assert(got.length === 1, "non-WaveDrom timing was attached");
   assert(!(await feedSlides({}, { name: "a", circuit: "{}" })), "a tool without attach");
 });
+
+Deno.test("TM6: the Slides feed gets the stored WaveDrom text, nested groups included", async () => {
+  const { feedSlides } = await import("../src/modules.js");
+  const got = [];
+  const tool = { app: { attach: async (n, c) => { got.push(c); } } };
+  const wave = '{"signal":[["bus",{"name":"a","wave":"01"}],{"name":"clk","wave":"p."}]}';
+  await feedSlides(tool, { name: "c", circuit: "{}", timing: wave });
+  assert(got.length === 2 && got[1] === wave, "WaveDrom text was not attached");
+});

@@ -3,7 +3,7 @@
 // our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Workbench live.
 import { cutLinks } from "../../shared/src/embed.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
-import { parseSource, tidy } from "./wave.js";
+import { parseSource, tidy, waveText } from "./wave.js";
 import { drawTiming, naturalSize, lanesOf, stepsOf } from "./draw.js";
 import { stepLevels } from "./steplevels.js";
 import { fitSize } from "./fit.js";
@@ -84,6 +84,7 @@ export function mount(root, {
     const waves = (r.value.signal ?? []).map((s) => s?.wave);
     return waves.length === 3 && waves.every((w, i) => w === LEGACY[i]) ? empty() : resetTimingLook(fromWaveDrom(r.value), { keepSizes: true });   // the look (colours, line weights; not sizes or grid) starts from the defaults on every load; the waves, arrows and signal options are kept
   })();
+  if (store.get(storageKey) != null) store.set(storageKey, waveText(value));   // TM6: text an older version saved is rewritten as WaveDrom at once
   let natural = null, custom = false;   // custom: the reader set the size by hand
   let stepMark = null;   // T2.3: while exporting steps, the step to mark
   let nodes = [], frameNames = [], frame = -1, selectedNodes = new Set();
@@ -95,7 +96,7 @@ export function mount(root, {
   // `record: false` is for the canvas, which records its own intents and gestures (commands.perform, history begin/end).
   const history = createHistory({ same: (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b) });
   const linked = linkHistory(history, { undo: () => onLinkedUndo?.(), redo: () => onLinkedRedo?.() });
-  const commit = (next, msg, { record = true } = {}) => { if (record) history.record(value, next); value = next; store.set(storageKey, tidy(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
+  const commit = (next, msg, { record = true } = {}) => { if (record) history.record(value, next); value = next; store.set(storageKey, waveText(value)); render(); if (msg) say(msg); if (docked) { autoSend(); onChange?.(); } };
   const load = (next, msg) => { commit(next, msg, { record: false }); history.clear(); canvas?.update(); };
   let geometry = null;   // the drawing on screen, for the canvas's hit testing
   const canvas = betaFeatures ? mountCanvas(view.parentElement, {
@@ -685,7 +686,7 @@ export function mount(root, {
   /** Start over: no signals, no frames, nothing sent to the slide. The Workbench's New calls this too. */
   function clear() {
     value = empty(); custom = false; frame = -1; open.clear(); history.clear();
-    store.set(storageKey, tidy(value));
+    store.set(storageKey, waveText(value));
     try { localStorage.removeItem(sendKey); } catch { /* storage unavailable */ }
     setFrames([]);
     say("New: the diagram is empty.");

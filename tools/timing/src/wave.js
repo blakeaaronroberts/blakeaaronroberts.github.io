@@ -34,6 +34,11 @@ export function signalNames(value) {
   return out;
 }
 
+import { toWaveDrom } from "./model.js";
+
+/** TM6: the text the shared store key always holds: the diagram as WaveDrom (not the editor flat model), tidied. */
+export const waveText = (value) => tidy(toWaveDrom(value));
+
 /** The source reformatted: one signal per line, other keys on their own line. */
 export function tidy(value) {
   const sig = (x, pad) => Array.isArray(x)
