@@ -22,7 +22,9 @@ export function setTheme({ site, canvas = site }, { doc = document } = {}) {
 export function applyTheme(dark, { doc = document, canvas = dark } = {}) {
   for (const l of doc.querySelectorAll("link.quarto-color-scheme")) {
     const alt = l.classList?.contains("quarto-color-alternate");
-    const rel = dark === !!alt ? "stylesheet" : "disabled-stylesheet";
+    // BUG32: Quarto layers dark on light and never disables the light sheet. Disabling it here made the flip back to light
+    // re-fetch it, so the tokens (--role-*) were stale when the chrome and the canvas read them.
+    const rel = !alt || dark ? "stylesheet" : "disabled-stylesheet";
     if (l.rel !== rel) l.rel = rel;
   }
   const cl = doc.body.classList;
@@ -42,10 +44,13 @@ export function followSiteTheme({ doc = document, win = window } = {}) {
     applyTheme(e.newValue === "alternate", { doc });
   };
   win.addEventListener?.("storage", onStorage);
+  // A sheet that finishes loading after the flip changes the tokens: tell the tools to re-read them.
+  const onLoad = (e) => { if (e.target?.classList?.contains?.("quarto-color-scheme")) doc.dispatchEvent?.(new win.Event("site-theme-loaded")); };
+  doc.addEventListener?.("load", onLoad, true);
   const mo = win.MutationObserver ? new win.MutationObserver(() => {
     const cl = doc.body.classList;
     if (cl.contains("quarto-dark") || cl.contains("quarto-light")) applyTheme(cl.contains("quarto-dark"), { doc });   // idempotent: no loop
   }) : null;
   mo?.observe(doc.body, { attributes: true, attributeFilter: ["class"] });
-  return () => { win.removeEventListener?.("storage", onStorage); mo?.disconnect(); };
+  return () => { win.removeEventListener?.("storage", onStorage); doc.removeEventListener?.("load", onLoad, true); mo?.disconnect(); };
 }
