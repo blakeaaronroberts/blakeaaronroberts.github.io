@@ -469,3 +469,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-slides | Slides embed rendered timing diagram, WaveDrom code as option | SL1 | sonnet/low (worktree ../blakeaaronroberts.github.io-sl1)
 2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a0bf136095a701cb2)
 2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a0bf136095a701cb2)
+2026-12-16 | builder-editor | BUG27 block diagram functional + BUG18 leftovers | BUG27 | sonnet/low (worktree ../blakeaaronroberts.github.io-bug27)
+2026-12-16 | builder-editor | BUG28 FSM auto-populate, no send-to buttons, Digital->Circuits, ZIP roles, wbtabs test | BUG28 | sonnet/low (worktree ../blakeaaronroberts.github.io-bug28; parallel with BUG27, overlap-check before merge)
