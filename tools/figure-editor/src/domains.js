@@ -128,7 +128,7 @@ export function nextStep(kind, mode) {
  */
 export const WORKBENCHES = {
   circuits: ["figure", "timing", "sim", "function", "solver", "numbers", "fsm", "sv", "slide", "spice", "waveforms"],
-  systems: ["requirements", "interface", "blocks", "document", "slide"],
+  systems: ["requirements", "interface", "blocks", "document"],
 };
 // A tab in both sets (Slide) is a Circuits tab that Systems also lists.
 export const workbenchOf = (tab) => (WORKBENCHES.systems.includes(tab) && !WORKBENCHES.circuits.includes(tab) ? "systems" : "circuits");
