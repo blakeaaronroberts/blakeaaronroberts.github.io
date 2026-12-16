@@ -30,6 +30,6 @@ Deno.test("tabs.js: every module has an icon, a section panel and a view command
     assertEquals(typeof TAB_ICONS[key], "string", `icon for ${key}`);
     if (key === "figure") continue;
     assertEquals(new RegExp(`\\bview${key}: \\(\\) => setView\\("${key}"\\)`).test(app), true, `view${key} command`);
-    assertEquals(new RegExp(`^    ${key}: \``, "m").test(app), true, `${key} section panel`);
+    if (key !== "slide") assertEquals(new RegExp(`^    ${key}: \``, "m").test(app), true, `${key} section panel`);   // BUG24b: Slide is a module tab (modules.js), its panel comes from parts.modules
   }
 });

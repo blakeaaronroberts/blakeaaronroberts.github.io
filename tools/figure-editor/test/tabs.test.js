@@ -96,11 +96,11 @@ Deno.test("migrateLayout also returns the divider ratio", () => {
 });
 
 // WB2.4: the toolbar follows the tab. Drawing tools are the Schematic tab's; name, File, Frames, Help and Open/save/export stay.
-Deno.test("toolbarShows: Tool, Edit, History, Clipboard and Grid only on the Schematic tab, View also on Slide, the rest everywhere", () => {
+Deno.test("toolbarShows: Tool, Edit, History, Clipboard and Grid only on the Schematic tab, the rest everywhere", () => {
   for (const g of ["tool", "edit", "history", "clipboard", "grid"]) {
     eq(KEYS.filter((v) => toolbarShows(g, v)), ["figure"], g + " is the Schematic tab's");
   }
-  eq(KEYS.filter((v) => toolbarShows("view", v)), ["figure", "slide"], "View: Schematic and Slide");
+  eq(KEYS.filter((v) => toolbarShows("view", v)), ["figure"], "View: Schematic only (the Slide tab is the Slides tool)");
   for (const g of ["name", "file", "frames", "help", "fileend", "something-new"]) {
     eq(KEYS.filter((v) => toolbarShows(g, v)), KEYS, g + " is on every tab");
   }

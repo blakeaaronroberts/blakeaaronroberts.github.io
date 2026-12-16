@@ -214,9 +214,9 @@ export async function mount(root, options = {}) {
   const paneDefs = [
     { title: "Elements", cls: "fe-palette fe-pane", views: ["figure"], html: `<div class="fe-cats"></div>` },
     { title: "Selection", cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props" aria-label="Selection"></section>` },
-    { title: "Logic", cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv","slide"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
+    { title: "Logic", cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
         <p class="fe-hint">Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.</p>` },
-    { title: "Export", cls: "fe-pane fe-export", views: ["figure","slide"], name: "fe-doc", html: `<label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
+    { title: "Export", cls: "fe-pane fe-export", views: ["figure"], name: "fe-doc", html: `<label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
         <label class="form-label">Label size (pt) <input class="form-control form-control-sm" type="number" name="fe-labelpt" min="4" max="48" step="0.5"></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tags"> <span class="form-check-label">Level tags (0, 1, X, Z)</span></label>
         <label class="form-label">Level tag size (pt) <input class="form-control form-control-sm" type="number" name="fe-tagpt" min="4" max="48" step="0.5"></label>
@@ -224,7 +224,7 @@ export async function mount(root, options = {}) {
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-netnames"> <span class="form-check-label">Show net names</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-exportdark"> <span class="form-check-label">Export in dark theme</span></label>
         <p class="fe-size" aria-live="polite"></p>` },
-    { title: "Theme", cls: "fe-pane fe-theme", views: ["figure","timing","function","sv","slide"], name: "fe-doc", html: `<label class="form-label">Canvas <select class="form-select form-select-sm" name="fe-canvas"><option value="auto">Auto (follows system)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    { title: "Theme", cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">Canvas <select class="form-select form-select-sm" name="fe-canvas"><option value="auto">Auto (follows system)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
         <p class="fe-theme-note"></p>
         <div class="fe-theme-buttons" role="group" aria-label="Theme">${btn("theme", "Private theme…")}${btn("themereset", "Default theme")}</div>
         <fieldset class="fe-levelcolours"><legend class="label-mono" title="Colours are saved with the figure; defaults follow the theme.">Level colours</legend>
@@ -233,7 +233,7 @@ export async function mount(root, options = {}) {
           <ul class="fe-lc-warnings" aria-live="polite"></ul>
           <div class="fe-theme-buttons">${btn("levelsreset", "Reset all to the defaults")}</div>
         </fieldset>` },
-    { title: "Slide", cls: "fe-pane fe-slide-pane", views: ["slide"], name: "fe-doc", tip: "Configure slide size, layout, and regions. Drag regions in the slide view.", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">Show the slide (instead of the canvas)</span></label>
+    { title: "Slide", cls: "fe-pane fe-slide-pane", views: [], name: "fe-doc", tip: "Configure slide size, layout, and regions. Drag regions in the slide view.", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">Show the slide (instead of the canvas)</span></label>
         <label class="form-label">Slide size <select class="form-select form-select-sm" name="fe-slide-format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></label>
         <label class="form-label">Header and footer heights (cm) <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-slide-header" min="0" max="8" step="0.25" aria-label="Header height (cm)"><input class="form-control form-control-sm" type="number" name="fe-slide-footer" min="0" max="5" step="0.25" aria-label="Footer height (cm)"></span></label>
         <label class="form-label">Layout <select class="form-select form-select-sm" name="fe-slide-layout"><option value="custom" disabled>Custom (regions moved by hand)</option>${Object.entries(SLIDE_LAYOUTS).map(([k, v]) => `<option value="${k}"${v.mix ? " hidden" : ""}>${v.name}</option>`).join("")}</select></label>
@@ -249,7 +249,7 @@ export async function mount(root, options = {}) {
     { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: "Timing", html: "" },
     { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected frame.</p>
         <div class="fe-node-level-list"></div>` },
-    { title: "Frames", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv","slide"], name: "fe-doc", tip: "Frame 0 holds initial levels; later frames correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
+    { title: "Frames", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: "Frame 0 holds initial levels; later frames correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
         <ol class="fe-frame-list" aria-label="Frames"></ol>
         <div class="fe-theme-buttons" role="group" aria-label="Edit the selected frame">${btn("framerename", "Rename")}${btn("frameup", "Move up")}${btn("framedown", "Move down")}${btn("framedelete", "Delete")}</div>
         <label class="form-label">Export each frame as <select class="form-select form-select-sm" name="fe-frames-what"><option value="schematic">Schematic</option><option value="timing">Timing diagram</option><option value="slide">Slide</option></select></label>
@@ -283,8 +283,7 @@ export async function mount(root, options = {}) {
     document: `<div class="fe-placeholder" data-placeholder="document"></div>`,
     function: `<div class="fe-function"></div>`,
     sv: `<div class="fe-function fe-svsec"></div>`,
-    slide: `<div class="fe-slidebar" role="toolbar" aria-label="Slide layouts"></div>
-        <svg class="fe-slideview" role="img" aria-label="Slide view: drag a region to move it, drag its corner to resize it" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>`,
+    // BUG24b: the Slide tab is the Slides tool (parts.modules, key "slide"); the built-in slide view and its section are gone
   };
   for (const key of moduleKeys) sectionHtml[key] = `<div class="fe-modsec" data-mod="${key}"></div>`;   // Requirements stops being a placeholder
   const keyRows = [...KEYS, ...(parts.tabs ? MODULE_KEYS : MODULE_KEYS.filter(([k]) => k === "Ctrl+B"))];
@@ -421,7 +420,7 @@ export async function mount(root, options = {}) {
     });
   }
   const placeholders = Array.isArray(parts.placeholders) ? parts.placeholders : [], placeholderKeys = placeholders.map((p) => p.key);
-  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), ...moduleKeys, ...placeholderKeys, "slide"];
+  const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), ...moduleKeys, ...placeholderKeys];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
   /**
    * WB2.1: the sections share one cell of the stack. The one in view (opt.view) is on screen, with at most one more beside it
@@ -2787,7 +2786,7 @@ export async function mount(root, options = {}) {
   function setView(v) {
     v = parts.tabs?.tabKey(v) ?? v;   // BUG11: an old Truth table or K-map link or saved tab opens Function Lab
     if (!workspaceViews.includes(v)) v = "figure";
-    opt.view = v; opt.slideView = v === "slide";
+    opt.view = v; opt.slideView = false;   // BUG24b: no built-in slide view any more
     root.dataset.workspace = v;
     panesFor = null;
     if (parts.tabs) for (const g of root.querySelectorAll(".fe-toolbar [data-tb]")) g.hidden = !parts.tabs.toolbarShows(g.dataset.tb, v);   // WB2.4: the toolbar follows the tab
@@ -2892,7 +2891,7 @@ export async function mount(root, options = {}) {
     const slideOutputLabel = () => `${doc.id}-slide${selectedFrame > 0 ? `-frame-${selectedFrame}` : ""}`;
     mountFigureExports(slideView, slideOutputLabel, () => slideNow({ frame: selectedFrame > 0 ? selectedFrame : null }));
   }
-  opt.slideView = opt.slideView === true;
+  opt.slideView = false;   // BUG24b: an old saved "show the slide" is dropped
   let slideDraft = null;      // the slide while a region is being dragged (committed on release)
   let regionsKey = "";
   function currentSlide() { return slideDraft ?? slideOf(doc) ?? defaultSlide(); }

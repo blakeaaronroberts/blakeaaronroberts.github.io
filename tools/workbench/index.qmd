@@ -4,6 +4,7 @@ page-layout: full
 css:
   - ../shared/shell.css
   - ../schematic-editor/editor.css
+  - ../shared/editor-shell.css
   - ../timing/src/timing.css
   - ../shared/logic.css
   - ../logic/truth-table/src/table.css
@@ -16,6 +17,7 @@ css:
   - ../fsm-editor/src/fsm-editor.css
   - ../requirements/src/requirements.css
   - ../doc-generator/src/doc-generator.css
+  - ../slides/slides.css
 ---
 
 ```{=html}

@@ -1,14 +1,14 @@
 // SHELL2.14: the Workbench's module tabs. Each listed module mounts whole on the DOM stand-in with its chrome, its panes dock
 // into the host's flyout under the module's view, and the views switch without one losing another. The same through a real
 // browser, every tab and a restored tab, is the wbtabs scenario (test/browser).
-import { MODULES } from "../src/modules.js";
+import { MODULES, slideStorage } from "../src/modules.js";
 import { kindOf } from "../src/domains.js";
 import { SECTIONS } from "../src/tabs.js";
 import { dockPanes, showPanes } from "../../schematic-editor/src/hosted.js";
 import { fakeEnv } from "../../shared/test/shell-dom.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
-const KEYS = ["solver", "numbers", "requirements", "document"];
+const KEYS = ["solver", "numbers", "requirements", "document", "slide"];   // BUG24b: the Slide tab is the Slides tool
 
 Deno.test("the module tabs: each has a section, and Requirements and Doc Generator are real", () => {
   assert(MODULES.map((m) => m.key).join() === KEYS.join(), MODULES.map((m) => m.key).join());
@@ -59,7 +59,7 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
     left.innerHTML = '<details class="fe-pane fe-warnings"><summary>Warnings</summary></details>';
     host.append(left, stack); doc.body.append(host);
     const docked = {}, adopted = [];
-    for (const m of MODULES.filter((x) => x.key !== "document")) {   // BUG13: the Doc Generator is checked in a browser, not in this stand-in
+    for (const m of MODULES.filter((x) => x.key !== "document" && x.key !== "slide")) {   // BUG13: the Doc Generator is checked in a browser, not in this stand-in
       const el = doc.createElement("div"); stack.append(el);
       const tool = await m.mount(el, { embedded: true, links: true, storage: `figure-editor/${m.store}/` });
       tools.push(tool);
@@ -73,7 +73,7 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
     assert(left.children.at(-1).classList.contains("fe-warnings"), "Warnings stays last");
     const own = doc.createElement("div"); own.className = "fe-modsec";
     const inner = doc.createElement("div"); inner.dataset.views = "form"; own.append(inner); host.append(own);
-    const DOCKED = KEYS.filter((k) => k !== "document");
+    const DOCKED = KEYS.filter((k) => k !== "document" && k !== "slide");
     for (const view of [...DOCKED, ...DOCKED].concat(DOCKED[1])) {
       showPanes(host, view);
       for (const k of DOCKED) assert(docked[k].every((p) => p.hidden === (k !== view)), `on ${view}, ${k} panes hidden wrong`);
@@ -84,3 +84,12 @@ Deno.test({ name: "every module tab mounts with its chrome, docks its panes, and
     for (const t of tools.splice(0)) t.destroy();
   } finally { for (const t of tools) t.destroy?.(); restore(); }
 } });
+
+Deno.test("BUG24b: the Slide tab is the Slides tool, and its saved work lives under the Workbench prefix", () => {
+  assert(MODULES.some((m) => m.key === "slide" && m.store === "slides"), "no slide module");
+  const s = slideStorage("figure-editor/slides/");
+  assert(s.draft === "figure-editor/slides/draft-v1", s.draft);
+  assert(s.edit.storage === "figure-editor/slides/edit/figure-editor/" && s.edit.timingStorage === "figure-editor/slides/edit/timing-diagram/", JSON.stringify(s));
+  assert(slideStorage(undefined) === undefined, "no prefix, no storage");
+  assert(slideStorage({ draft: "d" }).draft === "d", "an object passes through");
+});
