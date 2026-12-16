@@ -3,6 +3,7 @@
 // our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Workbench live.
 import { cutLinks } from "../../shared/src/embed.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
+import { setTheme } from "../../shared/src/theme.js";
 import { parseSource, tidy, waveText } from "./wave.js";
 import { drawTiming, naturalSize, lanesOf, stepsOf } from "./draw.js";
 import { stepLevels } from "./steplevels.js";
@@ -248,7 +249,7 @@ export function mount(root, {
       if (document.activeElement !== input) input.value = pickerColour(dataColoursOf(value, colourDefaults)[Number(input.dataset.colourIndex)]);
     }
     for (const p of $$("[data-slant]")) p.setAttribute("aria-pressed", String(Number(p.dataset.slant) === slantOf(value)));
-    if (!docked) root.dataset.canvas = siteIsDark() ? "dark" : "light";   // standalone: follow the site's look, as the editor's canvas does
+    if (!docked) setTheme({ site: siteIsDark() }, { doc: root.ownerDocument });   // standalone: follow the site's look, as the editor's canvas does
     // The size is a layout input: steps and lanes are re-spaced to fit it, nothing is stretched.
     const darkNow = !!root.closest('[data-canvas="dark"]');
     let drawn = value.signal.length ? drawResult(darkNow) : null;

@@ -21,6 +21,7 @@ import { choice, field, group, onFieldChange, pair, renderPane } from "../../sha
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
 import { keyAction } from "../../shared/src/editor/keys.js";
+import { setTheme } from "../../shared/src/theme.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
@@ -606,7 +607,7 @@ export async function mount(root, options = {}) {
   function applyCanvas() {
     const dark = canvasIsDark();
     pack = packFor(dark);
-    root.dataset.canvas = dark ? "dark" : "light";
+    setTheme({ site: siteIsDark(), canvas: dark }, { doc: root.ownerDocument });
     view.setSymbols(pack);
   }
   function applyTheme(text, announce) {

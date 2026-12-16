@@ -13,7 +13,13 @@ export function isDark({ doc = document, win = window } = {}) {
   return !!win.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
 }
 
-export function applyTheme(dark, { doc = document } = {}) {
+// One setter for both axes. site = the page's light/dark; canvas = the editor canvas (defaults to site).
+// data-canvas is the single attribute CSS reads for chrome, fields and ink; data-shell-theme mirrors it.
+export function setTheme({ site, canvas = site }, { doc = document } = {}) {
+  applyTheme(site, { doc, canvas });
+}
+
+export function applyTheme(dark, { doc = document, canvas = dark } = {}) {
   for (const l of doc.querySelectorAll("link.quarto-color-scheme")) {
     const alt = l.classList?.contains("quarto-color-alternate");
     const rel = dark === !!alt ? "stylesheet" : "disabled-stylesheet";
@@ -24,7 +30,8 @@ export function applyTheme(dark, { doc = document } = {}) {
   if (cl.contains("quarto-light") === dark) cl.toggle("quarto-light", !dark);
   const root = doc.documentElement;
   root.setAttribute?.("data-bs-theme", dark ? "dark" : "light");
-  root.setAttribute?.("data-shell-theme", dark ? "dark" : "light");
+  root.setAttribute?.("data-shell-theme", canvas ? "dark" : "light");
+  root.setAttribute?.("data-canvas", canvas ? "dark" : "light");
 }
 
 export function followSiteTheme({ doc = document, win = window } = {}) {
