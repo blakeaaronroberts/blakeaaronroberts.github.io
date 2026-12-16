@@ -39,8 +39,8 @@ export function focusTarget(root, id) {
 }
 
 /** Open another tool from this page (a new tab keeps this work in view). Does nothing when embedded or there is no window. */
-export function openTool(tool, id, { embedded = false, win = globalThis.window } = {}) {
-  const href = toolHref(tool, id);
+export function openTool(tool, id, { embedded = false, workbench = false, win = globalThis.window } = {}) {
+  const href = toolHref(tool, id, { workbench });
   if (!href || embedded || !win?.open) return false;
   win.open(href, "_blank", "noopener");
   return true;

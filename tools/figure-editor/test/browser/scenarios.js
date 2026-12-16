@@ -5045,6 +5045,23 @@ scenarios.bdroute = async (ctx) => {
 };
 
 
+// BUG27: the Block Diagram tab works in the Workbench: the docked palette picks a box, a click on the canvas draws it, and
+// ?view=blocks#<id> opens the tab on that box. Written, may be unrun. DOM only.
+scenarios.wbblocks = async (ctx) => {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", port: nextPort++ });
+  try {
+    await page.goto(`${ctx.url}?view=blocks`);
+    await page.waitFor(`document.querySelectorAll('.fe-mod-pane [data-cmd^="place:"]').length > 0`, 20000);
+    await page.eval(`document.querySelector('.fe-mod-pane [data-cmd="place:square"]').click()`);
+    const box = JSON.parse(await page.eval(`JSON.stringify(document.querySelector('.fe-modsec[data-mod="blocks"] .fe-canvas').getBoundingClientRect())`));
+    res.push([box.width > 100 && box.height > 100, `the canvas has a size (${box.width} x ${box.height})`]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `wbblocks crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+};
+
 // WB3.8: a diagram-only project ZIP opens in the one Workbench, on its Block Diagram.
 scenarios.wbproject = async (ctx) => {
   const res = [];

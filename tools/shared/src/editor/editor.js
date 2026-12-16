@@ -129,10 +129,21 @@ export function createEditor(root, config, options = {}) {
   const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
   const modeButtons = new Map(modes.map((m) => [m.id, cmds.get(m.id)]));
   const barButtons = new Map(extraButtons.map((x) => [x.id, cmds.get(x.id)]));
+  /**
+   * BUG27: a host that docks this editor's panes (the Workbench) moves each pane's contents out of the pane and the shell, so an
+   * event on them never bubbles to either. A pane's listener is therefore also put on the pane's own parts; one event runs it once.
+   */
+  const seen = new WeakMap();
+  const listenPane = (pane, type, fn) => {
+    const once = (e) => { const done = seen.get(fn) ?? seen.set(fn, new WeakSet()).get(fn); if (done.has(e)) return; done.add(e); fn(e); };
+    on(pane, type, once);
+    for (const part of [...(pane.children ?? [])]) if (part.tagName?.toLowerCase() !== "summary") on(part, type, once);
+  };
   let symbolsUi = null;   // the Symbols pane's catalog (symbols-pane.js): its tiles are redrawn by the search box and the accordion
   if (catalog?.length) {
-    const refresh = () => { for (const b of shell.el.querySelectorAll(".fe-symbols-pane [data-cmd]")) { modeButtons.set(b.dataset.cmd, b); b.setAttribute("aria-pressed", String(b.dataset.cmd === mode)); } };
-    symbolsUi = mountSymbols(shell.el.querySelector(".fe-symbols-pane"), { catalog, tile: itemTile, place: (m, args) => setMode(m, args), rendered: refresh, listen: on });
+    const symPane = shell.el.querySelector(".fe-symbols-pane"), symParts = [...symPane.children];   // BUG27: the parts are kept, for a host moves them out of the pane
+    const refresh = () => { for (const b of symParts.flatMap((c) => [...c.querySelectorAll("[data-cmd]")])) { modeButtons.set(b.dataset.cmd, b); b.setAttribute("aria-pressed", String(b.dataset.cmd === mode)); } };
+    symbolsUi = mountSymbols(symPane, { catalog, tile: itemTile, place: (m, args) => setMode(m, args), rendered: refresh, listen: listenPane });
   }
   const gridCell = shell.el.querySelector(".fe-sb-grid"), zoomCell = shell.el.querySelector(".fe-sb-zoom"), toolCellEl = shell.el.querySelector(".fe-sb-tool");
   let fitScale = 0, shownTool = "";
@@ -400,7 +411,10 @@ export function createEditor(root, config, options = {}) {
     ctx: () => ({ selected: sel.total(selection) > 0 }),
     space: (held) => { spaceHeld = held; if (!gesture.active) svg.dataset.pan = held ? "held" : ""; },
   }));
-  on(shell.el, "click", (e) => {   // every command button: toolbar, Symbols pane, Selection pane
+  const clicked = new WeakSet();   // BUG27: the shell and a docked pane's parts both hear a click; it runs once
+  const onCommandClick = (e) => {   // every command button: toolbar, Symbols pane, Selection pane
+    if (clicked.has(e)) return;
+    clicked.add(e);
     const b = e.target?.closest?.("[data-cmd]");
     if (!b || b.disabled) return;
     const id = b.dataset.cmd, m = modes.find((x) => x.id === id), x = extraButtons.find((y) => y.id === id);
@@ -409,7 +423,9 @@ export function createEditor(root, config, options = {}) {
     else if (x) x.run(buttonCtx());
     else if (id === "help") shell.keys.toggle();
     else if (actions[id]) actions[id]();
-  });
+  };
+  on(shell.el, "click", onCommandClick);
+  for (const pane of shell.el.querySelectorAll?.(".fe-pane") ?? []) listenPane(pane, "click", onCommandClick);
   on(zoomCell, "click", () => fitView());
   if (gridCell) { on(gridCell, "click", () => actions.grid()); gridCell.title = "Grid step; click to change"; }   // the zoom cell resets to Fit
   if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => {
