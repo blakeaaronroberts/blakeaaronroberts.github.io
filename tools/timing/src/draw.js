@@ -526,7 +526,7 @@ export function drawTiming(value, { width, height, ink = figureRole("ink") ?? "c
   pendingLabels.forEach((l, i) => {
     const { e, parsed } = l, p = placed[i], mx = p.x, my = p.y + 2.5 + arrowLabelSize / 2;   // the label's base point, as `mid` was
     l.geo.label = { x: r2(p.x), y: r2(p.y), w: r2(p.w), h: r2(p.h) };
-    if (paper) out.push(`<rect x="${n2(p.x - p.w / 2)}" y="${n2(p.y - p.h / 2)}" width="${n2(p.w)}" height="${n2(p.h)}" fill="${paper}"/>`);   // a small patch of the paper colour, so it reads over the lines
+    // TM7b: no patch behind a label; the arrow label is clear
     out.push(parsed?.ok
       ? mathText(mx, my - 4, parsed, "middle", arrowLabelSize, "td-edge-label-math", e.label, colourIn(value, "arrow", ink))
       : text(mx, my - 4, e.label, "middle", arrowLabelSize, "", colourIn(value, "arrow", ink)));

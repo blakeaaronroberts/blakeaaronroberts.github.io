@@ -24,7 +24,8 @@ Deno.test("labels stay inside the bounds they are given", () => {
 Deno.test("in a drawing, two arrows between the same nodes get labels that do not overlap", () => {
   const value = { signal: [{ name: "A", wave: "01", node: "a." }, { name: "B", wave: "01", node: ".b" }], edge: ["a~>b first", "a->b second", "a-|>b third"] };
   const svg = drawTiming(value, { width: 400, height: 140, paper: "#ffffff", fontSize: 12 }).svg;
-  const rects = [...svg.matchAll(/<rect x="([\d.-]+)" y="([\d.-]+)" width="([\d.]+)" height="([\d.]+)" fill="#ffffff"\/>/g)].map((m) => ({ x: +m[1] + +m[3] / 2, y: +m[2] + +m[4] / 2, w: +m[3], h: +m[4] }));
-  assert(rects.length === 3, `three label patches, got ${rects.length}`);
+  assert(!/<rect[^>]*fill="#ffffff"/.test(svg), "TM7b: labels have no background patch");
+  const rects = drawTiming(value, { width: 400, height: 140, paper: "#ffffff", fontSize: 12 }).geometry.edges.map((e) => e.label);
+  assert(rects.length === 3, `three labels, got ${rects.length}`);
   for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert(!overlap(rects[i], rects[j]), `labels ${i} and ${j} overlap`);
 });

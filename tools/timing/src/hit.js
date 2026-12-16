@@ -74,3 +74,15 @@ export function hitTest(g, { x, y }, { tolerance = 4 } = {}) {
   }
   return null;
 }
+
+/**
+ * TM7b: the dotted guide of an arrow being placed, as {x1, y1, x2, y2}. It starts at the left edge of the first step (where the
+ * arrow attaches), and ends there too on another step under the pointer, so nothing snaps on placement; else on the pointer.
+ */
+export function arrowGuide(g, from, pointer) {
+  const edge = (lane, step) => { const l = g?.lanes?.[lane], x = l?.xs?.[step]; return Number.isFinite(x) ? { x: Math.max(g.x0, x), y: l.ym } : null; };
+  const a = edge(from.lane, from.step);
+  if (!a || !pointer) return a && { x1: a.x, y1: a.y, x2: a.x, y2: a.y };
+  const h = hitTest(g, pointer, { tolerance: 0 }), t = h?.kind === "cell" && !(h.lane === from.lane && h.step === from.step) ? edge(h.lane, h.step) : null;
+  return { x1: a.x, y1: a.y, x2: t ? t.x : pointer.x, y2: t ? t.y : pointer.y };
+}

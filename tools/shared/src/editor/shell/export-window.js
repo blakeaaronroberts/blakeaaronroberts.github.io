@@ -179,7 +179,7 @@ export function createExportWindow({ root, buttonClass, status, provider }) {
       provider.begin(mode);
       targets = targetList({ ...provider.targets, frames: mode === "frames" });
       current = target && targets.some((t) => t.id === target) ? target : targets[0].id;
-      title.textContent = mode === "frames" ? "Export frames" : "Export";
+      title.textContent = mode === "frames" ? "Export cycles" : "Export";
       opener = root.contains(document.activeElement) ? document.activeElement : null;
       progress.textContent = ""; go.textContent = "Export";
       files.open = typeof matchMedia === "function" ? !matchMedia("(max-width: 640px)").matches : true;
