@@ -16,6 +16,7 @@ import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
 import { watchTheme } from "./themewatch.js";
 import { drawFigure, figureCode, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
+import { themeEdit } from "./themes.js";
 import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setFigureForm, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
@@ -53,7 +54,7 @@ const SPEC = {
   label: S.appName,
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
-    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
+    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><label class="slides-attach">Theme <select data-theme class="${BUTTON}" aria-label="Theme"></select></label><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
     { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
   ],
   groups: [
@@ -576,6 +577,25 @@ export async function mount(element, options = {}) {
     d.addEventListener("close", focusText);
   }
   q("[data-sample]").addEventListener("click", () => applyToBox({ from: 0, to: source.value.length, insert: SAMPLE_DECK }));
+  // SL2b: pick a Marp theme (ours, default, gaia, uncover, or one added); add a theme from a file or pasted CSS.
+  const themeSel = q("[data-theme]");
+  const fillThemes = (pick) => { themeSel.innerHTML = deck.themes().map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join(""); if (pick) themeSel.value = pick; };
+  fillThemes();
+  themeSel.addEventListener("change", () => applyToBox(themeEdit(source.value, themeSel.value)));
+  const themeDialog = Object.assign(document.createElement("dialog"), { className: "slides-dialog" });
+  themeDialog.innerHTML = `<form method="dialog"><h2>Add theme</h2><p>Paste Marp theme CSS that starts with <code>/* @theme name */</code>, or open a .css file. A theme that loads anything from the web is refused.</p><textarea data-theme-css rows="10" spellcheck="false" aria-label="Theme CSS"></textarea><p data-theme-msg role="alert"></p><label class="${BUTTON}">Open .css <input type="file" data-theme-file accept=".css,text/css" hidden></label><button type="button" class="${BUTTON}" data-theme-add>Add</button><button type="button" class="${BUTTON}" data-theme-cancel>Close</button></form>`;
+  document.body.append(themeDialog);
+  const themeCss = themeDialog.querySelector("[data-theme-css]"), themeMsg = themeDialog.querySelector("[data-theme-msg]");
+  q("[data-theme-load]").addEventListener("click", () => { themeMsg.textContent = ""; themeDialog.showModal(); themeCss.focus(); });
+  themeDialog.querySelector("[data-theme-cancel]").addEventListener("click", () => themeDialog.close());
+  themeDialog.querySelector("[data-theme-file]").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) themeCss.value = await f.text(); });
+  themeDialog.querySelector("[data-theme-add]").addEventListener("click", () => {
+    const r = deck.addTheme(themeCss.value);
+    if (!r.ok) { themeMsg.textContent = r.errors.join(" "); return; }
+    fillThemes(r.name);
+    applyToBox(themeEdit(source.value, r.name));
+    themeDialog.close();
+  });
 
   // ---- the deck as a folder or ZIP (M2.6) ----
   let project = null;   // an opened project's other files and details (PX1.5); a save writes them back unchanged

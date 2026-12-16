@@ -7,6 +7,7 @@
 
 import { parseFigure, writeFigure } from "../../shared/src/figure-ref.js";
 import { formatOf, plan, regionBoxes } from "./layout.js";
+import { validateTheme } from "./themes.js";
 
 /** Examples a `circuit` block may name, as files beside the Schematic Editor's page. */
 export const EXAMPLES = ["full-adder", "full-adder-levels", "ripple-carry-blocks", "cla-chevron"];
@@ -103,8 +104,9 @@ function blockMath(state, start, end, silent) {
  */
 export function createDeck(Marp, theme) {
   const marp = new Marp({ html: true, math: false, script: false, emoji: { shortcode: false, unicode: false } });
-  marp.themeSet.clear();                       // Marp's own themes set their own colours and fonts
-  marp.themeSet.default = marp.themeSet.add(theme);
+  // Marp's own themes (default, gaia, uncover) stay, chosen by the `theme:` directive; ours is the default.
+  const ours = marp.themeSet.add(theme);
+  marp.themeSet.default = ours;
 
   // Attached pictures: a name used as an image source becomes its data URL, before Marp reads backgrounds and sizes.
   marp.markdown.core.ruler.after("inline", "slide_images", (state) => {
@@ -227,6 +229,14 @@ export function createDeck(Marp, theme) {
   };
 
   return {
+    /** Theme names: ours first, then Marp's, then any added. */
+    themes: () => { const all = [...marp.themeSet.themes()].map((t) => t.name); return [ours.name, ...all.filter((n) => n !== ours.name)]; },
+    /** Add a theme the user brought. { ok, name, errors }; an invalid one changes nothing. */
+    addTheme(css) {
+      const r = validateTheme(css, [...marp.themeSet.themes()].map((t) => t.name));
+      if (r.ok) marp.themeSet.add(css);
+      return r;
+    },
     render(markdown, drawn = new Map(), images = new Map(), { marks = false } = {}) {
       const needs = new Set(), figures = [], layouts = [], shown = new Set();
       const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts, shown, marks } });
