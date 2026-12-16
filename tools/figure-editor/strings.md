@@ -6,7 +6,7 @@
 Workbench
 
 ### `W.circuits`
-Digital
+Circuits
 
 ### `W.systems`
 Systems
