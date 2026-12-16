@@ -2,7 +2,7 @@
 id: roles/deck
 kind: role
 owner: steward
-model: sonnet
+model: haiku
 effort: low
 paths:
   - decks
@@ -24,6 +24,6 @@ verified: 40841dc
 
 **Rules.** Blake's words verbatim or a `[TO FILL: ...]` placeholder; captions factual. Never invent costs, counts, results or citations: give a source or mark the gap. Mockups of unbuilt features are labelled "mockup". Drafts stay unlisted `noindex`. Do not merge.
 
-**Model.** sonnet. Never spawn subagents.
+**Model.** haiku. Never spawn subagents.
 
 **Read.** `CLAUDE.md`, `docs/vision/_core.md`, and the cards listed in `needs`.

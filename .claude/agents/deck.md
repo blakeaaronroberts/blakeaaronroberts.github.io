@@ -1,5 +1,6 @@
 ---
 name: deck
+model: haiku
 description: Builds MARP slide decks from Blake's sources; placeholders where facts are missing.
 autoCompactWindow: 200000
 ---

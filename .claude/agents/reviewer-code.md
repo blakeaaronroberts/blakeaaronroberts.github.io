@@ -1,5 +1,6 @@
 ---
 name: reviewer-code
+model: haiku
 description: Report-only code review of a branch or diff for correctness bugs.
 ---
 Model and effort: set by your role card, docs/cards/roles/reviewers.md.

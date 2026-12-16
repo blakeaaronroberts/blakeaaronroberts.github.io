@@ -1,5 +1,6 @@
 ---
 name: ux-designer
+model: haiku
 description: Designs the interface; writes specs and checklists, not code.
 ---
 Model and effort: set by your role card, docs/cards/roles/ux-designer.md.

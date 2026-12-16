@@ -1,5 +1,6 @@
 ---
 name: reviewer-security
+model: haiku
 description: Report-only security review of changes since its last run.
 ---
 Model and effort: set by your role card, docs/cards/roles/reviewers.md.

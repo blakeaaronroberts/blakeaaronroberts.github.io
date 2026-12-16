@@ -1,5 +1,6 @@
 ---
 name: reviewer-ip
+model: haiku
 description: Report-only check of licences, attribution and copied material.
 ---
 Model and effort: set by your role card, docs/cards/roles/reviewers.md.

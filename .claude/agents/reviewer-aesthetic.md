@@ -1,5 +1,6 @@
 ---
 name: reviewer-aesthetic
+model: haiku
 description: Report-only review of look, figures and consistency against VISION and STYLE.
 ---
 Model and effort: set by your role card, docs/cards/roles/reviewers.md.

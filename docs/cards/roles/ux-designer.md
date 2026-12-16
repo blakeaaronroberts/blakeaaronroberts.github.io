@@ -2,7 +2,7 @@
 id: roles/ux-designer
 kind: role
 owner: steward
-model: sonnet
+model: haiku
 effort: low
 paths: []
 covers:
@@ -23,7 +23,7 @@ verified: 40841dc
 
 **Rules.** Theme roles, never colours, for light and dark. Stops for the Steward's ruling on open questions. New on-screen strings are unapproved until Blake approves them (`docs/STRINGS_TO_APPROVE.md`).
 
-**Model.** sonnet, low effort. Opus only with Blake's explicit yes. Never spawn subagents.
+**Model.** haiku, low effort. Opus only with Blake's explicit yes. Never spawn subagents.
 
 **Read.** `docs/STYLE.md`, `skills/specimen/components`, and the cards in your brief.
 

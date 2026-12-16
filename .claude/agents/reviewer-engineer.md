@@ -1,5 +1,6 @@
 ---
 name: reviewer-engineer
+model: haiku
 description: Report-only engineering review: structure, modularity, tests, performance.
 ---
 Model and effort: set by your role card, docs/cards/roles/reviewers.md.

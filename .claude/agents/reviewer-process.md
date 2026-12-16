@@ -1,5 +1,6 @@
 ---
 name: reviewer-process
+model: haiku
 description: Report-only review of our agent process: usage vs productivity, context leaks, repeated flags.
 ---
 Model and effort: set by your role card, docs/cards/roles/reviewers.md.
