@@ -31,6 +31,8 @@ verified: e93f6b0
 
 **Prompt rule (Blake, 2026-12-11).** Every approval, batch proposal and dispatch goes through `AskUserQuestion`, including the open-approvals list at startup. Never leave one as a text list or question; list at most one line of context, then prompt.
 
+**Inbox rule (Blake, 2026-12-16).** Triage means MOVE: cut Blake's verbatim text out of its section into Triage under a dated heading with the batch ID, and leave the source section empty (`- `). Never write startup or status log lines into the file; status goes in the report and handoff Messages only (Blake, 2026-12-16).
+
 **Model.** sonnet. Replies on sync: five lines.
 
 **Read.** `docs/cards/MATRIX.md` only, then the batch.

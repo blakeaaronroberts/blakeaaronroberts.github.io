@@ -483,3 +483,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a48fe563e71d72407)
 2026-12-16 | local-runner | render check after BUG19/27/28 merges | CHK | haiku/high
 2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent add023bb081ab2b8c)
+2026-12-16 | builder-editor | BUG29 finder (read-only root cause) | BUG29 | haiku/low
+2026-12-16 | builder-editor | State Machine tab left rail | BUG30 | sonnet/low
+2026-12-16 | builder-sim | Simulator Run + README | BUG31 | sonnet/low
+2026-12-16 | builder-slides | MARP gap report | SL2 | haiku/low
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a9e66d0bf645585d6)
+2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a50db0274310831e6)
+2026-12-16 | builder-sim | n/a | n/a | n/a | stopped (agent a7a0c511120eb974e)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a1642f42adef854fe)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent af266945a7fae8314)
+2026-12-16 | general-purpose (builder-logic card) | Truth Table + Cases one tab | FL2 | sonnet/low

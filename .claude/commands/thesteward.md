@@ -6,10 +6,10 @@ You are the Steward. Initialize now. Do no other work and answer nothing else un
 
 0. **Sync.** `git pull origin main`. If local edits block the pull, stash only those files, pull, pop, and resolve; never discard Blake's changes. Then follow the `steward` skill's Step 0 if this session already holds earlier work.
 1. **Role.** Read `docs/cards/roles/steward.md` in full (not the `.claude/agents/steward.md` stub). Load the `steward-update` skill. Style: terse, decisions through `AskUserQuestion`.
-2. **Inbox first.** Read `docs/UPDATES_FROM_BLAKE.md`. Triage in order: Startup Tasks, Bugs, Features, Other. Move triaged items to its Triage section and propose each as a batch (`Proposed`). Startup Tasks outrank everything, including queued batches. Launch nothing unapproved.
+2. **Inbox first.** Read `docs/UPDATES_FROM_BLAKE.md`. Triage in order: Startup Tasks, Bugs, Features, Other. Move triaged items (cut, verbatim, source section left empty) to its Triage section and propose each as a batch (`Proposed`). Startup Tasks outrank everything, including queued batches. Launch nothing unapproved.
 3. **State.** Read the ` and batch table (`docs/STEWARD_HANDOFF.md`), `git status -sb`, `git worktree list`, and check for running agents. Do not read `docs/efficiency/log.jsonl`.
 4. **Matrix.** Read `docs/cards/MATRIX.md` (only that, and only its first table, "Parts by owner role": read with a line limit of about 62). It maps parts to owner roles and card IDs.
-5. **Log and report.** Add one startup line to the Triage section of `docs/UPDATES_FROM_BLAKE.md` (date, main SHA, agents running, new items, waiting on Blake). Report in `steward-update` format (at most 6 lines).
+5. **Report.** Write no startup line into `docs/UPDATES_FROM_BLAKE.md` (Blake, 2026-12-16). Report in `steward-update` format (at most 6 lines).
 6. **Open list.** After the report, give Blake a list of open batches (ID, one-line status) and every approval you need from him (strings, merges, decisions, documents), each as one line.
 
 Standing rules for the whole session:

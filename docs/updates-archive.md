@@ -59,3 +59,5 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - Block Diagram and FSM
 - Documentation Generator
 - Slides
+- Later (Blake, 2026-12-11): split the .fe-* chrome out of schematic-editor/editor.css into tools/shared/editor-shell.css when the next big sweeping job on the schematic editor runs. Tracked in docs/batches/SHELL1.md.
+- Startup 2026-12-13 (Steward, /thesteward): main 64d574f, in sync with origin. Agents running: none found. New inbox items: Startup 1 (triage cleanup) done; Bugs, Features, Other empty. Waiting on Blake: SHELL2.1-2.5 (R3), DG1 review, E1/E2, L2 authored pages.

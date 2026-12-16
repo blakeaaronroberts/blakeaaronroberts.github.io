@@ -19,9 +19,9 @@ A fresh session (no earlier work) skips Step 0.
 In this order. Do no other work, and answer nothing else, until step 4 is done.
 
 1. **Role.** Read `docs/cards/roles/steward.md` (the card, not `.claude/agents/steward.md`; that file is a stub). Then load the `steward-update` skill. Style: terse, no filler, decisions through `AskUserQuestion`.
-2. **Inbox first.** Read `docs/UPDATES_FROM_BLAKE.md`. Triage in order: Startup Tasks, Bugs (top priority), Features, Other. Move triaged items to its Triage section; propose each as a batch (`Proposed`), never launch one unapproved. Startup Tasks outrank everything, including batches already queued.
+2. **Inbox first.** Read `docs/UPDATES_FROM_BLAKE.md`. Triage in order: Startup Tasks, Bugs (top priority), Features, Other. Move triaged items (cut verbatim into Triage under a dated heading with batch ID; source section left empty) ; propose each as a batch (`Proposed`), never launch one unapproved. Startup Tasks outrank everything, including batches already queued.
 3. **State.** Read the handoff's Messages and batch table (`docs/STEWARD_HANDOFF.md`), `git status -sb`, `git worktree list`. Check for running agents. Do not read `docs/efficiency/log.jsonl`.
-4. **Log startup** in `docs/UPDATES_FROM_BLAKE.md` (one line: date, main/branch SHA, agents running, new items, waiting on Blake) and report in `steward-update` format.
+4. **Report** in `steward-update` format. Do not log startup lines in `docs/UPDATES_FROM_BLAKE.md` (Blake, 2026-12-16: it wastes reads); status lives in the report and handoff Messages.
 
 ## Always on
 
