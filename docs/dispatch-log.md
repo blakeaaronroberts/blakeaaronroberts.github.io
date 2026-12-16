@@ -426,3 +426,24 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-15 | builder-editor | Doc Generator adapters (PLAN1 7) | BUG18f | sonnet/low
 2026-12-15 | builder-editor | Interface fixups bundle | BUG18g | sonnet/low
 2026-12-15 | builder-editor | Block arrow interface dropdown + stub button | BUG18h | sonnet/low
+2026-12-16 | builder-editor | Redispatch bundle: Doc Generator adapters + Block arrow interface dropdown | BUG18f+BUG18h | sonnet/low
+2026-12-16 | builder-editor | Workbench digital/systems selector, compact on tab bar | BUG23 | sonnet/low
+2026-12-16 | local-runner | Render check + error list + BUG13/BUG19 review | CHK-2026-12-16 | haiku/high
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent aa2349a916e4b0b40)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent aa2df0608d037b4c2)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a15a8d30476ecb05c)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent aa2df0608d037b4c2)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent aa2df0608d037b4c2)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent aa2df0608d037b4c2)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent aa2df0608d037b4c2)
+2026-12-16 | builder-editor | Fix shared boundary + square-corner test failures after BUG23/18 merge | FIX-SHARED | sonnet/low
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a419bcd274c67a3dc)
+2026-12-16 | local-runner | Browser scenarios wbswitch, BUG13, BUG19 | CHK2 | haiku/high
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a29d6ace1ba3542c3)
+2026-12-16 | builder-editor | Apply W.circuits string, 375px tab bar one row, refresh stale wbtabs | FIX-WB | sonnet/low
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent ad6f8f9addc12b576)
+2026-12-16 | local-runner | Rerun wbswitch wbtabs | CHK3 | haiku/high
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a0ac843fce397c399)
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a82bf62f7b234b91b)
+2026-12-16 | builder-editor | wbtabs ignore null placeholder tabs | FIX-WBTABS | sonnet/low
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a3f22b7d20ac82dd3)

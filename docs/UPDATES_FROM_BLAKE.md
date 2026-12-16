@@ -15,27 +15,28 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
-- From now on, I want you to leave bullets instead of numbered lists in these section after you clean up.
-- We need to resolve whatever you working on when you were stopped abruptly last time.
-  - You were running BUG18f and BUG 18h
-  - Check if anything else got dropped. 
-- Resolve all current errors
+- 
 
 ## Bugs
 
-- I still don't see a selector for digital vs. systems workbench.
-  - Insert a selector which brings only digital tools tabs or systems tools tabs
-
+- 
 
 ## Features
 
-1. 
+- 
 
 ## Other
 
-1.  
+- 
 
 ## Triage
+
+### Triaged 2026-12-16 (Proposed; Blake's go needed)
+
+- Startup: bullets, not numbered lists, in the four sections after cleanup. Done (this edit).
+- Startup: resolve the abrupt stop. BUG18a-e, 18g merged. BUG18f and BUG18h have no commit and no worktree: dropped. Proposed: redispatch as BUG18f/BUG18h (scope in docs/batches/BUG18.md).
+- Startup: resolve all current errors. Proposed: Haiku high-effort render and test check first (standing permission), then fix list.
+- Bug: workbench digital/systems selector not visible. Blake's 2026-12-14 text below already asks for a smaller placement and dropping separate workbenches. Proposed: BUG23 (builder-editor), selector on the tab bar, compact.
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
@@ -103,7 +104,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
      - If this is in an upcoming batch, leave it for then. 
           - Otherwise, schedule it. 
-- I think there is some misunderstanding of how the block diagram, interface definition, engineering requirements, and documentation generator link together. 
   - Start a planning session for this, but I will give you a short description of the main ideas below. 
   - Overall design flow
     - Project Definition
@@ -167,3 +167,4 @@ Move items here when they are in progress. When completed, delete them from this
 - Startup 2026-12-14 (Steward, /thesteward): main 774a921, in sync with origin. Agents running: none. New inbox items: Bugs (7 proposed groups above). Approved: BUG4-8, PLAN1; name Function Lab.
 - Startup 2026-12-14 (Steward, /thesteward): main ca60c1b, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: BUG12-19 dispatch.
 - Startup 2026-12-15 (Steward, /thesteward): main cdb73e9, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: efficiency review dispatch, BUG13/BUG18/BUG19 dispatch, REV1 and SCRIBE1 go after live-site look.
+- Startup 2026-12-16 (Steward, /thesteward): main 305f21c9, in sync with origin. Agents running: none. New inbox items: 4 (3 startup, 1 bug). Waiting on Blake: BUG18f/h redispatch, error check, BUG23, BUG13/BUG19 dispatch, REV1/SCRIBE1.

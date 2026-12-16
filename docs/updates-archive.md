@@ -51,3 +51,4 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - BUG17 (builder-editor): Block Diagram: ports on every grid mark (lay a box, connect), box palette in the left pane, labels centered by default (image-9). [batch](batches/BUG17.md)
 - BUG18 (builder-editor): Interface Definition becomes the real linked form tool (PLAN1 steps 3-6); Requirements updated; no duplicate copies. [batch](batches/BUG18.md)
 - BUG19 (builder-slides): Slides: figures, equations, circuits in the left pane; main window is highlighted Markdown (about 1/3, vertical) beside the slide. [batch](batches/BUG19.md)
+- I think there is some misunderstanding of how the block diagram, interface definition, engineering requirements, and documentation generator link together. 
