@@ -17,6 +17,7 @@ import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
 import { watchTheme } from "./themewatch.js";
 import { drawFigure, figureCode, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { themeEdit } from "./themes.js";
+import { TOKENS, EMOJI, directiveAt, setBackground, setColor, notesAt, setNotes, insertAt, toggleFit } from "./essentials.js";
 import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setFigureForm, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
@@ -54,7 +55,7 @@ const SPEC = {
   label: S.appName,
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
-    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><label class="slides-attach">Theme <select data-theme class="${BUTTON}" aria-label="Theme"></select></label><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
+    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><label class="slides-attach">Background <select data-bg class="${BUTTON}" aria-label="Slide background"></select></label><label class="slides-attach">Text colour <select data-fg class="${BUTTON}" aria-label="Slide text colour"></select></label><label class="slides-attach">Emoji <select data-emoji class="${BUTTON}" aria-label="Insert emoji"></select></label><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><label class="slides-attach">Theme <select data-theme class="${BUTTON}" aria-label="Theme"></select></label><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
     { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
   ],
   groups: [
@@ -596,6 +597,27 @@ export async function mount(element, options = {}) {
     applyToBox(themeEdit(source.value, r.name));
     themeDialog.close();
   });
+
+  // SL2c: per-slide background and text colour (theme tokens), emoji, speaker notes, fit-to-slide title.
+  const bgSel = q("[data-bg]"), fgSel = q("[data-fg]"), emojiSel = q("[data-emoji]");
+  const opts = (first) => `<option value="">${first}</option>` + TOKENS.map(([n, v]) => `<option value="${esc(v)}">${esc(n)}</option>`).join("");
+  bgSel.innerHTML = opts("Background"); fgSel.innerHTML = opts("Text colour");
+  emojiSel.innerHTML = `<option value="">Emoji</option>` + EMOJI.map((e) => `<option>${e}</option>`).join("");
+  const caret = () => source.selectionStart ?? 0;
+  const syncPick = () => { bgSel.value = directiveAt(source.value, caret(), "backgroundColor") ?? ""; fgSel.value = directiveAt(source.value, caret(), "color") ?? ""; };
+  source.addEventListener("keyup", syncPick); source.addEventListener("click", syncPick);
+  bgSel.addEventListener("change", () => applyToBox(setBackground(source.value, caret(), bgSel.value || null)));
+  fgSel.addEventListener("change", () => applyToBox(setColor(source.value, caret(), fgSel.value || null)));
+  emojiSel.addEventListener("change", () => { if (emojiSel.value) applyToBox(insertAt(caret(), emojiSel.value)); emojiSel.value = ""; });
+  q("[data-fit]").addEventListener("click", () => applyToBox(toggleFit(source.value, caret())));
+  const notesDialog = Object.assign(document.createElement("dialog"), { className: "slides-dialog" });
+  notesDialog.innerHTML = `<form method="dialog"><h2>Speaker notes</h2><textarea data-notes-text rows="8" aria-label="Speaker notes for this slide"></textarea><button type="button" class="${BUTTON}" data-notes-save>Save</button><button type="button" class="${BUTTON}" data-notes-cancel>Close</button></form>`;
+  document.body.append(notesDialog);
+  const notesText = notesDialog.querySelector("[data-notes-text]");
+  let notesAtCaret = 0;
+  q("[data-notes]").addEventListener("click", () => { notesAtCaret = caret(); notesText.value = notesAt(source.value, notesAtCaret); notesDialog.showModal(); notesText.focus(); });
+  notesDialog.querySelector("[data-notes-cancel]").addEventListener("click", () => notesDialog.close());
+  notesDialog.querySelector("[data-notes-save]").addEventListener("click", () => { applyToBox(setNotes(source.value, notesAtCaret, notesText.value)); notesDialog.close(); });
 
   // ---- the deck as a folder or ZIP (M2.6) ----
   let project = null;   // an opened project's other files and details (PX1.5); a save writes them back unchanged
