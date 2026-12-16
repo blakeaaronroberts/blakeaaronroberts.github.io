@@ -5,7 +5,6 @@
 //   stash(storage, { format, text }, now)  store one hand-off ("circuit" or "function" text); false when storage refuses
 //   take(storage, now)                     { format, text } once, then nothing; an entry older than MAX_AGE is dropped
 //   workbenchUrl(page, view)               the Workbench address from a tool page, with ?handoff (and ?view when given)
-//   addOpenInWorkbench(root, { get, view, ... })   add the button; false (and nothing added) in an embed
 
 import { embedded } from "./embed.js";
 import { buildCircuit } from "./logic/build.js";
@@ -41,8 +40,6 @@ export function workbenchUrl(page, { view, handoff = true } = {}) {
   return url;
 }
 
-/** BUG28b: no button. The suite routes automatically; kept as a no-op so pages that still call it do not break. Always false. */
-export function addOpenInWorkbench() { return false; }
 
 /**
  * The Workbench's side: the circuit text to load for a hand-off, { text } or { error }. A circuit loads as it is. A function is

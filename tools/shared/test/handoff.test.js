@@ -1,5 +1,5 @@
 // INT4: the hand-off to the Workbench, and "Open in Workbench" absent from every embed. Run: quarto run tools/shared/test/run.js
-import { KEY, MAX_AGE, addOpenInWorkbench, circuitOf, stash, take, workbenchUrl } from "../src/handoff.js";
+import { KEY, MAX_AGE, circuitOf, stash, take, workbenchUrl } from "../src/handoff.js";
 import { fromExpression } from "../src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -46,11 +46,6 @@ function page(search) {
   return { win, doc: { createElement: el }, root: el("div"), made, navigated, store };
 }
 
-Deno.test("BUG28b: no Open in Workbench button anywhere", () => {
-  const p = page("");
-  assert(addOpenInWorkbench(p.root, { win: p.win, doc: p.doc, get: () => ({ format: "function", text: "{}" }) }) === false);
-  assert(p.root.children.length === 0 && p.made.length === 1);
-});
 
 Deno.test("a solver line hands over as a function", async () => {
   const { functionOfLine } = await import("../src/handoff.js");

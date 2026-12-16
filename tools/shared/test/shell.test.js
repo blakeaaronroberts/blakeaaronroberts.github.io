@@ -28,7 +28,6 @@ Deno.test("BUG10: Function Lab takes the navbar place of the three function tool
     assert(t.nav === false && !yml.includes(`href: tools/${t.path}index.qmd`), `${id} has no link`);
     await read(`tools/${t.path}index.qmd`);
   }
-  assert(/addOpenInWorkbench\(/.test(await read("tools/logic/function-lab/index.qmd")), "Open in Workbench");
 });
 
 Deno.test("tool addresses are absolute, end in a slash, and ids are unique", () => {
