@@ -21,7 +21,7 @@ import { choice, field, group, onFieldChange, pair, renderPane } from "../../sha
 import { labelStyleOf, packLabelPt, setLabelStyle, texNeeded } from "./labels.js";
 import { typesetAll } from "./mathjax.js";
 import { keyAction } from "../../shared/src/editor/keys.js";
-import { setTheme } from "../../shared/src/theme.js";
+import { setTheme, isDark } from "../../shared/src/theme.js";
 import { createStore } from "../../shared/src/editor/store.js";
 import { createTypesetQueue } from "../../shared/src/editor/typeset.js";
 import { WHEEL_FACTOR } from "../../shared/src/editor/camera.js";
@@ -591,12 +591,7 @@ export async function mount(root, options = {}) {
     return Object.keys(roles).length ? loaded.withTheme(roles) : loaded;
   }
   /** Is the site showing its dark look? Read from the site's own role (the toggle swaps stylesheets), not the OS setting, which the toggle can override. */
-  function siteIsDark() {
-    const ctx = document.createElement("canvas").getContext("2d");
-    ctx.fillStyle = getComputedStyle(root).getPropertyValue("--role-background").trim();
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(ctx.fillStyle.slice(i, i + 2), 16));
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.5;
-  }
+  function siteIsDark() { return isDark({ doc: root.ownerDocument, win: root.ownerDocument.defaultView }); }   // BUG33: the body class, not tokens that lag a sheet swap
   const canvasIsDark = () => opt.canvas === "dark" || (opt.canvas === "auto" && siteIsDark());
   /** Rebuild the drawing pack for the canvas theme in force, and tell the CSS which plate to show. */
   let levelsKey = "";   // the figure's level colours as last applied to the canvas pack
