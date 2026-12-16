@@ -16,7 +16,7 @@ import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
 import { watchTheme } from "./themewatch.js";
 import { drawFigure, figureCode, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
-import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setLayout } from "./insert.js";
+import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setFigureForm, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
 import { connectEdit, EDIT_STORAGE, invalidate, replaceSource } from "./edit.js";
 import { fencedFigure, parseFigure } from "../../shared/src/figure-ref.js";
@@ -75,7 +75,7 @@ const SPEC = {
     <div class="slides-source-wrap"><pre class="code-entry slides-hl" aria-hidden="true"></pre><textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea></div>
     <iframe class="slides-preview" title="Preview" allow="fullscreen" allowfullscreen sandbox="allow-same-origin allow-modals"></iframe>
     <section class="slides-drawer" data-drawer aria-labelledby="slides-drawer-title" hidden>
-      <div class="slides-drawer-head"><h2 id="slides-drawer-title" tabindex="-1">Edit figure</h2><p role="status" class="slides-note" data-drawer-note></p><button type="button" class="btn fe-btn" data-drawer-close>Close</button></div>
+      <div class="slides-drawer-head"><h2 id="slides-drawer-title" tabindex="-1">Edit figure</h2><p role="status" class="slides-note" data-drawer-note></p><label class="slides-check" data-drawer-code hidden><input type="checkbox"> ${S.showAsCode}</label><button type="button" class="btn fe-btn" data-drawer-close>Close</button></div>
       <div class="slides-drawer-mount fe-mount"></div>
     </section>
     <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
@@ -273,8 +273,11 @@ export async function mount(element, options = {}) {
     figBox.hidden = !items.length;
     figList.replaceChildren(...items.map(({ ref, key, svg }) => {
       const li = document.createElement("li"), stem = stemOf(ref);
-      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button>`;
+      li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <label class="slides-check" data-as-code><input type="checkbox"> ${S.showAsCode}</label> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button>`;
       li.querySelector("[data-svg]").hidden = li.querySelector("[data-png]").hidden = !svg;
+      const codable = ["timing", "circuit"].includes(ref.show.view), box = li.querySelector("[data-as-code]");
+      box.hidden = !codable; box.querySelector("input").checked = ref.as === "code";
+      box.querySelector("input").addEventListener("change", (e) => setForm(ref, e.target.checked));
       li.querySelector("[data-edit]").hidden = !hasSource(ref.source);
       li.querySelector("[data-edit]").addEventListener("click", (e) => openEditor(ref, e.currentTarget));
       li.querySelector("[data-replace]").addEventListener("click", () => replaceFile(ref.source));
@@ -482,6 +485,9 @@ export async function mount(element, options = {}) {
     source.setSelectionRange?.(edit.from + edit.insert.length, edit.from + edit.insert.length);
   }
 
+  /** SL1: show a placed figure as its drawing or as its source code, wherever the block is in the deck. */
+  function setForm(ref, code) { apply(setFigureForm(source.value, ref, code)); }
+
   // Insert figure: the form writes a `figure` block, shown as it will be inserted.
   const insDialog = q("[data-insert-dialog]"), insForm = insDialog.querySelector("form"), insNote = insDialog.querySelector(".slides-note"), insBlock = insDialog.querySelector(".slides-block");
   const field = (n) => insForm.elements[n];
@@ -656,6 +662,9 @@ export async function mount(element, options = {}) {
     drawer.hidden = false;
     drawer.querySelector("h2").textContent = fill(S.editFigure, { name });
     drawerNote.textContent = S.loading;
+    const dc = drawer.querySelector("[data-drawer-code]"), dcBox = dc.querySelector("input");
+    dc.hidden = !["timing", "circuit"].includes(ref.show.view); dcBox.checked = ref.as === "code";
+    dcBox.onchange = () => { ref = { ...ref, as: dcBox.checked ? "code" : undefined }; setForm({ ...ref }, dcBox.checked); };
     drawer.querySelector("h2").focus();
     try {
       const circuit = await circuitText(name);

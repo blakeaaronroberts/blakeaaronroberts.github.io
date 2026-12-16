@@ -138,3 +138,13 @@ Deno.test("SL1: the insert form writes `as: code` only on request, and only for 
   same(refOfForm({ source: "a", view: "timing", code: true }).as, "code");
   same(refOfForm({ source: "a", view: "truth", code: true }).as, undefined);
 });
+
+Deno.test("SL1: setFigureForm switches every matching block to code and back, leaving others alone", async () => {
+  const { setFigureForm } = await import("../src/insert.js");
+  const ref = { source: "a", show: { view: "timing" } };
+  const doc = "```figure\nsource: a\nshow: timing\n```\n\ntext\n\n```figure\nsource: a\nshow: circuit\n```\n";
+  const code = setFigureForm(doc, ref, true);
+  assert(code.includes("show: timing\nas: code\n```"), code);
+  assert(code.includes("show: circuit\n```"), "other block untouched");
+  same(setFigureForm(code, { ...ref, as: "code" }, false), doc);
+});

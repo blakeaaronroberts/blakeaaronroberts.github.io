@@ -2,7 +2,7 @@
 // returns an edit { from, to, insert } (replace text[from..to] with `insert`), so the page applies it to the box and a test
 // applies it to a string. A figure goes in as the `figure` block of shared/figure-ref.js; a layout as <!-- _layout: id -->.
 
-import { fencedFigure, figureBlocks } from "../../shared/src/figure-ref.js";
+import { fencedFigure, figureBlocks, writeFigure } from "../../shared/src/figure-ref.js";
 
 /** The text after an edit. */
 export const applyEdit = (text, { from, to, insert }) => text.slice(0, from) + insert + text.slice(to);
@@ -165,4 +165,16 @@ export function refOfForm({ source, view = "circuit", output = "", frame = "", c
   if (String(frame).trim() !== "") ref.frame = Number(frame);
   if (code && (view === "timing" || view === "circuit")) ref.as = "code";   // SL1: the drawing is the default
   return ref;
+}
+
+/** SL1: the deck text with every `figure` block that matches `ref` (ignoring its `as`) set to show the code (true) or the drawing (false). */
+export function setFigureForm(text, ref, code) {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n", lines = String(text).split(/\r?\n/);
+  const same = (r) => r && writeFigure({ ...r, as: undefined }) === writeFigure({ ...ref, as: undefined });
+  for (const b of [...figureBlocks(text)].reverse()) {
+    if (!same(b.ref)) continue;
+    const next = { ...b.ref, as: code ? "code" : undefined };
+    lines.splice(b.start + 1, b.end - b.start - 1, ...writeFigure(next).split("\n"));
+  }
+  return lines.join(eol);
 }

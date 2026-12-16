@@ -8,6 +8,7 @@ export const S = {
   modeBoth: "Both",
   paneSlides: "Slides",
   paneInsert: "Insert",
+  showAsCode: "Show source code",
   insertAsCode: "Insert the source code instead of the drawing",
   paneFigures: "Figures",
   figuresTitle: "Figures",
