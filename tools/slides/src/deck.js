@@ -3,7 +3,7 @@
 // Two things are added to Marp's own Markdown. Maths ($...$ and $$...$$) is left for the page to typeset with the site's
 // MathJax (Marp's own maths is off, and its libraries are not in the bundle). A fenced `circuit` block names a circuit
 // file: its drawing is shown as a picture. render() is synchronous, so what is not drawn yet is listed in `needs`; the
-// page draws it into `drawn` and renders again. Raw HTML stays at Marp's default allow-list: no `html` option is set.
+// page draws it into `drawn` and renders again. Inline HTML and CSS render as in Marp (`html: true`), behind sanitizeHtml().
 
 import { parseFigure, writeFigure } from "../../shared/src/figure-ref.js";
 import { formatOf, plan, regionBoxes } from "./layout.js";
@@ -26,6 +26,26 @@ export function blockRemote(text) {
     .replace(/url\(\s*(?:&quot;|["'])?\s*(?:https?:|ftp:|file:|\/\/)[^)]*\)/gi, hit("url()"))
     .replace(/@import\b[^;]*;?/gi, hit(""));
   return { text: out, blocked };
+}
+
+const DENIED_TAGS = "script|iframe|frame|frameset|object|embed|applet|form|input|button|textarea|select|option|link|meta|base|noscript|template|portal";
+/**
+ * Inline HTML as Marp renders it, minus anything active: no script, frame, object, form, link, meta or base element, no
+ * on* handler, no javascript:/vbscript:/data:text/html address, no CSS expression(). Style attributes and <style> stay.
+ */
+export function sanitizeHtml(html) {
+  let out = String(html);
+  for (let n = 0, prev; prev !== out && n < 5; n++) {
+    prev = out;
+    out = out
+      .replace(new RegExp(String.raw`<(${DENIED_TAGS})\b[^>]*>[\s\S]*?<\/\1\s*>`, "gi"), "")
+      .replace(new RegExp(String.raw`<\/?(?:${DENIED_TAGS})\b[^>]*>`, "gi"), "");
+  }
+  return out
+    .replace(/(<[a-z][^>]*?)\s+on[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, (_m, head) => head)
+    .replace(/(<[a-z][^>]*?)\s+on[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, (_m, head) => head)
+    .replace(/\s((?:xlink:)?href|src|action|formaction|data)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html)[^"']*\2/gi, (_m, a, q) => ` ${a}=${q}${q}`)
+    .replace(/expression\s*\(/gi, "x(");
 }
 
 /** Maths output is drawn SVG, so it keeps no link, script or handler, whatever MathJax wrote. */
@@ -82,7 +102,7 @@ function blockMath(state, start, end, silent) {
  * mathKey(tex, display) or "C:<name>". `theme` is the Marp theme CSS (`@theme suite`), the only one offered.
  */
 export function createDeck(Marp, theme) {
-  const marp = new Marp({ math: false, script: false, emoji: { shortcode: false, unicode: false } });
+  const marp = new Marp({ html: true, math: false, script: false, emoji: { shortcode: false, unicode: false } });
   marp.themeSet.clear();                       // Marp's own themes set their own colours and fonts
   marp.themeSet.default = marp.themeSet.add(theme);
 
@@ -210,7 +230,7 @@ export function createDeck(Marp, theme) {
     render(markdown, drawn = new Map(), images = new Map(), { marks = false } = {}) {
       const needs = new Set(), figures = [], layouts = [], shown = new Set();
       const { html, css } = marp.render(String(markdown), { slides: { drawn, needs, images, figures, layouts, shown, marks } });
-      const h = blockRemote(html), c = blockRemote(css);
+      const h = blockRemote(sanitizeHtml(html)), c = blockRemote(css);
       return { html: h.text, css: c.text, needs: [...needs], shown: [...shown], figures, layouts, blocked: h.blocked + c.blocked };
     },
   };
