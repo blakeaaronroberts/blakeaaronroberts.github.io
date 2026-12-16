@@ -1,6 +1,7 @@
 import { autofill, diagramBlocks } from "../src/autofill.js";
 import * as M from "../src/model.js";
 import { presetById } from "../src/outline.js";
+import { addInterface, addProperty, newInterfaceSet } from "../../shared/src/design/schema.js";
 import { sampleDiagram, sampleRequirements } from "./sample.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -228,4 +229,18 @@ Deno.test("autosave round-trips edited outline and orphans; old docs without orp
   eq(M.parseDoc(JSON.stringify(old)).orphans, []);
   old.orphans = [null, 5, { id: 3, title: {}, body: "x" }, { body: "" }, { id: "a", title: "t", body: "ok" }];
   eq(M.parseDoc(JSON.stringify(old)).orphans, [{ id: "", title: "", body: "x" }, { id: "a", title: "t", body: "ok" }]);
+});
+
+Deno.test("autofill: a linked arrow takes its interface properties, why and how; unlinked arrows keep their props", () => {
+  const sd = sampleDiagram(), s = src(), e = sd.doc.edges.find((x) => x.id === sd.down);
+  let { set, id } = addInterface(newInterfaceSet(), { type: "usb", from: e.from.block, to: e.to.block });
+  ({ set } = addProperty(set, id, { name: "current", value: "2 A", why: { kind: "er", ref: "R1", text: "Host limit" }, how: { kinds: ["datasheet"], text: "Datasheet p3" } }));
+  s.diagram = { ...s.diagram, edges: s.diagram.edges.map((x) => (x.id === sd.down ? { ...x, interfaceId: id } : x)) };
+  const r = autofill("system-interfaces", { ...s, interfaces: set }), r0 = autofill("system-interfaces", s);
+  has(r.body, "| current = 2 A | Host limit | Datasheet p3 |");
+  lacks(r.body, "voltage = 5 V", "props replaced by the interface");
+  has(r.body, "(input)");
+  has(r0.body, "voltage = 5 V");   // no interface set: the arrow's own props
+  eq(autofill("system-interfaces", { ...s, interfaces: newInterfaceSet() }).body, r0.body, "an unknown link falls back to the props");
+  has(autofill("block-interfaces", { ...s, interfaces: set }, { block: "CPU" }).body, "current = 2 A");
 });

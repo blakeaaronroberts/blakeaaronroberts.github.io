@@ -9,6 +9,8 @@ import { within } from "../../shared/src/editor/hit.js";
 import { geometryOf, outlinePath } from "../../shared/src/editor/symbols/block.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
+import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
+import { stubInterfaces } from "../../shared/src/design/link.js";
 import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
 
 export { STRINGS, PLACE_NAMES, SIZE_NAMES, SHAPE_NAMES };
@@ -146,7 +148,18 @@ const only = (selection) => {
   };
 };
 
-function pane(doc, selection) {
+/** The arrow's interface row: a dropdown of the set's interfaces plus the stub button, or the plain id field with no set at hand. */
+function interfaceRow(e, doc, set) {
+  if (!set) return { html: field(STRINGS.interfaceId, "interfaceId"), values: { interfaceId: e.interfaceId ?? "" } };
+  const bd = readDiagram(doc), linked = set.interfaces.some((i) => i.id === e.interfaceId);
+  const opts = [["", STRINGS.interfaceNone], ...set.interfaces.map((i) => [i.id, `${i.id} ${interfaceName(i, bd)}`]), ...(e.interfaceId && !linked ? [[e.interfaceId, fill(STRINGS.interfaceMissing, { id: e.interfaceId })]] : []), ["__new", STRINGS.interfaceNew]];
+  return {
+    html: `${choice(STRINGS.interfaceId, "interfaceLink", opts)}<button type="button" class="btn btn-sm fe-btn" data-action="open-interface" data-edge="${esc(e.id)}">${esc(linked ? STRINGS.interfaceOpen : STRINGS.interfaceStub)}</button>`,
+    values: { interfaceLink: e.interfaceId ?? "" }, key: `${linked ? "L" : "U"}:${opts.map((o) => o[0]).join(",")}`,
+  };
+}
+
+function pane(doc, selection, set) {
   const one = only(selection), b = one.block && D.block(doc, one.block) && D.asSymbol(D.block(doc, one.block)), e = one.edge && D.edge(doc, one.edge);
   if (b) {
     const pins = D.pinsOf(b), ports = pins.map((p) => `<div class="bd-port-row"><span>${esc(fill(STRINGS.portRow, { id: p.id, side: p.side.toUpperCase() }))}</span><button type="button" class="btn btn-sm fe-btn" data-action="remove-port" data-block="${esc(b.id)}" data-port="${esc(p.id)}">${esc(STRINGS.removePort)}</button></div>`).join("");
@@ -157,23 +170,34 @@ function pane(doc, selection) {
     };
   }
   if (e) {
-    const l = e.label ?? { text: "", mode: "text", t: 0.5 };
+    const l = e.label ?? { text: "", mode: "text", t: 0.5 }, row = interfaceRow(e, doc, set);
     return {
-      key: `edge:${e.id}`,
-      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${field(STRINGS.interfaceId, "interfaceId")}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
-      values: { arrows: e.arrows, interfaceId: e.interfaceId ?? "", label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
+      key: `edge:${e.id}:${row.key ?? ""}`,
+      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${row.html}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
+      values: { arrows: e.arrows, ...row.values, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
     };
   }
   return { key: "none", html: `<p class="fe-hint">${esc(STRINGS.none)}</p>`, values: {} };
 }
 
-function onField(doc, name, value, selection) {
+/** A new stub interface for one arrow, written to the store: { doc, id } with the arrow linked. Null when there is nothing to write to. */
+function stubFor(doc, e, store) {
+  const set = store?.read();
+  if (!set) return null;
+  const cleared = D.setEdgeInterface(doc, e.id, null), r = stubInterfaces(cleared, set, [e.id]);
+  if (!r.links.length) return null;
+  store.write(r.set);
+  return { doc: D.applyLinks(cleared, r.links), id: r.links[0].interfaceId };
+}
+
+function onField(doc, name, value, selection, store) {
   const one = only(selection);
   if (one.block) return D.BLOCK_FIELDS.includes(name) ? D.setBlockField(doc, one.block, name, value) : doc;
   const e = one.edge && D.edge(doc, one.edge);
   if (!e) return doc;
   if (name === "arrows") return D.setEdge(doc, e.id, { arrows: value });
   if (name === "interfaceId") return D.setEdgeInterface(doc, e.id, value);
+  if (name === "interfaceLink") return value === "__new" ? stubFor(doc, e, store)?.doc ?? doc : D.setEdgeInterface(doc, e.id, value);
   if (name === "label") return D.setEdgeLabel(doc, e.id, { text: value });
   if (!e.label) return doc;   // the mode and the position belong to a label that is there
   if (name === "mode") return D.setEdgeLabel(doc, e.id, { mode: value });
@@ -242,7 +266,8 @@ function fit(d) {
 }
 
 /** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the blocks), or none for the built-in line weight. */
-export const createConfig = (pack = plainPack) => ({
+/** `interfaces`: a store from links.js ({ read, write }); none = the diagram stands alone and arrows keep a plain interface id field. */
+export const createConfig = (pack = plainPack, { interfaces = null } = {}) => ({
   // The saved diagram keeps its key from before the core: `${storage}source`.
   format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc(STRINGS.newTitle), parse: D.parse, serialize: D.serialize },
   units: { dots: true, grid: D.GRID, scale: 1, margin: 0, fit },
@@ -283,9 +308,17 @@ export const createConfig = (pack = plainPack) => ({
   click() {},   // a click adds nothing: every grid mark is a port already
   draw: (d, { selection, cache, mode }) => diagramBody(d, { pack, ink: "currentColor", selection, ports: mode === "connect", typeset: cache, handles: false }),
   texNeeded: typesetNeeded,
-  pane,
-  onField,
-  onAction(d, action, data) { return action === "remove-port" ? { doc: D.removePort(d, data.block, data.port), message: STRINGS.portRemoved } : null; },
+  pane: (d, selection) => pane(d, selection, interfaces?.read() ?? null),
+  onField: (d, name, value, selection) => onField(d, name, value, selection, interfaces),
+  onAction(d, action, data) {
+    if (action === "remove-port") return { doc: D.removePort(d, data.block, data.port), message: STRINGS.portRemoved };
+    if (action !== "open-interface") return null;
+    const e = D.edge(d, data.edge);
+    if (!e || !interfaces?.read()) return null;
+    if (e.interfaceId && interfaces.read().interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(STRINGS.interfaceOpened, { id: e.interfaceId }) };
+    const r = stubFor(d, e, interfaces);
+    return r ? { doc: r.doc, message: fill(STRINGS.interfaceCreated, { id: r.id }) } : null;
+  },
   title: { get: (d) => d.title, set: (d, name) => ({ ...d, title: name }) },
   fileStem: (d) => projectSlug(d.title),
   exportKind: "block_diagram",   // file names: <id>_block_diagram.svg (filenames: shell/export-helpers.js)

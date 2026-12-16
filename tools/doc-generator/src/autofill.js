@@ -3,11 +3,13 @@
 // and a note saying what is missing.
 //
 //   autofill(name, sources, ctx) -> { body: string, figures: [{ name, svg }], notes: [string] }
-//     sources  { diagram: block-diagram doc | null, requirements: requirements doc | null }
+//     sources  { diagram: block-diagram doc | null, requirements: requirements doc | null, interfaces: interface set | null }
+//              An arrow with an interfaceId that the set holds is filled from that interface; any other arrow from its own props.
 //     ctx      { block: name of the block this section is about, if any }
 import { S, fill } from "./strings.js";
 import { diagramSvg } from "../../block-diagram/src/index.js";
 import { parseName, project } from "../../interface-definition/src/index.js";
+import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
 import { assembleStatement } from "../../logic/requirements/src/index.js";
 
 export const ADAPTERS = Object.freeze(["er", "system-diagram", "architecture-diagram", "block-list", "system-interfaces", "block-diagram", "block-interfaces"]);
@@ -30,17 +32,27 @@ const figure = (doc, view, file, caption, id) => {
   return { md: `![${caption}](${file}.svg){#fig:${id}}`, fig: { name: file, svg } };
 };
 
-function interfaceTables(doc, edges, direction, notes) {
+const text = (v) => cell(v?.text ?? "");
+/** What one arrow shows: its interface (when linked and found) or its own props. rows: [property, why, how]. */
+function arrowInterface(e, set, doc) {
+  const i = e.interfaceId && set?.interfaces?.find((x) => x.id === e.interfaceId);
+  if (i) {
+    const rows = i.properties.filter((p) => String(p.name ?? "").trim()).map((p) => [`${cell(p.name)} = ${cell(p.value)}`, text(p.why), text(p.how)]);
+    return { name: e.label?.text?.trim() || interfaceName(i, readDiagram(doc)), rows, linked: true };
+  }
+  return { name: e.label?.text?.trim() || "", rows: Object.entries(e.props ?? {}).filter(([k]) => k.trim()).map(([k, v]) => [`${cell(k)} = ${cell(v)}`, "", ""]), linked: false };
+}
+
+function interfaceTables(doc, edges, direction, notes, set) {
   const out = [];
   for (const e of edges) {
-    const name = e.label?.text?.trim() || "unnamed interface";
-    const props = Object.entries(e.props ?? {}).filter(([k]) => k.trim());
-    if (!e.label?.text?.trim()) notes.push(S.note.unnamed);
-    else if (!parseName(name)) notes.push(fill(S.note.badName, { name }));
-    if (props.length < MIN_PROPERTIES) notes.push(fill(S.note.fewProps, { name, n: props.length, min: MIN_PROPERTIES }));
+    const a = arrowInterface(e, set, doc), name = a.name || "unnamed interface";
+    if (!a.name) notes.push(S.note.unnamed);
+    else if (!a.linked && !parseName(name)) notes.push(fill(S.note.badName, { name }));
+    if (a.rows.length < MIN_PROPERTIES) notes.push(fill(S.note.fewProps, { name, n: a.rows.length, min: MIN_PROPERTIES }));
     out.push([`Table: Interface ${name} (${direction(e)}) {#tbl:if-${slug(name)}}`, "",
       "| Interface property | Why is this property this value? | How do you know it will be met? |", "| :--- | :--- | :--- |",
-      ...(props.length ? props.map(([k, v]) => `| ${cell(k)} = ${cell(v)} |  |  |`) : ["|  |  |  |"])].join("\n"));
+      ...(a.rows.length ? a.rows.map((r) => `| ${r[0]} | ${r[1]} | ${r[2]} |`) : ["|  |  |  |"])].join("\n"));
   }
   return out.join("\n\n");
 }
@@ -74,7 +86,7 @@ const A = {
     if (!src.diagram) return none(MISSING.diagram);
     const { inside, edges } = systemEdges(src.diagram), notes = [];
     if (!edges.length) return none(S.note.noCrossing);
-    return { body: interfaceTables(src.diagram, edges, (e) => (inside.has(e.to.block) ? "input" : "output"), notes), figures: [], notes };
+    return { body: interfaceTables(src.diagram, edges, (e) => (inside.has(e.to.block) ? "input" : "output"), notes, src.interfaces), figures: [], notes };
   },
   "block-diagram"(src, ctx) {
     if (!src.diagram) return none(MISSING.diagram);
@@ -89,7 +101,7 @@ const A = {
     if (!b) return none(ctx.block ? fill(S.note.noBlockNamed, { name: ctx.block }) : S.note.pickInterfaces);
     const edges = src.diagram.edges.filter((e) => e.from.block === b.id || e.to.block === b.id), notes = [];
     if (!edges.length) return none(fill(S.note.noInterfaces, { name: b.name || b.id }));
-    return { body: interfaceTables(src.diagram, edges, (e) => (e.to.block === b.id ? "input" : "output"), notes), figures: [], notes };
+    return { body: interfaceTables(src.diagram, edges, (e) => (e.to.block === b.id ? "input" : "output"), notes, src.interfaces), figures: [], notes };
   },
 };
 

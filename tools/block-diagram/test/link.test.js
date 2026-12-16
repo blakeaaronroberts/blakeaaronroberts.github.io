@@ -1,7 +1,9 @@
 import * as D from "../src/doc.js";
 import { project } from "../src/views.js";
 import { arrowLinkFlags, stubInterfaces } from "../../shared/src/design/link.js";
-import { newInterfaceSet } from "../../shared/src/design/schema.js";
+import { addInterface, newInterfaceSet } from "../../shared/src/design/schema.js";
+import { createConfig } from "../src/config.js";
+import { memoryInterfaces } from "../src/links.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -51,4 +53,40 @@ Deno.test("embedded alone: no interface set, no flags, props kept", () => {
 Deno.test("views live in block-diagram", () => {
   const { doc } = two();
   eq(project(doc, { view: "architecture" }).blocks.length, 2);
+});
+
+// ---- BUG18h: the arrow's interface dropdown and stub button ----
+
+const sel = (e) => ({ block: [], edge: [e] });
+
+Deno.test("with an interface set the arrow pane offers a dropdown of interfaces, a new one, and the stub button", () => {
+  const { doc, e } = two(), store = memoryInterfaces(addInterface(newInterfaceSet(), { type: "usb" }).set);
+  const p = createConfig(undefined, { interfaces: store }).pane(doc, sel(e));
+  assert(p.html.includes('data-field="interfaceLink"'), "dropdown");
+  assert(p.html.includes('value="I1"') && p.html.includes('value="__new"'), "options");
+  assert(p.html.includes('data-action="open-interface"'), "stub button");
+  assert(!p.html.includes('data-field="interfaceId"'), "no free text");
+});
+
+Deno.test("without an interface set (embedded alone) the pane keeps the plain id field", () => {
+  const { doc, e } = two(), p = createConfig().pane(doc, sel(e));
+  assert(p.html.includes('data-field="interfaceId"') && !p.html.includes("interfaceLink") && !p.html.includes("open-interface"));
+});
+
+Deno.test("picking an interface links the arrow; New creates a stub with the arrow's props and links it", () => {
+  const { doc, e } = two(), store = memoryInterfaces(addInterface(newInterfaceSet(), { type: "usb" }).set), c = createConfig(undefined, { interfaces: store });
+  eq(c.onField(doc, "interfaceLink", "I1", sel(e)).edges[0].interfaceId, "I1");
+  const made = c.onField(doc, "interfaceLink", "__new", sel(e));
+  eq(made.edges[0].interfaceId, "I2");
+  eq(store.read().interfaces.length, 2);
+  eq(store.read().interfaces[1].properties.map((x) => x.name), ["rate"], "props carried");
+  eq(c.onField(made, "interfaceLink", "", sel(e)).edges[0].interfaceId, undefined, "none clears");
+});
+
+Deno.test("the stub button creates and links an unlinked arrow, and only reports a linked one", () => {
+  const { doc, e } = two(), store = memoryInterfaces(newInterfaceSet()), c = createConfig(undefined, { interfaces: store });
+  const r = c.onAction(doc, "open-interface", { edge: e }, sel(e));
+  eq(r.doc.edges[0].interfaceId, "I1"); eq(store.read().interfaces.length, 1);
+  const again = c.onAction(r.doc, "open-interface", { edge: e }, sel(e));
+  eq(store.read().interfaces.length, 1, "no second stub"); assert(again.message.includes("I1"));
 });

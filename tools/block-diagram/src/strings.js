@@ -22,6 +22,9 @@ export const STRINGS = {
   fieldName: "Name (inside)", fieldTag: "Tag (outside)", fieldDesc: "Description (under the name)", fieldLink: "Link to child diagram",
   edgeTitle: "Edge {id}", edgeLabel: "Label", labelIs: "Label is", labelText: "Text", labelTex: "LaTeX",
   interfaceId: "Interface (id)",
+  interfaceNone: "(no interface)", interfaceNew: "New interface from this arrow", interfaceMissing: "{id} (not in the interface list)",
+  interfaceStub: "Create interface stub", interfaceOpen: "Open linked interface",
+  interfaceCreated: "Interface {id} created from this arrow and linked.", interfaceOpened: "Linked to interface {id}. Edit it in the Interface Definition tool.",
   labelPosition: "Label position along the edge (%)",
 
   editorLabel: "Block diagram editor", symbols: "Symbols", search: "Search symbols", count: "Blocks {n}",

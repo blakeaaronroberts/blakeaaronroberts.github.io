@@ -3,6 +3,7 @@ import { presetById } from "../src/outline.js";
 import { buildDocProject } from "../src/projectio.js";
 import { createSession } from "../src/state.js";
 import { classify, readFile, readSources } from "../src/sources.js";
+import { addInterface, addProperty, newInterfaceSet } from "../../shared/src/design/schema.js";
 import { sampleDiagram, sampleRequirements } from "./sample.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -26,8 +27,8 @@ Deno.test("sources are read from the keys the tools autosave to, interface first
   s.setItem("other/key", diagText());
   const r = readSources(s);
   assert(r.diagram && r.requirements);
-  eq(readSources(mem()), { diagram: null, requirements: null });
-  eq(readSources(null), { diagram: null, requirements: null });
+  eq(readSources(mem()), { diagram: null, requirements: null, interfaces: null });
+  eq(readSources(null), { diagram: null, requirements: null, interfaces: null });
 });
 
 Deno.test("a project ZIP round-trips: document, diagram, requirements, images, and the tex", async () => {
@@ -88,4 +89,15 @@ Deno.test("an old autosave with old-form blocks still restores and autofills", (
   const figures = s.result().figures.map((f) => f.name);
   assert(figures.includes("system_block_diagram") && figures.includes("top_level_architecture"), figures.join());
   eq(classify(JSON.stringify(diagram)).kind, "diagram");
+});
+
+Deno.test("interfaces are read from interface-definition/interfaces; the old source key is ignored", () => {
+  const { set } = addInterface(newInterfaceSet(), { type: "usb", from: "outside", to: "B1" });
+  const m = mem();
+  m.setItem("interface-definition/source", diagText());   // no longer written: not read
+  eq(readSources(m).diagram, null);
+  m.setItem("interface-definition/interfaces", JSON.stringify(set));
+  eq(readSources(m).interfaces.interfaces[0].id, "I1");
+  eq(classify(JSON.stringify(set)).kind, "interfaces");
+  eq(classify(JSON.stringify({ ...set, format: "design-interfaces/9" })).kind, null);
 });

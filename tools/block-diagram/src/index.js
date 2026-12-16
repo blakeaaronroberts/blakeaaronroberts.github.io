@@ -36,7 +36,8 @@ export async function mount(element, options = {}) {
   const [{ createEditor }, { createConfig }, { newDoc }] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
   const pack = await readPack(options.pack);
   const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
-  const raw = createEditor(element, createConfig(pack ?? undefined), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
+  const { storageInterfaces } = await import("./links.js");
+  const raw = createEditor(element, createConfig(pack ?? undefined, { interfaces: off ? null : storageInterfaces() }), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
   const clear = () => { raw.commit(newDoc(raw.doc.title), STRINGS.cleared); raw.select({ block: [], edge: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const core = { load: raw.load.bind(raw), save: raw.save.bind(raw) };   // Object.assign below replaces these on raw

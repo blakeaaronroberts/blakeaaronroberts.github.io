@@ -4,20 +4,25 @@ import { S } from "./strings.js";
 import { parse as parseDiagram } from "../../block-diagram/src/index.js";
 import { fromJSON as parseRequirements } from "../../logic/requirements/src/index.js";
 import { openProject } from "../../shared/src/project.js";
+import { INTERFACE_FORMAT, problems as interfaceProblems } from "../../shared/src/design/schema.js";
 import { FORMAT, parseDoc } from "./model.js";
 
-/** The only storage keys read. The Interface Definition goes first: it is the same document with the interface names and properties. */
-export const SOURCE_KEYS = Object.freeze({ diagram: ["interface-definition/source", "block-diagram/source"], requirements: ["requirements/requirements"] });
+/** The only storage keys read. The interface set comes from the Interface Definition tool; the arrows (with their links) from the Block Diagram. */
+export const SOURCE_KEYS = Object.freeze({ diagram: ["block-diagram/source"], requirements: ["requirements/requirements"], interfaces: ["interface-definition/interfaces"] });
 const dec = new TextDecoder("utf-8", { fatal: false });
 
-export const emptySources = () => ({ diagram: null, requirements: null });
+export const emptySources = () => ({ diagram: null, requirements: null, interfaces: null });
 
-/** What a piece of text is: { kind: "diagram" | "requirements" | "document", value } or { kind: null, why }. */
+/** What a piece of text is: { kind: "diagram" | "requirements" | "interfaces" | "document", value } or { kind: null, why }. */
 export function classify(text) {
   let o;
   try { o = JSON.parse(text); } catch { return { kind: null, why: S.problem.notJsonFile }; }
   if (o && typeof o.format === "string" && o.format.startsWith("block-diagram/")) {
     try { return { kind: "diagram", value: parseDiagram(text) }; } catch (e) { return { kind: null, why: e.message }; }
+  }
+  if (o && o.format === INTERFACE_FORMAT) {
+    const p = interfaceProblems(o);
+    return p.length ? { kind: null, why: p[0] } : { kind: "interfaces", value: o };
   }
   if (o && o.format === FORMAT) {
     try { return { kind: "document", value: parseDoc(text) }; } catch (e) { return { kind: null, why: e.message }; }
@@ -41,6 +46,10 @@ export function readSources(storage) {
   for (const k of SOURCE_KEYS.requirements) {
     const t = get(k), c = t ? classify(t) : null;
     if (c?.kind === "requirements") { out.requirements = c.value; break; }
+  }
+  for (const k of SOURCE_KEYS.interfaces) {
+    const t = get(k), c = t ? classify(t) : null;
+    if (c?.kind === "interfaces") { out.interfaces = c.value; break; }
   }
   return out;
 }
