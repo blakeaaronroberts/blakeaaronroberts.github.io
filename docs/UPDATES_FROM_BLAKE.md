@@ -15,15 +15,15 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
-- 
+-
 
 ## Bugs
 
-- 
+-
 
 ## Features
 
-- 
+-
 
 ## Other
 
@@ -34,9 +34,11 @@ This is the new update file from Blake. It will be edited live on the repo from 
 ### Triaged 2026-12-16 (Proposed; Blake's go needed)
 
 #### Startup task, done 2026-12-16 (inbox process fixed in steward card, steward and updateplan skills, /thesteward)
+
 - This log is ugly. If you triage something, you have to move it to the triage section, so I know what you've done. Now you're going to waste usage looking at this and comparing the logs. Edit whatever card or skill or whatever you have to get this right. I am tired of it.
 
 #### BUG29 (Approved 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
+
 - Timing Diagram is not switching correctly when Light Canvas is selected in the theme rail option. The controls in the main diagram tool are too light and the fields backgrounds stay dark.
 - Your new follower.js does not fix the shell light/dark mode issue. Let's not patch this, we need to figure out where it happened and fix the root.
   - Look at the shell module.
@@ -44,14 +46,17 @@ This is the new update file from Blake. It will be edited live on the repo from 
     - Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
 
 #### BUG30 (Approved 2026-12-16): State Machine tab left rail
+
 - In the State Machine tab in workbench, the left rail isn't working.
 
 #### BUG31 (Approved 2026-12-16): Simulator Run does nothing; README with instructions
+
 - I'm not sure if the simulator just isn't working or what, but it either needs looked at or I need a README.md
   - When I press Run nothing happens.
   - Give me instructions.
 
 #### TM7 (Approved 2026-12-16): Timing Diagram fit, look controls, steps naming
+
 - Timing Diagram
   - The displayed diagram should always fit to the window.
     - Right now it is bigger than my view pane.
@@ -93,9 +98,14 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
   - Arrow labels should have a clear background. I would also love to be able to click and drag them to a different location if there is waveDROM code that can support that.
   - The Source tab should be inheriting the code viewer look from teh rest of the site.
+    <<<<<<< HEAD
 
+- I'm not sure if the simulator just isn't working or what, but it either needs looked at or I need a README.md
+  - When I press Run nothing happens.
+  - # Give me instructions.
 
 #### SL2 (Approved 2026-12-16): Slides MARP parity; first a feature-gap report
+
 - Slides
   - The tool must render inline html and css like normal MARP does.
   - I want more WYSIWYG editing available.
@@ -110,13 +120,18 @@ This is the new update file from Blake. It will be edited live on the repo from 
     - Create a report for me that shows the differences and cost/time of implementation of each.
 
 #### FL2 (Approved 2026-12-16): Function Lab Truth Table + Cases in one tab
+
+> > > > > > > 02514a9c8f026a63f58552ba8082f266b0e9dbbf
+
 - In Function Lab, Truth Table and Cases should be unified into the same tab.
 
 #### SV1 (Proposed, hold): refactor option in SystemVerilog tab
+
 - If it's realistic, a refactoring option would be neat to include in the systemverilog tab.
 -
 
 #### Already merged as BUG24 to BUG26 (Blake's earlier text)
+
 - (Triaged 2026-12-16 as BUG24 + BUG25, approved) The State Machine tab in the digital workbench looks like it's still the original one.
   - Replace this with the new tool FSM Editor.
     - Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
@@ -131,6 +146,18 @@ This is the new update file from Blake. It will be edited live on the repo from 
   - Bring the editor into the main pane
 - Doc Generator in the workbench is nothing
   - It should be the new tool.
+
+<<<<<<< HEAD
+
+-
+
+## Triage
+
+### Triaged 2026-12-16 (Proposed; Blake's go needed)
+
+=======
+
+> > > > > > > 02514a9c8f026a63f58552ba8082f266b0e9dbbf
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
@@ -264,3 +291,17 @@ Move items here when they are in progress. When completed, delete them from this
 
 - Decision (Blake, 2026-12-11): Doc Generator uses the current outline as default for all documents; stop waiting on per-class outlines. Later DG2: edit and add outlines.
 - Later (Blake, 2026-12-11): split the .fe-\* chrome out of schematic-editor/editor.css into tools/shared/editor-shell.css when the next big sweeping job on the schematic editor runs. Tracked in docs/batches/SHELL1.md.
+  <<<<<<< HEAD
+- Startup 2026-12-13 (Steward, /thesteward): main 64d574f, in sync with origin. Agents running: none found. New inbox items: Startup 1 (triage cleanup) done; Bugs, Features, Other empty. Waiting on Blake: SHELL2.1-2.5 (R3), DG1 review, E1/E2, L2 authored pages.
+- Startup 2026-12-13 (Steward, /thesteward): main 4e1dfc9, 4 ahead of origin. Agents running: none. New inbox items: none. Waiting on Blake: push, STR1 step 1 dispatch, finished worktree removal.
+- Startup 2026-12-13 (Steward, /thesteward): main 3e76e86, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: STR1 steps 5/8 dispatch, E1 and e2-3 branches, finished worktree removal.
+- Startup 2026-12-13 (Steward, /thesteward): main 645c99c, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: next dispatch, finished worktree removal.
+- Startup 2026-12-14 (Steward, /thesteward): main 774a921, in sync with origin. Agents running: none. New inbox items: Bugs (7 proposed groups above). Approved: BUG4-8, PLAN1; name Function Lab.
+- Startup 2026-12-14 (Steward, /thesteward): main ca60c1b, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: BUG12-19 dispatch.
+- Startup 2026-12-15 (Steward, /thesteward): main cdb73e9, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: efficiency review dispatch, BUG13/BUG18/BUG19 dispatch, REV1 and SCRIBE1 go after live-site look.
+- Startup 2026-12-16 (Steward, /thesteward): main 305f21c9, in sync with origin. Agents running: none. New inbox items: 4 (3 startup, 1 bug). Waiting on Blake: BUG18f/h redispatch, error check, BUG23, BUG13/BUG19 dispatch, REV1/SCRIBE1.
+- Startup 2026-12-16 (Steward, /thesteward): main 53f463f0, in sync with origin. Agents running: none. New inbox items: none. Waiting on Blake: BUG18f/h, BUG13/BUG19 dispatch, REV1/SCRIBE1; stray codex worktree (aftercurrent).
+- Startup 2026-12-16 (Steward, /thesteward): main 161b4a47, in sync with origin. Agents running: none. New inbox items: none (BUG24/25/26 already merged, awaiting Blake's look). Waiting on Blake: browser look at Workbench fixes, BUG13/BUG19 dispatch, REV1/SCRIBE1; stray codex worktree (aftercurrent).
+- # Review 2026-12-16 (Blake): Workbench tools in the right places; Block Diagram tab not functional (BUG27). FSM tab auto-populates from the circuit (BUG28). No "send to" buttons anywhere; the suite routes (BUG28). Rename "Digital" to "Circuits" in the Workbench (BUG28). All UI strings approved. codex/aftercurrent deleted (fully merged). Run all remaining BUG batches (BUG18 open-nav, BUG13 ZIP roles, stale scenarios, wbtabs null-tab test) before docs review.
+
+> > > > > > > 02514a9c8f026a63f58552ba8082f266b0e9dbbf
