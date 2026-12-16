@@ -74,7 +74,8 @@ import { createExports } from "../../shared/src/editor/exports.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { editableName } from "../../shared/src/shell.js";
 import { resolveName } from "../../shared/src/projectname.js";
-import { sendToTiming } from "./sendtiming.js";
+import { createFsmFollow } from "./fsmfollow.js";
+import { sendToTiming, debouncedTiming } from "./sendtiming.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
@@ -2673,6 +2674,20 @@ export async function mount(root, options = {}) {
     try { await ifMounting; syncDiagram(); }
     catch (e) { ifMounting = null; status(`Could not open the Interface section: ${e.message}`, true); }
   }
+  // BUG28b: the FSM tab follows the circuit until it is edited by hand (as the Function section does). A circuit that is not a
+  // state machine leaves the FSM as it is, silently.
+  const fsmFollow = createFsmFollow({
+    read: () => (parts.fsm?.fromCircuit ? parts.fsm.fromCircuit(D.serialize(designDoc(), pack)) : { error: "" }),
+    load: (text) => { fsmLoading = true; try { return fsmSection.load("fsm", text); } finally { fsmLoading = false; } },
+  });
+  let fsmLoading = false, fsmWired = false;
+  async function populateFsm() {
+    if (!PARTS.fsm || fsmFollow.edited) return;
+    await mountFsm();
+    if (!fsmSection) return;
+    if (!fsmWired) { fsmWired = true; fsmSection.on("change", () => { if (!fsmLoading) fsmFollow.markEdited(); }); }
+    fsmFollow.update();
+  }
   async function mountFsm() {
     fsmMounting ??= (async () => { fsmSection = await parts.fsm.mount($(".fe-fsmsec"), { embedded: true, links: !options.embed, storage: `${prefix}fsm-editor/` }); })();
     try { await fsmMounting; }
@@ -2680,8 +2695,9 @@ export async function mount(root, options = {}) {
   }
   // ---- the Simulator section: the host's side of parts.sim (the one circuit, handed over after each edit) ----
   let simSection = null, simMounting = null, simScenarioUrl = options.openScenario ?? null;
+  const simToTiming = debouncedTiming({ mountTiming: async () => { await mountTiming(); return timingTool; }, say: status });   // BUG28b: automatic, quiet, debounced
   async function mountSim() {
-    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, links: !options.embed, storage: `${prefix}simulator/`, dock: "host", sendToTiming: (text) => sendToTiming(text, { mountTiming: async () => { await mountTiming(); return timingTool; }, show: setView, say: status }) }); if (!destroyed) dock("sim", (simSection.panes?.() ?? []).map((p) => p.element), false); })();
+    simMounting ??= (async () => { simSection = await parts.sim.mount($(".fe-simsec"), { embedded: true, links: !options.embed, storage: `${prefix}simulator/`, dock: "host", sendToTiming: (text) => simToTiming.push(text) }); if (!destroyed) dock("sim", (simSection.panes?.() ?? []).map((p) => p.element), false); })();
     try {
       await simMounting; simSection.load("circuit", D.serialize(designDoc(), pack));
       // An opened example brings its scenario (?open=sim-examples/<id>): loaded once, after its circuit.
@@ -2758,7 +2774,7 @@ export async function mount(root, options = {}) {
   }
   /** After any change, a moment later: the status bar's match line (for a written function) and the open section. */
   function followFunction() {
-    if (!PARTS.func && !PARTS.sv && !PARTS.sim) return;
+    if (!PARTS.func && !PARTS.sv && !PARTS.sim && !PARTS.fsm) return;
     clearTimeout(funcTimer);
     funcTimer = setTimeout(() => {
       if (opt.workspacePanes.sv > 0) svSection?.refresh();
@@ -2769,6 +2785,7 @@ export async function mount(root, options = {}) {
         if (written) { const m = parts.func.matchOf(D.serialize(designDoc(), pack), written, portNames()); chip.textContent = m.text; chip.dataset.state = m.state; }
       }
       if (opt.workspacePanes.function > 0) funcSection?.refresh();
+      if (fsmSection || opt.workspacePanes.fsm > 0) populateFsm();
     }, 150);
   }
   async function mountFunction() {
@@ -2811,7 +2828,7 @@ export async function mount(root, options = {}) {
     if (v === "sim") mountSim();
     if (v === "blocks") mountBlocks();
     if (v === "interface") mountInterface();
-    if (v === "fsm") mountFsm();
+    if (v === "fsm") populateFsm();
     mountModule(v);
     const holder = placeholders.find((p) => p.key === v);   // WB3.2: a plain panel: the tool's name and one sentence; no editor, no storage
     if (holder) { const el = $(`.fe-placeholder[data-placeholder="${v}"]`); if (el && !el.firstChild) el.innerHTML = `<h2>${esc(holder.name)}</h2><p>${esc(holder.text)}</p>`; }
@@ -2829,7 +2846,7 @@ export async function mount(root, options = {}) {
     if ("sim" in shares) mountSim();
     if ("blocks" in shares) mountBlocks();
     if ("interface" in shares) mountInterface();
-    if ("fsm" in shares) mountFsm();
+    if ("fsm" in shares) populateFsm();
     for (const key of Object.keys(shares)) mountModule(key);
     setTimeout(() => {   // after the sections have taken their sizes
       window.dispatchEvent(new Event("resize"));

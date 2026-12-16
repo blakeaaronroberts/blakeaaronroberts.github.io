@@ -1,5 +1,5 @@
 // INT4: the hand-off to the Workbench, and "Open in Workbench" absent from every embed. Run: quarto run tools/shared/test/run.js
-import { KEY, MAX_AGE, STRINGS, addOpenInWorkbench, circuitOf, stash, take, workbenchUrl } from "../src/handoff.js";
+import { KEY, MAX_AGE, addOpenInWorkbench, circuitOf, stash, take, workbenchUrl } from "../src/handoff.js";
 import { fromExpression } from "../src/logic/model/logic/index.mjs";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -46,32 +46,10 @@ function page(search) {
   return { win, doc: { createElement: el }, root: el("div"), made, navigated, store };
 }
 
-Deno.test("embed mode adds nothing; a normal page gets one button that stashes and goes", () => {
-  const e = page("?embed");
-  assert(addOpenInWorkbench(e.root, { win: e.win, doc: e.doc, get: () => ({ format: "function", text: "{}" }) }) === false);
-  assert(e.root.children.length === 0 && e.made.length === 1);
+Deno.test("BUG28b: no Open in Workbench button anywhere", () => {
   const p = page("");
-  assert(addOpenInWorkbench(p.root, { win: p.win, doc: p.doc, get: () => ({ format: "function", text: "{}" }) }));
-  const button = p.made.find((m) => m.tag === "button");
-  assert(button.textContent === STRINGS.open && STRINGS.open === "Open in Workbench");
-  button.listeners.click();
-  assert(p.navigated[0] === "https://x.org/tools/workbench/?handoff=1" && take(p.store).format === "function");
-});
-
-Deno.test("a tool with nothing to hand over says why and stays", () => {
-  const p = page("");
-  addOpenInWorkbench(p.root, { win: p.win, doc: p.doc, get: () => { throw new Error("No function yet."); } });
-  p.made.find((m) => m.tag === "button").listeners.click();
-  assert(p.navigated.length === 0 && p.made.find((m) => m.attrs.role === "status").textContent === "No function yet.");
-});
-
-Deno.test("every standalone tool page adds the button once, except number systems (nothing to hand over)", async () => {
-  const pages = { "tools/logic/truth-table": 1, "tools/logic/kmap": 1, "tools/logic/solver": 1, "tools/logic/analyze": 1, "tools/schematic-editor": 1, "tools/timing-diagram": 1, "tools/logic/number-systems": 0 };
-  for (const [dir, n] of Object.entries(pages)) {
-    const text = await Deno.readTextFile(new URL(`${dir}/index.qmd`, repo));
-    const calls = (text.match(/addOpenInWorkbench\(/g) ?? []).length;
-    assert(calls === n, `${dir}: ${calls} calls`);
-  }
+  assert(addOpenInWorkbench(p.root, { win: p.win, doc: p.doc, get: () => ({ format: "function", text: "{}" }) }) === false);
+  assert(p.root.children.length === 0 && p.made.length === 1);
 });
 
 Deno.test("a solver line hands over as a function", async () => {

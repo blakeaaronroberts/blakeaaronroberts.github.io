@@ -1,4 +1,4 @@
-// INT4: "Open in Workbench" on every standalone tool page. The page hands its current state over through localStorage (one
+// INT4: No "Open in Workbench" button (BUG28b); the hand-off helpers remain for every standalone tool page. The page hands its current state over through localStorage (one
 // entry, read once and removed by the Workbench) and then goes to the Workbench. Nothing is added in an embed (?embed), and
 // the Workbench's own embedded tools are mounted without it (the button is added by the page, not by the tool).
 //
@@ -7,14 +7,13 @@
 //   workbenchUrl(page, view)               the Workbench address from a tool page, with ?handoff (and ?view when given)
 //   addOpenInWorkbench(root, { get, view, ... })   add the button; false (and nothing added) in an embed
 
-import { embedded, isEmbed, leaving } from "./embed.js";
+import { embedded } from "./embed.js";
 import { buildCircuit } from "./logic/build.js";
 import { functionsOf } from "./logic/functions.js";
 import { fromExpression } from "./logic/model/logic/index.mjs";
 
 export const KEY = "ts-handoff/v1";
 export const MAX_AGE = 5 * 60 * 1000;
-export const STRINGS = { open: "Open in Workbench" };
 const FORMATS = ["circuit", "function"];
 
 export function stash(storage, { format, text }, now = Date.now()) {
@@ -42,35 +41,8 @@ export function workbenchUrl(page, { view, handoff = true } = {}) {
   return url;
 }
 
-/**
- * Add the button to a tool page. `get()` returns { format, text } (or throws with the reason, which is shown); without `get`
- * the button is a plain link (the state is already shared through the site's storage, as the Timing Diagram's is).
- */
-export function addOpenInWorkbench(root, { get, view, win = window, doc = document } = {}) {
-  if (isEmbed(win.location.search)) return false;
-  const go = (url) => win.location.assign(url.href);
-  const note = doc.createElement("span");
-  note.className = "ts-handoff-note"; note.setAttribute("role", "status");
-  const button = doc.createElement("button");
-  button.type = "button"; button.className = "fe-btn btn ts-handoff-btn"; button.textContent = STRINGS.open;
-  button.addEventListener("click", () => {
-    note.textContent = "";
-    try {
-      if (get) {
-        const made = get();
-        if (!stash(win.localStorage, made)) throw new Error("this browser would not keep the hand-off");
-      }
-      go(workbenchUrl(win.location.href, { view, handoff: !!get }));
-    } catch (e) { note.textContent = e.message; }
-  });
-  const toolbar = root.querySelector(".fe-toolbar");
-  const group = doc.createElement("div");
-  group.className = toolbar ? "fe-group" : "ts-handoff";
-  group.append(button, note);
-  leaving(group);
-  if (toolbar) toolbar.append(group); else root.prepend(group);
-  return true;
-}
+/** BUG28b: no button. The suite routes automatically; kept as a no-op so pages that still call it do not break. Always false. */
+export function addOpenInWorkbench() { return false; }
 
 /**
  * The Workbench's side: the circuit text to load for a hand-off, { text } or { error }. A circuit loads as it is. A function is
