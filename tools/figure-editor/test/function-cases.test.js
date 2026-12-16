@@ -15,7 +15,7 @@ Deno.test("FL2: Truth table and Cases are one tab; the Cases controls sit in the
   assert(!/\["cases", "Cases"\]/.test(src), "no Cases tab");
   assert(!/casesTab|casesView/.test(src), "no separate Cases view");
   assert(/"truth-table"\)\.element\.append\(cases\)/.test(src), "the cases controls are in the truth table's view");
-  assert(/id === "cases" \? "truth-table"/.test(src), "the retired cases id selects the truth table");
+  assert(/raw === "cases" \? "truth-table"/.test(src), "the retired cases id selects the truth table");
   assert(/casesPane: cases/.test(src), "the host still gets casesPane");
   assert(!/"Cases"/.test(src), "no Cases label");
 });
