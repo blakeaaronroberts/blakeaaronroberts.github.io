@@ -27,7 +27,7 @@ Delete
 Scale all
 
 ### `STRINGS.scaleAllTitle`
-Drag a handle to resize every block together (Shift does the same while held)
+Drag a handle to resize every block together (Shift+Drag Corner)
 
 ### `STRINGS.open`
 Open
