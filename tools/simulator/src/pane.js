@@ -91,17 +91,6 @@ export function createPane(element, options = {}, hooks = {}) {
     make("label", { className: "sim-inline" }, outBox, document.createTextNode(S.outputs)),
     btn(S.copyLog, () => copy(logText(lines)), "", "copy-log"), btn(S.copyReport, () => copy(report()), "", "copy-report"), btn(S.saveLog, () => save("simulation-log.txt", logText(lines), "text/plain"), "", "save-log"),
     make("label", { className: "sim-inline" }, reportBox, document.createTextNode(S.withCircuit)));
-  // WAVE1: "Send to Timing" appears only when the host supplies options.sendToTiming(traceText); the host does load("trace", text) in Timing.
-  // The host may return a promise. Success is shown only when it settles without a thrown error and without `false`; the host's own message stays.
-  if (typeof options.sendToTiming === "function") {
-    logBar.append(btn("Send to Timing", async () => {
-      if (!result?.ok) return say("No trace to send: fix the run first.", true);
-      try {
-        const sent = await options.sendToTiming(JSON.stringify(result.trace));
-        if (sent !== false) say("Sent to Timing.");
-      } catch (e) { say(`Could not send: ${e.message}`, true); }
-    }, "Open this run in the Timing Diagram", "send-timing"));
-  }
   // WAVE2: the waveform view, drawn from the trace. State: which signals are shown and in what order, the zoom window.
   let selection = null, view = null, waveKey = "";
   const waveSvgBox = make("div", { className: "sim-wavesvg", dataset: { sim: "wave" }, onclick: (e) => waveClick(e) });
@@ -189,6 +178,11 @@ export function createPane(element, options = {}, hooks = {}) {
   }
 
   // ---- the run ----
+  // The host supplies options.sendToTiming(traceText) and does load("trace", text) in Timing. No button: every good run is handed over, failures are silent.
+  function pushToTiming(trace) {
+    if (typeof options.sendToTiming !== "function") return;
+    try { Promise.resolve(options.sendToTiming(JSON.stringify(trace))).catch(() => {}); } catch { /* host not ready */ }
+  }
   function recompute(keepTime) {
     const t = keepTime && pb ? pb.t : null;
     stop();
@@ -203,6 +197,7 @@ export function createPane(element, options = {}, hooks = {}) {
       breakpoints = kept;
       if (t !== null) pb.runTo(t);
       hooks.trace?.(result.trace);
+      pushToTiming(result.trace);
     } else { pb = null; hooks.trace?.(null); }
     lines = result.ok ? logLines(result.trace, { notSimulated, signals: outputs ? "all" : "nets", match }) : [];
     renderAll();
