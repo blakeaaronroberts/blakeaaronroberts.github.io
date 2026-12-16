@@ -168,6 +168,9 @@ Open linked interface
 Interface {id} created from this arrow and linked.
 
 ### `STRINGS.interfaceOpened`
+Opened interface {id} in the Interface Definition tool.
+
+### `STRINGS.interfaceLinkedOnly`
 Linked to interface {id}. Edit it in the Interface Definition tool.
 
 ### `STRINGS.labelPosition`

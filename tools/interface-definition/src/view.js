@@ -3,6 +3,7 @@
 // (state.js) and tools/shared/src/design/. A text edit keeps the cards as they are; only names and flags are repainted.
 import { STRINGS as S } from "./strings.js";
 import { fill } from "./fill.js";
+import { focusTarget, targetId } from "../../shared/src/design/nav.js";
 import { TYPES } from "./types.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
@@ -183,9 +184,12 @@ export function createView(root, session, options = {}) {
   };
   root.addEventListener("keydown", onKey);
   render("structure");
+  // BUG18: opened from another tool as #<interface id> (design/nav.js); a hash that names no card is ignored.
+  const goHash = () => focusTarget(work, targetId(win?.location?.hash));
+  goHash(); win?.addEventListener?.("hashchange", goHash);
   return {
     say, strings: S, panes: [...root.querySelectorAll(".fe-pane")],
     storageFailed() { setWarnings(root, [S.storageFailed]); say(S.storageFailed, true); },
-    destroy() { unsub(); root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); },
+    destroy() { win?.removeEventListener?.("hashchange", goHash); unsub(); root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); },
   };
 }

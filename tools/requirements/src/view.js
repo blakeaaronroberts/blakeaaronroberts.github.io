@@ -6,6 +6,7 @@ import { OPENERS, crIdsOf, approvalWarnings } from "./model.js";
 import { newPart, statementOf, partsFromStatement, moveItem } from "./parts.js";
 import { S, PART, fill } from "./strings.js";
 import { dataProvider } from "./export-provider.js";
+import { focusTarget, targetId } from "../../shared/src/design/nav.js";
 import { loadExports } from "./exports-loader.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
@@ -272,9 +273,12 @@ export function createView(root, session, options = {}) {
   };
   root.addEventListener("keydown", onKey);
   paintBuilder(); render();
+  // BUG18: opened from another tool as #<ER id> (design/nav.js); a hash that names no requirement is ignored.
+  const goHash = () => focusTarget(listHost, targetId(win?.location?.hash));
+  goHash(); win?.addEventListener?.("hashchange", goHash);
   return {
     say, strings: S, panes: [...root.querySelectorAll(".fe-pane")],
     storageFailed() { setWarnings(root, [S.storageFailed]); say(S.storageFailed, true); },
-    destroy() { unsub(); root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); },
+    destroy() { win?.removeEventListener?.("hashchange", goHash); unsub(); root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); },
   };
 }

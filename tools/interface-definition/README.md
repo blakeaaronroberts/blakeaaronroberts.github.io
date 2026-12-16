@@ -10,3 +10,4 @@ A form tool (BUG18b, PLAN1 steps 4-5), laid out like the Engineering Requirement
 - Old data: arrow `props` in an older Block Diagram autosave (`interface-definition/source`, `block-diagram/source`) move over once as interfaces. If the two copies differ the page asks which to use.
 - `src/views.js` (naming and the system, architecture and block views) stays for the Doc Generator until PLAN1 step 6 moves it.
 - Strings: `src/strings.js`; editable copy `strings.md`.
+- Opening between Systems tools (BUG18): `tools/shared/src/design/nav.js`. Standalone `../interface-definition/#IF-1`; Workbench `../workbench/?view=<tab>#<id>`. This page and Requirements scroll to and focus the card or row whose `data-id` equals the hash (`focusTarget`). Block Diagram's "Open linked interface" button opens it in a new tab (never when embedded).

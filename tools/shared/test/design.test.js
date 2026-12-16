@@ -121,3 +121,17 @@ Deno.test("populate: an interface made elsewhere is linked to its arrow, or prop
   assertEquals(r.arrows, [{ interfaceId: "I2", from: "b1", to: "b2" }]);
   assertEquals(r.interfaces.interfaces.length, 2);
 });
+
+Deno.test("nav: hrefs, hash targets and focus", async () => {
+  const { toolHref, targetId, focusTarget, openTool } = await import("../src/design/nav.js");
+  assertEquals([toolHref("interface", "IF-1"), toolHref("requirements"), toolHref("nope")], ["../interface-definition/#IF-1", "../requirements/", null]);
+  assertEquals(toolHref("diagram", "a b", { workbench: true }), "../workbench/?view=blocks#a%20b");
+  assertEquals([targetId("#IF-1"), targetId("#a%20b"), targetId(""), targetId("#%E0%A4%A")], ["IF-1", "a b", null, null]);
+  const el = { getAttribute: () => "IF-1", hasAttribute: () => false, setAttribute() {}, scrollIntoView() { this.s = 1; }, focus() { this.f = 1; } };
+  const root = { querySelectorAll: () => [el] };
+  assert(focusTarget(root, "IF-1") === el && el.s && el.f, "focused");
+  assert(focusTarget(root, "X") === null && focusTarget(root, null) === null, "unknown id ignored");
+  let opened = null;
+  assert(openTool("interface", "IF-1", { win: { open: (...a) => { opened = a; } } }) && opened[0] === "../interface-definition/#IF-1", "opens");
+  assert(!openTool("interface", "IF-1", { embedded: true, win: { open() { throw new Error("no"); } } }), "embed never navigates");
+});

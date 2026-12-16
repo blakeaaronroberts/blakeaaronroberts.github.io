@@ -10,6 +10,7 @@ import { geometryOf, outlinePath } from "../../shared/src/editor/symbols/block.j
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
 import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
+import { openTool } from "../../shared/src/design/nav.js";
 import { stubInterfaces } from "../../shared/src/design/link.js";
 import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
 
@@ -315,7 +316,7 @@ export const createConfig = (pack = plainPack, { interfaces = null } = {}) => ({
     if (action !== "open-interface") return null;
     const e = D.edge(d, data.edge);
     if (!e || !interfaces?.read()) return null;
-    if (e.interfaceId && interfaces.read().interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(STRINGS.interfaceOpened, { id: e.interfaceId }) };
+    if (e.interfaceId && interfaces.read().interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(openTool("interface", e.interfaceId) ? STRINGS.interfaceOpened : STRINGS.interfaceLinkedOnly, { id: e.interfaceId }) };
     const r = stubFor(d, e, interfaces);
     return r ? { doc: r.doc, message: fill(STRINGS.interfaceCreated, { id: r.id }) } : null;
   },

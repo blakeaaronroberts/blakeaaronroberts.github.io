@@ -24,7 +24,7 @@ export const STRINGS = {
   interfaceId: "Interface (id)",
   interfaceNone: "(no interface)", interfaceNew: "New interface from this arrow", interfaceMissing: "{id} (not in the interface list)",
   interfaceStub: "Create interface stub", interfaceOpen: "Open linked interface",
-  interfaceCreated: "Interface {id} created from this arrow and linked.", interfaceOpened: "Linked to interface {id}. Edit it in the Interface Definition tool.",
+  interfaceCreated: "Interface {id} created from this arrow and linked.", interfaceOpened: "Opened interface {id} in the Interface Definition tool.", interfaceLinkedOnly: "Linked to interface {id}. Edit it in the Interface Definition tool.",
   labelPosition: "Label position along the edge (%)",
 
   editorLabel: "Block diagram editor", symbols: "Symbols", search: "Search symbols", count: "Blocks {n}",
