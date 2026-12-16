@@ -36,3 +36,17 @@ Deno.test("Timing missing (not in this build): message, no throw", async () => {
   assertEquals(await sendToTiming("{}", args), false, "ret");
   assertEquals(log, [["say", "The Timing Diagram is not available here.", true]], "missing");
 });
+
+Deno.test("BUG28b: repeated pushes debounce into one quiet load of the last trace", async () => {
+  const { debouncedTiming } = await import("../src/sendtiming.js");
+  const log = [], timers = [];
+  const d = debouncedTiming({ mountTiming: async () => ({ load: (f, t) => log.push([f, t]) }), say: (m) => log.push(["say", m]) },
+    { ms: 300, setT: (f, ms) => { timers.push({ f, ms, live: true }); return timers.length - 1; }, clearT: (i) => { timers[i].live = false; } });
+  d.push("a"); d.push("b"); d.push("c");
+  assertEquals(timers.filter((t) => t.live).length, 1, "one pending");
+  assertEquals(timers[0].ms, 300, "300 ms");
+  await timers.find((t) => t.live).f();
+  assertEquals(log, [["trace", "c"]], "last only, no tab switch");
+  d.push(""); await timers[timers.length - 1].f();
+  assertEquals(log.length, 1, "empty trace is silent");
+});

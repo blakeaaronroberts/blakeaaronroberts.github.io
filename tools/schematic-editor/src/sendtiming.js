@@ -11,3 +11,17 @@ export async function sendToTiming(text, { mountTiming, show, say }) {
   show("timing");
   return true;
 }
+
+/**
+ * BUG28b: the Simulator pushes its trace on every recompute. Repeated pushes collapse into the last one, sent after `ms`
+ * of quiet; Timing is loaded quietly (no tab switch, no message for an empty trace). Returns push(text) and cancel().
+ */
+export function debouncedTiming({ mountTiming, say }, { ms = 300, setT = setTimeout, clearT = clearTimeout } = {}) {
+  let timer = null, latest = null;
+  const run = async () => {
+    timer = null;
+    if (typeof latest !== "string" || !latest.trim()) return;
+    try { (await mountTiming())?.load("trace", latest); } catch (e) { say(`Could not update Timing: ${e.message}`, true); }
+  };
+  return { push(text) { latest = text; if (timer !== null) clearT(timer); timer = setT(run, ms); }, cancel() { if (timer !== null) clearT(timer); timer = null; } };
+}

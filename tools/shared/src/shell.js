@@ -7,7 +7,10 @@
 
 import { toolById } from "./tools.js";
 import { storageKey } from "./embed.js";
+import { followSiteTheme } from "./theme.js";
 import { NAME_MAX, projectSlug, resolveName } from "./projectname.js";
+
+if (typeof document !== "undefined" && document.body) { try { followSiteTheme(); } catch { /* a page without the full DOM keeps the site's own switch */ } }   // BUG28b: the slider in the top right
 
 const make = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
