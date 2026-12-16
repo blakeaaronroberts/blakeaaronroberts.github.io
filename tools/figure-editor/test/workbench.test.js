@@ -78,3 +78,18 @@ Deno.test("BUG13: opening on a Systems tab starts on Systems", () => {
   const s = setup("interface");
   try { eq(s.api.current(), "systems", "workbench"); eq(shown(s.list).length, 4, "four tabs"); } finally { s.restore(); }
 });
+
+Deno.test("BUG23: the selector reads Digital | Systems, labelled, one pressed button, never hidden", () => {
+  const s = setup("figure");
+  try {
+    const btns = [...s.host.querySelectorAll("[data-wb]")];
+    eq(btns.map((b) => b.textContent), ["Digital", "Systems"], "button text");
+    eq(btns.map((b) => b.getAttribute("aria-pressed")), ["true", "false"], "one pressed");
+    const group = s.host.querySelector(".fe-wb");
+    assert(group.getAttribute("role") === "group" && group.getAttribute("aria-label") === "Workbench", "labelled group");
+    assert(!group.hidden && !btns.some((b) => b.hidden), "never hidden");
+    s.host.querySelector('[data-wb="systems"]').fire("click");
+    eq(btns.map((b) => b.getAttribute("aria-pressed")), ["false", "true"], "Systems pressed after click");
+    eq(s.host.querySelector(".fe").dataset.workbench ?? s.host.dataset.workbench, "systems", "workbench marked");
+  } finally { s.restore(); }
+});

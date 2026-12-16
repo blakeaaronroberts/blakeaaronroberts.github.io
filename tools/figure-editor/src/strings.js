@@ -2,6 +2,6 @@
 
 export const W = {
   switchLabel: "Workbench",
-  circuits: "Circuits",
+  circuits: "Digital",
   systems: "Systems",
 };
