@@ -512,3 +512,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-16 | builder-slides | n/a | n/a | n/a | stopped (agent a265a8a1f933e2661)
 2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a9da9cf8e52ba21ad)
 2026-12-16 | builder-editor | BUG32 site slider only flips canvas and nav | BUG32 | sonnet/low
+2026-12-16 | local-runner | n/a | n/a | n/a | stopped (agent a50445522910ceb77)
+2026-12-16 | builder-editor | n/a | n/a | n/a | stopped (agent a2cf94cf0c367c73c)
