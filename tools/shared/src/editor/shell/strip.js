@@ -14,7 +14,7 @@ export function mountStrip(root, railCtl, life) {
   if (!railCtl) return { sync() {} };
   root.insertAdjacentHTML("beforeend", stripHtml());
   const strip = root.querySelector(".fe-strip");
-  const sync = () => { for (const b of strip.querySelectorAll("[data-cmd]")) { const r = railCtl.querySelector(`[data-cmd="${b.dataset.cmd}"]`); b.disabled = r ? !!r.disabled : true; } };
+  const sync = () => { for (const b of strip.querySelectorAll("[data-cmd]")) { const r = railCtl.querySelector(`[data-cmd="${b.dataset.cmd}"]`); b.disabled = r ? !!r.disabled : true; b.hidden = r ? !!r.hidden : false; }   /* BUG42: hidden Open stays hidden */ };
   const obs = new MutationObserver(sync);
   obs.observe(railCtl, { attributes: true, attributeFilter: ["disabled"], subtree: true });
   life?.add?.(() => obs.disconnect());
