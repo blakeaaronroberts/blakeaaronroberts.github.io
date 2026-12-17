@@ -1,10 +1,13 @@
 # Gameplan (2026-12-17)
 
-**Where we are.** main pushed (a2f2b3f3), CI clean locally. Merged today: UX1i (navbar theme icon), BUG43, ER8 and IF5 (checker panes), RAIL1/RAIL2/RAIL2b (top rail, FSM rail menus), SEL1/SEL2/SEL2b (ui-select everywhere), STEW1 (conditional startup reads). No agents running.
+**Where we are.** main pushed. Merged today: UX2 look spec applied to Systems tools (SYS1, floating labels SYS1b), Workbench rail with floating panes and project-saved layout (RAIL1), mount-crash and symbol-load fixes (BUG45), theme icon order, bug reporter via GitHub issues (BETA1). Render and wbswitch/wbrail pass.
 
 **Next.**
-- BUG44: fix sits on branch bug43 (hides nested toolbar/status bar); Blake decides after a browser look.
-- DG3 planning, PLAN1G, SV1 (held), SL2d image drag, E3 remainder, per-palette CSS.
-- Phone strip (held, pairs with UX1i).
+- UX2L: logic tools look pass (restart so builder-logic loads).
+- UX2 rollout: FSM, timing, block diagram; republish spec v2 first.
+- INFOHUB3: local-only authoring hub; BETA1 startup hook for issues.
+- Scribe: document layout.json.
 
-**Known issues.** Nothing from today is browser-checked (rail, FSM menus, ui-select, ER8/IF5 panes, BUG43 load colour). Unapproved strings: ER8, IF5, Grid tips, SEL2 aria labels. index.html navbar hidden by CSS only. BUG32 slider unproven. Hook idea: merge archive-triage into steward-brief (settings.json).
+**Later.** TOYS-UX, SYS1 follow-ups (parts editor labels), BUG44, DG3, older open batches.
+
+**Known issues.** Schematic theme bug unreproduced (name the screen). Nothing from today eyeballed by Blake. Unapproved strings: Workspace, pane controls, bug reporter text.

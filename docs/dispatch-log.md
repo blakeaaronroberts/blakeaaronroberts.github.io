@@ -708,3 +708,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | ux-designer | UX2S specimen audit | UX2S | haiku/high
 2026-12-17 | builder-site | BETA1 bug reporter | BETA1 | sonnet/low
 2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent af9cd717a1b92c2a4)
+2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent aee4a325303b87bd7)
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent af53bec4e16eb752c)
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent a11948a7d80325ed0)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0519617ed9e1217d)
+2026-12-17 | local-runner | render check main+beta1 | BETA1 | haiku/high
+2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent a0b2c5343372623b5)
