@@ -13,6 +13,8 @@
 //   needsRefit(wasPush, push, fitted)       whether the camera is fitted again: the flyout started or stopped pushing and the view is still the fitted one
 //   RAIL_ICONS                              key -> 16-unit line drawing (paths, circles, rects), 1.5 px stroke in currentColor
 
+import { normalizeFloat } from "./float.js";
+
 /** The flyout pushes the module from this width; under SINGLE_BELOW there is no rail (the ⋯ sheet lists the panes). */
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
 export const WIDTH_MIN = 160, WIDTH_MAX = 480, WIDTH_STEP = 16;
@@ -56,7 +58,7 @@ export function normalizeRail(saved) {
     const list = saved?.open?.[v];
     open[v] = Array.isArray(list) ? list.filter((k) => typeof k === "string").slice(-1) : [...(FIRST_OPEN[v] ?? [])];   // WBFX2: one at most, the last saved
   }
-  return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left" };
+  return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left", float: normalizeFloat(saved?.float) };
 }
 
 /**
