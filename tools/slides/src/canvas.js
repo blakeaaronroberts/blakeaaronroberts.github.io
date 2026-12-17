@@ -8,6 +8,7 @@
 
 import { blockInfo, changeStyle, deleteBlock, fromNodes, moveBlock, parseInline, styleOf, writeBlock } from "./blocks.js";
 import { linesOf } from "./insert.js";
+import { dragBox, findBoxes, setBox } from "./boxes.js";
 import { fitScale, imageBoxAt, resizeBox, setImageBox } from "./imagebox.js";
 
 /** Edit-only looks, in the preview's own style element (never in an export). Roles only. */
@@ -51,21 +52,30 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
     return { block, mark: selected, rich: block.mode === "rich", style: styleOf(text(), block) };
   };
   // Image handles: drag a corner to resize, drag the picture to move. Written as `![w:300 x:10 y:5 alt](src)`.
-  let handles = [], drag = null;
+  let handles = [], drag = null, boxSel = null;   // boxSel: index of the selected free-position box (SL2d3)
+  const boxEl = () => (boxSel === null ? null : inner.querySelectorAll(".sbox")[boxSel] ?? null);
+  const boxIndex = (el) => [...inner.querySelectorAll(".sbox")].indexOf(el);
   const picked = () => { const el = selected && find(selected.start); const img = el?.querySelector?.("img"); return img && el.getAttribute("data-md-kind") !== "figure" ? img : null; };
   function placeHandles() {
-    const img = picked();
+    const img = picked(), bx = boxEl();
     for (const h of handles) h.remove();
     handles = [];
-    if (!img) return;
-    img.classList.add("md-picked");
-    const r = img.getBoundingClientRect();
+    if (!img && !bx) return;
+    (img ?? bx).classList.add("md-picked");
+    const r = (img ?? bx).getBoundingClientRect();
     for (const [c, x, y] of [["nw", r.left, r.top], ["ne", r.right, r.top], ["sw", r.left, r.bottom], ["se", r.right, r.bottom]]) {
       const h = inner.createElement("div");
       h.className = "md-handle"; h.setAttribute("data-c", c);
       h.style.left = `${x}px`; h.style.top = `${y}px`;
       inner.body.append(h); handles.push(h);
     }
+  }
+  function startBoxDrag(e, corner) {
+    const el = boxEl(), md = text(), b = findBoxes(md)[boxSel];
+    if (!el || !b) return false;
+    const k = el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
+    drag = { box: b, el, md, k, corner, x0: e.clientX, y0: e.clientY, out: null, moved: false };
+    return true;
   }
   function startDrag(e, corner) {
     const img = picked();
@@ -83,6 +93,13 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
     if (!drag.moved && Math.hypot(dx, dy) * drag.k < 3) return;
     drag.moved = true;
     const d = drag;
+    if (d.box) {
+      d.out = dragBox(d.box, d.corner ?? "move", Math.round(dx), Math.round(dy));
+      const o = { ...d.box, ...d.out };
+      d.el.style.left = `${o.x}px`; d.el.style.top = `${o.y}px`; d.el.style.width = `${o.w}px`; d.el.style.height = `${o.h}px`;
+      placeHandles();
+      return;
+    }
     d.out = d.corner ? resizeBox({ w: d.w0, h: d.h0, x: d.x, y: d.y }, d.corner, dx, dy) : { x: Math.round(d.x + dx), y: Math.round(d.y + dy) };
     if (d.out.w) d.img.style.width = `${d.out.w}px`;
     d.img.style.transform = `translate(${d.out.x ?? d.x}px,${d.out.y ?? d.y}px)`;
@@ -93,6 +110,11 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
     const d = drag;
     drag = null;
     if (!d?.moved || !d.out) return;
+    if (d.box) {
+      const o = setBox(d.md, 0, d.md.length, boxSel, d.out);
+      if (o !== d.md) { live(o); commit(); render(); }
+      return;
+    }
     const out = setImageBox(d.md, d.from, d.to, d.out);
     if (out === d.md) return;
     live(out); commit(); render();
@@ -108,6 +130,7 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
   }
   function select(line) {
     const el = line === null ? null : find(line);
+    boxSel = null;
     selected = el ? markOf(el) : null;
     mark();
     return el;
@@ -252,6 +275,11 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
     if (showing() || e.button !== 0) return;
     if (edit?.field.contains(e.target)) return;   // the browser places the caret
     e.preventDefault();
+    if (!edit) {
+      const bx = e.target.closest?.(".sbox");
+      if (e.target.classList?.contains("md-handle") && boxEl() && startBoxDrag(e, e.target.getAttribute("data-c"))) return;
+      if (bx && boxIndex(bx) >= 0) { selected = null; boxSel = boxIndex(bx); mark(); startBoxDrag(e, "move"); return; }
+    }
     if (e.target.classList?.contains("md-handle") && startDrag(e, e.target.getAttribute("data-c"))) return;
     if (e.target === picked() && !edit && startDrag(e, null)) return;
     const hit = e.target.closest?.("[data-md]") ?? null;
