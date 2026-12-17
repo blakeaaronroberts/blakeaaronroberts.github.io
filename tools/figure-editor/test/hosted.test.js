@@ -116,3 +116,28 @@ Deno.test("TM6: the Slides feed gets the stored WaveDrom text, nested groups inc
   await feedSlides(tool, { name: "c", circuit: "{}", timing: wave });
   assert(got.length === 2 && got[1] === wave, "WaveDrom text was not attached");
 });
+
+Deno.test("BUG35b: a re-fed Slide gets each change under the same name", async () => {
+  const { feedSlides } = await import("../src/modules.js");
+  const got = [];
+  const tool = { app: { attach: async (n, c) => { got.push([n, c]); } } };
+  await feedSlides(tool, { name: "c", circuit: '{"a":1}' });
+  await feedSlides(tool, { name: "c", circuit: '{"a":2}' });
+  assert(got.length === 2 && got[0][0] === got[1][0] && got[1][1] === '{"a":2}', JSON.stringify(got));
+});
+
+Deno.test("BUG35b: the Doc Generator reads the host-prefixed sources and refreshes only when they changed", async () => {
+  const { prefixedStorage, mountDocgen } = await import("../src/modules.js");
+  const mem = new Map([["figure-editor/requirements/requirements", "R1"], ["requirements/requirements", "bare"]]);
+  const base = () => ({ getItem: (k) => mem.get(k) ?? null });
+  const src = prefixedStorage("figure-editor/doc-generator/", base);
+  assert(src.getItem("requirements/requirements") === "R1", "prefix not applied");
+  assert(prefixedStorage(undefined, base).getItem("requirements/requirements") === "bare", "no prefix: bare key");
+  let refreshed = 0, given;
+  const tool = await mountDocgen({}, { storage: "figure-editor/doc-generator/" }, async (_, o) => { given = o; return { session: { refreshSources: () => refreshed++ } }; }, base);
+  assert(given.chrome && given.sourceStorage.getItem("requirements/requirements") === "R1", "source storage not passed");
+  assert(tool.follow() === false && refreshed === 0, "unchanged: no refresh");
+  mem.set("figure-editor/block-diagram/source", "B1");
+  assert(tool.follow() === true && refreshed === 1, "a changed source refreshes");
+  assert(tool.follow() === false && refreshed === 1, "refreshes once per change");
+});
