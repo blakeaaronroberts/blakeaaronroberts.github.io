@@ -20,6 +20,8 @@ import { stepExportPlan, stepCaption, withStepCaption, untypesetLabels } from ".
 import { startFrame } from "../../shared/src/frame.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { watchTheme } from "./themewatch.js";
+import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
+import { iconSvg } from "../../shared/src/icons.js";
 
 
 const store = {
@@ -60,6 +62,7 @@ export function mount(root, {
   const stem = () => project?.stem() ?? "timing-diagram";
   if (externalControls) controlsRoot.innerHTML = dockSettings(B);
   if (viewTabsRoot) viewTabsRoot.innerHTML = viewTabs(B);
+  hydrateSelects(root, document); if (externalControls) hydrateSelects(controlsRoot, document);   // SEL2: the lists are live before canvas.js fills them
   const controlRoot = externalControls ? controlsRoot : root;
   const $ = (s) => root.querySelector(s) ?? controlRoot.querySelector(s);
   const $$ = (s) => [...new Set([...root.querySelectorAll(s), ...controlRoot.querySelectorAll(s)])];
@@ -332,7 +335,7 @@ export function mount(root, {
     $(".td-nsteps").textContent = String(stepCount(value));
     const head = `<div class="td-row td-head"><div class="td-name"></div><div class="td-cells" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<span class="td-stepno${i === frame ? " is-marked" : ""}">${i + 1}</span>`).join("")}</div><div class="td-delay label-mono">delay</div></div>`;
     const rows = value.signal.map((s, si) => {
-      const tools = `<button type="button" class="td-mini" data-act="up" aria-label="Move up">↑</button><button type="button" class="td-mini" data-act="down" aria-label="Move down">↓</button><button type="button" class="td-mini" data-act="del" aria-label="Remove">✕</button>`;
+      const tools = `<button type="button" class="td-mini" data-act="up" aria-label="Move up">↑</button><button type="button" class="td-mini" data-act="down" aria-label="Move down">↓</button><button type="button" class="td-mini" data-act="del" aria-label="Remove" title="Remove">${iconSvg("close")}</button>`;
       if (!s.name && !s.wave) return `<div class="td-row td-spacer" data-s="${si}"><div class="td-name"><span class="fe-hint">spacer</span>${tools}</div><div></div><div></div></div>`;
       const node = s.node ?? "";
       const cells = cellsOf(s, n).map((c, i) => {
@@ -428,9 +431,10 @@ export function mount(root, {
   function renderEdges() {
     if (edgesEl.contains(document.activeElement) && document.activeElement.matches("input")) return;
     const letters = nodeLetters(value), es = edgesOf(value);
-    const pick = (v, f) => `<select class="form-select form-select-sm" data-edge-f="${f}">${letters.map((l) => `<option${l === v ? " selected" : ""}>${esc(l)}</option>`).join("")}${v && !letters.includes(v) ? `<option selected>${esc(v)}</option>` : ""}</select>`;
+    const pick = (v, f) => uiSelectHtml({ label: f === "from" ? "From node" : "To node", options: [...letters, ...(v && !letters.includes(v) ? [v] : [])].map((l) => [l, l]), value: v, attrs: { "data-edge-f": f } });
     edgesEl.innerHTML = `<div class="td-edgehead"><span class="label-mono">Arrows between nodes</span><button type="button" class="td-chip" data-do="add-edge"${letters.length < 2 ? ' disabled title="Put two nodes on steps first (the • node brush)"' : ""}>+ Arrow</button></div>` +
-      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}<select class="form-select form-select-sm" data-edge-f="op">${EDGE_OPS.map(([op, t]) => `<option value="${esc(op)}"${op === e.op ? " selected" : ""}>${esc(op)} ${esc(t)}</option>`).join("")}</select>${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" value="${esc(e.label)}" placeholder="label"><button type="button" class="td-mini" data-edge-del aria-label="Remove arrow">✕</button></div>`).join("");
+      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}${uiSelectHtml({ label: "Arrow shape", options: EDGE_OPS.map(([op, t]) => [op, `${op} ${t}`]), value: e.op, attrs: { "data-edge-f": "op" } })}${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" value="${esc(e.label)}" placeholder="label"><button type="button" class="td-mini" data-edge-del aria-label="Remove arrow" title="Remove arrow">${iconSvg("close")}</button></div>`).join("");
+    hydrateSelects(edgesEl, document);
   }
   edgesEl.addEventListener("change", (e) => { const i = Number(e.target.closest("[data-e]")?.dataset.e), f = e.target.dataset.edgeF; if (f) commit(setEdge(value, i, { [f]: f === "label" ? e.target.value.trim() : e.target.value })); });
   edgesEl.addEventListener("click", (e) => {
@@ -651,7 +655,7 @@ export function mount(root, {
   function setFrames(names) {
     frameNames = names; frame = names.length ? Math.min(Math.max(frame, 0), names.length - 1) : -1;
     frameWrap.hidden = !names.length;
-    frameSel.innerHTML = names.map((n, i) => `<option value="${i}">${String(i + 1).padStart(2, "0")} ${esc(n)}</option>`).join("");
+    frameSel.options = names.map((n, i) => [String(i), `${String(i + 1).padStart(2, "0")} ${n}`]);
     if (frame >= 0) frameSel.value = String(frame);
     render();
   }

@@ -95,6 +95,9 @@ export function enhance(root, doc, { options = [], value = "", label = "" } = {}
   Object.defineProperty(root, "value", { configurable: true, get: () => current, set: (v) => { current = v ?? ""; if (ready) paint(); } });
   Object.defineProperty(root, "options", { configurable: true, get: () => opts, set: (o) => { opts = o; paint(); } });
   root.open = open; root.close = close;
+  root.focus = (o) => button.focus?.(o);
+  Object.defineProperty(root, "disabled", { configurable: true, get: () => root.hasAttribute("disabled"), set: (d) => { if (d) { root.setAttribute("disabled", ""); button.setAttribute("disabled", ""); close(); } else { for (const n of [root, button]) n.removeAttribute?.("disabled") ?? delete n.attrs?.disabled; } } });
+  if (root.hasAttribute("disabled")) button.setAttribute("disabled", "");
   paint();
   return root;
 }
@@ -107,8 +110,9 @@ export function createUiSelect(doc, { options = [], value = "", label = "", role
   return enhance(root, doc, { options, value, label });
 }
 
-export const uiSelectHtml = ({ label = "", name = "", options = [], value = "" }) =>
-  `<div class="ui-select-root" data-ui-select data-field="${esc(name)}" data-label="${esc(label)}" data-options="${esc(JSON.stringify(options))}" data-value="${esc(value)}"></div>`;
+// attrs: extra attributes ({ "data-strip": "lane" }); name may be empty when attrs carry the identity.
+export const uiSelectHtml = ({ label = "", name = "", options = [], value = "", attrs = {} }) =>
+  `<div class="ui-select-root" data-ui-select${name ? ` data-field="${esc(name)}"` : ""}${Object.entries(attrs).map(([k, v]) => ` ${esc(k)}="${esc(v)}"`).join("")} data-label="${esc(label)}" data-options="${esc(JSON.stringify(options))}" data-value="${esc(value)}"></div>`;
 
 export function hydrateSelects(root, doc = root.ownerDocument) {
   for (const el of root.querySelectorAll("[data-ui-select]")) {

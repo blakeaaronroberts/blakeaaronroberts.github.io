@@ -2,6 +2,9 @@ import { sourceButtonsHtml } from "../../shared/src/source-buttons.js";
 import { createShell, shellHtml } from "../../shared/src/editor/shell/index.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { bindRailControls } from "../../shared/src/editor/shell/rail-controls.js";
+import { uiSelectHtml } from "../../shared/src/editor/ui-select.js";
+// SEL2: every list is the shared ui-select; app.js and canvas.js fill the options, hydrateSelects makes them live.
+const sel = (label, attrs) => uiSelectHtml({ label, options: [], value: "", attrs });
 // The timing tool's layouts. All carry the same hooks (classes, data-do, data-size), so app.js drives any of them.
 // pageShell: the standalone Timing Diagram page, on the shared shell (SHELL2.9; mountPage). dockShell: the pane docked in the
 // Workbench, which is already a shell. TM4: one editor in both. The middle is two swappable views: Diagram (the drawing, which is the editor) and
@@ -109,7 +112,7 @@ const canvasBar = (B, dock = false) => `<div class="td-canvas-bar" role="toolbar
 // from the schematic is in the host's Logic pane.
 const circuitWarning = `<p class="td-flag" role="status"></p>`;
 const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signal options" hidden>
-          <label class="td-strip-lane">Signal <select class="form-select form-select-sm" data-strip="lane"></select></label>
+          <span class="td-strip-lane">Signal ${sel("Signal", { "data-strip": "lane" })}</span>
           <button type="button" class="${B}" data-strip-do="rename" aria-keyshortcuts="F2">Rename</button>
           <button type="button" class="${B}" data-strip-do="label" aria-keyshortcuts="Enter" hidden>Label</button>
           <button type="button" class="${B}" data-strip-do="up" aria-keyshortcuts="Alt+ArrowUp">Move up</button>
@@ -127,8 +130,8 @@ const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signa
           </span>
         </div>`;
 const arrowStrip = (B) => `<div class="td-strip td-strip-arrow" role="group" aria-label="Arrow options" hidden>
-          <label>Arrow <select class="form-select form-select-sm" data-arrow="edge"></select></label>
-          <label>Shape <select class="form-select form-select-sm" data-arrow="shape"></select></label>
+          <span>Arrow ${sel("Arrow", { "data-arrow": "edge" })}</span>
+          <span>Shape ${sel("Shape", { "data-arrow": "shape" })}</span>
           <label>Label <input class="form-control form-control-sm" data-arrow="label" autocomplete="off" spellcheck="false"></label>
           <button type="button" class="${B}" data-arrow-do="remove" aria-keyshortcuts="Delete">Remove</button>
         </div>`;
@@ -159,7 +162,7 @@ export const pageSpec = (B) => ({
         <button type="button" class="${B}" data-do="steps-export" title="One SVG and one PNG per step, each with its step marked">Export steps</button>
         <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>` },
     { label: "View", html: viewTabs(B) },
-    { label: "Cycles", html: `<span class="td-barframes td-frames" hidden><label>Cycle <select class="form-select form-select-sm" data-do="frame"></select></label><button type="button" class="${B}" data-do="frames-export">Export cycles</button></span>` },
+    { label: "Cycles", html: `<span class="td-barframes td-frames" hidden><span>Cycle ${sel("Cycle", { "data-do": "frame" })}</span><button type="button" class="${B}" data-do="frames-export">Export cycles</button></span>` },
   ],
   panes: [
     { title: "Appearance", cls: "fe-pane td-side-look", views: ["timing"], html: lookControls(B) },
@@ -234,5 +237,5 @@ export const dockSettings = (B) => `
 
 // externalControls: the Look and Size controls are in the host's sidebar (dockSettings). viewTabsOutside: the host's bar holds Diagram and Source.
 export const dockShell = (B, externalControls = false, viewTabsOutside = false) => `
-    <div hidden><p class="td-status"></p><span class="td-frames"><select data-do="frame"></select><button type="button" data-do="frames-export"></button></span><input type="file" data-do="open"></div>
+    <div hidden><p class="td-status"></p><span class="td-frames">${sel("Cycle", { "data-do": "frame" })}<button type="button" data-do="frames-export"></button></span><input type="file" data-do="open"></div>
     <div class="td-center">${views(B, { tabs: !viewTabsOutside, look: !externalControls, dock: true })}</div>`;
