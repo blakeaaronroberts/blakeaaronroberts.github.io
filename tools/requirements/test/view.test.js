@@ -167,8 +167,8 @@ Deno.test("flaws.js is gone and core.js is a single re-export", () => {
 Deno.test("shell page: toolbar Export, Keys (Undo, Redo, Open in the rail); Inputs and Results on the rail; custom viewport, no old header", () => {
   const { q, all } = setup();
   eq(q(".fe").getAttribute("data-viewport"), "custom");
-  eq(all(".fe-toolbar [data-cmd]").map((b) => b.dataset.cmd), ["exportWindow", "help"]);
-  eq(all(".fe-rail-ctl [data-cmd]").map((b) => [b.dataset.cmd, b.disabled]), [["undo", true], ["redo", true], ["open", false]]);   // SHELL3: the rail holds them
+  eq(all(".fe-toolbar [data-cmd]").map((b) => b.dataset.cmd), ["help", "undo", "redo", "open", "exportWindow"]);
+  eq(all(".fe-toolbar [data-cmd]").map((b) => [b.dataset.cmd, b.disabled]), [["help", false], ["undo", true], ["redo", true], ["open", false], ["exportWindow", false]]);   // RAIL1: undo, redo, open sit in the toolbar group
   eq(all(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["results"]);
   assert(!q(".rq-bar"), "old header gone");
   assert(q('.rq [data-role="builder"] [data-role="customers"]') && !q(".fe-inputs-pane [data-role=\"customers\"]") && !q('[data-role="doc-title"]') && !q(".fe-inputs-pane"), "no Inputs pane, no title input");
