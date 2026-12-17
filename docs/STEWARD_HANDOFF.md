@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Steward handoff: site"
 repo: blakeaaronroberts.github.io
 doc-type: handoff
@@ -219,7 +219,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | PLAN1B | PLAN1 steps 2-3: ER model (many CR links, approval, migration) and ER page (freeform, split checker). | Mostly already built (BUG18); parts-editor.js extracted, 74/74 tests, plan1b 41ec584e, merge awaits Blake. [Detail](batches/PLAN1B.md) | 2026-12-17 |
 | PLAN1C | PLAN1 steps 4-5: Interface model and form-style page (3-property flag). | Steps 4-5 already built (BUG18b, BUG25; 36/36 tests); only README touched on plan1c (4ec00ef3, not merged). views.js re-export stays until PLAN1 step 6. [Detail](batches/PLAN1C.md) | 2026-12-17 |
 | PLAN1E | PLAN1 step 6: arrows link to interfaces, unlinked flagged with stub; views.js re-export removed. | Built on plan1e (3d47418e): unlinked-arrow flag, views.js re-export removed, outside/external reader fix; suites pass; merge awaits Blake. [Detail](batches/PLAN1E.md) | 2026-12-17 |
-| PLAN1F | PLAN1 step 7: Doc Generator adapters (ER trace, interface tables), Refresh sources, hand edits kept; ER chips tolerance and state/mode. | Built on plan1f (0ed68b3f): er-trace and verification adapters, tolerance and state/mode chips; suites pass; merge awaits Blake. Presets unchanged. [Detail](batches/PLAN1F.md) | 2026-12-17 |
+| PLAN1F | PLAN1 step 7: Doc Generator adapters (ER trace, interface tables), Refresh sources, hand edits kept; ER chips tolerance and state/mode. | Merged (0ed68b3f is on main and origin/main): ER trace and verification adapters, tolerance and state/mode chips. Hand-back tests passed (83 Doc Generator, 76 Requirements). [Detail](batches/PLAN1F.md) | 2026-12-17 |
 | UX1 | Site overhaul: flat, borderless, themeable, modern. Source: docs/sys_wb_review.md. | Plan approved. UX1a-f, UX1h, slides and sim chrome, BUG39 merged and pushed 2026-12-17 (f621f1ea); not browser-checked. Remaining: UX1g theme picker (Blueprint, Okabe-Ito, graphite; picker menu, tokens.css generation, linter), phone Undo/Redo/Open strip (shell has no such actions yet). [Detail](batches/UX1.md) | 2026-12-17 |
 | UX1A | UX1 step a: design tokens (surface ramp, spacing, type, radius 4/8/12, motion, density), blueprint roles, contrast check. | Merged 2026-12-17 (26654b0e); tokens only, contrast check in CI; pushed. [Detail](batches/UX1A.md) | 2026-12-17 |
 | BUG38 | Workbench rail Undo/Redo follows the active tab. | Merged and pushed 2026-12-17 (f621f1ea) for Timing only; browser untested. Audit found Block Diagram, FSM, Interface Definition, Requirements, Doc-generator and Simulator still route to the schematic history: proposed as BUG40. [Detail](batches/BUG38.md) | 2026-12-17 |
@@ -278,7 +278,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | UX2 | Whole-site look pass (VS Code/Obsidian/Linear feel), front of line. | Spec done 2026-12-17: https://claude.ai/artifact/1ei4TGrW6Xbjr4QcJgzG5m (private). Defaults: wrench "Tools", dock left/right, layout per-viewer, one shadow token, lock = keep open, phone sheets, specimen audit own batch. Strings unapproved. | 2026-12-17 |
 | BUG45 | Workbench regression, floating rail panes, symbol-load flake, schematic theme, elements selector. | In progress 2026-12-17: builder-editor in ../blakeaaronroberts.github.io-bug45 (branch bug45; harness worktree isolation refused, made by hand). | 2026-12-17 |
 | INFOHUB2 | Fold InfoHub into site as hidden authoring backend. | Review done 2026-12-17. Blake chose local-only authoring; public /infohub/ stays sample demo. Follow-up: local File System Access hub, own batch when Blake asks. | 2026-12-17 |
-| SYS1 | Systems tools polish (requirements, interface definition). | Proposed; queued behind UX2 spec. | 2026-12-17 |
+| SYS1 | Systems tools polish (requirements, interface definition). | In progress 2026-12-17: builder-editor in ../blakeaaronroberts.github.io-sys1 (branch sys1). | 2026-12-17 |
+| UX2L | UX2 look pass on tools/logic (builder-logic). | Proposed; deferred: builder-logic not registered this session. Worktree ../blakeaaronroberts.github.io-ux2logic (branch ux2logic) ready. | 2026-12-17 |
 | TM6 | Timing Diagram always stores WaveDrom text; all consumers read it. | Merged and pushed 2026-12-16 (b3f567b2). [Detail](batches/TM6.md) | 2026-12-16 |
 | SL1 | Slides figures stay drawings; "Show source code" option for timing and circuit (insert, drawer, list). | Merged and pushed 2026-12-16 (3111b10e); drawer and list toggles not browser-checked. [Detail](batches/SL1.md) | 2026-12-16 |
 | REV1 | Reviewers in parallel: code (BUG4-11 merges), engineer (Function Lab, old logic tools, Workbench, design contract), security (changes since last run). After BUG9, BUG11, PLAN1A merge. | Done 2026-12-17: reports in ../reviews/site (code CR1 high; engineer E1-E3 high; security S1-S2 high). Fix batches REV2 proposed | 2026-12-14 |

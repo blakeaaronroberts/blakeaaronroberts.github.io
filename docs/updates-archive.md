@@ -178,3 +178,4 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - If expanding an expression will minimize steps, do that.
 - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
 - Suggest any other ways that we could make this a more practical learning tool.
+-
