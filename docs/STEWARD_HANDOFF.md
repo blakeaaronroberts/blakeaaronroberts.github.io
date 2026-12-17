@@ -230,6 +230,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | FL2 | Function Lab: Truth Table and Cases in one tab. Wave 2. | Merged and pushed 2026-12-16 (e931a48a), not browser-checked | 2026-12-16 |
 | BUG32 | Site slider only flipped canvas and nav; race fix in theme.js (light sheet stays enabled). | Merged and pushed 2026-12-16 (0a0a5fb8); unproven, Blake retests | 2026-12-16 |
 | BUG33 | Site toggle canvas and Slide fixes; browser checks read data-canvas from html. | Merged and pushed 2026-12-16 | 2026-12-16 |
+| BUG35 | Workbench tabs cross-populate again: one shared project; FSM edits reach schematic and Function Lab, and every tab feeds every other. Audit matrix first. | Proposed 2026-12-16 | 2026-12-16 |
 | TM7d | Timing browser checks updated to the new UI (all stale, no code change). | Merged and pushed 2026-12-16 | 2026-12-16 |
 | SCN1 | Stale browser scenarios and infohub noindex regex. | Merged and pushed 2026-12-16 | 2026-12-16 |
 | INFOHUB | Information Hub DEMO2 package at /infohub/ (unlisted, noindex), served byte-for-byte via scripts/copy-infohub.js. | Merged and pushed 2026-12-16; live 64/64 files match SHA package; Blake runs the acceptance steps | 2026-12-16 |

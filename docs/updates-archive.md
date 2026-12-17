@@ -70,3 +70,33 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - I'm not sure if the simulator just isn't working or what, but it either needs looked at or I need a README.md
 - Slides
 - In Function Lab, Truth Table and Cases should be unified into the same tab.
+- (Blake, 2026-12-16, in chat) Everything is in its right place, but the tabs are not all linked anymore. FSM doesn't populate Function Lab or the schematic editor. Bring back the cross-population. Every tool in a Workbench is working on the same project and should autopopulate all tabs.
+- (Blake, 2026-12-16, in chat) In the logic tools, everything is still in dark mode. In the schematic editor, everything but the canvas is still dark. Systems tools are all still dark. Basically, when you flip the slider, the canvas and the very top site navigation go light mode and everything else stays dark.
+- This log is ugly. If you triage something, you have to move it to the triage section, so I know what you've done. Now you're going to waste usage looking at this and comparing the logs. Edit whatever card or skill or whatever you have to get this right. I am tired of it.
+- Timing Diagram is not switching correctly when Light Canvas is selected in the theme rail option. The controls in the main diagram tool are too light and the fields backgrounds stay dark.
+- Your new follower.js does not fix the shell light/dark mode issue. Let's not patch this, we need to figure out where it happened and fix the root.
+- In the State Machine tab in workbench, the left rail isn't working.
+- I'm not sure if the simulator just isn't working or what, but it either needs looked at or I need a README.md
+- Timing Diagram
+- Slides
+- In Function Lab, Truth Table and Cases should be unified into the same tab.
+- If it's realistic, a refactoring option would be neat to include in the systemverilog tab.
+-
+- (Triaged 2026-12-16 as BUG24 + BUG25, approved) The State Machine tab in the digital workbench looks like it's still the original one.
+- Move Solver and Number Systems and Slides tabs to the end of hte list of tabs.
+- There is still a ... export button on the tab bar, but export controls are/should be in each tool and/or in the main export button on the top rail.
+- Slides in the digital workbench should be the new slide tool.
+- Interface DEfinition tool is still showing a weird block diagram thing in the workbench.
+- Block Diagram in the workbench seems to be off screen at the top
+- Doc Generator in the workbench is nothing
+- Figure out a better place to put this selector.
+- I don't think we need separate sequential and combinational workbenches.
+- Get rid of the "Draw" and "Analyze" buttons.
+- Pressing the number systems button the upper rail does this:\
+- The embed code button does this: ![alt text](image-3.png)
+- Get rid of the "Open in FSM Editor" button. This should be available as a tab.
+- Truth Table, Circuit Analyzer, and K-map are all too closely related to be independent tools.
+- Truth Table
+- K-map - The copy/export controls currently look like this\
+- Boolean Solver
+- Number Systems - The new left rail controls are not clear.\

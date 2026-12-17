@@ -33,35 +33,31 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ### Triaged 2026-12-16 (Proposed; Blake's go needed)
 
+#### BUG35 (Proposed 2026-12-16): Workbench tabs no longer cross-populate
+
+
 #### BUG32 (Proposed 2026-12-16): site light/dark slider only flips the canvas and top nav (BUG29 did not fix it)
 
-- (Blake, 2026-12-16, in chat) In the logic tools, everything is still in dark mode. In the schematic editor, everything but the canvas is still dark. Systems tools are all still dark. Basically, when you flip the slider, the canvas and the very top site navigation go light mode and everything else stays dark.
 
 #### Startup task, done 2026-12-16 (inbox process fixed in steward card, steward and updateplan skills, /thesteward)
 
-- This log is ugly. If you triage something, you have to move it to the triage section, so I know what you've done. Now you're going to waste usage looking at this and comparing the logs. Edit whatever card or skill or whatever you have to get this right. I am tired of it.
 
 #### BUG29 (Approved 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
 
-- Timing Diagram is not switching correctly when Light Canvas is selected in the theme rail option. The controls in the main diagram tool are too light and the fields backgrounds stay dark.
-- Your new follower.js does not fix the shell light/dark mode issue. Let's not patch this, we need to figure out where it happened and fix the root.
   - Look at the shell module.
     - If you built this right, it should be one module that is reused for each tool, right?
     - Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
 
 #### BUG30 (Approved 2026-12-16): State Machine tab left rail
 
-- In the State Machine tab in workbench, the left rail isn't working.
 
 #### BUG31 (Approved 2026-12-16): Simulator Run does nothing; README with instructions
 
-- I'm not sure if the simulator just isn't working or what, but it either needs looked at or I need a README.md
   - When I press Run nothing happens.
   - Give me instructions.
 
 #### TM7 (Approved 2026-12-16): Timing Diagram fit, look controls, steps naming
 
-- Timing Diagram
   - The displayed diagram should always fit to the window.
     - Right now it is bigger than my view pane.
     - This should happen dynamically, as the timing diagram is edited.
@@ -104,7 +100,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
   - The Source tab should be inheriting the code viewer look from teh rest of the site.
 #### SL2 (Approved 2026-12-16): Slides MARP parity; first a feature-gap report
 
-- Slides
   - The tool must render inline html and css like normal MARP does.
   - I want more WYSIWYG editing available.
     - Like all of our tools, we want this to feel like a pro tool with these code-able open-source tools embedded within.
@@ -119,28 +114,18 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### FL2 (Approved 2026-12-16): Function Lab Truth Table + Cases in one tab
 
-- In Function Lab, Truth Table and Cases should be unified into the same tab.
 
 #### SV1 (Proposed, hold): refactor option in SystemVerilog tab
 
-- If it's realistic, a refactoring option would be neat to include in the systemverilog tab.
--
 
 #### Already merged as BUG24 to BUG26 (Blake's earlier text)
 
-- (Triaged 2026-12-16 as BUG24 + BUG25, approved) The State Machine tab in the digital workbench looks like it's still the original one.
   - Replace this with the new tool FSM Editor.
     - Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
-- Move Solver and Number Systems and Slides tabs to the end of hte list of tabs.
-- There is still a ... export button on the tab bar, but export controls are/should be in each tool and/or in the main export button on the top rail.
   - Get rid of the ... button
-- Slides in the digital workbench should be the new slide tool.
-- Interface DEfinition tool is still showing a weird block diagram thing in the workbench.
   - This should be the new tool.
   - The left rail buttons do nothing
-- Block Diagram in the workbench seems to be off screen at the top
   - Bring the editor into the main pane
-- Doc Generator in the workbench is nothing
   - It should be the new tool.
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
@@ -149,28 +134,21 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Blake's text
 
-- Figure out a better place to put this selector.
   - Does it need this many options to be visible at all times?
   - It may need to be on this tab bar, but does it need to be so big?
 
-- I don't think we need separate sequential and combinational workbenches.
   - The tools already detect if they are usable with the current circuit and disable themselves.
   - Let's continue down this line. Perhaps we don't even need a digital/analog workbench.
     - Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements.
 
-- Get rid of the "Draw" and "Analyze" buttons.
   - Keep a fully-featured split mode selector. Ensure that when in split mode, alll left rail controls are preserved.
     - Add more options to the "layouts" section of the split mode selector.
     - The right split window may need its own left rail.
 
-- Pressing the number systems button the upper rail does this:\
   ![alt text](image-2.png)
 
-- The embed code button does this: ![alt text](image-3.png)
 
-- Get rid of the "Open in FSM Editor" button. This should be available as a tab.
 
-- Truth Table, Circuit Analyzer, and K-map are all too closely related to be independent tools.
   - Let's unify these and rename the combination.
   - Suggest names.
   - All these tools must provide steps from canonical to minimal forms.
@@ -182,7 +160,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
   - When an expression is too large to fit into the div, it must wrap.
     - They currently overflow out of the window.
 
-- Truth Table
   - The version in the workbench and the standalone tool are not the same.
     - All the stuff from timing diagram is appended to the bottom the tool in the workbench.
       - Unify these tools.
@@ -191,14 +168,12 @@ This is the new update file from Blake. It will be edited live on the repo from 
       - If this is already a SHELL batch that hasn't run, then disregard.
         - Otherwise, make it a batch.
 
-- K-map - The copy/export controls currently look like this\
   ![alt text](image-4.png)
 
   ```
   - These must be moved anyway, but be aware that this bug is there if you're going to reuse code.
   ```
 
-- Boolean Solver
   - MAke sure you are showing the funciton variable in the steps like F=ABC+AB
     - IF no function variable is provided, use F
       - Otherwise, use the provided variable.
@@ -207,7 +182,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
     - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
     - Suggest any other ways that we could make this a more practical learning tool.
 
-- Number Systems - The new left rail controls are not clear.\
   ![alt text](image-6.png)
 
   ```
