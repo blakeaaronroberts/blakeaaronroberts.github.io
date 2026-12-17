@@ -24,14 +24,6 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Known: `sri.js --check` needs a render; some builder worktrees (`site-sim14`, `site-wb11`) may remain locked on Windows; `sv_crosscheck` cannot run locally (needs Verilator, CI only). Push to `main` is allowed by Blake with his notes file included; merges are made by the Steward after Blake approves them in a prompt. Rebase pulls flatten merge commits; check `git status` for a conflict before pushing.
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
-## Steward state (checkpoint 2026-12-17)
-
-- Agents running: none. Worktrees: main only. main = origin/main (f621f1ea), CI green.
-- Merged and pushed this session: UX1b, UX1b2, UX1c, UX1d, UX1e1, UX1e2, UX1s, UX1m, UX1f, UX1h, BUG39 (top rail inset, accent status text), BUG38 (Timing rail history). None browser-checked; Blake looks.
-- Next: BUG40 (Proposed), UX1g theme picker, phone strip batch, then ER7, IF4, BD3 (after UX1b, now unblocked), DG3 planning. PLAN1G deferred by Blake.
-- Known: bold selected tab shifts width ~2%; Block/Interface/FSM/Req/Doc/Sim tabs misroute rail undo until BUG40; BUG32 slider unproven; two open PLAN1 choices (er-trace/verification adapters; interfaces table with no arrow).
-- Harness quirks: no builder-logic agent type (run general-purpose with the card); Agent isolation:worktree refused on Windows, use manual worktrees `git worktree add -b <id> ../blakeaaronroberts.github.io-<id> HEAD`; builders find batch files absent in new worktrees unless committed before creation (commit docs first).
-- Meter: about 15 hand-backs, 15 dispatches, 14 merges this session; counter resets.
 
 ## Messages
 
