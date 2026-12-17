@@ -25,15 +25,6 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 
-## Steward state (checkpoint 2026-12-17b)
-
-- Agents running: none. Worktrees: main only. main = origin/main (cb761c83 plus checkpoint commit).
-- Merged and pushed this session: BUG40, BUG41, BUG42 (rail Undo/Redo per tab, canUndo/canRedo, hide dead Open; FSM and Block Diagram set openable), ER7, ER7b (Requirements reorganised, CR box in builder, Inputs pane removed), IF4, UX1g (palette picker, phone strip), UX1h2 (picker wired), BD3 (Workbench shapes fix, flat tiles). Strings documents synced. Render check: render ok (38 pages), 23/24 publish.yml steps passed, the failing strings step fixed after.
-- Blake owes: browser look at Requirements Results pane, IF4 card, phone strip, picker, Block Diagram in Workbench; confirm BUG40/41 Block/FSM Undo disables when history empty. Open: index.html keeps the full navbar in the DOM, hidden by CSS only (CLAUDE.md says no navigation; Blake to decide if acceptable); palettes recolour only --role-* tokens, not Bootstrap SCSS (compile per palette later); formSpec could take `inputs:false`; unused S.docTitle in requirements strings.js; Haiku render check did not keep warnings.
-- Next: DG3 planning, strip-and-picker verification, BD3 inferred gaps beyond styling, PLAN1G deferred, remaining older batches.
-- Harness quirks: builders cannot run node/deno from bash (use `quarto run`); manual worktrees `git worktree add -b <id> ../blakeaaronroberts.github.io-<id> HEAD`; builders see batch files only if committed before the worktree is created; strings.js --write may touch other tools' strings.md, review the diff.
-- Meter: 11 hand-backs, 13 dispatches, 10 merges this session; counter resets.
-
 ## Messages
 
 2026-12-17 Steward | Resume: no agents running; main pushed 4ed3f44c, bugcheck triage committed locally (pushed on syncandclear). Merged: BUG40-42, ER7, ER7b, IF4, UX1g, UX1h2, BD3. Defaults taken: phone strip held, pairs with UX1i. Next three: BUG43+BUG44+UX1i, ER8/IF5/RAIL1 after UX designer pass, UXREV2. Gameplan change: picker live, rail undo per tab, Requirements on rails.
@@ -231,13 +222,13 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | UX1A | UX1 step a: design tokens (surface ramp, spacing, type, radius 4/8/12, motion, density), blueprint roles, contrast check. | Merged 2026-12-17 (26654b0e); tokens only, contrast check in CI; pushed. [Detail](batches/UX1A.md) | 2026-12-17 |
 | BUG38 | Workbench rail Undo/Redo follows the active tab. | Merged and pushed 2026-12-17 (f621f1ea) for Timing only; browser untested. Audit found Block Diagram, FSM, Interface Definition, Requirements, Doc-generator and Simulator still route to the schematic history: proposed as BUG40. [Detail](batches/BUG38.md) | 2026-12-17 |
 | BUG40 | Rail Undo/Redo routing for the other tabs: add historyFor(view) in tools/schematic-editor/src/app.js, read by commands.undo/redo and syncRailHistory. | Merged and pushed 2026-12-17 (pushed 4ed3f44c, browser untested); BUG41 (canUndo/canRedo) merged. [Detail](batches/BUG40.md). Check block diagram and interface definition share one document. | 2026-12-17 |
-| BUG43 | Workbench load colour not orange, preview schematics match site theme, symbol highlight padding. | Proposed 2026-12-17 from Blake's bugcheck push; awaits Blake. | 2026-12-17 |
+| BUG43 | Workbench load colour not orange, preview schematics match site theme, symbol highlight padding. | In progress 2026-12-17 (bundle with BUG44, builder-editor). [Detail](batches/BUG43.md) | 2026-12-17 |
 | RAIL1 | Top rail regroup: icons by category (open/new/save right; frame selector left by title; tools centred), no text buttons except title, status, frame selector, export; remove 0x button; FSM controls into main rail; same scheme in all tools. | Proposed 2026-12-17; UX designer pass first. | 2026-12-17 |
 | ER8 | Requirements: results pane open on load, checker lists everything as a problem until built, explain properties from the standard, collapsible checker/flags/to-fix, declutter in UX1 language. | Proposed 2026-12-17; UX designer pass first. | 2026-12-17 |
 | IF5 | Interface Definition second run, same complaints as ER8; align ideas with Blake. | Proposed 2026-12-17; after ER8. | 2026-12-17 |
-| UXREV2 | Sitewide UX review: old-style dropdowns still scattered after UX1. | Proposed 2026-12-17; ux-designer, report only. | 2026-12-17 |
-| BUG44 | Block Diagram shows output instantiated twice (editor inside itself). | Proposed 2026-12-17; awaits Blake. | 2026-12-17 |
-| UX1i | Theme picker as an icon in the right navbar beside GitHub and light/dark icons. | Proposed 2026-12-17; awaits Blake. | 2026-12-17 |
+| UXREV2 | Sitewide UX review: old-style dropdowns still scattered after UX1. | In progress 2026-12-17; ux-designer, report only. | 2026-12-17 |
+| BUG44 | Block Diagram shows output instantiated twice (editor inside itself). | In progress 2026-12-17 (bundled in BUG43). [Detail](batches/BUG43.md) | 2026-12-17 |
+| UX1i | Theme picker as an icon in the right navbar beside GitHub and light/dark icons. | In progress 2026-12-17 (builder-site). [Detail](batches/UX1I.md) | 2026-12-17 |
 | SHELL3 | Persistent undo/redo/open rail below tabs; remove timing-step button. Source: docs/sys_wb_review.md. | Built on shell3 (020670d7): shared rail-controls.js, timing-step button removed; suites pass; merged 2026-12-17; phone strip goes to UX1f. [Detail](batches/SHELL3.md) | 2026-12-17 |
 | ER7 | ER tool reorganisation, unit dropdowns, checker/flags, Results tab fix. Source: docs/sys_wb_review.md. | Merged and pushed 2026-12-17 (pushed 4ed3f44c, browser untested); ER7b (CR box into builder, Inputs pane removed) merged. [Detail](batches/ER7.md) | 2026-12-17 |
 | IF4 | Interface Definition revision 2 (same treatment as ER7). Source: docs/sys_wb_review.md. | Merged and pushed 2026-12-17 (pushed 4ed3f44c, browser untested). [Detail](batches/IF4.md) | 2026-12-17 |
