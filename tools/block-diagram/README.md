@@ -200,3 +200,8 @@ Rules: every edit returns a new document; colours and fonts from `themes/`; no s
 - The earlier page said the format was `block-diagram/0.5`; `FORMAT` is `block-diagram/0.6`.
 - It named the strings file `strings/block-diagram.md`; the file is `tools/block-diagram/strings.md`.
 - `MIN_SIZE` (`doc.js`) is unused outside its file (engineer review REV1, Appendix B).
+
+## Arrow-to-interface links (PLAN1E)
+
+- An arrow's `interfaceId` links it to an interface definition. With an interface set (`links` store), the pane offers a dropdown, a stub button and a warning on an unlinked or unknown link (warn only). Embedded alone (no store) the link is severed: plain id field, no warning.
+- Blocks tagged `outside` (legacy `external`) lie outside the system. The views come from `src/views.js`; the Doc Generator imports them from here.
