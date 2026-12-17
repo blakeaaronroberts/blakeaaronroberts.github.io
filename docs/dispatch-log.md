@@ -685,3 +685,20 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | reviewer-engineer | n/a | n/a | n/a | stopped (agent aacffca2e196eacbe)
 2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a42d8f35a9052dca5)
 2026-12-17 | builder-editor | SYS1 Systems tools polish | SYS1 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a6537725851aa0e17)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent adea1864c359c9ae6)
+2026-12-17 | local-runner | wbrail check on origin/main | BUG45 | haiku/high
+2026-12-17 | builder-site | theme icon placement | BUG45b | sonnet/low
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent ad5ce7ab252bbb2a3)
+2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent ae37c7dba835eb120)
+2026-12-17 | builder-editor | RAIL1 wrench rail + floating panes | RAIL1 | sonnet/low
+2026-12-17 | builder-editor | SYS1b accessible floating labels | SYS1b | sonnet/low
+2026-12-17 | local-runner | post-merge render check | BUG45+SYS1 | haiku/high
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent acfff7ad19010f9a6)
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent a6ebe4e56af7af1e1)
+2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent a7fdfec469cd2f455)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a37c5614a05ec6c24)
+2026-12-17 | builder-editor | RAIL1b project-saved pane layout | RAIL1 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0cd38a4974ae3f0e)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a93896b3e3f3ea235)
+2026-12-17 | local-runner | render check main+rail1+sys1b+themeicon | RAIL1 | haiku/high
