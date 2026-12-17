@@ -141,21 +141,28 @@ html.toy-embedded footer.footer { display: none; }
 html.toy-embedded :is(.gol, .orbit-loom, .harmonic-loom) { top: 0; }
 
 code:not(pre code) { padding: .1em .3em; font-size: .9em; }
-pre { border: 1px solid $border-color; }
+pre { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); padding: var(--ui-s3) var(--ui-s4); }
+code:not(pre code) { border-radius: var(--ui-r-sm); background: var(--role-sunken); }
 
-// Tables: IEEE/booktabs style — rules above, below the header, and at the bottom only; no plate
+// Callouts: fill tone and radius, no outline
+.callout { border: 0 !important; border-radius: var(--ui-r-md); background: var(--role-raised); overflow: hidden; }
+.callout .callout-header { background: var(--role-accent-soft) !important; }
+.callout .callout-body-container { background: transparent; }
+
+// Tables: fill tones and radius, no rules. Header row on the raised tone, body rows on the ground.
 table { font-size: .95rem; }
-.table { --bs-table-bg: transparent; color: $body-color; border-top: 1px solid $body-color; border-bottom: 1px solid $body-color; }
+.table { --bs-table-bg: transparent; color: $body-color; border: 0; border-radius: var(--ui-r-md); overflow: hidden; }
 .table > :not(caption) > * > * { border-bottom: 0; background: transparent; color: inherit; }
-.table thead th { border-bottom: 1px solid $body-color; font-weight: 600; }
+.table thead th { border-bottom: 0; background: var(--role-raised); font-weight: 600; }
+.table tbody tr:nth-child(even) > * { background: var(--role-raised); }
 .quarto-float-tbl .table { margin: 0 auto; width: auto; min-width: 60%; }
 
 hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 1; }
 
 // ---------- Navbar / footer ----------
-.navbar { border-bottom: 1px solid $border-color; padding-top: .6rem; padding-bottom: .6rem; }
+
+.navbar { border-bottom: 0; background: var(--role-raised) !important; padding-top: .6rem; padding-bottom: .6rem; }
 // In dark mode $border-color stays Bootstrap's pale grey, a bright stripe across the page: use the rule role.
-@if lightness($role-background) < 50% { .navbar { border-bottom-color: $role-rule; } }
 // Brand is hidden on the home page (see index.qmd) and slides in on every other page
 .navbar-brand { font-weight: 600; letter-spacing: -0.01em; animation: brand-in .35s ease-out both; }
 @keyframes brand-in {
@@ -169,7 +176,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   &:hover, &.active { color: $primary; border-bottom-color: $primary; }
 }
 .navbar .quarto-navbar-tools .quarto-navbar-tools-item { color: $navbar-fg; }
-#quarto-search .aa-Autocomplete .aa-DetachedSearchButton { border: 1px solid $border-color; }
+#quarto-search .aa-Autocomplete .aa-DetachedSearchButton { border: 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); }
 
 .nav-footer {
   border-top: 1px solid $border-color; margin-top: 3rem; padding-top: 1.25rem;
@@ -182,13 +189,12 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   display: grid;
   grid-template-columns: 1.4fr 1fr;   // focus cell gets the extra width
   grid-template-rows: auto auto;
-  gap: 1px;
-  background: $border-color;          // 1px gaps show through as ruled lines
-  border: 1px solid $border-color;
+    gap: 2px; border-radius: var(--ui-r-md); overflow: hidden;
+  background: var(--role-sunken);          // 2px gaps show as tonal seams
   margin: 1.5rem 0 2rem;
   max-width: none !important;
 
-  > div { background: $body-bg; padding: 1rem 1.25rem; }
+  > div { background: var(--role-raised); padding: 1rem 1.25rem; }
 
   .tb-id      { grid-column: 1 / 3; grid-row: 1; }
   .tb-focus   { grid-column: 1; grid-row: 2; }
@@ -204,7 +210,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   .tb-focus li { margin: 0 0 .3rem; line-height: 1.4; padding-left: .9rem; text-indent: -.9rem; }
   .tb-stamp {
     @include label-mono; color: $primary; display: inline-block;
-    border: 1px solid $primary; padding: .15rem .5rem; margin-bottom: .7rem;
+    border: 0; background: var(--role-accent-soft); border-radius: var(--ui-r-sm); padding: .15rem .5rem; margin-bottom: .7rem;
   }
   .tb-links { @include label-mono; margin: 0; a { color: $primary; margin-right: 1.25rem; } }
   p { margin-bottom: 0; }
@@ -218,15 +224,15 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
 
 // ---------- Listing cards (Explorations, featured) ----------
 .quarto-grid-item.card {
-  border: 1px solid $border-color; background: $body-bg;
-  transition: border-color .12s ease;
-  &:hover { border-color: $primary; transform: none; box-shadow: none; }
-  .card-img-top { object-fit: contain; background: $fig-background; border-bottom: 1px solid $border-color; padding: .6rem; }
+  border: 0; border-radius: var(--ui-r-md); background: var(--role-raised); overflow: hidden;
+  transition: background-color var(--ui-dur-fast) var(--ui-ease);
+  &:hover { background: var(--role-hover); transform: none; box-shadow: none; }
+  .card-img-top { object-fit: contain; background: $fig-background; border-bottom: 0; padding: .6rem; }
   .card-title { font-size: 1.05rem; font-weight: 600; }
   .card-text, .listing-description { font-size: .9rem; }
   .listing-date, .listing-reading-time { @include label-mono; }
   .listing-categories .listing-category {
-    @include label-mono; font-size: .68rem; border: 1px solid $border-color; border-radius: 0; padding: .1rem .4rem;
+    @include label-mono; font-size: .68rem; border: 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); padding: .1rem .4rem;
   }
 }
 .quarto-listing-category .category { font-family: $font-family-monospace; font-size: .8rem; }
@@ -249,7 +255,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
 
 // ---------- Project cards ----------
 .project-card {
-  border: 1px solid $border-color; padding: 1rem 1.25rem; height: 100%;
+  border: 0; border-radius: var(--ui-r-md); background: var(--role-raised); padding: 1rem 1.25rem; height: 100%;
   h3 { margin-top: 0; font-size: 1.1rem; }
   .tags { @include label-mono; }
 }
@@ -259,7 +265,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
 .quarto-title-meta, .quarto-title-meta-heading, .quarto-title-meta-contents { @include label-mono; }
 .quarto-title-meta-contents .date { color: $body-color; }
 .quarto-categories .quarto-category {
-  @include label-mono; font-size: .68rem; border: 1px solid $border-color; border-radius: 0; opacity: 1;
+  @include label-mono; font-size: .68rem; border: 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); opacity: 1;
 }
 
 // Abstract / summary block
