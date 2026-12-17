@@ -68,3 +68,11 @@ Deno.test("BUG40: Undo and Redo route to the active tab's own history; a tab wit
   eq(historyFor("timing", ctx), null, "timing is routed by BUG38");
   eq(historyFor("nowhere", {}), null);
 });
+
+Deno.test("BUG41: a tab that exposes getters (not functions) gives exact enabled state", async () => {
+  const { historyFor } = await import("../src/editor/shell/rail-controls.js");
+  const ed = { undo() {}, redo() {}, canUndo: false, canRedo: true };
+  const h = historyFor("fsm", { tabs: { fsm: ed } });
+  eq([h.canUndo, h.canRedo], [false, true]);
+  ed.canUndo = true; eq(h.canUndo, true, "live");
+});
