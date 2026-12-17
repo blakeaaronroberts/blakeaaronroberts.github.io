@@ -37,7 +37,7 @@ if not file then error("tool shortcode: there is no embeds/" .. id .. "/embed.js
 
 ```mermaid
 flowchart LR
-  PAGE["page: {{&lt; tool kmap-majority &gt;}}"] --> LUA["tool.lua"]
+  PAGE["page: tool shortcode, id kmap-majority"] --> LUA["tool.lua"]
   LUA -->|reads| MAN["embeds/id/embed.json"]
   LUA -->|writes| IF["iframe /embeds/id/"]
   IF -->|"postMessage tool-size"| RS["assets/js/embed-resize.js"]

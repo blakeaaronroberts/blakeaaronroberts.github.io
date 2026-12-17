@@ -13,7 +13,7 @@ flowchart LR
   THEME["rendered tool page<br/>(theme, fonts copied)"] --> LIB
   LIB --> OUT["_site/embeds/ID/<br/>only the files the modules need,<br/>no navbar, footer or links"]
   RUN["scripts/build-embeds.js<br/>(post-render in _quarto.yml)"] --> LIB
-  PAGE["{{< tool ID >}}<br/>_includes/tool.lua"] -->|"iframe /embeds/ID/"| OUT
+  PAGE["tool shortcode<br/>_includes/tool.lua"] -->|"iframe /embeds/ID/"| OUT
   OUT -->|"postMessage tool-size"| RS["assets/js/embed-resize.js"]
 ```
 
