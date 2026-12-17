@@ -2,29 +2,32 @@
 title: "Architecture: site repository"
 module: site
 doc-type: explanation
-updated: 2026-11-25
+updated: 2026-12-16
 ---
 
 # Architecture: the site repository
 
-Written for an engineer who did not build this. Everything below was checked
-against the code on `main` (commit `fb9ae0b`, 2026-11-25). Where an older
-document and the code disagreed, the code won.
+Written for an engineer who did not build this. Refreshed on 2026-12-16
+against the code at commit `cf49da0e` (batch SCRIBE1D). Where an older document
+and the code disagree, the code wins. Per-module detail is in each module's own
+README under `tools/`; this page holds the picture that spans them.
 
 ## 1 Purpose and place in the suite
 
 This repository is the suite's public home and the home of its **browser
 tools**. It is a Quarto website, published to GitHub Pages, that holds Blake's
 pages (landing, about, explorations, projects) and a folder of small
-JavaScript tools (`tools/`): the Schematic Editor, the Timing Diagram, the
-Figure Editor that combines them, and the logic tools (truth table, K-map,
-Boolean solver, circuit analyser, number systems). It also holds the canonical
-copy of [VISION.md](../VISION.md).
+JavaScript tools (`tools/`): the drawing editors (Schematic Editor, Timing
+Diagram, FSM Editor, Block Diagram), the Figure Editor that combines them and
+is served as the Workbench, the systems tools (Requirements, Interface
+Definition, Documentation Generator), Slides, the Simulator and the logic tools
+(Function Lab, truth table, K-map, Boolean solver, circuit analyzer, number
+systems). It also holds the canonical copy of [VISION.md](../VISION.md).
 
 In the four layers of VISION.md section 4 this repository implements:
 
 - **Layer 4, products:** every tool under `tools/`, each on its own page and
-  (for the three editors) mountable inside another tool.
+  mountable inside another tool through the shared interface.
 - **Layer 3, renderers:** the SVG, PNG, slide, ZIP and LaTeX-table exports, and
   the timing-diagram drawing code.
 - **Layer 2, core model: not implemented here.** It lives in `circuit-model`.
@@ -40,29 +43,46 @@ modules in `tools/*/src/` as they are in git.
 ## 2 Module map
 
 "Depends on" and "Used by" mean ES-module imports in source (tests excluded),
-unless the row says otherwise.
+unless the row says otherwise. A **module** is a folder under `tools/` or
+`tools/logic/` that has a `src/` folder (17 today, found automatically by
+`tools/shared/test/boundary.test.js`).
+
+### 2.1 Site and build
 
 | Module (path) | One job | Depends on | Used by |
 |---|---|---|---|
-| Site pages: `index.qmd`, `home.qmd`, `about.qmd`, `explorations/`, `projects/` | Blake's pages (his text; Scribe writes none of it) | `themes/`, `custom.scss`, `assets/js/figtools.js`, `_includes/` | Visitors |
+| Site pages: `index.qmd`, `home.qmd`, `about.qmd`, `explorations/`, `projects/`, `toys/` | Blake's pages (his text; the Scribe writes none of it) and the toys | `themes/`, `custom.scss`, `assets/js/`, `_includes/` | Visitors |
 | `themes/`, `custom.scss` | The only place colours and fonts are set; publishes figure roles as `--fig-*` CSS properties | nothing | every page and tool (as CSS) |
-| `assets/js/figtools.js` | Numerics and plot styling for the project pages' OJS cells (`polyMul`, `roots`, `freqz`, `stepResponse`, `ellipK`, `lowpassOrders`, `palette`, `plotStyle` and others) | `--fig-*` properties | `projects/*/index.qmd` |
-| `_includes/` | Page fragments: `noindex.html`, `captions.html`, `wavedrom.html`, `digitaljs.html` (third-party embeds) | CDN scripts pinned in `scripts/third-party.json` | pages |
-| `tools/shared/src/` | What every tool shares: the mount interface and event bus (`tool.js`), figure-role colours (`roles.js`), the `?open=` address rule (`openurl.js`), the manifest check (`manifest.js`), the SystemVerilog import job and its Worker (`svjob.js`, `sv-worker.js`), the synthesis-engine loader and cache (`yowasp-fetch.js`, `yowasp-cache.js`) | the pinned copies below | the editors |
-| `tools/shared/src/sim/` (**pinned copy**) | Four-valued logic simulator: `simulate(circuit, scenario, options)` returns a `trace` | nothing | Schematic Editor |
-| `tools/shared/src/sv/` (**pinned copy**) | circuit-model's SystemVerilog importer (slang), its layout, the Boolean library parts it needs, and the Yosys engine files in `third_party/yowasp/` | nothing | `sv-worker.js` only |
-| `tools/shared/test/model/` (**pinned copy**) | circuit-model's validator and JSON schemas, used by tests to check what the tools write | nothing | tests |
-| `tools/schematic-editor/` | Draw a circuit; export SVG and PNG; calculate levels with the simulator; import SystemVerilog; first-run chooser and tour, toolbar and status-bar readouts (`bars.js`) | `shared/src` (`tool.js`, `openurl.js`, `sim/`, `svjob.js`), its own `symbol-pack/` (**pinned copy**) | `figure-editor`, `timing` (through `src/index.js` only) |
-| `tools/timing/` | Timing diagram as WaveDrom-format data: step editor, own SVG drawing, calculate from a circuit's levels | `shared/src` (`tool.js`, `roles.js`), `schematic-editor/src/index.js` | `figure-editor`, the Timing Diagram page |
-| `tools/figure-editor/` | The composite: Schematic Editor + Timing Diagram + slide frame, ZIP export, LaTeX truth table | `schematic-editor/src/index.js`, `timing/src/index.js` | its page; the logic tools open it by URL, not by import |
-| `tools/timing-diagram/`, `tools/figure-editor-beta/` | Pages only: the standalone Timing Diagram, and a redirect to the Figure Editor | `timing/src`, the Figure Editor | visitors |
-| `tools/logic/analyze/` | Circuit analyser: verdict, truth tables, SOP/POS forms, check-my-answer, exports. Holds the logic tools' pinned model copy in `model/` | `model/` (**pinned copy**), `common/` | other logic tools (`forms.js`, `export.js`) |
-| `tools/logic/truth-table/`, `kmap/`, `solver/`, `number-systems/` | One small tool each | `analyze/model/`, `common/`; `kmap` also `truth-table/src/table.js`; `truth-table` also `analyze/src/export.js`, `forms.js` | their pages |
-| `tools/logic/common/` | Hand-off between logic tools (`function` files, `?expr=` links, Send to Figure Editor) and small page helpers | `analyze/model/` | the logic tools |
-| `scripts/` | `privacy-scan.js`, `sri.js` and `third-party.json`, `privacy-allow.json` | git, `_site/` | CI, Quarto post-render |
-| `tools/shared/scripts/`, `tools/schematic-editor/scripts/` | The only writers of the pinned copies (`copy-model.js`, `copy-yowasp.js`, `copy-symbol-pack.js`); sample builders | `circuit-model` git (read through `git show <tag>:<path>`) | developers |
+| `assets/` | `figtools.js` (numerics and plot style for the projects' OJS cells), toy code and styles, fonts, the WaveDrom skin | `--fig-*` properties | pages |
+| `_includes/`, `_csl/` | Page fragments, the `{{< tool >}}` shortcode, the IEEE citation style | CDN scripts pinned in `scripts/third-party.json` | pages |
+| `embeds/` | Manifests of curated embeds, built after render | `tools/` module sources | pages, other sites |
+| `scripts/` | Privacy scan, integrity hashes, embed builder, strings, agent workflow | git, `_site/` | CI, Quarto post-render |
 | `.github/workflows/publish.yml` | Test, build, privacy-scan and deploy on every push to `main` | all of the above | GitHub |
-| `docs/`, `proposals/` | Documentation, agent handoffs, research memos and plans | nothing | people and agents |
+| `docs/`, `proposals/`, `decks/` | Documentation, agent handoffs, plans, Marp decks | nothing | people and agents |
+
+### 2.2 Tool modules
+
+| Module | One job | Tool dependencies (index.js only) |
+|---|---|---|
+| `tools/shared/` | What every tool shares: `src/tool.js` (mount interface), `tools.js` (tool registry), `roles.js`, `openurl.js`, `manifest.js`, the SystemVerilog import job (`svjob.js`, `sv-worker.js`, `svinput*.js`), engine loader (`yowasp-*`), the editor core (`src/editor/`), the shell (`src/editor/shell/`, `shell.js`), the design-flow data contract (`src/design/`), the logic library glue (`src/logic/`), ZIP and project files, `frame.js`, `embed.js`, and **pinned copies** (`sim/`, `sv/`, `logic/model/`) | the pinned copies |
+| `schematic-editor/` | Draw a circuit; export SVG and PNG; calculate levels with the simulator; import SystemVerilog; owns the pinned symbol pack | `shared` |
+| `timing/` | Timing diagram as WaveDrom-format data: step editor, own SVG drawing | `shared`, `schematic-editor` |
+| `fsm-editor/` | Draw a finite-state machine (a configuration of the shared editor core) | `shared` |
+| `block-diagram/` | Block diagram editor | `shared` |
+| `simulator/` | Run the circuit: terminal log, stimulus grid, transport controls | `shared` |
+| `slides/` | Marp deck editor with vendored marp-core; figure blocks | `shared`, `schematic-editor` |
+| `requirements/` | Engineering requirements form tool and exports | `shared`, `logic/requirements` |
+| `interface-definition/` | Interface form tool | `shared`, `block-diagram` |
+| `doc-generator/` | Build a design document from an outline; compile to LaTeX | `shared`, `block-diagram`, `interface-definition`, `logic/requirements` |
+| `figure-editor/` | The composite (served as the **Workbench**, `tools/workbench/`): mounts the editors as tabs and injects slide, ZIP and LaTeX parts | the other modules above |
+| `logic/analyze/` | Circuit analyzer: verdict, truth tables, SOP/POS forms, check-my-answer | `shared` |
+| `logic/truth-table/`, `kmap/`, `solver/`, `number-systems/`, `function-lab/` | One small logic tool each (Function Lab shows one function four ways) | `shared`; `function-lab` also `analyze` |
+| `logic/requirements/` | DOM-free requirements model (no mount) | `shared` |
+| `tools/specimen/`, `tools/workbench/`, `tools/timing-diagram/`, `tools/figure-editor-beta/` | Pages only (no `src/`): control catalogue, the Workbench page, the standalone Timing Diagram, and a redirect | their modules |
+| `tools/*/scripts/` | The only writers of the pinned copies and sample builders: `shared/scripts/copy-model.js`, `copy-yowasp.js`, `schematic-editor/scripts/copy-symbol-pack.js` | `circuit-model` git (read through `git show <tag>:<path>`) |
+
+The dependency list is from the static scan in the REV1 engineering review;
+the tools' READMEs hold each module's inputs and outputs.
 
 ## 3 Key classes and data structures
 
@@ -86,8 +106,8 @@ object returned by `emitter()`.
 | **tool interface** | `tools/shared/src/tool.js` | The contract every tool's `index.js` offers (section 5). `emitter()` is the event bus; it refuses unknown event names | `EVENTS`, `FORMATS`, `emitter`, `unsupported` |
 | **import job** | `tools/shared/src/svjob.js` | The page's side of SystemVerilog import: cap input at 200 KB, run the Worker, stop it after 20 s, report problems as `file:line:column construct: message` | `prepareFiles`, `runImport`, `formatProblem`, `candidateTops`, `endWarmWorker` |
 | `EngineError`, **engine cache** | `tools/shared/src/yowasp-fetch.js`, `yowasp-cache.js` | Answers the Yosys bundle's five fixed file requests from pre-gzipped files, reports progress, and keeps the files in Cache Storage keyed by the MANIFEST hashes | `installYowaspFetch`, `createEngineCache` (`get`, `put`, `finish`) |
-| **function / expression** | pinned `tools/logic/analyze/model/logic/*.mjs` | The Boolean library (parse, truth table, Quine-McCluskey, K-map, rewrite laws, `toCircuit`). The logic tools only reshape its output | `parse`, `truthTable`, `minimize`, `kmap`, `simplify`, `toCircuit`, `compareFunctions` |
-| **logic hand-off** | `tools/logic/common/src/handoff.js` | Move a function between logic tools and into the Figure Editor | `circuitFor`, `solverHref`, `kmapHref`, `sendToFigureEditor` |
+| **function / expression** | pinned `tools/shared/src/logic/model/logic/*.mjs` | The Boolean library (parse, truth table, Quine-McCluskey, K-map, rewrite laws, `toCircuit`). The logic tools only reshape its output | `parse`, `truthTable`, `minimize`, `kmap`, `simplify`, `toCircuit`, `compareFunctions` |
+| **logic hand-off** | `tools/shared/src/logic/handoff.js` (and `tools/shared/src/handoff.js`) | Move a function between logic tools and into the Figure Editor | `circuitFor`, `solverHref`, `kmapHref`, `sendToFigureEditor` |
 | **manifest** | `MANIFEST.json` in each pinned folder; `tools/shared/src/manifest.js` | Records tag, commit, size and SHA-256 of every copied file; `verifyManifest` reports a missing, resized or changed file | `verifyManifest(manifest, read)` |
 
 ## 4 Diagrams
@@ -98,8 +118,8 @@ The diagrams are Mermaid text. GitHub draws them; Quarto draws them from
 
 ### 4.1 Module dependencies
 
-Arrows point from the importer to what it imports. Dashed arrows are not
-imports: they are a link opened at run time, or a file copied by a script.
+Arrows point from the importer to what it imports (static imports, tests
+excluded). Dashed arrows are files copied by a script.
 
 ```mermaid
 flowchart LR
@@ -107,30 +127,30 @@ flowchart LR
     CM[("schemas, simulator,<br/>logic library, importer,<br/>symbol pack")]
   end
   subgraph site["this repository: tools/"]
-    SH["shared/src<br/>tool.js, roles.js, openurl.js,<br/>svjob.js, sv-worker.js"]
-    PIN[["pinned copies<br/>shared/src/sim, shared/src/sv,<br/>schematic-editor/symbol-pack,<br/>logic/analyze/model"]]
+    SH["shared/src<br/>tool.js, editor core, shell,<br/>svjob, design, logic glue"]
+    PIN[["pinned copies<br/>shared/src/sim, sv, logic/model,<br/>schematic-editor/symbol-pack"]]
     SE[schematic-editor]
     TD[timing]
-    FE[figure-editor]
-    LC[logic/common]
-    LA[logic/analyze]
-    LT["logic/truth-table,<br/>kmap, solver"]
-    NS[logic/number-systems]
+    SIM[simulator]
+    FSM[fsm-editor]
+    BD[block-diagram]
+    SL[slides]
+    IF[interface-definition]
+    REQ[requirements]
+    LR["logic/requirements"]
+    DG[doc-generator]
+    LT["logic/analyze, truth-table,<br/>kmap, solver, number-systems,<br/>function-lab"]
+    FE["figure-editor<br/>(Workbench)"]
   end
   CM -.->|"copy-model.js, copy-symbol-pack.js<br/>read git at a tag"| PIN
-  SE --> SH
-  SE --> PIN
-  TD --> SH
-  TD -->|index.js only| SE
-  FE -->|index.js only| SE
-  FE -->|index.js only| TD
   SH --> PIN
-  LC --> LA
-  LT --> LA
-  LT --> LC
-  NS --> LC
-  LA --> PIN
-  LC -.->|"?open=blob: address"| FE
+  SE & TD & SIM & FSM & BD & SL & IF & REQ & DG & LT --> SH
+  TD --> SE
+  SL --> SE
+  IF --> BD
+  REQ --> LR
+  DG --> BD & IF & LR
+  FE -->|"index.js of each"| SE & TD & SIM & FSM & BD & SL & IF & REQ & DG & LT
 ```
 
 ### 4.2 Data flow, source to output
@@ -207,24 +227,33 @@ flowchart TD
 
 ## 5 The mount interface
 
-Each of `schematic-editor`, `timing` and `figure-editor` has a `src/index.js`
-that exports `mount(element, options)`. It returns the same shape
-(`tools/shared/src/tool.js`):
+Every module that has a `src/index.js` exports `meta` and
+`mount(element, options)` (`tools/shared/src/tool.js`, interface version 1).
+Two modules have no mount: `logic/number-systems` and `logic/requirements`
+(`NO_MOUNT` in the boundary test). `mount` returns the same shape:
 
-- `load(format, data)` and `save(format)`, where `format` is one of the shared
-  formats. A format the tool does not handle **throws**; it is never ignored.
-  The Schematic Editor handles `circuit`; the Timing Diagram handles `wavedrom`.
+- `load(format, text)` and `save(format)`, where `format` is one of `FORMATS`:
+  `circuit`, `scenario`, `trace`, `function`, `fsm`, `wavedrom`,
+  `block-diagram`. A format the tool does not handle **throws**; it is never
+  ignored. `load` returns `{ shown: true }` or `{ shown: false, code, message,
+  detail }` with a code from `CANNOT_SHOW`.
 - `on(event, fn)` and `off`, with events `change`, `status`, `frame`, `levels`,
   `nodes`, `selection`. An unknown event name throws, so a typo fails loudly.
 - `command(name, args)` and `commands()`, `panes()`, `destroy()`.
+- `meta`: `{ id, name, interface: 1, reads, writes, options, cannotShow }`.
+- Common options: `embedded`, `storage`, `theme`, `readonly`, `initial`,
+  `features`, `links`. The page, not the tool, reads the address bar.
 
-The Figure Editor does not subclass the others. It **injects** them: it passes
-a `parts` object (slide, timing, ZIP, LaTeX table) into the Schematic Editor's
+```js
+export const INTERFACE = 1;
+export const EVENTS = ["change", "status", "frame", "levels", "nodes", "selection"];
+export const FORMATS = ["circuit", "scenario", "trace", "function", "fsm", "wavedrom", "block-diagram"];
+export const COMMON_OPTIONS = ["embedded", "storage", "theme", "readonly", "initial", "features", "links"];
+```
+
+The Figure Editor does not subclass the others. It **injects** them: it passes a
+`parts` object (slide, timing, ZIP, LaTeX table) into the Schematic Editor's
 `mount`, so the Schematic Editor never imports the composite.
-
-The logic tools (`tools/logic/`) do not use this interface. They each export a
-`mount(element)` from their `src/app.js` and talk to each other through URLs
-and `function` files.
 
 ## 6 Design principles and how each is enforced
 
@@ -257,14 +286,19 @@ script, from a git tag.
 ### 6.2 One tool, one job; tools connect through the mount interface
 
 **How it is enforced**
-- `tools/figure-editor/test/boundary.test.js` scans every `src/*.js` of
-  `schematic-editor`, `timing` and `figure-editor` and fails if one imports
-  anything except its own `src/`, `tools/shared/src/`, or another tool's
-  `src/index.js`. It also checks each `index.js` exports `mount` and that the
-  event bus refuses unknown events. *Mechanism: test, in CI.*
-- **Not covered:** the logic tools and `tools/shared/` are not in that test (see
-  section 8). The test checks that `mount` exists, not that the returned object
-  has every method. Only `src/*.js` files directly in `src/` are scanned.
+- `tools/shared/test/boundary.test.js` finds every module (a folder under
+  `tools/` or `tools/logic/` with a `src/` folder; **17 today**, listed in its
+  first test so a new module fails until it is added) and scans every `.js` and
+  `.mjs` file under each module's `src/`. It fails if one imports anything
+  except its own folder, `tools/shared/`, or another module's `src/index.js`.
+  `tools/shared/src` may import nothing outside `tools/shared/`. It also checks
+  each `index.js` offers the mount interface (except `logic/number-systems` and
+  `logic/requirements`, listed in `NO_MOUNT`) and that the event bus refuses
+  unknown events. *Mechanism: test, in CI (the "Shared tests" step).*
+- **Not covered:** it scans `src/` only, so `tools/simulator/scripts/build-examples.js`
+  importing `schematic-editor/src/pack.js` and `doc.js` goes unseen (REV1 E4).
+  The test checks that `mount` exists, not that the returned object has every
+  method.
 
 ### 6.3 Core code has no DOM
 
@@ -333,14 +367,17 @@ Most modules begin with "No DOM." and run unchanged under Deno.
   the manifest test. *Mechanism: script and test.*
 - **Not covered:** scripts that code loads at run time (MathJax inside the
   editors) are not in `_site/` HTML, so `sri.js` does not see them. The MathJax
-  address and hash are written by hand in four places (see section 8).
+  address is written in `_quarto.yml`, `_includes/mathjax-config.html`,
+  `scripts/third-party.json` and `tools/shared/src/mathjax.js`; a test in the
+  shared suite checks the pin agrees.
 
 ### 6.8 Pre-launch access: public but unlisted
 
 **How it is enforced**
 - `index.qmd` is the landing page; every other page loads
-  `_includes/noindex.html`. `tools/_metadata.yml`, `explorations/_metadata.yml`
-  and `projects/_metadata.yml` apply it to whole folders.
+  `_includes/noindex.html`. `tools/_metadata.yml`, `explorations/_metadata.yml`,
+  `projects/_metadata.yml`, `toys/_metadata.yml` and `docs/_metadata.yml` apply
+  it to whole folders.
   `manifests.test.js` checks the tools' file and that the beta page does not
   override it. *Mechanism: test for `tools/` only.*
 - **Convention:** the top-level pages (`about.qmd`, `explorations.qmd`,
@@ -356,9 +393,16 @@ Most modules begin with "No DOM." and run unchanged under Deno.
 - Drafts live in `docs/_drafts/`; Quarto never renders folders that begin with
   an underscore, and `draft-mode: gone` is a backstop. *Mechanism: Quarto
   behaviour, not a project test.*
-- **What CI runs:** the Schematic Editor (332 tests), Timing (78) and Figure
-  Editor (30) suites, the privacy scan, the site render, the integrity check.
-  The logic tools' five suites (90 tests in all) are **not** run in CI.
+- **What CI runs** (`.github/workflows/publish.yml`, checked 2026-12-16): the
+  `run.js` of 15 tool suites (schematic-editor, timing, block-diagram,
+  fsm-editor, interface-definition, figure-editor, shared, number-systems,
+  truth-table, analyze, kmap, solver, requirements, simulator, slides),
+  `scripts/test/strings.test.js`, the privacy scan; then the render, the
+  integrity check and the privacy scan on `_site/`.
+- **What CI does not run:** `tools/doc-generator/test/run.js` (82 tests),
+  `tools/logic/function-lab/test/run.js` (8), `tools/logic/requirements/test/run.js`
+  (18), `toys/test/`, the other `scripts/test/` files, and every `test/browser/`
+  check. A failure in those blocks nothing (REV1 E1).
 
 ### 6.10 Rules with no mechanism
 
@@ -371,8 +415,7 @@ institution names.
 
 ## 7 Extension points
 
-There are no HOW_TO guides for the site's tool code yet (VISION.md section 7
-asks for one per extension point). These are short ones written from the code:
+One guide per extension point (VISION.md section 7), plus short pointers:
 
 | To add or change | Read |
 |---|---|
@@ -386,59 +429,56 @@ asks for one per extension point). These are short ones written from the code:
 
 ## 8 Known weaknesses: where the modularity leaks
 
-For Blake. Each is a fact from the code; none is hidden. Questions that need a
-builder are in [SCRIBE_HANDOFF.md](SCRIBE_HANDOFF.md) (H-S005 onward).
+For Blake. Each is a fact from the code or from the REV1 engineering review
+(2026-12-17, `reviews/site/engineer.md`); none is hidden. Questions that need a
+builder are in [SCRIBE_HANDOFF.md](SCRIBE_HANDOFF.md).
 
-1. **Three copies of the simulator and two of the logic library, at two tags.**
-   `tools/shared/src/sim/` and `tools/shared/src/sv/sim/` both hold
-   `model-v0.14.0`; `tools/logic/analyze/model/sim/` holds `model-v0.10.0`. The
-   same is true of `expr.mjs`, `function.mjs`, `qm.mjs` and `combinational.mjs`
-   (`shared/src/sv/` at v0.14.0, `logic/analyze/model/` at v0.10.0). The tags
-   differ on purpose (MODEL_PIN.json), but a bug fixed in one copy is not fixed
-   in the others until each is re-pinned.
-2. **The boundary test covers three of the ten code folders under `tools/`.**
-   `boundary.test.js` lists `schematic-editor`, `timing` and `figure-editor`;
-   `shared` and the six `logic/` folders are not checked. The logic tools
-   import each other's internals: `kmap/src/app.js` imports
-   `truth-table/src/table.js`; `truth-table` imports `analyze/src/export.js` and
-   `analyze/src/forms.js`. Nothing checks that.
-3. **CI skips the logic tools' tests** (five suites, 90 tests), and
-   `tools/shared/` has no suite of its own (`svjob`, `yowasp-*` and `openurl`
-   tests live in `schematic-editor/test/`).
-4. **Timing reaches into the Schematic Editor's CSS and into a hard-coded tool
-   list.** `tools/timing-diagram/index.qmd` and `tools/figure-editor/index.qmd`
-   load `../schematic-editor/editor.css` (the timing shell reuses the editor's
-   `fe-*` classes). `tools/timing/src/nav.js` holds the list of tools for every
-   toolbar and lists only three, so it is a place a fourth editor must remember
-   to edit, and the logic tools are not in it. It lives in `timing/`, though it
-   belongs in `shared/`.
-5. **Module-level mutable state in the editor.** `schematic-editor/src/app.js`
-   assigns the parts a host lends (`PARTS`, slide and timing helpers) to
-   module-scope variables. Two editors on one page would share them. Today each
-   page mounts one.
-6. **Two interfaces.** The three editors use the mount interface; the logic
-   tools do not, so a composite cannot embed a logic tool the way it embeds the
-   Timing Diagram. `FORMATS` in `tool.js` lists `scenario`, `trace` and
-   `function`, but no tool implements them through `load`/`save` yet.
-7. **Duplicated code.** `latexTable` exists three times
-   (`figure-editor/src/latex-table.js`, `logic/truth-table/src/table.js`,
-   `logic/analyze/src/export.js`). The MathJax URL and SHA-384 are written by
-   hand in `_quarto.yml`, `scripts/third-party.json`,
-   `tools/schematic-editor/src/mathjax.js`, `tools/logic/common/src/ui.js` and
-   `tools/logic/analyze/src/app.js`; a comment says they match, no test does.
-8. **Stale comments in the code (found while reading).**
-   `schematic-editor/src/index.js` says the format is "circuit/0.2 text" (the
-   editor writes `circuit/0.3` or `0.4`); `shared/src/sim/README.md`, a pinned
-   copy, lists a `cli.mjs` the copy does not contain. The pinned copy cannot be
-   fixed here; the first is a builder item.
-9. **Pinned files carry text the site did not write.** They are checked only
-   against their own hashes. The editors pin `model-v0.14.0` while
-   circuit-model has tagged `model-v0.15.1`; that is a decision, not a fault,
-   but nothing reports how far behind the pin is.
-10. **Failing browser checks.** `tools/figure-editor/test/browser/check.js`
-    had 8 scenarios failing on `main` when last checked (row T-fix in STEWARD_HANDOFF.md, now assigned to a site session). The
-    browser checks are not in CI at all; they need headless Chrome.
+1. **CI skips three suites.** `doc-generator`, `logic/function-lab` and
+   `logic/requirements` have tests that the workflow never runs (section 6.9).
+   `docs/cards/skills/checks.md` says CI runs them all; that is wrong until a
+   builder adds the steps.
+2. **The Workbench loads the suite eagerly.** `figure-editor/src/modules.js`
+   statically imports solver, number-systems, requirements, doc-generator,
+   slides, interface-definition and block-diagram; the entry's import closure
+   is about 211 modules and 1.6 MB of source. Only `slides` loads lazily.
+3. **Two requirements models.** `tools/logic/requirements/src/model.js` (v1)
+   and `tools/requirements/src/model.js` (v2) both export `VERSION` and
+   `KINDS`; `requirements/src/core.js` imports the first, which CI does not test.
+4. **The boundary test scans `src/` only.** `simulator/scripts/build-examples.js`
+   imports schematic-editor internals. `figure-editor` is a hub: `index.js`,
+   `modules.js` and `function.js` import seven or more other `index.js` files.
+5. **Duplicated helpers.** A local ZIP writer (`figure-editor/src/zip.js`, a
+   copy of `shared/src/zip-write.js`); three `texEscape`s with different
+   character sets (`doc-generator/src/markdown.js`, `figure-editor/src/report.js`,
+   `requirements/src/exports.js`); `latexTable` in `figure-editor/src/latex-table.js`
+   and `shared/src/logic/`; the same session and storage-key pattern three times
+   (`doc-generator`, `interface-definition`, `requirements` `state.js`; and
+   `storageFor` in `figure-editor`, `simulator`, `slides`).
+6. **Two registries and two hand-off modules.** `shared/src/tools.js` and
+   `shared/src/design/nav.js` both export `toolHref` with different meaning;
+   hand-off logic is split between `shared/src/handoff.js` and
+   `shared/src/logic/handoff.js`. `functionOfLine` and `circuitFor` are used
+   only by tests.
+7. **Pins at two tags.** The editors' copies (`shared/src/sim/`, `shared/src/sv/`,
+   `schematic-editor/symbol-pack/`) follow `MODEL_PIN.json` `tag`
+   (`model-v0.19.0`); `shared/src/logic/model/` follows `logic_tag`
+   (`model-v0.20.0`). A bug fixed upstream stays until each is re-pinned;
+   nothing reports how far behind a pin is.
+8. **Not every logic tool mounts.** `logic/number-systems` and
+   `logic/requirements` have no mount interface (`NO_MOUNT`).
+   `FORMATS` lists `scenario`, `trace` and `function`; not every tool implements
+   them through `load` and `save`.
+9. **Stale comments.** `schematic-editor/src/index.js` line 7 says the format
+   is "circuit/0.2 text" (the editor writes `circuit/0.3` or `0.4`);
+   `shared/src/sim/README.md`, a pinned copy, lists a `cli.mjs` the copy does not
+   contain. The pinned copy cannot be fixed here. Builder items.
+10. **Browser checks are outside CI.** `test/browser/` checks need headless
+    Chrome and are run by hand.
 11. **`THIRD_PARTY.md` is named but absent.** `scripts/third-party.json` tells
     maintainers to update it; the file does not exist (licences are in
     `DECISIONS.md`).
-12. **The pre-launch rules for top-level pages depend on memory** (6.8).
+12. **The pre-launch rule for top-level pages depends on memory** (6.8): nothing
+    checks that a new top-level page carries the `noindex` include.
+13. **Unused code.** 15 exports have no importer (REV1 appendix B), including
+    one in the pinned `shared/src/sim/words.mjs`, which must be reported to
+    `circuit-model`, not edited.

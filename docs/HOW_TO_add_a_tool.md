@@ -2,7 +2,7 @@
 title: "How to add a tool"
 module: site
 doc-type: how-to
-updated: 2026-11-25
+updated: 2026-12-16
 ---
 
 # How to add a tool
@@ -12,13 +12,13 @@ modules. Read [ARCHITECTURE.md](ARCHITECTURE.md) sections 2, 5 and 6.2 first.
 Steps that change code, CI or config are builder work; the Scribe does not make
 them (VISION.md section 8).
 
-There are two shapes today. Pick one:
-
-- **An editor-style tool** (`tools/<name>/`): has `src/index.js` with the shared
-  mount interface, so the Figure Editor or another tool can embed it. Model it
-  on `tools/timing/`.
-- **A small logic tool** (`tools/logic/<name>/`): has `src/app.js` with
-  `mount(element)`, no shared interface. Model it on `tools/logic/kmap/`.
+Every module has the same shape today: a `src/index.js` that exports `meta` and
+`mount(element, options)` (the shared mount interface, `tools/shared/src/tool.js`),
+so the Workbench or another tool can embed it. Editor-style tools live in
+`tools/<name>/` (model on `tools/timing/`); logic tools in `tools/logic/<name>/`
+(model on `tools/logic/kmap/`, whose `index.js` has a DOM-free `formats` object
+and loads its page code on demand). Two modules have no mount yet
+(`logic/number-systems`, `logic/requirements`; `NO_MOUNT` in the boundary test).
 
 ## Steps
 
@@ -29,7 +29,8 @@ There are two shapes today. Pick one:
    from `../../shared/src/tool.js`. Export `async function mount(element,
    options)` returning `load`, `save`, `on`, `off`, `command`, `commands`,
    `panes` and `destroy`. Throw through `unsupported(...)` for a format you do
-   not handle. Import another tool only through its `src/index.js`, and shared
+   not handle. Export `meta` too: `{ id, name, interface: 1, reads, writes, options,
+   cannotShow }`. Import another tool only through its `src/index.js`, and shared
    code only from `tools/shared/src/`.
 3. **Write the page.** `index.qmd` with `page-layout: full`, a mount `<div>` and
    a `<script type="module">` that imports `./src/index.js` (see
@@ -38,7 +39,8 @@ There are two shapes today. Pick one:
 4. **Register it in `_quarto.yml`.** Pages matching `tools/*/index.qmd` and
    `tools/logic/*/index.qmd` are already in `project.render`, and
    `tools/*/src/**` and `tools/logic/*/src/**` are already in
-   `project.resources`. A tool nested deeper needs new lines. Add a menu entry
+   `project.resources`; the page also gets `noindex` and the embed marker from
+   `tools/_metadata.yml`. A tool nested deeper needs new lines. Add a menu entry
    under `website.navbar.left` → Tools. Mark it "(draft)" until Blake approves.
 5. **Add tests.** Copy `tools/timing/test/run.js` (it runs Quarto's bundled
    Deno with `--allow-read` limited to the test and `src/` folders) and write
@@ -48,12 +50,14 @@ There are two shapes today. Pick one:
    quarto run tools/<name>/test/run.js
    ```
 
-6. **Put it in CI.** Add a step to `.github/workflows/publish.yml` next to the
-   existing "Timing tests" step. Today only the Schematic Editor, Timing and
-   Figure Editor suites run there; a suite that is not listed does not block
-   the deploy.
-7. **Put it under the boundary test** (editor-style tools). Add its folder name
-   to `TOOLS` in `tools/figure-editor/test/boundary.test.js`.
+6. **Put it in CI.** Add a step to `.github/workflows/publish.yml` in the
+   `test` job, next to the existing ones. Fifteen tool suites run there today;
+   a suite that is not listed does not block the deploy (`doc-generator`,
+   `logic/function-lab` and `logic/requirements` are not listed yet).
+7. **The boundary test finds it by itself.** `tools/shared/test/boundary.test.js`
+   discovers every folder under `tools/` or `tools/logic/` that has a `src/`
+   folder, but its first test names the expected list: add your folder to that
+   list, or the test fails. A module with no mount interface goes in `NO_MOUNT`.
 8. **Use a pinned copy, not a new dependency.** If it needs the simulator or
    the Boolean library, import the copy already in the repository (see
    [HOW_TO_update_a_pinned_copy.md](HOW_TO_update_a_pinned_copy.md)). If it

@@ -1,4 +1,66 @@
-# Toy embedding
+# toys
+
+Small, self-contained browser toys. Each toy is one Quarto page here, with its
+code and styles in `assets/js/` and `assets/css/`. Pages are unlisted and
+`noindex` (`toys/_metadata.yml`); the navbar's Toys menu links them.
+
+## Position and data flow
+
+```mermaid
+flowchart TD
+  META["_metadata.yml<br/>noindex + css: tools/shared/frame.css"] --> PAGES
+  subgraph PAGES["toys/*.qmd"]
+    CW["conway.qmd"]
+    RS["harmonic-loom.qmd<br/>(Resonance Studio)"]
+    OL["orbit-loom.qmd"]
+    SP["still-point.qmd"]
+    AC["aftercurrent.qmd"]
+    HI["history.qmd"]
+    PB["playbench.qmd"]
+  end
+  PAGES -->|"script"| TE["assets/js/toy-embed.js<br/>frame + ?embed=1"]
+  TE --> FR["tools/shared/src/frame.js"]
+  PAGES --> JS["assets/js/ toy modules"]
+  PAGES --> CSS["assets/css/ styles"]
+  PB -->|"iframe ?embed=1"| CW
+  PB -->|"iframe ?embed=1"| RS
+  CW -->|"life:generation<br/>(toybench-v1)"| PB
+  PB -->|"forwards"| RS
+  PB -->|"forwards"| OL
+```
+
+| Page | Toy |
+|---|---|
+| `conway.qmd` | Conway's Game of Life with pattern detection |
+| `harmonic-loom.qmd` | Resonance Studio (audio synthesis and spectrum surface) |
+| `orbit-loom.qmd` | Orbit Loom |
+| `still-point.qmd` | Still Point (wave field) |
+| `aftercurrent.qmd` | Aftercurrent (complex-lattice oscillator simulation; `_aftercurrent-guide.md` is its guide text) |
+| `history.qmd` | Simulation History |
+| `playbench.qmd` | Playbench: hosts Conway and Resonance Studio in two iframes and relays events |
+
+## Tests
+
+```powershell
+quarto run toys/test/run.js                       # all Deno tests in toys/test/
+quarto run toys/test/aftercurrent-views.js        # the four projection views (after a full render)
+quarto run toys/test/aftercurrent-browser.js      # Chrome checks (after a full render)
+```
+
+`run.js` runs `deno test` with read access to the repository. `*.test.js`
+cover the model code (`life-rules`, `life-patterns`, `life-observer`,
+`harmonic-engine`, `toy-protocol`, `still-point`, the Aftercurrent model,
+camera, guide, experiments). The files without `.test` in the name
+(`*-browser.js`, `-failures.js`, `-performance.js`, `-views.js`) drive Chrome
+and need a rendered site. **None of these run in CI.**
+
+## Extend
+
+A new toy: a `toys/<name>.qmd` page (loads `../assets/js/toy-embed.js`), its
+module in `assets/js/`, a test in `toys/test/`, and a navbar entry in
+`_quarto.yml`. Keep pure logic free of DOM so Deno can import it.
+
+## Toy embedding
 
 The toy pages remain usable independently. Embed one in a same-origin iframe
 with `?embed=1` to hide the site navigation. Playbench is an example host.
