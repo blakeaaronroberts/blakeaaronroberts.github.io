@@ -33,7 +33,29 @@ function checkTheme(theme) {
   if (!(theme.geometry?.label_gap_cm >= 0)) throw new Error("theme.json has no geometry.label_gap_cm");
 }
 
-export async function loadPack(read) {
+/**
+ * BUG45: the pack is ~hundreds of small files. Fetching them all at once made a browser or dev server drop one now and then
+ * (about one load in three, always a different file), failing the whole load. Reads now go through a small pool (8 at a
+ * time) and each is tried up to three times before the load fails.
+ */
+export function steadyReader(read, { pool = 8, tries = 3, wait = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  let active = 0; const queue = [];
+  const next = () => { while (active < pool && queue.length) { active++; queue.shift()(); } };
+  const once = async (path) => {
+    let last;
+    for (let i = 0; i < tries; i++) {
+      try { return await read(path); } catch (e) { last = e; if (i < tries - 1) await wait(120 * (i + 1)); }
+    }
+    throw last;
+  };
+  return (path) => new Promise((res, rej) => {
+    queue.push(() => once(path).then(res, rej).finally(() => { active--; next(); }));
+    next();
+  });
+}
+
+export async function loadPack(rawRead) {
+  const read = steadyReader(rawRead);
   const index = JSON.parse(await read("index.json"));
   if (!/^symbols\/0\./.test(index.pack)) throw new Error(`symbol pack ${index.pack}: this editor reads symbols/0.x`);
   const theme = JSON.parse(await read(index.theme));
