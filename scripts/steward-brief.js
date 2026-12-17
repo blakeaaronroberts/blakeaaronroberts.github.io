@@ -56,8 +56,7 @@ export function flagLines(handoff, updates) {
 export async function brief(root) {
   const h = read(`${root}/docs/STEWARD_HANDOFF.md`), u = read(`${root}/docs/UPDATES_FROM_BLAKE.md`);
   return [...flagLines(h, u), "== Open batches ==", ...compactRows(h), "== Last messages ==", ...lastMessages(h),
-    "== git ==", await git("-C", root, "status", "-sb"), "== worktrees ==", await git("-C", root, "worktree", "list"),
-    `== Untriaged items in UPDATES_FROM_BLAKE.md: ${untriaged(u)} ==`].join("\n");
+    "== git ==", await git("-C", root, "status", "-sb"), "== worktrees ==", await git("-C", root, "worktree", "list")].join("\n");
 }
 
 if (import.meta.main) {
