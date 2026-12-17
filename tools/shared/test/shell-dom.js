@@ -31,6 +31,7 @@ export function element(tag, doc) {
       const kids = parse(s, doc), at = el.parent?.children.indexOf(el);
       if (where === "afterbegin") { kids.forEach((c) => (c.parent = el)); el.children.unshift(...kids); }
       else if (where === "beforebegin") { kids.forEach((c) => (c.parent = el.parent)); el.parent.children.splice(at, 0, ...kids); }
+      else if (where === "beforeend") { kids.forEach((c) => (c.parent = el)); el.children.push(...kids); }
       else throw new Error(`insertAdjacentHTML ${where} not in the stand-in`);
     },
     matches: (sel) => split(sel, ",").some((s) => matchesComplex(el, s.trim(), null)),
