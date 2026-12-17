@@ -9,6 +9,7 @@ import { defineSelection } from "./selection.js";
 import { boxRect, createGesture, exceeds, moveDelta, panDelta } from "./gesture.js";
 import { hitAt, inBoxOf, within } from "./hit.js";
 import { onFieldChange, renderPane } from "./pane.js";
+import { hydrateSelects } from "./ui-select.js";
 import { editableName } from "../shell.js";
 import { createTypesetQueue } from "./typeset.js";
 import { bindKeys } from "./keys.js";
@@ -240,7 +241,7 @@ export function createEditor(root, config, options = {}) {
     content.innerHTML = config.draw(doc, { selection, cache, scale: camera.cam.scale, mode });
     overlay.innerHTML = overlayMarkup();
     if (config.pane) renderPane(paneEl, config.pane(doc, selection), paneState);
-    for (const [name, x] of infos) { const el = infoEls.get(name), html = x.html(doc, { linked: !options.embed }); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; } }
+    for (const [name, x] of infos) { const el = infoEls.get(name), html = x.html(doc, { linked: !options.embed }); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; hydrateSelects(el, el.ownerDocument); } }
     syncBar();
     titleShow();
   }

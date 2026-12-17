@@ -4,6 +4,7 @@ import { OPENERS } from "./model.js";
 import { newPart, moveItem } from "./parts.js";
 import { S, PART } from "./strings.js";
 import { unitGroups, leadsFor } from "./units.js";
+import { enhance } from "../../shared/src/editor/ui-select.js";
 
 // Components the insert bar offers (free text is always offered). Measure keeps its enforced comparator, value and unit.
 export const INSERTABLE = ["opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"];
@@ -26,14 +27,18 @@ export function createPartsEditor({ h, get, set, change }) {
   const setPart = (i, patch) => { set(get().map((p, j) => (j === i ? { ...p, ...patch } : p))); change(); };
   const partInput = (i, key, label, value, extra = {}) => h("input", { class: "ui-input rq-pin", type: "text", "aria-label": label, "data-field": key, value, ...extra,
     onfocus: () => { lastFocus = i; }, oninput: (e) => setPart(i, { [key]: e.target.value }) });
-  const partSelect = (i, key, label, value, options) => h("select", { class: "ui-select", "aria-label": label, "data-field": key,
-    onfocus: () => { lastFocus = i; }, onchange: (e) => setPart(i, { [key]: e.target.value }) },
-    ...options.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
+  // SEL1: the shared ui-select. The root keeps data-field and value, and fires change like a native select.
+  const uiPick = (i, key, label, value, options, cls = "") => {
+    const root = h("div", { "data-field": key, class: cls });
+    enhance(root, root.ownerDocument, { options, value: value ?? "", label });
+    root.querySelector("button").addEventListener("focus", () => { lastFocus = i; });
+    root.addEventListener("change", (e) => setPart(i, { [key]: e.target.value }));
+    return root;
+  };
+  const partSelect = (i, key, label, value, options) => uiPick(i, key, label, value, options);
 
   // ER7: a unit is picked, never typed. Grouped by kind; an old value stays as its own option.
-  const unitSelect = (i, value) => h("select", { class: "ui-select rq-pin", "aria-label": PART.unit, "data-field": "unit", onfocus: () => { lastFocus = i; }, onchange: (e) => setPart(i, { unit: e.target.value }) },
-    h("option", { value: "", text: PART.pickUnit, selected: !value }),
-    ...unitGroups(value).map(([g, list]) => h("optgroup", { label: g }, ...list.map(([v, t]) => h("option", { value: v, text: v === t ? v : `${v} (${t})`, selected: v === value })))));
+  const unitSelect = (i, value) => uiPick(i, "unit", PART.unit, value, [["", PART.pickUnit], ...unitGroups(value).flatMap(([g, list]) => [[`group:${g}`, g, true], ...list.map(([v, t]) => [v, v === t ? v : `${v} (${t})`])])], "rq-pin");
 
   function paint() {
     const parts = get();

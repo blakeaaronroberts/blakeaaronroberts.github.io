@@ -25,7 +25,7 @@ function setup({ width = 1280, saved, doc: docText, options = {} } = {}) {
 }
 
 const ins = (t, kind) => t.click(t.q(`[data-insert="${kind}"]`));
-const typeIn = (t, i, field, v) => { const el = t.q(`[data-index="${i}"] [data-field="${field}"]`); el.value = v; el.fire(el.tagName === "select" ? "change" : "input", { target: el }); };
+const typeIn = (t, i, field, v) => { const el = t.q(`[data-index="${i}"] [data-field="${field}"]`); el.value = v; el.fire(el.tagName === "select" || el.hasAttribute("data-ready") ? "change" : "input", { target: el }); };
 const quick = (t, text) => { ins(t, "text"); typeIn(t, t.all(".rq-part").length - 1, "text", text); };
 
 Deno.test("builds the single page: customers, insert bar, parts, checker, list; no modes", () => {
@@ -262,14 +262,15 @@ Deno.test("ER7: the checker lives in the Results pane, filled before anything is
 Deno.test("ER7: comparator, unit and lead words are dropdowns; unit lists ECE units and keeps old values", () => {
   const t = setup();
   ins(t, "measure"); ins(t, "condition");
-  for (const f of ["cmp", "unit"]) eq(t.q(`[data-index="0"] [data-field="${f}"]`).tagName, "select", f);
-  eq(t.q('[data-index="1"] [data-field="lead"]').tagName, "select");
+  for (const f of ["cmp", "unit"]) eq(t.q(`[data-index="0"] [data-field="${f}"] [role="combobox"]`)?.getAttribute("aria-haspopup"), "listbox", f);
+  eq(t.q(`[data-index="1"] [data-field="lead"] [role="combobox"]`)?.getAttribute("aria-haspopup"), "listbox"); eq(t.root.querySelectorAll("select").length, 0, "no native select");
   const unit = t.q('[data-index="0"] [data-field="unit"]');
-  assert(unit.querySelectorAll("option").some((o) => o.value === "mV") && unit.querySelectorAll("option").some((o) => o.value === "dBm"), "units");
+  const ov = (el) => el.querySelectorAll("[role=option]").map((o) => o.getAttribute("data-value"));
+  assert(ov(unit).includes("mV") && ov(unit).includes("dBm"), "units");
   typeIn(t, 0, "value", "5"); typeIn(t, 0, "unit", "mV");
   eq(t.q('[data-role="sentence"]').textContent, "at most 5 mV when");
   t.session.addER({ parts: [{ kind: "measure", cmp: "at most", value: "2", unit: "furlongs" }] });
   t.click(t.q('[data-id="R1"] button'));
-  const opts = t.q('[data-index="0"] [data-field="unit"]').querySelectorAll("option");
+  const opts = t.q('[data-index="0"] [data-field="unit"]').querySelectorAll("[role=option]").map((o) => ({ value: o.getAttribute("data-value") }));
   assert(opts.some((o) => o.value === "furlongs"), "an unlisted value stays selectable");
 });

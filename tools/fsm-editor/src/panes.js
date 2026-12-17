@@ -4,6 +4,7 @@
 import { encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { fromExpression, variablesOf, parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
 import { esc } from "../../shared/src/editor/pane.js";
+import { uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import * as D from "./doc.js";
 import { analyze, flagText } from "./analysis.js";
 import { stateTable, tableToDoc, transitionTable } from "./tabled.js";
@@ -21,7 +22,7 @@ export const PANE_STRINGS = {
 const S = PANE_STRINGS;
 
 const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(t)}</option>`;
-const sel = (label, name, opts, cur) => `<label class="form-label"><span>${esc(label)}</span> <select aria-label="${esc(label)}" class="form-select form-select-sm" data-field="${esc(name)}">${opts.map(([v, t]) => opt(v, t, cur)).join("")}</select></label>`;
+const sel = (label, name, opts, cur) => `<div class="form-label"><span>${esc(label)}</span> ${uiSelectHtml({ label, name, options: opts, value: cur ?? "" })}</div>`;
 const inp = (label, name, value, cls = "form-control form-control-sm") => `<label class="form-label"><span>${esc(label)}</span> <input aria-label="${esc(label)}" class="${cls}" data-field="${esc(name)}" spellcheck="false" value="${esc(value)}"></label>`;
 const cell = (name, value, label) => `<input aria-label="${esc(label)}" class="form-control form-control-sm fsm-cell" data-field="${esc(name)}" spellcheck="false" value="${esc(value)}">`;
 const hint = (t) => `<p class="fsm-hint">${esc(t)}</p>`;

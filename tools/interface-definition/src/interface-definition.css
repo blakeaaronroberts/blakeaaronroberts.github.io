@@ -6,10 +6,10 @@
 .if-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
 .if-row .ui-label { flex: 1 1 10rem; }
 .if-empty { color: var(--role-muted); }
-.if-card { display: grid; gap: 10px; padding: 10px 12px; border: 1px solid transparent; background: var(--role-background); }
+.if-card { display: grid; gap: 10px; padding: 10px 12px; border: 0; border-radius: var(--ui-r-md); background: var(--role-surface); }
 .if-props { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.if-prop { display: grid; gap: 8px; padding: 8px 10px; border-left: 3px solid var(--role-rule); background: var(--role-surface); }
-.if-prop fieldset { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: end; margin: 0; padding: 4px 8px; border: 1px solid transparent; border-radius: var(--ui-r-sm); }
+.if-prop { display: grid; gap: 8px; padding: 8px 10px; border: 0; border-radius: var(--ui-r-sm); background: var(--role-raised); }
+.if-prop fieldset { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: end; margin: 0; padding: 4px 8px; border: 0; border-radius: var(--ui-r-sm); }
 .if-prop legend { font-weight: 600; padding: 0 4px; }
 .if-flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .if-flags li { padding: 4px 10px; background: var(--role-surface); border-left: 3px solid var(--role-accent); }
@@ -21,8 +21,8 @@
 .if-ends { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 8px 10px; border-radius: var(--ui-r-sm); background: var(--role-surface); }
 .if-ends .ui-label { flex: 1 1 10rem; }
 .if-arrow { font-size: 1.4em; line-height: 1.6; color: var(--role-accent); }
-.if-card { border-radius: var(--ui-r-sm); transition: background .15s; }
+.if-card { display: grid; gap: 10px; padding: 10px 12px; border: 0; border-radius: var(--ui-r-md); background: var(--role-surface); }
 .if-card:focus-within { background: var(--role-surface); }
-.if-prop { border-radius: var(--ui-r-sm); }
+.if-prop { display: grid; gap: 8px; padding: 8px 10px; border: 0; border-radius: var(--ui-r-sm); background: var(--role-raised); }
 .if-chip[data-state="ok"]::before { content: "¹3 "; }
 @media (prefers-reduced-motion: reduce) { .if-card { transition: none; } }
