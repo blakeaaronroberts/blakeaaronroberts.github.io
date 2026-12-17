@@ -78,7 +78,7 @@ Deno.test("the pane: machine fields when nothing is selected, then state and arc
   const { p, ed } = mounted();
   const t = two(), r = D.addArc(t.doc, "S0", t.b); load(ed, r.doc);
   const html = () => p.pane().innerHTML;
-  assert(html().includes("Machine") && html().includes("Reset state"), "machine pane");
+  assert(html().includes("Machine") && html().includes("Inputs"), "machine pane");
   ed.select({ state: ["S0"], arc: [] });
   assert(html().includes("State S0") && html().includes("Name") && html().includes("Code"), "state pane");
   ed.select({ state: [], arc: [r.id] });
@@ -92,11 +92,12 @@ Deno.test("the pane: machine fields when nothing is selected, then state and arc
 
 Deno.test("Moore outputs appear on states, Mealy outputs on arcs", () => {
   const { doc, b } = two(), r = D.addArc(doc, "S0", b);
-  const moore = config.pane(r.doc, { state: ["S0"], arc: [] }), mealy = config.pane(D.setMachine(r.doc, "kind", "mealy"), { state: [], arc: [r.id] });
-  assert(moore.html.includes("Outputs") && moore.values["out:z"] === "0");
-  assert(mealy.html.includes("Outputs") && mealy.values["out:z"] === "0");
-  assert(!config.pane(r.doc, { state: [], arc: [r.id] }).html.includes("Outputs"), "not on a Moore arc");
-  assert(!config.pane(D.setMachine(r.doc, "kind", "mealy"), { state: ["S0"], arc: [] }).html.includes("Outputs"), "not on a Mealy state");
+  const menus = (d, sel) => config.railMenus(d, sel), has = (m) => m.html.includes('data-field="out:z"');
+  const moore = menus(r.doc, { state: ["S0"], arc: [] }), mealy = menus(D.setMachine(r.doc, "kind", "mealy"), { state: [], arc: [r.id] });
+  assert(has(moore) && moore.values["out:z"] === "0");
+  assert(has(mealy) && mealy.values["out:z"] === "0");
+  assert(!has(menus(r.doc, { state: [], arc: [r.id] })), "not on a Moore arc");
+  assert(!has(menus(D.setMachine(r.doc, "kind", "mealy"), { state: ["S0"], arc: [] })), "not on a Mealy state");
 });
 
 Deno.test("delete: removing a state takes its arcs; the last state stays", () => {
@@ -123,7 +124,7 @@ Deno.test("exports: project files hold the fsm, its layout and the drawing; the 
 
 Deno.test("the page is the shared shell: a States pane holds the State button, the toolbar has Tool, Edit, View, File and Help, the count is in the status bar", () => {
   const { p, ed } = mounted();
-  eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help", "Open, save and export"]);
+  eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help", "Machine menus", "Open, save and export"]);
   eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["state"]);
   assert(!p.bar().querySelector('[data-cmd="state"]'), "State is placed only from its pane");
   eq(ed.panes().map((x) => x.title), ["States", "Selection", "Machine", "Encoding", "Tables", "Equations", "Output"]);
@@ -198,7 +199,7 @@ Deno.test("BUG42: the FSM editor's shell is openable, so the rail shows Open", (
 });
 
 Deno.test("SEL1: the pane has no native select; machine fields are ui-selects keeping data-field", () => {
-  const html = config.pane({ states: [{ id: "S0" }], arcs: [], machine: { kind: "moore", inputs: [], outputs: [], reset: "S0" } }, { state: [], arc: [] }).html;
+  const html = config.railMenus({ states: [{ id: "S0" }], arcs: [], machine: { kind: "moore", inputs: [], outputs: [], reset: "S0" } }, { state: [], arc: [] }).html;
   assert(!html.includes("<select"), "no select");
   for (const f of ["kind", "reset", "encoding"]) assert(html.includes(`data-ui-select data-field="${f}"`), f);
 });

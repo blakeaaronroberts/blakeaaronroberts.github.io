@@ -30,7 +30,7 @@ export function arrangeTopRail(root) {
   for (const id of TOP_RIGHT) { const b = bar.querySelector(`[data-cmd="${id}"]`); if (b) { b.remove(); ctl.append(b); } }   // in order
   const frames = bar.querySelector('[aria-label="Frames"]');
   if (frames) { frames.remove(); frames.className = (frames.className ?? "").replace(/\bfe-group-end\b/, "").trim(); bar.prepend(frames); }
-  for (const g of bar.querySelectorAll(".fe-group")) if (g !== ctl && !g.children.length) g.remove();
+  for (const g of bar.querySelectorAll(".fe-group")) if (g !== ctl && !g.children.length && !g.classList?.contains?.("fe-rail-menus") && !(g.className ?? "").includes("fe-rail-menus")) g.remove();
   for (const t of tail) { t.remove(); bar.append(t); }
 }
 

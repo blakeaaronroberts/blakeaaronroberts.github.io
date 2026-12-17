@@ -29,8 +29,8 @@ const TAB_ICONS = {
   source: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5.5 4 L1.5 8 L5.5 12 M10.5 4 L14.5 8 L10.5 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg>',
 };
 export const viewTabs = (B) => `<div class="td-tabs" role="tablist" aria-label="View">
-        <button type="button" class="${B}" role="tab" data-view="diagram" aria-selected="true">${TAB_ICONS.diagram}<span>Diagram</span></button>
-        <button type="button" class="${B}" role="tab" data-view="source" aria-selected="false" title="Save or copy the WaveDrom source, or paste one in">${TAB_ICONS.source}<span>Source</span></button>
+        <button type="button" class="${B}" role="tab" data-view="diagram" aria-selected="true" aria-label="Timing Diagram" title="Timing Diagram" data-tip="Timing Diagram">${TAB_ICONS.diagram}</button>
+        <button type="button" class="${B}" role="tab" data-view="source" aria-selected="false" aria-label="Source" title="Source: save or copy the WaveDrom source, or paste one in" data-tip="Source: save or copy the WaveDrom source, or paste one in">${TAB_ICONS.source}</button>
       </div>`;
 
 // The Look and size controls: under the drawing in a dock with no host sidebar, a rail pane on the page.

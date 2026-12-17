@@ -109,32 +109,46 @@ const only = (sel) => ({
   arc: !sel.state.length && sel.arc.length === 1 ? sel.arc[0] : null,
 });
 const LEVEL_OPTIONS = [["0", "0"], ["1", "1"], ["-", "- (either)"]];
-const outputChoices = (names) => group("Outputs", names.map((n) => choice(esc(n), `out:${n}`, LEVEL_OPTIONS)).join(""));
-const outValues = (names, outputs) => Object.fromEntries(names.map((n) => [`out:${n}`, outputs?.[n] ?? "0"]));
+
+// RAIL2: the selects of the side pane are menus in the top rail. Each keeps its data-field name, so onField and saved docs are unchanged.
+const KIND_OPTIONS = [["moore", "Moore"], ["mealy", "Mealy"]], ENC_OPTIONS = [["binary", "Binary"], ["gray", "Gray"], ["one_hot", "One-hot"], ["user", "User"]];
+const menu = (label, name, opts, value) => choice(label, name, opts, value);
+export function railMenus(doc, selection) {
+  const one = only(selection), m = doc.machine, a = one.arc && D.arc(doc, one.arc), s = one.state && D.state(doc, one.state);
+  let html = "", key = `m:${m.kind}:${m.outputs.join(",")}:${doc.states.map((x) => x.id).join(",")}`;
+  const values = { kind: m.kind, reset: m.reset, encoding: m.encoding?.type ?? "binary" };
+  html += menu("Type", "kind", KIND_OPTIONS, values.kind) + menu("Reset state", "reset", doc.states.map((x) => [x.id, x.id]), values.reset) + menu("Encoding", "encoding", ENC_OPTIONS, values.encoding);
+  const outs = (names, outputs) => names.map((n) => { values[`out:${n}`] = outputs?.[n] ?? "0"; return menu(esc(n), `out:${n}`, LEVEL_OPTIONS, values[`out:${n}`]); }).join("");
+  if (s && m.kind === "moore" && m.outputs.length) { key += `:s:${s.id}`; html += outs(m.outputs, s.outputs); }
+  if (a) {
+    key += `:a:${a.id}`; values.labelMode = a.labelMode ?? (Array.isArray(a.when) ? "vector" : "expression");
+    html += menu("Label", "labelMode", [["expression", "Expression"], ["vector", "Input patterns"]], values.labelMode);
+    if (m.kind === "mealy" && m.outputs.length) html += outs(m.outputs, a.outputs);
+  }
+  return { key, html, values };
+}
 
 function pane(doc, selection) {
   const one = only(selection), m = doc.machine, s = one.state && D.state(doc, one.state), a = one.arc && D.arc(doc, one.arc);
   if (s) {
-    const moore = m.kind === "moore" && m.outputs.length;
     return {
       key: `state:${s.id}:${m.kind}:${m.outputs.join(",")}`,
-      html: `<h2 class="fsm-side-title label-mono">State ${esc(s.id)}</h2>${field("Name", "name")}${field("Code", "code")}${moore ? outputChoices(m.outputs) : ""}`,
-      values: { name: s.id, code: D.codeOf(doc, s.id), ...(moore ? outValues(m.outputs, s.outputs) : {}) },
+      html: `<h2 class="fsm-side-title label-mono">State ${esc(s.id)}</h2>${field("Name", "name")}${field("Code", "code")}`,
+      values: { name: s.id, code: D.codeOf(doc, s.id) },
     };
   }
   if (a) {
-    const mealy = m.kind === "mealy" && m.outputs.length;
     return {
       key: `arc:${a.id}:${m.kind}:${m.outputs.join(",")}`,
-      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${field("Condition", "when")}${choice("Label", "labelMode", [["expression", "Expression"], ["vector", "Input patterns"]])}${a.from === a.to ? "" : field("Curve", "curve")}${mealy ? outputChoices(m.outputs) : ""}`,
-      values: { when: D.whenText(a.when), labelMode: a.labelMode ?? (Array.isArray(a.when) ? "vector" : "expression"), curve: a.curve ?? "", ...(mealy ? outValues(m.outputs, a.outputs) : {}) },
+      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${field("Condition", "when")}${a.from === a.to ? "" : field("Curve", "curve")}`,
+      values: { when: D.whenText(a.when), curve: a.curve ?? "" },
     };
   }
   if (selection.state.length || selection.arc.length) return { key: "many", html: `<p class="fsm-hint">${esc(STRINGS.none)}</p>`, values: {} };
   return {
     key: `machine:${doc.states.map((x) => x.id).join(",")}`,
-    html: `<h2 class="fsm-side-title label-mono">Machine</h2>${choice("Type", "kind", [["moore", "Moore"], ["mealy", "Mealy"]])}${field("Inputs", "inputs")}${field("Outputs", "outputs")}${choice("Reset state", "reset", doc.states.map((x) => [x.id, x.id]))}${choice("Encoding", "encoding", [["binary", "Binary"], ["gray", "Gray"], ["one_hot", "One-hot"], ["user", "User"]])}<p class="fsm-hint">${esc(STRINGS.none)}</p>`,
-    values: { kind: m.kind, inputs: m.inputs.join(", "), outputs: m.outputs.join(", "), reset: m.reset, encoding: m.encoding?.type ?? "binary" },
+    html: `<h2 class="fsm-side-title label-mono">Machine</h2>${field("Inputs", "inputs")}${field("Outputs", "outputs")}<p class="fsm-hint">${esc(STRINGS.none)}</p>`,
+    values: { inputs: m.inputs.join(", "), outputs: m.outputs.join(", ") },
   };
 }
 
@@ -253,6 +267,7 @@ export const createConfig = (pack = plainPack) => ({
   draw: (d, { selection, cache }) => diagramBody(d, { pack, ink: "currentColor", selection, typeset: cache, flags: true }),
   texNeeded: typesetNeeded,
   pane,
+  railMenus,
   onField,
   title: { get: (d) => d.machine.title, set: (d, name) => D.setMachine(d, "title", name) },
   fileStem: (d) => projectSlug(d.machine.title),
