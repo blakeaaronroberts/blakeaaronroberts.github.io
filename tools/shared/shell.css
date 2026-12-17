@@ -143,3 +143,6 @@ html.ts-embed body { padding-top: 0 !important; }
 .code-entry { box-sizing: border-box; width: 100%; font: 400 var(--ui-text-control)/1.5 var(--ui-font-mono); tab-size: 2; padding: var(--ui-space-3); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); resize: vertical; white-space: pre; overflow: auto; }
 .code-entry:focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
 .code-entry::placeholder { color: var(--role-muted); }
+
+/* RAIL1c: a Workbench page runs edge to edge at every width (Quarto's page column leaves a gutter on a phone). */
+body:has(.fe-mount) main.content { grid-column: screen-start / screen-end; padding-left: 0; padding-right: 0; }
