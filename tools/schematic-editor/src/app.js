@@ -51,6 +51,9 @@ import { openableUrl } from "../../shared/src/openurl.js";
 import { ICONS } from "../../shared/src/icons.js";
 import { TOP_ICONS } from "../../shared/src/editor/shell/top-rail.js";
 import { createSvPanel } from "./svpanel.js";
+import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
+// SEL2b: the layout list hides the combination layouts unless one is the current layout.
+function layoutOptions(current) { return [["custom", "Custom (regions moved by hand)", true], ...Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === current).map(([k, v]) => [k, v.name])]; }
 import { namingLabel } from "../../shared/src/svlabels.js";
 import { portsOf, sweep, vectorOfFrame } from "./sweep.js";
 import * as N from "./names.js";
@@ -226,7 +229,7 @@ export async function mount(root, options = {}) {
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-netnames"> <span class="form-check-label">Show net names</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-exportdark"> <span class="form-check-label">Export in dark theme</span></label>
         <p class="fe-size" aria-live="polite"></p>` },
-    { title: "Theme", cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">Canvas <select class="form-select form-select-sm" name="fe-canvas"><option value="auto">Auto (follows system)</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    { title: "Theme", cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">Canvas ${uiSelectHtml({ label: "Canvas", options: [["auto", "Auto (follows system)"], ["light", "Light"], ["dark", "Dark"]], attrs: { name: "fe-canvas" } })}</label>
         <p class="fe-theme-note"></p>
         <div class="fe-theme-buttons" role="group" aria-label="Theme">${btn("theme", "Private theme…")}${btn("themereset", "Default theme")}</div>
         <fieldset class="fe-levelcolours"><legend class="label-mono" title="Colours are saved with the figure; defaults follow the theme.">Level colours</legend>
@@ -236,11 +239,11 @@ export async function mount(root, options = {}) {
           <div class="fe-theme-buttons">${btn("levelsreset", "Reset all to the defaults")}</div>
         </fieldset>` },
     { title: "Slide", cls: "fe-pane fe-slide-pane", views: [], name: "fe-doc", tip: "Configure slide size, layout, and regions. Drag regions in the slide view.", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-slide-show"> <span class="form-check-label">Show the slide (instead of the canvas)</span></label>
-        <label class="form-label">Slide size <select class="form-select form-select-sm" name="fe-slide-format">${Object.entries(FORMATS).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join("")}</select></label>
+        <label class="form-label">Slide size ${uiSelectHtml({ label: "Slide size", options: Object.entries(FORMATS).map(([k, v]) => [k, v.name]), attrs: { name: "fe-slide-format" } })}</label>
         <label class="form-label">Header and footer heights (cm) <span class="fe-pair"><input class="form-control form-control-sm" type="number" name="fe-slide-header" min="0" max="8" step="0.25" aria-label="Header height (cm)"><input class="form-control form-control-sm" type="number" name="fe-slide-footer" min="0" max="5" step="0.25" aria-label="Footer height (cm)"></span></label>
-        <label class="form-label">Layout <select class="form-select form-select-sm" name="fe-slide-layout"><option value="custom" disabled>Custom (regions moved by hand)</option>${Object.entries(SLIDE_LAYOUTS).map(([k, v]) => `<option value="${k}"${v.mix ? " hidden" : ""}>${v.name}</option>`).join("")}</select></label>
+        <label class="form-label">Layout ${uiSelectHtml({ label: "Layout", options: layoutOptions(null), attrs: { name: "fe-slide-layout" } })}</label>
         <fieldset class="fe-slide-mix"><legend class="label-mono">Panes</legend>${MIX_KINDS.map((k) => `<label class="form-check"><input class="form-check-input" type="checkbox" data-mix-kind="${k}"> <span class="form-check-label">${MIX_NAMES[k]}</span></label>`).join("")}
-          <label class="form-label">Arrangement <select class="form-select form-select-sm" name="fe-slide-arrangement"></select></label></fieldset>
+          <label class="form-label">Arrangement ${uiSelectHtml({ label: "Arrangement", attrs: { name: "fe-slide-arrangement" } })}</label></fieldset>
         <fieldset class="fe-slide-outputs" data-outputs="table"><legend class="label-mono">Table columns</legend><div></div></fieldset>
         <fieldset class="fe-slide-outputs" data-outputs="kmap"><legend class="label-mono">K-maps for</legend><div></div></fieldset>
         <fieldset class="fe-splits"><legend class="label-mono">Dividers</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" title="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">Reset dividers to the layout's defaults</button></fieldset>
@@ -249,12 +252,12 @@ export async function mount(root, options = {}) {
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected frame's step on the timing diagram</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>` },
     { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: "Timing", html: "" },
-    { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected cycle.</p><label class="form-label fe-nl-cycle-label">Cycle <select class="form-select form-select-sm fe-nl-cycle" aria-label="Cycle being edited"></select></label>
+    { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected cycle.</p><label class="form-label fe-nl-cycle-label">Cycle ${uiSelectHtml({ label: "Cycle being edited", attrs: { "data-nl-cycle": "" } })}</label>
         <div class="fe-node-level-list"></div>` },
     { title: "Frames", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: "Frame 0 holds initial levels; later frames correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
         <ol class="fe-frame-list" aria-label="Frames"></ol>
         <div class="fe-theme-buttons" role="group" aria-label="Edit the selected frame">${btn("framerename", "Rename")}${btn("frameup", "Move up")}${btn("framedown", "Move down")}${btn("framedelete", "Delete")}</div>
-        <label class="form-label">Export each frame as <select class="form-select form-select-sm" name="fe-frames-what"><option value="schematic">Schematic</option><option value="timing">Timing diagram</option><option value="slide">Slide</option></select></label>
+        <label class="form-label">Export each frame as ${uiSelectHtml({ label: "Export each frame as", options: [["schematic", "Schematic"], ["timing", "Timing diagram"], ["slide", "Slide"]], value: "schematic", attrs: { name: "fe-frames-what" } })}</label>
         <div class="fe-theme-buttons" role="group" aria-label="Export cycles">${btn("framesexport", "Export cycles")}${btn("framesslide", "Export all on one slide")}</div>` },
     { title: "Backdrop", cls: "fe-pane fe-backdrop-pane", views: ["figure"], name: "fe-doc", html: `<div class="fe-theme-buttons">${btn("backdropopen", "Choose SVG or PNG…")}</div>
         <input type="file" class="fe-backdrop-file" accept=".svg,.png,image/svg+xml,image/png" hidden>
@@ -304,6 +307,7 @@ export async function mount(root, options = {}) {
     },
   }, { host: !!options.host, life, embed: !!options.embed });
 
+  hydrateSelects(root, document);   // SEL2b: every list in the panes is live before the code below reads it
   const $ = (s) => root.querySelector(s);
   const svg = $(".fe-canvas"), statusEl = $(".fe-status"), fileInput = $(".fe-file"), projectInput = $(".fe-project-file"), themeInput = $(".fe-theme-file");
   let nameEdit = null;   // NB2: the editable project name in the toolbar (set up below)
@@ -1235,8 +1239,9 @@ export async function mount(root, options = {}) {
     list.innerHTML = rows.length ? rows.map((row, i) => {
       const values = [...new Set([...row.wires.map((id) => doc.wires.find((w) => w.id === id)?.level), ...row.ports.map((id) => doc.groups?.port_levels?.[id])].filter(Boolean))];
       const value = values.length === 1 ? values[0] : "";
-      return `<label class="fe-node-level"><span data-node-name="${esc(row.name)}">${esc(row.show ?? row.name)}</span><select class="form-select form-select-sm" data-node-level="${i}" aria-label="Level for ${esc(row.name)}">${[["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]].map(([v, label]) => `<option value="${v}"${v === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`;
+      return `<label class="fe-node-level"><span data-node-name="${esc(row.name)}">${esc(row.show ?? row.name)}</span>${uiSelectHtml({ label: `Level for ${row.name}`, options: [["", "Unset"], ["0", "0"], ["1", "1"], ["X", "X"], ["Z", "Z"]], value, attrs: { "data-node-level": i } })}</label>`;
     }).join("") : `<p class="fe-hint">Add a port or wire to set its level.</p>`;
+    hydrateSelects(list, document);
     const names = [...list.querySelectorAll("[data-node-name]")].map((el) => {
       try { return [el, shownTex(el.dataset.nodeName)]; } catch { return [el, null]; }
     });
@@ -1970,8 +1975,8 @@ export async function mount(root, options = {}) {
     for (const c of ["framerename", "framedelete"]) { const b = $(`[data-cmd="${c}"]`); if (b) b.disabled = selectedFrame <= 0; }
     { const b = $(`[data-cmd="frameup"]`); if (b) b.disabled = selectedFrame <= 1; }
     { const b = $(`[data-cmd="framedown"]`); if (b) b.disabled = selectedFrame <= 0 || selectedFrame >= frames.length - 1; }
-    const cycleSel = $(".fe-nl-cycle");   // TM7b: the Node levels pane shows which cycle is edited
-    if (cycleSel) { cycleSel.innerHTML = frames.map((f, i) => `<option value="${i}">${numbered(i, frames.length)} ${esc(f.name)}</option>`).join(""); cycleSel.disabled = !frames.length; if (frames.length) cycleSel.value = String(Math.max(0, selectedFrame)); }
+    const cycleSel = $("[data-nl-cycle]");   // TM7b: the Node levels pane shows which cycle is edited
+    if (cycleSel) { cycleSel.options = frames.map((f, i) => [String(i), `${numbered(i, frames.length)} ${f.name}`]); cycleSel.disabled = !frames.length; if (frames.length) cycleSel.value = String(Math.max(0, selectedFrame)); }
     const ol = $(".fe-frame-list");
     ol.innerHTML = frames.length ? frames.map((f, i) => `<li><button type="button" class="fe-frame-item${i === selectedFrame ? " is-selected" : ""}" data-frame="${i}" aria-pressed="${i === selectedFrame}">${numbered(i, frames.length)} ${esc(f.name)}</button></li>`).join("") : `<li class="fe-hint">No frames yet.</li>`;
   }
@@ -2913,7 +2918,7 @@ export async function mount(root, options = {}) {
     renderFrames();
   }
   $(".fe-stepinput")?.addEventListener("change", (e) => goToFrame(Number(e.target.value)));
-  $(".fe-nl-cycle")?.addEventListener("change", (e) => goToFrame(Number(e.target.value)));
+  $("[data-nl-cycle]")?.addEventListener("change", (e) => goToFrame(Number(e.target.value)));
   $(".fe-stepinput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") goToFrame(Number(e.target.value)); e.stopPropagation(); });
   function stepFrame(by) {
     const frames = framesOf(doc);
@@ -2975,6 +2980,7 @@ export async function mount(root, options = {}) {
     if (!PARTS.slide) return;
     const s = currentSlide(), frames = framesOf(doc);
     slideEls.show.checked = opt.slideView;
+    slideEls.layout.options = layoutOptions(s.layout);
     slideEls.format.value = s.format; slideEls.layout.value = s.layout;
     const sp = splitsOf(s);   // a divider is editable only when the layout uses it
     for (const k of Object.keys(SPLITS)) {
@@ -2986,7 +2992,7 @@ export async function mount(root, options = {}) {
     const mix = mixOf(s.layout), kinds = mix?.kinds ?? [];
     for (const box of root.querySelectorAll("[data-mix-kind]")) box.checked = kinds.includes(box.dataset.mixKind);
     const arrSel = $('[name="fe-slide-arrangement"]');
-    arrSel.innerHTML = mixArrangements(kinds).map(([k, v]) => `<option value="${k}"${mix?.arrangement === k ? " selected" : ""}>${esc(v)}</option>`).join("");
+    arrSel.options = mixArrangements(kinds).map(([k, v]) => [k, v]); arrSel.value = mix?.arrangement ?? (mixArrangements(kinds)[0]?.[0] ?? "");
     arrSel.disabled = kinds.length < 2;
     const outs = portsOf(designDoc()).outputs;
     for (const fs of root.querySelectorAll("[data-outputs]")) {
@@ -3007,10 +3013,11 @@ export async function mount(root, options = {}) {
       regionsKey = key;
       regionsEl.innerHTML = s.regions.map((r) => `<li class="fe-region" data-r="${esc(r.id)}">
         <input class="form-control form-control-sm" data-f="label" value="${esc(r.label)}" aria-label="Label of region ${esc(r.id)}">
-        <select class="form-select form-select-sm" data-f="kind" aria-label="Kind">${Object.entries(KINDS).map(([k, v]) => `<option value="${k}"${k === r.kind ? " selected" : ""}>${v}</option>`).join("")}</select>
-        ${r.kind === "schematic" ? `<select class="form-select form-select-sm" data-f="frame" aria-label="Levels shown"><option value="">Levels: as on the canvas</option>${frames.map((f, i) => `<option value="${i}"${r.frame === i ? " selected" : ""}>Levels: ${esc(numbered(i, frames.length))} ${esc(f.name)}</option>`).join("")}</select>` : ""}
+        ${uiSelectHtml({ label: "Kind", options: Object.entries(KINDS), value: r.kind, attrs: { "data-f": "kind" } })}
+        ${r.kind === "schematic" ? uiSelectHtml({ label: "Levels shown", options: [["", "Levels: as on the canvas"], ...frames.map((f, i) => [String(i), `Levels: ${numbered(i, frames.length)} ${f.name}`])], value: r.frame === undefined || r.frame === null ? "" : String(r.frame), attrs: { "data-f": "frame" } }) : ""}
         <span class="fe-theme-buttons">${r.kind === "text" ? "" : `<button type="button" class="${BUTTON}" data-part="svg">SVG</button><button type="button" class="${BUTTON}" data-part="png">PNG</button>`}<button type="button" class="${BUTTON}" data-part="del" aria-label="Delete region ${esc(r.id)}">Delete</button></span>
       </li>`).join("") || `<li class="fe-hint">No regions: pick a layout or add one.</li>`;
+      hydrateSelects(regionsEl, document);
     }
     if (opt.slideView) renderSlideView();
   }
@@ -3137,7 +3144,7 @@ export async function mount(root, options = {}) {
   tagColourInput.checked = opt.levelTagColour;
   tagColourInput.addEventListener("change", () => { opt.levelTagColour = tagColourInput.checked; saveOptions(); render(); });
   canvasInput.value = opt.canvas;
-  canvasInput.addEventListener("change", () => { opt.canvas = canvasInput.value; saveOptions(); applyCanvas(); render(); status(`Canvas: ${canvasInput.selectedOptions[0].text}.`); });
+  canvasInput.addEventListener("change", () => { opt.canvas = canvasInput.value; saveOptions(); applyCanvas(); render(); status(`Canvas: ${canvasInput.options.find(([v]) => v === canvasInput.value)?.[1]}.`); });
   exportDarkInput.checked = opt.exportDark;
   exportDarkInput.addEventListener("change", () => { opt.exportDark = exportDarkInput.checked; saveOptions(); status(opt.exportDark ? "SVG and PNG exports will use the dark theme." : "SVG and PNG exports will use the default light theme."); });
   for (const [n, k] of [["fe-tmarker", "timingMarker"], ["fe-tcolour", "timingColour"]]) {

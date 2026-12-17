@@ -4,8 +4,8 @@ const win = await Deno.readTextFile(new URL("../../shared/src/editor/shell/expor
 const assert = (c, m) => { if (!c) throw new Error(m); };
 Deno.test("Node levels holds a cycle select that follows the selected cycle", () => {
   const pane = src.slice(src.indexOf('title: "Node levels"'), src.indexOf('title: "Frames"'));
-  assert(pane.includes('class="form-select form-select-sm fe-nl-cycle"'), "select in the pane");
-  assert(/fe-nl-cycle"\)\?\.addEventListener\("change"/.test(src) && src.includes('cycleSel.value = String('), "wired both ways");
+  assert(pane.includes('"data-nl-cycle": ""'), "ui-select in the pane (SEL2b)");
+  assert(/data-nl-cycle\]"\)\?\.addEventListener\("change"/.test(src) && src.includes('cycleSel.value = String('), "wired both ways");
 });
 Deno.test("export controls say cycles", () => {
   assert(src.includes('btn("navframes", "Export cycles"') && win.includes('"Export cycles"') && !win.includes('"Export frames"'), "renamed");
