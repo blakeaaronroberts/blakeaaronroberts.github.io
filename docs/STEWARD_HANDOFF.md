@@ -236,7 +236,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | SCN2 | Delete or rewrite the 6 stale browser checks (old Figure-Editor Slide checks). | Merged and pushed 2026-12-17; browser suite 1333 pass, 0 fail | 2026-12-17 |
 | REV2 | Fix REV1 highs: CR1 Interface reads Workbench requirements; S1 Slides export XSS sanitiser; S2 MathJax SRI; E1 add 3 suites to CI; E3 one requirements model. | Proposed 2026-12-17, after SCRIBE1 and SL2d | 2026-12-17 |
 | CIFIX1 | CI red since BUG35b: boundary test fails (figure-editor/src/modules.js imports doc-generator/src/sources.js). Export via doc-generator index.js. | Merged and pushed 2026-12-17 (also README spelling in logic/analyze) | 2026-12-17 |
-| SL2d | Slides: image drag/resize + auto-shrink (SL2d1 merged 2026-12-17, x:/y: alt keywords kept); HTML-div boxes + theme builder (SL2d2) | SL2d2 pending | 2026-12-17 |
+| SL2d | Slides: image drag/resize + auto-shrink (SL2d1), boxes logic + theme builder dialog (SL2d2) | Merged and pushed 2026-12-17; not browser-checked. Open: SL2d3 box drag handles on slide, theme builder into left rail; x:/y: alt keywords ignored by plain Marp CLI | 2026-12-17 |
+| SL2d3 | Slides: on-slide drag/resize handles for boxes, theme builder as left-rail pane, browser scenario. | Proposed 2026-12-17 | 2026-12-17 |
 | INFOHUB | Information Hub DEMO2 package at /infohub/ (unlisted, noindex), served byte-for-byte via scripts/copy-infohub.js. | Merged and pushed 2026-12-16; live 64/64 files match SHA package; Blake runs the acceptance steps | 2026-12-16 |
 | TM6 | Timing Diagram always stores WaveDrom text; all consumers read it. | Merged and pushed 2026-12-16 (b3f567b2). [Detail](batches/TM6.md) | 2026-12-16 |
 | SL1 | Slides figures stay drawings; "Show source code" option for timing and circuit (insert, drawer, list). | Merged and pushed 2026-12-16 (3111b10e); drawer and list toggles not browser-checked. [Detail](batches/SL1.md) | 2026-12-16 |

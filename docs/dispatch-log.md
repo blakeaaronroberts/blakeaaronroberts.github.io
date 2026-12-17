@@ -550,3 +550,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0d2f89680509c51d)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (CIFIX1)
 2026-12-16 | scribe | VIEWER1 rebuild all-docs viewer, add to WEEKLY | sonnet/low
+2026-12-17 | builder-slides | SL2d2 HTML-div boxes + theme builder | SL2d | sonnet/low
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent a69ba10ac714e8dcb)
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (SL2d1, SL2d2)
