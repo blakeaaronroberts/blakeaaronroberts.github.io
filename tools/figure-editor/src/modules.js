@@ -4,10 +4,10 @@ import * as solver from "../../logic/solver/src/index.js";
 import * as numbers from "../../logic/number-systems/src/index.js";
 import * as requirements from "../../requirements/src/index.js";
 import * as docgen from "../../doc-generator/src/index.js";
+const { SOURCE_KEYS } = docgen;
 import * as slides from "../../slides/src/index.js";
 import * as ifdef from "../../interface-definition/src/index.js";
 import * as blocks from "../../block-diagram/src/index.js";
-import { SOURCE_KEYS } from "../../doc-generator/src/sources.js";
 
 /** The function schema, addressed from here: the tools' own default is relative to their own pages. */
 const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
