@@ -94,9 +94,9 @@ const CSS = ["tools/shared/shell.css", "tools/shared/svinput.css", "tools/schema
   "tools/shared/logic.css", "tools/logic/kmap/src/kmap.css", "tools/logic/truth-table/src/table.css",
   "tools/logic/solver/src/solver.css", "tools/logic/number-systems/src/numbers.css", "tools/logic/function-lab/src/lab.css"];
 
-Deno.test("tool stylesheets have square corners (circles stay round)", async () => {
+Deno.test("tool stylesheets use only the radius tokens (circles stay round; canvases square)", async () => {
   for (const p of CSS) {
-    const bad = [...(await read(p)).matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => !["0", "50%"].includes(v));
+    const bad = [...(await read(p)).matchAll(/border-radius:\s*([^;}]+)/g)].map((m) => m[1].trim()).filter((v) => !["0", "50%", "var(--ui-r-sm)", "var(--ui-r-md)", "var(--ui-r-lg)", "calc(var(--ui-r-sm) - 1px)"].includes(v));
     assert(bad.length === 0, `${p}: ${bad.join(", ")}`);
   }
 });

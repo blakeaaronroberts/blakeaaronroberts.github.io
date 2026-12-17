@@ -23,15 +23,15 @@
 
 /* ---- Symbols pane catalog (SHELL1.8): search, categories, size pop-over. Roles only. ---- */
 .fe-sym-search { margin: 0 0 .4rem; width: 100%; }
-.fe-sym-head { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--role-rule, currentColor); padding: .25rem 0; cursor: pointer; color: inherit; }
+.fe-sym-head { display: block; width: 100%; text-align: left; background: none; border: 0; padding: .25rem 0; cursor: pointer; color: inherit; }
 .fe-sym-cat .fe-symbols { display: flex; flex-wrap: wrap; gap: 2px; padding: .3rem 0 .5rem; }
-.fe-sym-popover { border: 1px solid var(--role-rule, currentColor); padding: .4rem; margin-top: .3rem; }
+.fe-sym-popover { background: var(--role-sunken); border-radius: var(--ui-r-md); padding: .4rem; margin-top: .3rem; }
 .fe-sym-popover fieldset { border: 0; padding: 0; margin: 0 0 .3rem; }
 .fe-sym-popover .fe-pop-values { display: flex; gap: 2px; }
 .fe-info-body { overflow-x: auto; font-size: .8rem; }
 .fe-info-body table { border-collapse: collapse; margin: 0 0 .6rem; }
 .fe-info-body caption { caption-side: top; text-align: left; padding: .2rem 0; }
-.fe-info-body th, .fe-info-body td { border: 1px solid var(--role-rule, currentColor); padding: .1rem .4rem; text-align: center; }
+.fe-info-body th, .fe-info-body td { border: 0; padding: .1rem .4rem; text-align: center; }
 
 /* ---- SHELL1.12: typography, focus, empty state, narrow layouts (ux spec sections 5 to 11). Roles only; no literal colour. ---- */
 .fe-status { font-family: var(--ui-font-mono); font-size: .7rem; color: var(--role-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -41,14 +41,14 @@
 .fe-sym-popover, .fe-info-body, .fe-symbols-pane { font-size: .72rem; }
 .fe-info-body th { font-family: var(--ui-font-mono); font-variant: small-caps; letter-spacing: .06em; color: var(--role-muted); position: sticky; top: 0; background: var(--role-background); }
 .fe-info-body td { font-family: var(--ui-font-mono); }
-.fe-info-body tr[data-selected] td:first-child { box-shadow: inset 2px 0 0 var(--role-ink); }
+.fe-info-body tr[data-selected] td { background: var(--role-accent-soft); }
 .fe-sym-search { font-size: .72rem; }
 .fe-sym-search::placeholder { color: var(--role-muted); }
 .fe-btn:disabled, .fe-btn[aria-disabled="true"] { color: var(--role-muted); }
 
 /* focus: one ring everywhere (editor.css sets .fe :focus-visible); inside clipped boxes it moves in */
-.fe-rail-btn:focus-visible, .fe-sym-head:focus-visible, .fe-sb-zoom:focus-visible, .fe-sb-grid:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
-.fe-canvas:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
+.fe-rail-btn:focus-visible, .fe-sym-head:focus-visible, .fe-sb-zoom:focus-visible, .fe-sb-grid:focus-visible { outline: 2px solid var(--role-focus); outline-offset: -2px; }
+.fe-canvas:focus-visible { outline: 2px solid var(--role-focus); outline-offset: -2px; }
 
 /* empty state (centred in the viewport, muted; gone at the first item) */
 .fe-stage > .fe-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; pointer-events: none; text-align: center; padding: 1rem; color: var(--role-muted); }
@@ -74,3 +74,25 @@
   --fig-rule: color-mix(in srgb, var(--fig-dark-ink) 22%, var(--fig-dark-background));
   background: var(--fig-background);
 }
+
+/* ---- UX1b: the .fe-* vocabulary mapped onto the .ui-* look by token overrides. Per-tool CSS is untouched (UX1d+ deletes its
+   border declarations); these rules sit one class higher so they win without !important. Fill role plus radius; no line. ---- */
+:is(.fe, .ts) .fe-pane { background: var(--role-raised); border: 0; border-radius: var(--ui-r-md); margin: 0 0 var(--ui-s2); }
+:is(.fe, .ts) .fe-pane > summary { border: 0; border-radius: var(--ui-r-md); font: var(--ui-fw-strong) var(--ui-fs-body)/1.3 var(--ui-font-text); padding: var(--ui-s2) var(--ui-s3); }
+:is(.fe, .ts) .fe-pane > summary:hover { color: var(--role-ink); background: var(--role-hover); }
+:is(.fe, .ts) .fe-sec { border: 0; }
+:is(.fe, .ts) .fe-props :is(.form-control, .form-select) { background-color: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); }
+:is(.fe, .ts) .fe-props .form-control:focus, :is(.fe, .ts) .fe-props .form-select:focus { outline: 2px solid var(--role-focus); outline-offset: 2px; box-shadow: none; }
+:is(.fe, .ts) .fe-props dt { font-family: var(--ui-font-text); }
+:is(.fe, .ts) .fe-divider { border: 0; background: transparent; margin: var(--ui-s2) 0; }
+:is(.fe, .ts) .fe-props .fe-divider { height: 1px; background: var(--role-hover); }
+:is(.fe, .ts) .fe-group { border: 0; }
+:is(.fe, .ts) .fe-help { border: 0; border-radius: var(--ui-r-lg); background: var(--role-raised); }
+:is(.fe, .ts) .fe-btn { font-family: var(--ui-font-text); font-weight: var(--ui-fw-strong); }
+:is(.fe, .ts) .fe-seg .fe-btn[aria-pressed="true"] { background: var(--role-raised); }
+/* rails on raised, no line; split handles are 8px invisible hit zones that show the hover fill */
+:is(.fe, .ts) :is(.fe-left, .fe-right, .fe-rail) { background: var(--role-raised); border: 0; }
+:is(.fe, .ts) :is(.fe-split, .fe-splitter, .fe-resizer, [class*="fe-handle-"], [role="separator"]) { border: 0; background: transparent; min-width: 8px; }
+:is(.fe, .ts) :is(.fe-split, .fe-splitter, .fe-resizer, [role="separator"]):hover { background: var(--role-hover); }
+.fe-rail-btn[aria-pressed="true"], .fe-rail-btn[aria-selected="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
+.fe-rail-btn:hover { background: var(--role-hover); }
