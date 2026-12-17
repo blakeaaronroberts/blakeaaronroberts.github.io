@@ -25,7 +25,7 @@ function setup({ width = 1280, saved, doc: docText, options = {} } = {}) {
 }
 
 const ins = (t, kind) => t.click(t.q(`[data-insert="${kind}"]`));
-const typeIn = (t, i, field, v) => t.type(t.q(`[data-index="${i}"] [data-field="${field}"]`), v);
+const typeIn = (t, i, field, v) => { const el = t.q(`[data-index="${i}"] [data-field="${field}"]`); el.value = v; el.fire(el.tagName === "select" ? "change" : "input", { target: el }); };
 const quick = (t, text) => { ins(t, "text"); typeIn(t, t.all(".rq-part").length - 1, "text", text); };
 
 Deno.test("builds the single page: customers, insert bar, parts, checker, list; no modes", () => {
@@ -163,7 +163,7 @@ Deno.test("shell page: toolbar Export, Keys (Undo, Redo, Open in the rail); Inpu
   eq(all(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["inputs", "results"]);
   assert(!q(".rq-bar"), "old header gone");
   assert(q('.fe-inputs-pane [data-role="customers"]') && q(".fe-inputs-pane [data-role=\"doc-title\"]"), "inputs pane");
-  assert(q('.fe-sec [data-role="checker"]') && q('.fe-sec [data-role="list"]'), "work area");
+  assert(q('.fe-results-pane [data-role="checker"]') && q('.fe-sec [data-role="list"]'), "work area");
 });
 
 Deno.test("first visit: Inputs open where the flyout pushes, closed below; saved state wins", () => {
@@ -235,4 +235,27 @@ Deno.test("Open: a bad file reports and leaves the document", async () => {
 Deno.test("panes are exposed for a host", () => {
   const { view } = setup();
   eq(view.panes.map((p) => p.querySelector("summary").textContent), ["Inputs", "Results"]);
+});
+
+Deno.test("ER7: the checker lives in the Results pane, filled before anything is added", () => {
+  const t = setup();
+  assert(t.q('.rq-results [data-role="checker"]'), "checker in Results");
+  assert(!t.q('.rq [data-role="checker"]'), "not in the work area");
+  quick(t, "The system shall be fast");
+  assert(t.q('.rq-results [data-role="checks-site"] [data-property]'), "live properties show in Results");
+});
+
+Deno.test("ER7: comparator, unit and lead words are dropdowns; unit lists ECE units and keeps old values", () => {
+  const t = setup();
+  ins(t, "measure"); ins(t, "condition");
+  for (const f of ["cmp", "unit"]) eq(t.q(`[data-index="0"] [data-field="${f}"]`).tagName, "select", f);
+  eq(t.q('[data-index="1"] [data-field="lead"]').tagName, "select");
+  const unit = t.q('[data-index="0"] [data-field="unit"]');
+  assert(unit.querySelectorAll("option").some((o) => o.value === "mV") && unit.querySelectorAll("option").some((o) => o.value === "dBm"), "units");
+  typeIn(t, 0, "value", "5"); typeIn(t, 0, "unit", "mV");
+  eq(t.q('[data-role="sentence"]').textContent, "at most 5 mV when");
+  t.session.addER({ parts: [{ kind: "measure", cmp: "at most", value: "2", unit: "furlongs" }] });
+  t.click(t.q('[data-id="R1"] button'));
+  const opts = t.q('[data-index="0"] [data-field="unit"]').querySelectorAll("option");
+  assert(opts.some((o) => o.value === "furlongs"), "an unlisted value stays selectable");
 });
