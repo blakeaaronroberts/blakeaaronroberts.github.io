@@ -1,0 +1,2 @@
+# BETA1: bug icon + debug-mode reporter (Blake, 2026-12-17)
+Bug icon top right; tester clicks it to enter debug mode; right-click any element opens a pop-up where they enter text. Report is a markdown entry. Transport (changed by Blake 2026-12-17): prefilled GitHub new-issue link (label beta-bug) plus copy/download fallback; no third party. Steward reads issues at startup into docs/BETA_BUGS.md via gh and adds to bug batches.

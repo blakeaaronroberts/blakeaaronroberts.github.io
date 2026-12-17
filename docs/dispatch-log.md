@@ -702,3 +702,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0cd38a4974ae3f0e)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a93896b3e3f3ea235)
 2026-12-17 | local-runner | render check main+rail1+sys1b+themeicon | RAIL1 | haiku/high
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent a88e44320af4b2de6)
+2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent a23cc026a79c46696)
+2026-12-17 | builder-editor | RAIL1c fix wbrail dock-top + 375 width | RAIL1 | sonnet/low
+2026-12-17 | ux-designer | UX2S specimen audit | UX2S | haiku/high
+2026-12-17 | builder-site | BETA1 bug reporter | BETA1 | sonnet/low
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent af9cd717a1b92c2a4)
