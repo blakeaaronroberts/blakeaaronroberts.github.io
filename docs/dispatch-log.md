@@ -722,3 +722,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-slides | UX2H-S float-field css in Slides EDITOR_CSS | UX2 | sonnet/low
 2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent a989670e34ff767c3)
 2026-12-17 | local-runner | render check main after UX2L/UX2H | UX2 | haiku/high
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent afc2f5895952da509)
+2026-12-17 | builder-editor | UX2T2 floatLabel on timing text fields | UX2 | sonnet/low
