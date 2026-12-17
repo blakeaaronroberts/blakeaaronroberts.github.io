@@ -3,17 +3,17 @@
   <head>
     <meta name="robots" content="noindex,nofollow">
     <meta name="referrer" content="no-referrer">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-    <style>body{grid-template-rows:auto minmax(0,1fr);height:100dvh;display:grid}body .workspace{height:100%}header{background:var(--tint);color:var(--accent);text-align:center;padding:.25rem;font-size:.875rem}</style>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <style>body{grid-template-rows:auto minmax(0,1fr);height:100dvh;display:grid}body .workspace{height:100%}header{background:var(--tint);color:var(--accent);text-align:center;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .5rem;padding:.25rem;font-size:.875rem;display:flex}#demo-slides{text-underline-offset:.2em;text-decoration:underline}</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 
 
     <title>Information Hub</title>
-    <script type="module" crossorigin src="/infohub/assets/index-D7VvPyN1.js"></script>
-    <link rel="stylesheet" crossorigin href="/infohub/assets/index-CqpRn9HJ.css">
+    <script type="module" crossorigin src="/infohub/assets/index-2p_wyLBx.js"></script>
+    <link rel="stylesheet" crossorigin href="/infohub/assets/index-DXKOG8g_.css">
   </head>
-  <body><header>Demo · Sample data only · Changes reset on reload</header>
+  <body><header><span>DEMO3 &middot; Sample data only &middot; Changes reset on reload</span><button id="demo-slides">Open Slides.md</button></header>
     <svg class="symbols" aria-hidden="true">
       <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
       <symbol id="flash" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
@@ -71,6 +71,12 @@
             <button id="inspect">Inspect versions</button>
             <p id="reference"></p>
             <div id="versions"></div>
+          </div>
+          <div id="slide-bar" role="group" aria-label="Slide navigation" hidden>
+            <button id="slide-prev" aria-label="Previous slide">&#8592;</button>
+            <span id="slide-count" role="status"></span>
+            <button id="slide-next" aria-label="Next slide">&#8594;</button>
+            <button id="slide-list" aria-pressed="false">Show all slides</button>
           </div>
           <div class="panes">
             <textarea id="draft" aria-label="Markdown" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Start writing…"></textarea>
