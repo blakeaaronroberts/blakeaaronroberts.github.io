@@ -639,3 +639,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | resumed: BUG42 (FSM openable), BD3 second pass
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a57aae9e449551691)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a9960682aeb44c6a2)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a9960682aeb44c6a2)
+2026-12-17 | general-purpose | render check after UX1/ER7/IF4/BD3/BUG40-42 merges | RC | haiku/high
