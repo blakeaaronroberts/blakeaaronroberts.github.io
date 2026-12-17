@@ -24,7 +24,7 @@ Deno.test("editor-shell.css: no literal colour, no drop shadow, every colour is 
 Deno.test("focus: the shell sheet never drops a ring without a replacement; the global ring is in editor.css", async () => {
   const css = strip(await read("tools/shared/editor-shell.css"));
   for (const m of css.matchAll(/([^{}]*)\{([^}]*outline:\s*(?:none|0)\b[^}]*)\}/g)) assert(/box-shadow|border|background/.test(m[2]), `${m[1].trim()} drops the ring`);
-  assert(/\.fe :focus-visible \{[^}]*2px solid var\(--role-accent\)/.test(await read("tools/schematic-editor/editor.css")), "the global ring");
+  assert(/\.fe :focus-visible \{[^}]*2px solid var\(--role-focus\)/.test(await read("tools/schematic-editor/editor.css")), "the global ring");
 });
 
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
