@@ -32,6 +32,7 @@ import { ICONS } from "../../shared/src/icons.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { S } from "./strings.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
+import { syncFloat } from "../../shared/src/editor/float-field.js";
 const VIEWS = [["circuit", "Circuit"], ["timing", "Timing diagram"], ["truth", "Truth table"], ["kmap", "K-map"]];
 
 const EDITOR = new URL("../../schematic-editor/", import.meta.url);
@@ -59,9 +60,9 @@ const SPEC = {
   label: S.appName, openable: true,   // SHELL3: Undo, Redo and Open are the rail's; Open runs "Open .md"
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
-    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><label class="slides-attach">Background <select data-bg class="${BUTTON}" aria-label="Slide background"></select></label><label class="slides-attach">Text colour <select data-fg class="${BUTTON}" aria-label="Slide text colour"></select></label><label class="slides-attach">Emoji <select data-emoji class="${BUTTON}" aria-label="Insert emoji"></select></label><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><label class="slides-attach">Theme <select data-theme class="${BUTTON}" aria-label="Theme"></select></label><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
+    { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: "Slide background", attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: "Slide text colour", attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: "Insert emoji", attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: "Theme", attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
     { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
-    { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions" data-build-pane><p>Colours are suite tokens or #hex. The theme is added to the list and used by this deck.</p>${BUILD_FIELDS.map(([k, l]) => `<label class="slides-attach">${l} <input data-b="${k}" value="${esc(String(DEFAULTS[k]))}"></label>`).join("")}<p data-build-msg role="alert"></p><button type="button" class="${BUTTON}" data-build-add>Add</button><button type="button" class="${BUTTON}" data-build-save>Save .css</button></div>` },
+    { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions" data-build-pane><p>Colours are suite tokens or #hex. The theme is added to the list and used by this deck.</p>${BUILD_FIELDS.map(([k, l]) => `<label class="slides-attach ui-label ui-float"><span class="ui-float-text">${l}</span><input class="ui-input" data-b="${k}" value="${esc(String(DEFAULTS[k]))}"></label>`).join("")}<p data-build-msg role="alert"></p><button type="button" class="${BUTTON}" data-build-add>Add</button><button type="button" class="${BUTTON}" data-build-save>Save .css</button></div>` },
   ],
   groups: [
     { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
@@ -90,7 +91,7 @@ const SPEC = {
         <span class="slides-field">${S.fieldSource} ${uiSelectHtml({ label: S.fieldSource, attrs: { name: "source" } })}</span>
         <span class="slides-field">${S.fieldView} ${uiSelectHtml({ label: S.fieldView, options: VIEWS, value: "circuit", attrs: { name: "view" } })}</span>
         <span class="slides-field" data-output>${S.fieldOutput} ${uiSelectHtml({ label: S.fieldOutput, attrs: { name: "output" } })}</span>
-        <label>Frame (optional) <input type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
+        <label class="ui-label ui-float"><span class="ui-float-text">Frame (optional)</span><input class="ui-input" type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
         <label class="slides-check" data-code><input type="checkbox" name="code"> ${S.insertAsCode}</label>
         <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>
         <pre class="slides-block" aria-label="Text to insert"></pre>
@@ -102,7 +103,7 @@ const SPEC = {
       <form method="dialog" class="slides-form">
         <h2 id="slides-layout-title">Layout</h2>
         <p class="slides-note" role="status"></p>
-        <label>Filter <input type="search" name="filter" autocomplete="off"></label>
+        <label class="ui-label ui-float"><span class="ui-float-text">Filter</span><input class="ui-input" type="search" name="filter" autocomplete="off"></label>
         <div class="slides-layouts" role="group" aria-label="Layouts"></div>
         <div class="slides-actions"><button type="button" class="btn fe-btn" data-remove>No layout</button><button type="button" class="btn fe-btn" data-cancel>Close</button></div>
       </form>
@@ -143,6 +144,11 @@ export async function mount(element, options = {}) {
   if (options.embedded) shell.el.setAttribute("data-embedded", "");
   const q = (s) => element.querySelector(s);
   hydrateSelects(element, element.ownerDocument ?? document);   // SEL2
+  // UX2SL: floating labels on text fields written as markup; the label drops back when the field is empty.
+  for (const w of element.querySelectorAll("label.ui-float")) {
+    w.__ctl = w.querySelector("input"); syncFloat(w);
+    w.__ctl.addEventListener("input", () => syncFloat(w)); w.__ctl.addEventListener("blur", () => syncFloat(w));
+  }
   const source = q("textarea"), hl = q(".slides-hl"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
   status.classList.add("slides-status");
   status.textContent = S.loading;
@@ -585,7 +591,7 @@ export async function mount(element, options = {}) {
   q("[data-sample]").addEventListener("click", () => applyToBox({ from: 0, to: source.value.length, insert: SAMPLE_DECK }));
   // SL2b: pick a Marp theme (ours, default, gaia, uncover, or one added); add a theme from a file or pasted CSS.
   const themeSel = q("[data-theme]");
-  const fillThemes = (pick) => { themeSel.innerHTML = deck.themes().map((n) => `<option value="${esc(n)}">${esc(n)}</option>`).join(""); if (pick) themeSel.value = pick; };
+  const fillThemes = (pick) => { themeSel.options = deck.themes().map((n) => [n, n]); if (pick) themeSel.value = pick; };
   fillThemes();
   themeSel.addEventListener("change", () => applyToBox(themeEdit(source.value, themeSel.value)));
   const themeDialog = Object.assign(document.createElement("dialog"), { className: "slides-dialog" });
@@ -625,9 +631,9 @@ export async function mount(element, options = {}) {
 
   // SL2c: per-slide background and text colour (theme tokens), emoji, speaker notes, fit-to-slide title.
   const bgSel = q("[data-bg]"), fgSel = q("[data-fg]"), emojiSel = q("[data-emoji]");
-  const opts = (first) => `<option value="">${first}</option>` + TOKENS.map(([n, v]) => `<option value="${esc(v)}">${esc(n)}</option>`).join("");
-  bgSel.innerHTML = opts("Background"); fgSel.innerHTML = opts("Text colour");
-  emojiSel.innerHTML = `<option value="">Emoji</option>` + EMOJI.map((e) => `<option>${e}</option>`).join("");
+  const opts = (first) => [["", first], ...TOKENS.map(([n, v]) => [v, n])];
+  bgSel.options = opts("Background"); fgSel.options = opts("Text colour");
+  emojiSel.options = [["", "Emoji"], ...EMOJI.map((e) => [e, e])];
   const caret = () => source.selectionStart ?? 0;
   const syncPick = () => { bgSel.value = directiveAt(source.value, caret(), "backgroundColor") ?? ""; fgSel.value = directiveAt(source.value, caret(), "color") ?? ""; };
   source.addEventListener("keyup", syncPick); source.addEventListener("click", syncPick);
