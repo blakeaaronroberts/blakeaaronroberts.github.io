@@ -157,9 +157,9 @@ css:
 <section>
   <div class="sp-head"><h2>Notes</h2><span class="sp-mode" data-mode></span></div>
   <div class="stack">
-    <div class="ui-note"><b>Note.</b> A plain note, accent bar.</div>
-    <div class="ui-note no"><b>Warning.</b> A double ink bar.</div>
-    <div class="ui-note unsure"><b>Unsure.</b> A dashed muted bar.</div>
+    <div class="ui-note"><b>Note.</b> A plain note, accent fill.</div>
+    <div class="ui-note no"><b>Warning.</b> A warning fill.</div>
+    <div class="ui-note unsure"><b>Unsure.</b> A muted fill.</div>
   </div>
 </section>
 

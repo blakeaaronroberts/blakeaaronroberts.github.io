@@ -25,7 +25,7 @@
 .fe-sym-search { margin: 0 0 .4rem; width: 100%; }
 .fe-sym-head { display: block; width: 100%; text-align: left; background: none; border: 0; padding: .25rem 0; cursor: pointer; color: inherit; }
 .fe-sym-cat .fe-symbols { display: flex; flex-wrap: wrap; gap: 2px; padding: .3rem 0 .5rem; }
-.fe-sym-popover { background: var(--role-sunken); border-radius: var(--ui-r-md); padding: .4rem; margin-top: .3rem; }
+.fe-sym-popover { background: var(--role-raised); border-radius: var(--ui-r-md); padding: .4rem; margin-top: .3rem; }
 .fe-sym-popover fieldset { border: 0; padding: 0; margin: 0 0 .3rem; }
 .fe-sym-popover .fe-pop-values { display: flex; gap: 2px; }
 .fe-info-body { overflow-x: auto; font-size: .8rem; }
@@ -93,6 +93,7 @@
 /* rails on raised, no line; split handles are 8px invisible hit zones that show the hover fill */
 :is(.fe, .ts) :is(.fe-left, .fe-right, .fe-rail) { background: var(--role-raised); border: 0; }
 :is(.fe, .ts) :is(.fe-split, .fe-splitter, .fe-resizer, [class*="fe-handle-"], [role="separator"]) { border: 0; background: transparent; min-width: 8px; }
+:is(.fe, .ts) .fe-resizer { width: 8px; }
 :is(.fe, .ts) :is(.fe-split, .fe-splitter, .fe-resizer, [role="separator"]):hover { background: var(--role-hover); }
-.fe-rail-btn[aria-pressed="true"], .fe-rail-btn[aria-selected="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
-.fe-rail-btn:hover { background: var(--role-hover); }
+:is(.fe, .ts) .fe-rail-btn[aria-pressed="true"], :is(.fe, .ts) .fe-rail-btn[aria-selected="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
+:is(.fe, .ts) .fe-rail-btn:hover { background: var(--role-hover); }
