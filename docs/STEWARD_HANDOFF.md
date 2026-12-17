@@ -233,6 +233,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG35 | Workbench tabs cross-populate again: one shared project; FSM edits reach schematic and Function Lab, and every tab feeds every other. Audit matrix first. | merged and pushed (BUG35 af12431b, BUG35b a09a7c21); retest in browser | 2026-12-16 |
 | TM7d | Timing browser checks updated to the new UI (all stale, no code change). | Merged and pushed 2026-12-16 | 2026-12-16 |
 | SCN1 | Stale browser scenarios and infohub noindex regex. | Merged and pushed 2026-12-16 | 2026-12-16 |
+| SCN2 | Delete or rewrite the 6 stale browser checks (old Figure-Editor Slide checks). | Merged and pushed 2026-12-17; browser suite 1333 pass, 0 fail | 2026-12-17 |
 | INFOHUB | Information Hub DEMO2 package at /infohub/ (unlisted, noindex), served byte-for-byte via scripts/copy-infohub.js. | Merged and pushed 2026-12-16; live 64/64 files match SHA package; Blake runs the acceptance steps | 2026-12-16 |
 | TM6 | Timing Diagram always stores WaveDrom text; all consumers read it. | Merged and pushed 2026-12-16 (b3f567b2). [Detail](batches/TM6.md) | 2026-12-16 |
 | SL1 | Slides figures stay drawings; "Show source code" option for timing and circuit (insert, drawer, list). | Merged and pushed 2026-12-16 (3111b10e); drawer and list toggles not browser-checked. [Detail](batches/SL1.md) | 2026-12-16 |

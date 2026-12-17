@@ -100,3 +100,37 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - K-map - The copy/export controls currently look like this\
 - Boolean Solver
 - Number Systems - The new left rail controls are not clear.\
+- Look at the shell module.
+- When I press Run nothing happens.
+- Give me instructions.
+- The displayed diagram should always fit to the window.
+- If the Node Levels section is going to be available in the timing diagram window, then it needs to have the frames tab integrated, so we know what frame we're editing.
+- Now that I think about it, "Frames" should really be "Steps" or "Cycles"
+- The "Timing" section in the left pane should really be called something to show that it has to dow ith the appearance of the diagram
+- Arrow labels should have a clear background. I would also love to be able to click and drag them to a different location if there is waveDROM code that can support that.
+- The Source tab should be inheriting the code viewer look from teh rest of the site. \#### SL2 (Approved 2026-12-16): Slides MARP parity; first a feature-gap report
+- The tool must render inline html and css like normal MARP does.
+- I want more WYSIWYG editing available.
+- The tool must be compatible with marp spot directives
+- I want images and text to be in selectable boxes on teh WYSIWYG than can be moved and resized.
+- The tool must be compatible with custom and default marp themes.
+- Do a quick inventory on what features are currently available in our tool vs what is available from marp by default.
+- Replace this with the new tool FSM Editor.
+- Get rid of the ... button
+- This should be the new tool.
+- The left rail buttons do nothing
+- Bring the editor into the main pane
+- It should be the new tool.
+- Does it need this many options to be visible at all times?
+- It may need to be on this tab bar, but does it need to be so big?
+- The tools already detect if they are usable with the current circuit and disable themselves.
+- Let's continue down this line. Perhaps we don't even need a digital/analog workbench.
+- Keep a fully-featured split mode selector. Ensure that when in split mode, alll left rail controls are preserved.
+- Let's unify these and rename the combination.
+- Suggest names.
+- All these tools must provide steps from canonical to minimal forms.
+- When an expression is too large to fit into the div, it must wrap.
+- The version in the workbench and the standalone tool are not the same.
+- These must be moved anyway, but be aware that this bug is there if you're going to reuse code.
+- MAke sure you are showing the funciton variable in the steps like F=ABC+AB
+- I'd like to minimize the steps taken without skipping anything.
