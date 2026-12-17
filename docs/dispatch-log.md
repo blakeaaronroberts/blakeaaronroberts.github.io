@@ -660,3 +660,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | general-purpose | render check after BUG43/ER8/IF5/RAIL1/UX1i | RC | haiku/high
 2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a1cf37c782c477fe3)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a286737e180c89040)
+2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a720dac60e702c9a9)
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent aaf1e574734c25490)
+2026-12-17 | builder-site | STEW1 steward-brief hook flags + audit | STEW1 | sonnet/low

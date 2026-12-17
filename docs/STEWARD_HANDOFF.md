@@ -228,6 +228,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | IF5 | Interface Definition second run, same complaints as ER8; align ideas with Blake. | In progress 2026-12-17 (with ER8). | 2026-12-17 |
 | RAIL2 | FSM controls into main rail as rail menus; Timing Diagram/Source tabs to icons (RAIL1 remainder). | In progress 2026-12-17. | 2026-12-17 |
 | SEL2 | Replace native selects in schematic, timing, slides, block-diagram with ui-select (UXREV2 checklist). | Proposed 2026-12-17 after RAIL2. | 2026-12-17 |
+| STEW1 | Startup hooks and protocol: every startup read conditional on hook output (triage yes/no, checkpoint flag, MATRIX only when dispatching); audit other hooks. | In progress 2026-12-17. [Detail](batches/STEW1.md) | 2026-12-17 |
 | SEL1 | ui-select component, FSM rail menus, IF5 and requirements selects (UXREV2 4a). | In progress 2026-12-17. [Detail](batches/SEL1.md) | 2026-12-17 |
 | UXREV2 | Sitewide UX review: old-style dropdowns still scattered after UX1. | Report done 2026-12-17: docs/ux/UX_ER8_IF5_RAIL1_UXREV2.md (4a ui-select proposed after RAIL1). | 2026-12-17 |
 | BUG44 | Block Diagram shows output instantiated twice (editor inside itself). | In progress 2026-12-17 (bundled in BUG43). [Detail](batches/BUG43.md) | 2026-12-17 |
