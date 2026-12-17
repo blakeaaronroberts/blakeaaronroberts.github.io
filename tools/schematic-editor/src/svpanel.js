@@ -3,6 +3,7 @@
 // The panel only builds the dialog and keeps its state; the editor gives it `replace(circuitText)` (an undoable load).
 
 import { MAX_INPUT_BYTES, candidateTops, endWarmWorker, formatProblem, prepareFiles, runImport } from "../../shared/src/svjob.js";
+import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import { lineRange } from "../../shared/src/svinput.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -21,8 +22,8 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
         <div class="fe-sv-bar">
           <button type="button" class="${buttonClass} fe-sv-open">Open .sv…</button>
           <input type="file" class="fe-sv-file" accept=".sv,.v,.svh,.vh,text/plain" multiple hidden>
-          <label class="fe-sv-which-label" hidden>File <select class="fe-sv-which"></select></label>
-          <label>Top module <select class="fe-sv-top"><option value="">automatic</option></select></label>
+          <label class="fe-sv-which-label" hidden>File ${uiSelectHtml({ label: "File", attrs: { "data-sv": "which" } })}</label>
+          <label>Top module ${uiSelectHtml({ label: "Top module", options: [["", "automatic"]], attrs: { "data-sv": "top" } })}</label>
         </div>
         <textarea class="code-entry fe-sv-text" spellcheck="false" rows="14" aria-label="SystemVerilog source" placeholder="Paste SystemVerilog here, or open a .sv file."></textarea>
         <p class="fe-sv-status" role="status" aria-live="polite"></p>
@@ -43,8 +44,9 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
         </div>
       </dialog>`);
     dialog = root.querySelector(".fe-sv-dialog");
+    hydrateSelects(dialog, dialog.ownerDocument);
     const q = (s) => dialog.querySelector(s);
-    el = { text: q(".fe-sv-text"), status: q(".fe-sv-status"), problems: q(".fe-sv-problems"), top: q(".fe-sv-top"), which: q(".fe-sv-which"),
+    el = { text: q(".fe-sv-text"), status: q(".fe-sv-status"), problems: q(".fe-sv-problems"), top: q('[data-sv="top"]'), which: q('[data-sv="which"]'),
       whichLabel: q(".fe-sv-which-label"), file: q(".fe-sv-file"), run: q(".fe-sv-run"), replace: q(".fe-sv-replace"), confirm: q(".fe-sv-confirm"),
       engine: q(".fe-sv-engine"), progress: q(".fe-sv-progress"), engineText: q(".fe-sv-engine-text"), askYes: q(".fe-sv-ask-yes"), askNo: q(".fe-sv-ask-no"), cancel: q(".fe-sv-cancel"), stored: q(".fe-sv-stored") };
 
@@ -66,7 +68,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
 
   const say = (text, error = false) => { el.status.textContent = text; el.status.classList.toggle("fe-sv-error", error); };
   const listFiles = () => {
-    el.which.innerHTML = state.files.map((f, i) => `<option value="${i}"${i === state.current ? " selected" : ""}>${esc(f.name)}</option>`).join("");
+    el.which.options = state.files.map((f, i) => [String(i), f.name]); el.which.value = String(state.current);
     el.whichLabel.hidden = state.files.length < 2;
   };
   /** Anything the result depended on changed: the confirm goes away, the problems stay until the next run. */
@@ -104,7 +106,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
   }
 
   function fillTops(names, chosen) {
-    el.top.innerHTML = `<option value="">automatic</option>` + names.map((n) => `<option value="${esc(n)}"${n === chosen ? " selected" : ""}>${esc(n)}</option>`).join("");
+    el.top.options = [["", "automatic"], ...names.map((n) => [n, n])]; el.top.value = names.includes(chosen) ? chosen : "";
   }
 
   const mb = (bytes) => (bytes / 1e6).toFixed(1);
