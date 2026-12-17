@@ -25,7 +25,18 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
 
+## Steward state (checkpoint 2026-12-17b)
+
+- Agents running: none. Worktrees: main only. main = origin/main (cb761c83 plus checkpoint commit).
+- Merged and pushed this session: BUG40, BUG41, BUG42 (rail Undo/Redo per tab, canUndo/canRedo, hide dead Open; FSM and Block Diagram set openable), ER7, ER7b (Requirements reorganised, CR box in builder, Inputs pane removed), IF4, UX1g (palette picker, phone strip), UX1h2 (picker wired), BD3 (Workbench shapes fix, flat tiles). Strings documents synced. Render check: render ok (38 pages), 23/24 publish.yml steps passed, the failing strings step fixed after.
+- Blake owes: browser look at Requirements Results pane, IF4 card, phone strip, picker, Block Diagram in Workbench; confirm BUG40/41 Block/FSM Undo disables when history empty. Open: index.html keeps the full navbar in the DOM, hidden by CSS only (CLAUDE.md says no navigation; Blake to decide if acceptable); palettes recolour only --role-* tokens, not Bootstrap SCSS (compile per palette later); formSpec could take `inputs:false`; unused S.docTitle in requirements strings.js; Haiku render check did not keep warnings.
+- Next: DG3 planning, strip-and-picker verification, BD3 inferred gaps beyond styling, PLAN1G deferred, remaining older batches.
+- Harness quirks: builders cannot run node/deno from bash (use `quarto run`); manual worktrees `git worktree add -b <id> ../blakeaaronroberts.github.io-<id> HEAD`; builders see batch files only if committed before the worktree is created; strings.js --write may touch other tools' strings.md, review the diff.
+- Meter: 11 hand-backs, 13 dispatches, 10 merges this session; counter resets.
+
 ## Messages
+
+2026-12-17 Steward | Resume: no agents running; main pushed (cb761c83). Merged: BUG40-42, ER7, ER7b, IF4, UX1g, UX1h2, BD3. Open: Blake browser looks (Requirements, IF4, strip, picker, Block Diagram), index navbar hidden by CSS only, palette recolour limit. Next: DG3 planning. Gameplan change: picker live, per-tab rail undo, Requirements on rails.
 
 2026-12-17 Steward | Resume: no agents running; main f621f1ea pushed, CI green. Merged: UX1b-h (shared reskin, site pages, tool chrome, workbench, polish), BUG38 (Timing only), BUG39. Open: BUG40 (Proposed), UX1g, phone strip; Blake browser look at UX1 and the rail/flyout junction. Next three: BUG40, UX1g, ER7. Gameplan change: flat borderless UI live on every tool; UX1 left: theme picker and phone strip.
 
