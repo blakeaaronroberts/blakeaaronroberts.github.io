@@ -6,14 +6,22 @@ const eq = (a, b, m = "") => assert(a === b || JSON.stringify(a) === JSON.string
 
 // The originals, copied verbatim from tools/schematic-editor/src/app.js as of 4fb66d2 (do not edit).
 const oldEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const oldField = (label, name, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <input aria-label="${full}" class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
 const oldGroup = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
 const oldPair = (inner) => `<div class="fe-pair">${inner}</div>`;
 
-Deno.test("field is byte-identical", () => {
-  for (const args of [["Text", "elLabel"], ["Size (pt)", "ls:a:size", 'type="number" min="4" max="48" step="0.5" placeholder="default"', "Text size in points"], ["X", "x", "", ""]]) {
-    eq(field(...args), oldField(...args));
-  }
+Deno.test("UX2P: field is a floatField wrapper with the same label text, title and aria-label", () => {
+  const h = field("Size (pt)", "ls:a:size", 'type="number"', "Text size in points");
+  assert(h.startsWith('<label class="form-label ui-label ui-float" title="Text size in points"><span class="ui-float-text">Size (pt)</span>'), h);
+  assert(h.includes('aria-label="Text size in points"') && h.includes('class="ui-input form-control form-control-sm"') && h.includes('data-field="ls:a:size"') && h.includes('type="number"'), h);
+  assert(!/placeholder="\s"/.test(field("X", "x")), "no blank placeholder");
+});
+
+Deno.test("UX2P: renderPane marks float wrappers filled after setting values", () => {
+  const wrapA = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }, wrapB = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  const a = { dataset: { field: "a" }, value: "", tagName: "INPUT", closest: () => wrapA }, b = { dataset: { field: "b" }, value: "", tagName: "INPUT", closest: () => wrapB };
+  const root = fakeRoot([a, b]);
+  renderPane(root, { key: "k", html: "", values: { a: "5", b: "" } }, { key: null });
+  eq(wrapA.attrs["data-filled"], "1"); eq(wrapB.attrs["data-filled"], "0");
 });
 
 Deno.test("SEL2: choice is a ui-select, not a native select (was byte-identical to the old native markup until SEL2)", () => {
@@ -25,7 +33,7 @@ Deno.test("SEL2: choice is a ui-select, not a native select (was byte-identical 
 });
 
 Deno.test("group and pair are byte-identical, and nest", () => {
-  const inner = oldPair(oldField("X", "dx") + oldField("Y", "dy"));
+  const inner = oldPair(field("X", "dx") + field("Y", "dy"));
   eq(pair(field("X", "dx") + field("Y", "dy")), inner);
   eq(group("Label", inner), oldGroup("Label", inner));
   eq(group("", ""), oldGroup("", ""));
