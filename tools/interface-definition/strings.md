@@ -155,6 +155,87 @@ Flags
 ### `STRINGS.noFlags`
 No problem found.
 
+### `STRINGS.checkerHead`
+Checker
+
+### `STRINGS.flagsHead`
+Flags
+
+### `STRINGS.fixHead`
+To fix
+
+### `STRINGS.nothingToFix`
+Nothing to fix.
+
+### `STRINGS.showExample`
+Example
+
+### `STRINGS.weak`
+Weak:
+
+### `STRINGS.strong`
+Stronger:
+
+### `STRINGS.stateProblem`
+problem found
+
+### `STRINGS.stateOk`
+no problem found
+
+### `STRINGS.stateFix`
+fix
+
+### `STRINGS.stateHint`
+check
+
+### `STRINGS.stateAsk`
+ask yourself
+
+### `STRINGS.jumpTo`
+{id}: {n} to fix
+
+### `STRINGS.rows.ends.label`
+Ends
+
+### `STRINGS.rows.ends.explain`
+Both ends are set, and each names a block in the Block Diagram or the outside.
+
+### `STRINGS.rows.type.label`
+Type
+
+### `STRINGS.rows.type.explain`
+The interface has a type, such as power or data, so you know which properties to give.
+
+### `STRINGS.rows.ers.label`
+Linked requirements
+
+### `STRINGS.rows.ers.explain`
+A system interface comes from an engineering requirement; link its id.
+
+### `STRINGS.rows.value.label`
+Value
+
+### `STRINGS.rows.value.explain`
+Every property has a value with its unit, and each interface has at least three properties.
+
+### `STRINGS.rows.why.label`
+Why
+
+### `STRINGS.rows.why.explain`
+Each value says why it is what it is: a requirement, another block, or this block's components.
+
+### `STRINGS.rows.how.label`
+How
+
+### `STRINGS.rows.how.explain`
+Each value says how you know your design meets it: a calculation, a simulation or a datasheet.
+
+### `STRINGS.rows.arrow.label`
+Arrow
+
+### `STRINGS.rows.arrow.explain`
+The interface is drawn as an arrow in the Block Diagram.
+
 ### `STRINGS.flagMissingEnd`
 {id}: an end is not set.
 

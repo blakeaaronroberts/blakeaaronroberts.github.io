@@ -2,7 +2,7 @@
 // The builder (draft) lives here; the session holds only committed documents, so every Add or Save is one Undo step.
 // SHELL2.10: the page is the shared shell's form chrome (formSpec): Inputs pane, work area, Results pane, status line.
 // Static controls are built once, so typing never loses focus; the checker, groups and list are repainted.
-import { crIdsOf, approvalWarnings } from "./model.js";
+import { crIdsOf, approvalWarnings, PROPERTIES } from "./model.js";
 import { statementOf, partsFromStatement } from "./parts.js";
 import { createPartsEditor } from "./parts-editor.js";
 import { S, fill } from "./strings.js";
@@ -13,6 +13,7 @@ import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
+import { createChecker, MARK as CK_MARK } from "../../shared/src/editor/checker.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
 
 const h = (tag, props = {}, ...kids) => {
@@ -35,8 +36,8 @@ const download = (name, text, mime) => {
   const a = h("a", { href: url, download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-const STATE_WORD = { ok: S.stateOk, fix: S.stateFix, hint: S.stateHint, ask: S.stateAsk };
-const MARK = { ok: "\u2713", fix: "\u2717", hint: "?", ask: "?" };
+const STATE_WORD = { ok: S.stateOk, fix: S.stateFix, hint: S.stateHint, ask: S.stateAsk, problem: S.stateProblem };
+const MARK = CK_MARK;
 const blankDraft = (customerIds = []) => ({ customerIds: [...customerIds], parts: [], verification: "", type: "", editingId: null, by: "", date: "" });
 // options: actions(listEl, formats) mounts the copy actions (tests pass a stub); embed (disconnected: own storage, no links);
 // embedded (mounted in a host's box); railStore { read(), write(text) } keeps the rail; exportWindow() replaces the Export window.
@@ -85,7 +86,7 @@ export function createView(root, session, options = {}) {
   const editor = createPartsEditor({ h, get: () => draft.parts, set: (parts) => { draft.parts = parts; }, change: () => paintLive() });
   const insertBar = editor.bar, partsBox = editor.box;
   const sentence = h("p", { class: "rq-sentence", "data-role": "sentence", "aria-live": "polite" });
-  const checker = h("section", { "data-role": "checker", "aria-live": "polite" });
+  const ck = createChecker({ doc, strings: { checkerHead: S.checkerHead, flagsHead: S.flagsHead, fixHead: S.fixHead, states: STATE_WORD, noFlags: S.noFlags, nothingToFix: S.nothingToFix, showExample: S.showExample, weak: S.weak, strong: S.strong } });
   const verifyIn = h("input", { class: "ui-input", type: "text", "data-role": "verify", oninput: (e) => { draft.verification = e.target.value; } });
   const typeIn = h("input", { class: "ui-input", type: "text", "data-role": "type", oninput: (e) => { draft.type = e.target.value; } });
   const byIn = h("input", { class: "ui-input", type: "text", "data-role": "approver", oninput: (e) => { draft.by = e.target.value; } });
@@ -130,21 +131,8 @@ export function createView(root, session, options = {}) {
         onchange: (e) => { draft.customerIds = e.target.checked ? [...draft.customerIds, c.id] : draft.customerIds.filter((x) => x !== c.id); paintChecker(); } }),
       h("span", { text: `${c.id}: ${c.text}` }))) : [h("p", { class: "rq-empty", text: S.noCustomersYet })]));
   }
-  // Checker: two headed sections. What the site checks (state word and mark, never colour alone; flags with weak-to-strong example),
-  // then what only the student can judge.
-  function paintChecker() {
-    const c = session.check(statement(), ctxOf());
-    const site = c.sections.site, you = c.sections.student;
-    checker.replaceChildren(
-      h("section", { class: "rq-site", "data-role": "checks-site" }, h("h3", { text: S.siteHead }), h("p", { class: "ui-note", text: S.siteNote }),
-        c.empty ? h("p", { class: "rq-empty", text: S.emptySentence }) : h("ul", { class: "rq-props" }, ...site.properties.map((p) => h("li", { class: "rq-prop", "data-state": p.state, "data-property": p.id },
-          h("b", {}, h("span", { text: p.label }), h("span", { text: `${MARK[p.state]} ${STATE_WORD[p.state]}` })), h("small", { text: p.reason })))),
-        c.empty ? null : h("h4", { text: S.flagsHead }),
-        c.empty ? null : site.flags.length ? h("ul", { class: "rq-flags" }, ...site.flags.map((f) => h("li", { class: "rq-flag", "data-rule": f.rule }, h("span", { text: f.reason }),
-          f.example ? h("q", { text: `${S.weak} ${f.example.weak}` }) : null, f.example ? h("q", { text: `${S.strong} ${f.example.strong}` }) : null))) : h("p", { class: "rq-empty", text: S.noFlags })),
-      h("section", { class: "rq-you", "data-role": "checks-you" }, h("h3", { text: S.youHead }), h("p", { class: "ui-note", text: S.youNote }),
-        h("ul", { class: "rq-ask" }, ...you.items.map((i) => h("li", { "data-ask": i.id }, h("small", { text: i.ask }))))));
-  }
+  // Checker, Flags and To fix live in the Results pane (shared checker component, ER8). The live draft fills them; "To fix" lists saved requirements.
+  const paintChecker = () => paintResults();
   function paintBuilder() {
     paintFor(); paintParts();
     verifyIn.value = draft.verification; typeIn.value = draft.type; byIn.value = draft.by; dateIn.value = draft.date;
@@ -187,12 +175,16 @@ export function createView(root, session, options = {}) {
   }
   function paintResults() {
     const rows = session.doc.requirements.map((r) => ({ r, fix: fixes(r) })).filter((x) => x.fix.length);
-    const head = [h("h3", { text: S.resultsLive }), checker, h("h3", { text: S.toFix })];
-    if (!rows.length) { results.replaceChildren(...head, h("p", { class: "rq-empty", text: S.summaryOk })); return; }
-    results.replaceChildren(...head, ...rows.map(({ r, fix }) => h("button", { class: "ui-btn rq-result", type: "button", "data-result": r.id, text: `${r.id} ${S.summaryFix} ${fix.join(", ")}`,
-      onclick: () => { editRequirement(r); partsBox.querySelector("input, select")?.focus?.(); if (shell.el.dataset.push === "no") ctl.railClose(false); } })));
+    const c = session.check(statement(), ctxOf());
+    ck.paint({
+      rows: c.properties.map((p) => ({ id: p.id, label: p.label, state: p.state, explain: p.explain, example: p.example })),
+      flags: c.flags.map((f) => ({ id: f.rule, property: f.property, label: PROPERTIES.find((p) => p.id === f.property)?.label, text: f.reason, soft: f.soft, example: f.example })),
+      fixes: rows.map(({ r, fix }) => ({ id: r.id, text: `${r.id} ${S.summaryFix} ${fix.join(", ")}`,
+        jump: () => { editRequirement(r); partsBox.querySelector("input, select")?.focus?.(); if (shell.el.dataset.push === "no") ctl.railClose(false); } })),
+    });
   }
 
+  results.replaceChildren(ck.el);
   let actionsMounted = false;
   function mountExports() {
     if (actionsMounted) return; actionsMounted = true;

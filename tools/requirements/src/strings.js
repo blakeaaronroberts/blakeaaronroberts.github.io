@@ -16,7 +16,8 @@ export const S = {
   slotWhat: "What", slotMeasure: "Measure", slotUnit: "Unit",
   sentenceLabel: "Your sentence (edit freely)", rebuild: "Rebuild from the slots",
   checkerHead: "Checker", flagsHead: "Flags",
-  stateOk: "no problem found", stateFix: "fix", stateHint: "check", stateAsk: "ask yourself",
+  stateOk: "no problem found", stateProblem: "problem found",
+  showExample: "Example", nothingToFix: "Nothing to fix.", fixHead: "To fix", stateFix: "fix", stateHint: "check", stateAsk: "ask yourself",
   weak: "Weak:", strong: "Stronger:",
   noFlags: "No flags.", emptySentence: "Write or build a sentence to see the checker.",
   more: "More (optional)", moreHint: "Verification, type and approval", resultsLive: "Live check of the sentence", toFix: "Requirements to fix", verifyLabel: "Verification ideas", typeLabel: "Type",
@@ -55,6 +56,19 @@ export const PROPERTY = {
   verifiable: { label: "Verifiable", ask: "Can a test show it is met?" },
   correct: { label: "Correct", ask: "Does it match what the customer actually needs?" },
   conforming: { label: "Conforming", ask: "Does it use an approved opener?" },
+};
+
+// ER8: one line per property, from ISO/IEC/IEEE 29148:2018 (unapproved wording).
+export const EXPLAIN = {
+  necessary: "Why it exists: it traces to a customer requirement, and the design suffers without it.",
+  appropriate: "Says what the system does, not how it is built.",
+  unambiguous: "Has one reading: no vague words such as fast or user-friendly.",
+  complete: "Comparisons name a reference and numbers carry units.",
+  singular: "States one requirement, with no compound actions.",
+  feasible: "Can be built within the course's budget and time.",
+  verifiable: "A number or a test can prove it is met.",
+  correct: "Matches the customer requirement it came from.",
+  conforming: "Starts with an agreed opener, such as \"The system shall\".",
 };
 
 export const PART = {

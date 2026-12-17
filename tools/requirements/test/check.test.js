@@ -7,9 +7,9 @@ const rules = (s, soft = false) => check(s).flags.filter((f) => soft || !f.soft)
 const has = (s, r) => assert(rules(s, true).includes(r), `${s} should flag ${r}, got ${rules(s, true)}`);
 const lacks = (s, r) => assert(!rules(s, true).includes(r), `${s} should not flag ${r}`);
 
-Deno.test("empty statement: only prompts", () => {
+Deno.test("ER8: empty statement lists all nine properties as problem found, each explained", () => {
   const c = check("  ");
-  assert(c.empty && c.flags.length === 0 && c.properties.every((p) => p.state === "ask"));
+  assert(c.empty && c.flags.length === 0 && c.properties.length === 9 && c.properties.every((p) => p.state === "problem" && p.explain.length > 10));
 });
 
 Deno.test("property labels are 29148:2018 and manual ones stay prompts", () => {

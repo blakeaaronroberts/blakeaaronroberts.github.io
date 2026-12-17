@@ -80,6 +80,18 @@ Flags
 ### `S.stateOk`
 no problem found
 
+### `S.stateProblem`
+problem found
+
+### `S.showExample`
+Example
+
+### `S.nothingToFix`
+Nothing to fix.
+
+### `S.fixHead`
+To fix
+
 ### `S.stateFix`
 fix
 
