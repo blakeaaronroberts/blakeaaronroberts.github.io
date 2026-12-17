@@ -243,3 +243,14 @@ READMEs rewritten to the modularity standard. Items below are code facts the doc
 | `tools/timing/src/themewatch.js` | Duplicates `tools/slides/src/themewatch.js` (REV1). | Builder: share |
 | `tools/timing/` | Folder is `timing`, tool id `timing-diagram`, page folder `timing-diagram`: three names for one tool. | Blake: decide |
 | Strings | `tools/block-diagram/strings.md` is the editable copy; the old README named `strings/block-diagram.md`. Fixed in the README. | none |
+## SCRIBE1C drift notes (2026-12-16)
+Docs fixed in tools READMEs; code or other docs to fix by others.
+- `docs/ARCHITECTURE.md` sections 2, 5, 6.2, 6.9: says logic tools lack the mount interface and lists `tools/logic/common` and `analyze/model`. Code: every logic tool has `meta`, `formats`, `mount`, `load`, `save`, `on`. Scribe fix in ARCHITECTURE (not in SCRIBE1C scope).
+- Builder (site): CI runs no tests for `tools/doc-generator` (82), `tools/logic/function-lab` (8), `tools/logic/requirements` (18). `docs/cards/skills/checks.md` says CI runs all. (Engineer E1.)
+- Builder: `tools/requirements/src/core.js` comment says the logic core has no `src/index.js`; it has one. `tools/requirements/src/index.js` header says "version 1"; the tool is v2.
+- Builder: `requirements`, `interface-definition`, `doc-generator` `mount()` return `load(text)` and `save()` with one argument, and `meta.reads/writes` are empty. `tool.js` says `load(format, text)`. Decide: add a format name or document as exception.
+- Builder: `tools/interface-definition/src/views.js` is now a re-export of `block-diagram/src/index.js`. Old README said it stays until PLAN1 step 6; step 6 is done. Move the Doc Generator's import to block-diagram and delete the shim.
+- Builder: `tools/logic/analyze/PLAN.md` (L5.1, "draft until Blake approves") is stale history; code does more (FSM, SystemVerilog input, check box). Delete or mark done.
+- Two requirements models (E3): `tools/logic/requirements` (v1 + `migrateToV2`) and `tools/requirements/src` (v2). Both READMEs say so.
+- `tools/logic/analyze` has no `strings.md`/`strings.js` (text inline in `app.js`); `/updatestrings` does not cover it.
+- Not documented (out of scope, no source read): `tools/shared/src/logic/*` (chrome, table, forms, machine) is the real logic core; needs its own README by whoever owns `tools/shared`.
