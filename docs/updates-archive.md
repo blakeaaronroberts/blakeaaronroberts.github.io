@@ -179,3 +179,42 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
 - Suggest any other ways that we could make this a more practical learning tool.
 -
+- **Technical**
+- **Intuitive elegance**
+- _Crafted_
+- Show every .md and .qmd file in the entire site in it's file explorer.
+- Allow me to edit, author, and publish from the tool.
+- Be hidden from users.
+- Integrate any other possible features from it's current plan that I am not thinking of.
+- Circuits/Systems selector needs to come back
+- Put the theme icon inbetween the github and light/dark slider icons
+- The left rail and pane are missing, but this gives me some inspiration.
+- None of the tabs link to anything, so I think it's basically broken, but thsi was good for us. It gave us mroe design ideas. Mistakes are ok if we learn from them.
+- It seems to always happen on a register file.
+- It does not happen on the same one every time.
+- I would like it to instantiate at minimum size, so let's figure out a way to make these subs electors look nice.
+- The keep open and dock right buttons are too big.
+- Center the content.
+- Remove borders on fields and drop downs
+- Space things out
+- I want it to appear floating in the page with floating controls like /infohub
+- Group all icons by category
+- Remove the 0x button. This is available as a tab now.
+- The checker should have everything as problem found until the ER is constructed to check each property.
+- Make it so checker, flags, and to fix are minimizable section of the results pane.
+- Adopt the new design language from UX1.
+- This should be fun and intuitive. Right now it is messy and confusing. Dispatch a UX Designer agent if you need help.
+- Move controls to the main top rail.
+- Conform to the design decisions made globally for the workbench and tools.
+- Should we dispatch a ux review again to see what was missed in the redesign?
+- It almost looks like schematic editor was instantiated inside of itself.
+- What if we made this an icon and put it in the right main nav bar by the github and light/dark icons?
+- There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
+- Look controls
+- We do need all the essentials to be intuitive.
+- It currently shows the steps using grid minimization.
+- It must show Algebraic steps.
+- Unify these tools.
+- Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
+- If this is already a SHELL batch that hasn't run, then disregard.
+- Otherwise, use the provided variable.
