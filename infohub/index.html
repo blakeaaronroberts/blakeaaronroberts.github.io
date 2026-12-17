@@ -7,11 +7,13 @@
     <style>body{grid-template-rows:auto minmax(0,1fr);height:100dvh;display:grid}body .workspace{height:100%}header{background:var(--tint);color:var(--accent);text-align:center;padding:.25rem;font-size:.875rem}</style>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+
+
     <title>Information Hub</title>
-    <script type="module" crossorigin src="/infohub/assets/index-Dp0B21k1.js"></script>
-    <link rel="stylesheet" crossorigin href="/infohub/assets/index-2WywnGvs.css">
+    <script type="module" crossorigin src="/infohub/assets/index-D7VvPyN1.js"></script>
+    <link rel="stylesheet" crossorigin href="/infohub/assets/index-CqpRn9HJ.css">
   </head>
-  <body><header>Demo · Changes reset on reload</header>
+  <body><header>Demo · Sample data only · Changes reset on reload</header>
     <svg class="symbols" aria-hidden="true">
       <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
       <symbol id="flash" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
@@ -26,6 +28,7 @@
           <button id="collapse" aria-label="Hide notebook" title="Hide notebook"><svg aria-hidden="true"><use href="#panel"/></svg></button>
         </div>
         <button id="new" class="row"><svg aria-hidden="true"><use href="#add"/></svg>New note</button>
+        <button id="search-open" class="row" aria-keyshortcuts="Control+k Meta+k" title="Search notes (Ctrl+K)"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg>Search notes</button>
         <div class="row tools">
           <h2>Notebook</h2>
           <button id="new-folder" title="New folder" aria-label="New folder"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 19V5h7l2 3h9v11zM12 11v5m-2.5-2.5h5"/></svg></button>
@@ -81,6 +84,8 @@
               <button id="live" aria-controls="reading" aria-pressed="false" aria-label="Live preview" title="Live preview"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 4v16M6 9h3m-3 3h3"/></svg></button>
               <button id="suggest" title="Suggest (Ctrl+Space)" aria-label="Suggest"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg></button>
               <button id="check" aria-expanded="false" aria-controls="checks" title="Writing checks" aria-label="Writing checks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13l4-10 4 10M5 9h4M10 18l3 3 8-9"/></svg></button>
+              <button id="attach" aria-label="Attach file" title="Attach CSV, TXT or JSON up to 1 MiB"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m20 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9"/></svg></button>
+              <input id="attachment-file" type="file" accept=".csv,.txt,.json" hidden>
               <button id="move-note" title="Move or rename" aria-label="Move or rename"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20H4zM14 7l3 3"/></svg></button>
               <button id="trash-note" title="Move to trash" aria-label="Move to trash"><svg aria-hidden="true"><use href="#bin"/></svg></button>
             </div>
@@ -94,12 +99,22 @@
         <label for="folder">Folder</label>
         <select id="folder"></select>
         <label for="filename">File name</label>
-        <input id="filename" required placeholder="Untitled.md" spellcheck="false">
+        <input id="filename" required placeholder="Untitled.md" spellcheck="false" aria-describedby="filename-hint">
+        <p id="filename-hint">Use .qmd for Quarto. The default is .md.</p>
         <p id="error" role="alert"></p>
         <div class="row">
           <button type="button" id="cancel">Cancel</button>
           <button class="primary" id="submit">Create</button>
         </div>
+      </form>
+    </dialog>
+    <dialog id="search" aria-labelledby="search-title">
+      <form id="search-form" autocomplete="off">
+        <h2 id="search-title">Search notes</h2>
+        <input id="search-query" type="search" maxlength="512" aria-label="Search query" spellcheck="false" autocapitalize="off">
+        <p id="search-status" role="status"></p>
+        <ul id="search-results"></ul>
+        <div class="row"><button type="button" id="search-close">Close</button></div>
       </form>
     </dialog>
     <dialog id="organize" aria-labelledby="organize-title">
