@@ -34,7 +34,7 @@ export function enhance(root, doc, { options = [], value = "", label = "" } = {}
   let opts = options, current = value ?? "", active = -1, isOpen = false, ready = true;
   root.className = [...new Set(["ui-select-root", ...(root.className || "").split(/\s+/).filter(Boolean)])].join(" ");
   root.setAttribute("data-ready", "");
-  root.children = root.children ?? [];
+  if (root.children === undefined) root.children = [];   // test doubles only; a real Element has a read-only children
   if (root.replaceChildren) root.replaceChildren();
   const button = doc.createElement("button"), list = doc.createElement("ul");
   button.setAttribute("type", "button"); button.className = "ui-select";
@@ -44,7 +44,7 @@ export function enhance(root, doc, { options = [], value = "", label = "" } = {}
   if (label) list.setAttribute("aria-label", label);
   root.append(button, list);
   const textOf = (v) => (opts.find(([x]) => x === v)?.[1] ?? "");
-  const items = () => list.children;
+  const items = () => [...list.children];
   function paint() {
     button.textContent = textOf(current);
     list.replaceChildren();

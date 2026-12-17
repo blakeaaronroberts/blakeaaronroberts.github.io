@@ -53,3 +53,9 @@ Deno.test("markup form hydrates, keeps data-field and value", () => {
   const el = doc.body.querySelector('[data-field="kind"]');
   eq(el.value, "mealy"); eq(el.querySelector("button").textContent, "Mealy"); eq(doc.body.querySelectorAll("select").length, 0);
 });
+
+Deno.test("BUG45: enhance never assigns Element.children and never calls forEach on a live collection (the page failed to mount)", async () => {
+  const src = await Deno.readTextFile(new URL("../src/editor/ui-select.js", import.meta.url));
+  assert(!/root\.children\s*=\s*root\.children/.test(src), "assigns a read-only property");
+  assert(src.includes("[...list.children]") && !/list.children.forEach/.test(src), "iterates a collection with forEach");
+});
