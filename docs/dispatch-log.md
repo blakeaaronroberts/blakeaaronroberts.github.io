@@ -577,3 +577,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ab4631451c56ae8b9)
 2026-12-17 | builder-editor | Doc Generator adapters + ER chips | PLAN1F | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aa136544e751274d3)
+2026-12-17 | ux-designer | Site overhaul plan | UX1 | sonnet/low
+2026-12-17 | builder-editor | Persistent rail undo/redo/open | SHELL3 | sonnet/low
