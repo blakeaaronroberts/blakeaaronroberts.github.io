@@ -1,105 +1,165 @@
-# Shared tool modules
+# tools/shared
 
-Draft stub. Modules in `src/` that more than one tool page can use.
+The foundation layer of every browser tool in this repository. It holds the mount contract each tool offers, the shared editor core and shell, the logic-tool helpers, the project file, the SystemVerilog import path, the pinned copies of circuit-model, and the stylesheets the tool pages load. It imports no tool.
 
-## SystemVerilog input
+Status: draft. Written from the code; where an older document disagrees, the code wins.
 
-| File | What it holds |
-|---|---|
-| `src/svinput.js` | No DOM: import through the Worker (`src/svjob.js`), the combinational check, problems with file and line |
-| `src/svinput-panel.js` | The panel a page mounts: `mountSvInput(element, { onCircuit })` |
-| `svinput.css` | The panel's look (roles only); a page that mounts the panel loads it |
-| `src/svlabels.js` | Port labels of an imported circuit (`c_out` is drawn `$C_{out}$`); ids and nets keep the SystemVerilog names |
-| `src/svlayout.js` | Default spacing of an imported gate-level combinational drawing; sequential bodies and bodies with module blocks stay as the importer drew them |
+## Position in the hierarchy
 
-`runImport` (`src/svjob.js`) applies the last two to every circuit it returns. Saved files are not changed.
-Tests: `../schematic-editor/test/svlabels.test.js` and `svlayout.test.js`.
-
-`onCircuit` receives a combinational module only: `circuit` (flat `circuit/0.3`), `imported` (as the importer
-returned it), `verdict`, `functions`, `names`, `top`. `onRefused` is called when a module is refused or has problems,
-so the host can take down an earlier result. The circuit analyzer (`../logic/analyze/`) is the first host.
-
-Known limit of the pinned importer: a large constant `case` table whose default sits inside the `case` is synthesised
-as a ROM and refused.
-
-## Quick embed
-
-Draft. A module page opened with `?embed` shows the module alone, for an iframe: no site navbar or footer, and nothing
-that leads to another page. It is the whole module page with some of it hidden, not access control.
-
-| File | What it holds |
-|---|---|
-| `src/embed.js` | `startEmbed(id)`, called by each tool page after it mounts; `leaving(node)` marks a control that opens another page |
-| `../../_includes/embed.html` | Sets `html.ts-embed` before the page draws; the rules are in `shell.css` |
-
-The page posts `{ type: "tool-size", tool, height }` to its parent window. A logic tool sends its height each time it
-changes; an editor fills the frame it is given and sends a fixed height once.
-
-```html
-<iframe src="https://example.org/tools/logic/kmap/?embed" title="K-map" width="100%" height="640"></iframe>
+```mermaid
+flowchart TD
+  subgraph tools["tools/ (modules)"]
+    SE[schematic-editor]
+    TD[timing]
+    FSM[fsm-editor]
+    BD[block-diagram]
+    IF[interface-definition]
+    RQ[requirements]
+    DG[doc-generator]
+    SL[slides]
+    SIM[simulator]
+    LG["logic/* (truth-table, kmap, solver, analyze, number-systems, function-lab)"]
+    FE["figure-editor (Workbench host)"]
+  end
+  SH["tools/shared (this folder)"]
+  PIN[["pinned copies of circuit-model:<br/>src/sim, src/sv, src/logic/model, test/model"]]
+  CM[("circuit-model git, by tag")]
+  FE --> SE & TD & SIM & FSM & BD & IF & RQ & DG & SL & LG
+  SE & TD & FSM & BD & IF & RQ & DG & SL & SIM & LG & FE --> SH
+  SH --> PIN
+  CM -.->|"scripts/copy-model.js, copy-yowasp.js (git show tag:path)"| PIN
 ```
 
-A new tool page loads `shell.css`, calls `startEmbed`, and marks any button or text that opens another tool with
-`leaving` (or the `data-leaves` attribute).
+- Parent: `tools/`. Children: the folders below. Siblings: every other module under `tools/`.
+- Rule enforced by `test/boundary.test.js`: a module imports only its own folder, `tools/shared/`, or another module's `src/index.js`; `tools/shared/src` imports nothing outside `tools/shared/`.
+- Shared is a leaf: everything depends on it, it depends on nothing but its own pinned copies.
 
-Tests: `quarto run tools/shared/test/run.js`
+## Folder map
 
-## Logic
+| Path | What it is | README |
+|---|---|---|
+| `src/` | The JavaScript modules: mount contract, event bus, project file, embed, SV import, output actions, theme | [src/README.md](src/README.md) |
+| `src/editor/` | The shared editor core: `createEditor` with camera, selection, gesture, hit, pane, store, exports | [src/editor/README.md](src/editor/README.md) |
+| `src/editor/shell/` | The page every editor wears: toolbar, rail, flyout, status bar, Keys panel, export window | [src/editor/shell/README.md](src/editor/shell/README.md) |
+| `src/editor/symbols/` | Symbol pack loading, block shapes, grid geometry, drawing | [src/editor/symbols/README.md](src/editor/symbols/README.md) |
+| `src/design/` | The design-flow data contract (requirements, interfaces, blocks) | [src/design/README.md](src/design/README.md) |
+| `src/logic/` | What more than one logic tool uses: tables, forms, exports, numbers, FSM views, page chrome | [src/logic/README.md](src/logic/README.md) |
+| `src/logic/model/` | Pinned circuit-model copy for the logic tools (`model-v0.20.0`) | [src/logic/model/README.md](src/logic/model/README.md) |
+| `src/sim/` | Pinned copy of the four-valued simulator (`model-v0.19.0`). Its README is itself a pinned file from circuit-model: do not edit it | [src/sim/README.md](src/sim/README.md) (circuit-model's) |
+| `src/sv/` | Pinned SystemVerilog importer, exporter, slang and Yosys engines | [src/sv/README.md](src/sv/README.md) |
+| `scripts/` | The only writers of the pinned copies | [scripts/README.md](scripts/README.md) |
+| `test/` | Deno tests for all of the above | [test/README.md](test/README.md) |
+| `*.css` | Stylesheets the tool pages load (table below) | this file |
 
-Draft. What more than one logic module uses, moved here from `tools/logic/common/`, `tools/logic/analyze/` and
-`tools/logic/truth-table/` in W2, so that no logic module imports another's files.
+## The mount contract (`src/tool.js`, interface version 1)
 
-| File | What it holds |
+Every tool's `src/index.js` offers the same shape. `src/tool.js` defines it, the helpers to build it, and `metaProblems`, which `test/contract.test.js` runs against each module.
+
+```js
+import { meta, mount } from "<tool>/src/index.js"
+const tool = await mount(element, options)
+```
+
+`meta` is exported before anything mounts:
+
+```js
+{ id, name, interface: 1, reads: [formats], writes: [formats], options: [names], cannotShow: [codes] }
+```
+
+Constants, verbatim:
+
+```js
+export const INTERFACE = 1;
+export const EVENTS = ["change", "status", "frame", "levels", "nodes", "selection"];
+export const FORMATS = ["circuit", "scenario", "trace", "function", "fsm", "wavedrom", "block-diagram"];
+export const COMMON_OPTIONS = ["embedded", "storage", "theme", "readonly", "initial", "features", "links"];
+export const CANNOT_SHOW = ["sequential", "not-combinational", "not-a-state-machine", "too-many-inputs", "source-errors", "dont-care-rows"];
+```
+
+The object `mount` returns always has:
+
+| Member | Meaning |
 |---|---|
-| `src/logic/model/` | The logic tools' pinned copy of circuit-model (tag in its `MANIFEST.json`); written only by `scripts/copy-model.js` |
-| `src/logic/forms.js` | One output's minterms, maxterms, canonical and minimal SOP and POS |
-| `src/logic/table.js` | The truth table model: expressions or rows in, function files out, Markdown, LaTeX and CSV tables |
-| `src/logic/export.js` | Function files, LaTeX equations, Verilog assign, circuit files and tables, as text |
-| `src/logic/termforms.js` | Minterms, maxterms, canonical and minimal forms (from `forms.js`) and their exports |
-| `src/logic/handoff.js` | Sending a function from one tool to another |
-| `src/logic/ui.js` | Page helpers and the MathJax loader |
-| `src/logic/rounding.js` | Exact rounding of integer ratios and exact decimal text |
-| `src/logic/fixedpoint.js` | Qm.n encode, decode, add, subtract, multiply (the sign bit of a signed format is counted in m) |
-| `src/logic/ieee754.js` | Half, single and double: encode, decode, add, subtract, multiply, with flags |
-| `logic.css` | The logic pages' shared layout (`an-*`), roles only |
+| `load(format, text)` | One of `meta.reads`. Returns `{ shown: true }` or `{ shown: false, code, message, detail }`. Throws for an unlisted format or text that cannot be read at all. |
+| `save(format)` | One of `meta.writes`, as text. |
+| `on(event, fn)` / `off(event, fn)` | `change` carries `{ format, text, origin }`; `origin` is `meta.id`. A load never echoes a change of its own format. |
+| `command(name, args)` / `commands()` | Toolbar actions a host may forward, and their names. |
+| `panes()` | Side panes the tool contributes (`[{ id, title, element }]` in the contract; the shared editor returns `{ key, title }`). |
+| `destroy()` | Removes the tool with every listener and timer it added. |
 
-Tests: `test/logic/`, run with the rest of `quarto run tools/shared/test/run.js`.
+Options: `storage` (key prefix, or null for none), `embedded` (inside a composite: no page chrome), `theme`, `readonly`, `initial` (`{ format, text }`, loaded once mounted), `features`, `links`, plus the tool's own.
 
-## Tool interface, version 1
+Helpers exported by `tool.js`: `emitter({ origin })` (the bus; refuses unknown events; `listening(event)`), `changeEvent(format, text, origin)` (text may be a function, read lazily once), `changes(bus, origin)` with `loading(format, fn)` and `report(format, key, text)` (no echo, no change when `key` is unchanged), `shown()`, `cannotShow(code, message, detail)`, `unsupported(...)`, `requireFormat(meta, verb, format)`, `metaProblems(meta)`, `shows(features, module)`.
 
-Draft. `src/tool.js` is the contract every module's `src/index.js` offers (W2): `meta` (id, formats read and written,
-options, cannot-show codes), `mount`, `load` returning `{ shown }` or `{ shown: false, code, message, detail }`, and
-`change` events with `origin`, never echoing a load (`changes()`). The truth table, K-map, Boolean solver and circuit
-analyzer each also export `formats`, their reading and writing with no DOM. Pages read the address bar and pass `params`.
+```mermaid
+sequenceDiagram
+  participant Page as page (index.qmd)
+  participant Tool as tool index.js
+  participant Bus as emitter (tool.js)
+  participant Host as host (e.g. Workbench)
+  Page->>Tool: mount(element, { storage, embedded, initial, ... })
+  Tool-->>Page: tool { load, save, on, off, command, panes, destroy }
+  Host->>Tool: on("change", fn)
+  Host->>Tool: load("circuit", text)
+  Note over Tool,Bus: changes.loading("circuit") suppresses the echo
+  Tool->>Bus: report("circuit", key, text) after an edit
+  Bus-->>Host: change { format, text, origin: meta.id }
+  Host->>Tool: destroy()
+```
 
-Tests: `test/contract.test.js` (every module the same way) and `test/boundary.test.js` (a module imports only its own
-folder, `tools/shared/`, or another module's `src/index.js`).
+The page, not the tool, reads the address bar and passes what it found. `?embed` is read by `src/embed.js` ([src/README.md](src/README.md)).
 
-## Project file (PX1.1)
+## Browser storage keys owned here
 
-Draft. No DOM, no storage access; the Workbench uses it from PX1.2 on.
+| Key | Where | Content |
+|---|---|---|
+| `ts-handoff/v1` | `src/handoff.js` | One `{ format, text, at }` hand-off (`circuit` or `function`); taken once, dropped after 5 minutes |
+| `fe-copy-format` | `src/output-actions.js` | The site-wide Copy format; under `embed/` in an embed |
+| `quarto-color-scheme` | read by `src/theme.js` | Quarto's own value (`alternate` is dark); never written here |
+| `STORAGE_KEYS` | `src/project.js` | The keys a project ZIP carries (table in [src/README.md](src/README.md)) |
 
-| File | What it holds |
-|---|---|
-| `src/project.js` | `buildProject` writes a ZIP of `project.json` (format `project/0.1`, files with role, size, SHA-256) plus the files; `openProject` reads and checks one and returns parts and problems (fatal or per part); `STORAGE_KEYS` names the browser-storage keys a project carries, the Simulator's included |
-| `src/zip-read.js` | `readZip`: stored and deflated entries (`DecompressionStream`), with the limits (50 MB, 500 entries, 20 MB each, 100 MB expanded, ratio 100); refuses unsafe names, duplicates, encrypted, multi-disk, nested and truncated ZIPs with a `ZipError` code |
-| `src/zip-write.js` | `zipStore`: stored entries only (a copy of the Figure Editor's `zip.js`) |
+An embed keeps its own copies under `embed/`.
 
-Names are compared by `nameKey` (Unicode NFC, then lower case) everywhere: duplicates, and matching a listed path to its entry. `unsafeNameReason` also refuses control and bidi characters, Windows reserved names and a trailing dot or space. `readZip(input, limits)` ignores a limit that is not a finite number of at least 0 (the default applies) and refuses a File or Blob over the size limit before reading it. `checkProject` refuses (`bad-manifest`) a manifest whose `name`, `tool`, `author` or `date` is not text or looks like a local path.
+## Stylesheets
 
-Tests: `test/project.test.js`, `test/project-names.test.js`; `test/fixtures/archiver-project.zip` was made once by Info-ZIP (deflated and stored entries) and is committed.
+All use roles and tokens only (`--role-*`, `--ui-*`, `--fig-*`); no literal colour or font (`.claude/rules/themes.md`).
 
-## Slide layout and figure blocks
+| File | Loaded by | Holds |
+|---|---|---|
+| `ui.css` | pages; `logic.css` imports it | The shared component sheet: `.ui-btn` and the other controls, with `.st-*` classes that force a state for the specimen |
+| `shell.css` | every tool page | The toolbar (`.fe-toolbar`), the logic tools' page (`.ts`), and the `html.ts-embed` rules |
+| `editor-shell.css` | editor pages, after `schematic-editor/editor.css` | What the shared editor core adds so Block, Interface and FSM wear the same chrome |
+| `logic.css` | logic pages | Shared layout (`an-*`) of the logic tools |
+| `svinput.css` | pages that mount the SV panel | The panel's look (`.svin*`) |
+| `frame.css` | pages (from `_metadata.yml`) | The compact site navbar; the offset `--ui-top` is written by `src/frame.js` |
 
-Draft. No DOM.
+## Data flow
 
-| File | What it holds |
-|---|---|
-| `src/slide-layout.js` | Slide formats, 73 layouts, dividers, content area, slide save and load helpers, `layoutThumb` (moved from the Figure Editor) |
-| `src/figure-ref.js` | The `figure` block grammar: `fencedFigure`, `figureBlocks`, `writeFigure` |
+```mermaid
+flowchart LR
+  SVTXT["SystemVerilog text"] -->|"svjob.js, Worker"| CIRC["circuit (circuit/0.3 or 0.4)"]
+  FN["function / expression"] -->|"logic/build.js"| CIRC
+  CIRC -->|"sim/simulate.mjs"| TRACE["trace/0.1"]
+  CIRC -->|"model analyze"| FN
+  CIRC -->|"handoff.js stash/take"| WB["Workbench"]
+  FN -->|"handoff.js stash/take"| WB
+  CIRC -->|"project.js buildProject"| ZIP["project/0.1 ZIP"]
+  ZIP -->|"openProject"| WB
+```
 
-Tests: `test/slide-layout.test.js`, `test/figure-ref.test.js`.
+## Run the tests
 
-- `src/output-actions.js`: `mountOutputActions(output, {label, formats})`, the Copy and Export controls beside a generated
-  output. In: strings, Blobs or suppliers keyed `latex`, `markdown`, `svg`, `png`. Out: clipboard text or a download.
-  `src/logic/output.js` builds that map for the logic tools. Tests: `quarto run tools/shared/test/run.js`.
+From the repository root, with Quarto's bundled Deno:
+
+```
+quarto run tools/shared/test/run.js
+```
+
+CI runs this (`.github/workflows/publish.yml`). Details: [test/README.md](test/README.md).
+
+## How to extend
+
+- A new shared helper: add it to `src/`, import nothing outside `tools/shared/`, add `test/<name>.test.js`.
+- A new tool: export `meta` and `mount` from its `src/index.js` per the contract; `boundary.test.js` finds any folder under `tools/` or `tools/logic/` that has a `src/` folder. Add it to `TOOLS` in `src/tools.js` so the shell title and the navbar test see it.
+- A new editor on the shared core: write a config for `createEditor` ([src/editor/README.md](src/editor/README.md)).
+- Never edit `src/sim/`, `src/sv/`, `src/logic/model/` or `test/model/` by hand. Change the pin in `tools/schematic-editor/MODEL_PIN.json` and run the script ([scripts/README.md](scripts/README.md)).
