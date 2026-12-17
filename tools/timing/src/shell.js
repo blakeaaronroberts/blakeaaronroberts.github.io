@@ -13,7 +13,7 @@ const sel = (label, attrs) => uiSelectHtml({ label, options: [], value: "", attr
 
 // TM7a: every text field has its size and its colour together.
 const textRow = (label, key, colourKey, min = 6, max = 64) => `
-              <div class="td-textrow"><label class="form-label">${label} size (px) <input class="form-control form-control-sm" type="number" min="${min}" max="${max}" step="any" data-look="${key}"></label><label class="form-label">Colour <input class="form-control form-control-color" type="color" data-look="textColour" data-text-key="${colourKey}" data-colour-of="${key}" aria-label="${label} colour"></label></div>`;
+              <div class="td-textrow"><input data-float="${label} size (px)" class="form-control form-control-sm" type="number" min="${min}" max="${max}" step="any" data-look="${key}"><label class="form-label">Colour <input class="form-control form-control-color" type="color" data-look="textColour" data-text-key="${colourKey}" data-colour-of="${key}" aria-label="${label} colour"></label></div>`;
 const textSizeFields = () => `
               ${textRow("Title (top)", "headSize", "head")}
               ${textRow("Title (bottom)", "footSize", "foot")}
@@ -21,8 +21,8 @@ const textSizeFields = () => `
               ${textRow("Arrow label", "arrowLabelSize", "arrow")}
               ${textRow("Tick label", "tickSize", "tick")}
               ${textRow("Data label", "dataSize", "data")}
-              <label class="form-label">Other text size (px) <input class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize"></label>
-              <label class="form-label">Image size (%) <input class="form-control form-control-sm" type="number" min="25" max="400" step="5" data-look="imageScale"></label>
+              <input data-float="Other text size (px)" class="form-control form-control-sm" type="number" min="8" max="64" step="1" data-look="fontSize">
+              <input data-float="Image size (%)" class="form-control form-control-sm" type="number" min="25" max="400" step="5" data-look="imageScale">
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="grid"> <span class="form-check-label">Grid line at each tick</span></label>
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="tickAbove"> <span class="form-check-label">Tick labels above grid lines</span></label>`;
 
@@ -40,7 +40,7 @@ export const viewTabs = (B) => `<div class="td-tabs" role="tablist" aria-label="
 const lookControls = (B) => `<div class="td-view-look-controls">
             ${sizeFields(B, true)}
             <fieldset class="td-band"><legend class="label-mono">Spacing</legend>
-              <label class="form-label">Step width (WaveDrom hscale) <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
+              <input data-float="Step width (WaveDrom hscale)" class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale">
             </fieldset>
             ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
@@ -48,12 +48,12 @@ const lookControls = (B) => `<div class="td-view-look-controls">
                 <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
                 <button type="button" class="td-preset" data-slant="0" aria-pressed="false" title="Textbook look: vertical edges"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H14 V3 H26 V13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Square</span></button>
               </div>
-              <label class="form-label">Lean of an edge (px, 0 to 12) <input class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant"></label>
+              <input data-float="Lean of an edge (px, 0 to 12)" class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant">
             </fieldset>
             <fieldset class="td-band"><legend class="label-mono">Text and lines</legend>
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="showNames"> <span class="form-check-label">Show net names</span></label>
               ${textSizeFields()}
-              <label class="form-label">Line width (px) <input class="form-control form-control-sm" type="number" min="0.5" max="4" step="0.1" data-look="lineWidth"></label>
+              <input data-float="Line width (px)" class="form-control form-control-sm" type="number" min="0.5" max="4" step="0.1" data-look="lineWidth">
               <label class="form-label">Signal line colour <input class="form-control form-control-color" type="color" data-look="signalLineColour"></label>
             </fieldset>
             <fieldset class="td-band"><legend class="label-mono">Data-signal colours</legend>
@@ -63,8 +63,8 @@ const lookControls = (B) => `<div class="td-view-look-controls">
               <button type="button" class="${B}" data-do="reset-look">Reset look to defaults</button>
             </fieldset>
             <fieldset class="td-band"><legend class="label-mono">Arrow styling</legend>
-              <label class="form-label">Arrow line width (px) <input class="form-control form-control-sm" type="number" min="0.25" max="4" step="0.05" data-look="edgeLineWidth"></label>
-              <label class="form-label">Arrowhead size (px) <input class="form-control form-control-sm" type="number" min="2" max="32" step="0.5" data-look="arrowHeadSize"></label>
+              <input data-float="Arrow line width (px)" class="form-control form-control-sm" type="number" min="0.25" max="4" step="0.05" data-look="edgeLineWidth">
+              <input data-float="Arrowhead size (px)" class="form-control form-control-sm" type="number" min="2" max="32" step="0.5" data-look="arrowHeadSize">
               <div class="td-arrow-types">${[["straight", "Straight"], ["curved", "Curved"], ["square", "Square"]].map(([type, label]) => `
                 <fieldset class="td-band"><legend class="label-mono">${label} arrows</legend>
                   <label class="form-label">Arrow colour <input class="form-control form-control-color" type="color" data-look="edgeColour" data-edge-type="${type}"></label>
@@ -141,11 +141,11 @@ const bandFields = () => ["head", "foot"].map((b) => `<fieldset class="td-band">
             <label class="form-label">Text <input class="form-control form-control-sm" data-band="${b}" data-key="text"></label>
             <label class="form-label">Number the step edges, starting at <input class="form-control form-control-sm" type="number" data-band="${b}" data-key="tick" placeholder="0" title="Blank: no step-edge numbers. Starts at 0 unless you type another number."></label>
             <label class="form-check"><input class="form-check-input" type="checkbox" data-band="${b}" data-key="tock"> <span class="form-check-label">Number the steps themselves (1, 2, 3, …)</span></label>
-            <label class="form-label">Number every <input class="form-control form-control-sm" type="number" min="0" step="any" data-band="${b}" data-key="every"></label></fieldset>`).join("");
+            <input data-float="Number every" class="form-control form-control-sm" type="number" min="0" step="any" data-band="${b}" data-key="every"></fieldset>`).join("");
 
 const sizeFields = (B, showFit = false) => `<fieldset class="td-band"><legend class="label-mono">Size</legend>
-            <label class="form-label">Width (px) <input class="form-control form-control-sm" type="number" min="100" max="4000" step="10" data-size="w"></label>
-            <label class="form-label">Height (px) <input class="form-control form-control-sm" type="number" min="40" max="4000" step="10" data-size="h"></label>
+            <input data-float="Width (px)" class="form-control form-control-sm" type="number" min="100" max="4000" step="10" data-size="w">
+            <input data-float="Height (px)" class="form-control form-control-sm" type="number" min="40" max="4000" step="10" data-size="h">
             ${showFit ? '<label class="form-check"><input class="form-check-input" type="checkbox" data-size="lockAspect"> <span class="form-check-label">Lock aspect ratio</span></label>' : ""}
             <div class="fe-theme-buttons"><button type="button" class="${B}" data-do="natural">Natural size</button>${showFit ? `<button type="button" class="${B}" data-do="fit">Fit</button>` : ""}</div>
             </fieldset>`;
@@ -208,13 +208,13 @@ export const dockSettings = (B) => `
                 <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
                 <button type="button" class="td-preset" data-slant="0" aria-pressed="false" title="Textbook look: vertical edges"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H14 V3 H26 V13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Square</span></button>
               </div>
-              <label class="form-label">Edge lean (px) <input class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant"></label>
-              <label class="form-label">Step width <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale"></label>
+              <input data-float="Edge lean (px)" class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant">
+              <input data-float="Step width" class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale">
             </fieldset>
             <fieldset class="td-band"><legend class="label-mono">Text and signal lines</legend>
               <label class="form-check"><input class="form-check-input" type="checkbox" data-look="showNames"> <span class="form-check-label">Show net names</span></label>
               ${textSizeFields()}
-              <label class="form-label">Line width (px) <input class="form-control form-control-sm" type="number" min="0.5" max="4" step="0.1" data-look="lineWidth"></label>
+              <input data-float="Line width (px)" class="form-control form-control-sm" type="number" min="0.5" max="4" step="0.1" data-look="lineWidth">
               <label class="form-label">Signal line colour <input class="form-control form-control-color" type="color" data-look="signalLineColour"></label>
             </fieldset>
             <fieldset class="td-band"><legend class="label-mono" title="Colours for waveform data values 3 through 9.">Data colours</legend>
@@ -223,8 +223,8 @@ export const dockSettings = (B) => `
               <button type="button" class="${B}" data-do="reset-look">Reset look</button>
             </fieldset>
             <fieldset class="td-band"><legend class="label-mono">Arrow styling</legend>
-              <label class="form-label">Arrow line width (px) <input class="form-control form-control-sm" type="number" min="0.25" max="4" step="0.05" data-look="edgeLineWidth"></label>
-              <label class="form-label">Arrowhead size (px) <input class="form-control form-control-sm" type="number" min="2" max="32" step="0.5" data-look="arrowHeadSize"></label>
+              <input data-float="Arrow line width (px)" class="form-control form-control-sm" type="number" min="0.25" max="4" step="0.05" data-look="edgeLineWidth">
+              <input data-float="Arrowhead size (px)" class="form-control form-control-sm" type="number" min="2" max="32" step="0.5" data-look="arrowHeadSize">
               <div class="td-arrow-types">${[["straight", "Straight"], ["curved", "Curved"], ["square", "Square"]].map(([type, label]) => `
                 <fieldset class="td-band"><legend class="label-mono">${label} arrows</legend>
                   <label class="form-label">Arrow colour <input class="form-control form-control-color" type="color" data-look="edgeColour" data-edge-type="${type}"></label>
