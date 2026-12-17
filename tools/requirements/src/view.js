@@ -224,7 +224,7 @@ export function createView(root, session, options = {}) {
 
   const unsub = session.subscribe(() => { render(); if (session.message) say(session.message); });
   const onKey = (e) => {
-    const field = /^(input|textarea|select)$/i.test(e.target.tagName), mod = e.ctrlKey || e.metaKey;
+    const field = /^(input|textarea|select)$/i.test(e.target.tagName) || !!e.target.closest?.(".ui-select-root"), mod = e.ctrlKey || e.metaKey;
     if (e.target.closest?.("dialog")) return;
     if (mod && e.key === "Enter") { e.preventDefault(); openExport(); return; }
     if (field) return;

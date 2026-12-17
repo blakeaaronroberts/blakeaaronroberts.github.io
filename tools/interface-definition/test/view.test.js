@@ -2,7 +2,7 @@
 import { installDom } from "./form-dom.js";
 import { createSession } from "../src/state.js";
 import { createView } from "../src/view.js";
-import { OUTSIDE } from "../../shared/src/design/index.js";
+import { OUTSIDE, SYSTEM } from "../../shared/src/design/index.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -18,6 +18,13 @@ function setup(make) {
   const click = (el) => el.fire("click", { target: el });
   return { root, session, view, q, all, type, click, exported };
 }
+
+Deno.test("SEL1: cards use ui-select, no native select, surface-step cards", () => {
+  const { root, q, all } = setup((s) => s.addInterface({ type: "", from: OUTSIDE, to: SYSTEM }));
+  eq(all("select").length, 0, "no native select");
+  assert(q('[data-role="from"] [role="combobox"]') && q('[data-role="type"] [role="combobox"]'), "ui-selects");
+  const t = q('[data-role="type"]'); t.value = ""; t.fire("change", { target: t });
+});
 
 Deno.test("uses the shared form chrome: Inputs and Results panes, Undo and Redo, no block-diagram editor", () => {
   const { root, q, all } = setup();

@@ -8,6 +8,7 @@ import { TYPES, typeInfo } from "./types.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
+import { createUiSelect } from "../../shared/src/editor/ui-select.js";
 import { OUTSIDE, SYSTEM, readDiagram, readRequirements } from "../../shared/src/design/index.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
 import { dataProvider } from "./export-provider.js";
@@ -30,7 +31,7 @@ const h = (tag, props = {}, ...kids) => {
   return el;
 };
 let uid = 0;
-const field = (label, control) => { control.id = `if-${++uid}`; return h("label", { class: "ui-label", for: control.id }, h("span", { text: label }), control); };
+const field = (label, control) => { control.id = `if-${++uid}`; control.querySelector?.("button")?.setAttribute("aria-label", label); return h("label", { class: "ui-label", for: control.id }, h("span", { text: label }), control); };
 const FLAG_TEXT = {
   "missing-end": S.flagMissingEnd, "unknown-block": S.flagUnknownBlock, "orphan-interface": S.flagOrphanInterface, "unknown-er": S.flagUnknownEr,
   "few-properties": S.flagFewProperties, "no-value": S.flagNoValue, "no-why": S.flagNoWhy, "unknown-why": S.flagUnknownWhy, "no-how": S.flagNoHow, "no-arrow": S.flagNoArrow,
@@ -73,9 +74,9 @@ export function createView(root, session, options = {}) {
     return opts;
   };
   const select = (opts, value, role, onchange) => {
-    const el = h("select", { class: "ui-select", "data-role": role, onchange: (e) => onchange(e.target.value) },
-      ...opts.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
-    el.value = value ?? ""; return el;
+    const el = createUiSelect(page, { options: opts, value: value ?? "", role });
+    el.addEventListener("change", (e) => onchange(e.target.value));
+    return el;
   };
 
   // ---- the Inputs pane: where a new interface starts
@@ -198,7 +199,7 @@ export function createView(root, session, options = {}) {
 
   const unsub = session.subscribe((kind) => { render(kind); if (session.message) say(session.message); });
   const onKey = (e) => {
-    const field = /^(input|textarea|select)$/i.test(e.target.tagName), mod = e.ctrlKey || e.metaKey;
+    const field = /^(input|textarea|select)$/i.test(e.target.tagName) || !!e.target.closest?.(".ui-select-root"), mod = e.ctrlKey || e.metaKey;
     if (e.target.closest?.("dialog")) return;
     if (mod && e.key === "Enter") { e.preventDefault(); openExport(); return; }
     if (field) return;
