@@ -22,3 +22,13 @@ Deno.test("the app reads its keys from options, and has no link out", async () =
   assert(a.includes("options.storage?.draft") && a.includes("...editStorage"));
   assert(!/<a [^>]*href=["']https?:/.test(a));
 });
+
+Deno.test("EDITOR_CSS loads float-field.css, and the file exists", async () => {
+  const src = await Deno.readTextFile(new URL("../src/app.js", import.meta.url));
+  const m = src.match(/EDITOR_CSS = \[([^\]]*)\]/);
+  assert(m, "EDITOR_CSS found");
+  const hrefs = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
+  const href = hrefs.find((h) => h.endsWith("float-field.css"));
+  assert(href, "float-field.css listed");
+  await Deno.stat(new URL(href, new URL("../src/app.js", import.meta.url)));
+});

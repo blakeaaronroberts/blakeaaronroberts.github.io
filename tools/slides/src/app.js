@@ -39,7 +39,7 @@ const EDITOR = new URL("../../schematic-editor/", import.meta.url);
 const ROLES = ["--fig-background", "--fig-ink", "--fig-muted", "--fig-rule", "--fig-shade", "--fig-accent", "--fig-high", "--fig-font", "--fig-font-mono", "--role-surface"];
 const DRAFT = "slides-draft-v1";
 /** The Workbench's own stylesheets (its page lists the same), loaded the first time the Edit drawer opens. */
-const EDITOR_CSS = ["../../schematic-editor/editor.css", "../../timing/src/timing.css", "../../shared/logic.css", "../../logic/truth-table/src/table.css", "../../logic/kmap/src/kmap.css", "../../logic/solver/src/solver.css", "../../logic/number-systems/src/numbers.css", "../../shared/svinput.css", "../../simulator/src/simulator.css"];
+const EDITOR_CSS = ["../../schematic-editor/editor.css", "../../timing/src/timing.css", "../../shared/logic.css", "../../logic/truth-table/src/table.css", "../../logic/kmap/src/kmap.css", "../../logic/solver/src/solver.css", "../../logic/number-systems/src/numbers.css", "../../shared/svinput.css", "../../shared/src/editor/float-field.css", "../../simulator/src/simulator.css"];
 
 export const SAMPLE = SAMPLE_DECK;
 
