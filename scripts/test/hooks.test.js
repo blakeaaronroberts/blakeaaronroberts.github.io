@@ -1,6 +1,6 @@
 // Tests for scripts/hooks.js and scripts/steward-brief.js.  quarto run scripts/test/hooks.test.js
 import { preBash, preRead, preAgent, subagentStop } from "../hooks.js";
-import { openRows, lastMessages, untriaged } from "../steward-brief.js";
+import { openRows, lastMessages, untriaged, flagLines } from "../steward-brief.js";
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error("FAIL: " + m); } else console.log("ok: " + m); };
 
@@ -37,6 +37,10 @@ const h = "## Messages\n2026-12-01 a | x\n2026-12-02 b | x\n2026-12-03 c | x\n20
 ok(openRows(h).length === 2 && openRows(h)[0].startsWith("B2"), "open rows only");
 ok(lastMessages(h).length === 3 && lastMessages(h)[2].includes("12-04"), "last 3 messages");
 ok(untriaged("## Bugs\n\n1. \n2. real\n\n## Triage\n- x\n3. no\n## Features\n1. a\n   - sub\n") === 2, "untriaged count");
+
+ok(flagLines("## Messages\n", "## Bugs\n1. a\n").join("|") === "triage needed: yes|checkpoint block: no", "flags yes/no");
+ok(flagLines("## Steward state\nx", "## Bugs\n\n## Triage\n1. x\n").join("|") === "triage needed: no|checkpoint block: yes", "flags no/yes");
+ok(flagLines("", "").join("|") === "triage needed: no|checkpoint block: no", "flags empty");
 
 if (fails) { console.error(`${fails} failed`); Deno.exit(1); }
 console.log("all hooks tests passed");
