@@ -17,3 +17,4 @@ verified: c12629a
 - `tools/shared/src/sim/` is a pinned copy; change circuit-model instead.
 
 **Tests.** `quarto run tools/shared/test/run.js`
+- `tools/shared/src/editor/float-field.js` and `.css`: the shared accessible floating-label field (`floatField`, `setFieldError`). Used by Requirements and Interface Definition; edit it only when your brief names this card (SYS1b, 2026-12-17).
