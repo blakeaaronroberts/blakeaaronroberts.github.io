@@ -10,3 +10,5 @@ Plan: proposals/plan1-design-flow.md sections 4, 5, 6 (steps 2-3), Decisions.
 ## Builder result (2026-12-16)
 
 Model, approval, many-CR links, migration and the split checker were already in tools/requirements (BUG18). This batch extracted `parts-editor.js` and added its test. Suggested component set (in the editor): opener, action, object, measure (enforced comparator, value, unit), condition, time, environment, reference, free text. Candidates to add later: tolerance, state/mode. Strings for the editor stay unapproved.
+
+- Blake 2026-12-17: add "tolerance" and "state/mode" ER chips in PLAN1 step 7 (not a separate batch).
