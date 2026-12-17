@@ -34,7 +34,7 @@
 .fe-info-body th, .fe-info-body td { border: 0; padding: .1rem .4rem; text-align: center; }
 
 /* ---- SHELL1.12: typography, focus, empty state, narrow layouts (ux spec sections 5 to 11). Roles only; no literal colour. ---- */
-.fe-status { font-family: var(--ui-font-mono); font-size: .7rem; color: var(--role-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-status { font-family: var(--ui-font-mono); font-size: .7rem; color: var(--role-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fe-status[data-error] { color: var(--role-ink); font-weight: 700; }
 .fe-sym-head { font-family: var(--ui-font-mono); font-size: .72rem; font-weight: 600; font-variant: small-caps; letter-spacing: .06em; color: var(--role-muted); }
 .fe-sym-head:hover { color: var(--role-ink); }
@@ -117,6 +117,8 @@
 /* ---- UX1f-2: rail, flyout and canvas as one system: ground behind, md-radius cards, s2 gap, no seams or rules ---- */
 :is(.fe, .ts) { background: var(--role-background); }
 :is(.fe, .ts):not([data-sheet])[data-rail] { column-gap: 0; padding: 0 var(--ui-s2) var(--ui-s2) var(--ui-s2); box-sizing: border-box; }
+/* BUG39: the padding shorthand above beat .fe:has(.fe-tabbar) and zeroed the top inset, sliding the title row and toolbar under the absolute tab bar */
+:is(.fe, .ts):not([data-sheet])[data-rail]:has(.fe-tabbar) { padding-top: var(--fe-tabbar-h); }
 :is(.fe, .ts):not([data-sheet])[data-rail] .fe-rail { margin: var(--ui-s2) var(--ui-s2) 0 0; border: 0; border-radius: var(--ui-r-md); background: var(--role-raised); }
 :is(.fe, .ts):not([data-sheet])[data-rail][data-dock="right"] .fe-rail { margin: var(--ui-s2) 0 0 var(--ui-s2); border: 0; }
 :is(.fe, .ts) .fe-left { margin: var(--ui-s2) var(--ui-s2) 0 0; border-radius: var(--ui-r-md); background: var(--role-raised); }
