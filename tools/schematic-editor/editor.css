@@ -87,14 +87,14 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-palette ul { list-style: none; margin: 0; padding: 0 .4rem .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .1rem; }
 .fe-part {
   width: 100%; display: flex; flex-direction: column; align-items: center; gap: .15rem;
-  padding: .45rem .25rem .35rem; border: 0; border-radius: var(--ui-r-sm);
+  padding: .7rem .5rem .5rem; border: 0; border-radius: var(--ui-r-sm);
   background: none; color: var(--role-muted); font-family: var(--ui-font-mono); font-size: .6rem; line-height: 1.15; text-align: center; overflow-wrap: anywhere;
   transition: background-color var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease);
 }
 .fe-part:hover { background: var(--role-surface); color: var(--role-ink); }
 .fe-part:active { background: var(--role-press); color: var(--role-ink); }
 .fe-part[aria-pressed="true"], .fe-part.is-selected { background: var(--role-ink); color: var(--role-background); }
-.fe-thumb { flex: none; width: 100%; height: 3.1rem; background: none; border: 0; }
+.fe-thumb { flex: none; box-sizing: border-box; width: 100%; height: 3.1rem; padding: .3rem; background: none; border: 0; }
 @media (prefers-reduced-motion: reduce) { .fe-part { transition: none; } }
 
 /* ---- canvas: fills everything between the panes; it pans and zooms inside ---- */
@@ -432,8 +432,9 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
   background: var(--role-background); border: 1px solid transparent; border-radius: var(--ui-r-sm); transition: background-color var(--ui-dur-fast, .12s); }
 .fe-start-option[data-start="example"] { border: 2px solid var(--role-accent); }
 .fe-start-option:hover { border-color: var(--role-accent); background: var(--role-surface); }
-.fe-start-preview { display: flex; align-items: center; justify-content: center; height: 5.75rem; background: var(--fig-background); border-bottom: 1px solid var(--role-rule-soft); overflow: hidden; }
+.fe-start-preview { display: flex; align-items: center; justify-content: center; height: 5.75rem; background: var(--role-background); border-bottom: 1px solid var(--role-rule-soft); overflow: hidden; }
 .fe-start-preview img { max-width: 100%; max-height: 100%; padding: .4rem; object-fit: contain; }
+body.quarto-dark .fe-start-preview img { filter: invert(1) hue-rotate(180deg); }   /* the example is exported in light ink: follow the dark site */
 .fe-start-preview-empty { background-image: radial-gradient(var(--fig-grid) 1px, transparent 1px); background-size: 14px 14px; }
 .fe-start-preview-open { background: var(--role-surface); color: var(--role-muted); }
 .fe-start-preview-open .fe-icon { width: 2rem; height: 2rem; }
@@ -538,8 +539,8 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 
 /* loading skeleton: a progress line and flat blocks where the toolbar and the left column will be */
 .fe-skeleton { z-index: 11; }
-.fe-sk-progress { position: absolute; top: 0; left: 0; right: 0; z-index: 1; height: 2px; overflow: hidden; background: var(--role-rule-soft); }
-.fe-sk-progress i { display: block; width: 40%; height: 100%; background: var(--role-accent); }
+.fe-sk-progress { position: absolute; top: 0; left: 0; right: 0; z-index: 1; height: 3px; overflow: hidden; background: var(--role-rule-soft); }
+.fe-sk-progress i { display: block; width: 40%; height: 100%; background: var(--role-accent, var(--bs-primary)); }
 .fe-sk-bar { gap: 12px; padding: 0 16px; }
 .fe-sk-bar .fe-sk-end { margin-left: auto; }
 .fe-sk { display: block; flex: none; height: 1.2rem; background: var(--role-surface); }
