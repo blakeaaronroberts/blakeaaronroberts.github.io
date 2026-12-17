@@ -10,8 +10,7 @@ import { createOutputPane } from "./output.js";
 import { extraFiles } from "./files.js";
 import { convertLabel } from "./labels.js";
 import { encodingPane, equationsPane, guard, machinePane, tablesPane } from "./panes.js";
-import { floatInput } from "./floatpane.js";
-import { uiChoice as choice, esc, group } from "../../shared/src/editor/pane.js";
+import { uiChoice as choice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
@@ -134,21 +133,21 @@ function pane(doc, selection) {
   if (s) {
     return {
       key: `state:${s.id}:${m.kind}:${m.outputs.join(",")}`,
-      html: `<h2 class="fsm-side-title label-mono">State ${esc(s.id)}</h2>${floatInput("Name", "name")}${floatInput("Code", "code")}`,
+      html: `<h2 class="fsm-side-title label-mono">State ${esc(s.id)}</h2>${field("Name", "name")}${field("Code", "code")}`,
       values: { name: s.id, code: D.codeOf(doc, s.id) },
     };
   }
   if (a) {
     return {
       key: `arc:${a.id}:${m.kind}:${m.outputs.join(",")}`,
-      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${floatInput("Condition", "when")}${a.from === a.to ? "" : floatInput("Curve", "curve")}`,
+      html: `<h2 class="fsm-side-title label-mono">Arc ${esc(a.from)} to ${esc(a.to)}</h2>${field("Condition", "when")}${a.from === a.to ? "" : field("Curve", "curve")}`,
       values: { when: D.whenText(a.when), curve: a.curve ?? "" },
     };
   }
   if (selection.state.length || selection.arc.length) return { key: "many", html: `<p class="fsm-hint">${esc(STRINGS.none)}</p>`, values: {} };
   return {
     key: `machine:${doc.states.map((x) => x.id).join(",")}`,
-    html: `<h2 class="fsm-side-title label-mono">Machine</h2>${floatInput("Inputs", "inputs")}${floatInput("Outputs", "outputs")}<p class="fsm-hint">${esc(STRINGS.none)}</p>`,
+    html: `<h2 class="fsm-side-title label-mono">Machine</h2>${field("Inputs", "inputs")}${field("Outputs", "outputs")}<p class="fsm-hint">${esc(STRINGS.none)}</p>`,
     values: { inputs: m.inputs.join(", "), outputs: m.outputs.join(", ") },
   };
 }
