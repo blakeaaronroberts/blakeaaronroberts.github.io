@@ -20,3 +20,8 @@ Deno.test("BUG43: a palette tile has room around its symbol", () => {
   assert(/padding:\s*\.7rem \.5rem \.5rem/.test(rule(".fe-part")), "tile padding");
   assert(/padding:\s*\.3rem/.test(rule(".fe-thumb")) && /box-sizing:\s*border-box/.test(rule(".fe-thumb")), "thumb inset");
 });
+
+Deno.test("BUG44: a module tool in a Workbench tab shows no second toolbar or status bar", () => {
+  const r = css.split("\n").find((l) => /^\.fe \.fe-modsec \.fe > :is\(.*fe-toolbar.*fe-statusbar.*\) \{ display: none !important; \}/.test(l));
+  assert(r, "nested toolbar and status bar are hidden");
+});

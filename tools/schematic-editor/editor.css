@@ -672,6 +672,7 @@ body.quarto-dark .fe-start-preview img { filter: invert(1) hue-rotate(180deg); }
 .fe .fe-modsec, .fe .fe-mod { height: 100%; }
 .fe .fe-modsec .fe { position: static; height: 100%; padding: 0; grid-template-columns: minmax(0, 1fr) !important; }
 .fe .fe-modsec .fe > :is(.fe-rail, .fe-left, .fe-resizer) { display: none !important; }
+.fe .fe-modsec .fe > :is(.fe-toolbar, .fe-statusbar) { display: none !important; }   /* BUG44: the host's toolbar, rail and status bar own this chrome; the nested shell is not shown twice */
 .fe .fe-modsec .fe > :is(.fe-toolbar, .fe-stack, .fe-statusbar) { grid-column: 1 !important; }
 .fe .fe-modsec .fe-stack { overflow: auto; }
 .fe .fe-modsec .fe-toolbar :is(.fe-name, [data-cmd="exportWindow"], [data-cmd="help"]) { display: none; }
