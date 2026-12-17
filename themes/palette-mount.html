@@ -3,6 +3,6 @@
 import { initPalette, mountPicker } from "/themes/picker.js";
 initPalette();
 const bar = document.querySelector("#quarto-header .quarto-navbar-tools") || document.querySelector("#quarto-header .navbar-nav.ms-auto, #quarto-header .navbar-container");
-if (bar) { const li = document.createElement("div"); li.className = "quarto-navbar-tools-item ui-palette-host"; bar.append(li); mountPicker(li); }
+if (bar) { const li = document.createElement("div"); li.className = "quarto-navbar-tools-item ui-palette-host"; const tog = bar.querySelector(".quarto-color-scheme-toggle"); if (tog && tog.parentElement === bar) bar.insertBefore(li, tog); else bar.append(li); mountPicker(li); }
 </script>
 
