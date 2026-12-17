@@ -10,7 +10,7 @@ import { createOutputPane } from "./output.js";
 import { extraFiles } from "./files.js";
 import { convertLabel } from "./labels.js";
 import { encodingPane, equationsPane, guard, machinePane, tablesPane } from "./panes.js";
-import { choice, esc, field, group } from "../../shared/src/editor/pane.js";
+import { uiChoice as choice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";

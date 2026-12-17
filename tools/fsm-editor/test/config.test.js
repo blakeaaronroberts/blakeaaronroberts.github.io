@@ -196,3 +196,9 @@ Deno.test("the left pane's State button carries a circle symbol", () => {
 Deno.test("BUG42: the FSM editor's shell is openable, so the rail shows Open", () => {
   if (config.shell.openable !== true) throw new Error("config.shell.openable must be true");
 });
+
+Deno.test("SEL1: the pane has no native select; machine fields are ui-selects keeping data-field", () => {
+  const html = config.pane({ states: [{ id: "S0" }], arcs: [], machine: { kind: "moore", inputs: [], outputs: [], reset: "S0" } }, { state: [], arc: [] }).html;
+  assert(!html.includes("<select"), "no select");
+  for (const f of ["kind", "reset", "encoding"]) assert(html.includes(`data-ui-select data-field="${f}"`), f);
+});

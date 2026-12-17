@@ -2,6 +2,8 @@
 // `onFieldChange` are the small DOM part. Markup matches the Schematic Editor's original builders byte for byte
 // (test/pane.test.js keeps a copy of them) because the pane's Bootstrap classes depend on it.
 
+import { hydrateSelects, uiSelectHtml } from "./ui-select.js";
+
 /** HTML-escape text and attribute values. */
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -10,6 +12,9 @@ export const field = (label, name, extra = "", full = label) => `<label class="f
 
 /** A labelled select. `opts` is `[value, text, disabled?]` rows. */
 export const choice = (label, name, opts, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <select aria-label="${full}" class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+
+/** SEL1: a labelled ui-select (no native select), hydrated by renderPane and the shell panes. */
+export const uiChoice = (label, name, opts, value = "", full = label) => `<div class="form-label" title="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: value || (opts[0]?.[0] ?? "") })}</div>`;
 
 /** A titled group of fields. */
 export const group = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
@@ -26,6 +31,7 @@ export function renderPane(root, model, state, { activeElement = root.ownerDocum
   const rebuilt = model.key !== state.key;
   if (rebuilt) {
     root.innerHTML = model.html;
+    if (model.html.includes("data-ui-select")) hydrateSelects(root, root.ownerDocument);
     onRebuild?.();
     state.key = model.key;
   }
