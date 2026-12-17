@@ -54,7 +54,7 @@ export function createShell(root, spec, opts = {}) {
   if (spec.viewport) root.querySelector(".fe")?.setAttribute("data-viewport", spec.viewport);
   if (opts.embed) { cutLinks(root); root.querySelector(".fe")?.setAttribute("data-embed", ""); }
   const el = root.querySelector(".fe"), left = root.querySelector(".fe-left");
-  if (spec.openable) { const o = root.querySelector('.fe-rail-ctl [data-cmd="open"]'); if (o) o.disabled = false; }   // SHELL3: a tool that opens files turns the rail's Open on
+  { const o = root.querySelector('.fe-rail-ctl [data-cmd="open"]'); if (o) { o.hidden = !spec.openable; if (spec.openable) { o.disabled = false; o.dataset.openable = "1"; } } }   // BUG42: Open shows only for a tool that opens files   // SHELL3: a tool that opens files turns the rail's Open on
   const keys = createKeysPanel(root.querySelector(".fe-help"));
   return {
     el, root, left, life, keys,

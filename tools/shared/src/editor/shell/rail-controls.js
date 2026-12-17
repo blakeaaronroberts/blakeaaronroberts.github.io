@@ -45,6 +45,7 @@ export function bindRailControls(el, tool = {}, life) {
       if (!b) continue;
       const has = typeof x[id] === "function";
       const can = id === "undo" ? x.canUndo : id === "redo" ? x.canRedo : undefined;
+      if (id === "open") b.hidden = !has && b.dataset.openable !== "1";   // BUG42: no open handler, nothing to show
       b.disabled = !(has && (can === undefined || !!(typeof can === "function" ? can() : can)));
     }
   };
