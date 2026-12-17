@@ -34,7 +34,7 @@
 .fe-info-body th, .fe-info-body td { border: 0; padding: .1rem .4rem; text-align: center; }
 
 /* ---- SHELL1.12: typography, focus, empty state, narrow layouts (ux spec sections 5 to 11). Roles only; no literal colour. ---- */
-.fe-status { font-family: var(--ui-font-mono); font-size: .7rem; color: var(--role-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fe-status { font-family: var(--ui-font-mono); font-size: .7rem; color: var(--role-accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fe-status[data-error] { color: var(--role-ink); font-weight: 700; }
 .fe-sym-head { font-family: var(--ui-font-mono); font-size: .72rem; font-weight: 600; font-variant: small-caps; letter-spacing: .06em; color: var(--role-muted); }
 .fe-sym-head:hover { color: var(--role-ink); }
