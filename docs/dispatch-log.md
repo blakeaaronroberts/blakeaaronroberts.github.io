@@ -714,3 +714,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0519617ed9e1217d)
 2026-12-17 | local-runner | render check main+beta1 | BETA1 | haiku/high
 2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent a0b2c5343372623b5)
+2026-12-17 | builder-logic | UX2 look pass on tools/logic | UX2L | sonnet/low
+2026-12-17 | builder-logic | n/a | n/a | n/a | stopped (agent a324cdaa06ada53e4)
