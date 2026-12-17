@@ -19,7 +19,21 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
-### Workbench
+- 
+
+## Features
+
+-
+
+## Other
+
+-
+
+## Triage
+
+### Triaged 2026-12-17 (Proposed; awaiting Blake's go)
+
+#### Workbench: BUG43 (Proposed): Workbench load colour, preview theme, symbol highlight padding; RAIL1 (Proposed): top rail regroup and FSM controls into main rail
 
 - When loading the site: - This is still not orange, even though the output is once the site loads
 
@@ -43,7 +57,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-12.png)
 
-### Engineering Requirements
+#### Engineering Requirements: ER8 (Proposed): results pane open, checker explained from the standard, collapsible sections, declutter
 
 - The results pane should be open when the tool loads.
   - The checker should have everything as problem found until the ER is constructed to check each property.
@@ -55,15 +69,15 @@ This is the new update file from Blake. It will be edited live on the repo from 
   - Adopt the new design language from UX1.
   - This should be fun and intuitive. Right now it is messy and confusing. Dispatch a UX Designer agent if you need help.
 
-### Interface Definition
+#### Interface Definition: IF5 (Proposed): second run with UX designer
 
 - Same complaints as Engineering Requirements. This is progress, but not world-class at this point. Take another run at it. Let me know if you need a UX Designer agent or if you would like my input. Let's get our ideas aligned on this.
 
-### Phone Strip
+#### Phone Strip: Note only (hold, revisit later)
 
 - I'm not sure what the "phone strip" is... If it's the elements picker on teh phone site, it is a good start. Not necessarily a finished product, but we can hold until we revisit.
 
-### FSM
+#### FSM: RAIL1 (Proposed) plus UXREV2 (Proposed): sitewide old-style dropdown review
 
 - seems to undo/redo fine.
 - Controls are in their own top rail below the main rail, but the main rail is empty.
@@ -79,29 +93,19 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 -
 
-### Block Diagram
+#### Block Diagram: BUG44 (Proposed): double instantiation of output
 
 - There seems to be a double instantiation of the output here.
   - It almost looks like schematic editor was instantiated inside of itself.
 
 ![alt text](image-16.png)
 
-### Theme Selection
+#### Theme Selection: UX1i (Proposed): theme picker as an icon in the right navbar
 
 - Awesome this is done, but terrible placement.
   - What if we made this an icon and put it in the right main nav bar by the github and light/dark icons?
 
 ![alt text](image-17.png)
-
-## Features
-
--
-
-## Other
-
--
-
-## Triage
 
 ### Triaged 2026-12-16 (all merged; see handoff)
 
