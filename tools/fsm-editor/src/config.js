@@ -1,6 +1,7 @@
 // The FSM editor as a configuration of the shared editor core: what a state and an arc are, how a click finds them, what the
 // modes and buttons do, the sidebar, and the exports. The page, pointer handling, history, autosave, typesetting queue and
 // Copy/Export are tools/shared/src/editor. No DOM here except the file picker the Open button makes.
+import { untangle } from "./layout.js";
 import * as D from "./doc.js";
 import { distToArc, geometry } from "./arcs.js";
 import { arcTex, diagramBody, diagramSvg, labelBox, plainPack, typesetNeeded } from "./draw.js";
@@ -232,7 +233,7 @@ export const createConfig = (pack = plainPack) => ({
     join(d, from, to, via) {
       try {
         const r = D.addArc(d, from.state, to.state, via);
-        return { doc: r.doc, message: "Arc added.", selection: { state: [], arc: [r.id] } };
+        return { doc: untangle(r.doc), message: "Arc added.", selection: { state: [], arc: [r.id] } };
       } catch (err) { return { error: err.message }; }
     },
   },

@@ -9,7 +9,7 @@ const KEYS = ["figure", "timing", "sim", "function", "fsm", "sv", "spice", "wave
 
 Deno.test("the fifteen modules (thirteen real, two placeholders), in order: the State machine tab is the FSM Editor", () => {
   eq(SECTIONS.map(([k]) => k), KEYS, "keys");
-  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "State machine", "SystemVerilog", "SPICE", "Waveforms", "Engineering Requirements", "Interface Definition", "Block Diagram", "Doc Generator", "Solver", "Number systems", "Slide"], "names");
+  eq(SECTIONS.map(([, t]) => t), ["Schematic Editor", "Timing Diagram", "Simulator", "Function Lab", "State Machine", "SystemVerilog", "SPICE", "Waveforms", "Engineering Requirements", "Interface Definition", "Block Diagram", "Doc Generator", "Solver", "Number systems", "Slide"], "names");
 });
 
 Deno.test("stepTab: next and previous wrap round", () => {

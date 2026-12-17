@@ -117,10 +117,17 @@ export function renameState(doc, id, to) {
 export const setStateTitle = (doc, id, title) => mapState(doc, id, (s) => { const { title: _t, ...rest } = s; const t = text(title, 200); return t ? { ...rest, title: t } : rest; });
 export const setStateOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapState(doc, id, (s) => ({ ...s, outputs: { ...s.outputs, [name]: level } })) : doc);
 
+/** BUG36: the input a new arc from `from` starts with: 0 when the state already leaves on 1, 1 when it leaves on 0, else 1. */
+function defaultWhen(doc, from) {
+  const x = doc.machine.inputs[0], used = doc.arcs.filter((a) => a.from === from && !Array.isArray(a.when)).map((a) => String(a.when).trim());
+  if (used.some((w) => w === "1" || w === x)) return "0";
+  return "1";
+}
+
 export function addArc(doc, from, to, via = []) {
   if (!state(doc, from) || !state(doc, to)) throw new Error("an arc joins two states");
   const seq = doc.seq + 1, id = `a${seq}`;
-  return { doc: { ...doc, seq, arcs: [...doc.arcs, { id, from, to, when: "1", outputs: zeros(doc.machine.outputs), ...(via.length ? { via: via.map((q) => [...q]) } : {}) }] }, id };
+  return { doc: { ...doc, seq, arcs: [...doc.arcs, { id, from, to, when: defaultWhen(doc, from), outputs: zeros(doc.machine.outputs), ...(via.length ? { via: via.map((q) => [...q]) } : {}) }] }, id };
 }
 
 /** Per-state don't-care input patterns: each a string of 0, 1, - as long as the inputs. Duplicates dropped. */
