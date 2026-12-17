@@ -74,7 +74,7 @@ A section with an autofill adapter follows its source (`auto`, the default) unti
 //            starter?: Markdown, repeat?: { id, label }, children?: [Node] }
 export const PRESETS = [systemDoc, blockDoc, jd1];       // data files in src/presets/
 export const ADAPTERS = ["er", "system-diagram", "architecture-diagram", "block-list",
-                         "system-interfaces", "block-diagram", "block-interfaces"];
+                         "system-interfaces", "block-diagram", "block-interfaces", "er-trace", "verification"];
 export const MAX_DEPTH = 5;
 ```
 
@@ -100,6 +100,8 @@ autofill(name, sources, ctx) -> { body, figures: [{ name, svg }], notes: [string
 ```
 
 Nothing is invented: a missing source gives an empty body and a note saying what is missing. An arrow with an `interfaceId` the set holds is filled from that interface; any other arrow from its own props.
+
+PLAN1F adapters: `er-trace` (table ER, statement, customer requirements, interfaces, result; read through `shared/src/design` `readRequirements` and `readInterfaces`) and `verification` (table of ER checks and per-block property checks). Both need the Requirements source; the interface set is optional. Hand edits are never overwritten: typing turns `auto` off, and "Read from other tools" (refresh) only replaces sources, never typed text. Outlines name adapters as data (`autofill`). Gap left: interface tables still start from the diagram arrows (linked ones read the interface set); verification fields appear only in `verification`.
 
 ### Outputs
 
@@ -139,7 +141,7 @@ flowchart LR
 
 ## Tests
 
-`quarto run tools/doc-generator/test/run.js` (82 tests in 9 files: `model`, `markdown`, `outline`, `outline-edit`, `outline-view`, `library`, `session`, `shell`, `tool`; `sample.js` is a helper). **Not run in CI** (engineer review E1): run it by hand before changing this folder.
+`quarto run tools/doc-generator/test/run.js` (83 tests in 9 files: `model`, `markdown`, `outline`, `outline-edit`, `outline-view`, `library`, `session`, `shell`, `tool`; `sample.js` is a helper). **Not run in CI** (engineer review E1): run it by hand before changing this folder.
 
 ## Extend
 

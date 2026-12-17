@@ -31,7 +31,7 @@ const quick = (t, text) => { ins(t, "text"); typeIn(t, t.all(".rq-part").length 
 Deno.test("builds the single page: customers, insert bar, parts, checker, list; no modes", () => {
   const { root, q, all } = setup();
   assert(q('[data-role="customers"]') && q('[data-role="builder"]') && q('[data-role="checker"]') && q('[data-role="list"]') && q('[data-role="parts"]'), "sections");
-  eq(all("button").filter((b) => b.attrs["data-insert"]).map((b) => b.attrs["data-insert"]), ["text", "opener", "action", "object", "measure", "condition", "time", "environment", "reference"]);
+  eq(all("button").filter((b) => b.attrs["data-insert"]).map((b) => b.attrs["data-insert"]), ["text", "opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"]);
   assert(!q('[data-slot="what"]') && !q("textarea"), "old slot form gone");
   assert(root.textContent.includes(S.empty), "empty message");
 });

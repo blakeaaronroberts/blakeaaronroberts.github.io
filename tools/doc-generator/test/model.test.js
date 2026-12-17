@@ -244,3 +244,18 @@ Deno.test("autofill: a linked arrow takes its interface properties, why and how;
   eq(autofill("system-interfaces", { ...s, interfaces: newInterfaceSet() }).body, r0.body, "an unknown link falls back to the props");
   has(autofill("block-interfaces", { ...s, interfaces: set }, { block: "CPU" }).body, "current = 2 A");
 });
+
+Deno.test("PLAN1F: er-trace and verification adapters; refresh never overwrites a hand edit", () => {
+  const reqs = { customers: [{ id: "C1", text: "Fast" }], requirements: [{ id: "R1", statement: "Shall be fast.", customerId: "C1", check: { setup: "bench", steps: "run", passRule: "<1s", result: "pass" } }, { id: "R2", statement: "Shall be small." }] };
+  const ifs = { format: "design-interfaces/0.1", seq: 1, interfaces: [{ id: "I1", type: "usb", from: "outside", to: "system", erIds: ["R1"], pseq: 1, properties: [{ id: "P1", name: "v", value: "5", checks: { b1: { setup: "s", steps: "t", passRule: "p", result: "fail" } } }] }] };
+  const t = autofill("er-trace", { requirements: reqs, interfaces: ifs });
+  has(t.body, "| R1 |"); has(t.body, "C1: Fast"); has(t.body, "I1"); has(t.body, "pass"); has(t.notes[0], "R2");
+  const v = autofill("verification", { requirements: reqs, interfaces: ifs });
+  has(v.body, "I1.P1"); has(v.body, "fail"); has(v.body, "bench");
+  has(autofill("er-trace", {}).notes[0], "Requirements tool");
+  has(autofill("verification", { requirements: { requirements: [{ id: "R1", statement: "x" }] } }).notes[0], "verification");
+  let doc = M.newDoc(presetById("system-doc"));
+  doc = M.setBody(doc, "ers", "Mine.");
+  const item = { id: "ers", hasBody: true, autofill: "er", instance: null };
+  eq(M.sectionContent(doc, item, { requirements: reqs }).body, "Mine.");
+});

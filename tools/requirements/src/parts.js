@@ -1,9 +1,9 @@
 // ER parts (BUG18a, PLAN1 section 4). DOM-free. An ER sentence is a list of parts: free text and chips.
-// Part: { kind, ... }. text {text}; opener {id}; action|object|environment|reference {text}; measure {cmp, value, unit};
+// Part: { kind, ... }. text {text}; opener {id}; action|object|environment|reference|tolerance|mode {text}; measure {cmp, value, unit};
 // condition|time {lead, text}. The statement is derived from the parts; old ERs have no parts and read as free text.
 import { OPENERS } from "./model-openers.js";
 
-export const PART_KINDS = ["text", "opener", "action", "object", "measure", "condition", "time", "environment", "reference"];
+export const PART_KINDS = ["text", "opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"];
 const LEADS = { condition: "when", time: "within" };
 const str = (v) => (typeof v === "string" ? v : "");
 

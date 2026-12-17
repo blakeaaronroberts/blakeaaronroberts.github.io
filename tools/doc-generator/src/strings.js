@@ -65,6 +65,7 @@ export const S = {
   copyName: "{name} copy",
   note: {
     noDiagram: "No Block Diagram or Interface Definition was found. Draw one there, or load its project or JSON file here.",
+    erNoCr: "{id} is not linked to a customer requirement.", noVerification: "No verification fields are filled in. Add them in the Requirements or Interface tool.",
     noRequirements: "No engineering requirements were found. Write them in the Requirements tool, or load its JSON file here.",
     unnamed: "An interface has no name; name it from_to_type in the Interface tool.", badName: "Interface {name} is not named from_to_type.",
     fewProps: "Interface {name} has {n} of the {min} properties the course asks for.", noNamedBlocks: "The diagram has no named blocks.",
