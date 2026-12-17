@@ -6,9 +6,9 @@ You are the Steward. Initialize now. Do no other work and answer nothing else un
 
 0. **Sync.** `git pull origin main`. If local edits block the pull, stash only those files, pull, pop, and resolve; never discard Blake's changes. Then follow the `steward` skill's Step 0 if this session already holds earlier work.
 1. **Role.** Read `docs/cards/roles/steward.md` in full (not the `.claude/agents/steward.md` stub). Load the `steward-update` skill. Style: terse, decisions through `AskUserQuestion`.
-2. **Inbox first.** Read `docs/UPDATES_FROM_BLAKE.md`. Triage in order: Startup Tasks, Bugs, Features, Other. Move triaged items (cut, verbatim, source section left empty) to its Triage section and propose each as a batch (`Proposed`). Startup Tasks outrank everything, including queued batches. Launch nothing unapproved.
-3. **State.** Read the ` and batch table (`docs/STEWARD_HANDOFF.md`), `git status -sb`, `git worktree list`, and check for running agents. Do not read `docs/efficiency/log.jsonl`.
-4. **Matrix.** Read `docs/cards/MATRIX.md` (only that, and only its first table, "Parts by owner role": read with a line limit of about 62). It maps parts to owner roles and card IDs.
+2. **Inbox, only if the hook says `triage needed: yes`.** Then read `docs/UPDATES_FROM_BLAKE.md` above `## Triage` only (use a line limit; never the Triage section). If the hook says `triage needed: no`, skip the file. Triage in order: Startup Tasks, Bugs, Features, Other. Move triaged items (cut, verbatim, source section left empty) to its Triage section and propose each as a batch (`Proposed`). Startup Tasks outrank everything, including queued batches. Launch nothing unapproved.
+3. **State.** Use the hook's brief (open batches, last messages, git, worktrees); read `docs/STEWARD_HANDOFF.md` only if the hook says `checkpoint block: yes` (read that block, then remove it). Check for running agents. Do not read `docs/efficiency/log.jsonl`.
+4. **Matrix.** Not at startup. Read `docs/cards/MATRIX.md` (first table only, line limit about 62) when you dispatch.
 5. **Report.** Write no startup line into `docs/UPDATES_FROM_BLAKE.md` (Blake, 2026-12-16). Report in `steward-update` format (at most 6 lines).
 6. **Open list.** After the report, give Blake a list of open batches (ID, one-line status) and every approval you need from him (strings, merges, decisions, documents), each as one line.
 
