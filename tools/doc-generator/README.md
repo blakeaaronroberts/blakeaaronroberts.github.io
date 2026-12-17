@@ -1,14 +1,146 @@
-# Documentation Generator
+# Documentation Generator (`tools/doc-generator`)
 
-Build a design document from an outline. Write or upload Markdown for each section, then compile to LaTeX (IEEEtran, IEEE labels and references).
+Builds a design document from an outline. The student writes or uploads Markdown for each section and the tool compiles it to LaTeX (IEEEtran, IEEE labels and references). Sections can autofill from the Block Diagram, Interface Definition and Requirements tools. Page: `tools/doc-generator/` (`index.qmd`). Mounted as a Workbench tab through `figure-editor/src/modules.js`.
 
-- Page: `tools/doc-generator/index.qmd`. Module: `src/index.js` (`meta`, `mount(el, { storage, embedded, links })`). Shared shell chrome: Undo, Redo, Open, Export (.tex, figures ZIP, project ZIP), Keys, status line. An embed keeps its own storage and reads no other tool.
-- Input: outline (presets in `src/presets/`, or your own JSON, format `doc-outline/1`); Markdown per section; sources for autofill (Block Diagram, Interface Definition, Requirements files or the autosave of the first two); attached figure files.
-- Output: one `.tex`, a figures ZIP (SVG, PNG, attached files), and a project ZIP (document, sources, images, tex). Autosave key `doc-generator/document`.
-- Edit outline: add, rename, reorder (Alt+arrows on a title), nest, remove, hints, per-section options, front fields, "Reset to default". Edits apply to the document's own outline copy; text of removed sections is listed under "Removed text" and can be restored.
-- My outlines (in Edit outline): "Save to my outlines", rename, duplicate, delete, start a new document, "Update this document" from the saved one. Kept under `doc-generator/outlines` in this browser; two tabs: last write wins. The outline picker lists them too.
-- Share: "Download outline" (`<name>.outline.json`, `doc-outline/1`) or "Export all my outlines" (JSON array). Import checks the file (4 MB, 1 MB per outline, unknown fields dropped), then saves it or starts a document. The project ZIP also holds `outline.json`; on reopen the copy inside the document wins.
-- A block autofill outside a repeating section (and with no `block` front field) is flagged "Needs a block".
-- Unfilled sections: `% UNFILLED: title` plus a red `\textcolor{red}{TODO: title}` line (adds `xcolor`). `compile(doc, sources, attached, { todoMarkers: false })` turns the red line off.
-- Markdown subset: see `src/markdown.js` (`[@key]` cites, `{#fig:id}`, `{#tbl:id}`, `{#eq:id}`, `@fig:id` refs).
-- Tests: `quarto run tools/doc-generator/test/run.js`.
+## Position in the hierarchy
+
+```mermaid
+flowchart TD
+  FE["figure-editor (Workbench tab)"] --> IDX
+  PAGE["index.qmd"] --> IDX
+  subgraph DG["tools/doc-generator/src"]
+    IDX["index.js: meta, mount"]
+    ST["state.js: createSession"]
+    VW["view.js: createView"]
+    MOD["model.js: document, compile"]
+    OUT["outline.js, outline-edit.js, outline-io.js, outline-view.js"]
+    LIB["library.js: My outlines"]
+    SRC["sources.js: read sources"]
+    AF["autofill.js: adapters"]
+    MD["markdown.js: Markdown to LaTeX"]
+    PIO["projectio.js, export-provider.js"]
+    PRE["presets/: system-doc, block-doc, jd1"]
+  end
+  IDX -->|lazy| ST & VW & MOD & SRC
+  ST --> MOD & LIB & AF & SRC
+  MOD --> OUT & MD & AF
+  OUT --> PRE
+  VW --> OUT & PIO
+  SRC --> BD["block-diagram/src/index.js"]
+  AF --> BD
+  AF --> IFD["interface-definition/src/index.js"]
+  SRC & AF --> LR["logic/requirements/src/index.js (v1 reader)"]
+  ST & VW --> SH["shared: history, editor/store, editor/shell, project.js, zip-write.js, design/*, embed.js"]
+```
+
+Dependencies on other tools go only through their `src/index.js` (boundary test). The tool reads other tools' autosaves from `localStorage` by key, never their code paths. It writes nothing to them.
+
+## Public interface
+
+```js
+export const meta = {
+  id: "doc-generator", name: "Documentation Generator", interface: 1,
+  reads: [], writes: [],
+  options: ["storage", "embedded", "links"],
+  cannotShow: [],
+};
+const tool = await mount(element, { storage, embedded, links });
+// tool: { meta, session, panes: [], load(text), save(), on, off, undo(), redo(), destroy() }
+```
+
+- No shared format. `load(text)` and `save()` take and return the document JSON, format `doc-generator/1`, one argument (a known deviation from `tool.js`'s `load(format, text)`). `save()` is `serializeDoc(session.doc)`.
+- `storage`: key prefix; autosave key `${prefix}document` (page `doc-generator/document`). Autosave envelope `{ version: 1, doc, sources }`. Attached figure files are not autosaved; they stay in the session and travel in the project ZIP. Disconnected (`?embed`, or `embedded` without `links: true`): prefix `embed/`, `live()` returns no sources.
+- `panes: []`: the tool docks nothing in a host rail.
+- Opened as `#<id>`, it scrolls to and focuses the element with that `data-id`, if any (`focusTarget`).
+- Event `change`, no payload.
+
+### Document (`src/model.js`)
+
+```js
+// Document: { format: "doc-generator/1", outlineId, outline: null | custom outline, front: { <key>: text },
+//   sections: { <section id>: { body, auto } }, repeats: { <repeat id>: [{ key, name, owner }] }, seq,
+//   orphans: [{ id, title, body }] }   // text of sections an outline edit removed: kept, never compiled
+export const FORMAT = "doc-generator/1";
+export function compile(doc, sources = {}, attached = [], options = {})   // -> { tex, warnings, unfilled, figures: [{ name, svg }], files }
+```
+
+A section with an autofill adapter follows its source (`auto`, the default) until its text is typed; "Autofill again" turns it back on. Unfilled sections give `% UNFILLED: title` and a red `\textcolor{red}{TODO: title}` line (adds `xcolor`); `compile(doc, sources, attached, { todoMarkers: false })` turns the red line off. Every edit is a pure function returning a new document, so `shared/src/history.js` can keep whole values.
+
+### Outline (`src/outline.js`, `outline-edit.js`, `outline-io.js`)
+
+```js
+// Outline: { format: "doc-outline/1", id, name, front: [{ key, label, hint }], sections: [Node] }
+// Node:    { id, title, hint?, kind?: "text"|"references"|"toc", body?: false, autofill?: name,
+//            starter?: Markdown, repeat?: { id, label }, children?: [Node] }
+export const PRESETS = [systemDoc, blockDoc, jd1];       // data files in src/presets/
+export const ADAPTERS = ["er", "system-diagram", "architecture-diagram", "block-list",
+                         "system-interfaces", "block-diagram", "block-interfaces"];
+export const MAX_DEPTH = 5;
+```
+
+A node with `repeat` is written once per instance (`Block 1`, `Block 2`...); its title may use `{n} {name} {owner}` and its section ids become `<id>@<instance key>`. Edits (`addSection`, `renameSection`, `moveSection`, `removeSection`, `setAutofill`, ...) return `{ outline, id?, error }`, never change their input, and are checked with `outlineProblems`. Section ids are never made from titles and never reused. A block autofill outside a repeating section with no `block` front field is flagged "Needs a block" (`needsBlock`).
+
+Outline files (`outline-io.js`): untrusted. Limits `MAX_OUTLINE` 1 MB, `MAX_FILE` 4 MB; JSON only; copied field by field so unknown fields and `__proto__` are dropped. One outline is a `doc-outline/1` object; many are a JSON array.
+
+My outlines (`library.js`): `createLibrary({ key, storage, now })` with `list, get, save, add, rename, duplicate, remove`, each change returning `{ id, outline, error }`. Stored under `doc-generator/outlines` as `{ version: 1, outlines: [{ id, name, version, outline, updated }] }`, re-read before every change; two tabs: last write wins; a foreign version is never overwritten.
+
+### Markdown subset (`src/markdown.js`)
+
+`mdToLatex(md, { depth, prefix }) -> { tex, cites, figures, tables, warnings }`: headings, paragraphs, nested lists, fenced code, quotes, pipe tables (`Table: caption {#tbl:id}`), figures (`![caption](file.png){#fig:id}`), display maths (`$$ ... $$ {#eq:id}`), inline bold, italic, code, links, maths, `<br>`, citations `[@key; @key2]` and references `@fig:id`, `@tbl:id`, `@eq:id`, `@sec:id`. IEEEtran prints "Fig. 1" and "TABLE I"; references read "Fig. 1" and "Table I". `texEscape` here escapes `\ & % $ # _ { } ~ ^ < > |` (one of three differing copies, engineer review E6).
+
+### Sources (`src/sources.js`, `autofill.js`)
+
+```js
+export const SOURCE_KEYS = { diagram: ["block-diagram/source"], requirements: ["requirements/requirements"],
+                             interfaces: ["interface-definition/interfaces"] };
+export function classify(text)                // -> { kind: "diagram"|"interfaces"|"document"|"requirements"|null, value | why }
+export function readSources(storage)          // from the keys above, never a sweep of storage
+export async function readFile(name, bytes)   // a JSON file or a project ZIP -> { sources, document, images, notes }
+autofill(name, sources, ctx) -> { body, figures: [{ name, svg }], notes: [string] }   // ctx: { block }
+```
+
+Nothing is invented: a missing source gives an empty body and a note saying what is missing. An arrow with an `interfaceId` the set holds is filled from that interface; any other arrow from its own props.
+
+### Outputs
+
+| Output | Source |
+|---|---|
+| One `.tex` | `session.result().tex` |
+| `figures.zip` | SVG (`figures/<name>.svg`), PNG (rasterised), attached files; `zipStore` from `shared/src/zip-write.js` |
+| Project ZIP `<stem>.zip` | `buildDocProject(doc, sources, { tex, figures }, attached)`: `doc-generator.json`, `outline.json`, `diagram.json`, `requirements.json`, `interfaces.json`, `figures/*`, derived `.tex` and SVG. On reopen the outline inside the document wins |
+
+The Export window target is `docProvider({ session, pngs, download })` (`export-provider.js`): "project" gives the ZIP; "data" gives `.tex` and `figures.zip`. Outlines are shared with "Download outline" (`<name>.outline.json`) and "Export all my outlines".
+
+## Data flow
+
+```mermaid
+flowchart LR
+  OL["outline (preset / custom)"] --> EXP["expand(outline, repeats)"]
+  SRCS[("other tools' autosaves, files, project ZIP")] -->|readSources / readFile| SRC["sources"]
+  EXP --> SC["sectionContent: typed body or autofill(name, sources)"]
+  SRC --> SC
+  SC --> MD["mdToLatex per section"]
+  MD --> TEX["compile: .tex + figures[]"]
+  TEX --> PRV["docProvider: tex, figures.zip, project ZIP"]
+  DOC["document JSON"] -->|"store.schedule"| AUTO[("doc-generator/document")]
+```
+
+## Files
+
+| File | Role |
+|---|---|
+| `src/index.js` | `meta`, `mount` |
+| `src/state.js` | `createSession`: document, sources, attached files, Undo, autosave, library |
+| `src/view.js`, `src/outline-view.js`, `src/doc-generator.css` | DOM: sections, "Edit outline" |
+| `src/model.js`, `src/markdown.js`, `src/autofill.js` | Pure core |
+| `src/outline*.js`, `src/library.js`, `src/presets/` | Outline engine and data |
+| `src/sources.js`, `src/projectio.js`, `src/export-provider.js` | Sources in; files out |
+| `src/strings.js`, `strings.md`, `strings.json`, `strings.state.json` | Strings (edit `strings.md`) |
+
+## Tests
+
+`quarto run tools/doc-generator/test/run.js` (82 tests in 9 files: `model`, `markdown`, `outline`, `outline-edit`, `outline-view`, `library`, `session`, `shell`, `tool`; `sample.js` is a helper). **Not run in CI** (engineer review E1): run it by hand before changing this folder.
+
+## Extend
+
+New outline: add a data file in `src/presets/` (default export, `doc-outline/1`) and list it in `PRESETS` in `outline.js`. New autofill adapter: add its name to `ADAPTERS` and `NEEDS` in `autofill.js`, a branch in `autofill()`, and a test; the outline editor offers it from `ADAPTERS`. New Markdown construct: `markdown.js` plus `markdown.test.js`.
