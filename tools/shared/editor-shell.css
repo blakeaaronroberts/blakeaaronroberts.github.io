@@ -113,3 +113,18 @@
 /* dialogs and popovers: --ui-r-md, internal rules removed */
 :is(.fe, .ts) .fe-xw { border-radius: var(--ui-r-md); border: 0; }
 :is(.fe, .ts) :is(.fe-xw-head, .fe-xw-foot, .fe-xw-what, .fe-xw-files, .fe-xw-item) { border: 0; }
+
+/* ---- UX1f-2: rail, flyout and canvas as one system: ground behind, md-radius cards, s2 gap, no seams or rules ---- */
+:is(.fe, .ts) { background: var(--role-background); }
+:is(.fe, .ts):not([data-sheet])[data-rail] { column-gap: 0; padding: 0 var(--ui-s2) var(--ui-s2) var(--ui-s2); box-sizing: border-box; }
+:is(.fe, .ts):not([data-sheet])[data-rail] .fe-rail { margin: var(--ui-s2) var(--ui-s2) 0 0; border: 0; border-radius: var(--ui-r-md); background: var(--role-raised); }
+:is(.fe, .ts):not([data-sheet])[data-rail][data-dock="right"] .fe-rail { margin: var(--ui-s2) 0 0 var(--ui-s2); border: 0; }
+:is(.fe, .ts) .fe-left { margin: var(--ui-s2) var(--ui-s2) 0 0; border-radius: var(--ui-r-md); background: var(--role-raised); }
+:is(.fe, .ts) .fe-resizer::after { display: none; }
+:is(.fe, .ts) .fe-stage { margin-top: var(--ui-s2); }
+:is(.fe, .ts) .fe-pane > summary { border-top: 0; }
+:is(.fe, .ts) .fe-insp, :is(.fe, .ts) .fe-props fieldset { border: 0; margin-top: var(--ui-s3); }
+:is(.fe, .ts) .fe-rail .fe-rail-next { border: 0; margin-top: var(--ui-s2); }
+:is(.fe, .ts) .fe-tabbar { margin-bottom: 0; }
+:is(.fe, .ts) :is(.fe-wb, .fe-tabs-end) { border: 0; }
+:is(.fe, .ts) .fe-tab { border: 0; }
