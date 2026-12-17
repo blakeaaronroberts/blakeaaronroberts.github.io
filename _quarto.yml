@@ -141,4 +141,5 @@ format:
       - _includes/mathjax-config.html   # where MathJax finds its speech worker
       - themes/palette-head.html        # UX1g tokens.css and the stored palette, before first paint
       - themes/palette-mount.html       # picker in the navbar (none on the landing page)
+      - _includes/beta-reporter.html    # BETA1: bug icon and debug-mode reporter
     include-after-body: _includes/captions.html
