@@ -9,12 +9,12 @@
 import { S, fill } from "./strings.js";
 import { diagramSvg } from "../../block-diagram/src/index.js";
 import { parseName, project } from "../../block-diagram/src/index.js";
-import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
+import { interfaceName, readDiagram, readInterfaces, readRequirements } from "../../shared/src/design/index.js";
 import { assembleStatement } from "../../logic/requirements/src/index.js";
 
-export const ADAPTERS = Object.freeze(["er", "system-diagram", "architecture-diagram", "block-list", "system-interfaces", "block-diagram", "block-interfaces"]);
+export const ADAPTERS = Object.freeze(["er", "system-diagram", "architecture-diagram", "block-list", "system-interfaces", "block-diagram", "block-interfaces", "er-trace", "verification"]);
 /** Which source each adapter reads. */
-export const NEEDS = Object.freeze({ "er": "requirements", "system-diagram": "diagram", "architecture-diagram": "diagram", "block-list": "diagram", "system-interfaces": "diagram", "block-diagram": "diagram", "block-interfaces": "diagram" });
+export const NEEDS = Object.freeze({ "er": "requirements", "system-diagram": "diagram", "architecture-diagram": "diagram", "block-list": "diagram", "system-interfaces": "diagram", "block-diagram": "diagram", "block-interfaces": "diagram", "er-trace": "requirements", "verification": "requirements" });
 export const MIN_PROPERTIES = 3;
 
 const slug = (s) => String(s ?? "").normalize("NFKD").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase() || "x";
@@ -103,6 +103,37 @@ const A = {
     if (!edges.length) return none(fill(S.note.noInterfaces, { name: b.name || b.id }));
     return { body: interfaceTables(src.diagram, edges, (e) => (e.to.block === b.id ? "input" : "output"), notes, src.interfaces), figures: [], notes };
   },
+};
+
+/** The requirements source read by the shared reader (a v1 file has no customers; it reads as ERs with no CR links). */
+const readReqs = (r) => (r ? readRequirements({ customers: [], ...r }) : null);
+const checkRow = (c) => (c && (c.setup || c.steps || c.passRule || c.result) ? [c.setup, c.steps, c.passRule, c.result || "not run"].map(cell) : null);
+const T = (caption, id, head, rows) => [`Table: ${caption} {#tbl:${id}}`, "", `| ${head.join(" | ")} |`, `| ${head.map(() => ":---").join(" | ")} |`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
+
+A["er-trace"] = (src) => {
+  const req = readReqs(src.requirements);
+  if (!req?.ers.length) return none(MISSING.requirements);
+  const set = readInterfaces(src.interfaces), notes = [];
+  const crs = new Map(req.crs.map((c) => [c.id, c.text]));
+  const rows = req.ers.map((e) => {
+    const ifs = (set?.interfaces ?? []).filter((i) => (i.erIds ?? []).includes(e.id)).map((i) => i.id);
+    const v = checkRow(e.check);
+    if (!e.crIds.length) notes.push(fill(S.note.erNoCr, { id: e.id }));
+    return [e.id, cell(e.statement), e.crIds.map((c) => (crs.get(c) ? `${c}: ${cell(crs.get(c))}` : c)).join("; ") || "-", ifs.join(", ") || "-", v ? v[3] : "-"];
+  });
+  return { body: T("Traceability from customer requirements to verification", "er-trace", ["ER", "Engineering requirement", "Customer requirements", "Interfaces", "Verification"], rows), figures: [], notes };
+};
+
+A.verification = (src) => {
+  const req = readReqs(src.requirements);
+  if (!req?.ers.length) return none(MISSING.requirements);
+  const set = readInterfaces(src.interfaces), rows = [];
+  for (const e of req.ers) { const v = checkRow(e.check); if (v) rows.push([e.id, "-", ...v]); }
+  for (const i of set?.interfaces ?? []) for (const p of i.properties ?? []) for (const [b, c] of Object.entries(p.checks ?? {})) {
+    const v = checkRow(c); if (v) rows.push([`${i.id}.${p.id}`, cell(b), ...v]);
+  }
+  if (!rows.length) return none(S.note.noVerification);
+  return { body: T("Verification", "verification", ["Item", "Block", "Setup", "Steps", "Pass rule", "Result"], rows), figures: [], notes: [] };
 };
 
 /** Run one adapter. An unknown name gives an empty result with a note. */

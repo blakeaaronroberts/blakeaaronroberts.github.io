@@ -519,6 +519,12 @@ Not a usable project file.
 ### `S.note.noDiagram`
 No Block Diagram or Interface Definition was found. Draw one there, or load its project or JSON file here.
 
+### `S.note.erNoCr`
+{id} is not linked to a customer requirement.
+
+### `S.note.noVerification`
+No verification fields are filled in. Add them in the Requirements or Interface tool.
+
 ### `S.note.noRequirements`
 No engineering requirements were found. Write them in the Requirements tool, or load its JSON file here.
 

@@ -5,7 +5,7 @@ import { newPart, moveItem } from "./parts.js";
 import { S, PART } from "./strings.js";
 
 // Components the insert bar offers (free text is always offered). Measure keeps its enforced comparator, value and unit.
-export const INSERTABLE = ["opener", "action", "object", "measure", "condition", "time", "environment", "reference"];
+export const INSERTABLE = ["opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"];
 
 export function createPartsEditor({ h, get, set, change }) {
   let lastFocus = null;

@@ -58,7 +58,7 @@ export const PROPERTY = {
 };
 
 export const PART = {
-  opener: "Opener", action: "Action", object: "Object", measure: "Measure", condition: "Condition", time: "Time", environment: "Environment", reference: "Reference",
+  opener: "Opener", action: "Action", object: "Object", measure: "Measure", tolerance: "Tolerance", mode: "State or mode", condition: "Condition", time: "Time", environment: "Environment", reference: "Reference",
   cmp: "Comparator", value: "Value", unit: "Unit", lead: "Lead word",
   cmps: ["at least", "at most", "exactly", "less than", "more than"],
   conditionLeads: ["when", "while", "after"], timeLeads: ["within", "for", "every"],

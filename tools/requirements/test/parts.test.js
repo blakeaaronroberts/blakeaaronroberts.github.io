@@ -1,4 +1,4 @@
-import { newPart, statementOf, partsFromStatement, measureProblems, moveItem, PART_KINDS } from "../src/parts.js";
+import { newPart, statementOf, partsFromStatement, measureProblems, moveItem, PART_KINDS, partOk } from "../src/parts.js";
 import { newDocument, newCustomer, newER, problems, crIdsOf, approvalWarnings } from "../src/model.js";
 import { migrate } from "../src/migrate.js";
 import { createSession } from "../src/state.js";
@@ -12,7 +12,7 @@ Deno.test("parts derive a statement", () => {
   const parts = [newPart("opener", { id: "shall" }), newPart("action", { text: "respond" }), newPart("measure", { cmp: "within", value: "200", unit: "ms" }), newPart("text", { text: "to a request" })];
   eq(statementOf(parts), "The system shall respond within 200 ms to a request");
   eq(statementOf([newPart("condition", { lead: "when", text: "powered" })]), "when powered");
-  eq(PART_KINDS.length, 9);
+  eq(PART_KINDS.length, 11);
   eq(partsFromStatement("  be fast "), [{ kind: "text", text: "be fast" }]);
   eq(partsFromStatement(" "), []);
 });
@@ -72,4 +72,14 @@ Deno.test("checker: two sections; CR link is a site hint", () => {
   eq(c.sections.site.properties.every((p) => p.auto), true);
   eq(c.sections.student.items.map((i) => i.id), ["necessary", "feasible", "correct", "level", "oneMeaning", "nothingMissing", "singular", "testable"]);
   eq(check("").sections.student.items.length, 8);
+});
+
+Deno.test("PLAN1F: tolerance and mode chips read as text; old parts and statements unchanged", () => {
+  const old = [newPart("opener", { id: "shall" }), newPart("action", { text: "respond" }), newPart("measure", { cmp: "within", value: "2", unit: "s" })];
+  const before = statementOf(old);
+  const parts = [...old, newPart("tolerance", { text: "+/- 5 %" }), newPart("mode", { text: "in standby" })];
+  eq(statementOf(parts), `${before} +/- 5 % in standby`);
+  eq(statementOf(old), before);
+  eq(newPart("tolerance"), { kind: "tolerance", text: "" });
+  eq(partOk(newPart("mode")), true);
 });

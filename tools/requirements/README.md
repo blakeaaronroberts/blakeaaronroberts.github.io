@@ -1,6 +1,6 @@
 # Engineering Requirements tool (`tools/requirements`)
 
-A form tool for writing engineering requirements (ERs) and the customer requirements (CRs) they answer. The student builds each ER from typed parts (opener, action, object, measure, condition, time, environment, reference). A live checker gives hints against nine ISO/IEC/IEEE 29148 properties. It never blocks and never says "proved". Exports Markdown, LaTeX and JSON. Page: `tools/requirements/` (`index.qmd`; storage prefix `requirements/`). Mounted as a tab in the Workbench through `figure-editor/src/modules.js`; the page and the tab run the same `src/index.js`, there is no second copy.
+A form tool for writing engineering requirements (ERs) and the customer requirements (CRs) they answer. The student builds each ER from typed parts (opener, action, object, measure, tolerance, condition, time, state or mode, environment, reference). A live checker gives hints against nine ISO/IEC/IEEE 29148 properties. It never blocks and never says "proved". Exports Markdown, LaTeX and JSON. Page: `tools/requirements/` (`index.qmd`; storage prefix `requirements/`). Mounted as a tab in the Workbench through `figure-editor/src/modules.js`; the page and the tab run the same `src/index.js`, there is no second copy.
 
 > **Two requirements models exist.** This folder is the v2 model (`VERSION = 2`; customers plus ERs; `parts`, `customerIds`, `approval`). The older v1 model lives in [tools/logic/requirements](../logic/requirements/README.md) and is still imported through `src/core.js` for the v1 reader and `migrateToV2`. Engineer review E3. The v2 `model.js` validates; the v1 model only reads and migrates.
 
@@ -69,7 +69,7 @@ export function groupsOf(d)         // [{ customer|null, ers }]: customers in or
 export const OPENERS = [ { id: "shall", text: "The system shall" }, { id: "must", ... }, { id: "users", text: "9 out of 10 users" } ];
 ```
 
-`customerId` stays the first of `customerIds`, so older readers keep working. `src/parts.js` (pure): part kinds `text, opener, action, object, measure, condition, time, environment, reference`; `statementOf(parts)` derives the statement; old ERs have no `parts` and read as free text.
+`customerId` stays the first of `customerIds`, so older readers keep working. `src/parts.js` (pure): part kinds `text, opener, action, object, measure, tolerance, condition, time, mode, environment, reference`; `statementOf(parts)` derives the statement; old ERs have no `parts` and read as free text.
 
 ### Autosave
 
