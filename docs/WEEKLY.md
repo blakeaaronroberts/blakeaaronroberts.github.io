@@ -21,6 +21,7 @@ in Messages in five lines.
 | Review each `docs/vision/` card against VISION.md, the code layout and pinned tags | Cards must stay accurate and minimal | Steward |
 | Card refresh: run `cards-check`, Steward writes a `Gameplan change:` line, Scribe runs `docs/recipes/card-refresh.md` after syncandclear | Cards must match the code and the plan | Steward, Scribe |
 | Dependabot pull requests and pinned copies (`symbols`, `model`, marp) against their tags | Drift | Steward |
+| Rebuild the all-docs viewer: pull all three repos, regenerate `docs.json`, republish the same artifact (`docs/viewer/README.md`) | The viewer reads `main`, so it goes stale | Scribe |
 | Reviewer run before a milestone (not weekly): security, engineer, code review, aesthetic, IP | Blake's call | Blake |
 
 Still per batch, never skipped: tests, one
