@@ -37,6 +37,8 @@ a.sim-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .sim-grid .sim-in { text-align: center; }
 .sim-idx { color: var(--role-muted); text-align: right; }
 .sim-label { width: 6rem; max-width: 100%; }
+.sim-grid tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-background)); }
+.sim-grid th { background: var(--role-raised); }
 .sim-grid tr[aria-current="step"] td { background: var(--role-surface); }
 .sim-grid tr[aria-current="step"] .sim-idx { color: var(--role-ink); font-weight: 600; }
 .sim-cell { display: block; width: 100%; min-width: 1.8rem; height: 1.5rem; border: 0; border-radius: var(--ui-r-sm); background: var(--role-sunken); color: var(--role-ink); font-family: var(--bs-font-monospace); font-size: .8rem; cursor: pointer; }
