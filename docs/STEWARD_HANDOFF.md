@@ -24,6 +24,16 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Known: `sri.js --check` needs a render; some builder worktrees (`site-sim14`, `site-wb11`) may remain locked on Windows; `sv_crosscheck` cannot run locally (needs Verilator, CI only). Push to `main` is allowed by Blake with his notes file included; merges are made by the Steward after Blake approves them in a prompt. Rebase pulls flatten merge commits; check `git status` for a conflict before pushing.
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
+## Steward state (checkpoint 2026-12-17)
+
+- Agents running: none. Worktrees: main only.
+- Local only, NOT pushed (main ahead of origin): PLAN1B/C/E/F, SHELL3, UX1A, UX1 plan, strings sync was pushed at 322c46f4. Before push: run every publish.yml step locally (tests, strings, contrast.js, render, sri, privacy scan), then check live.
+- Merged, not browser-checked: BUG29-37, TM7, FL2, PLAN1B-F, SHELL3, UX1A. BUG32 unproven. Blake retests.
+- Approved, waiting: UX1b-h (plan proposals/ux1-site-overhaul.md; Blake decisions in its Decisions section; UX1f also adds a phone Undo/Redo/Open strip), then ER7, IF4, BD3 (follow UX1b), DG3 (planning session, after UX1). Next dispatch: UX1b (builder-site or builder-editor per MATRIX; shared ui.css, shell.css, editor-shell.css, frame.css reskin).
+- Noted: BUG38 (Timing tab rail undo/redo state), investigate first. PLAN1G sample project and orphan report deferred by Blake for more design work. Two open PLAN1 choices: add er-trace/verification adapters to system-doc and jd1 presets; table for interfaces with no arrow.
+- Harness quirk: Agent isolation:worktree is refused on Windows (core.worktree check). Use manual worktrees `git worktree add -b <id> ../blakeaaronroberts.github.io-<id> HEAD` and tell the agent its path.
+- Meter: 7 hand-backs, 7 dispatches, 7 merges this session; counter resets.
+
 ## Messages
 
 2026-12-17 Steward | Resume: no agents running; main 5375f445 pushed, CI green. Next three: E3 remainder (logic-core, doc-generator), Add-theme into pane, scripts/test suites into CI. Defaults taken: untangle on arc add only; README to docs/INFOHUB_README.md. Gameplan change: DEMO3 live; Slides Theme pane. Merged and pushed: BUG36/37, REV2a-c, SL2d3/3b, INFOHUB DEMO3 live. Open: E3 remainder (logic-core, doc-generator), 'Add theme' modal, scripts/test suites not in CI, scripts/README line 65, copy-infohub.js DEMO2 comment; Blake browser looks.
