@@ -90,3 +90,20 @@ Deno.test("the stub button creates and links an unlinked arrow, and only reports
   const again = c.onAction(r.doc, "open-interface", { edge: e }, sel(e));
   eq(store.read().interfaces.length, 1, "no second stub"); assert(again.message.includes("I1"));
 });
+
+// ---- PLAN1E: unlinked flag in the pane (warn only) and "outside" ----
+
+Deno.test("with an interface set an unlinked arrow shows a warning; linked or embedded alone shows none", () => {
+  const { doc, e } = two(), store = memoryInterfaces(addInterface(newInterfaceSet(), { type: "usb" }).set), c = createConfig(undefined, { interfaces: store });
+  assert(c.pane(doc, sel(e)).html.includes("bd-warn"), "warned");
+  assert(!c.pane(c.onField(doc, "interfaceLink", "I1", sel(e)), sel(e)).html.includes("bd-warn"), "linked: none");
+  assert(!createConfig().pane(doc, sel(e)).html.includes("bd-warn"), "alone: none");
+});
+
+Deno.test("a block tagged outside lies outside the system (external still read)", async () => {
+  const { sample } = await import("./sample.js");
+  const { doc, host } = sample();
+  const n = (d) => project(d, { view: "system" }).blocks.length;
+  eq(n(D.setBlockField(doc, host, "tag", "outside")), n(doc));
+  assert(n(D.setBlockField(doc, host, "tag", "")) !== n(doc), "untagged is inside");
+});

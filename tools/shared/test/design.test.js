@@ -135,3 +135,9 @@ Deno.test("nav: hrefs, hash targets and focus", async () => {
   assert(openTool("interface", "IF-1", { win: { open: (...a) => { opened = a; } } }) && opened[0] === "../interface-definition/#IF-1", "opens");
   assert(!openTool("interface", "IF-1", { embedded: true, win: { open() { throw new Error("no"); } } }), "embed never navigates");
 });
+
+Deno.test("diagram: a block tagged outside reads as outside, like the legacy external tag", async () => {
+  const raw = await load("diagram"), tagged = (t) => ({ ...raw, blocks: raw.blocks.map((b) => (b.tag === "external" ? { ...b, tag: t } : b)) });
+  assertEquals(readDiagram(tagged("outside")).blocks.map((b) => b.id), readDiagram(raw).blocks.map((b) => b.id));
+  assertEquals(readDiagram(tagged("Outside")).arrows[0].from, "outside");
+});

@@ -8,14 +8,13 @@ A form tool for the interfaces of a system: one card per interface (ends, type, 
 flowchart TD
   FE["figure-editor/src/modules.js (Workbench tab)"] --> IDX
   PAGE["index.qmd"] --> IDX
-  DG["doc-generator (autofill)"] -->|"parseName, project, ... via views.js"| IDX
+  DG["doc-generator (autofill)"] -->|"parseName, project, ..."| IDX
   subgraph IF["tools/interface-definition/src"]
-    IDX["index.js: meta, mount, readContext, re-exports views.js"]
+    IDX["index.js: meta, mount, readContext"]
     ST["state.js: createSession"]
     VW["view.js: createView"]
     TY["types.js: TYPES, PRESETS"]
     EX["exports.js + export-provider.js"]
-    VS["views.js = re-export of block-diagram/src/index.js"]
     STR["strings.js, fill.js"]
   end
   IDX -->|lazy| ST & VW
@@ -32,7 +31,6 @@ flowchart TD
 
 All rules and edits live as pure functions in `tools/shared/src/design/` (shared with Block Diagram, Requirements and Doc Generator). `state.js` holds the value, Undo and autosave; `view.js` the DOM.
 
-`src/views.js` is now a two-line re-export of `tools/block-diagram/src/index.js` (PLAN1 step 6 moved the naming and the system, architecture and block views there). It stays so `index.js` can still export `parseName`, `project`, `syncNames`, `typeOf`, `fullName`, `VIEWS`, `NAMES` for the Doc Generator.
 
 ## Public interface
 
@@ -112,7 +110,6 @@ Old data: arrow `props` in an older Block Diagram autosave (`interface-definitio
 | `src/state.js`, `src/view.js` | Session and DOM form |
 | `src/types.js` | Interface types and presets (data) |
 | `src/exports.js`, `src/export-provider.js` | Export formats and window target |
-| `src/views.js` | Re-export of Block Diagram index |
 | `src/strings.js`, `src/fill.js`, `strings.md`, `strings.json`, `strings.state.json` | Strings (edit `strings.md`); `fill` replaces `{slots}` |
 | `src/interface-definition.css` | Page CSS |
 

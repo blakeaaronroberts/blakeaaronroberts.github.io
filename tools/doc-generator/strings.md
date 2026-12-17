@@ -535,7 +535,7 @@ Interface {name} has {n} of the {min} properties the course asks for.
 The diagram has no named blocks.
 
 ### `S.note.noCrossing`
-No interface crosses the system boundary. Tag the blocks outside the system "external" in the Interface tool.
+No interface crosses the system boundary. Tag the blocks outside the system "outside" in the Interface tool.
 
 ### `S.note.noBlockNamed`
 The diagram has no block named {name}.

@@ -158,6 +158,9 @@ New interface from this arrow
 ### `STRINGS.interfaceMissing`
 {id} (not in the interface list)
 
+### `STRINGS.interfaceUnlinked`
+This arrow has no interface definition yet. Pick one or create a stub.
+
 ### `STRINGS.interfaceStub`
 Create interface stub
 

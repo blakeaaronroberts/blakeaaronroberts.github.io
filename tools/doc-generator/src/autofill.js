@@ -8,7 +8,7 @@
 //     ctx      { block: name of the block this section is about, if any }
 import { S, fill } from "./strings.js";
 import { diagramSvg } from "../../block-diagram/src/index.js";
-import { parseName, project } from "../../interface-definition/src/index.js";
+import { parseName, project } from "../../block-diagram/src/index.js";
 import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
 import { assembleStatement } from "../../logic/requirements/src/index.js";
 
@@ -19,7 +19,7 @@ export const MIN_PROPERTIES = 3;
 
 const slug = (s) => String(s ?? "").normalize("NFKD").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase() || "x";
 const cell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ").trim();
-const isExternal = (b) => String(b.tag ?? "").trim().toLowerCase() === "external";
+const isExternal = (b) => ["outside", "external"].includes(String(b.tag ?? "").trim().toLowerCase());
 const blockByName = (doc, name) => {
   const k = slug(name);
   return name ? doc.blocks.find((b) => slug(b.name) === k || b.id === name) ?? null : null;

@@ -24,7 +24,7 @@ export function readRequirements(value) {
   };
 }
 
-const isExternal = (b) => str(b.tag).trim().toLowerCase() === "external";
+const isExternal = (b) => str(b.tag).trim().toLowerCase() === "external" || str(b.tag).trim().toLowerCase() === "outside";
 
 /** A Block Diagram document. Blocks tagged external read as the end "outside"; arrows run from tail to head. */
 export function readDiagram(value) {
