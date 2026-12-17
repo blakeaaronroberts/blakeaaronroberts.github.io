@@ -44,10 +44,31 @@ export function sanitizeHtml(html) {
       .replace(new RegExp(String.raw`<\/?(?:${DENIED_TAGS})\b[^>]*>`, "gi"), "");
   }
   return out
-    .replace(/(<[a-z][^>]*?)\s+on[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, (_m, head) => head)
-    .replace(/(<[a-z][^>]*?)\s+on[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, (_m, head) => head)
-    .replace(/\s((?:xlink:)?href|src|action|formaction|data)\s*=\s*(["'])\s*(?:javascript|vbscript|data:text\/html)[^"']*\2/gi, (_m, a, q) => ` ${a}=${q}${q}`)
+    .replace(/<[a-z][^>]*>/gi, cleanTag)
     .replace(/expression\s*\(/gi, "x(");
+}
+
+const ENTITY = { colon: ":", tab: "\t", newline: "\n", lpar: "(", rpar: ")" };
+const decodeEntities = (v) => v
+  .replace(/&#x([0-9a-f]+);?/gi, (_m, h) => String.fromCodePoint(Math.min(parseInt(h, 16), 0x10ffff)))
+  .replace(/&#(\d+);?/g, (_m, d) => String.fromCodePoint(Math.min(+d, 0x10ffff)))
+  .replace(/&(colon|tab|newline|lpar|rpar);?/gi, (_m, n) => ENTITY[n.toLowerCase()]);
+const URL_ATTR = /^(?:xlink:href|href|src|action|formaction|data|poster|background|ping|srcset)$/i;
+const BAD_URL = /^(?:javascript|vbscript|data:text\/html|data:application\/xhtml)/i;
+
+/** One start tag: drop on* handlers, srcdoc, formaction and any address that runs script, however it is spelled. */
+function cleanTag(tag) {
+  const m = /^<([a-z][^\s/>]*)([\s\S]*?)(\/?)>$/i.exec(tag);
+  if (!m) return tag;
+  const attrs = m[2].replace(/\s*([^\s"'<>\/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (all, name, val) => {
+    if (/^on/i.test(name) || /^(?:srcdoc|formaction)$/i.test(name)) return "";
+    if (val !== undefined && URL_ATTR.test(name)) {
+      const raw = val.replace(/^["']|["']$/g, "");
+      if (BAD_URL.test(decodeEntities(raw).replace(/[\u0000-\u0020\u007f-\u009f]+/g, ""))) return ` ${name}=""`;
+    }
+    return all;
+  });
+  return `<${m[1]}${attrs}${m[3]}>`;
 }
 
 /** Maths output is drawn SVG, so it keeps no link, script or handler, whatever MathJax wrote. */
@@ -313,6 +334,8 @@ const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<":
 
 /** A stand-alone HTML file: one slide at a time, keys to move. Fonts are linked (they need a connection); pictures and maths are inside. */
 export function exportHtml({ title = "Slides", html, css, roles = "", fonts = [] }) {
+  html = sanitizeHtml(html);   // REV2b-S1: the file is sanitised here too, whatever the caller passed
+  css = String(css).replace(/@import\b[^;]*;?/gi, "").replace(/<(?=[/!a-z?])/gi, "\\3c ");   // no "<" can open a tag inside <style>
   const links = fonts.filter((h) => /^https:\/\/fonts\.googleapis\.com\//.test(h)).map((h) => `<link rel="stylesheet" href="${escHtml(h)}">`).join("\n");
   const csp = "default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'";
   return `<!doctype html>
@@ -322,7 +345,7 @@ export function exportHtml({ title = "Slides", html, css, roles = "", fonts = []
 ${links}
 <style>:root{${roles}}
 ${VIEW_CSS}
-${css.replace(/<\/style/gi, "<\/style")}</style></head>
+${css}</style></head>
 <body class="single">${html}
 <script>(${installNav.toString()})(document);</script>
 </body></html>
