@@ -192,3 +192,12 @@ Deno.test("the adapter mounts and refuses a format it does not list", () => {
   let msg = ""; try { tool.load("circuit", "{}"); } catch (e) { msg = e.message; } assert(/does not load/.test(msg), msg);
   eq(tool.load("block-diagram", JSON.stringify(newDoc())), { shown: true });
 });
+
+Deno.test("BUG41: canUndo and canRedo follow the history", () => {
+  const { p, ed } = mounted();
+  eq([ed.canUndo, ed.canRedo], [false, false]);
+  p.root.l.keydown({ key: "b", target: { tagName: "svg" }, preventDefault() {} });
+  p.svg().l.pointerdown(ptr(...client(p, 33, 47)));
+  eq([ed.canUndo, ed.canRedo], [true, false]);
+  ed.undo(); eq([ed.canUndo, ed.canRedo], [false, true]);
+});

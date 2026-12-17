@@ -518,6 +518,7 @@ export function createEditor(root, config, options = {}) {
       return format.serialize(doc);
     },
     undo, redo,
+    get canUndo() { return history.canUndo; }, get canRedo() { return history.canRedo; },   // BUG41: the rail's Undo/Redo enabled state
     on: bus.on, off: bus.off,
     command(name, args) {
       if (!commands[name]) throw new Error(`no command "${name}" (commands: ${Object.keys(commands).join(", ")})`);
