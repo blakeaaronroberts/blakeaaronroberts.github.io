@@ -6,7 +6,7 @@ const shared = decodeURIComponent(new URL("../../shared/src/", dir).pathname).re
 const schem = decodeURIComponent(new URL("../../schematic-editor/src/", dir).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 const pack = decodeURIComponent(new URL("../../schematic-editor/symbol-pack/", dir).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 const sharedTest = decodeURIComponent(new URL("../../shared/test/", dir).pathname).replace(/^\/([A-Za-z]:)/, "$1");
-const css = decodeURIComponent(new URL("../../shared/editor-shell.css", dir).pathname).replace(/^/([A-Za-z]:)/, "$1");
+const css = decodeURIComponent(new URL("../../shared/editor-shell.css", dir).pathname).replace(/^\/([A-Za-z]:)/, "$1");
 const r = await new Deno.Command(Deno.execPath(), {
   args: ["test", "--no-config", "--no-lock", "--no-remote", `--allow-read=${path},${src},${shared},${schem},${pack},${sharedTest},${css}`, path],
   stdout: "inherit", stderr: "inherit",
