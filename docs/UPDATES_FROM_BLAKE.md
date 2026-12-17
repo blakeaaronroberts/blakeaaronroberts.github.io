@@ -15,15 +15,112 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
--
+I'd like you to do some up front planning:
+
+### Whole Site \[urgency=high\]
+
+I think the vision I'm seeing is that aesthetically these tools should be somewhere between VS Code/Brave Browser **technical** and Markdown editor **intuitive** and **elegant** with a _crafted_ feel.
+
+#### Design Inspiration
+
+- **Technical**
+  - VS Code
+  - Brave Browser
+  - Figma
+  - Blender
+- **Intuitive elegance**
+  - Obsidian
+  - Typora
+  - Bear
+  - MarkText
+- _Crafted_
+  - Things 3
+  - Linear
+
+I know we've done a couple of UX revisions lately, but I think this could be relatively cheap. Let's get this to the front of the line.
+
+### InfoHub (Working Title) \[urgency=medium\]
+
+I have Codex authoring a new tool independent of the site, but I think it could be folded in quite nicely. Go take a look at /infohub and get acquainted with the project.
+
+What I'm thinking is InfoHub remains a standalone tool, but is deployed within the site as a sort of backend manager and authoring platform for me. It shall
+
+- Show every .md and .qmd file in the entire site in it's file explorer.
+- Allow me to edit, author, and publish from the tool.
+- Be hidden from users.
+  - We could have an instantiation that is using the users session as its explorer just for people to see it, but we would need to be absolutely certain that no malicious injection is possible.
+- Integrate any other possible features from it's current plan that I am not thinking of.
+  - Suggest possible integrations if you see them.
 
 ## Bugs
 
-- 
+### We seem to have broken something:
+
+![alt text](image-21.png)
+
+- Circuits/Systems selector needs to come back
+  - Modules need to be divided into their separate workbenches again.
+- Put the theme icon inbetween the github and light/dark slider icons
+- The left rail and pane are missing, but this gives me some inspiration.
+  - It actually looks very clean loading like this.
+  - Can we make the left rail slide down after a button is pressed?
+    - Maybe a little wrench?
+  - The rail should be attached and emerge from the top rail.
+    - The panes that the rail brings up should be floating
+      - They should have the ability to resize, dock, and close.
+      - They should be moveable by the user.
+        - Let's give as much control of this wokrspace over as we can to the user.
+- None of the tabs link to anything, so I think it's basically broken, but thsi was good for us. It gave us mroe design ideas. Mistakes are ok if we learn from them.
+
+### This happens about every third load:
+
+![alt text](image-18.png)
+
+Is there something we can do to optimize loading the symbol pack so we avoid this?
+
+Things to note:
+
+- It seems to always happen on a register file.
+- It does not happen on the same one every time.
+
+### The schematics are still not respecting the theme:
+
+![alt text](image-19.png)
+
+### The elements selector looks bad at minimum size:
+
+![alt text](image-20.png)
+
+- I would like it to instantiate at minimum size, so let's figure out a way to make these subs electors look nice.
+  - Maybe having less text and using more of a structural menu rather than just text?
+- The keep open and dock right buttons are too big.
+  - They should be icons.
+  - Maybe a lock and an arrow.
 
 ## Features
 
--
+### Toys \[urgency=none\]
+
+All of the toys need updates to bring them up to standards with the new UX changes. This is not urgent at all, but should be on the to-do list.
+
+### Systems Tools \[urgency=high\]
+
+These are going to be student-facing, so I want them to be polished. Make no mistakes.
+
+#### Engineering Requirements
+
+This is one of the tools that should lean more heavily on the markdown editor style intuitive elegance design language.
+
+- Center the content.
+- Remove borders on fields and drop downs
+- Space things out
+- I want it to appear floating in the page with floating controls like /infohub
+  - Could this tool eventually be infohub under the hood?
+    - Make a note to have a planning session about that.
+
+#### Interface Definition
+
+I'd like this to have a similar starting point and design as the engineering requirement tool. Refer to it for structure and design language.
 
 ## Other
 
