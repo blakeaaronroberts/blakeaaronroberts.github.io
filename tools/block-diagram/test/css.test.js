@@ -14,3 +14,10 @@ Deno.test("the shell spec is openable (the rail shows Open; the open command pic
   assert(config.shell.openable === true, "shell.openable");
   assert(config.buttons.some?.((b) => b.id === "open") ?? true, "open command exists");
 });
+
+Deno.test("BD3: tiles use the shared role tokens, no raw colours, and show the placing tile pressed", async () => {
+  const css = (await Deno.readTextFile(new URL("../src/block-diagram.css", import.meta.url))).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert(!/#[0-9a-f]{3,8}\b|rgb\(|color-mix/i.test(css), "raw colour");
+  assert(/var\(--role-surface\)/.test(css) && /aria-pressed="true"/.test(css), "hover and pressed tokens");
+  assert(/\.bd-art/.test(css) && /\.fe-part:has\(\.bd-art\) \.fe-label|\.fe-part-label|font-size/.test(css), "tile label sized");
+});
