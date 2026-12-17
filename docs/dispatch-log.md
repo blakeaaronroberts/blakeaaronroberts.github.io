@@ -599,3 +599,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a6b8fa0a8634c87a6)
 2026-12-17 | builder-slides | UX1e3 slides chrome | UX1S | sonnet/low
 2026-12-17 | builder-sim | UX1e4 simulator chrome | UX1M | sonnet/low
+2026-12-17 | builder-sim | n/a | n/a | n/a | stopped (agent a258f90ab87a3e162)
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent a5fe9eb6f80eef603)
+2026-12-17 | builder-sim | n/a | n/a | n/a | stopped (agent a258f90ab87a3e162)
