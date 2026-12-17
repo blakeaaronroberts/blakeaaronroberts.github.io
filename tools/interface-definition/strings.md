@@ -54,7 +54,7 @@ Remove property
 Add property
 
 ### `STRINGS.fillCommon`
-Add the common properties
+Add suggested properties
 
 ### `STRINGS.nameLabel`
 Name
@@ -100,6 +100,18 @@ Property
 
 ### `STRINGS.propValue`
 Value
+
+### `STRINGS.propUnit`
+Unit
+
+### `STRINGS.unitNone`
+No unit
+
+### `STRINGS.chipOk`
+Ready
+
+### `STRINGS.chipWarn`
+{n} to fix
 
 ### `STRINGS.whyHead`
 Why is this value what it is?
