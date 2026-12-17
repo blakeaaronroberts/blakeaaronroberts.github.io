@@ -96,14 +96,14 @@ export function createView(root, session, options = {}) {
   const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "add", onclick: () => commit() });
   const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancelEdit, hidden: true, onclick: () => { draft = blankDraft(draft.customerIds); paintBuilder(); } });
   const builder = h("section", { "data-role": "builder" }, h("h3", { text: S.builderHead }),
-    h("div", {}, h("b", { text: S.forCustomers }), forBox), insertBar, partsBox,
+    custBox, h("div", {}, h("b", { text: S.forCustomers }), forBox), insertBar, partsBox,
     h("div", {}, h("b", { text: S.sentencePreview }), sentence), more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
 
   // ---- list
   const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
   const listBox = h("section", {}, h("h3", { text: S.listHead }), listHost);
   work.append(builder, listBox);
-  inputs.append(field(S.docTitle, titleIn), custBox, fileInput);
+  inputs.append(field(S.docTitle, titleIn), fileInput);
 
   // ---- builder logic
   const statement = () => statementOf(draft.parts);

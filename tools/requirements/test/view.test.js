@@ -162,7 +162,7 @@ Deno.test("shell page: toolbar Export, Keys (Undo, Redo, Open in the rail); Inpu
   eq(all(".fe-rail-ctl [data-cmd]").map((b) => [b.dataset.cmd, b.disabled]), [["undo", true], ["redo", true], ["open", false]]);   // SHELL3: the rail holds them
   eq(all(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["inputs", "results"]);
   assert(!q(".rq-bar"), "old header gone");
-  assert(q('.fe-inputs-pane [data-role="customers"]') && q(".fe-inputs-pane [data-role=\"doc-title\"]"), "inputs pane");
+  assert(q('.rq [data-role="builder"] [data-role="customers"]') && !q(".fe-inputs-pane [data-role=\"customers\"]") && q(".fe-inputs-pane [data-role=\"doc-title\"]"), "inputs pane");
   assert(q('.fe-results-pane [data-role="checker"]') && q('.fe-sec [data-role="list"]'), "work area");
 });
 
