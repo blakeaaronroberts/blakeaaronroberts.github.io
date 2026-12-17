@@ -24,16 +24,6 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Known: `sri.js --check` needs a render; some builder worktrees (`site-sim14`, `site-wb11`) may remain locked on Windows; `sv_crosscheck` cannot run locally (needs Verilator, CI only). Push to `main` is allowed by Blake with his notes file included; merges are made by the Steward after Blake approves them in a prompt. Rebase pulls flatten merge commits; check `git status` for a conflict before pushing.
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
-## Steward state (checkpoint 2026-12-17)
-
-- Agents running: none. Worktrees: main only.
-- Local only, NOT pushed (main ahead of origin): PLAN1B/C/E/F, SHELL3, UX1A, UX1 plan, strings sync was pushed at 322c46f4. Before push: run every publish.yml step locally (tests, strings, contrast.js, render, sri, privacy scan), then check live.
-- Merged, not browser-checked: BUG29-37, TM7, FL2, PLAN1B-F, SHELL3, UX1A. BUG32 unproven. Blake retests.
-- Approved, waiting: UX1b-h (plan proposals/ux1-site-overhaul.md; Blake decisions in its Decisions section; UX1f also adds a phone Undo/Redo/Open strip), then ER7, IF4, BD3 (follow UX1b), DG3 (planning session, after UX1). Next dispatch: UX1b (builder-site or builder-editor per MATRIX; shared ui.css, shell.css, editor-shell.css, frame.css reskin).
-- Noted: BUG38 (Timing tab rail undo/redo state), investigate first. PLAN1G sample project and orphan report deferred by Blake for more design work. Two open PLAN1 choices: add er-trace/verification adapters to system-doc and jd1 presets; table for interfaces with no arrow.
-- Harness quirk: Agent isolation:worktree is refused on Windows (core.worktree check). Use manual worktrees `git worktree add -b <id> ../blakeaaronroberts.github.io-<id> HEAD` and tell the agent its path.
-- Meter: 7 hand-backs, 7 dispatches, 7 merges this session; counter resets.
-
 ## Messages
 
 2026-12-17 Steward | Resume: no agents running; main 5375f445 pushed, CI green. Next three: E3 remainder (logic-core, doc-generator), Add-theme into pane, scripts/test suites into CI. Defaults taken: untangle on arc add only; README to docs/INFOHUB_README.md. Gameplan change: DEMO3 live; Slides Theme pane. Merged and pushed: BUG36/37, REV2a-c, SL2d3/3b, INFOHUB DEMO3 live. Open: E3 remainder (logic-core, doc-generator), 'Add theme' modal, scripts/test suites not in CI, scripts/README line 65, copy-infohub.js DEMO2 comment; Blake browser looks.
@@ -221,7 +211,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | PLAN1C | PLAN1 steps 4-5: Interface model and form-style page (3-property flag). | Steps 4-5 already built (BUG18b, BUG25; 36/36 tests); only README touched on plan1c (4ec00ef3, not merged). views.js re-export stays until PLAN1 step 6. [Detail](batches/PLAN1C.md) | 2026-12-17 |
 | PLAN1E | PLAN1 step 6: arrows link to interfaces, unlinked flagged with stub; views.js re-export removed. | Built on plan1e (3d47418e): unlinked-arrow flag, views.js re-export removed, outside/external reader fix; suites pass; merge awaits Blake. [Detail](batches/PLAN1E.md) | 2026-12-17 |
 | PLAN1F | PLAN1 step 7: Doc Generator adapters (ER trace, interface tables), Refresh sources, hand edits kept; ER chips tolerance and state/mode. | Built on plan1f (0ed68b3f): er-trace and verification adapters, tolerance and state/mode chips; suites pass; merge awaits Blake. Presets unchanged. [Detail](batches/PLAN1F.md) | 2026-12-17 |
-| UX1 | Site overhaul plan: flat, borderless, themeable, modern (plan only). Source: docs/sys_wb_review.md. | Plan merged locally (proposals/ux1-site-overhaul.md, UX1a-h); awaits Blake approval and 5 answers. [Detail](batches/UX1.md) | 2026-12-17 |
+| UX1 | Site overhaul plan: flat, borderless, themeable, modern (plan only). Source: docs/sys_wb_review.md. | Plan merged locally (proposals/ux1-site-overhaul.md, UX1a-h); awaits Blake approval and 5 answers. [Detail](batches/UX1.md) UX1b merged 2026-12-17 (accent-soft toggles). Next UX1c-h; aesthetic review due. | 2026-12-17 |
 | UX1A | UX1 step a: design tokens (surface ramp, spacing, type, radius 4/8/12, motion, density), blueprint roles, contrast check. | Merged 2026-12-17 (26654b0e); tokens only, contrast check in CI; not pushed. [Detail](batches/UX1A.md) | 2026-12-17 |
 | BUG38 | Workbench rail Undo/Redo enabled state follows the schematic on the Timing tab; decide and fix. | Noted 2026-12-17; investigate first, not approved to build. [Detail](batches/BUG38.md) | 2026-12-17 |
 | SHELL3 | Persistent undo/redo/open rail below tabs; remove timing-step button. Source: docs/sys_wb_review.md. | Built on shell3 (020670d7): shared rail-controls.js, timing-step button removed; suites pass; merged 2026-12-17; phone strip goes to UX1f. [Detail](batches/SHELL3.md) | 2026-12-17 |
