@@ -52,3 +52,6 @@ Close
 
 ### `W.numberFail`
 Could not open Number systems: {message}
+
+### `W.tableSource`
+Table source
