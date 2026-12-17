@@ -99,3 +99,6 @@ Risks overall: hairline removal weakens affordance for pane edges and resize han
 3. How many themes at launch, and who designs them? Default: Blueprint, Okabe-Ito, one graphite; palette picker next to dark toggle; light/dark stays separate.
 4. Do published figures' tables (IEEE rules) and third-party embeds stay exactly as they are? Default: yes, out of scope.
 5. Order: ship the shared reskin (UX1b) before any theme picker (UX1g)? Default: yes, picker after reskin.
+
+## Decisions (Blake, 2026-12-17)
+- Radius 4/8/12 (overrides 6/10/14 in section 2). UI font Inter, Plex Mono for values only. Launch themes Blueprint, Okabe-Ito, one graphite. Figure tables and third-party embeds out of scope. UX1b before UX1g. Plan approved; UX1a dispatched first.
