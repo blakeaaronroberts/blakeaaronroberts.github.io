@@ -30,7 +30,8 @@ Deno.test("TM4: Diagram and Source are one tab list with icons, in the page's to
   const tabs = viewTabs("test-button");
   assert(count(tabs, 'role="tab"') === 2 && tabs.includes('data-view="diagram"') && tabs.includes('data-view="source"'), "two tabs: Diagram and Source");
   assert(count(tabs, "<svg") === 2 && tabs.includes('aria-hidden="true"'), "each tab has an icon that is hidden from readers");
-  assert(tabs.includes(">Diagram<") && tabs.includes(">Source<"), "the tab names");
+  assert(!tabs.includes(">Diagram<") && !tabs.includes(">Source<"), "RAIL2: no tab text, icons only");
+  assert(tabs.includes('aria-label="Timing Diagram"') && tabs.includes('aria-label="Source"') && count(tabs, "data-tip=") === 2, "RAIL2: aria-label and tooltip on each tab");
   assert(!/#[\da-f]{3,6}\b|style="[^"]*colou?r/i.test(tabs), "no colours in the markup: the icons use currentColor");
   const { page, dock, workbench } = layouts();
   const bar = page.slice(page.indexOf('class="fe-toolbar"'), page.indexOf('class="fe-left"'));

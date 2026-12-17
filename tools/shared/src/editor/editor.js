@@ -234,6 +234,14 @@ export function createEditor(root, config, options = {}) {
     }
     return out;
   }
+  // RAIL2: config.railMenus(doc, selection) -> { key, html, values }: selects shown as menus in the top rail (ui-select, data-field, no text but the menu's own).
+  const menuState = {}, menuEl = config.railMenus && shell.toolbar ? d.createElement("div") : null;
+  if (menuEl) {
+    menuEl.setAttribute("class", "fe-group fe-rail-menus"); menuEl.setAttribute("role", "group"); menuEl.setAttribute("aria-label", "Machine menus");
+    const end = shell.toolbar.querySelector(".fe-rail-ctl");
+    shell.toolbar.append(menuEl);
+    if (end?.parent === undefined ? false : true) shell.toolbar.append(end);   // the right group stays last (append moves it)
+  }
   const emptyEl = shell.el.querySelector(".fe-empty");   // SHELL1.12: config.shell.empty = { title, hint, is(doc) }; gone at the first item
   function render() {
     if (destroyed) return;
@@ -241,6 +249,7 @@ export function createEditor(root, config, options = {}) {
     content.innerHTML = config.draw(doc, { selection, cache, scale: camera.cam.scale, mode });
     overlay.innerHTML = overlayMarkup();
     if (config.pane) renderPane(paneEl, config.pane(doc, selection), paneState);
+    if (menuEl) renderPane(menuEl, config.railMenus(doc, selection), menuState);
     for (const [name, x] of infos) { const el = infoEls.get(name), html = x.html(doc, { linked: !options.embed }); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; hydrateSelects(el, el.ownerDocument); } }
     syncBar();
     titleShow();
@@ -431,6 +440,11 @@ export function createEditor(root, config, options = {}) {
   for (const pane of shell.el.querySelectorAll?.(".fe-pane") ?? []) listenPane(pane, "click", onCommandClick);
   on(zoomCell, "click", () => fitView());
   if (gridCell) { on(gridCell, "click", () => actions.grid()); gridCell.title = "Grid step; click to change"; }   // the zoom cell resets to Fit
+  if (menuEl) stops.push(onFieldChange(menuEl, (name, value) => {
+    const next = config.onField(doc, name, value, selection);
+    if (!next) return;
+    if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);
+  }));
   if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => {
     const next = config.onField(doc, name, value, selection);
     if (!next) return;
