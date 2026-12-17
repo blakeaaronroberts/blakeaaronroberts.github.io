@@ -741,3 +741,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | UX2P shared renderPane syncFloat, float Selection fields | UX2 | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a1d4e06d9ac8373af)
 2026-12-17 | builder-editor | UX2D doc-generator float-field link, FSM uses shared field() | UX2 | sonnet/low
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent af2e2293755c9e37c)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ad1defa5f3b99e403)
+2026-12-17 | local-runner | render check main after UX2B-UX2D | UX2 | haiku/high
