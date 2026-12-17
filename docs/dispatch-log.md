@@ -582,3 +582,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a0e6eeaf047c3618d)
 2026-12-17 | builder-site | UX1a design tokens | UX1A | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a78d7a5aad3199ed7)
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent ac6aec6d4a298f3d1)
