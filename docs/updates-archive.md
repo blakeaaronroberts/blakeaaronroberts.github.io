@@ -134,3 +134,5 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - These must be moved anyway, but be aware that this bug is there if you're going to reuse code.
 - MAke sure you are showing the funciton variable in the steps like F=ABC+AB
 - I'd like to minimize the steps taken without skipping anything.
+- FSM
+- The arcs should only use available inputs/patterns to transition

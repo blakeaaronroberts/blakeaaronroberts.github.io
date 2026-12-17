@@ -35,11 +35,9 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### BUG36 (Proposed 2026-12-16): FSM labels and new-arc default input
 
-- FSM
 
   - In the workbench tabs the m in Machine isn't capitalized.
 
-- The arcs should only use available inputs/patterns to transition
 
   - If a state already transitions on 1, the new arc should be a 0
 

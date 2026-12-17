@@ -26,6 +26,7 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
+2026-12-17 Steward | Merged and pushed: BUG36/37, REV2a-c, SL2d3/3b, INFOHUB DEMO3 live. Open: E3 remainder (logic-core, doc-generator), 'Add theme' modal, scripts/test suites not in CI, scripts/README line 65, copy-infohub.js DEMO2 comment; Blake browser looks.
 2026-12-17 Steward | Resume: no agents running; SCN2, REV1, SCRIBE1, SL2d, CIFIX1 merged and pushed, CI green. Open: REV2 (CR1, S1, S2, E1, E3), BUG36, BUG37, SL2d3 (all Proposed); Blake retests and browser looks. Next three: REV2, BUG36+BUG37, SL2d3. Gameplan change: modules now have READMEs; boundary test failure was the cause of red CI.
 2026-12-16 Steward | Resume: 2026-12-16 BUG35/35b merged and pushed, no agents running. Open: Blake retests slider (BUG34), FSM links, /infohub/ acceptance. Next: SCN2, REV1, SCRIBE1, SL2d.
 
@@ -235,11 +236,12 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | TM7d | Timing browser checks updated to the new UI (all stale, no code change). | Merged and pushed 2026-12-16 | 2026-12-16 |
 | SCN1 | Stale browser scenarios and infohub noindex regex. | Merged and pushed 2026-12-16 | 2026-12-16 |
 | SCN2 | Delete or rewrite the 6 stale browser checks (old Figure-Editor Slide checks). | Merged and pushed 2026-12-17; browser suite 1333 pass, 0 fail | 2026-12-17 |
-| REV2 | Fix REV1 highs: CR1 Interface reads Workbench requirements; S1 Slides export XSS sanitiser; S2 MathJax SRI; E1 add 3 suites to CI; E3 one requirements model. | Proposed 2026-12-17, after SCRIBE1 and SL2d | 2026-12-17 |
+| REV2 | Fix REV1 highs: CR1 Interface reads Workbench requirements; S1 Slides export XSS sanitiser; S2 MathJax SRI; E1 add 3 suites to CI; E3 one requirements model. | Merged and pushed 2026-12-17 (CR1, S1, S2, E1 done; E3 partial: logic-core v1 reader and doc-generator classify still parse requirements their own way; docs/batches/REV2.md) | 2026-12-17 |
+| BUG36 | FSM tab label 'Machine' capitalised; new arc defaults to 0 when state already uses 1. BUG37: FSM Editor auto-rearranges to avoid crossings. | Merged and pushed 2026-12-17 (untangle runs on arc add only; not browser-checked) | 2026-12-17 |
 | CIFIX1 | CI red since BUG35b: boundary test fails (figure-editor/src/modules.js imports doc-generator/src/sources.js). Export via doc-generator index.js. | Merged and pushed 2026-12-17 (also README spelling in logic/analyze) | 2026-12-17 |
 | SL2d | Slides: image drag/resize + auto-shrink (SL2d1), boxes logic + theme builder dialog (SL2d2) | Merged and pushed 2026-12-17; not browser-checked. Open: SL2d3 box drag handles on slide, theme builder into left rail; x:/y: alt keywords ignored by plain Marp CLI | 2026-12-17 |
-| SL2d3 | Slides: on-slide drag/resize handles for boxes, theme builder as left-rail pane, browser scenario. | Proposed 2026-12-17 | 2026-12-17 |
-| INFOHUB | Information Hub DEMO2 package at /infohub/ (unlisted, noindex), served byte-for-byte via scripts/copy-infohub.js. | Merged and pushed 2026-12-16; live 64/64 files match SHA package; Blake runs the acceptance steps | 2026-12-16 |
+| SL2d3 | Slides: on-slide drag/resize handles for boxes, theme builder as left-rail pane, browser scenario. | Merged and pushed 2026-12-17 (box handles, Theme pane; browser scenario not run; 'Add theme' dialog still modal) | 2026-12-17 |
+| INFOHUB | Information Hub DEMO3 package at /infohub/ (unlisted, noindex), served byte-for-byte via scripts/copy-infohub.js. | DEMO3 live 2026-12-17 (890e9f2b, 64/64 files match, scripted headless checks pass; README moved to docs/INFOHUB_README.md); DEMO2 earlier: live 64/64 files match SHA package; Blake runs the acceptance steps | 2026-12-16 |
 | TM6 | Timing Diagram always stores WaveDrom text; all consumers read it. | Merged and pushed 2026-12-16 (b3f567b2). [Detail](batches/TM6.md) | 2026-12-16 |
 | SL1 | Slides figures stay drawings; "Show source code" option for timing and circuit (insert, drawer, list). | Merged and pushed 2026-12-16 (3111b10e); drawer and list toggles not browser-checked. [Detail](batches/SL1.md) | 2026-12-16 |
 | REV1 | Reviewers in parallel: code (BUG4-11 merges), engineer (Function Lab, old logic tools, Workbench, design contract), security (changes since last run). After BUG9, BUG11, PLAN1A merge. | Done 2026-12-17: reports in ../reviews/site (code CR1 high; engineer E1-E3 high; security S1-S2 high). Fix batches REV2 proposed | 2026-12-14 |

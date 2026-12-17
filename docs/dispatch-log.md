@@ -553,3 +553,16 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-slides | SL2d2 HTML-div boxes + theme builder | SL2d | sonnet/low
 2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent a69ba10ac714e8dcb)
 2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (SL2d1, SL2d2)
+2026-12-17 | builder-editor | BUG36+BUG37 FSM labels, default arc, auto-rearrange | BUG36 | sonnet/low
+2026-12-17 | builder-slides | SL2d3 + REV2b S1 sanitiser, S2 MathJax SRI | SL2d3 | sonnet/low
+2026-12-17 | builder-site | REV2c E1 three suites into CI | REV2 | sonnet/low
+2026-12-17 | builder-editor | REV2a CR1 + E3 one requirements model | REV2 | sonnet/low
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent acd146c6a403bcb71)
+2026-12-17 | builder-site | INFOHUB DEMO3 publish (Blake's go, off-program, 5th agent) | INFOHUB | sonnet/medium
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aa40acb6fe581d407)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a6f87c960a2a359b8)
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent abaede5e83775f5a2)
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent afdfc9eaea7b48c99)
+2026-12-17 | builder-slides | SL2d3b theme builder left-rail pane + browser scenario + handle tests | SL2d3b | sonnet/low
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent aed1383cfaf3a628d)
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent ace364c47b848a0f6)
