@@ -15,6 +15,27 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
+-
+
+## Bugs
+
+-
+
+## Features
+
+-
+
+## Other
+
+-
+
+## Triage
+
+### Triaged 2026-12-17 (Proposed; awaiting Blake's go)
+
+
+#### Startup Tasks - UX2 (whole-site look, urgency high) and INFOHUB (fold-in, urgency medium)
+
 I'd like you to do some up front planning:
 
 ### Whole Site \[urgency=high\]
@@ -54,7 +75,7 @@ What I'm thinking is InfoHub remains a standalone tool, but is deployed within t
 
 Don't do a full code review, but see if you can tell from the documentation if there will be any compatibility issues up-front that we need to take into consideration as the projects develop independently.
 
-## Bugs
+#### Bugs - BUG45
 
 ### We seem to have broken something:
 
@@ -99,7 +120,7 @@ Things to note:
   - They should be icons.
   - Maybe a lock and an arrow.
 
-## Features
+#### Features - SYS1 (Systems tools, high) and TOYS-UX (toys, none)
 
 ### Toys \[urgency=none\]
 
@@ -124,13 +145,6 @@ This is one of the tools that should lean more heavily on the markdown editor st
 
 I'd like this to have a similar starting point and design as the engineering requirement tool. Refer to it for structure and design language.
 
-## Other
-
--
-
-## Triage
-
-### Triaged 2026-12-17 (Proposed; awaiting Blake's go)
 
 #### Workbench: BUG43 (Proposed): Workbench load colour, preview theme, symbol highlight padding; RAIL1 (Proposed): top rail regroup and FSM controls into main rail
 
@@ -174,7 +188,6 @@ I'd like this to have a similar starting point and design as the engineering req
 
 ![alt text](image-14.png)
 
--
 
 #### Block Diagram: BUG44 (Proposed): double instantiation of output
 

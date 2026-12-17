@@ -677,3 +677,10 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aad8130de67e094ef)
 2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent a524c77903e161736)
 2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a2d73fe580416ea79)
+2026-12-17 | ux-designer | UX2 whole-site look spec | UX2 | haiku/high
+2026-12-17 | builder-editor | BUG45 workbench regression + rail | BUG45 | sonnet/low
+2026-12-17 | reviewer-engineer | INFOHUB2 compatibility review (read-only) | INFOHUB2 | sonnet/low
+2026-12-17 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a7930f5f2ab6a0e54)
+2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a055d125868fcd648)
+2026-12-17 | reviewer-engineer | n/a | n/a | n/a | stopped (agent aacffca2e196eacbe)
+2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a42d8f35a9052dca5)

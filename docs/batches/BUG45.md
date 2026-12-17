@@ -1,0 +1,2 @@
+# BUG45: workbench regression + rail redesign (Blake, 2026-12-17)
+Source: Triage, Bugs. Circuits/Systems selector back, modules split into separate workbenches; theme icon between GitHub and light/dark; tabs link nowhere; rail slides down from top rail via a wrench button, floating resizable/dockable/movable/closable panes; register-file symbol load fails ~1 in 3; schematics ignore theme; elements selector ugly at min size (icons for keep-open/dock-right, structural menu).
