@@ -76,3 +76,17 @@ Deno.test("BUG41: a tab that exposes getters (not functions) gives exact enabled
   eq([h.canUndo, h.canRedo], [false, true]);
   ed.canUndo = true; eq(h.canUndo, true, "live");
 });
+
+Deno.test("BUG42: Open is hidden unless the tool can open", () => {
+  const open = (r) => r.querySelector('.fe-rail-ctl [data-cmd="open"]');
+  eq(open(mount().root).hidden, true, "form tool without open: hidden");
+  eq(open(mount({ openable: true }).root).hidden, false, "openable: shown");
+  eq(open(mount({ openable: true }).root).disabled, false);
+  const env = fakeEnv(), el = element("div", env.doc);
+  el.innerHTML = railControlsHtml();
+  bindRailControls(el, { undo() {}, open() {} });
+  eq(el.querySelector('[data-cmd="open"]').hidden, false, "tool.open: shown");
+  const el2 = element("div", env.doc); el2.innerHTML = railControlsHtml();
+  bindRailControls(el2, { undo() {} });
+  eq(el2.querySelector('[data-cmd="open"]').hidden, true, "no open handler: hidden");
+});

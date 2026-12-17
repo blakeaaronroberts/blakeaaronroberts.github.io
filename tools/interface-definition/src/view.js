@@ -188,7 +188,6 @@ export function createView(root, session, options = {}) {
   const width = (embedded ? shell.el.clientWidth : win?.innerWidth) || KEEP_FROM;
   if (!saved && (width < KEEP_FROM || session.doc.interfaces.length)) rail.open[FORM_VIEW] = [];
   shell.mountPanes({ rail, getView: () => FORM_VIEW, sheet: false, save: () => railStore?.write(JSON.stringify(rail)) }).railShow();
-  root.querySelector('[data-cmd="open"]')?.remove();   // IF4: Open is never wired here (the Workbench loads files); a rail button that is always disabled is dead
 
   const unsub = session.subscribe((kind) => { render(kind); if (session.message) say(session.message); });
   const onKey = (e) => {
