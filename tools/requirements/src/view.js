@@ -89,15 +89,15 @@ export function createView(root, session, options = {}) {
   const checker = h("section", { "data-role": "checker", "aria-live": "polite" });
   const verifyIn = h("input", { class: "ui-input", type: "text", "data-role": "verify", oninput: (e) => { draft.verification = e.target.value; } });
   const typeIn = h("input", { class: "ui-input", type: "text", "data-role": "type", oninput: (e) => { draft.type = e.target.value; } });
-  const more = h("details", { class: "rq-more", "data-role": "more" }, h("summary", { text: S.more }), h("div", { class: "rq-slots" }, field(S.verifyLabel, verifyIn), field(S.typeLabel, typeIn)));
   const byIn = h("input", { class: "ui-input", type: "text", "data-role": "approver", oninput: (e) => { draft.by = e.target.value; } });
   const dateIn = h("input", { class: "ui-input", type: "text", "data-role": "approval-date", oninput: (e) => { draft.date = e.target.value; } });
   const approval = h("section", { "data-role": "approval" }, h("h3", { text: S.approvalHead }), h("div", { class: "rq-slots" }, field(S.approvedBy, byIn), field(S.approvedOn, dateIn)));
+  const more = h("details", { class: "rq-more", "data-role": "more" }, h("summary", { text: S.more }), h("div", { class: "rq-slots" }, field(S.verifyLabel, verifyIn), field(S.typeLabel, typeIn)), approval);
   const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "add", onclick: () => commit() });
   const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancelEdit, hidden: true, onclick: () => { draft = blankDraft(draft.customerIds); paintBuilder(); } });
   const builder = h("section", { "data-role": "builder" }, h("h3", { text: S.builderHead }),
     h("div", {}, h("b", { text: S.forCustomers }), forBox), insertBar, partsBox,
-    h("div", {}, h("b", { text: S.sentencePreview }), sentence), checker, approval, more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
+    h("div", {}, h("b", { text: S.sentencePreview }), sentence), more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
 
   // ---- list
   const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
@@ -149,7 +149,7 @@ export function createView(root, session, options = {}) {
   function paintBuilder() {
     paintFor(); paintParts();
     verifyIn.value = draft.verification; typeIn.value = draft.type; byIn.value = draft.by; dateIn.value = draft.date;
-    more.open = !!(draft.verification || draft.type);
+    more.open = !!(draft.verification || draft.type || draft.by || draft.date);
     addBtn.textContent = draft.editingId ? S.save : S.add; cancelBtn.hidden = !draft.editingId;
     custBtn.textContent = editingCustomer ? S.saveCustomer : S.addCustomer; custCancel.hidden = !editingCustomer;
     paintLive();
@@ -188,8 +188,9 @@ export function createView(root, session, options = {}) {
   }
   function paintResults() {
     const rows = session.doc.requirements.map((r) => ({ r, fix: fixes(r) })).filter((x) => x.fix.length);
-    if (!rows.length) { results.replaceChildren(h("p", { class: "rq-empty", text: S.summaryOk })); return; }
-    results.replaceChildren(...rows.map(({ r, fix }) => h("button", { class: "ui-btn rq-result", type: "button", "data-result": r.id, text: `${r.id} ${S.summaryFix} ${fix.join(", ")}`,
+    const head = [h("h3", { text: S.resultsLive }), checker, h("h3", { text: S.toFix })];
+    if (!rows.length) { results.replaceChildren(...head, h("p", { class: "rq-empty", text: S.summaryOk })); return; }
+    results.replaceChildren(...head, ...rows.map(({ r, fix }) => h("button", { class: "ui-btn rq-result", type: "button", "data-result": r.id, text: `${r.id} ${S.summaryFix} ${fix.join(", ")}`,
       onclick: () => { editRequirement(r); partsBox.querySelector("input, select")?.focus?.(); if (shell.el.dataset.push === "no") ctl.railClose(false); } })));
   }
 

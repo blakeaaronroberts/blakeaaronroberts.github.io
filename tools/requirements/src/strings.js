@@ -19,7 +19,7 @@ export const S = {
   stateOk: "no problem found", stateFix: "fix", stateHint: "check", stateAsk: "ask yourself",
   weak: "Weak:", strong: "Stronger:",
   noFlags: "No flags.", emptySentence: "Write or build a sentence to see the checker.",
-  more: "More (optional)", verifyLabel: "Verification ideas", typeLabel: "Type",
+  more: "More (optional)", moreHint: "Verification, type and approval", resultsLive: "Live check of the sentence", toFix: "Requirements to fix", verifyLabel: "Verification ideas", typeLabel: "Type",
   add: "Add to list", save: "Save changes", cancelEdit: "Cancel edit",
   edit: "Edit", del: "Delete",
   listHead: "Requirements", empty: "Add a customer requirement first, or write an engineering requirement without one.",
@@ -60,7 +60,7 @@ export const PROPERTY = {
 export const PART = {
   opener: "Opener", action: "Action", object: "Object", measure: "Measure", tolerance: "Tolerance", mode: "State or mode", condition: "Condition", time: "Time", environment: "Environment", reference: "Reference",
   cmp: "Comparator", value: "Value", unit: "Unit", lead: "Lead word",
-  cmps: ["at least", "at most", "exactly", "less than", "more than"],
+  cmps: ["at least", "at most", "exactly", "less than", "more than", "within"], pickUnit: "Unit",
   conditionLeads: ["when", "while", "after"], timeLeads: ["within", "for", "every"],
 };
 

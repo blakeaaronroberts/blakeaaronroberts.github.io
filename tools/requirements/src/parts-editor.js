@@ -3,6 +3,7 @@
 import { OPENERS } from "./model.js";
 import { newPart, moveItem } from "./parts.js";
 import { S, PART } from "./strings.js";
+import { unitGroups, leadsFor } from "./units.js";
 
 // Components the insert bar offers (free text is always offered). Measure keeps its enforced comparator, value and unit.
 export const INSERTABLE = ["opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"];
@@ -29,14 +30,19 @@ export function createPartsEditor({ h, get, set, change }) {
     onfocus: () => { lastFocus = i; }, onchange: (e) => setPart(i, { [key]: e.target.value }) },
     ...options.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
 
+  // ER7: a unit is picked, never typed. Grouped by kind; an old value stays as its own option.
+  const unitSelect = (i, value) => h("select", { class: "ui-select rq-pin", "aria-label": PART.unit, "data-field": "unit", onfocus: () => { lastFocus = i; }, onchange: (e) => setPart(i, { unit: e.target.value }) },
+    h("option", { value: "", text: PART.pickUnit, selected: !value }),
+    ...unitGroups(value).map(([g, list]) => h("optgroup", { label: g }, ...list.map(([v, t]) => h("option", { value: v, text: v === t ? v : `${v} (${t})`, selected: v === value })))));
+
   function paint() {
     const parts = get();
     box.replaceChildren(...parts.map((p, i) => {
       const name = p.kind === "text" ? S.textPart : PART[p.kind];
       let body;
       if (p.kind === "opener") body = [partSelect(i, "id", PART.opener, p.id, OPENERS.map((o) => [o.id, o.text]))];
-      else if (p.kind === "measure") body = [partInput(i, "cmp", PART.cmp, p.cmp, { list: "rq-cmps" }), partInput(i, "value", PART.value, p.value), partInput(i, "unit", PART.unit, p.unit)];
-      else if (p.kind === "condition" || p.kind === "time") body = [partInput(i, "lead", PART.lead, p.lead), partInput(i, "text", name, p.text)];
+      else if (p.kind === "measure") body = [partSelect(i, "cmp", PART.cmp, p.cmp, [...(PART.cmps.includes(p.cmp) || !p.cmp ? [] : [p.cmp]), ...PART.cmps].map((c) => [c, c])), partInput(i, "value", PART.value, p.value, { inputmode: "decimal" }), unitSelect(i, p.unit)];
+      else if (p.kind === "condition" || p.kind === "time") body = [partSelect(i, "lead", PART.lead, p.lead, leadsFor(p.kind, p.lead).map((c) => [c, c])), partInput(i, "text", name, p.text)];
       else body = [partInput(i, "text", name, p.text)];
       const move = (to) => () => { set(moveItem(get(), i, to)); paint(); change(); };
       return h("span", { class: p.kind === "text" ? "rq-part" : "rq-part rq-chip", "data-kind": p.kind, "data-index": String(i) },
@@ -44,7 +50,7 @@ export function createPartsEditor({ h, get, set, change }) {
         h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-earlier", "aria-label": S.movePartUp, text: "\u2190", disabled: i === 0, onclick: move(i - 1) }),
         h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-later", "aria-label": S.movePartDown, text: "\u2192", disabled: i === parts.length - 1, onclick: move(i + 1) }),
         h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-remove", "aria-label": `${S.removePart} ${name}`, text: "\u00d7", onclick: () => { set(get().filter((_, j) => j !== i)); lastFocus = null; paint(); change(); } }));
-    }), h("datalist", { id: "rq-cmps" }, ...PART.cmps.map((c) => h("option", { value: c }))));
+    }));
   }
   return { bar, box, paint, insert, reset: () => { lastFocus = null; } };
 }
