@@ -6,6 +6,7 @@ project:
   type: website
   output-dir: _site
   post-render:
+    - scripts/copy-infohub.js  # serve infohub/ unchanged (Quarto would rewrite its CSS urls)
     - scripts/sri.js           # integrity hashes on third-party scripts (scripts/third-party.json)
     - scripts/build-embeds.js  # curated embeds (embeds/) into _site/embeds/
   render:
