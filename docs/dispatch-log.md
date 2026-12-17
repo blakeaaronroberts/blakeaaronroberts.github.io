@@ -670,3 +670,10 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a5b32aa8a4882949b)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent af223ea3a4bb8773f)
 2026-12-17 | builder-editor | SEL2b schematic selects | SEL2 | sonnet/low
+2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a88acdbea6287b4a3)
+2026-12-17 | builder-editor | STRFIX3 figure-editor literal | SEL2 | sonnet/low
+2026-12-17 | builder-slides | STRFIX4 slides literals | SEL2 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent af8ab2b607a9cb44b)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aad8130de67e094ef)
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent a524c77903e161736)
+2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a2d73fe580416ea79)
