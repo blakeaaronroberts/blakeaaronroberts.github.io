@@ -20,5 +20,5 @@ if (import.meta.main) {
     Deno.writeTextFileSync(a, cur.replace(/\n*$/, "\n") + moved.join("\n") + "\n");
     Deno.writeTextFileSync(f, main);
   }
-  console.log(`archived ${moved.length}`);
+  if (moved.length) console.log(`archived ${moved.length}`);
 }
