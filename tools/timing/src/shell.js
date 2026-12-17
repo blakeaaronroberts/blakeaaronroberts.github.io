@@ -105,7 +105,7 @@ const canvasBar = (B, dock = false) => `<div class="td-canvas-bar" role="toolbar
           <button type="button" class="${B}" data-do="remove-step" aria-keyshortcuts="Control+Delete" title="Remove the chosen step (Ctrl+Delete)">Remove step</button>
           <button type="button" class="${B}" data-do="arrow" aria-pressed="false" aria-keyshortcuts="A" title="Draw an arrow: drag from one step to another (A)">Arrow</button>
           ${dock ? `<button type="button" class="${B}" data-do="add-spacer" title="Add an empty lane between signals">+ Spacer</button>` : ""}
-          <input class="form-control form-control-sm td-add-name" data-signal-name aria-label="Name of the signal" autocomplete="off" spellcheck="false" hidden>
+          <input class="form-control form-control-sm td-add-name" data-signal-name data-float="Name of the signal" autocomplete="off" spellcheck="false" hidden>
           <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, drag a change to move it, right-click to pick any level.</span>
         </div>`;
 // E3.5: the "Not in the circuit" warning stays with the drawing. TM2: titles and ticks are in Look, and the calculation
@@ -121,10 +121,10 @@ const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signa
           <button type="button" class="${B}" data-strip-do="plain" title="Rewrite the lane as period 0.5, one character per half step" hidden>Convert to plain</button>
           <span class="td-strip-props">
             <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="clock"> Clock</label>
-            <label>Period <input class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-strip="period"></label>
-            <label>Phase <input class="form-control form-control-sm" type="number" step="0.05" data-strip="phase"></label>
-            <label>Group <input class="form-control form-control-sm" data-strip="group" placeholder="none" autocomplete="off"></label>
-            <label>Delay <input class="form-control form-control-sm" type="number" step="0.05" data-strip="delay"></label>
+            <input data-float="Period" class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-strip="period">
+            <input data-float="Phase" class="form-control form-control-sm" type="number" step="0.05" data-strip="phase">
+            <input data-float="Group" class="form-control form-control-sm" data-strip="group" autocomplete="off">
+            <input data-float="Delay" class="form-control form-control-sm" type="number" step="0.05" data-strip="delay">
             <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="hidden"> Hide wave</label>
             <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="hideName"> Hide name</label>
           </span>
