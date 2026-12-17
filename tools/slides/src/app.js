@@ -87,9 +87,9 @@ const SPEC = {
     <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
       <form method="dialog" class="slides-form">
         <h2 id="slides-insert-title">Insert figure</h2>
-        <span class="slides-field">Source ${uiSelectHtml({ label: "Source", attrs: { name: "source" } })}</span>
-        <span class="slides-field">View ${uiSelectHtml({ label: "View", options: VIEWS, value: "circuit", attrs: { name: "view" } })}</span>
-        <span class="slides-field" data-output>Output ${uiSelectHtml({ label: "Output", attrs: { name: "output" } })}</span>
+        <span class="slides-field">${S.fieldSource} ${uiSelectHtml({ label: S.fieldSource, attrs: { name: "source" } })}</span>
+        <span class="slides-field">${S.fieldView} ${uiSelectHtml({ label: S.fieldView, options: VIEWS, value: "circuit", attrs: { name: "view" } })}</span>
+        <span class="slides-field" data-output>${S.fieldOutput} ${uiSelectHtml({ label: S.fieldOutput, attrs: { name: "output" } })}</span>
         <label>Frame (optional) <input type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
         <label class="slides-check" data-code><input type="checkbox" name="code"> ${S.insertAsCode}</label>
         <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>

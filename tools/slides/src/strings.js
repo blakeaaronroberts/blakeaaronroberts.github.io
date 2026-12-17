@@ -70,4 +70,7 @@ export const S = {
   exportHtml: "HTML (one file)",
   exportMarkdown: "Markdown",
   exportDeck: "Deck (ZIP)",
+  fieldSource: "Source",
+  fieldView: "View",
+  fieldOutput: "Output",
 };
