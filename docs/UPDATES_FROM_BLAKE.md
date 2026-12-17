@@ -31,9 +31,9 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Triage
 
-### Triaged 2026-12-16 (Proposed; Blake's go needed)
+### Triaged 2026-12-16 (all merged; see handoff)
 
-#### BUG36 (Proposed 2026-12-16): FSM labels and new-arc default input
+#### BUG36 (Merged 2026-12-16): FSM labels and new-arc default input
 
 
   - In the workbench tabs the m in Machine isn't capitalized.
@@ -41,29 +41,29 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
   - If a state already transitions on 1, the new arc should be a 0
 
-#### BUG37 (Proposed 2026-12-16): FSM Editor auto-rearranges to avoid crossings
+#### BUG37 (Merged 2026-12-16): FSM Editor auto-rearranges to avoid crossings
 
   - The FSM Editor should rearrange itself to avoid crossing arcs and states like this, while minimizing how much it changes what the user drew:\n
   - ![](images/paste-2.png)
 
 
-#### BUG35 (Proposed 2026-12-16): Workbench tabs no longer cross-populate
+#### BUG35 (Merged 2026-12-16): Workbench tabs no longer cross-populate
 
-#### BUG32 (Proposed 2026-12-16): site light/dark slider only flips the canvas and top nav (BUG29 did not fix it)
+#### BUG32 (Merged 2026-12-16, unproven): site light/dark slider only flips the canvas and top nav (BUG29 did not fix it)
 
 #### Startup task, done 2026-12-16 (inbox process fixed in steward card, steward and updateplan skills, /thesteward)
 
-#### BUG29 (Approved 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
+#### BUG29 (Merged 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
 
   - If you built this right, it should be one module that is reused for each tool, right?
   - Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
 
-#### BUG30 (Approved 2026-12-16): State Machine tab left rail
+#### BUG30 (Merged 2026-12-16): State Machine tab left rail
 
-#### BUG31 (Approved 2026-12-16): Simulator Run does nothing; README with instructions
+#### BUG31 (Merged 2026-12-16): Simulator Run does nothing; README with instructions
 
 
-#### TM7 (Approved 2026-12-16): Timing Diagram fit, look controls, steps naming
+#### TM7 (Merged 2026-12-16): Timing Diagram fit, look controls, steps naming
 
 
   - Right now it is bigger than my view pane.
@@ -123,7 +123,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
   - Create a report for me that shows the differences and cost/time of implementation of each.
 
-#### FL2 (Approved 2026-12-16): Function Lab Truth Table + Cases in one tab
+#### FL2 (Merged 2026-12-16): Function Lab Truth Table + Cases in one tab
 
 #### SV1 (Proposed, hold): refactor option in SystemVerilog tab
 
