@@ -45,7 +45,6 @@ export const SAMPLE = SAMPLE_DECK;
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (slot, key) => values[key] ?? slot);
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 const button = (attrs, label) => `<button type="button" class="${BUTTON}" ${attrs}>${esc(label)}</button>`;
-const iconButton = (cmd, icon, label, tip) => `<button type="button" class="${BUTTON}" data-cmd="${cmd}" data-tip="${esc(tip)}" title="${esc(tip)}" aria-label="${esc(label)}" disabled><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`;
 const attach = (label, data, accept, many = " multiple") => `<label class="slides-attach ${BUTTON}">${label} <input type="file" ${data} accept="${accept}"${many} hidden></label>`;
 const PICTURES = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml", JSON_FILES = ".json,application/json";
 const STYLE_NAMES = { text: S.styleText, h1: S.styleH1, h2: S.styleH2, h3: S.styleH3, bullet: S.styleBullet, number: S.styleNumber };
@@ -55,7 +54,7 @@ const MODES = [["slides", S.modeSlides], ["source", S.modeSource], ["both", S.mo
 /** The shared shell: toolbar, the Slides and Insert panes, the work area (slide and Markdown) and the status line. */
 const BUILD_FIELDS = [["name", "Name"], ["background", "Background"], ["ink", "Text colour"], ["accent", "Accent"], ["shade", "Code shade"], ["font", "Font"], ["mono", "Code font"], ["size", "Size px"], ["h1", "H1 em"], ["h2", "H2 em"]];
 const SPEC = {
-  label: S.appName,
+  label: S.appName, openable: true,   // SHELL3: Undo, Redo and Open are the rail's; Open runs "Open .md"
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
     { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><label class="slides-attach">Background <select data-bg class="${BUTTON}" aria-label="Slide background"></select></label><label class="slides-attach">Text colour <select data-fg class="${BUTTON}" aria-label="Slide text colour"></select></label><label class="slides-attach">Emoji <select data-emoji class="${BUTTON}" aria-label="Insert emoji"></select></label><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><label class="slides-attach">Theme <select data-theme class="${BUTTON}" aria-label="Theme"></select></label><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
@@ -64,7 +63,6 @@ const SPEC = {
   ],
   groups: [
     { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
-    { label: S.groupEdit, html: `${iconButton("undo", "undo", S.undo, `${S.undo}. Ctrl+Z`)}${iconButton("redo", "redo", S.redo, `${S.redo}. Ctrl+Y`)}` },
     { label: S.groupView, end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><span class="slides-modes" role="group">${MODES.map(([id, name]) => button(`data-mode="${id}" aria-pressed="false"`, name)).join("")}</span><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
     { label: S.groupExport, end: true, html: `<button type="button" class="${BUTTON} fe-export" data-cmd="exportWindow" title="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
     { label: S.groupHelp, end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>` },
@@ -797,8 +795,8 @@ export async function mount(element, options = {}) {
     }
     xw.open();
   }
-  const commands = { undo: () => step(true), redo: () => step(false), exportWindow: openExport, help: () => shell.keys.toggle() };
-  shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
+  const commands = { undo: () => step(true), redo: () => step(false), open: () => q("[data-open]")?.click(), exportWindow: openExport, help: () => shell.keys.toggle() };
+  shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
   const onKey = (e) => {
     if (e.target.closest?.("dialog, .slides-drawer")) return;   // the drawer's Workbench has its own keys
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); openExport(); }

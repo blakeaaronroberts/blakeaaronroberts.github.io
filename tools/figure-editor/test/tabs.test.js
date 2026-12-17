@@ -97,7 +97,7 @@ Deno.test("migrateLayout also returns the divider ratio", () => {
 
 // WB2.4: the toolbar follows the tab. Drawing tools are the Schematic tab's; name, File, Frames, Help and Open/save/export stay.
 Deno.test("toolbarShows: Tool, Edit, History, Clipboard and Grid only on the Schematic tab, the rest everywhere", () => {
-  for (const g of ["tool", "edit", "history", "clipboard", "grid"]) {
+  for (const g of ["tool", "edit", "clipboard", "grid"]) {
     eq(KEYS.filter((v) => toolbarShows(g, v)), ["figure"], g + " is the Schematic tab's");
   }
   eq(KEYS.filter((v) => toolbarShows("view", v)), ["figure"], "View: Schematic only (the Slide tab is the Slides tool)");
@@ -117,7 +117,7 @@ Deno.test("BD2, BUG13: the Block Diagram tab is a Systems module, reached by Alt
   eq(stepTab(systems, "interface", 1), "blocks", "after Interface");
   eq(stepTab(systems, "blocks", 1), "document", "then Doc Generator");
   eq(stepTab(systems, "document", 1), "requirements", "wraps inside Systems");
-  for (const v of ["blocks", "interface", "fsm"]) for (const g of ["tool", "edit", "history", "clipboard", "grid", "timingviews"]) eq(toolbarShows(g, v), false, `${g} on ${v}`);
+  for (const v of ["blocks", "interface", "fsm"]) for (const g of ["tool", "edit", "clipboard", "grid", "timingviews"]) eq(toolbarShows(g, v), false, `${g} on ${v}`);
   eq(toolbarShows("file", "blocks"), true, "file");
 });
 

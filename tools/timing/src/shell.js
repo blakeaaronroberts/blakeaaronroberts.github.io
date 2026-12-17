@@ -1,6 +1,7 @@
 import { sourceButtonsHtml } from "../../shared/src/source-buttons.js";
 import { createShell, shellHtml } from "../../shared/src/editor/shell/index.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
+import { bindRailControls } from "../../shared/src/editor/shell/rail-controls.js";
 // The timing tool's layouts. All carry the same hooks (classes, data-do, data-size), so app.js drives any of them.
 // pageShell: the standalone Timing Diagram page, on the shared shell (SHELL2.9; mountPage). dockShell: the pane docked in the
 // Workbench, which is already a shell. TM4: one editor in both. The middle is two swappable views: Diagram (the drawing, which is the editor) and
@@ -175,6 +176,10 @@ export const pageShell = (B) => shellHtml(pageSpec(B));
 export function mountPage(root, B, { life, embed, win, doc, saved = null, save = () => {} } = {}) {
   const shell = createShell(root, pageSpec(B), { life, embed, win, doc });
   shell.statusEl.classList.add("td-status");
+  // SHELL3: the rail's Undo and Redo press this pane's own buttons (data-do); it has no file Open of its own there, so that one stays disabled
+  const press = (act) => () => root.querySelector(`[data-do="${act}"]`)?.click();
+  const rc = bindRailControls(shell.el.querySelector(".fe-rail-ctl"), { undo: press("undo"), redo: press("redo"), canUndo: () => root.querySelector('[data-do="undo"]')?.getAttribute("aria-disabled") !== "true", canRedo: () => root.querySelector('[data-do="redo"]')?.getAttribute("aria-disabled") !== "true" }, shell.life);
+  for (const t of ["click", "keyup", "pointerup"]) shell.el.addEventListener(t, () => rc.sync());
   return {
     shell,
     mountRail() {

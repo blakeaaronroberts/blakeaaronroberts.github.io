@@ -29,9 +29,9 @@ async function onPage(options, run) {
   } finally { for (const [k, d] of old) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } }
 }
 
-Deno.test("page: toolbar Undo, Redo, Open, Export, Keys; a status line; no rail panes", async () => {
+Deno.test("page: toolbar Export, Keys (Undo, Redo, Open in the rail); a status line; no rail panes", async () => {
   await onPage({}, ({ root, tool, store }) => {
-    eq(root.querySelectorAll(".fe-toolbar [data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "open", "exportWindow", "help"]);
+    eq(root.querySelectorAll(".fe-toolbar [data-cmd]").map((b) => b.dataset.cmd), ["exportWindow", "help"]);
     eq(root.querySelector(".fe").getAttribute("data-viewport"), "custom");
     eq(root.querySelectorAll(".fe-pane").length, 0);
     assert(root.querySelector(".fe-status"), "status line");

@@ -114,7 +114,7 @@ export function mountLogicShell(root, { current, title: heading, chrome = false,
     xw.open();
   };
   const commands = { exportWindow: openExport, help: () => shell.keys.toggle() };
-  shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
+  shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
   const onKey = (e) => {
     if (e.target.closest?.("dialog")) return;
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); openExport(); }

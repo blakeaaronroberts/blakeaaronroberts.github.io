@@ -10,6 +10,7 @@
 import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, openFor, paneKey, railPanes, SINGLE_BELOW, togglePane } from "./rail.js";
 import { ICONS } from "../../icons.js";
 import { BUTTON, esc } from "./html.js";
+import { railControlsHtml } from "./rail-controls.js";
 
 export const paneHtml = (p) => {
   const views = p.views ? ` data-views="${p.views.join(" ")}"` : "";
@@ -17,7 +18,8 @@ export const paneHtml = (p) => {
   return `<details class="${p.cls}"${views}${p.name ? ` name="${p.name}"` : ""}><summary class="label-mono"${p.tip ? ` title="${esc(p.tip)}"` : ""}>${p.title}</summary>${p.html ?? ""}</details>`;
 };
 export const panesHtml = (defs) => defs.map(paneHtml).join("");
-export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden></nav>`;
+/** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */
+export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
 const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane">
       <button type="button" class="${BUTTON}" data-fly="keep" aria-pressed="true">Keep open</button>
       <button type="button" class="${BUTTON}" data-fly="dock">Dock right</button>
@@ -29,6 +31,7 @@ export function mountPanes(ctx) {
   const win = ctx.win ?? window, doc = ctx.doc ?? document;
   if (!root.querySelector(".fe-rail")) leftEl.insertAdjacentHTML("beforebegin", RAIL_HTML);
   const railEl = root.querySelector(".fe-rail");
+  const railPanesEl = railEl.querySelector(".fe-rail-panes") ?? railEl;
   let railLast = [];
   const RAIL = true;
   const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));
@@ -57,11 +60,12 @@ export function mountPanes(ctx) {
     const sig = listed.map((p) => `${p.key}${p.next ? "|" : ""}`).join(" ");
     if (sig !== railSig) {
       railSig = sig;
-      railEl.innerHTML = listed.map((p) => `<button type="button" class="${BUTTON} fe-rail-btn${p.next ? " fe-rail-next" : ""}" data-pane="${esc(p.key)}" data-tip="${esc(p.title)}" aria-label="${esc(p.title)}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${RAIL_ICONS[p.icon ?? p.key] ?? RAIL_ICONS.figure}</svg></button>`).join("");
+      railPanesEl.innerHTML = listed.map((p) => `<button type="button" class="${BUTTON} fe-rail-btn${p.next ? " fe-rail-next" : ""}" data-pane="${esc(p.key)}" data-tip="${esc(p.title)}" aria-label="${esc(p.title)}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${RAIL_ICONS[p.icon ?? p.key] ?? RAIL_ICONS.figure}</svg></button>`).join("");
     }
-    for (const b of railEl.children) b.setAttribute("aria-pressed", String(open.some((p) => p.key === b.dataset.pane)));
-    railEl.hidden = !L.rail;
-    editor.dataset.rail = L.rail ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
+    for (const b of railPanesEl.children) b.setAttribute("aria-pressed", String(open.some((p) => p.key === b.dataset.pane)));
+    const railOn = L.rail || !SHEET || width >= SINGLE_BELOW;   // SHELL3: the control stays when there are no panes
+    railEl.hidden = !railOn;
+    editor.dataset.rail = railOn ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
     const keep = leftEl.querySelector('[data-fly="keep"]'), dock = leftEl.querySelector('[data-fly="dock"]');
     keep.setAttribute("aria-pressed", String(L.push)); keep.disabled = width < KEEP_FROM;
     dock.textContent = L.dock === "right" ? "Dock left" : "Dock right";

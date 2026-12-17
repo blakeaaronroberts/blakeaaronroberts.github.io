@@ -165,7 +165,7 @@ export function createView(root, session, options = {}) {
     xw.open();
   });
   const commands = { undo: () => session.undo(), redo: () => session.redo(), exportWindow: () => openExport(), help: () => shell.keys.toggle() };
-  shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
+  shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
   let saved = null;
   try { saved = JSON.parse(railStore?.read() ?? null); } catch { /* a bad saved value: the defaults */ }
   const rail = normalizeRail(saved);

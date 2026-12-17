@@ -399,7 +399,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 
 /* ---- the Schematic Editor on its own page (R1): only the drawing; the composite's parts are absent ---- */
 [data-parts="schematic"] .fe-sec:not([data-sec="figure"]),
-[data-parts="schematic"] [data-cmd="projectzip"], [data-parts="schematic"] [data-cmd="frametosignal"],
+[data-parts="schematic"] [data-cmd="projectzip"],
 [data-parts="schematic"] .fe-slide-pane, [data-parts="schematic"] .fe-timing-controls { display: none !important; }
 [data-parts="schematic"] .fe-stack { grid-template-rows: minmax(0, 1fr); }   /* one visible child: hidden ones leave the grid flow */
 
@@ -641,7 +641,8 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe:not([data-sheet])[data-rail="on"] { --fe-rail-w: var(--ui-h-toolbar, 44px); }
 .fe:not([data-sheet])[data-rail][data-fly="open"] { --fe-fly: min(var(--fe-left-width, 15rem), 70%); --fe-grip: 6px; }
 .fe:not([data-sheet])[data-rail] .fe-rail { grid-column: 1; grid-row: 2; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; overflow-y: auto; background: var(--role-background); border-right: 1px solid var(--role-rule); }
-.fe:not([data-sheet])[data-rail] .fe-rail-btn { width: 36px; min-width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.fe-rail-ctl, .fe-rail-panes { display: contents; }   /* SHELL3: the control and the pane buttons stack in the rail as before */
+.fe:not([data-sheet])[data-rail] :is(.fe-rail-btn, .fe-rail-cmd) { width: 36px; min-width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .fe:not([data-sheet])[data-rail] .fe-rail-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); border-color: var(--role-ink); }
 .fe:not([data-sheet])[data-rail] .fe-left { grid-column: 2; position: relative; z-index: 6; background: var(--role-background); border-right: 0; }   /* the resizer draws the hairline */
 .fe:not([data-sheet])[data-rail] .fe-resizer[data-resize="left"] { grid-column: 3; position: relative; z-index: 6; }

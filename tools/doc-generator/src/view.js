@@ -318,7 +318,7 @@ export function createView(root, session, options = {}) {
     xw.open({ target: "data" });
   });
   const commands = { undo: () => session.undo(), redo: () => session.redo(), open: () => openFile.open(), exportWindow: () => openExport(), help: () => shell.keys.toggle() };
-  shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
+  shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
   const onKey = (e) => {
     const inField = /^(input|textarea|select)$/i.test(e.target.tagName), mod = e.ctrlKey || e.metaKey;
     if (e.target.closest?.("dialog")) return;

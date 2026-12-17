@@ -22,18 +22,19 @@ function mount(extra, opts = {}) {
   return { root, shell, ctl, rail };
 }
 
-Deno.test("form shell: the toolbar is Undo, Redo, Export and Keys", () => {
+Deno.test("form shell: the toolbar is Export and Keys; Undo, Redo and Open are the rail's (SHELL3)", () => {
   const { shell } = mount();
-  eq(shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "exportWindow", "help"]);
-  eq(shell.toolbar.querySelectorAll(".fe-group").map((g) => g.getAttribute("aria-label")), ["Edit", "File", "Help"]);
+  eq(shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["exportWindow", "help"]);
+  eq(shell.toolbar.querySelectorAll(".fe-group").map((g) => g.getAttribute("aria-label")), ["File", "Help"]);
 });
 
 Deno.test("form shell: exportable false leaves out Export", () => {
-  eq(mount({ exportable: false }).shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "help"]);
+  eq(mount({ exportable: false }).shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["help"]);
 });
 
-Deno.test("form shell: openable adds Open before Export", () => {
-  eq(mount({ openable: true }).shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "open", "exportWindow", "help"]);
+Deno.test("form shell: openable turns the rail's Open on", () => {
+  const { root } = mount({ openable: true });
+  eq(root.querySelectorAll(".fe-rail-ctl [data-cmd]").map((b) => b.disabled), [true, true, false]);
 });
 
 Deno.test("export targets: figures can be left out (Data only)", () => {
@@ -51,7 +52,7 @@ Deno.test("viewport custom: the tool's own DOM, no drawing, no zoom cell even if
 
 Deno.test("form shell: Inputs and Results panes on the rail, Inputs open first", () => {
   const { root, rail } = mount();
-  eq(root.querySelectorAll(".fe-rail button").map((b) => b.dataset.pane), ["inputs", "results"]);
+  eq(root.querySelectorAll(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["inputs", "results"]);
   eq(rail.open.form, ["inputs"]);
   assert(root.querySelector(".fe-inputs-pane .demo-bits") && root.querySelector(".fe-results-pane .demo-result"), "content");
 });

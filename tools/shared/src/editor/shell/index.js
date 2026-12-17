@@ -17,13 +17,13 @@
 //   destroy() gives back what the shell registered on window and document (lifetime.js); listeners on its own nodes go with the nodes.
 import { lifetime } from "../lifetime.js";
 import { toolbarHtml } from "./toolbar.js";
-import { panesHtml, mountPanes } from "./panes.js";
+import { panesHtml, mountPanes, RAIL_HTML } from "./panes.js";
 import { statusHtml } from "./status.js";
 import { createKeysPanel } from "./keys-panel.js";
 import { cutLinks } from "../../embed.js";
 
 export const RESIZER_HTML = `<div class="fe-resizer" data-resize="left" role="separator" aria-label="Resize controls pane" aria-orientation="vertical" tabindex="0"></div>`;
-export const leftHtml = (panes) => `<div class="fe-left" role="region" aria-label="Editor controls">${panesHtml(panes)}</div>`;
+export const leftHtml = (panes) => `${RAIL_HTML}<div class="fe-left" role="region" aria-label="Editor controls">${panesHtml(panes)}</div>`;
 const sectionHtml = (s) => `<div class="fe-sec" data-sec="${s.name}">${s.html}</div>`;
 
 /** A custom viewport has no camera, so no zoom cell. */
@@ -54,6 +54,7 @@ export function createShell(root, spec, opts = {}) {
   if (spec.viewport) root.querySelector(".fe")?.setAttribute("data-viewport", spec.viewport);
   if (opts.embed) { cutLinks(root); root.querySelector(".fe")?.setAttribute("data-embed", ""); }
   const el = root.querySelector(".fe"), left = root.querySelector(".fe-left");
+  if (spec.openable) { const o = root.querySelector('.fe-rail-ctl [data-cmd="open"]'); if (o) o.disabled = false; }   // SHELL3: a tool that opens files turns the rail's Open on
   const keys = createKeysPanel(root.querySelector(".fe-help"));
   return {
     el, root, left, life, keys,
