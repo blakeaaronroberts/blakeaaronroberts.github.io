@@ -68,7 +68,7 @@ export const S = {
     noRequirements: "No engineering requirements were found. Write them in the Requirements tool, or load its JSON file here.",
     unnamed: "An interface has no name; name it from_to_type in the Interface tool.", badName: "Interface {name} is not named from_to_type.",
     fewProps: "Interface {name} has {n} of the {min} properties the course asks for.", noNamedBlocks: "The diagram has no named blocks.",
-    noCrossing: 'No interface crosses the system boundary. Tag the blocks outside the system "external" in the Interface tool.',
+    noCrossing: 'No interface crosses the system boundary. Tag the blocks outside the system "outside" in the Interface tool.',
     noBlockNamed: "The diagram has no block named {name}.", pickDiagram: "Name the block to pick its diagram.", pickInterfaces: "Name the block to pick its interfaces.",
     noInterfaces: "Block {name} has no interfaces.", unknown: 'Unknown autofill "{name}".',
   },
