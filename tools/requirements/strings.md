@@ -104,6 +104,15 @@ Write or build a sentence to see the checker.
 ### `S.more`
 More (optional)
 
+### `S.moreHint`
+Verification, type and approval
+
+### `S.resultsLive`
+Live check of the sentence
+
+### `S.toFix`
+Requirements to fix
+
 ### `S.verifyLabel`
 Verification ideas
 
