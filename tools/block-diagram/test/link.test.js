@@ -100,9 +100,10 @@ Deno.test("with an interface set an unlinked arrow shows a warning; linked or em
   assert(!createConfig().pane(doc, sel(e)).html.includes("bd-warn"), "alone: none");
 });
 
-Deno.test("a block tagged outside lies outside the system (external still read)", () => {
-  const { doc } = two();
-  const host = doc.blocks.find((b) => b.tag === "external") ?? doc.blocks[1];
-  const o = D.setBlockField(doc, host.id, "tag", "outside");
-  eq(project(o, { view: "system" }).blocks.length, project(doc, { view: "system" }).blocks.length);
+Deno.test("a block tagged outside lies outside the system (external still read)", async () => {
+  const { sample } = await import("./sample.js");
+  const { doc, host } = sample();
+  const n = (d) => project(d, { view: "system" }).blocks.length;
+  eq(n(D.setBlockField(doc, host, "tag", "outside")), n(doc));
+  assert(n(D.setBlockField(doc, host, "tag", "")) !== n(doc), "untagged is inside");
 });
