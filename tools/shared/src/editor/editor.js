@@ -122,7 +122,7 @@ export function createEditor(root, config, options = {}) {
     ["?", "Show or hide this list"],
   ];
   const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg>${shellCfg.empty ? `<div class="fe-empty" hidden><h2>${e2(shellCfg.empty.title)}</h2><p>${e2(shellCfg.empty.hint)}</p></div>` : ""}</div>`;
-  const shell = createShell(root, { label, groups, panes: paneDefs, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d, embed: options.embed });
+  const shell = createShell(root, { label, openable: !!shellCfg.openable, groups, panes: paneDefs, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d, embed: options.embed });
   if (classes.some((c) => /embedded/.test(c))) shell.el.setAttribute("data-embedded", "");
   const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
   const stageEl = svg.parentNode, paneEl = shell.el.querySelector(".fe-props-body"), statusEl = shell.statusEl;

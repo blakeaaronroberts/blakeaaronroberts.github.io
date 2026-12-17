@@ -192,3 +192,7 @@ Deno.test("the left pane's State button carries a circle symbol", () => {
   const b = p.root.querySelector('.fe-symbols-pane [data-cmd="state"]');
   assert(b && b.querySelector("svg.fsm-art circle"), "a drawn state");
 });
+
+Deno.test("BUG42: the FSM editor's shell is openable, so the rail shows Open", () => {
+  if (config.shell.openable !== true) throw new Error("config.shell.openable must be true");
+});
