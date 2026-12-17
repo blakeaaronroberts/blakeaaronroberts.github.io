@@ -591,3 +591,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | UX1b2 review fixes | UX1B2 | sonnet/low
 2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent ae980b335027441e4)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a5a9998875feb9c49)
+2026-12-17 | builder-editor | UX1d tool chrome pass 1 | UX1D | sonnet/low
+2026-12-17 | builder-editor | UX1e1 tool chrome (timing, schematic, requirements, interface-def) | UX1E1 | sonnet/low
+2026-12-17 | builder-logic | UX1e2 logic chrome | UX1E2 | sonnet/low
