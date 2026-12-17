@@ -22,7 +22,7 @@ Deno.test("float-field: label is a visible <label for=id> around the control, no
   input.value = "x"; input.fire("input", { target: input });
   assert(w.getAttribute("data-filled") === "1", "filled floats");
   const e = setFieldError(h, input, "Bad");
-  assert(input.getAttribute("aria-invalid") === "true" && input.getAttribute("aria-describedby") === e.id, "error linked");
+  assert(input.getAttribute("aria-invalid") === "true" && input.getAttribute("aria-describedby") === e.getAttribute("id"), "error linked");
   setFieldError(h, input, "");
   assert(!input.getAttribute("aria-describedby"), "error cleared");
 });

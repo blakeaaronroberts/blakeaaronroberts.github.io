@@ -16,7 +16,7 @@ export function floatField(h, label, control, opts = {}) {
   const id = opts.id || control.id || `ff-${++uid}`;
   control.id = id;
   const wrap = h("label", { class: "ui-label ui-float", for: id }, h("span", { class: "ui-float-text", text: label }), control);
-  wrap.__ctl = control;
+  wrap.__ctl = control; control.__float = wrap;
   const sync = () => syncFloat(wrap);
   for (const ev of ["input", "change", "blur"]) control.addEventListener?.(ev, sync);
   // Programmatic `.value = ...` fires no event: refresh on assignment where the browser exposes the accessor.
@@ -28,8 +28,8 @@ export function floatField(h, label, control, opts = {}) {
 
 // Show or clear an error under a field; linked by aria-describedby, announced politely. Returns the message element.
 export function setFieldError(h, control, message) {
-  const wrap = control.parentNode, errId = `${control.id}-err`;
-  let el = wrap?.querySelector?.(`#${errId}`) ?? null;
+  const wrap = control.__float ?? control.parentNode, errId = `${control.id}-err`;
+  let el = wrap?.querySelector?.(`.ui-float-error[id="${errId}"]`) ?? null;
   if (!message) { el?.remove?.(); control.setAttribute("aria-invalid", "false"); control.setAttribute("aria-describedby", ""); return null; }
   if (!el) { el = h("span", { class: "ui-float-error", id: errId, role: "alert" }); wrap?.append(el); }
   el.textContent = message;
