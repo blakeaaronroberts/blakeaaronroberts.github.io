@@ -136,3 +136,45 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - I'd like to minimize the steps taken without skipping anything.
 - FSM
 - The arcs should only use available inputs/patterns to transition
+- When loading the site: - This is still not orange, even though the output is once the site loads
+- The preview schematics should match the site theme
+- The highlighting is too small behind these. The symbols overlap the edge of the button highlighting. Make them have a little bit of room to breath.
+- There are some inconsistencies in the top rail.
+- The results pane should be open when the tool loads.
+- The main page is still very cluttered.
+- Same complaints as Engineering Requirements. This is progress, but not world-class at this point. Take another run at it. Let me know if you need a UX Designer agent or if you would like my input. Let's get our ideas aligned on this.
+- I'm not sure what the "phone strip" is... If it's the elements picker on teh phone site, it is a good start. Not necessarily a finished product, but we can hold until we revisit.
+- seems to undo/redo fine.
+- Controls are in their own top rail below the main rail, but the main rail is empty.
+- This is not just in this tool, but there are the old style drop-downs scattered throughout the site.
+- There seems to be a double instantiation of the output here.
+- Awesome this is done, but terrible placement.
+- In the workbench tabs the m in Machine isn't capitalized.
+- If a state already transitions on 1, the new arc should be a 0
+- The FSM Editor should rearrange itself to avoid crossing arcs and states like this, while minimizing how much it changes what the user drew:\n
+- ![](images/paste-2.png)
+- If you built this right, it should be one module that is reused for each tool, right?
+- Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
+- Right now it is bigger than my view pane.
+- This should happen dynamically, as the timing diagram is edited.
+- Help me decide and change sitewide.
+- Look and Size don't need to be separate subsections. Roll into one.
+- Put the size controls at the top.
+- It feels awkward with it snapping tot he middle of the frame and tehn snapping to the edge on placement.
+- Like all of our tools, we want this to feel like a pro tool with these code-able open-source tools embedded within.
+- We don't need all the features of PowerPoint (this would be insane).
+- A theme builder in the left rail could be cool.
+- Create a report for me that shows the differences and cost/time of implementation of each.
+- Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
+- Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements.
+- Add more options to the "layouts" section of the split mode selector.
+- The right split window may need its own left rail.
+- The steps must be minimized by default.
+- These should be steps provided by the Boolean Solver tool.
+- They currently overflow out of the window.
+- All the stuff from timing diagram is appended to the bottom the tool in the workbench.
+- The whole tool needs a revamp. Most of the controls need moved into the shell.
+- IF no function variable is provided, use F
+- If expanding an expression will minimize steps, do that.
+- If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
+- Suggest any other ways that we could make this a more practical learning tool.

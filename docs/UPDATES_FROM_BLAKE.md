@@ -35,19 +35,15 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Workbench: BUG43 (Proposed): Workbench load colour, preview theme, symbol highlight padding; RAIL1 (Proposed): top rail regroup and FSM controls into main rail
 
-- When loading the site: - This is still not orange, even though the output is once the site loads
 
 ![alt text](image.png)
 
-- The preview schematics should match the site theme
 
 ![alt text](image-10.png)
 
-- The highlighting is too small behind these. The symbols overlap the edge of the button highlighting. Make them have a little bit of room to breath.
 
 ![alt text](image-11.png)
 
-- There are some inconsistencies in the top rail.
   - Group all icons by category
     - Open, New, Save, Etc. should all be by each other on the right side. Their should be an open and open project icon. I don't want textual buttons in this rail aside from the Figure title, status, frame selector, and export button.
     - The frame selector might be best on the left by the figure title.
@@ -59,34 +55,27 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Engineering Requirements: ER8 (Proposed): results pane open, checker explained from the standard, collapsible sections, declutter
 
-- The results pane should be open when the tool loads.
   - The checker should have everything as problem found until the ER is constructed to check each property.
     - We need these properties to be explained within the tool somewhere.
       - Use the standard as your source.
   - Make it so checker, flags, and to fix are minimizable section of the results pane.
     - Checker should be open by default.
-- The main page is still very cluttered.
   - Adopt the new design language from UX1.
   - This should be fun and intuitive. Right now it is messy and confusing. Dispatch a UX Designer agent if you need help.
 
 #### Interface Definition: IF5 (Proposed): second run with UX designer
 
-- Same complaints as Engineering Requirements. This is progress, but not world-class at this point. Take another run at it. Let me know if you need a UX Designer agent or if you would like my input. Let's get our ideas aligned on this.
 
 #### Phone Strip: Note only (hold, revisit later)
 
-- I'm not sure what the "phone strip" is... If it's the elements picker on teh phone site, it is a good start. Not necessarily a finished product, but we can hold until we revisit.
 
 #### FSM: RAIL1 (Proposed) plus UXREV2 (Proposed): sitewide old-style dropdown review
 
-- seems to undo/redo fine.
-- Controls are in their own top rail below the main rail, but the main rail is empty.
   - Move controls to the main top rail.
   - Conform to the design decisions made globally for the workbench and tools.
 
 ![alt text](image-13.png)
 
-- This is not just in this tool, but there are the old style drop-downs scattered throughout the site.
   - Should we dispatch a ux review again to see what was missed in the redesign?
 
 ![alt text](image-14.png)
@@ -95,14 +84,12 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Block Diagram: BUG44 (Proposed): double instantiation of output
 
-- There seems to be a double instantiation of the output here.
   - It almost looks like schematic editor was instantiated inside of itself.
 
 ![alt text](image-16.png)
 
 #### Theme Selection: UX1i (Proposed): theme picker as an icon in the right navbar
 
-- Awesome this is done, but terrible placement.
   - What if we made this an icon and put it in the right main nav bar by the github and light/dark icons?
 
 ![alt text](image-17.png)
@@ -111,14 +98,10 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### BUG36 (Merged 2026-12-16): FSM labels and new-arc default input
 
-- In the workbench tabs the m in Machine isn't capitalized.
 
-- If a state already transitions on 1, the new arc should be a 0
 
 #### BUG37 (Merged 2026-12-16): FSM Editor auto-rearranges to avoid crossings
 
-- The FSM Editor should rearrange itself to avoid crossing arcs and states like this, while minimizing how much it changes what the user drew:\n
-- ![](images/paste-2.png)
 
 #### BUG35 (Merged 2026-12-16): Workbench tabs no longer cross-populate
 
@@ -128,8 +111,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### BUG29 (Merged 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
 
-- If you built this right, it should be one module that is reused for each tool, right?
-- Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
 
 #### BUG30 (Merged 2026-12-16): State Machine tab left rail
 
@@ -137,18 +118,13 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### TM7 (Merged 2026-12-16): Timing Diagram fit, look controls, steps naming
 
-- Right now it is bigger than my view pane.
 
-- This should happen dynamically, as the timing diagram is edited.
   - There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
     - Make the minimum size so small that almost no one would ever even try, like 240xsomething
   -
 
-- Help me decide and change sitewide.
 
-- Look and Size don't need to be separate subsections. Roll into one.
 
-- Put the size controls at the top.
   - Look controls
     - Every text field should have all of it's applicable fields following
       - Size
@@ -173,16 +149,11 @@ This is the new update file from Blake. It will be edited live on the repo from 
     : TABLE 1: Text Sizes
     - When an arrow is placed, the dotted line should start at the edge the arrow will go to.
 
-- It feels awkward with it snapping tot he middle of the frame and tehn snapping to the edge on placement.
 
-- Like all of our tools, we want this to feel like a pro tool with these code-able open-source tools embedded within.
 
-- We don't need all the features of PowerPoint (this would be insane).
   - We do need all the essentials to be intuitive.
 
-- A theme builder in the left rail could be cool.
 
-- Create a report for me that shows the differences and cost/time of implementation of each.
 
 #### FL2 (Merged 2026-12-16): Function Lab Truth Table + Cases in one tab
 
@@ -190,7 +161,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Already merged as BUG24 to BUG26 (Blake's earlier text)
 
-- Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
@@ -198,23 +168,15 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Blake's text
 
-- Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements.
 
-- Add more options to the "layouts" section of the split mode selector.
 
-- The right split window may need its own left rail.
 
 ![alt text](image-2.png)
 
-- The steps must be minimized by default.
-- These should be steps provided by the Boolean Solver tool.
   - It currently shows the steps using grid minimization.
   - It must show Algebraic steps.
     - Apply this to all of these tools.
-- They currently overflow out of the window.
-- All the stuff from timing diagram is appended to the bottom the tool in the workbench.
   - Unify these tools.
-- The whole tool needs a revamp. Most of the controls need moved into the shell.
   - Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
   - If this is already a SHELL batch that hasn't run, then disregard.
     - Otherwise, make it a batch.
@@ -225,11 +187,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ```
 
-- IF no function variable is provided, use F
   - Otherwise, use the provided variable.
-- If expanding an expression will minimize steps, do that.
-- If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
-- Suggest any other ways that we could make this a more practical learning tool.
 
 ![alt text](image-6.png)
 

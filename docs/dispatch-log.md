@@ -658,3 +658,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0b2a2811e0aafbbb)
 2026-12-17 | builder-editor | SEL1 ui-select + FSM rail menus | SEL1 | sonnet/low
 2026-12-17 | general-purpose | render check after BUG43/ER8/IF5/RAIL1/UX1i | RC | haiku/high
+2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a1cf37c782c477fe3)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a286737e180c89040)

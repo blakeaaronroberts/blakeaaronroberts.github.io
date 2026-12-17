@@ -1,0 +1,2 @@
+# RAIL2 (builder-editor)
+Approved (autonomous mode) 2026-12-17. RAIL1 remainder: spec docs/ux/UX_ER8_IF5_RAIL1_UXREV2.md section 3. (1) FSM controls into the main top rail; side selects become rail menus (use tools/shared/src/editor/ui-select.js and shell/top-rail.js). (2) Timing Diagram/Source view tabs in the Workbench rail become icons. Tests first; strings best wording, unapproved ones listed here.
