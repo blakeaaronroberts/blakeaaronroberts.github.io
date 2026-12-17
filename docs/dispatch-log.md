@@ -585,3 +585,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent ac6aec6d4a298f3d1)
 2026-12-17 | builder-editor | UX1b shared reskin | UX1B | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a53c00c90307abc9f)
+2026-12-17 | builder-site | UX1c site pages + Bootstrap mapping | UX1C | sonnet/low
+2026-12-17 | reviewer-aesthetic | UX1b look review (report only) | UX1B | haiku/medium
