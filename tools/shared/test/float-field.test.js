@@ -53,5 +53,5 @@ Deno.test("both tools: every text field wrapped in a tied visible label, none pl
     assert(/floatField\(/.test(s), `${f} uses shared helper`);
     assert(!/placeholder/.test(s), `${f} no placeholder`);
   }
-  for (const f of ["../../requirements/index.qmd", "../../interface-definition/index.qmd"]) assert(/float-field\.css/.test(read(f)), `${f} loads css`);
+  for (const f of ["../../requirements/index.qmd", "../../interface-definition/index.qmd", "../../workbench/index.qmd"]) assert(/float-field\.css/.test(read(f)), `${f} loads css`);
 });
