@@ -637,3 +637,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0ce36b60f88b0a15)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a57aae9e449551691)
 2026-12-17 | resumed: BUG42 (FSM openable), BD3 second pass
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a57aae9e449551691)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a9960682aeb44c6a2)
