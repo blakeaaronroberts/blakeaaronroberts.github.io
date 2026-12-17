@@ -57,8 +57,8 @@
 .ns-groups td { text-align: center; padding: var(--ui-space-1) var(--ui-space-3); }
 .ns-hit { color: var(--role-accent); font-weight: 700; text-decoration: underline; }
 .ns-repeat td { background: var(--role-surface); }
-.ns-referencebox { margin: var(--ui-space-4) 0; border-bottom: 1px solid var(--role-rule); }
-.ns-referencebox summary { list-style: none; display: flex; align-items: center; height: var(--ui-h-bar); cursor: pointer; font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); user-select: none; }
+.ns-referencebox { margin: var(--ui-space-4) 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); }
+.ns-referencebox summary { list-style: none; display: flex; align-items: center; height: var(--ui-h-bar); padding: 0 var(--ui-space-3); cursor: pointer; font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); user-select: none; }
 .ns-referencebox summary::-webkit-details-marker { display: none; }
 .ns-referencebox summary::after { content: ""; margin-left: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--ui-dur) var(--ui-ease); }
 .ns-referencebox[open] summary::after { transform: rotate(45deg); }

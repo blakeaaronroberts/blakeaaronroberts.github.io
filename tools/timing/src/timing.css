@@ -17,7 +17,7 @@
 .td-addbar { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
 .td-addbar .label-mono { margin-right: .25rem; }
 .td-chip { padding: 0 .45rem; border: 1px solid transparent; font: inherit; font-size: .8rem; background: var(--role-raised); color: inherit; cursor: pointer; }
-.td-chip:hover:not(:disabled) { border-color: var(--role-accent); color: var(--role-accent); }
+.td-chip:hover:not(:disabled) { background: var(--role-hover); border-color: var(--role-accent); color: var(--role-accent); }
 .td-chip:disabled { opacity: .45; cursor: default; }
 .td-flag { margin: 0; font-weight: 700; }
 .td-flag:empty { display: none; }
@@ -30,7 +30,7 @@
 .td-name { display: flex; align-items: center; gap: 2px; min-width: 0; }
 .td-name > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--bs-font-monospace); font-size: .8rem; }
 .td-mini { padding: 0 .25rem; border: 1px solid transparent; background: transparent; color: var(--role-muted); font: inherit; font-size: .7rem; line-height: 1.4; cursor: pointer; }
-.td-mini:hover { border-color: var(--role-rule); color: var(--role-ink); }
+.td-mini:hover { background: var(--role-hover); border-color: var(--role-rule); color: var(--role-ink); }
 .td-mini[aria-pressed="true"] { color: var(--role-ink); border-color: var(--role-ink); }
 .td-label-edit { display: inline-block; width: 8rem; }
 .td-cells { display: grid; grid-template-columns: repeat(var(--n), minmax(1.6rem, 1fr)); gap: 0; }
@@ -71,7 +71,7 @@
 .td-brushes { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; }
 .td-brushes .label-mono { margin-right: .3rem; }
 .td-brush { min-width: 1.9rem; height: 1.7rem; padding: 0 .3rem; border: 1px solid transparent; background: var(--role-background); color: var(--role-ink); font-family: var(--bs-font-monospace); font-size: .68rem; cursor: pointer; }
-.td-brush:hover { border-color: var(--role-accent); }
+.td-brush:hover { background: var(--role-hover); border-color: var(--role-accent); }
 .td-brush[aria-pressed="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); box-shadow: none; }
 .td-cell.v-h, .td-brush.v-h, .td-brush.v-1 { box-shadow: inset 0 2px 0 currentColor; }
 .td-cell.v-l, .td-brush.v-l, .td-brush.v-0 { box-shadow: inset 0 -2px 0 currentColor; }
@@ -135,7 +135,7 @@
 .td-canvas:not(:focus) > .td-canvas-focus, .td-canvas-focus[hidden] { display: none; }
 .td-level-menu { position: fixed; z-index: 1090; display: grid; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); width: min(24rem, calc(100vw - 8px)); max-height: calc(100vh - 8px); overflow: auto; padding: 2px; border: 1px solid transparent; background: var(--role-background); color: var(--role-ink); font-size: .85rem; line-height: 1.3; }
 .td-level-menu button { display: flex; align-items: baseline; gap: .4rem; min-height: 2rem; padding: .2rem .45rem; border: 1px solid transparent; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.td-level-menu button:hover, .td-level-menu button:focus { border-color: var(--role-accent); outline: 0; }
+.td-level-menu button:hover, .td-level-menu button:focus { background: var(--role-hover); border-color: var(--role-accent); outline: 0; }
 .td-level-menu button[aria-checked="true"] { font-weight: 700; }
 .td-level-menu button[aria-checked="true"] .td-level-key { text-decoration: underline; }
 .td-level-key { flex: 0 0 1.6em; font-family: var(--bs-font-monospace); }
@@ -216,7 +216,7 @@
 .td-presets { display: flex; gap: .5rem; }
 .td-preset { display: grid; justify-items: center; gap: .2rem; width: 6.5rem; padding: .4rem; border: 1px solid transparent; background: var(--role-background); color: var(--role-ink); font-size: .75rem; cursor: pointer; }
 .td-preset svg { width: 100%; height: 1.6rem; }
-.td-preset:hover { border-color: var(--role-accent); }
+.td-preset:hover { background: var(--role-hover); border-color: var(--role-accent); }
 .td-preset[aria-pressed="true"] { border-color: var(--role-ink); box-shadow: inset 0 0 0 1px var(--role-ink); }
 .td-band .form-control { max-width: 12rem; }
 
