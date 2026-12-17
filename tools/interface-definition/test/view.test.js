@@ -168,3 +168,14 @@ Deno.test("IF4: every rail command has a handler (none dead)", () => {
   const ids = new Set(root.querySelectorAll("[data-cmd]").filter((b) => !b.hidden).map((b) => b.getAttribute("data-cmd")));
   for (const id of ids) assert(["undo", "redo", "exportWindow", "help"].includes(id), `unhandled rail command ${id}`);
 });
+
+Deno.test("IF5: Results is open on load; Checker lists seven properties as problem found until complete", () => {
+  const { q, all, click } = setup();
+  eq(all("button.ck-head").map((b) => b.attrs["aria-expanded"]), ["true", "false", "false"]);
+  const rows = all("li.ck-row");
+  eq(rows.length, 7);
+  assert(rows.every((r) => r.attrs["data-state"] === "problem" && r.textContent.includes("problem found") && r.querySelectorAll(".ck-explain").length === 1), "all problem");
+  click(q('[data-role="add-in"]'));
+  assert(all("li.ck-row").some((r) => r.attrs["data-state"] === "problem"), "still problems");
+  assert(all("button.ck-fix").length === 1 && all("li.ck-flag").length > 0, "fix and flags listed");
+});

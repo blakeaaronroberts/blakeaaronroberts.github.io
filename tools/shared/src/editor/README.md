@@ -113,3 +113,7 @@ sequenceDiagram
 - A new tool mode: add to `config.modes` with `down(ctx, p, e)`.
 - A new toolbar button: add to `config.buttons` with a `group`.
 - Code moved here from the Schematic Editor keeps a re-export in the old place (`router.js`, `labels.js`, `mathjax.js`, `view.js`, `app.js`).
+
+## checker.js
+
+The shared results-pane checker (ER8, IF5): three collapsible sections (Checker open, Flags, To fix), header buttons with `aria-expanded`. Run: a tool calls `createChecker({ doc, strings })`, mounts `.el`, and calls `paint({ rows, flags, fixes })` on every change. Inputs: rows (id, label, state `problem|fix|hint|ask|ok`, explain, optional weak/strong example), flags (grouped by property, soft ones as hints), fixes (text, `jump()`). `rowState` maps a rule result to a state; empty is always `problem`. Output: DOM only. Tests: `tools/shared/test/checker.test.js`.

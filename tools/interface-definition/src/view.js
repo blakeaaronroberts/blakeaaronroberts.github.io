@@ -7,10 +7,12 @@ import { focusTarget, targetId, toolHref } from "../../shared/src/design/nav.js"
 import { TYPES, typeInfo } from "./types.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
-import { normalizeRail, KEEP_FROM } from "../../shared/src/editor/shell/rail.js";
+import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { OUTSIDE, SYSTEM, readDiagram, readRequirements } from "../../shared/src/design/index.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
 import { dataProvider } from "./export-provider.js";
+import { createChecker } from "../../shared/src/editor/checker.js";
+import { interfaceRows, ROW_OF } from "./checks.js";
 import { boundary } from "../../shared/src/design/interface.js";
 
 let page = null;   // the document the view builds in (set by createView)
@@ -56,6 +58,7 @@ export function createView(root, session, options = {}) {
   });
   const shell = createShell(root, spec, { embed, win, doc });
   if (embedded) shell.el.setAttribute("data-embedded", "");
+  const ck = createChecker({ doc, strings: { checkerHead: S.checkerHead, flagsHead: S.flagsHead, fixHead: S.fixHead, states: { problem: S.stateProblem, ok: S.stateOk, fix: S.stateFix, hint: S.stateHint, ask: S.stateAsk }, noFlags: S.noFlags, nothingToFix: S.nothingToFix, showExample: S.showExample, weak: S.weak, strong: S.strong } });
   const work = root.querySelector(".if"), inputs = root.querySelector(".if-inputs"), results = root.querySelector(".if-results");
   const say = (text, bad = false) => { shell.statusEl.textContent = text; shell.statusEl.toggleAttribute("data-error", bad); };
 
@@ -151,7 +154,12 @@ export function createView(root, session, options = {}) {
       el.querySelector('[data-role="prop-head"]').textContent = fill(S.propertiesHead, { n });
     }
     setWarnings(root, all.map(flagText));
-    results.replaceChildren(...[h("h3", { text: S.resultsHead }), all.length ? null : h("p", { class: "if-empty", text: S.noFlags })].filter(Boolean));
+    const ids = [...new Set(all.map((f) => f.interfaceId))];
+    ck.paint({
+      rows: interfaceRows(session.doc.interfaces, all),
+      flags: all.map((f, n) => ({ id: `${f.interfaceId}-${f.code}-${n}`, property: ROW_OF[f.code], label: S.rows[ROW_OF[f.code]]?.label, text: flagText(f) })),
+      fixes: ids.map((id) => ({ id, text: fill(S.jumpTo, { id, n: all.filter((f) => f.interfaceId === id).length }), jump: () => focusTarget(work, id) })),
+    });
   }
   function paintLegacy() {
     const p = session.pending;
@@ -185,8 +193,7 @@ export function createView(root, session, options = {}) {
   let saved = null;
   try { saved = JSON.parse(railStore?.read() ?? null); } catch { /* a bad saved value: the defaults */ }
   const rail = normalizeRail(saved);
-  const width = (embedded ? shell.el.clientWidth : win?.innerWidth) || KEEP_FROM;
-  if (!saved && (width < KEEP_FROM || session.doc.interfaces.length)) rail.open[FORM_VIEW] = [];
+  if (!saved) rail.open[FORM_VIEW] = ["results"];   // IF5: Results opens on load, as in the Engineering Requirement page
   shell.mountPanes({ rail, getView: () => FORM_VIEW, sheet: false, save: () => railStore?.write(JSON.stringify(rail)) }).railShow();
 
   const unsub = session.subscribe((kind) => { render(kind); if (session.message) say(session.message); });
@@ -200,6 +207,7 @@ export function createView(root, session, options = {}) {
     else if (mod && (e.key === "y" || e.key === "Z" || e.key === "z")) { e.preventDefault(); session.redo(); }
   };
   root.addEventListener("keydown", onKey);
+  results.replaceChildren(ck.el);
   render("structure");
   // BUG18: opened from another tool as #<interface id> (design/nav.js); a hash that names no card is ignored.
   const goHash = () => focusTarget(work, targetId(win?.location?.hash));

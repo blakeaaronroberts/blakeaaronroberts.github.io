@@ -16,6 +16,18 @@ export const STRINGS = {
   whyRef: "Which", whyText: "Because",
   howHead: "How do you know your design meets it?", howCalculation: "Calculation", howSimulation: "Simulation", howDatasheet: "Datasheet", howText: "Where is the evidence",
   resultsHead: "Flags", noFlags: "No problem found.",
+  // IF5: the shared checker in the Results pane (unapproved wording)
+  checkerHead: "Checker", flagsHead: "Flags", fixHead: "To fix", nothingToFix: "Nothing to fix.", showExample: "Example", weak: "Weak:", strong: "Stronger:",
+  stateProblem: "problem found", stateOk: "no problem found", stateFix: "fix", stateHint: "check", stateAsk: "ask yourself", jumpTo: "{id}: {n} to fix",
+  rows: {
+    ends: { label: "Ends", explain: "Both ends are set, and each names a block in the Block Diagram or the outside." },
+    type: { label: "Type", explain: "The interface has a type, such as power or data, so you know which properties to give." },
+    ers: { label: "Linked requirements", explain: "A system interface comes from an engineering requirement; link its id." },
+    value: { label: "Value", explain: "Every property has a value with its unit, and each interface has at least three properties." },
+    why: { label: "Why", explain: "Each value says why it is what it is: a requirement, another block, or this block's components." },
+    how: { label: "How", explain: "Each value says how you know your design meets it: a calculation, a simulation or a datasheet." },
+    arrow: { label: "Arrow", explain: "The interface is drawn as an arrow in the Block Diagram." },
+  },
   flagMissingEnd: "{id}: an end is not set.",
   flagUnknownBlock: "{id}: an end names a block that is not in the Block Diagram.",
   flagOrphanInterface: "{id}: a system interface needs an engineering requirement.",

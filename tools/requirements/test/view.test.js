@@ -55,20 +55,29 @@ Deno.test("details starts collapsed and holds verification and type", () => {
   assert(more.querySelectorAll('[data-role="verify"]').length === 1 && more.querySelectorAll('[data-role="type"]').length === 1, "optional fields inside");
 });
 
-Deno.test("checker has two headed sections: site checks and you check", () => {
+Deno.test("ER8: checker lists nine properties on load, each with a state word and one explanation", () => {
   const t = setup();
+  const rows = t.q('[data-role="checker"]').querySelectorAll("li.ck-row");
+  eq(rows.length, 9);
+  assert(rows.every((r) => r.attrs["data-state"] === "problem" && r.textContent.includes("problem found") && r.querySelectorAll(".ck-explain").length === 1), "all problem found");
   quick(t, "The system shall be fast");
-  const site = t.q('[data-role="checks-site"]'), you = t.q('[data-role="checks-you"]');
-  assert(site.textContent.includes(S.siteHead) && you.textContent.includes(S.youHead), "headings");
-  const rows = site.querySelectorAll("li.rq-prop");
-  eq(rows.length, 6);
-  const unamb = rows.find((r) => r.attrs["data-property"] === "unambiguous");
+  const now = t.q('[data-role="checker"]').querySelectorAll("li.ck-row");
+  const unamb = now.find((r) => r.attrs["data-property"] === "unambiguous");
   eq(unamb.attrs["data-state"], "fix");
-  assert(unamb.textContent.includes("\u2717 fix"), "mark and word: " + unamb.textContent);
-  const flag = site.querySelectorAll("li.rq-flag").find((f) => f.attrs["data-rule"] === "vague");
-  assert(flag && flag.textContent.includes(S.weak) && flag.textContent.includes(S.strong), "example shown");
-  eq(you.querySelectorAll("li").length, 8);
-  assert(!site.querySelectorAll("li").some((l) => l.attrs["data-ask"]), "student items stay out of the site section");
+  assert(unamb.textContent.includes("✗ fix"), "mark and word");
+  eq(now.find((r) => r.attrs["data-property"] === "necessary").attrs["data-state"], "ask");
+});
+
+Deno.test("ER8: Results is open on load; Checker open, Flags and To fix collapsible", () => {
+  const t = setup();
+  const heads = t.all("button.ck-head");
+  eq(heads.map((b) => b.textContent), ["Checker", "Flags", "To fix"]);
+  eq(heads.map((b) => b.attrs["aria-expanded"]), ["true", "false", "false"]);
+  t.click(heads[1]);
+  eq(t.q('button[data-section="flags"]').attrs["aria-expanded"], "true");
+  quick(t, "The system shall be fast");
+  eq(t.q('button[data-section="flags"]').attrs["aria-expanded"], "true");
+  assert(t.q('[data-body="flags"]').querySelectorAll("li.ck-flag").some((f) => f.attrs["data-flag"] === "vague"), "flag listed");
 });
 
 Deno.test("add is never blocked by flags; empty is refused", () => {
@@ -204,9 +213,9 @@ Deno.test("Export: toolbar and Ctrl+Enter, also from a text field; ? opens Keys 
 
 Deno.test("Results rows: one per requirement to fix; a row loads it into the builder", () => {
   const t = setup(); const { q, all, click, doc, session } = t;
-  assert(q(".rq-results").textContent.includes(S.summaryOk), "none");
+  assert(q(".rq-results").textContent.includes(S.nothingToFix), "none");
   quick(t, "The system shall be fast"); click(q('[data-role="add"]'));
-  const rows = all(".rq-results button");
+  const rows = all(".rq-results button.ck-fix");
   eq(rows.length, 1);
   assert(rows[0].textContent.includes("R1") && rows[0].textContent.includes(S.summaryFix), rows[0].textContent);
   click(rows[0]);
@@ -247,7 +256,7 @@ Deno.test("ER7: the checker lives in the Results pane, filled before anything is
   assert(t.q('.rq-results [data-role="checker"]'), "checker in Results");
   assert(!t.q('.rq [data-role="checker"]'), "not in the work area");
   quick(t, "The system shall be fast");
-  assert(t.q('.rq-results [data-role="checks-site"] [data-property]'), "live properties show in Results");
+  assert(t.q('.rq-results [data-role="checker"] [data-property]'), "live properties show in Results");
 });
 
 Deno.test("ER7: comparator, unit and lead words are dropdowns; unit lists ECE units and keeps old values", () => {
