@@ -274,3 +274,18 @@ Deno.test("ER7: comparator, unit and lead words are dropdowns; unit lists ECE un
   const opts = t.q('[data-index="0"] [data-field="unit"]').querySelectorAll("[role=option]").map((o) => ({ value: o.getAttribute("data-value") }));
   assert(opts.some((o) => o.value === "furlongs"), "an unlisted value stays selectable");
 });
+
+Deno.test("SYS1: small controls are icons, not glyph text; stylesheets carry no border, colour literal or glyph", async () => {
+  const t = setup();
+  ins(t, "text"); ins(t, "text");
+  for (const role of ["part-earlier", "part-later", "part-remove"]) {
+    const b = t.q(`[data-role="${role}"]`);
+    assert(!b.textContent && String(b.innerHTML).includes("<svg") && b.attrs["aria-label"] && b.attrs["data-tip"], `${role} icon with label and tip`);
+  }
+  for (const f of ["../src/requirements.css", "../../interface-definition/src/interface-definition.css"]) {
+    const css = await Deno.readTextFile(new URL(f, import.meta.url));
+    assert(!/#[0-9a-f]{3,8}\b/i.test(css), `${f}: colour literal`);
+    assert(!/(^|[\s;{])border(-[a-z]+)?: *(?! |0\b|none)/m.test(css.replace(/border-radius[^;]*;/g, "")), `${f}: a border`);
+    assert(!/content:\s*"/.test(css.replace(/content:\s*""/g, "")), `${f}: glyph content`);
+  }
+});
