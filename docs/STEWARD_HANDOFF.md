@@ -26,6 +26,7 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
+2026-12-17 Steward | Resume: no agents running; SCN2, REV1, SCRIBE1, SL2d, CIFIX1 merged and pushed, CI green. Open: REV2 (CR1, S1, S2, E1, E3), BUG36, BUG37, SL2d3 (all Proposed); Blake retests and browser looks. Next three: REV2, BUG36+BUG37, SL2d3. Gameplan change: modules now have READMEs; boundary test failure was the cause of red CI.
 2026-12-16 Steward | Resume: 2026-12-16 BUG35/35b merged and pushed, no agents running. Open: Blake retests slider (BUG34), FSM links, /infohub/ acceptance. Next: SCN2, REV1, SCRIBE1, SL2d.
 
 2026-12-16 Steward | Resume: no agents running; all BUG batches merged and pushed (2952aa2b): BUG13, 18, 19, 27, 28; strings all approved. Open: browser look at Block Diagram tab, FSM auto-populate, light/dark slider (JS follower only), sim to Timing; dead code functionOfLine; cards-check 109 stale notes. Next: Blake browser look, then REV1 reviewers, then SCRIBE1 docs pass. Gameplan change: Workbench Digital is Circuits, no send-to buttons, FSM follows circuit, Slide in both sets.

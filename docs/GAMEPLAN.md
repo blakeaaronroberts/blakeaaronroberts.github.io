@@ -1,12 +1,12 @@
-# Gameplan (2026-12-16)
+# Gameplan (2026-12-17)
 
-**Where we are.** Pushed to main (13f9d373+): BUG29-33 (shell light/dark, FSM rail, simulator Run + README, site-slider race), FL2 (Truth Table + Cases one tab), TM7a-d (timing fit, Appearance, Cycles, arrows), SL2a-c (Marp directives, HTML, themes, essentials), SCN1, and the Information Hub demo live at /infohub/ (64/64 files verified). Browser suite 1321 pass, 6 fail (old Figure-Editor Slide checks, retired UI). Inbox empty.
+**Where we are.** Pushed to main (35528399+), CI green: SCN2 (browser suite 1333 pass), REV1 reviews (reports in ../reviews/site), SCRIBE1 (83 READMEs with mermaid; ARCHITECTURE, SUITE_ARCHITECTURE, HOW_TOs refreshed), SL2d1-2 (image drag/resize, auto-shrink, boxes logic, theme builder dialog), CIFIX1 (boundary test; CI had been red since BUG35b).
 
 **Next.**
-- Your retest: light/dark slider (hard refresh), then the 14-point browser look from this session.
-- Delete or rewrite the 6 stale browser checks (SCN2).
-- REV1 reviewers, then SCRIBE1 docs pass (marp.md card says built-in themes unsupported; fix there).
+- REV2: fix REV1 highs (CR1 Interface reads Workbench requirements, S1 Slides export XSS, S2 MathJax SRI, E1 three suites into CI, E3 one requirements model).
+- BUG36 (Machine capital, new arc picks unused input) and BUG37 (FSM auto-layout, no crossings): Proposed.
+- Your retest: slider (BUG32), cross-populate (BUG35), the browser look at BUG12-19.
 
-**Later.** SL2d (image drag, HTML-div boxes, theme builder, body auto-shrink); SV1 refactor option (held); DG2, SHELL2, L2, FSM2 leftovers.
+**Later.** SL2d3 (box drag handles, theme builder in left rail); SV1 (held); DG2, SHELL2, L2, FSM2 leftovers; READMEs for tools/shared/src/sim (pinned) and small logic tools' src/test.
 
-**Known issues.** Slider fix unproven in your browser; agent isolation worktrees fail on a path check (use sibling worktrees); Marp built-in remote fonts blocked; arrow-label drag skipped (WaveDrom has no offset).
+**Known issues.** Nothing from SL2d or SL2d2 browser-checked. Image x:/y: alt keywords ignored by plain Marp CLI. Mermaid diagrams in the new READMEs not render-checked. Agent isolation worktrees fail on a path check (use sibling worktrees).
