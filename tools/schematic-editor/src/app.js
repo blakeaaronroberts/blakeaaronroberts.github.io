@@ -366,7 +366,7 @@ export async function mount(root, options = {}) {
   const saveOptions = () => store.set(OPTIONS, JSON.stringify(opt));
   const editor = $(".fe");
   const paneWidth = (n, fallback) => Number.isFinite(Number(n)) ? Math.max(160, Math.min(480, Math.round(Number(n)))) : fallback;
-  opt.leftPaneWidth = paneWidth(opt.leftPaneWidth, 240);
+  opt.leftPaneWidth = paneWidth(opt.leftPaneWidth, 160);   // BUG45: a new visitor starts at the minimum width
   function applyPaneWidths() {
     editor.style.setProperty("--fe-left-width", `${opt.leftPaneWidth}px`);
     for (const handle of root.querySelectorAll(".fe-resizer")) {

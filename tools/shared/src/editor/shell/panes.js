@@ -23,8 +23,8 @@ export const panesHtml = (defs) => defs.map(paneHtml).join("");
 /** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */
 export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
 const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane">
-      <button type="button" class="${BUTTON}" data-fly="keep" aria-pressed="true">Keep open</button>
-      <button type="button" class="${BUTTON}" data-fly="dock">Dock right</button>
+      <button type="button" class="${BUTTON} fe-fly-icon" data-fly="keep" aria-pressed="true" aria-label="Keep open" data-tip="Keep open"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.lock}</svg></button>
+      <button type="button" class="${BUTTON} fe-fly-icon" data-fly="dock" aria-label="Dock right" data-tip="Dock right"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.dockright}</svg></button>
       <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close" data-tip="Close"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
     </div>`;
 
@@ -72,7 +72,10 @@ export function mountPanes(ctx) {
     editor.dataset.rail = railOn ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
     const keep = leftEl.querySelector('[data-fly="keep"]'), dock = leftEl.querySelector('[data-fly="dock"]');
     keep.setAttribute("aria-pressed", String(L.push)); keep.disabled = width < KEEP_FROM;
-    dock.textContent = L.dock === "right" ? "Dock left" : "Dock right";
+    const dockName = L.dock === "right" ? "Dock left" : "Dock right";   // BUG45: icons, the words are the name and the tip
+    dock.setAttribute("aria-label", dockName); dock.dataset.tip = dockName;
+    dock.querySelector("svg").innerHTML = L.dock === "right" ? ICONS.dockleft : ICONS.dockright;
+    keep.querySelector("svg").innerHTML = L.push ? ICONS.lock : ICONS.unlock;
     const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}`;
     if (now !== railLayoutSig) {
       const wasPush = railPush; railPush = L.push; railLayoutSig = now;

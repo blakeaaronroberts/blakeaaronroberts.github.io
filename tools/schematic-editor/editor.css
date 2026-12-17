@@ -677,3 +677,13 @@ body.quarto-dark .fe-start-preview img { filter: invert(1) hue-rotate(180deg); }
 .fe .fe-modsec .fe-stack { overflow: auto; }
 .fe .fe-modsec .fe-toolbar :is(.fe-name, [data-cmd="exportWindow"], [data-cmd="help"]) { display: none; }
 .fe .fe-mod-pane > :not(summary) { margin: .4rem; }
+/* BUG45: Keep open and Dock right are icons (lock, arrow), the same size as Close */
+.fe-fly-head .fe-fly-icon, .fe-fly-head .fe-fly-close { width: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.fe-fly-head .fe-fly-icon .fe-icon { width: 16px; height: 16px; }
+/* BUG45: the Elements pane at its minimum width (160 px): two columns of tiles, categories as a compact index, fewer words */
+.fe-palette ul { grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); padding: 0 .25rem .4rem; }
+.fe-palette .fe-part { padding: .45rem .2rem .3rem; }
+.fe-palette .fe-thumb { height: 2.4rem; padding: .15rem; }
+.fe-palette .fe-fam { display: none; }
+.fe-palette .fe-cat > summary { padding: .35rem .5rem; gap: .35rem; font-size: .72rem; border-bottom: 1px solid var(--role-rule-soft); }
+.fe-palette .fe-cat > summary .fe-count { margin-left: auto; color: var(--role-muted); font-size: .65rem; }
