@@ -651,3 +651,10 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a7aee8b2ebf15349c)
 2026-12-17 | builder-editor | ER8+IF5 shared checker, requirements, interface | ER8 | sonnet/low
 2026-12-17 | builder-editor | RAIL1 top rail regroup | RAIL1 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aaa3632b1fa6632b7)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aaa3632b1fa6632b7)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aaa3632b1fa6632b7)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0b721606dd9c9370)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0b2a2811e0aafbbb)
+2026-12-17 | builder-editor | SEL1 ui-select + FSM rail menus | SEL1 | sonnet/low
+2026-12-17 | general-purpose | render check after BUG43/ER8/IF5/RAIL1/UX1i | RC | haiku/high

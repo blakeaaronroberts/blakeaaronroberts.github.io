@@ -226,6 +226,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | RAIL1 | Top rail regroup: icons by category (open/new/save right; frame selector left by title; tools centred), no text buttons except title, status, frame selector, export; remove 0x button; FSM controls into main rail; same scheme in all tools. | In progress 2026-12-17. [Detail](batches/RAIL1.md) | 2026-12-17 |
 | ER8 | Requirements: results pane open on load, checker lists everything as a problem until built, explain properties from the standard, collapsible checker/flags/to-fix, declutter in UX1 language. | In progress 2026-12-17 (with IF5). [Detail](batches/ER8.md) | 2026-12-17 |
 | IF5 | Interface Definition second run, same complaints as ER8; align ideas with Blake. | In progress 2026-12-17 (with ER8). | 2026-12-17 |
+| SEL1 | ui-select component, FSM rail menus, IF5 and requirements selects (UXREV2 4a). | In progress 2026-12-17. [Detail](batches/SEL1.md) | 2026-12-17 |
 | UXREV2 | Sitewide UX review: old-style dropdowns still scattered after UX1. | Report done 2026-12-17: docs/ux/UX_ER8_IF5_RAIL1_UXREV2.md (4a ui-select proposed after RAIL1). | 2026-12-17 |
 | BUG44 | Block Diagram shows output instantiated twice (editor inside itself). | In progress 2026-12-17 (bundled in BUG43). [Detail](batches/BUG43.md) | 2026-12-17 |
 | UX1i | Theme picker as an icon in the right navbar beside GitHub and light/dark icons. | In progress 2026-12-17 (builder-site). [Detail](batches/UX1I.md) | 2026-12-17 |

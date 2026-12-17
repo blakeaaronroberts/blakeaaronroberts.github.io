@@ -1,0 +1,2 @@
+# SEL1 (builder-editor): ui-select and FSM rail menus
+Approved (autonomous mode) 2026-12-17; ruling 4a and RAIL1 remainder. Spec: docs/ux/UX_ER8_IF5_RAIL1_UXREV2.md sections 3 (FSM controls into main rail, side selects as rail menus) and 4 (checklist). Steps: (1) shared ui-select component in tools/shared/src/editor with README stub; (2) FSM controls into rail menus; (3) IF5 cards on ui-label/ui-input/ui-btn/ui-select; (4) requirements selects; stop. Remaining tools (schematic, timing, slides, block-diagram) are SEL2.
