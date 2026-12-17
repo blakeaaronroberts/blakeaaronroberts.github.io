@@ -75,7 +75,7 @@ import { createExports } from "../../shared/src/editor/exports.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { editableName } from "../../shared/src/shell.js";
 import { resolveName } from "../../shared/src/projectname.js";
-import { createFsmFollow } from "./fsmfollow.js";
+import { createFsmFollow, unbuiltNote } from "./fsmfollow.js";
 import { sendToTiming, debouncedTiming } from "./sendtiming.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
@@ -2683,15 +2683,23 @@ export async function mount(root, options = {}) {
   let fsmLoading = false, fsmWired = false, fsmPushTimer = null;
   // BUG35: a machine edit builds the circuit (parts.fsm.toCircuit) as one undo step; the Function, SystemVerilog, Simulator and
   // Timing sections then follow the circuit as they do for any edit. A machine that cannot be built leaves the circuit alone.
+  function fsmNote(text) {
+    const sec = $(".fe-fsmsec");
+    let el = sec.querySelector(".fe-fsm-note");
+    if (!el && !text) return;
+    if (!el) { el = document.createElement("p"); el.className = "fe-fsm-note"; el.setAttribute("role", "status"); sec.prepend(el); }
+    el.textContent = text; el.hidden = !text;
+  }
   function pushFsm() {
     fsmFollow.markEdited();
     clearTimeout(fsmPushTimer);
     fsmPushTimer = setTimeout(() => {
       if (destroyed || !fsmSection || !parts.fsm?.toCircuit) return;
       const r = parts.fsm.toCircuit(fsmSection.save("fsm"), { id: topDoc().id, title: topDoc().title });
-      if (r.error) return;
+      if (r.error) { fsmNote(unbuiltNote(r.error)); return; }   // BUG35b: unbuildable (incomplete, JK/T/SR, async reset...): circuit left alone, the tab says why
       let next;
-      try { next = D.parse(r.text).doc; } catch { return; }
+      try { next = D.parse(r.text).doc; } catch (e) { fsmNote(unbuiltNote(e.message)); return; }
+      fsmNote("");
       exitToTop();
       next.id = doc.id;
       if (doc.title !== undefined) next.title = doc.title;

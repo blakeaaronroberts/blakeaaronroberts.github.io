@@ -21,3 +21,9 @@ export function createFsmFollow({ read, load }) {
     },
   };
 }
+
+/** BUG35b: the line shown in the FSM tab when a machine edit cannot be built into the circuit ("" when it can). The circuit stays as it was. */
+export function unbuiltNote(error) {
+  const why = String(error ?? "").trim();
+  return why ? `The circuit is unchanged: ${why}` : "";
+}

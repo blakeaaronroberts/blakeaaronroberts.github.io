@@ -3065,6 +3065,12 @@ scenarios.fsmlink = async (ctx) => {
     await page.eval(`document.querySelector('[data-tab="function"]').click()`);
     await page.waitFor(`/Next-state and output functions of the state machine/.test(document.querySelector(".fe-function")?.textContent ?? "")`, 15000);
     res.push([true, "Function Lab shows the machine's next-state and output functions"]);
+    // BUG35b: a machine that cannot be built (JK flip-flops) leaves the circuit alone and the FSM tab says why
+    const before = await dffs();
+    await page.eval(`document.querySelector('[data-tab="fsm"]').click()`);
+    await page.eval(`(() => { const t = window.figureEditor.fsmTool(), d = t.doc; t.commit({ ...d, machine: { ...d.machine, flipflop: "jk" } }); })()`);
+    await page.waitFor(`/circuit is unchanged/.test(document.querySelector(".fe-fsm-note")?.textContent ?? "")`, 4000);
+    res.push([(await dffs()) === before, `JK machine: notice shown, circuit unchanged (${before} flip-flops)`]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `fsmlink crashed: ${e.message} ${page.errors.join(" | ")}`]); }
   finally { await page.close(); }
