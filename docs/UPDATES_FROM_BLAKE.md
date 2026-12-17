@@ -15,19 +15,35 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
--
+- 
 
 ## Bugs
 
--
+- FSM
+
+  - In the workbench tabs the m in Machine isn't capitalized.
+
+  - The FSM Editor should rearrange itself to avoid crossing arcs and states like this, while minimizing how much it changes what the user drew:\
+
+  - 
+
+  - ![](images/paste-2.png)
+
+<!-- -->
+
+- The arcs should only use available inputs/patterns to transition
+
+  - If a state already transitions on 1, the new arc should be a 0
+
+- They are
 
 ## Features
 
--
+- 
 
 ## Other
 
--
+- 
 
 ## Triage
 
@@ -35,98 +51,108 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### BUG35 (Proposed 2026-12-16): Workbench tabs no longer cross-populate
 
-
 #### BUG32 (Proposed 2026-12-16): site light/dark slider only flips the canvas and top nav (BUG29 did not fix it)
-
 
 #### Startup task, done 2026-12-16 (inbox process fixed in steward card, steward and updateplan skills, /thesteward)
 
-
 #### BUG29 (Approved 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
 
-  - Look at the shell module.
-    - If you built this right, it should be one module that is reused for each tool, right?
-    - Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
+- Look at the shell module.
+  - If you built this right, it should be one module that is reused for each tool, right?
+  - Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
 
 #### BUG30 (Approved 2026-12-16): State Machine tab left rail
 
-
 #### BUG31 (Approved 2026-12-16): Simulator Run does nothing; README with instructions
 
-  - When I press Run nothing happens.
-  - Give me instructions.
+- When I press Run nothing happens.
+- Give me instructions.
 
 #### TM7 (Approved 2026-12-16): Timing Diagram fit, look controls, steps naming
 
-  - The displayed diagram should always fit to the window.
-    - Right now it is bigger than my view pane.
-    - This should happen dynamically, as the timing diagram is edited.
-      - There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
-        - Make the minimum size so small that almost no one would ever even try, like 240xsomething
-      -
-  - If the Node Levels section is going to be available in the timing diagram window, then it needs to have the frames tab integrated, so we know what frame we're editing.
-  - Now that I think about it, "Frames" should really be "Steps" or "Cycles"
-    - Help me decide and change sitewide.
-  - The "Timing" section in the left pane should really be called something to show that it has to dow ith the appearance of the diagram
-    - Look and Size don't need to be separate subsections. Roll into one.
-    - Put the size controls at the top.
-      - Look controls
-        - Every text field should have all of it's applicable fields following
-          - Size
-          - Color,
-          - Etc
+- The displayed diagram should always fit to the window.
 
-        - Numbering step edges starting at should default to 0 as the starting number
+  - Right now it is bigger than my view pane.
+  - This should happen dynamically, as the timing diagram is edited.
+    - There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
+      - Make the minimum size so small that almost no one would ever even try, like 240xsomething
+    - 
 
-        - Number every should accept numbers smaller than 1 and greater than 0 as long as waveDROM has that funcitonality too.
+- If the Node Levels section is going to be available in the timing diagram window, then it needs to have the frames tab integrated, so we know what frame we're editing.
 
-        - DEfault text sizes:
+- Now that I think about it, "Frames" should really be "Steps" or "Cycles"
 
-        | Text              | Size |
-        | ----------------- | ---- |
-        | Title (top)       | 48   |
-        | Title (bottom) 24 | 18   |
-        | Arrow label       | 24   |
-        | Tick label        | 18   |
-        | Data Label        | 24   |
-        | Line width        | 3    |
+  - Help me decide and change sitewide.
 
-        : TABLE 1: Text Sizes
-        - When an arrow is placed, the dotted line should start at the edge the arrow will go to.
+- The "Timing" section in the left pane should really be called something to show that it has to dow ith the appearance of the diagram
 
-    - It feels awkward with it snapping tot he middle of the frame and tehn snapping to the edge on placement.
+  - Look and Size don't need to be separate subsections. Roll into one.
+  - Put the size controls at the top.
+    - Look controls
 
-  - Arrow labels should have a clear background. I would also love to be able to click and drag them to a different location if there is waveDROM code that can support that.
-  - The Source tab should be inheriting the code viewer look from teh rest of the site.
-#### SL2 (Approved 2026-12-16): Slides MARP parity; first a feature-gap report
+      - Every text field should have all of it's applicable fields following
 
-  - The tool must render inline html and css like normal MARP does.
-  - I want more WYSIWYG editing available.
-    - Like all of our tools, we want this to feel like a pro tool with these code-able open-source tools embedded within.
-    - We don't need all the features of PowerPoint (this would be insane).
-      - We do need all the essentials to be intuitive.
-  - The tool must be compatible with marp spot directives
-  - I want images and text to be in selectable boxes on teh WYSIWYG than can be moved and resized.
-  - The tool must be compatible with custom and default marp themes.
-    - A theme builder in the left rail could be cool.
-  - Do a quick inventory on what features are currently available in our tool vs what is available from marp by default.
-    - Create a report for me that shows the differences and cost/time of implementation of each.
+        - Size
+        - Color,
+        - Etc
+
+      - Numbering step edges starting at should default to 0 as the starting number
+
+      - Number every should accept numbers smaller than 1 and greater than 0 as long as waveDROM has that funcitonality too.
+
+      - DEfault text sizes:
+
+      | Text              | Size |
+      |-------------------|------|
+      | Title (top)       | 48   |
+      | Title (bottom) 24 | 18   |
+      | Arrow label       | 24   |
+      | Tick label        | 18   |
+      | Data Label        | 24   |
+      | Line width        | 3    |
+
+      : TABLE 1: Text Sizes
+
+      - When an arrow is placed, the dotted line should start at the edge the arrow will go to.
+  - It feels awkward with it snapping tot he middle of the frame and tehn snapping to the edge on placement.
+
+- Arrow labels should have a clear background. I would also love to be able to click and drag them to a different location if there is waveDROM code that can support that.
+
+- The Source tab should be inheriting the code viewer look from teh rest of the site. \#### SL2 (Approved 2026-12-16): Slides MARP parity; first a feature-gap report
+
+- The tool must render inline html and css like normal MARP does.
+
+- I want more WYSIWYG editing available.
+
+  - Like all of our tools, we want this to feel like a pro tool with these code-able open-source tools embedded within.
+  - We don't need all the features of PowerPoint (this would be insane).
+    - We do need all the essentials to be intuitive.
+
+- The tool must be compatible with marp spot directives
+
+- I want images and text to be in selectable boxes on teh WYSIWYG than can be moved and resized.
+
+- The tool must be compatible with custom and default marp themes.
+
+  - A theme builder in the left rail could be cool.
+
+- Do a quick inventory on what features are currently available in our tool vs what is available from marp by default.
+
+  - Create a report for me that shows the differences and cost/time of implementation of each.
 
 #### FL2 (Approved 2026-12-16): Function Lab Truth Table + Cases in one tab
 
-
 #### SV1 (Proposed, hold): refactor option in SystemVerilog tab
-
 
 #### Already merged as BUG24 to BUG26 (Blake's earlier text)
 
-  - Replace this with the new tool FSM Editor.
-    - Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
-  - Get rid of the ... button
-  - This should be the new tool.
-  - The left rail buttons do nothing
-  - Bring the editor into the main pane
-  - It should be the new tool.
+- Replace this with the new tool FSM Editor.
+  - Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
+- Get rid of the ... button
+- This should be the new tool.
+- The left rail buttons do nothing
+- Bring the editor into the main pane
+- It should be the new tool.
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
@@ -134,64 +160,66 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Blake's text
 
-  - Does it need this many options to be visible at all times?
-  - It may need to be on this tab bar, but does it need to be so big?
+- Does it need this many options to be visible at all times?
 
-  - The tools already detect if they are usable with the current circuit and disable themselves.
-  - Let's continue down this line. Perhaps we don't even need a digital/analog workbench.
-    - Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements.
+- It may need to be on this tab bar, but does it need to be so big?
 
-  - Keep a fully-featured split mode selector. Ensure that when in split mode, alll left rail controls are preserved.
-    - Add more options to the "layouts" section of the split mode selector.
-    - The right split window may need its own left rail.
+- The tools already detect if they are usable with the current circuit and disable themselves.
 
-  ![alt text](image-2.png)
+- Let's continue down this line. Perhaps we don't even need a digital/analog workbench.
 
+  - Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements.
 
+- Keep a fully-featured split mode selector. Ensure that when in split mode, alll left rail controls are preserved.
 
-  - Let's unify these and rename the combination.
-  - Suggest names.
-  - All these tools must provide steps from canonical to minimal forms.
-    - The steps must be minimized by default.
-    - These should be steps provided by the Boolean Solver tool.
-      - It currently shows the steps using grid minimization.
-      - It must show Algebraic steps.
-        - Apply this to all of these tools.
-  - When an expression is too large to fit into the div, it must wrap.
-    - They currently overflow out of the window.
+  - Add more options to the "layouts" section of the split mode selector.
+  - The right split window may need its own left rail.
 
-  - The version in the workbench and the standalone tool are not the same.
-    - All the stuff from timing diagram is appended to the bottom the tool in the workbench.
-      - Unify these tools.
-    - The whole tool needs a revamp. Most of the controls need moved into the shell.
-      - Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
-      - If this is already a SHELL batch that hasn't run, then disregard.
-        - Otherwise, make it a batch.
+![alt text](image-2.png)
 
-  ![alt text](image-4.png)
+- Let's unify these and rename the combination.
+- Suggest names.
+- All these tools must provide steps from canonical to minimal forms.
+  - The steps must be minimized by default.
+  - These should be steps provided by the Boolean Solver tool.
+    - It currently shows the steps using grid minimization.
+    - It must show Algebraic steps.
+      - Apply this to all of these tools.
+- When an expression is too large to fit into the div, it must wrap.
+  - They currently overflow out of the window.
+- The version in the workbench and the standalone tool are not the same.
+  - All the stuff from timing diagram is appended to the bottom the tool in the workbench.
+    - Unify these tools.
+  - The whole tool needs a revamp. Most of the controls need moved into the shell.
+    - Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
+    - If this is already a SHELL batch that hasn't run, then disregard.
+      - Otherwise, make it a batch.
 
-  ```
-  - These must be moved anyway, but be aware that this bug is there if you're going to reuse code.
-  ```
+![alt text](image-4.png)
 
-  - MAke sure you are showing the funciton variable in the steps like F=ABC+AB
-    - IF no function variable is provided, use F
-      - Otherwise, use the provided variable.
-  - I'd like to minimize the steps taken without skipping anything.
-    - If expanding an expression will minimize steps, do that.
-    - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
-    - Suggest any other ways that we could make this a more practical learning tool.
+```         
+- These must be moved anyway, but be aware that this bug is there if you're going to reuse code.
+```
 
-  ![alt text](image-6.png)
+- MAke sure you are showing the funciton variable in the steps like F=ABC+AB
+  - IF no function variable is provided, use F
+    - Otherwise, use the provided variable.
+- I'd like to minimize the steps taken without skipping anything.
+  - If expanding an expression will minimize steps, do that.
+  - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
+  - Suggest any other ways that we could make this a more practical learning tool.
 
-  ```
-   - If this is in an upcoming batch, leave it for then.
-        - Otherwise, schedule it.
-  ```
+![alt text](image-6.png)
+
+```         
+ - If this is in an upcoming batch, leave it for then.
+      - Otherwise, schedule it.
+```
 
 - Start a planning session for this, but I will give you a short description of the main ideas below.
 
 - Overall design flow
+
   - Project Definition
     - Students start the design process with customer requirements (CRs) and a general project concept.
       - They synthesize those CRs into engineering requirement (ERs).
@@ -227,6 +255,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
     - The last step is system verificatio which verifies the ERs, since all interfaces were verified in block verifications.
 
 - I want you to make sure that all the connectivity is there and that the tools aren't overlapping.
+
   - Currently the interface definition tool loads a block editor. This is incorrect.
     - The interface definition tool should look more like the ER tool.
 
@@ -237,6 +266,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
 - The backgrounds should be dotted like the schematic.
 
 - The arc drawing should feel more like drawing wires in schematic editor.
+
   - These don't feel like the same core currently. Unify.
 
 - This is looking pretty good so far, but I want to keep an eye on the student import of markdown and export of latex, let's make sure to keep this felxible and modular.
