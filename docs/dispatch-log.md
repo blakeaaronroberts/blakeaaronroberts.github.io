@@ -595,3 +595,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | UX1e1 tool chrome (timing, schematic, requirements, interface-def) | UX1E1 | sonnet/low
 2026-12-17 | builder-logic | UX1e2 logic chrome | UX1E2 | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a3bc33379c698aa08)
+2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a4d7abe050dec1238)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a6b8fa0a8634c87a6)
