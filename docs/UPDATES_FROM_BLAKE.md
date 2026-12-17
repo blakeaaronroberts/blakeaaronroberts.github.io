@@ -15,19 +15,91 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
-- 
+-
 
 ## Bugs
 
-- 
+### Workbench
+
+- When loading the site: - This is still not orange, even though the output is once the site loads
+
+![alt text](image.png)
+
+- The preview schematics should match the site theme
+
+![alt text](image-10.png)
+
+- The highlighting is too small behind these. The symbols overlap the edge of the button highlighting. Make them have a little bit of room to breath.
+
+![alt text](image-11.png)
+
+- There are some inconsistencies in the top rail.
+  - Group all icons by category
+    - Open, New, Save, Etc. should all be by each other on the right side. Their should be an open and open project icon. I don't want textual buttons in this rail aside from the Figure title, status, frame selector, and export button.
+    - The frame selector might be best on the left by the figure title.
+    - Center the tools in the middle.
+    - Apply this general scheme to all tools and workbenches.
+  - Remove the 0x button. This is available as a tab now.
+
+![alt text](image-12.png)
+
+### Engineering Requirements
+
+- The results pane should be open when the tool loads.
+  - The checker should have everything as problem found until the ER is constructed to check each property.
+    - We need these properties to be explained within the tool somewhere.
+      - Use the standard as your source.
+  - Make it so checker, flags, and to fix are minimizable section of the results pane.
+    - Checker should be open by default.
+- The main page is still very cluttered.
+  - Adopt the new design language from UX1.
+  - This should be fun and intuitive. Right now it is messy and confusing. Dispatch a UX Designer agent if you need help.
+
+### Interface Definition
+
+- Same complaints as Engineering Requirements. This is progress, but not world-class at this point. Take another run at it. Let me know if you need a UX Designer agent or if you would like my input. Let's get our ideas aligned on this.
+
+### Phone Strip
+
+- I'm not sure what the "phone strip" is... If it's the elements picker on teh phone site, it is a good start. Not necessarily a finished product, but we can hold until we revisit.
+
+### FSM
+
+- seems to undo/redo fine.
+- Controls are in their own top rail below the main rail, but the main rail is empty.
+  - Move controls to the main top rail.
+  - Conform to the design decisions made globally for the workbench and tools.
+
+![alt text](image-13.png)
+
+- This is not just in this tool, but there are the old style drop-downs scattered throughout the site.
+  - Should we dispatch a ux review again to see what was missed in the redesign?
+
+![alt text](image-14.png)
+
+-
+
+### Block Diagram
+
+- There seems to be a double instantiation of the output here.
+  - It almost looks like schematic editor was instantiated inside of itself.
+
+![alt text](image-16.png)
+
+### Theme Selection
+
+- Awesome this is done, but terrible placement.
+  - What if we made this an icon and put it in the right main nav bar by the github and light/dark icons?
+
+![alt text](image-17.png)
 
 ## Features
 
-- 
+-
 
 ## Other
 
-- 
+-
 
 ## Triage
 
@@ -35,17 +107,14 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### BUG36 (Merged 2026-12-16): FSM labels and new-arc default input
 
+- In the workbench tabs the m in Machine isn't capitalized.
 
-  - In the workbench tabs the m in Machine isn't capitalized.
-
-
-  - If a state already transitions on 1, the new arc should be a 0
+- If a state already transitions on 1, the new arc should be a 0
 
 #### BUG37 (Merged 2026-12-16): FSM Editor auto-rearranges to avoid crossings
 
-  - The FSM Editor should rearrange itself to avoid crossing arcs and states like this, while minimizing how much it changes what the user drew:\n
-  - ![](images/paste-2.png)
-
+- The FSM Editor should rearrange itself to avoid crossing arcs and states like this, while minimizing how much it changes what the user drew:\n
+- ![](images/paste-2.png)
 
 #### BUG35 (Merged 2026-12-16): Workbench tabs no longer cross-populate
 
@@ -55,73 +124,61 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### BUG29 (Merged 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
 
-  - If you built this right, it should be one module that is reused for each tool, right?
-  - Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
+- If you built this right, it should be one module that is reused for each tool, right?
+- Shouldn't be terribly difficult to dispatch a low-effort haiku looking for the bug.
 
 #### BUG30 (Merged 2026-12-16): State Machine tab left rail
 
 #### BUG31 (Merged 2026-12-16): Simulator Run does nothing; README with instructions
 
-
 #### TM7 (Merged 2026-12-16): Timing Diagram fit, look controls, steps naming
 
+- Right now it is bigger than my view pane.
 
-  - Right now it is bigger than my view pane.
-  - This should happen dynamically, as the timing diagram is edited.
-    - There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
-      - Make the minimum size so small that almost no one would ever even try, like 240xsomething
-    - 
+- This should happen dynamically, as the timing diagram is edited.
+  - There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
+    - Make the minimum size so small that almost no one would ever even try, like 240xsomething
+  -
 
+- Help me decide and change sitewide.
 
+- Look and Size don't need to be separate subsections. Roll into one.
 
-  - Help me decide and change sitewide.
+- Put the size controls at the top.
+  - Look controls
+    - Every text field should have all of it's applicable fields following
+      - Size
+      - Color,
+      - Etc
 
+    - Numbering step edges starting at should default to 0 as the starting number
 
-  - Look and Size don't need to be separate subsections. Roll into one.
-  - Put the size controls at the top.
-    - Look controls
+    - Number every should accept numbers smaller than 1 and greater than 0 as long as waveDROM has that funcitonality too.
 
-      - Every text field should have all of it's applicable fields following
+    - DEfault text sizes:
 
-        - Size
-        - Color,
-        - Etc
+    | Text              | Size |
+    | ----------------- | ---- |
+    | Title (top)       | 48   |
+    | Title (bottom) 24 | 18   |
+    | Arrow label       | 24   |
+    | Tick label        | 18   |
+    | Data Label        | 24   |
+    | Line width        | 3    |
 
-      - Numbering step edges starting at should default to 0 as the starting number
+    : TABLE 1: Text Sizes
+    - When an arrow is placed, the dotted line should start at the edge the arrow will go to.
 
-      - Number every should accept numbers smaller than 1 and greater than 0 as long as waveDROM has that funcitonality too.
+- It feels awkward with it snapping tot he middle of the frame and tehn snapping to the edge on placement.
 
-      - DEfault text sizes:
+- Like all of our tools, we want this to feel like a pro tool with these code-able open-source tools embedded within.
 
-      | Text              | Size |
-      |-------------------|------|
-      | Title (top)       | 48   |
-      | Title (bottom) 24 | 18   |
-      | Arrow label       | 24   |
-      | Tick label        | 18   |
-      | Data Label        | 24   |
-      | Line width        | 3    |
+- We don't need all the features of PowerPoint (this would be insane).
+  - We do need all the essentials to be intuitive.
 
-      : TABLE 1: Text Sizes
+- A theme builder in the left rail could be cool.
 
-      - When an arrow is placed, the dotted line should start at the edge the arrow will go to.
-  - It feels awkward with it snapping tot he middle of the frame and tehn snapping to the edge on placement.
-
-
-
-
-
-  - Like all of our tools, we want this to feel like a pro tool with these code-able open-source tools embedded within.
-  - We don't need all the features of PowerPoint (this would be insane).
-    - We do need all the essentials to be intuitive.
-
-
-
-
-  - A theme builder in the left rail could be cool.
-
-
-  - Create a report for me that shows the differences and cost/time of implementation of each.
+- Create a report for me that shows the differences and cost/time of implementation of each.
 
 #### FL2 (Merged 2026-12-16): Function Lab Truth Table + Cases in one tab
 
@@ -129,7 +186,7 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Already merged as BUG24 to BUG26 (Blake's earlier text)
 
-  - Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
+- Make sure it is linked to the shcematic and other tools in the same way as the original. Remember that every tool int he workbench should populate every other one.
 
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
@@ -137,45 +194,42 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Blake's text
 
+- Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements.
 
+- Add more options to the "layouts" section of the split mode selector.
 
-
-
-  - Tools like the simulator could swap which one is called (SPICE/Verilator/Yosys/Whatever) based on the current circuit elements.
-
-
-  - Add more options to the "layouts" section of the split mode selector.
-  - The right split window may need its own left rail.
+- The right split window may need its own left rail.
 
 ![alt text](image-2.png)
 
-  - The steps must be minimized by default.
-  - These should be steps provided by the Boolean Solver tool.
-    - It currently shows the steps using grid minimization.
-    - It must show Algebraic steps.
-      - Apply this to all of these tools.
-  - They currently overflow out of the window.
-  - All the stuff from timing diagram is appended to the bottom the tool in the workbench.
-    - Unify these tools.
-  - The whole tool needs a revamp. Most of the controls need moved into the shell.
-    - Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
-    - If this is already a SHELL batch that hasn't run, then disregard.
-      - Otherwise, make it a batch.
+- The steps must be minimized by default.
+- These should be steps provided by the Boolean Solver tool.
+  - It currently shows the steps using grid minimization.
+  - It must show Algebraic steps.
+    - Apply this to all of these tools.
+- They currently overflow out of the window.
+- All the stuff from timing diagram is appended to the bottom the tool in the workbench.
+  - Unify these tools.
+- The whole tool needs a revamp. Most of the controls need moved into the shell.
+  - Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
+  - If this is already a SHELL batch that hasn't run, then disregard.
+    - Otherwise, make it a batch.
 
 ![alt text](image-4.png)
 
-```         
 ```
 
-  - IF no function variable is provided, use F
-    - Otherwise, use the provided variable.
-  - If expanding an expression will minimize steps, do that.
-  - If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
-  - Suggest any other ways that we could make this a more practical learning tool.
+```
+
+- IF no function variable is provided, use F
+  - Otherwise, use the provided variable.
+- If expanding an expression will minimize steps, do that.
+- If the same operation is performed multiple times in a row on different paris of variables, give substeps that are minimized by default. There should be an option when exporting to show substeps or not.
+- Suggest any other ways that we could make this a more practical learning tool.
 
 ![alt text](image-6.png)
 
-```         
+```
  - If this is in an upcoming batch, leave it for then.
       - Otherwise, schedule it.
 ```
@@ -183,7 +237,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 - Start a planning session for this, but I will give you a short description of the main ideas below.
 
 - Overall design flow
-
   - Project Definition
     - Students start the design process with customer requirements (CRs) and a general project concept.
       - They synthesize those CRs into engineering requirement (ERs).
@@ -219,7 +272,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
     - The last step is system verificatio which verifies the ERs, since all interfaces were verified in block verifications.
 
 - I want you to make sure that all the connectivity is there and that the tools aren't overlapping.
-
   - Currently the interface definition tool loads a block editor. This is incorrect.
     - The interface definition tool should look more like the ER tool.
 
@@ -230,7 +282,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 - The backgrounds should be dotted like the schematic.
 
 - The arc drawing should feel more like drawing wires in schematic editor.
-
   - These don't feel like the same core currently. Unify.
 
 - This is looking pretty good so far, but I want to keep an eye on the student import of markdown and export of latex, let's make sure to keep this felxible and modular.
