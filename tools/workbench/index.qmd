@@ -7,6 +7,7 @@ css:
   - ../shared/editor-shell.css
   - ../timing/src/timing.css
   - ../shared/logic.css
+  - ../shared/src/editor/float-field.css
   - ../logic/truth-table/src/table.css
   - ../logic/kmap/src/kmap.css
   - ../logic/solver/src/solver.css
