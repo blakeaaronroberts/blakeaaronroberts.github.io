@@ -16,7 +16,7 @@ Deno.test("selected and pressed editor controls fill with ink, not accent", asyn
     const css = await read(p);
     for (const m of css.matchAll(/([^{}]*\[aria-(?:pressed|selected)="true"\][^{}]*)\{([^}]*)\}/g)) {
       if (/inset|underline|border-bottom/.test(m[2]) || /\.td-subtabs/.test(m[1])) continue;
-      assert(!/background:\s*var\(--role-accent/.test(m[2]), `${p}: ${m[1].trim()} fills with accent`);
+      assert(!/background:\s*var\(--role-accent(?!-soft)/.test(m[2]), `${p}: ${m[1].trim()} fills with accent`);
     }
   }
 });
@@ -26,12 +26,11 @@ Deno.test("E2.6: no selected, pressed, expanded or on state uses accent", async 
   for (const p of files) {
     const css = await read(p);
     for (const m of css.matchAll(/([^{}]*(?:\[aria-(?:pressed|selected|expanded)="true"\]|\[data-on\])[^{}]*)\{([^}]*)\}/g)) {
-      assert(!/--role-accent/.test(m[2]), `${p}: ${m[1].trim()} uses accent`);
+      assert(!/--role-accent(?!-soft)/.test(m[2]), `${p}: ${m[1].trim()} uses accent`);
     }
   }
   const ui = await read("tools/shared/ui.css");
-  assert(/\.ui-tab \{[^}]*linear-gradient\(var\(--role-ink\)/.test(ui), ".ui-tab underline not ink");
-  assert(/\.ui-secbar \{[^}]*linear-gradient\(var\(--role-ink\)/.test(ui), ".ui-secbar fill not ink");
+  assert(/\.ui-tab\[aria-selected="true"\] \{[^}]*--role-accent-soft/.test(ui), ".ui-tab selected is not accent-soft");
 });
 
 Deno.test("CODE1: code entry is one shared class, theme tokens only, on every source textarea", async () => {
