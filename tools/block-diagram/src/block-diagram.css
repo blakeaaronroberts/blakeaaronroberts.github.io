@@ -3,9 +3,12 @@
 .fe-canvas .bd-edge { cursor: pointer; }
 .fe-canvas .bd-edge-label { cursor: ew-resize; }
 .bd-port-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .72rem; }
-/* BUG17: the palette as drawn tiles (the Schematic Editor's), and Selection labels above their fields so none is cut off. */
-.bd .fe-sym-cat .fe-symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .3rem; }
-.bd .fe-symbols .fe-part { display: flex; flex-direction: column; align-items: center; gap: .15rem; height: auto; }
-.bd .fe-symbols .bd-art { flex: none; }
-.bd .fe-pane .fe-props .form-label { display: block; }
-.bd .fe-pane .fe-props .form-label > span { display: block; white-space: normal; }
+/* BUG17, BD3: the palette as drawn tiles and Selection labels above their fields. Docked panes sit in the host rail, outside .bd, so no rule here may need that root.
+   Flat and borderless like the shared UX1 style: tiles take the shared tokens, no frames. */
+.fe-symbols:has(.bd-art) { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .3rem; }
+.fe-symbols .fe-part:has(.bd-art) { display: flex; flex-direction: column; align-items: center; gap: .15rem; height: auto; border: 0; background: transparent; border-radius: .35rem; }
+.fe-symbols .fe-part:has(.bd-art):hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.fe-symbols .bd-art { flex: none; }
+.fe-props:has(.bd-side-title) .form-label { display: block; }
+.fe-props:has(.bd-side-title) .form-label > span { display: block; white-space: normal; }
+.bd-side-title { margin: 0 0 .4rem; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }

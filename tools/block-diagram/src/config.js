@@ -293,7 +293,7 @@ export const createConfig = (pack = plainPack, { interfaces = null, workbench = 
   },
   defaultMode: "select",
   shell: {
-    label: STRINGS.editorLabel, view: "blocks", symbols: STRINGS.symbols, catalog: CATALOG, search: STRINGS.search, count: (d) => fill(STRINGS.count, { n: d.blocks.length }),
+    label: STRINGS.editorLabel, openable: true, view: "blocks", symbols: STRINGS.symbols, catalog: CATALOG, search: STRINGS.search, count: (d) => fill(STRINGS.count, { n: d.blocks.length }),
     empty: { title: STRINGS.emptyTitle, hint: STRINGS.emptyHint, is: (d) => !d.blocks.length },
     keys: [[STRINGS.keysDo, STRINGS.keysResult]],
   },

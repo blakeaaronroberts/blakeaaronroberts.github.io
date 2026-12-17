@@ -1,5 +1,5 @@
 # BD3: Block Diagram polish
 
-Status: approved 2026-12-17; waits for UX1 spec. Source: [docs/sys_wb_review.md](../sys_wb_review.md) section "Block Diagram" (Blake's text, verbatim there).
+Status: second pass partial 2026-12-17 on bd3: shell.openable set (needs BUG42 editor.js pass-through); Symbols pane redesign not done. Waits for Blake.
 
 Elegance like the Schematic Editor, pared back. Symbol pane is odd; shapes load in the standalone tool but not in the Workbench: fix and infer other gaps.
