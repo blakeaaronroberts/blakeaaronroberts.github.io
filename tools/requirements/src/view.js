@@ -12,7 +12,7 @@ import { loadExports } from "./exports-loader.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
-import { normalizeRail, KEEP_FROM } from "../../shared/src/editor/shell/rail.js";
+import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
 
 const h = (tag, props = {}, ...kids) => {
@@ -49,13 +49,13 @@ export function createView(root, session, options = {}) {
   const spec = formSpec({
     label: S.title, openable: true,
     main: '<div class="rq"></div>',
-    inputs: '<div class="rq-pane-body rq-inputs"></div>',
     results: '<div class="rq-pane-body rq-results"></div>',
     cells: [{ cls: "rq-count" }],
   });
+  spec.panes = spec.panes.filter((p) => p.title !== "Inputs");   // nothing to put there: no title input, CR box is in the builder
   const shell = createShell(root, spec, { embed, win, doc });
   if (embedded) shell.el.setAttribute("data-embedded", "");
-  const work = root.querySelector(".rq"), inputs = root.querySelector(".rq-inputs"), results = root.querySelector(".rq-results");
+  const work = root.querySelector(".rq"), results = root.querySelector(".rq-results");
   const say = (text, bad = false) => { shell.statusEl.textContent = text; shell.statusEl.toggleAttribute("data-error", bad); };
 
   // ---- title and the Open picker
@@ -64,7 +64,6 @@ export function createView(root, session, options = {}) {
     if (!f) return;
     try { session.load(await f.text()); say(S.loaded); } catch (err) { say(`${S.loadFailed}: ${err.message}`, true); }
   } });
-  const titleIn = h("input", { class: "ui-input", type: "text", "data-role": "doc-title", value: session.doc.title, onchange: (e) => session.setTitle(e.target.value) });
 
   // ---- customer requirement box
   const custIn = h("input", { class: "ui-input", type: "text", "data-role": "customer-input" });
@@ -103,7 +102,7 @@ export function createView(root, session, options = {}) {
   const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
   const listBox = h("section", {}, h("h3", { text: S.listHead }), listHost);
   work.append(builder, listBox);
-  inputs.append(field(S.docTitle, titleIn), fileInput);
+  work.append(fileInput);
 
   // ---- builder logic
   const statement = () => statementOf(draft.parts);
@@ -207,7 +206,6 @@ export function createView(root, session, options = {}) {
     paintFor(); paintList(); paintCustomers(); paintResults();
     const n = session.doc.requirements.length;
     root.querySelector(".rq-count").textContent = n === 1 ? S.countOne : fill(S.count, { n });
-    if (doc.activeElement !== titleIn) titleIn.value = session.doc.title;
     mountExports();
   }
 
@@ -224,12 +222,11 @@ export function createView(root, session, options = {}) {
   const commands = { undo: () => session.undo(), redo: () => session.redo(), open: () => fileInput.click?.(), exportWindow: () => openExport(), help: () => shell.keys.toggle() };
   shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
 
-  // ---- rail: the saved state wins; a first visit opens Inputs only where the flyout pushes and the document is empty
+  // ---- rail: the saved state wins; a first visit opens Results
   let saved = null;
   try { saved = JSON.parse(railStore?.read() ?? null); } catch { /* a bad saved value: the defaults */ }
   const rail = normalizeRail(saved);
-  const width = (embedded ? shell.el.clientWidth : win?.innerWidth) || KEEP_FROM;
-  if (!saved && (width < KEEP_FROM || session.doc.customers.length || session.doc.requirements.length)) rail.open[FORM_VIEW] = [];
+  if (!saved) rail.open[FORM_VIEW] = ["results"];
   const ctl = shell.mountPanes({ rail, getView: () => FORM_VIEW, sheet: false, save: () => railStore?.write(JSON.stringify(rail)) });
   ctl.railShow();
 

@@ -160,17 +160,22 @@ Deno.test("shell page: toolbar Export, Keys (Undo, Redo, Open in the rail); Inpu
   eq(q(".fe").getAttribute("data-viewport"), "custom");
   eq(all(".fe-toolbar [data-cmd]").map((b) => b.dataset.cmd), ["exportWindow", "help"]);
   eq(all(".fe-rail-ctl [data-cmd]").map((b) => [b.dataset.cmd, b.disabled]), [["undo", true], ["redo", true], ["open", false]]);   // SHELL3: the rail holds them
-  eq(all(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["inputs", "results"]);
+  eq(all(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["results"]);
   assert(!q(".rq-bar"), "old header gone");
-  assert(q('.rq [data-role="builder"] [data-role="customers"]') && !q(".fe-inputs-pane [data-role=\"customers\"]") && q(".fe-inputs-pane [data-role=\"doc-title\"]"), "inputs pane");
+  assert(q('.rq [data-role="builder"] [data-role="customers"]') && !q(".fe-inputs-pane [data-role=\"customers\"]") && !q('[data-role="doc-title"]') && !q(".fe-inputs-pane"), "no Inputs pane, no title input");
   assert(q('.fe-results-pane [data-role="checker"]') && q('.fe-sec [data-role="list"]'), "work area");
 });
 
-Deno.test("first visit: Inputs open where the flyout pushes, closed below; saved state wins", () => {
-  assert(setup().q(".fe-inputs-pane").open, "wide");
-  assert(!setup({ width: 800 }).q(".fe-inputs-pane").open, "below 1024");
-  const saved = JSON.stringify({ open: { form: ["results"] } });
-  assert(setup({ width: 800, saved }).q(".fe-results-pane").open, "saved");
+Deno.test("first visit: Results open; saved state wins", () => {
+  assert(setup().q(".fe-results-pane").open, "wide");
+  const saved = JSON.stringify({ open: { form: [] } });
+  assert(!setup({ width: 800, saved }).q(".fe-results-pane").open, "saved");
+});
+
+Deno.test("an old document with a title still loads", () => {
+  const { session } = setup();
+  session.load(JSON.stringify({ version: 2, title: "Old", customers: [], requirements: [] }));
+  eq(session.doc.title, "Old");
 });
 
 Deno.test("undo and redo: toolbar, disabled when empty; keys outside text fields only", () => {
@@ -234,7 +239,7 @@ Deno.test("Open: a bad file reports and leaves the document", async () => {
 
 Deno.test("panes are exposed for a host", () => {
   const { view } = setup();
-  eq(view.panes.map((p) => p.querySelector("summary").textContent), ["Inputs", "Results"]);
+  eq(view.panes.map((p) => p.querySelector("summary").textContent), ["Results"]);
 });
 
 Deno.test("ER7: the checker lives in the Results pane, filled before anything is added", () => {
