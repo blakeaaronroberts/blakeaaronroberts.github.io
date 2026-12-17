@@ -37,6 +37,23 @@ include-in-header:
 swaps the middle layer for `themes/okabe-ito/light|dark.scss` and uses only
 the Okabe-Ito fonts file.
 
+## Roles (site themes)
+
+Each site theme sets these per mode; `custom.scss` publishes them as `--role-*`.
+
+| Role | Use |
+|---|---|
+| `$role-background`, `ink`, `muted`, `rule`, `surface`, `accent`, `accent-hover` | existing |
+| `$role-raised` | panes, cards, menus: a step above the ground |
+| `$role-sunken` | fields, wells: a step below |
+| `$role-on-accent` | text on an accent fill |
+| `$role-focus` | focus ring (default: accent) |
+
+`--role-hover` and `--role-accent-soft` are derived in `custom.scss` with `color-mix`. Spacing `--ui-s1..s8`, type `--ui-fs-*`,
+radius `--ui-r-sm/md/lg` (4/8/12), motion and `[data-density="compact"]` are in `custom.scss` (UX1a); nothing reads them yet.
+`quarto run scripts/contrast.js` fails if text is under 4.5:1 or a control edge, button fill or focus ring under 3:1.
+Inter is already self-hosted by `blueprint/fonts.html`; Plex Mono is for values only.
+
 ## Rules
 
 - Figures, diagrams, plots and embed plates always use the universal theme (`figures.scss`).
