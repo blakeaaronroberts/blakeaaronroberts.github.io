@@ -1,0 +1,50 @@
+// ER parts editor (PLAN1B step 3): the freeform sentence of chips and free text, plus the insert bar. DOM, no state of its own
+// beyond the focus position. The host owns the parts list: get() reads it, set(parts) replaces it, change() repaints the host.
+import { OPENERS } from "./model.js";
+import { newPart, moveItem } from "./parts.js";
+import { S, PART } from "./strings.js";
+
+// Components the insert bar offers (free text is always offered). Measure keeps its enforced comparator, value and unit.
+export const INSERTABLE = ["opener", "action", "object", "measure", "condition", "time", "environment", "reference"];
+
+export function createPartsEditor({ h, get, set, change }) {
+  let lastFocus = null;
+  const box = h("div", { class: "rq-parts", "data-role": "parts" });
+  const bar = h("div", { class: "rq-insert", role: "toolbar", "aria-label": S.insertHead, "data-role": "insert" },
+    h("b", { text: S.insertHead }),
+    h("button", { class: "ui-btn", type: "button", "data-insert": "text", text: S.textPart, onclick: () => insert("text") }),
+    ...INSERTABLE.map((k) => h("button", { class: "ui-btn", type: "button", "data-insert": k, text: PART[k], onclick: () => insert(k) })));
+
+  function insert(kind) {
+    const parts = get();
+    const at = lastFocus == null ? parts.length : Math.min(lastFocus + 1, parts.length);
+    const part = kind === "opener" && parts.some((p) => p.kind === "opener") ? newPart("text") : newPart(kind, kind === "opener" ? { id: "shall" } : {});
+    set([...parts.slice(0, at), part, ...parts.slice(at)]);
+    lastFocus = at; paint(); box.querySelector(`[data-index="${at}"] input, [data-index="${at}"] select`)?.focus?.(); change();
+  }
+  const setPart = (i, patch) => { set(get().map((p, j) => (j === i ? { ...p, ...patch } : p))); change(); };
+  const partInput = (i, key, label, value, extra = {}) => h("input", { class: "ui-input rq-pin", type: "text", "aria-label": label, "data-field": key, value, ...extra,
+    onfocus: () => { lastFocus = i; }, oninput: (e) => setPart(i, { [key]: e.target.value }) });
+  const partSelect = (i, key, label, value, options) => h("select", { class: "ui-select", "aria-label": label, "data-field": key,
+    onfocus: () => { lastFocus = i; }, onchange: (e) => setPart(i, { [key]: e.target.value }) },
+    ...options.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
+
+  function paint() {
+    const parts = get();
+    box.replaceChildren(...parts.map((p, i) => {
+      const name = p.kind === "text" ? S.textPart : PART[p.kind];
+      let body;
+      if (p.kind === "opener") body = [partSelect(i, "id", PART.opener, p.id, OPENERS.map((o) => [o.id, o.text]))];
+      else if (p.kind === "measure") body = [partInput(i, "cmp", PART.cmp, p.cmp, { list: "rq-cmps" }), partInput(i, "value", PART.value, p.value), partInput(i, "unit", PART.unit, p.unit)];
+      else if (p.kind === "condition" || p.kind === "time") body = [partInput(i, "lead", PART.lead, p.lead), partInput(i, "text", name, p.text)];
+      else body = [partInput(i, "text", name, p.text)];
+      const move = (to) => () => { set(moveItem(get(), i, to)); paint(); change(); };
+      return h("span", { class: p.kind === "text" ? "rq-part" : "rq-part rq-chip", "data-kind": p.kind, "data-index": String(i) },
+        p.kind === "text" ? null : h("small", { text: name }), ...body,
+        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-earlier", "aria-label": S.movePartUp, text: "\u2190", disabled: i === 0, onclick: move(i - 1) }),
+        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-later", "aria-label": S.movePartDown, text: "\u2192", disabled: i === parts.length - 1, onclick: move(i + 1) }),
+        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-remove", "aria-label": `${S.removePart} ${name}`, text: "\u00d7", onclick: () => { set(get().filter((_, j) => j !== i)); lastFocus = null; paint(); change(); } }));
+    }), h("datalist", { id: "rq-cmps" }, ...PART.cmps.map((c) => h("option", { value: c }))));
+  }
+  return { bar, box, paint, insert, reset: () => { lastFocus = null; } };
+}

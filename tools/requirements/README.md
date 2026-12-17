@@ -145,3 +145,7 @@ sequenceDiagram
 ## Extend
 
 New part kind: add it to `PART_KINDS` and `newPart`/`partText` in `parts.js`, a chip in `view.js`, `PART` strings in `strings.md`. New checker rule: add an entry to `RULES` in `rules.js` (id, property, `reason(ctx)`) and an example in `strings.md` `EXAMPLES`. New export: add an item to `ITEMS` in `export-provider.js` and a function in `exports.js`.
+
+## Parts editor
+
+`src/parts-editor.js` holds the freeform sentence editor (insert bar, chips, move, remove); `view.js` mounts it with `createPartsEditor({ h, get, set, change })`. Components: opener, action, object, measure (comparator, value, unit), condition, time, environment, reference, plus free text.
