@@ -118,7 +118,7 @@ Old data: arrow `props` in an older Block Diagram autosave (`interface-definitio
 
 ## Tests
 
-`quarto run tools/interface-definition/test/run.js` (33 tests in `model`, `state`, `types`, `view`, `export`; `form-dom.js` and `sample.js` are helpers). In CI.
+`quarto run tools/interface-definition/test/run.js` (36 tests in `model`, `state`, `types`, `view`, `export`; `form-dom.js` and `sample.js` are helpers). In CI.
 
 ## Extend
 
