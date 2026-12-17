@@ -107,3 +107,46 @@ Deno.test("BUG25: each ER id on a card links to the Requirements tool; a disconn
   createView(root, session, { doc, win, embed: true });
   eq(root.querySelectorAll('[data-role="er-link"]').length, 0, "embed");
 });
+
+// ---- IF4
+Deno.test("IF4: property name offers the type's suggested properties", () => {
+  const { all, q } = setup((s) => { const id = s.addInterface({ from: OUTSIDE, to: "b1", type: "dcpwr" }); s.addProperty(id, {}); });
+  const list = q('[data-role="prop-suggest"]');
+  assert(list, "datalist");
+  const opts = list.querySelectorAll("option").map((o) => o.value);
+  assert(opts.includes("Vmax") && opts.includes("Start-up time"), "common and possible");
+  assert(all('[data-role="prop-name"]')[0].list || all('[data-role="prop-name"]')[0].getAttribute("list"), "linked");
+});
+
+Deno.test("IF4: unit dropdown rewrites the unit of the value", () => {
+  const { q, type, session } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "Vmax", value: "5.25" }); });
+  type(q('[data-role="prop-unit"]'), "V");
+  eq(session.doc.interfaces[0].properties[0].value, "5.25V");
+  type(q('[data-role="prop-unit"]'), "mV");
+  eq(session.doc.interfaces[0].properties[0].value, "5.25mV");
+  type(q('[data-role="prop-unit"]'), "");
+  eq(session.doc.interfaces[0].properties[0].value, "5.25");
+});
+
+Deno.test("IF4: unit dropdown shows the unit already in the value", () => {
+  const { q } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "I", value: "500mA" }); });
+  eq(q('[data-role="prop-unit"]').value, "mA");
+});
+
+Deno.test("IF4: add-suggested button fills missing common properties, no duplicates", () => {
+  const { q, click, session } = setup((s) => { const id = s.addInterface({ from: OUTSIDE, to: "b1", type: "other" }); s.editInterface(id, { type: "other" }); });
+  session.editInterface(session.doc.interfaces[0].id, { type: "usrin" });
+  const before = session.doc.interfaces[0].properties.length;
+  click(q('[data-role="prop-suggested"]'));
+  const n = session.doc.interfaces[0].properties.length;
+  assert(n > before, "added");
+  click(q('[data-role="prop-suggested"]'));
+  eq(session.doc.interfaces[0].properties.length, n, "idempotent");
+});
+
+Deno.test("IF4: card shows a status chip with its flag count", () => {
+  const { q } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "a" }); });
+  const chip = q('[data-role="card-status"]');
+  assert(chip && chip.textContent.length > 0, "chip");
+  assert(chip.getAttribute("data-state") === "warn", "warn state");
+});

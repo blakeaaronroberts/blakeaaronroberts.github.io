@@ -15,3 +15,6 @@
 .if-flags li { padding: 4px 10px; background: var(--role-surface); border-left: 3px solid var(--role-accent); }
 .if-flags:empty { display: none; }
 .if-legacy { display: grid; gap: 8px; padding: 10px 12px; border: 1px dashed var(--role-ink); }
+.if-chip { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .8em; font-weight: 600; background: var(--role-surface); }
+.if-chip[data-state="ok"] { color: var(--role-accent); }
+.if-chip[data-state="warn"] { background: var(--role-accent); color: var(--role-background); }

@@ -4,7 +4,7 @@
 import { STRINGS as S } from "./strings.js";
 import { fill } from "./fill.js";
 import { focusTarget, targetId, toolHref } from "../../shared/src/design/nav.js";
-import { TYPES } from "./types.js";
+import { TYPES, typeInfo } from "./types.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { formSpec, setWarnings, FORM_VIEW } from "../../shared/src/editor/shell/form.js";
 import { normalizeRail, KEEP_FROM } from "../../shared/src/editor/shell/rail.js";
@@ -39,6 +39,9 @@ const download = (name, text, mime) => {
   const a = h("a", { href: url, download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+const UNITS = ["V", "mV", "A", "mA", "uA", "W", "mW", "Hz", "kHz", "MHz", "baud", "bps", "s", "ms", "us", "ns", "dBm", "dB", "degC", "N", "RPM", "mm", "%"];
+const splitUnit = (v) => { const t = String(v ?? "").trim(), u = [...UNITS].sort((a, b) => b.length - a.length).find((x) => t.length > x.length && t.endsWith(x) && /[\d.]\s*$/.test(t.slice(0, -x.length))); return u ? [t.slice(0, -u.length).trim(), u] : [t, ""]; };
+const suggestions = (code) => { const t = typeInfo(code); return t ? [...t.common, ...t.possible].map((x) => x.name) : []; };
 const csv = (text) => text.split(",").map((x) => x.trim()).filter(Boolean);
 
 // options: win, doc (tests pass a stand-in); embed (disconnected); embedded (in a host's box); railStore { read(), write(text) }.
@@ -66,8 +69,11 @@ export function createView(root, session, options = {}) {
     if (value && !opts.some(([v]) => v === value)) opts.push([value, value]);
     return opts;
   };
-  const select = (opts, value, role, onchange) => h("select", { class: "ui-select", "data-role": role, onchange: (e) => onchange(e.target.value) },
-    ...opts.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
+  const select = (opts, value, role, onchange) => {
+    const el = h("select", { class: "ui-select", "data-role": role, onchange: (e) => onchange(e.target.value) },
+      ...opts.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
+    el.value = value ?? ""; return el;
+  };
 
   // ---- the Inputs pane: where a new interface starts
   const adder = (role, text, init) => h("button", { class: "ui-btn", type: "button", "data-role": role, text, onclick: () => session.addInterface({ type: "", ...init }) });
@@ -86,8 +92,9 @@ export function createView(root, session, options = {}) {
     const k = known();
     return h("li", { class: "if-prop", "data-role": "property", "data-id": p.id },
       h("div", { class: "if-row" },
-        field(S.propName, h("input", { class: "ui-input", type: "text", "data-role": "prop-name", value: p.name, onchange: (e) => session.editProperty(i.id, p.id, { name: e.target.value }) })),
+        field(S.propName, h("input", { class: "ui-input", type: "text", "data-role": "prop-name", value: p.name, list: suggestions(i.type).length ? `if-sug-${i.id}` : null, onchange: (e) => session.editProperty(i.id, p.id, { name: e.target.value }) })),
         field(S.propValue, h("input", { class: "ui-input", type: "text", "data-role": "prop-value", value: p.value, onchange: (e) => session.editProperty(i.id, p.id, { value: e.target.value }) })),
+        field(S.propUnit, select([["", S.unitNone], ...UNITS.map((u) => [u, u])], splitUnit(p.value)[1], "prop-unit", (u) => session.editProperty(i.id, p.id, { value: splitUnit(p.value)[0] + u }))),
         h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "prop-remove", text: S.removeProperty, onclick: () => session.removeProperty(i.id, p.id) })),
       h("fieldset", { class: "if-why" }, h("legend", { text: S.whyHead }),
         field(S.whyKind, select(whyOpts, why.kind, "why-kind", (v) => (v ? setWhy({ kind: v }) : session.editProperty(i.id, p.id, { why: null })))),
@@ -105,7 +112,7 @@ export function createView(root, session, options = {}) {
     const outsideLabel = (side) => i[side] === OUTSIDE && field(S.outsideLabel, h("input", { class: "ui-input", type: "text", "data-role": `${side}-label`, value: i[`${side}Label`] ?? "", onchange: (e) => session.editInterface(i.id, { [`${side}Label`]: e.target.value }) }));
     const refs = k.ers || k.blocks ? h("datalist", { id: `if-refs-${i.id}` }, ...[...(k.ers ?? []).map((e) => e.id), ...(k.blocks ?? []).map((b) => b.id)].map((v) => h("option", { value: v }))) : null;
     return h("section", { class: "if-card", "data-role": "card", "data-id": i.id },
-      h("h3", {}, h("span", { text: `${i.id} ` }), h("span", { "data-role": "card-name", text: session.name(i.id) })),
+      h("h3", {}, h("span", { text: `${i.id} ` }), h("span", { "data-role": "card-name", text: session.name(i.id) }), h("span", { class: "if-chip", "data-role": "card-status" })),
       tag && h("p", { class: "ui-note", text: tag === "in" ? S.boundaryIn : S.boundaryOut }),
       h("div", { class: "if-row" },
         field(S.from, select(endOptions(i.from), i.from ?? "", "from", (v) => session.editInterface(i.id, { from: v || null }))),
@@ -114,11 +121,16 @@ export function createView(root, session, options = {}) {
         field(S.ers, erIn)),
       !embed && i.erIds.length > 0 && h("ul", { class: "if-er-links", "data-role": "er-links" }, ...i.erIds.map((id) => h("li", {}, h("a", { "data-role": "er-link", "data-er": id, href: toolHref("requirements", id, { workbench: embedded }), target: "_blank", rel: "noopener", text: fill(S.openRequirement, { id }) })))),
       k.ers && h("datalist", { id: `if-ers-${i.id}`, "data-role": "er-list" }, ...k.ers.map((e) => h("option", { value: e.id, text: e.statement }))),
+      suggestions(i.type).length > 0 && h("datalist", { id: `if-sug-${i.id}`, "data-role": "prop-suggest" }, ...suggestions(i.type).map((v) => h("option", { value: v }))),
       refs, outsideLabel("from"), outsideLabel("to"),
       h("h4", { "data-role": "prop-head", text: fill(S.propertiesHead, { n: i.properties.length }) }),
       h("ul", { class: "if-props" }, ...i.properties.map((p) => propertyRow(i, p))),
       h("div", { class: "if-row" },
         h("button", { class: "ui-btn", type: "button", "data-role": "prop-add", text: S.addProperty, onclick: () => session.addProperty(i.id, {}) }),
+        h("button", { class: "ui-btn", type: "button", "data-role": "prop-suggested", text: S.fillCommon, onclick: () => {
+          const cur = session.doc.interfaces.find((x) => x.id === i.id), have = new Set(cur.properties.map((x) => x.name));
+          for (const n of suggestions(cur.type)) if (!have.has(n)) session.addProperty(i.id, { name: n });
+        } }),
         h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "interface-remove", text: S.remove, onclick: () => session.removeInterface(i.id) })),
       h("ul", { class: "if-flags", "data-role": "card-flags", role: "status" }));
   }
@@ -131,6 +143,8 @@ export function createView(root, session, options = {}) {
       const id = el.getAttribute("data-id"), box = el.querySelector('[data-role="card-flags"]');
       box.replaceChildren(...all.filter((f) => f.interfaceId === id).map((f) => h("li", { text: flagText(f) })));
       el.querySelector('[data-role="card-name"]').textContent = session.name(id);
+      const n0 = all.filter((f) => f.interfaceId === id).length, chip = el.querySelector('[data-role="card-status"]');
+      chip.textContent = n0 ? fill(S.chipWarn, { n: n0 }) : S.chipOk; chip.setAttribute("data-state", n0 ? "warn" : "ok");
       const n = session.doc.interfaces.find((i) => i.id === id)?.properties.length ?? 0;
       el.querySelector('[data-role="prop-head"]').textContent = fill(S.propertiesHead, { n });
     }
