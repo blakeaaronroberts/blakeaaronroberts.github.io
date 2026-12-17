@@ -619,3 +619,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | rail undo/redo routing other tabs | BUG40 | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a13550bc0838ac00b)
 2026-12-17 | builder-editor | canUndo/canRedo on editor API | BUG41 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ac2a1d431dc55df57)
+2026-12-17 | builder-editor | UX1g theme picker + phone strip | UX1 | sonnet/low
+2026-12-17 | builder-editor | ER tool reorganisation | ER7 | sonnet/low
+2026-12-17 | builder-editor | Interface Definition rev 2 | IF4 | sonnet/low
