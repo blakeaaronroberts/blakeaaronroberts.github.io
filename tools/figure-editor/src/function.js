@@ -124,7 +124,8 @@ export function exportFiles(id, circuitText, written, ports = null) {
 export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(",")})=${f.table}`).join(";");
 
 import { casesHtml } from "./function-cases.js";
-import { hydrateSelects } from "../../shared/src/editor/ui-select.js";
+import { createUiSelect, hydrateSelects } from "../../shared/src/editor/ui-select.js";
+import { floatField } from "../../shared/src/editor/float-field.js";
 import { W } from "./strings.js";
 
 const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
@@ -135,16 +136,16 @@ export async function mount(element, host) {
   const state = make("p", { className: "fe-fn-state" });
   state.setAttribute("role", "status");
   let shownList = null, readonly = false;   // readonly: the views hold a state machine's functions (D4)
-  const style = make("select", { className: "fe-fn-style" });
-  style.setAttribute("aria-label", W.gatesLabel);
-  style.append(...STYLE_NAMES.map(([value, text]) => make("option", { value, textContent: text })));
+  const style = createUiSelect(document, { options: STYLE_NAMES, value: STYLE_NAMES[0][0], label: W.gatesLabel, extra: { class: "fe-fn-style" } });
+  style.classList.add("fe-fn-style");
+  const styleText = () => STYLE_NAMES.find(([v]) => v === style.value)?.[1] ?? "";
   const build = button("Build circuit from function", () => {
     // What was written last, even before the refresh that follows it has run (the host refreshes 150 ms after a change).
     const list = host.written() ?? shownList;
     if (!list) return;
     try {
       const circuit = buildCircuit(list, { style: style.value }), gates = circuit.elements.length;
-      const said = `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${style.selectedOptions[0].textContent}. Undo (Ctrl+Z) brings the figure back.`;
+      const said = `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${styleText()}. Undo (Ctrl+Z) brings the figure back.`;
       host.build(JSON.stringify(circuit), list, namesFor(host.circuit(), host.names?.()), said);
     }
     catch (e) { host.status(`Could not build the circuit: ${e.message}`, true); }
@@ -171,7 +172,7 @@ export async function mount(element, host) {
     try { built = buildCircuit(list, { style: style.value }); }
     catch (e) { host.write(list); host.status(`The circuit was not rebuilt: ${e.message}`, true); return true; }
     const gates = built.elements.length;
-    host.build(JSON.stringify(built), list, namesFor(circuit, host.names?.()), `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${style.selectedOptions[0].textContent}. Undo (Ctrl+Z) brings the figure back.`);
+    host.build(JSON.stringify(built), list, namesFor(circuit, host.names?.()), `Built the circuit from the function: ${gates} ${gates === 1 ? "gate" : "gates"}, ${styleText()}. Undo (Ctrl+Z) brings the figure back.`);
     builtText = host.circuit();
     return true;
   }
@@ -180,6 +181,12 @@ export async function mount(element, host) {
   // The Cases controls (the truth table that fills the Timing Diagram); the host wires them (casesPane)
   const cases = make("div", { className: "fe-fn-cases", innerHTML: casesHtml("btn btn-sm fe-btn") });
   hydrateSelects(cases, document);   // SEL2
+  // UX2G: the port fields float their labels (the same text; the elements stay, so the truth-table wiring finds them)
+  for (const input of cases.querySelectorAll("[data-truth-inputs], [data-truth-outputs]")) {
+    const old = input.closest("label"), text = old?.textContent ?? "";
+    const h = (tag, a = {}, ...k) => { const { class: c, text: t, ...rest } = a, e = make(tag); if (c) e.className = c; if (t != null) e.textContent = t; for (const [n, v] of Object.entries(rest)) e.setAttribute(n, v); e.append(...k); return e; };
+    old?.replaceWith(floatField(h, text, input));
+  }
   const shownViews = [];
   // FL2: the retired "cases" view id opens the truth table
   const select = (raw) => { const id = raw === "cases" ? "truth-table" : raw; for (const v of shownViews) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
@@ -208,8 +215,8 @@ export async function mount(element, host) {
 
   // The solver works on one expression: with several outputs, this picks which.
   const algebra = views.find((v) => v.id === "solver");
-  const output = make("select", { ariaLabel: W.output });
-  const pick = make("label", { className: "fe-fn-pick", hidden: true }, );
+  const output = createUiSelect(document, { label: W.output });
+  const pick = make("div", { className: "fe-fn-pick", hidden: true });
   pick.append(make("span", { className: "fe-grouplabel label-mono", textContent: W.output }), output);
   const cannot = make("p", { className: "fe-fn-cannot", hidden: true });
   algebra.element.prepend(pick, cannot);
@@ -237,7 +244,8 @@ export async function mount(element, host) {
     const names = namesFor(circuit, host.names?.());
     if (shownList) {
       const ids = shownList.map(nameOf), chosen = ids.includes(output.value) ? output.value : ids[0];
-      output.replaceChildren(...ids.map((n) => make("option", { value: n, textContent: names?.[n]?.text ?? n, selected: n === chosen })));
+      output.options = ids.map((n) => [n, names?.[n]?.text ?? n]);
+      output.value = chosen;
       pick.hidden = ids.length < 2;
       for (const v of views) {
         const given = givenTo(v, shownList), key = keyOf(given) + JSON.stringify(names);
