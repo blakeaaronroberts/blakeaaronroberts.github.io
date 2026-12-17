@@ -18,6 +18,7 @@ export const PROPERTIES = [
   { id: "correct", label: PROPERTY.correct.label, auto: false, ask: PROPERTY.correct.ask },
   { id: "conforming", label: PROPERTY.conforming.label, auto: true, ask: PROPERTY.conforming.ask },
 ];
+import { crIdsOf } from "../../shared/src/design/requirements.js";
 import { OPENERS } from "./model-openers.js";
 import { partOk, measureProblems } from "./parts.js";
 export { OPENERS };
@@ -38,7 +39,7 @@ export function newER(id, { customerId = null, customerIds, statement = "", open
 }
 
 // Every CR an ER links to, in order (old ERs: the one customerId, or none).
-export const crIdsOf = (r) => (Array.isArray(r.customerIds) ? [...r.customerIds] : r.customerId != null ? [r.customerId] : []);
+export { crIdsOf };
 
 // Open items at approval (warn only, never blocks): CR link, measures without value or unit.
 export function approvalWarnings(r) {
