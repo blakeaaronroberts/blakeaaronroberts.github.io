@@ -29,8 +29,9 @@ const h = (tag, props = {}, ...kids) => {
   el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
   return el;
 };
+import { floatField } from "../../shared/src/editor/float-field.js";
 let uid = 0;
-const field = (label, control) => { const id = `rq-${++uid}`; control.id = id; return h("label", { class: "ui-label", for: id }, h("span", { text: label }), control); };
+const field = (label, control) => floatField(h, label, control, { id: `rq-${++uid}` });
 const download = (name, text, mime) => {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const a = h("a", { href: url, download: name });

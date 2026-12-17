@@ -31,8 +31,9 @@ const h = (tag, props = {}, ...kids) => {
   el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
   return el;
 };
+import { floatField } from "../../shared/src/editor/float-field.js";
 let uid = 0;
-const field = (label, control) => { control.id = `if-${++uid}`; control.querySelector?.("button")?.setAttribute("aria-label", label); return h("label", { class: "ui-label", for: control.id }, h("span", { text: label }), control); };
+const field = (label, control) => { control.querySelector?.("button")?.setAttribute("aria-label", label); return floatField(h, label, control, { id: `if-${++uid}` }); };
 const FLAG_TEXT = {
   "missing-end": S.flagMissingEnd, "unknown-block": S.flagUnknownBlock, "orphan-interface": S.flagOrphanInterface, "unknown-er": S.flagUnknownEr,
   "few-properties": S.flagFewProperties, "no-value": S.flagNoValue, "no-why": S.flagNoWhy, "unknown-why": S.flagUnknownWhy, "no-how": S.flagNoHow, "no-arrow": S.flagNoArrow,
