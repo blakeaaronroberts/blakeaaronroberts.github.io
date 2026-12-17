@@ -11,3 +11,8 @@
 
 # Private figure-editor themes (kept in the browser; never committed)
 *.private-theme.json
+
+# Codex port (not part of the Claude workflow)
+/.agents/
+/.codex/
+/AGENTS.md
