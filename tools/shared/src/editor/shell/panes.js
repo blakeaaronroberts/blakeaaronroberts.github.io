@@ -175,7 +175,7 @@ export function mountPanes(ctx) {
     };
     wrench?.addEventListener("click", (e) => slide(!fl.slide, e.detail === 0 && !fl.slide));
     leftEl.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-fly]"); if (!b || b.disabled) return;
+      const b = e.target.closest("[data-fly]"); if (!b || b.disabled || !b.dataset?.fly) return;
       const k = b.dataset.fly;
       if (k === "close") railClose(true);
       else if (k === "lock") { fl.locked = !fl.locked; store(); }
