@@ -49,9 +49,13 @@ export function compactRows(md, { max = 12, since = "2026-12-11" } = {}) {
   return [...shown.map((r) => `${r.id} | ${r.st}`), ...(old.length ? [`${old.length} older open batches: ${old.join(", ")}`] : [])];
 }
 
+export function flagLines(handoff, updates) {
+  return [`triage needed: ${untriaged(updates) > 0 ? "yes" : "no"}`, `checkpoint block: ${/^## Steward state\s*$/m.test(handoff) ? "yes" : "no"}`];
+}
+
 export async function brief(root) {
   const h = read(`${root}/docs/STEWARD_HANDOFF.md`), u = read(`${root}/docs/UPDATES_FROM_BLAKE.md`);
-  return ["== Open batches ==", ...compactRows(h), "== Last messages ==", ...lastMessages(h),
+  return [...flagLines(h, u), "== Open batches ==", ...compactRows(h), "== Last messages ==", ...lastMessages(h),
     "== git ==", await git("-C", root, "status", "-sb"), "== worktrees ==", await git("-C", root, "worktree", "list"),
     `== Untriaged items in UPDATES_FROM_BLAKE.md: ${untriaged(u)} ==`].join("\n");
 }
