@@ -361,7 +361,6 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-embedcode-text { display: block; width: 100%; resize: vertical; border: 1px solid transparent; background: var(--role-surface); color: var(--role-ink); font: 12px/1.5 var(--ui-font-mono); }
 .fe-embedcode-note { margin: .35rem 0 0; font-size: .75rem; color: var(--role-muted); }
 /* Number systems: a side panel from Help, over the page, converting beside whatever module is in view */
-.fe .fe-toolbar .fe-numbers-btn { font-family: var(--ui-font-mono); font-size: 12px; }
 .fe-numbers { position: fixed; z-index: 1035; top: var(--quarto-header-height, 48px); right: 0; bottom: 0; width: min(34rem, 100%); overflow: auto; background: var(--role-background); border-left: 1px solid var(--role-edge); }
 .fe-numbers[hidden] { display: none; }
 .fe-numbers-head { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: .35rem .75rem; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
@@ -641,7 +640,8 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe:not([data-sheet])[data-rail="on"] { --fe-rail-w: var(--ui-h-toolbar, 44px); }
 .fe:not([data-sheet])[data-rail][data-fly="open"] { --fe-fly: min(var(--fe-left-width, 15rem), 70%); --fe-grip: 6px; }
 .fe:not([data-sheet])[data-rail] .fe-rail { grid-column: 1; grid-row: 2; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; overflow-y: auto; background: var(--role-background); border-right: 1px solid var(--role-rule); }
-.fe-rail-ctl, .fe-rail-panes { display: contents; }   /* SHELL3: the control and the pane buttons stack in the rail as before */
+.fe-rail-ctl, .fe-rail-panes { display: contents; }
+.fe-toolbar .fe-rail-ctl { display: flex; }   /* RAIL1: in the toolbar it is the right group */   /* SHELL3: the control and the pane buttons stack in the rail as before */
 .fe:not([data-sheet])[data-rail] :is(.fe-rail-btn, .fe-rail-cmd) { width: 36px; min-width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .fe:not([data-sheet])[data-rail] .fe-rail-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); border-color: var(--role-ink); }
 .fe:not([data-sheet])[data-rail] .fe-left { grid-column: 2; position: relative; z-index: 6; background: var(--role-background); border-right: 0; }   /* the resizer draws the hairline */

@@ -18,17 +18,16 @@ function mount(spec = {}) {
   return { root, shell };
 }
 
-Deno.test("rail control: Undo, Redo and Open sit in the rail, not the toolbar, disabled until a tool has them", () => {
+Deno.test("rail control: Undo, Redo and Open sit in the toolbar's right group (RAIL1), disabled until a tool has them", () => {
   const { root, shell } = mount();
-  eq(root.querySelectorAll(".fe-rail [data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "open"]);
-  eq(shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd).filter((c) => ["undo", "redo", "open"].includes(c)), []);
-  assert(root.querySelectorAll(".fe-rail-ctl [data-cmd]").every((b) => b.disabled), "all three disabled by default");
+  eq(shell.toolbar.querySelectorAll(".fe-rail-ctl [data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "open", "exportWindow"]);
+  assert(root.querySelectorAll(".fe-rail-ctl [data-cmd]").slice(0, 3).every((b) => b.disabled), "all three disabled by default");
   eq(root.querySelector(".fe-rail").hidden, false, "the rail shows");
 });
 
 Deno.test("rail control: openable turns Open on", () => {
   const { root } = mount({ openable: true });
-  eq(root.querySelectorAll(".fe-rail-ctl [data-cmd]").map((b) => b.disabled), [true, true, false]);
+  eq(root.querySelectorAll(".fe-rail-ctl [data-cmd]").map((b) => b.disabled), [true, true, false, false]);
 });
 
 Deno.test("rail control: bound to a tool-interface it runs the tool's commands and disables what is missing", () => {

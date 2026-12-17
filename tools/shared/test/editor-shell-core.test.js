@@ -20,7 +20,7 @@ Deno.test("the page is the shell's: toolbar, rail, flyout, resizer, stack, then 
 Deno.test("buttons are icon buttons with a name and a tip; the View and Help groups come with every tool", () => {
   const { p, ed } = mount();
   const groups = p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]);
-  assert(groups.includes("View") && groups.at(-1) === "Help", groups.join());
+  assert(groups.includes("View") && groups.includes("Help"), groups.join());
   const fit = p.bar().querySelector('[data-cmd="fit"]');
   assert(fit.querySelector("svg") && fit.attrs["aria-label"] === "Fit" && fit.attrs["data-tip"], "an icon, an accessible name and a tip");
   ed.destroy();
