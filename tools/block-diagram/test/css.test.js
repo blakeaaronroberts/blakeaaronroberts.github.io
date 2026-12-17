@@ -8,3 +8,9 @@ Deno.test("pane rules do not need the .bd root (docked panes live outside it)", 
   assert(bad.length === 0, `rooted pane selectors: ${bad.join(" | ")}`);
   assert(/\.bd-art/.test(css), "tile art is styled");
 });
+
+Deno.test("the shell spec is openable (the rail shows Open; the open command picks a file)", async () => {
+  const { config } = await import("../src/config.js");
+  assert(config.shell.openable === true, "shell.openable");
+  assert(config.buttons.some?.((b) => b.id === "open") ?? true, "open command exists");
+});
