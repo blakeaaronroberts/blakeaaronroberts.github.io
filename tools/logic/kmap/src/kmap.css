@@ -1,8 +1,8 @@
 /* L1.2 K-map. Roles only: --role-* for the page, --fig-* (the universal figure theme) for the group colours. */
 .km-ctl { display: grid; gap: var(--ui-space-2); margin: var(--ui-space-3) 0; font: 450 var(--ui-text-body)/1.3 var(--ui-font-text); }
-.km-ctl select { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; max-width: 100%; }
+.km-ctl select { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); max-width: 100%; }
 .km-ctl select:focus-visible, .km-field:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
-.km-field { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; width: 14rem; max-width: 100%; }
+.km-field { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); width: 14rem; max-width: 100%; }
 .km-svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .km-svg text { font-family: var(--ui-font-mono); fill: var(--role-ink); }
 .km-svg .km-muted { fill: var(--role-muted); }
