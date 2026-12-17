@@ -163,3 +163,5 @@
 @media (pointer: coarse) { .ui-seg .ui-btn, .ui-check { min-height: var(--ui-h-touch); } .fe-rail-btn, .fe-tab { min-height: var(--ui-h-touch); min-width: var(--ui-h-touch); } }
 @media print { .fe-left, .fe-right, .fe-rail, .fe-toolbar, .ts-toolbar, .fe-status, .fe-tabbar, .ui-toolbar, .ui-scrim { display: none !important; } }
 @media (forced-colors: active) { :is(.fe, .ts) :is(.fe-btn, .fe-tab, .fe-rail-btn) { border: 1px solid ButtonText; } :is(.fe, .ts) :is(.fe-rail-btn, .fe-tab):focus-visible { outline: 2px solid Highlight; } :is(.fe, .ts) :is(.fe-rail-btn, .fe-tab)[aria-selected="true"], :is(.fe, .ts) .fe-rail-btn[aria-pressed="true"] { border-color: Highlight; } }
+/* UX1h: selected is not colour alone. Heavier weight (650 vs 550, ~2% width) on the chosen tab and rail label. */
+.ui-tab[aria-selected="true"], :is(.fe, .ts) .fe-tab:is([aria-selected="true"], [data-shown]), :is(.fe, .ts) .fe-rail-btn:is([aria-pressed="true"], [aria-selected="true"]) { font-weight: var(--ui-fw-heading); }

@@ -15,3 +15,6 @@ Deno.test("ui.css: coarse pointer 44px targets", () => {
   assertEquals(/--ui-h-touch/.test(m), true);
 });
 Deno.test("ui.css: print hides chrome", () => assert(/@media print[^\n]*\.fe-rail[^\n]*display: none/.test(css)));
+Deno.test("ui.css: selected tab and rail button get a non-colour weight cue", () => {
+  assert(/\.ui-tab\[aria-selected="true"\][^{]*fe-tab[^{]*fe-rail-btn[^{]*\{ font-weight: var\(--ui-fw-heading\)/.test(css));
+});
