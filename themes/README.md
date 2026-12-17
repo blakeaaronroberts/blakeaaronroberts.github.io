@@ -69,3 +69,7 @@ fonts file if needed, and select them in `_quarto.yml` or a profile file.
 Tests: `tools/schematic-editor/test/theme.test.js` and
 `wavedrom-skin.test.js` check that the editor and the WaveDrom skin take
 colours and fonts from roles.
+
+## Palette picker (UX1g)
+
+`palettes.js` holds Blueprint, Okabe-Ito and Graphite as data (same tokens, light and dark); `lintPalettes()` fails on a missing or extra token or a bad colour. `quarto run themes/build-tokens.js` lints, then writes `tokens.css` (`html[data-palette=x] body.quarto-light|dark`). `picker.js` sets `html[data-palette]` and stores `ts-palette`; `palette-head.html` is the first-paint include. Wiring into `_quarto.yml` and the navbar is the site builder's.

@@ -11,6 +11,7 @@ import { KEEP_FROM, RAIL_ICONS, fitFor, flyoutLayout, hideOrRestore, openFor, pa
 import { ICONS } from "../../icons.js";
 import { BUTTON, esc } from "./html.js";
 import { railControlsHtml } from "./rail-controls.js";
+import { mountStrip } from "./strip.js";
 
 export const paneHtml = (p) => {
   const views = p.views ? ` data-views="${p.views.join(" ")}"` : "";
@@ -32,6 +33,7 @@ export function mountPanes(ctx) {
   if (!root.querySelector(".fe-rail")) leftEl.insertAdjacentHTML("beforebegin", RAIL_HTML);
   const railEl = root.querySelector(".fe-rail");
   const railPanesEl = railEl.querySelector(".fe-rail-panes") ?? railEl;
+  if (!root.querySelector(".fe-strip")) mountStrip(root, railEl.querySelector(".fe-rail-ctl"), life);   // UX1g: phone strip, under 600 px
   let railLast = [];
   const RAIL = true;
   const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));

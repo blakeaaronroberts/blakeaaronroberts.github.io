@@ -130,3 +130,10 @@
 :is(.fe, .ts) .fe-tabbar { margin-bottom: 0; }
 :is(.fe, .ts) :is(.fe-wb, .fe-tabs-end) { border: 0; }
 :is(.fe, .ts) .fe-tab { border: 0; }
+
+/* UX1g: the phone strip. Under 600 px it is always visible at the bottom; wider, it is not drawn. */
+.fe-strip { display: none; }
+@media (max-width: 600px) {
+  .fe-strip { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: var(--ui-s2); padding: var(--ui-s2); background: var(--role-raised); }
+  .fe-strip-cmd { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+}

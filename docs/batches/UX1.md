@@ -8,3 +8,5 @@ Plan a site overhaul: remove borders and depth; elegant, intuitive, professional
 Plan approved (proposals/ux1-site-overhaul.md). Radius 4/8/12; Inter + Plex Mono (values only); launch themes Blueprint, Okabe-Ito, graphite; figure tables and third-party embeds out of scope; UX1b before UX1g. Builds: UX1a first (batch UX1A).
 
 - Blake 2026-12-17: UX1f also covers a small always-visible Undo/Redo/Open strip under 600 px in the Workbench (SHELL3 hides the rail there).
+
+- UX1g + phone strip built on branch ux1g (2026-12-17): palettes, tokens.css, linter, picker, strip; shared tests green. Site wiring (include, navbar mount) pending.
