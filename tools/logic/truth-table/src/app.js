@@ -5,7 +5,7 @@
 import { CAP, parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, setOutputNames, addOutput, removeOutput, groupOf, toFunctions, fromFunctions, markdownTable, latexTable, csvTable, shownCell, addInput, removeInput, fromPasted, idOfShown } from "../../../shared/src/logic/table.js";
 import { functionFile, bestText } from "../../../shared/src/logic/export.js";
 import { formsForState, formPieces, listPieces, buildExport, MISSING_EXPORTS, termsMarkdown, termsLatex } from "../../../shared/src/logic/termforms.js";
-import { el, button, fileName, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { el, button, floatLabel, fileName, copyText, download, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { toolButton } from "../../../shared/src/shell.js";
 import { mountLogicShell } from "../../../shared/src/logic/chrome.js";
@@ -111,7 +111,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   const exprPane = el("div", {},
     el("p", { className: "an-hint", textContent: S.exprHint }),
     editor,
-    el("label", { className: "tt-label" }, S.inputsOptional, inputsField),
+    floatLabel(S.inputsOptional, inputsField),
   );
   const rowsInputs = el("input", { type: "text", className: "tt-field", ariaLabel: S.inputsAria, value: "A B C" });
   const pasteBox = el("textarea", { className: "an-editor tt-paste", spellcheck: false, rows: 5, ariaLabel: S.pasted, placeholder: "A B F\n0 0 0\n0 1 1\n1 0 1\n1 1 0" });
@@ -123,8 +123,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   };
   const rowsPane = el("div", {},
     el("p", { className: "an-hint", textContent: S.rowsHint }),
-    el("label", { className: "tt-label" }, S.inputsField, rowsInputs),
-    el("label", { className: "tt-label" }, S.outputsField, outputsField),
+    floatLabel(S.inputsField, rowsInputs),
+    floatLabel(S.outputsField, outputsField),
     el("div", { className: "an-bar" }, button(S.addInput, () => change(addInput(now()))), button(S.removeInput, () => change(removeInput(now())), S.removeInputTitle)),
     el("div", { className: "an-bar" }, button(S.addOutput, () => change(addOutput(now(), ""))), button(S.removeOutput, () => change(removeOutput(now(), now().outputs.length - 1))), button(S.all0, () => fillCells("0")), button(S.all1, () => fillCells("1"))),
     el("details", { className: "tt-paste-box" }, el("summary", { textContent: S.paste }),

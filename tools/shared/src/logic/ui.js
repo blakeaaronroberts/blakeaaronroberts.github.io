@@ -2,12 +2,20 @@
 // Text from the person typing always goes in with textContent, never as HTML.
 
 import { MATHJAX, LOADER } from "../mathjax.js";
+import { floatField } from "../editor/float-field.js";
 
 export const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
   for (const k of kids) e.append(k);
   return e;
 };
+// A text field with a floating label (SYS1b float-field.js): returns the <label> wrapper.
+export const floatLabel = (label, control) => floatField((tag, a = {}, ...k) => {
+  const { class: c, text, ...rest } = a, e = el(tag, {}, ...k);
+  if (c) e.className = c; if (text != null) e.textContent = text;
+  for (const [n, v] of Object.entries(rest)) e.setAttribute(n, v);
+  return e;
+}, label, control);
 export const button = (label, onclick, title = "") => el("button", { type: "button", textContent: label, title, onclick: (e) => onclick(e.currentTarget) });
 export const fileName = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 export const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;

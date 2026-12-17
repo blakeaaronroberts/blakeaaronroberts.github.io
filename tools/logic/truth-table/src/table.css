@@ -1,12 +1,20 @@
 /* L1.1 truth table generator. E2.4: roles and --ui-* tokens; the layout classes (an-*) come from ../../shared/logic.css. */
 .tt-label { display: grid; gap: var(--ui-space-2); margin: var(--ui-space-3) 0; font: 450 var(--ui-text-body)/1.3 var(--ui-font-text); }
-.tt-field { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); width: 14rem; max-width: 100%; }
-.tt-field:hover { background: var(--role-hover); }
-.tt-field:focus { outline: 2px solid var(--role-accent); outline-offset: 2px; }
-.tt-cell { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); min-width: var(--ui-h); height: var(--ui-h-dense); padding: 0 var(--ui-space-3); color: var(--role-ink); background: transparent; border: 1px solid transparent; border-radius: var(--ui-r-sm); cursor: pointer; transition: background-color var(--ui-dur-fast) var(--ui-ease); }
+.tt-field { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); width: 14rem; max-width: 100%; }
+.tt-field:hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
+.tt-field:focus { outline: 2px solid var(--role-focus); outline-offset: 0; }
+.tt-cell { font: 400 var(--ui-text-control)/1 var(--ui-font-mono); min-width: var(--ui-h); height: var(--ui-h-dense); padding: 0 var(--ui-space-3); color: var(--role-ink); background: transparent; border: 1px solid transparent; border-radius: var(--ui-r-md); cursor: pointer; transition: background-color var(--ui-dur-fast) var(--ui-ease); }
 .tt-cell:hover { background: var(--role-hover); }
 .tt-cell:active { background: var(--role-press); }
-.tt-cell:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
+.tt-cell:focus-visible { outline: 2px solid var(--role-focus); outline-offset: 2px; }
 .an-side [hidden] { display: none; }
 .an-link { align-self: center; color: var(--role-accent); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
 @media (prefers-reduced-motion: reduce) { .tt-cell { transition: none !important; } }
+
+/* UX2L: floating labels (shared/src/editor/float-field.js). The fields take the float layout; a placeholder hint shows only while focused. */
+.ui-float :is(.tt-field, .km-field) { width: 14rem; height: 52px; padding: 22px 12px 4px; border-radius: var(--ui-r-md); }
+.ui-float :is(.tt-field, .km-field)::placeholder { color: transparent; }
+.ui-float :is(.tt-field, .km-field):focus::placeholder { color: var(--role-muted); }
+.ui-float :is(.tt-field, .km-field):focus-visible { outline: 3px solid var(--role-focus); outline-offset: 2px; }
+@container (max-width: 25rem) { .ui-float :is(.tt-field, .km-field) { height: var(--ui-h); padding: 0 12px; } }
+@media (max-width: 25rem) { .ui-float :is(.tt-field, .km-field) { height: var(--ui-h); padding: 0 12px; } }
