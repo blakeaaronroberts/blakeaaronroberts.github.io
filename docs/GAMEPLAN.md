@@ -1,12 +1,13 @@
 # Gameplan (2026-12-17)
 
-**Where we are.** Pushed to main (f621f1ea), CI green. The UX1 site overhaul is live: flat, borderless look on the shared sheet, site pages, every tool, Workbench, slides and simulator, plus a polish pass (hover fills, motion, forced-colors, 44px touch, print, bold selected tab). BUG39 (top rail hidden under the tabs, status text in theme orange) and BUG38 (Timing rail Undo/Redo) are fixed.
+**Where we are.** main pushed (4ed3f44c) plus the bugcheck notes triaged locally. This session merged BUG40-42 (per-tab rail Undo/Redo, canUndo/canRedo, dead Open hidden), ER7/ER7b (Requirements reorganised, CR box in builder), IF4, UX1g (palette picker, phone strip), UX1h2 (picker wired), BD3 (Workbench shapes fix, flat tiles). Render check ok (38 pages); strings synced. No agents running.
 
-**Next.**
-- BUG40: rail Undo/Redo for Block Diagram, FSM, Interface Definition, Requirements, Doc Generator, Simulator (proposed).
-- UX1g theme picker (Blueprint, Okabe-Ito, graphite); phone Undo/Redo/Open strip.
-- Your look: UX1 in light and dark, the rail/flyout/canvas junction, simulator zebra rows, slide preview edge, prose tables, hover states.
+**Next (all Proposed, held by Blake).**
+- BUG43: Workbench load colour, preview schematic theme, symbol highlight padding.
+- BUG44: Block Diagram output instantiated twice.
+- UX1i: theme picker as a navbar icon (phone strip pairs with it).
+- RAIL1, ER8, IF5: top rail regroup, Requirements and Interface declutter (UX designer pass first); UXREV2 sitewide dropdown review.
 
-**Later.** ER7, IF4, BD3 (follow UX1), DG3 planning, PLAN1G sample project, SV1 (held), SL2d image drag, E3 remainder.
+**Later.** DG3 planning, PLAN1G, SV1 (held), SL2d image drag, E3 remainder, compile per-palette CSS.
 
-**Known issues.** Nothing from UX1 or BUG38/39 browser-checked. Selected tab shifts about 2% when bold. BUG32 light/dark slider still unproven. Other tabs misroute rail Undo/Redo until BUG40.
+**Known issues.** Nothing browser-checked from UX1, BUG40-42, ER7, IF4, BD3. index.html navbar hidden by CSS only. BUG32 slider unproven. Palettes recolour only role tokens, not Bootstrap SCSS.
