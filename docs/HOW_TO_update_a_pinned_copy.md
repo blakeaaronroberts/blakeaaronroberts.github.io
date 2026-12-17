@@ -2,7 +2,7 @@
 title: "How to update a pinned copy"
 module: site
 doc-type: how-to
-updated: 2026-11-25
+updated: 2026-12-16
 ---
 
 # How to update a pinned copy
@@ -18,7 +18,7 @@ hand.** The test fails if any file differs from its recorded SHA-256.
 | Simulator | `tools/shared/src/sim/` | `copy-model.js` | `tag`, `commit` in `MODEL_PIN.json` |
 | Validator and schemas (tests) | `tools/shared/test/model/` | `copy-model.js` | same |
 | SystemVerilog importer (slang) | `tools/shared/src/sv/` | `copy-model.js` | same |
-| Logic tools' model | `tools/logic/analyze/model/` | `copy-model.js` | `logic_tag`, `logic_commit` |
+| Logic tools' model | `tools/shared/src/logic/model/` | `copy-model.js` | `logic_tag`, `logic_commit` |
 | Symbol pack | `tools/schematic-editor/symbol-pack/` | `copy-symbol-pack.js` | `MANIFEST.json`, `VERSION` |
 | Yosys engine | `tools/shared/src/sv/third_party/yowasp/` | `copy-yowasp.js` | npm integrity in the script |
 
@@ -58,7 +58,7 @@ or pass `--source <path>`).
 ## A newer symbol pack
 
 ```
-quarto run tools/schematic-editor/scripts/copy-symbol-pack.js --ref symbols-v0.3.0
+quarto run tools/schematic-editor/scripts/copy-symbol-pack.js --ref symbols-v0.5.4
 ```
 
 With no `--ref` it takes the newest `symbols-v*` tag, and records `HEAD` as

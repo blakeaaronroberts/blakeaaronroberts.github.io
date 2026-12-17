@@ -2,7 +2,7 @@
 title: "Architecture of the suite: how the repositories, formats and tools fit together"
 module: suite
 doc-type: explanation
-updated: 2026-11-28
+updated: 2026-12-16
 draft: true
 ---
 
@@ -112,11 +112,11 @@ Three things travel between repositories:
    `manimations` has no simulator and no trace reader, and its animations use
    their own small `Signal` helper (`circuits.py`).
 
-On 2026-11-28 the pins in the site were: editors and SystemVerilog import
-`model-v0.14.0`, logic tools `model-v0.10.0`, symbol pack `symbols-v0.3.0`. The
-`circuit-model` architecture page notes a newer tag, `model-v0.15.1` (the clock
-rule, batch C18), on a branch that is not yet merged into `main`. How far a pin
-trails the newest tag is a decision, and nothing reports it automatically.
+On 2026-12-16 the pins in the site (`tools/schematic-editor/MODEL_PIN.json`)
+were: editors, simulator and SystemVerilog import `model-v0.19.0`; the logic
+tools' model copy (`tools/shared/src/logic/model/`) `model-v0.20.0`; symbol
+pack `symbols-v0.5.4`. How far a pin trails the newest tag is a decision, and
+nothing reports it automatically.
 
 ## 5 How the pieces become one output
 
@@ -150,18 +150,22 @@ VISION.md describes but no code implements.
 Each tool is small, has its own page and does one job (VISION.md sections 2
 and 4). The site's `docs/ARCHITECTURE.md` holds the module map; the shape is:
 
-- **Three editors** (Schematic Editor, Timing Diagram, Figure Editor) share one
-  **mount interface** (`tools/shared/src/tool.js`): `mount(element, options)`
-  returns `load`, `save`, `on`, `off`, `command`, `commands`, `panes` and
-  `destroy`. A format a tool does not handle throws. The Figure Editor is a
-  composite: it mounts the other two and **injects** the slide, ZIP and LaTeX
-  table parts into the Schematic Editor, so the Schematic Editor never imports
-  the composite. A test (`boundary.test.js`) fails if one editor imports
-  another's internals.
-- **Five logic tools** (circuit analyser, truth table, K-map, Boolean solver,
-  number systems) do not use the mount interface yet. They pass a `function`
-  between them through `?expr=` links and `function` files, and send a result
-  to the Figure Editor through a `?open=` address.
+- **Seventeen modules** (`tools/` and `tools/logic/`) share one **mount
+  interface** (`tools/shared/src/tool.js`, interface 1): `mount(element,
+  options)` returns `load`, `save`, `on`, `off`, `command`, `commands`, `panes`
+  and `destroy`, and each `index.js` exports `meta` (what it reads and writes).
+  A format a tool does not handle throws. Two modules have no mount yet
+  (`logic/number-systems`, `logic/requirements`). The editors cover circuits
+  (Schematic Editor, Timing Diagram, FSM Editor, Simulator), systems
+  (Block Diagram, Requirements, Interface Definition, Documentation Generator),
+  Slides, and the logic tools.
+- The **Figure Editor** is the composite, served as the Workbench: it mounts
+  the others as tabs and **injects** the slide, ZIP and LaTeX table parts into
+  the Schematic Editor, so the Schematic Editor never imports the composite.
+  A test (`tools/shared/test/boundary.test.js`) fails if a module imports
+  another's internals. Logic tools also pass a `function` between them through
+  `?expr=` links and `function` files, and send a result to the Figure Editor
+  through a `?open=` address.
 - **Everything runs in the browser.** There is no server, so nothing about a
   student is stored anywhere (VISION.md section 3). SystemVerilog import runs
   in a Web Worker with a 20-second limit; the Yosys engine is a large file
@@ -187,12 +191,12 @@ today, taken from the repository pages.
 
 ## 8 Where the seams leak
 
-Collected from the three repository pages. Each is a fact from the code, not a
+Collected from the three repository pages and the REV1 reviews (2026-12-17). Each is a fact from the code, not a
 fault list. The repository pages say more.
 
-1. **Pins can trail the model.** Three copies of the simulator and two of the
-   Boolean library exist in the site at two tags (`model-v0.14.0` and
-   `model-v0.10.0`); a fix in one copy waits for a re-pin of the others.
+1. **Pins can trail the model.** The site's pinned copies sit at two tags
+   (`model-v0.19.0` for the editors, `model-v0.20.0` for the logic model); a
+   fix upstream waits for a re-pin of each.
 2. **The pack path is a convention.** The exporter writes to
    `../circuit-model/symbols`; nothing fails if the exporter and the consumer
    drift apart, and `manimations` has no schema check or release tag for the
@@ -206,9 +210,9 @@ fault list. The repository pages say more.
 5. **Output depends on the poppler version.** The pack export differs between
    poppler releases, so a clean regeneration on another machine may not match
    the committed pack byte for byte (the `manimations` page, weakness 4).
-6. **Two interface styles.** The editors use the mount interface; the logic
-   tools use URLs. `FORMATS` lists `scenario`, `trace` and `function`, but no
-   tool implements them through `load` and `save` yet.
+6. **Interface coverage is not complete.** `logic/number-systems` and
+   `logic/requirements` have no mount; CI runs 15 tool suites but not
+   `doc-generator`, `logic/function-lab` or `logic/requirements`.
 7. **A consumer's copy is not checked for completeness.** A copy can omit a
    file the module now needs, as happened once with `sim/flatten.mjs`.
 
@@ -227,7 +231,7 @@ From VISION.md section 8.
 ## 10 Where to read next
 
 - This repository: `docs/ARCHITECTURE.md` (modules, classes, the mount
-  interface, principles with how each is enforced), `docs/HOW_TO_add_a_tool.md`,
+  interface, principles with how each is enforced), each tool's README, `docs/HOW_TO_add_a_tool.md`,
   `docs/HOW_TO_update_a_pinned_copy.md`.
 - `circuit-model`: `docs/ARCHITECTURE.md` (formats, simulator, SystemVerilog
   import), `docs/HOW_TO_release.md`, `docs/HOW_TO_add_a_simulator_model.md`.

@@ -2,7 +2,7 @@
 title: "How to add a page"
 module: site
 doc-type: how-to
-updated: 2026-11-25
+updated: 2026-12-16
 ---
 
 # How to add a page
@@ -40,11 +40,15 @@ Public pages stay drafts until Blake approves them.
 
 ## A top-level page
 
-`about.qmd`, `explorations.qmd` and `projects.qmd` each carry
+`about.qmd`, `explorations.qmd`, `projects.qmd` and `home.qmd` each carry
 `include-in-header: _includes/noindex.html` in their own front matter. A new
 top-level `.qmd` needs the same line, and a navbar entry in `_quarto.yml` if it
 should be linked. Nothing checks this, so look at the page source after render
 for `<meta name="robots" content="noindex">`.
+
+## A toy
+
+See [toys/README.md](../toys/README.md). A toy is `toys/<name>.qmd` plus its code in `assets/js/` and styles in `assets/css/`; `toys/*.qmd` is already in `project.render` and the folder's `_metadata.yml` supplies `noindex`.
 
 ## A documentation page
 

@@ -25,6 +25,6 @@ verified: be7a050
 - Marp is committed, hash-checked (`MANIFEST.json`), listed under `vendored` in `scripts/third-party.json`; MIT.
 - Images only from inside the deck; a web address is not loaded. Maths is the site's MathJax 4, not Marp's.
 - Deck text is Blake's words or `[TO FILL: ...]`; captions are factual; never invent costs or counts.
-- Not supported: Marp built-in themes, emoji shortcodes, auto-scaling, presenter notes.
+- Supported themes: ours (the default) plus Marp's `default`, `gaia` and `uncover`, chosen by the `theme:` directive (`src/themes.js`, `deck.js`), and user themes that pass `validateTheme`. Not supported: emoji shortcodes, auto-scaling, presenter notes.
 
 **Tests.** `quarto run tools/slides/test/run.js`
