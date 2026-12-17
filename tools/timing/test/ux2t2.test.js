@@ -5,7 +5,7 @@ import { fakeEnv, element } from "../../shared/test/shell-dom.js";
 import { installDom } from "../../requirements/test/dom.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
-const LABELS = { "[data-signal-name]": "Name of the signal", "[data-strip=period]": "Period", "[data-strip=phase]": "Phase", "[data-strip=group]": "Group", "[data-strip=delay]": "Delay" };
+const LABELS = { "[data-signal-name]": "Name of the signal", "[data-strip="period"]": "Period", "[data-strip="phase"]": "Phase", "[data-strip="group"]": "Group", "[data-strip="delay"]": "Delay" };
 
 for (const [name, html] of [["page", pageShell("b")], ["dock", dockShell("b")]]) {
   Deno.test(`UX2T2: ${name}: every text field is wrapped in a tied visible label`, () => {
