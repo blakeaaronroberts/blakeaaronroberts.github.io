@@ -18,5 +18,5 @@ Deno.test("RAIL1c: the Workbench page spans the screen on a phone", async () => 
 Deno.test("RAIL1c: a floating or sheet pane is placed against the whole editor grid, not its flyout cell", async () => {
   const sh = await Deno.readTextFile(new URL("../../shared/editor-shell.css", import.meta.url));
   const l = sh.split("\n").find((x) => x.includes('.fe-left[data-float="float"]'));
-  assert(/position:s*absolute;s*grid-area:s*auto/.test(l), l);
+  assert(/position:\s*absolute;\s*grid-area:\s*auto/.test(l), l);
 });
