@@ -18,6 +18,7 @@ export const W = {
   numberSystems: "Number systems",
   close: "Close",
   numberFail: "Could not open Number systems: {message}",
+  tableSource: "Table source",
 };
 
 export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));

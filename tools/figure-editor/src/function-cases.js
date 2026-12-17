@@ -1,8 +1,9 @@
 // TM4: the truth-table-to-timing controls, which lived in the Timing Diagram's own "Truth table" tab, as the Function section's
 // "Cases" tab. The markup is the same; schematic-editor/src/app.js (setupTruthTable) drives it. Plain data in, markup out.
 import { uiSelectHtml } from "../../shared/src/editor/ui-select.js";
+import { W } from "./strings.js";
 export const casesHtml = (B) => `<div class="td-truth" aria-label="Truth table to timing diagram">
-        <div class="form-label"><span>Table source</span> ${uiSelectHtml({ label: "Table source", options: [["circuit", "Schematic nets"], ["arbitrary", "Arbitrary inputs and outputs"]], value: "circuit", attrs: { "data-truth-mode": "" } })}</div>
+        <div class="form-label"><span>${W.tableSource}</span> ${uiSelectHtml({ label: W.tableSource, options: [["circuit", "Schematic nets"], ["arbitrary", "Arbitrary inputs and outputs"]], value: "circuit", attrs: { "data-truth-mode": "" } })}</div>
         <div class="td-truth-fields">
           <label class="form-label">Input ports<input class="form-control form-control-sm" data-truth-inputs list="td-truth-ports" placeholder="A, B, Cin"></label>
           <label class="form-label">Output nets<input class="form-control form-control-sm" data-truth-outputs list="td-truth-ports" placeholder="S, Cout"></label>
