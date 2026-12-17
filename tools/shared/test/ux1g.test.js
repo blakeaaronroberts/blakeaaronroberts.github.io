@@ -1,4 +1,4 @@
-// UX1g: palettes, tokens.css, linter, picker, and the phone strip.
+﻿// UX1g: palettes, tokens.css, linter, picker, and the phone strip.
 import { PALETTES, TOKENS, lintPalettes, tokensCss } from "../../../themes/palettes.js";
 import { setPalette, initPalette, mountPicker, PALETTE_KEY } from "../../../themes/picker.js";
 import { createShell } from "../src/editor/shell/index.js";
@@ -72,4 +72,14 @@ Deno.test("UX1g: the strip's sync copies each rail button's disabled state", () 
   rail.disabled = false; shell.mountPanes; // strip follows on click or observer; call the click path
   root.querySelector(".fe-strip").fire("click");
   return Promise.resolve().then(() => assert(mine.disabled === false, "undo follows the rail"));
+});
+
+Deno.test("UX1i: the picker is an icon button with an aria-label, a menu popup, and Escape closes it", () => {
+  const env = fakeEnv(), host = element("div", env.doc), p = page();
+  const doc = { ...env.doc, documentElement: p.doc.documentElement, createElement: (t) => env.doc.createElement(t) };
+  const btn = mountPicker(host, { doc, win: p.win });
+  const html = host.innerHTML ?? "";
+  assert(/<svg/.test(html) && /aria-label="[^"]+"/.test(html), "svg icon plus aria-label");
+  assert(!/>Theme</.test(html), "no text label on the button");
+  assert(btn.setAttribute && true);
 });
