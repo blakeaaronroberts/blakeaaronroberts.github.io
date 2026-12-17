@@ -31,6 +31,7 @@ import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { arrowGuide, hitTest } from "./hit.js";
 import { apply, atFocus, cellName, changeTarget, dragIntent, edgeChoices, edgeOptions, editableLanes, fieldIntent, gripsOf, intentForKey, intentForPointer, laneAtY, laneChoices, laneOptions, LEVEL_MENU, moveFocus, perform, signalMenu, stepBox, stepsAfterDrag, stickyX, textField } from "./commands.js";
 import { EDGE_OPS, edgesOf, charCount, segmentAt, stepCount, transitionLimits } from "./model.js";
+import { floatTimingFields, setFloatHidden } from "./floatfields.js";
 
 let instances = 0;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -42,8 +43,9 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   const grid = area.querySelector(".td-canvas"), rows = grid.querySelector(".td-canvas-rows"), box = grid.querySelector(".td-canvas-focus");
   const wrap = area.querySelector(".td-canvas-wrap"), scroller = wrap?.parentElement ?? null;   // the scroller is #WaveDrom_Display_0
   const undoBtn = area.querySelector("[data-do=undo]"), redoBtn = area.querySelector("[data-do=redo]");
-  const addBtn = area.querySelector("[data-signal-menu]"), nameIn = area.querySelector("[data-signal-name]");
-  const strip = area.querySelector(".td-strip"), laneSel = strip?.querySelector("[data-strip=lane]"), props = strip?.querySelector(".td-strip-props");
+  const addBtn = area.querySelector("[data-signal-menu]");
+  floatTimingFields(area);
+  const nameIn = area.querySelector("[data-signal-name]"), strip = area.querySelector(".td-strip"), laneSel = strip?.querySelector("[data-strip=lane]"), props = strip?.querySelector(".td-strip-props");
   const uid = `td-c${++instances}`;
   let focus = null, drag = null, menu = null;
   let stripLane = null, field = null, laneDrag = null, addMenu = null, lastClick = null, choicesKey = null;
@@ -686,7 +688,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   function openNameField() {
     if (!nameIn) return;
     nameIn.value = "";
-    nameIn.hidden = false;
+    setFloatHidden(nameIn, false);
     nameIn.focus();
   }
   addBtn?.addEventListener("click", () => (addMenu ? closeAddMenu(true) : openAddMenu()));
@@ -696,13 +698,13 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     if (e.key !== "Enter" && e.key !== "Escape") return;
     e.preventDefault();
     const name = e.key === "Enter" ? nameIn.value.trim() : "";
-    nameIn.hidden = true;
+    setFloatHidden(nameIn, true);
     if (!name) return addBtn?.focus();
     const before = value().signal.length;
     run({ op: "add", names: [name] });
     afterAdd(before);
   });
-  nameIn?.addEventListener("blur", () => { nameIn.hidden = true; });
+  nameIn?.addEventListener("blur", () => { setFloatHidden(nameIn, true); });
 
   // ---- the level menu: every WaveDrom character, for a right click or Shift+F10 ----
   function closeMenu(refocus = false) {
