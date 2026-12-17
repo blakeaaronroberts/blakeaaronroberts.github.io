@@ -16,6 +16,12 @@ export const RAIL_CMD_IDS = RAIL_CONTROLS.map(([id]) => id);
 export const railControlsHtml = () => `<div class="fe-rail-ctl" role="group" aria-label="Undo, redo and open">${RAIL_CONTROLS.map(([id, name, icon]) =>
   `<button type="button" class="${BUTTON} fe-rail-cmd" data-cmd="${id}" data-tip="${esc(name)}" aria-label="${esc(name)}" disabled><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`).join("")}</div>`;
 
+/**
+ * BUG38: which history the rail's Undo and Redo show. They follow the history the click is routed to: `routed` is the active tab's own
+ * history ({ canUndo, canRedo } as booleans) when that tab has one apart from the document's, or null; `own` is the document's history.
+ */
+export const railHistoryState = (routed, own) => { const h = routed ?? own ?? {}; return { canUndo: !!h.canUndo, canRedo: !!h.canRedo }; };
+
 export function bindRailControls(el, tool = {}, life) {
   const t = () => (typeof tool === "function" ? tool() : tool) ?? {};
   const button = (id) => el.querySelector(`[data-cmd="${id}"]`);
