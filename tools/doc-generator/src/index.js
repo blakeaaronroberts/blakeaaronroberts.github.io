@@ -11,6 +11,7 @@
 import { emitter } from "../../shared/src/tool.js";
 import { focusTarget, targetId } from "../../shared/src/design/nav.js";
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
+export { SOURCE_KEYS } from "./sources.js";
 
 export const meta = {
   id: "doc-generator",
