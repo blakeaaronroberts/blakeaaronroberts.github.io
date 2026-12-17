@@ -7,8 +7,8 @@ import { hydrateSelects, uiSelectHtml } from "./ui-select.js";
 /** HTML-escape text and attribute values. */
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** A labelled text or number input. `extra` is raw attribute text; `full` is the long name (title and aria-label). */
-export const field = (label, name, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <input aria-label="${full}" class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
+/** A labelled text or number input in the floatField layout (UX2P; renderPane keeps data-filled current).  `extra` is raw attribute text; `full` is the long name (title and aria-label). */
+export const field = (label, name, extra = "", full = label) => `<label class="form-label ui-label ui-float" title="${full}"><span class="ui-float-text">${label}</span><input aria-label="${full}" class="ui-input form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
 
 /** A labelled select: SEL2 made it the shared ui-select (it was a native select); `extra` is no longer used. `opts` is `[value, text, disabled?]` rows. renderPane hydrates it. */
 export const choice = (label, name, opts, extra = "", full = label) => `<div class="form-label" title="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: opts.find(([, , off]) => !off)?.[0] ?? "" })}</div>`;
@@ -42,6 +42,11 @@ export function renderPane(root, model, state, { activeElement = root.ownerDocum
       el.checked = model.values[el.dataset.field] === true;
       el.indeterminate = model.values[el.dataset.field] === "mixed";
     } else el.value = model.values[el.dataset.field];
+  }
+  // UX2P: programmatic values fire no events, so refresh each float wrapper (same rule as float-field.js syncFloat).
+  for (const el of root.querySelectorAll("[data-field]")) {
+    const wrap = el.closest?.(".ui-float");
+    if (wrap && el.type !== "checkbox") wrap.setAttribute("data-filled", String(el.value ?? "") !== "" || !/^(input|textarea)$/i.test(el.tagName ?? "") ? "1" : "0");
   }
   return rebuilt;
 }
