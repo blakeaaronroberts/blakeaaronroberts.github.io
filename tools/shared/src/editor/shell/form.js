@@ -15,12 +15,12 @@ const cmd = (id, text, icon, title) => {
 };
 
 export function formSpec({ label, main = "", inputs = "", results = "", cells = [], keys = [], exportable = true, openable = false }) {
-  const groups = [{ label: "Edit", html: cmd("undo", "Undo", "undo") + cmd("redo", "Redo", "redo") }];
-  const file = (openable ? cmd("open", "Open", "open") : "") + (exportable ? cmd("exportWindow", "Export", "export", "Ctrl+Enter") : "");
+  const groups = [];   // SHELL3: Undo, Redo and Open are the rail's (rail-controls.js); `openable` turns Open on there
+  const file = (exportable ? cmd("exportWindow", "Export", "export", "Ctrl+Enter") : "");
   if (file) groups.push({ label: "File", html: file, end: true });
   groups.push({ label: "Help", html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>`, end: true });
   return {
-    label, groups, viewport: "custom",
+    label, groups, viewport: "custom", openable,
     panes: [
       { title: "Inputs", cls: "fe-pane fe-inputs-pane", views: [FORM_VIEW], html: inputs },
       { title: "Results", cls: "fe-pane fe-results-pane", views: [FORM_VIEW], html: `<ul class="fe-form-warnings" role="status" hidden></ul>${results}` },

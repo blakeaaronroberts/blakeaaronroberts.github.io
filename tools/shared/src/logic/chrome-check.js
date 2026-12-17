@@ -3,7 +3,8 @@ export function checkChrome(root, assert, { exportable = true } = {}) {
   const has = (s) => !!root.querySelector(s);
   assert(has(".fe") && has(".fe-status") && has('[data-cmd="help"]'), "shell, status line and Keys");
   assert(has(".fe-inputs-pane") && has(".fe-results-pane"), "Inputs and Results panes");
-  assert(!has('[data-cmd="undo"]') && !has('[data-cmd="redo"]'), "no history, so no Undo or Redo");
+  const off = (id) => root.querySelector(`[data-cmd="${id}"]`)?.disabled === true;   // SHELL3: the rail's control is always there; a tool without it has it disabled
+  assert(off("undo") && off("redo") && off("open"), "no history and no Open: the rail's Undo, Redo and Open are disabled");
   assert(has('[data-cmd="exportWindow"]') === exportable, "Export button");
 }
 

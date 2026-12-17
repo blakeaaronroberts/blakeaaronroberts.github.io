@@ -165,9 +165,6 @@ Slides
 ### `S.groupFile`
 File
 
-### `S.groupEdit`
-Edit
-
 ### `S.groupView`
 View
 

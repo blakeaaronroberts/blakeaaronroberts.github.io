@@ -221,7 +221,7 @@ export function createView(root, session, options = {}) {
   });
 
   const commands = { undo: () => session.undo(), redo: () => session.redo(), open: () => fileInput.click?.(), exportWindow: () => openExport(), help: () => shell.keys.toggle() };
-  shell.toolbar.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
+  shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
 
   // ---- rail: the saved state wins; a first visit opens Inputs only where the flyout pushes and the document is empty
   let saved = null;

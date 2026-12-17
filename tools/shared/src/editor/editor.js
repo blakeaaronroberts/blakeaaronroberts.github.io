@@ -18,6 +18,7 @@ import { createExportWindow } from "./shell/export-window.js";
 import { coreExportProvider } from "./shell/export-provider.js";
 import { createShell } from "./shell/index.js";
 import { normalizeRail } from "./shell/rail.js";
+import { RAIL_CMD_IDS } from "./shell/rail-controls.js";
 import { createStatus } from "./status.js";
 import { ICONS } from "../icons.js";
 import { mountSymbols } from "./symbols-pane.js";
@@ -71,7 +72,7 @@ export function createEditor(root, config, options = {}) {
   const toolbar = new Map();
   const put = (name, html) => { if (!toolbar.has(name)) toolbar.set(name, []); toolbar.get(name).push(html); };
   for (const m of modes) if (!inSymbols(m)) put(m.group ?? "Tool", cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key }));
-  for (const x of extraButtons) if (!x.pane) put(x.group ?? "Edit", cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x) }));
+  for (const x of extraButtons) if (!x.pane && !RAIL_CMD_IDS.includes(x.id)) put(x.group ?? "Edit", cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x) }));
   const hasExport = !!config.exports?.svg && options.actions !== false;   // the Export pane (Copy/Export buttons)
   const hasWindow = !!config.exports?.svg;   // the Export window: button, Ctrl+Enter, Keys row
   if (hasWindow) put("File", cmdHtml("exportWindow", "Export", { title: "Ctrl+Enter", key: "ctrl+enter" }));
@@ -129,6 +130,7 @@ export function createEditor(root, config, options = {}) {
   const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
   const modeButtons = new Map(modes.map((m) => [m.id, cmds.get(m.id)]));
   const barButtons = new Map(extraButtons.map((x) => [x.id, cmds.get(x.id)]));
+  for (const x of extraButtons) if (RAIL_CMD_IDS.includes(x.id) && !x.pane && !x.enabled) { const b = cmds.get(x.id); if (b) b.disabled = false; }   // SHELL3: the rail's control is on for a command the tool has
   /**
    * BUG27: a host that docks this editor's panes (the Workbench) moves each pane's contents out of the pane and the shell, so an
    * event on them never bubbles to either. A pane's listener is therefore also put on the pane's own parts; one event runs it once.

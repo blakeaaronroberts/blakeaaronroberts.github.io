@@ -153,13 +153,12 @@ export function toolbarGroups() {
   return {
     tool: `${btn("select", "Select", "Escape", ' aria-pressed="true"')}${btn("wire", "Wire", "W", ' aria-pressed="false"')}${btn("port", "Port", "P", ' aria-pressed="false"')}${btn("label", "Label", "T", ' aria-pressed="false"')}${btn("solder", "Solder dot", "", ' aria-pressed="false"', "Connect crossing wires")}`,
     edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
-    history: `${btn("undo", "Undo", "Control+Z")}${btn("redo", "Redo", "Control+Y")}`,
     clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
     view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
     grid: `<span class="fe-grouplabel label-mono" aria-hidden="true">Grid</span><span class="fe-seg">${btn("gridhalf", "½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
     file: `${btn("new", "New")}${btn("importsv", "Import SystemVerilog", "", "", "Import SystemVerilog: paste or open a .sv file")}`,
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
-    fileend: `${btn("open", "Open…")}${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
+    fileend: `${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
     frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous frame")}<span class="fe-stepword" aria-hidden="true">Frame</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to frame" title="Type a frame number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next frame")}</span>`,
     frameexport: btn("navframes", "Export cycles", "", "", "Export each frame in the active workspace as SVG or PNG"),
@@ -169,7 +168,6 @@ export function toolbarGroups() {
     // buttons that act on the Figure Editor's parts (the Timing Diagram, ZIP); a host that lends those parts adds them
     projectzip: `${btn("projectzip", "Download project", "", "", "Every figure as SVG and PNG, a LaTeX report, the SystemVerilog and the data, in one ZIP")}`,
     timingviews: "",   // TM4: the Timing Diagram fills this with its Diagram and Source tabs
-    frametosignal: `${btn("frametosignal", "Set timing step from this frame", "", "", "Set a timing step from the current schematic state")}`,
     inputs: `<input type="file" class="fe-file" accept=".json,.svg,application/json,image/svg+xml" hidden><input type="file" class="fe-project-file" accept=".zip,application/zip" hidden><input type="file" class="fe-theme-file" accept=".json,application/json" hidden>`,
   };
 }
@@ -291,8 +289,8 @@ export async function mount(root, options = {}) {
   const keyRows = [...KEYS, ...(parts.tabs ? MODULE_KEYS : MODULE_KEYS.filter(([k]) => k === "Ctrl+B"))];
   // SHELL1.2: the page is the shared shell's: this tool lists its groups, panes, sections, status cells and keys
   const shell = createShell(root, {
-    label: "Schematic Editor",
-    groups: [{ raw: tg.name }, { label: "Tool", html: tg.tool }, { label: "Edit", html: tg.edit }, { label: "History", html: tg.history }, { label: "Clipboard", html: tg.clipboard }, { label: "View", html: tg.view }, { label: "Part grid: snap step for parts", html: tg.grid }, { label: "File", html: tg.file },
+    label: "Schematic Editor", openable: true,   // SHELL3: Open (the rail's) opens a file here
+    groups: [{ raw: tg.name }, { label: "Tool", html: tg.tool }, { label: "Edit", html: tg.edit }, { label: "Clipboard", html: tg.clipboard }, { label: "View", html: tg.view }, { label: "Part grid: snap step for parts", html: tg.grid }, { label: "File", html: tg.file },
       { label: "Frames", role: "navigation", end: true, html: tg.frameexport + tg.frames }, { label: "Help", html: tg.help }, { label: "Open, save and export", html: tg.fileend }],
     inputs: tg.inputs,
     panes: paneDefs,
@@ -1431,6 +1429,9 @@ export async function mount(root, options = {}) {
 
   // ---- commands ----------------------------------------------------------------------------
   let tourUi = null;
+  // SHELL3: the rail's Undo and Redo act on the module in view; the Timing Diagram has its own history, driven through its Undo and Redo buttons
+  const timingInView = () => opt.view === "timing" && !!root.querySelector('[data-do="undo"]');
+  const pressTiming = (act) => { const b = root.querySelector(`[data-do="${act}"]`); if (b && b.getAttribute("aria-disabled") !== "true") b.click(); };
   const commands = {
     select: () => { setTool("select"); status("Select: click or drag a box; drag to move."); },
     /** NB1: E opens the Elements pane (the Schematic view's; the other views have none). */
@@ -1463,8 +1464,8 @@ export async function mount(root, options = {}) {
       selection = none();
       render();
     },
-    undo() { const prev = history.undo(doc); if (prev) { const current = doc; doc = prev; prune(); changed("Undone.", current); } },
-    redo() { const next = history.redo(doc); if (next) { const current = doc; doc = next; prune(); changed("Redone.", current); } },
+    undo() { if (timingInView()) { pressTiming("undo"); return; } const prev = history.undo(doc); if (prev) { const current = doc; doc = prev; prune(); changed("Undone.", current); } },
+    redo() { if (timingInView()) { pressTiming("redo"); return; } const next = history.redo(doc); if (next) { const current = doc; doc = next; prune(); changed("Redone.", current); } },
     copy() {
       if (!total(selection)) return;
       clipboard = D.extractFragment(doc, pack, selection);
@@ -1615,23 +1616,6 @@ export async function mount(root, options = {}) {
     framerecapture() {
       if (!frameSelected() || selectedFrame === 0) return;
       commit(recaptureFrame(doc, selectedFrame), `Frame "${framesOf(doc)[selectedFrame].name}" now holds the current levels.`);
-    },
-    async frametosignal() {
-      if (selectedFrame === 0) { status("Frame 0 is the initial state, not a timing step."); return; }
-      if (!timingTool) await mountTiming();
-      let step = selectedFrame > 0 ? selectedFrame - 1 : null;
-      if (step === null) {
-        const answer = window.prompt("Timing step to receive the current schematic levels (1–64):", "1");
-        if (answer === null) return;
-        const destination = Number(answer);
-        if (!Number.isInteger(destination) || destination < 1 || destination > 64) { status("Enter a timing step from 1 to 64.", true); return; }
-        step = destination - 1;
-      }
-      const result = timingTool.setSignalLevels(step, circuitLevelsForTiming());
-      if (!result.updated) { status(result.error ?? "No matching timing signals to update.", true); return; }
-      populateFromTiming({ auto: true, quiet: true });
-      timingTool.setFrame(step);
-      status(`Set timing step ${step + 1} from the current schematic levels.`);
     },
     framerename() {
       if (!frameSelected() || selectedFrame === 0) return;

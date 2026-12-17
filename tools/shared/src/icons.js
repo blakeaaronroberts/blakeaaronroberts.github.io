@@ -32,7 +32,6 @@ export const ICONS = {
   png: '<rect x="2" y="3" width="12" height="10"/><circle cx="6" cy="7" r="1"/><path d="M2 12l4-3 3 2 2-2 3 3"/>',
   navframes: '<rect x="2" y="3" width="9" height="10"/><path d="M5 6h3M5 9h3M12 5h2v9H5v-1"/>',
   help: '<circle cx="8" cy="8" r="6"/><path d="M6.4 6.1a1.7 1.7 0 1 1 2.8 1.3c-.8.6-1.2.9-1.2 1.8M8 11.6v.1"/>',
-  frametosignal: '<path d="M2 8h3l2-4 3 8 2-4h2"/><path d="M8 2v2M8 12v2"/>',
   // New for the shared controls
   play: '<path d="M5 3.5v9l7-4.5z"/>',
   pause: '<path d="M5.5 3.5v9M10.5 3.5v9"/>',

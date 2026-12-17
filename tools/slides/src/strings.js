@@ -54,7 +54,6 @@ export const S = {
   keyDelete: "Delete the selected block",
   appName: "Slides",
   groupFile: "File",
-  groupEdit: "Edit",
   groupView: "View",
   groupExport: "Export",
   groupHelp: "Help",

@@ -2269,37 +2269,9 @@ scenarios.logicSync = async (ctx) => {
     res.push([changed.input === "0" && changed.output === "0" && changed.timingA === "0" && changed.timingY === "0", `editing a named input updates calculated net values in the matching timing step (${JSON.stringify(changed)})`]);
 
     await page.eval(`(() => {
-      window.__timingPrompt = "";
-      window.prompt = (message) => { window.__timingPrompt = message; return "1"; };
-      window.__timingBeforeFrameZero = JSON.stringify(JSON.parse(localStorage.getItem("timing-diagram/source")));
-      document.querySelector('[data-frame="0"]').click();
-      document.querySelector('[data-cmd="frametosignal"]').click();
-    })()`);
-    const frameZero = await page.eval(`({
-      prompted: window.__timingPrompt !== "",
-      unchanged: window.__timingBeforeFrameZero === JSON.stringify(JSON.parse(localStorage.getItem("timing-diagram/source"))),
-      status: document.querySelector(".fe-status").textContent,
-    })`);
-    res.push([!frameZero.prompted && frameZero.unchanged && frameZero.status.includes("Frame 0 is the initial state"), `Frame 0 is not a timing step (${JSON.stringify(frameZero)})`]);
-
-    await page.eval(`(() => {
-      document.querySelector('[data-frame="1"]').click();
-      window.__timingPrompt = "";
-      document.querySelector('[data-cmd="frametosignal"]').click();
-    })()`);
-    const sentFrame = await page.eval(`({
-      prompted: window.__timingPrompt !== "",
-      levels: JSON.parse(localStorage.getItem("timing-diagram/source")).signal.map((signal) => signal.wave[0]),
-    })`);
-    res.push([!sentFrame.prompted && sentFrame.levels.join(",") === "0,1,0", `a timing frame sends its schematic levels to the matching step (${JSON.stringify(sentFrame)})`]);
-
-    await page.eval(`(() => {
       document.querySelector('[data-cmd="framesfromtiming"]').click();
       document.querySelector('[data-cmd="framecapture"]').click();
-      document.querySelector('[data-frame="2"]').click();
-      document.querySelector('[data-cmd="frametosignal"]').click();
     })()`);
-    await page.waitFor(`JSON.parse(localStorage.getItem("timing-diagram/source") || "{}").signal?.every((signal) => signal.wave.length === 2)`, 10000);
     await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
     await page.waitFor(`document.querySelectorAll(".fe-frame-item").length === 3`, 10000);
     const slideFrames = await page.eval(`({ count: document.querySelectorAll(".fe-frame-item").length, height: document.querySelector('[data-sec="slide"]').getBoundingClientRect().height })`);
