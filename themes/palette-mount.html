@@ -1,0 +1,7 @@
+<script type="module">
+// UX1h2: palette picker in the navbar. The landing page has no navbar, so nothing mounts there.
+import { initPalette, mountPicker } from "/themes/picker.js";
+initPalette();
+const bar = document.querySelector("#quarto-header .navbar-nav.ms-auto, #quarto-header .navbar-nav:last-of-type, #quarto-header .navbar-container");
+if (bar) { const li = document.createElement("div"); li.className = "nav-item ui-palette-host"; bar.append(li); mountPicker(li); }
+</script>

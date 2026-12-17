@@ -22,6 +22,9 @@ project:
   resources:
     - "infohub/**"          # standalone demo, deliberately absent from navigation
     - "assets/**"           # static files referenced from includes (e.g. WaveDrom lecture skin)
+    - "themes/tokens.css"   # palette picker: tokens and modules loaded by themes/palette-*.html
+    - "themes/picker.js"
+    - "themes/palettes.js"
     - "tools/*/src/**"      # web tools' ES modules, loaded by the page at run time
     - "tools/logic/*/src/**"      # the logic tools' modules and their pinned model copy
     - "tools/logic/*/model/**"
@@ -136,4 +139,6 @@ format:
       - themes/blueprint/fonts.html     # site pages (Inter, Plex Mono)
       - themes/okabe-ito/fonts.html     # figures (STIX Two Text, Fira Mono)
       - _includes/mathjax-config.html   # where MathJax finds its speech worker
+      - themes/palette-head.html        # UX1g tokens.css and the stored palette, before first paint
+      - themes/palette-mount.html       # picker in the navbar (none on the landing page)
     include-after-body: _includes/captions.html
