@@ -150,3 +150,21 @@ Deno.test("IF4: card shows a status chip with its flag count", () => {
   assert(chip && chip.textContent.length > 0, "chip");
   assert(chip.getAttribute("data-state") === "warn", "warn state");
 });
+
+Deno.test("IF4: card groups ends, then type, then requirements", () => {
+  const { q } = setup((s) => { s.addInterface({ from: "b1", to: "b2", type: "other" }); });
+  const ends = q('[data-role="ends"]'), meta = q('[data-role="meta"]');
+  assert(ends && meta, "groups");
+  assert(ends.querySelector('[data-role="from"]') && ends.querySelector('[data-role="to"]'), "ends hold from and to");
+  assert(ends.querySelector('[data-role="arrow"]'), "arrow between ends");
+  assert(meta.querySelector('[data-role="type"]') && meta.querySelector('[data-role="er-ids"]'), "meta holds type and ERs");
+});
+
+Deno.test("IF4: every rail command has a handler (none dead)", () => {
+  const { root, exported, click } = setup();
+  for (const b of root.querySelectorAll("[data-cmd]")) { if (!b.disabled) click(b); }
+  assert(exported.length === 1, "export opened");
+  eq(root.querySelectorAll('[data-cmd="open"]').length, 0, "no dead Open button");
+  const ids = new Set(root.querySelectorAll("[data-cmd]").map((b) => b.getAttribute("data-cmd")));
+  for (const id of ids) assert(["undo", "redo", "exportWindow", "help"].includes(id), `unhandled rail command ${id}`);
+});

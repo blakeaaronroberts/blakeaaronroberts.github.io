@@ -114,9 +114,11 @@ export function createView(root, session, options = {}) {
     return h("section", { class: "if-card", "data-role": "card", "data-id": i.id },
       h("h3", {}, h("span", { text: `${i.id} ` }), h("span", { "data-role": "card-name", text: session.name(i.id) }), h("span", { class: "if-chip", "data-role": "card-status" })),
       tag && h("p", { class: "ui-note", text: tag === "in" ? S.boundaryIn : S.boundaryOut }),
-      h("div", { class: "if-row" },
+      h("div", { class: "if-ends", "data-role": "ends" },
         field(S.from, select(endOptions(i.from), i.from ?? "", "from", (v) => session.editInterface(i.id, { from: v || null }))),
-        field(S.to, select(endOptions(i.to), i.to ?? "", "to", (v) => session.editInterface(i.id, { to: v || null }))),
+        h("span", { class: "if-arrow", "data-role": "arrow", "aria-hidden": "true", text: "→" }),
+        field(S.to, select(endOptions(i.to), i.to ?? "", "to", (v) => session.editInterface(i.id, { to: v || null })))),
+      h("div", { class: "if-row", "data-role": "meta" },
         field(S.type, select(types, i.type, "type", (v) => session.editInterface(i.id, { type: v }))),
         field(S.ers, erIn)),
       !embed && i.erIds.length > 0 && h("ul", { class: "if-er-links", "data-role": "er-links" }, ...i.erIds.map((id) => h("li", {}, h("a", { "data-role": "er-link", "data-er": id, href: toolHref("requirements", id, { workbench: embedded }), target: "_blank", rel: "noopener", text: fill(S.openRequirement, { id }) })))),
@@ -186,6 +188,7 @@ export function createView(root, session, options = {}) {
   const width = (embedded ? shell.el.clientWidth : win?.innerWidth) || KEEP_FROM;
   if (!saved && (width < KEEP_FROM || session.doc.interfaces.length)) rail.open[FORM_VIEW] = [];
   shell.mountPanes({ rail, getView: () => FORM_VIEW, sheet: false, save: () => railStore?.write(JSON.stringify(rail)) }).railShow();
+  root.querySelector('[data-cmd="open"]')?.remove();   // IF4: Open is never wired here (the Workbench loads files); a rail button that is always disabled is dead
 
   const unsub = session.subscribe((kind) => { render(kind); if (session.message) say(session.message); });
   const onKey = (e) => {

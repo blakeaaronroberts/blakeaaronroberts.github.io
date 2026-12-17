@@ -18,3 +18,11 @@
 .if-chip { margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .8em; font-weight: 600; background: var(--role-surface); }
 .if-chip[data-state="ok"] { color: var(--role-accent); }
 .if-chip[data-state="warn"] { background: var(--role-accent); color: var(--role-background); }
+.if-ends { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; padding: 8px 10px; border-radius: var(--ui-r-sm); background: var(--role-surface); }
+.if-ends .ui-label { flex: 1 1 10rem; }
+.if-arrow { font-size: 1.4em; line-height: 1.6; color: var(--role-accent); }
+.if-card { border-radius: var(--ui-r-sm); transition: background .15s; }
+.if-card:focus-within { background: var(--role-surface); }
+.if-prop { border-radius: var(--ui-r-sm); }
+.if-chip[data-state="ok"]::before { content: "¹3 "; }
+@media (prefers-reduced-motion: reduce) { .if-card { transition: none; } }
