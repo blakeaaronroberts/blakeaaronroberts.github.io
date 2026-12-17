@@ -2680,12 +2680,31 @@ export async function mount(root, options = {}) {
     read: () => (parts.fsm?.fromCircuit ? parts.fsm.fromCircuit(D.serialize(designDoc(), pack)) : { error: "" }),
     load: (text) => { fsmLoading = true; try { return fsmSection.load("fsm", text); } finally { fsmLoading = false; } },
   });
-  let fsmLoading = false, fsmWired = false;
+  let fsmLoading = false, fsmWired = false, fsmPushTimer = null;
+  // BUG35: a machine edit builds the circuit (parts.fsm.toCircuit) as one undo step; the Function, SystemVerilog, Simulator and
+  // Timing sections then follow the circuit as they do for any edit. A machine that cannot be built leaves the circuit alone.
+  function pushFsm() {
+    fsmFollow.markEdited();
+    clearTimeout(fsmPushTimer);
+    fsmPushTimer = setTimeout(() => {
+      if (destroyed || !fsmSection || !parts.fsm?.toCircuit) return;
+      const r = parts.fsm.toCircuit(fsmSection.save("fsm"), { id: topDoc().id, title: topDoc().title });
+      if (r.error) return;
+      let next;
+      try { next = D.parse(r.text).doc; } catch { return; }
+      exitToTop();
+      next.id = doc.id;
+      if (doc.title !== undefined) next.title = doc.title;
+      if (doc.style) next.style = doc.style;
+      replaceCircuit(next, null);
+      fsmFollow.pushed();
+    }, 250);
+  }
   async function populateFsm() {
     if (!PARTS.fsm || fsmFollow.edited) return;
     await mountFsm();
     if (!fsmSection) return;
-    if (!fsmWired) { fsmWired = true; fsmSection.on("change", () => { if (!fsmLoading) fsmFollow.markEdited(); }); }
+    if (!fsmWired) { fsmWired = true; fsmSection.on("change", () => { if (!fsmLoading) pushFsm(); }); }
     fsmFollow.update();
   }
   async function mountFsm() {
@@ -3651,6 +3670,8 @@ export async function mount(root, options = {}) {
       if (!PARTS.timing) throw new Error("The Timing Diagram is part of the Workbench.");
       setTimingSource(text);
     },
+    /** BUG35: the FSM section's tool once its tab has opened (for the page's browser checks). */
+    fsmTool: () => fsmSection,
     /** WB3d: a machine (fsm/0.1 text) from the circuit, loaded into the FSM section, which is mounted if need be. Resolves the section's answer ({ cannotShow } when it refuses). */
     async loadFsm(text) {
       if (!PARTS.fsm) throw new Error("The FSM Editor is part of the Workbench.");
