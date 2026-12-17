@@ -1185,15 +1185,13 @@ scenarios.frame = async (ctx) => {
       await page.goto(`${ctx.url}?open=examples/cla-chevron.json`);
       await page.waitFor(ready);
       await page.sleep(2500);
-      await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
-      await page.sleep(800);
-      const regions = await page.eval(`document.querySelectorAll(".fe-slideview [data-region]").length`);
-      res.push([regions >= 1, `${scheme}: the Slide section shows the slide with its regions (${regions})`]);
-      await page.shot(`${ctx.out}/beta-frame-${scheme}.png`);
       if (scheme === "dark") {
         const px = await page.eval(PIXELS(await page.shotData())), scene = await page.eval(SCENE);
-        res.push([px.canvas.black === 0 && scene.black.length === 0, `dark: no black pixels with the slide shown (${px.canvas.black})`]);
+        res.push([px.canvas.black === 0 && scene.black.length === 0, `dark: no black pixels on the canvas (${px.canvas.black})`]);
       }
+      await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
+      await page.sleep(800);
+      await page.shot(`${ctx.out}/beta-frame-${scheme}.png`);
       const size = await page.eval(`(async () => {
         const made = []; const orig = URL.createObjectURL; URL.createObjectURL = (blob) => { made.push(blob); return orig(blob); };
         await window.figureEditor.command("export", "svg");   // the active view (Slide) as SVG
@@ -1920,43 +1918,6 @@ scenarios.timingDefaults = async (ctx) => {
   return res;
 };
 
-scenarios.slideTimingBounds = async (ctx) => {
-  const res = [], page = await ctx.launch({ scheme: "light", port: nextPort++ });
-  try {
-    await page.goto(`${ctx.url}?view=timing`);
-    await page.waitFor(`!!document.querySelector(".td-tabs") && !!window.figureEditor`);
-    await page.eval(`(() => {
-      document.querySelector('[data-view="source"]').click();
-      document.querySelector(".td-srctext").value = JSON.stringify({
-        signal: Array.from({ length: 20 }, (_, i) => ({ name: "S" + i, wave: i === 0 ? "0x" + "01".repeat(49) : "01".repeat(50) })),
-        head: { tick: 0 }
-      });
-      document.querySelector('[data-do="src-apply"]').click();
-      document.querySelector('[data-view="diagram"]').click();
-      document.querySelector('[data-tab="slide"]').click();
-    })()`);
-    const inspect = `(() => {
-      const svg = document.querySelector(".fe-slideview"), outer = svg.getBoundingClientRect();
-      const waves = [...svg.querySelectorAll("path[stroke]")];
-      const outside = waves.filter((p) => { const b = p.getBoundingClientRect(); return b.left < outer.left - 1 || b.right > outer.right + 1 || b.top < outer.top - 1 || b.bottom > outer.bottom + 1; }).length;
-      return { clips: svg.querySelectorAll("clipPath, pattern, [clip-path]").length, pathCount: waves.length, outside };
-    })()`;
-    for (const layout of ["threeRows", "threeColumns"]) {
-      await page.waitFor(`!!document.querySelector('[data-layout="${layout}"]')`);
-      await page.eval(`document.querySelector('[data-layout="${layout}"]').click()`);
-      await page.waitFor(`document.querySelectorAll('.fe-slideview path[stroke]').length >= 20`);
-      await page.sleep(800);
-      const bounds = await page.eval(inspect);
-      res.push([bounds.clips === 0 && bounds.pathCount >= 20 && bounds.outside === 0, `${layout}: every waveform is drawn inside the slide, with no clip or pattern (${JSON.stringify(bounds)})`]);
-    }
-    await page.eval(`document.querySelector('[data-layout="threeRows"]').click()`);
-    await page.sleep(300);
-    await page.shot(`${ctx.out}/beta-slide-timing-bounds.png`);
-    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
-  } finally { await page.close(); }
-  return res;
-};
-
 scenarios.timingTextSizes = async (ctx) => {
   const res = [], page = await ctx.launch({ scheme: "light", port: nextPort++ });
   try {
@@ -2347,22 +2308,7 @@ scenarios.logicSync = async (ctx) => {
     await page.goto(`${ctx.url}?view=slide`);
     await page.waitFor(ready);
     await startExample(page);
-    // State, not time: the slide view has drawn its two groups, the timing one with shapes.
-    await page.waitFor(`(() => { const g = [...document.querySelectorAll(".fe-slideview > g:not([data-region])")]; return g.length === 2 && g[1].querySelectorAll("path, line, rect").length > 0; })()`, 10000).catch(() => {});
-    const slideTiming = await page.eval(`(() => {
-      const groups = [...document.querySelectorAll(".fe-slideview > g:not([data-region])")];
-      const source = JSON.parse(localStorage.getItem("timing-diagram/source") || "null");
-      const sent = JSON.parse(localStorage.getItem("timing-diagram/send") || "null");
-      return {
-        groupCount: groups.length,
-        timingShapes: groups[1]?.querySelectorAll("path, line, rect").length ?? 0,
-        sendRestored: !!localStorage.getItem("timing-diagram/send"),
-        sourceNames: source?.signal?.map((signal) => signal.name) ?? [],
-        sentNames: sent?.source?.signal?.map((signal) => signal.name) ?? [],
-      };
-    })()`);
-    res.push([slideTiming.groupCount === 2 && slideTiming.timingShapes > 0 && slideTiming.sendRestored && ["A", "B", "Y"].every((name) => slideTiming.sentNames.includes(name)), `a fresh Slide view loads the saved timing source into its diagram (${JSON.stringify(slideTiming)})`]);
-    await page.shot(`${ctx.out}/beta-slide-timing.png`);
+    // BUG24b: the built-in slide view is gone; the Slides tool has its own checks.
     await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.waitFor(`!!document.querySelector('.td-canvas [data-lane="2"] [aria-colindex="1"]')`, 10000);
     const lane2 = await page.eval(`(() => { const r = document.querySelector('.td-canvas [data-lane="2"] [aria-colindex="1"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
@@ -2400,7 +2346,6 @@ scenarios.exports = async (ctx) => {
         window.__downloads.push({ name: this.download, type: object?.blob.type, blob: object?.blob });
       };
     })()`);
-    await page.eval(`document.querySelector('[data-tab="slide"]').click()`);
     await page.eval(`document.querySelector('[data-cmd="export"]').click()`);
     await page.waitFor(`document.querySelector(".fe-xw").open`, 10000);
     const dialog = await page.eval(`({
@@ -2411,7 +2356,7 @@ scenarios.exports = async (ctx) => {
     await page.eval(`(() => { document.querySelector('[data-target="figures"]').click(); document.querySelector('[data-option="format"][value="png"]').click(); document.querySelector(".fe-xw-go").click(); })()`);
     await page.waitFor(`document.querySelector(".fe-status").textContent.includes("Exported")`, 15000);
     const slide = await page.eval(`window.__downloads[0]`);
-    res.push([slide.type === "image/png" && slide.name.endsWith("_slide.png"), `the active slide exports as the selected PNG format (${JSON.stringify(slide)})`]);
+    res.push([slide.type === "image/png" && slide.name.endsWith(".png"), `the active figure exports as the selected PNG format (${JSON.stringify(slide)})`]);
 
     await page.eval(`(async () => {
       document.querySelector(".fe-frames-pane").open = true;
