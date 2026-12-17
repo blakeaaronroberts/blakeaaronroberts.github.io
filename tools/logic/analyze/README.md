@@ -49,7 +49,7 @@ export const meta = {
 | `chrome`, `embedded`, `links`, `storage` | as in the group README. The tool draws no link whatever `links` says |
 
 - `load("circuit", text)`: text starting with `{` or `[` is a circuit; anything else throws `This is not a circuit file.` Returns `shown`, or `cannotShow` with `sequential` (it stores state; `detail.machine` says if it is a state machine), `not-combinational`, `too-many-inputs` (over 8 inputs), `not-a-state-machine` (`machineOnly`).
-- `save("function")`: one `function/0.1` file, or an array, one per output bit. Throws when nothing is analysed or the circuit is not combinational.
+- `save("function")`: one `function/0.1` file, or an array, one per output bit. Throws when nothing is analyzed or the circuit is not combinational.
 - `save("fsm")`: the state machine as an `fsm/0.1` file. Throws when the circuit is not a state machine.
 - Event `change`: after every analysis that gives a function (format `function`, key = names, inputs and tables) or, with `machineOnly`, a state machine (format `fsm`). The function of a loaded circuit is a derived format, so it is emitted.
 - DOM-free exports: `formats.read(format, text, { machineOnly, mode })` returns `{ state, result }`; `formats.write(format, state)`; `formats.fsm(state)`; `resultOf(r, opts)`.

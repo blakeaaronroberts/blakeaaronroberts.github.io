@@ -544,3 +544,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | scribe | n/a | n/a | n/a | stopped (SCRIBE1B)
 2026-12-17 | scribe | n/a | n/a | n/a | stopped (SCRIBE1C)
 2026-12-17 | scribe | n/a | n/a | n/a | stopped (SCRIBE1D)
+2026-12-17 | builder-slides | SL2d1 image drag/resize + body auto-shrink | SL2d | sonnet/low
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent afa20fb52dfbafb7b)
+2026-12-17 | builder-editor | CIFIX1 boundary test failure (red CI) | CIFIX1 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0d2f89680509c51d)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (CIFIX1)
