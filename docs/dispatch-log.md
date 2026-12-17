@@ -645,3 +645,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | BUG43+BUG44 bundle | BUG43 | sonnet/low
 2026-12-17 | builder-site | theme picker icon in navbar | UX1i | sonnet/low
 2026-12-17 | ux-designer | ER8+IF5+RAIL1 specs, UXREV2 review (report only) | UXREV2 | haiku/medium
+2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a7aee8b2ebf15349c)
+2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a7aee8b2ebf15349c)
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent a1b44c6d7aab57fe6)
+2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a7aee8b2ebf15349c)
+2026-12-17 | builder-editor | ER8+IF5 shared checker, requirements, interface | ER8 | sonnet/low
+2026-12-17 | builder-editor | RAIL1 top rail regroup | RAIL1 | sonnet/low
