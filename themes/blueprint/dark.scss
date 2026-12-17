@@ -14,6 +14,10 @@ $role-rule:         #3a3834 !default;
 $role-surface:      #262522 !default;
 $role-accent:       #e38b3f !default;   // harvest orange
 $role-accent-hover: lighten(#e38b3f, 8%) !default;
+$role-raised:        #2b2a27 !default;   // panes, cards, menus: tone rises with elevation
+$role-sunken:        #151412 !default;   // fields, wells
+$role-on-accent:     #1c1b19 !default;   // text on an accent fill
+$role-focus:         $role-accent !default;   // focus ring
 // ---------- Bootstrap mapping: roles only, no colours or fonts below this line ----------
 $font-family-sans-serif: $role-font-text !default;
 $font-family-base: $role-font-text !default;

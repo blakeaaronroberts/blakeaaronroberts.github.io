@@ -27,6 +27,10 @@ $role-rule:         mix($oi-black, $oi-white, 20%) !default;
 $role-surface:      mix($oi-black, $oi-white, 5%) !default;
 $role-accent:       $oi-blue !default;          // links, active navigation, stamps
 $role-accent-hover: darken($oi-blue, 10%) !default;
+$role-raised:        $oi-white !default;   // panes, cards, menus
+$role-sunken:        mix($oi-black, $oi-white, 7%) !default;   // fields, wells
+$role-on-accent:     $oi-white !default;   // text on an accent fill
+$role-focus:         $role-accent !default;   // focus ring
 // ---------- Bootstrap mapping: roles only, no colours or fonts below this line ----------
 $font-family-sans-serif: $role-font-text !default;
 $font-family-base: $role-font-text !default;

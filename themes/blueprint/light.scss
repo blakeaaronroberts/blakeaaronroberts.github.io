@@ -14,6 +14,10 @@ $role-rule:         #cfcac0 !default;
 $role-surface:      #ece8df !default;
 $role-accent:       #1f4e79 !default;   // deep blueprint blue
 $role-accent-hover: darken(#1f4e79, 10%) !default;
+$role-raised:        #fbfaf6 !default;   // panes, cards, menus: a step above the ground
+$role-sunken:        #e9e5db !default;   // fields, wells
+$role-on-accent:     #ffffff !default;   // text on an accent fill
+$role-focus:         $role-accent !default;   // focus ring
 // ---------- Bootstrap mapping: roles only, no colours or fonts below this line ----------
 $font-family-sans-serif: $role-font-text !default;
 $font-family-base: $role-font-text !default;

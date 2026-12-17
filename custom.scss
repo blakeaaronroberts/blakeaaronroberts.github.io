@@ -21,6 +21,13 @@ $site-dark: lightness($role-background) < 50%;
   --role-surface: #{$role-surface};
   --role-accent: #{$role-accent};
   --role-accent-hover: #{$role-accent-hover};
+  // UX1a surface ramp. Set per theme and mode in themes/<name>/; hover and accent-soft are derived here. Nothing reads them yet.
+  --role-raised: #{$role-raised};
+  --role-sunken: #{$role-sunken};
+  --role-on-accent: #{$role-on-accent};
+  --role-focus: #{$role-focus};
+  --role-hover: color-mix(in srgb, var(--role-ink) 6%, var(--role-background));
+  --role-accent-soft: color-mix(in srgb, var(--role-accent) 14%, var(--role-background));
   --role-rule-soft: color-mix(in srgb, var(--role-rule) 50%, var(--role-background));   // inner dividers (U1)
   --role-edge: color-mix(in srgb, var(--role-muted) 75%, var(--role-background));   // the boundary of a control: at least 3:1 (W1)
   color-scheme: if(lightness($role-background) < 50%, dark, only light);   // native scrollbars, lists and fields follow the theme; "only light" also stops Chrome/Edge auto dark mode repainting a light page dark (Blake, 2026-12-16)
@@ -82,7 +89,16 @@ $site-dark: lightness($role-background) < 50%;
   --ui-space-1: 2px; --ui-space-2: 4px; --ui-space-3: 8px; --ui-space-4: 12px; --ui-space-5: 16px; --ui-space-6: 24px; --ui-space-7: 32px;
   --ui-h-dense: 24px; --ui-h: 30px; --ui-h-bar: 32px; --ui-h-status: 28px; --ui-h-toolbar: 44px; --ui-h-touch: 44px; --ui-navbar: 48px;
   --ui-dur-fast: 120ms; --ui-dur: 200ms; --ui-ease: cubic-bezier(.2, 0, 0, 1);
+  // UX1a tokens (new names; the --ui-space-*, --ui-text-* above stay until consumers switch).
+  --ui-s1: 4px; --ui-s2: 8px; --ui-s3: 12px; --ui-s4: 16px; --ui-s5: 24px; --ui-s6: 32px; --ui-s7: 48px; --ui-s8: 64px;
+  --ui-fs-micro: .75rem; --ui-fs-body: .875rem; --ui-fs-control: .875rem; --ui-fs-lead: 1rem; --ui-fs-title: 1.125rem;
+  --ui-fw-text: 450; --ui-fw-strong: 550; --ui-fw-heading: 650;
+  --ui-r-sm: 4px; --ui-r-md: 8px; --ui-r-lg: 12px;
+  --ui-h-comfort: 32px; --ui-h-compact: 28px;
 }
+// Density: tools set data-density="compact" on <html> or their root; site pages stay comfortable.
+[data-density="compact"] { --ui-h: 28px; --ui-fs-control: .8125rem; --ui-s2: 6px; --ui-s3: 8px; --ui-s4: 12px; }
+@media (prefers-reduced-motion: reduce) { :root { --ui-dur-fast: 0ms; --ui-dur: 0ms; } }
 
 @mixin label-mono {
   font-family: $font-family-monospace;

@@ -67,6 +67,10 @@ jobs:
         run: quarto run tools/logic/requirements/test/run.js
       - name: Strings documents agree with code
         run: quarto run scripts/test/strings.test.js
+      - name: Contrast tests and theme contrast check
+        run: |
+          quarto run scripts/test/contrast.test.js
+          quarto run scripts/contrast.js
       - name: Privacy scan (tracked files)
         run: quarto run scripts/privacy-scan.js
 
