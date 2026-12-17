@@ -80,7 +80,7 @@ export function shell(tg, tabKeys = REAL) {
     <div class="fe-toolbar" role="toolbar" aria-label="Workbench">
       ${tg.name}${group("Timing views", tg.timingviews ?? "", false, "timingviews")}${group("Tool", tg.tool, false, "tool")}${group("Edit", tg.edit, false, "edit")}${group("Clipboard", tg.clipboard, false, "clipboard")}${group("View", tg.view, false, "view")}${group("Part grid: snap step for parts", tg.grid, false, "grid")}
       ${group("File", tg.file)}
-      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frames}</div>${group("Help", `${tg.help}<button type="button" class="btn btn-sm fe-btn fe-numbers-btn" data-numbers aria-expanded="false" aria-label="Number systems" title="Number systems">0x</button>`)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
+      <div class="fe-group fe-group-end" role="navigation" aria-label="Frames">${tg.frames}</div>${group("Help", tg.help)}${group("Open, save and export", tg.fileend)}<button type="button" class="btn btn-sm fe-btn fe-more" aria-expanded="false" aria-label="More tools and settings">⋯</button>
     </div>
     <div data-slot="left"></div>
     <div data-slot="resizer"></div>

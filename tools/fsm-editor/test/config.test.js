@@ -123,7 +123,7 @@ Deno.test("exports: project files hold the fsm, its layout and the drawing; the 
 
 Deno.test("the page is the shared shell: a States pane holds the State button, the toolbar has Tool, Edit, View, File and Help, the count is in the status bar", () => {
   const { p, ed } = mounted();
-  eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help"]);
+  eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help", "Open, save and export"]);
   eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["state"]);
   assert(!p.bar().querySelector('[data-cmd="state"]'), "State is placed only from its pane");
   eq(ed.panes().map((x) => x.title), ["States", "Selection", "Machine", "Encoding", "Tables", "Equations", "Output"]);

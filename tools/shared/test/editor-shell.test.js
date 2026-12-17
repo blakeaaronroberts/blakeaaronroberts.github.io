@@ -21,7 +21,7 @@ const PANES = [
 const spec = (extra = {}) => ({
   label: "Test Editor",
   groups: [{ raw: `<div class="fe-name">Name</div>` }, { label: "Tool", html: `<button data-cmd="select">Select</button>` }, { label: "Edit", html: "<button data-cmd=\"rotate\">R</button>" },
-    { label: "Frames", role: "navigation", end: true, html: "" }, { label: "Help", html: `<button data-cmd="help">Keys</button>` }],
+    { label: "Frames", role: "navigation", end: true, html: `<button data-cmd="frameprev">p</button>` }, { label: "Help", html: `<button data-cmd="help">Keys</button>` }],
   inputs: `<input type="file" class="fe-file" hidden>`,
   panes: PANES,
   sections: [{ name: "figure", html: `<svg class="fe-canvas"></svg>` }],
@@ -41,10 +41,10 @@ Deno.test("createShell: the toolbar has the groups in order, the end group pushe
   const bar = shell.toolbar;
   eq(bar.getAttribute("role"), "toolbar"); eq(bar.getAttribute("aria-label"), "Test Editor");
   const groups = bar.querySelectorAll(".fe-group");
-  eq(groups.map((g) => g.getAttribute("aria-label")), ["Tool", "Edit", "Frames", "Help"]);
-  eq(groups.map((g) => g.getAttribute("role")), ["group", "group", "navigation", "group"]);
-  assert(groups[2].className.includes("fe-group-end") && !groups[0].className.includes("fe-group-end"), "end group");
-  assert(bar.children[0].className === "fe-name", "name block first");
+  eq(groups.map((g) => g.getAttribute("aria-label")), ["Frames", "Tool", "Edit", "Help", "Open, save and export"]);   // RAIL1: selector first, the file group last
+  eq(groups.map((g) => g.getAttribute("role")), ["navigation", "group", "group", "group", "group"]);
+  assert(groups[4].className.includes("fe-group-end") && !groups[0].className.includes("fe-group-end"), "end group");
+  assert(bar.children[1].className === "fe-name", "name block after the frame selector");
   assert(bar.children[bar.children.length - 1].className === "fe-file", "inputs last");
   eq(root.querySelector(".fe-stack").getAttribute("aria-label"), "Test Editor");
   assert(root.querySelector('.fe-sec[data-sec="figure"] .fe-canvas'), "the figure section");

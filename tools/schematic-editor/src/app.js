@@ -49,6 +49,7 @@ import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenari
 import { migrateR1 } from "./migrate.js";
 import { openableUrl } from "../../shared/src/openurl.js";
 import { ICONS } from "../../shared/src/icons.js";
+import { TOP_ICONS } from "../../shared/src/editor/shell/top-rail.js";
 import { createSvPanel } from "./svpanel.js";
 import { namingLabel } from "../../shared/src/svlabels.js";
 import { portsOf, sweep, vectorOfFrame } from "./sweep.js";
@@ -139,9 +140,9 @@ export const MODULE_KEYS = [["Alt+PageDown", "Next module"], ["Alt+PageUp", "Pre
 const BUTTON = "btn btn-sm fe-btn";
 /** A button for a command: an icon (named for assistive tech and in its tooltip) or, with no icon, its text. */
 const btn = (cmd, label, keys = "", extra = "", title = label) => {
-  const art = ICONS[cmd] ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[cmd]}</svg>` : label;
+  const icon = ICONS[cmd] ?? TOP_ICONS[cmd], art = icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : label;
   // U1.4: the tooltip is drawn by tooltips() from data-tip and aria-keyshortcuts, not by the browser's title attribute
-  const name = ICONS[cmd] ? ` aria-label="${label}"` : /[A-Za-z]/.test(label) ? "" : ` aria-label="${title}"`;
+  const name = icon ? ` aria-label="${label}"` : /[A-Za-z]/.test(label) ? "" : ` aria-label="${title}"`;
   return `<button type="button" class="${BUTTON}" data-cmd="${cmd}"${name} data-tip="${title}"${keys ? ` aria-keyshortcuts="${keys}"` : ""}${extra}>${art}</button>`;
 };
 
@@ -156,7 +157,7 @@ export function toolbarGroups() {
     edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
     clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
     view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
-    grid: `<span class="fe-grouplabel label-mono" aria-hidden="true">Grid</span><span class="fe-seg">${btn("gridhalf", "½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
+    grid: `<span class="fe-seg">${btn("gridhalf", "Grid ½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "Grid 1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
     file: `${btn("new", "New")}${btn("importsv", "Import SystemVerilog", "", "", "Import SystemVerilog: paste or open a .sv file")}`,
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
     fileend: `${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,

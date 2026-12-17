@@ -68,7 +68,7 @@ Deno.test("UX1g: the strip's sync copies each rail button's disabled state", () 
   const env = fakeEnv(), root = element("div", env.doc);
   const shell = createShell(root, { ...demoSpec(), openable: true }, { win: env.win, doc: env.doc });
   shell.mountPanes({ rail: normalizeRail(undefined), getView: () => "form", sheet: false, save: () => {} }).railShow();
-  const rail = root.querySelector('.fe-rail [data-cmd="undo"]'), mine = root.querySelector('.fe-strip [data-cmd="undo"]');
+  const rail = root.querySelector('.fe-rail-ctl [data-cmd="undo"]'), mine = root.querySelector('.fe-strip [data-cmd="undo"]');
   rail.disabled = false; shell.mountPanes; // strip follows on click or observer; call the click path
   root.querySelector(".fe-strip").fire("click");
   return Promise.resolve().then(() => assert(mine.disabled === false, "undo follows the rail"));

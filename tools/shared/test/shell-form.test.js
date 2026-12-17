@@ -24,17 +24,17 @@ function mount(extra, opts = {}) {
 
 Deno.test("form shell: the toolbar is Export and Keys; Undo, Redo and Open are the rail's (SHELL3)", () => {
   const { shell } = mount();
-  eq(shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["exportWindow", "help"]);
-  eq(shell.toolbar.querySelectorAll(".fe-group").map((g) => g.getAttribute("aria-label")), ["File", "Help"]);
+  eq(shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["help", "undo", "redo", "open", "exportWindow"]);
+  eq(shell.toolbar.querySelectorAll(".fe-group").map((g) => g.getAttribute("aria-label")), ["Help", "Open, save and export"]);
 });
 
 Deno.test("form shell: exportable false leaves out Export", () => {
-  eq(mount({ exportable: false }).shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["help"]);
+  eq(mount({ exportable: false }).shell.toolbar.querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["help", "undo", "redo", "open"]);
 });
 
 Deno.test("form shell: openable turns the rail's Open on", () => {
   const { root } = mount({ openable: true });
-  eq(root.querySelectorAll(".fe-rail-ctl [data-cmd]").map((b) => b.disabled), [true, true, false]);
+  eq(root.querySelectorAll(".fe-rail-ctl [data-cmd]").map((b) => b.disabled), [true, true, false, false]);
 });
 
 Deno.test("export targets: figures can be left out (Data only)", () => {
