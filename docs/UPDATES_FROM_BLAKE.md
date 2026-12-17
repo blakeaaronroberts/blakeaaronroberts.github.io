@@ -52,6 +52,8 @@ What I'm thinking is InfoHub remains a standalone tool, but is deployed within t
 - Integrate any other possible features from it's current plan that I am not thinking of.
   - Suggest possible integrations if you see them.
 
+Don't do a full code review, but see if you can tell from the documentation if there will be any compatibility issues up-front that we need to take into consideration as the projects develop independently.
+
 ## Bugs
 
 ### We seem to have broken something:
@@ -132,48 +134,43 @@ I'd like this to have a similar starting point and design as the engineering req
 
 #### Workbench: BUG43 (Proposed): Workbench load colour, preview theme, symbol highlight padding; RAIL1 (Proposed): top rail regroup and FSM controls into main rail
 
-
 ![alt text](image.png)
-
 
 ![alt text](image-10.png)
 
-
 ![alt text](image-11.png)
 
-  - Group all icons by category
-    - Open, New, Save, Etc. should all be by each other on the right side. Their should be an open and open project icon. I don't want textual buttons in this rail aside from the Figure title, status, frame selector, and export button.
-    - The frame selector might be best on the left by the figure title.
-    - Center the tools in the middle.
-    - Apply this general scheme to all tools and workbenches.
-  - Remove the 0x button. This is available as a tab now.
+- Group all icons by category
+  - Open, New, Save, Etc. should all be by each other on the right side. Their should be an open and open project icon. I don't want textual buttons in this rail aside from the Figure title, status, frame selector, and export button.
+  - The frame selector might be best on the left by the figure title.
+  - Center the tools in the middle.
+  - Apply this general scheme to all tools and workbenches.
+- Remove the 0x button. This is available as a tab now.
 
 ![alt text](image-12.png)
 
 #### Engineering Requirements: ER8 (Proposed): results pane open, checker explained from the standard, collapsible sections, declutter
 
-  - The checker should have everything as problem found until the ER is constructed to check each property.
-    - We need these properties to be explained within the tool somewhere.
-      - Use the standard as your source.
-  - Make it so checker, flags, and to fix are minimizable section of the results pane.
-    - Checker should be open by default.
-  - Adopt the new design language from UX1.
-  - This should be fun and intuitive. Right now it is messy and confusing. Dispatch a UX Designer agent if you need help.
+- The checker should have everything as problem found until the ER is constructed to check each property.
+  - We need these properties to be explained within the tool somewhere.
+    - Use the standard as your source.
+- Make it so checker, flags, and to fix are minimizable section of the results pane.
+  - Checker should be open by default.
+- Adopt the new design language from UX1.
+- This should be fun and intuitive. Right now it is messy and confusing. Dispatch a UX Designer agent if you need help.
 
 #### Interface Definition: IF5 (Proposed): second run with UX designer
 
-
 #### Phone Strip: Note only (hold, revisit later)
-
 
 #### FSM: RAIL1 (Proposed) plus UXREV2 (Proposed): sitewide old-style dropdown review
 
-  - Move controls to the main top rail.
-  - Conform to the design decisions made globally for the workbench and tools.
+- Move controls to the main top rail.
+- Conform to the design decisions made globally for the workbench and tools.
 
 ![alt text](image-13.png)
 
-  - Should we dispatch a ux review again to see what was missed in the redesign?
+- Should we dispatch a ux review again to see what was missed in the redesign?
 
 ![alt text](image-14.png)
 
@@ -181,13 +178,13 @@ I'd like this to have a similar starting point and design as the engineering req
 
 #### Block Diagram: BUG44 (Proposed): double instantiation of output
 
-  - It almost looks like schematic editor was instantiated inside of itself.
+- It almost looks like schematic editor was instantiated inside of itself.
 
 ![alt text](image-16.png)
 
 #### Theme Selection: UX1i (Proposed): theme picker as an icon in the right navbar
 
-  - What if we made this an icon and put it in the right main nav bar by the github and light/dark icons?
+- What if we made this an icon and put it in the right main nav bar by the github and light/dark icons?
 
 ![alt text](image-17.png)
 
@@ -195,10 +192,7 @@ I'd like this to have a similar starting point and design as the engineering req
 
 #### BUG36 (Merged 2026-12-16): FSM labels and new-arc default input
 
-
-
 #### BUG37 (Merged 2026-12-16): FSM Editor auto-rearranges to avoid crossings
-
 
 #### BUG35 (Merged 2026-12-16): Workbench tabs no longer cross-populate
 
@@ -208,49 +202,41 @@ I'd like this to have a similar starting point and design as the engineering req
 
 #### BUG29 (Merged 2026-12-16): shell light/dark root cause incl. Timing Light Canvas; retire follower.js
 
-
 #### BUG30 (Merged 2026-12-16): State Machine tab left rail
 
 #### BUG31 (Merged 2026-12-16): Simulator Run does nothing; README with instructions
 
 #### TM7 (Merged 2026-12-16): Timing Diagram fit, look controls, steps naming
 
+- There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
+  - Make the minimum size so small that almost no one would ever even try, like 240xsomething
+-
 
-  - There appears to be a minimum size requirement for individual signals that is causing the diagram to overflow. We should be able to scale the entire diagram.
-    - Make the minimum size so small that almost no one would ever even try, like 240xsomething
-  -
+- Look controls
+  - Every text field should have all of it's applicable fields following
+    - Size
+    - Color,
+    - Etc
 
+  - Numbering step edges starting at should default to 0 as the starting number
 
+  - Number every should accept numbers smaller than 1 and greater than 0 as long as waveDROM has that funcitonality too.
 
-  - Look controls
-    - Every text field should have all of it's applicable fields following
-      - Size
-      - Color,
-      - Etc
+  - DEfault text sizes:
 
-    - Numbering step edges starting at should default to 0 as the starting number
+  | Text              | Size |
+  | ----------------- | ---- |
+  | Title (top)       | 48   |
+  | Title (bottom) 24 | 18   |
+  | Arrow label       | 24   |
+  | Tick label        | 18   |
+  | Data Label        | 24   |
+  | Line width        | 3    |
 
-    - Number every should accept numbers smaller than 1 and greater than 0 as long as waveDROM has that funcitonality too.
+  : TABLE 1: Text Sizes
+  - When an arrow is placed, the dotted line should start at the edge the arrow will go to.
 
-    - DEfault text sizes:
-
-    | Text              | Size |
-    | ----------------- | ---- |
-    | Title (top)       | 48   |
-    | Title (bottom) 24 | 18   |
-    | Arrow label       | 24   |
-    | Tick label        | 18   |
-    | Data Label        | 24   |
-    | Line width        | 3    |
-
-    : TABLE 1: Text Sizes
-    - When an arrow is placed, the dotted line should start at the edge the arrow will go to.
-
-
-
-  - We do need all the essentials to be intuitive.
-
-
+- We do need all the essentials to be intuitive.
 
 #### FL2 (Merged 2026-12-16): Function Lab Truth Table + Cases in one tab
 
@@ -258,25 +244,21 @@ I'd like this to have a similar starting point and design as the engineering req
 
 #### Already merged as BUG24 to BUG26 (Blake's earlier text)
 
-
 ### Queued 2026-12-14 (review 2; dispatch on Blake's go)
 
 ### Approved 2026-12-14 (BUG4-8, PLAN1; combined function tool is named Function Lab)
 
 #### Blake's text
 
-
-
-
 ![alt text](image-2.png)
 
-  - It currently shows the steps using grid minimization.
-  - It must show Algebraic steps.
-    - Apply this to all of these tools.
-  - Unify these tools.
-  - Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
-  - If this is already a SHELL batch that hasn't run, then disregard.
-    - Otherwise, make it a batch.
+- It currently shows the steps using grid minimization.
+- It must show Algebraic steps.
+  - Apply this to all of these tools.
+- Unify these tools.
+- Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
+- If this is already a SHELL batch that hasn't run, then disregard.
+  - Otherwise, make it a batch.
 
 ![alt text](image-4.png)
 
@@ -284,7 +266,7 @@ I'd like this to have a similar starting point and design as the engineering req
 
 ```
 
-  - Otherwise, use the provided variable.
+- Otherwise, use the provided variable.
 
 ![alt text](image-6.png)
 
