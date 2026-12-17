@@ -1,6 +1,7 @@
 // The timing tool, one module for both places: the standalone Timing Diagram page and the pane docked in the Workbench
 // (F18). Three swappable views: Edit, a step editor that exposes every WaveDrom feature without typing source; Diagram,
 // our own vector drawing (draw.js); and WaveDrom source, to copy a diagram out or paste one in. Signals are added from the circuit's nodes, which follow the Workbench live.
+import { floatTimingFields } from "./floatfields.js";
 import { cutLinks } from "../../shared/src/embed.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { setTheme } from "../../shared/src/theme.js";
@@ -344,9 +345,6 @@ export function mount(root, {
         return `<button type="button" class="td-cell v-${v}${c.held ? " is-held" : ""}${i === frame ? " is-marked" : ""}" data-step="${i}" title="Step ${i + 1}: ${esc(LABEL[c.value] ?? c.value)}${c.held ? " (held)" : ""}${letter ? `, node ${letter}` : ""}">${shown}${letter ? `<sup class="td-node">${esc(letter)}</sup>` : ""}</button>`;
       }).join("");
       const more = open.has(si) ? `<div class="td-more" data-s="${si}">
-          <label>Period <input class="form-control form-control-sm" type="number" min="0.25" step="0.25" data-prop="period" value="${Number(s.period) || 1}"></label>
-          <label>Phase <input class="form-control form-control-sm" type="number" step="0.05" data-prop="phase" value="${Number(s.phase) || 0}"></label>
-          <label>Group <input class="form-control form-control-sm" data-prop="group" value="${esc(s.group ?? "")}" placeholder="none"></label>
           <label class="form-check"><input class="form-check-input" type="checkbox" data-act="clock"${isClock(s) ? " checked" : ""}> clock</label>
           <label class="form-check"><input class="form-check-input" type="checkbox" data-act="hidename"${s.hideName ? " checked" : ""}> hide name</label>
           <label class="form-check"><input class="form-check-input" type="checkbox" data-act="hide"${s.hidden ? " checked" : ""}> hide wave</label></div>` : "";
@@ -423,7 +421,6 @@ export function mount(root, {
   grid.addEventListener("change", (e) => {
     const si = sigIndex(e);
     if (e.target.dataset.act === "delay") commit(setDelay(value, si, e.target.value));
-    if (e.target.dataset.prop) commit(setProp(value, si, e.target.dataset.prop, e.target.value));
   });
 
   // ---- Edit: edges between nodes ----
@@ -433,8 +430,8 @@ export function mount(root, {
     const letters = nodeLetters(value), es = edgesOf(value);
     const pick = (v, f) => uiSelectHtml({ label: f === "from" ? "From node" : "To node", options: [...letters, ...(v && !letters.includes(v) ? [v] : [])].map((l) => [l, l]), value: v, attrs: { "data-edge-f": f } });
     edgesEl.innerHTML = `<div class="td-edgehead"><span class="label-mono">Arrows between nodes</span><button type="button" class="td-chip" data-do="add-edge"${letters.length < 2 ? ' disabled title="Put two nodes on steps first (the • node brush)"' : ""}>+ Arrow</button></div>` +
-      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}${uiSelectHtml({ label: "Arrow shape", options: EDGE_OPS.map(([op, t]) => [op, `${op} ${t}`]), value: e.op, attrs: { "data-edge-f": "op" } })}${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" value="${esc(e.label)}" placeholder="label"><button type="button" class="td-mini" data-edge-del aria-label="Remove arrow" title="Remove arrow">${iconSvg("close")}</button></div>`).join("");
-    hydrateSelects(edgesEl, document);
+      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}${uiSelectHtml({ label: "Arrow shape", options: EDGE_OPS.map(([op, t]) => [op, `${op} ${t}`]), value: e.op, attrs: { "data-edge-f": "op" } })}${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" data-float="Label" value="${esc(e.label)}"><button type="button" class="td-mini" data-edge-del aria-label="Remove arrow" title="Remove arrow">${iconSvg("close")}</button></div>`).join("");
+    hydrateSelects(edgesEl, document); floatTimingFields(edgesEl);
   }
   edgesEl.addEventListener("change", (e) => { const i = Number(e.target.closest("[data-e]")?.dataset.e), f = e.target.dataset.edgeF; if (f) commit(setEdge(value, i, { [f]: f === "label" ? e.target.value.trim() : e.target.value })); });
   edgesEl.addEventListener("click", (e) => {
