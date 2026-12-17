@@ -42,3 +42,12 @@ Deno.test("rail control: bound to a tool-interface it runs the tool's commands a
   can = false; rc.sync();
   eq(el.querySelector('[data-cmd="undo"]').disabled, true, "follows canUndo");
 });
+
+Deno.test("BUG38: the rail's Undo and Redo show the history the click goes to", async () => {
+  const { railHistoryState } = await import("../src/editor/shell/rail-controls.js");
+  const schematic = { canUndo: true, canRedo: true };
+  eq(railHistoryState({ canUndo: false, canRedo: false }, schematic), { canUndo: false, canRedo: false }, "Timing active, no history: disabled");
+  eq(railHistoryState({ canUndo: true, canRedo: false }, schematic), { canUndo: true, canRedo: false }, "Timing's own state");
+  eq(railHistoryState(null, schematic), { canUndo: true, canRedo: true }, "no routed history: the document's");
+  eq(railHistoryState(null, undefined), { canUndo: false, canRedo: false });
+});

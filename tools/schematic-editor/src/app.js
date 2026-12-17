@@ -13,6 +13,7 @@ import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelc
 import * as D from "./doc.js";
 import { fitFor, needsRefit, normalizeRail, resizeKey } from "./rail.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
+import { railHistoryState } from "../../shared/src/editor/shell/rail-controls.js";
 import { createSkeleton } from "../../shared/src/editor/shell/skeleton.js";
 import { createHistory } from "../../shared/src/history.js";
 import { drawing, exportSize, exportSvg, exportGridSvg, labelBoxes } from "./export.js";
@@ -713,7 +714,16 @@ export async function mount(root, options = {}) {
     familyPop = pop;
     pop.querySelector('[aria-pressed="true"]')?.focus();
   }
+  for (const t of ["click", "keyup", "pointerup"]) life.on(root, t, () => { if (opt.view === "timing") syncRailHistory(); });   // BUG38: Timing's own edits
   life.on(document, "pointerdown", (e) => { if (familyPop && !familyPop.contains(e.target) && !e.target.closest(".fe-part")) closeFamily(); });
+
+  // BUG38: the rail's Undo and Redo show the history the click goes to: Timing's own on its tab, the document's elsewhere
+  function syncRailHistory() {
+    const timing = opt.view === "timing" && root.querySelector('[data-do="undo"]');
+    const on = (act) => root.querySelector(`[data-do="${act}"]`)?.getAttribute("aria-disabled") !== "true";
+    const st = railHistoryState(timing ? { canUndo: on("undo"), canRedo: on("redo") } : null, history);
+    for (const [cmd, v] of [["undo", st.canUndo], ["redo", st.canRedo]]) { const b = root.querySelector(`[data-cmd="${cmd}"]`); if (b) b.disabled = !v; }
+  }
 
   function updateUI() {
     logicCalculationInput.checked = logicModeOf(doc) === "calculated";
@@ -728,8 +738,7 @@ export async function mount(root, options = {}) {
     set("delete", has);
     set("copy", has);
     set("paste", !!clipboard);
-    set("undo", history.canUndo);
-    set("redo", history.canRedo);
+    syncRailHistory();
     for (const t of ["select", "wire", "port", "label", "solder"]) root.querySelector(`[data-cmd="${t}"]`)?.setAttribute("aria-pressed", String(tool === t));
     root.querySelector(`[data-cmd="gridhalf"]`)?.setAttribute("aria-pressed", String(opt.grid === 1));
     root.querySelector(`[data-cmd="gridfull"]`)?.setAttribute("aria-pressed", String(opt.grid === 2));
@@ -2860,6 +2869,7 @@ export async function mount(root, options = {}) {
     mountModule(v);
     const holder = placeholders.find((p) => p.key === v);   // WB3.2: a plain panel: the tool's name and one sentence; no editor, no storage
     if (holder) { const el = $(`.fe-placeholder[data-placeholder="${v}"]`); if (el && !el.firstChild) el.innerHTML = `<h2>${esc(holder.name)}</h2><p>${esc(holder.text)}</p>`; }
+    syncRailHistory();   // BUG38
     if (v === "figure" && fitOnFigure) { fitOnFigure = false; setTimeout(() => view.fit(lastDrawing?.box ?? null), 300); }   // after the section has opened
   }
   /** Open two sections at the given shares (WB2.1: never more, D1); the first is the one in view (its tab and side panes). */
