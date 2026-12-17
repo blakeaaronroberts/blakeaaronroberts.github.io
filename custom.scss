@@ -23,7 +23,7 @@ $site-dark: lightness($role-background) < 50%;
   --role-accent-hover: #{$role-accent-hover};
   --role-rule-soft: color-mix(in srgb, var(--role-rule) 50%, var(--role-background));   // inner dividers (U1)
   --role-edge: color-mix(in srgb, var(--role-muted) 75%, var(--role-background));   // the boundary of a control: at least 3:1 (W1)
-  color-scheme: if(lightness($role-background) < 50%, dark, light);   // native scrollbars, lists and fields follow the theme
+  color-scheme: if(lightness($role-background) < 50%, dark, only light);   // native scrollbars, lists and fields follow the theme; "only light" also stops Chrome/Edge auto dark mode repainting a light page dark (Blake, 2026-12-16)
   --fig-background: #{$fig-background};
   // Dark canvas (interim): hues from themes/okabe-ito/figures.scss; background and grid derived below from the site's dark background
   --fig-dark-ink: #{$fig-dark-ink};
