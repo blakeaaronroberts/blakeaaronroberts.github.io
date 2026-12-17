@@ -1,0 +1,25 @@
+/* Floating-label fields (float-field.js). Roles and tokens only. The label is real text, in the ink role (not muted) so it passes 4.5:1
+   on the sunken and raised steps in light and dark. Narrow viewports and 200% zoom keep it floated above the field, never overlaid. */
+.ui-float { position: relative; display: block; }
+.ui-float > .ui-float-text { position: absolute; left: 12px; top: 18px; max-width: calc(100% - 24px); font: 400 var(--ui-text-body)/1.2 var(--ui-font-text); color: var(--role-ink);
+  pointer-events: none; transform-origin: left top; transition: top 120ms ease, font-size 120ms ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui-float :is(.ui-input, textarea) { height: 52px; padding: 22px 12px 4px; }
+.ui-float .ui-select, .ui-float .ui-select-root { margin-top: 0; }
+.ui-float:focus-within > .ui-float-text, .ui-float[data-filled="1"] > .ui-float-text { top: 6px; font-size: var(--ui-text-micro); font-weight: 600; line-height: 1.2; }
+.ui-float[data-filled="1"]:not(:has(:is(.ui-input, textarea))) > .ui-float-text { position: static; display: block; margin-bottom: 4px; max-width: none; }
+.ui-float :is(.ui-input, textarea):focus-visible { outline: 3px solid var(--role-focus); outline-offset: 2px; }
+.ui-float-error { display: block; margin-top: 4px; font: 600 var(--ui-text-micro)/1.3 var(--ui-font-text); color: var(--role-ink); }
+.ui-float-error::before { content: "Error: "; }
+.ui-float :is(.ui-input, textarea)[aria-invalid="true"] { box-shadow: inset 0 -3px 0 var(--role-problem); }
+/* long labels never clip: below 25rem (and so at 320 px, or 200% zoom of a 640 px window) the label stays above the field and wraps */
+@container (max-width: 25rem) { .ui-float > .ui-float-text { position: static; display: block; white-space: normal; max-width: none; margin-bottom: 4px; font-size: var(--ui-text-micro); font-weight: 600; transition: none; }
+  .ui-float :is(.ui-input, textarea) { height: 36px; padding: 0 12px; } }
+@media (max-width: 25rem) { .ui-float > .ui-float-text { position: static; display: block; white-space: normal; max-width: none; margin-bottom: 4px; font-size: var(--ui-text-micro); font-weight: 600; transition: none; }
+  .ui-float :is(.ui-input, textarea) { height: 36px; padding: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .ui-float > .ui-float-text { transition: none; } }
+@media (forced-colors: active) {
+  .ui-float > .ui-float-text, .ui-float-error { color: CanvasText; }
+  .ui-float :is(.ui-input, textarea) { border: 1px solid ButtonText; }
+  .ui-float :is(.ui-input, textarea):focus-visible { outline: 3px solid Highlight; }
+  .ui-float :is(.ui-input, textarea)[aria-invalid="true"] { border-color: Mark; box-shadow: none; }
+}
