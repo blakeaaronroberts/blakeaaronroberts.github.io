@@ -1,12 +1,12 @@
 # Gameplan (2026-12-17)
 
-**Where we are.** Pushed to main (5375f445), CI green: BUG36/37 (State Machine label, new arc picks unused input, crossing-free layout on arc add), REV2 (CR1, S1, S2, E1 done; E3 partial), SL2d3/3b (box handles, Theme pane), INFOHUB DEMO3 live at /infohub/ (64/64 files match). No agents running.
+**Where we are.** Pushed to main (f621f1ea), CI green. The UX1 site overhaul is live: flat, borderless look on the shared sheet, site pages, every tool, Workbench, slides and simulator, plus a polish pass (hover fills, motion, forced-colors, 44px touch, print, bold selected tab). BUG39 (top rail hidden under the tabs, status text in theme orange) and BUG38 (Timing rail Undo/Redo) are fixed.
 
 **Next.**
-- E3 remainder: fold logic-core v1 reader and doc-generator classify into the shared requirements model (builder-logic, builder-editor).
-- Move "Add theme" into the Slides Theme pane; wire the 5 scripts/test suites into CI.
-- Your retest: slider (BUG32), cross-populate (BUG35), browser look at BUG12-19, BUG36/37, Slides handles and Theme pane.
+- BUG40: rail Undo/Redo for Block Diagram, FSM, Interface Definition, Requirements, Doc Generator, Simulator (proposed).
+- UX1g theme picker (Blueprint, Okabe-Ito, graphite); phone Undo/Redo/Open strip.
+- Your look: UX1 in light and dark, the rail/flyout/canvas junction, simulator zebra rows, slide preview edge, prose tables, hover states.
 
-**Later.** SV1 (held); DG2, SHELL2, L2, FSM2 leftovers; READMEs for tools/shared/src/sim and small logic tools.
+**Later.** ER7, IF4, BD3 (follow UX1), DG3 planning, PLAN1G sample project, SV1 (held), SL2d image drag, E3 remainder.
 
-**Known issues.** Nothing from SL2d/SL2d3 browser-checked; the new Slides browser scenario never run. Untangle runs on arc add only. Image x:/y: alt keywords ignored by plain Marp CLI. Mermaid in READMEs not render-checked. Agent isolation worktrees fail (git redirect); use manual worktrees. Stale worktree agent-ad3781d81cab68191 in .claude/worktrees. scripts/README.md line 65 and a copy-infohub.js comment still say DEMO2/old CI.
+**Known issues.** Nothing from UX1 or BUG38/39 browser-checked. Selected tab shifts about 2% when bold. BUG32 light/dark slider still unproven. Other tabs misroute rail Undo/Redo until BUG40.
