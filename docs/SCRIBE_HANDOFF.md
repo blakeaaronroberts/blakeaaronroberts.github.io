@@ -216,3 +216,15 @@ it still writes an empty HTML file at a draft's address (DECISIONS.md,
 ## CARDS7 close-out (2026-12-10)
 - Deleted `docs/cards/PILOT_NOTES.md`; all pilot items resolved in DESIGN.md and CARDS6a/6b/7.
 - Builder question (site): `scripts/cards-check.js` line 8 still lists `PILOT_NOTES.md` in SKIP and line 7 in its comment. Harmless; remove in next builder-site batch.
+
+## SCRIBE1A drift notes (tools/shared, workbench, figure-editor, figure-editor-beta, specimen)
+READMEs rewritten to the Blake standard. Drift found in code or in docs I could not fix in my folders:
+- `docs/ARCHITECTURE.md` sections 2, 3, 4 still describe `tools/logic/common`, `analyze/model`, and a 3-folder boundary test. Layout is now `tools/shared/src/logic/` (+ `model/`), `src/sim`, `src/sv`. Boundary test is in `tools/shared/test/boundary.test.js`.
+- `tools/shared/src/sim/README.md` is a pinned file (listed in `sim/MANIFEST.json`, written by `copy-model.js`); not edited. It names `format.mjs`, `cli.mjs`, `schema/`, `tests/`, `examples/traces/` and `DECISIONS.md`, none of which are in this repo. Fix belongs in circuit-model or in the copy list.
+- The simulator exists three times: `src/sim/` (v0.19.0), `src/sv/sim/` (v0.19.0), `src/logic/model/sim/` (v0.20.0, different tag).
+- `tools/shared/src/tools.js` `toolHref` and `src/design/nav.js` `toolHref` share a name, differ in meaning (REV1 E7).
+- `tools/shared/src/handoff.js` and `src/logic/handoff.js` split one job; `functionOfLine` is only used by its test (REV1 E9, E10).
+- `tools/figure-editor/src/zip.js` is a self-declared copy of `tools/shared/src/zip-write.js` (REV1 E5). `shared/src/project.js` comment says the shared one is "a copy of the Figure Editor's zip.js".
+- Old `tools/figure-editor/README.md` said `test/run.js` runs `boundary.test.js` and that 8 browser scenarios failed on main. Neither holds now (boundary test lives in shared; SCN2 retired stale scenarios). Fixed in the README.
+- `tools/shared/test/browser/shell-check.mjs` was not read; the test README describes it only by name.
+- Quarto may render the new README.md files under `tools/` if the project render list is not restricted; check `_quarto.yml` before a push (existing READMEs in `tools/` already coexist).

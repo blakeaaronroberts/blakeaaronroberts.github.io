@@ -1,47 +1,122 @@
-# Figure Editor
+# Figure Editor (the Workbench host)
 
-The composite of the suite's drawing tools: the Schematic Editor
-(`tools/schematic-editor/`) and the Timing Diagram (`tools/timing/`), with a
-slide frame, ZIP export and the LaTeX truth table. It reaches the other tools
-only through their `src/index.js`, and hands the Schematic Editor the parts it
-lends (slide, timing, ZIP, LaTeX) when it mounts it. Architecture:
-[docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+The code behind the Workbench page. The tool's id stays `figure-editor` so saved work keeps its storage keys; its page is [`tools/workbench/`](../workbench/README.md). It is the composite host: it owns the page shell (tab bar, toolbar, section stack) and mounts the Schematic Editor embedded inside it, handing that editor the parts it lends (slide, timing, ZIP, LaTeX, report, Function Lab, SystemVerilog, Simulator, FSM). Other tools get a tab of their own through `src/modules.js`.
 
-Toolbar groups show per tab (`TOOLBAR_VIEWS` in `src/tabs.js`); the layout follows the Workbench's own width.
+Parent: `tools/`. Reaches other tools only through their `src/index.js`. Architecture: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) (its module map predates this layout; this README and the code win).
 
-**What it adds**
-- The page shell: one toolbar and a stack of sections (Schematic Editor, Timing
-  Diagram, Slide) with bars and resizers (`src/index.js`).
-- `src/figures.js`: `figureParts`, `drawPart("circuit|timing|truth|kmap X|slide")`, `slidePart`: parts of a design as SVG from text, no page (inputs: circuit text, WaveDrom text, pack; output: SVG).
-- **Slide** (`src/slide.js`, `src/frame.js`): a 16:9 or 4:3 frame with header and
-  footer bands and regions that hold a schematic, a timing diagram or text;
-  exported as one SVG.
-- **Tool tabs** (`src/modules.js`): Solver, Number systems and
-  Requirements mount whole in a tab. Their side panes go to the host's rail and the
-  host's Export and Keys buttons press theirs
-  (`tools/schematic-editor/src/hosted.js`). In: the mount options; out: the tool's `panes`.
-- **ZIP export** (`src/zip.js`) and the **LaTeX truth table** (`src/latex-table.js`).
+## Position in the hierarchy
 
-**API:** `mount(element, { pack, open })` from `src/index.js`; the shared
-interface is in `tools/shared/src/tool.js`. Saved work lives under
-`figure-editor/*`; the timing diagram under `timing-diagram/*`, shared with the
-Timing Diagram page. The page accepts `?open=<address>`; `?open=examples/<file>`
-means a sample that ships with the Schematic Editor.
+```mermaid
+flowchart TD
+  PG["tools/workbench/index.qmd (page)"] --> FE["figure-editor/src/index.js mount"]
+  FE --> SE["schematic-editor/src/index.js (embedded, host: true)"]
+  FE --> TD["timing/src/index.js"]
+  FE --> SIM[simulator/src/index.js]
+  FE --> FSM[fsm-editor/src/index.js]
+  FE --> MOD["modules.js: tabs mounted whole"]
+  MOD --> RQ[requirements]
+  MOD --> IF[interface-definition]
+  MOD --> BD[block-diagram]
+  MOD --> DG[doc-generator]
+  MOD --> SOL[logic/solver]
+  MOD --> NS[logic/number-systems]
+  MOD --> SL[slides]
+  FE --> FN["function.js: logic/analyze, truth-table, kmap, solver"]
+  FE --> SH["shared/src (tool.js, editor/lifetime.js, ...)"]
+  X["figure-editor-beta (redirect page)"] -.-> PG
+```
 
-**Commands** (repository root, Quarto's bundled Deno)
+The Workbench is a hub: `index.js`, `modules.js` and `function.js` import the `index.js` of many tools. The static import closure is large (all tab modules load eagerly except Slides, which loads lazily). See the REV1 engineer review (findings E2, E4).
+
+## Mount contract
+
+`mount(element, options)` from `src/index.js`. It returns the Schematic Editor's tool object (interface 1, `tools/shared/src/tool.js`) extended with `wavedrom` load and save.
+
+```js
+export const meta = { ...schematic.meta, id: "figure-editor", name: "Workbench", reads: ["circuit", "wavedrom"], writes: ["circuit", "wavedrom"], options: ["pack", "open", "openScenario", "view"] };
+
+const tool = await mount(element, { pack, open, openScenario, view, storage, timingStorage, migrate })
+```
+
+| Option | Meaning |
+|---|---|
+| `pack` | URL of the symbol pack folder (the page passes `../schematic-editor/symbol-pack/`) |
+| `open` | A circuit address to open (`blob:` or a same-site URL; `openableUrl` rules) |
+| `openScenario` | A simulator scenario URL opened with the circuit |
+| `view` | The tab to open first (as `?view=`) |
+| `storage` | Saved-work prefix; default `figure-editor/`; an embed uses `embed/figure-editor/` |
+| `timingStorage` | The timing diagram's prefix (`timing-diagram/`; `embed/timing-diagram/` in an embed) |
+| `migrate` | Carry over saved work of the old Systems and analog Workbenches (default true; false in an embed) |
+
+Extras on the returned object: `app` (the editor's own API, for the page and browser checks), `load("wavedrom", text)` and `save("wavedrom")` (the timing diagram's source), and a `destroy()` that gives back the host's listeners then the editor's.
+
+`parts` (also exported) is what the host lends the embedded Schematic Editor:
+
+```js
+export const parts = {
+  slide: { ...slide, FORMATS }, func, sv, sim: simulator,
+  blocks: legacy.blocks, interface: legacy.interface,
+  fsm: { ...fsmTool, codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },
+  timing, zip: { zipStore }, latex: { latexTable, parseTable },
+  report: { fileSafe, reportTex, texEscape, truthTableTex },
+  figures, tabs, modules: MODULES,
+};
+```
+
+Other exports of `index.js`: `shell(tg, tabKeys)` (the page markup), `tabsHtml(keys)`, `tabKeys(element, tool, life)`, `SECTIONS`, `figureParts`, `drawPart`, `logicFigures`. Source files and what each does: [src/README.md](src/README.md).
+
+## Tabs and workbenches
+
+`SECTIONS` in `src/tabs.js` lists the modules in order; `src/domains.js` `WORKBENCHES` splits them into two sets shown by the Circuits / Systems switch.
+
+| Workbench | Tabs |
+|---|---|
+| Circuits | `figure` (Schematic Editor), `timing`, `sim`, `function` (Function Lab), `fsm` (State machine, the FSM Editor), `sv`, `spice` and `waveforms` (placeholders, left out of the bar), `solver`, `numbers`, `slide` |
+| Systems | `requirements`, `interface`, `blocks`, `document`, `slide` |
+
+Slide is in both sets (a Circuits tab that Systems also lists). The workbench follows the tab in view: a saved layout, `?view=`, `Alt+PageDown`, an opened project or a layout preset that lands on a Systems tab switches to Systems by itself (`workbenchForProject` picks it for an opened project).
+
+One tab is in view; a layout preset (`Ctrl+\`) shows a second module beside it, never more. Keys: Left/Right/Home/End on the tab list, `Alt+PageDown` and `Alt+PageUp` for next and previous module, `Ctrl+\` to split or close the split.
+
+## Storage keys
+
+| Key | Holds |
+|---|---|
+| `figure-editor/` (prefix) | The circuit, truth table, simulator scenarios, saves, options; per-module folders `block-diagram/`, `interface-definition/`, `fsm-editor/`, and each tab module's `store` folder (`requirements`, `doc-generator`, `number-systems`, `solver`, `slides`) |
+| `timing-diagram/` | The timing diagram, shared with the Timing Diagram page |
+| `embed/figure-editor/`, `embed/timing-diagram/` | An embed's own copy; an old `?domain=` embed link reads `embed/figure-editor/<domain>/` |
+| `figure-editor/adopted-system`, `figure-editor/adopted-analog` | Flags that the one-time carry-over of the old Systems diagram and analog circuits ran |
+
+The full list a project ZIP carries is `STORAGE_KEYS` in `tools/shared/src/project.js`.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  PAGE["page: ?open, ?view, ?handoff, ?embed"] --> M["mount()"]
+  M --> SE[Schematic Editor]
+  SE -->|"circuit text"| FN["Function Lab, SystemVerilog, Simulator, FSM"]
+  SE -->|"circuit + wavedrom"| SLIDE["Slide tab (feedSlides)"]
+  SE --> EXP["export: SVG, PNG, slide, ZIP (project/0.1), LaTeX report"]
+  DOCS["Requirements, Interface, Block Diagram"] -->|"shared storage keys"| DG["Doc Generator (follows)"]
+```
+
+## Run and test
 
 ```
+quarto render tools/workbench/index.qmd
 quarto run tools/figure-editor/test/run.js
-quarto render tools/figure-editor/index.qmd
-quarto run tools/figure-editor/test/browser/check.js [scenario ...] [--out <dir>] [--site <dir>]
+quarto run tools/figure-editor/test/browser/check.js [scenario ...] [--out <dir>] [--site <dir>] [--port <n>]
 ```
 
-`test/run.js` runs the unit tests (slide, frame, ZIP, LaTeX table, and
-`boundary.test.js`, which fails if a tool imports another tool's internals).
-`check.js` drives headless Chrome against the rendered `_site/` and exits
-non-zero if a check fails; the scenarios are in `test/browser/scenarios.js`. CI
-does not run it, and 8 of its scenarios were failing on `main` when last checked (row T-fix in
-`docs/STEWARD_HANDOFF.md`).
+CI runs `test/run.js` (unit tests). `check.js` drives headless Chrome against the rendered `_site/` and is not run in CI. Details: [test/README.md](test/README.md).
 
-**Plans** kept here: `PLAN-sv.md` (SystemVerilog in the editor) and
-`PLAN-sv-yosys.md` (behavioural code through the Yosys engine).
+## How to extend
+
+- A tool with a tab of its own: add `module(key, store, tool, extra)` to `MODULES` in `src/modules.js` (it is mounted with `chrome: true`; its side panes go to the host's rail), add its tab to `SECTIONS` and an icon to `TAB_ICONS` in `src/tabs.js`, and its CSS to `tools/workbench/index.qmd`.
+- A new on-screen string: edit `strings.md`, not `src/strings.js` (see [src/README.md](src/README.md)).
+- A part the Schematic Editor should be lent: add it to `parts` in `src/index.js`.
+
+## Plans kept here
+
+`PLAN-sv.md` (SystemVerilog in the editor, F22) and `PLAN-sv-yosys.md` (behavioural code through the Yosys engine). Historical plans; the code is current.
