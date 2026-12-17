@@ -4,6 +4,7 @@ page-layout: full
 toc: false
 css:
   - ../shared/ui.css
+  - ../shared/src/editor/float-field.css
   - ../requirements/src/requirements.css
 ---
 
@@ -13,28 +14,28 @@ css:
   .sp-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-s2); margin: 1rem 0; }
   .sp-top iframe { display: block; width: 100%; height: 60rem; border: 0; background: var(--role-background); }
   @media (max-width: 820px) { .sp-top { grid-template-columns: minmax(0, 1fr); } }
-  .sp-intro { font: 450 var(--ui-text-body)/1.5 var(--ui-font-text); color: var(--role-muted); max-width: 52rem; }
+  .sp-intro { font: 450 var(--ui-text-body)/1.5 var(--ui-font-text); color: var(--role-muted); max-width: 720px; }
   html.sp-frame :is(#quarto-header, footer.footer, .nav-footer, .quarto-title-block, header#title-block-header) { display: none !important; }
   html.sp-frame body { padding-top: 0 !important; }
   html.sp-frame #quarto-content, html.sp-frame #quarto-document-content, html.sp-frame main.content { margin: 0 !important; padding: 0 !important; max-width: none !important; }
   html.sp-frame body { background: var(--role-background); color: var(--role-ink); }
   html.sp-top-mode #spec { display: none; }
   #spec { padding: 16px; font-family: var(--ui-font-text); }
-  #spec > section { margin: 0 0 24px; }
-  #spec .sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; margin: 0 0 12px; }
+  #spec > section { margin: 0 0 40px; }
+  #spec .sp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 4px; margin: 0 0 12px; }
   #spec .sp-head h2 { margin: 0; padding: 0; border: 0; font: var(--ui-fw-heading) var(--ui-fs-title)/1.25 var(--ui-font-text); }
   #spec .sp-mode { font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); color: var(--role-muted); }
   #spec .states { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
   #spec .st { display: grid; gap: 4px; justify-items: start; }
   #spec .st > i { font: 400 var(--ui-text-micro)/1 var(--ui-font-mono); font-style: normal; color: var(--role-muted); }
   #spec .stack { display: grid; gap: 12px; }
-  #spec .row { display: flex; gap: 2px; }
+  #spec .row { display: flex; gap: 4px; }
   #spec .frame { background: var(--role-background); border-radius: var(--ui-r-md); }
   #loom { position: absolute; right: -2rem; top: 50%; width: 22rem; height: 22rem; transform: translateY(-50%); fill: none; stroke: var(--plate-ink); stroke-width: .004; }
   #loom .pt { fill: var(--plate-accent); stroke: none; }
   #loom .ring { stroke: var(--plate-grid); }
   #spec .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--ui-s2); }
-  #spec .swatches div { background: var(--plate-background); color: var(--plate-ink); padding: 6px 8px; font: 400 var(--ui-text-micro)/1.3 var(--ui-font-mono); }
+  #spec .swatches div { background: var(--plate-background); color: var(--plate-ink); padding: 4px 8px; font: 400 var(--ui-text-micro)/1.3 var(--ui-font-mono); }
   #spec .swatches b { display: block; height: 10px; margin-bottom: 4px; }
   #spec .ui-seg-wrap { display: grid; gap: 4px; justify-items: start; }
 </style>
@@ -61,8 +62,8 @@ css:
     <div class="st"><button class="ui-btn is-primary"><i data-icon="export"></i>Export</button><i>primary</i></div>
     <div class="st"><button class="ui-btn is-primary st-hover">Export</button><i>primary hover</i></div>
     <div class="st"><button class="ui-btn is-primary" disabled>Export</button><i>primary disabled</i></div>
-    <div class="st"><span class="row"><button class="ui-btn is-quiet is-icon" aria-label="Run"><i data-icon="play"></i></button><button class="ui-btn is-quiet is-icon st-hover" aria-label="Pause"><i data-icon="pause"></i></button><button class="ui-btn is-quiet is-icon" aria-pressed="true" aria-label="Step"><i data-icon="step"></i></button><button class="ui-btn is-quiet is-icon" disabled aria-label="Back"><i data-icon="back"></i></button></span><i>quiet icon: rest, hover, on, disabled</i></div>
-    <div class="st"><span class="row"><button class="ui-btn is-icon" aria-label="Info"><i data-icon="info"></i></button><button class="ui-btn is-icon" aria-label="Close"><i data-icon="close"></i></button></span><i>icon, framed</i></div>
+    <div class="st"><span class="row"><button class="ui-btn is-quiet is-icon" data-tip="Run" aria-label="Run"><i data-icon="play"></i></button><button class="ui-btn is-quiet is-icon st-hover" data-tip="Pause" aria-label="Pause"><i data-icon="pause"></i></button><button class="ui-btn is-quiet is-icon" aria-pressed="true" data-tip="Step" aria-label="Step"><i data-icon="step"></i></button><button class="ui-btn is-quiet is-icon" disabled data-tip="Back" aria-label="Back"><i data-icon="back"></i></button></span><i>quiet icon: rest, hover, on, disabled</i></div>
+    <div class="st"><span class="row"><button class="ui-btn is-icon" data-tip="Info" aria-label="Info"><i data-icon="info"></i></button><button class="ui-btn is-icon" data-tip="Close" aria-label="Close"><i data-icon="close"></i></button></span><i>icon, framed</i></div>
   </div>
 </section>
 
@@ -78,16 +79,9 @@ css:
 <section>
   <div class="sp-head"><h2>Field, select, editor, checkbox</h2><span class="sp-mode" data-mode></span></div>
   <div class="stack">
-    <div class="states">
-      <label class="ui-label st"><span>Go to t</span><input class="ui-field" value="40" style="width:5rem;text-align:right"></label>
-      <label class="ui-label st"><span>Hover</span><input class="ui-field st-hover" value="40" style="width:5rem;text-align:right"></label>
-      <label class="ui-label st"><span>Focus</span><input class="ui-field st-focus" value="40" style="width:5rem;text-align:right"></label>
-      <label class="ui-label st"><span>Disabled</span><input class="ui-field" value="40" disabled style="width:5rem;text-align:right"></label>
-      <label class="ui-label st"><span>Circuit</span><select class="ui-select"><option>Full adder from gates</option><option>Half adder</option></select></label>
-    </div>
-    <label class="ui-label"><span>Expression</span><textarea class="ui-editor" spellcheck="false">F = AB + A'C</textarea></label>
-    <label class="ui-label"><span>Inputs</span><input class="ui-field" aria-invalid="true" value="A B B"></label>
-    <p class="ui-err" style="margin:-6px 0 0"><b>Error:</b> B is listed twice.</p>
+    <div class="states" id="sp-fields"></div>
+    <div id="sp-expr"></div>
+    <div id="sp-inputs"></div>
     <div class="states"><label class="ui-check"><input type="checkbox" checked> Unit delays</label><label class="ui-check"><input type="checkbox"> Show element outputs</label><label class="ui-check"><input type="checkbox" disabled> Include circuit in report</label></div>
   </div>
 </section>
@@ -110,7 +104,7 @@ css:
     <details class="ui-disc" name="pane"><summary>Selection<span class="ui-chev"></span></summary><div class="body">Nothing selected.</div></details>
     <details class="ui-disc" name="pane"><summary>Figure<span class="ui-chev"></span></summary><div class="body">Size and margins.</div></details>
     <button class="ui-secbar" aria-expanded="true">Simulator<span class="ui-chev"></span></button>
-    <div class="ui-secrow"><button class="ui-secbar" aria-expanded="false">Timing diagram<span class="ui-chev"></span></button><button class="ui-btn is-quiet is-icon more" aria-label="More"><i data-icon="more"></i></button></div>
+    <div class="ui-secrow"><button class="ui-secbar" aria-expanded="false">Timing diagram<span class="ui-chev"></span></button><button class="ui-btn is-quiet is-icon more" data-tip="More" aria-label="More"><i data-icon="more"></i></button></div>
     <div class="ui-status"><span class="msg"><span class="ui-lamp"></span>Autosaved in this browser</span><span class="ro">Grid <b>&frac12;</b></span><span class="ro"><b>70</b>%</span><span class="ro">Frame <b>0/8</b></span></div>
     <div class="ui-status"><span class="msg err">Error: Could not load the symbol pack: HTTP 503</span></div>
   </div>
@@ -121,8 +115,8 @@ css:
   <div class="frame">
     <div class="ui-toolbar" role="toolbar" aria-label="Toolbar">
       <div class="name"><b>Editor</b><span class="ui-micro">circuit</span></div>
-      <div class="group"><button class="ui-btn is-quiet is-icon" aria-label="Undo"><i data-icon="undo"></i></button><button class="ui-btn is-quiet is-icon" aria-label="Redo" disabled><i data-icon="redo"></i></button></div>
-      <div class="group"><button class="ui-btn is-quiet is-icon" aria-pressed="true" aria-label="Select"><i data-icon="select"></i></button><button class="ui-btn is-quiet is-icon" aria-label="Wire"><i data-icon="wire"></i></button><button class="ui-btn is-quiet is-icon" aria-label="Port"><i data-icon="port"></i></button></div>
+      <div class="group"><button class="ui-btn is-quiet is-icon" data-tip="Undo" aria-label="Undo"><i data-icon="undo"></i></button><button class="ui-btn is-quiet is-icon" data-tip="Redo" aria-label="Redo" disabled><i data-icon="redo"></i></button></div>
+      <div class="group"><button class="ui-btn is-quiet is-icon" aria-pressed="true" data-tip="Select" aria-label="Select"><i data-icon="select"></i></button><button class="ui-btn is-quiet is-icon" data-tip="Wire" aria-label="Wire"><i data-icon="wire"></i></button><button class="ui-btn is-quiet is-icon" data-tip="Port" aria-label="Port"><i data-icon="port"></i></button></div>
       <div class="group end"><button class="ui-btn is-primary"><i data-icon="export"></i>Export</button></div>
     </div>
   </div>
@@ -139,7 +133,7 @@ css:
   <div class="ui-canvas">
     <svg id="loom" viewBox="-1.1 -1.1 2.2 2.2" aria-hidden="true"></svg>
     <section class="ui-panel" aria-label="Panel">
-      <div class="ui-panel-head"><div><span class="ui-micro">Chords</span><h5>Orbit</h5></div><div class="ui-panel-actions"><button class="ui-btn is-icon" aria-label="Info"><i data-icon="info"></i></button><button class="ui-btn is-icon" aria-label="Hide controls"><i data-icon="collapse"></i></button></div></div>
+      <div class="ui-panel-head"><div><span class="ui-micro">Chords</span><h5>Orbit</h5></div><div class="ui-panel-actions"><button class="ui-btn is-icon" data-tip="Info" aria-label="Info"><i data-icon="info"></i></button><button class="ui-btn is-icon" data-tip="Close pane" aria-label="Close pane"><i data-icon="close"></i></button></div></div>
       <div class="ui-panel-body">
         <div class="ui-cells">
           <div class="ui-cell"><div class="ui-range-head"><span class="ui-micro">Points</span><span class="ui-readout" id="n-out">72</span></div><input class="ui-range" id="n" type="range" min="12" max="360" value="72" aria-label="Points"></div>
@@ -170,7 +164,7 @@ css:
       <div class="ui-menu" role="menu"><button role="menuitem">Copy</button><button role="menuitem" class="st-hover">Save</button><hr><button role="menuitem">Export</button><button role="menuitem">Open</button></div>
       <span class="ui-tip">Save <span class="ui-kbd">Ctrl S</span></span>
     </div>
-    <div class="ui-scrim"><div class="ui-dialog" role="dialog" aria-label="Dialog"><header><h5>Dialog</h5><button class="ui-btn is-quiet is-icon" aria-label="Close"><i data-icon="close"></i></button></header><div class="b">Body text of a dialog, muted, on the scrim.</div><footer><button class="ui-btn">Close</button><button class="ui-btn is-primary">Save</button></footer></div></div>
+    <div class="ui-scrim"><div class="ui-dialog" role="dialog" aria-label="Dialog"><header><h5>Dialog</h5><button class="ui-btn is-quiet is-icon" data-tip="Close" aria-label="Close"><i data-icon="close"></i></button></header><div class="b">Body text of a dialog, muted, on the scrim.</div><footer><button class="ui-btn">Close</button><button class="ui-btn is-primary">Save</button></footer></div></div>
   </div>
 </section>
 
@@ -184,12 +178,12 @@ css:
       <button class="rq-kind st-focus" aria-pressed="false"><b>Customer</b><span>focus</span></button>
     </div>
     <ul class="rq-meter" aria-label="Traits">
-      <li class="rq-trait" data-state="met"><b><span>Verifiable</span><span>&#10003; Met</span></b><small>Has a number and a unit.</small></li>
-      <li class="rq-trait" data-state="fix"><b><span>Unambiguous</span><span>&#10007; Fix</span></b><small>Contains a vague word.</small></li>
+      <li class="rq-trait" data-state="met"><b><span>Verifiable</span><span><i data-icon="check"></i> Met</span></b><small>Has a number and a unit.</small></li>
+      <li class="rq-trait" data-state="fix"><b><span>Unambiguous</span><span><i data-icon="close"></i> Fix</span></b><small>Contains a vague word.</small></li>
       <li class="rq-trait" data-state="confirm"><b><span>Necessary</span><span>? Confirm</span></b><small>Needs your check.</small><label class="ui-check"><input type="checkbox"> I confirm: it is needed</label></li>
     </ul>
     <div class="states">
-      <div class="st"><span class="rq-badge" data-all="true">&#10003; All met</span><i>badge, all met</i></div>
+      <div class="st"><span class="rq-badge" data-all="true"><i data-icon="check"></i> All met</span><i>badge, all met</i></div>
       <div class="st"><span class="rq-badge" data-all="false">3/4 failing Verifiable</span><i>badge, failing</i></div>
       <div class="st"><span class="rq-empty">n/a</span><i>empty</i></div>
     </div>
@@ -206,6 +200,8 @@ css:
 
 <script type="module">
   import { ICONS, iconSvg } from "../shared/src/icons.js";
+  import { floatField, setFieldError } from "../shared/src/editor/float-field.js";
+  import { createUiSelect } from "../shared/src/editor/ui-select.js";
   import { bindRanges, fillRange } from "../shared/src/range.js";
 
   const q = new URLSearchParams(location.search), frame = q.get("frame"), root = document.documentElement;
@@ -233,6 +229,18 @@ css:
     const send = () => parent.postMessage({ type: "tool-size", tool: "specimen", height: document.getElementById("spec").getBoundingClientRect().height + 32 }, location.origin);
     new ResizeObserver(send).observe(document.getElementById("spec"));
   }
+
+
+  // Fields: floating labels (float-field.js) and the shared ui-select listbox. No native select.
+  const h = (tag, a = {}, ...k) => { const e = document.createElement(tag); for (const [x, v] of Object.entries(a)) { if (x === "text") e.textContent = v; else e.setAttribute(x === "class" ? "class" : x, v); } e.append(...k); return e; };
+  const fld = (label, extra = {}) => { const i = h("input", { class: "ui-field ui-input", type: "text", style: "width:7rem;text-align:right", ...extra }); i.value = "40"; return i; };
+  const fields = document.getElementById("sp-fields");
+  fields.append(floatField(h, "Go to t", fld()), floatField(h, "Hover", fld("", { class: "ui-field ui-input st-hover" })), floatField(h, "Focus", fld("", { class: "ui-field ui-input st-focus" })), floatField(h, "Disabled", fld("", { disabled: "" })));
+  fields.append(createUiSelect(document, { options: [["fa", "Full adder from gates"], ["ha", "Half adder"]], value: "fa", label: "Circuit" }));
+  const ta = h("textarea", { class: "ui-editor", spellcheck: "false" }); ta.value = "F = AB + A'C";
+  document.getElementById("sp-expr").append(floatField(h, "Expression", ta));
+  const inp = h("input", { class: "ui-field ui-input", type: "text" }); inp.value = "A B B";
+  const iw = floatField(h, "Inputs", inp); document.getElementById("sp-inputs").append(iw); setFieldError(h, inp, "B is listed twice.");
 
   // Icons.
   document.querySelectorAll("i[data-icon]").forEach((el) => { el.outerHTML = iconSvg(el.dataset.icon); });
