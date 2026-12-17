@@ -579,3 +579,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aa136544e751274d3)
 2026-12-17 | ux-designer | Site overhaul plan | UX1 | sonnet/low
 2026-12-17 | builder-editor | Persistent rail undo/redo/open | SHELL3 | sonnet/low
+2026-12-17 | ux-designer | n/a | n/a | n/a | stopped (agent a0e6eeaf047c3618d)
