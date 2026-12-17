@@ -34,3 +34,6 @@ Fix (BUG35): `app.js` `pushFsm()`: on an FSM change (not a load) the machine is 
 Left (not fixed, listed): Slide gets the circuit only when its tab is shown (stale if left open in a split); Requirements and Doc Generator have no live link to the circuit; Timing<->Function and Sim have no direct links, only via the circuit.
 
 Tests: `tools/schematic-editor/test/fsmfollow.test.js` (pushed, no echo, unbuildable stays edited), `tools/figure-editor/test/tofsm.test.js` (circuitOfFsmText, round trip), browser scenario `fsmlink` (`quarto run tools/figure-editor/test/browser/check.js fsmlink`): FSM edit -> 2 flip-flops in the circuit -> Function Lab shows the machine's functions. Suites: schematic-editor 576 ok, figure-editor 166 ok.
+
+## BUG35b (approved by Blake 2026-12-16)
+Three open links from the audit above: (1) Slide follows the circuit live, not only when its tab is shown; (2) Requirements and Doc Generator follow the shared project; (3) unbuildable FSMs (incomplete, JK/T/SR, async reset): extend the builder or show a notice, whichever the audit favours.
