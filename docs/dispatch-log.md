@@ -570,3 +570,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent a4730468eadd49d72)
 2026-12-17 | builder-editor | ER model + page | PLAN1B | sonnet/low
 2026-12-17 | builder-editor | Interface model + page | PLAN1C | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent afa023ced7bf5f4c1)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ac7df3f37d654e4dc)
+2026-12-17 | builder-editor | Block Diagram links to interfaces | PLAN1E | sonnet/low
