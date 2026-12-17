@@ -124,6 +124,7 @@ export function exportFiles(id, circuitText, written, ports = null) {
 export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(",")})=${f.table}`).join(";");
 
 import { casesHtml } from "./function-cases.js";
+import { hydrateSelects } from "../../shared/src/editor/ui-select.js";
 import { W } from "./strings.js";
 
 const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["solver", "Algebra", solver]];
@@ -178,6 +179,7 @@ export async function mount(element, host) {
   const views = [];
   // The Cases controls (the truth table that fills the Timing Diagram); the host wires them (casesPane)
   const cases = make("div", { className: "fe-fn-cases", innerHTML: casesHtml("btn btn-sm fe-btn") });
+  hydrateSelects(cases, document);   // SEL2
   const shownViews = [];
   // FL2: the retired "cases" view id opens the truth table
   const select = (raw) => { const id = raw === "cases" ? "truth-table" : raw; for (const v of shownViews) { v.element.hidden = v.id !== id; v.tab.setAttribute("aria-selected", String(v.id === id)); } };
