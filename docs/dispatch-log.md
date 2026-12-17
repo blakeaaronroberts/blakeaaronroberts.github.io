@@ -531,3 +531,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ac62d1fd3b8acae40)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ac62d1fd3b8acae40)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ac62d1fd3b8acae40)
+2026-12-17 | reviewer-code, reviewer-engineer, reviewer-security | REV1 parallel reports (BUG4-35 merges, Function Lab/Workbench/design contract, changes since last run) | REV1 | haiku/medium
+2026-12-17 | reviewer-code | n/a | n/a | n/a | stopped (agent a90780abfd81f07cc)
+2026-12-17 | reviewer-security | n/a | n/a | n/a | stopped (agent a62e846c22e286596)
+2026-12-17 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a1740a6818be3e920)
+2026-12-17 | scribe | SCRIBE1 full documentation revision, README per folder | SCRIBE1 | sonnet/high (Blake approved)
