@@ -549,3 +549,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | CIFIX1 boundary test failure (red CI) | CIFIX1 | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a0d2f89680509c51d)
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (CIFIX1)
+2026-12-16 | scribe | VIEWER1 rebuild all-docs viewer, add to WEEKLY | sonnet/low
