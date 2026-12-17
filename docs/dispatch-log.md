@@ -623,3 +623,11 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | UX1g theme picker + phone strip | UX1 | sonnet/low
 2026-12-17 | builder-editor | ER tool reorganisation | ER7 | sonnet/low
 2026-12-17 | builder-editor | Interface Definition rev 2 | IF4 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aaf7012ac72e92210)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aecf7a97a75751cf3)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aaf7012ac72e92210)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a1db2135a01c818bc)
+2026-12-17 | builder-editor | ER7b CR box into builder | ER7b | sonnet/low
+2026-12-17 | builder-editor | hide dead Open on form tools | BUG42 | sonnet/low
+2026-12-17 | builder-site | wire palette picker into site | UX1h2 | sonnet/low
+2026-12-17 | builder-editor | Block Diagram polish | BD3 | sonnet/low
