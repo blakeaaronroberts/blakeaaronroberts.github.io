@@ -1,6 +1,7 @@
 // Pure readers: each takes a parsed JSON value and returns one plain shape, or null when it is not that document.
 // No reader writes, migrates or keeps a reference into its input. No DOM, no storage.
 import { newCheck, OUTSIDE, problems } from "./schema.js";
+import { crIdsOf } from "./requirements.js";
 
 const str = (v) => (typeof v === "string" ? v : "");
 const list = (v) => (Array.isArray(v) ? v : []);
@@ -14,7 +15,7 @@ export function readRequirements(value) {
     crs: d.customers.map((c) => ({ id: c.id, text: str(c.text) })),
     ers: d.requirements.map((r) => ({
       id: r.id,
-      crIds: Array.isArray(r.customerIds) ? [...r.customerIds] : r.customerId != null ? [r.customerId] : [],
+      crIds: crIdsOf(r),
       statement: str(r.statement),
       testIdea: str(r.verification),
       approval: r.approval?.by && r.approval?.date ? { by: r.approval.by, date: r.approval.date } : null,

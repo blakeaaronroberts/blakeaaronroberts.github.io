@@ -27,9 +27,10 @@ const stored = (key) => { try { return globalThis.localStorage?.getItem(key) ?? 
 const json = (text) => { try { return text ? JSON.parse(text) : null; } catch { return null; } };
 
 /** What the connected tool may read of the other tools; nothing when disconnected. */
+export const requirementsKeyFor = (diagramKey) => (typeof diagramKey === "string" && diagramKey.endsWith("block-diagram/source") ? diagramKey.slice(0, -"block-diagram/source".length) : "") + OTHERS.requirements;
 export function readContext(off, diagramKey = OTHERS.diagram) {
   if (off) return {};
-  const req = json(stored(OTHERS.requirements));
+  const req = json(stored(requirementsKeyFor(diagramKey)));
   return { requirements: req?.doc ?? req ?? undefined, diagram: json(stored(diagramKey)) ?? undefined };
 }
 
