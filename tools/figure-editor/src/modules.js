@@ -7,12 +7,28 @@ import * as docgen from "../../doc-generator/src/index.js";
 import * as slides from "../../slides/src/index.js";
 import * as ifdef from "../../interface-definition/src/index.js";
 import * as blocks from "../../block-diagram/src/index.js";
+import { SOURCE_KEYS } from "../../doc-generator/src/sources.js";
 
 /** The function schema, addressed from here: the tools' own default is relative to their own pages. */
 const schemaUrl = new URL("../../shared/src/logic/model/schema/function.schema.json", import.meta.url).href;
 
 /** BUG26: the Interface tool reads the diagram the Block Diagram tab saves; in the Workbench that key has the host prefix. */
 export const sourceStorageFor = (storage) => (typeof storage === "string" ? storage.replace(/[^/]*\/$/, "") + "block-diagram/source" : undefined);
+/**
+ * BUG35b: the Doc Generator reads its sources (diagram, interfaces, requirements) from storage under the host's prefix, not the
+ * bare keys, and re-reads them when one of those tools changes (the host calls `follow`; only a real change refreshes).
+ */
+export const prefixedStorage = (storage, base = () => globalThis.localStorage) => {
+  const prefix = typeof storage === "string" ? storage.replace(/[^/]*\/$/, "") : "";
+  return { getItem: (k) => base()?.getItem(prefix + k) ?? null };
+};
+export async function mountDocgen(element, options, mount = docgen.mount, base) {
+  const source = prefixedStorage(options.storage, base);
+  const tool = await mount(element, { ...options, chrome: true, sourceStorage: source });
+  const snap = () => JSON.stringify(Object.values(SOURCE_KEYS).flat().map((k) => source.getItem(k)));
+  let seen = snap();
+  return Object.assign(tool, { follow() { const now = snap(); if (now === seen) return false; seen = now; tool.session?.refreshSources(); return true; } });
+}
 /**
  * BUG26: on the Slide tab's show, the Workbench's circuit (and its timing, when it is a WaveDrom text) go to the Slides tool by
  * name, as if attached by hand. Existing slide content is untouched.
@@ -64,7 +80,7 @@ export const MODULES = [
   module("requirements", "requirements", requirements),
   { key: "interface", store: "interface-definition", mount: (element, options) => ifdef.mount(element, { ...options, chrome: true, sourceStorage: sourceStorageFor(options.storage) }) },   // BUG25: the form tool, with its rail panes docked (it was the Block Diagram's second view)
   blocksModule,
-  module("document", "doc-generator", docgen),
+  { key: "document", store: "doc-generator", follows: ["requirements", "interface", "blocks"], mount: (element, options) => mountDocgen(element, options) },   // BUG35b: follows the sources the shared project keeps
 
   module("solver", "solver", solver, { schemaUrl }),
   module("numbers", "number-systems", numbers),

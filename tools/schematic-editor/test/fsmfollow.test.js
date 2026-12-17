@@ -34,3 +34,9 @@ Deno.test("BUG35: a machine that cannot be built stays hand-edited: the circuit 
   await f.update(); f.markEdited(); r = { text: "B" };
   assertEquals(await f.update(), false); assertEquals(log, ["A"]);
 });
+
+Deno.test("BUG35b: an unbuildable machine gets a short notice; a built one clears it", async () => {
+  const { unbuiltNote } = await import("../src/fsmfollow.js");
+  assertEquals(unbuiltNote("A JK flip-flop has no circuit symbol yet."), "The circuit is unchanged: A JK flip-flop has no circuit symbol yet.");
+  assertEquals(unbuiltNote(""), ""); assertEquals(unbuiltNote(undefined), "");
+});

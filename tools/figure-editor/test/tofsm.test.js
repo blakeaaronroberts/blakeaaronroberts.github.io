@@ -96,3 +96,13 @@ Deno.test("BUG35: a complete machine builds a circuit for the Workbench; an inco
   assert(bad.error && !bad.text, "incomplete machine refused with a sentence");
   assert(circuitOfFsmText("not json").error, "bad text refused");
 });
+
+Deno.test("BUG35b: JK and an incomplete machine are refused with a sentence the FSM tab can show", async () => {
+  const { circuitOfFsmText } = await import("../src/tofsm.js");
+  const fsm = JSON.parse(await Deno.readTextFile(new URL("../../shared/src/logic/model/examples/fsm/detector_1011.json", import.meta.url)));
+  assert(circuitOfFsmText(JSON.stringify(fsm)).text, "the base machine builds");
+  const jk = circuitOfFsmText(JSON.stringify(fsm), { flipflop: "jk" });
+  assert(/JK flip-flop has no circuit symbol/.test(jk.error ?? ""), String(jk.error));
+  const bad = circuitOfFsmText(JSON.stringify({ ...fsm, transitions: fsm.transitions.slice(1) }));
+  assert(!!bad.error && !bad.text, "an incomplete machine has no circuit");
+});

@@ -37,3 +37,9 @@ Tests: `tools/schematic-editor/test/fsmfollow.test.js` (pushed, no echo, unbuild
 
 ## BUG35b (approved by Blake 2026-12-16)
 Three open links from the audit above: (1) Slide follows the circuit live, not only when its tab is shown; (2) Requirements and Doc Generator follow the shared project; (3) unbuildable FSMs (incomplete, JK/T/SR, async reset): extend the builder or show a notice, whichever the audit favours.
+
+BUG35b result (builder, 2026-12-16):
+1. Slide: `app.js` `feedModule(key)`; `followFunction` re-feeds every mounted module with `feed` after each circuit change (shown or not).
+2. Doc Generator: it read bare storage keys, so in the Workbench it saw nothing. `modules.js` `mountDocgen` reads the host-prefixed keys (`prefixedStorage`) and exposes `follow()`; module specs carry `follows: [requirements, interface, blocks]`; the host calls `follow` (1 s after the source's change, after its 800 ms autosave) and the tool refreshes only when a source really changed. Requirements has no input from the project (it is a source), so it needs no follow; project open already loads it (BUG18d).
+3. Unbuildable machines: builder not extended (no JK/T/SR symbols, async reset would need new parts). `pushFsm` leaves the circuit alone and shows `The circuit is unchanged: <reason>` in the FSM tab (`.fe-fsm-note`, `unbuiltNote`), cleared on the next successful build.
+Tests: hosted.test.js (2 new), fsmfollow.test.js, tofsm.test.js; schematic-editor 577 ok, figure-editor 169 ok. Browser `fsmlink` gained a JK step; not run (needs a rendered `_site`; render once, then `quarto run tools/figure-editor/test/browser/check.js fsmlink`).

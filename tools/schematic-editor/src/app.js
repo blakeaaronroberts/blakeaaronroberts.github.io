@@ -75,7 +75,7 @@ import { createExports } from "../../shared/src/editor/exports.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { editableName } from "../../shared/src/shell.js";
 import { resolveName } from "../../shared/src/projectname.js";
-import { createFsmFollow } from "./fsmfollow.js";
+import { createFsmFollow, unbuiltNote } from "./fsmfollow.js";
 import { sendToTiming, debouncedTiming } from "./sendtiming.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
@@ -2683,15 +2683,23 @@ export async function mount(root, options = {}) {
   let fsmLoading = false, fsmWired = false, fsmPushTimer = null;
   // BUG35: a machine edit builds the circuit (parts.fsm.toCircuit) as one undo step; the Function, SystemVerilog, Simulator and
   // Timing sections then follow the circuit as they do for any edit. A machine that cannot be built leaves the circuit alone.
+  function fsmNote(text) {
+    const sec = $(".fe-fsmsec");
+    let el = sec.querySelector(".fe-fsm-note");
+    if (!el && !text) return;
+    if (!el) { el = document.createElement("p"); el.className = "fe-fsm-note"; el.setAttribute("role", "status"); sec.prepend(el); }
+    el.textContent = text; el.hidden = !text;
+  }
   function pushFsm() {
     fsmFollow.markEdited();
     clearTimeout(fsmPushTimer);
     fsmPushTimer = setTimeout(() => {
       if (destroyed || !fsmSection || !parts.fsm?.toCircuit) return;
       const r = parts.fsm.toCircuit(fsmSection.save("fsm"), { id: topDoc().id, title: topDoc().title });
-      if (r.error) return;
+      if (r.error) { fsmNote(unbuiltNote(r.error)); return; }   // BUG35b: unbuildable (incomplete, JK/T/SR, async reset...): circuit left alone, the tab says why
       let next;
-      try { next = D.parse(r.text).doc; } catch { return; }
+      try { next = D.parse(r.text).doc; } catch (e) { fsmNote(unbuiltNote(e.message)); return; }
+      fsmNote("");
       exitToTop();
       next.id = doc.id;
       if (doc.title !== undefined) next.title = doc.title;
@@ -2749,6 +2757,7 @@ export async function mount(root, options = {}) {
         const made = await spec.mount(at.element, { embedded: true, links: !options.embed, storage: `${prefix}${spec.store}/` });
         if (destroyed) { made.destroy(); return; }
         at.tool = made;
+        made.on?.("change", () => followModules(key));   // BUG35b: tabs that read this one's saved work follow it (spec.follows)
         at.panes = dock(key, typeof made.panes === "function" ? made.panes() : made.panes, true);
       })();
     }
@@ -2759,7 +2768,22 @@ export async function mount(root, options = {}) {
       return;
     }
     // BUG26: a module that wants the Workbench's circuit (and timing) gets it each time its tab is shown
-    try { await spec.feed?.(at.tool, { name: designDoc().id, circuit: D.serialize(designDoc(), pack), timing: (() => { try { return localStorage.getItem(TIMING_SOURCE); } catch { return null; } })() }); }
+    await feedModule(key);
+  }
+  /** BUG35b: after a module's change, a moment later (its own save comes first), each mounted tab that follows it re-reads. */
+  const followTimers = new Map();
+  function followModules(from) {
+    for (const m of modules) {
+      if (!m.follows?.includes(from)) continue;
+      clearTimeout(followTimers.get(m.key));
+      followTimers.set(m.key, setTimeout(() => { if (!destroyed) try { moduleState.get(m.key)?.tool?.follow?.(); } catch (e) { status(`Could not update ${m.key}: ${e.message}`, true); } }, 1000));   // after the shared autosave (800 ms)
+    }
+  }
+  /** BUG35b: the same feed, also after every circuit change while the module is mounted (followFunction), shown or not. */
+  async function feedModule(key) {
+    const spec = modules.find((m) => m.key === key), at = moduleState.get(key);
+    if (!spec?.feed || !at?.tool) return;
+    try { await spec.feed(at.tool, { name: designDoc().id, circuit: D.serialize(designDoc(), pack), timing: (() => { try { return localStorage.getItem(TIMING_SOURCE); } catch { return null; } })() }); }
     catch (e) { status(`Could not pass the circuit on: ${e.message}`, true); }
   }
   /** One Export and one Keys button: on a module tab they press the module's own. False elsewhere. */
@@ -2793,7 +2817,7 @@ export async function mount(root, options = {}) {
   }
   /** After any change, a moment later: the status bar's match line (for a written function) and the open section. */
   function followFunction() {
-    if (!PARTS.func && !PARTS.sv && !PARTS.sim && !PARTS.fsm) return;
+    if (!PARTS.func && !PARTS.sv && !PARTS.sim && !PARTS.fsm && !modules.some((m) => m.feed)) return;
     clearTimeout(funcTimer);
     funcTimer = setTimeout(() => {
       if (opt.workspacePanes.sv > 0) svSection?.refresh();
@@ -2805,6 +2829,7 @@ export async function mount(root, options = {}) {
       }
       if (opt.workspacePanes.function > 0) funcSection?.refresh();
       if (fsmSection || opt.workspacePanes.fsm > 0) populateFsm();
+      for (const m of modules) if (m.feed && moduleState.get(m.key)?.tool) feedModule(m.key);   // BUG35b: a mounted Slide follows the circuit even when its tab is not shown
     }, 150);
   }
   async function mountFunction() {
