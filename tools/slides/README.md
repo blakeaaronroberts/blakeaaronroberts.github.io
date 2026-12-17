@@ -188,5 +188,5 @@ M2.6 (`src/bundle.js` and `src/edit.js`, no DOM): "Save deck" and "Open deck" wr
 ## Boxes and theme builder (SL2d2)
 
 - Boxes: "Add box" writes `<div class="sbox" style="position:absolute;left:80px;top:80px;width:300px;height:100px">Text</div>` on its own line in the Markdown. Plain Marp CLI draws it too. Text is escaped; the existing sanitiser is not widened. Pure edits: `src/boxes.js` (`boxHtml`, `findBoxes`, `addBox`, `setBox`, `deleteBox`, `dragBox`). Drag handles on the slide for boxes are not wired yet; edit via these functions.
-- Theme builder: "Build theme" opens a form (name, colours as suite tokens or #hex, fonts, sizes). `src/themebuilder.js` (`buildTheme`, `readSpec`, `cleanSpec`) makes theme CSS checked by `validateTheme`, which the form adds through `deck.addTheme` or saves as .css. Importing a built theme via Add theme fills the form.
+- Theme builder: the Theme pane in the left rail is a form (name, colours as suite tokens or #hex, fonts, sizes). `src/themebuilder.js` (`buildTheme`, `readSpec`, `cleanSpec`) makes theme CSS checked by `validateTheme`, which the form adds through `deck.addTheme` or saves as .css. Importing a built theme via Add theme fills the form.
 - Tests: `test/sl2d2.test.js`.

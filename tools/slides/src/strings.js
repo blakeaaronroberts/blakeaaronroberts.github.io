@@ -11,6 +11,7 @@ export const S = {
   showAsCode: "Show source code",
   insertAsCode: "Insert the source code instead of the drawing",
   paneFigures: "Figures",
+  paneTheme: "Theme",
   figuresTitle: "Figures",
   othersTitle: "Equations and circuits",
   newSlide: "New slide",

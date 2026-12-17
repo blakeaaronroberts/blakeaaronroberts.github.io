@@ -32,6 +32,9 @@ Insert the source code instead of the drawing
 ### `S.paneFigures`
 Figures
 
+### `S.paneTheme`
+Theme
+
 ### `S.figuresTitle`
 Figures
 

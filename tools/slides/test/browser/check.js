@@ -66,6 +66,20 @@ try {
   await page.eval(`document.querySelector("[data-edit]:not([hidden])").click()`);
   await page.sleep(500);
   ok(!(await hidden()), "drawer reopens");
+
+  // SL2d3b: the Theme pane builds a theme; Add box makes a free-position box with four on-slide handles.
+  const themesBefore = await page.eval(`document.querySelector("[data-theme]").options.length`);
+  await page.eval(`(() => { const p = document.querySelector("[data-build-pane]"); p.querySelector('[data-b="name"]').value = "scenario"; p.querySelector("[data-build-add]").click(); })()`);
+  await page.sleep(300);
+  ok((await page.eval(`document.querySelector("[data-theme]").options.length`)) === themesBefore + 1, "Theme pane adds a theme to the list");
+  ok(await page.eval(`document.querySelector(".slides-source").value.includes("theme: scenario")`), "the deck uses the built theme");
+  ok(await page.eval(`!document.querySelector("dialog[open]")`), "no modal dialog for the theme builder");
+  await page.eval(`document.querySelector("[data-add-box]").click()`);
+  await page.sleep(500);
+  ok(await page.eval(`document.querySelector(".slides-source").value.includes('class="sbox"')`), "Add box writes a box");
+  const pv = `document.querySelector("iframe.slides-preview").contentDocument`;
+  await page.eval(`(() => { const d = ${pv}, b = d.querySelector(".sbox"), r = b.getBoundingClientRect(); b.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, clientX: r.left + 5, clientY: r.top + 5, button: 0 })); d.defaultView.dispatchEvent(new MouseEvent("mouseup", { bubbles: true })); })()`);
+  ok((await page.eval(`${pv}.querySelectorAll(".md-handle").length`)) === 4, "a selected box shows four handles");
   await page.eval(`window.slidesTool.destroy()`);
   await page.sleep(300);
   const left = await page.eval(`window.__live()`);
