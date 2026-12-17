@@ -716,3 +716,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent a0b2c5343372623b5)
 2026-12-17 | builder-logic | UX2 look pass on tools/logic | UX2L | sonnet/low
 2026-12-17 | builder-logic | n/a | n/a | n/a | stopped (agent a324cdaa06ada53e4)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a328c82d75e5e1f25)
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent a1d11c69a2747c2e2)
+2026-12-17 | builder-editor | UX2H-W float-field css in Workbench host | UX2 | sonnet/low
+2026-12-17 | builder-slides | UX2H-S float-field css in Slides EDITOR_CSS | UX2 | sonnet/low
