@@ -242,7 +242,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | BUG32 | Site slider only flipped canvas and nav; race fix in theme.js (light sheet stays enabled). | Merged and pushed 2026-12-16 (0a0a5fb8); unproven, Blake retests | 2026-12-16 |
 | BUG33 | Browser suite: data-canvas not set on site toggle (dark chrome); Slide regions not rendering. | In progress 2026-12-16 | 2026-12-16 |
 | TM7d | Browser suite timing regressions: size ReferenceError, strip, 32 px steps, arrows, Reset look, exports. | In progress 2026-12-16 | 2026-12-16 |
-| SCN1 | Stale browser scenarios (tab lists, menus), infohub noindex. | In progress 2026-12-16 | 2026-12-16 |
+| SCN1 | Stale browser scenarios and infohub noindex regex. | Merged and pushed 2026-12-16; browser suite 1321 pass, 6 fail (old Figure-Editor Slide-section checks, retired UI: delete or rewrite) | 2026-12-16 |
+| INFOHUB | Information Hub DEMO2 package at /infohub/ (unlisted, noindex), served byte-for-byte via scripts/copy-infohub.js. | Merged and pushed 2026-12-16; live 64/64 files match SHA package; Blake runs the acceptance steps | 2026-12-16 |
 | TM6 | Timing Diagram always stores WaveDrom text; all consumers read it. | Merged and pushed 2026-12-16 (b3f567b2). [Detail](batches/TM6.md) | 2026-12-16 |
 | SL1 | Slides figures stay drawings; "Show source code" option for timing and circuit (insert, drawer, list). | Merged and pushed 2026-12-16 (3111b10e); drawer and list toggles not browser-checked. [Detail](batches/SL1.md) | 2026-12-16 |
 | REV1 | Reviewers in parallel: code (BUG4-11 merges), engineer (Function Lab, old logic tools, Workbench, design contract), security (changes since last run). After BUG9, BUG11, PLAN1A merge. | Parked until BUG12-19 are fixed (Blake). Proposed 2026-12-14. **Do not dispatch:** wait for Blake's approval after Blake has looked at the live site. | 2026-12-14 |
