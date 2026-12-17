@@ -131,7 +131,7 @@ Deno.test("the pane: block fields, edge fields, one Undo per edit, a port remove
   for (const s of ["Name (inside)", "Tag (outside)", "Description (under the name)", "Link to child diagram", "Remove"]) assert(p.pane().innerHTML.includes(s), s);
   const change = (name, value) => p.pane().l.change({ target: { dataset: { field: name }, value } });
   change("name", "ALU"); eq(ed.doc.blocks[0].name, "ALU"); ed.undo(); eq(ed.doc.blocks[0].name, "");
-  p.pane().l.click({ target: { closest: () => ({ dataset: { action: "remove-port", block: t.a, port: t.pa } }) } });
+  p.pane().l.click({ target: { closest: (s) => s.includes("data-action") && ({ dataset: { action: "remove-port", block: t.a, port: t.pa } }) } });
   eq(D.pinsOf(ed.doc.blocks[0]).length, 0); eq(ed.doc.edges.length, 0, "its edge goes with it"); eq(p.status().textContent, "Port removed.");
   ed.undo(); eq(ed.doc.edges.length, 1);
   ed.select({ block: [], edge: [e.id] });

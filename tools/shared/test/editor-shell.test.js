@@ -172,3 +172,8 @@ Deno.test("RAIL1: the wrench slides the rail; the pane floats, locks, docks and 
   wrench.fire("click", { detail: 1 });
   assert(!rail.float.slide, "wrench slides it back up");
 });
+
+Deno.test("a click whose closest() match has no data-fly is ignored, not a TypeError (UX2X)", () => {
+  const { shell } = mount();
+  shell.left.fire("click", { target: { closest: () => ({ dataset: { action: "x" } }) } });
+});
