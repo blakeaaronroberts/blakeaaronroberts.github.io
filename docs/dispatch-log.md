@@ -663,3 +663,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | general-purpose | n/a | n/a | n/a | stopped (agent a720dac60e702c9a9)
 2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent aaf1e574734c25490)
 2026-12-17 | builder-site | STEW1 steward-brief hook flags + audit | STEW1 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a15341483528702b1)
+2026-12-17 | builder-editor | RAIL2b rail menu CSS, phone strip | RAIL2 | sonnet/low
+2026-12-17 | builder-editor | SEL2 remaining selects | SEL2 | sonnet/low
