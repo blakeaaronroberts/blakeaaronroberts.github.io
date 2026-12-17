@@ -6,9 +6,7 @@
 .fsm-out-label { flex: 1 0 100%; font-size: .8rem; }
 .fsm .fe-symbols [data-cmd="state"] { display: flex; flex-direction: column; align-items: center; gap: .15rem; height: auto; }
 
-/* UX2F: UX2 look. Focus role, md radius, flat cards; floating labels on the pane fields (floatpane.js + shared float-field.css). */
+/* UX2F: UX2 look. Focus role, md radius, flat cards; floating labels on the pane fields (shared field() + float-field.css). */
 .fsm .form-control, .fsm .ui-input { border-radius: var(--ui-r-md); }
 .fsm .form-control:focus-visible, .fsm .ui-input:focus-visible { outline: 3px solid var(--role-focus); outline-offset: 2px; }
-.fsm-float:has(.ui-input:not(:placeholder-shown)) > .ui-float-text { top: 6px; font-size: var(--ui-text-micro); font-weight: 600; line-height: 1.2; }
-.fsm-float .ui-input::placeholder { color: transparent; }
 .fsm .fe-insp { border: 0; border-radius: var(--ui-r-md); }
