@@ -1,11 +1,12 @@
 # Gameplan (2026-12-16)
 
-**Where we are.** All BUG batches are merged and pushed (2952aa2b): Block Diagram tab works, FSM auto-populates, no "send to" buttons, Digital is now Circuits, Slide is in both Workbench sets. All UI strings approved. Render, SRI, privacy and all test suites pass; nothing checked in a browser yet.
+**Where we are.** Pushed to main (13f9d373+): BUG29-33 (shell light/dark, FSM rail, simulator Run + README, site-slider race), FL2 (Truth Table + Cases one tab), TM7a-d (timing fit, Appearance, Cycles, arrows), SL2a-c (Marp directives, HTML, themes, essentials), SCN1, and the Information Hub demo live at /infohub/ (64/64 files verified). Browser suite 1321 pass, 6 fail (old Figure-Editor Slide checks, retired UI). Inbox empty.
 
 **Next.**
-- Your browser look: Block Diagram tab, FSM auto-populate, light/dark slider (fix is a guess), Simulator to Timing.
-- REV1 reviewers (code, engineer, security), then SCRIBE1 docs pass (cards-check shows 109 stale notes).
+- Your retest: light/dark slider (hard refresh), then the 14-point browser look from this session.
+- Delete or rewrite the 6 stale browser checks (SCN2).
+- REV1 reviewers, then SCRIBE1 docs pass (marp.md card says built-in themes unsupported; fix there).
 
-**Later.** DG2, SHELL2, L2, FSM2 leftovers; drop dead `functionOfLine`.
+**Later.** SL2d (image drag, HTML-div boxes, theme builder, body auto-shrink); SV1 refactor option (held); DG2, SHELL2, L2, FSM2 leftovers.
 
-**Known issues.** Slider root cause unconfirmed; agent isolation worktrees fail with a git redirect error (manual worktrees used); simulator has only the digital engine; embed `?theme=` likely does nothing.
+**Known issues.** Slider fix unproven in your browser; agent isolation worktrees fail on a path check (use sibling worktrees); Marp built-in remote fonts blocked; arrow-label drag skipped (WaveDrom has no offset).

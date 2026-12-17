@@ -24,20 +24,9 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 - Known: `sri.js --check` needs a render; some builder worktrees (`site-sim14`, `site-wb11`) may remain locked on Windows; `sv_crosscheck` cannot run locally (needs Verilator, CI only). Push to `main` is allowed by Blake with his notes file included; merges are made by the Steward after Blake approves them in a prompt. Rebase pulls flatten merge commits; check `git status` for a conflict before pushing.
 - Other items: E1 (801a790 not on main, deferred into E2.5), F22.1c, F22.4, T-fix, HF1 to HF3 are not reconciled with the code. Docs pass by the Scribe is deferred until the end of the week or next (Blake): docs/skills cards (simulator still says v0.16.0), `HOW_TO_add_a_simulator_model.md`, `DECISIONS.md` and `CHANGELOG.md` re-pin entries.
 
-## Steward state (2026-12-16 checkpoint; /thesteward reads then removes)
-
-- Agents running: none (the pre-push CI agent stalled; superseded by a local run). Hand-back count reset to 0.
-- Pushed: main e931a48a plus bookkeeping. Merged this session: BUG29-31(+31b), FL2, TM7a-c, SL2a-c. All CI steps local-clean; nothing browser-checked.
-- Pending Blake: browser look at merged changes, then REV1 and SCRIBE1 go (docs review comes after the look).
-- Open batches: SL2d (image drag/resize, HTML-div boxes, theme builder, body auto-shrink ~3 h), SV1 (held), BUG-free queue otherwise empty.
-- Defaults taken: Marp built-in remote fonts blocked; label drag skipped; Cases controls under truth table; auto-load skipped when circuit restored.
-- Worktrees: sibling dirs ../blakeaaronroberts.github.io-<BUG29|BUG30|BUG31|BUG31b|FL2|TM7a|TM7b|SL2|SL2a|SL2b|SL2c|SL2d?> merged; prune after look. Leftover .claude/worktrees/agent-ad3781d8... undeletable (permission denied).
-- Isolation: harness `isolation: worktree` was refused (path check); use sibling `git worktree add` and give agents the path.
-- Efficiency rows not logged (add needs --d); tool-side only.
-- Browser check.js (not in CI): 39 checks failed on main e931a48a, names lost; rerun with full output to a file, triage stale vs real (earlier note: stale scenarios known). PNGs it wrote were deleted unviewed.
-- Inbox rule (2026-12-16): triage moves text into Triage, no startup log lines.
-
 ## Messages
+
+2026-12-16 Steward | Resume: no agents running; all pushed (13f9d373 and bookkeeping). Merged: BUG29-33, FL2, TM7a-d, SL2a-c, SCN1, INFOHUB (live, verified). Open defaults: body auto-shrink and label drag not built; Marp remote fonts blocked; Cases controls under truth table; 6 stale browser checks to remove (SCN2); slider fix unproven in Blake's browser. Next three: SCN2, REV1 then SCRIBE1, SL2d.
 
 2026-12-16 Steward | Resume: no agents running; all BUG batches merged and pushed (2952aa2b): BUG13, 18, 19, 27, 28; strings all approved. Open: browser look at Block Diagram tab, FSM auto-populate, light/dark slider (JS follower only), sim to Timing; dead code functionOfLine; cards-check 109 stale notes. Next: Blake browser look, then REV1 reviewers, then SCRIBE1 docs pass. Gameplan change: Workbench Digital is Circuits, no send-to buttons, FSM follows circuit, Slide in both sets.
 
@@ -240,9 +229,9 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | TM7 | Timing Diagram: fit to window, Look section, defaults, arrow labels, Source viewer; Frames renamed Cycles sitewide (Blake). After BUG29. | TM7a-c merged and pushed 2026-12-16 (e931a48a); label drag skipped (WaveDrom has no offset); not browser-checked | 2026-12-16 |
 | FL2 | Function Lab: Truth Table and Cases in one tab. Wave 2. | Merged and pushed 2026-12-16 (e931a48a), not browser-checked | 2026-12-16 |
 | BUG32 | Site slider only flipped canvas and nav; race fix in theme.js (light sheet stays enabled). | Merged and pushed 2026-12-16 (0a0a5fb8); unproven, Blake retests | 2026-12-16 |
-| BUG33 | Browser suite: data-canvas not set on site toggle (dark chrome); Slide regions not rendering. | In progress 2026-12-16 | 2026-12-16 |
-| TM7d | Browser suite timing regressions: size ReferenceError, strip, 32 px steps, arrows, Reset look, exports. | In progress 2026-12-16 | 2026-12-16 |
-| SCN1 | Stale browser scenarios and infohub noindex regex. | Merged and pushed 2026-12-16; browser suite 1321 pass, 6 fail (old Figure-Editor Slide-section checks, retired UI: delete or rewrite) | 2026-12-16 |
+| BUG33 | Site toggle canvas and Slide fixes; browser checks read data-canvas from html. | Merged and pushed 2026-12-16 | 2026-12-16 |
+| TM7d | Timing browser checks updated to the new UI (all stale, no code change). | Merged and pushed 2026-12-16 | 2026-12-16 |
+| SCN1 | Stale browser scenarios and infohub noindex regex. | Merged and pushed 2026-12-16 | 2026-12-16 |
 | INFOHUB | Information Hub DEMO2 package at /infohub/ (unlisted, noindex), served byte-for-byte via scripts/copy-infohub.js. | Merged and pushed 2026-12-16; live 64/64 files match SHA package; Blake runs the acceptance steps | 2026-12-16 |
 | TM6 | Timing Diagram always stores WaveDrom text; all consumers read it. | Merged and pushed 2026-12-16 (b3f567b2). [Detail](batches/TM6.md) | 2026-12-16 |
 | SL1 | Slides figures stay drawings; "Show source code" option for timing and circuit (insert, drawer, list). | Merged and pushed 2026-12-16 (3111b10e); drawer and list toggles not browser-checked. [Detail](batches/SL1.md) | 2026-12-16 |
