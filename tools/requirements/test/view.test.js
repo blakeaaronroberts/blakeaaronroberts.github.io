@@ -254,7 +254,8 @@ Deno.test("ER7: comparator, unit and lead words are dropdowns; unit lists ECE un
   assert(unit.querySelectorAll("option").some((o) => o.value === "mV") && unit.querySelectorAll("option").some((o) => o.value === "dBm"), "units");
   typeIn(t, 0, "value", "5"); typeIn(t, 0, "unit", "mV");
   eq(t.q('[data-role="sentence"]').textContent, "at most 5 mV when");
-  typeIn(t, 0, "unit", "furlongs");
+  t.session.addER({ parts: [{ kind: "measure", cmp: "at most", value: "2", unit: "furlongs" }] });
+  t.click(t.q('[data-id="R1"] button'));
   const opts = t.q('[data-index="0"] [data-field="unit"]').querySelectorAll("option");
   assert(opts.some((o) => o.value === "furlongs"), "an unlisted value stays selectable");
 });
