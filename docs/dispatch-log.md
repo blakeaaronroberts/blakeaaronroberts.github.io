@@ -732,3 +732,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | local-runner | render check main after UX2T series | UX2 | haiku/high
 2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent a3b57cbb563385e37)
 2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent a24a6d733c3ae989f)
+2026-12-17 | builder-editor | UX2F look pass FSM | UX2 | sonnet/low
+2026-12-17 | builder-editor | UX2B look pass block diagram | UX2 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ad0318897df24440d)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent ad79a49107ce39558)
+2026-12-17 | builder-editor | UX2X fix panes.js undefined key, block-diagram config test | UX2 | sonnet/low
