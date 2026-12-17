@@ -5,6 +5,7 @@ css:
   - ../shared/shell.css
   - ../schematic-editor/editor.css
   - ../shared/editor-shell.css
+  - ../shared/src/editor/float-field.css
   - src/block-diagram.css
 ---
 
