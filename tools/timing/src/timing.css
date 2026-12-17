@@ -86,10 +86,6 @@
 .td-cell:is(.v-3, .v-4, .v-5, .v-6, .v-7, .v-8, .v-9) { box-shadow: inset 0 2px 0 currentColor, inset 0 -2px 0 currentColor; }
 .td-cell:is(.v-p, .v-n, .v-P, .v-N) { background-image: linear-gradient(90deg, transparent 0 48%, currentColor 48% 52%, transparent 52%); box-shadow: inset 0 2px 0 var(--role-muted), inset 0 -2px 0 var(--role-muted); color: var(--role-muted); }
 .td-node { position: absolute; top: 0; right: 0; min-width: 1.1rem; padding: 0 .2rem; font-size: .8rem; line-height: 1.2; text-align: center; background: var(--role-accent); color: var(--role-background); font-weight: 700; }
-.td-more { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; padding: .3rem 0 .5rem 10.5rem; font-size: .75rem; }
-.td-more label { display: grid; gap: .1rem; }
-.td-more .form-control { width: 6rem; }
-.td-more .form-check { display: flex; gap: .3rem; align-items: center; }
 .td-spacer .td-name span { font-style: italic; }
 .td-inline-math { display: inline-block; max-width: 100%; color: inherit; overflow: visible; }
 .td-edges { display: grid; gap: .3rem; }

@@ -73,7 +73,7 @@ export function mount(root, {
   };
   // E3.5: the beta has no Edit tab (the canvas is the editor); the Edit-only parts then write to nodes that are not in the page.
   const editing = !!root.querySelector(".td-edit");
-  const status = $(".td-status"), view = $("#WaveDrom_Display_0"), grid = $(".td-grid") ?? document.createElement("div");
+  const status = $(".td-status"), view = $("#WaveDrom_Display_0");
   const wIn = $("[data-size=w]"), hIn = $("[data-size=h]");
   const aspectLockIn = $("[data-size=lockAspect]");
   let lockedAspectRatio = null;
@@ -95,7 +95,6 @@ export function mount(root, {
   const nameTypesets = new Map();
   let nameTypesetting = false;
   let brush = "cycle";                  // what a click on a step sets: "cycle", a wave character, or "node"
-  const open = new Set();               // signals whose period, phase and group settings are shown
   // E3.2: every edit is one Undo step (the canvas, the Edit tab and the look controls alike); a load clears the history.
   // `record: false` is for the canvas, which records its own intents and gestures (commands.perform, history begin/end).
   const history = createHistory({ same: (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b) });
@@ -196,7 +195,7 @@ export function mount(root, {
   function render(o) {   // {quiet}: a redraw for a new size keeps the status line (what the last edit said stays readable)
     const quiet = o?.quiet === true;
     if (!quiet) status.removeAttribute("data-error");
-    for (const step of editing ? [drawDiagram, renderBrushes, renderGrid, renderEdges, renderBands, renderChips] : [drawDiagram, renderBands, renderChips]) {
+    for (const step of editing ? [drawDiagram, renderBrushes, renderEdges, renderBands, renderChips] : [drawDiagram, renderBands, renderChips]) {
       try { step(); } catch (e) { console.error(e); say(`Could not redraw (${e.message}).`, true); }
     }
     const n = value.signal.filter((s) => s.name || s.wave).length;
@@ -295,7 +294,6 @@ export function mount(root, {
       say(`Could not typeset signal names: ${e.message}`, true);
     } finally {
       nameTypesetting = false;
-      if (editing) renderGrid();
       drawDiagram();
     }
   }
@@ -330,99 +328,12 @@ export function mount(root, {
   }
   brushes.addEventListener("click", (e) => { const t = e.target.closest("[data-brush]"); if (t) { brush = t.dataset.brush; renderBrushes(); } });
 
-  // ---- Edit: the step grid ----
-  function renderGrid() {
-    const n = charCount(value);
-    $(".td-nsteps").textContent = String(stepCount(value));
-    const head = `<div class="td-row td-head"><div class="td-name"></div><div class="td-cells" style="--n:${n}">${Array.from({ length: n }, (_, i) => `<span class="td-stepno${i === frame ? " is-marked" : ""}">${i + 1}</span>`).join("")}</div><div class="td-delay label-mono">delay</div></div>`;
-    const rows = value.signal.map((s, si) => {
-      const tools = `<button type="button" class="td-mini" data-act="up" aria-label="Move up">↑</button><button type="button" class="td-mini" data-act="down" aria-label="Move down">↓</button><button type="button" class="td-mini" data-act="del" aria-label="Remove" title="Remove">${iconSvg("close")}</button>`;
-      if (!s.name && !s.wave) return `<div class="td-row td-spacer" data-s="${si}"><div class="td-name"><span class="fe-hint">spacer</span>${tools}</div><div></div><div></div></div>`;
-      const node = s.node ?? "";
-      const cells = cellsOf(s, n).map((c, i) => {
-        const v = c.value === "=" ? "data" : c.value, letter = node[i] && node[i] !== "." ? node[i] : "";
-        const shown = /^[=3-9]$/.test(c.value) ? esc(dataAt(s, i) || LABEL[c.value] || c.value) : c.gap ? "‖" : c.held ? "" : esc(LABEL[c.value] ?? c.value);
-        return `<button type="button" class="td-cell v-${v}${c.held ? " is-held" : ""}${i === frame ? " is-marked" : ""}" data-step="${i}" title="Step ${i + 1}: ${esc(LABEL[c.value] ?? c.value)}${c.held ? " (held)" : ""}${letter ? `, node ${letter}` : ""}">${shown}${letter ? `<sup class="td-node">${esc(letter)}</sup>` : ""}</button>`;
-      }).join("");
-      const more = open.has(si) ? `<div class="td-more" data-s="${si}">
-          <label class="form-check"><input class="form-check-input" type="checkbox" data-act="clock"${isClock(s) ? " checked" : ""}> clock</label>
-          <label class="form-check"><input class="form-check-input" type="checkbox" data-act="hidename"${s.hideName ? " checked" : ""}> hide name</label>
-          <label class="form-check"><input class="form-check-input" type="checkbox" data-act="hide"${s.hidden ? " checked" : ""}> hide wave</label></div>` : "";
-      return `<div class="td-row${selectedNodes.has(s.name) ? " is-node-selected" : ""}${s.hidden ? " is-wave-hidden" : ""}" data-s="${si}">
-        <div class="td-name"><span title="${esc(s.name)}">${inlineMath(s.name)}</span>${onSignalLabel ? `<button type="button" class="td-mini" data-act="label" aria-label="Edit the label of ${esc(s.name)}" title="Edit the label">✎</button>` : ""}
-          <button type="button" class="td-mini" data-act="more" aria-expanded="${open.has(si)}" title="Period, phase, group, clock">⚙</button><button type="button" class="td-mini" data-act="hide" aria-pressed="${s.hidden === true}" aria-label="Hide the wave of ${esc(s.name)}" title="${s.hidden ? "The wave is hidden (the row, name and arrow nodes stay): show it" : "Hide the wave (the row, name and arrow nodes stay)"}">${s.hidden ? "◌" : "◉"}</button>${tools}</div>
-        <div class="td-cells" style="--n:${n}">${cells}</div>
-        <input class="form-control form-control-sm td-delay" type="number" step="0.05" data-act="delay" value="${Number(s.delay) || 0}" aria-label="Delay of ${esc(s.name)} in steps" title="Delay in steps (fractions allowed)">
-      </div>${more}`;
-    }).join("");
-    if (grid.contains(document.activeElement) && document.activeElement.matches("input:not([type=checkbox])")) return;   // don't rebuild under the cursor
-    grid.innerHTML = value.signal.length ? head + rows : "";
-  }
-  const sigIndex = (e) => Number(e.target.closest("[data-s]")?.dataset.s);
   function selectFrameAtStep(step) {
     if (!Number.isInteger(step) || step < 0 || step >= charCount(value)) return;
     frame = step;
     frameSel.value = frameNames[step] === undefined ? "" : String(step);
     onFrameChange?.(step);
   }
-  grid.addEventListener("click", (e) => {
-    const si = sigIndex(e);
-    const cell = e.target.closest("[data-step]");
-    if (cell) {
-      const step = Number(cell.dataset.step), cur = cellsOf(value.signal[si], charCount(value))[step];
-      selectFrameAtStep(step);
-      if (e.shiftKey) return commit(setCell(value, si, step, "."));
-      if (brush === "node") {
-        const has = (value.signal[si].node ?? "")[step];
-        return commit(setNode(value, si, step, has && has !== "." ? null : nextLetter(value)));
-      }
-      if (brush !== "cycle") return commit(setCell(value, si, step, brush));
-      return commit(setCell(value, si, step, nextValue(cur.value)));
-    }
-    const act = e.target.closest("[data-act]")?.dataset.act;
-    if (act === "more") { if (open.has(si)) open.delete(si); else open.add(si); renderGrid(); }
-    if (act === "label" && onSignalLabel) {   // W3: the label, edited in place; empty goes back to the port's own
-      const name = value.signal[si].name, span = e.target.closest(".td-name").querySelector("span[title]");
-      const input = document.createElement("input");
-      input.className = "form-control form-control-sm td-label-edit";
-      input.value = signalLabel?.(name) ?? "";
-      input.placeholder = name;
-      input.setAttribute("aria-label", `Label of ${name}`);
-      span.replaceWith(input);
-      input.focus(); input.select();
-      let done = false;
-      const finish = (keep) => { if (done) return; done = true; input.blur(); if (keep) onSignalLabel(name, input.value.trim()); renderGrid(); };
-      input.addEventListener("keydown", (ev) => { ev.stopPropagation(); if (ev.key === "Enter") finish(true); if (ev.key === "Escape") finish(false); });
-      input.addEventListener("blur", () => finish(true));
-    }
-    if (act === "clock") commit(setClock(value, si, !isClock(value.signal[si])));
-    if (act === "hide") commit(setProp(value, si, "hidden", !value.signal[si].hidden));          // F29: hide the wave, keep the row and its nodes
-    if (act === "hidename") commit(setProp(value, si, "hideName", !value.signal[si].hideName));
-    if (act === "up" || act === "down") { open.clear(); commit(moveSignal(value, si, act === "up" ? -1 : 1)); }
-    if (act === "del") { open.clear(); commit(removeSignal(value, si), `Removed ${value.signal[si].name || "the spacer"}.`); }
-  });
-  grid.addEventListener("contextmenu", (e) => {
-    const cell = e.target.closest("[data-step]");
-    if (!cell) return;
-    e.preventDefault();
-    const si = sigIndex(e), step = Number(cell.dataset.step), cur = cellsOf(value.signal[si], charCount(value))[step];
-    selectFrameAtStep(step);
-    commit(setCell(value, si, step, nextValue(cur.value, true)));
-  });
-  grid.addEventListener("dblclick", (e) => {
-    const cell = e.target.closest("[data-step]");
-    if (!cell) return;
-    const si = sigIndex(e), step = Number(cell.dataset.step), s = value.signal[si], c = cellsOf(s, charCount(value))[step].value;
-    selectFrameAtStep(step);
-    if (!/^[=3-9]$/.test(c)) return;
-    const label = window.prompt("Label of this data value", dataAt(s, step));
-    if (label !== null) commit(setCell(value, si, step, c, label.trim()));
-  });
-  grid.addEventListener("change", (e) => {
-    const si = sigIndex(e);
-    if (e.target.dataset.act === "delay") commit(setDelay(value, si, e.target.value));
-  });
-
   // ---- Edit: edges between nodes ----
   const edgesEl = $(".td-edges") ?? document.createElement("div");
   function renderEdges() {
@@ -498,7 +409,7 @@ export function mount(root, {
     if (act === "export") exportSvg();
     if (act === "new" && (docked || !siteLinks)) {   // TM5 (D3): in the Workbench New is one Undo step; the host owns the figure, so only the diagram empties
       if (!window.confirm("Start over? This empties the diagram. Undo brings it back.")) return;
-      custom = false; open.clear();
+      custom = false;
       commit(empty(), "New: the diagram is empty. Undo brings it back.");
       return;
     }
@@ -695,7 +606,7 @@ export function mount(root, {
 
   /** Start over: no signals, no frames, nothing sent to the slide. The Workbench's New calls this too. */
   function clear() {
-    value = empty(); custom = false; frame = -1; open.clear(); history.clear();
+    value = empty(); custom = false; frame = -1; history.clear();
     store.set(storageKey, waveText(value));
     try { localStorage.removeItem(sendKey); } catch { /* storage unavailable */ }
     setFrames([]);
@@ -768,7 +679,6 @@ export function mount(root, {
       const next = new Set(Array.isArray(names) ? names.filter((name) => typeof name === "string") : []);
       if (next.size === selectedNodes.size && [...next].every((name) => selectedNodes.has(name))) return;
       selectedNodes = next;
-      if (editing) renderGrid();
       canvas?.setSelectedLanes([...next]);
     },
     setSignalLevels,
