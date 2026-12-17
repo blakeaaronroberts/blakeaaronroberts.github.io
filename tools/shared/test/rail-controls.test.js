@@ -51,3 +51,20 @@ Deno.test("BUG38: the rail's Undo and Redo show the history the click goes to", 
   eq(railHistoryState(null, schematic), { canUndo: true, canRedo: true }, "no routed history: the document's");
   eq(railHistoryState(null, undefined), { canUndo: false, canRedo: false });
 });
+
+Deno.test("BUG40: Undo and Redo route to the active tab's own history; a tab without one gets none", async () => {
+  const { historyFor } = await import("../src/editor/shell/rail-controls.js");
+  const calls = [], mk = (n, can = true) => ({ undo: () => calls.push(`${n}.undo`), redo: () => calls.push(`${n}.redo`), canUndo: () => can, canRedo: () => !can });
+  const ctx = { doc: mk("doc"), tabs: { blocks: mk("blocks"), interface: mk("interface", false), fsm: { undo() { calls.push("fsm.undo"); }, redo() {} }, requirements: mk("req"), docgen: mk("docgen"), sim: undefined } };
+  for (const v of ["figure", "function", "sv", "slide"]) { historyFor(v, ctx).undo(); }
+  eq(calls, ["doc.undo", "doc.undo", "doc.undo", "doc.undo"], "schematic views use the document");
+  calls.length = 0;
+  for (const v of ["blocks", "interface", "fsm", "requirements", "docgen"]) historyFor(v, ctx).undo();
+  eq(calls, ["blocks.undo", "interface.undo", "fsm.undo", "req.undo", "docgen.undo"], "each tab its own");
+  eq(historyFor("interface", ctx).canUndo, false, "enabled state follows the tab");
+  eq(historyFor("interface", ctx).canRedo, true);
+  eq(historyFor("fsm", ctx).canUndo, true, "no canUndo given: on");
+  eq(historyFor("sim", ctx), null, "simulator: no history");
+  eq(historyFor("timing", ctx), null, "timing is routed by BUG38");
+  eq(historyFor("nowhere", {}), null);
+});

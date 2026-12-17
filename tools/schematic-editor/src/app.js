@@ -13,7 +13,7 @@ import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelc
 import * as D from "./doc.js";
 import { fitFor, needsRefit, normalizeRail, resizeKey } from "./rail.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
-import { railHistoryState } from "../../shared/src/editor/shell/rail-controls.js";
+import { historyFor as railHistoryFor, railHistoryState } from "../../shared/src/editor/shell/rail-controls.js";
 import { createSkeleton } from "../../shared/src/editor/shell/skeleton.js";
 import { createHistory } from "../../shared/src/history.js";
 import { drawing, exportSize, exportSvg, exportGridSvg, labelBoxes } from "./export.js";
@@ -714,14 +714,23 @@ export async function mount(root, options = {}) {
     familyPop = pop;
     pop.querySelector('[aria-pressed="true"]')?.focus();
   }
-  for (const t of ["click", "keyup", "pointerup"]) life.on(root, t, () => { if (opt.view === "timing") syncRailHistory(); });   // BUG38: Timing's own edits
+  for (const t of ["click", "keyup", "pointerup"]) life.on(root, t, () => { if (opt.view !== "figure") syncRailHistory(); });   // BUG38: Timing's own edits
   life.on(document, "pointerdown", (e) => { if (familyPop && !familyPop.contains(e.target) && !e.target.closest(".fe-part")) closeFamily(); });
 
   // BUG38: the rail's Undo and Redo show the history the click goes to: Timing's own on its tab, the document's elsewhere
+  // BUG40: the history for the rail on `view`: the document's on the schematic views, the tab's own elsewhere, none (buttons off) for a tab without one
+  const docHistory = {
+    undo() { const prev = history.undo(doc); if (prev) { const current = doc; doc = prev; prune(); changed("Undone.", current); } },
+    redo() { const next = history.redo(doc); if (next) { const current = doc; doc = next; prune(); changed("Redone.", current); } },
+    get canUndo() { return history.canUndo; }, get canRedo() { return history.canRedo; },
+  };
+  const tabHistories = () => { try { return { blocks: blocksSection, interface: ifSection, fsm: fsmSection, sim: simSection, requirements: moduleState.get("requirements")?.tool, docgen: moduleState.get("docgen")?.tool }; } catch { return {}; } };   // not yet declared early in start-up: none
+  const historyFor = (view = opt.view) => railHistoryFor(view, { doc: docHistory, tabs: tabHistories() });
   function syncRailHistory() {
     const timing = opt.view === "timing" && root.querySelector('[data-do="undo"]');
     const on = (act) => root.querySelector(`[data-do="${act}"]`)?.getAttribute("aria-disabled") !== "true";
-    const st = railHistoryState(timing ? { canUndo: on("undo"), canRedo: on("redo") } : null, history);
+    const h = historyFor();
+    const st = opt.view === "timing" ? railHistoryState(timing ? { canUndo: on("undo"), canRedo: on("redo") } : null, history) : { canUndo: !!h?.canUndo, canRedo: !!h?.canRedo };
     for (const [cmd, v] of [["undo", st.canUndo], ["redo", st.canRedo]]) { const b = root.querySelector(`[data-cmd="${cmd}"]`); if (b) b.disabled = !v; }
   }
 
@@ -1473,8 +1482,8 @@ export async function mount(root, options = {}) {
       selection = none();
       render();
     },
-    undo() { if (timingInView()) { pressTiming("undo"); return; } const prev = history.undo(doc); if (prev) { const current = doc; doc = prev; prune(); changed("Undone.", current); } },
-    redo() { if (timingInView()) { pressTiming("redo"); return; } const next = history.redo(doc); if (next) { const current = doc; doc = next; prune(); changed("Redone.", current); } },
+    undo() { if (timingInView()) { pressTiming("undo"); return; } historyFor()?.undo(); syncRailHistory(); },
+    redo() { if (timingInView()) { pressTiming("redo"); return; } historyFor()?.redo(); syncRailHistory(); },
     copy() {
       if (!total(selection)) return;
       clipboard = D.extractFragment(doc, pack, selection);

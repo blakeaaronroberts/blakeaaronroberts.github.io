@@ -22,6 +22,19 @@ export const railControlsHtml = () => `<div class="fe-rail-ctl" role="group" ari
  */
 export const railHistoryState = (routed, own) => { const h = routed ?? own ?? {}; return { canUndo: !!h.canUndo, canRedo: !!h.canRedo }; };
 
+/**
+ * BUG40: which history the rail's Undo and Redo use on `view`. The schematic's own views use the document's history; every other tab
+ * uses its own (`tabs[view]`: { undo?, redo?, canUndo?, canRedo? }, values or functions). A tab with none gets null: both buttons off, no click.
+ * Returns { undo, redo, canUndo, canRedo } (callables and booleans) or null.
+ */
+export const DOC_VIEWS = ["figure", "slide", "function", "sv"];
+export function historyFor(view, { doc, tabs = {} } = {}) {
+  const h = DOC_VIEWS.includes(view) ? doc : tabs[view];
+  if (!h || typeof h.undo !== "function" || typeof h.redo !== "function") return null;
+  const get = (v, d) => (v === undefined ? d : !!(typeof v === "function" ? v() : v));
+  return { undo: () => h.undo(), redo: () => h.redo(), get canUndo() { return get(h.canUndo, true); }, get canRedo() { return get(h.canRedo, true); } };
+}
+
 export function bindRailControls(el, tool = {}, life) {
   const t = () => (typeof tool === "function" ? tool() : tool) ?? {};
   const button = (id) => el.querySelector(`[data-cmd="${id}"]`);
