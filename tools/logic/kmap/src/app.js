@@ -9,7 +9,7 @@ import { pieces } from "../../../shared/src/logic/wrap.js";
 import { parse } from "../../../shared/src/logic/model/logic/index.mjs";
 import { parseVariableList, fromExpressions, blank, nextCell, setCell, setVariables, toFunctions, fromFunctions, shownCell } from "../../../shared/src/logic/table.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
-import { el, button, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
+import { el, button, floatLabel, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { outputFileName } from "../../../shared/src/output-actions.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
 import { toolButton } from "../../../shared/src/shell.js";
@@ -105,7 +105,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     ...when("expression",
       el("p", { className: "an-hint", textContent: fill(S.hint, { max: MAX_VARS }) }),
       editor,
-      el("label", { className: "km-ctl" }, S.inputsField, inputs)),
+      floatLabel(S.inputsField, inputs)),
     status);
   const results = el("div", { className: "an-results" });
   if (shell.inputs) { shell.inputs.append(side); shell.main.append(results); }
