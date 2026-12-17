@@ -132,8 +132,13 @@
 :is(.fe, .ts) .fe-tab { border: 0; }
 
 /* UX1g: the phone strip. Under 600 px it is always visible at the bottom; wider, it is not drawn. */
+/* RAIL2b: FSM rail menus match the rail. */
+:is(.fe, .ts) .fe-rail-menus { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ui-s2); border: 0; background: transparent; color: var(--role-ink); }
+:is(.fe, .ts) .fe-rail-menus :is(.ui-select, button) { height: var(--ui-h); border: 0; border-radius: var(--ui-r-sm); background: var(--role-sunken); color: var(--role-ink); white-space: nowrap; }
+:is(.fe, .ts) .fe-rail-menus :is(.ui-select, button):hover { background: var(--role-hover); }
 .fe-strip { display: none; }
 @media (max-width: 600px) {
+  .fe-rail-menus { display: none; }
   .fe-strip { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: var(--ui-s2); padding: var(--ui-s2); background: var(--role-raised); }
   .fe-strip-cmd { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 }
