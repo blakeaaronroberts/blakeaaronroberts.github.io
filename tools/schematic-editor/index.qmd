@@ -3,6 +3,7 @@ title: "Schematic Editor"
 page-layout: full
 css:
   - ../shared/shell.css
+  - ../shared/src/editor/float-field.css
   - editor.css
 ---
 
