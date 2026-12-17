@@ -29,28 +29,28 @@ $primary: $role-accent !default;
 $border-color: $role-rule !default;
 $code-bg: $role-surface !default;
 $code-color: $role-ink !default;
-$code-block-bg: $role-surface !default;
+$code-block-bg: $role-sunken !default;
 $link-color: $role-accent !default;
 $link-hover-color: $role-accent-hover !default;
-$navbar-bg: $body-bg !default;
+$navbar-bg: $role-raised !default;
 $navbar-fg: $role-ink !default;
 $navbar-hl: $role-accent !default;
 $footer-bg: $body-bg !default;
 $footer-fg: $role-muted !default;
-$input-bg: $role-surface !default;
+$input-bg: $role-sunken !default;
 $input-color: $role-ink !default;
-$input-border-color: $role-rule !default;
+$input-border-color: transparent !default;
 
-// Shapes: square everywhere, no shadows
-$enable-rounded: false !default;
+// Shapes: radius 4/8/12 (UX1), no shadows, no border decoration: fill tones separate surfaces
+$enable-rounded: true !default;
 $enable-shadows: false !default;
-$border-radius: 0 !default;
-$border-radius-sm: 0 !default;
-$border-radius-lg: 0 !default;
-$btn-border-radius: 0 !default;
-$card-border-radius: 0 !default;
-$card-border-color: $role-rule !default;
-$card-bg: $body-bg !default;
+$border-radius: 8px !default;
+$border-radius-sm: 4px !default;
+$border-radius-lg: 12px !default;
+$btn-border-radius: 4px !default;
+$card-border-radius: 8px !default;
+$card-border-color: transparent !default;
+$card-bg: $role-raised !default;
 
 // Type scale
 $font-size-base: 1rem !default;
