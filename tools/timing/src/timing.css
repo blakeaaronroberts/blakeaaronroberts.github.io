@@ -153,6 +153,10 @@
 .td-strip label { display: inline-flex; align-items: center; gap: .3rem; margin: 0; white-space: nowrap; }
 .td-strip .form-select, .td-strip .form-control { width: auto; min-height: 0; padding-top: .1rem; padding-bottom: .1rem; border-radius: var(--ui-r-sm); font-size: inherit; line-height: 1.3; }
 .td-strip .form-select { max-width: 11rem; }
+.td-strip .ui-select-root { max-width: 11rem; }
+.td-strip-arrow .ui-select-root { max-width: 16rem; }
+.td-edge .ui-select-root { min-width: 3.5rem; }
+.td-mini .ui-icon { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; vertical-align: middle; }
 .td-strip input[type="number"] { width: 4.5rem; }
 .td-strip input[data-strip="group"] { width: 6rem; }
 .td-strip .form-check { padding-left: 0; }

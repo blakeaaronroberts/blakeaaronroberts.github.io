@@ -73,7 +73,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
   let selNames = new Set();   // the lanes whose nets the schematic has selected
   const hint = area.querySelector(".td-canvas-hint");
   if (hint) { hint.id ||= `${uid}-hint`; grid.setAttribute("aria-describedby", hint.id); }   // the grid's instructions, read with its name
-  if (shapeSel) shapeSel.innerHTML = EDGE_OPS.map(([op, label]) => `<option value="${esc(op)}">${esc(label)}</option>`).join("");
+  if (shapeSel) shapeSel.options = EDGE_OPS.map(([op, label]) => [op, label]);
   const busy = () => !!(drag || grab);
 
   const cellId = (lane, step) => `${uid}-${lane}-${step}`;
@@ -360,7 +360,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     arrowStripEl.hidden = !choices.length || grid.hidden;
     if (!arrowStripEl.hidden) {
       const key = choices.map((c) => c.label).join("\u0001");
-      if (key !== edgesKey) { edgesKey = key; edgeSel.innerHTML = `<option value="">None chosen</option>` + choices.map((c) => `<option value="${c.edge}">${esc(c.label)}</option>`).join(""); }
+      if (key !== edgesKey) { edgesKey = key; edgeSel.options = [["", "None chosen"], ...choices.map((c) => [String(c.edge), c.label])]; }
       edgeSel.value = selEdge === null ? "" : String(selEdge);
       const o = selEdge === null ? null : edgeOptions(v, selEdge);
       shapeSel.disabled = labelIn.disabled = !o;
@@ -582,7 +582,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     const o = laneOptions(v, stripLane), signal = o.kind === "signal";
     strip.hidden = false;
     const choices = laneChoices(v), key = choices.map((c) => c.label).join("\u0001");
-    if (key !== choicesKey) { choicesKey = key; laneSel.innerHTML = choices.map((c) => `<option value="${c.lane}">${esc(c.label)}</option>`).join(""); }
+    if (key !== choicesKey) { choicesKey = key; laneSel.options = choices.map((c) => [String(c.lane), c.label]); }
     laneSel.value = String(stripLane);
     stripBtn("rename").setAttribute("aria-disabled", String(!signal));
     stripBtn("label").hidden = !(signal && focus && focus.lane === stripLane && textField(v, geometry(), { op: "label-start", lane: stripLane, step: focus.step }));

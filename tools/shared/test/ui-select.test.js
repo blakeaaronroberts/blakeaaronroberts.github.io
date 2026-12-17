@@ -8,6 +8,16 @@ const OPTS = [["a", "Alpha"], ["b", "Beta"], ["c", "Gamma", true], ["d", "Delta"
 const key = (el, k) => el.fire("keydown", { key: k });
 const make = () => { const doc = fakeDocument(); const sel = createUiSelect(doc, { options: OPTS, value: "a", label: "Pick", role: "r" }); doc.body.append(sel); return { doc, sel, btn: sel.querySelector("button"), list: sel.querySelector("ul") }; };
 
+Deno.test("SEL2: attrs, disabled and focus on the root", () => {
+  const doc = fakeDocument(); doc.body.innerHTML = uiSelectHtml({ label: "L", options: [["a", "A"]], value: "a", attrs: { "data-strip": "lane" } });
+  hydrateSelects(doc.body, doc);
+  const el = doc.body.querySelector('[data-strip="lane"]'), btn = el.querySelector("button");
+  eq(el.hasAttribute("data-field"), false);
+  el.disabled = true; assert(btn.hasAttribute("disabled") && el.disabled);
+  el.disabled = false; assert(!btn.hasAttribute("disabled") && !el.disabled);
+  eq(typeof el.focus, "function");
+});
+
 Deno.test("no native select; combobox button and listbox with roles", () => {
   const { sel, btn, list } = make();
   eq(sel.querySelectorAll("select").length, 0);

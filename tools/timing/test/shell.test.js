@@ -59,7 +59,7 @@ Deno.test("E3.3: + Signal and the context strip sit above the drawing", () => {
     assert(bar.includes('data-signal-menu') && bar.includes('aria-haspopup="menu"') && bar.includes('aria-expanded="false"') && bar.includes(">+ Signal</button>"), "+ Signal is a menu button in the bar");
     const strip = view.slice(view.indexOf('class="td-strip"'), view.indexOf('id="WaveDrom_Display_0"'));
     assert(strip.includes('role="group"') && strip.includes('aria-label="Signal options"') && / hidden[ >]/.test(strip.slice(0, 120)), "the strip is a labelled group, hidden until a lane is chosen");
-    assert(strip.includes('<select') && strip.includes('data-strip="lane"'), "the strip names its lane in a list of every lane");
+    assert(!strip.includes('<select') && strip.includes('data-ui-select') && strip.includes('data-strip="lane"'), "SEL2: the strip names its lane in a ui-select of every lane");
     for (const [act, label] of [["rename", "Rename"], ["label", "Label"], ["up", "Move up"], ["down", "Move down"], ["remove", "Remove"]]) {
       assert(strip.includes(`data-strip-do="${act}"`) && strip.includes(`>${label}</button>`), `the strip has ${label}`);
     }

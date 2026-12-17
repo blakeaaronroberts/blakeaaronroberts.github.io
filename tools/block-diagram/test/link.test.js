@@ -63,7 +63,7 @@ Deno.test("with an interface set the arrow pane offers a dropdown of interfaces,
   const { doc, e } = two(), store = memoryInterfaces(addInterface(newInterfaceSet(), { type: "usb" }).set);
   const p = createConfig(undefined, { interfaces: store }).pane(doc, sel(e));
   assert(p.html.includes('data-field="interfaceLink"'), "dropdown");
-  assert(p.html.includes('value="I1"') && p.html.includes('value="__new"'), "options");
+  assert(p.html.includes("&quot;I1&quot;") && p.html.includes("&quot;__new&quot;"), "options (SEL2: in the ui-select's data-options)");
   assert(p.html.includes('data-action="open-interface"'), "stub button");
   assert(!p.html.includes('data-field="interfaceId"'), "no free text");
 });

@@ -10,8 +10,8 @@ export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
 /** A labelled text or number input. `extra` is raw attribute text; `full` is the long name (title and aria-label). */
 export const field = (label, name, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <input aria-label="${full}" class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
 
-/** A labelled select. `opts` is `[value, text, disabled?]` rows. */
-export const choice = (label, name, opts, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <select aria-label="${full}" class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${esc(t)}</option>`).join("")}</select></label>`;
+/** A labelled select: SEL2 made it the shared ui-select (it was a native select); `extra` is no longer used. `opts` is `[value, text, disabled?]` rows. renderPane hydrates it. */
+export const choice = (label, name, opts, extra = "", full = label) => `<div class="form-label" title="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: opts.find(([, , off]) => !off)?.[0] ?? "" })}</div>`;
 
 /** SEL1: a labelled ui-select (no native select), hydrated by renderPane and the shell panes. */
 export const uiChoice = (label, name, opts, value = "", full = label) => `<div class="form-label" title="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: value || (opts[0]?.[0] ?? "") })}</div>`;

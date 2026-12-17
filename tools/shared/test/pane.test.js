@@ -7,7 +7,6 @@ const eq = (a, b, m = "") => assert(a === b || JSON.stringify(a) === JSON.string
 // The originals, copied verbatim from tools/schematic-editor/src/app.js as of 4fb66d2 (do not edit).
 const oldEsc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const oldField = (label, name, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <input aria-label="${full}" class="form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
-const oldChoice = (label, name, opts, extra = "", full = label) => `<label class="form-label" title="${full}"><span>${label}</span> <select aria-label="${full}" class="form-select form-select-sm" data-field="${name}" ${extra}>${opts.map(([v, t, off]) => `<option value="${v}"${off ? " disabled" : ""}>${oldEsc(t)}</option>`).join("")}</select></label>`;
 const oldGroup = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
 const oldPair = (inner) => `<div class="fe-pair">${inner}</div>`;
 
@@ -17,11 +16,12 @@ Deno.test("field is byte-identical", () => {
   }
 });
 
-Deno.test("choice is byte-identical, including escaping and disabled rows", () => {
+Deno.test("SEL2: choice is a ui-select, not a native select (was byte-identical to the old native markup until SEL2)", () => {
   const opts = [["", "mixed", true], ["a", "<b> & \"c\""], ["b", "plain", false]];
-  eq(choice("Level", "level", opts, 'title="x"', "Logic level"), oldChoice("Level", "level", opts, 'title="x"', "Logic level"));
-  eq(choice("Side", "side", [["", "centred"], ["left", "left"]]), oldChoice("Side", "side", [["", "centred"], ["left", "left"]]));
-  eq(choice("None", "n", []), oldChoice("None", "n", []));
+  const h = choice("Level", "level", opts, "", "Logic level");
+  assert(!h.includes("<select") && h.includes("data-ui-select") && h.includes('data-field="level"') && h.includes("<span>Level</span>"), "ui-select with the same data-field and label");
+  assert(h.includes("&lt;b&gt;") && h.includes('data-value="a"'), "options escaped; first enabled option is the initial value");
+  assert(choice("None", "n", []).includes("data-ui-select"));
 });
 
 Deno.test("group and pair are byte-identical, and nest", () => {

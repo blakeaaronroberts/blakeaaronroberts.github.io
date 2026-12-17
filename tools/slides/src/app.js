@@ -31,6 +31,8 @@ import { createHistory } from "../../shared/src/history.js";
 import { ICONS } from "../../shared/src/icons.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { S } from "./strings.js";
+import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
+const VIEWS = [["circuit", "Circuit"], ["timing", "Timing diagram"], ["truth", "Truth table"], ["kmap", "K-map"]];
 
 const EDITOR = new URL("../../schematic-editor/", import.meta.url);
 /** The theme roles the deck uses (custom.scss publishes them); their values are copied into the iframe. */
@@ -73,7 +75,7 @@ const SPEC = {
   <div class="slides-work" data-mode="both">
     <div class="slides-format" role="toolbar" aria-label="${S.formatBar}">
       ${[["bold", S.bold], ["italic", S.italic], ["code", S.code]].map(([id, name]) => button(`data-format="${id}" disabled`, name)).join("")}
-      <select data-style aria-label="${S.style}" disabled>${STYLES.map((id) => `<option value="${id}">${STYLE_NAMES[id]}</option>`).join("")}</select>
+      ${uiSelectHtml({ label: S.style, options: STYLES.map((id) => [id, STYLE_NAMES[id]]), value: STYLES[0], attrs: { "data-style": "", disabled: "" } })}
       ${[["up", S.blockUp], ["down", S.blockDown], ["source", S.blockSource], ["remove", S.blockDelete]].map(([id, name]) => button(`data-act="${id}" disabled`, name)).join("")}
     </div>
     <div class="slides-source-wrap"><pre class="code-entry slides-hl" aria-hidden="true"></pre><textarea class="code-entry slides-source" spellcheck="false" aria-label="Markdown"></textarea></div>
@@ -85,9 +87,9 @@ const SPEC = {
     <dialog class="slides-dialog" data-insert-dialog aria-labelledby="slides-insert-title">
       <form method="dialog" class="slides-form">
         <h2 id="slides-insert-title">Insert figure</h2>
-        <label>Source <select name="source"></select></label>
-        <label>View <select name="view"><option value="circuit">Circuit</option><option value="timing">Timing diagram</option><option value="truth">Truth table</option><option value="kmap">K-map</option></select></label>
-        <label data-output>Output <select name="output"></select></label>
+        <span class="slides-field">Source ${uiSelectHtml({ label: "Source", attrs: { name: "source" } })}</span>
+        <span class="slides-field">View ${uiSelectHtml({ label: "View", options: VIEWS, value: "circuit", attrs: { name: "view" } })}</span>
+        <span class="slides-field" data-output>Output ${uiSelectHtml({ label: "Output", attrs: { name: "output" } })}</span>
         <label>Frame (optional) <input type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
         <label class="slides-check" data-code><input type="checkbox" name="code"> ${S.insertAsCode}</label>
         <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>
@@ -140,6 +142,7 @@ export async function mount(element, options = {}) {
   const shell = createShell(element, SPEC, { embed: off, win, doc });
   if (options.embedded) shell.el.setAttribute("data-embedded", "");
   const q = (s) => element.querySelector(s);
+  hydrateSelects(element, element.ownerDocument ?? document);   // SEL2
   const source = q("textarea"), hl = q(".slides-hl"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
   status.classList.add("slides-status");
   status.textContent = S.loading;
@@ -494,7 +497,7 @@ export async function mount(element, options = {}) {
 
   // Insert figure: the form writes a `figure` block, shown as it will be inserted.
   const insDialog = q("[data-insert-dialog]"), insForm = insDialog.querySelector("form"), insNote = insDialog.querySelector(".slides-note"), insBlock = insDialog.querySelector(".slides-block");
-  const field = (n) => insForm.elements[n];
+  const field = (n) => insForm.elements[n] ?? insForm.querySelector(`[name="${n}"]`);   // SEL2: the lists are ui-select roots, not form elements
   const circuitNames = () => [...new Set([...EXAMPLES, ...[...attached.keys()].filter((k) => !/\.json$/i.test(k))])];
   let caretAt = 0;
   const formRef = () => refOfForm({ source: field("source").value, view: field("view").value, output: field("output").value, frame: field("frame").value, code: field("code").checked });
@@ -510,8 +513,8 @@ export async function mount(element, options = {}) {
   };
   async function fillOutputs() {
     const name = field("source").value, out = field("output");
-    out.replaceChildren();
-    field("view").querySelector('[value="timing"]').disabled = !waves.has(name);
+    out.options = []; out.value = "";
+    field("view").options = VIEWS.map(([v, t]) => [v, t, v === "timing" && !waves.has(name)]);
     if (field("view").value === "timing" && !waves.has(name)) field("view").value = "circuit";
     try {
       let circuit = attached.get(name);
@@ -519,14 +522,14 @@ export async function mount(element, options = {}) {
       pack ??= loadPack((p) => text(new URL(`symbol-pack/${p}`, EDITOR))).catch((e) => { pack = null; throw e; });
       figs ??= loadFigures();
       const { outputs } = portsOf((await figs).designOf(circuit, await pack));
-      out.append(...outputs.map((o) => Object.assign(document.createElement("option"), { value: o, textContent: o })));
+      out.options = outputs.map((o) => [o, o]); out.value = outputs[0] ?? "";
     } catch { /* an unreadable circuit: the figure itself says so when drawn */ }
     showBlock();
   }
   q("[data-insert]").addEventListener("click", async () => {
     caretAt = source.selectionStart ?? source.value.length;
     const names = circuitNames(), src = field("source");
-    src.replaceChildren(...names.map((n) => Object.assign(document.createElement("option"), { value: n, textContent: n })));
+    src.options = names.map((n) => [n, n]); src.value = names[0] ?? "";
     const last = deck.render(source.value).figures.at(-1)?.ref.source;
     if (names.includes(last)) src.value = last;
     insDialog.showModal();
