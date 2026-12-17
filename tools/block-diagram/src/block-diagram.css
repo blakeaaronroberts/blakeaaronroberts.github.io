@@ -3,12 +3,16 @@
 .fe-canvas .bd-edge { cursor: pointer; }
 .fe-canvas .bd-edge-label { cursor: ew-resize; }
 .bd-port-row { display: flex; justify-content: space-between; align-items: center; gap: .5rem; font-size: .72rem; }
-/* BUG17, BD3: the palette as drawn tiles and Selection labels above their fields. Docked panes sit in the host rail, outside .bd, so no rule here may need that root.
-   Flat and borderless like the shared UX1 style: tiles take the shared tokens, no frames. */
-.fe-symbols:has(.bd-art) { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr)); gap: .3rem; }
-.fe-symbols .fe-part:has(.bd-art) { display: flex; flex-direction: column; align-items: center; gap: .15rem; height: auto; border: 0; background: transparent; border-radius: .35rem; }
-.fe-symbols .fe-part:has(.bd-art):hover { background: color-mix(in srgb, currentColor 8%, transparent); }
-.fe-symbols .bd-art { flex: none; }
-.fe-props:has(.bd-side-title) .form-label { display: block; }
+/* BUG17, BD3: the palette as drawn tiles (the Schematic Editor's flat tiles, pared back) and Selection labels above their fields.
+   Docked panes sit in the host rail, outside .bd, so no rule here needs that root. Colours are the shared role tokens only. */
+.fe-symbols:has(.bd-art) { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr)); gap: 2px; }
+.fe-symbols .fe-part:has(.bd-art) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: auto; min-height: 3.4rem; padding: .35rem .2rem; border: 0; background: transparent; border-radius: var(--ui-r-md); color: var(--role-muted); font-family: var(--ui-font-mono); font-size: .66rem; line-height: 1.1; }
+.fe-symbols .fe-part:has(.bd-art):hover { background: var(--role-surface); color: var(--role-ink); }
+.fe-symbols .fe-part:has(.bd-art):active { background: var(--role-press); color: var(--role-ink); }
+.fe-symbols .fe-part:has(.bd-art)[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); }
+.fe-symbols .fe-part:has(.bd-art):focus-visible { outline: 2px solid var(--role-focus); outline-offset: -2px; }
+.fe-symbols .bd-art { flex: none; color: inherit; }
+.fe-props:has(.bd-side-title) .form-label { display: block; color: var(--role-muted); font-size: .7rem; }
 .fe-props:has(.bd-side-title) .form-label > span { display: block; white-space: normal; }
-.bd-side-title { margin: 0 0 .4rem; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; opacity: .7; }
+.bd-side-title { margin: 0 0 .5rem; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
+.bd-port-row { color: var(--role-muted); }
