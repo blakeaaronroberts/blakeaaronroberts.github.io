@@ -1,101 +1,253 @@
 # Schematic Editor
 
-The drawing pane of the suite: draw a circuit from the symbol pack, label it,
-set or calculate logic levels, and export it. It has its own page
-(`tools/schematic-editor/`) and runs inside the Figure Editor
-(`tools/figure-editor/`), which lends it the Timing Diagram, slide export, ZIP
-export and the LaTeX truth table. Architecture:
-[docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md). Plan:
-`proposals/figure-editor.md`.
+The drawing pane of the suite. Place elements from the pinned symbol pack, wire them, label them with TeX, set or
+calculate logic levels in named frames, and export the figure. It is a tool on the shared mount interface
+(`tools/shared/src/tool.js`, interface 1). It has its own page (`tools/schematic-editor/index.qmd`) and is the base of
+the Workbench (`tools/figure-editor/`), which mounts it and lends it the other tools.
 
-Layout follows the editor's own width (`data-fit` on `.fe`, from `src/rail.js`); the side panes are an icon rail with a flyout at every width.
+Status: draft. Written from the source on 2026-12-16; where this page and the code disagree, the code wins.
 
-**What it does**
-- Places elements from the pinned symbol pack and the built-in block (rect,
-  chevron, triangle, circle, with presets in `src/presets.js`); routes wires
-  orthogonally, with straight legs on request; labels with TeX (MathJax 4, STIX2
-  font, kept as outlined paths).
-- Keeps levels (`0`, `1`, `X`, `Z`) on wires and elements, in named **frames**
-  (Frame 0, then one per timing step). Levels on driven nets come from the
-  pinned four-valued simulator (`src/simlevels.js`); a level set by hand on one
-  is recorded as `scenario/0.2` `initial` or `force` (`src/scenario.js`).
-- Imports SystemVerilog (the Import panel, `src/svpanel.js`): slang in a Web
-  Worker; behavioural code (`always_comb`, `always_ff`, `always_latch`) loads
-  the Yosys engine on request, after asking. Details:
-  `tools/figure-editor/PLAN-sv.md` and `PLAN-sv-yosys.md`.
-- Opens its own exported SVGs (the circuit is in `<metadata>`) and keeps any
-  other SVG as a backdrop to trace over.
-- First run: a start chooser (full-adder example, empty figure, open a file) and
-  a short tour (`src/start.js`, `src/tour.js`); a toolbar and status bar whose
-  readouts come from `src/bars.js`.
+## Position in the hierarchy
 
-**Inputs**
-- `symbol-pack/`: a pinned copy of `circuit-model` symbols (tag in
-  `MANIFEST.json` and `VERSION`). Only `scripts/copy-symbol-pack.js` writes it.
-  Never edit it by hand.
-- Saved figures: `circuit` JSON. The editor writes `circuit/0.3`, or
-  `circuit/0.4` when a figure has hierarchy (`modules`), and reads
-  `circuit/0.2` to `0.4`. Editor data (frames, labels, slide, levels) sits in
-  `annotations["schematic-editor"]`.
-- `?open=<address>` opens a file of this site, or a `blob:` address made by this
-  site (`../shared/src/openurl.js`); nothing else.
-- A private theme (optional): a JSON file shaped like the pack's `theme.json`,
-  of which only `roles` is read (`#RRGGBB`). It stays in the browser, is never
-  saved in a figure and is never sent anywhere. Files named
-  `*.private-theme.json` are git-ignored.
+Other tools import **only** `src/index.js`. A test (`tools/shared/test/boundary.test.js`) fails if one tool imports another
+tool's internals.
 
-**Outputs**
-- Saved figures (`.json`; the same figure always gives the same bytes).
-- SVG export at real size in cm times the scale option, with no external
-  references and no text (labels are outlined paths); the circuit is in
-  `<metadata>`.
-- Copy as PNG: 300 dpi at the exported size, transparent background.
+```mermaid
+flowchart TD
+  FE["figure-editor (Workbench)<br/>mounts the editor, injects parts"]
+  TD["timing, slides, block-diagram,<br/>doc-generator (import index.js)"]
+  SIMB["simulator/scripts/build-examples.js<br/>(imports pack.js, doc.js: known violation, E4)"]
+  subgraph SE["tools/schematic-editor"]
+    IDX["src/index.js<br/>meta, mount, DOM-free exports"]
+    APP["src/app.js<br/>browser wiring (3700 lines)"]
+    DOC["doc.js, export.js, simlevels.js, ...<br/>DOM-free modules"]
+    PACK["symbol-pack/<br/>pinned copy, never edited"]
+  end
+  SH["tools/shared/src<br/>tool.js, editor/, sim/, logic/, sv/"]
+  FE --> IDX
+  TD --> IDX
+  SIMB -.-> DOC
+  IDX -->|"dynamic import"| APP
+  IDX --> DOC
+  APP --> DOC
+  APP --> SH
+  DOC --> SH
+  DOC --> PACK
+```
 
-**API** (`src/index.js`; the shared interface is in `tools/shared/src/tool.js`)
-- `mount(element, { pack, open, storage, embedded, parts })` returns `load`,
-  `save` (format `circuit`), `on`, `off`, `command`, `commands`, `panes`,
-  `destroy`, and `app` (the editor's own API). Events: `change`, `status`,
-  `frame`.
-- DOM-free exports for other tools: `exportSvg`, `drawing`, `applyFrame`,
-  `framesOf`, `fmt`, `MODULE_CM`, `editorDataOf`.
+- **Depends on:** `tools/shared/src` (mount interface, shared editor parts, the pinned simulator `sim/`, the SystemVerilog
+  code `sv/`, logic libraries `logic/`) and the pinned `symbol-pack/`.
+- **Depended on by:** `tools/figure-editor` (host), `tools/timing` (`editorDataOf`), `tools/slides` (`figureSvg`),
+  `tools/block-diagram` (`route`), `tools/doc-generator`.
+- **Does not import** the Timing Diagram, Simulator, FSM Editor or Block Diagram. A host hands them in as `options.parts`,
+  so the editor never imports its own host.
 
-**Commands** (repository root, Quarto's bundled Deno)
+## Mount contract
+
+```js
+export const meta = {
+  id: "schematic-editor",
+  name: "Schematic Editor",
+  interface: 1,
+  reads: ["circuit"],
+  writes: ["circuit"],
+  options: ["embedded", "links", "storage", "pack", "open", "openScenario", "host", "parts", "timingStorage", "migrate", "view"],
+  cannotShow: [],
+};
+
+const tool = await mount(element, { pack, open, storage, host, parts })
+```
+
+| Member | Behaviour |
+|---|---|
+| `load("circuit", text)` | Loads circuit text. Returns `{ shown: true }`. Emits no `change` of `circuit` (no echo). Any other format throws. |
+| `save("circuit")` | Returns the circuit as text (`app.save()`). |
+| `on(event, fn)` / `off` | Events `change` (`{ format: "circuit", text, origin: "schematic-editor" }`, text read on demand), `status`, `frame`. |
+| `command(name, args)` / `commands()` | Toolbar commands by name (the keys of `commands` in `app.js`). |
+| `panes()` | The palette and side `<details>` panes in the element: `[{ id, title, element }]`. |
+| `destroy()` | Calls `app.destroy()` and empties the element. |
+| `app` | The editor's own API (document, `exportSvg`, `png`, typesetting) for the page and tests. Not part of interface 1. |
+
+| Option | Meaning |
+|---|---|
+| `pack` | URL of the symbol pack folder (default `./symbol-pack/`). |
+| `open` | Address to open at start. Only this site's files or a `blob:` made by this site (`../shared/src/openurl.js`). |
+| `openScenario` | URL of a scenario to hand the Simulator section (Workbench). |
+| `storage` | Key prefix (default `"schematic-editor/"`; the Workbench passes `"figure-editor/"`). In an embed (`isDisconnected`) it goes through `embedStorage`. |
+| `timingStorage` | Prefix of the Timing Diagram's keys (default `<storage>timing-`). |
+| `host` | A host built the shell (the Workbench). The editor appends its parts and does not wipe the root. |
+| `parts` | Tools and helpers a host injects: `tabs`, `timing`, `sim`, `fsm`, `blocks`, `interface`, `func`, `slide`, `zip`, `latex`, `report`, `sv`, `figures`, `modules`, `placeholders`, `project`, `find`, `onProject`. |
+| `migrate` | Copy the beta editor's old storage keys once (`migrate.js`). |
+| `view` | Initial view (also read from `?view=`). |
+| `embedded`, `links` | Common options. |
+
+### Storage keys
+
+All under the `storage` prefix: the page uses `schematic-editor/`, the Workbench `figure-editor/`.
+
+| Key | Holds |
+|---|---|
+| `autosave` | The current circuit text. |
+| `saves` | The saved list. |
+| `options` | Editor options. |
+| `private-theme` | The private theme (stays in the browser, never saved in a figure). |
+| `truth-table` | The truth-table grid. |
+| `report-author` | Remembered author for the Export window. |
+| `tour-seen` | The first-run tour has been shown. |
+| `<timingStorage>source`, `<timingStorage>send` | Hand-off with the Timing Diagram. |
+| `block-diagram/`, `fsm-editor/`, `simulator/` | Sub-prefixes handed to the mounted parts. |
+
+### DOM-free exports of `src/index.js`
+
+Used by other tools. They need a browser only when a label has to be typeset.
+
+```js
+export { exportSvg, drawing } from "./export.js";
+export { applyFrame, framesOf } from "./levelframes.js";
+export { fmt, MODULE_CM } from "./geometry.js";
+export { editorDataOf } from "./annotations.js";
+export async function figureSvg(text, pack)   // a circuit file as a standalone SVG, no editor mounted (tools/slides)
+export { loadPack } from "./pack.js";
+export { route } from "./router.js";          // the Block Diagram routes its edges with this
+export { loadMathJax } from "./mathjax.js";
+export { parse as parseCircuit } from "./doc.js";
+export { convertHandLevels } from "./scenario.js";
+export { resolveLogic } from "./simlevels.js";
+export { ensureFrameZero } from "./levelframes.js";
+export { levelRoles } from "./levelcolours.js";
+export { texNeeded } from "./labels.js";
+export { typesetAll } from "./mathjax.js";
+export { portsOf, sweep, vectorOfFrame } from "./sweep.js";
+export { shownTex } from "./names.js";
+export { slideTiming, timingNames } from "./slideopts.js";
+```
+
+## File formats
+
+| Format | Direction | Notes |
+|---|---|---|
+| `circuit/0.2`, `0.3`, `0.4` | read | `0.2` is the legacy schema. |
+| `circuit/0.2`, `0.3` | write | `serialize` writes 0.3 when the file needs it (straight wire legs, editor data, buses kept apart), else 0.2. |
+| `circuit/0.4` | write | When the figure has hierarchy (`modules`). |
+| `scenario/0.2` | derived | A level set by hand on a driven net is recorded as `initial` or `force` (`scenario.js`). |
+| SVG | read | The editor's own SVG (circuit in `<metadata>`) reopens exactly; any other SVG becomes a sanitised backdrop (`svgimport.js`, capped by `MAX_SVG_BYTES`). |
+| SystemVerilog | read, write | In: `svpanel.js` over `shared/src/svjob.js` (Worker, 20 s, 200 KB; slang, Yosys on request). Out: `svexport.js` (module and testbench). |
+| Project ZIP | read, write | `projectfiles.js`, `projectimport.js`. |
+
+`doc.js` reads and writes the file. `parse` refuses a schema outside the three, a `grid_cm` other than `0.25`, unknown fields
+and non-integer grid points.
+
+```js
+export const SCHEMA = "circuit/0.3";
+export const SCHEMA_04 = "circuit/0.4";   // adds `modules` (hierarchy) and a block's params.module
+export function newDoc(id = "figure") {
+  return { schema: LEGACY_SCHEMA, id, grid_cm: 0.25, elements: [], ports: [], wires: [], junctions: [], labels: [] };
+}
+export function serialize(doc, pack)   // the same figure always gives the same bytes
+export function parse(text)            // throws "not JSON: ...", "schema is ...; this editor reads ..."
+```
+
+Editor data (frames, label placement, slide, port taps, levels) sits in `annotations["schematic-editor"]`, and the slide and
+function in `annotations["figure-editor"]` (`annotations.js`, `OWNER`). `circuit/0.2` files kept it in `groups`; they still
+open and are saved as 0.3.
+
+Pins (`MODEL_PIN.json` is written only by `tools/shared/scripts/copy-model.js`; `test/manifests.test.js` checks the copies):
+
+| Pin | Value |
+|---|---|
+| Model tag (editors) | `model-v0.19.0` |
+| Logic tag | `model-v0.20.0` |
+| Schema | `circuit/0.4`; reads `0.2`, `0.3`, `0.4` |
+| Symbol pack | `symbols-v0.5.4` (`symbol-pack/MANIFEST.json`, `VERSION`; written only by `scripts/copy-symbol-pack.js`) |
+
+## Data flow
+
+```mermaid
+flowchart LR
+  IN["load('circuit', text)<br/>?open= address<br/>SVG, SystemVerilog, project ZIP"] --> P["doc.parse<br/>migrate, normalize"]
+  P --> D[("document<br/>(circuit-schema object)")]
+  UI["pointer, keys, panes"] --> E["pure edits in doc.js<br/>each returns a new document"]
+  E --> D
+  D -->|"snapshot"| H["shared createHistory<br/>(undo, redo)"]
+  D --> R["export.js drawing()<br/>SVG modules, y down"]
+  R --> V["view.js canvas"]
+  D --> S["simlevels.js<br/>pinned simulator"]
+  S -->|"levels per frame"| D
+  D --> X["exportSvg, PNG, project ZIP,<br/>slide, SystemVerilog"]
+  D -->|"autosave"| ST[("localStorage<br/>prefix + autosave")]
+  D -->|"change event"| HOST["host (Workbench)"]
+```
+
+- Every edit takes a document and returns a new one; the input is never changed, so snapshot undo is safe.
+- The canvas (`view.js`) and the export both draw from `drawing()`, so screen and file agree.
+- The export is real size in cm times the scale option, has no external references and no text (labels are outlined MathJax
+  paths), and carries the circuit in `<metadata>`. Copy as PNG is 300 dpi, transparent.
+- Calculated levels: `simlevels.js` adapts the editor's nets (joined by net labels) to the pinned four-valued simulator.
+  Frame 0 is the first scenario step; each timing step is one step; a clock pulse is two steps.
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant A as app.js
+  participant D as doc.js
+  participant B as changes bus
+  participant H as Host (Workbench)
+  participant T as Timing tool
+  U->>A: drag a wire end
+  A->>D: moveWireEnd(doc, pack, id, side, target)
+  D-->>A: new document
+  A->>A: history push, redraw, autosave
+  A->>B: report change (text read on demand)
+  B->>H: change { format: circuit, origin }
+  H->>T: setCircuit(text) (sendtiming.js debounces 300 ms)
+```
+
+## Folders
+
+| Folder | README | Holds |
+|---|---|---|
+| `src/` | [src/README.md](src/README.md) | The modules, grouped by role |
+| `test/` | [test/README.md](test/README.md) | Deno tests, fixtures, how to run |
+| `scripts/` | [scripts/README.md](scripts/README.md) | Pack copy, sample builder, TeX list |
+| `examples/` | this page | Four sample figures: `full-adder`, `full-adder-levels`, `ripple-carry-blocks`, `cla-chevron`, each as `.js` (builder), `.json`, `.svg` |
+| `symbol-pack/` | none (pinned copy) | `MANIFEST.json`, `VERSION`, one SVG and JSON per element. Never hand-edited. |
+
+Other files: `index.qmd` (the page), `editor.css` (theme roles only), `MODEL_PIN.json`, `APPROVED.json` (the approved element
+list, written from the pack's `index.json`).
+
+## Run and test
+
+From the repository root, with Quarto's bundled Deno:
 
 ```
 quarto run tools/schematic-editor/test/run.js
-quarto run tools/schematic-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.3.0]
+quarto run tools/schematic-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.5.4]
 quarto run tools/schematic-editor/scripts/build-sample.js
 quarto run tools/schematic-editor/scripts/tex-needed.js
 ```
 
-`build-sample.js` writes the four sample figures in `examples/` (`.json` and
-`.svg`). `tex-needed.js` lists the TeX strings the tests' MathJax fixture must
-hold. Browser checks for the editor live in
-`tools/figure-editor/test/browser/` (see that README).
+`?open=examples/<file>.json` opens a sample. Labels need the network the first time: MathJax 4 and its STIX2 font data load
+from jsDelivr (the pinned version). Browser checks live in `tools/figure-editor/test/browser/`. A `quarto render` ends a
+running `quarto preview`.
 
-**Files**
-- `src/export-dialog.js`: the Export window (targets Project, Figures, Hardware, Data, Slides (Markdown)); `createExportWindow` takes a provider from `app.js`; the helpers are DOM-free. Inputs: the provider's `describe`, `files`, `run`. Output: the files written by `run`.
-- `src/projectfiles.js`: `projectKeys`, `projectParts`, `projectZip`: the Workbench's parts and export files as a project ZIP (`../../shared/src/project.js`). The FSM part is `fsm.json` (role `fsm`, `fsm/0.1` text), written only when a machine is drawn; `fsmFromStored` is the FSM codec from `tools/figure-editor/src/fsmcodec.js`.
-- `src/projectimport.js`, `src/projectimport-ui.js`: open a project ZIP in the Workbench (PX1.3).
-- `src/slidedeck.js`: `slideDeck`, `deckEntries`, `deckSourceName`: the Workbench slide as a Slides deck (M2.7). Output: `deck/deck.md` and `deck/sources/`.
-- `src/upright.js`: letters and digits inside a symbol stay upright when the element is turned or mirrored (SE3); `pack.drawStem` draws from the derived copy. A vertical mirror is the horizontal one plus a half turn, so the file has no new field.
-- `src/connect.js`: what touches connects (SE1): a wire end on a pin, port, junction or another wire's run is anchored or tapped; a four-way is made unconnected; a port or pin laid on a wire is tapped onto it (`port_taps`, `pin_taps` in the editor data).
-- Shared editor parts (EC1): `labels.js`, `mathjax.js`, `router.js`, `xml.js` re-export `tools/shared/src/editor/`; `view.js` builds on its camera; undo is the shared `createHistory` (`src/history.js` is gone); selection, gestures, hit providers and the props pane use `tools/shared/src/editor/` (see its README). The Schematic Editor is not yet on `createEditor`.
-- `src/`: ES modules. Only `app.js`, `view.js`, `mathjax.js` and the `*ui.js`
-  files touch the browser; the rest is DOM-free and tested. Start with `doc.js`
-  (the document and every edit), `export.js` (drawing and export) and
-  `simlevels.js` (the simulator adapter).
-- `test/fixtures/router-fixtures.json`: generated by `gen_router_fixtures.py`
-  from the toolbox's own `route()`. `test/fixtures/mathjax.json`: real MathJax 4
-  output for the labels the tests use, made by `capture-mathjax.html`.
-- `MODEL_PIN.json`: the circuit-model tags the whole site pins (read by
-  `tools/shared/scripts/copy-model.js` and checked by `test/manifests.test.js`).
+## How to extend
 
-**Labels** need the network the first time: MathJax 4 and its STIX2 font data
-load from jsDelivr (the version the site pins), and nothing is drawn with a
-font.
+| To add | Do |
+|---|---|
+| An element | Not here. Add it to the toolbox (`manimations`), regenerate the pack, re-pin with `copy-symbol-pack.js`. List its section in `src/categories.js` (one line; an unlisted type falls into "Other"). |
+| A block preset | A line in `src/presets.js` (pre-filled params for the built-in block). |
+| An edit | A pure function in `src/doc.js` (document in, document out) with a test; call it from `app.js`. |
+| A letter key | `LETTER_KEYS` in `src/hotkeys.js` and the `KEYS` table in `app.js` (the `?` panel shows it). |
+| An export | `export-dialog.js` takes a provider from `app.js` (`describe`, `files`, `run`). |
+| A part a host lends | A new name under `options.parts`, mounted in `app.js` like the others. The import stays in the host. |
 
-**Open project (Workbench only).** `src/projectimport.js` (DOM-free) reads a project ZIP written by Download project and checks each part:
-`reviewProject(bytes, { checkCircuit, current })` returns the parts and the reasons; `applyProject({ review, take, store, keysFor, now })` writes the
-chosen parts all or none (a storage failure puts every key back; the replaced circuit goes into `saves`). `src/projectimport-ui.js` is the review window
-and the ZIP drop target. Inputs: a `.zip` from the Open project button or a drop. Output: the opened parts and a status line. Tests: `test/projectimport.test.js`.
+Rules: never edit `symbol-pack/` or the pinned `tools/shared/src/sim/` by hand. No drawing constants live here (the pack
+supplies them). Colours and fonts come only from `themes/`.
+
+## Known drift and size
+
+- `src/app.js` is 3722 lines and `src/doc.js` 1258 (engineer review REV1, A1, A2).
+- `parse`, `newDoc`, `serialize` exist in three tools (this one, FSM Editor, Block Diagram) as separate document models.
+- `simulator/scripts/build-examples.js` imports `pack.js` and `doc.js` from here; the boundary test does not scan `scripts/`
+  (REV1 E4).
+- `newDoc` makes a `circuit/0.2` document, while `SCHEMA` is `circuit/0.3`; `serialize` writes the newer schema.
