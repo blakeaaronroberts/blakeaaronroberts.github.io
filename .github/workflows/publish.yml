@@ -59,6 +59,12 @@ jobs:
         run: quarto run tools/simulator/test/run.js
       - name: Slides tests
         run: quarto run tools/slides/test/run.js
+      - name: Document generator tests
+        run: quarto run tools/doc-generator/test/run.js
+      - name: Function lab tests
+        run: quarto run tools/logic/function-lab/test/run.js
+      - name: Logic requirements tests
+        run: quarto run tools/logic/requirements/test/run.js
       - name: Strings documents agree with code
         run: quarto run scripts/test/strings.test.js
       - name: Privacy scan (tracked files)
