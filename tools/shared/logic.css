@@ -8,11 +8,11 @@
 .an-layout.an-wide > .an-side { display: none; }
 .an-side, .an-results { min-width: 0; }
 .an-bar { display: flex; flex-wrap: wrap; gap: var(--ui-space-2); margin-bottom: var(--ui-space-3); }
-.an-bar select, .an-bar button { box-sizing: border-box; height: var(--ui-h); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); padding: 0 var(--ui-space-3); color: var(--role-ink); background: transparent; border: 1px solid var(--role-edge); border-radius: 0; cursor: pointer; transition: background-color var(--ui-dur-fast) var(--ui-ease); }
-.an-bar select { background: var(--role-surface); }
+.an-bar select, .an-bar button { box-sizing: border-box; height: var(--ui-h); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); padding: 0 var(--ui-space-3); color: var(--role-ink); background: var(--role-raised); border: 0; border-radius: var(--ui-r-sm); cursor: pointer; transition: background-color var(--ui-dur-fast) var(--ui-ease); }
+.an-bar select { background: var(--role-sunken); }
 .an-bar button:hover { background: var(--role-surface); }
 .an-bar button:active { background: var(--role-press); }
-.an-bar button:disabled { color: var(--role-muted); border-color: var(--role-rule-soft); cursor: default; }
+.an-bar button:disabled { color: var(--role-muted); cursor: default; }
 .an-bar :is(select, button):focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
 /* .an-editor is a hook only: its look is .code-entry (shell.css). */
 .an-hint, .an-info, .an-status { color: var(--role-muted); font: 450 var(--ui-text-body)/1.45 var(--ui-font-text); margin: var(--ui-space-2) 0; }
@@ -47,7 +47,7 @@
 .an-sv[open] { padding-bottom: var(--ui-space-4); }
 
 /* forms, export, check: the specimen's panel */
-.an-export, .an-card, .an-check { border: 1px solid var(--role-rule); padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4); margin: var(--ui-space-4) 0; background: var(--role-background); }
+.an-export, .an-card, .an-check { border: 0; border-radius: var(--ui-r-md); padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4); margin: var(--ui-space-4) 0; background: var(--role-sunken); }
 .an-export h3, .an-card h3, .an-check h3 { font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); letter-spacing: -.01em; margin: var(--ui-space-3) 0; border: 0; }
 .an-card h3 { font-family: var(--ui-font-mono); }
 .an-forms { list-style: none; padding: 0; margin: var(--ui-space-2) 0; }
@@ -66,7 +66,7 @@
 .lg-inputs .lg-heading { font-weight: 600; border-bottom: 1px solid var(--role-rule); padding-bottom: var(--ui-space-2); }
 .lg-inputs .lg-group label { display: flex; flex-direction: column; gap: var(--ui-space-2); margin: 0; }
 .lg-inputs .fe-grouplabel { display: inline; }
-.lg-inputs .lg-group :is(input, select, button) { box-sizing: border-box; width: 100%; height: var(--ui-h); padding: 0 var(--ui-space-3); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; }
+.lg-inputs .lg-group :is(input, select, button) { box-sizing: border-box; width: 100%; height: var(--ui-h); padding: 0 var(--ui-space-3); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); }
 .lg-inputs .lg-group input:is([type="checkbox"], [type="radio"]) { width: auto; }
 .lg-inputs [hidden] { display: none; }
 .lg-results .an-export { margin: 0; padding: 0; border: 0; }

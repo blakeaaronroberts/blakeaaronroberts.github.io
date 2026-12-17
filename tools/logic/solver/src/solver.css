@@ -1,6 +1,6 @@
 /* L1.3 Boolean solver. E2.4: roles and --ui-* tokens; layout classes (an-*) come from ../../shared/logic.css. */
 .sv-goal { display: flex; align-items: center; gap: var(--ui-space-3); margin: var(--ui-space-3) 0; font: 450 var(--ui-text-body)/1.3 var(--ui-font-text); }
-.sv-goal select, .sv-turn select { box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-surface); border: 1px solid var(--role-edge); border-radius: 0; max-width: 100%; }
+.sv-goal select, .sv-turn select { box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-space-3); font: 400 var(--ui-text-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); max-width: 100%; }
 .sv-goal select:focus-visible, .sv-turn select:focus-visible { outline: 2px solid var(--role-accent); outline-offset: 2px; }
 .sv-steps { list-style: none; margin: var(--ui-space-3) 0; padding: 0; counter-reset: step; border-top: 1px solid var(--role-ink); border-bottom: 1px solid var(--role-ink); }
 .sv-steps li { display: grid; grid-template-columns: 2rem minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--ui-space-1) var(--ui-space-4); align-items: baseline; padding: var(--ui-space-2) var(--ui-space-3); border-bottom: 1px solid var(--role-rule-soft); counter-increment: step; }
@@ -12,7 +12,7 @@
 .sv-steps li > .sv-subs { grid-column: 2 / -1; min-width: 0; }
 .sv-subs summary { cursor: pointer; color: var(--role-muted); font: 500 var(--ui-text-micro)/1.8 var(--ui-font-mono); }
 .sv-why { font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); min-width: 0; }
-.sv-rule { display: inline-block; font: 500 var(--ui-text-micro)/1.6 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--role-rule); border-radius: 0; padding: 0 var(--ui-space-2); margin-right: var(--ui-space-2); background: var(--role-background); }
+.sv-rule { display: inline-block; font: 500 var(--ui-text-micro)/1.6 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; border: 0; border-radius: var(--ui-r-sm); padding: 0 var(--ui-space-2); margin-right: var(--ui-space-2); background: var(--role-raised); }
 .sv-law { display: block; color: var(--role-muted); font: 400 var(--ui-text-micro)/1.4 var(--ui-font-mono); margin-top: var(--ui-space-1); }
 .sv-part { display: block; color: var(--role-muted); margin-top: var(--ui-space-1); }
 .sv-part code { color: var(--role-ink); }
