@@ -12,6 +12,7 @@ import { createUiSelect } from "../../shared/src/editor/ui-select.js";
 import { OUTSIDE, SYSTEM, readDiagram, readRequirements } from "../../shared/src/design/index.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
 import { dataProvider } from "./export-provider.js";
+import { iconSvg } from "../../shared/src/icons.js";
 import { createChecker } from "../../shared/src/editor/checker.js";
 import { interfaceRows, ROW_OF } from "./checks.js";
 import { boundary } from "../../shared/src/design/interface.js";
@@ -36,6 +37,7 @@ const FLAG_TEXT = {
   "missing-end": S.flagMissingEnd, "unknown-block": S.flagUnknownBlock, "orphan-interface": S.flagOrphanInterface, "unknown-er": S.flagUnknownEr,
   "few-properties": S.flagFewProperties, "no-value": S.flagNoValue, "no-why": S.flagNoWhy, "unknown-why": S.flagUnknownWhy, "no-how": S.flagNoHow, "no-arrow": S.flagNoArrow,
 };
+const arrow = () => { const a = h("span", { class: "if-arrow", "data-role": "arrow", "aria-hidden": "true" }); a.innerHTML = iconSvg("chevron"); return a; };
 const flagText = (f) => fill(FLAG_TEXT[f.code] ?? "{id}", { id: f.id });
 const download = (name, text, mime) => {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
@@ -120,7 +122,7 @@ export function createView(root, session, options = {}) {
       tag && h("p", { class: "ui-note", text: tag === "in" ? S.boundaryIn : S.boundaryOut }),
       h("div", { class: "if-ends", "data-role": "ends" },
         field(S.from, select(endOptions(i.from), i.from ?? "", "from", (v) => session.editInterface(i.id, { from: v || null }))),
-        h("span", { class: "if-arrow", "data-role": "arrow", "aria-hidden": "true", text: "→" }),
+        arrow(),
         field(S.to, select(endOptions(i.to), i.to ?? "", "to", (v) => session.editInterface(i.id, { to: v || null })))),
       h("div", { class: "if-row", "data-role": "meta" },
         field(S.type, select(types, i.type, "type", (v) => session.editInterface(i.id, { type: v }))),

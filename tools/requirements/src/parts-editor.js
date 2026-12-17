@@ -5,6 +5,10 @@ import { newPart, moveItem } from "./parts.js";
 import { S, PART } from "./strings.js";
 import { unitGroups, leadsFor } from "./units.js";
 import { enhance } from "../../shared/src/editor/ui-select.js";
+import { iconSvg } from "../../shared/src/icons.js";
+
+// UX2: glyph text is banned; small controls carry an icon (aria-label names them). Move earlier is the chevron turned round (CSS).
+const iconBtn = (h, id, props) => { const b = h("button", { class: "ui-btn is-quiet is-icon rq-ib", type: "button", ...props }); b.innerHTML = iconSvg(id); return b; };
 
 // Components the insert bar offers (free text is always offered). Measure keeps its enforced comparator, value and unit.
 export const INSERTABLE = ["opener", "action", "object", "measure", "tolerance", "condition", "time", "mode", "environment", "reference"];
@@ -52,9 +56,9 @@ export function createPartsEditor({ h, get, set, change }) {
       const move = (to) => () => { set(moveItem(get(), i, to)); paint(); change(); };
       return h("span", { class: p.kind === "text" ? "rq-part" : "rq-part rq-chip", "data-kind": p.kind, "data-index": String(i) },
         p.kind === "text" ? null : h("small", { text: name }), ...body,
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-earlier", "aria-label": S.movePartUp, text: "\u2190", disabled: i === 0, onclick: move(i - 1) }),
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-later", "aria-label": S.movePartDown, text: "\u2192", disabled: i === parts.length - 1, onclick: move(i + 1) }),
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-remove", "aria-label": `${S.removePart} ${name}`, text: "\u00d7", onclick: () => { set(get().filter((_, j) => j !== i)); lastFocus = null; paint(); change(); } }));
+        iconBtn(h, "chevron", { class: "ui-btn is-quiet is-icon rq-ib rq-flip", "data-role": "part-earlier", "aria-label": S.movePartUp, "data-tip": S.movePartUp, disabled: i === 0, onclick: move(i - 1) }),
+        iconBtn(h, "chevron", { "data-role": "part-later", "aria-label": S.movePartDown, "data-tip": S.movePartDown, disabled: i === parts.length - 1, onclick: move(i + 1) }),
+        iconBtn(h, "close", { "data-role": "part-remove", "aria-label": `${S.removePart} ${name}`, "data-tip": S.removePart, onclick: () => { set(get().filter((_, j) => j !== i)); lastFocus = null; paint(); change(); } }));
     }));
   }
   return { bar, box, paint, insert, reset: () => { lastFocus = null; } };
