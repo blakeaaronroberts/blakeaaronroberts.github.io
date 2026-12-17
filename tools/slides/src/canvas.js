@@ -8,6 +8,7 @@
 
 import { blockInfo, changeStyle, deleteBlock, fromNodes, moveBlock, parseInline, styleOf, writeBlock } from "./blocks.js";
 import { linesOf } from "./insert.js";
+import { fitScale, imageBoxAt, resizeBox, setImageBox } from "./imagebox.js";
 
 /** Edit-only looks, in the preview's own style element (never in an export). Roles only. */
 export const EDIT_CSS = `@media screen {
@@ -17,6 +18,10 @@ export const EDIT_CSS = `@media screen {
   [data-md].md-selected { outline: 2px solid var(--fig-accent); outline-offset: 4px; }
   .md-edit { display: inline-block; min-width: 2ch; white-space: pre-wrap; outline: none; }
   h1 > .md-edit, h2 > .md-edit, h3 > .md-edit, p > .md-edit { display: block; }
+  .md-handle { position: fixed; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box; background: var(--fig-background); border: 2px solid var(--fig-accent); z-index: 9; touch-action: none; }
+  .md-handle[data-c="nw"], .md-handle[data-c="se"] { cursor: nwse-resize; }
+  .md-handle[data-c="ne"], .md-handle[data-c="sw"] { cursor: nesw-resize; }
+  [data-md] img.md-picked { cursor: move; }
   .md-source { box-sizing: border-box; width: 100%; font: 0.7em/1.35 var(--fig-font-mono); color: var(--fig-ink); background: var(--fig-background); border: 2px solid var(--fig-accent); padding: 0.3em; resize: none; }
 }`;
 
@@ -24,6 +29,16 @@ const markOf = (el) => {
   const [start, end] = el.getAttribute("data-md").split(":").map(Number);
   return { start, end, kind: el.getAttribute("data-md-kind") };
 };
+
+/** Body auto-shrink: each slide's text scales down until it fits, never up. Nothing is written to the Markdown. */
+export function fitSlides(inner) {
+  for (const sec of inner.querySelectorAll("section")) {
+    sec.style.removeProperty("font-size");
+    const base = parseFloat(inner.defaultView.getComputedStyle(sec).fontSize);
+    const k = fitScale(sec.scrollHeight, sec.clientHeight);
+    if (k < 1 && base) sec.style.fontSize = `${base * k}px`;
+  }
+}
 
 export function installCanvas({ inner, text, live, commit, render, undo, redo, exportWindow, changed, label }) {
   const win = inner.defaultView;
@@ -35,12 +50,61 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
     const block = blockInfo(text(), selected);
     return { block, mark: selected, rich: block.mode === "rich", style: styleOf(text(), block) };
   };
+  // Image handles: drag a corner to resize, drag the picture to move. Written as `![w:300 x:10 y:5 alt](src)`.
+  let handles = [], drag = null;
+  const picked = () => { const el = selected && find(selected.start); const img = el?.querySelector?.("img"); return img && el.getAttribute("data-md-kind") !== "figure" ? img : null; };
+  function placeHandles() {
+    const img = picked();
+    for (const h of handles) h.remove();
+    handles = [];
+    if (!img) return;
+    img.classList.add("md-picked");
+    const r = img.getBoundingClientRect();
+    for (const [c, x, y] of [["nw", r.left, r.top], ["ne", r.right, r.top], ["sw", r.left, r.bottom], ["se", r.right, r.bottom]]) {
+      const h = inner.createElement("div");
+      h.className = "md-handle"; h.setAttribute("data-c", c);
+      h.style.left = `${x}px`; h.style.top = `${y}px`;
+      inner.body.append(h); handles.push(h);
+    }
+  }
+  function startDrag(e, corner) {
+    const img = picked();
+    if (!img) return false;
+    const k = img.getBoundingClientRect().width / (img.offsetWidth || 1) || 1;
+    const md = text(), b = blockInfo(md, selected), ls = linesOf(md);
+    const from = ls[b.first].at, to = ls[b.last].at + ls[b.last].text.length;
+    const box = imageBoxAt(md, from, to) ?? {};
+    drag = { img, k, md, from, to, corner, x0: e.clientX, y0: e.clientY, w0: box.w ?? img.offsetWidth, h0: img.offsetHeight, x: box.x ?? 0, y: box.y ?? 0, out: null, moved: false };
+    return true;
+  }
+  function onMove(e) {
+    if (!drag) return;
+    const dx = (e.clientX - drag.x0) / drag.k, dy = (e.clientY - drag.y0) / drag.k;
+    if (!drag.moved && Math.hypot(dx, dy) * drag.k < 3) return;
+    drag.moved = true;
+    const d = drag;
+    d.out = d.corner ? resizeBox({ w: d.w0, h: d.h0, x: d.x, y: d.y }, d.corner, dx, dy) : { x: Math.round(d.x + dx), y: Math.round(d.y + dy) };
+    if (d.out.w) d.img.style.width = `${d.out.w}px`;
+    d.img.style.transform = `translate(${d.out.x ?? d.x}px,${d.out.y ?? d.y}px)`;
+    d.img.style.position = "relative";
+    placeHandles();
+  }
+  function onUp() {
+    const d = drag;
+    drag = null;
+    if (!d?.moved || !d.out) return;
+    const out = setImageBox(d.md, d.from, d.to, d.out);
+    if (out === d.md) return;
+    live(out); commit(); render();
+  }
   function mark() {
     for (const el of inner.querySelectorAll(".md-selected")) el.classList.remove("md-selected");
     const el = selected && find(selected.start);
     if (selected && !el) selected = null;
     else if (el) { selected = markOf(el); el.classList.add("md-selected"); }
     changed(info());
+    fitSlides(inner);
+    placeHandles();
   }
   function select(line) {
     const el = line === null ? null : find(line);
@@ -188,6 +252,8 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
     if (showing() || e.button !== 0) return;
     if (edit?.field.contains(e.target)) return;   // the browser places the caret
     e.preventDefault();
+    if (e.target.classList?.contains("md-handle") && startDrag(e, e.target.getAttribute("data-c"))) return;
+    if (e.target === picked() && !edit && startDrag(e, null)) return;
     const hit = e.target.closest?.("[data-md]") ?? null;
     let line = hit ? markOf(hit).start : null;
     if (edit) {
@@ -228,13 +294,13 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
     else if (selected && e.key === "Enter") { take(); begin(selected.start); }
     else if (selected && e.key === "Escape") { take(); select(null); }
   }
-  const HOOKS = [["mousedown", onDown], ["click", onClick], ["keydown", onKey]];
+  const HOOKS = [["mousedown", onDown], ["mousemove", onMove], ["mouseup", onUp], ["click", onClick], ["keydown", onKey]];
   for (const [type, fn] of HOOKS) win.addEventListener(type, fn, true);
 
   return {
     refresh: mark, select, begin, finish, abandon, format, style, move, remove, editSource,
     get editing() { return !!edit; },
     get selected() { return selected; },
-    destroy() { edit = null; for (const [type, fn] of HOOKS) win.removeEventListener(type, fn, true); },
+    destroy() { edit = null; for (const h of handles) h.remove(); for (const [type, fn] of HOOKS) win.removeEventListener(type, fn, true); },
   };
 }

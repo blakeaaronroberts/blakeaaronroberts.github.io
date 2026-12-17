@@ -5,6 +5,7 @@
 // file: its drawing is shown as a picture. render() is synchronous, so what is not drawn yet is listed in `needs`; the
 // page draws it into `drawn` and renders again. Inline HTML and CSS render as in Marp (`html: true`), behind sanitizeHtml().
 
+import { readAlt } from "./imagebox.js";
 import { parseFigure, writeFigure } from "../../shared/src/figure-ref.js";
 import { formatOf, plan, regionBoxes } from "./layout.js";
 import { validateTheme } from "./themes.js";
@@ -117,6 +118,9 @@ export function createDeck(Marp, theme) {
         if (t.type !== "image") continue;
         const hit = images.get(t.attrGet("src"));
         if (hit) t.attrSet("src", hit);
+        // SL2d1: `x:` and `y:` in the alt text shift the picture (slide px); Marp reads w: and h: itself.
+        const at = readAlt(t.content ?? "");
+        if (at.x || at.y) t.attrSet("style", `${t.attrGet("style") ?? ""};transform:translate(${at.x ?? 0}px,${at.y ?? 0}px);position:relative`);
       }
     }
   });

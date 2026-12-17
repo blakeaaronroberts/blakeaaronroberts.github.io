@@ -178,3 +178,9 @@ M2.6 (`src/bundle.js` and `src/edit.js`, no DOM): "Save deck" and "Open deck" wr
 - New layout: layouts come from `tools/shared/src/slide-layout.js`, not from here.
 - Strings: edit `strings.md`; `/updatestrings` regenerates `strings.js`.
 - Marp version: change `VERSION` and `INTEGRITY` in `scripts/build-marp.js`, run it with `--relock`, commit the bundle and `MANIFEST.json`.
+
+## Image handles and body fit (SL2d1)
+
+- Select a picture on the slide: corner handles resize it (aspect kept), dragging the picture moves it. Written into the Markdown as `![w:300 x:40 y:-12 alt](src)`. `w:` and `h:` are Marp's own; `x:` and `y:` (slide px) are ours, read by `deck.js` as a shift. One undo step per drag. Pure edits: `src/imagebox.js` (`readAlt`, `writeAlt`, `setImageBox`, `imageBoxAt`, `resizeBox`).
+- Body auto-shrink: on the editing preview a slide whose text overflows scales its font down (`fitScale`, floor 0.5, never up). The Markdown is not changed and exports are not scaled. `canvas.js` `fitSlides`.
+- Tests: `test/sl2d1.test.js`. Handles and fit need a browser; not covered by a scenario.
