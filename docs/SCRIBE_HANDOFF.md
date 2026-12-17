@@ -216,3 +216,19 @@ it still writes an empty HTML file at a draft's address (DECISIONS.md,
 ## CARDS7 close-out (2026-12-10)
 - Deleted `docs/cards/PILOT_NOTES.md`; all pilot items resolved in DESIGN.md and CARDS6a/6b/7.
 - Builder question (site): `scripts/cards-check.js` line 8 still lists `PILOT_NOTES.md` in SKIP and line 7 in its comment. Harmless; remove in next builder-site batch.
+
+## SCRIBE1B drift notes (2026-12-16): schematic-editor, simulator, fsm-editor, block-diagram, timing, timing-diagram
+
+READMEs rewritten to the modularity standard. Items below are code facts the docs cannot fix. Builder work only.
+
+| Folder | Finding | Needs |
+|---|---|---|
+| `tools/schematic-editor/src/doc.js` | `newDoc` makes a `circuit/0.2` document while `SCHEMA` is `circuit/0.3`; `serialize` picks the schema. Confusing names. | Builder: rename or comment |
+| `tools/simulator/scripts/build-examples.js` | Imports `schematic-editor/src/pack.js` and `doc.js`; boundary test scans `src/` only (REV1 E4). | Builder: export from the editor's `index.js`; extend the test |
+| `tools/simulator/src/vcd.js` | `traceToVcd` is tested but no pane control calls it. | Builder or Blake: wire or remove |
+| `tools/simulator/test/module.test.js` | One `Deno.test` file named `module`; fine, but `examples.test.js` has 21 tests tied to the example list. | none |
+| `tools/block-diagram/test/config.test.js` | A test title still says "migration: the saved file is 0.3" while `FORMAT` is `block-diagram/0.6`. | Builder: fix the title |
+| `tools/fsm-editor/src/doc.js` | `setStateTitle` unused outside its file (REV1 Appendix B); `reverse.js` `openHandoff` is used only by the page. | Builder |
+| `tools/timing/src/themewatch.js` | Duplicates `tools/slides/src/themewatch.js` (REV1). | Builder: share |
+| `tools/timing/` | Folder is `timing`, tool id `timing-diagram`, page folder `timing-diagram`: three names for one tool. | Blake: decide |
+| Strings | `tools/block-diagram/strings.md` is the editable copy; the old README named `strings/block-diagram.md`. Fixed in the README. | none |

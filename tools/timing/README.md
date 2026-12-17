@@ -1,98 +1,216 @@
-# Timing Diagram
+# Timing Diagram (tool)
 
-A timing diagram kept as WaveDrom-format data, with a step editor and its own
-vector drawing. One copy of the code, used in two places:
-- the standalone page, `tools/timing-diagram/index.qmd`;
-- the pane docked in the Figure Editor, `tools/figure-editor/`.
+A timing diagram kept as WaveDrom-format data, with a step editor, a drawn-diagram editor (an overlay on the SVG) and its
+own vector drawing. One copy of the code, used in two places: the standalone page
+([`tools/timing-diagram/`](../timing-diagram/README.md), which holds only `index.qmd`) and the pane docked in the Workbench
+(`tools/figure-editor/`). Its tool id is `timing-diagram`; its code folder is `tools/timing/`.
 
-Architecture: [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+Status: draft. Written from the source on 2026-12-16; where this page and the code disagree, the code wins.
 
-**What it does**
-- **Edit:** a step editor that sets one step at a time (levels, clocks, data,
-  delay, edges and arrows, spacer lanes, text sizes), so nobody has to type
-  WaveDrom source. **Diagram:** `drawTiming` draws it as SVG. **Source:** the
-  WaveDrom text, to copy out or paste in (read as data, never evaluated).
-- Adds signals from a circuit's labelled nodes (`src/nodes.js`), and exchanges
-  levels with the Schematic Editor's cycles (saved as `frames`); can calculate timing from Cycle 0
-  (`src/steplevels.js`).
-- Size is a layout input: steps and lanes are re-spaced to the window, text keeps
-  its size and lines keep their weight (`src/fit.js`).
+## Position in the hierarchy
 
-**API** (`src/index.js`; the shared interface is in `tools/shared/src/tool.js`)
-- `mount(element, { embedded, storage, ...})` returns `load`, `save` (format
-  `wavedrom`), `on`, `off`, `command` (`new`, `export`, `exportPng`, `fit`),
-  `commands`, `panes`, `destroy`, plus the module's own methods for the
-  composite. Events: `change`, `status`, `frame`. `embedded: true` uses the
-  compact docked layout.
-- DOM-free exports for other tools: `drawTiming`, `parseEdge`, and the size
-  helpers `arrowHeadSizeOf`, `arrowLabelSizeOf`, `edgeLineWidthOf`,
-  `edgeStylesFor`, `lineWidthOf`, `signalNameSizeOf`, `textSizeOf`.
-- It imports the Schematic Editor only through
-  `tools/schematic-editor/src/index.js`. Its page also loads the Schematic
-  Editor's `editor.css` (see ARCHITECTURE.md section 8).
+```mermaid
+flowchart TD
+  WB["figure-editor (Workbench)<br/>docks it: mount(el, { embedded, docked, onSend, ... })"] --> IDX
+  PAGE["timing-diagram/index.qmd"] --> IDX
+  SIMT["simulator<br/>(host calls load('trace', text) via sendToTiming)"] -.-> WB
+  FSMT["fsm-editor Output pane<br/>writes timing-diagram/source"] -.-> LS
+  subgraph TIM["tools/timing"]
+    IDX["src/index.js<br/>meta, mount, fitsCircuit, exports"]
+    APP["src/app.js<br/>wiring, history, storage"]
+    MODEL["model.js, wave.js, trace.js,<br/>nodes.js, fit.js, steplevels.js"]
+    DRAW["draw.js, figure.js, stepexport.js"]
+    INTER["hit.js, commands.js, canvas.js<br/>(draw-the-diagram editing)"]
+    SHELL["shell.js<br/>pageShell, dockShell"]
+  end
+  SE["schematic-editor<br/>index.js: editorDataOf"]
+  SH["shared: tool.js, history.js, editor/shell,<br/>embed.js, frame.js, output-actions.js"]
+  LS[("localStorage<br/>timing-diagram/source")]
+  IDX --> APP --> MODEL
+  APP --> DRAW
+  APP --> INTER
+  APP --> SHELL
+  IDX --> MODEL
+  MODEL --> SH
+  SHELL --> SH
+  MODEL --> SE
+  APP --> LS
+```
 
-**Store key:** every change (edit, import, load, undo, clear) writes the diagram as tidy WaveDrom text (`waveText`, `src/wave.js`) to the `source` key; Slides, projects and exports read that key.
+- **Depends on:** `tools/shared` (mount interface, `history.js`, shell, embed, frame, output actions, `svlabels.js`) and the
+  Schematic Editor **only through** `tools/schematic-editor/src/index.js` (`nodes.js` imports `editorDataOf`). The page also
+  loads the Schematic Editor's `editor.css`.
+- **Depended on by:** the Workbench (docks it), the Schematic Editor (hand-off keys), the FSM Editor (writes `timing-diagram/source`), Slides and exports (read the `source` key, per the earlier page; not re-verified here).
+  (reads the `source` key), the FSM Editor (writes `timing-diagram/source`).
+- It imports no simulator code. A simulator trace arrives as text through `load("trace", ...)`.
 
-**Command**
+## Mount contract
+
+```js
+export const meta = {
+  id: "timing-diagram",
+  name: "Timing Diagram",
+  interface: 1,
+  reads: ["wavedrom", "trace"],
+  writes: ["wavedrom"],
+  options: ["embedded", "links", "storage", "docked", "onSend", "onStatus", "onChange", "onFrameChange", "betaFeatures", "controlsRoot", "viewTabsRoot", "storageKey", "sendKey", "editorKey", "mergeConnectedNodes", "allowTexSignalNames", "typesetSignalNames", "texSignalName", "signalLabel", "onSignalLabel", "onRenameNode", "onLinkedUndo", "onLinkedRedo"],
+  cannotShow: [],
+};
+
+const tool = await mount(element, { storage, embedded, ...the module's own options })
+```
+
+| Member | Behaviour |
+|---|---|
+| `load("wavedrom", text)` | `parseSource` (WaveDrom is read as data, never evaluated). Throws the parser's error on bad text. No `change` echo. |
+| `load("trace", trace)` | A `trace/0.1` as JSON text or object; `fromTrace` makes lanes. The look starts from defaults. |
+| `save("wavedrom")` | The tidy WaveDrom text (`raw.source`). |
+| `on` / `off` | `change` (`{ format: "wavedrom", text, origin }`), `status` (`{ text, error }`), `frame` (`{ index }`). |
+| `command(name)` | `new`, `export` (SVG), `exportPng`, `fit`. Others throw. |
+| `commands()` | `["new", "export", "exportPng", "fit"]` |
+| `panes()` | `[]` |
+| `destroy()` | Empties the element (and disposes listeners through the module's `destroy`). |
+| Module methods | Kept on the returned object for the host: `render`, `setCircuit(text)`, `clear`, `fit`, `showView`, `exportSvg`, `exportFrame`, `exportAssets()`, `exportPng`, `setFrame(i)`, `setSelectedNodes(names)`, `setSignalLevels`, `getSignals`, `setCalculatedLevels(updates)`, `refreshNames()`, `frame`, `source` (get and set), `value`. |
+
+Options beyond the common ones: `docked` (the compact layout inside a host; `embedded` sets it), `onSend`, `onStatus`,
+`onChange`, `onFrameChange` (callbacks, called alongside the events), `controlsRoot` and `viewTabsRoot` (host bars that hold the
+controls and the Diagram and Source tabs), `storageKey`, `sendKey`, `editorKey` (see Storage), `mergeConnectedNodes`,
+`allowTexSignalNames`, `typesetSignalNames`, `texSignalName`, `signalLabel`, `onSignalLabel`, `onRenameNode`, `onLinkedUndo`,
+`onLinkedRedo` (the host's circuit side of a signal label or net rename, W3 and FX2, FX3), `betaFeatures` (default `true`).
+`siteLinks` is `false` in an embed (`isDisconnected`): no link out, and the Workbench's figure is neither read nor cleared.
+
+DOM-free exports from `src/index.js`:
+
+```js
+export function fitsCircuit(source, circuitText, { mergeConnected = true, allowTexNames = true } = {})
+export { drawTiming, parseEdge } from "./draw.js";
+export { arrowHeadSizeOf, arrowLabelSizeOf, edgeLineWidthOf, edgeStylesFor, lineWidthOf, signalNameSizeOf, textSizeOf } from "./model.js";
+export { labelsOf, timingSvg } from "./figure.js";
+export { fromTrace, traceSignals } from "./trace.js";
+```
+
+`fitsCircuit` answers "does this diagram belong to this circuit": true when every named signal is a node of the circuit, or the
+diagram names none.
+
+### Storage keys
+
+| Key | Holds |
+|---|---|
+| `<storage>source` (default `timing-diagram/source`) | The diagram as tidy WaveDrom text. Every change (edit, import, load, undo, clear) writes it; Slides, projects and exports read it. |
+| `<storage>send` (default `timing-diagram/send`) | `{ svg, w, h, signals, source, at }` written by the docked pane for the Workbench's slide. |
+| `<storage>rail` | The open rail pane (page only). |
+| `figure-editor/autosave` (`editorKey`) | **Read only.** The Workbench's circuit, to take node names; in an embed it is `embed/schematic-editor/autosave`. |
+
+## File formats
+
+| Format | Direction | Notes |
+|---|---|---|
+| WaveDrom JSON (`wavedrom`) | in, out | Only the standard `period`, `phase` and `hscale` keys are used, so the saved source renders the same in WaveDrom. Source may be a JS object literal; it is read as data. |
+| `trace/0.1` | in | One character per trace step, repeats as dots, `X` and `Z` as `x` and `z`. Nets and ports become lanes; element outputs such as `U1.Q` are left out; a word's bits are separate lanes; step labels go to the head's tock row. |
+| SVG, PNG | out | `drawTiming` SVG; PNG at 300 dpi. Per-step export: `stem-01.svg`, `stem-01.png`, ... (`stepexport.js`). |
+
+The diagram is a WaveDrom value `{ signal: [...], config: {...}, edge: [...] }`. Size and look settings sit in `config` and
+survive a load (Reset look clears them): `tickSize`, `dataSize`, `signalNameSize`, `arrowLabelSize`, `headSize`, `footSize`,
+`imageScale` (0.25 to 4), `grid` (a line at each step boundary), `tickAbove`, `lineWidth`, `textColours`, and colours.
+
+### Half and quarter cycles
+
+Set a signal's Period to 0.5 or 0.25. WaveDrom draws `2 x period x hscale` 20 px bricks per wave character, so a period that
+would leave a part brick raises `config.hscale` (never lowers it); 0.25 sets hscale 2. WaveDrom's `<...>` syntax loads and
+draws as period 0.5 (`expandSubCycle` in `model.js` rewrites the lane as plain characters). Editing steps of a lane that still
+holds `<...>` is not supported.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  A["load('wavedrom')"] --> PS["wave.parseSource<br/>fromWaveDrom"]
+  B["load('trace')"] --> FT["trace.fromTrace"]
+  C["Source view: Use this source"] --> PS
+  D["Workbench: setCircuit(text)<br/>setFrame(i)"] --> NOD["nodes.nodesOf<br/>steplevels.stepLevels"]
+  PS --> V[("value<br/>WaveDrom object")]
+  FT --> V
+  NOD -->|"calculated cells"| V
+  ED["step editor, canvas overlay<br/>(commands.apply)"] -->|"pure edits in model.js"| V
+  V -->|"history.record"| H["shared history"]
+  V --> DR["draw.drawTiming<br/>fit.fitSize"]
+  DR --> SVG["Diagram view, SVG, PNG,<br/>step export, slide"]
+  V -->|"waveText on every commit"| LS[("localStorage<br/>source")]
+  V -->|"change"| HOST["host"]
+```
+
+- Every edit is a pure function on the value (`model.js`); undo is the shared `history.js`; every edit is one Undo step and a
+  load clears the history.
+- **Size is a layout input** (`fit.js`): steps and lanes are re-spaced to the window, text keeps its size, lines keep their
+  weight. Steps narrow to 40% of natural width and lanes to 60% of height; below that the view scrolls.
+- **Calculated cells.** A cell filled from the schematic's frames or from "Calculate timing" is marked calculated
+  (`isCalculatedCell`); a hand edit makes it a hand cell. `steplevels.js` reads a lane's level in each step, with `period`,
+  `phase` and `delay`; a pulse character is high for the first half of its width.
+- **Draw-the-diagram editing (E3, beta features, default on).** `hit.js` maps a point to a target from `drawTiming`'s geometry
+  so hit testing cannot drift from the drawing. `commands.js` turns targets and keys into intents; `apply()` gives the next
+  value and a status line; `perform()` adds history. `canvas.js` is the overlay; it is never inside the SVG, so exports are
+  unchanged. Blake's click rule (2026-12-03): a left click cycles a step's level (0, 1, X, Z, data); a right click or
+  Shift+F10 opens a menu where any WaveDrom character can be picked.
+- **Theme.** `themewatch.js` calls `onChange` once, 60 ms after the last light or dark change, because the site's toggle swaps
+  the body class and the stylesheets one after the other (BUG1).
+
+```mermaid
+sequenceDiagram
+  participant H as Host (Workbench)
+  participant I as index.js
+  participant A as app.js
+  participant T as trace.js
+  participant L as localStorage
+  H->>I: load("trace", traceText)
+  I->>T: fromTrace(JSON.parse(text))
+  T-->>I: { signal, head? }
+  I->>A: raw.source = JSON.stringify(value)
+  A->>A: parseSource, resetTimingLook(keepSizes), load(value)
+  A->>L: set source = waveText(value)
+  A-->>H: change { format: wavedrom } (not emitted for this load)
+```
+
+## Page and dock
+
+One `app.js` serves the standalone page and the Workbench dock; only the shell (`shell.js`) differs. The page is drawn by the
+shared shell (`createShell`, `mountPage`): tabs and cycles in the toolbar, Appearance (size first), Slide and About as rail
+panes (open pane saved under `<storage>rail`). The dock offers the same edit options, with Export in the host's menu and the
+Edit tab retired in the Workbench. Dock additions: `+ Spacer`; in the Source view the shared button row
+(`tools/shared/src/source-buttons.js`: Use this source, Upload source, Clear, Save source, Copy), New, and Open trace; in the
+Size pane Fit, Natural size and Fit to slide. On a touch screen each change and the end carry a 44 px grip. Needs
+`shared/editor-shell.css`.
+
+## Folders
+
+| Folder | README |
+|---|---|
+| `src/` | [src/README.md](src/README.md) |
+| `test/` | [test/README.md](test/README.md) |
+
+## Run and test
 
 ```
 quarto run tools/timing/test/run.js
+quarto preview            # then open tools/timing-diagram/
 ```
 
-**Files:** `model.js` (the data and every edit), `draw.js` (SVG), `wave.js`
-(parse and tidy WaveDrom source), `shell.js` (the two layouts), `app.js` (wiring),
-`nav.js` (the tool list in every toolbar).
+## How to extend
 
-Draft, E3 (the drawn diagram as the editor): `hit.js` (a point on the drawing to a
-target, from `drawTiming`'s geometry), `commands.js` (pointer targets and keys to
-intents, intents to the next value and a status line, and the grid's focus rules),
-`canvas.js` (E3.2, beta only: the overlay on the Diagram view; a click cycles a step,
-a drag paints, a right click picks any level, a keyboard grid, Undo and Redo; E3.3:
-names and data labels typed on the drawing with F2, Enter or a double click, the
-+ Signal menu of the circuit's nodes, lanes moved with Alt+Up/Down or by dragging a
-name, and the context strip of the chosen lane's options; E3.4: a change dragged
-along its lane (`[` and `]` from the keyboard), the end of the drawing dragged to add
-or remove steps, Add step and Remove step (Ctrl+Insert, Ctrl+Delete), a click on the
-ruler picks a step, arrows drawn with the Arrow button or A (drag, click then click,
-or A, move, Enter), a click on an arrow chooses it, and the arrow strip sets its
-shape and label, Delete removes it).
-Undo and redo come from `tools/shared/src/history.js`; every edit is one Undo step
-and a load clears the history. The overlay is never part of the SVG, so exports are
-unchanged. E3.5: in the Workbench the Edit tab is gone; the Diagram view holds
-everything (TM2: titles and ticks are in Look; "Calculate timing from schematic"
-is in the Workbench's Logic pane). The signal names stay in view when the drawing
-scrolls sideways. On a touch screen each change and the end carry a 44 px grip
-(drag to move; a tap on a grip sets the step under it); the bar and strips scroll
-sideways at 375 px; the grid points at its hint with `aria-describedby`.
-The standalone page and the non-beta dock keep the Edit tab.
+| To add | Do |
+|---|---|
+| An edit | A pure function in `model.js` with a test; an intent in `commands.js` (`apply`) if it is on the drawing; a control in `app.js`. |
+| A look setting | A getter (`xOf`), a setter (`setX`) in `model.js` stored in `config`; read it in `draw.js`; clear it in `resetTimingLook`. |
+| A key or click rule | `KEYMAP` and `intentForKey` / `intentForPointer` in `commands.js`; add a test in `commands.test.js`. |
+| An import format | A DOM-free reader like `trace.js` (returns a WaveDrom value), a branch in `index.js` `load`, and `meta.reads`. |
+| A hosted option | Add the name to `meta.options` and read it in `app.js`'s `mount` parameters. |
 
-E3.6: `load("trace/0.1", trace)` opens a simulator trace (JSON text or object) as a
-diagram. `src/trace.js` (`fromTrace`, `traceSignals`, DOM-free, also exported from
-`index.js`): one character a trace step, repeats as dots, X and Z as x and z; the
-nets and ports become lanes (element outputs such as `U1.Q` are left out, a word's
-bits are separate lanes); step labels go to the head's tock row. Nothing here
-imports simulator code; the simulator's export button (a builder-sim batch) calls
-this `load`. Fixture traces for the tests are in `test/traces/`.
+Rules: WaveDrom source is data and is never evaluated. The tool imports the Schematic Editor only through its `index.js`.
+Colours and fonts from `themes/` (roles `--fig-*`).
 
-Optional size settings, saved in the diagram's `config` and kept on load (Reset look clears them):
-`tickSize` and `dataSize` (px; default follows `fontSize`), `imageScale` (0.25 to 4; scales the
-preview and SVG/PNG export), `grid` (a line at each step boundary) and `tickAbove` (step numbers sit
-on the grid lines, above them, instead of between).
+## Known drift
 
-## Half and quarter cycles (TM3)
-
-Set a signal's Period to 0.5 or 0.25. WaveDrom draws `2 x period x hscale` 20 px bricks per wave character, so a period that
-would leave a part brick raises `config.hscale` (never lowers it): 0.25 sets hscale 2. Only the standard `period`, `phase`
-and `hscale` keys are used, so the saved source renders the same in WaveDrom. WaveDrom's `<...>` syntax (each character
-inside is one brick) loads and draws as period 0.5; `expandSubCycle` in `src/model.js` rewrites such a lane as plain
-characters. Editing steps of a lane that still holds `<...>` is not supported.
-
-## Page and Workbench dock (TM5)
-
-One `app.js` serves the standalone page and the Workbench dock; only the shell (`src/shell.js`) differs.
-SHELL2.9: the page is drawn by the shared shell (`createShell`, `mountPage`): tabs and cycles in the toolbar, Appearance (size first),
-Slide and About as rail panes (open pane saved under `timing-diagram/rail`). Needs `shared/editor-shell.css`. The dock is unchanged. The dock offers the
-same edit options as the page, with Export in the host's menu and the Edit tab retired. Dock additions: `+ Spacer` in the
-canvas bar (one Undo step); in the Source view the shared button row (`tools/shared/src/source-buttons.js`: Use this source,
-Upload source, Clear, Save source, Copy), plus New (one Undo step) and Open trace… (a `trace/0.1` file); in the Size pane
-Fit, Natural size and Fit to slide. The Cycle list stays the host's.
+- The earlier page listed `nav.js` ("the tool list in every toolbar"). `src/nav.js` does not exist; the shared nav lives in
+  `tools/shared/src/design/nav.js` and the shell.
+- Two near-copies of the drawing exist by design: `app.js` draws for the screen (roles from CSS, size from its window) and
+  `figure.js` draws the Workbench's SVG export; the Figure Editor's figures test compares them.
+- `themewatch.js` duplicates `tools/slides/src/themewatch.js` (engineer review REV1).
