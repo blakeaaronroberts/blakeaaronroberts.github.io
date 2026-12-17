@@ -6,7 +6,7 @@
 /* ---- toolbar ---- */
 .fe-toolbar {
   grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem;
-  padding: .3rem .75rem; background: var(--role-surface);
+  padding: .3rem .75rem; background: var(--role-raised);
 }
 .fe-group { display: flex; align-items: center; gap: 2px; padding-right: .5rem; }
 .fe-group-end { margin-left: auto; padding-right: 0; }
@@ -18,11 +18,11 @@
   --bs-btn-hover-color: var(--role-ink); --bs-btn-hover-bg: var(--role-background); --bs-btn-hover-border-color: transparent;
   --bs-btn-active-color: var(--role-ink); --bs-btn-active-bg: var(--role-background); --bs-btn-active-border-color: transparent;
   --bs-btn-disabled-color: var(--role-muted); --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: transparent;
-  --bs-btn-focus-shadow-rgb: 0, 0, 0;
   display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem;
   font-family: var(--bs-font-monospace); font-size: .8rem; line-height: 1;
 }
 :is(.fe, .ts) .fe-btn:disabled { opacity: .4; }
+:is(.fe, .ts) .fe-btn:focus-visible { box-shadow: none; outline: 2px solid var(--role-focus); outline-offset: 2px; }
 :is(.fe, .ts) .fe-btn[aria-pressed="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
 :is(.fe, .ts) .fe-btn[aria-pressed="true"]:hover { background: var(--role-accent-soft); color: var(--role-ink); }
 .fe-icon { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -48,11 +48,11 @@
 .fe-save-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fe-dot { flex: none; box-sizing: border-box; width: 5px; height: 5px; border-radius: 50%; background: var(--role-rule); }
 .fe-dot[data-state="saved"] { background: var(--role-accent); }
-.fe-dot[data-state="off"] { background: transparent; border: 1px solid var(--role-muted); }
+.fe-dot[data-state="off"] { background: var(--role-sunken); }
 
 .fe-toolbar .fe-group { position: relative; gap: 2px; padding: 0 6px; border: 0; }
 .fe-toolbar .fe-group-end { margin-left: auto; }
-:is(.fe, .ts) .fe-toolbar .fe-btn { --bs-btn-padding-x: 0; --bs-btn-hover-bg: var(--role-surface); --bs-btn-hover-border-color: transparent; min-width: var(--ui-h); height: var(--ui-h); padding: 0 5px; font-size: var(--ui-text-control); }
+:is(.fe, .ts) .fe-toolbar .fe-btn { --bs-btn-padding-x: 0; --bs-btn-hover-bg: var(--role-raised); --bs-btn-hover-border-color: transparent; min-width: var(--ui-h); height: var(--ui-h); padding: 0 5px; font-size: var(--ui-text-control); }
 :is(.fe, .ts) .fe-toolbar .fe-btn .fe-icon { width: 16px; height: 16px; }
 :is(.fe, .ts) .fe-toolbar .fe-btn:disabled { opacity: .35; }
 :is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"], :is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"]:hover { color: var(--role-background); }
@@ -114,7 +114,7 @@ body:has(.ts) :is(#quarto-content, #quarto-document-content) { display: block; w
 
 /* ================= quick embed (?embed, src/embed.js): the module alone, with nothing that leads to another page ================= */
 html.ts-embed :is(#quarto-header, footer.footer, .nav-footer, .an-link, .quarto-title-block, [data-leaves]) { display: none !important; }
-.ts-embed-note { margin: 0; padding: .35rem .75rem; font-size: .85rem; background: var(--role-surface); }
+.ts-embed-note { margin: 0; padding: .35rem .75rem; font-size: .85rem; background: var(--role-raised); }
 html.ts-embed body { padding-top: 0 !important; }
 
 /* INT4: "Open in Workbench" (shared/src/handoff.js). Roles only; the button is the toolbar's. */
