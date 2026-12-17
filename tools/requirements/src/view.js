@@ -2,9 +2,10 @@
 // The builder (draft) lives here; the session holds only committed documents, so every Add or Save is one Undo step.
 // SHELL2.10: the page is the shared shell's form chrome (formSpec): Inputs pane, work area, Results pane, status line.
 // Static controls are built once, so typing never loses focus; the checker, groups and list are repainted.
-import { OPENERS, crIdsOf, approvalWarnings } from "./model.js";
-import { newPart, statementOf, partsFromStatement, moveItem } from "./parts.js";
-import { S, PART, fill } from "./strings.js";
+import { crIdsOf, approvalWarnings } from "./model.js";
+import { statementOf, partsFromStatement } from "./parts.js";
+import { createPartsEditor } from "./parts-editor.js";
+import { S, fill } from "./strings.js";
 import { dataProvider } from "./export-provider.js";
 import { focusTarget, targetId } from "../../shared/src/design/nav.js";
 import { loadExports } from "./exports-loader.js";
@@ -37,14 +38,13 @@ const download = (name, text, mime) => {
 const STATE_WORD = { ok: S.stateOk, fix: S.stateFix, hint: S.stateHint, ask: S.stateAsk };
 const MARK = { ok: "\u2713", fix: "\u2717", hint: "?", ask: "?" };
 const blankDraft = (customerIds = []) => ({ customerIds: [...customerIds], parts: [], verification: "", type: "", editingId: null, by: "", date: "" });
-const KINDS = ["opener", "action", "object", "measure", "condition", "time", "environment", "reference"];
 // options: actions(listEl, formats) mounts the copy actions (tests pass a stub); embed (disconnected: own storage, no links);
 // embedded (mounted in a host's box); railStore { read(), write(text) } keeps the rail; exportWindow() replaces the Export window.
 export function createView(root, session, options = {}) {
   const { embed = false, embedded = false, railStore } = options;
   const win = options.win ?? globalThis.window, doc = options.doc ?? globalThis.document;
   const mountActions = options.actions ?? ((el, formats) => mountOutputActions(el, { label: S.exportName, formats, exports: [], embed }));
-  let draft = blankDraft(), editingCustomer = null, lastFocus = null;
+  let draft = blankDraft(), editingCustomer = null;
 
   const spec = formSpec({
     label: S.title, openable: true,
@@ -83,11 +83,8 @@ export function createView(root, session, options = {}) {
 
   // ---- builder: linked CRs, insertable parts in one sentence, checker, approval, more
   const forBox = h("div", { class: "rq-for", role: "group", "aria-label": S.forCustomers, "data-role": "for" });
-  const insertBar = h("div", { class: "rq-insert", role: "toolbar", "aria-label": S.insertHead, "data-role": "insert" },
-    h("b", { text: S.insertHead }),
-    h("button", { class: "ui-btn", type: "button", "data-insert": "text", text: S.textPart, onclick: () => insert("text") }),
-    ...KINDS.map((k) => h("button", { class: "ui-btn", type: "button", "data-insert": k, text: PART[k], onclick: () => insert(k) })));
-  const partsBox = h("div", { class: "rq-parts", "data-role": "parts" });
+  const editor = createPartsEditor({ h, get: () => draft.parts, set: (parts) => { draft.parts = parts; }, change: () => paintLive() });
+  const insertBar = editor.bar, partsBox = editor.box;
   const sentence = h("p", { class: "rq-sentence", "data-role": "sentence", "aria-live": "polite" });
   const checker = h("section", { "data-role": "checker", "aria-live": "polite" });
   const verifyIn = h("input", { class: "ui-input", type: "text", "data-role": "verify", oninput: (e) => { draft.verification = e.target.value; } });
@@ -111,33 +108,7 @@ export function createView(root, session, options = {}) {
   // ---- builder logic
   const statement = () => statementOf(draft.parts);
   const ctxOf = () => ({ crCount: draft.customerIds.length });
-  function insert(kind) {
-    const at = lastFocus == null ? draft.parts.length : Math.min(lastFocus + 1, draft.parts.length);
-    const part = kind === "opener" && draft.parts.some((p) => p.kind === "opener") ? newPart("text") : newPart(kind, kind === "opener" ? { id: "shall" } : {});
-    draft.parts = [...draft.parts.slice(0, at), part, ...draft.parts.slice(at)];
-    lastFocus = at; paintParts(); partsBox.querySelector(`[data-index="${at}"] input, [data-index="${at}"] select`)?.focus?.(); paintLive();
-  }
-  const setPart = (i, patch) => { draft.parts = draft.parts.map((p, j) => (j === i ? { ...p, ...patch } : p)); paintLive(); };
-  const partInput = (i, key, label, value, extra = {}) => h("input", { class: "ui-input rq-pin", type: "text", "aria-label": label, "data-field": key, value, ...extra,
-    onfocus: () => { lastFocus = i; }, oninput: (e) => setPart(i, { [key]: e.target.value }) });
-  const partSelect = (i, key, label, value, options) => h("select", { class: "ui-select", "aria-label": label, "data-field": key,
-    onfocus: () => { lastFocus = i; }, onchange: (e) => setPart(i, { [key]: e.target.value }) },
-    ...options.map(([v, t]) => h("option", { value: v, text: t, selected: v === value })));
-  function paintParts() {
-    partsBox.replaceChildren(...draft.parts.map((p, i) => {
-      const name = p.kind === "text" ? S.textPart : PART[p.kind];
-      let body;
-      if (p.kind === "opener") body = [partSelect(i, "id", PART.opener, p.id, OPENERS.map((o) => [o.id, o.text]))];
-      else if (p.kind === "measure") body = [partInput(i, "cmp", PART.cmp, p.cmp, { list: "rq-cmps" }), partInput(i, "value", PART.value, p.value), partInput(i, "unit", PART.unit, p.unit)];
-      else if (p.kind === "condition" || p.kind === "time") body = [partInput(i, "lead", PART.lead, p.lead), partInput(i, "text", name, p.text)];
-      else body = [partInput(i, "text", name, p.text)];
-      return h("span", { class: p.kind === "text" ? "rq-part" : "rq-part rq-chip", "data-kind": p.kind, "data-index": String(i) },
-        p.kind === "text" ? null : h("small", { text: name }), ...body,
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-earlier", "aria-label": `${S.movePartUp}`, text: "\u2190", disabled: i === 0, onclick: () => { draft.parts = moveItem(draft.parts, i, i - 1); paintParts(); paintLive(); } }),
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-later", "aria-label": `${S.movePartDown}`, text: "\u2192", disabled: i === draft.parts.length - 1, onclick: () => { draft.parts = moveItem(draft.parts, i, i + 1); paintParts(); paintLive(); } }),
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "part-remove", "aria-label": `${S.removePart} ${name}`, text: "\u00d7", onclick: () => { draft.parts = draft.parts.filter((_, j) => j !== i); lastFocus = null; paintParts(); paintLive(); } }));
-    }), h("datalist", { id: "rq-cmps" }, ...PART.cmps.map((c) => h("option", { value: c }))));
-  }
+  const paintParts = () => editor.paint();
   function paintLive() { sentence.textContent = statement() || S.sentenceEmpty; paintChecker(); }
 
   function commit() {
@@ -206,7 +177,7 @@ export function createView(root, session, options = {}) {
   function editRequirement(r) {
     draft = { ...blankDraft(crIdsOf(r)), parts: r.parts?.length ? r.parts.map((p) => ({ ...p })) : partsFromStatement(r.statement), verification: r.verification ?? "", type: r.type ?? "",
       editingId: r.id, by: r.approval?.by ?? "", date: r.approval?.date ?? "" };
-    lastFocus = null; paintBuilder(); builder.scrollIntoView?.();
+    editor.reset(); paintBuilder(); builder.scrollIntoView?.();
   }
   function paintCustomers() {
     custList.replaceChildren(...session.doc.customers.map((c) => h("li", { "data-customer": c.id },
