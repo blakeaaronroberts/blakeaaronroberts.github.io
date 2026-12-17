@@ -97,3 +97,19 @@
 :is(.fe, .ts) :is(.fe-split, .fe-splitter, .fe-resizer, [role="separator"]):hover { background: var(--role-hover); }
 :is(.fe, .ts) .fe-rail-btn[aria-pressed="true"], :is(.fe, .ts) .fe-rail-btn[aria-selected="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
 :is(.fe, .ts) .fe-rail-btn:hover { background: var(--role-hover); }
+
+/* ---- UX1f: workbench and shell layout. Tab bar and top bar on ground, tabs as fills, no hairlines; panes float as raised cards. ---- */
+:is(.fe, .ts) .fe-tabbar { background: var(--role-background); border: 0; gap: var(--ui-s1); padding: 0 var(--ui-s2); align-items: center; }
+:is(.fe, .ts) .fe-tab { height: calc(100% - var(--ui-s2)); border: 0; border-radius: var(--ui-r-sm); box-shadow: none; margin: 0; font-weight: var(--ui-fw-strong); }
+:is(.fe, .ts) .fe-tab:hover { background: var(--role-hover); color: var(--role-ink); }
+:is(.fe, .ts) .fe-tab[aria-selected="true"], :is(.fe, .ts) .fe-tab[data-shown] { height: calc(100% - var(--ui-s2)); margin: 0; background: var(--role-raised); color: var(--role-ink); box-shadow: none; }
+:is(.fe, .ts) .fe-toolbar { border: 0; }
+:is(.fe, .ts) .fe-left { border: 0; padding: var(--ui-s2); }
+:is(.fe, .ts) .fe-palette.fe-pane, :is(.fe, .ts) .fe-pane { border: 0; }
+:is(.fe, .ts) .fe-left .fe-pane > summary { background: transparent; position: static; }
+:is(.fe, .ts) .fe-status { background: var(--role-background); border: 0; }
+:is(.fe, .ts) .fe-stage { border-radius: var(--ui-r-md); }
+:is(.fe, .ts) .fe-stepper { border: 0; }
+/* dialogs and popovers: --ui-r-md, internal rules removed */
+:is(.fe, .ts) .fe-xw { border-radius: var(--ui-r-md); border: 0; }
+:is(.fe, .ts) :is(.fe-xw-head, .fe-xw-foot, .fe-xw-what, .fe-xw-files, .fe-xw-item) { border: 0; }
