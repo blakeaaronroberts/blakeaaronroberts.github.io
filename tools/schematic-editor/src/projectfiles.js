@@ -15,12 +15,13 @@ export function projectKeys({ prefix, tprefix = `${prefix}timing-`, id }) {
     diagram: `${prefix}block-diagram/source`,   // BD2: the Block Diagram section keeps its source under its own prefix; the Interface tab shares it (SHELL1.11)
     fsm: `${prefix}fsm-editor/fsm`,   // SHELL1.11: the FSM module's own file
     requirements: `${prefix}requirements/requirements`,   // BUG18d: the Requirements tab's autosave (storage name "requirements" under module store "requirements/")
+    layout: `${prefix}pane-layout`,   // RAIL1b: the floating-pane layout
     docgen: `${prefix}doc-generator/document`,   // BUG18d: the Doc Generator's autosave (storage name "document" under module store "doc-generator/")
   };
 }
 
 /** The files each part has in the ZIP, in the order written. `history` only with `include.history`. */
-const PART_FILES = [["circuit", "circuit.json"], ["timing", "timing.json"], ["truth", "truth-table.json"], ["simulator", "simulator.json"], ["settings", "settings.json"], ["history", "history/saves.json"], ["diagram", "diagram.json"], ["fsm", "fsm.json"], ["requirements", "requirements.json"], ["docgen", "document.json"]];
+const PART_FILES = [["circuit", "circuit.json"], ["timing", "timing.json"], ["truth", "truth-table.json"], ["simulator", "simulator.json"], ["settings", "settings.json"], ["history", "history/saves.json"], ["layout", "layout.json"], ["diagram", "diagram.json"], ["fsm", "fsm.json"], ["requirements", "requirements.json"], ["docgen", "document.json"]];
 /** A Block Diagram with nothing drawn is not worth a file. */
 const hasBlocks = (text) => { try { return JSON.parse(text).blocks.length > 0; } catch { return false; } };
 
@@ -46,13 +47,13 @@ export function projectParts({ store, keys, given = {}, include = {}, fsmFromSto
   const out = [];
   for (const [part, path] of PART_FILES) {
     if (part === "history" && !include.history) continue;
-    if (part === "settings" && include.settings === false) continue;
+    if ((part === "settings" || part === "layout") && include.settings === false) continue;
     let text = given[part];
     if (typeof text !== "string" || !text) { try { text = store.get(keys[part]); } catch { text = null; } }
     if (typeof text !== "string" || !text.trim()) continue;
     if (part === "diagram" && !hasBlocks(text)) continue;
     if (part === "fsm") { text = fsmText(text, fsmFromStored); if (!text) continue; }
-    out.push({ role: part === "truth" ? "truth" : part, path, data: text });
+    out.push({ role: part === "truth" ? "truth" : part === "layout" ? "settings" : part, path, data: text });
   }
   return out;
 }

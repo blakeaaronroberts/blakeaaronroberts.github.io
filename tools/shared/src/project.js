@@ -29,6 +29,7 @@ export const STORAGE_KEYS = Object.freeze([
   { part: "diagram", role: "diagram", file: "diagram.json", key: "figure-editor/block-diagram/source", optional: true, default: true },
   { part: "fsm", role: "fsm", file: "fsm.json", key: "figure-editor/fsm-editor/fsm", optional: true, default: true },   // SHELL1.11: the FSM module's machine (fsm/0.1 text in the ZIP, the editor's own file in storage)
   { part: "requirements", role: "requirements", file: "requirements.json", key: "figure-editor/requirements/requirements", optional: true, default: true },   // BUG18c: the Requirements tab's v2 document
+  { part: "layout", role: "settings", file: "layout.json", key: "figure-editor/pane-layout", optional: true, default: true },   // RAIL1b: the floating-pane layout (positions, sizes, docks, locks)
   { part: "docgen", role: "docgen", file: "document.json", key: "figure-editor/doc-generator/document", optional: true, default: true },   // BUG18c: the Documentation Generator's saved document
 ]);
 /** Keys that a project never carries. */

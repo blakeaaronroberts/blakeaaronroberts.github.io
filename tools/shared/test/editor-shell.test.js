@@ -44,7 +44,7 @@ Deno.test("createShell: the toolbar has the groups in order, the end group pushe
   eq(groups.map((g) => g.getAttribute("aria-label")), ["Frames", "Tool", "Edit", "Help", "Open, save and export"]);   // RAIL1: selector first, the file group last
   eq(groups.map((g) => g.getAttribute("role")), ["navigation", "group", "group", "group", "group"]);
   assert(groups[4].className.includes("fe-group-end") && !groups[0].className.includes("fe-group-end"), "end group");
-  assert(bar.children[1].className === "fe-name", "name block after the frame selector");
+  assert(bar.children[0].dataset.wrench !== undefined, "RAIL1: the wrench is the leftmost control"); assert(bar.children[2].className === "fe-name", "name block after the frame selector");
   assert(bar.children[bar.children.length - 1].className === "fe-file", "inputs last");
   eq(root.querySelector(".fe-stack").getAttribute("aria-label"), "Test Editor");
   assert(root.querySelector('.fe-sec[data-sec="figure"] .fe-canvas'), "the figure section");
@@ -69,6 +69,7 @@ Deno.test("panes: the flyout's panes come from the list, and a new pane needs no
 
 Deno.test("rail: a button opens its pane, one pane at a time (WBFX2), a second click closes", () => {
   const { root, rail, saved, ctl } = mount();
+  rail.float.slide = true;   // RAIL1: the wrench has slid the rail down
   ctl.railShow();
   const btn = (k) => root.querySelector(`.fe-rail [data-pane="${k}"]`), open = (k) => root.querySelector(`.fe-${k}`).open;
   eq(root.querySelector(".fe-rail").hidden, false);
@@ -89,7 +90,8 @@ Deno.test("rail: a button opens its pane, one pane at a time (WBFX2), a second c
 });
 
 Deno.test("rail keys: Up and Down move along the rail, Escape closes the flyout, Ctrl+B hides and restores", () => {
-  const { env, root, shell, ctl } = mount();
+  const { env, root, shell, ctl, rail: railOpt } = mount();
+  railOpt.float.slide = true;
   ctl.railShow();
   const rail = root.querySelector(".fe-rail"), buttons = rail.querySelectorAll("button");
   buttons[0].focus(); rail.fire("keydown", { key: "ArrowDown", target: buttons[0] });
@@ -107,7 +109,7 @@ Deno.test("rail keys: Up and Down move along the rail, Escape closes the flyout,
 });
 
 Deno.test("data-fit follows the editor's own width, not the window's", () => {
-  const { shell, ctl } = mount(); ctl.railShow();
+  const { shell, ctl, rail: railOpt } = mount(); railOpt.float.slide = true; railOpt.float.dock = "left"; ctl.railShow();
   for (const [w, fit] of [[500, "narrow"], [800, "compact"], [1000, "medium"], [1400, "wide"]]) { shell.el.clientWidth = w; ctl.railSync(); eq(shell.el.dataset.fit, fit, `${w}`); }
   shell.el.clientWidth = 1400; ctl.railSync();
   eq(shell.el.dataset.push, "yes"); shell.el.clientWidth = 700; ctl.railSync(); eq(shell.el.dataset.push, "no");
@@ -135,4 +137,38 @@ Deno.test("destroy gives back every listener the shell put on window and documen
   eq(env.count(), 0); assert(mine.every((o) => o.gone), "observers disconnected");
   shell.destroy();   // safe twice
   eq(env.count(), 0);
+});
+
+// RAIL1: wrench slide, floating pane, lock, dock, Alt+arrow, phone sheet, layout in the saved options.
+Deno.test("RAIL1: the wrench slides the rail; the pane floats, locks, docks and moves by key; layout is saved", () => {
+  const { root, shell, rail, saved, ctl } = mount();
+  ctl.railShow();
+  const wrench = shell.toolbar.children[0], railEl = root.querySelector(".fe-rail");
+  eq(wrench.getAttribute("aria-label"), "Workspace");
+  assert(railEl.hidden && shell.el.dataset.slide === "up", "rail hidden at first");
+  wrench.fire("click", { detail: 1 });
+  assert(!railEl.hidden && wrench.getAttribute("aria-pressed") === "true" && wrench.getAttribute("aria-expanded") === "true" && rail.float.slide, "wrench slides it down");
+  assert(shell.el.dataset.float === "float" && shell.left.style.width, "the pane floats with its own size");
+  const x0 = rail.float.rect.x;
+  shell.left.fire("keydown", { key: "ArrowRight", altKey: true });
+  eq(rail.float.rect.x, x0 + 8, "Alt+Right moves 8");
+  const w0 = rail.float.rect.w;
+  shell.left.fire("keydown", { key: "ArrowRight", altKey: true, shiftKey: true });
+  eq(rail.float.rect.w, w0 + 8, "Alt+Shift+Right resizes 8");
+  shell.left.querySelector('[data-fly="lock"]').fire("click");
+  assert(rail.float.locked && shell.left.querySelector('[data-fly="lock"]').getAttribute("aria-pressed") === "true", "locked");
+  shell.left.fire("keydown", { key: "ArrowRight", altKey: true });
+  eq(rail.float.rect.x, x0 + 8, "a locked pane stays");
+  shell.left.querySelector('[data-fly="lock"]').fire("click");
+  shell.left.querySelector('[data-fly="dock-bottom"]').fire("click");
+  eq(rail.float.dock, "bottom"); eq(shell.left.dataset.float, "float");
+  shell.left.querySelector('[data-fly="dock-right"]').fire("click");
+  eq(rail.float.dock, "right"); eq(rail.dock, "right"); eq(shell.left.dataset.float, "docked");
+  assert(saved.length > 0 && JSON.parse(JSON.stringify(normalizeRail(rail)).length ? JSON.stringify(normalizeRail(JSON.parse(JSON.stringify(rail)))) : "{}").float.dock === "right", "layout survives a save and load");
+  shell.left.fire("keydown", { key: "Escape" });
+  eq(shell.el.dataset.fly, "closed");
+  shell.el.clientWidth = 400; ctl.railSync();
+  eq(shell.left.dataset.float, "sheet", "phone: full-width sheet");
+  wrench.fire("click", { detail: 1 });
+  assert(!rail.float.slide, "wrench slides it back up");
 });

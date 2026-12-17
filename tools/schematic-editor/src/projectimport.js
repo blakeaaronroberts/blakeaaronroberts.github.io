@@ -48,6 +48,7 @@ const READERS = {
   },
   simulator: { title: "Simulator setup", read(text) { object(text, "the scenario"); return "scenario"; } },
   settings: { title: "Layout and view settings", read(text) { object(text, "the settings"); return "view settings"; } },
+  layout: { title: "Pane layout", read(text) { object(text, "the layout"); return "pane layout"; } },
   diagram: {
     title: "Block diagram",
     read(text) {
@@ -94,7 +95,7 @@ const READERS = {
   },
 };
 const ENTRY = Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s]));
-export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "history", "diagram", "fsm", "requirements", "docgen"]);
+export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "layout", "history", "diagram", "fsm", "requirements", "docgen"]);
 const NOT_READ_YET = new Set(["deck", "source", "image"]);   // the Slides deck is opened by Slides (PX1.5)
 const dec = new TextDecoder("utf-8");
 

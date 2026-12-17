@@ -142,3 +142,19 @@
   .fe-strip { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: var(--ui-s2); padding: var(--ui-s2); background: var(--role-raised); }
   .fe-strip-cmd { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 }
+
+/* ---- RAIL1: the wrench slides the rail down from the top rail; panes float, dock and lock ---- */
+:is(.fe, .ts)[data-rail] { position: relative; }
+:is(.fe, .ts) .fe-wrench[aria-pressed="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
+:is(.fe, .ts) .fe-rail { position: absolute; left: var(--ui-s2); z-index: 30; margin: 0; transform-origin: top; animation: fe-rail-slide 160ms ease-out; }
+:is(.fe, .ts)[data-dock="right"] .fe-rail { left: auto; right: var(--ui-s2); }
+@keyframes fe-rail-slide { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+:is(.fe, .ts)[data-slide="up"] .fe-left { display: none; }
+:is(.fe, .ts) .fe-left[data-float="float"], :is(.fe, .ts) .fe-left[data-float="sheet"] { position: absolute; grid-area: auto; z-index: 20; margin: 0; overflow: auto; }
+:is(.fe, .ts) .fe-left[data-float="sheet"] { border-radius: 0; z-index: 40; }
+:is(.fe, .ts) .fe-fly-resize { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; border: 0; background: transparent; color: var(--role-ink-muted, currentColor); cursor: nwse-resize; padding: 0; }
+:is(.fe, .ts) .fe-left:not([data-float="float"]) .fe-fly-resize, :is(.fe, .ts)[data-float-locked="yes"] .fe-fly-resize { display: none; }
+:is(.fe, .ts) .fe-fly-head [data-fly="move"] { cursor: grab; touch-action: none; }
+:is(.fe, .ts) .fe-fly-head [data-fly="lock"][aria-pressed="true"], :is(.fe, .ts) .fe-fly-head [aria-pressed="true"] { background: var(--role-accent-soft); }
+:is(.fe, .ts) .fe-fly-icon:focus-visible, :is(.fe, .ts) .fe-fly-resize:focus-visible, :is(.fe, .ts) .fe-wrench:focus-visible { outline: 2px solid var(--role-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { :is(.fe, .ts) .fe-rail { animation: none; } }

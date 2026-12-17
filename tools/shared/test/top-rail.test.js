@@ -34,7 +34,7 @@ function mount() {
 Deno.test("top rail: frame selector first, tools in the centre, the file group at the right in order", () => {
   const { bar } = mount();
   const kids = bar.children.map((c) => c.attrs["aria-label"] ?? c.className.split(" ")[0]);
-  assert(kids[0] === "Frames", `frames first, got ${kids}`);
+  assert(kids[0] === "Workspace" && kids[1] === "Frames", `wrench then frames, got ${kids}`);
   assert(kids.indexOf("fe-name") > 0 && kids.indexOf("fe-name") < kids.indexOf("Tool"), "title after the selector, before the tools");
   const last = bar.children.filter((c) => c.className.includes("fe-rail-ctl"))[0];
   assert(last && bar.children.indexOf(last) > bar.children.findIndex((c) => c.attrs["aria-label"] === "Help"), "file group right of the tools");
