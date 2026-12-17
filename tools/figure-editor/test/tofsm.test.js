@@ -83,3 +83,16 @@ Deno.test("SV that is not a machine, or empty, is refused with a sentence; nothi
   }
   eq(fsmOfSv("").error, STRINGS.noSv, "empty sentence");
 });
+
+Deno.test("BUG35: a complete machine builds a circuit for the Workbench; an incomplete one gives a sentence", async () => {
+  const { circuitOfFsmText } = await import("../src/tofsm.js");
+  const fsm = await Deno.readTextFile(new URL("../../shared/src/logic/model/examples/fsm/detector_1011.json", import.meta.url));
+  const r = circuitOfFsmText(fsm, { id: "wb" });
+  assert(r.text, `built: ${r.error}`);
+  const c = JSON.parse(r.text);
+  eq(c.id, "wb", "id kept"); assert(c.elements.length > 4, "elements");
+  assert(fsmOfCircuit(r.text).text, "the circuit reads back as a machine (round trip)");
+  const bad = circuitOfFsmText(JSON.stringify({ ...JSON.parse(fsm), transitions: [] }));
+  assert(bad.error && !bad.text, "incomplete machine refused with a sentence");
+  assert(circuitOfFsmText("not json").error, "bad text refused");
+});

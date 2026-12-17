@@ -5,7 +5,7 @@
 //     inPlace: the FSM tab is on screen: load the machine into it and show it (load may be async; a refusal is { cannotShow })
 //     otherwise: stash the circuit for the FSM page's ?handoff loader and go there (the page reads it once)
 import { readMachine } from "../../shared/src/logic/machine.js";
-import { circuitOf, docOfSv, toFsmText } from "../../fsm-editor/src/index.js";
+import { circuitOf, docOfSv, fromFsm, toFsmText } from "../../fsm-editor/src/index.js";
 
 export const STRINGS = { open: "Open in FSM Editor", noCircuit: "There is no circuit to hand over.", noStorage: "This browser would not keep the hand-off.", noSv: "There is no SystemVerilog to hand over." };
 
@@ -49,4 +49,10 @@ export async function openInFsm(source, { inPlace, load, show, stash, go, say })
   if (!stash({ format: "circuit", text: circuit })) { say(STRINGS.noStorage, true); return false; }
   go();
   return true;
+}
+
+/** BUG35: a machine (fsm/0.1 text) as a circuit for the Workbench: { text } circuit JSON, or { error } a sentence (incomplete machine, option with no circuit). */
+export function circuitOfFsmText(fsmText, options = {}) {
+  try { return { text: JSON.stringify(circuitOf(fromFsm(JSON.parse(String(fsmText))), options)) }; }
+  catch (e) { return { error: String(e.message ?? e) }; }
 }

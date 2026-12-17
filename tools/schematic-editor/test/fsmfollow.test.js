@@ -17,3 +17,20 @@ Deno.test("never overwrites a hand-edited machine", async () => {
   await f.update(); f.markEdited(); r = { text: "B" };
   assertEquals(await f.update(), false); assertEquals(log, ["A"]);
 });
+
+Deno.test("BUG35: a machine edit built into the circuit makes the follow resume without echoing the machine back", async () => {
+  const log = []; let r = { text: "A" };
+  const f = createFsmFollow({ read: () => r, load: (t) => log.push(t) });
+  await f.update(); f.markEdited(); r = { text: "B" };   // a hand edit; the circuit built from it reads back as B
+  f.pushed();
+  assertEquals(f.edited, false); assertEquals(await f.update(), false);   // B is already shown: no echo
+  r = { text: "C" }; assertEquals(await f.update(), true);   // a later circuit edit loads into the machine
+  assertEquals(log, ["A", "C"]);
+});
+
+Deno.test("BUG35: a machine that cannot be built stays hand-edited: the circuit does not overwrite it", async () => {
+  const log = []; let r = { text: "A" };
+  const f = createFsmFollow({ read: () => r, load: (t) => log.push(t) });
+  await f.update(); f.markEdited(); r = { text: "B" };
+  assertEquals(await f.update(), false); assertEquals(log, ["A"]);
+});

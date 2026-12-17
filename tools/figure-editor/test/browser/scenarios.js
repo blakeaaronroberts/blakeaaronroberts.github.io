@@ -3036,6 +3036,41 @@ scenarios.projectZip = async (ctx) => {
   return res;
 };
 
+// BUG35: a machine edit in the FSM tab reaches the schematic and Function Lab through the shared circuit (no button).
+scenarios.fsmlink = async (ctx) => {
+  const res = [];
+  const page = await ctx.launch({ scheme: "light", width: 1280, height: 800, port: nextPort++ });
+  try {
+    await page.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+    await page.waitFor(ready);
+    const seeded = await page.eval(`(async () => {
+      const D = await import("../fsm-editor/src/doc.js");
+      const fsm = await (await fetch("../shared/src/logic/model/examples/fsm/detector_1011.json")).json();
+      localStorage.setItem("figure-editor/fsm-editor/fsm", D.serialize(D.fromFsm(fsm)));
+      return true;
+    })()`);
+    await page.goto(`${ctx.url}?open=examples/full-adder-levels.json`);
+    await page.waitFor(ready);
+    const dffs = () => page.eval(`(JSON.parse(window.figureEditorTool.save("circuit")).elements ?? []).filter((e) => /flipflop/.test(e.type ?? "")).length`);
+    res.push([seeded && (await dffs()) === 0, "before: the circuit is the full adder, no flip-flops"]);
+    await page.eval(`document.querySelector('[data-tab="fsm"]').click()`);
+    await page.waitFor(`!!window.figureEditor.fsmTool?.()`, 15000);
+    await page.eval(`(async () => {
+      const D = await import("../fsm-editor/src/doc.js"), t = window.figureEditor.fsmTool(), doc = t.doc;
+      const arcs = doc.arcs.map((a, i) => i === 0 ? { ...a, outputs: { ...a.outputs, Y: a.outputs?.Y === "1" ? "0" : "1" } } : a);
+      t.commit({ ...doc, arcs });
+    })()`);
+    await page.waitFor(`(JSON.parse(window.figureEditorTool.save("circuit")).elements ?? []).some((e) => /flipflop/.test(e.type ?? ""))`, 3000);
+    res.push([(await dffs()) >= 2, `FSM edit built the circuit: ${await dffs()} flip-flops, no button pressed`]);
+    await page.eval(`document.querySelector('[data-tab="function"]').click()`);
+    await page.waitFor(`/Next-state and output functions of the state machine/.test(document.querySelector(".fe-function")?.textContent ?? "")`, 15000);
+    res.push([true, "Function Lab shows the machine's next-state and output functions"]);
+    res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
+  } catch (e) { res.push([false, `fsmlink crashed: ${e.message} ${page.errors.join(" | ")}`]); }
+  finally { await page.close(); }
+  return res;
+};
+
 /** PX1.3: Open project. Refusal, review, replace (the old circuit goes to Restore), the drop target, keyboard only; light 1280 and dark 375. */
 scenarios.projectimport = async (ctx) => {
   const res = [];

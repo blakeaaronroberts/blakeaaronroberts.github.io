@@ -19,7 +19,7 @@ import * as sv from "./systemverilog.js";
 import * as simulator from "../../simulator/src/index.js";
 import * as fsmTool from "../../fsm-editor/src/index.js";
 import { fsmCodec } from "./fsmcodec.js";
-import { fsmOfCircuit } from "./tofsm.js";
+import { circuitOfFsmText, fsmOfCircuit } from "./tofsm.js";
 import { FORMATS } from "./frame.js";
 import { zipStore } from "./zip.js";
 import { latexTable, parseTable } from "./latex-table.js";
@@ -47,7 +47,7 @@ export const parts = {
   sim: simulator,
   blocks: legacy.blocks,   // BUG25: the host's hook for the diagram in the project ZIP (diagram.json); the tab itself is a module (modules.js)
   interface: legacy.interface,   // BUG25: no longer a view of the diagram: a form-tool module (modules.js)
-  fsm: { ...fsmTool, codec: fsmCodec, fromCircuit: fsmOfCircuit },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
+  fsm: { ...fsmTool, codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },
