@@ -152,3 +152,16 @@
 .ui-range { touch-action: pan-y; }
 @media (prefers-reduced-motion: reduce) { .ui-btn, .ui-tab, .ui-chev { transition: none !important; } }
 @media (pointer: coarse) { .ui-btn, .ui-field, .ui-select, .ui-tab { min-height: var(--ui-h-touch); } .ui-btn.is-icon { width: var(--ui-h-touch); } .ui-range { height: var(--ui-h-touch); } }
+
+/* UX1h: forced colours restore the outlines the flat look drops; print drops chrome; coarse pointers get 44px targets. */
+@media (forced-colors: active) {
+  .ui-btn, .ui-tab, .ui-field, .ui-select, .ui-check input, .ui-menu, .ui-dialog, .ui-tabs, .ui-seg { border: 1px solid ButtonText; }
+  .ui-btn[aria-pressed="true"], .ui-tab[aria-selected="true"], .ui-seg .ui-btn[aria-checked="true"] { border-color: Highlight; outline: 2px solid Highlight; }
+  .ui-btn:disabled { border-color: GrayText; color: GrayText; }
+  .ui-btn:focus-visible, .ui-tab:focus-visible, .ui-field:focus, .ui-select:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+@media (pointer: coarse) { .ui-seg .ui-btn, .ui-check { min-height: var(--ui-h-touch); } .fe-rail-btn, .fe-tab { min-height: var(--ui-h-touch); min-width: var(--ui-h-touch); } }
+@media print { .fe-left, .fe-right, .fe-rail, .fe-toolbar, .ts-toolbar, .fe-status, .fe-tabbar, .ui-toolbar, .ui-scrim { display: none !important; } }
+@media (forced-colors: active) { :is(.fe, .ts) :is(.fe-btn, .fe-tab, .fe-rail-btn) { border: 1px solid ButtonText; } :is(.fe, .ts) :is(.fe-rail-btn, .fe-tab):focus-visible { outline: 2px solid Highlight; } :is(.fe, .ts) :is(.fe-rail-btn, .fe-tab)[aria-selected="true"], :is(.fe, .ts) .fe-rail-btn[aria-pressed="true"] { border-color: Highlight; } }
+/* UX1h: selected is not colour alone. Heavier weight (650 vs 550, ~2% width) on the chosen tab and rail label. */
+.ui-tab[aria-selected="true"], :is(.fe, .ts) .fe-tab:is([aria-selected="true"], [data-shown]), :is(.fe, .ts) .fe-rail-btn:is([aria-pressed="true"], [aria-selected="true"]) { font-weight: var(--ui-fw-heading); }

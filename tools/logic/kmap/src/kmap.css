@@ -30,9 +30,9 @@
 /* B1: the steps from the canonical form to the minimal form (shared/src/logic/stepsview.js). Roles only. */
 .st-steps { margin: var(--ui-space-4) 0; }
 .st-steps h3 { font: 600 var(--ui-text-title)/1.25 var(--ui-font-text); letter-spacing: -.01em; margin: var(--ui-space-3) 0; border: 0; }
-.st-fold { border-bottom: 1px solid var(--role-rule); margin: var(--ui-space-3) 0; }
+.st-fold { background: var(--role-sunken); border-radius: var(--ui-r-sm); margin: var(--ui-space-3) 0; }
 .st-fold[open] { padding-bottom: var(--ui-space-4); }
-.st-fold summary { list-style: none; display: flex; align-items: center; gap: var(--ui-space-3); height: var(--ui-h-bar); cursor: pointer; font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); user-select: none; }
+.st-fold summary { list-style: none; display: flex; align-items: center; gap: var(--ui-space-3); height: var(--ui-h-bar); padding: 0 var(--ui-space-3); cursor: pointer; font: 500 var(--ui-text-micro)/1 var(--ui-font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); user-select: none; }
 .st-fold summary::-webkit-details-marker { display: none; }
 .st-fold summary::after { content: ""; margin-left: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--ui-dur) var(--ui-ease); }
 .st-fold[open] summary::after { transform: rotate(45deg); }

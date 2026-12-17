@@ -45,7 +45,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 }
 .fe-cat > summary::-webkit-details-marker { display: none; }
 .fe-cat > summary::before {
-  content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .12s ease;
+  content: ""; width: .4rem; height: .4rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--ui-dur-fast, .12s);
 }
 .fe-cat[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
 .fe-cat > summary:hover { color: var(--role-accent); }
@@ -170,7 +170,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-slidebar > .label-mono { align-self: center; margin-right: .2rem; }
 .fe-layout { flex: 0 0 6.6rem; display: grid; justify-items: center; gap: .15rem; width: 6.6rem; padding: .25rem; border: 1px solid transparent; background: var(--role-background); color: var(--role-ink); font-size: .65rem; line-height: 1.15; cursor: pointer; }
 .fe-layout svg { width: 100%; height: auto; display: block; color: var(--role-muted); }
-.fe-layout:hover { border-color: var(--role-accent); }
+.fe-layout:hover { background: var(--role-hover); border-color: var(--role-accent); }
 .fe-layout[aria-pressed="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
 .fe-slidebar-end { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .fe-slidebar { justify-content: flex-start; }
@@ -307,7 +307,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-popover legend { float: none; width: auto; padding: 0; margin: 0; font-size: .75rem; color: var(--role-muted); }
 .fe-pop-values { display: flex; flex-wrap: wrap; gap: 3px; }
 .fe-pop-values button { min-width: 2rem; height: 1.9rem; border: 1px solid transparent; background: var(--role-raised); color: inherit; font-family: var(--ui-font-mono); cursor: pointer; }
-.fe-pop-values button:hover { border-color: var(--role-accent); }
+.fe-pop-values button:hover { background: var(--role-hover); border-color: var(--role-accent); }
 .fe-pop-values button[aria-pressed="true"] { background: var(--role-ink); border-color: var(--role-ink); color: var(--role-background); }
 
 /* ---- one stack, three sliding sections: Figure Editor, Timing Diagram, Slide ---- */
@@ -343,7 +343,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-tabs-end { display: flex; flex: none; align-items: center; gap: 4px; padding: 0 .5rem; }
 @media (max-width: 600px) { .fe-tabs-end { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow-x: auto; } }
 .fe-tab-more { width: 30px; height: 24px; padding: 0; border: 1px solid transparent; background: transparent; color: var(--role-muted); line-height: 1; }
-.fe-tab-more:hover, .fe-tab-more[aria-expanded="true"] { color: var(--role-ink); border-color: var(--role-edge); }
+.fe-tab-more:hover, .fe-tab-more[aria-expanded="true"] { background: var(--role-hover); color: var(--role-ink); border-color: var(--role-edge); }
 .fe-tab-more:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -2px; }
 /* WB3: a tab with no tool yet is a plain panel */
 .fe-placeholder { padding: 1.25rem; color: var(--role-ink); }
@@ -429,7 +429,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-start-intro { margin: 0; padding: 0 1.25rem .9rem; font-size: .85rem; color: var(--role-muted); }
 .fe-start-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; padding: 0 1.25rem 1.25rem; }
 .fe-start-option { position: relative; display: flex; flex-direction: column; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
-  background: var(--role-background); border: 1px solid transparent; border-radius: var(--ui-r-sm); transition: border-color .15s, background-color .15s; }
+  background: var(--role-background); border: 1px solid transparent; border-radius: var(--ui-r-sm); transition: background-color var(--ui-dur-fast, .12s); }
 .fe-start-option[data-start="example"] { border: 2px solid var(--role-accent); }
 .fe-start-option:hover { border-color: var(--role-accent); background: var(--role-surface); }
 .fe-start-preview { display: flex; align-items: center; justify-content: center; height: 5.75rem; background: var(--fig-background); border-bottom: 1px solid var(--role-rule-soft); overflow: hidden; }
