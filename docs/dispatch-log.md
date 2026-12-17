@@ -567,3 +567,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent aed1383cfaf3a628d)
 2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent ace364c47b848a0f6)
 2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent aeb6f58cdf5cc3699)
+2026-12-17 | n/a | n/a | n/a | n/a | stopped (agent a4730468eadd49d72)
+2026-12-17 | builder-editor | ER model + page | PLAN1B | sonnet/low
+2026-12-17 | builder-editor | Interface model + page | PLAN1C | sonnet/low
