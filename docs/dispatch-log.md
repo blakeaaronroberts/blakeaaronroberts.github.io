@@ -666,3 +666,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a15341483528702b1)
 2026-12-17 | builder-editor | RAIL2b rail menu CSS, phone strip | RAIL2 | sonnet/low
 2026-12-17 | builder-editor | SEL2 remaining selects | SEL2 | sonnet/low
+2026-12-17 | builder-site | n/a | n/a | n/a | stopped (agent a43f83daa67974413)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a5b32aa8a4882949b)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent af223ea3a4bb8773f)
+2026-12-17 | builder-editor | SEL2b schematic selects | SEL2 | sonnet/low
