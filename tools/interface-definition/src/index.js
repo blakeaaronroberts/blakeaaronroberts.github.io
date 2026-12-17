@@ -62,4 +62,3 @@ export async function mount(element, options = {}) {
   };
 }
 
-export { parseName, project, syncNames, typeOf, fullName, VIEWS, NAMES } from "./views.js";

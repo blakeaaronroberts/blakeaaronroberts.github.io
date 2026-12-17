@@ -8,7 +8,7 @@
 //     ctx      { block: name of the block this section is about, if any }
 import { S, fill } from "./strings.js";
 import { diagramSvg } from "../../block-diagram/src/index.js";
-import { parseName, project } from "../../interface-definition/src/index.js";
+import { parseName, project } from "../../block-diagram/src/index.js";
 import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
 import { assembleStatement } from "../../logic/requirements/src/index.js";
 

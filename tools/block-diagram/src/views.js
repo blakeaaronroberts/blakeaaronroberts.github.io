@@ -7,7 +7,7 @@
 //   block         one block, the blocks it joins to, and the edges between them
 import { block, migrateBlock, setEdgeLabel } from "./doc.js";
 
-export const EXTERNAL = "external";   // a block whose tag is this lies outside the system
+export const EXTERNAL = "outside";   // a block whose tag is this lies outside the system ("external" is still read)
 export const SYSTEM_ID = "system";    // the id of the drawn system block; it is in no document
 export const VIEWS = Object.freeze(["system", "architecture", "block"]);
 export const NAMES = Object.freeze(["full", "abbreviated"]);
@@ -42,7 +42,7 @@ export function syncNames(doc) {
 }
 
 const abbreviate = (doc) => ({ ...doc, edges: doc.edges.map((e) => (e.label ? { ...e, label: { ...e.label, text: typeOf(e) } } : e)) });
-const external = (b) => b.tag.trim().toLowerCase() === EXTERNAL;
+const external = (b) => [EXTERNAL, "external"].includes(b.tag.trim().toLowerCase());
 
 function blockView(doc, id) {
   const edges = doc.edges.filter((e) => e.from.block === id || e.to.block === id);

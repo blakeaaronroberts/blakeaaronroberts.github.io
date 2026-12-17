@@ -23,6 +23,7 @@ export const STRINGS = {
   edgeTitle: "Edge {id}", edgeLabel: "Label", labelIs: "Label is", labelText: "Text", labelTex: "LaTeX",
   interfaceId: "Interface (id)",
   interfaceNone: "(no interface)", interfaceNew: "New interface from this arrow", interfaceMissing: "{id} (not in the interface list)",
+  interfaceUnlinked: "This arrow has no interface definition yet. Pick one or create a stub.",
   interfaceStub: "Create interface stub", interfaceOpen: "Open linked interface",
   interfaceCreated: "Interface {id} created from this arrow and linked.", interfaceOpened: "Opened interface {id} in the Interface Definition tool.", interfaceLinkedOnly: "Linked to interface {id}. Edit it in the Interface Definition tool.",
   labelPosition: "Label position along the edge (%)",

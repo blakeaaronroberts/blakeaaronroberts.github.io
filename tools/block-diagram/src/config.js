@@ -11,7 +11,7 @@ import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
 import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
 import { openTool } from "../../shared/src/design/nav.js";
-import { stubInterfaces } from "../../shared/src/design/link.js";
+import { arrowLinkFlags, stubInterfaces } from "../../shared/src/design/link.js";
 import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
 
 export { STRINGS, PLACE_NAMES, SIZE_NAMES, SHAPE_NAMES };
@@ -172,9 +172,10 @@ function pane(doc, selection, set) {
   }
   if (e) {
     const l = e.label ?? { text: "", mode: "text", t: 0.5 }, row = interfaceRow(e, doc, set);
+    const flag = arrowLinkFlags(doc, set).find((f) => f.arrowId === e.id), warn = flag ? `<p class="bd-warn fe-hint" role="status">${esc(flag.code === "unlinked-arrow" ? STRINGS.interfaceUnlinked : fill(STRINGS.interfaceMissing, { id: e.interfaceId }))}</p>` : "";
     return {
-      key: `edge:${e.id}:${row.key ?? ""}`,
-      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${row.html}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
+      key: `edge:${e.id}:${row.key ?? ""}:${flag?.code ?? ""}`,
+      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${row.html}${warn}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
       values: { arrows: e.arrows, ...row.values, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
     };
   }
