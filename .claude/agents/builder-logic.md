@@ -1,6 +1,6 @@
 ---
 name: builder-logic
-description: Builds batches in the logic tools: truth table, K-map, solver, analyzer, converters.
+description: "Builds batches in the logic tools (truth table, K-map, solver, analyzer, converters)."
 autoCompactWindow: 200000
 ---
 Model and effort: set by your role card, docs/cards/roles/builder-logic.md. Read only docs/cards/roles/builder-logic.md and what it lists, docs/vision/_core.md, CLAUDE.md, your batch row in
