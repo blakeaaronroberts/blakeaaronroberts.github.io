@@ -11,7 +11,7 @@ import { dockPanes, forward, showPanes } from "./hosted.js";
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
-import { fitFor, needsRefit, normalizeRail, resizeKey } from "./rail.js";
+import { fitFor, layoutText, loadLayout, needsRefit, normalizeRail, railForOptions, resizeKey } from "./rail.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { historyFor as railHistoryFor, railHistoryState } from "../../shared/src/editor/shell/rail-controls.js";
 import { createSkeleton } from "../../shared/src/editor/shell/skeleton.js";
@@ -85,7 +85,7 @@ import { sendToTiming, debouncedTiming } from "./sendtiming.js";
 
 // Browser storage keys, set by mount() from options.storage (the tool's own prefix: "schematic-editor/" on its page,
 // "figure-editor/" in the Figure Editor) and options.timingStorage (the Timing Diagram's, shared with its own page).
-let AUTOSAVE, SAVES, OPTIONS, THEME, TIMING_SOURCE, TIMING_SEND, TRUTH_TABLE;
+let AUTOSAVE, SAVES, OPTIONS, LAYOUT, THEME, TIMING_SOURCE, TIMING_SEND, TRUTH_TABLE;
 
 // The parts a composite lends (R1): slide export, the Timing Diagram, ZIP export and the LaTeX truth table. On the Schematic
 // Editor's own page they are absent: their sections and panes are hidden and these stay at their empty values.
@@ -180,7 +180,7 @@ export function toolbarGroups() {
 export async function mount(root, options = {}) {
   const life = lifetime();   // what the editor registers on window, document and observers; destroy() gives it back
   const prefix = options.storage ?? "schematic-editor/", tprefix = options.timingStorage ?? `${prefix}timing-`;
-  AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; THEME = `${prefix}private-theme`;
+  AUTOSAVE = `${prefix}autosave`; SAVES = `${prefix}saves`; OPTIONS = `${prefix}options`; LAYOUT = `${prefix}pane-layout`; THEME = `${prefix}private-theme`;
   TIMING_SOURCE = `${tprefix}source`; TIMING_SEND = `${tprefix}send`; TRUTH_TABLE = `${prefix}truth-table`;
   const parts = options.parts ?? {};
   PARTS = { slide: !!parts.slide, timing: !!parts.timing, zip: !!parts.zip, latex: !!parts.latex, func: !!parts.func, sv: !!parts.sv, sim: !!parts.sim, blocks: !!parts.blocks, interface: !!parts.interface, fsm: !!parts.fsm };
@@ -363,7 +363,7 @@ export async function mount(root, options = {}) {
   delete opt.frame;   // the F10 frame option is replaced by the slide saved in the figure (F19)
   /** Snap a point (grid steps) to the part grid. Wires, ports and labels always snap to one step (half a module). */
   function snapPart(p) { const g = opt.grid; return [g * Math.round(p[0] / g) || 0, g * Math.round(p[1] / g) || 0]; }
-  const saveOptions = () => store.set(OPTIONS, JSON.stringify(opt));
+  const saveOptions = () => { if (opt.rail) store.set(LAYOUT, layoutText(opt.rail.float)); return store.set(OPTIONS, JSON.stringify({ ...opt, rail: opt.rail ? railForOptions(opt.rail) : opt.rail })); };
   const editor = $(".fe");
   const paneWidth = (n, fallback) => Number.isFinite(Number(n)) ? Math.max(160, Math.min(480, Math.round(Number(n)))) : fallback;
   opt.leftPaneWidth = paneWidth(opt.leftPaneWidth, 160);   // BUG45: a new visitor starts at the minimum width
@@ -386,7 +386,7 @@ export async function mount(root, options = {}) {
   // has one button per pane the module in view lists. Pure state is in rail.js; this is the DOM. Not on the Schematic Editor's own page.
   const SHEET = !!parts.tabs;   // WB2.4: the Schematic Editor's own page has the rail too; a page with no tabs has no ⋯ sheet, so it keeps the rail on a phone
   const railFresh = !opt.rail;
-  opt.rail = normalizeRail(opt.rail);
+  opt.rail = normalizeRail({ ...opt.rail, float: loadLayout(store.get(LAYOUT), opt.rail?.float) });   // RAIL1b: the layout is its own saved part
   if (railFresh && !SHEET && fitFor(root.querySelector(".fe")?.clientWidth) === "narrow") opt.rail.open.figure = [];   // a first visit on a phone starts with the canvas clear
   const leftEl = shell.left;
   let shownNow = [], panesFor = null;   // the modules on screen, first one left or top; panesFor: those the panes follow

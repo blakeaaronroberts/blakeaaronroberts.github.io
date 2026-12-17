@@ -61,6 +61,15 @@ export function normalizeRail(saved) {
   return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left", float: normalizeFloat(saved?.float) };
 }
 
+/** RAIL1b: the options keep the rail without its float layout; the layout is its own saved part (a project carries it). */
+export function railForOptions(rail) { const { float: _f, ...rest } = rail ?? {}; return rest; }
+export const layoutText = (float) => JSON.stringify(normalizeFloat(float));
+/** The saved layout text, else the old options value (older saves), else the defaults. */
+export function loadLayout(text, legacy) {
+  let v; try { v = text ? JSON.parse(text) : undefined; } catch { v = undefined; }
+  return normalizeFloat(v && typeof v === "object" ? v : legacy);
+}
+
 /**
  * WB2.4: the layout follows the width of the editor's own box (a drawer, an embed, the Workbench), not the window's. The class goes
  * on `.fe` as data-fit and editor.css reads it. 0 or an unmeasured width counts as wide, so the first paint is the desktop one.

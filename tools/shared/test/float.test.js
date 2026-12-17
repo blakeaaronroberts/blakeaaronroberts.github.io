@@ -48,3 +48,17 @@ Deno.test("defaults and phone sheet", () => {
   eq(sheetRect({ w: 375, h: 700 }), { x: 0, y: 0, w: 375, h: 700 });
   eq(clampRect({ x: -5, y: 900, w: 10, h: 10 }, B), { x: 0, y: 440, w: 240, h: 160 });
 });
+
+// RAIL1b: the layout lives in its own saved part, not in the options.
+import { layoutText, loadLayout, railForOptions } from "../src/editor/shell/rail.js";
+Deno.test("RAIL1b: the layout leaves the options and comes back from its own text", () => {
+  const rail = normalizeRail({ float: { slide: true, dock: "top", locked: true, rect: { x: 5, y: 6, w: 300, h: 200 } } });
+  assert(!("float" in railForOptions(rail)), "options carry no float");
+  const back = loadLayout(layoutText(rail.float), null);
+  eq(back, rail.float, "positions, sizes, docks, locks round-trip");
+});
+Deno.test("RAIL1b: no layout part opens with the old options value, else defaults", () => {
+  eq(loadLayout(null, { slide: true, dock: "left" }).dock, "left");
+  eq(loadLayout(null, undefined), normalizeFloat(undefined));
+  eq(loadLayout("not json", undefined), normalizeFloat(undefined));
+});

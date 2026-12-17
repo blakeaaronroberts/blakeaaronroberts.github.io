@@ -343,3 +343,18 @@ Deno.test("WB3.8: older ZIPs and a host with no project hook are unchanged", asy
   assert(out.ok && !out.switched, JSON.stringify(out));
   assertEquals(store.get(keys.circuit), circuitText);
 });
+
+Deno.test("RAIL1b: the pane layout is a project part; save then open restores it, an old project opens with none", async () => {
+  const lay = '{"slide":true,"dock":"right","locked":true,"rect":{"x":4,"y":8,"w":300,"h":220}}';
+  const src = fakeStore({ [keys.circuit]: circuitText, [keys.layout]: lay });
+  const parts = projectParts({ store: src, keys, given: { circuit: circuitText } });
+  assert(parts.some((p) => p.role === "settings" && p.path === "layout.json" && p.data === lay), "layout written");
+  const r = await review(await zipOf(parts));
+  assert(r.ok, JSON.stringify(r.problems));
+  assertEquals(r.parts.find((p) => p.part === "layout").status, "ready");
+  const dst = fakeStore();
+  assert(applyProject({ review: r, take: new Set(["circuit", "layout"]), store: dst, keysFor, now: "t" }).ok);
+  assertEquals(dst.get(keys.layout), lay);
+  const old = await review(await zipOf([{ role: "circuit", path: "circuit.json", data: circuitText }]));
+  assert(old.ok && !old.parts.some((p) => p.part === "layout"), "old project: no layout part");
+});
