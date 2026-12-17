@@ -749,3 +749,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | builder-editor | UX2H schematic editor look pass step 1 | UX2 | sonnet/low
 2026-12-17 | builder-editor | UX2S specimen audit | UX2 | sonnet/low
 2026-12-17 | builder-slides | UX2SL slides look pass | UX2 | sonnet/low
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aa01956e21e74c951)
+2026-12-17 | builder-slides | n/a | n/a | n/a | stopped (agent a029cf058143879af)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a021434a39da56656)
+2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent aea9150214a379264)
+2026-12-17 | local-runner | render check main after UX2G/H/S/SL | UX2 | haiku/high
+2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent ad1fb246ec3717375)
