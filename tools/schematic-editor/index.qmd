@@ -7,6 +7,8 @@ css:
   - editor.css
 ---
 
+[Guide](../../guides/schematic-editor.qmd)
+
 ```{=html}
 <div id="schematic-editor" class="fe-mount"></div>
 <noscript><p>The Schematic Editor needs JavaScript.</p></noscript>

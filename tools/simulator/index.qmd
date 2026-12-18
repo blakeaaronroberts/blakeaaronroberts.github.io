@@ -7,6 +7,8 @@ css:
   - src/simulator.css
 ---
 
+[Guide](../../guides/simulator.qmd)
+
 ```{=html}
 <div id="sim-app" class="sim-page"></div>
 <noscript><p>The Simulator needs JavaScript.</p></noscript>

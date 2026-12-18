@@ -9,6 +9,8 @@ css:
   - src/fsm-editor.css
 ---
 
+[Guide](../../guides/fsm-editor.qmd)
+
 ```{=html}
 <div id="fsm-app" class="fe-mount"></div>
 <noscript><p>The FSM Editor needs JavaScript.</p></noscript>

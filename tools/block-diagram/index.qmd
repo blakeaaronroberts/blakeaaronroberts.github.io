@@ -9,6 +9,8 @@ css:
   - src/block-diagram.css
 ---
 
+[Guide](../../guides/block-diagram.qmd)
+
 ```{=html}
 <div id="bd-app" class="fe-mount"></div>
 <noscript><p>The Block Diagram needs JavaScript.</p></noscript>

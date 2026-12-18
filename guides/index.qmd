@@ -1,0 +1,18 @@
+---
+title: "Guides"
+include-in-header: ../_includes/noindex.html
+---
+
+Short user guides. Drafts.
+
+- [Simulator](simulator.qmd)
+- [Block Diagram](block-diagram.qmd)
+- [Documentation Generator](doc-generator.qmd)
+- [FSM Editor](fsm-editor.qmd)
+- [Interface Definition](interface-definition.qmd)
+- [Logic tools](logic-tools.qmd)
+- [Engineering Requirements](requirements.qmd)
+- [Schematic Editor](schematic-editor.qmd)
+- [Slides](slides.qmd)
+- [Timing Diagram](timing-diagram.qmd)
+- [Workbench](workbench.qmd)

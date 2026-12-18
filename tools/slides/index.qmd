@@ -9,6 +9,8 @@ css:
   - slides.css
 ---
 
+[Guide](../../guides/slides.qmd)
+
 ```{=html}
 <div id="slides" class="fe-mount"></div>
 <noscript><p>Slides needs JavaScript.</p></noscript>
