@@ -303,6 +303,7 @@ export function mount(root, {
   life.add(watchTheme(document, () => render({ quiet: true }), { scopes: [root.closest("[data-canvas]")].filter(Boolean) }));
   life.on(window, "resize", () => { if (!custom) render(); });
   if (typeof ResizeObserver !== "undefined") life.observe(new ResizeObserver(() => { if (!custom) render({ quiet: true }); }), root);
+  if (typeof ResizeObserver !== "undefined" && view.parentElement && view.parentElement !== root) life.observe(new ResizeObserver(() => { if (!custom) render({ quiet: true }); }), view.parentElement);   // BUG48: the diagram follows its own pane, not only the tool root
 
   // ---- Edit: the brushes (what a click sets) ----
   const brushes = $(".td-brushes") ?? document.createElement("div");
