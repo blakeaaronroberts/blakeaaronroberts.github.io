@@ -1,13 +1,9 @@
-# Gameplan (2026-12-17)
+# Gameplan (2026-12-18)
 
-**Where we are.** main pushed (bab54418). UX2 look pass is on the shared system and rail, logic tools, timing, FSM, block diagram, Slides, figure editor, schematic editor (step 1), specimen, Workbench and doc-generator. Spec v2 is published. Shared panes float their labels. Render 36/36, suites pass.
+**Where we are:** Workbench repaired and live; deploys green again (they failed 12-17 to 12-18 on test-runner and strings errors). One shared CSS tooltip on every [data-tip]; UX2 tokens and components merged (UX2Y 1-2).
 
-**Next.**
-- UX2Y (proposed, tools/shared): radius, spacing, error tint, shadow token, chevron and tick, floating bar, one field class, data-tip tooltip, top and bottom dock, specimen items for rail and floating pane.
-- UX2H step 2: bare inputs in schematic app.js to float fields (layout change, Blake decides); restyle .fe-fn-* in schematic editor.css.
-- INFOHUB3: local-only authoring hub; BETA1 startup hook for issues.
-- Scribe: document layout.json.
+**Next:** UXREV3 (reviewer-aesthetic sweep of the new UX, you dispatch; add one-line notes to docs/UPDATES_FROM_BLAKE.md). UX2Y step 3 (docks, top rail, wrench). UX2H step 2 (your call).
 
-**Later.** TOYS-UX, SYS1 follow-ups (parts editor labels), BUG44, DG3, older open batches.
+**Later:** FSM2 remainder and repin, L2 converters (IEEE754), DG3 Doc Generator plan, SL2 image drag, INFOHUB3, U1 first-run page.
 
-**Known issues.** Nothing from today eyeballed by Blake. Browser checks not run for Slides selects, figure-editor selects, FSM filled labels. Unapproved strings: Workspace, pane controls, "Close pane" (replaces "Hide controls"). Codex port files are git-ignored.
+**Known issues:** BUG43 load colour is a guess; BUG44 look in Workbench; DG2.4-2.6 not browser-checked; project template needs Node 18+ for its scripts.

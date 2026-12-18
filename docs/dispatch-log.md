@@ -765,3 +765,16 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | general-purpose | n/a | n/a | n/a | stopped (agent a691351adc4fd2c78)
 2026-12-17 | builder-editor | Workbench fully broken after 12-17 merges | BUG-WB0 | sonnet/low
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a4141fe04bdda4dfe)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent addf5a3485554489d)
+2026-12-18 | builder-editor | UX2Y step 1 shared tokens | UX2Y | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a7851234b6a4323c2)
+2026-12-18 | builder-editor | UX2Y step 2 components | UX2Y | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a355e66204e43ef10)
+2026-12-18 | builder-editor | TIP1 one shared tooltip, remove duplicates | TIP1 | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent acfea0f064b1cee50)
+2026-12-18 | builder-editor | TIP1b key hints in tooltip text, render and browser checks | TIP1 | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a7e906875281a5743)
+2026-12-18 | builder-editor | TIP1c timing title= to data-tip | TIP1 | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a4951b82b81aa00f5)
+2026-12-18 | builder-slides | n/a | n/a | n/a | stopped (agent ae84b49d8dd1505a7)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a95605b213a5c126f)
