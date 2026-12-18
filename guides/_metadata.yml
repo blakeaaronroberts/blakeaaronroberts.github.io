@@ -1,4 +1,7 @@
 # Applies to every page under guides/
 toc: true
 number-sections: false
-include-in-header: ../_includes/noindex.html   # pre-launch: reachable by URL, kept out of search (remove at launch)
+# pre-launch noindex: reachable by URL, kept out of search (remove at launch)
+include-in-header:
+  - ../_includes/noindex.html
+  - ../_includes/guide-embed.html
