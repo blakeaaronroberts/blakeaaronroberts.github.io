@@ -332,12 +332,37 @@ export const PREVIEW_CSP = "default-src 'none'; img-src data:; style-src 'unsafe
 
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+/** Pure-JS SHA-256 (sync, no crypto API needed) -> base64, for the CSP script hash. */
+export function sha256b64(str) {
+  const b = new TextEncoder().encode(str), l = b.length, n = (((l + 9 + 63) >> 6) << 6);
+  const m = new Uint8Array(n); m.set(b); m[l] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(n - 4, (l * 8) >>> 0); dv.setUint32(n - 8, Math.floor(l / 0x20000000));
+  const K = []; for (let i = 2, c = 0; c < 64; i++) { let p = true; for (let j = 2; j * j <= i; j++) if (i % j === 0) { p = false; break; } if (p) { K[c++] = (Math.cbrt(i) % 1 * 4294967296) | 0; } }
+  const H = []; for (let i = 2, c = 0; c < 8; i++) { let p = true; for (let j = 2; j * j <= i; j++) if (i % j === 0) { p = false; break; } if (p) { H[c++] = (Math.sqrt(i) % 1 * 4294967296) | 0; } }
+  const r = (x, k) => (x >>> k) | (x << (32 - k)), w = new Array(64);
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2]; w[i] = (w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(c, 17) ^ r(c, 19) ^ (c >>> 10))) | 0; }
+    let [a, b2, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b2) ^ (a & c) ^ (b2 & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b2; b2 = a; a = (t1 + t2) | 0;
+    }
+    [a, b2, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  const out = new Uint8Array(32), ov = new DataView(out.buffer); H.forEach((v, i) => ov.setUint32(i * 4, v >>> 0));
+  let bin = ""; for (const x of out) bin += String.fromCharCode(x);
+  return btoa(bin);
+}
+
 /** A stand-alone HTML file: one slide at a time, keys to move. Fonts are linked (they need a connection); pictures and maths are inside. */
 export function exportHtml({ title = "Slides", html, css, roles = "", fonts = [] }) {
   html = sanitizeHtml(html);   // REV2b-S1: the file is sanitised here too, whatever the caller passed
   css = String(css).replace(/@import\b[^;]*;?/gi, "").replace(/<(?=[/!a-z?])/gi, "\\3c ");   // no "<" can open a tag inside <style>
   const links = fonts.filter((h) => /^https:\/\/fonts\.googleapis\.com\//.test(h)).map((h) => `<link rel="stylesheet" href="${escHtml(h)}">`).join("\n");
-  const csp = "default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'";
+  const nav = `(${installNav.toString()})(document);`;   // the one script the file needs; only its hash may run
+  const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'sha256-${sha256b64(nav)}'; base-uri 'none'; form-action 'none'`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
@@ -347,7 +372,7 @@ ${links}
 ${VIEW_CSS}
 ${css}</style></head>
 <body class="single">${html}
-<script>(${installNav.toString()})(document);</script>
+<script>${nav}</script>
 </body></html>
 `;
 }
