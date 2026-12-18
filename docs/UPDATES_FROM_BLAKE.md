@@ -19,6 +19,23 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
+-
+
+
+## Features
+
+-
+
+## Other
+
+-
+
+## Triage
+
+### Triaged 2026-12-18 (Proposed; stabilisation wave)
+
+#### BUG53: Workbench / Schematic Editor rail, dock and menus (builder-editor)
+
 ### Workbench
 
 #### Schematic Editor
@@ -35,16 +52,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 - The icons should all sit in a row at the same vertical height.
 - At minimum size, the the them menu clips behind the edge of the docked menu.
   - I want all these menus to look nice and compact.
-
-## Features
-
--
-
-## Other
-
--
-
-## Triage
 
 ### Triaged 2026-12-18 (Proposed; awaiting Blake's go)
 

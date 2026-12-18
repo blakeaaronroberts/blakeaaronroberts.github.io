@@ -836,3 +836,20 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a9c1bbffcb3608249)
 2026-12-18 | builder-editor | WIRE1r register adder-delay, setup-hold | WIRE1r | sonnet/low
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a8427788f560351ac)
+2026-12-18 | builder-site | TIPS2+DOC2 leftovers | STAB1 | sonnet/low
+2026-12-18 | builder-slides | BUG51/52 leftovers | STAB1 | sonnet/low
+2026-12-18 | builder-editor | BUG46/47/48 leftovers | STAB1 | sonnet/low
+2026-12-18 | builder-editor | BUG50 FSM leftovers | STAB1 | sonnet/low
+2026-12-18 | builder-logic | BUG49 leftovers | STAB1 | sonnet/low
+2026-12-18 | builder-editor | ER9/IF5 leftovers | STAB1 | sonnet/low
+2026-12-18 | reviewer-code | stabilisation review | STAB1 | sonnet/low
+2026-12-18 | reviewer-security | stabilisation review | STAB1 | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent ae6770bc417db35a0)
+2026-12-18 | reviewer-code | n/a | n/a | n/a | stopped (agent ac8d48ab9cfddd083)
+2026-12-18 | builder-logic | n/a | n/a | n/a | stopped (agent ad12cb85a9645ad6c)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a92cbb2e2e8c282ff)
+2026-12-18 | reviewer-security | n/a | n/a | n/a | stopped (agent a097d746c8483e634)
+2026-12-18 | builder-slides | n/a | n/a | n/a | stopped (agent a72cd62e751eb1aec)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a94ef7e59e95092d8)
+2026-12-18 | builder-editor | float default width 288px (tools/shared float.js) | STAB1 | sonnet/low
+2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a278bc4f923e87246)
