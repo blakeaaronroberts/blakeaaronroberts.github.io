@@ -65,7 +65,7 @@ import { canPlace, closeModule, instanceOf, instanceParams, openModule } from ".
 import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
-import { DONE_TOAST, SKIP_TOAST, createTour, shouldStartTour, tourSteps } from "./tour.js";
+import { DONE_TOAST, SKIP_TOAST, tipKeys, createTour, shouldStartTour, tourSteps } from "./tour.js";
 import { createToast, createTourUi } from "./tourui.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { projectKeys, projectParts, projectZip } from "./projectfiles.js";
@@ -146,7 +146,7 @@ const btn = (cmd, label, keys = "", extra = "", title = label) => {
   const icon = ICONS[cmd] ?? TOP_ICONS[cmd], art = icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : label;
   // U1.4: the tooltip is drawn by the shared CSS from data-tip, not by the browser's title attribute
   const name = icon ? ` aria-label="${label}"` : /[A-Za-z]/.test(label) ? "" : ` aria-label="${title}"`;
-  return `<button type="button" class="${BUTTON}" data-cmd="${cmd}"${name} data-tip="${title}"${keys ? ` aria-keyshortcuts="${keys}"` : ""}${extra}>${art}</button>`;
+  return `<button type="button" class="${BUTTON}" data-cmd="${cmd}"${name} data-tip="${tipKeys(title, keys)}"${keys ? ` aria-keyshortcuts="${keys}"` : ""}${extra}>${art}</button>`;
 };
 
 /**

@@ -49,7 +49,8 @@ export function createTour({ steps, get, set, key }) {
 
 export { keyChips } from "../../shared/src/editor/shell/keychips.js";
 
-/** A button's tooltip: its label and the keys written in `aria-keyshortcuts` form ("Control+Z", "V Escape"). */
-export function tipText(title, keys) {
-  return { label: title, keys: String(keys || "").split(/\s+/).filter(Boolean).map((k) => k.replace(/^Control\+/, "Ctrl+")) };
+/** A button's tooltip text: its label, then its keys in parentheses. `keys` is in aria-keyshortcuts form ("Control+Z", "V Escape"). */
+export function tipKeys(title, keys) {
+  const k = String(keys || "").split(/\s+/).filter(Boolean).map((x) => x.replace(/^Control\+/, "Ctrl+"));
+  return k.length ? `${title} (${k.join(" or ")})` : title;
 }

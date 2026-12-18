@@ -26,6 +26,14 @@ Deno.test("buttons are icon buttons with a name and a tip; the View and Help gro
   ed.destroy();
 });
 
+Deno.test("a keyed button's tip carries its key", () => {
+  const { p, ed } = mount();
+  const keyed = p.bar().querySelectorAll("[aria-keyshortcuts]");
+  assert(keyed.length > 0, "some buttons have keys");
+  for (const b of keyed) assert(b.attrs["data-tip"].endsWith(`(${b.attrs["aria-keyshortcuts"]})`), b.attrs["data-tip"]);
+  ed.destroy();
+});
+
 Deno.test("the rail lists the Selection pane for the tool's view; the pane shows the tool's fields and edits one Undo step", () => {
   const { p, ed } = mount();
   eq(ed.panes().map((x) => x.title), ["Selection"]);

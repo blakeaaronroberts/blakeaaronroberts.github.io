@@ -1,6 +1,6 @@
 // U1.4: the tour's state (steps per page, seen flag, skip, replay), the key chips of the Keys dialog and the tooltip text.
 
-import { DONE_TOAST, SKIP_TOAST, createTour, keyChips, shouldStartTour, tipText, tourSteps } from "../src/tour.js";
+import { DONE_TOAST, SKIP_TOAST, createTour, keyChips, shouldStartTour, tipKeys, tourSteps } from "../src/tour.js";
 import { KEYS } from "../src/app.js";
 import { assertEquals } from "./helpers.js";
 
@@ -96,9 +96,9 @@ Deno.test("every KEYS row gives chips or text, and all single-letter keys are ch
   for (const k of ["W", "P", "T", "R", "M", "F", "?"]) assertEquals(KEYS.some(([x]) => x === k && keyChips(x)?.length === 1), true, k);
 });
 
-Deno.test("tooltip text: the label, then the keys", () => {
-  assertEquals(tipText("Wire", "W"), { label: "Wire", keys: ["W"] });
-  assertEquals(tipText("Undo", "Control+Z"), { label: "Undo", keys: ["Ctrl+Z"] });
-  assertEquals(tipText("Next frame", ""), { label: "Next frame", keys: [] });
-  assertEquals(tipText("Select", "V Escape"), { label: "Select", keys: ["V", "Escape"] });
+Deno.test("tooltip text: the label, then the keys in parentheses", () => {
+  assertEquals(tipKeys("Wire", "W"), "Wire (W)");
+  assertEquals(tipKeys("Undo", "Control+Z"), "Undo (Ctrl+Z)");
+  assertEquals(tipKeys("Next frame", ""), "Next frame");
+  assertEquals(tipKeys("Select", "V Escape"), "Select (V or Escape)");
 });
