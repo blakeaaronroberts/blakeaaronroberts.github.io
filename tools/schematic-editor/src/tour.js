@@ -9,11 +9,12 @@ export const SKIP_TOAST = "Tour skipped. Replay it from the status bar.";   // U
 const ELEMENTS = { id: "elements", target: ".fe-palette", place: "right", title: "Place elements", body: "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys." };
 
 /** The Figure Editor (it has the Timing Diagram) tours three things; the Schematic Editor page, two. */
+// BUG46: a step's `restore` command runs when the user leaves the step, so "Open it" does not strand the next step on the wrong tab.
 // WB2.1: the Timing Diagram step points at its tab; its body is a new string, not approved by Blake.
 export function tourSteps({ timing }) {
   if (timing) return [
     { id: "frames", target: ".fe-stepper", place: "below", title: "Step through the frames", body: "A full adder to start: step through its eight frames with ◀ ▶." },
-    { id: "timing", target: '[data-tab="timing"]', place: "below", title: "Timing Diagram", body: "The same eight frames, as signals over time. Open it here, in its own tab.", action: "viewtiming", actionLabel: "Open it" },
+    { id: "timing", target: '[data-tab="timing"]', place: "below", title: "Timing Diagram", body: "The same eight frames, as signals over time. Open it here, in its own tab.", action: "viewtiming", actionLabel: "Open it", restore: "viewfigure" },
     ELEMENTS,
   ];
   return [

@@ -102,3 +102,10 @@ Deno.test("tooltip text: the label, then the keys in parentheses", () => {
   assertEquals(tipKeys("Next frame", ""), "Next frame");
   assertEquals(tipKeys("Select", "V Escape"), "Select (V or Escape)");
 });
+
+// BUG46: "Open it" in step 2 must not strand step 3 on the Timing tab.
+Deno.test("the Timing step restores the schematic view when the user leaves it", () => {
+  const step = tourSteps({ timing: true }).find((s) => s.id === "timing");
+  assertEquals(step.action, "viewtiming");
+  assertEquals(step.restore, "viewfigure");
+});

@@ -48,6 +48,7 @@
 /* data-tip tooltip, the one tooltip for every tool: CSS only, on hover and keyboard focus. :where keeps specificity 0 so a tool's own position (fixed, absolute) wins. */
 :where([data-tip]) { position: relative; }
 [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + var(--ui-s2)); transform: translateX(-50%); z-index: 20; padding: var(--ui-s1) var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-ink); color: var(--role-background); font: var(--ui-fw-text) var(--ui-fs-micro)/1.2 var(--ui-font-text); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--ui-dur-fast) var(--ui-ease); }
+[data-tip-at]::after { position: fixed; left: var(--ui-tip-x); top: var(--ui-tip-y); }   /* BUG46: tips.js places the tip in the viewport so a clipped bar cannot cut it */
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; visibility: visible; transition-delay: 400ms; }
 /* floating bar: a raised 12px pill over the canvas, the one shadow token */
 .ui-floatbar { display: inline-flex; align-items: center; gap: 2px; padding: var(--ui-s1); background: var(--role-raised); border-radius: var(--ui-r-lg); box-shadow: var(--ui-shadow-float); }

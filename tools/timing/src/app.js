@@ -19,6 +19,7 @@ import { mountCanvas } from "./canvas.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
 import { stepExportPlan, stepCaption, withStepCaption, untypesetLabels } from "./stepexport.js";
 import { startFrame } from "../../shared/src/frame.js";
+import { startTips } from "../../shared/src/tips.js";
 import { mountOutputActions, outputFileName } from "../../shared/src/output-actions.js";
 import { watchTheme } from "./themewatch.js";
 import { hydrateSelects, uiSelectHtml } from "../../shared/src/editor/ui-select.js";
@@ -49,6 +50,7 @@ export function mount(root, {
   const life = lifetime();   // what the pane registers on window and document; destroy() gives it back
   root.classList.add(...(docked ? ["td-dock"] : ["td-page"]));   // standalone: the shared shell inside; docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
+  startTips();   // BUG46: tips are placed in the viewport, never clipped
   if (!docked) startFrame();   // --ui-top: the standalone page sits below the navbar (shared/src/frame.js)
   const B = "btn btn-sm fe-btn";
   const externalControls = docked && betaFeatures && controlsRoot;
