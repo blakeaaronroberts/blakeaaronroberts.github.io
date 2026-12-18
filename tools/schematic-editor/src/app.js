@@ -38,7 +38,7 @@ import { junctionCounts } from "./junctions.js";
 import { connectTouching } from "./connect.js";
 import { BLOCK, formatPins, handlesOf, parsePins, SHAPES, geometryOf } from "./block.js";
 import { PRESETS, presetById } from "./presets.js";
-import { openSection, paletteSections, toggled } from "./categories.js";
+import { openSection, paletteSections, partName, toggled } from "./categories.js";
 import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./svgimport.js";
 import { pngOf as pngOfShared, pngOfPx as pngOfPxShared } from "../../shared/src/svg-png.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
@@ -161,7 +161,7 @@ export function toolbarGroups() {
     edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
     clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
     view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
-    grid: `<span class="fe-seg">${btn("gridhalf", "Grid ½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "Grid 1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
+    grid: `<span class="fe-seg">${btn("gridhalf", "Snap ½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "Snap 1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
     file: `${btn("new", "New")}${btn("importsv", "Import SystemVerilog", "", "", "Import SystemVerilog: paste or open a .sv file")}`,
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
     fileend: `${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
@@ -221,7 +221,7 @@ export async function mount(root, options = {}) {
   const paneDefs = [
     { title: "Elements", cls: "fe-palette fe-pane", views: ["figure"], html: `<div class="fe-cats"></div>` },
     { title: "Selection", cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props" aria-label="Selection"></section>` },
-    { title: "Logic", cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
+    { title: "Calculate", cls: "fe-pane fe-logic-mode", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-check"><input class="form-check-input" type="checkbox" name="fe-logic-calculation" checked> <span class="form-check-label">Calculate logic levels</span></label>
         <p class="fe-hint">Turn this off to clear calculated levels and set them manually. This choice is saved with the figure.</p>` },
     { title: "Export", cls: "fe-pane fe-export", views: ["figure"], name: "fe-doc", html: `<label class="form-label">Scale (%) <input class="form-control form-control-sm" type="number" name="fe-scale" min="10" max="1000" step="5"></label>
         <label class="form-label">Label size (pt) <input class="form-control form-control-sm" type="number" name="fe-labelpt" min="4" max="48" step="0.5"></label>
@@ -297,14 +297,14 @@ export async function mount(root, options = {}) {
   // SHELL1.2: the page is the shared shell's: this tool lists its groups, panes, sections, status cells and keys
   const shell = createShell(root, {
     label: "Schematic Editor", openable: true,   // SHELL3: Open (the rail's) opens a file here
-    groups: [{ raw: tg.name }, { label: "Tool", html: tg.tool }, { label: "Edit", html: tg.edit }, { label: "Clipboard", html: tg.clipboard }, { label: "View", html: tg.view }, { label: "Part grid: snap step for parts", html: tg.grid }, { label: "File", html: tg.file },
+    groups: [{ raw: tg.name }, { label: "Tool", html: tg.tool }, { label: "Edit", html: tg.edit }, { label: "Clipboard", html: tg.clipboard }, { label: "View", html: tg.view }, { label: "Part snap: step for placing parts", html: tg.grid }, { label: "File", html: tg.file },
       { label: "Frames", role: "navigation", end: true, html: tg.frameexport + tg.frames }, { label: "Help", html: tg.help }, { label: "Open, save and export", html: tg.fileend }],
     inputs: tg.inputs,
     panes: paneDefs,
     sections: Object.entries(sectionHtml).filter(([name]) => options.host || name === "figure").map(([name, html]) => ({ name, html })),
     status: {
       leading: btn("tour", "Tour 0/0", "", "", "Replay the tour").replace(BUTTON, "fe-tourbtn"),
-      cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: "Grid ½" }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: "No frames" }],
+      cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: "Snap ½" }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: "No frames" }],
       keys: keyRows,
     },
   }, { host: !!options.host, life, embed: !!options.embed });
@@ -658,7 +658,7 @@ export async function mount(root, options = {}) {
   function renderPalette() {
     const tile = (t) => {
       const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t, doc.elements);
-      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} data-tip="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
+      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} data-tip="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(partName(t))}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
     };
     const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" data-tip="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
     paletteUsed = supersededInUse();

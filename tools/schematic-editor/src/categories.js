@@ -48,3 +48,15 @@ export function toggled(state, id, open) {
 export function openSection(state, ids) {
   return ids.find((id) => state?.[id] === true) ?? null;
 }
+
+// BUG47: the name a palette tile shows. Gates by their short name, everything else by its traditional name.
+const PART_NAMES = {
+  and_gate: "AND", or_gate: "OR", not_gate: "NOT", buffer: "BUF", nand_gate: "NAND", nor_gate: "NOR", xor_gate: "XOR", xnor_gate: "XNOR",
+  schmitt_inverter: "Schmitt Inverter", open_drain_buffer: "Open-Drain BUF", bus_transceiver: "Bus Transceiver",
+  d_flipflop: "D Flip-Flop", d_flipflop_sr: "D Flip-Flop (S/R)", d_latch: "D Latch", jk_flipflop: "JK Flip-Flop", t_flipflop: "T Flip-Flop", sr_latch: "SR Latch",
+  mux: "MUX", demux: "DEMUX", mux2: "MUX 2:1", decoder: "Decoder", decoder2to4: "Decoder 2:4", alu: "ALU", sram: "SRAM", rom: "ROM",
+  adc: "ADC", dac: "DAC", cla_adder: "CLA Adder", npn_bjt: "NPN BJT", pnp_bjt: "PNP BJT", nmos: "NMOS", njfet: "N-JFET", pjfet: "P-JFET",
+  opamp: "Op-Amp", opamp_supplies: "Op-Amp (supplies)", vdd: "VDD", ac_source: "AC Source", dc_motor: "DC Motor", spdt_switch: "SPDT Switch",
+};
+/** The display name of an element type: a listed name, else the id in Title Case ("half_adder" gives "Half Adder"). */
+export const partName = (t) => PART_NAMES[t] ?? String(t).split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");

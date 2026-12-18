@@ -32,3 +32,8 @@ Deno.test("an old saved state with several sections open shows only the first th
   assertEquals(openSection({ logic: true, passive: true }, ["passive", "logic"]), "passive");
   assertEquals(openSection({ gone: true }, ["logic"]), null);
 });
+
+Deno.test("partName: gates short, others traditional (BUG47)", async () => {
+  const { partName } = await import("../src/categories.js");
+  assertEquals(["and_gate", "buffer", "d_latch", "d_flipflop", "mux", "half_adder"].map(partName), ["AND", "BUF", "D Latch", "D Flip-Flop", "MUX", "Half Adder"]);
+});

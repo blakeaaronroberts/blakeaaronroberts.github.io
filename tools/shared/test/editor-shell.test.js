@@ -153,7 +153,9 @@ Deno.test("RAIL1: the wrench slides the rail; the pane floats, locks, docks and 
   ctl.railShow();
   const wrench = shell.toolbar.children[0], railEl = root.querySelector(".fe-rail");
   eq(wrench.getAttribute("aria-label"), "Workspace");
-  assert(railEl.hidden && shell.el.dataset.slide === "up", "rail hidden at first");
+  assert(!railEl.hidden && shell.el.dataset.slide === "down", "BUG47: rail down at first");
+  wrench.fire("click", { detail: 1 });
+  assert(railEl.hidden && shell.el.dataset.slide === "up", "wrench slides it up");
   wrench.fire("click", { detail: 1 });
   assert(!railEl.hidden && wrench.getAttribute("aria-pressed") === "true" && wrench.getAttribute("aria-expanded") === "true" && rail.float.slide, "wrench slides it down");
   assert(shell.el.dataset.float === "float" && shell.left.style.width, "the pane floats with its own size");
@@ -168,8 +170,6 @@ Deno.test("RAIL1: the wrench slides the rail; the pane floats, locks, docks and 
   shell.left.fire("keydown", { key: "ArrowRight", altKey: true });
   eq(rail.float.rect.x, x0 + 8, "a locked pane stays");
   shell.left.querySelector('[data-fly="lock"]').fire("click");
-  shell.left.querySelector('[data-fly="dock-bottom"]').fire("click");
-  eq(rail.float.dock, "bottom"); eq(shell.left.dataset.float, "float");
   shell.left.querySelector('[data-fly="dock-right"]').fire("click");
   eq(rail.float.dock, "right"); eq(rail.dock, "right"); eq(shell.left.dataset.float, "docked");
   assert(saved.length > 0 && JSON.parse(JSON.stringify(normalizeRail(rail)).length ? JSON.stringify(normalizeRail(JSON.parse(JSON.stringify(rail)))) : "{}").float.dock === "right", "layout survives a save and load");

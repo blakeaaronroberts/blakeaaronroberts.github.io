@@ -22,7 +22,7 @@ Deno.test("rail control: Undo, Redo and Open sit in the toolbar's right group (R
   const { root, shell } = mount();
   eq(shell.toolbar.querySelectorAll(".fe-rail-ctl [data-cmd]").map((b) => b.dataset.cmd), ["undo", "redo", "open", "exportWindow"]);
   assert(root.querySelectorAll(".fe-rail-ctl [data-cmd]").slice(0, 3).every((b) => b.disabled), "all three disabled by default");
-  eq(root.querySelector(".fe-rail").hidden, true, "RAIL1: the rail stays up until the wrench slides it down");
+  eq(root.querySelector(".fe-rail").hidden, false, "BUG47: the rail is down by default");
 });
 
 Deno.test("rail control: openable turns Open on", () => {

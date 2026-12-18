@@ -86,7 +86,7 @@ Deno.test("the flyout's width keys follow the dock: Left widens toward the modul
 });
 
 Deno.test("every rail icon is a run of path, circle or rect in the 16-unit box with no literal colour, and each pane has one", () => {
-  for (const key of ["elements", "selection", "figure", "logic", "export", "theme", "frames", "backdrop", "node-levels", "slide", "warnings", "timing-controls"]) assertEquals(typeof RAIL_ICONS[key], "string", key);
+  for (const key of ["elements", "selection", "figure", "calculate", "export", "theme", "frames", "backdrop", "node-levels", "slide", "warnings", "timing-controls"]) assertEquals(typeof RAIL_ICONS[key], "string", key);
   for (const [id, markup] of Object.entries(RAIL_ICONS)) {
     const tags = [...markup.matchAll(/<(\w+)((?:\s+[\w-]+="[^"]*")*)\s*\/>/g)];
     assertEquals(tags.map((t) => t[0]).join(""), markup, `${id}: self-closed elements only`);
