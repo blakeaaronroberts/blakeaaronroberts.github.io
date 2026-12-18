@@ -176,6 +176,9 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   &:hover, &.active { color: $primary; border-bottom-color: $primary; }
 }
 .navbar .quarto-navbar-tools .quarto-navbar-tools-item { color: $navbar-fg; }
+// BUG46b: bug icon (beta-reporter) sits on the same line box as the other navbar tools.
+.navbar .quarto-navbar-tools .quarto-navbar-tools-item:has(> .beta-btn) { display: flex; align-items: center; }
+.navbar .quarto-navbar-tools .beta-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin: 0; }
 #quarto-search .aa-Autocomplete .aa-DetachedSearchButton { border: 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); }
 
 .nav-footer {
