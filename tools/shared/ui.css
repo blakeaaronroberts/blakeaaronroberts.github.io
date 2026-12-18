@@ -1,7 +1,10 @@
+/* UX2Y tokens (spec v2): one shadow for floating bars and panes, error tint and line, chevron and tick geometry.
+   Radius: 4 small controls, 8 fields/menu items/chips, 12 floating bars, panes, cards. Spacing: 4 8 12 16 24 40 64 only. */
+:root { --ui-shadow-float: 0 4px 16px color-mix(in srgb, var(--role-ink) 18%, transparent); --ui-err-tint: color-mix(in srgb, var(--role-problem) 14%, var(--role-background)); --ui-err-line: linear-gradient(var(--role-problem), var(--role-problem)); --ui-chev-size: 6px; --ui-stroke: 1.5px; --ui-tick-w: 8px; --ui-tick-h: 4px; --ui-s-half: 4px; }
 /* The shared component sheet (UX1b): flat, borderless, token-driven. Depth is fill steps (ground, raised, sunken, hover, accent-soft), never a line or shadow.
    Radius --ui-r-sm/md/lg. UI text is --ui-font-text; --ui-font-mono only for values, units and code. The only outline is the focus ring (state, not decoration).
    Dark mode is nothing here: the site swaps the roles. The .st-* classes force a state, for the specimen page and tests. */
-.ui-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--ui-h); padding: 0 var(--ui-s3); font: var(--ui-fw-strong) var(--ui-fs-control)/1 var(--ui-font-text); color: var(--role-ink); background: var(--role-raised); border: 0; border-radius: var(--ui-r-sm); cursor: pointer; white-space: nowrap; transition: background-color var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease); }
+.ui-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-s2); height: var(--ui-h); padding: 0 var(--ui-s3); font: var(--ui-fw-strong) var(--ui-fs-control)/1 var(--ui-font-text); color: var(--role-ink); background: var(--role-raised); border: 0; border-radius: var(--ui-r-sm); cursor: pointer; white-space: nowrap; transition: background-color var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease); }
 .ui-btn:hover, .ui-btn.st-hover { background: var(--role-hover); }
 .ui-btn:active, .ui-btn.st-active { background: var(--role-press); }
 .ui-btn:focus-visible, .ui-btn.st-focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
@@ -24,7 +27,7 @@
 
 /* tabs: the strip is a sunken track, the selected tab is accent-soft */
 .ui-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; background: var(--role-sunken); border-radius: var(--ui-r-sm); }
-.ui-tab { height: calc(var(--ui-h-bar) - 4px); padding: 0 var(--ui-s3); background: transparent; border: 0; border-radius: calc(var(--ui-r-sm) - 1px); font: var(--ui-fw-strong) var(--ui-fs-control)/1 var(--ui-font-text); color: var(--role-muted); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background-color var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease); }
+.ui-tab { height: calc(var(--ui-h-bar) - 4px); padding: 0 var(--ui-s3); background: transparent; border: 0; border-radius: calc(var(--ui-r-sm) - 1px); font: var(--ui-fw-strong) var(--ui-fs-control)/1 var(--ui-font-text); color: var(--role-muted); cursor: pointer; display: inline-flex; align-items: center; gap: var(--ui-s2); transition: background-color var(--ui-dur-fast) var(--ui-ease), color var(--ui-dur-fast) var(--ui-ease); }
 .ui-tab:hover, .ui-tab.st-hover { color: var(--role-ink); background: var(--role-hover); }
 .ui-tab[aria-selected="true"] { color: var(--role-ink); background: var(--role-accent-soft); }
 .ui-tab:focus-visible, .ui-tab.st-focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
@@ -32,23 +35,23 @@
 
 .ui-label { display: grid; gap: var(--ui-s1); }
 .ui-label > span, .ui-micro { font: var(--ui-fw-strong) var(--ui-fs-micro)/1.3 var(--ui-font-text); color: var(--role-muted); }
-.ui-field, .ui-select { box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-s2); font: 400 var(--ui-fs-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); min-width: 0; }
+.ui-field, .ui-select { box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-s2); font: 400 var(--ui-fs-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); min-width: 0; }
 .ui-field::placeholder { color: var(--role-muted); }
 .ui-field:hover, .ui-select:hover, .ui-field.st-hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
 .ui-field:focus, .ui-select:focus-visible, .ui-field.st-focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
 .ui-field:disabled { background: transparent; color: var(--role-muted); }
-.ui-field[aria-invalid="true"] { color: var(--role-problem); background: color-mix(in srgb, var(--role-problem) 14%, var(--role-background)); }
+.ui-field[aria-invalid="true"] { color: var(--role-problem); background: var(--ui-err-line) bottom / 100% 2px no-repeat, var(--ui-err-tint); }
 .ui-select { appearance: none; -webkit-appearance: none; padding-right: 28px; font-family: var(--ui-font-text);
   background-image: linear-gradient(45deg, transparent 50%, var(--role-muted) 50%, var(--role-muted) calc(50% + 1.5px), transparent calc(50% + 1.5px)), linear-gradient(-45deg, transparent 50%, var(--role-muted) 50%, var(--role-muted) calc(50% + 1.5px), transparent calc(50% + 1.5px));
   background-size: 5px 5px, 5px 5px; background-position: right 13px center, right 8px center; background-repeat: no-repeat; }
-.ui-editor { box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: var(--ui-s2) var(--ui-s3); font: 400 var(--ui-fs-control)/1.5 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); resize: vertical; }
+.ui-editor { box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: var(--ui-s2) var(--ui-s3); font: 400 var(--ui-fs-control)/1.5 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); resize: vertical; }
 .ui-editor:focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
 .ui-err { font: var(--ui-fw-text) var(--ui-fs-body)/1.4 var(--ui-font-text); color: var(--role-problem); }
 .ui-err b { font-weight: var(--ui-fw-heading); }
 
 .ui-check { display: inline-flex; align-items: center; gap: var(--ui-s2); min-height: var(--ui-h); font: var(--ui-fw-text) var(--ui-fs-body)/1.3 var(--ui-font-text); cursor: pointer; }
 .ui-check input { appearance: none; -webkit-appearance: none; margin: 0; width: 16px; height: 16px; border: 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); display: grid; place-content: center; cursor: pointer; }
-.ui-check input::after { content: ""; width: 8px; height: 4px; border: solid var(--role-on-accent); border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
+.ui-check input::after { content: ""; width: var(--ui-tick-w); height: var(--ui-tick-h); border: solid var(--role-on-accent); border-width: 0 0 var(--ui-stroke) var(--ui-stroke); transform: rotate(-45deg) translate(1px, -1px); opacity: 0; }
 .ui-check input:checked { background: var(--role-accent); }
 .ui-check input:checked::after { opacity: 1; }
 .ui-check input:focus-visible, .ui-check input.st-focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
@@ -56,7 +59,7 @@
 .ui-check input:disabled { background: transparent; }
 
 .ui-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--ui-s2); }
-.ui-cell { background: var(--role-raised); border-radius: var(--ui-r-md); padding: var(--ui-s2) var(--ui-s3) 6px; min-width: 0; }
+.ui-cell { background: var(--role-raised); border-radius: var(--ui-r-lg); padding: var(--ui-s2) var(--ui-s3) var(--ui-s2); min-width: 0; }
 .ui-range-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--ui-s2); }
 .ui-readout { font: 400 var(--ui-fs-control)/1.3 var(--ui-font-mono); font-variant-numeric: tabular-nums; color: var(--role-ink); white-space: nowrap; }
 .ui-readout u { text-decoration: none; color: var(--role-muted); }
@@ -76,17 +79,17 @@
 .ui-range:disabled::-webkit-slider-runnable-track { background: var(--role-sunken); }
 
 /* panes: raised cards with a gap between, sentence-case headers with a chevron, no lines */
-.ui-disc { background: var(--role-raised); border-radius: var(--ui-r-md); margin-bottom: var(--ui-s2); }
-.ui-disc > summary { list-style: none; display: flex; align-items: center; gap: var(--ui-s2); height: var(--ui-h-bar); padding: 0 var(--ui-s3); border-radius: var(--ui-r-md); cursor: pointer; font: var(--ui-fw-strong) var(--ui-fs-body)/1 var(--ui-font-text); color: var(--role-muted); user-select: none; }
+.ui-disc { background: var(--role-raised); border-radius: var(--ui-r-lg); margin-bottom: var(--ui-s2); }
+.ui-disc > summary { list-style: none; display: flex; align-items: center; gap: var(--ui-s2); height: var(--ui-h-bar); padding: 0 var(--ui-s3); border-radius: var(--ui-r-lg); cursor: pointer; font: var(--ui-fw-strong) var(--ui-fs-body)/1 var(--ui-font-text); color: var(--role-muted); user-select: none; }
 .ui-disc > summary::-webkit-details-marker { display: none; }
 .ui-disc > summary:hover { color: var(--role-ink); background: var(--role-hover); }
 .ui-disc > summary:focus-visible { outline: 2px solid var(--role-focus); outline-offset: -2px; }
 .ui-disc > summary .count { color: var(--role-muted); font-family: var(--ui-font-mono); }
 .ui-disc[open] > summary { color: var(--role-ink); }
-.ui-chev { margin-left: auto; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--ui-dur) var(--ui-ease); }
+.ui-chev { margin-left: auto; width: var(--ui-chev-size); height: var(--ui-chev-size); border: solid currentColor; border-width: 0 var(--ui-stroke) var(--ui-stroke) 0; transform: rotate(-45deg); transition: transform var(--ui-dur) var(--ui-ease); }
 .ui-disc[open] > summary .ui-chev, .ui-secbar[aria-expanded="true"] .ui-chev { transform: rotate(45deg); }
 .ui-disc .body { padding: 0 var(--ui-s3) var(--ui-s3); font: var(--ui-fw-text) var(--ui-fs-body)/1.45 var(--ui-font-text); }
-.ui-secbar { display: flex; align-items: center; gap: var(--ui-s2); width: 100%; height: var(--ui-h-bar); padding: 0 var(--ui-s3); background: var(--role-raised); color: var(--role-muted); border: 0; border-radius: var(--ui-r-md); font: var(--ui-fw-strong) var(--ui-fs-body)/1 var(--ui-font-text); text-align: left; cursor: pointer; }
+.ui-secbar { display: flex; align-items: center; gap: var(--ui-s2); width: 100%; height: var(--ui-h-bar); padding: 0 var(--ui-s3); background: var(--role-raised); color: var(--role-muted); border: 0; border-radius: var(--ui-r-lg); font: var(--ui-fw-strong) var(--ui-fs-body)/1 var(--ui-font-text); text-align: left; cursor: pointer; }
 .ui-secbar + .ui-secbar { margin-top: var(--ui-s2); }
 .ui-secbar:hover { color: var(--role-ink); background: var(--role-hover); }
 .ui-secbar[aria-expanded="true"] { color: var(--role-ink); }
@@ -95,7 +98,7 @@
 
 /* tables: no ink rules; muted sentence-case header; the one allowed line is a 50% hairline between data rows */
 .ui-table { border-collapse: collapse; font: 400 var(--ui-fs-control)/1 var(--ui-font-mono); font-variant-numeric: tabular-nums; margin: 0 auto; }
-.ui-table th { font: var(--ui-fw-strong) var(--ui-fs-micro)/1 var(--ui-font-text); color: var(--role-muted); padding: var(--ui-s2) var(--ui-s3) 6px; text-align: center; }
+.ui-table th { font: var(--ui-fw-strong) var(--ui-fs-micro)/1 var(--ui-font-text); color: var(--role-muted); padding: var(--ui-s2) var(--ui-s3) var(--ui-s2); text-align: center; }
 .ui-table td { height: var(--ui-h-dense); padding: 0 var(--ui-s3); text-align: center; }
 .ui-table tbody tr + tr td { border-top: 1px solid color-mix(in srgb, var(--role-rule) 50%, transparent); }
 .ui-table .io { background: var(--role-sunken); }
@@ -108,7 +111,7 @@
 .ui-status .msg.err { color: var(--role-problem); font-weight: var(--ui-fw-heading); }
 .ui-status .ro { white-space: nowrap; }
 .ui-status .ro b { font: 400 var(--ui-fs-micro)/1 var(--ui-font-mono); color: var(--role-ink); font-variant-numeric: tabular-nums; }
-.ui-lamp { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--role-accent); margin-right: 6px; vertical-align: middle; }
+.ui-lamp { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--role-accent); margin-right: var(--ui-s2); vertical-align: middle; }
 
 .ui-toolbar { display: flex; align-items: center; height: var(--ui-h-toolbar); background: var(--role-background); min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .ui-toolbar .name { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 var(--ui-s4); flex: none; }
@@ -116,25 +119,25 @@
 .ui-toolbar .group { display: flex; align-items: center; gap: 2px; padding: 0 var(--ui-s2); margin-right: var(--ui-s2); flex: none; }
 .ui-toolbar .end { margin-left: auto; }
 
-.ui-panel { background: var(--role-raised); border-radius: var(--ui-r-md); }
+.ui-panel { background: var(--role-raised); border-radius: var(--ui-r-lg); }
 .ui-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-s3); padding: var(--ui-s3); }
 .ui-panel-head h5 { margin: 2px 0 0; font: var(--ui-fw-heading) var(--ui-fs-title)/1.25 var(--ui-font-text); }
 .ui-panel-body { padding: 0 var(--ui-s3) var(--ui-s3); display: grid; gap: var(--ui-s3); }
 .ui-panel-actions { display: flex; gap: var(--ui-s1); flex-wrap: wrap; }
 
 .ui-note { padding: var(--ui-s2) var(--ui-s3); background: var(--role-accent-soft); border-radius: var(--ui-r-sm); font: var(--ui-fw-text) var(--ui-fs-body)/1.45 var(--ui-font-text); }
-.ui-note.no { background: color-mix(in srgb, var(--role-problem) 14%, var(--role-background)); }
+.ui-note.no { background: var(--ui-err-line) bottom / 100% 2px no-repeat, var(--ui-err-tint); }
 .ui-note.unsure { background: var(--role-sunken); color: var(--role-muted); }
 .ui-note b { font-weight: var(--ui-fw-heading); }
 
 /* overlays: a lighter fill step, 8px off the host; the modal sits on a scrim */
-.ui-menu { display: grid; gap: 2px; min-width: 11rem; padding: var(--ui-s1); background: var(--role-raised); border-radius: var(--ui-r-md); margin-top: var(--ui-s2); }
-.ui-menu button { height: var(--ui-h); padding: 0 var(--ui-s3); text-align: left; background: none; border: 0; border-radius: var(--ui-r-sm); font: var(--ui-fw-text) var(--ui-fs-control)/1 var(--ui-font-text); color: var(--role-ink); display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s4); cursor: pointer; }
+.ui-menu { display: grid; gap: 2px; min-width: 11rem; padding: var(--ui-s1); background: var(--role-raised); border-radius: var(--ui-r-lg); margin-top: var(--ui-s2); }
+.ui-menu button { height: var(--ui-h); padding: 0 var(--ui-s3); text-align: left; background: none; border: 0; border-radius: var(--ui-r-md); font: var(--ui-fw-text) var(--ui-fs-control)/1 var(--ui-font-text); color: var(--role-ink); display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s4); cursor: pointer; }
 .ui-menu button:hover, .ui-menu button.st-hover { background: var(--role-hover); }
 .ui-menu button:focus-visible, .ui-secbar:focus-visible { outline: 2px solid var(--role-focus); outline-offset: 2px; }
 .ui-menu hr { border: 0; height: var(--ui-s1); margin: 0; }
-.ui-kbd { font: 400 .6875rem/1 var(--ui-font-mono); padding: 3px 6px; border-radius: var(--ui-r-sm); background: var(--role-sunken); color: var(--role-ink); }
-.ui-tip { display: inline-flex; align-items: center; gap: var(--ui-s2); padding: 6px var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-ink); color: var(--role-background); font: var(--ui-fw-text) var(--ui-fs-micro)/1.2 var(--ui-font-text); }
+.ui-kbd { font: 400 .6875rem/1 var(--ui-font-mono); padding: var(--ui-s1) var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-sunken); color: var(--role-ink); }
+.ui-tip { display: inline-flex; align-items: center; gap: var(--ui-s2); padding: var(--ui-s1) var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-ink); color: var(--role-background); font: var(--ui-fw-text) var(--ui-fs-micro)/1.2 var(--ui-font-text); }
 .ui-tip .ui-kbd { background: color-mix(in srgb, var(--role-background) 20%, transparent); color: var(--role-background); }
 .ui-dialog { background: var(--role-raised); border-radius: var(--ui-r-lg); max-width: 26rem; }
 .ui-dialog header { display: flex; align-items: center; gap: var(--ui-s2); padding: var(--ui-s3) var(--ui-s4); }
