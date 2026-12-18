@@ -107,3 +107,10 @@ Deno.test("the lab's Output and Gates labels are shown", async () => {
   assert(/\.lg-inputs \.fe-grouplabel[^{]*\{[^}]*display: inline/.test(panes), "pane labels shown");
   assert(/\.lg-inputs \[hidden\][^{]*\{[^}]*display: none/.test(panes), "hidden stays hidden");
 });
+
+// STAB1: the hint says plainly that the box is the single place the function is entered.
+Deno.test("hint names the one input box and the views that follow it", async () => {
+  const { S } = await import("../src/strings.js");
+  assert(/only place|one box|single box/i.test(S.hint), S.hint);
+  assert(!/Type the function once/.test(S.hint), "old wording");
+});

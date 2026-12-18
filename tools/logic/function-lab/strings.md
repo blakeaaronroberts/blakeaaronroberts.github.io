@@ -9,7 +9,7 @@ Function Lab
 Function
 
 ### `S.hint`
-Type the function once, such as  F = AB + A'C . One output per line, or separated by  ; . Every view below uses it.
+Type the function in this one box, such as  F = AB + A'C . Use one line per output, or separate outputs with  ; . The truth table, map, circuit and steps below all follow this box.
 
 ### `S.startWith`
 F = AB + A'C + BC
