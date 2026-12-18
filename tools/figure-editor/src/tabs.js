@@ -62,7 +62,7 @@ export function stepTab(keys, current, delta) {
 export function rovingIndex(count, at, key) {
   if (count < 1) return null;
   if (key === "ArrowRight") return (at + 1) % count;
-  if (key === "ArrowLeft") return (at - 1 + count) % count;
+  if (key === "ArrowLeft") return at < 0 ? count - 1 : (at - 1 + count) % count;
   if (key === "Home") return 0;
   if (key === "End") return count - 1;
   return null;

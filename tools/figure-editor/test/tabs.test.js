@@ -25,6 +25,7 @@ Deno.test("rovingIndex: Left, Right, Home, End move focus; other keys do not", (
   eq(rovingIndex(6, 0, "ArrowRight"), 1, "right");
   eq(rovingIndex(6, 5, "ArrowRight"), 0, "right wraps");
   eq(rovingIndex(6, 0, "ArrowLeft"), 5, "left wraps");
+  eq(rovingIndex(6, -1, "ArrowLeft"), 5, "left from outside the tabs gives the last tab");
   eq(rovingIndex(6, 3, "Home"), 0, "home");
   eq(rovingIndex(6, 3, "End"), 5, "end");
   eq(rovingIndex(6, 3, "Enter"), null, "Enter opens, it does not move focus");
