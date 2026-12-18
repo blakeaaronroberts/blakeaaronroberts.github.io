@@ -22,10 +22,11 @@ const gapped = () => { let d = D.newDoc("G"); d = D.setMachine(d, "inputs", "A")
 
 Deno.test("Machine pane: type, reset, options each one Undo step; encoding pane sets a code", async () => {
   const { p, ed } = mounted(); load(ed, await detector());
-  assert(/Clock edge/.test(info(p, "machine").innerHTML) && /Unused states/.test(info(p, "machine").innerHTML), "options shown");
+  assert(/Clock edge/.test(info(p, "options").innerHTML) && /Unused states/.test(info(p, "options").innerHTML), "options shown");
+  assert(!/Clock edge/.test(info(p, "machine").innerHTML), "BUG50: machine pane is short");
   type(p, "machine", "kind", "moore"); eq(ed.doc.machine.kind, "moore"); ed.undo(); eq(ed.doc.machine.kind, "mealy");
-  type(p, "machine", "opt:clockEdge", "falling"); eq(ed.doc.machine.options.clockEdge, "falling"); ed.undo(); eq(ed.doc.machine.options.clockEdge, "rising");
-  type(p, "machine", "flipflop", "sr"); eq(ed.doc.machine.flipflop, "sr"); eq(D.toFsm(ed.doc).flipflop, undefined, "sr is not in fsm/0.1");
+  type(p, "options", "opt:clockEdge", "falling"); eq(ed.doc.machine.options.clockEdge, "falling"); ed.undo(); eq(ed.doc.machine.options.clockEdge, "rising");
+  type(p, "options", "flipflop", "sr"); eq(ed.doc.machine.flipflop, "sr"); eq(D.toFsm(ed.doc).flipflop, undefined, "sr is not in fsm/0.1");
   type(p, "encoding", "encoding", "one_hot"); eq(ed.doc.machine.encoding.type, "one_hot");
   type(p, "encoding", "encoding", "user"); const id = ed.doc.states[0].id; type(p, "encoding", `code:${id}`, "1111"); eq(D.codeOf(ed.doc, id), "1111");
   ed.undo(); assert(D.codeOf(ed.doc, id) !== "1111", "one step");
