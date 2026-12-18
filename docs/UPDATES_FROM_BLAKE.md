@@ -259,6 +259,8 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 #### Systems
 
+Right now ERs is the closest to what I'm imagining for these tools. Let's apply that design language to every tool, even back in digital.
+
 ##### ERs
 
 ![alt text](image-50.png)
@@ -291,6 +293,15 @@ This is coming along nicely. Only one note for now.
 - Make Shift+Drag the hotkey to resize an individual object and maintain it's current proportions.
 - Make Ctrl+Shift+Drag resize the entire diagram together.
 
+<<<<<<< HEAD
+##### Doc Gen
+
+Looks good, but the same. 
+- We need another revision of this. 
+
+## Features
+=======
+>>>>>>> 99da97e6b3f8bca9aed15d8b3b26e25e8139f25a
 
 ### Triaged 2026-12-17 (Proposed; awaiting Blake's go)
 
