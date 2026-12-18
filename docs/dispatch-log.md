@@ -853,3 +853,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a94ef7e59e95092d8)
 2026-12-18 | builder-editor | float default width 288px (tools/shared float.js) | STAB1 | sonnet/low
 2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a278bc4f923e87246)
+2026-12-18 | builder-slides | slides export CSP/sanitizer | STAB1 | sonnet/low
+2026-12-18 | builder-site | beta-reporter scope, fonts declaration, sri styles | STAB1 | sonnet/low
