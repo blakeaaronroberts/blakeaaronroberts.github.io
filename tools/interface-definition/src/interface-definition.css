@@ -1,58 +1,66 @@
-/* Interface Definition. Same UX2 look and structure as the Engineering Requirement page (requirements.css): one centred floating column,
-   raised cards, borderless fields on the sunken step, surface steps instead of lines. Roles and tokens only.
-   Spacing 4/8/12/16/24/40/64. Radius 4 small, 8 fields and chips, 12 cards. State is carried by the word and the mark, never colour alone. */
+/* Interface Definition (IF5). Same look as the Engineering Requirement page (requirements.css): one centred floating column,
+   raised cards, borderless fields on the sunken step, surface steps instead of lines. Role and ui tokens only, no literal colours.
+   Spacing 4/8/12/16/24/40/64. Radius 8 fields, rows and chips, 12 cards. State is carried by the word and the mark, never colour alone. */
 .if, .if-pane-body { display: grid; gap: 40px; align-content: start; font: 400 var(--ui-text-body)/1.5 var(--ui-font-text); color: var(--role-ink); }
 .if { --ui-h: 36px; max-width: 45rem; width: 100%; margin: 0 auto; box-sizing: border-box; padding: 40px 16px 64px; background: var(--role-background); min-width: 0; }
 .if-pane-body { gap: 16px; padding: 8px; }
 .if h3, .if-pane-body h3 { margin: 0; padding: 0; border: 0; font: 600 1.0625rem/1.3 var(--ui-font-text); }
-.if h4 { margin: 0; font: 600 var(--ui-text-body)/1.3 var(--ui-font-text); color: var(--role-muted); }
+.if h4 { margin: 0; font: 600 var(--ui-text-micro)/1.3 var(--ui-font-text); color: var(--role-muted); text-transform: uppercase; letter-spacing: .06em; }
 .if-pane-body h3 { font-size: var(--ui-text-body); }
-.if .ui-note { color: var(--role-muted); margin: 0; }
-.if-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
-.if-row .ui-label { flex: 1 1 12rem; }
-.if-empty { color: var(--role-muted); margin: 0; }
+.if .ui-note, .if-empty { color: var(--role-muted); margin: 0; }
+.if-row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: start; }
+.if-row .ui-label { flex: 1 1 12rem; min-width: 0; }
 
-/* fields: borderless fill on the sunken step, label above */
+/* fields: borderless fill on the sunken step; floating labels keep 52 px */
 .if .ui-label { display: grid; gap: 4px; }
 .if .ui-input { height: 36px; padding: 0 12px; font-family: var(--ui-font-text); font-size: var(--ui-text-body); }
-.if .ui-input:focus { background: var(--role-raised); outline-offset: 0; }
+.if .ui-input:focus { background: var(--role-raised); outline: 2px solid var(--role-focus); outline-offset: 0; }
+.if .ui-input[aria-invalid="true"] { box-shadow: inset 0 -2px 0 var(--role-problem); }
 .if .ui-select, .if .ui-select-root button { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); min-height: 36px; }
-.if .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-surface); }
+.if .ui-float .ui-input { height: 52px; padding: 22px 12px 4px; }
+.if .ui-float .ui-select, .if .ui-float .ui-select-root button { min-height: 52px; }
+.if .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-surface); border-radius: var(--ui-r-md); }
 .if .ui-btn:not(.is-primary):not(.is-quiet):hover { background: var(--role-hover); }
 .if .ui-btn:disabled { background: transparent; }
 
-/* floating cards: raised surface, no outline; properties step down to the surface fill */
-.if-card, .if-legacy { display: grid; gap: 24px; padding: 24px; border: 0; border-radius: var(--ui-r-lg); background: var(--role-raised); min-width: 0; }
-.if-card:focus-within { background: var(--role-raised); }
-.if-props { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
-.if-prop { display: grid; gap: 16px; padding: 16px; border: 0; border-radius: var(--ui-r-md); background: var(--role-surface); }
-.if-prop fieldset { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin: 0; padding: 0; border: 0; min-width: 0; }
-.if-prop legend { font: 600 var(--ui-text-micro)/1.3 var(--ui-font-text); color: var(--role-muted); padding: 0 0 4px; float: left; width: 100%; }
-.if-ends { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; padding: 16px; border-radius: var(--ui-r-md); background: var(--role-surface); }
-.if-ends .ui-label { flex: 1 1 12rem; }
-.if-arrow { display: inline-grid; place-items: center; height: 36px; color: var(--role-muted); }
+/* floating cards: Add bar, builder, legacy */
+.if-legacy, .if-builder, .if-insert { display: grid; gap: 24px; padding: 24px; border: 0; border-radius: var(--ui-r-lg); background: var(--role-raised); min-width: 0; }
+.if-insert { gap: 8px; }
+.if-builder-body { display: grid; gap: 24px; }
+.if-builder > h3 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+
+/* ends */
+.if-ends { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: start; padding: 16px; border-radius: var(--ui-r-md); background: var(--role-surface); }
+.if-ends .ui-label { flex: 1 1 12rem; min-width: 0; }
+.if-arrow { display: inline-grid; place-items: center; height: 52px; color: var(--role-muted); }
 .if-arrow svg { width: 16px; height: 16px; }
-.if-flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.if-flags li { padding: 8px 12px; background: var(--role-surface); border-radius: var(--ui-r-md); }
-.if-flags:empty { display: none; }
 .if-er-links { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.if-chip { margin-left: 8px; padding: 4px 8px; border-radius: 999px; font: 600 var(--ui-text-micro)/1 var(--ui-font-text); background: var(--role-surface); }
-.if-chip[data-state="ok"] { color: var(--role-accent); }
-.if-chip[data-state="warn"] { background: var(--role-accent); color: var(--role-on-accent); }
+.if-er-links:empty { display: none; }
+
+/* properties: filled rows; Why and how in a disclosure; controls wrap, never overlap */
+.if-props { margin: 0; padding: 0; list-style: none; display: grid; gap: 16px; }
+.if-prop { display: grid; gap: 16px; padding: 16px; border: 0; border-radius: var(--ui-r-md); background: var(--role-surface); min-width: 0; }
+.if-more > summary { cursor: pointer; color: var(--role-muted); min-height: 24px; }
+.if-more[open] > summary { margin-bottom: 16px; }
+.if-more .if-row + .if-row { margin-top: 16px; }
+.if-legend { flex: 1 0 100%; color: var(--role-muted); font: 600 var(--ui-text-micro)/1.3 var(--ui-font-text); text-transform: uppercase; letter-spacing: .06em; }
+.if-hints { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; color: var(--role-muted); font-size: var(--ui-text-micro); }
+.if-hints li b { color: var(--role-ink); }
+
+/* list: groups by ends, filled rows */
+.if-list { display: grid; gap: 16px; }
+.if-group { display: grid; gap: 8px; }
+.if-ifs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.if-if { display: grid; gap: 4px; padding: 12px 16px; border-radius: var(--ui-r-md); background: var(--role-surface); min-width: 0; }
+.if-if b { font-family: var(--ui-font-mono); }
+.if-sum[data-state="warn"] { font-weight: 600; }
+.if-meta, .if-summary { color: var(--role-muted); }
+.if-if:target, .if-if:focus { outline: 2px solid var(--role-focus); }
 
 /* narrow: one column, 44 px targets */
-.fe[data-fit="narrow"] .ui-btn { min-height: var(--ui-h-touch, 44px); }
+.fe[data-fit="narrow"] .ui-btn, .fe[data-fit="narrow"] .if-more > summary { min-height: var(--ui-h-touch, 44px); }
 .fe[data-fit="narrow"] .if { padding: 16px 16px 40px; gap: 24px; }
-.fe[data-fit="narrow"] .if-card, .fe[data-fit="narrow"] .if-legacy { padding: 16px; }
+.fe[data-fit="narrow"] .if-legacy, .fe[data-fit="narrow"] .if-builder, .fe[data-fit="narrow"] .if-insert { padding: 16px; }
+.fe[data-fit="narrow"] .if-ends .ui-label, .fe[data-fit="narrow"] .if-row .ui-label { flex-basis: 100%; }
+.fe[data-fit="narrow"] .if-arrow { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .if * { transition: none !important; } }
-
-/* ER9: align with the Engineering Requirements page. Floating-label fields keep their height so the label never sits on typed text. */
-.if .ui-float .ui-input { height: 52px; padding: 22px 12px 4px; }
-.if .ui-float .ui-select, .if .ui-float .ui-select-root button { min-height: 52px; }
-.if-row, .if-ends, .if-prop fieldset { align-items: start; }
-.if-arrow { height: 52px; }
-.if-card > h3 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
-.if-card > h4 { text-transform: uppercase; letter-spacing: .06em; font-size: var(--ui-text-micro); }
-.if-prop legend { text-transform: uppercase; letter-spacing: .06em; }
-.if-prop .ui-label, .if-row .ui-label { min-width: 0; }
-.if-card .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-raised); border-radius: var(--ui-r-md); }

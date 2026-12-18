@@ -2,9 +2,9 @@
 // (scripts/strings.js). {name} slots are filled with `fill`. The type list and example lists are data, in types.js.
 export const STRINGS = {
   toolName: "Interface Definition", title: "Interface Definition",
-  count: "Interfaces {n}", empty: "No interfaces yet. Add one from the Inputs pane, or from the Block Diagram.",
-  add: "Add interface", addIn: "From outside", addOut: "To outside", addInternal: "Between blocks",
-  addHelp: "A system interface comes from an engineering requirement: from outside (outside_to_type) or to outside (from_outside_type).",
+  count: "{n} interfaces", countOne: "1 interface", empty: "No interfaces yet.",
+  add: "Add", addHead: "Add interface", addIn: "From outside", addOut: "To outside", addInternal: "Between blocks",
+  addHelp: "Pick a starting point, then fill in the interface below.",
   added: "Added {id}.", removed: "Removed {id}.", undone: "Undone.", redone: "Redone.", loaded: "Loaded.",
   remove: "Remove interface", removeProperty: "Remove property", addProperty: "Add property", fillCommon: "Add suggested properties",
   nameLabel: "Name", from: "From", to: "To", type: "Type", typePick: "Choose a type", ers: "Engineering requirements (ids, separated by commas)",
@@ -16,6 +16,10 @@ export const STRINGS = {
   whyRef: "Which", whyText: "Because",
   howHead: "How do you know your design meets it?", howCalculation: "Calculation", howSimulation: "Simulation", howDatasheet: "Datasheet", howText: "Where is the evidence",
   resultsHead: "Flags", noFlags: "No problem found.",
+  // IF5 build: builder, list and disclosure (unapproved wording)
+  builderHead: "Interface", builderEditing: "Editing {id}", saveInterface: "Save", cancel: "Cancel", edit: "Edit", del: "Delete",
+  listHead: "Interfaces", ungrouped: "Ungrouped", whyHowToggle: "Why and how", noBlocks: "No blocks yet", ersHelp: "Comma-separated ER ids",
+  summaryOk: "no problem found", summaryFix: "{n} to fix", summaryLine: "From {from} to {to}, type {type}, {n} properties", noType: "no type", saved: "Saved {id}.", suggestHead: "Suggested properties", jumpDraft: "{id} (in the builder): {n} to fix", systemShort: "System",
   // IF5: the shared checker in the Results pane (unapproved wording)
   checkerHead: "Checker", flagsHead: "Flags", fixHead: "To fix", nothingToFix: "Nothing to fix.", showExample: "Example", weak: "Weak:", strong: "Stronger:",
   stateProblem: "problem found", stateOk: "no problem found", stateFix: "fix", stateHint: "check", stateAsk: "ask yourself", jumpTo: "{id}: {n} to fix",

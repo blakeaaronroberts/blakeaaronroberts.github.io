@@ -89,3 +89,14 @@ Deno.test("legacy: skipped when the tool already has its own autosave, or when n
   const s = createSession({ legacy: () => [diagram({ a: "1" }), diagram({ a: "2" })] });
   s.chooseLegacy(null); eq([s.pending, s.doc.interfaces.length], [null, 0]);
 });
+
+Deno.test("IF5: commitInterface adds and saves with all properties as one Undo step", () => {
+  const s = createSession();
+  const id = s.commitInterface(null, { from: "outside", to: "system", type: "other", erIds: ["ER1"], properties: [{ name: "Vmax", value: "5V" }, { name: "I", value: "1A" }] });
+  eq(s.doc.interfaces[0].properties.map((p) => p.id), ["P1", "P2"]);
+  s.commitInterface(id, { from: "outside", to: "b1", type: "other", erIds: [], properties: [{ id: "P2", name: "I", value: "2A" }, { name: "new", value: "" }] });
+  eq(s.doc.interfaces[0].properties.map((p) => [p.id, p.value]), [["P2", "2A"], ["P3", ""]]);
+  eq(s.doc.interfaces[0].to, "b1");
+  s.undo();
+  eq(s.doc.interfaces[0].properties.length, 2);
+});
