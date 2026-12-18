@@ -2,12 +2,12 @@
 import { stylesheetProblems } from "../sri-lib.js";
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error("FAIL: " + m); } else console.log("ok: " + m); };
-const G = "https://fonts.googleapis.com/css2?family=Fira+Mono&display=swap";
-const decl = { [G]: "unpinned: Google varies CSS per browser" };
+const G = "https://fonts.example/css2?family=Test&display=swap";
+const decl = { [G]: "unpinned: varies per browser" };
 ok(stylesheetProblems(`<link rel="stylesheet" href="${G}">`, decl).length === 0, "declared stylesheet passes");
 ok(stylesheetProblems(`<link rel="stylesheet" href="https://evil.example/a.css">`, decl).length === 1, "undeclared stylesheet fails");
 ok(stylesheetProblems(`<link href='https://evil.example/a.css' rel='stylesheet'>`, decl).length === 1, "attribute order and quotes handled");
-ok(stylesheetProblems(`<link rel="preconnect" href="https://fonts.gstatic.com">`, decl).length === 0, "preconnect ignored");
+ok(stylesheetProblems(`<link rel="preconnect" href="https://static.example">`, decl).length === 0, "preconnect ignored");
 ok(stylesheetProblems(`<link rel="stylesheet" href="/local.css"><link rel="stylesheet" href="site_libs/x.css">`, decl).length === 0, "local stylesheets ignored");
 ok(stylesheetProblems(`<link rel="stylesheet" href="//cdn.example/a.css">`, decl).length === 1, "protocol-relative fails");
 ok(stylesheetProblems(`<link rel="preload" as="style" href="https://evil.example/a.css">`, decl).length === 1, "preload as=style fails");

@@ -75,6 +75,8 @@ jobs:
         run: |
           quarto run scripts/test/contrast.test.js
           quarto run scripts/contrast.js
+      - name: No Google Fonts references
+        run: quarto run scripts/test/no-google-fonts.test.js
       - name: Privacy scan (tracked files)
         run: quarto run scripts/privacy-scan.js
 
