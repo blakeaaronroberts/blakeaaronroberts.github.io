@@ -18,8 +18,8 @@ Deno.test("the frame readout: Frame n/last, and No frames when there are none", 
 });
 
 Deno.test("the grid readout names the step: ½ by default, 1 for a whole module", () => {
-  assertEquals(gridText(1), "Grid ½");
-  assertEquals(gridText(2), "Grid 1");
+  assertEquals(gridText(1), "Snap ½");
+  assertEquals(gridText(2), "Snap 1");
 });
 
 Deno.test("the zoom readout: 100% at the opening view, more when closer", () => {

@@ -10,8 +10,8 @@ export const zoomText = (scale) => `${Math.round(0.05 / scale * 100)}%`;
 export const frameText = (selected, count) => count ? `Frame ${Math.max(0, selected)}/${count - 1}` : "No frames";
 /** The part after the stepper's number input: "/8". */
 export const frameTotalText = (count) => count ? `/${count - 1}` : "no frames";
-/** "Grid ½" or "Grid 1": `grid` is 1 for half a module (the default), 2 for a whole one. */
-export const gridText = (grid) => `Grid ${grid === 2 ? "1" : "½"}`;
+/** "Snap ½" or "Snap 1": `grid` is 1 for half a module (the default), 2 for a whole one. */
+export const gridText = (grid) => `Snap ${grid === 2 ? "1" : "½"}`;
 export const figureName = (title) => title?.trim() || UNTITLED;
 /** The name block's autosave line; the dot only echoes it. */
 export const saveText = (state) => state === "saved" ? "Autosaved in this browser" : state === "off" ? AUTOSAVE_OFF : "Not saved yet";

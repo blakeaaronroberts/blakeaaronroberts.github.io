@@ -117,7 +117,7 @@ export const RAIL_ICONS = {
   elements: '<rect x="2" y="2" width="4" height="4"/><rect x="10" y="2" width="4" height="4"/><rect x="2" y="10" width="4" height="4"/><path d="M12 10v4M10 12h4"/>',
   selection: '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/><rect x="6" y="6" width="4" height="4"/>',
   figure: '<path d="M4 2h5l3 3v9H4zM9 2v3h3M6 9h4M6 12h4"/>',
-  logic: '<path d="M2 3h3c4 0 7 2 9 5-2 3-5 5-9 5H2c2-3 2-7 0-10z"/>',
+  calculate: '<rect x="3" y="2" width="10" height="12"/><path d="M5 5h6M5 8h.01M8 8h.01M11 8h.01M5 11h.01M8 11h.01M11 11h.01"/>',
   export: '<path d="M3 5v8h10V5M8 11V2M5 5l3-3 3 3"/>',
   theme: '<circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"/>',
   slide: '<rect x="2" y="2" width="12" height="8"/><path d="M8 10v3M5 13h6"/>',
