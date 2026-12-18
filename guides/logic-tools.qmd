@@ -10,3 +10,9 @@ Boolean-logic and number-systems tools: Function Lab, Boolean Solver, and Number
 - Function Lab: `tools/logic/function-lab/`
 - Boolean Solver: `tools/logic/solver/`
 - Number Systems: `tools/logic/number-systems/`
+- Adder Delay: `tools/logic/adder-delay/`
+- Setup and Hold: `tools/logic/setup-hold/`
+
+**Adder delay and critical path.** Compares ripple-carry, block-lookahead and prefix adder delays for N bits, with a sweep over widths. It also finds the longest and shortest path through a small gate network, entered as `name delay: inputs`, one gate per line. It reads and writes no file format.
+
+**Setup and hold timing.** Checks a flip-flop to flip-flop path. It reports setup and hold slack, the least clock period and the highest clock rate, shows the sums, and draws a timing figure. It reads and writes no file format.
