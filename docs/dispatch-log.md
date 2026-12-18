@@ -793,3 +793,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a571ecf2ad8216f21)
 2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a035d901330627828)
 2026-12-18 | builder-editor | UXFIX-C timing listener leak (from CR2) | UXFIX-C | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent adb8cc5999bafee19)
+2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a1efe7be2bb63544d)
