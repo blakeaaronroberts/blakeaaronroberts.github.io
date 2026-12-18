@@ -3,7 +3,7 @@
 export const STRINGS = {
   toolName: "Block Diagram", newTitle: "Block diagram",
   select: "Select", connect: "Connect", undo: "Undo", redo: "Redo", remove: "Delete",
-  scaleAll: "Scale all", scaleAllTitle: "Drag a handle to resize every block together (Shift does the same while held)",
+  scaleAll: "Scale all", scaleAllTitle: "Drag a handle to resize every block together (Shift+Drag Corner)",
   open: "Open", saveProject: "Save project", saveJson: "Save file",
   place: "Place {name}",
   hintSelect: "Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Drag from a box's border to connect.",
