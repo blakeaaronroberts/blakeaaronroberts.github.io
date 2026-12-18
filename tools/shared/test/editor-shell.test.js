@@ -147,8 +147,8 @@ Deno.test("destroy gives back every listener the shell put on window and documen
   eq(env.count(), 0);
 });
 
-// RAIL1: wrench slide, floating pane, lock, dock, Alt+arrow, phone sheet, layout in the saved options.
-Deno.test("RAIL1: the wrench slides the rail; the pane floats, locks, docks and moves by key; layout is saved", () => {
+// RAIL1, BUG53: wrench slide, docked pane, dock side, phone sheet, layout in the saved options. No floating pane.
+Deno.test("RAIL1: the wrench slides the rail; the pane docks left or right; layout is saved", () => {
   const { root, shell, rail, saved, ctl } = mount();
   ctl.railShow();
   const wrench = shell.toolbar.children[0], railEl = root.querySelector(".fe-rail");
@@ -158,21 +158,16 @@ Deno.test("RAIL1: the wrench slides the rail; the pane floats, locks, docks and 
   assert(railEl.hidden && shell.el.dataset.slide === "up", "wrench slides it up");
   wrench.fire("click", { detail: 1 });
   assert(!railEl.hidden && wrench.getAttribute("aria-pressed") === "true" && wrench.getAttribute("aria-expanded") === "true" && rail.float.slide, "wrench slides it down");
-  assert(shell.el.dataset.float === "float" && shell.left.style.width, "the pane floats with its own size");
-  const x0 = rail.float.rect.x;
+  eq(shell.el.dataset.float, "docked", "BUG53: the pane is docked by default"); eq(shell.el.dataset.dock, "left");
+  assert(!shell.left.querySelector('[data-fly="move"], [data-fly="resize"], [data-fly="lock"]'), "no move, resize or lock control");
+  assert(!shell.left.querySelector(".fe-fly-resize"), "no resize corner");
   shell.left.fire("keydown", { key: "ArrowRight", altKey: true });
-  eq(rail.float.rect.x, x0 + 8, "Alt+Right moves 8");
-  const w0 = rail.float.rect.w;
-  shell.left.fire("keydown", { key: "ArrowRight", altKey: true, shiftKey: true });
-  eq(rail.float.rect.w, w0 + 8, "Alt+Shift+Right resizes 8");
-  shell.left.querySelector('[data-fly="lock"]').fire("click");
-  assert(rail.float.locked && shell.left.querySelector('[data-fly="lock"]').getAttribute("aria-pressed") === "true", "locked");
-  shell.left.fire("keydown", { key: "ArrowRight", altKey: true });
-  eq(rail.float.rect.x, x0 + 8, "a locked pane stays");
-  shell.left.querySelector('[data-fly="lock"]').fire("click");
+  assert(!("rect" in rail.float), "Alt+arrow no longer moves a pane");
   shell.left.querySelector('[data-fly="dock-right"]').fire("click");
-  eq(rail.float.dock, "right"); eq(rail.dock, "right"); eq(shell.left.dataset.float, "docked");
-  assert(saved.length > 0 && JSON.parse(JSON.stringify(normalizeRail(rail)).length ? JSON.stringify(normalizeRail(JSON.parse(JSON.stringify(rail)))) : "{}").float.dock === "right", "layout survives a save and load");
+  eq(rail.float.dock, "right"); eq(rail.dock, "right"); eq(shell.left.dataset.float, "docked"); eq(shell.el.dataset.dock, "right", "BUG53: the editor knows the dock side, so the rail goes left");
+  shell.left.querySelector('[data-fly="dock-right"]').fire("click");
+  eq(rail.float.dock, "right", "the active side stays; the pane never floats");
+  assert(saved.length > 0 && JSON.parse(JSON.stringify(normalizeRail(JSON.parse(JSON.stringify(rail))))).float.dock === "right", "layout survives a save and load");
   shell.left.fire("keydown", { key: "Escape" });
   eq(shell.el.dataset.fly, "closed");
   shell.el.clientWidth = 400; ctl.railSync();
@@ -186,13 +181,10 @@ Deno.test("a click whose closest() match has no data-fly is ignored, not a TypeE
   shell.left.fire("click", { target: { closest: () => ({ dataset: { action: "x" } }) } });
 });
 
-Deno.test("BUG47c: an unlocked float hides on deselect and returns on the next selection; a locked one stays", () => {
-  const { shell, rail, ctl } = mount(); rail.float.slide = true; ctl.railShow();
+Deno.test("BUG53: a docked pane stays open when the selection clears (only a floating pane hid)", () => {
+  const { rail, ctl } = mount(); rail.float.slide = true; ctl.railShow();
   const open = () => ctl.listedNow().filter((p) => ctl.isOpen(p.el)).length;
   if (!open()) ctl.railToggle(ctl.listedNow()[0].key); ctl.selectionChanged(1);
   assert(open() === 1, "open on selection");
-  const rect = { ...rail.float.rect };
-  ctl.selectionChanged(0); assert(open() === 0, "hidden on deselect");
-  ctl.selectionChanged(1); assert(open() === 1, "back on selection"); eq(rail.float.rect, rect, "same place");
-  rail.float.locked = true; ctl.selectionChanged(0); assert(open() === 1, "locked float stays");
+  ctl.selectionChanged(0); assert(open() === 1, "still open on deselect");
 });

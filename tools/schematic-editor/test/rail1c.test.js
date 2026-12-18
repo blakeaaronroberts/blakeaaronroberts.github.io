@@ -15,8 +15,27 @@ Deno.test("RAIL1c: the Workbench page spans the screen on a phone", async () => 
   const shell = await Deno.readTextFile(new URL("../../shared/shell.css", import.meta.url));
   assert(/body:has\(\.fe-mount\) main\.content\s*\{[^}]*screen-start \/ screen-end/.test(shell), "main.content not full width");
 });
-Deno.test("RAIL1c: a floating or sheet pane is placed against the whole editor grid, not its flyout cell", async () => {
+Deno.test("RAIL1c: a sheet pane is placed against the whole editor grid; no floating pane rule is left", async () => {
   const sh = await Deno.readTextFile(new URL("../../shared/editor-shell.css", import.meta.url));
-  const l = sh.split("\n").find((x) => x.includes('.fe-left[data-float="float"]'));
+  const l = sh.split("\n").find((x) => x.includes('.fe-left[data-float="sheet"]') && x.includes("position"));
   assert(/position:\s*absolute;\s*grid-area:\s*auto/.test(l), l);
+  assert(!sh.includes('data-float="float"') && !sh.includes("fe-fly-resize"), "floating pane CSS removed");
+});
+Deno.test("BUG53: the rail is placed against the whole grid and sits opposite the dock", async () => {
+  const sh = await Deno.readTextFile(new URL("../../shared/editor-shell.css", import.meta.url));
+  assert(/\[data-rail\]\[data-slide\][^{]*\.fe-rail\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/.test(sh), "rail spans the grid so dock right cannot place it in a zero-width column");
+  assert(/\[data-dock="left"\] \.fe-rail\s*\{[^}]*right:\s*var\(--ui-s2\)/.test(sh) && /\[data-dock="right"\] \.fe-rail\s*\{[^}]*left:\s*var\(--ui-s2\)/.test(sh), "opposite side");
+});
+Deno.test("BUG53: tab highlights have padding around the letters", async () => {
+  const sh = await Deno.readTextFile(new URL("../../shared/editor-shell.css", import.meta.url));
+  assert(/\.fe-tab\s*\{[^}]*padding:\s*0 var\(--ui-s4\)/.test(sh), "tab padding");
+});
+Deno.test("BUG53: toolbar icons share one row and the compact menus do not clip", async () => {
+  const sh = await Deno.readTextFile(new URL("../../shared/editor-shell.css", import.meta.url));
+  assert(/\.fe-toolbar\s*\{[^}]*align-items:\s*center/.test(sh), "toolbar row centred");
+  assert(/fe-menu-compact|fe-left :is/.test(sh) || /max-width:\s*100%/.test(sh), "compact menus");
+});
+Deno.test("BUG53: the bug icon sits in the navbar's row at the same height as the other icons", async () => {
+  const fr = await Deno.readTextFile(new URL("../../shared/frame.css", import.meta.url));
+  assert(/quarto-navbar-tools-item\s*\{[^}]*align-items:\s*center/.test(fr) && /\.beta-btn\s*\{[^}]*position:\s*static/.test(fr), "bug icon in the row");
 });

@@ -14,7 +14,7 @@ import { railControlsHtml } from "./rail-controls.js";
 import { mountStrip } from "./strip.js";
 import { arrangeTopRail } from "./top-rail.js";
 import { startTips } from "../../tips.js";
-import { DOCK_NAMES, FLOAT_ICONS, SIDES, defaultRect, dockRect, keyAction, moveRect, normalizeFloat, resizeRect, sheetRect, snapSide } from "./float.js";
+import { DOCK_NAMES, FLOAT_ICONS, SIDES, normalizeFloat, sheetRect } from "./float.js";
 
 export const paneHtml = (p) => {
   const views = (p.views ? ` data-views="${p.views.join(" ")}"` : "") + (p.icon ? ` data-icon="${esc(p.icon)}"` : "");
@@ -25,12 +25,11 @@ export const panesHtml = (defs) => defs.map(paneHtml).join("");
 /** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */
 export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
 const ib = (fly, label, icon, extra = "") => `<button type="button" class="${BUTTON} fe-fly-icon" data-fly="${fly}" aria-label="${label}" data-tip="${label}"${extra}><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`;
-// RAIL1: grip (move), lock (size and place), four docks, close; a corner handle resizes.
+// BUG53: dock left, dock right, close. The pane is always docked; there is no move, lock or resize.
 const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane">
-      ${ib("move", "Move pane", FLOAT_ICONS.move)}${ib("lock", "Locked", ICONS.lock, ' aria-pressed="false"')}${ib("dock-left", DOCK_NAMES.left, ICONS.dockleft)}${ib("dock-right", DOCK_NAMES.right, ICONS.dockright)}
+      ${ib("dock-left", DOCK_NAMES.left, ICONS.dockleft)}${ib("dock-right", DOCK_NAMES.right, ICONS.dockright)}
       <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close pane" data-tip="Close pane"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
     </div>`;
-const FLY_RESIZE = `<button type="button" class="fe-fly-resize" data-fly="resize" aria-label="Resize pane" data-tip="Resize pane"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${FLOAT_ICONS.resize}</svg></button>`;
 const WRENCH = `<button type="button" class="${BUTTON} fe-wrench" data-wrench aria-label="Workspace" data-tip="Workspace" aria-pressed="false" aria-expanded="false"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${FLOAT_ICONS.wrench}</svg></button>`;
 
 export function mountPanes(ctx) {
@@ -45,11 +44,11 @@ export function mountPanes(ctx) {
   life.add(() => tips.stop());   // BUG47b: the shell starts the tips itself, so every tool (Workbench, Figure Editor too) shows them on the rail and float
   rail.float = normalizeFloat(rail.float);
   const fl = rail.float;
+  rail.dock = fl.dock;   // BUG53: the dock side is the one choice; the rail floats opposite it
   const bar = root.querySelector(".fe-toolbar");
   if (bar && !bar.querySelector("[data-wrench]")) bar.insertAdjacentHTML("afterbegin", WRENCH);   // leftmost icon of the top rail
   const wrench = root.querySelector("[data-wrench]");
   const bounds = () => ({ w: editor.clientWidth || 1280, h: editor.clientHeight || 800 });
-  const reduced = () => !!win.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   let railLast = [];
   const RAIL = true;
   const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));
@@ -61,18 +60,8 @@ export function mountPanes(ctx) {
   const listedNow = () => railPanes(paneDescs(), ctx.getShown?.() ?? getView());   // a split view lists both modules' panes
   /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
   function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
-  /** BUG47c: an unlocked float hides when the selection clears and comes back, same place, on the next selection; a locked one stays. */
-  let hadSel = false, hiddenByDeselect = null;
-  function selectionChanged(total) {
-    const has = total > 0;
-    if (has && hiddenByDeselect) { const keys = hiddenByDeselect; hiddenByDeselect = null; for (const p of listedNow()) setOpen(p.el, keys.includes(p.key)); railRecord(); railSync(); }
-    else if (has) hiddenByDeselect = null;
-    else if (hadSel && !fl.locked && floatMode(editor.clientWidth || 1280) === "float") {
-      const open = listedNow().filter((p) => isOpen(p.el)).map((p) => p.key);
-      if (open.length) { hiddenByDeselect = open; for (const p of listedNow()) setOpen(p.el, false); railRecord(); railSync(); }
-    }
-    hadSel = has;
-  }
+  /** BUG53: a docked pane stays as it is when the selection clears (BUG47c's hide-on-deselect was for the floating pane). */
+  function selectionChanged() {}
   let railSig = "", railLayoutSig = "", railPush = false;
   function railRecord() {   // the open panes of the module in view, saved
     const listed = listedNow();
@@ -80,12 +69,12 @@ export function mountPanes(ctx) {
     const open = listed.filter((p) => isOpen(p.el)).map((p) => p.key);
     if (JSON.stringify(rail.open[getView()]) !== JSON.stringify(open)) { rail.open[getView()] = open; saveOptions(); }
   }
-  /** RAIL1: where the pane is: a phone sheet, docked to a side (the old flyout) or floating (a rect, or a top/bottom dock). */
-  function floatMode(width) { return width < SINGLE_BELOW ? "sheet" : fl.dock === "left" || fl.dock === "right" ? "docked" : "float"; }
+  /** BUG53: where the pane is: a phone sheet, or docked to a side. */
+  function floatMode(width) { return width < SINGLE_BELOW ? "sheet" : "docked"; }
   function applyFloat(width) {
     const mode = floatMode(width), b = bounds();
     leftEl.dataset.float = mode; editor.dataset.float = mode;
-    const r = mode === "sheet" ? sheetRect(b) : mode === "float" ? (fl.dock ? dockRect(fl.dock, b) : (fl.rect = fl.rect ? moveRect(fl.rect, 0, 0, b, false) : defaultRect(b))) : null;
+    const r = mode === "sheet" ? sheetRect(b) : null;
     for (const k of ["left", "top", "width", "height"]) leftEl.style[k] = "";
     if (r) { leftEl.style.left = `${r.x}px`; leftEl.style.top = `${r.y}px`; leftEl.style.width = `${r.w}px`; leftEl.style.height = `${r.h}px`; }
     return mode;
@@ -111,14 +100,9 @@ export function mountPanes(ctx) {
     editor.dataset.slide = fl.slide ? "down" : "up";
     if (bar) railEl.style.top = `${bar.offsetTop + bar.offsetHeight}px`;
     if (wrench) { wrench.setAttribute("aria-pressed", String(fl.slide)); wrench.setAttribute("aria-expanded", String(fl.slide)); }
-    editor.dataset.floatLocked = fl.locked ? "yes" : "no";
     editor.dataset.rail = railOn ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
-    const lock = leftEl.querySelector('[data-fly="lock"]');
-    lock.setAttribute("aria-pressed", String(fl.locked));
-    const lockName = fl.locked ? "Locked" : "Unlocked"; lock.setAttribute("aria-label", lockName); lock.dataset.tip = lockName;
-    lock.querySelector("svg").innerHTML = fl.locked ? ICONS.lock : ICONS.unlock;
     for (const side of SIDES) leftEl.querySelector(`[data-fly="dock-${side}"]`)?.setAttribute("aria-pressed", String(fl.dock === side));
-    for (const k of ["move", "resize", ...SIDES.map((x) => `dock-${x}`)]) { const el = leftEl.querySelector(`[data-fly="${k}"]`); if (el) el.disabled = fl.locked || width < SINGLE_BELOW; }
+    for (const side of SIDES) { const el = leftEl.querySelector(`[data-fly="dock-${side}"]`); if (el) el.disabled = width < SINGLE_BELOW; }
     const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}${mode}${fl.slide}`;
     if (now !== railLayoutSig) {
       const wasPush = railPush; railPush = L.push; railLayoutSig = now;
@@ -180,7 +164,6 @@ export function mountPanes(ctx) {
       if (to === null) return;
       e.preventDefault(); e.stopPropagation(); all[to].focus();
     });
-    leftEl.insertAdjacentHTML("beforeend", FLY_RESIZE);
     const store = () => { saveOptions(); railSync(); };
     const slide = (yes, focus) => {
       fl.slide = yes;
@@ -193,54 +176,18 @@ export function mountPanes(ctx) {
       const b = e.target.closest("[data-fly]"); if (!b || b.disabled || !b.dataset?.fly) return;
       const k = b.dataset.fly;
       if (k === "close") railClose(true);
-      else if (k === "lock") { fl.locked = !fl.locked; store(); }
       else if (k.startsWith("dock-")) {
-        const side = k.slice(5); fl.dock = fl.dock === side ? null : side;
-        if (side === "left" || side === "right") rail.dock = side;
-        if (!fl.dock && !fl.rect) fl.rect = defaultRect(bounds());
+        const side = k.slice(5);
+        if (SIDES.includes(side)) { fl.dock = side; rail.dock = side; }
         store();
       }
     });
-    const change = (dx, dy, dw, dh) => {
-      if (fl.locked || floatMode(editor.clientWidth || 1280) !== "float") return;
-      const b = bounds(), start = fl.dock ? dockRect(fl.dock, b) : fl.rect ?? defaultRect(b);
-      fl.dock = null;
-      fl.rect = dw || dh ? resizeRect(start, dw, dh, b, false) : moveRect(start, dx, dy, b, false);
-      store();
-    };
-    leftEl.addEventListener("keydown", (e) => {   // Alt+arrow moves 8 px, Alt+Shift+arrow resizes 8 px
-      const a = keyAction(e); if (!a) return;
-      e.preventDefault(); e.stopPropagation(); change(a.dx, a.dy, a.dw, a.dh);
-    });
-    let drag = null;
-    leftEl.addEventListener("pointerdown", (e) => {
-      const h = e.target.closest?.('[data-fly="move"], [data-fly="resize"]');
-      if (!h || h.disabled || fl.locked || floatMode(editor.clientWidth || 1280) !== "float") return;
-      const b = bounds();
-      drag = { kind: h.dataset.fly, x: e.clientX, y: e.clientY, rect: fl.dock ? dockRect(fl.dock, b) : fl.rect ?? defaultRect(b) };
-      h.setPointerCapture?.(e.pointerId); e.preventDefault();
-    });
-    leftEl.addEventListener("pointermove", (e) => {
-      if (!drag) return;
-      const b = bounds(), dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      fl.dock = null;
-      fl.rect = drag.kind === "move" ? moveRect(drag.rect, dx, dy, b, false) : resizeRect(drag.rect, dx, dy, b, false);
-      applyFloat(editor.clientWidth || 1280);
-    });
-    const end = () => {
-      if (!drag) return;
-      const kind = drag.kind; drag = null;
-      const side = kind === "move" && fl.rect ? snapSide(fl.rect, bounds()) : null;   // within 24 px of an edge: snaps there
-      if (side) { fl.dock = side; if (side === "left" || side === "right") rail.dock = side; }
-      store();
-    };
-    leftEl.addEventListener("pointerup", end); leftEl.addEventListener("pointercancel", end);
     leftEl.addEventListener("keydown", (e) => {   // Escape in the flyout shuts it and returns to the rail
       if (e.key !== "Escape" || e.ctrlKey || e.altKey || editor.dataset.fly !== "open") return;
       e.preventDefault(); e.stopPropagation(); railClose(true);
     });
     life.on(doc, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
-      if (!fl.locked && editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
+      if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
     }, true);
     root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
