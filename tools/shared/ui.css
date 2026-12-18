@@ -35,15 +35,25 @@
 
 .ui-label { display: grid; gap: var(--ui-s1); }
 .ui-label > span, .ui-micro { font: var(--ui-fw-strong) var(--ui-fs-micro)/1.3 var(--ui-font-text); color: var(--role-muted); }
-.ui-field, .ui-select { box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-s2); font: 400 var(--ui-fs-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); min-width: 0; }
-.ui-field::placeholder { color: var(--role-muted); }
-.ui-field:hover, .ui-select:hover, .ui-field.st-hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
-.ui-field:focus, .ui-select:focus-visible, .ui-field.st-focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
-.ui-field:disabled { background: transparent; color: var(--role-muted); }
-.ui-field[aria-invalid="true"] { color: var(--role-problem); background: var(--ui-err-line) bottom / 100% 2px no-repeat, var(--ui-err-tint); }
+.ui-field, .ui-input, .ui-select { box-sizing: border-box; height: var(--ui-h); padding: 0 var(--ui-s2); font: 400 var(--ui-fs-control)/1 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); min-width: 0; }
+.ui-field::placeholder, .ui-input::placeholder { color: var(--role-muted); }
+.ui-field:hover, .ui-input:hover, .ui-select:hover, .ui-field.st-hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
+.ui-field:focus, .ui-input:focus, .ui-select:focus-visible, .ui-field.st-focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
+.ui-field:disabled, .ui-input:disabled { background: transparent; color: var(--role-muted); }
+.ui-field[aria-invalid="true"], .ui-input[aria-invalid="true"] { color: var(--role-problem); background: var(--ui-err-line) bottom / 100% 2px no-repeat, var(--ui-err-tint); }
 .ui-select { appearance: none; -webkit-appearance: none; padding-right: 28px; font-family: var(--ui-font-text);
   background-image: linear-gradient(45deg, transparent 50%, var(--role-muted) 50%, var(--role-muted) calc(50% + 1.5px), transparent calc(50% + 1.5px)), linear-gradient(-45deg, transparent 50%, var(--role-muted) 50%, var(--role-muted) calc(50% + 1.5px), transparent calc(50% + 1.5px));
   background-size: 5px 5px, 5px 5px; background-position: right 13px center, right 8px center; background-repeat: no-repeat; }
+.ui-input { width: 100%; }
+/* data-tip tooltip (opt in with .ui-tipped): CSS only, on hover and keyboard focus. Tools that draw their own (schematic tourui) do not add the class. */
+.ui-tipped { position: relative; }
+.ui-tipped[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + var(--ui-s2)); transform: translateX(-50%); z-index: 20; padding: var(--ui-s1) var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-ink); color: var(--role-background); font: var(--ui-fw-text) var(--ui-fs-micro)/1.2 var(--ui-font-text); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--ui-dur-fast) var(--ui-ease); }
+.ui-tipped[data-tip]:hover::after, .ui-tipped[data-tip]:focus-visible::after { opacity: 1; visibility: visible; transition-delay: 400ms; }
+/* floating bar: a raised 12px pill over the canvas, the one shadow token */
+.ui-floatbar { display: inline-flex; align-items: center; gap: 2px; padding: var(--ui-s1); background: var(--role-raised); border-radius: var(--ui-r-lg); box-shadow: var(--ui-shadow-float); }
+.ui-floatbar .ui-btn { background: transparent; }
+.ui-floatbar .ui-btn:hover { background: var(--role-hover); }
+.ui-floatbar .ui-btn[aria-pressed="true"] { background: var(--role-accent-soft); }
 .ui-editor { box-sizing: border-box; width: 100%; min-height: 5.5rem; padding: var(--ui-s2) var(--ui-s3); font: 400 var(--ui-fs-control)/1.5 var(--ui-font-mono); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); resize: vertical; }
 .ui-editor:focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
 .ui-err { font: var(--ui-fw-text) var(--ui-fs-body)/1.4 var(--ui-font-text); color: var(--role-problem); }
@@ -153,8 +163,8 @@
 .ui-canvas .ui-status { position: absolute; left: var(--ui-s4); bottom: var(--ui-s4); border-radius: var(--ui-r-sm); background: var(--role-raised); }
 
 .ui-range { touch-action: pan-y; }
-@media (prefers-reduced-motion: reduce) { .ui-btn, .ui-tab, .ui-chev { transition: none !important; } }
-@media (pointer: coarse) { .ui-btn, .ui-field, .ui-select, .ui-tab { min-height: var(--ui-h-touch); } .ui-btn.is-icon { width: var(--ui-h-touch); } .ui-range { height: var(--ui-h-touch); } }
+@media (prefers-reduced-motion: reduce) { .ui-tipped::after { transition: none !important; } .ui-btn, .ui-tab, .ui-chev { transition: none !important; } }
+@media (pointer: coarse) { .ui-btn, .ui-field, .ui-input, .ui-select, .ui-tab { min-height: var(--ui-h-touch); } .ui-btn.is-icon { width: var(--ui-h-touch); } .ui-range { height: var(--ui-h-touch); } }
 
 /* UX1h: forced colours restore the outlines the flat look drops; print drops chrome; coarse pointers get 44px targets. */
 @media (forced-colors: active) {

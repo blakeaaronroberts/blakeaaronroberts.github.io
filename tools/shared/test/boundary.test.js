@@ -114,7 +114,7 @@ Deno.test("tools/shared/ui.css uses roles and tokens only: no literal colour, fo
   const css = (await Deno.readTextFile(new URL("shared/ui.css", tools))).replace(/\/\*[\s\S]*?\*\//g, "");
   assert(!/#[0-9a-fA-F]{3,8}\b/.test(css), "no hex colour");
   assert(!/\b(rgb|rgba|hsl|hsla)\(/.test(css), "no rgb or hsl colour");
-  assert(!/box-shadow|text-shadow|drop-shadow/.test(css), "no shadow");
+  assert(!/text-shadow|drop-shadow/.test(css) && !/box-shadow:(?! var\(--ui-shadow-float\))/.test(css), "no shadow but the one token");
   assert(!/font(-family)?:[^;]*["']/.test(css), "no named font");
   const names = new Set([...css.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => m[1]));
   const bad = [...names].filter((n) => n !== "p" && !/^(role|plate|ui)-/.test(n));
