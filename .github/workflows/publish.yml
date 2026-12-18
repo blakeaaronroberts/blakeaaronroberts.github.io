@@ -65,6 +65,10 @@ jobs:
         run: quarto run tools/logic/function-lab/test/run.js
       - name: Logic requirements tests
         run: quarto run tools/logic/requirements/test/run.js
+      - name: Adder delay tests
+        run: quarto run tools/logic/adder-delay/test/run.js
+      - name: Setup and hold tests
+        run: quarto run tools/logic/setup-hold/test/run.js
       - name: Strings documents agree with code
         run: quarto run scripts/test/strings.test.js
       - name: Contrast tests and theme contrast check
