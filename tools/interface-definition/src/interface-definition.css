@@ -45,3 +45,14 @@
 .fe[data-fit="narrow"] .if { padding: 16px 16px 40px; gap: 24px; }
 .fe[data-fit="narrow"] .if-card, .fe[data-fit="narrow"] .if-legacy { padding: 16px; }
 @media (prefers-reduced-motion: reduce) { .if * { transition: none !important; } }
+
+/* ER9: align with the Engineering Requirements page. Floating-label fields keep their height so the label never sits on typed text. */
+.if .ui-float .ui-input { height: 52px; padding: 22px 12px 4px; }
+.if .ui-float .ui-select, .if .ui-float .ui-select-root button { min-height: 52px; }
+.if-row, .if-ends, .if-prop fieldset { align-items: start; }
+.if-arrow { height: 52px; }
+.if-card > h3 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.if-card > h4 { text-transform: uppercase; letter-spacing: .06em; font-size: var(--ui-text-micro); }
+.if-prop legend { text-transform: uppercase; letter-spacing: .06em; }
+.if-prop .ui-label, .if-row .ui-label { min-width: 0; }
+.if-card .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-raised); border-radius: var(--ui-r-md); }

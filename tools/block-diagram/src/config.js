@@ -76,13 +76,16 @@ const block = {
     const b = D.asSymbol(D.block(d, id)), at = { nw: [b.x, b.y], n: [b.x + b.w / 2, b.y], ne: [b.x + b.w, b.y], e: [b.x + b.w, b.y + b.h / 2], se: [b.x + b.w, b.y + b.h], s: [b.x + b.w / 2, b.y + b.h], sw: [b.x, b.y + b.h], w: [b.x, b.y + b.h / 2] };
     return HANDLES.map((name) => ({ name, p: at[name] }));
   },
-  resize(base, id, handle, [dx, dy], { shift, flags } = {}) {
-    const one = D.resizeBlock(base, id, handle, dx, dy);
-    if (!(flags?.scaleAll || shift)) return one;
-    const a = D.block(base, id), b = D.block(one, id);
-    const [sa, sb] = [D.asSymbol(a), D.asSymbol(b)];
-    const f = handle.length === 1 && "ns".includes(handle) ? sb.h / sa.h : sb.w / sa.w;
-    return D.scaleAll(base, f, [handle.includes("w") ? a.x + a.w : a.x, handle.includes("n") ? a.y + a.h : a.y]);
+  // ER9: Shift+drag keeps the block's proportions; Ctrl+Shift+drag (or the Scale all toggle) resizes the whole diagram together.
+  resize(base, id, handle, [dx, dy], { shift, ctrl, flags } = {}) {
+    const all = flags?.scaleAll || (shift && ctrl);
+    if (!all && !shift) return D.resizeBlock(base, id, handle, dx, dy);
+    const a = D.block(base, id), sa = D.asSymbol(a), one = D.asSymbol(D.block(D.resizeBlock(base, id, handle, dx, dy), id));
+    const fw = one.w / sa.w, fh = one.h / sa.h;
+    const f = handle.length === 1 ? ("ns".includes(handle) ? fh : fw) : (Math.abs(fw - 1) >= Math.abs(fh - 1) ? fw : fh);
+    if (all) return D.scaleAll(base, f, [handle.includes("w") ? a.x + a.w : a.x, handle.includes("n") ? a.y + a.h : a.y]);
+    const corner = { e: "se", w: "sw", s: "se", n: "ne" }[handle] ?? handle;
+    return D.resizeBlock(base, id, corner, (corner.includes("e") ? 1 : -1) * (f - 1) * a.w, (corner.includes("s") ? 1 : -1) * (f - 1) * a.h);
   },
 };
 
