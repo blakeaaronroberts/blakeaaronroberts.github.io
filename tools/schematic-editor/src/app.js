@@ -198,7 +198,7 @@ export async function mount(root, options = {}) {
   const say0 = (html) => { const s = options.host && root.querySelector(`[data-slot="status"]`); if (s) s.innerHTML = html; else root.innerHTML = html; };   // a host's shell is never wiped
   // U1.5: while the pack loads, the page shows a skeleton: a progress line and flat blocks where the toolbar and the left column will be
   const skeleton = createSkeleton(document, { message: "Loading the symbol pack…" });
-  startTips();   // BUG46: [data-tip] tips are placed in the viewport, never clipped by a scrolling bar
+  const tips = startTips(); life.add(() => tips.stop());   // BUG46: [data-tip] tips are placed in the viewport, never clipped by a scrolling bar; destroy() stops them
   startFrame();   // --ui-top: the navbar's bottom edge, so the skeleton and the editor sit below it (shared/src/frame.js)
   if (options.host) root.append(skeleton); else root.replaceChildren(skeleton);
   let loaded;
