@@ -8,6 +8,7 @@ css:
   - ../../shared/editor-shell.css
   - ../../shared/svinput.css
   - ../../shared/logic.css
+  - ../page.css
   - ../../shared/src/editor/float-field.css
   - ../truth-table/src/table.css
   - ../kmap/src/kmap.css

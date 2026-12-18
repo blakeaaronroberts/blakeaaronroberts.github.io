@@ -8,6 +8,7 @@ css:
   - ../../shared/editor-shell.css
   - ../../shared/svinput.css
   - ../../shared/logic.css
+  - ../page.css
   - ../kmap/src/kmap.css
 ---
 
