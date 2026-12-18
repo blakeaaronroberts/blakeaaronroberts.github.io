@@ -99,7 +99,8 @@ export function layoutPresets(element, tool, life) {
   if (!end) return;
   const group = make("span", { className: "fe-layouts" });
   group.setAttribute("role", "group"); group.setAttribute("aria-label", W.layout);
-  const split = make("button", { type: "button", textContent: W.split, title: W.splitView });
+  const split = make("button", { type: "button", textContent: W.split });
+  split.setAttribute("data-tip", W.splitView);
   split.dataset.splitMenu = ""; split.setAttribute("aria-haspopup", "menu"); split.setAttribute("aria-expanded", "false");
   group.append(split);
   end.prepend(group);

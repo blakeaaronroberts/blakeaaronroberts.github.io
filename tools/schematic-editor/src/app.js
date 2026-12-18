@@ -165,7 +165,7 @@ export function toolbarGroups() {
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
     fileend: `${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
-    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous frame")}<span class="fe-stepword" aria-hidden="true">Frame</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to frame" title="Type a frame number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next frame")}</span>`,
+    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous frame")}<span class="fe-stepword" aria-hidden="true">Frame</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to frame" data-tip="Type a frame number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next frame")}</span>`,
     frameexport: btn("navframes", "Export cycles", "", "", "Export each frame in the active workspace as SVG or PNG"),
     help: btn("help", "Keys", "?"),
     // U1.5: the figure's name with its autosave state, over the left column
@@ -232,9 +232,9 @@ export async function mount(root, options = {}) {
     { title: "Theme", cls: "fe-pane fe-theme", views: ["figure","timing","function","sv"], name: "fe-doc", html: `<label class="form-label">Canvas ${uiSelectHtml({ label: "Canvas", options: [["auto", "Auto (follows system)"], ["light", "Light"], ["dark", "Dark"]], attrs: { name: "fe-canvas" } })}</label>
         <p class="fe-theme-note"></p>
         <div class="fe-theme-buttons" role="group" aria-label="Theme">${btn("theme", "Private theme…")}${btn("themereset", "Default theme")}</div>
-        <fieldset class="fe-levelcolours"><legend class="label-mono" title="Colours are saved with the figure; defaults follow the theme.">Level colours</legend>
+        <fieldset class="fe-levelcolours"><legend class="label-mono" data-tip="Colours are saved with the figure; defaults follow the theme.">Level colours</legend>
           <div class="fe-lc-head" aria-hidden="true"><span></span><span>Light</span><span>Dark</span><span></span></div>
-          ${LEVELS.map((l) => `<div class="fe-lc-row" data-level="${l.value}"><span class="fe-lc-name">${l.value} <small>${l.name}</small></span><input type="color" data-mode="light" aria-label="Level ${l.value}, light canvas"><input type="color" data-mode="dark" aria-label="Level ${l.value}, dark canvas"><button type="button" class="${BUTTON}" data-lc-reset="${l.value}" aria-label="Level ${l.value} back to the theme default" title="Back to the theme default">↺</button></div>`).join("")}
+          ${LEVELS.map((l) => `<div class="fe-lc-row" data-level="${l.value}"><span class="fe-lc-name">${l.value} <small>${l.name}</small></span><input type="color" data-mode="light" aria-label="Level ${l.value}, light canvas"><input type="color" data-mode="dark" aria-label="Level ${l.value}, dark canvas"><button type="button" class="${BUTTON}" data-lc-reset="${l.value}" aria-label="Level ${l.value} back to the theme default" data-tip="Back to the theme default">↺</button></div>`).join("")}
           <ul class="fe-lc-warnings" aria-live="polite"></ul>
           <div class="fe-theme-buttons">${btn("levelsreset", "Reset all to the defaults")}</div>
         </fieldset>` },
@@ -246,7 +246,7 @@ export async function mount(root, options = {}) {
           <label class="form-label">Arrangement ${uiSelectHtml({ label: "Arrangement", attrs: { name: "fe-slide-arrangement" } })}</label></fieldset>
         <fieldset class="fe-slide-outputs" data-outputs="table"><legend class="label-mono">Table columns</legend><div></div></fieldset>
         <fieldset class="fe-slide-outputs" data-outputs="kmap"><legend class="label-mono">K-maps for</legend><div></div></fieldset>
-        <fieldset class="fe-splits"><legend class="label-mono">Dividers</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" title="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">Reset dividers to the layout's defaults</button></fieldset>
+        <fieldset class="fe-splits"><legend class="label-mono">Dividers</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" data-tip="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">Reset dividers to the layout's defaults</button></fieldset>
         <ul class="fe-slide-regions" aria-label="Regions"></ul>
         <div class="fe-theme-buttons" role="group" aria-label="Add a region">${btn("addschematic", "+ Schematic")}${btn("addtiming", "+ Timing")}${btn("addtruth", "+ Truth table")}${btn("addkmap", "+ K-map")}${btn("addtext", "+ Text")}</div>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected frame's step on the timing diagram</span></label>
@@ -656,9 +656,9 @@ export async function mount(root, options = {}) {
   function renderPalette() {
     const tile = (t) => {
       const draft = pack.statusOf(t) !== "approved", family = pack.parametersOf(t, doc.elements);
-      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} title="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
+      return `<li><button type="button" class="fe-part${draft ? " is-draft" : ""}" data-type="${esc(t)}"${family.length ? ' aria-haspopup="dialog"' : ""} data-tip="${esc(pack.def(t).description)}${draft ? " (draft)" : ""}">${thumbnail(pack, t)}<span>${esc(t)}</span>${family.length ? `<em class="fe-fam" aria-hidden="true">${esc(family.map((q) => (typeof q.default === "number" ? `${q.values[0]}–${q.values.at(-1)}` : q.values.join("/"))).join(" · "))}</em>` : ""}${draft ? '<em class="fe-draft">draft</em>' : ""}</button></li>`;
     };
-    const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" title="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
+    const preset = (p) => `<li><button type="button" class="fe-part" data-preset="${esc(p.id)}" data-tip="${esc(p.name)}: a block with these pins; size, shape, pins and labels can all be changed">${blockThumbnail(pack, p.params)}<span>${esc(p.name)}</span></button></li>`;
     paletteUsed = supersededInUse();
     paletteModules = moduleKey();
     // F22.2: the file's modules, each placed as a block (an instance); one that contains the module shown is not offered
@@ -666,7 +666,7 @@ export async function mount(root, options = {}) {
     const moduleTile = (name) => {
       const ok = canPlace(doc.modules, name, inside);
       const tip = ok ? `${name}: a block for this module. Double-click a placed block to open it.` : name === inside ? "A module cannot contain itself." : `${name} contains ${inside}, so it cannot go inside it.`;
-      return `<li><button type="button" class="fe-part" data-module="${esc(name)}"${ok ? "" : " disabled"} title="${esc(tip)}">${blockThumbnail(pack, instanceParams(name, doc.modules[name]))}<span>${esc(name)}</span></button></li>`;
+      return `<li><button type="button" class="fe-part" data-module="${esc(name)}"${ok ? "" : " disabled"} data-tip="${esc(tip)}">${blockThumbnail(pack, instanceParams(name, doc.modules[name]))}<span>${esc(name)}</span></button></li>`;
     };
     const sectionList = paletteSections(pack, paletteUsed);   // SE2: an accordion, every section closed until one is opened
     const shown = openSection(opt.cats, [...(names.length ? ["modules"] : []), ...sectionList.map((s) => s.id)]);
@@ -801,8 +801,8 @@ export async function mount(root, options = {}) {
       pair(field("X", `ls:${which}:dx`, 'type="number" min="-40" max="40" step="0.5"', "Move right, in grid steps (negative moves left)") +
         field("Y", `ls:${which}:dy`, 'type="number" min="-40" max="40" step="0.5"', "Move up, in grid steps (negative moves down)"));
   };
-  const SIZE_TIP = 'title="A side needs one more module than it has pins."';
-  const PIN_TIP = 'title="Comma-separated pin names; append an optional label after a colon."';
+  const SIZE_TIP = 'data-tip="A side needs one more module than it has pins."';
+  const PIN_TIP = 'data-tip="Comma-separated pin names; append an optional label after a colon."';
   const blockFields = (el, values) => {
     const g = geometryOf(el.params), pins = Object.keys(g.pins);
     return group("Block", choice("Shape", "blkShape", SHAPES.map((s) => [s, s])) +
@@ -821,7 +821,7 @@ export async function mount(root, options = {}) {
     styled = {};
     if (pendingLabel) {
       key = "pending";
-      html = `<p>New label at [${pendingLabel.at.join(", ")}]</p>${field("Label text (TeX, such as $A_0$)", "pendingText", 'title="Press Enter to add the label; Escape cancels."')}`;
+      html = `<p>New label at [${pendingLabel.at.join(", ")}]</p>${field("Label text (TeX, such as $A_0$)", "pendingText", 'data-tip="Press Enter to add the label; Escape cancels."')}`;
     } else if (selectedJunction && junctionIsFourWay(selectedJunction)) {
       const j = doc.junctions.find((x) => x.id === selectedJunction);
       key = `junction:${selectedJunction}`;
@@ -833,7 +833,7 @@ export async function mount(root, options = {}) {
       const el = doc.elements.find((e) => e.id === selection.elements[0]);
       const def = el && pack.defFor(el);
       key = `el:${el?.id}`;
-      html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span title="Position">⌖ <b data-text="elPos"></b></span><span title="Rotation">⟳ <b data-text="elRot"></b></span><span title="Mirror">⇋ <b data-text="elMirror"></b></span></p>` +
+      html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span data-tip="Position">⌖ <b data-text="elPos"></b></span><span data-tip="Rotation">⟳ <b data-text="elRot"></b></span><span data-tip="Mirror">⇋ <b data-text="elMirror"></b></span></p>` +
         group("Label", field("Text", "elLabel", "", "Label (TeX, such as $R_1$)") + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
       if (el) {
         text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = el.at.join(", "); text.elRot = `${el.rotation ?? 0}°`;
@@ -880,7 +880,7 @@ export async function mount(root, options = {}) {
         ? field("Name", "wireNet", "", "Net label: the signal name used by the timing diagram")
         : "";
       const levelTitle = wires.some((wire) => doc.groups?.logic_generated_levels?.[wire.id] === wire.level)
-        ? 'title="This gate-driven level is calculated from its input levels."'
+        ? 'data-tip="This gate-driven level is calculated from its input levels."'
         : "";
       const levelHtml = `<p class="fe-level" data-text="levelText"></p>${choice("Level", "level", levelOpts(), levelTitle, "Logic level")}`;
       let restHtml = "";
@@ -901,7 +901,7 @@ export async function mount(root, options = {}) {
         netPlaceHtml = pair(choice("Side", "wireNetSide", [["", "automatic (above or right)"], ["up", "above"], ["down", "below"], ["left", "left"], ["right", "right"]], "", "Net label position") +
           field("Gap", "wireNetGap", "", "Net label offset (extra grid steps away from the wire)"));
         restHtml += choice("Arrows", "wireArrow", [...(arrow === null ? [["", "mixed", true]] : []), ["none", "none"], ["end", "end"], ["start", "start"], ["both", "both"]], "", "Arrowheads") +
-          `<label class="form-check"><input class="form-check-input" type="checkbox" data-field="wireBusEnabled" title="Show a bus slash, even when the bus label is blank."> <span class="form-check-label">Bus</span></label>` +
+          `<label class="form-check"><input class="form-check-input" type="checkbox" data-field="wireBusEnabled" data-tip="Show a bus slash, even when the bus label is blank."> <span class="form-check-label">Bus</span></label>` +
           field("Bus text", "wireBus", "", "Bus label (optional): leave blank to show the bus slash without a label");
         values.wireBusEnabled = new Set(wires.map((w) => w.bus === undefined)).size > 1
           ? "mixed"
@@ -1017,7 +1017,7 @@ export async function mount(root, options = {}) {
     const dot = $(".fe-dot"), text = $(".fe-save-text"); if (!dot || !text) return;
     dot.dataset.state = state;
     text.textContent = saveText(state);
-    text.title = state === "off" ? AUTOSAVE_OFF : "";
+    if (state === "off") text.setAttribute("data-tip", AUTOSAVE_OFF); else text.removeAttribute("data-tip");
   }
   /** The timing pane follows the circuit immediately: its node buttons and frames update after each edit. */
   function internalNodesForWires(wireIds) {
@@ -3038,7 +3038,7 @@ export async function mount(root, options = {}) {
       <text x="${r.x + 0.3}" y="${r.y + 0.3 + k}" font-size="${k}" font-family="var(--bs-font-monospace)" fill="${roles.accent}">${esc(r.label)}</text>
       <rect data-handle="1" x="${r.x + r.w - 1}" y="${r.y + r.h - 1}" width="1" height="1" fill="${roles.accent}" style="cursor:nwse-resize"/>
     </g>`).join("");
-    slideBar.innerHTML = `<span class="label-mono">Layout</span>${Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === s.layout).map(([k, v]) => `<button type="button" class="fe-layout" data-layout="${k}" aria-pressed="${s.layout === k}" title="${esc(v.name)}">${layoutThumb(k, s, roles)}<span>${esc(v.name)}</span></button>`).join("")}`;
+    slideBar.innerHTML = `<span class="label-mono">Layout</span>${Object.entries(SLIDE_LAYOUTS).filter(([k, v]) => !v.mix || k === s.layout).map(([k, v]) => `<button type="button" class="fe-layout" data-layout="${k}" aria-pressed="${s.layout === k}" data-tip="${esc(v.name)}">${layoutThumb(k, s, roles)}<span>${esc(v.name)}</span></button>`).join("")}`;
     slideView.setAttribute("viewBox", `-1 -1 ${w + 2} ${h + 2}`);
     slideView.innerHTML = `<rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="${roles.accent}" stroke-width="${lw * 1.5}"/>${body}${outlines}`;
   }

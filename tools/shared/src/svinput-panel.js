@@ -75,7 +75,7 @@ export function mountSvInput(host, { onCircuit = () => {}, onRefused = () => {},
     problems.replaceChildren(...list.map((p) => {
       if (!(p.file && p.line)) return el("li", { textContent: formatProblem(p) });
       const b = button(formatProblem(p), () => showLine(p.file, p.line));
-      b.title = "Select this line";
+      b.setAttribute("data-tip", "Select this line");
       return el("li", {}, b);
     }));
   }

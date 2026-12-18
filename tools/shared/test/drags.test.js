@@ -47,7 +47,7 @@ Deno.test("status: text, tooltip, error flag, role, revision", () => {
   const seen = [];
   const s = createStatus(el, { title: true, alert: true, onSay: (m) => seen.push(m) });
   s.say("Bad.", true);
-  assert(el.textContent === "Bad." && el.title === "Bad." && el.attrs.has("data-error") && el.attrs.get("role") === "alert" && s.revision === 1);
+  assert(el.textContent === "Bad." && el.attrs.get("data-tip") === "Bad." && el.attrs.has("data-error") && el.attrs.get("role") === "alert" && s.revision === 1);
   s.say("Fine.");
   assert(!el.attrs.has("data-error") && el.attrs.get("role") === "status" && s.revision === 2 && seen.length === 2 && seen[0].error);
   const plain = { textContent: "", toggleAttribute() {}, setAttribute() { throw new Error("no role"); } };

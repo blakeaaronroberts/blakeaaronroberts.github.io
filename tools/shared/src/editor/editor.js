@@ -439,7 +439,7 @@ export function createEditor(root, config, options = {}) {
   on(shell.el, "click", onCommandClick);
   for (const pane of shell.el.querySelectorAll?.(".fe-pane") ?? []) listenPane(pane, "click", onCommandClick);
   on(zoomCell, "click", () => fitView());
-  if (gridCell) { on(gridCell, "click", () => actions.grid()); gridCell.title = "Grid step; click to change"; }   // the zoom cell resets to Fit
+  if (gridCell) { on(gridCell, "click", () => actions.grid()); gridCell.setAttribute("data-tip", "Grid step; click to change"); }   // the zoom cell resets to Fit
   if (menuEl) stops.push(onFieldChange(menuEl, (name, value) => {
     const next = config.onField(doc, name, value, selection);
     if (!next) return;

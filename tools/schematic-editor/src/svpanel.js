@@ -101,7 +101,7 @@ export function createSvPanel({ root, buttonClass, replace, run = runImport }) {
   function showProblems(problems) {
     el.problems.innerHTML = problems.map((p) => {
       const text = esc(formatProblem(p));
-      return p.file && p.line ? `<li><button type="button" class="fe-sv-problem" data-key="${esc(p.file)}" data-line="${p.line}" title="Select this line">${text}</button></li>` : `<li>${text}</li>`;
+      return p.file && p.line ? `<li><button type="button" class="fe-sv-problem" data-key="${esc(p.file)}" data-line="${p.line}" data-tip="Select this line">${text}</button></li>` : `<li>${text}</li>`;
     }).join("");
   }
 

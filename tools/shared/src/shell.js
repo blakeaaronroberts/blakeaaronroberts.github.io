@@ -35,7 +35,7 @@ export function editableName(el, { get, set, label = "Project name" }) {
   el.classList.add("fe-name-editable");
   const refreshLabel = () => el.setAttribute("aria-label", `${label}: ${get()}. Edit`);
   refreshLabel();
-  el.title = `${label}. Click to rename; file names follow it.`;
+  el.setAttribute("data-tip", `${label}. Click to rename; file names follow it.`);
   function edit() {
     if (box) return;
     const input = make("input", { type: "text", className: "form-control form-control-sm fe-name-input", value: get(), maxLength: NAME_MAX, spellcheck: false });

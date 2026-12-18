@@ -12,7 +12,7 @@ export function createStatus(el, { title = false, alert = false, onSay } = {}) {
       onSay?.({ text, error });
       revision++;
       el.textContent = text;
-      if (title) el.title = text;
+      if (title) el.setAttribute("data-tip", text);
       el.toggleAttribute("data-error", error);
       if (alert) el.setAttribute("role", error ? "alert" : "status");
     },

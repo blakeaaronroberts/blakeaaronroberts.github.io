@@ -68,7 +68,7 @@ function button(doc, icon, label, title) {
   el.type = "button";
   el.className = "btn btn-sm fe-btn fe-output-icon";
   el.setAttribute("aria-label", label);
-  el.title = title;
+  el.setAttribute("data-tip", title);
   el.innerHTML = iconSvg(icon);
   // Styled here: not every page that shows these controls loads ui.css.
   el.firstElementChild?.setAttribute("style", "width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round");
@@ -97,7 +97,7 @@ function formatSwitch(doc) {
     el.dataset.copyChoice = kind;
     el.textContent = text;
     el.setAttribute("aria-label", `Copy as ${OUTPUT_FORMATS[kind].label}`);
-    el.title = `Copy as ${OUTPUT_FORMATS[kind].label}`;
+    el.setAttribute("data-tip", `Copy as ${OUTPUT_FORMATS[kind].label}`);
     el.style.cssText = "border:0;border-radius:0;padding:0 5px;min-height:24px;font:inherit;font-size:.7rem;line-height:1;cursor:pointer";
     group.append(el);
     return el;
@@ -161,7 +161,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
   const showFormat = () => {
     const kind = copyFormat(kept());
     copy.dataset.outputFormat = kind;
-    copy.title = `Copy output as ${OUTPUT_FORMATS[kind].label}`;
+    copy.setAttribute("data-tip", `Copy output as ${OUTPUT_FORMATS[kind].label}`);
     copy.setAttribute("aria-label", copy.title);
     for (const el of format.choices) {
       const on = el.dataset.copyChoice === kind;

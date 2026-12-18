@@ -70,7 +70,7 @@ export function codeView(textarea) {
   }
   function markButton(m) {
     const b = make("button", "svc-mark");
-    b.type = "button"; b.textContent = "!"; b.title = m.messages.join("\n");
+    b.type = "button"; b.textContent = "!"; b.setAttribute("data-tip", m.messages.join("\n"));
     b.setAttribute("aria-label", describe(m));
     b.addEventListener("focus", () => goTo(m.line, false));
     b.addEventListener("click", () => goTo(m.line, true));
