@@ -4,7 +4,7 @@ import { ICONS, iconSvg } from "../src/icons.js";
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 
 const EDITOR = ["select", "wire", "solder", "port", "label", "rotate", "mirror", "mirrorv", "delete", "undo", "redo", "copy", "paste", "zoomout", "zoomin", "fit", "new", "open", "importsv", "save", "export", "projectzip", "png", "navframes", "help"];
-const SHARED = ["play", "pause", "step", "back", "reset", "more", "info", "close", "lock", "unlock", "dockright", "dockleft", "collapse", "chevron", "warning", "check", "plus", "minus"];
+const SHARED = ["play", "pause", "step", "back", "reset", "more", "info", "close", "lock", "unlock", "dockright", "dockleft", "collapse", "chevron", "warning", "check", "plus", "minus", "book"];
 const NEED = { path: ["d"], circle: ["cx", "cy", "r"], rect: ["x", "y", "width", "height"] };
 
 Deno.test("every editor icon and every new shared icon is present, and nothing else", () => {
