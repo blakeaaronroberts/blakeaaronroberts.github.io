@@ -106,7 +106,8 @@ Deno.test("resize by a handle is one Undo step; Scale all (the toggle) scales ev
   ed.undo(); eq(ed.doc.blocks.map((x) => x.w), [60, 60]);
   p.press("Scale all");
   m.down(60, 60, { shiftKey: true }); m.move(120, 120, { shiftKey: true }); m.up();
-  eq(ed.doc.blocks.map((x) => x.w), [120, 120], "Shift does the same");
+  eq([ed.doc.blocks[0].w, ed.doc.blocks[0].h, ed.doc.blocks[1].w], [120, 120, 60], "ER9: Shift resizes this block only, keeping its proportions");
+  ed.undo();
   assert(b);
 });
 
