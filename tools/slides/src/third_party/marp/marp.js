@@ -2630,7 +2630,6 @@ section[data-color] h1,section[data-color] h2,section[data-color] h3,section[dat
  * @size 16:9 1280px 720px
  * @size 4:3 960px 720px
  */
-@import "https://fonts.bunny.net/css?family=Lato:400,900|Roboto+Mono:400,700&display=swap";
 pre code.hljs{
   display:block;
   overflow-x:auto;
