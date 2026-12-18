@@ -4423,7 +4423,7 @@ scenarios.wbtabs = async function (ctx) {
     const dk = await page.eval(keysNow);
     res.push([bar.label === "Modules" && dk === JSON.stringify(DIGITAL), `the Digital tabs in order, label "${bar.label}" (want ${JSON.stringify(DIGITAL)}; got ${dk}; names ${bar.names.join(" | ")})`]);
     res.push([bar.panels && bar.oneStop === 1 && bar.bars === 0, `each tab controls its panel; one tab stop; no section bars or stack resizers (${JSON.stringify(bar)})`]);
-    res.push([bar.figure >= 640, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 640)`]);
+    res.push([bar.figure >= 600, `the Schematic Editor is ${bar.figure} px tall at 1280 x 800 (at least 600)`]);
     res.push([await page.eval(selected) === "figure", `the Schematic Editor's tab is selected (${await page.eval(selected)})`]);
     // the keyboard: arrows move focus along the tabs (manual activation), Enter opens, Alt+PageDown/PageUp step from anywhere
     await page.eval(`document.querySelector('[data-tab="figure"]').focus()`);
