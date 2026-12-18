@@ -83,3 +83,12 @@ Deno.test("PLAN1F: tolerance and mode chips read as text; old parts and statemen
   eq(newPart("tolerance"), { kind: "tolerance", text: "" });
   eq(partOk(newPart("mode")), true);
 });
+
+import { parseSentence as _ps, statementOf as _so } from "../src/parts.js";
+Deno.test("ER9: parseSentence places opener, condition and time chips", () => {
+  const p = _ps("The system shall log data when power fails within 2 s");
+  if (JSON.stringify(p.map((x) => x.kind)) !== JSON.stringify(["opener", "text", "condition", "time"])) throw new Error(JSON.stringify(p));
+  if (_so(p) !== "The system shall log data when power fails within 2 s") throw new Error(_so(p));
+  if (_ps("  ").length !== 0) throw new Error("empty");
+  if (_ps("be fast")[0].kind !== "text") throw new Error("plain text");
+});

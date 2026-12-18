@@ -17,7 +17,7 @@ export function createPartsEditor({ h, get, set, change }) {
   let lastFocus = null;
   const box = h("div", { class: "rq-parts", "data-role": "parts" });
   const bar = h("div", { class: "rq-insert", role: "toolbar", "aria-label": S.insertHead, "data-role": "insert" },
-    h("b", { text: S.insertHead }),
+    h("span", { class: "rq-insert-head", text: S.insertHead }),
     h("button", { class: "ui-btn", type: "button", "data-insert": "text", text: S.textPart, onclick: () => insert("text") }),
     ...INSERTABLE.map((k) => h("button", { class: "ui-btn", type: "button", "data-insert": k, text: PART[k], onclick: () => insert(k) })));
 

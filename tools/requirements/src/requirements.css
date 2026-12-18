@@ -37,7 +37,6 @@
 
 /* floating insert bar: raised, radius 12, stays in view while the sentence is built; groups spaced, no dividers */
 .rq-insert { position: sticky; top: 16px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 8px 12px; background: var(--role-surface); border-radius: var(--ui-r-lg); }
-.rq-insert b { margin-right: 8px; color: var(--role-muted); font-weight: 600; }
 .rq-insert .ui-btn { background: transparent; }
 .rq-insert .ui-btn:hover { background: var(--role-hover); }
 /* buttons sit on a raised card, so they step to the surface fill */
@@ -79,3 +78,17 @@
 .fe[data-fit="narrow"] .rq-meta { grid-column: auto; }
 .fe[data-fit="narrow"] .rq-insert { position: static; }
 @media (prefers-reduced-motion: reduce) { .rq * { transition: none !important; } }
+
+/* ER9: floating-label fields keep their own height and padding in the builder, so the label never sits on the typed text */
+.rq .ui-float .ui-input { height: 52px; padding: 22px 12px 4px; }
+.rq .ui-float .ui-select, .rq .ui-float .ui-select-root button { min-height: 52px; }
+/* the Insert header is a heading, not a button: its own line, small caps weight; the buttons below are the choices */
+.rq-insert { gap: 8px; padding: 12px; }
+.rq-insert-head { flex: 0 0 100%; color: var(--role-muted); font: 600 var(--ui-text-micro)/1.2 var(--ui-font-text); letter-spacing: .06em; text-transform: uppercase; }
+.rq-insert .ui-btn { background: var(--role-raised); border-radius: var(--ui-r-md); }
+/* parts: one chip per row, controls share the row and wrap instead of colliding */
+.rq-parts { display: grid; gap: 8px; }
+.rq-part { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+.rq-part > input, .rq-part > div[data-field] { flex: 1 1 10rem; min-width: 0; width: auto; }
+.rq-part .rq-pin { width: auto; }
+.rq-sentence { font-style: normal; background: var(--role-sunken); }

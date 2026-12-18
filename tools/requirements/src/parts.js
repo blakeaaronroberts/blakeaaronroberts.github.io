@@ -43,3 +43,24 @@ export function moveItem(list, from, to) {
   if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return list;
   const out = [...list]; const [x] = out.splice(from, 1); out.splice(to, 0, x); return out;
 }
+
+// ER9: typing in the Sentence field. Best-effort parse of free words into parts so the chips above follow along.
+// Opener prefix -> opener chip; "when ..." -> condition chip; "within ..." -> time chip; the rest stays text.
+// A clause ends at the next "when" or "within". Lossless: statementOf(parseSentence(s)) === s, apart from spacing.
+export function parseSentence(s) {
+  let t = String(s ?? "").replace(/\s+/g, " ").trim();
+  if (!t) return [];
+  const parts = [];
+  const o = OPENERS.find((x) => t.toLowerCase().startsWith(x.text.toLowerCase()) && (t.length === x.text.length || t[x.text.length] === " "));
+  if (o) { parts.push({ kind: "opener", id: o.id }); t = t.slice(o.text.length).trim(); }
+  const re = /(^|\s)(when|within)(?=\s|$)/gi;
+  let last = 0, m, lead = null;
+  const flush = (end) => {
+    const body = t.slice(last, end).trim();
+    if (lead) parts.push({ kind: lead === "when" ? "condition" : "time", lead, text: body });
+    else if (body) parts.push({ kind: "text", text: body });
+  };
+  while ((m = re.exec(t))) { flush(m.index); lead = m[2].toLowerCase(); last = m.index + m[0].length; }
+  flush(t.length);
+  return parts;
+}

@@ -40,11 +40,11 @@ Deno.test("inserted parts build the sentence in order; chips edit in place; remo
   const t = setup();
   ins(t, "opener"); ins(t, "action"); typeIn(t, 1, "text", "respond"); ins(t, "measure");
   typeIn(t, 2, "cmp", "within"); typeIn(t, 2, "value", "200"); typeIn(t, 2, "unit", "ms");
-  eq(t.q('[data-role="sentence"]').textContent, "The system shall respond within 200 ms");
+  eq(t.q('[data-role="sentence"]').value, "The system shall respond within 200 ms");
   t.click(t.q('[data-index="2"] [data-role="part-earlier"]'));
-  eq(t.q('[data-role="sentence"]').textContent, "The system shall within 200 ms respond");
+  eq(t.q('[data-role="sentence"]').value, "The system shall within 200 ms respond");
   t.click(t.q('[data-index="1"] [data-role="part-remove"]'));
-  eq(t.q('[data-role="sentence"]').textContent, "The system shall respond");
+  eq(t.q('[data-role="sentence"]').value, "The system shall respond");
 });
 
 Deno.test("details starts collapsed and holds verification and type", () => {
@@ -118,7 +118,7 @@ Deno.test("edit loads an old statement as one text part; save is one undo step",
   const t = setup();
   quick(t, "be fast"); t.click(t.q('[data-role="add"]'));
   t.click(t.all("button").find((b) => b.attrs["aria-label"] === `${S.edit} R1`));
-  eq(t.q('[data-role="sentence"]').textContent, "be fast");
+  eq(t.q('[data-role="sentence"]').value, "be fast");
   eq(t.q('[data-role="add"]').textContent, S.save);
   typeIn(t, 0, "text", "The system shall respond within 200 ms");
   t.type(t.q('[data-role="verify"]'), "stopwatch");
@@ -219,7 +219,7 @@ Deno.test("Results rows: one per requirement to fix; a row loads it into the bui
   eq(rows.length, 1);
   assert(rows[0].textContent.includes("R1") && rows[0].textContent.includes(S.summaryFix), rows[0].textContent);
   click(rows[0]);
-  eq(q('[data-role="sentence"]').textContent, "The system shall be fast");
+  eq(q('[data-role="sentence"]').value, "The system shall be fast");
   assert(doc.activeElement === q('[data-index="0"] [data-field="text"]'), "focus");
   eq(q('[data-role="add"]').textContent, S.save);
   eq(session.doc.requirements.length, 1);
@@ -268,7 +268,7 @@ Deno.test("ER7: comparator, unit and lead words are dropdowns; unit lists ECE un
   const ov = (el) => el.querySelectorAll("[role=option]").map((o) => o.getAttribute("data-value"));
   assert(ov(unit).includes("mV") && ov(unit).includes("dBm"), "units");
   typeIn(t, 0, "value", "5"); typeIn(t, 0, "unit", "mV");
-  eq(t.q('[data-role="sentence"]').textContent, "at most 5 mV when");
+  eq(t.q('[data-role="sentence"]').value, "at most 5 mV when");
   t.session.addER({ parts: [{ kind: "measure", cmp: "at most", value: "2", unit: "furlongs" }] });
   t.click(t.q('[data-id="R1"] button'));
   const opts = t.q('[data-index="0"] [data-field="unit"]').querySelectorAll("[role=option]").map((o) => ({ value: o.getAttribute("data-value") }));
@@ -288,4 +288,12 @@ Deno.test("SYS1: small controls are icons, not glyph text; stylesheets carry no 
     assert(!/(^|[\s;{])border(-[a-z]+)?: *(?! |0\b|none)/m.test(css.replace(/border-radius[^;]*;/g, "")), `${f}: a border`);
     assert(!/content:\s*"/.test(css.replace(/content:\s*""/g, "")), `${f}: glyph content`);
   }
+});
+
+Deno.test("ER9: typing in the Sentence field builds chips above", () => {
+  const t = setup();
+  const s = t.q('[data-role="sentence"]');
+  t.type(s, "The system shall log data when power fails");
+  eq(t.all(".rq-part").map((p) => p.attrs["data-kind"]), ["opener", "text", "condition"]);
+  eq(s.value, "The system shall log data when power fails");
 });

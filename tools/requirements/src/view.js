@@ -3,7 +3,7 @@
 // SHELL2.10: the page is the shared shell's form chrome (formSpec): Inputs pane, work area, Results pane, status line.
 // Static controls are built once, so typing never loses focus; the checker, groups and list are repainted.
 import { crIdsOf, approvalWarnings, PROPERTIES } from "./model.js";
-import { statementOf, partsFromStatement } from "./parts.js";
+import { statementOf, partsFromStatement, parseSentence } from "./parts.js";
 import { createPartsEditor } from "./parts-editor.js";
 import { S, fill } from "./strings.js";
 import { dataProvider } from "./export-provider.js";
@@ -86,7 +86,10 @@ export function createView(root, session, options = {}) {
   const forBox = h("div", { class: "rq-for", role: "group", "aria-label": S.forCustomers, "data-role": "for" });
   const editor = createPartsEditor({ h, get: () => draft.parts, set: (parts) => { draft.parts = parts; }, change: () => paintLive() });
   const insertBar = editor.bar, partsBox = editor.box;
-  const sentence = h("p", { class: "rq-sentence", "data-role": "sentence", "aria-live": "polite" });
+  // ER9: the Sentence is a real field. Typing re-reads the words into chips above (opener, when, within); the chips stay editable.
+  const sentence = h("input", { class: "ui-input rq-sentence", type: "text", "data-role": "sentence", autocomplete: "off", oninput: (e) => {
+    draft.parts = parseSentence(e.target.value); editor.reset(); paintParts(); paintChecker();
+  } });
   const ck = createChecker({ doc, strings: { checkerHead: S.checkerHead, flagsHead: S.flagsHead, fixHead: S.fixHead, states: STATE_WORD, noFlags: S.noFlags, nothingToFix: S.nothingToFix, showExample: S.showExample, weak: S.weak, strong: S.strong } });
   const verifyIn = h("input", { class: "ui-input", type: "text", "data-role": "verify", oninput: (e) => { draft.verification = e.target.value; } });
   const typeIn = h("input", { class: "ui-input", type: "text", "data-role": "type", oninput: (e) => { draft.type = e.target.value; } });
@@ -98,7 +101,7 @@ export function createView(root, session, options = {}) {
   const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancelEdit, hidden: true, onclick: () => { draft = blankDraft(draft.customerIds); paintBuilder(); } });
   const builder = h("section", { "data-role": "builder" }, h("h3", { text: S.builderHead }),
     custBox, h("div", {}, h("b", { text: S.forCustomers }), forBox), insertBar, partsBox,
-    h("div", {}, h("b", { text: S.sentencePreview }), sentence), more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
+    field(S.sentencePreview, sentence), more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
 
   // ---- list
   const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
@@ -110,7 +113,7 @@ export function createView(root, session, options = {}) {
   const statement = () => statementOf(draft.parts);
   const ctxOf = () => ({ crCount: draft.customerIds.length });
   const paintParts = () => editor.paint();
-  function paintLive() { sentence.textContent = statement() || S.sentenceEmpty; paintChecker(); }
+  function paintLive() { if (doc.activeElement !== sentence) sentence.value = statement(); paintChecker(); }
 
   function commit() {
     const text = statement().trim();
