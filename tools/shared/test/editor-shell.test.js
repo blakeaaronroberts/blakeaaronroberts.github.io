@@ -31,7 +31,7 @@ const spec = (extra = {}) => ({
 function mount(extra, view = "figure") {
   const env = fakeEnv(), root = element("div", env.doc);
   const shell = createShell(root, spec(extra), { win: env.win, doc: env.doc });
-  const rail = normalizeRail(undefined), saved = [];
+  const rail = normalizeRail(undefined, { slide: true }), saved = [];
   const ctl = shell.mountPanes({ rail, getView: () => view, sheet: false, save: () => saved.push(JSON.stringify(rail.open)), selectionPane: root.querySelector(".fe-selection-pane") });
   return { env, root, shell, rail, saved, ctl };
 }

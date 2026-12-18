@@ -161,10 +161,10 @@ Deno.test("BUG50: removeState can reconnect the touching arcs to a chosen state"
 
 Deno.test("BUG50: removing-states pane sets the rule; each fsm rail pane has its own icon", async () => {
   const { removePrefs, removingPane, removeByPref } = await import("../src/panes.js");
-  const { RAIL_ICONS } = await import("../../shared/src/editor/shell/rail.js");
-  await import("../src/config.js");
-  const keys = ["machine", "options", "removing", "encoding", "tables", "equations", "output"];
-  assert(new Set(keys.map((k) => RAIL_ICONS[k])).size === keys.length && keys.every((k) => RAIL_ICONS[k]), "distinct icons");
+  const { config } = await import("../src/config.js");
+  const info = Object.entries(config.shell.info);
+  assert(info.length === 6 && info.every(([, x]) => x.icon) && new Set(info.map(([, x]) => x.icon)).size === info.length, "distinct own icons");
+  assert(config.shell.controls.some((c) => c.pane === "symbols" && c.title === "Removing states"), "removing rule is a States-pane control");
   assert(removePrefs.how === "delete", "default delete");
   let d = D.newDoc("R"); const r = D.addState(d, [300, 100]); d = D.addArc(r.doc, "S0", r.id).doc;
   removingPane.onField(d, "onRemove", "reconnect"); removingPane.onField(d, "reconnectTo", "S0");

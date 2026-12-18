@@ -14,7 +14,7 @@ globalThis.requestAnimationFrame ??= (f) => f();
 function mount(spec = {}) {
   const env = fakeEnv(), root = element("div", env.doc);
   const shell = createShell(root, { ...demoSpec(), ...spec }, { win: env.win, doc: env.doc });
-  shell.mountPanes({ rail: normalizeRail(undefined), getView: () => "form", sheet: false, save: () => {} }).railShow();
+  shell.mountPanes({ rail: normalizeRail(undefined, { slide: true }), getView: () => "form", sheet: false, save: () => {} }).railShow();
   return { root, shell };
 }
 

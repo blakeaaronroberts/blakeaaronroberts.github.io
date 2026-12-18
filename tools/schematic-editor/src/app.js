@@ -387,8 +387,9 @@ export async function mount(root, options = {}) {
   // open (a pane's open state is its <details open>, so every older piece of code that opens a pane still works), and the rail
   // has one button per pane the module in view lists. Pure state is in rail.js; this is the DOM. Not on the Schematic Editor's own page.
   const SHEET = !!parts.tabs;   // WB2.4: the Schematic Editor's own page has the rail too; a page with no tabs has no ⋯ sheet, so it keeps the rail on a phone
+  const SLIDE_DEFAULT = { slide: true };   // SHELL4: a first session here starts with the wrench slid down; a saved choice wins
   const railFresh = !opt.rail;
-  opt.rail = normalizeRail({ ...opt.rail, float: loadLayout(store.get(LAYOUT), opt.rail?.float) });   // RAIL1b: the layout is its own saved part
+  opt.rail = normalizeRail({ ...opt.rail, float: loadLayout(store.get(LAYOUT), opt.rail?.float, SLIDE_DEFAULT) }, SLIDE_DEFAULT);   // RAIL1b: the layout is its own saved part
   if (railFresh && !SHEET && fitFor(root.querySelector(".fe")?.clientWidth) === "narrow") opt.rail.open.figure = [];   // a first visit on a phone starts with the canvas clear
   const leftEl = shell.left;
   let shownNow = [], panesFor = null;   // the modules on screen, first one left or top; panesFor: those the panes follow

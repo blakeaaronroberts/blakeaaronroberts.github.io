@@ -11,6 +11,7 @@
 //   resizeKey(key, width, dock)             the flyout's width after an arrow, Home or End; null for other keys
 //   fitFor(width)                           "narrow" (under 600), "compact" (under 900), "medium" (under 1024) or "wide": the layout's width class
 //   needsRefit(wasPush, push, fitted)       whether the camera is fitted again: the flyout started or stopped pushing and the view is still the fitted one
+//   a pane's own `icon` (16-unit markup) is drawn before RAIL_ICONS[key]
 //   RAIL_ICONS                              key -> 16-unit line drawing (paths, circles, rects), 1.5 px stroke in currentColor
 
 import { normalizeFloat } from "./float.js";
@@ -39,7 +40,7 @@ export function railPanes(panes, view) {
       let key = p.key;
       for (let n = 2; keys.has(key); n++) key = `${p.key}-${n}`;
       keys.add(key);
-      listed.push(key === p.key && !first ? p : { ...p, key, icon: p.key, ...(first ? { next: true } : {}) });
+      listed.push(key === p.key && !first ? p : { ...p, key, iconKey: p.key, ...(first ? { next: true } : {}) });
       first = false;
     }
   });
@@ -52,22 +53,23 @@ export function togglePane(open, key, _panes) {
   return open.includes(key) && open.length === 1 ? [] : [key];
 }
 
-export function normalizeRail(saved) {
+/** `opts.slide`: the tool's default for an unset wrench (see normalizeFloat). */
+export function normalizeRail(saved, opts = {}) {
   const open = {};
   for (const v of VIEWS) {
     const list = saved?.open?.[v];
     open[v] = Array.isArray(list) ? list.filter((k) => typeof k === "string").slice(-1) : [...(FIRST_OPEN[v] ?? [])];   // WBFX2: one at most, the last saved
   }
-  return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left", float: normalizeFloat(saved?.float) };
+  return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left", float: normalizeFloat(saved?.float, opts) };
 }
 
 /** RAIL1b: the options keep the rail without its float layout; the layout is its own saved part (a project carries it). */
 export function railForOptions(rail) { const { float: _f, ...rest } = rail ?? {}; return rest; }
-export const layoutText = (float) => JSON.stringify(normalizeFloat(float));
+export const layoutText = (float, opts) => JSON.stringify(normalizeFloat(float, opts));
 /** The saved layout text, else the old options value (older saves), else the defaults. */
-export function loadLayout(text, legacy) {
+export function loadLayout(text, legacy, opts) {
   let v; try { v = text ? JSON.parse(text) : undefined; } catch { v = undefined; }
-  return normalizeFloat(v && typeof v === "object" ? v : legacy);
+  return normalizeFloat(v && typeof v === "object" ? v : legacy, opts);
 }
 
 /**
