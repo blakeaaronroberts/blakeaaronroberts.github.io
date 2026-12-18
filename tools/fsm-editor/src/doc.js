@@ -92,9 +92,15 @@ export const moveCorner = (doc, id, i, at) => mapArc(doc, id, (a) => (a.via?.[i]
 export const moveState = (doc, id, dx, dy) => mapState(doc, id, (s) => ({ ...s, x: s.x + Math.round(dx), y: s.y + Math.round(dy) }));
 
 /** Remove a state and every arc that touches it. The last state stays (a machine has one). A removed reset state hands over to the first left. */
-export function removeState(doc, id) {
+export function removeState(doc, id, how = "delete", to = null) {
   if (!state(doc, id) || doc.states.length < 2) return doc;
   const states = doc.states.filter((s) => s.id !== id), m = { ...doc.machine };
+  // BUG50: "reconnect" keeps the touching arcs and points their ends at another state. An arc from and to the removed state becomes a loop there.
+  if (how === "reconnect" && to && to !== id && states.some((s) => s.id === to)) {
+    if (m.reset === id) m.reset = to;
+    if (m.encoding?.codes) { const { [id]: _gone, ...codes } = m.encoding.codes; m.encoding = { ...m.encoding, codes }; }
+    return { ...doc, machine: m, states, arcs: doc.arcs.map((a) => { if (a.from !== id && a.to !== id) return a; const { via: _v, ...r } = a; return { ...r, from: a.from === id ? to : a.from, to: a.to === id ? to : a.to }; }) };
+  }
   if (m.reset === id) m.reset = states[0].id;
   if (m.encoding?.codes) { const { [id]: _gone, ...codes } = m.encoding.codes; m.encoding = { ...m.encoding, codes }; }
   return { ...doc, machine: m, states, arcs: doc.arcs.filter((a) => a.from !== id && a.to !== id) };
