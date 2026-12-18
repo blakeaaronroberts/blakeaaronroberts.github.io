@@ -66,7 +66,7 @@ export function createEditor(root, config, options = {}) {
   /** A command button: an icon with its name as tooltip and accessible name, or its text when no icon is drawn for it. */
   const cmdHtml = (id, text, { title, pressed, key, iconless, family, art } = {}) => {   // art: a symbol drawn above the text
     const icon = !iconless && ICONS[ICON_OF[id]], tip = title ? `${text}. ${title}` : text;
-    return `<button type="button" class="btn btn-sm fe-btn${art ? " fe-part" : ""}" data-cmd="${e2(id)}"${family ? ' data-family="1" aria-haspopup="dialog"' : ""} data-tip="${e2(tip)}" title="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : art ? `${art}<span>${e2(text)}</span>` : e2(text)}</button>`;
+    return `<button type="button" class="btn btn-sm fe-btn${art ? " fe-part" : ""}" data-cmd="${e2(id)}"${family ? ' data-family="1" aria-haspopup="dialog"' : ""} data-tip="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : art ? `${art}<span>${e2(text)}</span>` : e2(text)}</button>`;
   };
   const pressedAttr = (x) => (x.toggle || x.pressed ? false : undefined);
   const inSymbols = (m) => !!m.pane;   // a mode that places something: its button lives in the Symbols pane only

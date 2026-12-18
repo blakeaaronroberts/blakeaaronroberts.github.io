@@ -1,36 +1,8 @@
-// U1.4: the parts of the first-run help that touch the page: toolbar tooltips, the toast and the tour's spotlight and popover.
+// U1.4: the parts of the first-run help that touch the page: the toast and the tour's spotlight and popover.
 // What the steps say and when the tour starts is in tour.js (tested). Colours come from the site's roles in editor.css.
-
-import { tipText } from "./tour.js";
 
 const el = (tag, cls, html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; e.innerHTML = html; return e; };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** Tooltips for every `[data-tip]` button inside `root`: on hover and on keyboard focus, with the keys from aria-keyshortcuts. */
-export function tooltips(root) {
-  const tip = el("div", "fe-tip");
-  tip.setAttribute("role", "tooltip"); tip.hidden = true;
-  root.append(tip);
-  let on = null;
-  const show = (b) => {
-    const { label, keys } = tipText(b.dataset.tip, b.getAttribute("aria-keyshortcuts"));
-    tip.innerHTML = `<span>${esc(label)}</span>${keys.map((k) => `<kbd>${esc(k)}</kbd>`).join("")}`;
-    tip.hidden = false; on = b;
-    const r = b.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
-    tip.style.left = `${Math.max(4, Math.min(innerWidth - w - 4, r.left + r.width / 2 - w / 2))}px`;
-    // U1.5: a toolbar button's tip hangs from the toolbar's lower edge; a button with no room below it (the status bar's) gets it above
-    const bar = b.closest(".fe-toolbar"), below = bar ? bar.getBoundingClientRect().bottom : r.bottom + 2;
-    tip.style.top = `${below + h > innerHeight ? r.top - h - 4 : below}px`;
-  };
-  const hide = () => { tip.hidden = true; on = null; };
-  const target = (e) => e.target.closest?.("[data-tip]");
-  root.addEventListener("mouseover", (e) => { const b = target(e); if (b && b !== on) show(b); });
-  root.addEventListener("mouseout", (e) => { const b = target(e); if (b && !b.contains(e.relatedTarget)) hide(); });
-  root.addEventListener("focusin", (e) => { const b = target(e); if (b && b.matches(":focus-visible")) show(b); });
-  root.addEventListener("focusout", hide);
-  root.addEventListener("click", hide);
-  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !tip.hidden) hide(); }, true);
-}
 
 /** A short message at the bottom of the editor; role="status" so it is read aloud. */
 export function createToast(toastEl, ms = 3800) {

@@ -14,10 +14,8 @@
 
 /* fields: borderless fill on the sunken step, label above */
 .if .ui-label { display: grid; gap: 4px; }
-.if .ui-input { box-sizing: border-box; width: 100%; height: 36px; padding: 0 12px; font: 400 var(--ui-text-body)/1 var(--ui-font-text); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); min-width: 0; }
-.if .ui-input::placeholder { color: var(--role-muted); }
-.if .ui-input:hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
-.if .ui-input:focus { background: var(--role-raised); outline: 2px solid var(--role-focus); outline-offset: 0; }
+.if .ui-input { height: 36px; padding: 0 12px; font-family: var(--ui-font-text); font-size: var(--ui-text-body); }
+.if .ui-input:focus { background: var(--role-raised); outline-offset: 0; }
 .if .ui-select, .if .ui-select-root button { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); min-height: 36px; }
 .if .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-surface); }
 .if .ui-btn:not(.is-primary):not(.is-quiet):hover { background: var(--role-hover); }

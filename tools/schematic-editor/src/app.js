@@ -66,7 +66,7 @@ import { EMPTY_STATUS, EXAMPLE_STATUS, startAction } from "./start.js";
 import { createStartChooser } from "./startui.js";
 import { AUTOSAVE_OFF, figureName, frameText, frameTotalText, gridText, saveText, tourText, zoomText } from "./bars.js";
 import { DONE_TOAST, SKIP_TOAST, createTour, shouldStartTour, tourSteps } from "./tour.js";
-import { createToast, createTourUi, tooltips } from "./tourui.js";
+import { createToast, createTourUi } from "./tourui.js";
 import { startFrame } from "../../shared/src/frame.js";
 import { projectKeys, projectParts, projectZip } from "./projectfiles.js";
 import { createExportWindow, rememberedAuthor } from "./export-dialog.js";
@@ -144,7 +144,7 @@ const BUTTON = "btn btn-sm fe-btn";
 /** A button for a command: an icon (named for assistive tech and in its tooltip) or, with no icon, its text. */
 const btn = (cmd, label, keys = "", extra = "", title = label) => {
   const icon = ICONS[cmd] ?? TOP_ICONS[cmd], art = icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : label;
-  // U1.4: the tooltip is drawn by tooltips() from data-tip and aria-keyshortcuts, not by the browser's title attribute
+  // U1.4: the tooltip is drawn by the shared CSS from data-tip, not by the browser's title attribute
   const name = icon ? ` aria-label="${label}"` : /[A-Za-z]/.test(label) ? "" : ` aria-label="${title}"`;
   return `<button type="button" class="${BUTTON}" data-cmd="${cmd}"${name} data-tip="${title}"${keys ? ` aria-keyshortcuts="${keys}"` : ""}${extra}>${art}</button>`;
 };
@@ -3581,7 +3581,6 @@ export async function mount(root, options = {}) {
 
   let startUi = null;
   // ---- U1.4: tooltips, toast, tour. The tour's seen flag is the tool's own: figure-editor/tour-seen, schematic-editor/tour-seen.
-  tooltips(root);
   const toast = createToast($(".fe-toast"));
   const tour = createTour({ steps: tourSteps({ timing: PARTS.timing }), get: (k) => store.get(k), set: (k, v) => store.set(k, v), key: `${prefix}tour-seen` });
   tourUi = createTourUi({

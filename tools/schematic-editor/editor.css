@@ -466,11 +466,7 @@ body.quarto-dark .fe-start-preview img { filter: invert(1) hue-rotate(180deg); }
 
 /* ---- tooltips, toast, tour, Keys dialog (U1.4) ---- */
 .fe kbd, .fe-help kbd { font-family: var(--ui-font-mono); font-size: .66rem; padding: 1px 5px; border: 1px solid var(--role-rule); border-bottom-width: 2px; border-radius: 0; background: var(--role-surface); color: var(--role-ink); box-shadow: none; }
-.fe-tip { position: fixed; z-index: 70; display: flex; align-items: center; gap: .4rem; padding: 5px 8px; font-size: .75rem; pointer-events: none; white-space: nowrap;
-  background: var(--role-ink); color: var(--role-background); }
-.fe-tip[hidden] { display: none; }
-.fe-tip kbd, .fe-toast kbd { font-family: var(--ui-font-mono); font-size: .66rem; padding: 1px 5px; border: 1px solid; border-bottom-width: 2px; border-radius: 0; }
-.fe-tip kbd { background: none; color: var(--role-background); border-color: color-mix(in srgb, var(--role-background) 35%, transparent); }
+.fe-toast kbd { font-family: var(--ui-font-mono); font-size: .66rem; padding: 1px 5px; border: 1px solid; border-bottom-width: 2px; border-radius: 0; }
 .fe-toast { position: fixed; z-index: 70; left: 50%; bottom: 3rem; transform: translateX(-50%); display: flex; align-items: center; gap: .5rem; padding: 9px 14px; font-size: .8rem;
   background: var(--role-ink); color: var(--role-background); }
 .fe-toast[hidden] { display: none; }
