@@ -125,6 +125,18 @@ Equation
 ### `S.addPicture`
 Picture
 
+### `S.slideBackgroundLabel`
+Slide background
+
+### `S.slideTextColourLabel`
+Slide text colour
+
+### `S.insertEmojiLabel`
+Insert emoji
+
+### `S.themeLabel`
+Theme
+
 ### `S.newSlideText`
 \## Slide title
 
