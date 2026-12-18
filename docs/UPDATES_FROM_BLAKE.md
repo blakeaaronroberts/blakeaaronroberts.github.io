@@ -19,7 +19,22 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Bugs
 
-### Workbench
+-
+
+
+## Features
+
+-
+
+## Other
+
+-
+
+## Triage
+
+### Triaged 2026-12-18 (Proposed; awaiting Blake's go)
+
+#### BUG46: Workbench global: loading screen, field outline clipping, tab bar button size, tour, bug icon, missing tooltips (line 91-92 text below, under Circuits)
 
 #### Global
 
@@ -59,6 +74,9 @@ This is the new update file from Blake. It will be edited live on the repo from 
 ![alt text](image-26.png)
 
 - The bug icon is not positioned in line with the rest of the icons in the top right menu bar
+
+
+#### BUG47: Circuits: wrench and floating menus, default wrench, tooltips, grid buttons, calculate button, symbol names
 
 #### Circuits
 
@@ -112,6 +130,9 @@ This is the new update file from Blake. It will be edited live on the repo from 
     - If an industry standard abbreviation exists, it may be used.
       - Ex: MUX
 
+
+#### BUG48: Timing diagram
+
 ##### Timing Diagram
 
 ![alt text](image-32.png)
@@ -131,6 +152,9 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 Internal nodes aren't populating after "calculate timing from schematic"
 
+
+#### DOC2: Simulator guide and per-tool guides (scribe/ux)
+
 ##### Simulator
 
 ![alt text](image-36.png)
@@ -139,6 +163,9 @@ Internal nodes aren't populating after "calculate timing from schematic"
   - Can you put a .md in the repo if there isn't one with a guide on how to use this.
   - It might be a good idea to have these for all tools and have them reachable by users....
     - Make this a scribe/ux batch
+
+
+#### BUG49: Logic tools: Function Lab, Boolean Solver, Number Systems
 
 ##### Function Lab
 
@@ -160,30 +187,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
   - Truth table should only be entered in ONE place.
   - Fix this for good.
 
-##### FSM Editor
-
-![alt text](image-40.png)
-
-- This should have add and remove states with sub options (which themselves are optional) for how to handel various situations
-  - What to do with connected transitions, etc.
-
-![alt text](image-41.png)
-
-- When a new selection is made, expand the bottom of the floating menu to reveal all options to user
-  - If the menu has to expand beyond 2/3 the height of the entire viewing window to acoomodate, then there are probably too many options in that menu and they should be split and moved to a new item in the rail
-
-![alt text](image-42.png)
-
-- We are missing icons for the FSM left rail
-
-##### SystemVerilog
-
-![alt text](image-43.png)
-
-- This has the same issue with the rail floating on top of entry. Also this is very much the old UX style.
-  - This should be a markdown inspired, elegant/intuitive editor
-  - Bring in more technical design language on this, though.
-    - VS Code
 
 ##### Boolean Solver
 
@@ -205,6 +208,40 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 - It seems like maybe the whole tool needs another look from UX
 
+
+#### BUG50: FSM Editor
+
+##### FSM Editor
+
+![alt text](image-40.png)
+
+- This should have add and remove states with sub options (which themselves are optional) for how to handel various situations
+  - What to do with connected transitions, etc.
+
+![alt text](image-41.png)
+
+- When a new selection is made, expand the bottom of the floating menu to reveal all options to user
+  - If the menu has to expand beyond 2/3 the height of the entire viewing window to acoomodate, then there are probably too many options in that menu and they should be split and moved to a new item in the rail
+
+![alt text](image-42.png)
+
+- We are missing icons for the FSM left rail
+
+
+#### BUG51: SystemVerilog editor and code-editor unification
+
+##### SystemVerilog
+
+![alt text](image-43.png)
+
+- This has the same issue with the rail floating on top of entry. Also this is very much the old UX style.
+  - This should be a markdown inspired, elegant/intuitive editor
+  - Bring in more technical design language on this, though.
+    - VS Code
+
+
+#### BUG52: Slides buttons and code editor
+
 ##### Slides
 
 ![alt text](image-48.png)
@@ -216,6 +253,9 @@ Internal nodes aren't populating after "calculate timing from schematic"
 - Another different looking code editor!
   - Please go through all the code entry in the site and unify the design.
     - Make sure they are calling the same themes, classes, etc.
+
+
+#### ER9: Systems: ERs, Interface Def, Block Diagram
 
 #### Systems
 
@@ -251,15 +291,6 @@ This is coming along nicely. Only one note for now.
 - Make Shift+Drag the hotkey to resize an individual object and maintain it's current proportions.
 - Make Ctrl+Shift+Drag resize the entire diagram together.
 
-## Features
-
--
-
-## Other
-
--
-
-## Triage
 
 ### Triaged 2026-12-17 (Proposed; awaiting Blake's go)
 
