@@ -9,7 +9,7 @@ import { latexOf } from "./tables.js";
 import { createOutputPane } from "./output.js";
 import { extraFiles } from "./files.js";
 import { convertLabel } from "./labels.js";
-import { encodingPane, equationsPane, guard, machinePane, tablesPane } from "./panes.js";
+import { encodingPane, equationsPane, guard, machinePane, optionsPane, tablesPane } from "./panes.js";
 import { uiChoice as choice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
@@ -252,7 +252,7 @@ export const createConfig = (pack = plainPack) => ({
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", openable: true, view: "machine", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: machinePane, encoding: encodingPane, tables: tablesPane, equations: equationsPane, output: createOutputPane() }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: "State machine editor", openable: true, view: "machine", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: machinePane, options: optionsPane, encoding: encodingPane, tables: tablesPane, equations: equationsPane, output: createOutputPane() }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
   guard,
   modes,
   buttons,

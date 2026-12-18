@@ -13,7 +13,7 @@ import { fromEquations } from "./fromeq.js";
 import { FLIPFLOPS } from "./excitation.js";
 
 export const PANE_STRINGS = {
-  machine: "Machine", encoding: "Encoding", tables: "Tables", equations: "Equations",
+  machine: "Machine", options: "Options", encoding: "Encoding", tables: "Tables", equations: "Equations",
   source: "Source", derived: "Derived", tableSource: "Table is now the source.", equationSource: "Equations are now the source.",
   overwriteTables: "Overwrite typed tables?", overwriteEquations: "Overwrite typed equations?",
   stateTable: "State table", transitionTable: "Transition table", raw: "Raw", minimized: "Minimized",
@@ -47,14 +47,23 @@ export const machinePane = {
     return sel("Type", "kind", [["moore", "Moore"], ["mealy", "Mealy"]], m.kind)
       + inp("Inputs", "inputs", m.inputs.join(", ")) + inp("Outputs", "outputs", m.outputs.join(", "))
       + sel("Reset state", "reset", doc.states.map((x) => [x.id, x.id]), m.reset)
-      + sel("Flip-flop", "flipflop", FLIPFLOPS.map((f) => [f, f === "d" ? "D" : f.toUpperCase()]), m.flipflop ?? "d")
-      + sel("Unspecified inputs", "unlisted", [["error", "Flag"], ["stay", "Stay in state"]], m.unlisted ?? "error")
-      + Object.entries(OPTION_LABELS).map(([k, [label, opts]]) => sel(label, `opt:${k}`, opts, o[k])).join("")
       + flags.map(hint).join("");
   },
   onField(doc, name) { return name; },   // replaced below
 };
+/** BUG50: the settings that made the Machine pane taller than 2/3 of the window get their own rail item. */
+export const optionsPane = {
+  title: S.options,
+  html(doc) {
+    const m = doc.machine, o = m.options ?? D.defaultOptions();
+    return sel("Flip-flop", "flipflop", FLIPFLOPS.map((f) => [f, f === "d" ? "D" : f.toUpperCase()]), m.flipflop ?? "d")
+      + sel("Unspecified inputs", "unlisted", [["error", "Flag"], ["stay", "Stay in state"]], m.unlisted ?? "error")
+      + Object.entries(OPTION_LABELS).map(([k, [label, opts]]) => sel(label, `opt:${k}`, opts, o[k])).join("");
+  },
+  onField: null,
+};
 machinePane.onField = (doc, name, value) => (name.startsWith("opt:") ? D.setOptions(doc, name.slice(4), value) : D.setMachine(doc, name, value));
+optionsPane.onField = machinePane.onField;
 
 // ---- Encoding ----
 
