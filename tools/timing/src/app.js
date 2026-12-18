@@ -68,8 +68,8 @@ export function mount(root, {
   const $ = (s) => root.querySelector(s) ?? controlRoot.querySelector(s);
   const $$ = (s) => [...new Set([...root.querySelectorAll(s), ...controlRoot.querySelectorAll(s)])];
   const listen = (type, handler) => {
-    root.addEventListener(type, handler);
-    if (externalControls) controlRoot.addEventListener(type, handler);
+    life.on(root, type, handler);
+    if (externalControls) life.on(controlRoot, type, handler);
   };
   // E3.5: the beta has no Edit tab (the canvas is the editor); the Edit-only parts then write to nodes that are not in the page.
   const editing = !!root.querySelector(".td-edit");
@@ -189,7 +189,7 @@ export function mount(root, {
     if (m === "source") { srcText.value = JSON.stringify(toWaveDrom(value), null, 2); syncSourceLines(); }
     if (m === "diagram") render();   // its width follows the view, which has a size only when shown
   };
-  for (const host of viewTabsRoot ? [root, viewTabsRoot] : [root]) host.addEventListener("click", (e) => { const t = e.target.closest("[data-view]"); if (t && host.contains(t)) showView(t.dataset.view); });   // only this tool's own tabs
+  for (const host of viewTabsRoot ? [root, viewTabsRoot] : [root]) life.on(host, "click", (e) => { const t = e.target.closest("[data-view]"); if (t && host.contains(t)) showView(t.dataset.view); });   // only this tool's own tabs
 
   /** Redraw everything; if one part fails, say so and keep the rest (the pane must never go blank). */
   function render(o) {   // {quiet}: a redraw for a new size keeps the status line (what the last edit said stays readable)
@@ -308,7 +308,7 @@ export function mount(root, {
     for (const t of root.querySelectorAll("[data-sub-tab]")) t.setAttribute("aria-selected", String(t.dataset.subTab === name));
     for (const p of root.querySelectorAll("[data-sub]")) p.hidden = p.dataset.sub !== name;
   };
-  root.addEventListener("click", (e) => {
+  life.on(root, "click", (e) => {
     const t = e.target.closest("[data-sub-tab]");
     if (t) showSub(t.dataset.subTab);
     if (e.target.closest("[data-do=place-nodes]")) { brush = "node"; renderBrushes(); showSub("signals"); say("Click a step on one signal, then a step on another: each gets a letter."); }
@@ -552,7 +552,7 @@ export function mount(root, {
     if (format === "svg") save(new Blob([xml], { type: "image/svg+xml" }), filename);
     else save(await pngBlob(xml), filename);
   }
-  root.addEventListener("click", async (e) => {
+  life.on(root, "click", async (e) => {
     if (!e.target.closest("[data-do=export-png]")) return;
     if (!value.signal.length) return say("Nothing to export yet.", true);
     try { save(await pngBlob(svgText()), `${stem()}.png`); say(`Exported ${stem()}.png at 300 dpi.`); } catch (err) { say(err.message, true); }
@@ -572,7 +572,7 @@ export function mount(root, {
     render();
     onFrameChange?.(frame);
   });
-  root.addEventListener("click", async (e) => {
+  life.on(root, "click", async (e) => {
     if (!e.target.closest("[data-do=frames-export]") || !frameNames.length) return;
     const keep = frame;
     for (let i = 0; i < frameNames.length; i++) {
@@ -587,7 +587,7 @@ export function mount(root, {
   });
 
   // T2.3: one SVG and one PNG per step (frames, when the editor has them, add the frame name); refused while labels are untypeset
-  root.addEventListener("click", async (e) => {
+  life.on(root, "click", async (e) => {
     if (!e.target.closest("[data-do=steps-export]")) return;
     if (!value.signal.length) return say("Nothing to export yet.", true);
     const wait = betaFeatures && typesetSignalNames ? untypesetLabels([...value.signal.map((s) => s?.name), ...edgesOf(value).map((x) => x.label)], nameTypesets) : [];
@@ -627,7 +627,7 @@ export function mount(root, {
       period: l.period, phase: l.phase, delay: l.delay,
     };
   });
-  root.addEventListener("click", (e) => {
+  life.on(root, "click", (e) => {
     if (!e.target.closest("[data-do=send]")) return;
     if (!value.signal.length) return say("Nothing to send yet.", true);
     const svg = drawNow(false, true), dimensions = /<svg[^>]* width="([\d.]+)" height="([\d.]+)"/.exec(svg);
