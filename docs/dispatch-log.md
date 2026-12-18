@@ -795,3 +795,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-editor | UXFIX-C timing listener leak (from CR2) | UXFIX-C | sonnet/low
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent adb8cc5999bafee19)
 2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a1efe7be2bb63544d)
+2026-12-18 | builder-slides | UXFIX-D slides undo scope (from CR2) | UXFIX-D | sonnet/low
+2026-12-18 | builder-site | UXFIX-E site aesthetic fixes (aesthetic.md 3,6,9,10) | UXFIX-E | sonnet/low
+2026-12-18 | builder-slides | n/a | n/a | n/a | stopped (agent a9594d5b6e76c4375)
+2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent aeb48c45b3804bbb0)
+2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a1838cebf12d8d587)
+2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a258828479fbae718)
