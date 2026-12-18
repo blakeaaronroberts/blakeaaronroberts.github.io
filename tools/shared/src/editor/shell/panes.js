@@ -227,7 +227,7 @@ export function mountPanes(ctx) {
       e.preventDefault(); e.stopPropagation(); railClose(true);
     });
     life.on(doc, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
-      if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
+      if (!fl.locked && editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
     }, true);
     root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
