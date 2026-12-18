@@ -7,6 +7,8 @@ toc: false
 
 ```{=html}
 <script src="../assets/js/toy-embed.js"></script>
+<link rel="stylesheet" href="../tools/shared/ui.css">
+<script type="module" src="../assets/js/toy-select.js"></script>
 <link rel="stylesheet" href="../assets/css/loom-info.css">
 <style>
   body:has(.orbit-loom) {
@@ -259,6 +261,7 @@ toc: false
     width: 14px;
   }
 
+  .loom-control .ui-select-root { display: block; width: 100%; }
   .loom-control select {
     background: var(--loom-background);
     border: 1px solid var(--loom-grid);
@@ -447,7 +450,7 @@ toc: false
           aria-controls="loomControlsContent"
           aria-expanded="true"
           aria-label="Minimize controls"
-          title="Minimize controls"
+          data-tip="Minimize controls"
         >−</button>
         <button class="loom-info-button" id="loomInfoButton" type="button" aria-haspopup="dialog" aria-controls="loomInfo">Info</button>
         </div>
@@ -777,7 +780,7 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       controls.classList.toggle("is-collapsed", !nextExpanded);
       toggleControls.setAttribute("aria-expanded", String(nextExpanded));
       toggleControls.setAttribute("aria-label", label);
-      toggleControls.title = label;
+      toggleControls.setAttribute("data-tip", label);
       toggleControls.textContent = nextExpanded ? "−" : "+";
     });
     document.getElementById("loomInfoButton").addEventListener("click", () => info.showModal());

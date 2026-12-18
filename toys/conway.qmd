@@ -6,6 +6,8 @@ toc: false
 
 ```{=html}
 <script src="../assets/js/toy-embed.js"></script>
+<link rel="stylesheet" href="../tools/shared/ui.css">
+<script type="module" src="../assets/js/toy-select.js"></script>
 <style>
   html:has(.gol), body:has(.gol) { overflow: hidden; }
   body:has(.gol) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
@@ -312,6 +314,7 @@ toc: false
     font-family: var(--bs-font-monospace);
   }
 
+  .control-group .ui-select-root { display: block; width: 100%; }
   .control-group select {
     width: 100%;
     padding: 0.4rem;
@@ -861,10 +864,10 @@ toc: false
     ></canvas>
 
     <div class="gol-navigation" role="group" aria-label="Move around the grid">
-      <button class="gol-navigation-up" id="moveViewUp" type="button" aria-label="Move view up" title="Move view up"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      <button class="gol-navigation-left" id="moveViewLeft" type="button" aria-label="Move view left" title="Move view left"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      <button class="gol-navigation-right" id="moveViewRight" type="button" aria-label="Move view right" title="Move view right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      <button class="gol-navigation-down" id="moveViewDown" type="button" aria-label="Move view down" title="Move view down"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="gol-navigation-up" id="moveViewUp" type="button" aria-label="Move view up" data-tip="Move view up"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="gol-navigation-left" id="moveViewLeft" type="button" aria-label="Move view left" data-tip="Move view left"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="gol-navigation-right" id="moveViewRight" type="button" aria-label="Move view right" data-tip="Move view right"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="gol-navigation-down" id="moveViewDown" type="button" aria-label="Move view down" data-tip="Move view down"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </div>
 
     <div class="gol-overlay">
@@ -877,7 +880,7 @@ toc: false
             aria-controls="controlsContent"
             aria-expanded="true"
             aria-label="Minimize controls"
-            title="Minimize controls"
+            data-tip="Minimize controls"
           >−</button>
           <button id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="gameInfo">Info</button>
           <button id="patternsBtn" type="button" aria-haspopup="dialog" aria-controls="patternInfo">Automata: <span id="patternTotal">0</span></button>
@@ -1736,7 +1739,7 @@ if (window.matchMedia('(max-width: 600px)').matches) {
   controls.classList.add('is-collapsed');
   toggleControlsBtn.setAttribute('aria-expanded', 'false');
   toggleControlsBtn.setAttribute('aria-label', 'Show controls');
-  toggleControlsBtn.title = 'Show controls';
+  toggleControlsBtn.setAttribute('data-tip', 'Show controls');
   toggleControlsBtn.textContent = '+';
 }
 
@@ -2458,7 +2461,7 @@ toggleControlsBtn.addEventListener('click', () => {
   controls.classList.toggle('is-collapsed', !nextExpanded);
   toggleControlsBtn.setAttribute('aria-expanded', String(nextExpanded));
   toggleControlsBtn.setAttribute('aria-label', label);
-  toggleControlsBtn.title = label;
+  toggleControlsBtn.setAttribute('data-tip', label);
   toggleControlsBtn.textContent = nextExpanded ? '−' : '+';
 });
 

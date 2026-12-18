@@ -19,7 +19,7 @@ toc: false
  <div class="fe-toolbar">
  <strong>Aftercurrent</strong>
  <button id="info">Info</button><button id="experiments">Experiments</button>
- <button id="hidePanel" aria-label="Hide controls" title="Hide controls">−</button>
+ <button id="hidePanel" aria-label="Hide controls" data-tip="Hide controls">−</button>
  </div>
  <div class="ac-row" id="quick"><button id="run">Pause</button><select id="modes" aria-label="Visualization"></select><button id="instruments" aria-expanded="false" aria-controls="drawer">Instruments</button></div>
  <div class="ac-row"><button id="step">Step</button><button id="fork">Fork</button><button id="files">Snapshots</button>
@@ -80,5 +80,6 @@ toc: false
  </div>
  </dialog>
 </section>
+<script type="module" src="../assets/js/toy-select.js"></script>
 <script type="module" src="../assets/js/aftercurrent.js"></script>
 ```

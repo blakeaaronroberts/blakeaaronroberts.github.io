@@ -1,0 +1,36 @@
+// UXFIX-B: toy selects use the shared ui-select; toy tooltips are data-tip, not native title=.
+import { selectRows } from "../../assets/js/toy-select.js";
+const here = new URL("../", import.meta.url);
+const text = (n) => Deno.readTextFileSync(new URL(n, here));
+const PAGES = ["aftercurrent", "conway", "harmonic-loom", "orbit-loom", "playbench", "still-point", "history"];
+
+Deno.test("selectRows reads options, selection and disabled", () => {
+  const sel = { options: [{ value: "a", textContent: "A", disabled: false }, { value: "b", textContent: "B", disabled: true }], value: "b" };
+  const r = selectRows(sel);
+  if (JSON.stringify(r.options) !== JSON.stringify([["a", "A", false], ["b", "B", true]])) throw new Error(JSON.stringify(r));
+  if (r.value !== "b") throw new Error("value");
+});
+
+Deno.test("every toy page with a select loads toy-select.js and ui.css", () => {
+  for (const p of ["aftercurrent", "conway", "harmonic-loom", "orbit-loom"]) {
+    const t = text(`${p}.qmd`);
+    if (!t.includes("toy-select.js")) throw new Error(`${p}: toy-select.js not loaded`);
+    if (!t.includes("tools/shared/ui.css")) throw new Error(`${p}: ui.css not linked`);
+  }
+});
+
+Deno.test("no native title= tooltips on toy controls (iframe titles stay)", () => {
+  // also the JS that sets .title on a control
+  for (const p of ["conway", "orbit-loom"]) if (/.titles*=[^=]/.test(text(`${p}.qmd`).replace(/document.titles*=/g, ""))) throw new Error(`${p}: .title assignment`);
+  const bad = [];
+  for (const p of PAGES) text(`${p}.qmd`).split("\n").forEach((l, i) => {
+    if (/<iframe/.test(l)) return;
+    if (/[\s"']title="/.test(l)) bad.push(`${p}.qmd:${i + 1}`);
+  });
+  if (bad.length) throw new Error(bad.join("\n"));
+});
+
+Deno.test("toy select helper hard-codes no colours", () => {
+  const t = Deno.readTextFileSync(new URL("../assets/js/toy-select.js", here));
+  if (/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(t)) throw new Error("colour literal");
+});
