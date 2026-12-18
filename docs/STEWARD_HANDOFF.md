@@ -27,6 +27,8 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
+2026-12-17 BUG-WB0 builder | Status: ready for review, branch wb0 (223c83de). Cause: RAIL1 editor-shell.css line 147 `:is(.fe,.ts)[data-rail]{position:relative}` overrode the .fe `position:fixed`, so the Workbench collapsed to ~190 px (tabs and tools unseen). Fix: rule now `.ts` only; test tools/shared/test/wb0.test.js. Shared 480 and figure-editor 171 pass. wbtabs height check now 629 px vs 640 floor (decision for Blake: lower floor or keep).
+
 2026-12-17 Steward | Resume: no agents running; main pushed 107af057, CI clean. Merged: UX1i, BUG43, ER8, IF5, RAIL1, RAIL2, RAIL2b, SEL1, SEL2, SEL2b, STEW1, strings fixes. Set aside for Blake: BUG44 fix unmerged on branch bug43 (00d11566; hides nested toolbar/status bar, may hide tools); browser looks (BUG43 load colour, rail, FSM menus, ER8/IF5 panes, ui-select); unapproved strings (ER8, IF5, Grid tips, aria labels in SEL2.md); decision: merge archive-triage into steward-brief hook (settings.json).
 
 2026-12-17 Steward | Resume: no agents running; main pushed 4ed3f44c, bugcheck triage committed locally (pushed on syncandclear). Merged: BUG40-42, ER7, ER7b, IF4, UX1g, UX1h2, BD3. Defaults taken: phone strip held, pairs with UX1i. Next three: BUG43+BUG44+UX1i, ER8/IF5/RAIL1 after UX designer pass, UXREV2. Gameplan change: picker live, rail undo per tab, Requirements on rails.
