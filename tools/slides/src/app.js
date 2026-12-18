@@ -1,6 +1,7 @@
 // The Slides page: the deck in an iframe that runs no script, edited on the slide or in its Markdown. Browser only.
 
 import { highlight } from "./mdhighlight.js";
+import { wrapSelection } from "./wrap.js";
 import { figureSvg, loadMathJax, loadPack, portsOf } from "../../schematic-editor/src/index.js";
 import { pngOf, pngOfPx } from "../../shared/src/svg-png.js";
 import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVIEW_CSP, refOfKey, stripMarks, VIEW_CSS } from "./deck.js";
@@ -403,6 +404,7 @@ export async function mount(element, options = {}) {
   const format = q(".slides-format"), styleSelect = q("[data-style]");
   const FORMATS = ["bold", "italic", "code"], ACTS = { up: () => canvas.move(-1), down: () => canvas.move(1), source: () => canvas.editSource(), remove: () => canvas.remove() };
   const barButtons = [...FORMATS.map((k) => q(`[data-format="${k}"]`)), ...Object.keys(ACTS).map((a) => q(`[data-act="${a}"]`))];
+  let picked = false;
   const PICK_TIP = "Click a block on the slide first";
   const tipFor = (b) => b.setAttribute("data-tip", b.disabled ? PICK_TIP : b.textContent);
   barButtons.forEach(tipFor);
@@ -412,6 +414,7 @@ export async function mount(element, options = {}) {
     live: (next) => { source.value = next; bUndo.disabled = false; setReady(false); store.set(next); listSlides(); },
     commit, render: () => update(), undo: () => step(true), redo: () => step(false), exportWindow: () => openExport(),
     changed: (info) => {
+      picked = !!info;
       barButtons.forEach((b, i) => { b.disabled = !info || (i < FORMATS.length && !info.rich); tipFor(b); });
       styleSelect.disabled = !info?.rich;
       if (!info) return;
@@ -421,7 +424,16 @@ export async function mount(element, options = {}) {
     },
   });
   format.addEventListener("mousedown", (e) => { if (e.target.closest("button")) e.preventDefault(); });   // the words stay selected
-  for (const k of FORMATS) q(`[data-format="${k}"]`).addEventListener("click", () => canvas.format(k));
+  // Caret in the source box and no block picked: the bar formats the selected Markdown.
+  const syncBar = () => { if (picked) return; FORMATS.forEach((k) => { const b = q(`[data-format="${k}"]`); b.disabled = document.activeElement !== source; tipFor(b); }); };
+  for (const ev of ["focus", "blur"]) source.addEventListener(ev, () => setTimeout(syncBar));
+  for (const k of FORMATS) q(`[data-format="${k}"]`).addEventListener("click", () => {
+    if (picked) return canvas.format(k);
+    if (document.activeElement !== source) return;
+    const r = wrapSelection(source.value, source.selectionStart, source.selectionEnd, k);
+    source.value = r.text; source.setSelectionRange(r.from, r.to);
+    source.dispatchEvent(new Event("input", { bubbles: true }));
+  });
   for (const [a, fn] of Object.entries(ACTS)) q(`[data-act="${a}"]`).addEventListener("click", fn);
   styleSelect.addEventListener("change", () => canvas.style(styleSelect.value));
   // In the box, the caret's slide is the one shown.
