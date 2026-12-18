@@ -38,6 +38,9 @@ Needs you: <only if a decision is pending, via AskUserQuestion; otherwise omit>
 ```
 Group "Next" lines that passed the parallel check as one parallel set (mark it "parallel:" and list the IDs) and order the rest after the batch they depend on; max 8 "Next" lines; group the rest by theme; no status history, no test counts, no file paths. Order: bugs, then integration, then simulator depth, then the rest.
 
+## 4b. Rundown (Blake, 2026-12-18)
+Always follow the gameplan with `Where we are:` (at most 6 lines): what is merged and live since the last report, what is built but unmerged or unchecked, what is blocked on Blake, and the size of each proposed batch (files, steps, turns). Give it before the dispatch prompt, so Blake can decide with the whole picture. Never dispatch a batch Blake has not asked for by name; a proposed row is not a request.
+
 ## 5. Prompt and dispatch
 One `AskUserQuestion` (multi-select, up to four options, recommended first, include "None") covering the proposed batches and parallel picks. Each option: batch ID, role, model and effort, estimated tokens and turns, difficulty, what it unblocks, the paths it owns. Dispatch each pick through the `dispatch` skill (worktree by hand if harness isolation is refused, dispatch-log line, handoff row to `In progress`).
 

@@ -834,3 +834,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-logic | n/a | n/a | n/a | stopped (agent ad0c63d605b1835e0)
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a19bd085c61bb5d53)
 2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a9c1bbffcb3608249)
+2026-12-18 | builder-editor | WIRE1r register adder-delay, setup-hold | WIRE1r | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a8427788f560351ac)
