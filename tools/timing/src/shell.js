@@ -45,8 +45,8 @@ const lookControls = (B) => `<div class="td-view-look-controls">
             ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
               <div class="td-presets" role="group" aria-label="Edge style">
-                <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
-                <button type="button" class="td-preset" data-slant="0" aria-pressed="false" title="Textbook look: vertical edges"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H14 V3 H26 V13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Square</span></button>
+                <button type="button" class="td-preset" data-slant="5" aria-pressed="true" data-tip="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
+                <button type="button" class="td-preset" data-slant="0" aria-pressed="false" data-tip="Textbook look: vertical edges"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H14 V3 H26 V13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Square</span></button>
               </div>
               <input data-float="Lean of an edge (px, 0 to 12)" class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant">
             </fieldset>
@@ -98,13 +98,13 @@ const views = (B, { tabs = false, look = true, dock = false } = {}) => `
 // E3.3: + Signal opens a menu of the circuit's nodes (Other… shows the name field beside it); the strip shows the options
 // of the lane chosen (a name clicked, or the lane of the focused step), so nothing about a lane needs the Edit tab.
 const canvasBar = (B, dock = false) => `<div class="td-canvas-bar" role="toolbar" aria-label="Edit the diagram">
-          <button type="button" class="${B}" data-do="undo" aria-keyshortcuts="Control+Z" title="Undo (Ctrl+Z)">Undo</button>
-          <button type="button" class="${B}" data-do="redo" aria-keyshortcuts="Control+Y Control+Shift+Z" title="Redo (Ctrl+Y)">Redo</button>
+          <button type="button" class="${B}" data-do="undo" aria-keyshortcuts="Control+Z" data-tip="Undo (Ctrl+Z)">Undo</button>
+          <button type="button" class="${B}" data-do="redo" aria-keyshortcuts="Control+Y Control+Shift+Z" data-tip="Redo (Ctrl+Y)">Redo</button>
           <button type="button" class="${B}" data-signal-menu aria-haspopup="menu" aria-expanded="false">+ Signal</button>
-          <button type="button" class="${B}" data-do="add-step" aria-keyshortcuts="Control+Insert" title="Add a step at the chosen step (Ctrl+Insert)">Add step</button>
-          <button type="button" class="${B}" data-do="remove-step" aria-keyshortcuts="Control+Delete" title="Remove the chosen step (Ctrl+Delete)">Remove step</button>
-          <button type="button" class="${B}" data-do="arrow" aria-pressed="false" aria-keyshortcuts="A" title="Draw an arrow: drag from one step to another (A)">Arrow</button>
-          ${dock ? `<button type="button" class="${B}" data-do="add-spacer" title="Add an empty lane between signals">+ Spacer</button>` : ""}
+          <button type="button" class="${B}" data-do="add-step" aria-keyshortcuts="Control+Insert" data-tip="Add a step at the chosen step (Ctrl+Insert)">Add step</button>
+          <button type="button" class="${B}" data-do="remove-step" aria-keyshortcuts="Control+Delete" data-tip="Remove the chosen step (Ctrl+Delete)">Remove step</button>
+          <button type="button" class="${B}" data-do="arrow" aria-pressed="false" aria-keyshortcuts="A" data-tip="Draw an arrow: drag from one step to another (A)">Arrow</button>
+          ${dock ? `<button type="button" class="${B}" data-do="add-spacer" data-tip="Add an empty lane between signals">+ Spacer</button>` : ""}
           <input class="form-control form-control-sm td-add-name" data-signal-name data-float="Name of the signal" autocomplete="off" spellcheck="false" hidden>
           <span class="fe-hint td-canvas-hint">Click a step to change it, drag along a signal to paint, drag a change to move it, right-click to pick any level.</span>
         </div>`;
@@ -118,7 +118,7 @@ const canvasStrip = (B) => `<div class="td-strip" role="group" aria-label="Signa
           <button type="button" class="${B}" data-strip-do="up" aria-keyshortcuts="Alt+ArrowUp">Move up</button>
           <button type="button" class="${B}" data-strip-do="down" aria-keyshortcuts="Alt+ArrowDown">Move down</button>
           <button type="button" class="${B}" data-strip-do="remove">Remove</button>
-          <button type="button" class="${B}" data-strip-do="plain" title="Rewrite the lane as period 0.5, one character per half step" hidden>Convert to plain</button>
+          <button type="button" class="${B}" data-strip-do="plain" data-tip="Rewrite the lane as period 0.5, one character per half step" hidden>Convert to plain</button>
           <span class="td-strip-props">
             <label class="form-check"><input class="form-check-input" type="checkbox" data-strip="clock"> Clock</label>
             <input data-float="Period" class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-strip="period">
@@ -139,7 +139,7 @@ const canvasLayer = `<div class="td-canvas-wrap"><div class="td-drawing"></div><
 
 const bandFields = () => ["head", "foot"].map((b) => `<fieldset class="td-band"><legend class="label-mono">${b === "head" ? "Title above the signals (head)" : "Title below the signals (foot)"}</legend>
             <label class="form-label">Text <input class="form-control form-control-sm" data-band="${b}" data-key="text"></label>
-            <label class="form-label">Number the step edges, starting at <input class="form-control form-control-sm" type="number" data-band="${b}" data-key="tick" placeholder="0" title="Blank: no step-edge numbers. Starts at 0 unless you type another number."></label>
+            <label class="form-label">Number the step edges, starting at <input class="form-control form-control-sm" type="number" data-band="${b}" data-key="tick" placeholder="0" data-tip="Blank: no step-edge numbers. Starts at 0 unless you type another number."></label>
             <label class="form-check"><input class="form-check-input" type="checkbox" data-band="${b}" data-key="tock"> <span class="form-check-label">Number the steps themselves (1, 2, 3, …)</span></label>
             <input data-float="Number every" class="form-control form-control-sm" type="number" min="0" step="any" data-band="${b}" data-key="every"></fieldset>`).join("");
 
@@ -156,17 +156,17 @@ export const pageSpec = (B) => ({
   label: "Timing Diagram",
   groups: [
     { label: "File", html: `
-        <button type="button" class="${B}" data-do="new" title="Start over: clears the diagram and the figure">New</button>
+        <button type="button" class="${B}" data-do="new" data-tip="Start over: clears the diagram and the figure">New</button>
         <button type="button" class="${B}" data-do="export">Export SVG</button>
-        <button type="button" class="${B}" data-do="export-png" title="PNG at 300 dpi">Export PNG</button>
-        <button type="button" class="${B}" data-do="steps-export" title="One SVG and one PNG per step, each with its step marked">Export steps</button>
+        <button type="button" class="${B}" data-do="export-png" data-tip="PNG at 300 dpi">Export PNG</button>
+        <button type="button" class="${B}" data-do="steps-export" data-tip="One SVG and one PNG per step, each with its step marked">Export steps</button>
         <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>` },
     { label: "View", html: viewTabs(B) },
     { label: "Cycles", html: `<span class="td-barframes td-frames" hidden><span>Cycle ${sel("Cycle", { "data-do": "frame" })}</span><button type="button" class="${B}" data-do="frames-export">Export cycles</button></span>` },
   ],
   panes: [
     { title: "Appearance", cls: "fe-pane td-side-look", views: ["timing"], html: lookControls(B) },
-    { title: "Slide", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>` },
+    { title: "Slide", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" data-tip="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>` },
     { title: "About", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad">${credit}</div>` },
   ],
   resizer: "",
@@ -201,12 +201,12 @@ export const dockSettings = (B) => `
           <summary class="label-mono">Appearance</summary>
           <div class="td-view-look-controls">
             ${sizeFields(B, true)}
-            <div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" title="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>
+            <div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" data-tip="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>
             ${bandFields()}
             <fieldset class="td-band"><legend class="label-mono">Edges</legend>
               <div class="td-presets" role="group" aria-label="Edge style">
-                <button type="button" class="td-preset" data-slant="5" aria-pressed="true" title="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
-                <button type="button" class="td-preset" data-slant="0" aria-pressed="false" title="Textbook look: vertical edges"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H14 V3 H26 V13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Square</span></button>
+                <button type="button" class="td-preset" data-slant="5" aria-pressed="true" data-tip="WaveDrom's look: edges lean"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H12 L16 3 H26 L30 13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Slanted</span></button>
+                <button type="button" class="td-preset" data-slant="0" aria-pressed="false" data-tip="Textbook look: vertical edges"><svg viewBox="0 0 40 16" aria-hidden="true"><path d="M2 13 H14 V3 H26 V13 H38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Square</span></button>
               </div>
               <input data-float="Edge lean (px)" class="form-control form-control-sm" type="number" min="0" max="12" step="0.5" data-look="slant">
               <input data-float="Step width" class="form-control form-control-sm" type="number" min="0.25" max="8" step="0.25" data-size="hscale">
@@ -217,7 +217,7 @@ export const dockSettings = (B) => `
               <input data-float="Line width (px)" class="form-control form-control-sm" type="number" min="0.5" max="4" step="0.1" data-look="lineWidth">
               <label class="form-label">Signal line colour <input class="form-control form-control-color" type="color" data-look="signalLineColour"></label>
             </fieldset>
-            <fieldset class="td-band"><legend class="label-mono" title="Colours for waveform data values 3 through 9.">Data colours</legend>
+            <fieldset class="td-band"><legend class="label-mono" data-tip="Colours for waveform data values 3 through 9.">Data colours</legend>
               <div class="td-colour-grid">${Array.from({ length: 7 }, (_, i) => `<label>Data ${i + 3}<input class="form-control form-control-color" type="color" data-look="dataColour" data-colour-index="${i}" aria-label="Colour for data signal ${i + 3}"></label>`).join("")}</div>
               <button type="button" class="${B}" data-do="reset-look-colours">Use theme colours</button>
               <button type="button" class="${B}" data-do="reset-look">Reset look</button>

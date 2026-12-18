@@ -11,7 +11,7 @@ const oldPair = (inner) => `<div class="fe-pair">${inner}</div>`;
 
 Deno.test("UX2P: field is a floatField wrapper with the same label text, title and aria-label", () => {
   const h = field("Size (pt)", "ls:a:size", 'type="number"', "Text size in points");
-  assert(h.startsWith('<label class="form-label ui-label ui-float" title="Text size in points"><span class="ui-float-text">Size (pt)</span>'), h);
+  assert(h.startsWith('<label class="form-label ui-label ui-float" data-tip="Text size in points"><span class="ui-float-text">Size (pt)</span>'), h);
   assert(h.includes('aria-label="Text size in points"') && h.includes('class="ui-input form-control form-control-sm"') && h.includes('data-field="ls:a:size"') && h.includes('type="number"'), h);
   assert(!/placeholder="\s"/.test(field("X", "x")), "no blank placeholder");
 });

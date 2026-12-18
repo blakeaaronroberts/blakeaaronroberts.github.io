@@ -321,7 +321,7 @@ export function mount(root, {
   ];
   function renderBrushes() {
     const title = Object.fromEntries(WAVE);
-    const b = (v, label, t) => `<button type="button" class="td-brush v-${v === "=" ? "data" : v === "|" ? "gap" : v === "." ? "hold" : v}" data-brush="${esc(v)}" aria-pressed="${brush === v}" title="${esc(t)}">${esc(label)}</button>`;
+    const b = (v, label, t) => `<button type="button" class="td-brush v-${v === "=" ? "data" : v === "|" ? "gap" : v === "." ? "hold" : v}" data-brush="${esc(v)}" aria-pressed="${brush === v}" data-tip="${esc(t)}">${esc(label)}</button>`;
     brushes.innerHTML = `<div class="td-bgroup"><span class="label-mono">Click does</span>${b("cycle", "Cycle", "Each click steps through 0, 1, X, Z, data")}</div>` +
       BRUSH_GROUPS.map(([name, vs]) => `<div class="td-bgroup"><span class="label-mono">${name}</span>${vs.map((v) => b(v, LABEL[v] ?? v, title[v] ?? v)).join("")}</div>`).join("") +
       `<div class="td-bgroup"><span class="label-mono">Arrows</span>${b("node", "• node", "Put a letter on a step so an arrow can join it to another")}</div>`;
@@ -340,8 +340,8 @@ export function mount(root, {
     if (edgesEl.contains(document.activeElement) && document.activeElement.matches("input")) return;
     const letters = nodeLetters(value), es = edgesOf(value);
     const pick = (v, f) => uiSelectHtml({ label: f === "from" ? "From node" : "To node", options: [...letters, ...(v && !letters.includes(v) ? [v] : [])].map((l) => [l, l]), value: v, attrs: { "data-edge-f": f } });
-    edgesEl.innerHTML = `<div class="td-edgehead"><span class="label-mono">Arrows between nodes</span><button type="button" class="td-chip" data-do="add-edge"${letters.length < 2 ? ' disabled title="Put two nodes on steps first (the • node brush)"' : ""}>+ Arrow</button></div>` +
-      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}${uiSelectHtml({ label: "Arrow shape", options: EDGE_OPS.map(([op, t]) => [op, `${op} ${t}`]), value: e.op, attrs: { "data-edge-f": "op" } })}${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" data-float="Label" value="${esc(e.label)}"><button type="button" class="td-mini" data-edge-del aria-label="Remove arrow" title="Remove arrow">${iconSvg("close")}</button></div>`).join("");
+    edgesEl.innerHTML = `<div class="td-edgehead"><span class="label-mono">Arrows between nodes</span><button type="button" class="td-chip" data-do="add-edge"${letters.length < 2 ? ' disabled data-tip="Put two nodes on steps first (the • node brush)"' : ""}>+ Arrow</button></div>` +
+      es.map((e, i) => `<div class="td-edge" data-e="${i}">${pick(e.from, "from")}${uiSelectHtml({ label: "Arrow shape", options: EDGE_OPS.map(([op, t]) => [op, `${op} ${t}`]), value: e.op, attrs: { "data-edge-f": "op" } })}${pick(e.to, "to")}<input class="form-control form-control-sm" data-edge-f="label" data-float="Label" value="${esc(e.label)}"><button type="button" class="td-mini" data-edge-del aria-label="Remove arrow" data-tip="Remove arrow">${iconSvg("close")}</button></div>`).join("");
     hydrateSelects(edgesEl, document); floatTimingFields(edgesEl);
   }
   edgesEl.addEventListener("change", (e) => { const i = Number(e.target.closest("[data-e]")?.dataset.e), f = e.target.dataset.edgeF; if (f) commit(setEdge(value, i, { [f]: f === "label" ? e.target.value.trim() : e.target.value })); });

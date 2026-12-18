@@ -10,4 +10,4 @@ export const SOURCE_BUTTONS = [
 ];
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 export const sourceButtonsHtml = (B, extra = []) => [...SOURCE_BUTTONS, ...extra]
-  .map(({ act, label, title }) => `<button type="button" class="${B}" data-do="${act}"${title ? ` title="${esc(title)}"` : ""}>${esc(label)}</button>`).join("");
+  .map(({ act, label, title }) => `<button type="button" class="${B}" data-do="${act}"${title ? ` data-tip="${esc(title)}"` : ""}>${esc(label)}</button>`).join("");

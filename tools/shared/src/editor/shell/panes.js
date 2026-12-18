@@ -18,7 +18,7 @@ import { DOCK_NAMES, FLOAT_ICONS, SIDES, defaultRect, dockRect, keyAction, moveR
 export const paneHtml = (p) => {
   const views = p.views ? ` data-views="${p.views.join(" ")}"` : "";
   if (p.tag === "div") return `<div class="${p.cls}"${views}${p.pane ? ` data-pane="${p.pane}"` : ""}${p.title ? ` data-title="${esc(p.title)}"` : ""}>${p.html ?? ""}</div>`;
-  return `<details class="${p.cls}"${views}${p.name ? ` name="${p.name}"` : ""}><summary class="label-mono"${p.tip ? ` title="${esc(p.tip)}"` : ""}>${p.title}</summary>${p.html ?? ""}</details>`;
+  return `<details class="${p.cls}"${views}${p.name ? ` name="${p.name}"` : ""}><summary class="label-mono"${p.tip ? ` data-tip="${esc(p.tip)}"` : ""}>${p.title}</summary>${p.html ?? ""}</details>`;
 };
 export const panesHtml = (defs) => defs.map(paneHtml).join("");
 /** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */

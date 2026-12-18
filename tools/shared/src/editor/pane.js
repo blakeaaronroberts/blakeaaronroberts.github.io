@@ -8,13 +8,13 @@ import { hydrateSelects, uiSelectHtml } from "./ui-select.js";
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** A labelled text or number input in the floatField layout (UX2P; renderPane keeps data-filled current).  `extra` is raw attribute text; `full` is the long name (title and aria-label). */
-export const field = (label, name, extra = "", full = label) => `<label class="form-label ui-label ui-float" title="${full}"><span class="ui-float-text">${label}</span><input aria-label="${full}" class="ui-input form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
+export const field = (label, name, extra = "", full = label) => `<label class="form-label ui-label ui-float" data-tip="${full}"><span class="ui-float-text">${label}</span><input aria-label="${full}" class="ui-input form-control form-control-sm" data-field="${name}" spellcheck="false" ${extra}></label>`;
 
 /** A labelled select: SEL2 made it the shared ui-select (it was a native select); `extra` is no longer used. `opts` is `[value, text, disabled?]` rows. renderPane hydrates it. */
-export const choice = (label, name, opts, extra = "", full = label) => `<div class="form-label" title="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: opts.find(([, , off]) => !off)?.[0] ?? "" })}</div>`;
+export const choice = (label, name, opts, extra = "", full = label) => `<div class="form-label" data-tip="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: opts.find(([, , off]) => !off)?.[0] ?? "" })}</div>`;
 
 /** SEL1: a labelled ui-select (no native select), hydrated by renderPane and the shell panes. */
-export const uiChoice = (label, name, opts, value = "", full = label) => `<div class="form-label" title="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: value || (opts[0]?.[0] ?? "") })}</div>`;
+export const uiChoice = (label, name, opts, value = "", full = label) => `<div class="form-label" data-tip="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: value || (opts[0]?.[0] ?? "") })}</div>`;
 
 /** A titled group of fields. */
 export const group = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
