@@ -147,3 +147,28 @@ Deno.test("BUG9: arc corners save in fsm-diagram/0.3 and the side file; older fi
   const svg = diagramSvg(d);
   assert(/M [^"]*L 300 300 L /.test(svg), "export goes through the corner");
 });
+
+Deno.test("BUG50: removeState can reconnect the touching arcs to a chosen state", () => {
+  let d = D.newDoc("R"); const r1 = D.addState(d, [300, 100]), r2 = D.addState(r1.doc, [600, 100]);
+  d = D.addArc(r2.doc, "S0", r1.id).doc; d = D.addArc(d, r1.id, r2.id).doc;
+  const gone = D.removeState(d, r1.id);
+  assert(gone.arcs.length === 0, "delete drops the arcs");
+  const kept = D.removeState(d, r1.id, "reconnect", r2.id);
+  assert(kept.arcs.length === 2 && kept.arcs.every((a) => a.from !== r1.id && a.to !== r1.id), "arcs kept, none on the removed state");
+  assert(kept.arcs[1].from === r2.id && kept.arcs[1].to === r2.id, "an arc between the two becomes a loop");
+  assert(D.removeState(d, r1.id, "reconnect", "nope").arcs.length === 0, "a bad target falls back to delete");
+});
+
+Deno.test("BUG50: removing-states pane sets the rule; each fsm rail pane has its own icon", async () => {
+  const { removePrefs, removingPane, removeByPref } = await import("../src/panes.js");
+  const { RAIL_ICONS } = await import("../../shared/src/editor/shell/rail.js");
+  await import("../src/config.js");
+  const keys = ["machine", "options", "removing", "encoding", "tables", "equations", "output"];
+  assert(new Set(keys.map((k) => RAIL_ICONS[k])).size === keys.length && keys.every((k) => RAIL_ICONS[k]), "distinct icons");
+  assert(removePrefs.how === "delete", "default delete");
+  let d = D.newDoc("R"); const r = D.addState(d, [300, 100]); d = D.addArc(r.doc, "S0", r.id).doc;
+  removingPane.onField(d, "onRemove", "reconnect"); removingPane.onField(d, "reconnectTo", "S0");
+  assert(removeByPref(d, r.id).arcs.length === 1, "reconnect keeps the arc");
+  removingPane.onField(d, "onRemove", "delete");
+  assert(removeByPref(d, r.id).arcs.length === 0, "delete drops it");
+});

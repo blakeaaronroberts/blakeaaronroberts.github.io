@@ -13,7 +13,7 @@ import { fromEquations } from "./fromeq.js";
 import { FLIPFLOPS } from "./excitation.js";
 
 export const PANE_STRINGS = {
-  machine: "Machine", options: "Options", encoding: "Encoding", tables: "Tables", equations: "Equations",
+  machine: "Machine", options: "Options", removing: "Removing states", onRemove: "Connected transitions", onRemoveDelete: "Delete them", onRemoveReconnect: "Keep, reconnect to a state", onRemoveAsk: "Ask each time", reconnectTo: "Reconnect to", askRemove: "Delete the transitions connected to ", encoding: "Encoding", tables: "Tables", equations: "Equations",
   source: "Source", derived: "Derived", tableSource: "Table is now the source.", equationSource: "Equations are now the source.",
   overwriteTables: "Overwrite typed tables?", overwriteEquations: "Overwrite typed equations?",
   stateTable: "State table", transitionTable: "Transition table", raw: "Raw", minimized: "Minimized",
@@ -146,4 +146,33 @@ export const equationsPane = {
 export function guard(cur, next) {
   if (cur.source.kind === "diagram" || !cur.source.edited || D.structure(cur) === D.structure(next)) return null;
   return { ask: cur.source.kind === "table" ? S.overwriteTables : S.overwriteEquations, doc: D.setSource(next, "diagram", false) };
+}
+
+// ---- Removing states (BUG50) ----
+
+/** What removing a state does to its connected transitions. A session choice, not part of the document. */
+export const removePrefs = { how: "delete", to: "" };
+export const removingPane = {
+  title: S.removing, bypass: true,
+  html(doc) {
+    const to = doc.states.some((x) => x.id === removePrefs.to) ? removePrefs.to : doc.machine.reset;
+    return sel(S.onRemove, "onRemove", [["delete", S.onRemoveDelete], ["reconnect", S.onRemoveReconnect], ["ask", S.onRemoveAsk]], removePrefs.how)
+      + (removePrefs.how === "reconnect" ? sel(S.reconnectTo, "reconnectTo", doc.states.map((x) => [x.id, x.id]), to) : "");
+  },
+  onField(doc, name, value) {
+    if (name === "onRemove" && ["delete", "reconnect", "ask"].includes(value)) removePrefs.how = value;
+    else if (name === "reconnectTo") removePrefs.to = String(value);
+    return null;
+  },
+};
+/** Remove a state by the chosen rule. "Ask" confirms through the page's confirm; with none, or on cancel, it removes nothing. */
+export function removeByPref(doc, id) {
+  let how = removePrefs.how;
+  if (how === "ask") {
+    const ok = typeof globalThis.confirm === "function" && globalThis.confirm(S.askRemove + id + "?");
+    if (!ok) return doc;
+    how = "delete";
+  }
+  const to = removePrefs.to && removePrefs.to !== id ? removePrefs.to : doc.states.find((x) => x.id !== id)?.id;
+  return D.removeState(doc, id, how, to);
 }
