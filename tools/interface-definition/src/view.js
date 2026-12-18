@@ -132,11 +132,14 @@ export function createView(root, session, options = {}) {
         })),
         field(S.ers, erIn)),
       erLinks,
+      k.ers && k.ers.length > 0 && h("ul", { class: "if-hints", "data-role": "er-hints" }, ...k.ers.map((e) => h("li", {}, h("b", { text: e.id }), h("span", { text: ` ${e.statement}` })))),
       k.ers && h("datalist", { id: "if-ers", "data-role": "er-list" }, ...k.ers.map((e) => h("option", { value: e.id, text: e.statement }))),
       names.length > 0 && h("datalist", { id: "if-sug", "data-role": "prop-suggest" }, ...names.map((v) => h("option", { value: v }))),
       (k.ers || k.blocks) && h("datalist", { id: "if-refs" }, ...[...(k.ers ?? []).map((e) => e.id), ...(k.blocks ?? []).map((b) => b.id)].map((v) => h("option", { value: v }))),
       h("h4", { "data-role": "prop-head", text: fill(S.propertiesHead, { n: d.props.length }) }),
       h("ul", { class: "if-props" }, ...d.props.map((p, n) => propertyRow(p, n, names.length > 0))),
+      names.length > 0 && h("div", { class: "if-hints", "data-role": "prop-hints" }, h("span", { class: "if-legend", text: S.suggestHead }),
+        ...names.filter((v) => !d.props.some((p) => p.name === v)).map((v) => h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "prop-hint", text: v, onclick: () => { d.props.push({ name: v, value: "", why: null, how: null }); paintBuilder(); } }))),
       h("div", { class: "if-row" },
         h("button", { class: "ui-btn", type: "button", "data-role": "prop-add", text: S.addProperty, onclick: () => { d.props.push({ name: "", value: "", why: null, how: null }); paintBuilder(); live(); } }),
         h("button", { class: "ui-btn", type: "button", "data-role": "prop-suggested", text: S.fillCommon, onclick: () => {
@@ -202,10 +205,13 @@ export function createView(root, session, options = {}) {
     const { set, all } = checked();
     setWarnings(root, all.map(flagText));
     const saved = session.flags(), ids = [...new Set(saved.map((f) => f.interfaceId))];
+    const draftId = draftOn() ? (draft.editingId ?? set.interfaces[set.interfaces.length - 1].id) : null, nd = draftId ? all.filter((f) => f.interfaceId === draftId).length : 0;
+    const fixes = ids.filter((id) => id !== draftId).map((id) => ({ id, text: fill(S.jumpTo, { id, n: saved.filter((f) => f.interfaceId === id).length }), jump: () => { const i = session.doc.interfaces.find((x) => x.id === id); if (i) edit(i); } }));
+    if (nd) fixes.push({ id: draftId, text: fill(S.jumpDraft, { id: draftId, n: nd }), jump: () => builder.scrollIntoView?.() });
     ck.paint({
       rows: interfaceRows(set.interfaces, all),
       flags: all.map((f, n) => ({ id: `${f.interfaceId}-${f.code}-${n}`, property: ROW_OF[f.code], label: S.rows[ROW_OF[f.code]]?.label, text: flagText(f) })),
-      fixes: ids.map((id) => ({ id, text: fill(S.jumpTo, { id, n: saved.filter((f) => f.interfaceId === id).length }), jump: () => { const i = session.doc.interfaces.find((x) => x.id === id); if (i) edit(i); } })),
+      fixes,
     });
   }
 

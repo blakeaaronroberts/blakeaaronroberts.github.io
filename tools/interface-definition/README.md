@@ -1,6 +1,6 @@
 # Interface Definition (`tools/interface-definition`)
 
-A form tool for the interfaces of a system: one card per interface (ends, type, linked ERs) with properties. Each property has a Value, a why (enforced by an ER, another block, or this block's components) and a how (calculation, simulation, datasheet). Laid out like the Engineering Requirements page on the shared form shell (`tools/shared/src/editor/shell/form.js`). Page: `tools/interface-definition/`. Mounted as a Workbench tab through `figure-editor/src/modules.js`.
+A form tool for the interfaces of a system: an Add bar, one builder (ends, type, linked ERs, properties) and a list of saved interfaces grouped by ends. Each property has a Value, a why (enforced by an ER, another block, or this block's components) and a how (calculation, simulation, datasheet). Laid out like the Engineering Requirements page on the shared form shell (`tools/shared/src/editor/shell/form.js`). Page: `tools/interface-definition/`. Mounted as a Workbench tab through `figure-editor/src/modules.js`.
 
 ## Position in the hierarchy
 
@@ -50,7 +50,7 @@ const tool = await mount(element, { storage, embedded, links, sourceStorage });
 - `sourceStorage`: the Block Diagram autosave key to read (default `block-diagram/source`; the Workbench keeps the diagram under its own prefix, BUG26).
 - `refresh()`: re-read the other tools' autosaves (`readContext`).
 - Event `change`, no payload (`session.subscribe`).
-- `#<id>` in the address focuses the card or row with that `data-id`. Cross-tool links: `shared/src/design/nav.js` (standalone `../interface-definition/#IF-1`; Workbench `../workbench/?view=<tab>#<id>`). Block Diagram's "Open linked interface" opens it in a new tab, never when embedded.
+- `#<id>` in the address focuses the list row with that `data-id`. Cross-tool links: `shared/src/design/nav.js` (standalone `../interface-definition/#IF-1`; Workbench `../workbench/?view=<tab>#<id>`). Block Diagram's "Open linked interface" opens it in a new tab, never when embedded.
 
 ### Document
 
@@ -63,14 +63,15 @@ export const SYSTEM = "system";     // an end on the system, not yet given to a 
 export const MIN_PROPERTIES = 3;
 ```
 
-Names (`from_to_type`) are derived from the ends, never stored (`interfaceName`). System interfaces are `outside_to_type` or `from_outside_type` and need an ER. An interface with fewer than three properties is flagged, on its card and in the Results pane. Flag codes shown by the form: `missing-end`, `unknown-block`, `orphan-interface`, `unknown-er`, `few-properties`, `no-value`, `no-why`, `unknown-why`, `no-how`, `no-arrow` (`interfaceFlags`).
+Names (`from_to_type`) are derived from the ends, never stored (`interfaceName`). System interfaces are `outside_to_type` or `from_outside_type` and need an ER. An interface with fewer than three properties is flagged in the Results pane; the list row shows one mark and word. Flag codes shown by the form: `missing-end`, `unknown-block`, `orphan-interface`, `unknown-er`, `few-properties`, `no-value`, `no-why`, `unknown-why`, `no-how`, `no-arrow` (`interfaceFlags`).
 
 ### Session (`src/state.js`, no DOM)
 
 ```js
 const s = createSession({ storage, key, onFail, legacy });
 s.doc;  s.message;  s.canUndo;  s.canRedo;  s.pending;   // pending: { choices } while two old autosaves differ
-s.addInterface({ type, from, to, ... }) -> id;  s.editInterface(id, patch);  s.removeInterface(id)
+s.addInterface({ type, from, to, ... }) -> id;  s.commitInterface(id|null, fields) -> id   // builder Add or Save, one Undo step
+  s.editInterface(id, patch);  s.removeInterface(id)
 s.addProperty(id, { name }) -> id;  s.editProperty(id, pid, patch);  s.removeProperty(id, pid)
 s.setContext({ requirements?, diagram? });  s.flags();  s.name(id);  s.chooseLegacy(index | null)
 s.undo();  s.redo();  s.load(text);  s.save();  s.subscribe(fn(kind))   // kind: "text" | "structure"
@@ -115,7 +116,7 @@ Old data: arrow `props` in an older Block Diagram autosave (`interface-definitio
 
 ## Tests
 
-`quarto run tools/interface-definition/test/run.js` (36 tests in `model`, `state`, `types`, `view`, `export`; `form-dom.js` and `sample.js` are helpers). In CI.
+`quarto run tools/interface-definition/test/run.js` (53 tests in `model`, `state`, `types`, `view`, `export`; `form-dom.js` and `sample.js` are helpers). In CI.
 
 ## Extend
 

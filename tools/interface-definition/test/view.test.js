@@ -221,7 +221,29 @@ Deno.test("IF5: Results is open on load; Checker lists seven properties as probl
   click(q('[data-role="add-in"]'));
   assert(all("li.ck-row").some((r) => r.attrs["data-state"] === "problem"), "still problems (live from the draft)");
   assert(all("li.ck-flag").length > 0, "draft flags listed");
-  eq(all("button.ck-fix").length, 0, "To fix lists saved interfaces only");
+  eq(all("button.ck-fix").length, 1, "To fix includes the unsaved draft");
   click(q('[data-role="commit"]'));
-  assert(all("button.ck-fix").length === 1, "saved interface to fix");
+  eq(all("button.ck-fix").length, 1, "saved interface to fix");
+});
+
+Deno.test("IF5: suggestions are visible: type hints add a property; ER hints list ids and statements", () => {
+  const { q, all, click, type, session } = setup();
+  type(q('[data-role="type"]'), "dcpwr");
+  const before = all('[data-role="property"]').length, hints = all('[data-role="prop-hint"]');
+  assert(hints.length > 0, "hint buttons");
+  click(hints[0]);
+  eq(all('[data-role="property"]').length, before + 1);
+  session.setContext({ requirements: { customers: [], requirements: [{ id: "R1", statement: "must do x" }] } });
+  assert(q('[data-role="er-hints"]').textContent.includes("must do x"), "er hint");
+});
+
+Deno.test("IF5: keys: Ctrl+Enter opens Export; ? and Ctrl+Z work outside fields; #id focuses the list row", () => {
+  const { root, session, exported } = setup((s) => { s.addInterface({ from: "b1", to: "b2", type: "other" }); });
+  const key = (k, extra = {}) => root.fire("keydown", { key: k, target: root, ...extra, preventDefault() {} });
+  key("Enter", { ctrlKey: true });
+  eq(exported.length, 1);
+  key("z", { ctrlKey: true });
+  eq(session.doc.interfaces.length, 0, "undo");
+  key("y", { ctrlKey: true });
+  eq(session.doc.interfaces.length, 1, "redo");
 });

@@ -19,7 +19,7 @@ export const STRINGS = {
   // IF5 build: builder, list and disclosure (unapproved wording)
   builderHead: "Interface", builderEditing: "Editing {id}", saveInterface: "Save", cancel: "Cancel", edit: "Edit", del: "Delete",
   listHead: "Interfaces", ungrouped: "Ungrouped", whyHowToggle: "Why and how", noBlocks: "No blocks yet", ersHelp: "Comma-separated ER ids",
-  summaryOk: "no problem found", summaryFix: "{n} to fix", summaryLine: "From {from} to {to}, type {type}, {n} properties", noType: "no type", saved: "Saved {id}.", systemShort: "System",
+  summaryOk: "no problem found", summaryFix: "{n} to fix", summaryLine: "From {from} to {to}, type {type}, {n} properties", noType: "no type", saved: "Saved {id}.", suggestHead: "Suggested properties", jumpDraft: "{id} (in the builder): {n} to fix", systemShort: "System",
   // IF5: the shared checker in the Results pane (unapproved wording)
   checkerHead: "Checker", flagsHead: "Flags", fixHead: "To fix", nothingToFix: "Nothing to fix.", showExample: "Example", weak: "Weak:", strong: "Stronger:",
   stateProblem: "problem found", stateOk: "no problem found", stateFix: "fix", stateHint: "check", stateAsk: "ask yourself", jumpTo: "{id}: {n} to fix",
