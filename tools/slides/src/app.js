@@ -67,8 +67,8 @@ const SPEC = {
   groups: [
     { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
     { label: S.groupView, end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><span class="slides-modes" role="group">${MODES.map(([id, name]) => button(`data-mode="${id}" aria-pressed="false"`, name)).join("")}</span><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
-    { label: S.groupExport, end: true, html: `<button type="button" class="${BUTTON} fe-export" data-cmd="exportWindow" title="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
-    { label: S.groupHelp, end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" title="Keys. ?" aria-label="Keys">?</button>` },
+    { label: S.groupExport, end: true, html: `<button type="button" class="${BUTTON} fe-export" data-cmd="exportWindow" data-tip="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
+    { label: S.groupHelp, end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" data-tip="Keys. ?" aria-label="Keys">?</button>` },
   ],
   inputs: `<input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden><input type="file" data-zip accept=".zip,application/zip" hidden><input type="file" data-folder webkitdirectory hidden>`,
   status: { keys: [["Ctrl+Enter", "Open the Export window"], ["Arrows, PageUp, PageDown, Space", "Previous and next slide (in the preview)"], ["F", "Full screen (in the preview)"], ["L", "List or slide view (in the preview)"], ["?", "Show or hide this list"], ["Enter", S.keyEdit], ["Escape", S.keyEscape], ["Ctrl+Z, Ctrl+Y", S.keyUndo], ["Delete", S.keyDelete]] },
@@ -94,7 +94,7 @@ const SPEC = {
         <label class="ui-label ui-float"><span class="ui-float-text">Frame (optional)</span><input class="ui-input" type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
         <label class="slides-check" data-code><input type="checkbox" name="code"> ${S.insertAsCode}</label>
         <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>
-        <pre class="slides-block" aria-label="Text to insert"></pre>
+        <pre class="code-entry slides-block" aria-label="Text to insert"></pre>
         <p class="slides-note" role="status"></p>
         <div class="slides-actions"><button type="submit" value="ok" class="btn fe-btn">Insert</button><button type="button" value="cancel" class="btn fe-btn" data-cancel>Cancel</button></div>
       </form>
@@ -403,13 +403,16 @@ export async function mount(element, options = {}) {
   const format = q(".slides-format"), styleSelect = q("[data-style]");
   const FORMATS = ["bold", "italic", "code"], ACTS = { up: () => canvas.move(-1), down: () => canvas.move(1), source: () => canvas.editSource(), remove: () => canvas.remove() };
   const barButtons = [...FORMATS.map((k) => q(`[data-format="${k}"]`)), ...Object.keys(ACTS).map((a) => q(`[data-act="${a}"]`))];
+  const PICK_TIP = "Click a block on the slide first";
+  const tipFor = (b) => b.setAttribute("data-tip", b.disabled ? PICK_TIP : b.textContent);
+  barButtons.forEach(tipFor);
   canvas = installCanvas({
     inner, label: S.blockSourceLabel,
     text: () => source.value,
     live: (next) => { source.value = next; bUndo.disabled = false; setReady(false); store.set(next); listSlides(); },
     commit, render: () => update(), undo: () => step(true), redo: () => step(false), exportWindow: () => openExport(),
     changed: (info) => {
-      barButtons.forEach((b, i) => { b.disabled = !info || (i < FORMATS.length && !info.rich); });
+      barButtons.forEach((b, i) => { b.disabled = !info || (i < FORMATS.length && !info.rich); tipFor(b); });
       styleSelect.disabled = !info?.rich;
       if (!info) return;
       styleSelect.value = info.style;
@@ -595,7 +598,7 @@ export async function mount(element, options = {}) {
   fillThemes();
   themeSel.addEventListener("change", () => applyToBox(themeEdit(source.value, themeSel.value)));
   const themeDialog = Object.assign(document.createElement("dialog"), { className: "slides-dialog" });
-  themeDialog.innerHTML = `<form method="dialog"><h2>Add theme</h2><p>Paste Marp theme CSS that starts with <code>/* @theme name */</code>, or open a .css file. A theme that loads anything from the web is refused.</p><textarea data-theme-css rows="10" spellcheck="false" aria-label="Theme CSS"></textarea><p data-theme-msg role="alert"></p><label class="${BUTTON}">Open .css <input type="file" data-theme-file accept=".css,text/css" hidden></label><button type="button" class="${BUTTON}" data-theme-add>Add</button><button type="button" class="${BUTTON}" data-theme-cancel>Close</button></form>`;
+  themeDialog.innerHTML = `<form method="dialog"><h2>Add theme</h2><p>Paste Marp theme CSS that starts with <code>/* @theme name */</code>, or open a .css file. A theme that loads anything from the web is refused.</p><textarea class="code-entry" data-theme-css rows="10" spellcheck="false" aria-label="Theme CSS"></textarea><p data-theme-msg role="alert"></p><label class="${BUTTON}">Open .css <input type="file" data-theme-file accept=".css,text/css" hidden></label><button type="button" class="${BUTTON}" data-theme-add>Add</button><button type="button" class="${BUTTON}" data-theme-cancel>Close</button></form>`;
   document.body.append(themeDialog);
   const themeCss = themeDialog.querySelector("[data-theme-css]"), themeMsg = themeDialog.querySelector("[data-theme-msg]");
   q("[data-theme-load]").addEventListener("click", () => { themeMsg.textContent = ""; themeDialog.showModal(); themeCss.focus(); });
