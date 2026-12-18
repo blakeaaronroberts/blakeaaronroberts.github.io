@@ -323,7 +323,7 @@ figure .wavedrom-wrap, figure .digitaljs-paper { background: none; border: 0; pa
 
 // IEEE captions: "Fig. 1. Text" below figures; "TABLE I" over a small-caps title above tables; all centred
 figcaption, .quarto-float-caption {
-  font-size: .85rem; color: $text-muted; text-align: center; margin-top: .6rem;
+  font-size: .85rem; color: $body-color; text-align: center; margin-top: .6rem;
   .caption-label { @include label-mono; color: $body-color; margin-right: .4em; }
 }
 .quarto-float-caption.quarto-float-tbl {
