@@ -8,7 +8,6 @@
     "tools/slides/src/third_party/marp/marp.js": "@marp-team/marp-core 4.4.0 (MIT) with its dependencies, bundled by tools/slides/scripts/build-marp.js; sha256 e362b7b02a02fefc8d78a7a01a033ff53ebffc5890998f6945cd1e30f0a3d74c in MANIFEST.json (checked by tools/slides/test); licences in NOTICES.md"
   },
   "stylesheets": {
-    "https://fonts.bunny.net/css?family=Lato:400,900|Roboto+Mono:400,700&display=swap": "Bunny Fonts @import inside vendored tools/slides/src/third_party/marp/marp.js (Marp default theme). Cannot be hash-pinned. Blocked by the slide preview CSP; removal from the bundle is owned by the Slides builder."
   },
   "blocked": ["https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"],
   "scripts": {
