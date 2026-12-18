@@ -16,6 +16,8 @@ css:
   - src/lab.css
 ---
 
+[Guide](../../../guides/logic-tools.qmd)
+
 ```{=html}
 <div id="functionLab" class="fe-mount" data-embed-root><p class="ts-intro">Type a Boolean function once and see its truth table, Karnaugh map, gate circuit and algebra steps.</p></div>
 <noscript><p>Function Lab needs JavaScript.</p></noscript>

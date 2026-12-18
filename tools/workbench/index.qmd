@@ -21,6 +21,8 @@ css:
   - ../slides/slides.css
 ---
 
+[Guide](../../guides/workbench.qmd)
+
 ```{=html}
 <div id="figure-editor" class="fe-mount"></div>
 <noscript><p>The Workbench needs JavaScript.</p></noscript>

@@ -9,6 +9,8 @@ css:
   - ../timing/src/timing.css
 ---
 
+[Guide](../../guides/timing-diagram.qmd)
+
 ```{=html}
 <div id="td-app" class="fe-mount"></div>
 <noscript><p>The Timing Diagram needs JavaScript.</p></noscript>

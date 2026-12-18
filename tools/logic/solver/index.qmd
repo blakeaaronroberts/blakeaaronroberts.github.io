@@ -11,6 +11,8 @@ css:
   - src/solver.css
 ---
 
+[Guide](../../../guides/logic-tools.qmd)
+
 ```{=html}
 <div id="solver" class="fe-mount" data-embed-root></div>
 <noscript><p>The Boolean solver needs JavaScript.</p></noscript>

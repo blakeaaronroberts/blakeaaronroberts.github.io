@@ -10,6 +10,8 @@ css:
   - ../shared/src/editor/float-field.css
 ---
 
+[Guide](../../guides/interface-definition.qmd)
+
 ```{=html}
 <div id="if-app" class="fe-mount"></div>
 <noscript><p>Interface Definition needs JavaScript.</p></noscript>

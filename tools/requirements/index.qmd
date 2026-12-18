@@ -10,6 +10,8 @@ css:
   - ../shared/src/editor/float-field.css
 ---
 
+[Guide](../../guides/requirements.qmd)
+
 ```{=html}
 <div id="requirements" class="fe-mount"></div>
 <noscript><p>The requirements tool needs JavaScript.</p></noscript>

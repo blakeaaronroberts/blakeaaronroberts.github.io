@@ -10,6 +10,8 @@ css:
   - src/doc-generator.css
 ---
 
+[Guide](../../guides/doc-generator.qmd)
+
 ```{=html}
 <div id="doc-generator" class="fe-mount"></div>
 <noscript><p>The Documentation Generator needs JavaScript.</p></noscript>
