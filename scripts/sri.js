@@ -2,9 +2,11 @@
 //   quarto run scripts/sri.js              add integrity + crossorigin to _site pages (Quarto post-render step)
 //   quarto run scripts/sri.js --check      fail if an external <script src> in _site lacks a pinned hash
 //   quarto run scripts/sri.js --hash <url> print the SHA-384 integrity value of a file
+// External stylesheets/@import must be declared by exact URL under "stylesheets" (sri-lib.js); both modes fail on any other.
 // Hashes live in scripts/third-party.json. Stylesheets (Google Fonts) cannot be pinned: the service varies its CSS per
 // browser. MathJax's own dynamic font files load from jsDelivr after the pinned bundle and carry no hash either.
 
+import { stylesheetProblems } from "./sri-lib.js";
 const cfg = JSON.parse(await Deno.readTextFile(new URL("third-party.json", import.meta.url)));
 const table = cfg.scripts, blocked = cfg.blocked ?? [];   // blocked: scripts Quarto adds that cannot be pinned (the polyfill service answers per browser); removed after render
 const root = new URL("../_site/", import.meta.url);
@@ -30,6 +32,7 @@ try { await Deno.stat(dirPath); } catch { console.error("sri: no _site folder he
 let patched = 0, problems = [];
 for await (const file of htmlFiles(dirPath.replace(/\/$/, ""))) {
   const text = await Deno.readTextFile(file);
+  for (const m of stylesheetProblems(text, cfg.stylesheets ?? {})) problems.push(`${file}: ${m}`);
   const out = text.replace(SCRIPT, (tag, _q, url, close = "") => {
     if (blocked.includes(url.replace(/&amp;/g, "&"))) return check ? (problems.push(`${file}: ${url} is blocked`), tag) : "";
     const hash = table[url];
@@ -43,4 +46,4 @@ for await (const file of htmlFiles(dirPath.replace(/\/$/, ""))) {
   if (!check && out !== text) await Deno.writeTextFile(file, out);
 }
 if (problems.length) { console.error(problems.join("\n")); Deno.exit(1); }
-console.log(check ? "sri: every external script is pinned" : `sri: ${patched} script tag(s) pinned`);
+console.log(check ? "sri: every external script is pinned, every external stylesheet declared" : `sri: ${patched} script tag(s) pinned`);
