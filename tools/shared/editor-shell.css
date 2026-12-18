@@ -168,3 +168,11 @@
 :is(.fe, .ts) .fe-left .fe-pane > :not(summary) { padding-inline: var(--ui-s2); }
 :is(.fe, .ts) .fe-left .fe-theme-buttons { gap: var(--ui-s1); }
 :is(.fe, .ts) .fe-left .fe-theme-buttons .fe-btn { min-width: 0; padding-inline: var(--ui-s2); }
+
+/* GUIDE1: the guide overlay opened by the rail's book button. */
+.ui-guide { position: fixed; top: 3.5rem; right: 1rem; width: min(28rem, calc(100vw - 2rem)); height: min(40rem, calc(100vh - 5rem)); z-index: 60; display: flex; flex-direction: column; background: var(--role-surface, var(--role-bg)); color: var(--role-ink); border: 1px solid var(--role-rule, currentColor); border-radius: 6px; }
+.ui-guide[hidden] { display: none; }
+.ui-guide-head { display: flex; align-items: center; justify-content: space-between; padding: .25rem .5rem; cursor: move; touch-action: none; border-bottom: 1px solid var(--role-rule, currentColor); }
+.ui-guide-frame { flex: 1; width: 100%; border: 0; background: var(--role-bg); }
+.ui-guide-close:focus-visible, .fe-guide:focus-visible { outline: 2px solid var(--role-focus); outline-offset: 2px; }
+.fe-guide[aria-expanded="true"] { background: var(--role-accent-soft); color: var(--role-ink); }

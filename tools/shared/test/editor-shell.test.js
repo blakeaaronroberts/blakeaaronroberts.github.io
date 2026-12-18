@@ -44,7 +44,7 @@ Deno.test("createShell: the toolbar has the groups in order, the end group pushe
   eq(groups.map((g) => g.getAttribute("aria-label")), ["Frames", "Tool", "Edit", "Help", "Open, save and export"]);   // RAIL1: selector first, the file group last
   eq(groups.map((g) => g.getAttribute("role")), ["navigation", "group", "group", "group", "group"]);
   assert(groups[4].className.includes("fe-group-end") && !groups[0].className.includes("fe-group-end"), "end group");
-  assert(bar.children[0].dataset.wrench !== undefined, "RAIL1: the wrench is the leftmost control"); assert(bar.children[2].className === "fe-name", "name block after the frame selector");
+  assert(bar.children[0].dataset.wrench !== undefined, "RAIL1: the wrench is the leftmost control"); assert(bar.children[3].className === "fe-name", "name block after the frame selector");
   assert(bar.children[bar.children.length - 1].className === "fe-file", "inputs last");
   eq(root.querySelector(".fe-stack").getAttribute("aria-label"), "Test Editor");
   assert(root.querySelector('.fe-sec[data-sec="figure"] .fe-canvas'), "the figure section");

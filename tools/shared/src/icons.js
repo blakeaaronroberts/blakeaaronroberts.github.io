@@ -40,6 +40,7 @@ export const ICONS = {
   reset: '<path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.7h2.7"/>',
   more: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01" stroke-width="2.2"/>',
   info: '<path d="M8 7.2v4.3M8 4.6h.01"/><path d="M2.5 2.5h11v11h-11z"/>',
+  book: '<path d="M3 3h4.5a1 1 0 0 1 .5 1v9a1 1 0 0 0-.5-1H3zM13 3H8.5a1 1 0 0 0-.5 1v9a1 1 0 0 1 .5-1H13z"/>',
   close: '<path d="M4 4l8 8M12 4l-8 8"/>',
   lock: '<path d="M4 7.5h8v6H4z"/><path d="M5.8 7.5V5.4a2.2 2.2 0 0 1 4.4 0v2.1"/>',
   unlock: '<path d="M4 7.5h8v6H4z"/><path d="M5.8 7.5V5.4a2.2 2.2 0 0 1 4.2-.9"/>',

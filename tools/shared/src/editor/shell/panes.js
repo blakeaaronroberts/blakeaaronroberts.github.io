@@ -13,6 +13,9 @@ import { BUTTON, esc } from "./html.js";
 import { railControlsHtml } from "./rail-controls.js";
 import { mountStrip } from "./strip.js";
 import { arrangeTopRail } from "./top-rail.js";
+import { createGuidePanel } from "../../guide-panel.js";
+import { guideId, guideSlug } from "../../guide-slug.js";
+import { STRINGS } from "../../strings.js";
 import { startTips } from "../../tips.js";
 import { DOCK_NAMES, FLOAT_ICONS, SIDES, normalizeFloat, sheetRect } from "./float.js";
 
@@ -48,6 +51,13 @@ export function mountPanes(ctx) {
   const bar = root.querySelector(".fe-toolbar");
   if (bar && !bar.querySelector("[data-wrench]")) bar.insertAdjacentHTML("afterbegin", WRENCH);   // leftmost icon of the top rail
   const wrench = root.querySelector("[data-wrench]");
+  // GUIDE1: the book button, just right of the wrench on every tool and the Workbench; opens the guide for the tool (the active tab's, on the Workbench)
+  if (bar && !bar.querySelector("[data-guide]")) {
+    const g = `<button type="button" class="${BUTTON} fe-guide" data-guide aria-label="${STRINGS.guide}" data-tip="${STRINGS.guideTip}" aria-expanded="false"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.book}</svg></button>`;
+    if (wrench) wrench.insertAdjacentHTML("afterend", g); else bar.insertAdjacentHTML("afterbegin", g);
+    createGuidePanel({ doc, win, button: bar.querySelector("[data-guide]"), life,
+      slug: () => guideSlug(ctx.guideTool?.() ?? guideId({ path: win.location?.pathname ?? "", view: getView() })) });
+  }
   const bounds = () => ({ w: editor.clientWidth || 1280, h: editor.clientHeight || 800 });
   let railLast = [];
   const RAIL = true;
