@@ -31,7 +31,7 @@ export function createTourUi({ root, tour, run, onEnd, onChange = () => {} }) {
     let t = root.querySelector(s.target);
     let r = t?.getBoundingClientRect();
     if (!r || (!r.width && !r.height)) r = { left: innerWidth / 2 - 80, top: innerHeight / 2 - 40, width: 160, height: 80, right: innerWidth / 2 + 80, bottom: innerHeight / 2 + 40 };
-    const pad = 2, pw = pop.offsetWidth || 300, ph = pop.offsetHeight || 160;
+    const pad = -3, pw = pop.offsetWidth || 300, ph = pop.offsetHeight || 160;
     Object.assign(spot.style, { left: `${r.left + pad}px`, top: `${r.top + pad}px`, width: `${Math.max(0, r.width - 2 * pad)}px`, height: `${Math.max(0, r.height - 2 * pad)}px` });
     let x, y;
     if (s.place === "right") { x = r.right + 16; y = r.top + 80; }
@@ -61,20 +61,21 @@ export function createTourUi({ root, tour, run, onEnd, onChange = () => {} }) {
     pop.querySelector(".fe-tour-next").focus({ preventScroll: true });
   };
 
+  const leave = () => { const r = tour.step?.restore; if (r) run(r); };   // BUG46: back to the view the next step points at
   const end = (how) => { render(); if (how) onEnd(how); };
   pop.addEventListener("click", (e) => {
     const b = e.target.closest("[data-tour]"); if (!b) return;
     const what = b.dataset.tour;
-    if (what === "skip") end(tour.skip());
-    else if (what === "back") { tour.back(); render(); }
+    if (what === "skip") { leave(); end(tour.skip()); }
+    else if (what === "back") { leave(); tour.back(); render(); }
     else if (what === "action") { run(tour.step.action); place(); }
-    else if (what === "next") { const how = tour.next(); how === "done" ? end(how) : render(); }
+    else if (what === "next") { leave(); const how = tour.next(); how === "done" ? end(how) : render(); }
   });
   // Enter is Next and Esc is Skip while the tour runs; the editor's own keys do not see them. The arrow keys are left alone.
   root.addEventListener("keydown", (e) => {
     if (!tour.active) return;
-    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(tour.skip()); }
-    else if (e.key === "Enter" && (e.target.matches('[data-tour="next"]') || !e.target.closest("button, input, textarea, select, summary"))) { e.preventDefault(); e.stopPropagation(); const how = tour.next(); how === "done" ? end(how) : render(); }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); leave(); end(tour.skip()); }
+    else if (e.key === "Enter" && (e.target.matches('[data-tour="next"]') || !e.target.closest("button, input, textarea, select, summary"))) { e.preventDefault(); e.stopPropagation(); leave(); const how = tour.next(); how === "done" ? end(how) : render(); }
   }, true);
   addEventListener("resize", () => { if (tour.active) place(); });
   return { start() { tour.start(); render(); }, refresh: () => { if (tour.active) place(); }, get running() { return tour.active; } };

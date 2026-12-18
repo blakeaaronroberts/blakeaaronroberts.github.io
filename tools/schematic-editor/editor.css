@@ -317,7 +317,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-sec[data-sec="timing"] { grid-template-rows: minmax(0, 1fr); }
 .fe-sec .fe-stage { grid-column: auto; position: relative; min-height: 0; }
 /* WB2.1: the modules' tab bar, laid over the top strip the grid leaves free (.fe's padding-top). Roles only. */
-.fe { --fe-tabbar-h: var(--ui-h-bar, 32px); }
+.fe { --fe-tabbar-h: max(36px, var(--ui-h-bar, 32px)); }
 @media (pointer: coarse) { .fe { --fe-tabbar-h: var(--ui-h-touch, 44px); } }
 .fe:has(.fe-tabbar) { padding-top: var(--fe-tabbar-h); box-sizing: border-box; }
 .fe-tabbar { position: absolute; top: 0; left: 0; right: 0; height: var(--fe-tabbar-h); z-index: 8; display: flex; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
@@ -427,7 +427,7 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe-start-close:hover { background: var(--role-surface); color: var(--role-ink); }
 .fe-start-intro { margin: 0; padding: 0 1.25rem .9rem; font-size: .85rem; color: var(--role-muted); }
 .fe-start-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; padding: 0 1.25rem 1.25rem; }
-.fe-start-option { position: relative; display: flex; flex-direction: column; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
+.fe-start-option { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer;
   background: var(--role-background); border: 1px solid transparent; border-radius: var(--ui-r-md); transition: background-color var(--ui-dur-fast, .12s); }
 .fe-start-option[data-start="example"] { border: 2px solid var(--role-accent); }
 .fe-start-option:hover { border-color: var(--role-accent); background: var(--role-surface); }
@@ -539,9 +539,8 @@ body.quarto-dark .fe-start-preview img { filter: invert(1) hue-rotate(180deg); }
 .fe-sk-bar { gap: 12px; padding: 0 16px; }
 .fe-sk-bar .fe-sk-end { margin-left: auto; }
 .fe-sk { display: block; flex: none; height: 1.2rem; background: var(--role-surface); }
-.fe-sk-left { display: grid; align-content: start; gap: 8px; padding: 12px; }
-.fe-sk-centre { grid-column: 2 / -1; grid-row: 2; display: grid; place-items: center; }
-.fe-sk-centre p, .fe-sk-status { font-family: var(--ui-font-mono); font-size: 12px; color: var(--role-muted); }
+.fe-sk-centre { grid-column: 1 / -1; grid-row: 2; display: grid; place-items: center; }
+.fe-sk-centre p, .fe-sk-status { font-family: var(--ui-font-mono); font-size: 12px; color: var(--role-accent); }   /* BUG46: every loading message is the accent colour */
 .fe-sk-status { font-size: var(--ui-text-micro); }
 @media (prefers-reduced-motion: no-preference) {
   .fe-sk-progress i { animation: fe-sk-slide 1s cubic-bezier(.4, 0, .2, 1) infinite; }
