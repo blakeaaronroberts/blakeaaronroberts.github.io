@@ -94,7 +94,7 @@ const SPEC = {
         <label class="ui-label ui-float"><span class="ui-float-text">Frame (optional)</span><input class="ui-input" type="number" name="frame" min="0" step="1" inputmode="numeric"></label>
         <label class="slides-check" data-code><input type="checkbox" name="code"> ${S.insertAsCode}</label>
         <label class="slides-check"><input type="checkbox" name="caption"> Add a caption</label>
-        <pre class="slides-block" aria-label="Text to insert"></pre>
+        <pre class="code-entry slides-block" aria-label="Text to insert"></pre>
         <p class="slides-note" role="status"></p>
         <div class="slides-actions"><button type="submit" value="ok" class="btn fe-btn">Insert</button><button type="button" value="cancel" class="btn fe-btn" data-cancel>Cancel</button></div>
       </form>
@@ -598,7 +598,7 @@ export async function mount(element, options = {}) {
   fillThemes();
   themeSel.addEventListener("change", () => applyToBox(themeEdit(source.value, themeSel.value)));
   const themeDialog = Object.assign(document.createElement("dialog"), { className: "slides-dialog" });
-  themeDialog.innerHTML = `<form method="dialog"><h2>Add theme</h2><p>Paste Marp theme CSS that starts with <code>/* @theme name */</code>, or open a .css file. A theme that loads anything from the web is refused.</p><textarea data-theme-css rows="10" spellcheck="false" aria-label="Theme CSS"></textarea><p data-theme-msg role="alert"></p><label class="${BUTTON}">Open .css <input type="file" data-theme-file accept=".css,text/css" hidden></label><button type="button" class="${BUTTON}" data-theme-add>Add</button><button type="button" class="${BUTTON}" data-theme-cancel>Close</button></form>`;
+  themeDialog.innerHTML = `<form method="dialog"><h2>Add theme</h2><p>Paste Marp theme CSS that starts with <code>/* @theme name */</code>, or open a .css file. A theme that loads anything from the web is refused.</p><textarea class="code-entry" data-theme-css rows="10" spellcheck="false" aria-label="Theme CSS"></textarea><p data-theme-msg role="alert"></p><label class="${BUTTON}">Open .css <input type="file" data-theme-file accept=".css,text/css" hidden></label><button type="button" class="${BUTTON}" data-theme-add>Add</button><button type="button" class="${BUTTON}" data-theme-cancel>Close</button></form>`;
   document.body.append(themeDialog);
   const themeCss = themeDialog.querySelector("[data-theme-css]"), themeMsg = themeDialog.querySelector("[data-theme-msg]");
   q("[data-theme-load]").addEventListener("click", () => { themeMsg.textContent = ""; themeDialog.showModal(); themeCss.focus(); });
