@@ -144,7 +144,7 @@
 }
 
 /* ---- RAIL1: the wrench slides the rail down from the top rail; panes float, dock and lock ---- */
-:is(.fe, .ts)[data-rail] { position: relative; }
+.ts[data-rail] { position: relative; }   /* BUG-WB0: never on .fe, which is position: fixed (a relative .fe collapsed the Workbench to its content height) */
 :is(.fe, .ts) .fe-wrench[aria-pressed="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
 :is(.fe, .ts) .fe-rail { position: absolute; left: var(--ui-s2); z-index: 30; margin: 0; transform-origin: top; animation: fe-rail-slide 160ms ease-out; }
 :is(.fe, .ts)[data-dock="right"] .fe-rail { left: auto; right: var(--ui-s2); }
