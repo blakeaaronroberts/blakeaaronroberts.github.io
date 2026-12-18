@@ -41,6 +41,7 @@ export function mountPanes(ctx) {
   const railPanesEl = railEl.querySelector(".fe-rail-panes") ?? railEl;
   if (!root.querySelector(".fe-strip")) mountStrip(root, railEl.querySelector(".fe-rail-ctl"), life);   // UX1g: phone strip, under 600 px
   arrangeTopRail(root);   // RAIL1: Undo, Redo, Open join the toolbar's right group
+  life.add(() => startTips({ win, doc }).stop());   // stop on destroy
   startTips({ win, doc });   // BUG47b: the shell starts the tips itself, so every tool (Workbench, Figure Editor too) shows them on the rail and float
   rail.float = normalizeFloat(rail.float);
   const fl = rail.float;
