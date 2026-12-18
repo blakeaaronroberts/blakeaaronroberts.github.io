@@ -6,13 +6,14 @@ const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${
 const B = { w: 1000, h: 600 };
 
 Deno.test("normalizeFloat drops anything unknown", () => {
-  eq(normalizeFloat(undefined), { slide: true, dock: null, locked: false, rect: null });
-  eq(normalizeFloat({ slide: 1, dock: "middle", rect: { x: "a" } }), { slide: true, dock: null, locked: false, rect: null });
+  eq(normalizeFloat(undefined), { slide: false, dock: null, locked: false, rect: null });
+  eq(normalizeFloat({ slide: 1, dock: "middle", rect: { x: "a" } }), { slide: false, dock: null, locked: false, rect: null });
   eq(normalizeFloat({ slide: true, dock: "left", locked: true, rect: { x: 5, y: 6, w: 10, h: 10 } }).rect, { x: 5, y: 6, w: PANE_MIN.w, h: PANE_MIN.h });
 });
 Deno.test("the rail options carry the float layout", () => {
   eq(normalizeRail({ float: { slide: true, dock: "right" } }).float.dock, "right");
-  eq(normalizeRail({}).float.slide, true);
+  eq(normalizeRail({}).float.slide, false);
+  eq(normalizeRail({}, { slide: true }).float.slide, true);
 });
 Deno.test("move stays inside bounds; a locked pane does not move or resize", () => {
   const r = { x: 10, y: 10, w: 300, h: 200 };
@@ -61,4 +62,16 @@ Deno.test("RAIL1b: no layout part opens with the old options value, else default
   eq(loadLayout(null, { slide: true, dock: "left" }).dock, "left");
   eq(loadLayout(null, undefined), normalizeFloat(undefined));
   eq(loadLayout("not json", undefined), normalizeFloat(undefined));
+});
+
+Deno.test("SHELL4: unset slide takes the tool's default (off unless chosen); old top/bottom dock resets the rect; a pane's own icon is drawn", async () => {
+  const { normalizeFloat } = await import("../src/editor/shell/float.js");
+  const { railPanes } = await import("../src/editor/shell/rail.js");
+  if (normalizeFloat({}).slide !== false || normalizeFloat({}, { slide: true }).slide !== true) throw new Error("slide default");
+  if (normalizeFloat({ slide: false }, { slide: true }).slide !== false || normalizeFloat({ slide: true }).slide !== true) throw new Error("saved wins");
+  const f = normalizeFloat({ dock: "top", rect: { x: 0, y: 0, w: 1280, h: 200 } });
+  if (f.dock !== null || f.rect !== null) throw new Error("top dock resets");
+  if (normalizeFloat({ dock: "left", rect: { x: 1, y: 2, w: 300, h: 300 } }).rect.w !== 300) throw new Error("kept");
+  const p = railPanes([{ key: "a", title: "A", views: ["x"], icon: "<path/>" }], "x");
+  if (p[0].icon !== "<path/>") throw new Error("icon kept");
 });

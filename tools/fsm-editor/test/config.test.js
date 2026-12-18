@@ -127,7 +127,8 @@ Deno.test("the page is the shared shell: a States pane holds the State button, t
   eq(p.bar().querySelectorAll(".fe-group").map((g) => g.attrs["aria-label"]), ["Tool", "Edit", "Clipboard", "View", "File", "Help", "Machine menus", "Open, save and export"]);
   eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["state"]);
   assert(!p.bar().querySelector('[data-cmd="state"]'), "State is placed only from its pane");
-  eq(ed.panes().map((x) => x.title), ["States", "Selection", "Machine", "Options", "Removing states", "Encoding", "Tables", "Equations", "Output"]);
+  eq(ed.panes().map((x) => x.title), ["States", "Selection", "Machine", "Options", "Encoding", "Tables", "Equations", "Output"]);
+  assert(p.root.querySelector('.fe-controls-body')?.innerHTML.includes("onRemove"), "SHELL4: the removing rule sits in the States pane");
   eq(p.root.querySelector(".fe-sb-tool").textContent, "States 1");
   ed.commit(D.addState(ed.doc, [300, 100]).doc); eq(p.root.querySelector(".fe-sb-tool").textContent, "States 2");
   ed.destroy();

@@ -2,7 +2,7 @@
 // a rail button opens floats: movable, resizable, dockable left or right, closable, and lockable (a lock keeps its size and place).
 //
 //   PANE_MIN, DOCK_EDGE, STEP      240 x 160 minimum, 24 px snap zone, 8 px arrow step
-//   normalizeFloat(saved)          { slide, dock, locked, rect } from saved options; anything unknown dropped
+//   normalizeFloat(saved, { slide })   { slide, dock, locked, rect } from saved options; anything unknown dropped; opts.slide: the tool's default for an unset slide
 //   defaultRect(bounds)            the first place of a floating pane
 //   clampRect(rect, bounds)        the rect kept inside bounds, at least PANE_MIN
 //   moveRect(rect, dx, dy, bounds, locked)       moved; a locked pane stays
@@ -14,10 +14,15 @@
 export const PANE_MIN = { w: 96, h: 160 }, TILE_W = 96, DOCK_EDGE = 24, STEP = 8, SIDES = ["left", "right"];
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 
-export function normalizeFloat(saved) {
-  const r = saved?.rect, ok = r && num(r.x) && num(r.y) && num(r.w) && num(r.h);
+/**
+ * `opts.slide`: what an unset `slide` becomes (false unless the tool chooses it; the Schematic Editor does). A saved true or false wins.
+ * A saved dock of "top" or "bottom" (removed in BUG47) resets the rect to the default float rect: that rect was a full-width strip.
+ */
+export function normalizeFloat(saved, opts = {}) {
+  const old = saved?.dock === "top" || saved?.dock === "bottom";
+  const r = old ? null : saved?.rect, ok = r && num(r.x) && num(r.y) && num(r.w) && num(r.h);
   return {
-    slide: saved?.slide !== false,   // BUG47: the wrench is on by default
+    slide: typeof saved?.slide === "boolean" ? saved.slide : opts.slide === true,
     dock: SIDES.includes(saved?.dock) ? saved.dock : null,
     locked: saved?.locked === true,
     rect: ok ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.max(PANE_MIN.w, Math.round(r.w)), h: Math.max(PANE_MIN.h, Math.round(r.h)) } : null,

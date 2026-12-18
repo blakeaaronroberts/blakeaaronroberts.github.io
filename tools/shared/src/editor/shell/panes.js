@@ -17,7 +17,7 @@ import { startTips } from "../../tips.js";
 import { DOCK_NAMES, FLOAT_ICONS, SIDES, defaultRect, dockRect, keyAction, moveRect, normalizeFloat, resizeRect, sheetRect, snapSide } from "./float.js";
 
 export const paneHtml = (p) => {
-  const views = p.views ? ` data-views="${p.views.join(" ")}"` : "";
+  const views = (p.views ? ` data-views="${p.views.join(" ")}"` : "") + (p.icon ? ` data-icon="${esc(p.icon)}"` : "");
   if (p.tag === "div") return `<div class="${p.cls}"${views}${p.pane ? ` data-pane="${p.pane}"` : ""}${p.title ? ` data-title="${esc(p.title)}"` : ""}>${p.html ?? ""}</div>`;
   return `<details class="${p.cls}"${views}${p.name ? ` name="${p.name}"` : ""}><summary class="label-mono"${p.tip ? ` data-tip="${esc(p.tip)}"` : ""}>${p.title}</summary>${p.html ?? ""}</details>`;
 };
@@ -56,7 +56,7 @@ export function mountPanes(ctx) {
   const setOpen = (el, yes) => { if (el.matches("details")) el.open = yes; else el.toggleAttribute("data-open", yes); };
   const paneDescs = () => [...leftEl.children].filter((el) => el.matches("[data-views], .fe-warnings")).map((el) => {
     const title = el.dataset.title ?? el.querySelector(":scope > summary")?.textContent.trim() ?? "";
-    return { el, key: el.dataset.pane ?? paneKey(title), title, views: el.dataset.views?.split(" ") ?? null, group: el.getAttribute("name") === "fe-doc", present: !el.hidden };
+    return { el, key: el.dataset.pane ?? paneKey(title), title, icon: el.dataset.icon || undefined, views: el.dataset.views?.split(" ") ?? null, group: el.getAttribute("name") === "fe-doc", present: !el.hidden };
   });
   const listedNow = () => railPanes(paneDescs(), ctx.getShown?.() ?? getView());   // a split view lists both modules' panes
   /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
@@ -102,7 +102,7 @@ export function mountPanes(ctx) {
     const sig = listed.map((p) => `${p.key}${p.next ? "|" : ""}`).join(" ");
     if (sig !== railSig) {
       railSig = sig;
-      railPanesEl.innerHTML = listed.map((p) => `<button type="button" class="${BUTTON} fe-rail-btn${p.next ? " fe-rail-next" : ""}" data-pane="${esc(p.key)}" data-tip="${esc(p.title)}" aria-label="${esc(p.title)}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${RAIL_ICONS[p.icon ?? p.key] ?? RAIL_ICONS.figure}</svg></button>`).join("");
+      railPanesEl.innerHTML = listed.map((p) => `<button type="button" class="${BUTTON} fe-rail-btn${p.next ? " fe-rail-next" : ""}" data-pane="${esc(p.key)}" data-tip="${esc(p.title)}" aria-label="${esc(p.title)}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${p.icon ?? RAIL_ICONS[p.iconKey ?? p.key] ?? RAIL_ICONS.figure}</svg></button>`).join("");
     }
     for (const b of railPanesEl.children) b.setAttribute("aria-pressed", String(open.some((p) => p.key === b.dataset.pane)));
     const railOn = L.rail || !SHEET || width >= SINGLE_BELOW;   // SHELL3: the control stays when there are no panes

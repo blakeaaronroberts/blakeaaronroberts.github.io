@@ -6,7 +6,6 @@ import * as D from "./doc.js";
 import { distToArc, geometry } from "./arcs.js";
 import { arcTex, diagramBody, diagramSvg, labelBox, plainPack, typesetNeeded } from "./draw.js";
 import { latexOf } from "./tables.js";
-import { RAIL_ICONS } from "../../shared/src/editor/shell/rail.js";
 import { createOutputPane } from "./output.js";
 import { extraFiles } from "./files.js";
 import { convertLabel } from "./labels.js";
@@ -81,16 +80,15 @@ const arc = {
 /** The state's symbol in the left pane: the circle it draws. */
 const STATE_ART = '<svg class="fsm-art" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
-// BUG50: each rail item gets its own line drawing (16-unit, 1.5 px stroke), by pane key. The shared rail looks them up by key.
-Object.assign(RAIL_ICONS, {
+// BUG50, SHELL4: each rail pane carries its own line drawing (16-unit, 1.5 px stroke); the shared rail draws pane.icon first.
+const ICON = {
   machine: '<rect x="2" y="3" width="12" height="10"/><circle cx="6" cy="8" r="2"/><path d="M8 8h4"/>',
   options: '<path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="7" cy="12" r="1.5"/>',
-  removing: '<circle cx="7" cy="8" r="4"/><path d="M11 3l3 3M14 3l-3 3"/>',
   encoding: '<path d="M2 4h3M7 4h1M10 4h4M2 8h1M5 8h4M11 8h3M2 12h4M8 12h2M12 12h2"/>',
   tables: '<rect x="2" y="3" width="12" height="10"/><path d="M2 7h12M2 10h12M7 3v10"/>',
   equations: '<path d="M3 5h4M3 9h4M10 3v10M10 8h4"/>',
   output: '<path d="M2 3h8v10H2zM10 8h4M12 6l2 2-2 2"/>',
-});
+};
 
 const modes = [
   { id: "select", label: STRINGS.select, group: "Tool" },
@@ -264,7 +262,7 @@ export const createConfig = (pack = plainPack) => ({
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", openable: true, view: "machine", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: machinePane, options: optionsPane, removing: removingPane, encoding: encodingPane, tables: tablesPane, equations: equationsPane, output: createOutputPane() }, count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: "State machine editor", openable: true, view: "machine", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: { ...machinePane, icon: ICON.machine }, options: { ...optionsPane, icon: ICON.options }, encoding: { ...encodingPane, icon: ICON.encoding }, tables: { ...tablesPane, icon: ICON.tables }, equations: { ...equationsPane, icon: ICON.equations }, output: { ...createOutputPane(), icon: ICON.output } }, controls: [{ pane: "symbols", ...removingPane }], count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
   guard,
   modes,
   buttons,

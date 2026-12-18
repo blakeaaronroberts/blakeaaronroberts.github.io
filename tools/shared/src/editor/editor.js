@@ -89,9 +89,12 @@ export function createEditor(root, config, options = {}) {
   const symbolModes = modes.filter(inSymbols);
   const paneBtns = extraButtons.filter((x) => x.pane === true);
   const paneDefs = [];
+  // SHELL4: a pane may host controls: config.shell.controls = [{ pane, title, html(doc), onField, bypass }], pane -> section -> control. The pane is "symbols" (the States pane) or an info name.
+  const controls = (shellCfg.controls ?? []).map((c, i) => ({ ...c, name: `ctl${i}` }));
+  const ctlHtml = (pane) => controls.filter((c) => c.pane === pane).map((c) => `<section class="fe-controls" aria-label="${e2(c.title)}"><h3 class="fe-controls-title label-mono">${e2(c.title)}</h3><div class="fe-controls-body" data-ctl="${c.name}"></div></section>`).join("");
   const catalog = shellCfg.catalog, itemTile = (i) => { const m = modes.find((x) => x.id === i.mode); return cmdHtml(i.mode, i.label, { title: i.title, pressed: false, key: m?.key, iconless: true, family: i.family?.length, art: i.art }); };
-  if (symbolModes.length && catalog?.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<input type="search" class="fe-sym-search form-control form-control-sm" placeholder="${e2(shellCfg.search ?? "Search symbols")}" aria-label="${e2(shellCfg.search ?? "Search symbols")}"><div class="fe-sym-list"></div><div class="fe-sym-pop"></div>` });
-  else if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true, art: m.art })).join("")}</div>` });
+  if (symbolModes.length && catalog?.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<input type="search" class="fe-sym-search form-control form-control-sm" placeholder="${e2(shellCfg.search ?? "Search symbols")}" aria-label="${e2(shellCfg.search ?? "Search symbols")}"><div class="fe-sym-list"></div><div class="fe-sym-pop"></div>${ctlHtml("symbols")}` });
+  else if (symbolModes.length) paneDefs.push({ title: shellCfg.symbols ?? "Symbols", cls: "fe-pane fe-symbols-pane", views: [view], html: `<div class="fe-symbols" role="group" aria-label="${e2(shellCfg.symbols ?? "Symbols")}">${symbolModes.map((m) => cmdHtml(m.id, nameOf(m), { title: m.title, pressed: false, key: m.key, iconless: true, art: m.art })).join("")}</div>${ctlHtml("symbols")}` });
   // A button with `pane: "<name>"` lives in a rail pane of its own (SHELL1.9: the Interface views), titled by config.shell.panes[name].
   for (const name of [...new Set(extraButtons.map((x) => x.pane).filter((p) => typeof p === "string"))]) {
     const title = shellCfg.panes?.[name] ?? name[0].toUpperCase() + name.slice(1);
@@ -100,7 +103,7 @@ export function createEditor(root, config, options = {}) {
   paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
   // SHELL1.10: read-only rail panes of the tool's own (FSM Tables): config.shell.info = { name: { title, html(doc) } }, redrawn when its text changes.
   const infos = Object.entries(shellCfg.info ?? {});
-  for (const [name, x] of infos) paneDefs.push({ title: x.title, cls: `fe-pane fe-info-pane fe-${name}-pane`, views: [view], html: `<section class="fe-info-body" data-info="${e2(name)}" aria-label="${e2(x.title)}"></section>` });
+  for (const [name, x] of infos) paneDefs.push({ title: x.title, icon: x.icon, cls: `fe-pane fe-info-pane fe-${name}-pane`, views: [view], html: `<section class="fe-info-body" data-info="${e2(name)}" aria-label="${e2(x.title)}"></section>${ctlHtml(name)}` });
   if (hasExport) paneDefs.push({ title: "Export", cls: "fe-pane fe-export-pane", views: [view], name: "fe-doc", html: `<section class="fe-export-body" aria-label="Export"></section>` });
   const toolCell = shellCfg.count ? [{ cls: "fe-sb-tool", text: shellCfg.count(doc) }] : [];
   const cells = [...toolCell, ...(grid ? [{ cls: "fe-sb-grid", text: `Grid ${grid}` }] : []), { cls: "fe-sb-zoom", text: "100%" }];
@@ -128,6 +131,7 @@ export function createEditor(root, config, options = {}) {
   const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
   const stageEl = svg.parentNode, paneEl = shell.el.querySelector(".fe-props-body"), statusEl = shell.statusEl;
   const infoEls = new Map(infos.map(([name]) => [name, shell.el.querySelector(`[data-info="${name}"]`)])), infoShown = new Map();
+  const ctlEls = new Map(controls.map((c) => [c.name, shell.el.querySelector(`[data-ctl="${c.name}"]`)]));
   const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
   const modeButtons = new Map(modes.map((m) => [m.id, cmds.get(m.id)]));
   const barButtons = new Map(extraButtons.map((x) => [x.id, cmds.get(x.id)]));
@@ -250,7 +254,7 @@ export function createEditor(root, config, options = {}) {
     overlay.innerHTML = overlayMarkup();
     if (config.pane) renderPane(paneEl, config.pane(doc, selection), paneState);
     if (menuEl) renderPane(menuEl, config.railMenus(doc, selection), menuState);
-    for (const [name, x] of infos) { const el = infoEls.get(name), html = x.html(doc, { linked: !options.embed }); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; hydrateSelects(el, el.ownerDocument); } }
+    for (const [name, x] of [...infos, ...controls.map((c) => [c.name, c])]) { const el = infoEls.get(name) ?? ctlEls.get(name), html = x.html(doc, { linked: !options.embed }); if (el && infoShown.get(name) !== html) { infoShown.set(name, html); el.innerHTML = html; hydrateSelects(el, el.ownerDocument); } }
     syncBar();
     titleShow();
   }
@@ -451,8 +455,8 @@ export function createEditor(root, config, options = {}) {
     if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);   // {doc, selection}: a rename keeps its selection
   }));
   // FSM2.9: an info pane may take edits (a field changed, a button pressed); `bypass: true` skips the tool's guard (the pane that holds the source).
-  for (const [name, x] of infos) {
-    const el = infoEls.get(name);
+  for (const [name, x] of [...infos, ...controls.map((c) => [c.name, c])]) {
+    const el = infoEls.get(name) ?? ctlEls.get(name);
     if (!el || !(x.onField || x.onAction)) continue;
     const apply = (r) => { if (r?.doc) commit(r.doc, r.message, !!x.bypass); else if (r) commit(r, undefined, !!x.bypass); };
     if (x.onField) stops.push(onFieldChange(el, (field, value, target) => apply(x.onField(doc, field, value, { ...(target?.dataset ?? {}) }))));
