@@ -11,7 +11,7 @@ export const FORM_VIEW = "form";
 
 const cmd = (id, text, icon, title) => {
   const tip = esc(title ? `${text}. ${title}` : text);
-  return `<button type="button" class="${BUTTON}" data-cmd="${id}" data-tip="${tip}" title="${tip}" aria-label="${text}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`;
+  return `<button type="button" class="${BUTTON}" data-cmd="${id}" data-tip="${tip}" aria-label="${text}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`;
 };
 
 export function formSpec({ label, main = "", inputs = "", results = "", cells = [], keys = [], exportable = true, openable = false }) {

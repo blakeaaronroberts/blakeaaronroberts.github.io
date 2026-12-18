@@ -393,9 +393,8 @@ export const scenarios = {
       await page.waitFor(`window.figureEditor.doc.elements.length > 0`);
       await page.sleep(500);
       res.push([await page.eval(`!(${live})`), "a seen tour does not start again after a reload"]);
-      // tooltips: label and keys, no native title
-      await page.eval(`document.querySelector('[data-cmd="wire"]').dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))`);
-      res.push([await page.eval(`(() => { const t = document.querySelector(".fe-tip"); return !t.hidden && /Wire/.test(t.textContent) && t.querySelector("kbd")?.textContent === "W" && !document.querySelector('[data-cmd="wire"]').title; })()`), "a toolbar tooltip shows the label and its key"]);
+      // tooltips: the shared CSS one draws data-tip; no JS tip, no native title
+      res.push([await page.eval(`(() => { const b = document.querySelector('[data-cmd="wire"]'); return /Wire/.test(b.dataset.tip) && !b.title && !document.querySelector(".fe-tip") && getComputedStyle(b, "::after").content.includes("Wire"); })()`), "a toolbar tooltip is the shared CSS data-tip one"]);
       res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } finally { await page.close(); }
     // the Schematic Editor page: two steps, its own key

@@ -45,10 +45,10 @@
   background-image: linear-gradient(45deg, transparent 50%, var(--role-muted) 50%, var(--role-muted) calc(50% + 1.5px), transparent calc(50% + 1.5px)), linear-gradient(-45deg, transparent 50%, var(--role-muted) 50%, var(--role-muted) calc(50% + 1.5px), transparent calc(50% + 1.5px));
   background-size: 5px 5px, 5px 5px; background-position: right 13px center, right 8px center; background-repeat: no-repeat; }
 .ui-input { width: 100%; }
-/* data-tip tooltip (opt in with .ui-tipped): CSS only, on hover and keyboard focus. Tools that draw their own (schematic tourui) do not add the class. */
-.ui-tipped { position: relative; }
-.ui-tipped[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + var(--ui-s2)); transform: translateX(-50%); z-index: 20; padding: var(--ui-s1) var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-ink); color: var(--role-background); font: var(--ui-fw-text) var(--ui-fs-micro)/1.2 var(--ui-font-text); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--ui-dur-fast) var(--ui-ease); }
-.ui-tipped[data-tip]:hover::after, .ui-tipped[data-tip]:focus-visible::after { opacity: 1; visibility: visible; transition-delay: 400ms; }
+/* data-tip tooltip, the one tooltip for every tool: CSS only, on hover and keyboard focus. :where keeps specificity 0 so a tool's own position (fixed, absolute) wins. */
+:where([data-tip]) { position: relative; }
+[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + var(--ui-s2)); transform: translateX(-50%); z-index: 20; padding: var(--ui-s1) var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-ink); color: var(--role-background); font: var(--ui-fw-text) var(--ui-fs-micro)/1.2 var(--ui-font-text); white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity var(--ui-dur-fast) var(--ui-ease); }
+[data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; visibility: visible; transition-delay: 400ms; }
 /* floating bar: a raised 12px pill over the canvas, the one shadow token */
 .ui-floatbar { display: inline-flex; align-items: center; gap: 2px; padding: var(--ui-s1); background: var(--role-raised); border-radius: var(--ui-r-lg); box-shadow: var(--ui-shadow-float); }
 .ui-floatbar .ui-btn { background: transparent; }
@@ -163,7 +163,7 @@
 .ui-canvas .ui-status { position: absolute; left: var(--ui-s4); bottom: var(--ui-s4); border-radius: var(--ui-r-sm); background: var(--role-raised); }
 
 .ui-range { touch-action: pan-y; }
-@media (prefers-reduced-motion: reduce) { .ui-tipped::after { transition: none !important; } .ui-btn, .ui-tab, .ui-chev { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { [data-tip]::after { transition: none !important; } .ui-btn, .ui-tab, .ui-chev { transition: none !important; } }
 @media (pointer: coarse) { .ui-btn, .ui-field, .ui-input, .ui-select, .ui-tab { min-height: var(--ui-h-touch); } .ui-btn.is-icon { width: var(--ui-h-touch); } .ui-range { height: var(--ui-h-touch); } }
 
 /* UX1h: forced colours restore the outlines the flat look drops; print drops chrome; coarse pointers get 44px targets. */
