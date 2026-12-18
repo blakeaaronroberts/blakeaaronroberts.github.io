@@ -6,13 +6,13 @@ const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${
 const B = { w: 1000, h: 600 };
 
 Deno.test("normalizeFloat drops anything unknown", () => {
-  eq(normalizeFloat(undefined), { slide: false, dock: null, locked: false, rect: null });
-  eq(normalizeFloat({ slide: 1, dock: "middle", rect: { x: "a" } }), { slide: false, dock: null, locked: false, rect: null });
-  eq(normalizeFloat({ slide: true, dock: "top", locked: true, rect: { x: 5, y: 6, w: 10, h: 10 } }).rect, { x: 5, y: 6, w: PANE_MIN.w, h: PANE_MIN.h });
+  eq(normalizeFloat(undefined), { slide: true, dock: null, locked: false, rect: null });
+  eq(normalizeFloat({ slide: 1, dock: "middle", rect: { x: "a" } }), { slide: true, dock: null, locked: false, rect: null });
+  eq(normalizeFloat({ slide: true, dock: "left", locked: true, rect: { x: 5, y: 6, w: 10, h: 10 } }).rect, { x: 5, y: 6, w: PANE_MIN.w, h: PANE_MIN.h });
 });
 Deno.test("the rail options carry the float layout", () => {
-  eq(normalizeRail({ float: { slide: true, dock: "bottom" } }).float.dock, "bottom");
-  eq(normalizeRail({}).float.slide, false);
+  eq(normalizeRail({ float: { slide: true, dock: "right" } }).float.dock, "right");
+  eq(normalizeRail({}).float.slide, true);
 });
 Deno.test("move stays inside bounds; a locked pane does not move or resize", () => {
   const r = { x: 10, y: 10, w: 300, h: 200 };
@@ -29,12 +29,10 @@ Deno.test("resize keeps the minimum and the bounds", () => {
 Deno.test("snap within 24 px of an edge, dock fills that side", () => {
   eq(snapSide({ x: 20, y: 100, w: 300, h: 200 }, B), "left");
   eq(snapSide({ x: 690, y: 100, w: 300, h: 200 }, B), "right");
-  eq(snapSide({ x: 300, y: 10, w: 300, h: 200 }, B), "top");
-  eq(snapSide({ x: 300, y: 390, w: 300, h: 200 }, B), "bottom");
+  eq(snapSide({ x: 300, y: 10, w: 300, h: 200 }, B), null);
   eq(snapSide({ x: 300, y: 100, w: 300, h: 200 }, B), null);
   eq(dockRect("right", B), { x: 712, y: 0, w: 288, h: 600 });
-  eq(dockRect("top", B), { x: 0, y: 0, w: 1000, h: 200 });
-  eq(dockRect("bottom", B).y, 400);
+  eq(dockRect("top", B), null);
   eq(dockRect("left", B).x, 0);
 });
 Deno.test("Alt+arrow moves 8 px, Alt+Shift+arrow resizes 8 px", () => {
@@ -52,7 +50,7 @@ Deno.test("defaults and phone sheet", () => {
 // RAIL1b: the layout lives in its own saved part, not in the options.
 import { layoutText, loadLayout, railForOptions } from "../src/editor/shell/rail.js";
 Deno.test("RAIL1b: the layout leaves the options and comes back from its own text", () => {
-  const rail = normalizeRail({ float: { slide: true, dock: "top", locked: true, rect: { x: 5, y: 6, w: 300, h: 200 } } });
+  const rail = normalizeRail({ float: { slide: true, dock: "left", locked: true, rect: { x: 5, y: 6, w: 300, h: 200 } } });
   assert(!("float" in railForOptions(rail)), "options carry no float");
   const back = loadLayout(layoutText(rail.float), null);
   eq(back, rail.float, "positions, sizes, docks, locks round-trip");

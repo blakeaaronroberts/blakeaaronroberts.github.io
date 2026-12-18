@@ -26,7 +26,7 @@ export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${
 const ib = (fly, label, icon, extra = "") => `<button type="button" class="${BUTTON} fe-fly-icon" data-fly="${fly}" aria-label="${label}" data-tip="${label}"${extra}><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`;
 // RAIL1: grip (move), lock (size and place), four docks, close; a corner handle resizes.
 const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane">
-      ${ib("move", "Move pane", FLOAT_ICONS.move)}${ib("lock", "Locked", ICONS.lock, ' aria-pressed="false"')}${ib("dock-left", DOCK_NAMES.left, ICONS.dockleft)}${ib("dock-right", DOCK_NAMES.right, ICONS.dockright)}${ib("dock-top", DOCK_NAMES.top, FLOAT_ICONS.docktop)}${ib("dock-bottom", DOCK_NAMES.bottom, FLOAT_ICONS.dockbottom)}
+      ${ib("move", "Move pane", FLOAT_ICONS.move)}${ib("lock", "Locked", ICONS.lock, ' aria-pressed="false"')}${ib("dock-left", DOCK_NAMES.left, ICONS.dockleft)}${ib("dock-right", DOCK_NAMES.right, ICONS.dockright)}
       <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close pane" data-tip="Close pane"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
     </div>`;
 const FLY_RESIZE = `<button type="button" class="fe-fly-resize" data-fly="resize" aria-label="Resize pane" data-tip="Resize pane"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${FLOAT_ICONS.resize}</svg></button>`;

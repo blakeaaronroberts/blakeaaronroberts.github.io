@@ -1,5 +1,5 @@
 // RAIL1: floating side panes as pure state (no DOM, Deno tests cover it). The wrench on the top rail slides the left rail down; the pane
-// a rail button opens floats: movable, resizable, dockable to the four sides, closable, and lockable (a lock keeps its size and place).
+// a rail button opens floats: movable, resizable, dockable left or right, closable, and lockable (a lock keeps its size and place).
 //
 //   PANE_MIN, DOCK_EDGE, STEP      240 x 160 minimum, 24 px snap zone, 8 px arrow step
 //   normalizeFloat(saved)          { slide, dock, locked, rect } from saved options; anything unknown dropped
@@ -7,17 +7,17 @@
 //   clampRect(rect, bounds)        the rect kept inside bounds, at least PANE_MIN
 //   moveRect(rect, dx, dy, bounds, locked)       moved; a locked pane stays
 //   resizeRect(rect, dw, dh, bounds, locked)     resized from the corner; a locked pane stays
-//   snapSide(rect, bounds)         "left" | "right" | "top" | "bottom" when the rect lies within DOCK_EDGE of that edge, else null
+//   snapSide(rect, bounds)         "left" | "right" when the rect lies within DOCK_EDGE of that edge, else null
 //   dockRect(side, bounds)         the rect a docked pane fills
 //   keyAction(e)                   { dx, dy, dw, dh } for Alt+arrow (move) and Alt+Shift+arrow (resize), else null
 //   sheetRect(bounds)              phone: the full-width sheet
-export const PANE_MIN = { w: 240, h: 160 }, DOCK_EDGE = 24, STEP = 8, SIDES = ["left", "right", "top", "bottom"];
+export const PANE_MIN = { w: 240, h: 160 }, DOCK_EDGE = 24, STEP = 8, SIDES = ["left", "right"];
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 
 export function normalizeFloat(saved) {
   const r = saved?.rect, ok = r && num(r.x) && num(r.y) && num(r.w) && num(r.h);
   return {
-    slide: saved?.slide === true,
+    slide: saved?.slide !== false,   // BUG47: the wrench is on by default
     dock: SIDES.includes(saved?.dock) ? saved.dock : null,
     locked: saved?.locked === true,
     rect: ok ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.max(PANE_MIN.w, Math.round(r.w)), h: Math.max(PANE_MIN.h, Math.round(r.h)) } : null,
@@ -37,16 +37,12 @@ export function resizeRect(r, dw, dh, b, locked) {
 export function snapSide(r, b) {
   if (r.x <= DOCK_EDGE) return "left";
   if (r.x + r.w >= b.w - DOCK_EDGE) return "right";
-  if (r.y <= DOCK_EDGE) return "top";
-  if (r.y + r.h >= b.h - DOCK_EDGE) return "bottom";
   return null;
 }
 export function dockRect(side, b) {
-  const w = Math.min(Math.max(PANE_MIN.w, 288), b.w), h = Math.min(Math.max(PANE_MIN.h, 200), b.h);
+  const w = Math.min(Math.max(PANE_MIN.w, 288), b.w);
   if (side === "left") return { x: 0, y: 0, w, h: b.h };
   if (side === "right") return { x: b.w - w, y: 0, w, h: b.h };
-  if (side === "top") return { x: 0, y: 0, w: b.w, h };
-  if (side === "bottom") return { x: 0, y: b.h - h, w: b.w, h };
   return null;
 }
 export function keyAction(e) {
