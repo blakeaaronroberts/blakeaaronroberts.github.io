@@ -26,6 +26,7 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 
 ## Messages
+- 2026-12-18 Steward (autonomous): merged BUG46-52, ER9, IF5, DOC2, SLFIX, RV1, SHELL4, BUG47b/c, BUG48b, BUG46b/c locally; all publish.yml steps pass locally. Leftovers: (1) BUG48 Appearance menu empty and rail tooltips: need Blake's eyes (tips fixed in RV1, unverified); (2) BUG48b not reproduced in model, need the circuit; (3) BUG47c float width 96px is an estimate; (4) BUG50 States-pane controls/rail icons now supported in shared shell (SHELL4); FSM strings are in PANE_STRINGS, unapproved; (5) IF5: render and eyeball; strings.md synced by --write; (6) TIPS2 queued: schematic app.js:200 tips stop, site loads tips.js, drop custom.scss copy; (7) BUG52 format bar on source caret?, BUG49 Function Lab one truth-table entry unclear, DOC2 guides wiring (navbar Guides, Guide links) needs builder-site; (8) Block diagram scaleAllTitle applied; (9) slides dom-stub fix.
 
 - UXFIX-B (builder-toys, 2026-12-18): branch uxfixb 52df1624. Selects via assets/js/toy-select.js (native select hidden as model, ui-select visible). title= to data-tip on conway, orbit-loom, aftercurrent. Playbench iframe titles kept (accessible names). Toys tests 43 pass; no render, no screenshot.
 
@@ -245,15 +246,15 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | UXFIX-C | Timing app.js:71-72,192 external-root handlers not removed on destroy (use life.on). | Merged and pushed 2026-12-18 (19bf1627), render 36/36; guard test source-level only. | 2026-12-18 |
 | UXFIX-D | Slides app.js:431 Ctrl+Z only on source textarea; native undo elsewhere. | Merged and pushed 2026-12-18 (cca3703e), render 36/36. | 2026-12-18 |
 | UXFIX-E | UXREV3 aesthetic 3,6,9,10: hex to tokens, caption colour, Q-bar, WaveDrom font, DigitalJS plate. | Merged and pushed 2026-12-18 (c43f82a0): caption colour only; findings 3,6,10 stale, Q-bar kept (WaveDrom, no LaTeX). | 2026-12-18 |
-| BUG46 | Workbench global: loading screen and orange loading text, field outline clipping, tab bar button size, tour step 2, bug icon, tooltips missing. | Proposed 2026-12-18 (builder-editor). Notes in UPDATES Triage. | 2026-12-18 |
-| BUG47 | Circuits: wrench and floating menu docking, default wrench, grid buttons, calculate button, symbol names. | Proposed 2026-12-18 (builder-editor). | 2026-12-18 |
-| BUG48 | Timing: fit to page, rail tooltips, empty appearance menu, internal nodes. | Proposed 2026-12-18 (builder-editor). | 2026-12-18 |
-| DOC2 | Simulator guide and per-tool guides reachable by users. | Proposed 2026-12-18 (scribe, then ux-designer). | 2026-12-18 |
-| BUG49 | Logic tools: Function Lab rail layer, centered layout, one truth-table entry; Boolean Solver LaTeX steps, empty results; Number Systems UX. | Proposed 2026-12-18 (builder-logic). | 2026-12-18 |
-| BUG50 | FSM Editor: add/remove state options, expanding floating menu, rail icons. | Proposed 2026-12-18 (builder-editor). | 2026-12-18 |
-| BUG51 | SystemVerilog editor to VS Code style; unify all code editors. | Proposed 2026-12-18 (builder-editor). | 2026-12-18 |
-| BUG52 | Slides top buttons not working; code editor unify. | Proposed 2026-12-18 (builder-slides). | 2026-12-18 |
-| ER9 | ERs checker, field layout, Sentence field; Interface Def revision; Block Diagram Shift+Drag resize. | Proposed 2026-12-18 (builder-editor); overlaps ER8. | 2026-12-18 |
+| BUG46 | Workbench global: loading screen and orange loading text, field outline clipping, tab bar button size, tour step 2, bug icon, tooltips missing. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| BUG47 | Circuits: wrench and floating menu docking, default wrench, grid buttons, calculate button, symbol names. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| BUG48 | Timing: fit to page, rail tooltips, empty appearance menu, internal nodes. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| DOC2 | Simulator guide and per-tool guides reachable by users. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| BUG49 | Logic tools: Function Lab rail layer, centered layout, one truth-table entry; Boolean Solver LaTeX steps, empty results; Number Systems UX. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| BUG50 | FSM Editor: add/remove state options, expanding floating menu, rail icons. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| BUG51 | SystemVerilog editor to VS Code style; unify all code editors. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| BUG52 | Slides top buttons not working; code editor unify. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
+| ER9 | ERs checker, field layout, Sentence field; Interface Def revision; Block Diagram Shift+Drag resize. | Merged 2026-12-18 (local, tests pass, not browser-checked); leftovers in Messages. | 2026-12-18 |
 | WB0 | Workbench fully broken (RAIL1 `.fe` position:relative); wbtabs floor 600. | Merged and pushed 2026-12-18 (wb0 223c83de, wb0b f5154094); live checked in CSS only. | 2026-12-18 |
 | TIP1 | One tooltip sitewide: CSS tooltip on every [data-tip], keys in text, no title=. | TIP1, 1b, 1c, 1d merged and pushed 2026-12-18 (0f790ece, 8988bc02, then tip1d); CI-STR fixed deploys. | 2026-12-18 |
 | UX1i | Theme picker as an icon in the right navbar beside GitHub and light/dark icons. | merged and pushed 2026-12-17 (navbar icon; labels in picker.js) | 2026-12-17 |

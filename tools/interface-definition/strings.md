@@ -9,12 +9,18 @@ Interface Definition
 Interface Definition
 
 ### `STRINGS.count`
-Interfaces {n}
+{n} interfaces
+
+### `STRINGS.countOne`
+1 interface
 
 ### `STRINGS.empty`
-No interfaces yet. Add one from the Inputs pane, or from the Block Diagram.
+No interfaces yet.
 
 ### `STRINGS.add`
+Add
+
+### `STRINGS.addHead`
 Add interface
 
 ### `STRINGS.addIn`
@@ -27,7 +33,7 @@ To outside
 Between blocks
 
 ### `STRINGS.addHelp`
-A system interface comes from an engineering requirement: from outside (outside_to_type) or to outside (from_outside_type).
+Pick a starting point, then fill in the interface below.
 
 ### `STRINGS.added`
 Added {id}.
@@ -154,6 +160,63 @@ Flags
 
 ### `STRINGS.noFlags`
 No problem found.
+
+### `STRINGS.builderHead`
+Interface
+
+### `STRINGS.builderEditing`
+Editing {id}
+
+### `STRINGS.saveInterface`
+Save
+
+### `STRINGS.cancel`
+Cancel
+
+### `STRINGS.edit`
+Edit
+
+### `STRINGS.del`
+Delete
+
+### `STRINGS.listHead`
+Interfaces
+
+### `STRINGS.ungrouped`
+Ungrouped
+
+### `STRINGS.whyHowToggle`
+Why and how
+
+### `STRINGS.noBlocks`
+No blocks yet
+
+### `STRINGS.ersHelp`
+Comma-separated ER ids
+
+### `STRINGS.summaryOk`
+no problem found
+
+### `STRINGS.summaryFix`
+{n} to fix
+
+### `STRINGS.summaryLine`
+From {from} to {to}, type {type}, {n} properties
+
+### `STRINGS.noType`
+no type
+
+### `STRINGS.saved`
+Saved {id}.
+
+### `STRINGS.suggestHead`
+Suggested properties
+
+### `STRINGS.jumpDraft`
+{id} (in the builder): {n} to fix
+
+### `STRINGS.systemShort`
+System
 
 ### `STRINGS.checkerHead`
 Checker

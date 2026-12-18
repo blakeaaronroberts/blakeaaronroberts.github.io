@@ -218,3 +218,33 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - Especially copy/export controls that aren't just the TEx/MD copy and export buttons.
 - If this is already a SHELL batch that hasn't run, then disregard.
 - Otherwise, use the provided variable.
+- Does not reflect current design, left pane is no longer in site
+- "Loading the symbol pack..." should be orange in both places.
+- The outline around the options is clipping off the corners.
+- This is also happening in schematic editor.
+- The underlying buttons on the tabs are so small that when they are highlighted in tour it cuts off text.
+- If you click "Open it" in step 2 of the tour, and then click next it highlights the timing diagram in the location the element would be on the schematic
+- The bug icon is not positioned in line with the rest of the icons in the top right menu bar
+- When the wrench is clicked, the floating window pops up on top of the rail.
+- Have the wrench enabled by default
+- I'm not getting tooltips on anything anymore after the big UX design.
+-
+- These grid buttons are confusing.
+- This button is misleading.
+- Let's get proper names on these.
+- The diagram still overflows the page.
+- We get tooltips on the rail in here, but they are inside the rail.
+- The appearance menu is empty
+- I still just don't really undersatnd how to use this thing.
+- The rail floats over the inputs..
+- Like the systems tools, any of these that are text and field heavy should be
+- The timing diagram truth table entry snuck underneath this again.
+- Steps should be rendered fully in latex style
+- REsults menu is empty
+- The reference sheet missed the UX update.
+- It seems like maybe the whole tool needs another look from UX
+- This should have add and remove states with sub options (which themselves are optional) for how to handel various situations
+- When a new selection is made, expand the bottom of the floating menu to reveal all options to user
+- We are missing icons for the FSM left rail
+- This has the same issue with the rail floating on top of entry. Also this is very much the old UX style.
+- None of these buttons at the top of slides seem to be working

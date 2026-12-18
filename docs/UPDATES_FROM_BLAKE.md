@@ -42,38 +42,31 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-22.png)
 
-- Does not reflect current design, left pane is no longer in site
-- "Loading the symbol pack..." should be orange in both places.
   - All loading messages site-wide should be the orange accent color.
 
 ##### Start a figure
 
 ![alt text](image-23.png)
 
-- The outline around the options is clipping off the corners.
   - It seems like the outline is still a square object, but the actual field is rounded.
-- This is also happening in schematic editor.
   - Once the bug is found, grep the site for anywhere else this is happening and fix it.
 
 ##### Tab bar button size
 
 ![alt text](image-24.png)
 
-- The underlying buttons on the tabs are so small that when they are highlighted in tour it cuts off text.
   - I asked for this in a previous bug batch. Why didn't it happen?
 
 ##### Tour
 
 ![alt text](image-25.png)
 
-- If you click "Open it" in step 2 of the tour, and then click next it highlights the timing diagram in the location the element would be on the schematic
   - This should take you back to the schematic.
 
 ##### Bug icon
 
 ![alt text](image-26.png)
 
-- The bug icon is not positioned in line with the rest of the icons in the top right menu bar
 
 
 #### BUG47: Circuits: wrench and floating menus, default wrench, tooltips, grid buttons, calculate button, symbol names
@@ -84,7 +77,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-27.png)
 
-- When the wrench is clicked, the floating window pops up on top of the rail.
   - The menu should only pop up once something is selected and then the user can choose to.
     - dock it somewhere
       - Options to keep
@@ -102,29 +94,23 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-28.png)
 
-- Have the wrench enabled by default
   - The rail should be floating on the tool when it loads
     - This should apply to all tools which utilize the floating rail
 
-- I'm not getting tooltips on anything anymore after the big UX design.
   - I know we unified to a CSS format, but why aren't they showing up?
--
 
 ![alt text](image-29.png)
 
-- These grid buttons are confusing.
   - It looks like they mean grid or dots, but they mean 1 or .5 dot placement...
   - Let's make it so this makes more sense.
 
 ![alt text](image-30.png)
 
-- This button is misleading.
   - It looks like it means that this is where you get gates, but this is just hte single "calculate from schematic" selector.
   - YOu come up with a solution.
 
 ![alt text](image-31.png)
 
-- Let's get proper names on these.
   - Gates should get titles like AND, OR, NOT, BUF
   - All others get their traditional names like D Latch, D Flip-Flop, etc.
     - If an industry standard abbreviation exists, it may be used.
@@ -137,16 +123,13 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-32.png)
 
-- The diagram still overflows the page.
   - It should dynamically resize to fit.
 
 ![alt text](image-33.png)
 
-- We get tooltips on the rail in here, but they are inside the rail.
 
 ![alt text](image-34.png)
 
-- The appearance menu is empty
 
 ![alt text](image-35.png)
 
@@ -159,7 +142,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-36.png)
 
-- I still just don't really undersatnd how to use this thing.
   - Can you put a .md in the repo if there isn't one with a guide on how to use this.
   - It might be a good idea to have these for all tools and have them reachable by users....
     - Make this a scribe/ux batch
@@ -171,18 +153,15 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-37.png)
 
-- The rail floats over the inputs..
   - Like a markdown editor, these text and field type pages (everything except the editors, really) should treat the rail like an object on the same layer and not float underneath.
 
 ![alt text](image-38.png)
 
-- Like the systems tools, any of these that are text and field heavy should be
   - Center justified
   - Leaning on the elegant/intuitive and crafted design language
 
 ![alt text](image-39.png)
 
-- The timing diagram truth table entry snuck underneath this again.
   - THis should be integrated into the page.
   - Truth table should only be entered in ONE place.
   - Fix this for good.
@@ -192,21 +171,17 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-44.png)
 
-- Steps should be rendered fully in latex style
 
 ![alt text](image-45.png)
 
-- REsults menu is empty
 
 ##### Number Systems
 
 ![alt text](image-46.png)
 
-- The reference sheet missed the UX update.
 
 ![alt text](image-47.png)
 
-- It seems like maybe the whole tool needs another look from UX
 
 
 #### BUG50: FSM Editor
@@ -215,17 +190,14 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-40.png)
 
-- This should have add and remove states with sub options (which themselves are optional) for how to handel various situations
   - What to do with connected transitions, etc.
 
 ![alt text](image-41.png)
 
-- When a new selection is made, expand the bottom of the floating menu to reveal all options to user
   - If the menu has to expand beyond 2/3 the height of the entire viewing window to acoomodate, then there are probably too many options in that menu and they should be split and moved to a new item in the rail
 
 ![alt text](image-42.png)
 
-- We are missing icons for the FSM left rail
 
 
 #### BUG51: SystemVerilog editor and code-editor unification
@@ -234,7 +206,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-43.png)
 
-- This has the same issue with the rail floating on top of entry. Also this is very much the old UX style.
   - This should be a markdown inspired, elegant/intuitive editor
   - Bring in more technical design language on this, though.
     - VS Code
@@ -246,7 +217,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-48.png)
 
-- None of these buttons at the top of slides seem to be working
 
 ![alt text](image-49.png)
 
