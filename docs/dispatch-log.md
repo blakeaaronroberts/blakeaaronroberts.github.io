@@ -757,3 +757,11 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-17 | local-runner | n/a | n/a | n/a | stopped (agent ad1fb246ec3717375)
 2026-12-17 | builder-editor | UX2R fix shell-polish focus test for role-focus | UX2 | sonnet/low
 2026-12-17 | builder-editor | n/a | n/a | n/a | stopped (agent a45ce0a33e8b39731)
+2026-12-17 | general-purpose | PTPL: portable project template at ~/project-template | sonnet/medium (reviewer-engineer to follow)
+2026-12-17 | general-purpose | PTPL done: portable project template at ~/project-template (tested with Deno, no node on PATH) | sonnet
+2026-12-18 | general-purpose | n/a | n/a | n/a | stopped (agent a684d39a22d5bb2c0)
+2026-12-18 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a859db748aa91a760)
+2026-12-18 | general-purpose | n/a | n/a | n/a | stopped (agent af56dec8fece5f547)
+2026-12-18 | general-purpose | n/a | n/a | n/a | stopped (agent a691351adc4fd2c78)
+2026-12-17 | builder-editor | Workbench fully broken after 12-17 merges | BUG-WB0 | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a4141fe04bdda4dfe)
