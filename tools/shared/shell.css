@@ -140,8 +140,9 @@ html.ts-embed body { padding-top: 0 !important; }
 
 /* Code entry (CODE1): the one look for a textarea that holds source code (SystemVerilog, WaveDrom, Markdown, a truth table). Tokens and roles only.
    A host adds the class; its own rule sets only the size. */
-.code-entry { box-sizing: border-box; width: 100%; font: 400 var(--ui-text-control)/1.5 var(--ui-font-mono); tab-size: 2; padding: var(--ui-space-3); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-sm); resize: vertical; white-space: pre; overflow: auto; }
-.code-entry:focus { outline: 2px solid var(--role-focus); outline-offset: 2px; }
+.code-entry { box-sizing: border-box; width: 100%; font: 400 var(--ui-text-control)/1.6 var(--ui-font-mono); tab-size: 4; padding: var(--ui-space-3) var(--ui-space-4); color: var(--role-ink); background: var(--role-sunken); border: 1px solid var(--role-rule); border-left: 3px solid var(--role-accent); border-radius: var(--ui-r-sm); caret-color: var(--role-accent); font-variant-ligatures: none; resize: vertical; white-space: pre; overflow: auto; }
+.code-entry:focus { outline: 2px solid var(--role-focus); outline-offset: 0; border-color: var(--role-focus); }
+.code-entry::selection { background: var(--role-raised); }
 .code-entry::placeholder { color: var(--role-muted); }
 
 /* RAIL1c: a Workbench page runs edge to edge at every width (Quarto's page column leaves a gutter on a phone). */
