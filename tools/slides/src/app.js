@@ -808,7 +808,9 @@ export async function mount(element, options = {}) {
   shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
   const onKey = (e) => {
     if (e.target.closest?.("dialog, .slides-drawer")) return;   // the drawer's Workbench has its own keys
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); openExport(); }
+    const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), t = e.target;
+    if (mod && !e.altKey && (k === "z" || k === "y") && !(/^(input|textarea|select)$/i.test(t?.tagName) || t?.isContentEditable)) { e.preventDefault(); step(k === "z" && !e.shiftKey); }   // native undo would skip the store
+    else if (mod && e.key === "Enter") { e.preventDefault(); openExport(); }
     else if (e.key === "?" && !/^(input|textarea|select)$/i.test(e.target.tagName)) { e.preventDefault(); shell.keys.toggle(); }
   };
   element.addEventListener("keydown", onKey);

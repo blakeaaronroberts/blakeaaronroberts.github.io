@@ -56,3 +56,20 @@ Deno.test("mount after destroy works, and the two mounts do not share state", ()
   b.destroy();
   assert(dom.log.observers.size === 0 && dom.log.timers.size === 0, "left over");
 }));
+
+Deno.test("UXFIX-D: Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z reach the store from the slide list; text fields keep native undo", () => withMount(async (dom, mount) => {
+  const el = dom.element();
+  const tool = await mount(el, {});
+  const src = tool.app.source, first = src.value;
+  const fire = (target, init) => { let p = false; const e = { key: "z", target, preventDefault() { p = true; }, stopPropagation() {}, ...init }; for (const fn of el._ls.get("keydown") ?? []) fn(e); return p; };
+  src.value = first + "\nx";
+  for (const fn of src._ls.get("input")) fn();
+  const list = dom.element();
+  assert(fire(list, { ctrlKey: true }) && src.value === first, "Ctrl+Z on non-text target undoes");
+  assert(fire(list, { ctrlKey: true, key: "y" }) && src.value === first + "\nx", "Ctrl+Y redoes");
+  fire(list, { ctrlKey: true });
+  assert(fire(list, { ctrlKey: true, key: "Z", shiftKey: true }) && src.value === first + "\nx", "Ctrl+Shift+Z redoes");
+  const ta = dom.element(); ta.tagName = "TEXTAREA"; const before = src.value;
+  assert(!fire(ta, { ctrlKey: true }) && src.value === before, "text field keeps native undo");
+  tool.destroy();
+}));
