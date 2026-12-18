@@ -95,3 +95,19 @@
 .ns-bcdcols tbody th { text-align: left; }
 .ns-bcdcols thead th { font-family: inherit; }
 .ns-fixrow td { font-weight: 600; }
+/* BUG49: the Reference sheet joins the page's design: a raised card per part, soft rules, a header that stays in view, and one centered column. */
+.ns-referencebox { background: var(--role-raised); box-shadow: none; }
+.ns-referencebox[open] summary { border-bottom: 1px solid var(--role-rule-soft); }
+.ns-reference { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--ui-space-4); padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4); }
+.ns-reference .ns-ref { min-width: 0; background: var(--role-surface); border-radius: var(--ui-r-md); padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-3); }
+.ns-reference .ns-ref h4 { margin-top: var(--ui-space-2); }
+.ns-reference .ns-box { max-height: 22rem; overflow: auto; }
+.ns-reference .ns-box .ns-table { width: 100%; border: 0; }
+.ns-reference .ns-box .ns-table thead th { position: sticky; top: 0; background: var(--role-surface); }
+.ns-reference .ns-box .ns-table tbody tr + tr > * { border-top: 1px solid var(--role-rule-soft); }
+.ns-reference .ns-box .ns-table tbody tr:hover > * { background: var(--role-hover); }
+/* The whole tool: answer strip, steps and tables sit in one centered column of readable width. */
+#number-systems .an-results, #number-systems .lg-work > * { max-width: 60rem; margin-inline: auto; }
+.ns-strip { text-align: center; }
+.ns-strip .ns-answer, .ns-strip .ns-checkline { justify-content: center; }
+.ns-stepshead { justify-content: center; text-align: center; }
