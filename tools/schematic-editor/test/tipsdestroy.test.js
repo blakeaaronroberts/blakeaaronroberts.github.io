@@ -22,8 +22,12 @@ Deno.test("tips: destroy through lifetime leaves no tips listener", () => {
   assert(doc.count() === 0, "no tips listener after destroy");
 });
 
-Deno.test("tips: the editor keeps the startTips handle and stops it on destroy", async () => {
+Deno.test("tips: the editor does not start tips (the site loads tips.js, TIPS2)", async () => {
   const src = await Deno.readTextFile(new URL("../src/app.js", import.meta.url));
-  assert(/const tips = startTips\(\);\s*life\.add\(\(\) => tips\.stop\(\)\)/.test(src), "handle kept and registered with life");
-  assert(!/^\s*startTips\(\);/m.test(src), "no bare startTips() call");
+  assert(!/startTips\(/.test(src), "no startTips call in the editor");
+});
+
+Deno.test("tips: the site include starts tips", async () => {
+  const inc = await Deno.readTextFile(new URL("../../../_includes/beta-reporter.html", import.meta.url));
+  assert(/startTips\(\)/.test(inc), "include calls startTips");
 });
