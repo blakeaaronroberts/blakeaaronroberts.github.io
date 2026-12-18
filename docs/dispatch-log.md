@@ -855,3 +855,18 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a278bc4f923e87246)
 2026-12-18 | builder-slides | slides export CSP/sanitizer | STAB1 | sonnet/low
 2026-12-18 | builder-site | beta-reporter scope, fonts declaration, sri styles | STAB1 | sonnet/low
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent adfb59c8f10d5c16e)
+2026-12-18 | builder-slides | n/a | n/a | n/a | stopped (agent aee0e9a7f2cd67ab3)
+2026-12-18 | builder-editor | BUG53 rail/dock/menus | STAB1 | sonnet/low
+2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a87c916e3af6b207c)
+2026-12-18 | builder-site | F26 self-host Fira Mono, STIX Two | STAB1 | sonnet/low
+2026-12-18 | builder-slides | remove bunny @import marp.js:2633, self-host font | STAB1 | sonnet/low
+2026-12-18 | general-purpose | render check + sri --check on main | STAB1 | haiku/high
+2026-12-18 | builder-slides | n/a | n/a | n/a | stopped (agent a217de9a10b6a33b2)
+2026-12-18 | general-purpose | n/a | n/a | n/a | stopped (agent a90aa477e8c8ed6a3)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent aa55b91b6057df53d)
+2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent aa91b1eba9ab2e31c)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent aa55b91b6057df53d)
+2026-12-18 | builder-editor | GUIDE1 rail book button + guide panel | GUIDE1 | sonnet/low
+2026-12-18 | builder-site | GUIDE1 embed mode for guide pages, navbar Guides removed | GUIDE1 | sonnet/low
+2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a327260dd8d3920c9)
