@@ -1,9 +1,9 @@
-# Gameplan (2026-12-18)
+# Gameplan (2026-12-18, evening)
 
-**Where we are:** Workbench repaired and live; deploys green again (they failed 12-17 to 12-18 on test-runner and strings errors). One shared CSS tooltip on every [data-tip]; UX2 tokens and components merged (UX2Y 1-2).
+**Where we are:** Bug wave BUG46-52 plus ER9, IF5 (Interface Definition rebuilt on the ERs design), DOC2 guides (live under /guides, URL-only) and the shared shell work (SHELL4: pane icons, pane controls, layout migration; modular tips module) are merged and pushed. All publish.yml steps pass locally. None of it is browser-checked.
 
-**Next:** UXREV3 (reviewer-aesthetic sweep of the new UX, you dispatch; add one-line notes to docs/UPDATES_FROM_BLAKE.md). UX2Y step 3 (docks, top rail, wrench). UX2H step 2 (your call).
+**Next:** Blake looks at Workbench tools (tooltips, float menu, FSM States pane, IF5, ER9); BUG48 Appearance menu and rail tooltips; BUG48b needs a failing circuit; DG3 plan; L2.2 IEEE754.
 
-**Later:** FSM2 remainder and repin, L2 converters (IEEE754), DG3 Doc Generator plan, SL2 image drag, INFOHUB3, U1 first-run page.
+**Later:** FSM2 remainder and repin, SL2 image drag, INFOHUB3, U1 first-run page, Tools-menu entry for the Simulator guide.
 
-**Known issues:** BUG43 load colour is a guess; BUG44 look in Workbench; DG2.4-2.6 not browser-checked; project template needs Node 18+ for its scripts.
+**Known issues:** float width 96px is an estimate; FSM and IF5 strings are unapproved (edit strings.md); BUG52 format bar on source caret; BUG49 Function Lab "one truth-table entry" unclear; unverified: site bug-icon tooltip look after ui.css load.
