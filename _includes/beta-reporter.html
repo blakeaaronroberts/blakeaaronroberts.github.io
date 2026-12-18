@@ -1,6 +1,8 @@
 <link rel="stylesheet" href="/tools/shared/ui.css">   <!-- the shared [data-tip] tooltip rule -->
 <script type="module">
 // BETA1: bug icon + debug-mode reporter in the navbar (none on the landing page).
+import { startTips } from "/tools/shared/src/tips.js";
+startTips();   // TIPS2: the one [data-tip] placement controller for every site page
 import { mountReporter } from "/assets/js/beta-reporter.js";
 mountReporter({ repo: "blakeaaronroberts/blakeaaronroberts.github.io" });
 </script>
