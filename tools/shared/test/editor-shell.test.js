@@ -62,7 +62,7 @@ Deno.test("panes: the flyout's panes come from the list, and a new pane needs no
   const { root, ctl } = mount({ panes: [...PANES, { title: "Transitions", cls: "fe-pane fe-tr", views: ["figure"], html: "<p>x</p>" }, { title: "Other module", cls: "fe-pane", views: ["timing"], html: "" }] });
   const titles = root.querySelectorAll(".fe-left > details").map((d) => d.querySelector("summary").textContent);
   eq(titles, ["Elements", "Selection", "Theme", "Export", "Warnings", "Transitions", "Other module"]);
-  eq(root.querySelector(".fe-export summary").getAttribute("title"), "Export options");
+  eq(root.querySelector(".fe-export summary").getAttribute("data-tip"), "Export options");
   ctl.railSync();
   eq(root.querySelectorAll(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["elements", "selection", "theme", "export", "transitions", "warnings"]);   // the other module's pane is not listed
 });
