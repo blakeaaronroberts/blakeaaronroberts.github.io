@@ -66,6 +66,25 @@ export function buildIssueUrl({ repo, page, input }) {
   return u;
 }
 
+// Page URL without query or hash (those can hold private data); the issue is public.
+export function pageUrl(href) { try { const u = new URL(href); return u.origin + u.pathname; } catch { return String(href).split(/[?#]/)[0]; } }
+
+// Error capture that only runs in debug mode: wraps console.error and listens for window errors between start() and stop().
+export function makeErrorCapture(win) {
+  const errors = []; let orig = null;
+  const onErr = (e) => { errors.push(String(e.message)); if (errors.length > 20) errors.shift(); };
+  return {
+    errors,
+    start() {
+      if (orig) return;
+      orig = win.console.error;
+      win.console.error = (...a) => { errors.push(a.map(String).join(" ")); if (errors.length > 20) errors.shift(); orig.apply(win.console, a); };
+      win.addEventListener("error", onErr);
+    },
+    stop() { if (!orig) return; win.console.error = orig; orig = null; win.removeEventListener("error", onErr); },
+  };
+}
+
 // Toggle state machine: tiny so it is testable without a DOM.
 export function makeDebugState(onChange = () => {}) {
   let on = false;
@@ -76,10 +95,7 @@ export function makeDebugState(onChange = () => {}) {
 export function mountReporter({ repo = "blakeaaronroberts/blakeaaronroberts.github.io", version = "" } = {}, win = window) {
   const doc = win.document, bar = doc.querySelector("#quarto-header .quarto-navbar-tools") || doc.querySelector("#quarto-header .navbar-nav.ms-auto, #quarto-header .navbar-container");
   if (!bar) return null;
-  const S = BETA_STRINGS, errors = [];
-  const origErr = win.console.error;
-  win.console.error = (...a) => { errors.push(a.map(String).join(" ")); if (errors.length > 20) errors.shift(); origErr.apply(win.console, a); };
-  win.addEventListener("error", (e) => errors.push(e.message));
+  const S = BETA_STRINGS, cap = makeErrorCapture(win), errors = cap.errors;   // captured only while debug mode is on
   const style = doc.createElement("style");
   style.textContent = `.beta-btn{background:none;border:1px solid transparent;color:inherit;padding:.25rem;border-radius:.25rem;line-height:1;cursor:pointer}
 .beta-btn[aria-pressed=true]{background:var(--role-accent);color:var(--role-on-accent)}
@@ -103,14 +119,14 @@ body.beta-debug *{cursor:crosshair}
   startTips({ win, doc });   // ref-counted shared tips: places [data-tip] in the viewport
   const host = doc.createElement("div"); host.className = "quarto-navbar-tools-item"; host.append(btn);
   bar.append(host);
-  const state = makeDebugState((on) => { btn.setAttribute("aria-pressed", String(on)); doc.body.classList.toggle("beta-debug", on); live.textContent = on ? S.on : S.off; });
+  const state = makeDebugState((on) => { btn.setAttribute("aria-pressed", String(on)); on ? cap.start() : cap.stop(); doc.body.classList.toggle("beta-debug", on); live.textContent = on ? S.on : S.off; });
   btn.addEventListener("click", () => state.toggle());
   let dlg = null, opener = null;
   const theme = () => (doc.body.classList.contains("quarto-dark") || doc.documentElement.dataset.theme === "dark") ? "dark" : "light";
   function open(el) {
     if (dlg || btn.contains(el) || !el) return;
     opener = doc.activeElement;
-    const base = { url: win.location.href, selector: cssSelector(el), tag: el.tagName.toLowerCase(), text: visibleText(el), width: win.innerWidth, height: win.innerHeight, theme: theme(), browser: uaFamily(win.navigator.userAgent), version, errors: errors.slice(-5) };
+    const base = { url: pageUrl(win.location.href), selector: cssSelector(el), tag: el.tagName.toLowerCase(), text: visibleText(el), width: win.innerWidth, height: win.innerHeight, theme: theme(), browser: uaFamily(win.navigator.userAgent), version, errors: errors.slice(-5) };
     dlg = doc.createElement("div"); dlg.className = "beta-dlg";
     dlg.innerHTML = `<div class="beta-card" role="dialog" aria-modal="true" aria-labelledby="beta-t"><h2 id="beta-t" style="font-size:1.2rem">${S.title}</h2><p class="beta-warn">${S.warn}</p><label for="beta-n">${S.note}</label><textarea id="beta-n"></textarea><pre aria-label="Report preview"></pre><div class="beta-row"><button type="button" class="primary" data-a="submit">${S.submit}</button><button type="button" data-a="copy">${S.copy}</button><button type="button" data-a="dl">${S.download}</button><button type="button" data-a="cancel">${S.cancel}</button></div></div>`;
     doc.body.append(dlg);
