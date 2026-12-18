@@ -7,6 +7,8 @@ toc: false
 
 ```{=html}
 <script src="../assets/js/toy-embed.js"></script>
+<link rel="stylesheet" href="../tools/shared/ui.css">
+<script type="module" src="../assets/js/toy-select.js"></script>
 <link rel="stylesheet" href="../assets/css/loom-info.css">
 <link rel="stylesheet" href="../assets/css/harmonic-loom.css">
 
