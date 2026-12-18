@@ -44,6 +44,7 @@ import { pngOf as pngOfShared, pngOfPx as pngOfPxShared } from "../../shared/src
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
 import { functionsFromRows, rowsFromFunctions } from "./truthfn.js";
 import { framesFromSignals, levelTagStyleOf, setCalculatedFrames, setLevelTagStyle, setWireLabelStyle, wireLabelStyleOf, setWireLabels, wireLabelOf, applyFrame, captureFrame, ensureFrameZero, frameTex, framesOf, moveFrame, numbered, recaptureFrame, removeFrame, renameFrame, targetsOf } from "./levelframes.js";
+import { nodeLevelRows as nodeRowsOf, calculatedLevelUpdates } from "./timinglanes.js";
 import { calculateSteps, drivenWireIds, logicModeOf, resolveLogic, setLogicMode } from "./simlevels.js";
 import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenario.js";
 import { migrateR1 } from "./migrate.js";
@@ -1216,23 +1217,7 @@ export async function mount(root, options = {}) {
     if (Object.keys(updates).length) timingTool.setSignalLevels(selectedFrame - 1, updates);
   }
 
-  function nodeLevelRows() {
-    const rows = [], nets = D.deriveNets(doc, pack), seen = new Set();
-    for (const port of doc.ports) {
-      const wires = D.levelWireIds(doc, D.wiresForRefs(doc, pack, [port.id]), pack);
-      rows.push({ name: namingLabel(port) || port.id, show: port.label || port.id, wires, ports: [port.id] });
-    }
-    const named = [], unnamed = [];
-    for (const wire of doc.wires) {
-      if (seen.has(wire.id)) continue;
-      const wires = D.levelWireIds(doc, [wire.id], pack);
-      wires.forEach((id) => seen.add(id));
-      const label = wires.map((id) => wireLabelOf(doc, id)).find(Boolean);
-      const name = label || Object.entries(nets).find(([, refs]) => D.wiresForRefs(doc, pack, refs).some((id) => wires.includes(id)))?.[0] || `Unconnected ${wire.id}`;
-      (label ? named : unnamed).push({ name, wires, ports: [] });
-    }
-    return [...rows, ...named, ...unnamed];
-  }
+  const nodeLevelRows = () => nodeRowsOf(doc, pack);
 
   function renderNodeLevels() {
     if (!$(".fe-node-levels").open) return;
@@ -2081,17 +2066,12 @@ export async function mount(root, options = {}) {
       const current = framesOf(next)[selectedFrame];
       if (current) next = applyFrame(next, current);
       commit(next, null, { preserveLevels: true });
-      const rows = nodeLevelRows();
-      const candidates = new Map(rows.filter((row) => !row.name.startsWith("Unconnected ")).map((row) => [row.name, [...row.wires, ...row.ports]]));
+      const extra = new Map();
       for (const signal of signals) {
         const target = targetsOf(next, nets, signal.name, pack);
-        candidates.set(signal.name, [...target.wires, ...target.ports]);
+        extra.set(signal.name, [...target.wires, ...target.ports]);
       }
-      const updates = {};
-      for (const [name, ids] of candidates) for (const [step, generated] of results.entries()) {
-        const levels = [...new Set(ids.map((id) => generated[id]).filter(Boolean))];
-        if (levels.length === 1) (updates[name] ??= {})[step] = levels[0];
-      }
+      const updates = calculatedLevelUpdates(next, pack, results, extra);
       if (Object.keys(updates).length) timingTool.setCalculatedLevels(updates);
       renderFrames();
     }
