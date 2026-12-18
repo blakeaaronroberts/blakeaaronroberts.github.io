@@ -27,6 +27,8 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 ## Messages
 
+- UXFIX-B (builder-toys, 2026-12-18): branch uxfixb 52df1624. Selects via assets/js/toy-select.js (native select hidden as model, ui-select visible). title= to data-tip on conway, orbit-loom, aftercurrent. Playbench iframe titles kept (accessible names). Toys tests 43 pass; no render, no screenshot.
+
 2026-12-17 BUG-WB0 builder | Status: ready for review, branch wb0 (223c83de). Cause: RAIL1 editor-shell.css line 147 `:is(.fe,.ts)[data-rail]{position:relative}` overrode the .fe `position:fixed`, so the Workbench collapsed to ~190 px (tabs and tools unseen). Fix: rule now `.ts` only; test tools/shared/test/wb0.test.js. Shared 480 and figure-editor 171 pass. wbtabs height check now 629 px vs 640 floor (decision for Blake: lower floor or keep).
 
 2026-12-17 Steward | Resume: no agents running; main pushed 107af057, CI clean. Merged: UX1i, BUG43, ER8, IF5, RAIL1, RAIL2, RAIL2b, SEL1, SEL2, SEL2b, STEW1, strings fixes. Set aside for Blake: BUG44 fix unmerged on branch bug43 (00d11566; hides nested toolbar/status bar, may hide tools); browser looks (BUG43 load colour, rail, FSM menus, ER8/IF5 panes, ui-select); unapproved strings (ER8, IF5, Grid tips, aria labels in SEL2.md); decision: merge archive-triage into steward-brief hook (settings.json).
@@ -236,7 +238,12 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | SEL1 | ui-select component, FSM rail menus, IF5 and requirements selects (UXREV2 4a). | merged and pushed 2026-12-17 (ui-select, IF5, requirements, FSM side selects) | 2026-12-17 |
 | UXREV2 | Sitewide UX review: old-style dropdowns still scattered after UX1. | Report done 2026-12-17: docs/ux/UX_ER8_IF5_RAIL1_UXREV2.md (4a ui-select proposed after RAIL1). | 2026-12-17 |
 | BUG44 | Block Diagram shows output instantiated twice (editor inside itself). | Merged and pushed 2026-12-18 (0518d01d, cherry-pick of 00d11566); look in Workbench Block Diagram tab. | 2026-12-18 |
-| UXREV3 | UX bug sweep after UX1/UX2: reviewer-aesthetic, report-only, then bundled fix batches. | Proposed 2026-12-18; Blake dispatches after syncandclear. [Detail](batches/UXREV3.md) | 2026-12-18 |
+| UXREV3 | UX bug sweep after UX1/UX2: reviewer-aesthetic, report-only, then bundled fix batches. | Reports done 2026-12-18: ../reviews/site/aesthetic.md (10 findings), code.md (6 findings). Fix batches proposed. [Detail](batches/UXREV3.md) | 2026-12-18 |
+| UXFIX-A | UXREV3 code.md: rail state, theme listener leak, tab roving, Ctrl+B, two uncertain shortcut/focus items. | Merged locally 2026-12-18 (ce60249a), render 36/36; not pushed. | 2026-12-18 |
+| UXFIX-B | UXREV3 aesthetic 1-2: toys native selects to ui-select, title= to data-tip. | Review: branch uxfixb 52df1624, toys tests 43 pass, no render. | 2026-12-18 |
+| CR2 | Code review pass 2: slides, timing, requirements, interface-definition. | Done 2026-12-18: ../reviews/site/code2.md, suites pass, shallow. Fix batches UXFIX-C, UXFIX-D proposed. | 2026-12-18 |
+| UXFIX-C | Timing app.js:71-72,192 external-root handlers not removed on destroy (use life.on). | In progress 2026-12-18 (builder-editor, branch uxfixc). | 2026-12-18 |
+| UXFIX-D | Slides app.js:431 Ctrl+Z only on source textarea; native undo elsewhere. | Proposed; builder-slides. | 2026-12-18 |
 | WB0 | Workbench fully broken (RAIL1 `.fe` position:relative); wbtabs floor 600. | Merged and pushed 2026-12-18 (wb0 223c83de, wb0b f5154094); live checked in CSS only. | 2026-12-18 |
 | TIP1 | One tooltip sitewide: CSS tooltip on every [data-tip], keys in text, no title=. | TIP1, 1b, 1c, 1d merged and pushed 2026-12-18 (0f790ece, 8988bc02, then tip1d); CI-STR fixed deploys. | 2026-12-18 |
 | UX1i | Theme picker as an icon in the right navbar beside GitHub and light/dark icons. | merged and pushed 2026-12-17 (navbar icon; labels in picker.js) | 2026-12-17 |

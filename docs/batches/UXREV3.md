@@ -1,6 +1,6 @@
 # UXREV3: UX bug sweep after UX1/UX2
 
-Status: Proposed 2026-12-18. Blake: dispatch after syncandclear, not before.
+Status: Reports done 2026-12-18 (../reviews/site/aesthetic.md, code.md). Fix batches pending Blake.
 
 Goal: find systematic bugs in the new UX sitewide without screenshots. Role: reviewer-aesthetic (Haiku, medium), report-only.
 

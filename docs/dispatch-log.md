@@ -778,3 +778,18 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a4951b82b81aa00f5)
 2026-12-18 | builder-slides | n/a | n/a | n/a | stopped (agent ae84b49d8dd1505a7)
 2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a95605b213a5c126f)
+2026-12-18 | reviewer-aesthetic | UXREV3 look/consistency sweep (report-only) | UXREV3 | haiku/medium
+2026-12-18 | reviewer-code | UXREV3 functional bug sweep (report-only), added by Blake | UXREV3 | sonnet/low
+2026-12-18 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent ab098c1ac69f67c3f)
+2026-12-18 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent ab098c1ac69f67c3f)
+2026-12-18 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent ab098c1ac69f67c3f)
+2026-12-18 | reviewer-code | n/a | n/a | n/a | stopped (agent ac2a213ce42b635a6)
+2026-12-18 | builder-editor | UXFIX-A editor shell fixes from UXREV3 code.md | UXFIX-A | sonnet/low
+2026-12-18 | builder-toys | UXFIX-B toys selects and tooltips from UXREV3 | UXFIX-B | sonnet/low
+2026-12-18 | reviewer-code | CR2 pass 2 on slides/timing/requirements/interface-definition | CR2 | sonnet/low
+2026-12-18 | reviewer-code | n/a | n/a | n/a | stopped (agent a37df335d20490d86)
+2026-12-18 | builder-toys | n/a | n/a | n/a | stopped (agent a4ad909b96880d880)
+2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a1eb1d8f65b6ece94)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent a571ecf2ad8216f21)
+2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a035d901330627828)
+2026-12-18 | builder-editor | UXFIX-C timing listener leak (from CR2) | UXFIX-C | sonnet/low
