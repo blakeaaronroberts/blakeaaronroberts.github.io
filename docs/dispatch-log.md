@@ -801,3 +801,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent aeb48c45b3804bbb0)
 2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a1838cebf12d8d587)
 2026-12-18 | local-runner | n/a | n/a | n/a | stopped (agent a258828479fbae718)
+2026-12-18 | n/a | n/a | n/a | n/a | stopped (agent ac4b393bc427e543a)
+2026-12-18 | n/a | n/a | n/a | n/a | stopped (agent a76bc3540677958e9)
