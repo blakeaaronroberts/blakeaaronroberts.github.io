@@ -18,10 +18,29 @@ Deno.test("startTips marks the hovered element and is one per document", () => {
   const el = { getBoundingClientRect: () => ({ left: 10, width: 36, top: 10, bottom: 46 }), getAttribute: () => "Select", setAttribute: (k) => { attrs[k] = true; }, style: { setProperty: (k, v) => { props[k] = v; } } };
   const doc = { addEventListener: (t, f) => { handlers[t] = f; }, removeEventListener: (t) => { delete handlers[t]; } };
   const a = startTips({ win: { innerWidth: 800, innerHeight: 600 }, doc });
-  assert(startTips({ doc }) === a);
   handlers.mouseover({ target: { closest: () => el } });
   assert(attrs["data-tip-at"] && props["--ui-tip-x"] && props["--ui-tip-y"], "marked");
   a.stop(); assert(!handlers.mouseover, "stopped");
+});
+Deno.test("RV1: tips are ref-counted; the last stop removes the listeners", () => {
+  const handlers = {};
+  const doc = { addEventListener: (t, f) => { handlers[t] = f; }, removeEventListener: (t) => { delete handlers[t]; } };
+  const a = startTips({ doc }), b = startTips({ doc });
+  assert(a !== b, "own handles");
+  a.stop(); a.stop(); assert(handlers.mouseover, "still on for b");
+  b.stop(); assert(!handlers.mouseover && !handlers.pointermove, "off after last");
+  const c = startTips({ doc }); assert(handlers.mouseover, "restarts"); c.stop();
+});
+Deno.test("RV1: a disabled [data-tip] button shows its tip on pointer move", () => {
+  const handlers = {}, attrs = {};
+  const btn = { getBoundingClientRect: () => ({ left: 10, width: 36, top: 10, bottom: 46 }), getAttribute: () => "Click a block first", setAttribute: (k) => { attrs[k] = true; }, style: { setProperty() {} } };
+  const mk = (disabled) => ({ closest: (sel) => (sel.includes(":disabled") && disabled ? btn : null) });
+  let under = mk(true);
+  const doc = { addEventListener: (t, f) => { handlers[t] = f; }, removeEventListener: (t) => { delete handlers[t]; }, elementFromPoint: () => under };
+  const a = startTips({ win: { innerWidth: 800, innerHeight: 600 }, doc });
+  handlers.pointermove({ clientX: 20, clientY: 20 });
+  assert(attrs["data-tip-at"], "disabled marked");
+  a.stop();
 });
 Deno.test("BUG47b: the shell mount starts the tips for every tool", async () => {
   const src = await Deno.readTextFile(new URL("../src/editor/shell/panes.js", import.meta.url));

@@ -50,7 +50,7 @@ export function mount(root, {
   const life = lifetime();   // what the pane registers on window and document; destroy() gives it back
   root.classList.add(...(docked ? ["td-dock"] : ["td-page"]));   // standalone: the shared shell inside; docked: a pane inside the editor
   if (betaFeatures) root.classList.add("td-beta");
-  startTips();   // BUG46: tips are placed in the viewport, never clipped
+  const tips = startTips(); life.add(() => tips.stop());   // BUG46: tips are placed in the viewport, never clipped
   if (!docked) startFrame();   // --ui-top: the standalone page sits below the navbar (shared/src/frame.js)
   const B = "btn btn-sm fe-btn";
   const externalControls = docked && betaFeatures && controlsRoot;
