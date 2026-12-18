@@ -3,7 +3,7 @@
 export const S = {
   name: "Function Lab",
   expression: "Function",
-  hint: "Type the function once, such as  F = AB + A'C . One output per line, or separated by  ; . Every view below uses it.",
+  hint: "Type the function in this one box, such as  F = AB + A'C . Use one line per output, or separate outputs with  ; . The truth table, map, circuit and steps below all follow this box.",
   startWith: "F = AB + A'C + BC",
   open: "Open a file",
   openTitle: "A function file, or a circuit file (its function is read)",
