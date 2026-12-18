@@ -10,7 +10,7 @@ export function installDom() {
     set innerHTML(h) { this._html = h; this._q.clear(); }
     get innerHTML() { return this._html ?? ""; }
     addEventListener(type, fn) { const k = [this, type, fn]; this._ls.set(`${type}`, [...(this._ls.get(type) ?? []), fn]); log.listeners.add(k); fn.__k = k; }
-    removeEventListener(type, fn) { log.listeners.delete(fn.__k); }
+    removeEventListener(type, fn) { for (const k of log.listeners) if (k[0] === this && k[1] === type && k[2] === fn) log.listeners.delete(k); }   // match by target, type and fn: one fn may serve several types (tips: mouseover, focusin)
     querySelector(sel) { if (sel === ".fe-warnings") return null; if (!this._q.has(sel)) { const n = new Node(sel.replace(/[^a-z].*/i, "") || "div"); if (sel === "iframe") { n.contentDocument = makeDoc(); n.contentWindow = n.contentDocument.defaultView; } this._q.set(sel, n); } return this._q.get(sel); }
     querySelectorAll() { return []; }
     append(...n) { this.children.push(...n); } appendChild(n) { this.children.push(n); return n; } replaceChildren(...n) { this.children = n; this._q.clear(); this._html = ""; }
