@@ -1,5 +1,5 @@
 // Tests for assets/js/beta-reporter.js.  quarto run scripts/test/beta-reporter.test.js
-import { cssSelector, visibleText, buildMarkdown, buildIssueUrl, makeDebugState, uaFamily, MAX_URL } from "../../assets/js/beta-reporter.js";
+import { cssSelector, visibleText, buildMarkdown, buildIssueUrl, makeDebugState, uaFamily, MAX_URL, pageUrl, makeErrorCapture } from "../../assets/js/beta-reporter.js";
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.error("FAIL: " + m); } else console.log("ok: " + m); };
 // minimal DOM stub
@@ -23,4 +23,10 @@ const huge = buildIssueUrl({ repo: "o/r", page: "/p", input: { ...inp, note: "n"
 ok(huge.length <= MAX_URL, "url under limit with huge note");
 const log = []; const s = makeDebugState((v) => log.push(v));
 s.toggle(); ok(s.on, "toggle on"); s.toggle(); ok(!s.on, "toggle off"); s.toggle(); s.exit(); ok(!s.on && log.join() === "true,false,true,false", "escape exits, changes reported once");
+ok(pageUrl("https://x.io/a/b.html?token=1&q=2#sec") === "https://x.io/a/b.html", "pageUrl strips query and hash");
+const fakeWin = { console: { error() {} }, _l: [], addEventListener(t, f) { this._l.push(f); }, removeEventListener(t, f) { this._l = this._l.filter((x) => x !== f); } };
+const cap = makeErrorCapture(fakeWin); const orig = fakeWin.console.error;
+fakeWin.console.error("before"); ok(cap.errors.length === 0, "no capture while off");
+cap.start(); fakeWin.console.error("a"); ok(cap.errors.join() === "a" && fakeWin.console.error !== orig, "captures while on");
+cap.stop(); fakeWin.console.error("b"); ok(cap.errors.join() === "a" && fakeWin.console.error === orig && fakeWin._l.length === 0, "stop restores console and listener");
 if (fails) Deno.exit(1);
