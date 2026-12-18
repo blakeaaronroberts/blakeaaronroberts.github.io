@@ -118,3 +118,9 @@ Deno.test("needsRefit: the camera is fitted again once when the flyout starts or
   assertEquals(needsRefit(true, true, true), false, "no change in the canvas's room");
   assertEquals(needsRefit(false, true, false), false, "the reader has zoomed or panned: the view is left alone");
 });
+
+Deno.test("saved rail state survives for every tab key, and the FSM tab has its first-open pane (UXFIX-A)", () => {
+  const r = normalizeRail({ open: { fsm: ["states"], interface: ["a"], document: ["b"], spice: ["c"], waveforms: ["d"] } });
+  for (const [k, v] of [["fsm", "states"], ["interface", "a"], ["document", "b"], ["spice", "c"], ["waveforms", "d"]]) assertEquals(r.open[k], [v], k);
+  assertEquals(normalizeRail({}).open.fsm, ["states"]);
+});

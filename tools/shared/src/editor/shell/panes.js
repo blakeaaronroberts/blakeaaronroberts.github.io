@@ -153,7 +153,7 @@ export function mountPanes(ctx) {
       railToggle(b.dataset.pane);
       if (e.detail === 0) {   // by keyboard: focus goes into the flyout, so Escape can bring it back
         const pane = listedNow().find((p) => p.key === b.dataset.pane);
-        if (pane && isOpen(pane.el)) (pane.el.querySelector("input, select, button, summary") ?? pane.el).focus?.();
+        if (pane && isOpen(pane.el)) (pane.el.querySelector("summary, input:not([hidden]), select:not([hidden]), button:not([hidden])") ?? pane.el).focus?.();
       }
     });
     railEl.addEventListener("keydown", (e) => {   // Escape slides the rail back up and returns to the wrench
@@ -229,6 +229,7 @@ export function mountPanes(ctx) {
     }, true);
     root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
+      if (e.target?.closest?.('input, textarea, [contenteditable="true"]')) return;   // UXFIX-A: the field keeps its own Ctrl+B
       const listed = listedNow(); if (!listed.length) return;
       e.preventDefault(); e.stopPropagation();
       const r = hideOrRestore(listed.filter((p) => isOpen(p.el)).map((p) => p.key), railLast, listed);

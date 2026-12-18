@@ -108,6 +108,14 @@ Deno.test("rail keys: Up and Down move along the rail, Escape closes the flyout,
   assert(root.querySelector(".fe-palette").open, "Ctrl+B brings it back");
 });
 
+Deno.test("Ctrl+B in a text field is left to the field (UXFIX-A)", () => {
+  const { root, ctl } = mount(); ctl.railShow();
+  root.querySelector(".fe-palette").open = true; ctl.railSync();
+  const field = { closest: (sel) => (/input/.test(sel) ? field : null) };
+  const ev = root.fire("keydown", { key: "b", ctrlKey: true, target: field });
+  assert(!ev.prevented && root.querySelector(".fe-palette").open, "text field keeps Ctrl+B");
+});
+
 Deno.test("data-fit follows the editor's own width, not the window's", () => {
   const { shell, ctl, rail: railOpt } = mount(); railOpt.float.slide = true; railOpt.float.dock = "left"; ctl.railShow();
   for (const [w, fit] of [[500, "narrow"], [800, "compact"], [1000, "medium"], [1400, "wide"]]) { shell.el.clientWidth = w; ctl.railSync(); eq(shell.el.dataset.fit, fit, `${w}`); }

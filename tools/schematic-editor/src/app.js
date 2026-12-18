@@ -620,7 +620,7 @@ export async function mount(root, options = {}) {
   // The site's toggle and the OS setting both swap its stylesheets; follow them when the canvas is on Auto.
   let swapTimer = null;
   const onSheet = () => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); timingTool?.render(); } }, 0); };
-  document.addEventListener("site-theme-loaded", onSheet);   // BUG32: the sheet finished loading after the flip
+  life.on(document, "site-theme-loaded", onSheet);   // BUG32: the sheet finished loading after the flip
   life.observe(new MutationObserver(() => { clearTimeout(swapTimer); swapTimer = setTimeout(() => { if (opt.canvas === "auto") { applyCanvas(); render(); renderPalette(); timingTool?.render(); } }, 60); }), document.head, { subtree: true, attributes: true, attributeFilter: ["rel", "disabled", "href", "media"] });
 
   // ---- typesetting (MathJax, once per distinct label) -------------------------------------------
@@ -3541,7 +3541,8 @@ export async function mount(root, options = {}) {
     if (!helpEl.open && !startUi?.isOpen) commands.fit();
   }, true);
   root.addEventListener("keydown", (e) => {
-    if (e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec, .fe-ifsec, .fe-fsmsec, .fe-modsec, .fe-mod-pane, .sim-pane")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
+    const saveKey = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "s" && !e.target.closest("input, textarea, select, .fe-import-dialog");   // UXFIX-A: Ctrl+S saves the project from a module pane too, not the browser page
+    if (!saveKey && e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec, .fe-ifsec, .fe-fsmsec, .fe-modsec, .fe-mod-pane, .sim-pane")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
