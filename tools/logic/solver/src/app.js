@@ -3,7 +3,7 @@
 
 import { latexExpr, plainExpr } from "../../../shared/src/logic/forms.js";
 import { pieces } from "../../../shared/src/logic/wrap.js";
-import { plainText, latexText, stepsMarkdown, reductionsMarkdown } from "./markdown.js";
+import { plainText, latexText, stepsMarkdown, reductionsMarkdown, lawDisplay } from "./markdown.js";
 import { solve, prove, checkChoice, GOALS, LAWS, outputNameOf, groupLines, lhsLine } from "./solver.js";
 import { S, fill, count } from "./strings.js";
 import { el, button, copyText, download, fileName, typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -63,6 +63,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     ...when("expression", el("p", { className: "an-hint", textContent: S.hint }), first, secondBox),
     status);
   const results = el("div", { className: "an-results" });
+  const slot = shell.outputs;   // BUG49: hosted in the chrome, the copy and export controls fill the Results pane
   if (shell.inputs) { shell.inputs.append(side); shell.main.append(el("div", { className: "sv-column" }, results)); }
   else shell.main.append(el("div", { className: "an-layout" }, side, el("div", { className: "sv-column" }, results)));   // the controls stay in the results column
   mountLogicOutput(results, { label: S.workingLabel, formats: () => {
@@ -105,7 +106,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     if (l.rule === "given") why.append(el("span", { className: "sv-rule", textContent: S.given }));
     else {
       why.append(el("span", { className: "sv-rule", textContent: l.rule + (group > 1 ? fill(S.times, { n: group }) : "") }));
-      if (l.law) why.append(el("span", { className: "sv-law", textContent: l.law }));
+      if (l.law) why.append(el("span", { className: "sv-law" }, ...lawDisplay(l.law).map((x) => (x.tex ? el("span", { className: "sv-inline", textContent: `\\(${x.tex}\\)` }) : x.text))));
       const part = showPart && partView(l);
       if (part) why.append(part);
     }
@@ -161,6 +162,8 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     return [el("label", {}, box, ` ${S.includeSubsteps}`)];
   }
 
+  /** Where a bar of copy buttons goes: the Results pane when there is one, else after the working. */
+  const put = (bar) => { if (slot) slot.append(bar); else results.append(bar); };
   function actions(r, text) {
     const bar = el("div", { className: "an-bar" });
     if (!can("export")) return bar;
@@ -196,7 +199,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     const reveal = () => { shown++; draw(); };
     const draw = () => {
       list.replaceChildren(stepsList(r.lines, shown, { flat: true }));
-      if (shown >= r.lines.length) { controls.replaceChildren(el("p", { className: "sv-msg", textContent: S.lastLine })); wrap.append(...showSolution(r), actions(r, first.value)); return; }
+      if (shown >= r.lines.length) { controls.replaceChildren(el("p", { className: "sv-msg", textContent: S.lastLine })); wrap.append(...showSolution(r)); put(actions(r, first.value)); return; }
       controls.replaceChildren(el("p", { className: "sv-msg", textContent: fill(S.whichLaw, { from: shown, to: shown + 1 }) }), el("div", { className: "an-bar" }, pick, check, hint, showNext), msg);
     };
     wrap.append(list, controls);
@@ -219,6 +222,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
   function draw() {
     secondBox.hidden = !isProve();
     results.replaceChildren();
+    slot?.replaceChildren();
     const text = workingText();
     if (!text.trim() || (isProve() && !second.value.trim())) { results.append(el("p", { className: "an-note", textContent: isProve() ? S.typeTwo : S.typeOne })); current = null; return; }
     if (isProve()) {
@@ -234,7 +238,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
         const wantLines = r.lines;
         const sol = { lines: wantLines, final: wantLines.at(-1).expression, variables: r.variables, goal: "prove", rows: r.rows };
         results.append(turning ? turnView(sol) : stepsList(wantLines));
-        if (!turning && can("export")) results.append(el("div", { className: "an-bar" }, button(S.copySteps, (b) => copyText(plainText(wantLines, outputName(), withSubs()), b)), button(S.copyLatex, (b) => copyText(latexText(wantLines, outputName(), withSubs()) + "\n", b)), ...substepsChoice()));
+        if (!turning && can("export")) put(el("div", { className: "an-bar" }, button(S.copySteps, (b) => copyText(plainText(wantLines, outputName(), withSubs()), b)), button(S.copyLatex, (b) => copyText(latexText(wantLines, outputName(), withSubs()) + "\n", b)), ...substepsChoice()));
         results.append(el("p", { className: "an-note", textContent: S.chain }));
       } else {
         results.append(el("p", { className: "an-note", textContent: r.note }));
@@ -247,7 +251,7 @@ export function mount(root, { schemaUrl = "../../shared/src/logic/model/schema/f
     if (r.error) { results.append(el("p", { className: "an-error", role: "alert", textContent: r.error })); return; }
     results.append(el("h2", { className: "sv-head", textContent: GOALS[r.goal] }));
     if (turning) results.append(turnView(r));
-    else results.append(stepsList(r.lines), ...showSolution(r), actions(r, text));
+    else { results.append(stepsList(r.lines), ...showSolution(r)); put(actions(r, text)); }
   }
 
   let timer = 0;

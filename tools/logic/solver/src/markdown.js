@@ -35,3 +35,6 @@ export const stepsMarkdown = (lines, name, { substeps = false } = {}) => rows(li
 
 /** The two separate reductions shown when no single chain joins the expressions. */
 export const reductionsMarkdown = (reductions, name, options) => reductions.map((lines, i) => `### ${i ? "Second" : "First"} expression\n\n${stepsMarkdown(lines, name, options)}`).join("\n");
+
+/** A law as pieces to draw: TeX for a written law ("(XY)' = X' + Y'"), plain text for a sentence. */
+export const lawDisplay = (law) => (/[a-z]{2}/.test(law) ? [{ text: law }] : lawTex(law).split(/(?<=\$),\s+/).map((x) => ({ tex: x.replace(/^\$|\$$/g, "") })));

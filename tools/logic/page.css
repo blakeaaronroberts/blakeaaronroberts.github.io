@@ -1,0 +1,10 @@
+/* BUG49: text-and-field logic pages. The rail is a layer of its own (the shell floats it, so the work clears it), and the work is one centered column. */
+.ts[data-rail]:has(.lg-work) { --lg-rail-clear: 3.5rem; }
+.ts[data-rail]:not([data-dock="right"]) .lg-work.ts-main { padding-left: calc(var(--lg-rail-clear) + var(--ui-space-4)); }
+.ts[data-rail][data-dock="right"] .lg-work.ts-main { padding-right: calc(var(--lg-rail-clear) + var(--ui-space-4)); }
+.lg-work.ts-main { box-sizing: border-box; width: 100%; max-width: 72rem; margin-inline: auto; }
+.lg-work .ts-intro { text-align: center; max-width: 44rem; margin-inline: auto; }
+.lg-work .an-layout { margin-inline: auto; }
+@media (max-width: 700px) {
+  .ts[data-rail]:not([data-dock="right"]) .lg-work.ts-main, .ts[data-rail][data-dock="right"] .lg-work.ts-main { padding-inline: var(--ui-space-3) var(--ui-space-3); }
+}
