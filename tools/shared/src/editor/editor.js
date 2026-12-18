@@ -352,7 +352,7 @@ export function createEditor(root, config, options = {}) {
         g.moved = true;
         gesture.preview(moveSelected(gesture.base, moveDelta(g.start, p, snap), { p, start: g.start, top: g.top }));
         break;
-      case "resize": gesture.preview(kinds[g.kind].resize(gesture.base, g.id, g.handle, moveDelta(g.start, p, snap), { shift: e.shiftKey, flags })); break;
+      case "resize": gesture.preview(kinds[g.kind].resize(gesture.base, g.id, g.handle, moveDelta(g.start, p, snap), { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, flags })); break;
       case "box": {
         if (!g.end && !exceeds(g.screen, [e.clientX, e.clientY], DRAG_PX)) return;
         g.end = p;

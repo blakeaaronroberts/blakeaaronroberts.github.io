@@ -13,6 +13,7 @@ import { BUTTON, esc } from "./html.js";
 import { railControlsHtml } from "./rail-controls.js";
 import { mountStrip } from "./strip.js";
 import { arrangeTopRail } from "./top-rail.js";
+import { startTips } from "../../tips.js";
 import { DOCK_NAMES, FLOAT_ICONS, SIDES, defaultRect, dockRect, keyAction, moveRect, normalizeFloat, resizeRect, sheetRect, snapSide } from "./float.js";
 
 export const paneHtml = (p) => {
@@ -40,6 +41,8 @@ export function mountPanes(ctx) {
   const railPanesEl = railEl.querySelector(".fe-rail-panes") ?? railEl;
   if (!root.querySelector(".fe-strip")) mountStrip(root, railEl.querySelector(".fe-rail-ctl"), life);   // UX1g: phone strip, under 600 px
   arrangeTopRail(root);   // RAIL1: Undo, Redo, Open join the toolbar's right group
+  life.add(() => startTips({ win, doc }).stop());   // stop on destroy
+  startTips({ win, doc });   // BUG47b: the shell starts the tips itself, so every tool (Workbench, Figure Editor too) shows them on the rail and float
   rail.float = normalizeFloat(rail.float);
   const fl = rail.float;
   const bar = root.querySelector(".fe-toolbar");
@@ -225,7 +228,7 @@ export function mountPanes(ctx) {
       e.preventDefault(); e.stopPropagation(); railClose(true);
     });
     life.on(doc, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
-      if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
+      if (!fl.locked && editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
     }, true);
     root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;

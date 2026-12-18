@@ -23,3 +23,7 @@ Deno.test("startTips marks the hovered element and is one per document", () => {
   assert(attrs["data-tip-at"] && props["--ui-tip-x"] && props["--ui-tip-y"], "marked");
   a.stop(); assert(!handlers.mouseover, "stopped");
 });
+Deno.test("BUG47b: the shell mount starts the tips for every tool", async () => {
+  const src = await Deno.readTextFile(new URL("../src/editor/shell/panes.js", import.meta.url));
+  if (!/import \{ startTips \}/.test(src) || !/startTips\(\{ win, doc \}\)/.test(src)) throw new Error("mountPanes must call startTips");
+});

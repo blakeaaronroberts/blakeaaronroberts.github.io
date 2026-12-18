@@ -148,6 +148,8 @@
 :is(.fe, .ts) .fe-wrench[aria-pressed="true"] { background: var(--role-accent-soft); color: var(--role-ink); }
 :is(.fe, .ts) .fe-rail { position: absolute; left: var(--ui-s2); z-index: 30; margin: 0; transform-origin: top; animation: fe-rail-slide 160ms ease-out; }
 :is(.fe, .ts)[data-dock="right"] .fe-rail { left: auto; right: var(--ui-s2); }
+:is(.fe, .ts)[data-float="docked"][data-dock="left"] .fe-rail { left: auto; right: var(--ui-s2); }   /* BUG47b: docked left moves the rail to the right, docked right to the left */
+:is(.fe, .ts)[data-float="docked"][data-dock="right"] .fe-rail { left: var(--ui-s2); right: auto; }
 @keyframes fe-rail-slide { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
 :is(.fe, .ts)[data-slide="up"] .fe-left { display: none; }
 :is(.fe, .ts) .fe-left[data-float="float"], :is(.fe, .ts) .fe-left[data-float="sheet"] { position: absolute; grid-area: auto; z-index: 20; margin: 0; overflow: auto; }

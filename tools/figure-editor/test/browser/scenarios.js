@@ -4674,9 +4674,9 @@ scenarios.wbrail = async function (ctx) {
     await page.eval(fly("lock")); await page.eval(fly("dock-right")); await page.sleep(300);
     t = JSON.parse(await page.eval(st));
     res.push([t.mode === "docked" && t.x > 640, `Dock right: the pane sits at the right (${JSON.stringify(t)})`]);
-    await page.eval(fly("dock-top")); await page.sleep(300);
+    await page.eval(fly("dock-left")); await page.sleep(300);
     t = JSON.parse(await page.eval(st));
-    res.push([t.mode === "float" && t.y <= 120 && t.w >= 1000, `Dock top: a full-width strip at the top (${JSON.stringify(t)})`]);
+    res.push([t.mode === "docked" && t.x < 40, `Dock left: the pane sits at the left (${JSON.stringify(t)})`]);
     await page.eval(`location.reload()`); await page.sleep(2500);
     await page.waitFor(`!!window.figureEditor`);
     t = JSON.parse(await page.eval(st));
