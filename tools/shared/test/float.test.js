@@ -46,7 +46,7 @@ Deno.test("defaults and phone sheet", () => {
   const d = defaultRect(B); assert(d.w >= PANE_MIN.w && d.h >= PANE_MIN.h && d.x + d.w <= B.w);
   eq(sheetRect({ w: 375, h: 700 }), { x: 0, y: 0, w: 375, h: 700 });
   eq(clampRect({ x: -5, y: 900, w: 10, h: 10 }, B), { x: 0, y: 440, w: 96, h: 160 });
-  eq(defaultRect(B).w, 96, "BUG47c: one tile wide");
+  eq(defaultRect(B).w, 288, "STAB1: default pane is dockRect width");
   eq(normalizeFloat({ rect: { x: 1, y: 2, w: 150, h: 200 } }).rect.w, 150, "a user resize is kept");
 });
 

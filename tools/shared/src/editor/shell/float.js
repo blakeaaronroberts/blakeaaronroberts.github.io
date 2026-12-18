@@ -28,7 +28,7 @@ export function normalizeFloat(saved, opts = {}) {
     rect: ok ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.max(PANE_MIN.w, Math.round(r.w)), h: Math.max(PANE_MIN.h, Math.round(r.h)) } : null,
   };
 }
-export const defaultRect = (b) => clampRect({ x: 16, y: 16, w: TILE_W, h: Math.round(b.h * 0.6) }, b);
+export const defaultRect = (b) => clampRect({ x: 16, y: 16, w: Math.min(288, b.w), h: Math.round(b.h * 0.6) }, b);
 export function clampRect(r, b) {
   const w = Math.min(Math.max(PANE_MIN.w, r.w), Math.max(PANE_MIN.w, b.w)), h = Math.min(Math.max(PANE_MIN.h, r.h), Math.max(PANE_MIN.h, b.h));
   return { x: Math.min(Math.max(0, r.x), Math.max(0, b.w - w)), y: Math.min(Math.max(0, r.y), Math.max(0, b.h - h)), w, h };
