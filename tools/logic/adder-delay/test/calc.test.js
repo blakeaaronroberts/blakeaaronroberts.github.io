@@ -54,9 +54,9 @@ Deno.test("critical path: longest g2, g3, g4 = 75; shortest 45", () => {
 });
 
 Deno.test("critical path: errors", () => {
-  assert(criticalPath("g1 20: g2\ng2 10: g1").error.includes("cycle"), "cycle");
+  assert(criticalPath("g1 20: g2\ng2 10: g1").error === "cycle", "cycle");
   assert(criticalPath("g1 x: a").error, "bad delay");
-  assert(criticalPath("g1 20: a\ng1 5: b").error.includes("g1"), "duplicate");
+  assert(criticalPath("g1 20: a\ng1 5: b").line === "g1", "duplicate");
   assert(criticalPath("nonsense").error, "bad line");
   eq(criticalPath("  \n").empty, true);
 });
