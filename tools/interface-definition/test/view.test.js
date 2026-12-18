@@ -1,4 +1,4 @@
-// The Interface Definition page: the shared form layout, one card per interface, flags in the Results pane.
+// The Interface Definition page (IF5): the shared form layout, Add bar, one builder, a grouped list, flags in the Results pane.
 import { installDom } from "./form-dom.js";
 import { createSession } from "../src/state.js";
 import { createView } from "../src/view.js";
@@ -14,67 +14,84 @@ function setup(make) {
   const exported = [];
   const view = createView(root, session, { doc, win, exportWindow: () => exported.push(1) });
   const q = (sel) => root.querySelector(sel), all = (sel) => root.querySelectorAll(sel);
-  const type = (el, v) => { el.value = v; el.fire("change", { target: el }); };
+  const type = (el, v) => { el.value = v; el.fire("input", { target: el }); el.fire("change", { target: el }); };
   const click = (el) => el.fire("click", { target: el });
-  return { root, session, view, q, all, type, click, exported };
+  const edit = (n = 0) => click(all('[data-role="edit"]')[n]);
+  const commit = () => click(q('[data-role="commit"]'));
+  return { root, session, view, q, all, type, click, exported, edit, commit };
 }
 
-Deno.test("SEL1: cards use ui-select, no native select, surface-step cards", () => {
-  const { root, q, all } = setup((s) => s.addInterface({ type: "", from: OUTSIDE, to: SYSTEM }));
+Deno.test("SEL1: builder uses ui-select, no native select", () => {
+  const { q, all } = setup();
   eq(all("select").length, 0, "no native select");
   assert(q('[data-role="from"] [role="combobox"]') && q('[data-role="type"] [role="combobox"]'), "ui-selects");
-  const t = q('[data-role="type"]'); t.value = ""; t.fire("change", { target: t });
 });
 
-Deno.test("uses the shared form chrome: Inputs and Results panes, Undo and Redo, no block-diagram editor", () => {
+Deno.test("IF5: shared form chrome: Results pane only (no Inputs), Add bar, builder, list, Undo and Redo", () => {
   const { root, q, all } = setup();
-  assert(q(".fe-inputs-pane") && q(".fe-results-pane"), "panes");
+  assert(q(".fe-results-pane") && !q(".fe-inputs-pane"), "panes");
   assert(q('[data-cmd="undo"]') && q('[data-cmd="redo"]'), "undo redo");
+  assert(q('[data-role="add-bar"]') && q('[data-role="builder"]') && q('[data-role="list"]'), "regions");
   eq(all("svg.bd-canvas, .fe-views-pane, .fe-symbols-pane").length, 0, "no editor leftovers");
   assert(root.textContent.includes("No interfaces yet"), "empty text");
+  assert(root.textContent.includes("0 interfaces"), "count");
 });
 
-Deno.test("adding a system interface in each direction makes a card named from its ends", () => {
-  const { q, all, click, session } = setup();
-  click(q('[data-role="add-in"]')); click(q('[data-role="add-out"]'));
+Deno.test("IF5: an Add button only starts a draft; Add saves it; the list groups by ends", () => {
+  const { q, all, click, session, commit } = setup();
+  click(q('[data-role="add-in"]'));
+  eq(session.doc.interfaces.length, 0, "nothing saved yet");
+  commit();
+  click(q('[data-role="add-out"]')); commit();
   eq(all('[data-role="card"]').length, 2);
   eq(session.doc.interfaces.map((i) => [i.from, i.to]), [[OUTSIDE, "system"], ["system", OUTSIDE]]);
   eq(all('[data-role="card-name"]').map((n) => n.textContent), ["outside_system_other", "system_outside_other"]);
+  eq(all(".if-group").length, 2, "two ends groups");
 });
 
-Deno.test("each property has value, why and how fields", () => {
-  const { all, q } = setup((s) => { const id = s.addInterface({ from: OUTSIDE, to: "b1", type: "other" }); s.addProperty(id, { name: "Vmax" }); });
-  eq(all('[data-role="property"]').length, 1);
-  for (const r of ["prop-name", "prop-value", "why-kind", "why-ref", "why-text", "how-calculation", "how-simulation", "how-datasheet", "how-text"]) assert(q(`[data-role="${r}"]`), r);
-});
-
-Deno.test("typing a value is one Undo step and keeps the card (no redraw)", () => {
-  const { all, q, type, session } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "Vmax" }); });
-  const card = q('[data-role="card"]');
+Deno.test("IF5: Edit loads the builder; Save is one Undo step; Cancel clears", () => {
+  const { q, all, type, edit, commit, click, session } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "Vmax" }); });
+  edit();
+  eq(q('[data-role="commit"]').textContent, "Save");
+  assert(!q('[data-role="cancel"]').hidden, "cancel shown while editing");
+  eq(q('[data-role="prop-name"]').value, "Vmax");
   type(q('[data-role="prop-value"]'), "5 V");
+  eq(session.doc.interfaces[0].properties[0].value, "", "draft only until Save");
+  commit();
   eq(session.doc.interfaces[0].properties[0].value, "5 V");
-  assert(q('[data-role="card"]') === card, "card redrawn");
   session.undo();
   eq(session.doc.interfaces[0].properties[0].value, "");
-  eq(all('[data-role="card"]').length, 1);
+  edit(); click(q('[data-role="cancel"]'));
+  eq(q('[data-role="commit"]').textContent, "Add");
+  eq(all('[data-role="property"]').length, 0);
 });
 
-Deno.test("why and how choices are stored on the property", () => {
-  const { q, type, click, session } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, {}); });
+Deno.test("IF5: each property has value, why and how fields in a Why and how disclosure", () => {
+  const { all, q, edit } = setup((s) => { const id = s.addInterface({ from: OUTSIDE, to: "b1", type: "other" }); s.addProperty(id, { name: "Vmax" }); });
+  edit();
+  eq(all('[data-role="property"]').length, 1);
+  for (const r of ["prop-name", "prop-value", "prop-unit", "prop-remove", "why-kind", "why-ref", "why-text", "how-calculation", "how-simulation", "how-datasheet", "how-text"]) assert(q(`[data-role="${r}"]`), r);
+  assert(q('[data-role="more"]') && !q('[data-role="more"]').open, "closed when empty");
+});
+
+Deno.test("IF5: why and how choices are stored on the property when saved", () => {
+  const { q, type, session, edit, commit } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, {}); });
+  edit();
   type(q('[data-role="why-kind"]'), "block"); type(q('[data-role="why-ref"]'), "b2"); type(q('[data-role="why-text"]'), "fits");
   const cb = q('[data-role="how-datasheet"]'); cb.checked = true; cb.fire("change", { target: cb });
+  commit();
   const p = session.doc.interfaces[0].properties[0];
   eq(p.why, { kind: "block", ref: "b2", text: "fits" });
   eq(p.how.kinds, ["datasheet"]);
 });
 
-Deno.test("an interface under three properties is flagged on its card and in the Results pane", () => {
+Deno.test("IF5: an interface under three properties is flagged in the Results pane only; the list row says to fix", () => {
   const { q, all, root } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "a" }); });
-  assert(q('[data-role="card-flags"]').textContent.includes("fewer than three"), "card flag");
+  eq(all('[data-role="card-flags"]').length, 0, "no flags on the list");
   assert(q(".fe-form-warnings").textContent.includes("fewer than three"), "results flag");
   assert(!q(".fe-form-warnings").hidden, "warnings shown");
-  assert(root.textContent.includes("Interfaces 1"), "count");
-  eq(all('[data-role="card"]').length, 1);
+  assert(q('[data-role="card-status"]').textContent.includes("to fix"), "row word");
+  assert(root.textContent.includes("1 interface"), "count");
 });
 
 Deno.test("two differing old copies ask; choosing one moves its props over", () => {
@@ -92,7 +109,7 @@ Deno.test("two differing old copies ask; choosing one moves its props over", () 
 });
 
 Deno.test("with no ER document known the ER field is free text; with one it offers the ERs", () => {
-  const { q, session } = setup((s) => s.addInterface({ from: OUTSIDE, to: "b1", type: "other" }));
+  const { q, session } = setup();
   eq(q('[data-role="er-ids"]').tagName, "input");
   eq(q('[data-role="er-list"]'), null);
   session.setContext({ requirements: { customers: [], requirements: [{ id: "R1", statement: "x" }] } });
@@ -105,66 +122,85 @@ Deno.test("Export: the toolbar button opens the Export window", () => {
   eq(exported.length, 1);
 });
 
-Deno.test("BUG25: each ER id on a card links to the Requirements tool; a disconnected tool has no links", () => {
-  const withIds = (s) => { const id = s.addInterface({ from: OUTSIDE, to: "system", type: "other" }); s.editInterface(id, { erIds: ["ER-1", "ER-2"] }); };
-  const { all } = setup(withIds);
+Deno.test("BUG25: each ER id in the builder links to the Requirements tool; a disconnected tool has no links", () => {
+  const { q, all, type } = setup();
+  type(q('[data-role="er-ids"]'), "ER-1, ER-2");
+  q('[data-role="er-ids"]').fire("input", { target: q('[data-role="er-ids"]') });
   eq(all('[data-role="er-link"]').map((a) => a.getAttribute("href")), ["../requirements/#ER-1", "../requirements/#ER-2"], "links");
   const { root, doc, win } = installDom();
-  const session = createSession(); withIds(session);
+  const session = createSession();
   createView(root, session, { doc, win, embed: true });
+  const el = root.querySelector('[data-role="er-ids"]'); el.value = "ER-1"; el.fire("input", { target: el });
   eq(root.querySelectorAll('[data-role="er-link"]').length, 0, "embed");
 });
 
-// ---- IF4
+// ---- IF4 (kept) and IF5
 Deno.test("IF4: property name offers the type's suggested properties", () => {
-  const { all, q } = setup((s) => { const id = s.addInterface({ from: OUTSIDE, to: "b1", type: "dcpwr" }); s.addProperty(id, {}); });
-  const list = q('[data-role="prop-suggest"]');
-  assert(list, "datalist");
-  const opts = list.querySelectorAll("option").map((o) => o.value);
+  const { q, type, click } = setup();
+  type(q('[data-role="type"]'), "dcpwr");
+  click(q('[data-role="prop-add"]'));
+  const opts = q('[data-role="prop-suggest"]').querySelectorAll("option").map((o) => o.value);
   assert(opts.includes("Vmax") && opts.includes("Start-up time"), "common and possible");
-  assert(all('[data-role="prop-name"]')[0].list || all('[data-role="prop-name"]')[0].getAttribute("list"), "linked");
+  assert(q('[data-role="prop-name"]').list || q('[data-role="prop-name"]').getAttribute("list"), "linked");
 });
 
-Deno.test("IF4: unit dropdown rewrites the unit of the value", () => {
-  const { q, type, session } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "Vmax", value: "5.25" }); });
+Deno.test("IF5: a first type fills its common properties into the draft, not the document", () => {
+  const { q, all, type, session } = setup();
+  type(q('[data-role="type"]'), "dcpwr");
+  assert(all('[data-role="property"]').length > 0, "draft rows");
+  eq(session.doc.interfaces.length, 0);
+});
+
+Deno.test("IF4: unit dropdown rewrites the unit of the value (in the draft)", () => {
+  const { q, type, session, edit, commit } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "Vmax", value: "5.25" }); });
+  edit();
   type(q('[data-role="prop-unit"]'), "V");
-  eq(session.doc.interfaces[0].properties[0].value, "5.25V");
-  type(q('[data-role="prop-unit"]'), "mV");
+  eq(q('[data-role="prop-value"]').value, "5.25V");
+  type(q('[data-role="prop-unit"]'), "mV"); commit();
   eq(session.doc.interfaces[0].properties[0].value, "5.25mV");
-  type(q('[data-role="prop-unit"]'), "");
-  eq(session.doc.interfaces[0].properties[0].value, "5.25");
 });
 
 Deno.test("IF4: unit dropdown shows the unit already in the value", () => {
-  const { q } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "I", value: "500mA" }); });
+  const { q, edit } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "I", value: "500mA" }); });
+  edit();
   eq(q('[data-role="prop-unit"]').value, "mA");
 });
 
 Deno.test("IF4: add-suggested button fills missing common properties, no duplicates", () => {
-  const { q, click, session } = setup((s) => { const id = s.addInterface({ from: OUTSIDE, to: "b1", type: "other" }); s.editInterface(id, { type: "other" }); });
-  session.editInterface(session.doc.interfaces[0].id, { type: "usrin" });
-  const before = session.doc.interfaces[0].properties.length;
+  const { q, all, click, type } = setup();
+  type(q('[data-role="type"]'), "usrin");
+  const before = all('[data-role="property"]').length;
+  click(q('[data-role="prop-add"]'));
   click(q('[data-role="prop-suggested"]'));
-  const n = session.doc.interfaces[0].properties.length;
-  assert(n > before, "added");
+  const n = all('[data-role="property"]').length;
+  assert(n > before + 1, "added");
   click(q('[data-role="prop-suggested"]'));
-  eq(session.doc.interfaces[0].properties.length, n, "idempotent");
+  eq(all('[data-role="property"]').length, n, "idempotent");
 });
 
-Deno.test("IF4: card shows a status chip with its flag count", () => {
-  const { q } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "a" }); });
-  const chip = q('[data-role="card-status"]');
-  assert(chip && chip.textContent.length > 0, "chip");
-  assert(chip.getAttribute("data-state") === "warn", "warn state");
-});
-
-Deno.test("IF4: card groups ends, then type, then requirements", () => {
-  const { q } = setup((s) => { s.addInterface({ from: "b1", to: "b2", type: "other" }); });
+Deno.test("IF5: list row shows one mark and word, no chip; builder groups ends, then type, then requirements", () => {
+  const { q, all } = setup((s) => { const id = s.addInterface({ from: "b1", to: "b2", type: "other" }); s.addProperty(id, { name: "a" }); });
+  eq(all(".if-chip").length, 0, "no chip");
+  const st = q('[data-role="card-status"]');
+  assert(st.textContent.includes("to fix") && st.getAttribute("data-state") === "warn", "row state");
   const ends = q('[data-role="ends"]'), meta = q('[data-role="meta"]');
-  assert(ends && meta, "groups");
-  assert(ends.querySelector('[data-role="from"]') && ends.querySelector('[data-role="to"]'), "ends hold from and to");
-  assert(ends.querySelector('[data-role="arrow"]'), "arrow between ends");
+  assert(ends.querySelector('[data-role="from"]') && ends.querySelector('[data-role="to"]') && ends.querySelector('[data-role="arrow"]'), "ends hold from, arrow, to");
   assert(meta.querySelector('[data-role="type"]') && meta.querySelector('[data-role="er-ids"]'), "meta holds type and ERs");
+});
+
+Deno.test("IF5: Edit and Delete have aria labels; Delete removes", () => {
+  const { q, all, click, session } = setup((s) => s.addInterface({ from: "b1", to: "b2", type: "other" }));
+  eq(q('[data-role="edit"]').getAttribute("aria-label"), "Edit I1");
+  click(q('[data-role="delete"]'));
+  eq(session.doc.interfaces.length, 0);
+  eq(all('[data-role="card"]').length, 0);
+});
+
+Deno.test("IF5: with a Block Diagram that has no blocks the end list says so, disabled", () => {
+  const { q, session } = setup();
+  session.setContext({ diagram: { format: "block-diagram/0.5", blocks: [], edges: [] } });
+  const opts = q('[data-role="from"]').options;
+  assert(opts.some(([v, t, off]) => t === "No blocks yet" && off), "disabled option");
 });
 
 Deno.test("IF4: every rail command has a handler (none dead)", () => {
@@ -183,6 +219,9 @@ Deno.test("IF5: Results is open on load; Checker lists seven properties as probl
   eq(rows.length, 7);
   assert(rows.every((r) => r.attrs["data-state"] === "problem" && r.textContent.includes("problem found") && r.querySelectorAll(".ck-explain").length === 1), "all problem");
   click(q('[data-role="add-in"]'));
-  assert(all("li.ck-row").some((r) => r.attrs["data-state"] === "problem"), "still problems");
-  assert(all("button.ck-fix").length === 1 && all("li.ck-flag").length > 0, "fix and flags listed");
+  assert(all("li.ck-row").some((r) => r.attrs["data-state"] === "problem"), "still problems (live from the draft)");
+  assert(all("li.ck-flag").length > 0, "draft flags listed");
+  eq(all("button.ck-fix").length, 0, "To fix lists saved interfaces only");
+  click(q('[data-role="commit"]'));
+  assert(all("button.ck-fix").length === 1, "saved interface to fix");
 });

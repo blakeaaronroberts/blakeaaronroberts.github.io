@@ -13,9 +13,9 @@ import { OUTSIDE, SYSTEM, readDiagram, readRequirements } from "../../shared/src
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
 import { dataProvider } from "./export-provider.js";
 import { iconSvg } from "../../shared/src/icons.js";
-import { createChecker } from "../../shared/src/editor/checker.js";
+import { createChecker, MARK } from "../../shared/src/editor/checker.js";
 import { interfaceRows, ROW_OF } from "./checks.js";
-import { boundary } from "../../shared/src/design/interface.js";
+import { boundary, interfaceFlags } from "../../shared/src/design/interface.js";
 
 let page = null;   // the document the view builds in (set by createView)
 const h = (tag, props = {}, ...kids) => {
@@ -50,21 +50,27 @@ const splitUnit = (v) => { const t = String(v ?? "").trim(), u = [...UNITS].sort
 const suggestions = (code) => { const t = typeInfo(code); return t ? [...t.common, ...t.possible].map((x) => x.name) : []; };
 const csv = (text) => text.split(",").map((x) => x.trim()).filter(Boolean);
 
+const blankDraft = (init = {}) => ({ editingId: null, from: null, to: null, fromLabel: "", toLabel: "", type: "", erText: "", props: [], ...init });
+const filled = (p) => !!(p.why?.kind || p.why?.ref || p.why?.text || p.how?.kinds?.length || p.how?.text);
+
 // options: win, doc (tests pass a stand-in); embed (disconnected); embedded (in a host's box); railStore { read(), write(text) }.
+// IF5: the builder (draft) lives here; the session holds only committed documents, so every Add or Save is one Undo step.
 export function createView(root, session, options = {}) {
   const { embed = false, embedded = false, railStore } = options;
   const doc = options.doc ?? root.ownerDocument ?? globalThis.document, win = options.win ?? doc?.defaultView ?? globalThis.window;
   page = doc;
   const spec = formSpec({
     label: S.title, exportable: true,
-    main: '<div class="if"></div>', inputs: '<div class="if-pane-body if-inputs"></div>', results: '<div class="if-pane-body if-results"></div>',
+    main: '<div class="if"></div>', results: '<div class="if-pane-body if-results"></div>',
     cells: [{ cls: "if-count" }],
   });
+  spec.panes = spec.panes.filter((p) => p.title !== "Inputs");   // IF5: the Add bar is in the work area
   const shell = createShell(root, spec, { embed, win, doc });
   if (embedded) shell.el.setAttribute("data-embedded", "");
   const ck = createChecker({ doc, strings: { checkerHead: S.checkerHead, flagsHead: S.flagsHead, fixHead: S.fixHead, states: { problem: S.stateProblem, ok: S.stateOk, fix: S.stateFix, hint: S.stateHint, ask: S.stateAsk }, noFlags: S.noFlags, nothingToFix: S.nothingToFix, showExample: S.showExample, weak: S.weak, strong: S.strong } });
-  const work = root.querySelector(".if"), inputs = root.querySelector(".if-inputs"), results = root.querySelector(".if-results");
+  const work = root.querySelector(".if"), results = root.querySelector(".if-results");
   const say = (text, bad = false) => { shell.statusEl.textContent = text; shell.statusEl.toggleAttribute("data-error", bad); };
+  let draft = blankDraft();
 
   // ---- what is known of the other tools (empty when severed)
   const known = () => {
@@ -72,117 +78,177 @@ export function createView(root, session, options = {}) {
     return { ers: req?.ers ?? null, blocks: bd?.blocks ?? null };
   };
   const endOptions = (value) => {
-    const blocks = known().blocks ?? [], opts = [["", S.unset], [OUTSIDE, S.outside], [SYSTEM, S.system], ...blocks.map((b) => [b.id, `${b.id}: ${b.name}`])];
+    const blocks = known().blocks, opts = [["", S.unset], [OUTSIDE, S.outside], [SYSTEM, S.system], ...(blocks ?? []).map((b) => [b.id, `${b.id}: ${b.name}`])];
+    if (blocks && !blocks.length) opts.push(["__none", S.noBlocks, true]);   // IF5 open point: disabled, not hidden
     if (value && !opts.some(([v]) => v === value)) opts.push([value, value]);
     return opts;
   };
+  const endWord = (v) => (v == null || v === "" ? S.unset : v === OUTSIDE ? S.outside : v === SYSTEM ? S.systemShort : (known().blocks ?? []).find((b) => b.id === v)?.name ?? v);
   const select = (opts, value, role, onchange) => {
     const el = createUiSelect(page, { options: opts, value: value ?? "", role });
     el.addEventListener("change", (e) => onchange(e.target.value));
     return el;
   };
 
-  // ---- the Inputs pane: where a new interface starts
-  const adder = (role, text, init) => h("button", { class: "ui-btn", type: "button", "data-role": role, text, onclick: () => session.addInterface({ type: "", ...init }) });
-  inputs.append(h("h3", { text: S.add }), h("p", { class: "ui-note", text: S.addHelp }),
+  // ---- Add bar (IF5 2.1): each button starts a draft; nothing is saved until Add
+  const start = (init) => { draft = blankDraft(init); paintBuilder(); builder.scrollIntoView?.(); };
+  const adder = (role, text, init) => h("button", { class: "ui-btn", type: "button", "data-role": role, text, onclick: () => start(init) });
+  const addBar = h("section", { class: "if-insert", "data-role": "add-bar" }, h("h3", { text: S.addHead }), h("p", { class: "ui-note", text: S.addHelp }),
     h("div", { class: "if-row" }, adder("add-in", S.addIn, { from: OUTSIDE, to: SYSTEM }), adder("add-out", S.addOut, { from: SYSTEM, to: OUTSIDE }), adder("add-internal", S.addInternal, { from: SYSTEM, to: SYSTEM })));
 
-  // ---- one card
-  const flagsOf = (id) => session.flags().filter((f) => f.interfaceId === id);
-  function propertyRow(i, p) {
+  // ---- builder (IF5 2.2): title, ends, type, ERs, properties, actions, footer
+  const builderTitle = h("h3", { "data-role": "builder-title" });
+  const builderBody = h("div", { class: "if-builder-body", "data-role": "builder-body" });
+  const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "commit", onclick: () => commit() });
+  const cancelBtn = h("button", { class: "ui-btn", type: "button", "data-role": "cancel", text: S.cancel, hidden: true, onclick: () => { draft = blankDraft(); paintBuilder(); } });
+  const builder = h("section", { class: "if-builder", "data-role": "builder" }, builderTitle, builderBody, h("div", { class: "if-row" }, addBtn, cancelBtn));
+  const listHost = h("div", { class: "if-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
+  const listBox = h("section", { class: "if-list" }, h("h3", { text: S.listHead }), listHost);
+  const legacyBox = h("div", { "data-role": "legacy-box" });
+  work.append(legacyBox, addBar, builder, listBox);
+
+  const live = () => paintResults();
+  function paintBuilder() {
+    const d = draft, k = known(), types = [["", S.typePick], ...TYPES.map((t) => [t.code, t.name])];
+    const outsideLabel = (side) => d[side] === OUTSIDE && field(S.outsideLabel, h("input", { class: "ui-input", type: "text", "data-role": `${side}-label`, value: d[`${side}Label`] ?? "", oninput: (e) => { d[`${side}Label`] = e.target.value; live(); } }));
+    const erIn = h("input", { class: "ui-input", type: "text", "data-role": "er-ids", value: d.erText, list: k.ers ? "if-ers" : null, "aria-description": S.ersHelp, oninput: (e) => { d.erText = e.target.value; paintErLinks(); live(); } });
+    const erLinks = h("ul", { class: "if-er-links", "data-role": "er-links" });
+    function paintErLinks() { erLinks.replaceChildren(...(embed ? [] : csv(d.erText).map((id) => h("li", {}, h("a", { "data-role": "er-link", "data-er": id, href: toolHref("requirements", id, { workbench: embedded }), target: "_blank", rel: "noopener", text: fill(S.openRequirement, { id }) }))))); }
+    paintErLinks();
+    const names = suggestions(d.type);
+    builderTitle.textContent = d.editingId ? fill(S.builderEditing, { id: d.editingId }) : S.builderHead;
+    builderBody.replaceChildren(...[
+      ...(boundary(d) ? [h("p", { class: "ui-note", text: boundary(d) === "in" ? S.boundaryIn : S.boundaryOut })] : []),
+      h("div", { class: "if-ends", "data-role": "ends" },
+        field(S.from, select(endOptions(d.from), d.from ?? "", "from", (v) => { d.from = v || null; paintBuilder(); live(); })), arrow(),
+        field(S.to, select(endOptions(d.to), d.to ?? "", "to", (v) => { d.to = v || null; paintBuilder(); live(); })),
+        outsideLabel("from"), outsideLabel("to")),
+      h("div", { class: "if-row", "data-role": "meta" },
+        field(S.type, select(types, d.type, "type", (v) => {
+          const fresh = v && !d.type && !d.props.length && typeInfo(v);
+          d.type = v;
+          for (const c of fresh ? fresh.common : []) d.props.push({ name: c.name, value: "", why: null, how: null });
+          paintBuilder(); live();
+        })),
+        field(S.ers, erIn)),
+      erLinks,
+      k.ers && h("datalist", { id: "if-ers", "data-role": "er-list" }, ...k.ers.map((e) => h("option", { value: e.id, text: e.statement }))),
+      names.length > 0 && h("datalist", { id: "if-sug", "data-role": "prop-suggest" }, ...names.map((v) => h("option", { value: v }))),
+      (k.ers || k.blocks) && h("datalist", { id: "if-refs" }, ...[...(k.ers ?? []).map((e) => e.id), ...(k.blocks ?? []).map((b) => b.id)].map((v) => h("option", { value: v }))),
+      h("h4", { "data-role": "prop-head", text: fill(S.propertiesHead, { n: d.props.length }) }),
+      h("ul", { class: "if-props" }, ...d.props.map((p, n) => propertyRow(p, n, names.length > 0))),
+      h("div", { class: "if-row" },
+        h("button", { class: "ui-btn", type: "button", "data-role": "prop-add", text: S.addProperty, onclick: () => { d.props.push({ name: "", value: "", why: null, how: null }); paintBuilder(); live(); } }),
+        h("button", { class: "ui-btn", type: "button", "data-role": "prop-suggested", text: S.fillCommon, onclick: () => {
+          const have = new Set(d.props.map((x) => x.name));
+          for (const n of suggestions(d.type)) if (!have.has(n)) d.props.push({ name: n, value: "", why: null, how: null });
+          paintBuilder(); live();
+        } }),
+        d.editingId && h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "interface-remove", text: S.remove, onclick: () => remove(d.editingId) }))].filter(Boolean));
+    addBtn.textContent = d.editingId ? S.saveInterface : S.add; cancelBtn.hidden = !d.editingId;
+    live();
+  }
+
+  // IF5 2.3: line 1 name, value, unit, Remove; line 2 the Why and How disclosure (closed unless filled)
+  function propertyRow(p, n, hasSug) {
     const why = p.why ?? { kind: "", ref: "", text: "" }, how = p.how ?? { kinds: [], text: "" };
-    const setWhy = (patch) => { const cur = session.doc.interfaces.find((x) => x.id === i.id).properties.find((x) => x.id === p.id).why ?? { kind: "er", ref: "", text: "" }; session.editProperty(i.id, p.id, { why: { ...cur, ...patch } }); };
-    const setHow = (patch) => { const cur = session.doc.interfaces.find((x) => x.id === i.id).properties.find((x) => x.id === p.id).how ?? { kinds: [], text: "" }; session.editProperty(i.id, p.id, { how: { ...cur, ...patch } }); };
-    const kindsNow = () => session.doc.interfaces.find((x) => x.id === i.id).properties.find((x) => x.id === p.id).how?.kinds ?? [];
+    const setWhy = (patch) => { p.why = { ...(p.why ?? { kind: "er", ref: "", text: "" }), ...patch }; live(); };
+    const setHow = (patch) => { p.how = { ...(p.how ?? { kinds: [], text: "" }), ...patch }; live(); };
+    const k = known(), kinds = () => p.how?.kinds ?? [];
     const hows = [["calculation", S.howCalculation], ["simulation", S.howSimulation], ["datasheet", S.howDatasheet]];
     const whyOpts = [["", S.unset], ["er", S.whyEr], ["block", S.whyBlock], ["components", S.whyComponents]];
-    const k = known();
-    return h("li", { class: "if-prop", "data-role": "property", "data-id": p.id },
+    const unit = splitUnit(p.value)[1];
+    return h("li", { class: "if-prop", "data-role": "property", "data-n": String(n) },
       h("div", { class: "if-row" },
-        field(S.propName, h("input", { class: "ui-input", type: "text", "data-role": "prop-name", value: p.name, list: suggestions(i.type).length ? `if-sug-${i.id}` : null, onchange: (e) => session.editProperty(i.id, p.id, { name: e.target.value }) })),
-        field(S.propValue, h("input", { class: "ui-input", type: "text", "data-role": "prop-value", value: p.value, onchange: (e) => session.editProperty(i.id, p.id, { value: e.target.value }) })),
-        field(S.propUnit, select([["", S.unitNone], ...UNITS.map((u) => [u, u])], splitUnit(p.value)[1], "prop-unit", (u) => session.editProperty(i.id, p.id, { value: splitUnit(p.value)[0] + u }))),
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "prop-remove", text: S.removeProperty, onclick: () => session.removeProperty(i.id, p.id) })),
-      h("fieldset", { class: "if-why" }, h("legend", { text: S.whyHead }),
-        field(S.whyKind, select(whyOpts, why.kind, "why-kind", (v) => (v ? setWhy({ kind: v }) : session.editProperty(i.id, p.id, { why: null })))),
-        field(S.whyRef, h("input", { class: "ui-input", type: "text", "data-role": "why-ref", value: why.ref ?? "", list: k.ers || k.blocks ? `if-refs-${i.id}` : null, onchange: (e) => setWhy({ ref: e.target.value }) })),
-        field(S.whyText, h("input", { class: "ui-input", type: "text", "data-role": "why-text", value: why.text ?? "", onchange: (e) => setWhy({ text: e.target.value }) }))),
-      h("fieldset", { class: "if-how" }, h("legend", { text: S.howHead }),
-        ...hows.map(([kind, label]) => h("label", { class: "ui-check" }, h("input", { type: "checkbox", "data-role": `how-${kind}`, checked: how.kinds.includes(kind),
-          onchange: (e) => setHow({ kinds: e.target.checked ? [...new Set([...kindsNow(), kind])] : kindsNow().filter((x) => x !== kind) }) }), h("span", { text: label }))),
-        field(S.howText, h("input", { class: "ui-input", type: "text", "data-role": "how-text", value: how.text ?? "", onchange: (e) => setHow({ text: e.target.value }) }))));
+        field(S.propName, h("input", { class: "ui-input", type: "text", "data-role": "prop-name", value: p.name, list: hasSug ? "if-sug" : null, oninput: (e) => { p.name = e.target.value; live(); } })),
+        field(S.propValue, h("input", { class: "ui-input", type: "text", "data-role": "prop-value", value: p.value, oninput: (e) => { p.value = e.target.value; live(); } })),
+        field(S.propUnit, select([["", S.unitNone], ...UNITS.map((u) => [u, u])], unit, "prop-unit", (u) => { p.value = splitUnit(p.value)[0] + u; paintBuilder(); })),
+        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "prop-remove", text: S.removeProperty, onclick: () => { draft.props.splice(n, 1); paintBuilder(); } })),
+      h("details", { class: "if-more", "data-role": "more", open: filled(p) }, h("summary", { text: S.whyHowToggle }),
+        h("div", { class: "if-row if-why" }, h("b", { class: "if-legend", text: S.whyHead }),
+          field(S.whyKind, select(whyOpts, why.kind, "why-kind", (v) => { if (v) setWhy({ kind: v }); else { p.why = null; live(); } })),
+          field(S.whyRef, h("input", { class: "ui-input", type: "text", "data-role": "why-ref", value: why.ref ?? "", list: k.ers || k.blocks ? "if-refs" : null, oninput: (e) => setWhy({ ref: e.target.value }) })),
+          field(S.whyText, h("input", { class: "ui-input", type: "text", "data-role": "why-text", value: why.text ?? "", oninput: (e) => setWhy({ text: e.target.value }) }))),
+        h("div", { class: "if-row if-how" }, h("b", { class: "if-legend", text: S.howHead }),
+          ...hows.map(([kind, label]) => h("label", { class: "ui-check" }, h("input", { type: "checkbox", "data-role": `how-${kind}`, checked: how.kinds.includes(kind),
+            onchange: (e) => setHow({ kinds: e.target.checked ? [...new Set([...kinds(), kind])] : kinds().filter((x) => x !== kind) }) }), h("span", { text: label }))),
+          field(S.howText, h("input", { class: "ui-input", type: "text", "data-role": "how-text", value: how.text ?? "", oninput: (e) => setHow({ text: e.target.value }) })))));
   }
-  function card(i) {
-    const k = known(), tag = boundary(i);
-    const types = [["", S.typePick], ...TYPES.map((t) => [t.code, t.name])];
-    const erIn = h("input", { class: "ui-input", type: "text", "data-role": "er-ids", value: i.erIds.join(", "), list: k.ers ? `if-ers-${i.id}` : null, onchange: (e) => session.editInterface(i.id, { erIds: csv(e.target.value) }) });
-    const outsideLabel = (side) => i[side] === OUTSIDE && field(S.outsideLabel, h("input", { class: "ui-input", type: "text", "data-role": `${side}-label`, value: i[`${side}Label`] ?? "", onchange: (e) => session.editInterface(i.id, { [`${side}Label`]: e.target.value }) }));
-    const refs = k.ers || k.blocks ? h("datalist", { id: `if-refs-${i.id}` }, ...[...(k.ers ?? []).map((e) => e.id), ...(k.blocks ?? []).map((b) => b.id)].map((v) => h("option", { value: v }))) : null;
-    return h("section", { class: "if-card", "data-role": "card", "data-id": i.id },
-      h("h3", {}, h("span", { text: `${i.id} ` }), h("span", { "data-role": "card-name", text: session.name(i.id) }), h("span", { class: "if-chip", "data-role": "card-status" })),
-      tag && h("p", { class: "ui-note", text: tag === "in" ? S.boundaryIn : S.boundaryOut }),
-      h("div", { class: "if-ends", "data-role": "ends" },
-        field(S.from, select(endOptions(i.from), i.from ?? "", "from", (v) => session.editInterface(i.id, { from: v || null }))),
-        arrow(),
-        field(S.to, select(endOptions(i.to), i.to ?? "", "to", (v) => session.editInterface(i.id, { to: v || null })))),
-      h("div", { class: "if-row", "data-role": "meta" },
-        field(S.type, select(types, i.type, "type", (v) => session.editInterface(i.id, { type: v }))),
-        field(S.ers, erIn)),
-      !embed && i.erIds.length > 0 && h("ul", { class: "if-er-links", "data-role": "er-links" }, ...i.erIds.map((id) => h("li", {}, h("a", { "data-role": "er-link", "data-er": id, href: toolHref("requirements", id, { workbench: embedded }), target: "_blank", rel: "noopener", text: fill(S.openRequirement, { id }) })))),
-      k.ers && h("datalist", { id: `if-ers-${i.id}`, "data-role": "er-list" }, ...k.ers.map((e) => h("option", { value: e.id, text: e.statement }))),
-      suggestions(i.type).length > 0 && h("datalist", { id: `if-sug-${i.id}`, "data-role": "prop-suggest" }, ...suggestions(i.type).map((v) => h("option", { value: v }))),
-      refs, outsideLabel("from"), outsideLabel("to"),
-      h("h4", { "data-role": "prop-head", text: fill(S.propertiesHead, { n: i.properties.length }) }),
-      h("ul", { class: "if-props" }, ...i.properties.map((p) => propertyRow(i, p))),
-      h("div", { class: "if-row" },
-        h("button", { class: "ui-btn", type: "button", "data-role": "prop-add", text: S.addProperty, onclick: () => session.addProperty(i.id, {}) }),
-        h("button", { class: "ui-btn", type: "button", "data-role": "prop-suggested", text: S.fillCommon, onclick: () => {
-          const cur = session.doc.interfaces.find((x) => x.id === i.id), have = new Set(cur.properties.map((x) => x.name));
-          for (const n of suggestions(cur.type)) if (!have.has(n)) session.addProperty(i.id, { name: n });
-        } }),
-        h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "interface-remove", text: S.remove, onclick: () => session.removeInterface(i.id) })),
-      h("ul", { class: "if-flags", "data-role": "card-flags", role: "status" }));
+
+  // ---- commit and edit
+  const fieldsOf = () => ({ from: draft.from, to: draft.to, fromLabel: draft.from === OUTSIDE ? draft.fromLabel : "", toLabel: draft.to === OUTSIDE ? draft.toLabel : "", type: draft.type, erIds: csv(draft.erText),
+    properties: draft.props.map((p) => ({ id: p.id, name: p.name, value: p.value, why: p.why, how: p.how })) });
+  function commit() { session.commitInterface(draft.editingId, fieldsOf()); draft = blankDraft(); paintBuilder(); if (session.message) say(session.message); }
+  function edit(i) {
+    draft = blankDraft({ editingId: i.id, from: i.from, to: i.to, fromLabel: i.fromLabel ?? "", toLabel: i.toLabel ?? "", type: i.type, erText: i.erIds.join(", "),
+      props: i.properties.map((p) => ({ id: p.id, name: p.name, value: p.value, why: p.why ? { ...p.why } : null, how: p.how ? { ...p.how, kinds: [...p.how.kinds] } : null })) });
+    paintBuilder(); builder.scrollIntoView?.();
+  }
+  function remove(id) { if (draft.editingId === id) draft = blankDraft(); session.removeInterface(id); paintBuilder(); }
+
+  // ---- checker: live from the draft (saved interfaces plus the draft), so Results never lags the builder
+  const draftOn = () => !!(draft.editingId || draft.from || draft.to || draft.type || draft.erText || draft.props.length);
+  const ctx = () => ({ requirements: session.context.requirements, diagram: session.context.diagram });
+  function checked() {
+    if (!draftOn()) return { set: session.doc, all: session.flags() };
+    const id = draft.editingId ?? `I${Math.max(0, session.doc.seq ?? 0, ...session.doc.interfaces.map((i) => parseInt(i.id.slice(1), 10) || 0)) + 1}`, f = fieldsOf();
+    const row = { id, type: f.type, from: f.from, to: f.to, ...(f.fromLabel ? { fromLabel: f.fromLabel } : {}), ...(f.toLabel ? { toLabel: f.toLabel } : {}), erIds: f.erIds, pseq: f.properties.length,
+      properties: f.properties.map((p, n) => ({ id: p.id ?? `P${n + 1}`, name: p.name, value: p.value, why: p.why, how: p.how, checks: {} })) };
+    const list = draft.editingId ? session.doc.interfaces.map((i) => (i.id === id ? row : i)) : [...session.doc.interfaces, row];
+    const set = { ...session.doc, interfaces: list };
+    return { set, all: interfaceFlags(set, ctx()) };
+  }
+  function paintResults() {
+    const { set, all } = checked();
+    setWarnings(root, all.map(flagText));
+    const saved = session.flags(), ids = [...new Set(saved.map((f) => f.interfaceId))];
+    ck.paint({
+      rows: interfaceRows(set.interfaces, all),
+      flags: all.map((f, n) => ({ id: `${f.interfaceId}-${f.code}-${n}`, property: ROW_OF[f.code], label: S.rows[ROW_OF[f.code]]?.label, text: flagText(f) })),
+      fixes: ids.map((id) => ({ id, text: fill(S.jumpTo, { id, n: saved.filter((f) => f.interfaceId === id).length }), jump: () => { const i = session.doc.interfaces.find((x) => x.id === id); if (i) edit(i); } })),
+    });
+  }
+
+  // ---- list (IF5 2.4): grouped by ends; each row has one mark and word, Edit and Delete
+  function paintList() {
+    const list = session.doc.interfaces, all = session.flags();
+    if (!list.length) { listHost.replaceChildren(h("p", { class: "if-empty", text: S.empty })); return; }
+    const groups = new Map();
+    for (const i of list) {
+      const key = i.from || i.to ? `${endWord(i.from)} \u2192 ${endWord(i.to)}` : S.ungrouped;
+      groups.set(key, [...(groups.get(key) ?? []), i]);
+    }
+    listHost.replaceChildren(...[...groups].map(([name, items]) => h("section", { class: "if-group", "data-group": name },
+      h("header", {}, h("h4", { text: name })),
+      h("ul", { class: "if-ifs" }, ...items.map((i) => {
+        const n = all.filter((f) => f.interfaceId === i.id).length;
+        return h("li", { class: "if-if", "data-id": i.id, "data-role": "card" },
+          h("b", { text: i.id }), h("span", { "data-role": "card-name", text: session.name(i.id) }),
+          h("span", { class: "if-sum", "data-role": "card-status", "data-state": n ? "warn" : "ok", text: n ? `${MARK.fix} ${fill(S.summaryFix, { n })}` : `${MARK.ok} ${S.summaryOk}` }),
+          h("span", { class: "if-summary", text: fill(S.summaryLine, { from: endWord(i.from), to: endWord(i.to), type: i.type ? typeInfo(i.type)?.name ?? i.type : S.noType, n: i.properties.length }) }),
+          i.erIds.length > 0 && h("small", { class: "if-meta", "data-role": "meta", text: i.erIds.join(", ") }),
+          h("span", { class: "if-row" },
+            h("button", { class: "ui-btn", type: "button", "data-role": "edit", text: S.edit, "aria-label": `${S.edit} ${i.id}`, onclick: () => edit(i) }),
+            h("button", { class: "ui-btn", type: "button", "data-role": "delete", text: S.del, "aria-label": `${S.del} ${i.id}`, onclick: () => remove(i.id) })));
+      })))));
+  }
+  function paintLegacy() {
+    const p = session.pending;
+    legacyBox.replaceChildren(...(p ? [h("section", { class: "if-legacy", "data-role": "legacy" }, h("h3", { text: S.legacyHead }), h("p", { class: "ui-note", text: S.legacyHelp }),
+      ...p.choices.map((c, n) => h("button", { class: "ui-btn", type: "button", "data-role": "legacy-choice", text: fill(S.legacyChoice, { n: n + 1, props: c.text }), onclick: () => session.chooseLegacy(n) })),
+      h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "legacy-none", text: S.legacyNone, onclick: () => session.chooseLegacy(null) }))] : []));
   }
 
   // ---- paint
   const undoBtn = root.querySelector('[data-cmd="undo"]'), redoBtn = root.querySelector('[data-cmd="redo"]');
-  function paintFlags() {
-    const all = session.flags();
-    for (const el of work.querySelectorAll('[data-role="card"]')) {
-      const id = el.getAttribute("data-id"), box = el.querySelector('[data-role="card-flags"]');
-      box.replaceChildren(...all.filter((f) => f.interfaceId === id).map((f) => h("li", { text: flagText(f) })));
-      el.querySelector('[data-role="card-name"]').textContent = session.name(id);
-      const n0 = all.filter((f) => f.interfaceId === id).length, chip = el.querySelector('[data-role="card-status"]');
-      chip.textContent = n0 ? fill(S.chipWarn, { n: n0 }) : S.chipOk; chip.setAttribute("data-state", n0 ? "warn" : "ok");
-      const n = session.doc.interfaces.find((i) => i.id === id)?.properties.length ?? 0;
-      el.querySelector('[data-role="prop-head"]').textContent = fill(S.propertiesHead, { n });
-    }
-    setWarnings(root, all.map(flagText));
-    const ids = [...new Set(all.map((f) => f.interfaceId))];
-    ck.paint({
-      rows: interfaceRows(session.doc.interfaces, all),
-      flags: all.map((f, n) => ({ id: `${f.interfaceId}-${f.code}-${n}`, property: ROW_OF[f.code], label: S.rows[ROW_OF[f.code]]?.label, text: flagText(f) })),
-      fixes: ids.map((id) => ({ id, text: fill(S.jumpTo, { id, n: all.filter((f) => f.interfaceId === id).length }), jump: () => focusTarget(work, id) })),
-    });
-  }
-  function paintLegacy() {
-    const p = session.pending;
-    if (!p) return null;
-    return h("section", { class: "if-legacy", "data-role": "legacy" }, h("h3", { text: S.legacyHead }), h("p", { class: "ui-note", text: S.legacyHelp }),
-      ...p.choices.map((c, n) => h("button", { class: "ui-btn", type: "button", "data-role": "legacy-choice", text: fill(S.legacyChoice, { n: n + 1, props: c.text }), onclick: () => session.chooseLegacy(n) })),
-      h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "legacy-none", text: S.legacyNone, onclick: () => session.chooseLegacy(null) }));
-  }
-  function paintCards() {
-    const list = session.doc.interfaces;
-    work.replaceChildren(...[paintLegacy(), ...(list.length ? list.map(card) : [h("p", { class: "if-empty", text: S.empty })])].filter(Boolean));
-    root.querySelector(".if-count").textContent = fill(S.count, { n: list.length });
-  }
-  function render(kind) {
+  function render() {
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
-    if (kind !== "text") paintCards();
-    paintFlags();
+    paintLegacy(); paintList(); paintResults();
+    const n = session.doc.interfaces.length;
+    root.querySelector(".if-count").textContent = n === 1 ? S.countOne : fill(S.count, { n });
+    if (draft.editingId && !session.doc.interfaces.some((i) => i.id === draft.editingId)) draft = blankDraft();   // undone away
+    paintBuilder();
   }
-
   // ---- Export window (made on first use); options.exportWindow() replaces it in tests
   let xw = null;
   const openExport = options.exportWindow ?? (async () => {
@@ -200,7 +266,7 @@ export function createView(root, session, options = {}) {
   if (!saved) rail.open[FORM_VIEW] = ["results"];   // IF5: Results opens on load, as in the Engineering Requirement page
   shell.mountPanes({ rail, getView: () => FORM_VIEW, sheet: false, save: () => railStore?.write(JSON.stringify(rail)) }).railShow();
 
-  const unsub = session.subscribe((kind) => { render(kind); if (session.message) say(session.message); });
+  const unsub = session.subscribe(() => { render(); if (session.message) say(session.message); });
   const onKey = (e) => {
     const field = /^(input|textarea|select)$/i.test(e.target.tagName) || !!e.target.closest?.(".ui-select-root"), mod = e.ctrlKey || e.metaKey;
     if (e.target.closest?.("dialog")) return;
@@ -212,9 +278,9 @@ export function createView(root, session, options = {}) {
   };
   root.addEventListener("keydown", onKey);
   results.replaceChildren(ck.el);
-  render("structure");
+  paintBuilder(); render();
   // BUG18: opened from another tool as #<interface id> (design/nav.js); a hash that names no card is ignored.
-  const goHash = () => focusTarget(work, targetId(win?.location?.hash));
+  const goHash = () => focusTarget(listHost, targetId(win?.location?.hash));
   goHash(); win?.addEventListener?.("hashchange", goHash);
   return {
     say, strings: S, panes: [...root.querySelectorAll(".fe-pane")],

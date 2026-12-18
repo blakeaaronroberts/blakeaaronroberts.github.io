@@ -5,6 +5,7 @@
 //     key      autosave key; none: nothing is kept        legacy() -> [text]  old Block Diagram autosaves to move arrow props from
 //   s.doc  s.message  s.canUndo  s.canRedo  s.pending ({ choices: [{ text }] } while two old autosaves differ, else null)
 //   s.addInterface({ type, from, to, ... }) -> id         s.editInterface(id, patch)   (a first type fills its common properties)
+//   s.commitInterface(id|null, fields) -> id   the builder's Add or Save: ends, type, ERs and all properties in one Undo step
 //   s.removeInterface(id)   s.addProperty(id, { name }) -> id   s.editProperty(id, pid, patch)   s.removeProperty(id, pid)
 //   s.setContext({ requirements?, diagram? })  what is known of the other tools; none given = severed, nothing is checked against it
 //   s.flags()  s.name(id)  s.chooseLegacy(index | null)  s.undo()  s.redo()  s.load(text)  s.save()  s.subscribe(fn(kind)) kind: "text" | "structure"
@@ -70,6 +71,24 @@ export function createSession({ storage, key, onFail, legacy } = {}) {
       const fresh = patch.type && !was.type && !was.properties.length && typeInfo(patch.type);
       for (const c of fresh ? fresh.common : []) next = addProperty(next, id, { name: c.name }).set;
       edit(next, fresh || "from" in patch || "to" in patch ? "structure" : "text");
+    },
+    // IF5: the builder's Add or Save, one Undo step. fields: { from, to, fromLabel, toLabel, type, erIds, properties: [{ id?, name, value, why, how }] }.
+    // id null adds a new interface; a property with a known id keeps it (and its checks), the rest get new ids.
+    commitInterface(id, fields) {
+      let next = doc, nid = id;
+      if (id) must(id); else { const r = addInterface(doc, {}); next = r.set; nid = r.id; }
+      const { properties = [], ...ends } = fields;
+      next = setInterface(next, nid, ends);
+      const cur = next.interfaces.find((i) => i.id === nid);
+      let seq = Math.max(cur.pseq ?? 0, ...cur.properties.map((p) => parseInt(p.id.slice(1), 10) || 0));
+      const rows = properties.map((p) => {
+        const old = p.id && cur.properties.find((c) => c.id === p.id);
+        const base = old ?? { id: `P${++seq}`, checks: {} };
+        return { ...base, name: p.name ?? "", value: p.value ?? "", why: p.why ?? null, how: p.how ?? null };
+      });
+      next = { ...next, interfaces: next.interfaces.map((i) => (i.id === nid ? { ...i, properties: rows, pseq: seq } : i)) };
+      edit(next, "structure", fill(id ? S.saved : S.added, { id: nid }));
+      return nid;
     },
     removeInterface(id) { must(id); edit(removeInterface(doc, id), "structure", fill(S.removed, { id })); },
     addProperty(id, init = {}) {
