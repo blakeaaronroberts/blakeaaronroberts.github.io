@@ -362,7 +362,7 @@ export function exportHtml({ title = "Slides", html, css, roles = "", fonts = []
   css = String(css).replace(/@import\b[^;]*;?/gi, "").replace(/<(?=[/!a-z?])/gi, "\\3c ");   // no "<" can open a tag inside <style>
   const links = fonts.filter((h) => /^https:\/\/fonts\.googleapis\.com\//.test(h)).map((h) => `<link rel="stylesheet" href="${escHtml(h)}">`).join("\n");
   const nav = `(${installNav.toString()})(document);`;   // the one script the file needs; only its hash may run
-  const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'sha256-${sha256b64(nav)}'; base-uri 'none'; form-action 'none'`;
+  const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline'${links ? " https://fonts.googleapis.com; font-src https://fonts.gstatic.com" : ""}; script-src 'sha256-${sha256b64(nav)}'; base-uri 'none'; form-action 'none'`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
