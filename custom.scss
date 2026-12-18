@@ -179,10 +179,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
 // BUG46b: bug icon (beta-reporter) sits on the same line box as the other navbar tools.
 .navbar .quarto-navbar-tools .quarto-navbar-tools-item:has(> .beta-btn) { display: flex; align-items: center; }
 .navbar .quarto-navbar-tools .beta-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin: 0; position: relative; }
-// BUG46c: sitewide [data-tip] tip. tools/shared/ui.css is not loaded on the site, so the navbar bug button gets its own copy.
-.navbar .quarto-navbar-tools .beta-btn[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 6px); transform: translateX(-50%); z-index: 1100; padding: .2rem .45rem; border-radius: 4px; background: $navbar-fg; color: $navbar-bg; font-size: .75rem; line-height: 1.2; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .15s ease; }
-.navbar .quarto-navbar-tools .beta-btn[data-tip]:hover::after, .navbar .quarto-navbar-tools .beta-btn[data-tip]:focus-visible::after { opacity: 1; visibility: visible; transition-delay: 400ms; }
-@media (prefers-reduced-motion: reduce) { .navbar .quarto-navbar-tools .beta-btn[data-tip]::after { transition: none; } }
+// BUG46c: the [data-tip] tip comes from tools/shared/ui.css and src/tips.js, loaded by _includes/beta-reporter.html.
 #quarto-search .aa-Autocomplete .aa-DetachedSearchButton { border: 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); }
 
 .nav-footer {
