@@ -61,6 +61,18 @@ export function mountPanes(ctx) {
   const listedNow = () => railPanes(paneDescs(), ctx.getShown?.() ?? getView());   // a split view lists both modules' panes
   /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
   function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
+  /** BUG47c: an unlocked float hides when the selection clears and comes back, same place, on the next selection; a locked one stays. */
+  let hadSel = false, hiddenByDeselect = null;
+  function selectionChanged(total) {
+    const has = total > 0;
+    if (has && hiddenByDeselect) { const keys = hiddenByDeselect; hiddenByDeselect = null; for (const p of listedNow()) setOpen(p.el, keys.includes(p.key)); railRecord(); railSync(); }
+    else if (has) hiddenByDeselect = null;
+    else if (hadSel && !fl.locked && floatMode(editor.clientWidth || 1280) === "float") {
+      const open = listedNow().filter((p) => isOpen(p.el)).map((p) => p.key);
+      if (open.length) { hiddenByDeselect = open; for (const p of listedNow()) setOpen(p.el, false); railRecord(); railSync(); }
+    }
+    hadSel = has;
+  }
   let railSig = "", railLayoutSig = "", railPush = false;
   function railRecord() {   // the open panes of the module in view, saved
     const listed = listedNow();
@@ -241,5 +253,5 @@ export function mountPanes(ctx) {
       railRecord(); railSync();
     }, true);
   }
-  return { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, isOpen, setOpen, adopt };
+  return { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, selectionChanged, isOpen, setOpen, adopt };
 }

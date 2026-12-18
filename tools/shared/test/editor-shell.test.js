@@ -185,3 +185,14 @@ Deno.test("a click whose closest() match has no data-fly is ignored, not a TypeE
   const { shell } = mount();
   shell.left.fire("click", { target: { closest: () => ({ dataset: { action: "x" } }) } });
 });
+
+Deno.test("BUG47c: an unlocked float hides on deselect and returns on the next selection; a locked one stays", () => {
+  const { shell, rail, ctl } = mount(); rail.float.slide = true; ctl.railShow();
+  const open = () => ctl.listedNow().filter((p) => ctl.isOpen(p.el)).length;
+  if (!open()) ctl.railToggle(ctl.listedNow()[0].key); ctl.selectionChanged(1);
+  assert(open() === 1, "open on selection");
+  const rect = { ...rail.float.rect };
+  ctl.selectionChanged(0); assert(open() === 0, "hidden on deselect");
+  ctl.selectionChanged(1); assert(open() === 1, "back on selection"); eq(rail.float.rect, rect, "same place");
+  rail.float.locked = true; ctl.selectionChanged(0); assert(open() === 1, "locked float stays");
+});

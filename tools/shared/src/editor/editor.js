@@ -287,7 +287,7 @@ export function createEditor(root, config, options = {}) {
     changed();
     return true;
   }
-  const select = (next) => { selection = next; bus.emit("selection", { selection }); if (sel.total(next)) panes?.openSelectionPane(); render(); };
+  const select = (next) => { selection = next; bus.emit("selection", { selection }); if (sel.total(next)) panes?.openSelectionPane(); panes?.selectionChanged(sel.total(next)); render(); };
   function step(from) { if (from === null) return false; doc = from; changed(); return true; }
   const undo = () => step(history.undo(doc)), redo = () => step(history.redo(doc));
   const moveSelected = (base, delta, info) => names.reduce((dc, k) => (selection[k].length ? kinds[k].move(dc, selection[k], delta, info) : dc), base);

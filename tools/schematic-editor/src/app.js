@@ -927,6 +927,7 @@ export async function mount(root, options = {}) {
 
   const panel = { key: null };
   function renderProps() {
+    panesCtl.selectionChanged(["elements", "wires", "ports", "labels"].reduce((n, k) => n + (selection[k]?.length ?? 0), 0));
     renderPane(propsEl, propsModel(), panel, { onRebuild: () => { if (opensSelectionPane(selection)) openSelectionPane(); } });
   }
 

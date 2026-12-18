@@ -11,7 +11,7 @@
 //   dockRect(side, bounds)         the rect a docked pane fills
 //   keyAction(e)                   { dx, dy, dw, dh } for Alt+arrow (move) and Alt+Shift+arrow (resize), else null
 //   sheetRect(bounds)              phone: the full-width sheet
-export const PANE_MIN = { w: 240, h: 160 }, DOCK_EDGE = 24, STEP = 8, SIDES = ["left", "right"];
+export const PANE_MIN = { w: 96, h: 160 }, TILE_W = 96, DOCK_EDGE = 24, STEP = 8, SIDES = ["left", "right"];
 const num = (v) => typeof v === "number" && Number.isFinite(v);
 
 export function normalizeFloat(saved) {
@@ -23,7 +23,7 @@ export function normalizeFloat(saved) {
     rect: ok ? { x: Math.round(r.x), y: Math.round(r.y), w: Math.max(PANE_MIN.w, Math.round(r.w)), h: Math.max(PANE_MIN.h, Math.round(r.h)) } : null,
   };
 }
-export const defaultRect = (b) => clampRect({ x: 16, y: 16, w: 288, h: Math.round(b.h * 0.6) }, b);
+export const defaultRect = (b) => clampRect({ x: 16, y: 16, w: TILE_W, h: Math.round(b.h * 0.6) }, b);
 export function clampRect(r, b) {
   const w = Math.min(Math.max(PANE_MIN.w, r.w), Math.max(PANE_MIN.w, b.w)), h = Math.min(Math.max(PANE_MIN.h, r.h), Math.max(PANE_MIN.h, b.h));
   return { x: Math.min(Math.max(0, r.x), Math.max(0, b.w - w)), y: Math.min(Math.max(0, r.y), Math.max(0, b.h - h)), w, h };
