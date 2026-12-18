@@ -15,6 +15,8 @@ export const TOOLS = [
   { id: "solver", name: "Boolean Solver", path: "logic/solver/", group: "Module pages" },
   { id: "analyze", nav: false, name: "Circuit Analyzer", path: "logic/analyze/", group: "Module pages" },
   { id: "number-systems", name: "Number Systems", path: "logic/number-systems/", group: "Module pages" },
+  { id: "adder-delay", nav: false, name: "Adder delay and critical path", path: "logic/adder-delay/", group: "Module pages" },
+  { id: "setup-hold", nav: false, name: "Setup and hold timing", path: "logic/setup-hold/", group: "Module pages" },
   { id: "block-diagram", name: "Block Diagram", path: "block-diagram/", group: "Module pages" },
   { id: "fsm-editor", name: "FSM Editor", path: "fsm-editor/", group: "Module pages" },
   { id: "interface-definition", name: "Interface Definition", path: "interface-definition/", group: "Module pages" },
