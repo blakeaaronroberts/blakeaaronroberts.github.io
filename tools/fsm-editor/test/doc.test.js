@@ -172,3 +172,18 @@ Deno.test("BUG50: removing-states pane sets the rule; each fsm rail pane has its
   removingPane.onField(d, "onRemove", "delete");
   assert(removeByPref(d, r.id).arcs.length === 0, "delete drops it");
 });
+
+Deno.test("STAB1: reconnect with a stale target state still reconnects (to the first other state)", async () => {
+  const { removePrefs, removingPane, removeByPref } = await import("../src/panes.js");
+  let d = D.newDoc("R"); const r = D.addState(d, [300, 100]); d = D.addArc(r.doc, "S0", r.id).doc;
+  removingPane.onField(d, "onRemove", "reconnect"); removingPane.onField(d, "reconnectTo", "gone");
+  assert(removeByPref(d, r.id).arcs.length === 1, "stale target falls back to a live state, not delete");
+  removePrefs.how = "delete"; removePrefs.to = "";
+});
+
+Deno.test("STAB1: shell view is a rail view name (fsm), so saved rail state and first-visit pane apply", async () => {
+  const { config } = await import("../src/config.js");
+  const src = await Deno.readTextFile(new URL("../../shared/src/editor/shell/rail.js", import.meta.url));
+  const views = src.match(/const VIEWS = \[([^\]]*)\]/)[1];
+  assert(config.shell.view === "fsm" && views.includes('"fsm"'), `view ${config.shell.view}`);
+});

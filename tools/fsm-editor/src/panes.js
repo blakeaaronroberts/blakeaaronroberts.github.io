@@ -173,6 +173,6 @@ export function removeByPref(doc, id) {
     if (!ok) return doc;
     how = "delete";
   }
-  const to = removePrefs.to && removePrefs.to !== id ? removePrefs.to : doc.states.find((x) => x.id !== id)?.id;
+  const to = removePrefs.to !== id && doc.states.some((x) => x.id === removePrefs.to) ? removePrefs.to : doc.states.find((x) => x.id !== id)?.id;
   return D.removeState(doc, id, how, to);
 }
