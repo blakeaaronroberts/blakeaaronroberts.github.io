@@ -22,7 +22,7 @@ import { statusHtml } from "./status.js";
 import { createKeysPanel } from "./keys-panel.js";
 import { cutLinks } from "../../embed.js";
 
-export const RESIZER_HTML = `<div class="fe-resizer" data-resize="left" role="separator" aria-label="Resize controls pane" aria-orientation="vertical" tabindex="0"></div>`;
+export const RESIZER_HTML = `<div class="fe-resizer" data-resize="left" aria-hidden="true"></div>`;
 export const leftHtml = (panes) => `${RAIL_HTML}<div class="fe-left" role="region" aria-label="Editor controls">${panesHtml(panes)}</div>`;
 const sectionHtml = (s) => `<div class="fe-sec" data-sec="${s.name}">${s.html}</div>`;
 

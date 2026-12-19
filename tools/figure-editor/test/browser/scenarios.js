@@ -2137,19 +2137,9 @@ scenarios.layoutAndFit = async (ctx) => {
     await page.waitFor(`!!document.querySelector(".td-tabs")`);
     await startExample(page);
     await page.eval(`document.querySelector(".fe-rail-btn")?.click()`); await page.sleep(300);
-    const widths = await page.eval(`(() => {
-      const left = document.querySelector('.fe-resizer[data-resize="left"]');
-      left.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
-      const options = JSON.parse(localStorage.getItem("figure-editor/options") ?? "{}");
-      return { left: left.getAttribute("aria-valuenow"), stored: options.leftPaneWidth, leftVisible: document.querySelector(".fe-left").getBoundingClientRect().width > 0, hiddenBars: getComputedStyle(document.querySelector(".fe")).scrollbarWidth === "none" };
-    })()`);
-    res.push([Number(widths.left) === 256 && widths.stored === 256 && widths.leftVisible, `persistent controls pane resizes by keyboard and persists (${JSON.stringify(widths)})`]);
+    const widths = await page.eval(`(() => ({ leftVisible: document.querySelector(".fe-left").getBoundingClientRect().width > 0, hiddenBars: getComputedStyle(document.querySelector(".fe")).scrollbarWidth === "none", sep: document.querySelector('.fe-resizer[data-resize="left"]')?.hasAttribute("tabindex") ?? false }))()`);
+    res.push([widths.leftVisible && !widths.sep, `DOCK1: the docked pane shows and has no resize control (${JSON.stringify(widths)})`]);
     res.push([widths.hiddenBars, "beta editor scrollbars are hidden without disabling scrolling"]);
-    const leftHandle = await page.eval(`(() => { const r = document.querySelector('.fe-resizer[data-resize="left"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-    await page.drag(leftHandle, [leftHandle[0] + 24, leftHandle[1]]);
-    const draggedWidth = await page.eval(`Number(document.querySelector('.fe-resizer[data-resize="left"]').getAttribute("aria-valuenow"))`);
-    res.push([draggedWidth > Number(widths.left), `controls pane separator resizes by dragging (${draggedWidth}px)`]);
-
     // WB2.1: no stack resizers; the Draw preset shows Schematic and Timing together, and a tab shows its module alone
     const workspace = await page.eval(`(async () => {
       await window.figureEditorTool.command("layoutdraw");
@@ -4645,7 +4635,7 @@ scenarios.wbsplit = async function (ctx) {
 
 // WB2.3: the icon rail and flyout.
 scenarios.wbrail = async function (ctx) {
-  // RAIL1: the wrench ("Workspace") slides the rail down from the top rail; its panes pin, dock and collapse; phone panes are sheets.
+  // RAIL1: the wrench ("Workspace") slides the rail down from the top rail; its panes dock left or right and close; phone panes are sheets.
   const res = [];
   const st = `JSON.stringify((() => { const r = document.querySelector(".fe-rail"), f = document.querySelector(".fe-left"), w = document.querySelector("[data-wrench]"), fe = document.querySelector(".fe"), fr = f.getBoundingClientRect(); return { railShown: !r.hidden && r.getBoundingClientRect().width > 0, n: r.querySelectorAll(".fe-rail-btn").length, wrench: w && w.getAttribute("aria-label"), pressed: w && w.getAttribute("aria-pressed"), flyShown: getComputedStyle(f).display !== "none" && fr.width > 0, mode: f.dataset.float, x: Math.round(fr.left), y: Math.round(fr.top - fe.getBoundingClientRect().top), w: Math.round(fr.width), h: Math.round(fr.height), slide: fe.dataset.slide, open: [...f.querySelectorAll(":scope > details[open]")].map((d) => d.querySelector("summary").textContent.trim()) }; })())`;
   const fly = (k) => `document.querySelector('.fe-left [data-fly="${k}"]').click()`;
@@ -4655,21 +4645,15 @@ scenarios.wbrail = async function (ctx) {
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.sleep(1500);
     let s = JSON.parse(await page.eval(st));
-    res.push([s.wrench === "Workspace" && !s.railShown && !s.flyShown && s.slide === "up", `the rail is hidden until the wrench is used (${JSON.stringify(s)})`]);
+    res.push([s.wrench === "Workspace" && s.railShown && s.flyShown && s.slide === "down" && s.pressed === "true", `DOCK1: the rail and the docked pane are open on a first visit (${JSON.stringify(s)})`]);
     res.push([await page.eval(`document.querySelector(".fe-toolbar").firstElementChild === document.querySelector("[data-wrench]")`), "the wrench is the leftmost control of the top rail"]);
-    await page.eval(`document.querySelector("[data-wrench]").click()`); await page.sleep(500);
-    s = JSON.parse(await page.eval(st));
-    res.push([s.railShown && s.pressed === "true" && s.n === 8, `the wrench slides the rail down (${JSON.stringify(s)})`]);
+    res.push([s.n === 8, `the rail lists 8 panes (${JSON.stringify(s)})`]);
     res.push([s.flyShown && s.mode === "docked" && /Elements/.test(s.open.join()), `the Elements pane is docked, never floating (${JSON.stringify(s)})`]);
-    res.push([await page.eval(`!document.querySelector('.fe-left [data-fly="lock"], .fe-left [data-fly="move"], .fe-left [data-fly="resize"]')`), "no lock, move or resize control"]);
-    res.push([await page.eval(`(() => { const b = document.querySelector('.fe-left [data-fly="pin"]'); return !!b && b.getAttribute("aria-pressed") === "true" && !!b.dataset.tip; })()`), "PIN1: a pin control, pressed (pinned) by default"]);
-    await page.eval(fly("pin")); await page.sleep(200);
-    res.push([await page.eval(`document.querySelector('.fe-left [data-fly="pin"]').getAttribute("aria-pressed") === "false"`), "PIN1: Unpin releases the pin"]);
-    await page.eval(`document.querySelector(".fe-stack").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await page.sleep(300);
-    res.push([!JSON.parse(await page.eval(st)).flyShown, "PIN1: an unpinned pane collapses when you click away"]);
-    await page.eval(`document.querySelector('.fe-rail-btn').click()`); await page.sleep(300);
-    res.push([JSON.parse(await page.eval(st)).flyShown, "PIN1: its rail icon reopens it"]);
-    await page.eval(fly("pin")); await page.sleep(200);
+    res.push([await page.eval(`!document.querySelector('.fe-left [data-fly="pin"], .fe-left [data-fly="lock"], .fe-left [data-fly="move"], .fe-left [data-fly="resize"]')`), "DOCK1: no pin, lock, move or resize control"]);
+    const gap = await page.eval(`(() => { const r = document.querySelector(".fe-rail").getBoundingClientRect(), k = document.querySelector(".fe-stack").getBoundingClientRect(); return k.right <= r.left + 1 || k.left >= r.right - 1; })()`);
+    res.push([gap, "DOCK1: the rail overlaps no module content"]);
+    const stored = await page.eval(`JSON.stringify(Object.keys(localStorage).filter((k) => /layout|options/.test(k)).map((k) => localStorage.getItem(k)).join()).match(/pinned|collapsed|locked|"rect"/) ? "stale" : "clean"`);
+    res.push([stored === "clean", `DOCK1: no pinned, collapsed, locked or rect state is stored (${stored})`]);
     let t;
     await page.eval(fly("dock-right")); await page.sleep(300);
     t = JSON.parse(await page.eval(st));

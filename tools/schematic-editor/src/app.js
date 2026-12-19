@@ -11,7 +11,7 @@ import { dockPanes, forward, showPanes } from "./hosted.js";
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
 import * as D from "./doc.js";
-import { fitFor, layoutText, loadLayout, needsRefit, normalizeRail, railForOptions, resizeKey } from "./rail.js";
+import { fitFor, layoutText, loadLayout, needsRefit, normalizeRail, railForOptions } from "./rail.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { historyFor as railHistoryFor, railHistoryState } from "../../shared/src/editor/shell/rail-controls.js";
 import { createSkeleton } from "../../shared/src/editor/shell/skeleton.js";
@@ -366,21 +366,8 @@ export async function mount(root, options = {}) {
   function snapPart(p) { const g = opt.grid; return [g * Math.round(p[0] / g) || 0, g * Math.round(p[1] / g) || 0]; }
   const saveOptions = () => { if (opt.rail) store.set(LAYOUT, layoutText(opt.rail.float)); return store.set(OPTIONS, JSON.stringify({ ...opt, rail: opt.rail ? railForOptions(opt.rail) : opt.rail })); };
   const editor = $(".fe");
-  const paneWidth = (n, fallback) => Number.isFinite(Number(n)) ? Math.max(160, Math.min(480, Math.round(Number(n)))) : fallback;
-  opt.leftPaneWidth = paneWidth(opt.leftPaneWidth, 160);   // BUG45: a new visitor starts at the minimum width
-  function applyPaneWidths() {
-    editor.style.setProperty("--fe-left-width", `${opt.leftPaneWidth}px`);
-    for (const handle of root.querySelectorAll(".fe-resizer")) {
-      handle.setAttribute("aria-valuemin", "160");
-      handle.setAttribute("aria-valuemax", "480");
-      handle.setAttribute("aria-valuenow", String(opt.leftPaneWidth));
-    }
-  }
-  function resizePane(width) {
-    opt.leftPaneWidth = paneWidth(width, opt.leftPaneWidth);
-    applyPaneWidths();
-  }
-  applyPaneWidths();
+  editor.style.setProperty("--fe-left-width", "160px");   // DOCK1: the docked pane has one fixed width; no resize control
+  delete opt.leftPaneWidth;
 
   // ---- WB2.3: the Workbench's icon rail and flyout. The side column (.fe-left) is the flyout: it shows only the panes that are
   // open (a pane's open state is its <details open>, so every older piece of code that opens a pane still works), and the rail
@@ -397,36 +384,6 @@ export async function mount(root, options = {}) {
     onRefit: (wasPush, push) => { if (opt.view === "figure" && needsRefit(wasPush, push, view.isFitted())) view.refit(); },   // the canvas moved with the flyout: a view still at its fit is fitted again, once
   });
   const { railEl, railShow, openSelectionPane } = panesCtl;
-  for (const handle of root.querySelectorAll(".fe-resizer")) {
-    handle.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      handle.setPointerCapture(e.pointerId);
-      const move = (event) => {
-        const bounds = editor.getBoundingClientRect(), edge = railEl && !railEl.hidden ? railEl.offsetWidth : 0;
-        resizePane(opt.rail?.dock === "right" && railEl ? bounds.right - event.clientX - edge : event.clientX - bounds.left - edge);
-      };
-      const done = () => {
-        handle.removeEventListener("pointermove", move);
-        handle.removeEventListener("pointerup", done);
-        handle.removeEventListener("pointercancel", done);
-        handle.removeEventListener("lostpointercapture", done);
-        saveOptions();
-      };
-      handle.addEventListener("pointermove", move);
-      handle.addEventListener("pointerup", done, { once: true });
-      handle.addEventListener("pointercancel", done, { once: true });
-      handle.addEventListener("lostpointercapture", done, { once: true });   // BUG1: a pointer lost to a tab switch or back navigation no longer leaves the resizer following the mouse
-    });
-    handle.addEventListener("keydown", (e) => {
-      const width = resizeKey(e.key, opt.leftPaneWidth, railEl ? opt.rail.dock : "left");   // WB2.3: on the right dock the arrows are mirrored
-      if (width !== null) {
-        e.preventDefault();
-        resizePane(width);
-        saveOptions();
-      }
-    });
-  }
   const placeholders = Array.isArray(parts.placeholders) ? parts.placeholders : [], placeholderKeys = placeholders.map((p) => p.key);
   const workspaceViews = ["figure", "timing", ...(PARTS.sim ? ["sim"] : []), ...(PARTS.func ? ["function"] : []), ...(PARTS.sv ? ["sv"] : []), ...(PARTS.blocks ? ["blocks"] : []), ...(PARTS.interface ? ["interface"] : []), ...(PARTS.fsm ? ["fsm"] : []), ...moduleKeys, ...placeholderKeys];
   const savedPanes = opt.workspacePanes && typeof opt.workspacePanes === "object" ? opt.workspacePanes : {};
