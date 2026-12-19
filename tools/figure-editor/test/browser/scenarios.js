@@ -4645,7 +4645,7 @@ scenarios.wbsplit = async function (ctx) {
 
 // WB2.3: the icon rail and flyout.
 scenarios.wbrail = async function (ctx) {
-  // RAIL1: the wrench ("Workspace") slides the rail down from the top rail; its panes float, dock, lock and close; phone panes are sheets.
+  // RAIL1: the wrench ("Workspace") slides the rail down from the top rail; its panes pin, dock and collapse; phone panes are sheets.
   const res = [];
   const st = `JSON.stringify((() => { const r = document.querySelector(".fe-rail"), f = document.querySelector(".fe-left"), w = document.querySelector("[data-wrench]"), fe = document.querySelector(".fe"), fr = f.getBoundingClientRect(); return { railShown: !r.hidden && r.getBoundingClientRect().width > 0, n: r.querySelectorAll(".fe-rail-btn").length, wrench: w && w.getAttribute("aria-label"), pressed: w && w.getAttribute("aria-pressed"), flyShown: getComputedStyle(f).display !== "none" && fr.width > 0, mode: f.dataset.float, x: Math.round(fr.left), y: Math.round(fr.top - fe.getBoundingClientRect().top), w: Math.round(fr.width), h: Math.round(fr.height), slide: fe.dataset.slide, open: [...f.querySelectorAll(":scope > details[open]")].map((d) => d.querySelector("summary").textContent.trim()) }; })())`;
   const fly = (k) => `document.querySelector('.fe-left [data-fly="${k}"]').click()`;
@@ -4662,6 +4662,14 @@ scenarios.wbrail = async function (ctx) {
     res.push([s.railShown && s.pressed === "true" && s.n === 8, `the wrench slides the rail down (${JSON.stringify(s)})`]);
     res.push([s.flyShown && s.mode === "docked" && /Elements/.test(s.open.join()), `the Elements pane is docked, never floating (${JSON.stringify(s)})`]);
     res.push([await page.eval(`!document.querySelector('.fe-left [data-fly="lock"], .fe-left [data-fly="move"], .fe-left [data-fly="resize"]')`), "no lock, move or resize control"]);
+    res.push([await page.eval(`(() => { const b = document.querySelector('.fe-left [data-fly="pin"]'); return !!b && b.getAttribute("aria-pressed") === "true" && !!b.dataset.tip; })()`), "PIN1: a pin control, pressed (pinned) by default"]);
+    await page.eval(fly("pin")); await page.sleep(200);
+    res.push([await page.eval(`document.querySelector('.fe-left [data-fly="pin"]').getAttribute("aria-pressed") === "false"`), "PIN1: Unpin releases the pin"]);
+    await page.eval(`document.querySelector(".fe-stack").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))`); await page.sleep(300);
+    res.push([!JSON.parse(await page.eval(st)).flyShown, "PIN1: an unpinned pane collapses when you click away"]);
+    await page.eval(`document.querySelector('.fe-rail-btn').click()`); await page.sleep(300);
+    res.push([JSON.parse(await page.eval(st)).flyShown, "PIN1: its rail icon reopens it"]);
+    await page.eval(fly("pin")); await page.sleep(200);
     let t;
     await page.eval(fly("dock-right")); await page.sleep(300);
     t = JSON.parse(await page.eval(st));
