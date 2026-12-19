@@ -878,3 +878,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-19 | general-purpose | n/a | n/a | n/a | stopped (agent a59cac17b7ec1fe35)
 2026-12-19 | builder-editor | DOCK1 docked default, remove pin/lock/move, rail overlap | DOCK1 | sonnet/low
 2026-12-19 | builder-editor | n/a | n/a | n/a | stopped (agent abf150419397f305f)
+2026-12-19 | general-purpose | n/a | n/a | n/a | stopped (agent a625863ccec99acdf)

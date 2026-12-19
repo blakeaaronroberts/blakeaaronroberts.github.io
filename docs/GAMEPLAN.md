@@ -1,6 +1,6 @@
-# Gameplan (2026-12-18, night)
+# Gameplan (2026-12-19)
 
-**Where we are:** Stabilisation wave done and pushed (32e8124f): docked-only pane with pin-open, book button opening a guide panel (no navbar Guides, no landing link), fonts self-hosted, Slides local fonts and hashed CSP, tips loaded sitewide, FSM and Function Lab fixes. CI, render (50/50), sri and privacy scan pass.
+**Where we are:** Stabilisation wave done and pushed (32e8124f): docked-only pane book button opening a guide panel (no navbar Guides, no landing link), fonts self-hosted, Slides local fonts and hashed CSP, tips loaded sitewide, FSM and Function Lab fixes. CI, render (50/50), sri and privacy scan pass.
 
 **Next:** Blake browser-checks: Workbench rail and bug icon, BUG48 Appearance, ER9/IF5, guide panel, figure fonts, Slides format bar. Then BUG49 and BUG48b fixes once he names the defects.
 
