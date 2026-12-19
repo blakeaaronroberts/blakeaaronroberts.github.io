@@ -80,7 +80,7 @@ export const storageFor = (search) => (isEmbed(search)
 | Attach timing diagram | A WaveDrom `.json` (a `signal` list). A `.json` dropped or attached is sorted by that. The diagram belongs to the circuit of the same name |
 | Figures (list below the preview) | Each `figure` block that drew, with Download SVG and Download PNG (300 dpi). EX1D: each also has Copy and Export icon buttons: LaTeX and Markdown are image references, SVG and PNG are real. A second list, Equations and circuits, gives every formula and circuit block Copy as TeX/Markdown and SVG/PNG export. Copy writes the formula source in the TeX/MD choice |
 | Prev / next, Present | Keys: arrows, PageUp/Down, space, Home, End, F (full screen), L (list or slide) |
-| Export, HTML | One file: slides, theme, maths and pictures inside, keys as above. Fonts are linked and need a connection |
+| Export, HTML | One file: slides, theme, maths and pictures inside, keys as above. Fonts are local stacks, no links |
 | Print / PDF | The browser's print dialog (1280 by 720 pages; choose "Save as PDF", margins none, background graphics on) |
 
 ## Data flow

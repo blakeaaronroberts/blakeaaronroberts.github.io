@@ -327,8 +327,8 @@ export function installNav(doc, onchange = () => {}) {
   return { go, next: () => go(i + 1), prev: () => go(i - 1), refresh: show, mode, full, get count() { return slides().length; }, get index() { return i; } };
 }
 
-/** The policy of the preview frame: no script, and pictures only from inside the deck. Fonts come from the font service. */
-export const PREVIEW_CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com";
+/** The policy of the preview frame: no script, and pictures only from inside the deck. */
+export const PREVIEW_CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
 
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -356,18 +356,16 @@ export function sha256b64(str) {
   return btoa(bin);
 }
 
-/** A stand-alone HTML file: one slide at a time, keys to move. Fonts are linked (they need a connection); pictures and maths are inside. */
-export function exportHtml({ title = "Slides", html, css, roles = "", fonts = [] }) {
+/** A stand-alone HTML file: one slide at a time, keys to move. Fonts are the theme's local stacks; pictures and maths are inside. */
+export function exportHtml({ title = "Slides", html, css, roles = "" }) {
   html = sanitizeHtml(html);   // REV2b-S1: the file is sanitised here too, whatever the caller passed
   css = String(css).replace(/@import\b[^;]*;?/gi, "").replace(/<(?=[/!a-z?])/gi, "\\3c ");   // no "<" can open a tag inside <style>
-  const links = fonts.filter((h) => /^https:\/\/fonts\.googleapis\.com\//.test(h)).map((h) => `<link rel="stylesheet" href="${escHtml(h)}">`).join("\n");
   const nav = `(${installNav.toString()})(document);`;   // the one script the file needs; only its hash may run
-  const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline'${links ? " https://fonts.googleapis.com; font-src https://fonts.gstatic.com" : ""}; script-src 'sha256-${sha256b64(nav)}'; base-uri 'none'; form-action 'none'`;
+  const csp = `default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-${sha256b64(nav)}'; base-uri 'none'; form-action 'none'`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="${csp}">
 <title>${escHtml(title)}</title>
-${links}
 <style>:root{${roles}}
 ${VIEW_CSS}
 ${css}</style></head>

@@ -170,11 +170,9 @@ export async function mount(element, options = {}) {
   const [{ Marp }, theme] = await Promise.all([import("./third_party/marp/marp.js"), text(new URL("marp-theme.css", import.meta.url))]);
   const deck = createDeck(Marp, theme);
 
-  // The iframe: the site's font stylesheets, the theme roles, then the deck's CSS.
+  // The iframe: the theme roles, then the deck's CSS.
   const inner = frame.contentDocument;
   inner.open(); inner.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}"><title>Slides</title></head><body class="single"></body></html>`); inner.close();
-  const fonts = [...document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]')].map((l) => l.href);
-  for (const link of document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com/"]')) inner.head.append(inner.importNode(link));
   const roleStyle = inner.head.appendChild(inner.createElement("style"));
   const viewStyle = inner.head.appendChild(inner.createElement("style")), deckStyle = inner.head.appendChild(inner.createElement("style"));
   viewStyle.textContent = VIEW_CSS;
@@ -795,7 +793,7 @@ export async function mount(element, options = {}) {
   const print = () => { if (mode === "source") setMode("both", false); canvas.finish(); setView(false); frame.contentWindow.focus(); frame.contentWindow.print(); };
   const present = () => { if (mode === "source") setMode("both", false); canvas.finish(); canvas.select(null); setView(true); frame.contentWindow.focus(); nav.full(); };
   const title = () => (/^#{1,2}\s+(.+)$/m.exec(source.value)?.[1] ?? "Slides").replace(/[*_`$]/g, "");
-  const download = () => { if (last) save(`${stem()}.html`, exportHtml({ title: title(), ...last, roles: rolesText(), fonts }), "text/html"); };
+  const download = () => { if (last) save(`${stem()}.html`, exportHtml({ title: title(), ...last, roles: rolesText() }), "text/html"); };
   q("[data-prev]").addEventListener("click", () => { setView(true); nav.prev(); });
   q("[data-next]").addEventListener("click", () => { setView(true); nav.next(); });
   bView.addEventListener("click", () => setView(bView.getAttribute("aria-pressed") !== "true"));
@@ -811,7 +809,7 @@ export async function mount(element, options = {}) {
         root: shell.el, buttonClass: BUTTON, status: (msg) => { status.textContent = msg; },
         provider: slidesExports({
           stem, ready: () => ready && !!last, save,
-          html: () => exportHtml({ title: title(), ...last, roles: rolesText(), fonts }),
+          html: () => exportHtml({ title: title(), ...last, roles: rolesText() }),
           markdown: () => source.value,
           deck: () => buildDeckZip(deckState()),
         }),

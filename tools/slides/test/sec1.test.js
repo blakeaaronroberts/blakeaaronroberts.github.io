@@ -21,7 +21,7 @@ Deno.test("finding 1: a remote picture is never loaded, in the preview HTML or t
   assert(!REMOTE.test(out), "nor in the downloaded file");
   const csp = out.match(/Content-Security-Policy" content="([^"]*)"/)[1];
   assert(/img-src data:(;|$)/.test(csp), csp);
-  assert(/img-src data:(;|$)/.test(PREVIEW_CSP) && !/script-src/.test(PREVIEW_CSP) && PREVIEW_CSP.includes("default-src 'none'"), PREVIEW_CSP);
+  assert(/img-src data:(;|$)/.test(PREVIEW_CSP) && !/script-src/.test(PREVIEW_CSP) && PREVIEW_CSP.includes("default-src 'none'") && !/googleapis|gstatic|https?:/.test(PREVIEW_CSP), PREVIEW_CSP);
 });
 
 Deno.test("finding 1: remote addresses in the deck's CSS are dropped too", () => {

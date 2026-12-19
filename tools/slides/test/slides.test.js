@@ -88,7 +88,7 @@ Deno.test("the downloaded HTML is one file with the deck, its theme, navigation,
   const out = exportHtml({ title: 'A "title" <x>', html, css, roles: "--fig-ink:currentcolor", fonts: ["https://fonts.googleapis.com/css2?family=X", "https://evil.example/x.css"] });
   assert(out.startsWith("<!doctype html>") && out.includes("Content-Security-Policy"), "doctype and policy");
   assert(out.includes("&lt;x&gt;") && !out.includes("<x>"), "title escaped");
-  assert(out.includes("fonts.googleapis.com/css2?family=X") && !out.includes("evil.example"), "only the font service");
+  assert(!/googleapis|gstatic|evil\.example/.test(out) && !/<link/i.test(out), "stored font links ignored");
   assert(out.includes("<script>(function installNav(") && out.includes("addEventListener(\"keydown\""), "navigation is inlined");
   assert((out.match(/<script/g) ?? []).length === 1 && out.includes(VIEW_CSS), "one script, the view CSS");
   assert(!/<script[^>]*\bsrc=/i.test(out) && !/\bhttps?:\/\/(?!fonts\.)/.test(out.replace(/xmlns="[^"]*"/g, "")), "no other host");
