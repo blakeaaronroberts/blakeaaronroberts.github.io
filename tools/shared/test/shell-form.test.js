@@ -50,10 +50,10 @@ Deno.test("viewport custom: the tool's own DOM, no drawing, no zoom cell even if
   assert(root.querySelector(".fe-sbar-right .demo-count"), "other cells stay");
 });
 
-Deno.test("form shell: Inputs and Results panes on the rail, Inputs open first", () => {
+Deno.test("form shell: Inputs and Results panes on the rail, closed first (DOCK2)", () => {
   const { root, rail } = mount();
   eq(root.querySelectorAll(".fe-rail [data-pane]").map((b) => b.dataset.pane), ["inputs", "results"]);
-  eq(rail.open.form, ["inputs"]);
+  eq(rail.open.form, []);
   assert(root.querySelector(".fe-inputs-pane .demo-bits") && root.querySelector(".fe-results-pane .demo-result"), "content");
 });
 

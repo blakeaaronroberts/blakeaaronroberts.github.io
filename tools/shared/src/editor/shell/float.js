@@ -4,7 +4,7 @@
 //   SIDES                          ["left", "right"]
 //   DOCK_W                         288: the docked pane's width in px (the default float width is the same)
 //   normalizeFloat(saved, { slide })   { slide, dock } from saved options; anything unknown dropped, an old floating, top or bottom pane docks left;
-//                                  opts.slide: false closes an unset slide; the default is open (DOCK1)
+//                                  opts.slide: false closes an unset slide; the default is the rail shown, no pane open (DOCK1, DOCK2)
 //   dockWidth(width)               the docked pane's width for an editor `width` px wide: DOCK_W, or the whole width when narrower
 //   sheetRect(bounds)              phone: the full-width sheet
 export const SIDES = ["left", "right"], DOCK_W = 288;

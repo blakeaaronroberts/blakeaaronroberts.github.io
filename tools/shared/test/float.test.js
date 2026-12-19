@@ -19,7 +19,7 @@ Deno.test("BUG53: the floating-pane helpers are gone", () => {
 });
 Deno.test("the rail options carry the float layout", () => {
   eq(normalizeRail({ float: { slide: true, dock: "right" } }).float.dock, "right");
-  eq(normalizeRail({}).float.slide, true);   // DOCK1: open by default
+  eq(normalizeRail({}).float.slide, true);   // DOCK2: the rail is shown by default; first-open panes are none
   eq(normalizeRail({}, { slide: true }).float.slide, true);
 });
 Deno.test("the docked pane is 288 px wide (fits the width); phone sheet fills", () => {
