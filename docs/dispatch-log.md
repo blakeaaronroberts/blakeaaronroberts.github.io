@@ -881,3 +881,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-19 | general-purpose | n/a | n/a | n/a | stopped (agent a625863ccec99acdf)
 2026-12-19 | builder-editor | DOCK2 docked menu closed by default | DOCK2 | sonnet/low
 2026-12-19 | builder-editor | n/a | n/a | n/a | stopped (agent a3808d7ee9c7adb2c)
+2026-12-19 | general-purpose | n/a | n/a | n/a | stopped (agent a6763bc53e192e93a)
