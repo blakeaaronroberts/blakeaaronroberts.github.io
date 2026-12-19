@@ -17,8 +17,8 @@ import { normalizeFloat } from "./float.js";
 
 /** The flyout pushes the module from this width; under SINGLE_BELOW there is no rail (the ⋯ sheet lists the panes). */
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
-/** A first visit to the Schematic tab shows the parts palette; every other module starts with the flyout closed. */
-const FIRST_OPEN = { figure: ["elements"], blocks: ["symbols"], fsm: ["states"], form: ["inputs"], truth: ["inputs"], kmap: ["inputs"], solver: ["inputs"], numbers: ["inputs"], requirements: ["inputs"] };
+/** DOCK2: no module opens a pane on a first visit; a rail icon opens one and the choice is saved. */
+const FIRST_OPEN = {};
 const VIEWS = ["figure", "timing", "sim", "function", "fsm", "sv", "spice", "waveforms", "interface", "document", "blocks", "slide", "form", "truth", "kmap", "solver", "numbers", "requirements"];
 
 export const paneKey = (title) => String(title).trim().toLowerCase().replace(/\s+/g, "-");

@@ -4645,9 +4645,13 @@ scenarios.wbrail = async function (ctx) {
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.sleep(1500);
     let s = JSON.parse(await page.eval(st));
-    res.push([s.wrench === "Workspace" && s.railShown && s.flyShown && s.slide === "down" && s.pressed === "true", `DOCK1: the rail and the docked pane are open on a first visit (${JSON.stringify(s)})`]);
+    res.push([s.wrench === "Workspace" && s.railShown && !s.flyShown && s.slide === "down" && s.pressed === "true", `DOCK2: the rail is shown and the pane is closed on a first visit (${JSON.stringify(s)})`]);
     res.push([await page.eval(`document.querySelector(".fe-toolbar").firstElementChild === document.querySelector("[data-wrench]")`), "the wrench is the leftmost control of the top rail"]);
     res.push([s.n === 8, `the rail lists 8 panes (${JSON.stringify(s)})`]);
+    const gap0 = await page.eval(`(() => { const r = document.querySelector(".fe-rail").getBoundingClientRect(), k = document.querySelector(".fe-stack").getBoundingClientRect(); return k.right <= r.left + 1 || k.left >= r.right - 1; })()`);
+    res.push([gap0, "DOCK2: with the pane closed the rail overlaps no module content"]);
+    await page.eval(`document.querySelector('.fe-rail [data-pane="elements"]').click()`); await page.sleep(400);
+    s = JSON.parse(await page.eval(st));
     res.push([s.flyShown && s.mode === "docked" && /Elements/.test(s.open.join()), `the Elements pane is docked, never floating (${JSON.stringify(s)})`]);
     res.push([await page.eval(`!document.querySelector('.fe-left [data-fly="pin"], .fe-left [data-fly="lock"], .fe-left [data-fly="move"], .fe-left [data-fly="resize"]')`), "DOCK1: no pin, lock, move or resize control"]);
     const gap = await page.eval(`(() => { const r = document.querySelector(".fe-rail").getBoundingClientRect(), k = document.querySelector(".fe-stack").getBoundingClientRect(); return k.right <= r.left + 1 || k.left >= r.right - 1; })()`);
@@ -4664,7 +4668,7 @@ scenarios.wbrail = async function (ctx) {
     await page.eval(`location.reload()`); await page.sleep(2500);
     await page.waitFor(`!!window.figureEditor`);
     t = JSON.parse(await page.eval(st));
-    res.push([t.slide === "down" && t.mode === "docked", `the layout is remembered after a reload (${JSON.stringify(t)})`]);
+    res.push([t.slide === "down" && t.mode === "docked" && t.flyShown, `DOCK2: the layout and the open pane are remembered after a reload (${JSON.stringify(t)})`]);
     await page.eval(fly("close")); await page.sleep(300);
     t = JSON.parse(await page.eval(st));
     res.push([!t.flyShown, "Close shuts the pane"]);

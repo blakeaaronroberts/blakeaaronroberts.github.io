@@ -38,7 +38,7 @@ Deno.test("WBFX2: reload restore keeps one pane; an old saved stack keeps the la
 
 Deno.test("Elements is open on a first visit to the Schematic tab, nothing is open elsewhere; saved lists win, unknown panes drop", () => {
   const s = normalizeRail(undefined);
-  assertEquals(s.open.figure, ["elements"]);
+  assertEquals(s.open.figure, []);
   assertEquals(s.open.timing, []);
   assertEquals(s.keep, null);
   assertEquals(s.dock, "left");
@@ -110,5 +110,5 @@ Deno.test("needsRefit: the camera is fitted again once when the flyout starts or
 Deno.test("saved rail state survives for every tab key, and the FSM tab has its first-open pane (UXFIX-A)", () => {
   const r = normalizeRail({ open: { fsm: ["states"], interface: ["a"], document: ["b"], spice: ["c"], waveforms: ["d"] } });
   for (const [k, v] of [["fsm", "states"], ["interface", "a"], ["document", "b"], ["spice", "c"], ["waveforms", "d"]]) assertEquals(r.open[k], [v], k);
-  assertEquals(normalizeRail({}).open.fsm, ["states"]);
+  assertEquals(normalizeRail({}).open.fsm, []);
 });

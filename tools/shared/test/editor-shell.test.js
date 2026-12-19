@@ -73,8 +73,7 @@ Deno.test("rail: a button opens its pane, one pane at a time (WBFX2), a second c
   ctl.railShow();
   const btn = (k) => root.querySelector(`.fe-rail [data-pane="${k}"]`), open = (k) => root.querySelector(`.fe-${k}`).open;
   eq(root.querySelector(".fe-rail").hidden, false);
-  assert(open("palette") && btn("elements").getAttribute("aria-pressed") === "true", "a first visit opens the parts palette");
-  btn("elements").fire("click", { detail: 1 }); assert(!open("palette"), "a click closes it");
+  assert(!open("palette") && btn("elements").getAttribute("aria-pressed") === "false", "DOCK2: a first visit has the pane closed, the rail shown");
   btn("elements").fire("click", { detail: 1 });
   assert(open("palette") && btn("elements").getAttribute("aria-pressed") === "true", "elements opens");
   btn("theme").fire("click", { detail: 1 });
@@ -93,6 +92,7 @@ Deno.test("rail keys: Up and Down move along the rail, Escape closes the flyout,
   const { env, root, shell, ctl, rail: railOpt } = mount();
   railOpt.float.slide = true;
   ctl.railShow();
+  root.querySelector('.fe-rail [data-pane="elements"]').fire("click", { detail: 1 });   // DOCK2: closed by default; a rail icon opens it
   const rail = root.querySelector(".fe-rail"), buttons = rail.querySelectorAll("button");
   buttons[0].focus(); rail.fire("keydown", { key: "ArrowDown", target: buttons[0] });
   assert(env.doc.activeElement === buttons[1], "ArrowDown moves");
@@ -117,7 +117,7 @@ Deno.test("Ctrl+B in a text field is left to the field (UXFIX-A)", () => {
 });
 
 Deno.test("data-fit follows the editor's own width, not the window's", () => {
-  const { shell, ctl, rail: railOpt } = mount(); railOpt.float.slide = true; railOpt.float.dock = "left"; ctl.railShow();
+  const { root, shell, ctl, rail: railOpt } = mount(); railOpt.float.slide = true; railOpt.float.dock = "left"; ctl.railShow(); root.querySelector('.fe-rail [data-pane="elements"]').fire("click", { detail: 1 });
   for (const [w, fit] of [[500, "narrow"], [800, "compact"], [1000, "medium"], [1400, "wide"]]) { shell.el.clientWidth = w; ctl.railSync(); eq(shell.el.dataset.fit, fit, `${w}`); }
   shell.el.clientWidth = 1400; ctl.railSync();
   eq(shell.el.dataset.push, "yes"); shell.el.clientWidth = 700; ctl.railSync(); eq(shell.el.dataset.push, "no");
