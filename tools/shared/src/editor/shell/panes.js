@@ -17,7 +17,7 @@ import { createGuidePanel } from "../../guide-panel.js";
 import { guideId, guideSlug } from "../../guide-slug.js";
 import { STRINGS } from "../../strings.js";
 import { startTips } from "../../tips.js";
-import { DOCK_NAMES, FLOAT_ICONS, SIDES, collapsesOnAway, normalizeFloat, setCollapsed, sheetRect, togglePin } from "./float.js";
+import { DOCK_NAMES, FLOAT_ICONS, SIDES, normalizeFloat, sheetRect } from "./float.js";
 
 export const paneHtml = (p) => {
   const views = (p.views ? ` data-views="${p.views.join(" ")}"` : "") + (p.icon ? ` data-icon="${esc(p.icon)}"` : "");
@@ -28,11 +28,10 @@ export const panesHtml = (defs) => defs.map(paneHtml).join("");
 /** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */
 export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
 const ib = (fly, label, icon, extra = "") => `<button type="button" class="${BUTTON} fe-fly-icon" data-fly="${fly}" aria-label="${label}" data-tip="${label}"${extra}><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`;
-// BUG53, PIN1: pin, dock left, dock right, collapse. The pane is always docked; there is no move, lock or resize.
+// BUG53: dock left, dock right, close. The pane is always docked; there is no move, lock or resize.
 const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane">
-      <button type="button" class="${BUTTON} fe-fly-icon fe-fly-pin" data-fly="pin" aria-label="${STRINGS.paneUnpin}" data-tip="${STRINGS.paneUnpin}" aria-pressed="true"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${FLOAT_ICONS.pin}</svg></button>
       ${ib("dock-left", DOCK_NAMES.left, ICONS.dockleft)}${ib("dock-right", DOCK_NAMES.right, ICONS.dockright)}
-      <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="${STRINGS.paneCollapse}" data-tip="${STRINGS.paneCollapse}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
+      <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close pane" data-tip="Close pane"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
     </div>`;
 const WRENCH = `<button type="button" class="${BUTTON} fe-wrench" data-wrench aria-label="Workspace" data-tip="Workspace" aria-pressed="false" aria-expanded="false"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${FLOAT_ICONS.wrench}</svg></button>`;
 
@@ -112,9 +111,6 @@ export function mountPanes(ctx) {
     if (bar) railEl.style.top = `${bar.offsetTop + bar.offsetHeight}px`;
     if (wrench) { wrench.setAttribute("aria-pressed", String(fl.slide)); wrench.setAttribute("aria-expanded", String(fl.slide)); }
     editor.dataset.rail = railOn ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
-    const pin = leftEl.querySelector('[data-fly="pin"]');   // PIN1: pressed = pinned open
-    if (pin) { const t = fl.pinned ? STRINGS.paneUnpin : STRINGS.panePin; pin.setAttribute("aria-pressed", String(fl.pinned)); pin.setAttribute("aria-label", t); pin.setAttribute("data-tip", t); }
-    editor.dataset.pinned = fl.pinned ? "yes" : "no";
     for (const side of SIDES) leftEl.querySelector(`[data-fly="dock-${side}"]`)?.setAttribute("aria-pressed", String(fl.dock === side));
     for (const side of SIDES) { const el = leftEl.querySelector(`[data-fly="dock-${side}"]`); if (el) el.disabled = width < SINGLE_BELOW; }
     const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}${mode}${fl.slide}`;
@@ -134,7 +130,6 @@ export function mountPanes(ctx) {
     railSync();
   }
   function railToggle(key) {
-    if (fl.collapsed) Object.assign(fl, setCollapsed(fl, false));   // PIN1: the rail icon reopens a collapsed pane
     const listed = listedNow(), next = togglePane(listed.filter((p) => isOpen(p.el)).map((p) => p.key), key, listed);
     for (const p of listed) setOpen(p.el, next.includes(p.key));
     railRecord(); railSync();
@@ -144,8 +139,7 @@ export function mountPanes(ctx) {
     const open = listed.filter((p) => isOpen(p.el)).map((p) => p.key);
     if (open.length) railLast = open;
     for (const p of listed) setOpen(p.el, false);
-    if (!fl.pinned) Object.assign(fl, setCollapsed(fl, true));   // PIN1: collapse = minimise to the rail
-    railRecord(); railSync(); if (!fl.pinned) saveOptions();
+    railRecord(); railSync();
     if (returnFocus) (railEl.querySelector(`[data-pane="${at ?? open[0]}"]`) ?? railEl.querySelector("button"))?.focus();
   }
   /** Watch a pane's open state; a host calls it for a pane added after the mount (SHELL2.14). */
@@ -192,7 +186,6 @@ export function mountPanes(ctx) {
       const b = e.target.closest("[data-fly]"); if (!b || b.disabled || !b.dataset?.fly) return;
       const k = b.dataset.fly;
       if (k === "close") railClose(true);
-      else if (k === "pin") { Object.assign(fl, togglePin(fl)); store(); }
       else if (k.startsWith("dock-")) {
         const side = k.slice(5);
         if (SIDES.includes(side)) { fl.dock = side; rail.dock = side; }
@@ -203,11 +196,6 @@ export function mountPanes(ctx) {
       if (e.key !== "Escape" || e.ctrlKey || e.altKey || editor.dataset.fly !== "open") return;
       e.preventDefault(); e.stopPropagation(); railClose(true);
     });
-    life.on(doc, "pointerdown", (e) => {   // PIN1: an unpinned pane collapses when you click away from it
-      if (!collapsesOnAway(fl, editor.dataset.fly === "open") || editor.dataset.float === "sheet") return;
-      const t = e.target; if (!t?.closest || leftEl.contains(t) || railEl.contains(t) || t.closest("[data-wrench], .fe-guide, [data-tip-pop]")) return;
-      railClose(false);
-    }, true);
     life.on(doc, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
       if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
     }, true);
