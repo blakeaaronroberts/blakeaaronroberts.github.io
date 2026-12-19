@@ -153,6 +153,11 @@
 /* BUG53: the rail is placed against the whole grid. editor.css puts it in column 4 when docked right, a zero-width column, and an absolute box takes that cell as its containing block: it vanished. */
 :is(.fe, .ts):not([data-sheet])[data-rail][data-slide][data-dock] .fe-rail { grid-column: 1 / -1; grid-row: 1 / -1; }
 :is(.fe, .ts)[data-float="sheet"] .fe-rail { left: var(--ui-s2); right: auto; }
+/* DOCK1: the rail floats, so the module gives it room on the side opposite the dock (the rail's own side), in every tool that mounts the shell. */
+:is(.fe, .ts) { --fe-rail-room: calc(var(--ui-h-touch, 44px) + var(--ui-s2) * 2); }
+:is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="left"] > .fe-stack { margin-right: var(--fe-rail-room); }
+:is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="right"] > .fe-stack { margin-left: var(--fe-rail-room); }
+:is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="sheet"] > .fe-stack { margin-left: var(--fe-rail-room); }
 @keyframes fe-rail-slide { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
 :is(.fe, .ts)[data-slide="up"] .fe-left { display: none; }
 :is(.fe, .ts) .fe-left[data-float="sheet"] { position: absolute; grid-area: auto; z-index: 20; margin: 0; overflow: auto; }

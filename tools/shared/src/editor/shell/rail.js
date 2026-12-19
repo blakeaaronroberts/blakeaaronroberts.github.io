@@ -8,7 +8,6 @@
 //   normalizeRail(saved)                    { open, keep, dock } from saved options, anything unknown dropped
 //   flyoutLayout({ width, keep, dock, panes, open })   { rail, flyout, push, dock } for the Workbench's width
 //   hideOrRestore(open, last, panes)        Ctrl+B: { open, last } hiding what is open, or bringing the last panes back
-//   resizeKey(key, width, dock)             the flyout's width after an arrow, Home or End; null for other keys
 //   fitFor(width)                           "narrow" (under 600), "compact" (under 900), "medium" (under 1024) or "wide": the layout's width class
 //   needsRefit(wasPush, push, fitted)       whether the camera is fitted again: the flyout started or stopped pushing and the view is still the fitted one
 //   a pane's own `icon` (16-unit markup) is drawn before RAIL_ICONS[key]
@@ -18,7 +17,6 @@ import { normalizeFloat } from "./float.js";
 
 /** The flyout pushes the module from this width; under SINGLE_BELOW there is no rail (the ⋯ sheet lists the panes). */
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
-export const WIDTH_MIN = 160, WIDTH_MAX = 480, WIDTH_STEP = 16;
 /** A first visit to the Schematic tab shows the parts palette; every other module starts with the flyout closed. */
 const FIRST_OPEN = { figure: ["elements"], blocks: ["symbols"], fsm: ["states"], form: ["inputs"], truth: ["inputs"], kmap: ["inputs"], solver: ["inputs"], numbers: ["inputs"], requirements: ["inputs"] };
 const VIEWS = ["figure", "timing", "sim", "function", "fsm", "sv", "spice", "waveforms", "interface", "document", "blocks", "slide", "form", "truth", "kmap", "solver", "numbers", "requirements"];
@@ -96,15 +94,6 @@ export function hideOrRestore(open, last, panes) {
   if (open.length) return { open: [], last: [...open] };
   const back = last.filter((k) => keys.has(k)).slice(-1);
   return { open: back.length ? back : panes.slice(0, 1).map((p) => p.key), last };
-}
-
-export function resizeKey(key, width, dock) {
-  const grow = dock === "right" ? "ArrowLeft" : "ArrowRight", shrink = dock === "right" ? "ArrowRight" : "ArrowLeft";
-  if (key === "Home") return WIDTH_MIN;
-  if (key === "End") return WIDTH_MAX;
-  if (key === grow) return Math.min(WIDTH_MAX, width + WIDTH_STEP);
-  if (key === shrink) return Math.max(WIDTH_MIN, width - WIDTH_STEP);
-  return null;
 }
 
 export const RAIL_ICONS = {

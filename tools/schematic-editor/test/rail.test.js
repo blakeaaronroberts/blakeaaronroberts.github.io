@@ -1,6 +1,6 @@
 // WB2.3: the Workbench's icon rail and flyout as pure state (no DOM): which panes the rail lists, which are open per module,
 // Keep open, docking, Ctrl+B and the flyout's width keys.
-import { KEEP_FROM, RAIL_ICONS, fitFor, needsRefit, WIDTH_MAX, WIDTH_MIN, flyoutLayout, hideOrRestore, normalizeRail, openFor, paneKey, railPanes, resizeKey, togglePane } from "../../shared/src/editor/shell/rail.js";
+import { KEEP_FROM, RAIL_ICONS, fitFor, needsRefit, flyoutLayout, hideOrRestore, normalizeRail, openFor, paneKey, railPanes, togglePane } from "../../shared/src/editor/shell/rail.js";
 import { assertEquals } from "./helpers.js";
 
 const P = (key, views, group = false) => ({ key, title: key, views, group });
@@ -71,18 +71,6 @@ Deno.test("Ctrl+B hides what is open and brings the same panes back; with none r
   assertEquals(hideOrRestore([], ["selection", "gone"], p), { open: ["selection"], last: ["selection", "gone"] });
   assertEquals(hideOrRestore([], [], p).open, ["elements"]);
   assertEquals(hideOrRestore([], [], []).open, []);
-});
-
-Deno.test("the flyout's width keys follow the dock: Left widens toward the module on the left dock, Right on the right; 160 to 480", () => {
-  assertEquals(resizeKey("ArrowRight", 240, "left"), 256);
-  assertEquals(resizeKey("ArrowLeft", 240, "left"), 224);
-  assertEquals(resizeKey("ArrowLeft", 240, "right"), 256);
-  assertEquals(resizeKey("ArrowRight", 240, "right"), 224);
-  assertEquals(resizeKey("Home", 300, "left"), WIDTH_MIN);
-  assertEquals(resizeKey("End", 300, "right"), WIDTH_MAX);
-  assertEquals(resizeKey("ArrowLeft", 160, "left"), 160);
-  assertEquals(resizeKey("ArrowRight", 480, "left"), 480);
-  assertEquals(resizeKey("a", 240, "left"), null);
 });
 
 Deno.test("every rail icon is a run of path, circle or rect in the 16-unit box with no literal colour, and each pane has one", () => {
