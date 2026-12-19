@@ -870,3 +870,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-18 | builder-editor | GUIDE1 rail book button + guide panel | GUIDE1 | sonnet/low
 2026-12-18 | builder-site | GUIDE1 embed mode for guide pages, navbar Guides removed | GUIDE1 | sonnet/low
 2026-12-18 | builder-site | n/a | n/a | n/a | stopped (agent a327260dd8d3920c9)
+2026-12-18 | builder-editor | n/a | n/a | n/a | stopped (agent aeeef4447b8ccda68)
+2026-12-18 | builder-editor | BUG53b pin-open | STAB1 | sonnet/low
+2026-12-18 | builder-slides | Slides local font stacks only | STAB1 | sonnet/low
+2026-12-19 | builder-slides | n/a | n/a | n/a | stopped (agent af264cae652a250a7)
+2026-12-19 | builder-editor | n/a | n/a | n/a | stopped (agent a58a4b7b41cd6a289)
+2026-12-19 | general-purpose | n/a | n/a | n/a | stopped (agent a59cac17b7ec1fe35)
