@@ -1,9 +1,9 @@
-# Gameplan (2026-12-18, evening)
+# Gameplan (2026-12-18, night)
 
-**Where we are:** Bug wave BUG46-52 plus ER9, IF5 (Interface Definition rebuilt on the ERs design), DOC2 guides (live under /guides, URL-only) and the shared shell work (SHELL4: pane icons, pane controls, layout migration; modular tips module) are merged and pushed. All publish.yml steps pass locally. None of it is browser-checked.
+**Where we are:** Stabilisation wave done and pushed (32e8124f): docked-only pane with pin-open, book button opening a guide panel (no navbar Guides, no landing link), fonts self-hosted, Slides local fonts and hashed CSP, tips loaded sitewide, FSM and Function Lab fixes. CI, render (50/50), sri and privacy scan pass.
 
-**Next:** Blake looks at Workbench tools (tooltips, float menu, FSM States pane, IF5, ER9); BUG48 Appearance menu and rail tooltips; BUG48b needs a failing circuit; DG3 plan; L2.2 IEEE754.
+**Next:** Blake browser-checks: Workbench rail and bug icon, BUG48 Appearance, ER9/IF5, guide panel, figure fonts, Slides format bar. Then BUG49 and BUG48b fixes once he names the defects.
 
-**Later:** FSM2 remainder and repin, SL2 image drag, INFOHUB3, U1 first-run page, Tools-menu entry for the Simulator guide.
+**Later:** DG3 plan, L2.2 IEEE754, FSM2 remainder, SL2 image drag, INFOHUB3, U1 first-run, UX2Y step 3.
 
-**Known issues:** float width 96px is an estimate; FSM and IF5 strings are unapproved (edit strings.md); BUG52 format bar on source caret; BUG49 Function Lab "one truth-table entry" unclear; unverified: site bug-icon tooltip look after ui.css load.
+**Known issues:** FSM, IF5 and pin strings unapproved (edit strings.md); Esc closes pinned panes; BUG49 and BUG48b lack repros; nothing here is browser-checked.
