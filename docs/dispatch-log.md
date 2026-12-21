@@ -885,3 +885,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-20 | builder-site | DEMO4 infohub publish (branch demo4) | INFOHUB4 | sonnet/low
 2026-12-21 | builder-site | n/a | n/a | n/a | stopped (agent acd392795abfeffed)
 2026-12-21 | n/a | n/a | n/a | n/a | stopped (agent a52965e955962a940)
+2026-12-21 | builder-site | DEMO5 Heat Lab infohub publish (branch demo5) | INFOHUB5 | sonnet/low
+2026-12-21 | builder-site | n/a | n/a | n/a | stopped (agent a0a104085a4ef3034)
