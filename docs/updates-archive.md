@@ -248,3 +248,37 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - We are missing icons for the FSM left rail
 - This has the same issue with the rail floating on top of entry. Also this is very much the old UX style.
 - None of these buttons at the top of slides seem to be working
+- Remove the floating menu functionality. It is more of a headache than it is worth.
+- The default should be the floating rail and a docked menu.
+- The tab highlights are still too narrow.
+- The bug in the top menu bar is still underneath the other icons.
+- The icons should all sit in a row at the same vertical height.
+- At minimum size, the the them menu clips behind the edge of the docked menu.
+- All loading messages site-wide should be the orange accent color.
+- It seems like the outline is still a square object, but the actual field is rounded.
+- Once the bug is found, grep the site for anywhere else this is happening and fix it.
+- I asked for this in a previous bug batch. Why didn't it happen?
+- This should take you back to the schematic.
+- The menu should only pop up once something is selected and then the user can choose to.
+- The menu's default size should be one symbol wide.
+- The rail should be floating on the tool when it loads
+- I know we unified to a CSS format, but why aren't they showing up?
+- It looks like they mean grid or dots, but they mean 1 or .5 dot placement...
+- Let's make it so this makes more sense.
+- It looks like it means that this is where you get gates, but this is just hte single "calculate from schematic" selector.
+- YOu come up with a solution.
+- Gates should get titles like AND, OR, NOT, BUF
+- All others get their traditional names like D Latch, D Flip-Flop, etc.
+- It should dynamically resize to fit.
+- Can you put a .md in the repo if there isn't one with a guide on how to use this.
+- It might be a good idea to have these for all tools and have them reachable by users....
+- Like a markdown editor, these text and field type pages (everything except the editors, really) should treat the rail like an object on the same layer and not float underneath.
+- Center justified
+- Leaning on the elegant/intuitive and crafted design language
+- THis should be integrated into the page.
+- Truth table should only be entered in ONE place.
+- Fix this for good.
+- What to do with connected transitions, etc.
+- If the menu has to expand beyond 2/3 the height of the entire viewing window to acoomodate, then there are probably too many options in that menu and they should be split and moved to a new item in the rail
+- This should be a markdown inspired, elegant/intuitive editor
+- Bring in more technical design language on this, though.

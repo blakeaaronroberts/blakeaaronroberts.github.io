@@ -40,17 +40,11 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Schematic Editor
 
-- Remove the floating menu functionality. It is more of a headache than it is worth.
-- The default should be the floating rail and a docked menu.
   - The floating rail should be opposite the docked menu.
     - Right now, docking left makes the rail go right. That behavior is correct.
     - Docking right makes the rail disappear.
       - The rail should go left if the dock went right.
-- The tab highlights are still too narrow.
   - Give them a little padding around the letters.
-- The bug in the top menu bar is still underneath the other icons.
-- The icons should all sit in a row at the same vertical height.
-- At minimum size, the the them menu clips behind the edge of the docked menu.
   - I want all these menus to look nice and compact.
 
 ### Triaged 2026-12-18 (Proposed; awaiting Blake's go)
@@ -63,26 +57,21 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-22.png)
 
-- All loading messages site-wide should be the orange accent color.
 
 ##### Start a figure
 
 ![alt text](image-23.png)
 
-- It seems like the outline is still a square object, but the actual field is rounded.
-- Once the bug is found, grep the site for anywhere else this is happening and fix it.
 
 ##### Tab bar button size
 
 ![alt text](image-24.png)
 
-- I asked for this in a previous bug batch. Why didn't it happen?
 
 ##### Tour
 
 ![alt text](image-25.png)
 
-- This should take you back to the schematic.
 
 ##### Bug icon
 
@@ -96,7 +85,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-27.png)
 
-- The menu should only pop up once something is selected and then the user can choose to.
   - dock it somewhere
     - Options to keep
       - Left and Right
@@ -107,31 +95,22 @@ This is the new update file from Blake. It will be edited live on the repo from 
   - Position it somewhere themselves
   - Lock it in whatever position it's in
     - If it's not locked, it disappears after a selection and then reappears in the same location the next time
-- The menu's default size should be one symbol wide.
   - THis should be possible after the top and bottom docking options are removed
   - If it's not, then combine the docking icons into one and have a subselection pop up or something
 
 ![alt text](image-28.png)
 
-- The rail should be floating on the tool when it loads
   - This should apply to all tools which utilize the floating rail
 
-- I know we unified to a CSS format, but why aren't they showing up?
 
 ![alt text](image-29.png)
 
-- It looks like they mean grid or dots, but they mean 1 or .5 dot placement...
-- Let's make it so this makes more sense.
 
 ![alt text](image-30.png)
 
-- It looks like it means that this is where you get gates, but this is just hte single "calculate from schematic" selector.
-- YOu come up with a solution.
 
 ![alt text](image-31.png)
 
-- Gates should get titles like AND, OR, NOT, BUF
-- All others get their traditional names like D Latch, D Flip-Flop, etc.
   - If an industry standard abbreviation exists, it may be used.
     - Ex: MUX
 
@@ -141,7 +120,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-32.png)
 
-- It should dynamically resize to fit.
 
 ![alt text](image-33.png)
 
@@ -157,8 +135,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-36.png)
 
-- Can you put a .md in the repo if there isn't one with a guide on how to use this.
-- It might be a good idea to have these for all tools and have them reachable by users....
   - Make this a scribe/ux batch
 
 #### BUG49: Logic tools: Function Lab, Boolean Solver, Number Systems
@@ -167,18 +143,12 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-37.png)
 
-- Like a markdown editor, these text and field type pages (everything except the editors, really) should treat the rail like an object on the same layer and not float underneath.
 
 ![alt text](image-38.png)
 
-- Center justified
-- Leaning on the elegant/intuitive and crafted design language
 
 ![alt text](image-39.png)
 
-- THis should be integrated into the page.
-- Truth table should only be entered in ONE place.
-- Fix this for good.
 
 ##### Boolean Solver
 
@@ -198,11 +168,9 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-40.png)
 
-- What to do with connected transitions, etc.
 
 ![alt text](image-41.png)
 
-- If the menu has to expand beyond 2/3 the height of the entire viewing window to acoomodate, then there are probably too many options in that menu and they should be split and moved to a new item in the rail
 
 ![alt text](image-42.png)
 
@@ -212,8 +180,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-43.png)
 
-- This should be a markdown inspired, elegant/intuitive editor
-- Bring in more technical design language on this, though.
   - VS Code
 
 #### BUG52: Slides buttons and code editor
