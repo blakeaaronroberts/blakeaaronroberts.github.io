@@ -8,3 +8,4 @@ tools/shared/src/sv/** -text
 # (tools/shared/src/sv/** stays -text: it holds binary .gz files.)
 tools/slides/src/third_party/** -text
 *.sh text eol=lf
+infohub/** -text

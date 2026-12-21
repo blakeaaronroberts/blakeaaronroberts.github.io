@@ -10,10 +10,10 @@
 
 
     <title>Information Hub</title>
-    <script type="module" crossorigin src="/infohub/assets/index-2p_wyLBx.js"></script>
-    <link rel="stylesheet" crossorigin href="/infohub/assets/index-DXKOG8g_.css">
+    <script type="module" crossorigin src="/infohub/assets/index-DXGMAvab.js"></script>
+    <link rel="stylesheet" crossorigin href="/infohub/assets/index-BERpbJzu.css">
   </head>
-  <body><header><span>DEMO3 &middot; Sample data only &middot; Changes reset on reload</span><button id="demo-slides">Open Slides.md</button></header>
+  <body><header><span>DEMO4 &middot; Sample data only &middot; Changes reset on reload</span><button id="demo-slides">Open Slides.md</button></header>
     <svg class="symbols" aria-hidden="true">
       <symbol id="panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></symbol>
       <symbol id="flash" viewBox="0 0 24 24"><path d="M14 2 4 14h7l-1 8 10-12h-7Z"/></symbol>
@@ -77,6 +77,9 @@
             <span id="slide-count" role="status"></span>
             <button id="slide-next" aria-label="Next slide">&#8594;</button>
             <button id="slide-list" aria-pressed="false">Show all slides</button>
+            <button id="notes-toggle" aria-controls="speaker-notes" aria-expanded="false">Speaker notes</button>
+            <button id="present" aria-haspopup="dialog">Present</button>
+            <aside id="speaker-notes" aria-label="Speaker notes" hidden></aside>
           </div>
           <div class="panes">
             <textarea id="draft" aria-label="Markdown" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Start writing…"></textarea>
@@ -91,7 +94,7 @@
               <button id="suggest" title="Suggest (Ctrl+Space)" aria-label="Suggest"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg></button>
               <button id="check" aria-expanded="false" aria-controls="checks" title="Writing checks" aria-label="Writing checks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13l4-10 4 10M5 9h4M10 18l3 3 8-9"/></svg></button>
               <button id="attach" aria-label="Attach file" title="Attach CSV, TXT or JSON up to 1 MiB"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m20 11-9 9a6 6 0 0 1-8-8l10-10a4 4 0 0 1 6 6L9 18a2 2 0 0 1-3-3l9-9"/></svg></button>
-              <input id="attachment-file" type="file" accept=".csv,.txt,.json" hidden>
+              <input id="attachment-file" type="file" accept=".csv,.txt,.json,.png,.jpg,.jpeg,.pdf" hidden>
               <button id="move-note" title="Move or rename" aria-label="Move or rename"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 17 17 4l3 3L7 20H4zM14 7l3 3"/></svg></button>
               <button id="trash-note" title="Move to trash" aria-label="Move to trash"><svg aria-hidden="true"><use href="#bin"/></svg></button>
             </div>
@@ -139,6 +142,17 @@
           <button id="apply" class="primary"></button>
         </div>
       </form>
+    </dialog>
+    <dialog id="presentation" aria-label="Slide presentation">
+      <div id="stage">
+        <article id="audience" tabindex="-1" autofocus></article>
+        <nav aria-label="Presentation controls">
+          <button id="present-prev" aria-label="Previous slide">&#8592;</button>
+          <span id="present-count" role="status"></span>
+          <button id="present-next" aria-label="Next slide">&#8594;</button>
+          <button id="present-exit">Exit</button>
+        </nav>
+      </div>
     </dialog>
   </body>
 </html>
