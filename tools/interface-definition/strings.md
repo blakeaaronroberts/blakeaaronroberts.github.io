@@ -101,6 +101,24 @@ System interface, out (from_outside_type)
 ### `STRINGS.propertiesHead`
 Properties ({n}; at least 3)
 
+### `STRINGS.endsHead`
+Ends
+
+### `STRINGS.endsHelp`
+Where the interface starts and where it ends.
+
+### `STRINGS.typeHead`
+Type and requirements
+
+### `STRINGS.typeHelp`
+The type suggests properties. Link the requirements this interface meets.
+
+### `STRINGS.propertiesHelp`
+Give each property a value, then say why it is that value and how you know.
+
+### `STRINGS.noProperties`
+No properties yet.
+
 ### `STRINGS.propName`
 Property
 

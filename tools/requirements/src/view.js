@@ -50,8 +50,8 @@ export function createView(root, session, options = {}) {
 
   const spec = formSpec({
     label: S.title, openable: true,
-    main: '<div class="rq"></div>',
-    results: '<div class="rq-pane-body rq-results"></div>',
+    main: '<div class="rq ui-form"></div>',
+    results: '<div class="rq-pane-body ui-form-pane rq-results"></div>',
     cells: [{ cls: "rq-count" }],
   });
   spec.panes = spec.panes.filter((p) => p.title !== "Inputs");   // nothing to put there: no title input, CR box is in the builder
@@ -96,16 +96,16 @@ export function createView(root, session, options = {}) {
   const byIn = h("input", { class: "ui-input", type: "text", "data-role": "approver", oninput: (e) => { draft.by = e.target.value; } });
   const dateIn = h("input", { class: "ui-input", type: "text", "data-role": "approval-date", oninput: (e) => { draft.date = e.target.value; } });
   const approval = h("section", { "data-role": "approval" }, h("h3", { text: S.approvalHead }), h("div", { class: "rq-slots" }, field(S.approvedBy, byIn), field(S.approvedOn, dateIn)));
-  const more = h("details", { class: "rq-more", "data-role": "more" }, h("summary", { text: S.more }), h("div", { class: "rq-slots" }, field(S.verifyLabel, verifyIn), field(S.typeLabel, typeIn)), approval);
+  const more = h("details", { class: "rq-more ui-form-more", "data-role": "more" }, h("summary", { text: S.more }), h("div", { class: "rq-slots" }, field(S.verifyLabel, verifyIn), field(S.typeLabel, typeIn)), approval);
   const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "add", onclick: () => commit() });
   const cancelBtn = h("button", { class: "ui-btn", type: "button", text: S.cancelEdit, hidden: true, onclick: () => { draft = blankDraft(draft.customerIds); paintBuilder(); } });
-  const builder = h("section", { "data-role": "builder" }, h("h3", { text: S.builderHead }),
+  const builder = h("section", { class: "ui-form-card", "data-role": "builder" }, h("h3", { text: S.builderHead }),
     custBox, h("div", {}, h("b", { text: S.forCustomers }), forBox), insertBar, partsBox,
     field(S.sentencePreview, sentence), more, h("div", { class: "rq-row" }, addBtn, cancelBtn));
 
   // ---- list
   const listHost = h("div", { class: "rq-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
-  const listBox = h("section", {}, h("h3", { text: S.listHead }), listHost);
+  const listBox = h("section", { class: "ui-form-card" }, h("h3", { text: S.listHead }), listHost);
   work.append(builder, listBox);
   work.append(fileInput);
 
@@ -133,7 +133,7 @@ export function createView(root, session, options = {}) {
     forBox.replaceChildren(...(cs.length ? cs.map((c) => h("label", { class: "rq-cr" },
       h("input", { type: "checkbox", "data-cr": c.id, checked: draft.customerIds.includes(c.id),
         onchange: (e) => { draft.customerIds = e.target.checked ? [...draft.customerIds, c.id] : draft.customerIds.filter((x) => x !== c.id); paintChecker(); } }),
-      h("span", { text: `${c.id}: ${c.text}` }))) : [h("p", { class: "rq-empty", text: S.noCustomersYet })]));
+      h("span", { text: `${c.id}: ${c.text}` }))) : [h("p", { class: "rq-empty ui-form-empty", text: S.noCustomersYet })]));
   }
   // Checker, Flags and To fix live in the Results pane (shared checker component, ER8). The live draft fills them; "To fix" lists saved requirements.
   const paintChecker = () => paintResults();
@@ -151,7 +151,7 @@ export function createView(root, session, options = {}) {
   const marks = (r) => { const fix = fixes(r); return fix.length ? `${MARK.fix} ${S.summaryFix} ${fix.join(", ")}` : `${MARK.ok} ${S.summaryOk}`; };
   function paintList() {
     const groups = session.groups();
-    if (!groups.length) { listHost.replaceChildren(h("p", { class: "rq-empty", text: S.empty })); return; }
+    if (!groups.length) { listHost.replaceChildren(h("p", { class: "rq-empty ui-form-empty", text: S.empty })); return; }
     listHost.replaceChildren(...groups.map((g) => {
       const c = g.customer;
       return h("section", { class: "rq-group", "data-group": c ? c.id : "none" },
@@ -161,7 +161,7 @@ export function createView(root, session, options = {}) {
           h("small", { class: "rq-meta", "data-role": "meta", text: [crIdsOf(r).length > 1 ? `${S.forCustomers}: ${crIdsOf(r).join(", ")}` : "", r.approval ? fill(S.approvedLine, r.approval) : S.notApproved].filter(Boolean).join(" ") }),
           h("span", { class: "rq-row" },
             h("button", { class: "ui-btn", type: "button", text: S.edit, "aria-label": `${S.edit} ${r.id}`, onclick: () => editRequirement(r) }),
-            h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${r.id}`, onclick: () => { session.removeER(r.id); if (draft.editingId === r.id) draft = blankDraft(draft.customerIds); paintBuilder(); say(session.message); } }))))) : h("p", { class: "rq-empty", text: S.noERs }));
+            h("button", { class: "ui-btn", type: "button", text: S.del, "aria-label": `${S.del} ${r.id}`, onclick: () => { session.removeER(r.id); if (draft.editingId === r.id) draft = blankDraft(draft.customerIds); paintBuilder(); say(session.message); } }))))) : h("p", { class: "rq-empty ui-form-empty", text: S.noERs }));
     }));
   }
 

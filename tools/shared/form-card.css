@@ -1,0 +1,51 @@
+/* Form-page look: a centred floating column of card panels, section headings with a tinted hint line, borderless fields on the
+   sunken step, a small-caps chip panel, an in-card text disclosure and muted empty lines. Load it after ui.css and before the
+   page's own sheet. Roles and tokens only. Spacing is the --ui-s* scale; the column gap and top padding are 40 px (--ui-s5 + --ui-s4).
+   Classes: .ui-form (the column), .ui-form-pane (a Results pane body), .ui-form-card (a card panel; a nested <section> is a
+   titled section), .ui-note right after a card or section heading (the hint line), .ui-form-empty (muted empty line),
+   .ui-chips with .ui-chips-head (chip panel), .ui-form-label (the same small-caps label anywhere), .ui-form-more (<details>,
+   the in-card text disclosure; ui.css .ui-disc is the card-level one). */
+.ui-form, .ui-form-pane { display: grid; gap: calc(var(--ui-s5) + var(--ui-s4)); align-content: start; font: 400 var(--ui-text-body)/1.5 var(--ui-font-text); color: var(--role-ink); }
+.ui-form { --ui-h: 36px; max-width: 45rem; width: 100%; margin: 0 auto; box-sizing: border-box; padding: calc(var(--ui-s5) + var(--ui-s4)) var(--ui-s4) var(--ui-s8); background: var(--role-background); min-width: 0; }
+.ui-form-pane { gap: var(--ui-s4); padding: var(--ui-s2); }
+.ui-form :is(h2, h3), .ui-form-pane :is(h2, h3) { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-body)/1.3 var(--ui-font-text); }
+.ui-form :is(h2, h3) { font-size: var(--ui-text-title); }
+.ui-form-card > :is(h2, h3) + .ui-note { margin-top: calc(-1 * var(--ui-s4)); }
+.ui-form .ui-note { color: var(--role-muted); margin: 0; }
+.ui-form-empty { color: var(--role-muted); margin: 0; }
+
+/* card panels: a raised surface, no outline; a nested section is a heading, its hint and its fields */
+.ui-form-card { background: var(--role-raised); border-radius: var(--ui-r-lg); padding: var(--ui-s5); display: grid; gap: var(--ui-s5); min-width: 0; }
+.ui-form-card > section { display: grid; gap: var(--ui-s2); }
+
+/* fields: borderless fill on the sunken step, label above (UX2). One look for every text input. */
+.ui-form .ui-label { display: grid; gap: var(--ui-s1); }
+.ui-form .ui-input { box-sizing: border-box; width: 100%; height: var(--ui-h); padding: 0 var(--ui-s3); font: 400 var(--ui-text-body)/1 var(--ui-font-text); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); min-width: 0; }
+.ui-form .ui-input::placeholder { color: var(--role-muted); }
+.ui-form .ui-input:hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
+.ui-form .ui-input:focus { background: var(--role-raised); outline: 2px solid var(--role-focus); outline-offset: 0; }
+.ui-form .ui-input[aria-invalid="true"] { box-shadow: inset 0 -2px 0 var(--role-problem); }
+.ui-form .ui-select, .ui-form .ui-select-root button { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); min-height: var(--ui-h); }
+
+/* chip panel: a surface bar, a small-caps head on its own line, word chips below; groups spaced, no dividers */
+.ui-chips { display: flex; flex-wrap: wrap; gap: var(--ui-s2); align-items: center; padding: var(--ui-s3); background: var(--role-surface); border-radius: var(--ui-r-lg); }
+/* buttons sit on a raised card, so they step to the surface fill; the primary (accent) button keeps its own */
+.ui-form .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-surface); }
+.ui-form .ui-btn:not(.is-primary):not(.is-quiet):hover { background: var(--role-hover); }
+
+/* the optional disclosure */
+.ui-form-more > summary { cursor: pointer; font-weight: 600; padding: var(--ui-s1) 0; }
+.ui-form-more > summary:focus-visible { outline: 2px solid var(--role-focus); outline-offset: 2px; }
+.ui-form-more[open] > summary { margin-bottom: var(--ui-s4); }
+
+/* narrow: one column, smaller gutters, 44 px button targets */
+.fe[data-fit="narrow"] .ui-form { padding: var(--ui-s4) var(--ui-s4) calc(var(--ui-s5) + var(--ui-s4)); gap: var(--ui-s5); }
+.fe[data-fit="narrow"] .ui-form-card { padding: var(--ui-s4); }
+.fe[data-fit="narrow"] .ui-form .ui-btn { min-height: var(--ui-h-touch, 44px); }
+@media (prefers-reduced-motion: reduce) { .ui-form * { transition: none !important; } }
+
+/* floating-label fields keep their own height and padding, so the label never sits on the typed text (ER9) */
+.ui-form .ui-float .ui-input { height: 52px; padding: 22px var(--ui-s3) var(--ui-s1); }
+.ui-form .ui-float .ui-select, .ui-form .ui-float .ui-select-root button { min-height: 52px; }
+.ui-chips-head, .ui-form-label { flex: 0 0 100%; color: var(--role-muted); font: 600 var(--ui-text-micro)/1.2 var(--ui-font-text); letter-spacing: .06em; text-transform: uppercase; }
+.ui-chips .ui-btn { border-radius: var(--ui-r-md); }

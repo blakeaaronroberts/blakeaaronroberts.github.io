@@ -11,6 +11,10 @@ export const STRINGS = {
   outside: "Outside", system: "System (block not chosen)", unset: "Not set",
   outsideLabel: "Name of what is outside", boundaryIn: "System interface, in (outside_to_type)", boundaryOut: "System interface, out (from_outside_type)",
   propertiesHead: "Properties ({n}; at least 3)",
+  // IFSTYLE: section headings, hint lines and the empty line (unapproved wording)
+  endsHead: "Ends", endsHelp: "Where the interface starts and where it ends.",
+  typeHead: "Type and requirements", typeHelp: "The type suggests properties. Link the requirements this interface meets.",
+  propertiesHelp: "Give each property a value, then say why it is that value and how you know.", noProperties: "No properties yet.",
   propName: "Property", propValue: "Value", propUnit: "Unit", unitNone: "No unit", chipOk: "Ready", chipWarn: "{n} to fix",
   whyHead: "Why is this value what it is?", whyKind: "Enforced by", whyEr: "An engineering requirement", whyBlock: "Another block", whyComponents: "This block's components",
   whyRef: "Which", whyText: "Because",

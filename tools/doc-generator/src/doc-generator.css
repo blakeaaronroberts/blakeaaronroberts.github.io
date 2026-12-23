@@ -1,28 +1,38 @@
-/* Documentation Generator. Tokens and roles only (tools/shared/ui.css supplies the controls). Flat, borderless, fill steps and radius tokens. */
-.dg { display: grid; gap: 16px; font: 400 var(--ui-text-body)/1.45 var(--ui-font-text); color: var(--role-ink); max-width: 72rem; }
+/* Documentation Generator. DOCSTYLE: the Engineering Requirement look comes from the shared sheets (ui.css, float-field.css,
+   form-card.css: ui-form, ui-form-card, ui-form-more, ui-form-empty, ui-chips). Only what is the Doc Generator's own is here.
+   Tokens and roles only. Spacing 4/8/12/16/24. State is carried by the badge word, never colour alone. */
 /* SHELL2.12: shell chrome without a rail; the whole width is the work area. */
 .fe.dg-shell { grid-template-columns: minmax(0, 1fr); }
 .fe.dg-shell > .fe-left { display: none; }
 .fe.dg-shell > .fe-stack { grid-column: 1; grid-row: 2; }
-.dg-main { align-content: start; width: 100%; box-sizing: border-box; padding: 16px; background: var(--role-background); min-width: 0; }
-.dg h2, .dg h3 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-body)/1.25 var(--ui-font-text); }
+.dg-main { min-width: 0; }
 .dg-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.dg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 8px; }
-.dg-panel { display: grid; gap: 8px; padding: 12px; background: var(--role-sunken); border-radius: var(--ui-r-md); }
-.dg-sec { display: grid; gap: 6px; padding: 10px 12px; background: var(--role-sunken); border-radius: var(--ui-r-md); border-left: 3px solid transparent; }
-.dg-sec[data-status="empty"] { border-left-style: dashed; border-left-color: var(--role-muted); }
-.dg-sec[data-status="auto"] { border-left-color: var(--role-accent); }
-.dg-sec[data-status="filled"] { border-left-color: var(--role-ink); }
+.dg-row > .ui-label { flex: 1 1 12rem; min-width: 0; }
+.dg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 8px 16px; }
+.dg-body { display: grid; gap: 16px; }
+.dg-item { margin: 0; padding: 8px 12px; background: var(--role-surface); border-radius: var(--ui-r-md); }
+.dg-hint { color: var(--role-muted); }
+/* floating-label textareas keep their rows; the label rests on the first line */
+.dg-main .ui-float textarea { height: auto; min-height: 5.5rem; padding: 22px 12px 8px; }
+/* sections: nested in the Sections card, one filled step each; the Insert chips stay in view while writing */
+.dg-secs { display: grid; gap: 8px; }
+.dg-insert { position: sticky; top: 16px; z-index: 2; }
+.dg-ref { font-family: var(--ui-font-mono); }
+.dg-sec { display: grid; gap: 8px; padding: 12px; background: var(--role-surface); border-radius: var(--ui-r-md); min-width: 0; }
+.dg-sec :is(h2, h3, h4, h5, h6) { margin: 0; font: 600 var(--ui-text-body)/1.3 var(--ui-font-text); }
+.dg-sec textarea { min-height: 7rem; }
 .dg-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
-.dg-badge { font: 600 var(--ui-text-small, 0.85em)/1 var(--ui-font-text); padding: 2px 6px; background: var(--role-raised); border-radius: var(--ui-r-sm); }
-.dg-hint { margin: 0; color: var(--role-muted); font-size: 0.9em; }
-.dg-sec textarea { width: 100%; min-height: 7rem; font-family: var(--ui-font-mono, monospace); box-sizing: border-box; }
-.dg-sec.is-auto textarea { opacity: 0.8; }
-.dg-tree { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.dg-tree .dg-tree { margin-top: 6px; padding-left: 1.5rem; }
-.dg-node { display: grid; gap: 6px; padding-left: 10px; }
-.dg-options > * { margin-top: 6px; }
-.dg-check { display: flex; gap: 6px; align-items: center; }
-.dg-orphan { display: grid; gap: 6px; }
+.dg-badge { font: 600 var(--ui-text-micro)/1.2 var(--ui-font-text); padding: 4px 8px; background: var(--role-raised); border-radius: var(--ui-r-sm); }
+.dg-sec[data-status="auto"] .dg-badge { background: var(--role-accent-soft); }
+.dg-sec[data-status="empty"] .dg-badge { background: transparent; color: var(--role-muted); }
+/* outline editor */
+.dg-tree { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dg-tree .dg-tree { margin-top: 8px; padding-left: 24px; }
+.dg-node { display: grid; gap: 8px; }
+.dg-outline h4 { margin: 0; font: 600 var(--ui-text-body)/1.3 var(--ui-font-text); color: var(--role-muted); }
+.dg-options > :not(summary) { margin-top: 8px; }
+.dg-orphan { display: grid; gap: 8px; }
 .dg-list { margin: 0; padding-left: 1.2em; }
-.dg-tex { max-height: 24rem; overflow: auto; margin: 0; padding: 8px; background: var(--role-sunken); border-radius: var(--ui-r-sm); font: 400 0.85em/1.4 var(--ui-font-mono, monospace); white-space: pre; }
+.dg-warn { display: grid; gap: 8px; }
+.dg-tex { max-height: 24rem; overflow: auto; margin: 0; padding: 12px; background: var(--role-sunken); border-radius: var(--ui-r-md); font: 400 var(--ui-text-micro)/1.4 var(--ui-font-mono); white-space: pre; }
+.fe[data-fit="narrow"] .dg-insert { position: static; }
