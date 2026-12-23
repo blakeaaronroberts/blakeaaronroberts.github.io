@@ -25,6 +25,7 @@ $font-family-monospace: $role-font-mono !default;
 $body-color: $role-ink !default;
 $headings-color: $role-ink !default;
 $text-muted: $role-muted !default;
+$gray-600: $role-muted !default;   // Bootstrap's unmapped default (#6c757d) fails AA on the version stamp (UX1)
 $primary: $role-accent !default;
 $border-color: $role-rule !default;
 $code-bg: $role-surface !default;
