@@ -1186,3 +1186,19 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent ac69ab92a24151997)
 2026-12-23 | local-runner | browser wbtabs/wbswitch on perf2css | BR-CSS | haiku/high
 2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent a15d5a980c71065e3)
+2026-12-23 | local-runner | all publish.yml steps on merged main before push | CI-ALL | haiku/high
+2026-12-23 | ux-designer | whole-site design-language anomaly crawl | UXREV4 | haiku/medium
+2026-12-23 | builder-editor | md-to-latex consecutive images -> subfigures | MULTIFIG | haiku/low
+2026-12-23 | ux-designer | n/a | n/a | n/a | stopped (agent a52a3847034c29bb8)
+2026-12-23 | ux-designer | n/a | n/a | n/a | stopped (agent a52a3847034c29bb8)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aa4a7e227927eb48f)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a3eb9ec7af3f6c414)
+2026-12-23 | builder-editor | PERF3: tabs/shell interactive before pack, gated palette/export, hot set idle load, MathJax labels (branch perf3 off perf2) | PERF3 | haiku/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a9dc66ed30ab0995f)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aa4a7e227927eb48f)
+2026-12-23 | local-runner | compile lamp_review.md + subfigure samples with MiKTeX on multifig | MULTIFIG-TEX | haiku/high
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aa4a7e227927eb48f)
+2026-12-23 | builder-editor | CSS order tests broken by PERF2css (form-card.css before requirements/doc-generator sheets) | CSSFIX | haiku/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a4a6bb6c2997f246f)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aa22acddc88db16e1)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a9b7981c2eb3b9328)
