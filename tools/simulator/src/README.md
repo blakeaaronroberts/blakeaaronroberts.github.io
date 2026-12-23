@@ -31,7 +31,7 @@ flowchart TD
 | `log.js` | Trace to terminal-style lines; bug report; coverage text | none | `logLines`, `shownAt`, `logText`, `bugReport`, `coverageText`, `noModelNote`, `NOT_YET`, `notYetText` |
 | `words.js` | Finds words among signals and inputs; binary and hex text | none | `signalWords`, `inputWords`, `wordText`, `hexOf`, `showWord`, `showChange`, `isOutputSignal` |
 | `history.js` | Bounded undo and redo of whole scenarios | none | `createHistory(limit = 200)`: `push`, `undo`, `redo`, `canUndo`, `canRedo`, `clear` |
-| `wave.js` | Waveform model and SVG | none | `defaultSignals`, `createSelection`, `lanesOf`, `createView`, `instantOfStep`, `waveSvg`, `THEME_PAINT`, `EXPORT_PAINT` |
+| `wave.js` | Waveform model and SVG | none | `defaultSignals`, `createSelection`, `lanesOf`, `createView`, `instantOfStep`, `waveSvg`, `THEME_PAINT`, `FIG_TOKENS`, `paintFrom` |
 | `output.js` | Copy and export formats for the shared `mountOutputActions` | none (PNG via shared rasteriser on demand) | `logFormats`, `gridFormats`, `waveFormats`, `gridTable`, `logLatex`, `logMarkdown`, `logSvg`, `gridLatex`, `gridMarkdown`, `gridSvg`, `wholeRun` |
 | `modes.js` | Sentences shown in a Workbench domain mode instead of the "has no ..." lines | none | `MODE_STRINGS`, `modeOf`, `modeNote` |
 | `vcd.js` | A `trace/0.1` as VCD text (ns, or ps when a time is fractional) | none | `traceToVcd` |

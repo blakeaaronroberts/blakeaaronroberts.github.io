@@ -1,9 +1,9 @@
-# Gameplan (2026-12-21)
+# Gameplan (2026-12-23)
 
-**Where we are:** DEMO5 Heat Lab live at /infohub/ (c324a44b); canvas-cli synced (60eb86e). Earlier: Stabilisation wave done and pushed (32e8124f): docked-only pane book button opening a guide panel (no navbar Guides, no landing link), fonts self-hosted, Slides local fonts and hashed CSP, tips loaded sitewide, FSM and Function Lab fixes. CI, render (50/50), sri and privacy scan pass.
+**Where we are:** Brainswarm night (Opus high, builders plus live critics) paused 00:43 by Blake. Main pushed (8afe1c2f): MDTEX, IFSTYLE and DOCSTYLE merged, brainswarm skill added. Unmerged WIP branches pushed to origin: ex1c, ex1d, f21, ifstyle, mdtex, schlayout, toyux-a, toyux-b (committed unreviewed; toyux-c, L5.5, docstyle follow-up not committed).
 
-**Next:** Blake browser-checks: Workbench rail and bug icon, BUG48 Appearance, ER9/IF5, guide panel, figure fonts, Slides format bar. Then BUG49 and BUG48b fixes once he names the defects.
+**Next:** Review the WIP branches against the critics' files in reviews/live/ (IFSTYLE, MDTEX, TOYUX1-A/B/C). MDTEX-2 fixes: maths filter rejects ordinary maths (aligned, pmatrix, \%), \input/expl3 bypass, @key citations, HTML comments, 5000-char lines. UXPANEL (Gen X/Millennial/Gen Z review) restarts, then a build.
 
-**Later:** DG3 plan, L2.2 IEEE754, FSM2 remainder, SL2 image drag, INFOHUB3, U1 first-run, UX2Y step 3.
+**Later:** TOYUX1 finish, SCHSTYLE, EX1C/D, L5.5, F21.2-3, DG3 plan, FSM2 remainder.
 
-**Known issues:** FSM, IF5 and pin strings unapproved (edit strings.md); Esc closes pinned panes; BUG49 and BUG48b lack repros; nothing here is browser-checked.
+**Known issues:** MDTEX on main has the \input maths-denylist bypass; the second Steward session (89) paused; browser checks still pending.

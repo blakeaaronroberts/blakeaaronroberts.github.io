@@ -1,28 +1,40 @@
-// SL2d2: theme builder. Turns a few choices (colours, fonts, sizes) into a Marp theme CSS the loader (themes.js validateTheme)
-// accepts, and reads those choices back from a theme it made. No DOM. Colours default to the suite's tokens (essentials.js TOKENS).
+// SL2d2 / SL2c2: theme builder. Turns a few choices into a Marp theme CSS the loader (themes.js validateTheme) accepts, and reads
+// those choices back from a theme it made. No DOM. Colours are only the suite's figure tokens (essentials.js TOKENS); fonts are only
+// the site's two font tokens. A literal colour or a typed font name is refused, so a built theme always follows the site.
 import { validateTheme } from "./themes.js";
+import { TOKENS } from "./essentials.js";
 
+/** [value, label] choices for the colour selects: the suite tokens only. */
+export const COLOURS = TOKENS.map(([label, value]) => [value, label]);
+/** [value, label] choices for the font select: the site's two font tokens only. */
+export const FONTS = [["var(--fig-font)", "Site text font"], ["var(--fig-font-mono)", "Site code font"]];
 export const DEFAULTS = {
   name: "my-theme", background: "var(--fig-background)", ink: "var(--fig-ink)", accent: "var(--fig-accent)", shade: "var(--fig-shade)",
   font: "var(--fig-font)", mono: "var(--fig-font-mono)", size: 30, h1: 1.7, h2: 1.35,
 };
-const COLOUR = /^(?:var\(--fig-[a-z-]+\)|#[0-9a-fA-F]{3,8})$/;
-const FONT = /^(?:var\(--fig-font(?:-mono)?\)|[A-Za-z0-9 ,'"_-]{1,80})$/;
+/** The builder's form: [key, label, kind]. `mono` is fixed to the site code font, so it has no field. */
+export const BUILDER_FIELDS = [
+  ["name", "Name", "text"], ["background", "Background", "colour"], ["ink", "Text colour", "colour"], ["accent", "Accent", "colour"],
+  ["shade", "Code shade", "colour"], ["font", "Font", "font"], ["size", "Size px", "number"], ["h1", "H1 em", "number"], ["h2", "H2 em", "number"],
+];
+const COLOUR_VALUES = new Set(COLOURS.map(([v]) => v));
+const FONT_VALUES = new Set(FONTS.map(([v]) => v));
 const NAME = /^[A-Za-z0-9_-]{1,40}$/;
 
 /** { ok, spec, errors } with every field checked and filled from DEFAULTS. */
 export function cleanSpec(input = {}) {
   const spec = { ...DEFAULTS, ...Object.fromEntries(Object.entries(input).filter(([, v]) => v !== "" && v != null)) }, errors = [];
   if (!NAME.test(spec.name)) errors.push("Name: letters, digits, - and _ only.");
-  for (const k of ["background", "ink", "accent", "shade"]) if (!COLOUR.test(String(spec[k]))) errors.push(`${k}: use a suite colour or a #hex value.`);
-  for (const k of ["font", "mono"]) if (!FONT.test(String(spec[k]))) errors.push(`${k}: plain font names only.`);
+  for (const k of ["background", "ink", "accent", "shade"]) if (!COLOUR_VALUES.has(String(spec[k]))) errors.push(`${k}: pick a suite colour.`);
+  if (!FONT_VALUES.has(String(spec.font))) errors.push("Font: pick a site font.");
+  if (spec.mono !== DEFAULTS.mono) errors.push("Code font: the site code font only.");
   spec.size = Number(spec.size); spec.h1 = Number(spec.h1); spec.h2 = Number(spec.h2);
   if (!(spec.size >= 16 && spec.size <= 60)) errors.push("Size: 16 to 60 px.");
   for (const k of ["h1", "h2"]) if (!(spec[k] >= 0.8 && spec[k] <= 4)) errors.push(`${k}: 0.8 to 4 em.`);
   return { ok: errors.length === 0, spec, errors };
 }
 
-/** Theme CSS for a spec. Throws only through errors in cleanSpec; use buildTheme for the checked result. */
+/** Theme CSS for a spec. Only called with a spec cleanSpec passed. */
 function css(s) {
   return `/* @theme ${s.name} */
 /* builder ${JSON.stringify(s)} */
@@ -42,6 +54,12 @@ export function buildTheme(input, taken = []) {
   if (!c.ok) return { ok: false, css: "", name: c.spec.name, errors: c.errors };
   const text = css(c.spec), v = validateTheme(text, taken);
   return { ok: v.ok, css: v.ok ? text : "", name: c.spec.name, errors: v.errors };
+}
+
+/** CSS for the live preview: the buildTheme CSS without the name and taken checks (a preview may use any name). "" if the choices are invalid. */
+export function previewCss(input) {
+  const c = cleanSpec(input);
+  return c.ok ? css(c.spec) : "";
 }
 
 /** The spec a built theme was made from, or null (a theme from elsewhere has no builder line). */

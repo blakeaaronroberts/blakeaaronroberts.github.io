@@ -316,3 +316,9 @@ Deno.test("IFSTYLE: the page and the Workbench load form-card.css before require
   }
   assert(!/\.rq \.ui-input|\.rq \.ui-btn:not|\.rq h3|\.rq-insert-head \{|text-transform/.test(await rd("../src/requirements.css")), "copied rules");
 });
+
+Deno.test("DOCSTYLE: the Insert panel uses the shared sticky chips, no local copy", () => {
+  const rd = (p) => Deno.readTextFileSync(new URL(p, import.meta.url));
+  assert(/class: "rq-insert ui-chips is-sticky"/.test(rd("../src/parts-editor.js")), "is-sticky");
+  assert(!/position: (sticky|static)/.test(rd("../src/requirements.css")), "local sticky rule");
+});

@@ -35,8 +35,8 @@ Deno.test("box renders with its position and survives the sanitiser", () => {
   assert(!/<script/i.test(html), "no script");
 });
 Deno.test("theme builder makes a valid theme and reads it back", () => {
-  const r = buildTheme({ name: "mine", size: 28, accent: "#aa3300" });
-  assert(r.ok && r.css.includes("@theme mine") && r.css.includes("#aa3300"), r.errors.join());
+  const r = buildTheme({ name: "mine", size: 28, accent: "var(--fig-high)" });
+  assert(r.ok && r.css.includes("@theme mine") && r.css.includes("var(--fig-high)"), r.errors.join());
   const s = readSpec(r.css);
   assert(s.name === "mine" && s.size === 28 && s.ink === "var(--fig-ink)", JSON.stringify(s));
   assert(readSpec("/* @theme x */ section{}") === null, "foreign");
@@ -47,6 +47,7 @@ Deno.test("theme builder refuses bad input", () => {
   assert(!buildTheme({ name: "default" }).ok, "built-in name");
   assert(!buildTheme({ name: "a b" }).ok, "name");
   assert(!buildTheme({ accent: "url(http://x)" }).ok, "colour");
+  assert(!buildTheme({ accent: "#aa3300" }).ok, "literal colour");
   assert(!buildTheme({ font: "x;} @import 'http://x" }).ok, "font");
   assert(!cleanSpec({ size: 5 }).ok, "size");
   assert(!buildTheme({ name: "mine" }, ["mine"]).ok, "taken");

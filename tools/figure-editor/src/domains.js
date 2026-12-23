@@ -11,7 +11,7 @@
 //   tabsOf(workbench, keys)          the keys of `keys` that belong to a workbench, in order
 //   workbenchForProject(parts)       the workbench an opened project's contents point to: any circuit part Circuits, a diagram or requirements alone Systems, else null
 //   embedUrl(page, view)             the address of this page as an embed, carrying embed and the tab in view (EMB1.9)
-//   embedSnippet(page, view)         the iframe text to paste into Canvas
+//   embedSnippet(page, view, ink)    the iframe text to paste into Canvas; ink is the figure ink role
 //   nextStep(kind, mode)             what to say instead of "has no ...": a next-step prompt, or null to hide the part
 
 /**
@@ -95,10 +95,10 @@ export function embedUrl(page, view) {
   return u.href;
 }
 
-/** EMB1.9: the iframe for Canvas (plan section 4): no script, fixed height. */
-export function embedSnippet(page, view) {
+/** EMB1.9: the iframe for Canvas (plan section 4): no script, fixed height. `ink` is the figure ink role (the caller reads it); the frame is currentColor without it. */
+export function embedSnippet(page, view, ink = "currentColor") {
   const src = embedUrl(page, view).replaceAll("&", "&amp;");
-  return `<iframe src="${src}"\n        title="Workbench" width="100%" height="800"\n        style="border:1px solid #888" loading="lazy" allowfullscreen></iframe>`;
+  return `<iframe src="${src}"\n        title="Workbench" width="100%" height="800"\n        style="border:1px solid ${ink}" loading="lazy" allowfullscreen></iframe>`;
 }
 
 /**

@@ -378,6 +378,55 @@ Put into
 ### `S.restore`
 Restore
 
+### `S.warnHelp`
+Checked as you type. Fix these before you export.
+
+### `S.outputHelp`
+Built from your sections. Export saves it with the figures.
+
+### `S.blocksHelp`
+One entry per block. Take the names from the diagram or add them by hand.
+
+### `S.importHelp`
+Save these outlines, or start a new document from one.
+
+### `S.sectionsHelp`
+Write each section in Markdown. The LaTeX updates as you type.
+
+### `S.insertHead`
+Insert
+
+### `S.insertWhere`
+Click in a section first, then pick what to insert.
+
+### `S.insertKinds.figure`
+Figure
+
+### `S.insertKinds.table`
+Table
+
+### `S.insertKinds.equation`
+Equation
+
+### `S.insertKinds.citation`
+Citation
+
+### `S.snippet.figure`
+![Caption](name.png){#fig:name}
+
+### `S.snippet.table`
+Table: Caption {#tbl:name}
+
+| A | B |
+|---|---|
+| 1 | 2 |
+
+### `S.snippet.equation`
+$$ y = mx + b $$ {#eq:name}
+
+### `S.snippet.citation`
+[@key]
+
 ### `S.problem.notObject`
 The outline is not an object.
 
@@ -582,6 +631,12 @@ An image inside a line of text is dropped; put it alone on its own line.
 ### `S.warn.tableNoCaption`
 A table has no caption. Add a line `Table: caption {#tbl:id}` before it.
 
+### `S.warn.unsafe`
+{what} was typeset as plain text, not LaTeX, because LaTeX would run commands or read files from it.
+
+### `S.warn.tooLong`
+A line of {n} characters is typeset as plain text, not parsed for formatting.
+
 ### `S.warn.captionOrphan`
 A `Table:` caption has no table next to it.
 
@@ -593,3 +648,54 @@ Reference {n} has no key; written as ref{n}. Start the item with [key].
 
 ### `S.warn.refDuplicate`
 Reference key {key} is used twice.
+
+### `S.warn.htmlIgnored`
+Raw HTML {tag} is shown as text, not converted.
+
+### `S.warn.footnote`
+Footnotes are not converted; the note is shown as plain text.
+
+### `S.warn.xref`
+Quarto cross reference {ref} is not converted; write @fig:id, @tbl:id, @eq:id or @sec:id instead.
+
+### `S.warn.shortcode`
+Quarto shortcode {code} is not converted.
+
+### `S.warn.codeBlock`
+A {lang} code block is shown as plain code; it is not run.
+
+### `S.warn.divIgnored`
+A div with class {cls} is not converted; its text is kept.
+
+### `S.warn.divStray`
+A closing ::: line has no block to close.
+
+### `S.warn.divUnclosed`
+A ::: block is not closed; it runs to the end of its section.
+
+### `S.warn.calloutOption`
+Callout option {key} is ignored.
+
+### `S.warn.headingAttr`
+Heading attribute {attr} is ignored.
+
+### `S.warn.frontIgnored`
+Front matter key {key} is not used in the LaTeX.
+
+### `S.warn.frontUnclosed`
+Front matter has no closing --- line; it is read as text.
+
+### `S.callout.note`
+Note
+
+### `S.callout.tip`
+Tip
+
+### `S.callout.warning`
+Warning
+
+### `S.callout.important`
+Important
+
+### `S.callout.caution`
+Caution

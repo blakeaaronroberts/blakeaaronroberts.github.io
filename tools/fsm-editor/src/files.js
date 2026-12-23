@@ -9,8 +9,11 @@ import { toSv } from "./sv.js";
 import { cell, tablesLatex, tablesOf } from "./tables.js";
 import { parseSequence, runSequence, timingData } from "./timing.js";
 import { problems } from "./doc.js";
+import { figureRole } from "../../shared/src/roles.js";
 
-const INK = "#000000", FONT = "'STIX Two Text', 'STIX Two', serif", MONO = "ui-monospace, 'Cascadia Mono', Consolas, monospace";
+/** The ink of the images: the page's figure ink role; currentColor where there is no page. */
+const inkRole = () => figureRole("ink") ?? "currentColor";
+const FONT ="'STIX Two Text', 'STIX Two', serif", MONO = "ui-monospace, 'Cascadia Mono', Consolas, monospace";
 
 const nameOf = (stem, what, ext) => `${stem}_fsm${what ? `_${what}` : ""}.${ext}`;
 const csvCell = (s) => (/[",\n]/.test(s) ? `"${String(s).replace(/"/g, '""')}"` : String(s));
@@ -33,7 +36,7 @@ const svgOf = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${
 
 /** The tables as an SVG of ink lines and text (no TeX, no theme colour). */
 export function tablesSvg(doc) {
-  const t = tablesOf(doc), tables = [["State encoding", t.codes], ["State transitions", t.transitions]];
+  const INK = inkRole(), t = tablesOf(doc), tables = [["State encoding", t.codes], ["State transitions", t.transitions]];
   let y = PAD, width = 0;
   const parts = [];
   for (const [caption, { head, rows }] of tables) {
@@ -57,7 +60,7 @@ export function tablesSvg(doc) {
 
 /** The equations as an SVG of text lines. */
 export function equationsSvg(doc) {
-  const rows = equationRows(doc), lines = rows.map((r) => `${r.name} = ${r.minimized}`);
+  const INK = inkRole(), rows = equationRows(doc), lines = rows.map((r) => `${r.name} = ${r.minimized}`);
   const w = Math.max(...lines.map((l) => l.length)) * CHAR + 2 * PAD;
   return svgOf(w, lines.length * ROW + 2 * PAD, lines.map((l, i) => `<text x="${PAD}" y="${PAD + i * ROW + 15}" font-size="${FS + 2}" fill="${INK}">${esc(l)}</text>`).join(""));
 }

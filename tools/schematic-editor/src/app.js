@@ -746,6 +746,9 @@ export async function mount(root, options = {}) {
 
   // ---- the properties panel ---------------------------------------------------------------
   const SIDE_OPTS = [["", "centred"], ["left", "left"], ["right", "right"], ["up", "above"], ["down", "below"]];
+  // SCHSTYLE: how an element's label words are set. Plain words only; text written with $ is taken as typed.
+  const FONT_OPTS = [["variable", "variable (math italic)"], ["text", "text (upright)"], ["mono", "monospace"]];
+  const FONT_TIP = 'data-tip="Set the label as a variable (math italic), upright text, or monospace"';
   const levelOpts = () => [["", "none"], ...LEVELS.map((l) => [l.value, `${l.value}: ${l.name}`, !pack.levelColour(l.value)])];
   const junctionIsFourWay = (id) => (junctionCounts(doc).get(id) ?? 0) >= pack.theme.junction.min_wires;
 
@@ -795,11 +798,12 @@ export async function mount(root, options = {}) {
       const def = el && pack.defFor(el);
       key = `el:${el?.id}`;
       html = `<p class="fe-ident" data-text="elDesc"></p><p class="fe-meta"><span data-tip="Position">⌖ <b data-text="elPos"></b></span><span data-tip="Rotation">⟳ <b data-text="elRot"></b></span><span data-tip="Mirror">⇋ <b data-text="elMirror"></b></span></p>` +
-        group("Label", field("Text", "elLabel", "", "Label (TeX, such as $R_1$)") + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
+        group("Label", field("Text", "elLabel", "", "Label (TeX, such as $R_1$)") + choice("Style", "elFont", FONT_OPTS, "", FONT_TIP) + (el ? styleFields("element", [`element:${el.id}`], values) : ""));
       if (el) {
         text.elDesc = `${el.id}: ${el.type}. ${def?.description ?? ""}`; text.elPos = el.at.join(", "); text.elRot = `${el.rotation ?? 0}°`;
         text.elMirror = pack.mirrorable(el.type) ? (el.mirror ? "on" : "off") : "n/a";
         values.elLabel = el.label ?? "";
+        values.elFont = D.labelFontsOf(doc, [el.id]).font;
         const g = el.type === BLOCK ? geometryOf(el.params) : null;
         const mod = instanceOf(el);
         if (mod) {   // F22.2: a module's block opens to show the module inside
@@ -828,6 +832,11 @@ export async function mount(root, options = {}) {
       text.summary = total(selection)
         ? `${count(selection.elements.length, "element")}, ${count(selection.wires.length, "wire")}, ${count(selection.ports.length, "port")} and ${count(selection.labels.length, "label")} selected`
         : `${count(doc.elements.length, "element")}, ${count(doc.wires.length, "wire")}, ${count(doc.ports.length, "port")}, ${count(doc.labels.length, "label")}`;
+      if (selection.elements.length > 1 && total(selection) === selection.elements.length) {   // SCHSTYLE: one style for a group; mixed until they agree
+        const { font, mixed } = D.labelFontsOf(doc, selection.elements);
+        values.elFont = font;
+        html += group("Label", choice("Style", "elFont", [...(mixed ? [["", "mixed", true]] : []), ...FONT_OPTS], "", FONT_TIP));
+      }
       if (wires.length === 1) {
         const end = (e) => (D.isPoint(e) ? `[${e.join(", ")}]` : e);
         html += `<dl><dt>Wire</dt><dd>${esc(wires[0].id)}: ${esc(end(wires[0].from))} to ${esc(end(wires[0].to))}</dd></dl>`;
@@ -911,6 +920,8 @@ export async function mount(root, options = {}) {
         commit(r.doc, "Added a label.");
         selection = { ...none(), labels: [r.index] };
         setTool("select");
+      } else if (name === "elFont") {
+        commit(D.setElementLabelFont(doc, selection.elements, v), "Label style changed.");
       } else if (name === "elLabel") {
         commit(D.setElementLabel(doc, selection.elements[0], v.trim()), "Label changed.");
       } else if (name.startsWith("blk")) {

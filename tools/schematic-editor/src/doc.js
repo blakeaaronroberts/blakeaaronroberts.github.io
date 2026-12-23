@@ -540,6 +540,10 @@ export function extractFragment(doc, pack, sel) {
   const mechLinks = (doc.groups?.mechanical_links ?? []).filter((l) => els.has(l.a) && els.has(l.b)).map((l) => ({ ...l }));   // both switches copied: the link is copied too
   const portTaps = Object.fromEntries(Object.entries(doc.groups?.port_taps ?? {}).filter(([port, wire]) => ports.has(port) && ws.has(wire)));
   const crossings = (doc.groups?.solder_crossings ?? []).map((crossing) => ({ ...crossing, wires: crossing.wires.filter((id) => ws.has(id)) })).filter((crossing) => crossing.wires.length >= 2);
+  // Label settings of the copied elements (their label, block text and pin labels) travel with them (SCHSTYLE).
+  const labelStyle = Object.fromEntries(Object.entries(doc.groups?.label_style ?? {})
+    .filter(([k]) => { const i = k.indexOf(":"); return ["element", "block", "pin", "pinname"].includes(k.slice(0, i)) && els.has(k.slice(i + 1).split(".")[0]); })
+    .map(([k, v]) => [k, { ...v }]));
   return {
     elements: doc.elements.filter((e) => els.has(e.id)).map(clone),
     wires,
@@ -550,6 +554,7 @@ export function extractFragment(doc, pack, sel) {
     ...(Object.keys(solderDots).length ? { solderDots } : {}),
     ...(Object.keys(portTaps).length ? { portTaps } : {}),
     ...(crossings.length ? { crossings } : {}),
+    ...(Object.keys(labelStyle).length ? { labelStyle } : {}),
   };
 }
 
@@ -569,6 +574,11 @@ export function pasteFragment(doc, pack, frag, d) {
     return dot > 0 ? `${map.get(end.slice(0, dot))}${end.slice(dot)}` : map.get(end);
   };
   for (const e of frag.elements) doc.elements.push({ ...clone(e), id: map.get(e.id), at: add(e.at, d) });
+  for (const [k, style] of Object.entries(frag.labelStyle ?? {})) {   // SCHSTYLE: the copied label settings follow the new ids
+    const i = k.indexOf(":"), rest = k.slice(i + 1), dot = rest.indexOf(".");
+    const base = map.get(dot > 0 ? rest.slice(0, dot) : rest);
+    if (base) doc.groups = { ...(doc.groups ?? {}), label_style: { ...(doc.groups?.label_style ?? {}), [`${k.slice(0, i)}:${base}${dot > 0 ? rest.slice(dot) : ""}`]: { ...style } } };
+  }
   for (const w of frag.wires) {
     const n = { ...clone(w), id: map.get(w.id), from: remap(w.from), to: remap(w.to) };
     if (w.via) n.via = w.via.map((p) => add(p, d));
@@ -705,6 +715,58 @@ export function setElementLabel(doc, id, text) {
   if (!el) throw new Error(`no element ${id}`);
   if (text) el.label = text; else delete el.label;
   return doc;
+}
+
+// ---- label font (SCHSTYLE) -----------------------------------------------------------
+// An element's label is set as a variable (math italic, the default), as upright text, or in monospace. The choice is
+// editor data: groups.label_style["element:<id>"].font. It is not a field of the element, which the circuit schema forbids.
+
+export const LABEL_FONTS = ["variable", "text", "mono"];
+const STYLED_FONTS = ["text", "mono"];
+
+/** The font of an element's label: "text" or "mono" if set, else "variable" (an unknown stored value is variable). */
+export function labelFontOf(doc, key) {
+  const font = doc.groups?.label_style?.[key]?.font;
+  return STYLED_FONTS.includes(font) ? font : "variable";
+}
+
+/** The one font the elements share, or {font: "", mixed: true} when they differ. */
+export function labelFontsOf(doc, ids) {
+  const fonts = new Set(ids.map((id) => labelFontOf(doc, `element:${id}`)));
+  if (fonts.size === 1) return { font: [...fonts][0], mixed: false };
+  return fonts.size === 0 ? { font: "variable", mixed: false } : { font: "", mixed: true };
+}
+
+/** The document with the elements' labels set to `font` ("variable" removes the setting). Pure. */
+export function setElementLabelFont(doc, ids, font) {
+  if (!LABEL_FONTS.includes(font)) throw new Error(`the label font must be variable, text or mono, not ${JSON.stringify(font)}`);
+  const d = clone(doc);
+  const map = { ...(d.groups?.label_style ?? {}) };
+  for (const id of ids) {
+    const k = `element:${id}`;
+    const s = { ...(map[k] ?? {}) };
+    if (font === "variable") delete s.font; else s.font = font;
+    if (Object.keys(s).length) map[k] = s; else delete map[k];
+  }
+  const groups = { ...(d.groups ?? {}) };
+  if (Object.keys(map).length) groups.label_style = map; else delete groups.label_style;
+  if (Object.keys(groups).length) d.groups = groups; else delete d.groups;
+  return d;
+}
+
+/** On load: a stored font that is not text or mono is the default, so it is dropped (and an empty entry with it). */
+function cleanLabelFonts(doc) {
+  if (!doc.groups?.label_style || typeof doc.groups.label_style !== "object") return;
+  const map = {};
+  for (const [k, s] of Object.entries(doc.groups.label_style)) {
+    if (!s || typeof s !== "object" || Array.isArray(s)) continue;
+    const kept = { ...s };
+    if (!STYLED_FONTS.includes(kept.font)) delete kept.font;
+    if (Object.keys(kept).length) map[k] = kept;
+  }
+  const groups = { ...doc.groups };
+  if (Object.keys(map).length) groups.label_style = map; else delete groups.label_style;
+  if (Object.keys(groups).length) doc.groups = groups; else delete doc.groups;
 }
 
 /** Arrowheads and a bus mark on wires: `bus` is optional text; an empty string marks an unlabeled bus, null removes the mark. */
@@ -1249,6 +1311,7 @@ export function parse(text) {
     const kept = doc.groups.mechanical_links.filter((l) => switchAt(l.a) && switchAt(l.b));
     if (kept.length) doc.groups.mechanical_links = kept; else delete doc.groups.mechanical_links;
   }
+  cleanLabelFonts(doc);
   return { doc: structuredClone(doc), nets: raw.nets ?? {} };
 }
 

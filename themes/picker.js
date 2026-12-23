@@ -26,12 +26,21 @@ const ICON = '<svg class="ui-palette-icon" viewBox="0 0 16 16" width="1em" heigh
 export function mountPicker(host, { doc = document, win = window } = {}) {
   const wrap = doc.createElement("div");
   wrap.className = "ui-palette";
-  wrap.innerHTML = `<button type="button" class="ui-palette-btn" aria-label="${PICKER_STRINGS.label}" title="${PICKER_STRINGS.label}" aria-haspopup="menu" aria-expanded="false" data-palette-button>${ICON}</button><div class="ui-palette-menu" role="menu" aria-label="${PICKER_STRINGS.menu}" hidden>${Object.entries(PALETTES).map(([id, p]) => `<button type="button" role="menuitemradio" class="ui-palette-item" data-palette="${id}" aria-checked="false">${p.label}</button>`).join("")}</div>`;
+  wrap.innerHTML = `<button type="button" class="ui-palette-btn" aria-label="${PICKER_STRINGS.label}" data-tip="${PICKER_STRINGS.label}" aria-haspopup="menu" aria-expanded="false" data-palette-button>${ICON}</button><div class="ui-palette-menu" role="menu" aria-label="${PICKER_STRINGS.menu}" hidden>${Object.entries(PALETTES).map(([id, p]) => `<button type="button" role="menuitemradio" class="ui-palette-item" data-palette="${id}" aria-checked="false">${p.label}</button>`).join("")}</div>`;
   host.append(wrap);
   const button = wrap.querySelector("[data-palette-button]"), menu = wrap.querySelector(".ui-palette-menu");
   const mark = (cur) => { for (const b of menu.querySelectorAll("[data-palette]")) b.setAttribute("aria-checked", String(b.dataset.palette === cur)); };
   const open = (yes) => { menu.hidden = !yes; button.setAttribute("aria-expanded", String(yes)); if (yes) (menu.querySelector("[aria-checked=true]") ?? menu.querySelector("[data-palette]"))?.focus?.(); };
   button.addEventListener("click", () => open(menu.hidden));
+  // Menu-button keys: Arrow Down or Up on the button opens the menu (focus lands on the current palette).
+  button.addEventListener("keydown", (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault?.(); open(true); } });
+  // Arrow keys, Home and End move focus among the menuitemradio items; the list wraps.
+  menu.addEventListener("keydown", (e) => {
+    const items = [...menu.querySelectorAll("[data-palette]")], n = items.length, i = items.indexOf(e.target);
+    const to = { ArrowDown: (i + 1) % n, ArrowUp: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined || n === 0) return;
+    e.preventDefault?.(); items[to].focus?.();
+  });
   menu.addEventListener("click", (e) => { const b = e.target?.closest?.("[data-palette]"); if (!b) return; mark(setPalette(b.dataset.palette, { doc, win })); open(false); });
   doc.addEventListener?.("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { open(false); button.focus?.(); } });
   doc.addEventListener?.("click", (e) => { if (!menu.hidden && !wrap.contains?.(e.target)) open(false); });
