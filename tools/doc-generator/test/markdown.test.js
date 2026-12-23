@@ -319,3 +319,24 @@ Deno.test("footnotes: documents without footnotes are unchanged", () => {
   has(c.tex, "[^1]: not a note");
   eq(codes(c), []);
 });
+
+const lineOf = (r, code) => r.warnings.find((w) => w.code === code)?.line;
+Deno.test("warnings carry the 1-based source line", () => {
+  eq(lineOf(mdToLatex("One.\n\nTwo <span>x</span>."), "html-ignored"), 3, "body");
+  eq(lineOf(mdToLatex("- a\n- b <span>x</span>\n- c"), "html-ignored"), 2, "list");
+  eq(lineOf(mdToLatex("Line one\nline two\nline three[^q] end"), "footnote-undefined"), 3, "multi-line paragraph");
+  eq(lineOf(mdToLatex("::: {.callout-note}\nA\n\nB <i>x</i>\n:::"), "html-ignored"), 4, "inside a div");
+  eq(lineOf(mdToLatex("A\n\n[^q]: Orphan.\n\nB"), "footnote-unused"), 3, "unused definition");
+  eq(lineOf(mdToLatex("A\n\n$$\n\\input{f}\n$$"), "unsafe-math"), 3, "display block starts at its first line");
+  eq(lineOf(mdToLatex("x", { lineOffset: 10 }), "none"), undefined);
+  eq(lineOf(mdToLatex("<b>x</b>", { lineOffset: 10 }), "html-ignored"), 11, "offset");
+});
+Deno.test("warnings after front matter use original line numbers", () => {
+  const fm = parseFrontMatter("---\ntitle: T\nkeywords: [a]\n---\n\nBody <u>x</u>");
+  eq(fm.bodyStart, 4);
+  eq(lineOf(fm, "front-matter-ignored"), 3, "front matter key");
+  eq(lineOf(mdToLatex(fm.body, { lineOffset: fm.bodyStart }), "html-ignored"), 6, "body after front matter");
+});
+Deno.test("documents without problems have no warnings", () => {
+  eq(mdToLatex("# H\n\nText\n\n- a\n- b").warnings, []);
+});

@@ -44,7 +44,7 @@ export function mount(element) {
 
   const show = () => {
     preview.textContent = current.tex;
-    warnings.replaceChildren(...current.warnings.map((w) => h("li", { text: w.message })));
+    warnings.replaceChildren(...current.warnings.map((w) => h("li", { text: w.line ? fill(S.atLine, { n: w.line, message: w.message }) : w.message })));
     if (!current.warnings.length) warnings.replaceChildren(h("li", { text: S.noWarnings }));
     named.replaceChildren(
       h("h4", { text: S.namedHead }),
