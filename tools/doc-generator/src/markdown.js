@@ -1,12 +1,20 @@
-// Markdown to LaTeX (IEEE style). Pure, no DOM. One section body at a time.
+// Markdown to LaTeX (IEEE style). Pure, no DOM. One section body at a time, or a whole file with its front matter.
 //
 //   mdToLatex(md, { depth, prefix }) -> { tex, cites, figures, tables, warnings }
-//     depth   the heading depth of the section this body sits in (1 = \section); a body heading "#" is one level below it
+//     depth   the heading depth of the section this body sits in (1 = \section); a body heading "#" is one level below it.
+//             A whole document passes depth 0, so "#" is \section.
 //     prefix  makes auto labels unique across sections (fig:<prefix>-1)
+//   parseFrontMatter(md) -> { meta: { title?, author?: [], date?, abstract? }, body, warnings }
+//     A YAML block between two "---" lines at the top. Only the keys above are used; the rest are reported.
+//   inline(s, ctx) -> LaTeX for one run of inline Markdown; ctx = { cites, warnings }
 //
-// Supported: headings, paragraphs, bullet and numbered lists (nested), fenced code, quotes, pipe tables (with a `Table: caption {#tbl:id}`
-// line before or after), figures (`![caption](file.png){#fig:id}` alone on a line), display maths (`$$ ... $$ {#eq:id}`), and inline
-// bold, italic, code, links, maths, line breaks (`<br>`), citations `[@key; @key2]` and cross references `@fig:id` `@tbl:id` `@eq:id` `@sec:id`.
+// Supported: headings (`{#sec:id}` label, `{.unnumbered}` starred), paragraphs, bullet and numbered lists (nested), fenced code,
+// quotes, pipe tables (with a `Table: caption {#tbl:id}` line before or after), figures (`![caption](file.png){#fig:id}` alone on a
+// line), display maths (`$$ ... $$ {#eq:id}`), Quarto callouts (`::: {.callout-note}` ... `:::`, title from the attribute, a heading
+// inside, or the type name) as a quote with a bold title, inline bold, italic, code, links, maths, line breaks (`<br>`), citations
+// `[@key; @key2]` and cross references `@fig:id` `@tbl:id` `@eq:id` `@sec:id`.
+// Anything else is kept as text and reported in `warnings` (raw HTML, footnotes, Quarto `@fig-id` references, shortcodes, executable
+// code cells, other divs and attributes). Nothing is dropped without a warning.
 // IEEE labels come from the class (IEEEtran prints "Fig. 1" and "TABLE I"); references to them read "Fig. 1" and "Table I".
 import { S, fill } from "./strings.js";
 
@@ -32,9 +40,24 @@ const RE = new RegExp([
 ].join(""), "g");
 
 const url = (u) => u.replace(/([%#\\])/g, "\\$1");
+const RAW_TAG = /<\/?([A-Za-z][\w-]*)(?:\s[^<>]*)?\/?>/g;
 
-/** One run of inline Markdown as LaTeX. `ctx` collects citations. */
+/** Warnings for inline syntax this converter does not turn into LaTeX. Code spans are not checked. */
+function checkInline(s, ctx) {
+  const plain = String(s ?? "").replace(/`[^`]*`/g, "");
+  for (const m of plain.matchAll(RAW_TAG)) if (m[1].toLowerCase() !== "br") ctx.warnings.push({ code: "html-ignored", message: fill(S.warn.htmlIgnored, { tag: m[0] }) });
+  if (/\[\^[^\]]+\]/.test(plain)) ctx.warnings.push({ code: "footnote-unsupported", message: S.warn.footnote });
+  for (const m of plain.matchAll(/@(?:fig|tbl|eq|sec)-[\w-]+/g)) ctx.warnings.push({ code: "xref-unsupported", message: fill(S.warn.xref, { ref: m[0] }) });
+  for (const m of plain.matchAll(/\{\{<.*?>\}\}/g)) ctx.warnings.push({ code: "shortcode-unsupported", message: fill(S.warn.shortcode, { code: m[0] }) });
+}
+
+/** One run of inline Markdown as LaTeX. `ctx` collects citations and warnings. */
 export function inline(s, ctx = { cites: new Set(), warnings: [] }) {
+  checkInline(s, ctx);
+  return inlineRun(s, ctx);
+}
+
+function inlineRun(s, ctx) {
   let out = "", last = 0;
   for (const m of String(s ?? "").matchAll(RE)) {
     out += texEscape(s.slice(last, m.index));
@@ -51,9 +74,9 @@ export function inline(s, ctx = { cites: new Set(), warnings: [] }) {
       out += `${REF_WORD[g.xk]}\\ref{${g.xk}:${labelId(id)}}${g.xk === "eq" ? ")" : ""}${tail ? texEscape(tail) : ""}`;
     } else if (g.lurl !== undefined) {
       if (g.img) { ctx.warnings.push({ code: "inline-image", message: S.warn.inlineImage }); }
-      else out += /^(https?:|mailto:)/i.test(g.lurl) ? `\\href{${url(g.lurl)}}{${inline(g.ltext, ctx)}}` : `${inline(g.ltext, ctx)}`;
-    } else if (g.b1 !== undefined || g.b2 !== undefined) out += `\\textbf{${inline(g.b1 ?? g.b2, ctx)}}`;
-    else if (g.i1 !== undefined || g.i2 !== undefined) out += `\\emph{${inline(g.i1 ?? g.i2, ctx)}}`;
+      else out += /^(https?:|mailto:)/i.test(g.lurl) ? `\\href{${url(g.lurl)}}{${inlineRun(g.ltext, ctx)}}` : `${inlineRun(g.ltext, ctx)}`;
+    } else if (g.b1 !== undefined || g.b2 !== undefined) out += `\\textbf{${inlineRun(g.b1 ?? g.b2, ctx)}}`;
+    else if (g.i1 !== undefined || g.i2 !== undefined) out += `\\emph{${inlineRun(g.i1 ?? g.i2, ctx)}}`;
     else if (g.auto !== undefined) out += `\\url{${url(g.auto)}}`;
     else if (g.br !== undefined) out += "\\newline{}";
     else if (g.esc !== undefined) out += texEscape(g.esc);
@@ -64,11 +87,26 @@ export function inline(s, ctx = { cites: new Set(), warnings: [] }) {
 // ---- blocks ----
 const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 const FENCE = /^\s*(```+|~~~+)\s*(\S*)\s*$/;
-const HEAD = /^(#{1,6})\s+(.*?)\s*(?:\{#([\w:-]+)\})?\s*#*\s*$/;
+const HEAD = /^(#{1,6})\s+(.*?)\s*(?:\{([#.][^}]*)\})?\s*#*\s*$/;
 const SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{#([\w:-]+)\})?\s*$/;
 const CAPTION = /^Table:\s*(.*?)\s*(?:\{#([\w:-]+)\})?\s*$/i;
-const blockStart = (l) => !l.trim() || FENCE.test(l) || HEAD.test(l) || LIST.test(l) || /^\s*>/.test(l) || /^\s*\$\$/.test(l) || IMAGE.test(l.trim()) || /^\s*\|/.test(l) || CAPTION.test(l.trim()) || /^\s*([-*_])(\s*\1){2,}\s*$/.test(l);
+const DIV_OPEN = /^\s*:{3,}\s*\{([^}]*)\}\s*$/;
+const DIV_CLOSE = /^\s*:{3,}\s*$/;
+const CALLOUT = /^callout-(note|tip|warning|important|caution)$/;
+const ATTR = /(#[\w:.-]+)|(\.[\w-]+)|([\w-]+)=(?:"([^"]*)"|(\S+))/g;
+const blockStart = (l) => !l.trim() || FENCE.test(l) || HEAD.test(l) || LIST.test(l) || /^\s*>/.test(l) || /^\s*\$\$/.test(l) || IMAGE.test(l.trim()) || /^\s*\|/.test(l) || CAPTION.test(l.trim()) || /^\s*([-*_])(\s*\1){2,}\s*$/.test(l) || DIV_OPEN.test(l) || DIV_CLOSE.test(l);
+
+/** Pandoc-style attributes: `#id`, `.class`, `key="value"`. */
+function attrs(str = "") {
+  const a = { id: null, classes: [], kv: {} };
+  for (const m of String(str).matchAll(ATTR)) {
+    if (m[1]) a.id = m[1].slice(1);
+    else if (m[2]) a.classes.push(m[2].slice(1));
+    else a.kv[m[3]] = m[4] ?? m[5];
+  }
+  return a;
+}
 
 function cells(line) {
   const t = line.trim().replace(/^\|/, "").replace(/\|$/, ""), out = [];
@@ -111,12 +149,12 @@ function parseList(lines, i) {
   return { items: root.kids, next: i };
 }
 
-/** A Markdown body as LaTeX. */
+/** A Markdown body as LaTeX. Callouts and other divs recurse into the same counters, labels and warnings. */
 export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
   const lines = String(md ?? "").replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
   const ctx = { cites: new Set(), warnings: [] };
-  const figures = [], tables = [], out = [];
-  let i = 0, figN = 0, tblN = 0, pendingCaption = null;
+  const figures = [], tables = [];
+  let figN = 0, tblN = 0;
 
   const table = (head, aligns, rows, caption, id) => {
     tblN++;
@@ -126,75 +164,162 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
     tables.push({ label: lab, caption: caption ?? "" });
     const n = head.length, spec = `|${head.map((_, k) => colSpec(aligns[k])).join("|")}|`;
     const row = (r) => Array.from({ length: n }, (_, k) => inline(r[k] ?? "", ctx)).join(" & ") + " \\\\";
-    out.push(["\\begin{table}[!t]", ...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
+    return ["\\begin{table}[!t]", ...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
       `\\begin{tabularx}{\\linewidth}{${spec}}`, "\\hline", head.map((c) => `\\textbf{${inline(c, ctx)}}`).join(" & ") + " \\\\", "\\hline",
-      ...rows.map(row), "\\hline", "\\end{tabularx}", "\\end{table}"].join("\n"));
+      ...rows.map(row), "\\hline", "\\end{tabularx}", "\\end{table}"].join("\n");
   };
 
-  while (i < lines.length) {
-    const line = lines[i], t = line.trim();
-    if (!t) { i++; continue; }
-    let m;
-    if ((m = FENCE.exec(line))) {
-      const fence = m[1]; const body = [];
-      i++;
-      while (i < lines.length && !lines[i].trim().startsWith(fence)) body.push(lines[i++]);
-      i++;
-      out.push(`\\begin{verbatim}\n${body.join("\n")}\n\\end{verbatim}`);
-    } else if ((m = HEAD.exec(line))) {
-      const d = Math.min(5, depth + m[1].length);
-      out.push(`\\${SECTION_CMD[d]}{${inline(m[2], ctx)}}${m[3] ? `\\label{${labelId(m[3].startsWith("sec:") ? m[3] : `sec:${m[3]}`)}}` : ""}`);
-      i++;
-    } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push("\\noindent\\rule{\\linewidth}{0.4pt}"); i++; }
-    else if ((m = CAPTION.exec(t))) {
-      // caption before a table; a caption after a table was taken by the table below
-      pendingCaption = { text: m[1], id: m[2] };
-      i++;
-      while (i < lines.length && !lines[i].trim()) i++;
-      if (!(i < lines.length && /^\s*\|/.test(lines[i]))) { ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan }); pendingCaption = null; }
-    } else if (/^\s*\|/.test(line) && i + 1 < lines.length && SEP.test(lines[i + 1]) && /\|/.test(lines[i + 1])) {
-      const head = cells(line), aligns = cells(lines[i + 1]).map((c) => (/^:-+:$/.test(c) ? "c" : /-:$/.test(c) ? "r" : "l"));
-      i += 2;
-      const rows = [];
-      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
-      let cap = pendingCaption; pendingCaption = null;
-      if (!cap) {   // a caption line after the table (one blank line allowed)
-        let j = i; while (j < lines.length && !lines[j].trim()) j++;
-        const c = j < lines.length ? CAPTION.exec(lines[j].trim()) : null;
-        if (c) { cap = { text: c[1], id: c[2] }; i = j + 1; }
-      }
-      table(head, aligns, rows, cap?.text, cap?.id);
-    } else if ((m = IMAGE.exec(t))) {
-      figN++;
-      const file = m[2].replace(/\.svg$/i, ""), label = m[3] ? (m[3].startsWith("fig:") ? m[3] : `fig:${m[3]}`) : `fig:${prefix}-${figN}`;
-      figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
-      if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
-      out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=\\linewidth]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}"].join("\n"));
-      i++;
-    } else if (/^\s*\$\$/.test(line)) {
-      let text = t.slice(2); const body = [];
-      if (/\$\$/.test(text)) { body.push(text.slice(0, text.indexOf("$$"))); text = text.slice(text.indexOf("$$") + 2); i++; }
-      else { if (text.trim()) body.push(text); i++; while (i < lines.length && !/\$\$/.test(lines[i])) body.push(lines[i++]); const end = lines[i] ?? ""; body.push(end.slice(0, end.indexOf("$$"))); text = end.slice(end.indexOf("$$") + 2); i++; }
-      const id = /\{#(eq:[\w:-]+|[\w-]+)\}/.exec(text)?.[1];
-      const math = body.join("\n").trim();
-      out.push(id ? `\\begin{equation}\\label{${labelId(id.startsWith("eq:") ? id : `eq:${id}`)}}\n${math}\n\\end{equation}` : `\\[\n${math}\n\\]`);
-    } else if (/^\s*>/.test(line)) {
-      const body = [];
-      while (i < lines.length && /^\s*>/.test(lines[i])) body.push(lines[i++].replace(/^\s*>\s?/, ""));
-      out.push(`\\begin{quote}\n${inline(body.join(" ").trim(), ctx)}\n\\end{quote}`);
-    } else if (LIST.test(line)) {
-      const r = parseList(lines, i);
-      i = r.next;
-      out.push(listTex(r.items, ctx));
-    } else {
-      const body = [line.trim()];
-      i++;
-      while (i < lines.length && !blockStart(lines[i])) body.push(lines[i++].trim());
-      out.push(body.map((l, k) => (/( {2,}|\\)$/.test(lines[i - body.length + k] ?? "") && k < body.length - 1 ? `${inline(l.replace(/\\$/, ""), ctx)}\\\\` : inline(l, ctx))).join("\n"));
+  // A Quarto div: a callout becomes a quote with a bold title; any other div keeps its text and is reported.
+  const div = (a, inner) => {
+    const kind = a.classes.map((c) => CALLOUT.exec(c)).find(Boolean)?.[1];
+    if (!kind) {
+      for (const c of a.classes) ctx.warnings.push({ code: "div-class-ignored", message: fill(S.warn.divIgnored, { cls: c }) });
+      return blocks(inner).join("\n\n");
     }
+    for (const k of Object.keys(a.kv)) if (k !== "title") ctx.warnings.push({ code: "callout-option-ignored", message: fill(S.warn.calloutOption, { key: k }) });
+    let title = a.kv.title, rest = inner;
+    let k0 = 0;
+    while (k0 < inner.length && !inner[k0].trim()) k0++;
+    if (title === undefined && k0 < inner.length && HEAD.test(inner[k0])) { title = HEAD.exec(inner[k0])[2]; rest = inner.slice(k0 + 1); }
+    const body = blocks(rest).join("\n\n");
+    return `\\begin{quote}\n\\textbf{${inline(title ?? S.callout[kind], ctx)}}\\par${body ? `\n${body}` : ""}\n\\end{quote}`;
+  };
+
+  const blocks = (ls) => {
+    const out = [];
+    let i = 0, pendingCaption = null;
+    while (i < ls.length) {
+      const line = ls[i], t = line.trim();
+      if (!t) { i++; continue; }
+      let m;
+      if ((m = FENCE.exec(line))) {
+        const fence = m[1]; const body = [];
+        if (/^\{/.test(m[2])) ctx.warnings.push({ code: "code-block-unsupported", message: fill(S.warn.codeBlock, { lang: m[2] }) });
+        i++;
+        while (i < ls.length && !ls[i].trim().startsWith(fence)) body.push(ls[i++]);
+        i++;
+        out.push(`\\begin{verbatim}\n${body.join("\n")}\n\\end{verbatim}`);
+      } else if ((m = HEAD.exec(line))) {
+        const a = attrs(m[3]);
+        for (const c of a.classes) if (c !== "unnumbered") ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: `.${c}` }) });
+        for (const k of Object.keys(a.kv)) ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: k }) });
+        const d = Math.min(5, depth + m[1].length), starred = a.classes.includes("unnumbered") && d <= 3 ? "*" : "";
+        out.push(`\\${SECTION_CMD[d]}${starred}{${inline(m[2], ctx)}}${a.id ? `\\label{${labelId(a.id.startsWith("sec:") ? a.id : `sec:${a.id}`)}}` : ""}`);
+        i++;
+      } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push("\\noindent\\rule{\\linewidth}{0.4pt}"); i++; }
+      else if (DIV_CLOSE.test(line)) { ctx.warnings.push({ code: "div-stray", message: S.warn.divStray }); i++; }
+      else if (DIV_OPEN.test(line)) {
+        const a = attrs(DIV_OPEN.exec(line)[1]);
+        let nest = 1, j = i + 1;
+        while (j < ls.length) {
+          if (DIV_OPEN.test(ls[j])) nest++;
+          else if (DIV_CLOSE.test(ls[j]) && --nest === 0) break;
+          j++;
+        }
+        if (j >= ls.length) ctx.warnings.push({ code: "div-unclosed", message: S.warn.divUnclosed });
+        const inner = ls.slice(i + 1, j);
+        i = j + 1;
+        out.push(div(a, inner));
+      }
+      else if ((m = CAPTION.exec(t))) {
+        // caption before a table; a caption after a table was taken by the table below
+        pendingCaption = { text: m[1], id: m[2] };
+        i++;
+        while (i < ls.length && !ls[i].trim()) i++;
+        if (!(i < ls.length && /^\s*\|/.test(ls[i]))) { ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan }); pendingCaption = null; }
+      } else if (/^\s*\|/.test(line) && i + 1 < ls.length && SEP.test(ls[i + 1]) && /\|/.test(ls[i + 1])) {
+        const head = cells(line), aligns = cells(ls[i + 1]).map((c) => (/^:-+:$/.test(c) ? "c" : /-:$/.test(c) ? "r" : "l"));
+        i += 2;
+        const rows = [];
+        while (i < ls.length && /^\s*\|/.test(ls[i])) rows.push(cells(ls[i++]));
+        let cap = pendingCaption; pendingCaption = null;
+        if (!cap) {   // a caption line after the table (one blank line allowed)
+          let j = i; while (j < ls.length && !ls[j].trim()) j++;
+          const c = j < ls.length ? CAPTION.exec(ls[j].trim()) : null;
+          if (c) { cap = { text: c[1], id: c[2] }; i = j + 1; }
+        }
+        out.push(table(head, aligns, rows, cap?.text, cap?.id));
+      } else if ((m = IMAGE.exec(t))) {
+        figN++;
+        const file = m[2].replace(/\.svg$/i, ""), label = m[3] ? (m[3].startsWith("fig:") ? m[3] : `fig:${m[3]}`) : `fig:${prefix}-${figN}`;
+        figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
+        if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
+        out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=\\linewidth]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}"].join("\n"));
+        i++;
+      } else if (/^\s*\$\$/.test(line)) {
+        let text = t.slice(2); const body = [];
+        if (/\$\$/.test(text)) { body.push(text.slice(0, text.indexOf("$$"))); text = text.slice(text.indexOf("$$") + 2); i++; }
+        else { if (text.trim()) body.push(text); i++; while (i < ls.length && !/\$\$/.test(ls[i])) body.push(ls[i++]); const end = ls[i] ?? ""; body.push(end.slice(0, end.indexOf("$$"))); text = end.slice(end.indexOf("$$") + 2); i++; }
+        const id = /\{#(eq:[\w:-]+|[\w-]+)\}/.exec(text)?.[1];
+        const math = body.join("\n").trim();
+        out.push(id ? `\\begin{equation}\\label{${labelId(id.startsWith("eq:") ? id : `eq:${id}`)}}\n${math}\n\\end{equation}` : `\\[\n${math}\n\\]`);
+      } else if (/^\s*>/.test(line)) {
+        const body = [];
+        while (i < ls.length && /^\s*>/.test(ls[i])) body.push(ls[i++].replace(/^\s*>\s?/, ""));
+        out.push(`\\begin{quote}\n${inline(body.join(" ").trim(), ctx)}\n\\end{quote}`);
+      } else if (LIST.test(line)) {
+        const r = parseList(ls, i);
+        i = r.next;
+        out.push(listTex(r.items, ctx));
+      } else {
+        const body = [line.trim()];
+        i++;
+        while (i < ls.length && !blockStart(ls[i])) body.push(ls[i++].trim());
+        out.push(body.map((l, k) => (/( {2,}|\\)$/.test(ls[i - body.length + k] ?? "") && k < body.length - 1 ? `${inline(l.replace(/\\$/, ""), ctx)}\\\\` : inline(l, ctx))).join("\n"));
+      }
+    }
+    if (pendingCaption) ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan });
+    return out;
+  };
+
+  return { tex: blocks(lines).join("\n\n"), cites: ctx.cites, figures, tables, warnings: ctx.warnings };
+}
+
+const FM_KEYS = ["title", "author", "date", "abstract"];
+const unquote = (s) => { const q = /^(["'])(.*)\1$/.exec(s); return q ? q[2] : s; };
+
+/**
+ * The YAML front matter at the top of a file. Only title, author (a list or one name), date and abstract (text or a `|` block) are
+ * read; every other key is reported. Text with no front matter, or with no closing line, is the body.
+ */
+export function parseFrontMatter(md) {
+  const text = String(md ?? "").replace(/\r\n?/g, "\n");
+  const lines = text.split("\n");
+  const warnings = [];
+  const ignored = (key) => ({ code: "front-matter-ignored", message: fill(S.warn.frontIgnored, { key }) });
+  if (lines[0]?.trim() !== "---") return { meta: {}, body: text, warnings };
+  const end = lines.findIndex((l, k) => k > 0 && /^(---|\.\.\.)\s*$/.test(l));
+  if (end < 0) return { meta: {}, body: text, warnings: [{ code: "front-matter-unclosed", message: S.warn.frontUnclosed }] };
+  const y = lines.slice(1, end), raw = {};
+  for (let k = 0; k < y.length; k++) {
+    const m = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(y[k]);
+    if (!m) { if (y[k].trim()) warnings.push(ignored(y[k].trim())); continue; }
+    const cont = [];
+    let j = k + 1;
+    while (j < y.length && (!y[j].trim() || /^\s/.test(y[j]))) cont.push(y[j++]);
+    while (cont.length && !cont[cont.length - 1].trim()) cont.pop();
+    k = j - 1;
+    const v = m[2].trim();
+    if (v === "|" || v === ">") {
+      const widths = cont.filter((l) => l.trim()).map((l) => /^\s*/.exec(l)[0].length);
+      const ind = widths.length ? Math.min(...widths) : 0;
+      raw[m[1]] = cont.map((l) => (l.trim() ? l.slice(ind) : "")).join(v === "|" ? "\n" : " ").trim();
+    } else if (v === "") {
+      const items = [];
+      for (const l of cont) {
+        if (/^\s*-\s+/.test(l)) items.push(unquote(l.replace(/^\s*-\s+(name:\s*)?/, "").trim()));
+        else if (l.trim()) warnings.push(ignored(l.trim().split(":")[0]));
+      }
+      if (items.length) raw[m[1]] = items;
+    } else raw[m[1]] = unquote(v);
   }
-  if (pendingCaption) ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan });
-  return { tex: out.join("\n\n"), cites: ctx.cites, figures, tables, warnings: ctx.warnings };
+  const meta = {};
+  for (const [key, val] of Object.entries(raw)) {
+    if (!FM_KEYS.includes(key)) { warnings.push(ignored(key)); continue; }
+    if (key === "author") meta.author = Array.isArray(val) ? val : [val];
+    else meta[key] = Array.isArray(val) ? val.join(" ") : val;
+  }
+  return { meta, body: lines.slice(end + 1).join("\n"), warnings };
 }
 
 /**

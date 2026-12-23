@@ -1,5 +1,7 @@
 // Markdown to LaTeX: headings, lists, tables, figures, citations, escapes. Pure.
-import { bibItems, inline, mdToLatex, texEscape } from "../src/markdown.js";
+import { bibItems, inline, mdToLatex, parseFrontMatter, texEscape } from "../src/markdown.js";
+const codes = (r) => r.warnings.map((w) => w.code);
+const warned = (r, code, m = "") => assert(codes(r).includes(code), `${m} expected warning ${code}, got ${JSON.stringify(codes(r))}`);
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -90,4 +92,63 @@ Deno.test("references become bibitems with keys", () => {
   eq(r.warnings.map((w) => w.code), ["ref-no-key"]);
   eq(bibItems("").tex, "");
   eq(bibItems("1. [a] x\n2. [a] y").warnings[0].code, "ref-duplicate");
+});
+
+Deno.test("headings: {#sec:id} labels, {.unnumbered} starred, other attributes reported", () => {
+  const r = mdToLatex("# Intro {#sec:intro}\n\n# Notes {.unnumbered}\n\n# Odd {.foo}", { depth: 0 });
+  has(r.tex, "\\section{Intro}\\label{sec:intro}");
+  has(r.tex, "\\section*{Notes}");
+  has(r.tex, "\\section{Odd}");
+  warned(r, "heading-attr-ignored");
+  eq(mdToLatex("## Plain", { depth: 0 }).tex, "\\subsection{Plain}");
+});
+
+Deno.test("Quarto callouts become a titled quote: attribute title, heading inside, or the type name", () => {
+  eq(mdToLatex("::: {.callout-note}\nCheck the wiring.\n:::").tex, "\\begin{quote}\n\\textbf{Note}\\par\nCheck the wiring.\n\\end{quote}");
+  eq(mdToLatex("::: {.callout-note}\nx\n:::").warnings, []);
+  has(mdToLatex('::: {.callout-warning title="Heads up"}\nText.\n:::').tex, "\\textbf{Heads up}\\par\nText.");
+  has(mdToLatex("::: {.callout-tip}\n## Tip title\nBody line.\n:::").tex, "\\textbf{Tip title}\\par\nBody line.");
+  has(mdToLatex("::: {.callout-important}\n- one\n- two\n:::").tex, "\\begin{itemize}");
+  warned(mdToLatex('::: {.callout-note collapse="true"}\nx\n:::'), "callout-option-ignored");
+});
+
+Deno.test("callouts share figure numbers with the text around them; other divs keep their text", () => {
+  eq(mdToLatex("![A](a.png)\n\n::: {.callout-note}\n![B](b.png)\n:::\n\n![C](c.png)", { prefix: "s" }).figures.map((f) => f.label), ["fig:s-1", "fig:s-2", "fig:s-3"]);
+  eq(mdToLatex("::: {.aside}\nkept\n:::").tex, "kept");
+  warned(mdToLatex("::: {.aside}\nkept\n:::"), "div-class-ignored");
+  warned(mdToLatex("::: {.callout-note}\nunclosed"), "div-unclosed");
+});
+
+Deno.test("unsupported syntax is reported, never dropped", () => {
+  const h = mdToLatex("A <span>x</span> and line<br>break");
+  has(h.tex, "\\textless{}span\\textgreater{}x");
+  eq(codes(h).filter((c) => c === "html-ignored").length, 2);
+  eq(codes(mdToLatex("<br> and `<div>` in code")), []);
+  eq(codes(mdToLatex("<https://x.org/a>")), []);
+  warned(mdToLatex("A claim.[^1]\n\n[^1]: Note."), "footnote-unsupported");
+  warned(mdToLatex("see @fig-sys"), "xref-unsupported");
+  warned(mdToLatex("{{< video https://x >}}"), "shortcode-unsupported");
+  const c = mdToLatex("```{python}\nprint(1)\n```");
+  warned(c, "code-block-unsupported");
+  has(c.tex, "\\begin{verbatim}\nprint(1)\n\\end{verbatim}");
+});
+
+Deno.test("front matter: title, author list, date, abstract; the body follows it", () => {
+  const md = '---\ntitle: "A Study of Gates"\nauthor:\n  - Ada Lovelace\n  - name: Alan Turing\ndate: 2026-12-22\nabstract: |\n  First line.\n  Second line.\n---\n\n# Intro\n\nBody.';
+  const r = parseFrontMatter(md);
+  eq(r.meta, { title: "A Study of Gates", author: ["Ada Lovelace", "Alan Turing"], date: "2026-12-22", abstract: "First line.\nSecond line." });
+  eq(r.body.trim(), "# Intro\n\nBody.");
+  eq(r.warnings, []);
+  eq(parseFrontMatter("---\nabstract: One line.\n---\nx").meta, { abstract: "One line." });
+});
+
+Deno.test("front matter: unknown keys are reported; no front matter, or an unclosed one, is body text", () => {
+  const r = parseFrontMatter("---\ntitle: X\nkeywords: [a, b]\n---\nBody");
+  eq(r.meta, { title: "X" });
+  eq(codes(r), ["front-matter-ignored"]);
+  eq(parseFrontMatter("# Hi").meta, {});
+  eq(parseFrontMatter("# Hi").body, "# Hi");
+  const u = parseFrontMatter("---\ntitle: X\n# Hi");
+  eq(codes(u), ["front-matter-unclosed"]);
+  eq(u.body, "---\ntitle: X\n# Hi");
 });

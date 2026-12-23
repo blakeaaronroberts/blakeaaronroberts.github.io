@@ -79,7 +79,17 @@ export const S = {
     inlineImage: "An image inside a line of text is dropped; put it alone on its own line.", tableNoCaption: "A table has no caption. Add a line `Table: caption {#tbl:id}` before it.",
     captionOrphan: "A `Table:` caption has no table next to it.", figureNoCaption: "Figure {name} has no caption.",
     refNoKey: "Reference {n} has no key; written as ref{n}. Start the item with [key].", refDuplicate: "Reference key {key} is used twice.",
+    // MDTEX: converter warnings (the text is kept, never dropped)
+    htmlIgnored: "Raw HTML {tag} is shown as text, not converted.", footnote: "Footnotes are not converted; the note is shown as plain text.",
+    xref: "Quarto cross reference {ref} is not converted; write @fig:id, @tbl:id, @eq:id or @sec:id instead.",
+    shortcode: "Quarto shortcode {code} is not converted.", codeBlock: "A {lang} code block is shown as plain code; it is not run.",
+    divIgnored: "A div with class {cls} is not converted; its text is kept.", divStray: "A closing ::: line has no block to close.",
+    divUnclosed: "A ::: block is not closed; it runs to the end of its section.", calloutOption: "Callout option {key} is ignored.",
+    headingAttr: "Heading attribute {attr} is ignored.", frontIgnored: "Front matter key {key} is not used in the LaTeX.",
+    frontUnclosed: "Front matter has no closing --- line; it is read as text.",
   },
+  // MDTEX: callout titles when the callout gives none
+  callout: { note: "Note", tip: "Tip", warning: "Warning", important: "Important", caution: "Caution" },
 };
 
 export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));
