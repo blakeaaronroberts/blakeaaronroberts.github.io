@@ -65,7 +65,8 @@ export function mount(element) {
     show();
   };
 
-  src.addEventListener("input", run);
+  let timer = 0;   // typing re-converts after a short pause, not on every key
+  src.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 250); });
   cls.addEventListener("change", run);
   file.addEventListener("change", async () => {
     const f = file.files?.[0];

@@ -582,6 +582,12 @@ An image inside a line of text is dropped; put it alone on its own line.
 ### `S.warn.tableNoCaption`
 A table has no caption. Add a line `Table: caption {#tbl:id}` before it.
 
+### `S.warn.unsafe`
+{what} was typeset as plain text, not LaTeX, because LaTeX would run commands or read files from it.
+
+### `S.warn.tooLong`
+A line of {n} characters is typeset as plain text, not parsed for formatting.
+
 ### `S.warn.captionOrphan`
 A `Table:` caption has no table next to it.
 

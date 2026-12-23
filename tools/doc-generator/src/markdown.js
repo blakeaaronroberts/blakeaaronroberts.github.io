@@ -35,7 +35,7 @@ const RE = new RegExp([
   "|\\$(?<math>[^\\s$](?:[^$\\n]*?[^\\s$])?)\\$(?!\\d)",
   "|\\[(?<cite>@[\\w:.-]+(?:\\s*[;,]\\s*@[\\w:.-]+)*)\\]",
   "|@(?<xk>fig|tbl|eq|sec):(?<xid>[A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)*)",
-  "|(?<img>!)?\\[(?<ltext>[^\\]]*)\\]\\((?<lurl>[^)\\s]+)(?:\\s+\"[^\"]*\")?\\)",
+  "|(?<img>!)?\\[(?<ltext>[^\\]]*)\\]\\((?<lurl>(?:[^()\\s]|\\([^()\\s]*\\))+)(?:\\s+\"[^\"]*\")?\\)",
   "|\\*\\*(?<b1>(?=\\S)[\\s\\S]*?\\S)\\*\\*",
   "|__(?<b2>(?=\\S)[\\s\\S]*?\\S)__",
   "|\\*(?<i1>(?=[^\\s*])[\\s\\S]*?[^\\s*])\\*",
@@ -45,7 +45,16 @@ const RE = new RegExp([
   "|\\\\(?<esc>[\\\\`*_{}\\[\\]()#+\\-.!$|<>@~^%&])",
 ].join(""), "g");
 
-const url = (u) => u.replace(/([%#\\])/g, "\\$1");
+const URL_CHARS = { "{": "%7B", "}": "%7D", "^": "%5E", "\\": "%5C", "~": "%7E" };
+/** A URL for \href or \url: braces, carets, tildes and backslashes are percent-encoded so they cannot end the argument; % and # are escaped. */
+const url = (u) => u.replace(/[{}^\\~]/g, (c) => URL_CHARS[c]).replace(/([%#])/g, "\\$1");
+
+// Engine primitives (pdfTeX, XeTeX, LuaTeX) read files or run code, so any control word with those prefixes is refused.
+const UNSAFE_MATH = /\\(?:pdf|XeTeX|lua|latelua|luaexec|directlua)[A-Za-z]*|\\(?:input|include|InputIfFileExists|openin|openout|read|readline|write|immediate|catcode|csname|def|edef|gdef|xdef|let|futurelet|expandafter|scantokens|usepackage|RequirePackage|special|includegraphics|verbatiminput|lstinputlisting|endinput|everyeof|newread|newwrite|jobname|begin|end|newcommand|renewcommand|providecommand|DeclareRobustCommand|newenvironment|renewenvironment|uppercase|lowercase)(?![A-Za-z])|\\[\[\]()]|\$|\^\^|%/;
+const balanced = (s) => { let d = 0; for (const c of s) { if (c === "{") d++; else if (c === "}" && --d < 0) return false; } return d === 0; };
+/** Maths that LaTeX would run as commands or read files from: file and catcode commands, ^^ escapes, comments, delimiters, unbalanced braces. */
+const unsafeMath = (m) => UNSAFE_MATH.test(m) || !balanced(m);
+const MAX_RUN = 5000;   // longer runs are typeset as plain text, so the inline patterns stay fast
 const RAW_TAG = /<\/?([A-Za-z][\w-]*)(?:\s[^<>]*)?\/?>/g;
 
 /** Warnings for inline syntax this converter does not turn into LaTeX. Code spans are not checked. */
@@ -59,6 +68,10 @@ function checkInline(s, ctx) {
 
 /** One run of inline Markdown as LaTeX. `ctx` collects citations and warnings. */
 export function inline(s, ctx = { cites: new Set(), warnings: [] }) {
+  if (String(s ?? "").length > MAX_RUN) {
+    ctx.warnings.push({ code: "inline-too-long", message: fill(S.warn.tooLong, { n: String(s).length }) });
+    return texEscape(s);
+  }
   checkInline(s, ctx);
   return inlineRun(s, ctx);
 }
@@ -70,7 +83,10 @@ function inlineRun(s, ctx) {
     last = m.index + m[0].length;
     const g = m.groups;
     if (g.code !== undefined) out += `\\texttt{${texEscape(m[3])}}`;
-    else if (g.math !== undefined) out += `$${g.math}$`;
+    else if (g.math !== undefined) {
+      if (unsafeMath(g.math)) { ctx.warnings.push({ code: "unsafe-math", message: fill(S.warn.unsafe, { what: "A formula" }) }); out += texEscape(`$${g.math}$`); }
+      else out += `$${g.math}$`;
+    }
     else if (g.cite !== undefined) {
       // [@fig:id] is a cross reference (pandoc-crossref bracket form); the other keys are citations
       const toks = g.cite.split(/[;,]/).map((k) => k.trim().slice(1));
@@ -95,7 +111,19 @@ function inlineRun(s, ctx) {
 // ---- blocks ----
 const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
 const FENCE = /^\s*(```+|~~~+)(?!.*`)\s*(.*?)\s*$/;   // a backtick fence's info string has no backtick (CommonMark)
-const HEAD = /^(#{1,6})\s+(.*?)\s*(?:\{([#.][^}]*)\})?(?:\s+#+)?\s*$/;   // the closing #s need a space before them: "C#" keeps its #
+const HEAD = /^(#{1,6})[ \t]+(.*)$/;   // linear: headLine() cuts the attribute and the closing #s by hand
+/** A heading line as { level, text, attr }, or null. The closing #s need a space before them ("C#" keeps its #). */
+function headLine(line) {
+  const m = HEAD.exec(line);
+  if (!m) return null;
+  let text = m[2].trimEnd(), attr = "";
+  const am = /\{([#.][^}]*)\}$/.exec(text);
+  if (am) { attr = am[1]; text = text.slice(0, am.index).trimEnd(); }
+  let k = text.length;
+  while (k > 0 && text[k - 1] === "#") k--;
+  if (k < text.length && k > 0 && /\s/.test(text[k - 1])) text = text.slice(0, k).trimEnd();
+  return { level: m[1].length, text: text.trim(), attr };
+}
 const SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{#([\w:-]+)\})?\s*$/;
 const CAPTION = /^Table:\s*(.*?)\s*(?:\{#([\w:-]+)\})?\s*$/i;
@@ -188,9 +216,9 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
     let title = a.kv.title, rest = inner;
     let k0 = 0;
     while (k0 < inner.length && !inner[k0].trim()) k0++;
-    if (title === undefined && k0 < inner.length && HEAD.test(inner[k0])) {
-      const hm = HEAD.exec(inner[k0]), ha = attrs(hm[3]);
-      title = hm[2]; rest = inner.slice(k0 + 1);
+    if (title === undefined && k0 < inner.length && headLine(inner[k0])) {
+      const hm = headLine(inner[k0]), ha = attrs(hm.attr);
+      title = hm.text; rest = inner.slice(k0 + 1);
       // the title is bold text, not a section, so the heading's label and attributes cannot be kept: report them
       for (const x of [...(ha.id ? [`#${ha.id}`] : []), ...ha.classes.map((c) => `.${c}`), ...Object.keys(ha.kv)]) ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: x }) });
     }
@@ -204,20 +232,23 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
     while (i < ls.length) {
       const line = ls[i], t = line.trim();
       if (!t) { i++; continue; }
-      let m;
+      let m, hd;
       if ((m = FENCE.exec(line))) {
         const fence = m[1]; const body = [];
         if (/^\{/.test(m[2])) ctx.warnings.push({ code: "code-block-unsupported", message: fill(S.warn.codeBlock, { lang: m[2] }) });
         i++;
         while (i < ls.length && !ls[i].trim().startsWith(fence)) body.push(ls[i++]);
         i++;
-        out.push(`\\begin{verbatim}\n${body.join("\n")}\n\\end{verbatim}`);
-      } else if ((m = HEAD.exec(line))) {
-        const a = attrs(m[3]);
+        if (body.some((l) => /\\end\s*\{verbatim\}/.test(l))) {   // a line that ends the verbatim would let LaTeX run: typeset it as text
+          ctx.warnings.push({ code: "unsafe-code", message: fill(S.warn.unsafe, { what: "A code block that contains an end-of-verbatim line" }) });
+          out.push(`\\begin{flushleft}\\ttfamily\\small\n${body.map((l) => texEscape(l)).join("\\\\\n")}\n\\end{flushleft}`);
+        } else out.push(`\\begin{verbatim}\n${body.join("\n")}\n\\end{verbatim}`);
+      } else if ((hd = headLine(line))) {
+        const a = attrs(hd.attr);
         for (const c of a.classes) if (c !== "unnumbered") ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: `.${c}` }) });
         for (const k of Object.keys(a.kv)) ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: k }) });
-        const d = Math.min(5, depth + m[1].length), starred = a.classes.includes("unnumbered") && d <= 3 ? "*" : "";
-        out.push(`\\${SECTION_CMD[d]}${starred}{${inline(m[2], ctx)}}${a.id ? `\\label{${labelId(a.id.startsWith("sec:") ? a.id : `sec:${a.id}`)}}` : ""}`);
+        const d = Math.min(5, depth + hd.level), starred = a.classes.includes("unnumbered") && d <= 3 ? "*" : "";
+        out.push(`\\${SECTION_CMD[d]}${starred}{${inline(hd.text, ctx)}}${a.id ? `\\label{${labelId(a.id.startsWith("sec:") ? a.id : `sec:${a.id}`)}}` : ""}`);
         i++;
       } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push("\\noindent\\rule{\\linewidth}{0.4pt}"); i++; }
       else if (DIV_CLOSE.test(line)) { ctx.warnings.push({ code: "div-stray", message: S.warn.divStray }); i++; }
@@ -258,6 +289,13 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
       } else if ((m = IMAGE.exec(t))) {
         figN++;
         const file = m[2].replace(/\.svg$/i, ""), label = m[3] ? (m[3].startsWith("fig:") ? m[3] : `fig:${m[3]}`) : `fig:${prefix}-${figN}`;
+        // the path goes into \includegraphics raw: only plain relative names are allowed (no braces, colons, leading slash or ..)
+        if (!/^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/.test(file) || file.split("/").includes("..")) {
+          ctx.warnings.push({ code: "unsafe-figure", message: fill(S.warn.unsafe, { what: `The figure file ${m[2]} (a plain relative name is needed)` }) });
+          out.push("\\fbox{figure}");
+          i++;
+          continue;
+        }
         figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
         if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
         out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=\\linewidth]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}"].join("\n"));
@@ -267,7 +305,8 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         if (/\$\$/.test(text)) { body.push(text.slice(0, text.indexOf("$$"))); text = text.slice(text.indexOf("$$") + 2); i++; }
         else { if (text.trim()) body.push(text); i++; while (i < ls.length && !/\$\$/.test(ls[i])) body.push(ls[i++]); const end = ls[i] ?? ""; body.push(end.slice(0, end.indexOf("$$"))); text = end.slice(end.indexOf("$$") + 2); i++; }
         const id = /\{#(eq:[\w:-]+|[\w-]+)\}/.exec(text)?.[1];
-        const math = body.join("\n").trim();
+        let math = body.join("\n").trim();
+        if (unsafeMath(math)) { ctx.warnings.push({ code: "unsafe-math", message: fill(S.warn.unsafe, { what: "A display formula" }) }); math = `\\text{${texEscape(math)}}`; }
         out.push(id ? `\\begin{equation}\\label{${labelId(id.startsWith("eq:") ? id : `eq:${id}`)}}\n${math}\n\\end{equation}` : `\\[\n${math}\n\\]`);
       } else if (/^\s*>/.test(line)) {
         const body = [];
@@ -277,6 +316,10 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         const r = parseList(ls, i);
         i = r.next;
         out.push(listTex(r.items, ctx));
+      } else if (i + 1 < ls.length && /^\s*(=+|-+)\s*$/.test(ls[i + 1])) {   // setext heading: "Title" over === (level 1) or --- (level 2)
+        const d = Math.min(5, depth + (/=/.test(ls[i + 1]) ? 1 : 2));
+        out.push(`\\${SECTION_CMD[d]}{${inline(t, ctx)}}`);
+        i += 2;
       } else {
         const body = [line.trim()];
         i++;
@@ -322,7 +365,7 @@ export function parseFrontMatter(md) {
       raw[m[1]] = v[0] === "|"
         ? cont.map((l) => (l.trim() ? l.slice(ind) : "")).join("\n").trim()
         : cont.map((l) => l.trim()).filter(Boolean).join(" ");
-    } else if (/^\[.*\]$/.test(v)) raw[m[1]] = v.slice(1, -1).split(",").map((s) => unquote(s.trim())).filter(Boolean);   // flow list
+    } else if (/^\[.*\]$/.test(v)) raw[m[1]] = v.slice(1, -1).split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((s) => unquote(s.trim())).filter(Boolean);   // commas inside quotes do not split   // flow list
     else if (v === "") {
       const items = [];
       for (const l of cont) {

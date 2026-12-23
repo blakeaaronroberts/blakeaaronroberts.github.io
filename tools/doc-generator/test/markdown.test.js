@@ -206,3 +206,63 @@ Deno.test("regression: an orphan Table: line is kept as text, and reported", () 
   warned(r, "caption-orphan");
   eq(r.tex, "Table: Something important.\n\nA paragraph.");
 });
+
+// MDTEX security and parser review (a282b838): one regression test per reported item.
+Deno.test("regression: maths that reads files or redefines commands is typeset as text", () => {
+  const r = mdToLatex("Text $\\input{x}$ here", { depth: 0 });
+  warned(r, "unsafe-math");
+  assert(!r.tex.includes("\\input{x}"), "no \\input in output");
+  const p = mdToLatex("$\\pdfobj stream file {C:/s.txt}\\pdfrefobj$", { depth: 0 });
+  warned(p, "unsafe-math");
+  assert(!p.tex.includes("\\pdfobj"), "no pdf primitive in output");
+  const d = mdToLatex("$$\n\\input{x}\n$$", { depth: 0 });
+  warned(d, "unsafe-math");
+  assert(!d.tex.includes("\\input{x}"), "no \\input in display output");
+  const n = mdToLatex("$\\newcommand{\\a}{b}$", { depth: 0 });
+  warned(n, "unsafe-math");
+});
+
+Deno.test("regression: a code block cannot end its verbatim and resume LaTeX", () => {
+  const r = mdToLatex("```\n\\end{verbatim}\n\\input{secret}\n\\begin{verbatim}\n```", { depth: 0 });
+  warned(r, "unsafe-code");
+  assert(!r.tex.includes("\\input{secret}"), "no \\input in output");
+});
+
+Deno.test("regression: figure paths are plain relative names, or the figure is replaced and reported", () => {
+  const a = mdToLatex("![c](x}\\input{C:/s.txt}{x)", { depth: 0 });
+  warned(a, "unsafe-figure");
+  assert(!a.tex.includes("includegraphics"), "no includegraphics");
+  const b = mdToLatex("![c](C:/Users/u/private.pdf)", { depth: 0 });
+  warned(b, "unsafe-figure");
+  assert(!b.tex.includes("includegraphics"), "no includegraphics for an absolute path");
+  eq(mdToLatex("![c](plots/a.png)", { depth: 0 }).warnings, []);
+});
+
+Deno.test("regression: braces and carets in URLs are encoded, so they cannot end the \\href argument", () => {
+  const out = inline("[t](https://a}{x}^^5cinput{C:/s.txt}{)");
+  has(out, "\\href{https://a\\%7D");
+  assert(!out.includes("input{"), "no input{ in output");
+  const auto = inline("<https://a}^^5cinput{C:/s.txt}{>");
+  assert(!auto.includes("input{"), "no input{ in autolink");
+});
+
+Deno.test("regression: long headings and long runs stay fast", () => {
+  const t0 = performance.now();
+  mdToLatex("# a" + " ".repeat(3000) + "x}", { depth: 0 });
+  const r = mdToLatex("**a ".repeat(8000), { depth: 0 });
+  assert(performance.now() - t0 < 1500, "under 1.5 s");
+  warned(r, "inline-too-long");
+});
+
+Deno.test("regression: a flow list keeps commas inside quotes", () => {
+  eq(parseFrontMatter('---\nauthor: [Ada Lovelace, "Turing, A."]\n---\nx').meta.author, ["Ada Lovelace", "Turing, A."]);
+});
+
+Deno.test("regression: setext headings become sections", () => {
+  eq(mdToLatex("Intro\n=====\n\nBody.", { depth: 0 }).tex, "\\section{Intro}\n\nBody.");
+  eq(mdToLatex("Intro\n-----\n\nBody.", { depth: 0 }).tex, "\\subsection{Intro}\n\nBody.");
+});
+
+Deno.test("regression: link URLs may contain one balanced pair of parentheses", () => {
+  eq(inline("[x](https://en.wikipedia.org/wiki/Foo_(bar))"), "\\href{https://en.wikipedia.org/wiki/Foo_(bar)}{x}");
+});
