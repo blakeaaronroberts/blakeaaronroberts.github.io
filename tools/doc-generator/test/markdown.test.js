@@ -378,16 +378,9 @@ Deno.test("DOCFIG: figures are non-floating [H], in Markdown order, with caption
 });
 
 Deno.test("DOCFIG: tables are non-floating [H], in Markdown order", () => {
-  const r = mdToLatex("Before
-
-| a | b |
-|---|---|
-| 1 | 2 |
-
-Table: Cap {#tbl:t}
-
-After @tbl:t");
-  has(r.tex, "\begin{table}[H]"); assert(!r.tex.includes("[!t]"), "no floating");
+  const r = mdToLatex("Before\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nTable: Cap {#tbl:t}\n\nAfter @tbl:t");
+  has(r.tex, "\\begin{table}[H]"); assert(!r.tex.includes("[!t]"), "no floating");
   assert(r.tex.indexOf("Before") < r.tex.indexOf("{table}") && r.tex.indexOf("{table}") < r.tex.indexOf("After"), "order");
-  has(r.tex, "\caption{Cap}"); has(r.tex, "\label{tbl:t}"); has(r.tex, "Table~\ref{tbl:t}");
+  has(r.tex, "\\caption{Cap}"); has(r.tex, "\\label{tbl:t}"); has(r.tex, "Table~\\ref{tbl:t}");
 });
+
