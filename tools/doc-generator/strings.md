@@ -378,6 +378,55 @@ Put into
 ### `S.restore`
 Restore
 
+### `S.warnHelp`
+Checked as you type. Fix these before you export.
+
+### `S.outputHelp`
+Built from your sections. Export saves it with the figures.
+
+### `S.blocksHelp`
+One entry per block. Take the names from the diagram or add them by hand.
+
+### `S.importHelp`
+Save these outlines, or start a new document from one.
+
+### `S.sectionsHelp`
+Write each section in Markdown. The LaTeX updates as you type.
+
+### `S.insertHead`
+Insert
+
+### `S.insertWhere`
+Click in a section first, then pick what to insert.
+
+### `S.insertKinds.figure`
+Figure
+
+### `S.insertKinds.table`
+Table
+
+### `S.insertKinds.equation`
+Equation
+
+### `S.insertKinds.citation`
+Citation
+
+### `S.snippet.figure`
+![Caption](name.png){#fig:name}
+
+### `S.snippet.table`
+Table: Caption {#tbl:name}
+
+| A | B |
+|---|---|
+| 1 | 2 |
+
+### `S.snippet.equation`
+$$ y = mx + b $$ {#eq:name}
+
+### `S.snippet.citation`
+[@key]
+
 ### `S.problem.notObject`
 The outline is not an object.
 

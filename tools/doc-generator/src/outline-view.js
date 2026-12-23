@@ -44,7 +44,7 @@ export function outlineEditor({ h, field, session, say, focusNext, typed, afterT
     return el;
   };
   /** A checkbox; a refused change is put back. */
-  const box = (fk, label, checked, change) => h("label", { class: "ui-label dg-check" },
+  const box = (fk, label, checked, change) => h("label", { class: "ui-check dg-check" },
     h("input", { type: "checkbox", "data-fk": fk, checked, onchange: (e) => { if (!change(e.target.checked)) e.target.checked = checked; } }), h("span", { text: label }));
 
   const shipped = (o) => presetById(o.origin?.preset ?? session.doc.outlineId);
@@ -77,12 +77,12 @@ export function outlineEditor({ h, field, session, say, focusNext, typed, afterT
     const b = (kind, label, fn, disabled) => { const el = button(`${kind}:${id}`, label, () => fn(`${kind}:${id}`), { disabled }); el.setAttribute("aria-label", `${label}: ${n.title}`); return el; };
     const preset = shipped(o), at = preset && E.locate(preset, id), was = at && at.list[at.index];
     const auto = n.autofill ?? "";
-    const details = h("details", { class: "dg-options", "data-fk": `options:${id}`, open: open.has(id), ontoggle: (e) => { if (e.target.open) open.add(id); else open.delete(id); } },
+    const details = h("details", { class: "dg-options ui-form-more", "data-fk": `options:${id}`, open: open.has(id), ontoggle: (e) => { if (e.target.open) open.add(id); else open.delete(id); } },
       h("summary", { text: S.options }),
       field(S.kindLabel, select(`kind:${id}`, n.kind ?? "text", KINDS.map((k) => [k, S.kinds[k]]), (e) => { if (!apply((x) => E.setKind(x, id, e.target.value))) e.target.value = n.kind ?? "text"; })),
       box(`nobody:${id}`, S.headingOnly, n.body === false, (on) => apply((x) => E.setBody(x, id, !on))),
       field(S.autofillLabel, select(`auto:${id}`, auto, [["", S.sourceNone], ...ADAPTERS.map((a) => [a, a])], (e) => { if (!apply((x) => E.setAutofill(x, id, e.target.value))) e.target.value = auto; })),
-      auto ? h("p", { class: "dg-hint", text: S.needs[NEEDS[auto]] }) : null,
+      auto ? h("p", { class: "ui-note", text: S.needs[NEEDS[auto]] }) : null,
       E.needsBlock(o, id) ? h("p", { class: "ui-err", text: S.needsBlockHint }) : null,
       box(`repeat:${id}`, S.repeatLabel, !!n.repeat, (on) => apply((x) => E.setRepeat(x, id, on ? { id: `r-${id}`, label: n.title } : null))),
       n.repeat ? field(S.repeatName, text(`replabel:${id}`, n.repeat.label ?? "", (x, v) => E.setRepeat(x, id, { id: n.repeat.id, label: v }))) : null,
@@ -91,7 +91,7 @@ export function outlineEditor({ h, field, session, say, focusNext, typed, afterT
         const r = E.renameSection(x, id, was.title);
         return r.error ? r : E.setHint(r.outline, id, was.hint);
       }, { focus: `resetsec:${id}` })) : null);
-    return h("li", { class: "dg-node" },
+    return h("li", { class: "dg-node dg-item" },
       h("div", { class: "dg-row" },
         field(S.sectionTitle, title),
         b("up", S.up, up, !prev), b("down", S.down, down, !next), b("in", S.indent, indent, !prev || depth >= 5), b("out", S.outdent, outdent, !parent),
@@ -126,13 +126,13 @@ export function outlineEditor({ h, field, session, say, focusNext, typed, afterT
   /** The panel for the current outline. */
   return () => {
     const o = session.outline;
-    return h("section", { class: "dg-panel" }, h("h2", { text: S.editOutline }), h("p", { class: "dg-hint", text: S.editHelp }),
+    return h("section", { class: "ui-form-card dg-outline" }, h("h3", { text: S.editOutline }), h("p", { class: "ui-note", text: S.editHelp }),
       field(S.outlineName, text("name", o.name, (x, v) => E.setName(x, v))),
-      h("h3", { text: S.frontHead }), ...frontRows(o),
-      h("h3", { text: S.sectionsHead }),
+      h("h4", { text: S.frontHead }), ...frontRows(o),
+      h("h4", { text: S.sectionsHead }),
       h("ul", { class: "dg-tree" }, ...o.sections.map((n, i) => nodeRow(o, n, o.sections, i, null, 1))),
       h("div", { class: "dg-row" },
-        button("add-end", S.addSection, () => apply((x) => E.addSection(x, null, undefined, S.newSection), { focus: `title:${E.nextId(session.outline)}` })),
+        button("add-end", S.addSection, () => apply((x) => E.addSection(x, null, undefined, S.newSection), { focus: `title:${E.nextId(session.outline)}` }), { class: "ui-btn is-primary" }),
         button("reset", S.resetOutline, () => {
           if (!confirm(S.confirmReset)) return;
           focusNext("add-end");

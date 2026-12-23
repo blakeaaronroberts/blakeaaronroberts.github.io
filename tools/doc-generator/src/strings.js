@@ -44,6 +44,12 @@ export const S = {
   tooLarge: "The file is too large for an outline.",
   statusNeedsBlock: "Needs a block", needsBlockHint: "This autofill needs a block. Put the section under one that repeats for each block.",
   removedHead: "Removed text", removedHelp: "Text of sections no longer in the outline. It is not in the LaTeX.", restoreInto: "Put into", restore: "Restore",
+  // DOCSTYLE: card hints, the Insert panel
+  warnHelp: "Checked as you type. Fix these before you export.", outputHelp: "Built from your sections. Export saves it with the figures.",
+  blocksHelp: "One entry per block. Take the names from the diagram or add them by hand.", importHelp: "Save these outlines, or start a new document from one.",
+  sectionsHelp: "Write each section in Markdown. The LaTeX updates as you type.", insertHead: "Insert", insertWhere: "Click in a section first, then pick what to insert.",
+  insertKinds: { figure: "Figure", table: "Table", equation: "Equation", citation: "Citation" },
+  snippet: { figure: "![Caption](name.png){#fig:name}", table: "Table: Caption {#tbl:name}\n\n| A | B |\n|---|---|\n| 1 | 2 |", equation: "$$ y = mx + b $$ {#eq:name}", citation: "[@key]" },
   // messages from the outline, library, file and state code
   problem: {
     notObject: "The outline is not an object.", format: 'The outline format must be "{format}".', needsId: "The outline needs an id (letters, digits, - and _).",
