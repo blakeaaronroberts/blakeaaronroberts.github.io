@@ -18,3 +18,5 @@ date-format: "YYYY-MM"       # feeds the REV stamp
 {{< include _title-block.qmd >}}
 
 [Site under construction]{.label-mono}
+
+<p class="site-version site-version-landing">__SITE_VERSION__</p>

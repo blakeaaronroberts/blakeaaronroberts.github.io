@@ -7,6 +7,7 @@ project:
   output-dir: _site
   post-render:
     - scripts/copy-infohub.js  # serve infohub/ unchanged (Quarto would rewrite its CSS urls)
+    - scripts/version-stamp.js # __SITE_VERSION__ -> "<hash> · MM-DD" (dev locally)
     - scripts/sri.js           # integrity hashes on third-party scripts (scripts/third-party.json)
     - scripts/build-embeds.js  # curated embeds (embeds/) into _site/embeds/
   render:
@@ -100,6 +101,8 @@ website:
           - text: Aftercurrent
             href: toys/aftercurrent.qmd
     right:
+      - text: "__SITE_VERSION__"
+        aria-label: Site version
       - icon: github
         href: https://github.com/blakeaaronroberts
         aria-label: GitHub
