@@ -891,8 +891,8 @@ export async function mount(root, options = {}) {
       values.level = one ?? "";
     }
     // The link action (Blake: no top-rail button): exactly two switches or push buttons, and nothing else selected.
-    const pair = total(selection) === 2 ? D.linkPairState(doc, selection.elements) : null;
-    if (pair) html += group("Mechanical link", btn("link", pair.linked ? "Unlink switches" : "Link switches", "", "", pair.linked ? "Remove the dashed mechanical link between the two" : "Join the two with a dashed mechanical link (ganged)"));
+    const linkPair = total(selection) === 2 ? D.linkPairState(doc, selection.elements) : null;
+    if (linkPair) html += group("Mechanical link", btn("link", linkPair.linked ? "Unlink switches" : "Link switches", "", "", linkPair.linked ? "Remove the dashed mechanical link between the two" : "Join the two with a dashed mechanical link (ganged)"));
     return { key, html, text, values };
   }
 
