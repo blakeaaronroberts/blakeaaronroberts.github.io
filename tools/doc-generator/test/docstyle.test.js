@@ -109,3 +109,11 @@ Deno.test("Insert offers a cross-reference chip for each label in the document",
   assert(area.value.endsWith("@fig:plot"), area.value);
   t.view.destroy();
 });
+
+Deno.test("the page and the Workbench load form-card.css before the Doc Generator sheet", () => {
+  for (const f of ["../index.qmd", "../../workbench/index.qmd"]) {
+    const q = Deno.readTextFileSync(new URL(f, import.meta.url));
+    const card = q.indexOf("../shared/form-card.css"), own = q.indexOf("doc-generator.css");
+    assert(card > 0 && card < own, `${f}: form-card.css before doc-generator.css`);
+  }
+});
