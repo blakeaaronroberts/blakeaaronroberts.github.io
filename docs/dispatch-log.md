@@ -928,3 +928,35 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a492b7ecbdac22ecf)
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-slides | n/a | n/a | n/a | stopped (agent a1311f33c9f07f66f)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a4cc6374ff565dde5)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-22 | builder-editor | SCHLAYOUT right selection pane, glyph coverage in export font, export tooltip layering | SCHLAYOUT | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-22 | builder-sim | COL1 colour literals to tokens: simulator | COL1 | haiku/high
+2026-12-22 | builder-logic | COL1 colour literals to tokens: shared logic figures | COL1 | haiku/high
+2026-12-22 | builder-editor | COL1 colour literals to tokens: timing, figure-editor, fsm-editor | COL1 | haiku/high
+2026-12-22 | builder-toys | COL1 colour literals to tokens: aftercurrent, conway | COL1 | haiku/high
+2026-12-22 | reviewer-aesthetic | post-UXFIX re-check | UXFIX | haiku/low
+2026-12-22 | reviewer-engineer | structure, modularity, tests of recent merges | UXFIX | haiku/low
+2026-12-22 | reviewer-ip | licences, attribution, fonts, symbols | UXFIX | haiku/low
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a8fb656cdaee61fcb)
+2026-12-22 | builder-editor | SHELLFIX2 shell review items (cancel, dock source, guards, tests) | SHELLFIX2 | haiku/high
+2026-12-22 | builder-site | CI1 workflow hygiene (unwired tests, order, duplicate scan) | CI1 | haiku/high
+2026-12-23 | reviewer-ip | n/a | n/a | n/a | stopped (agent ac7cdfde7c0f93e6f)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aa5a7a112c86c3150)
+2026-12-22 | builder-editor | MDTEX standalone markdown to LaTeX page | MDTEX | haiku/high
+2026-12-23 | builder-sim | n/a | n/a | n/a | stopped (agent adbfe2f61b35a7a3d)
+2026-12-23 | builder-sim | n/a | n/a | n/a | stopped (agent adbfe2f61b35a7a3d)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent ab052b6260f218ee9)
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent a5fdb0688b992943d)
+2026-12-23 | builder-editor | IFSTYLE interface definition in requirements style | REQSTYLE | opus/high (Blake 2026-12-23)
+2026-12-23 | builder-editor | DOCSTYLE doc generator in requirements style | REQSTYLE | opus/high (Blake 2026-12-23)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1c7bee300090f4cd)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent af6c1bc76ebcb1c87)
+2026-12-23 | builder-sim | n/a | n/a | n/a | stopped (agent adbfe2f61b35a7a3d)
+2026-12-23 | builder-logic | n/a | n/a | n/a | stopped (agent adeb2f9307548989d)
