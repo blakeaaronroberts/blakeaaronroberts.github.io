@@ -907,3 +907,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-22 | builder-slides | SL2b slides remainder | SL2 | haiku/high
 2026-12-22 | reviewer-security | changes since last run | UXFIX | haiku/low
 2026-12-22 | reviewer-code | SYM1 and recent merges | UXFIX | haiku/low
+2026-12-23 | reviewer-security | n/a | n/a | n/a | stopped (agent a59d1122c78ba1059)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a83214f4b54d726e6)
+2026-12-22 | builder-editor | SHELLFIX pane resize bug, default dock sides | UXFIX | haiku/high
