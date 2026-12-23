@@ -86,73 +86,67 @@ toc: false
     width: min(92vmin, 900px);
   }
 
+  /* Chrome uses tools/shared/ui.css classes (.ui-panel, .ui-cell, .ui-btn, .ui-range,
+     .ui-select, .ui-check) and --ui-* tokens; the drawing keeps the --loom-* palette. */
   .loom-header {
     align-items: center;
-    background: var(--loom-background);
-    border-bottom: 1px solid var(--loom-grid);
     display: flex;
-    gap: 1rem;
+    gap: var(--ui-s3);
     justify-content: space-between;
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.65rem;
   }
 
-  .loom-kicker,
-  .loom-equation,
-  .loom-readout,
-  .loom-control-label,
-  .loom-control-output {
-    font-family: "IBM Plex Mono", monospace;
-  }
-
-  .loom-kicker {
-    color: var(--loom-muted);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .loom-header > div {
+    display: grid;
+    gap: 2px;
   }
 
   .loom-header h1 {
-    font-size: 1.2rem;
-    margin: 0.2rem 0 0;
+    font: var(--ui-fw-heading) var(--ui-fs-lead)/1.2 var(--ui-font-text);
+    margin: 0;
   }
 
   .loom-equation {
-    color: var(--loom-accent);
-    font-size: 0.75rem;
+    color: var(--role-muted);
+    font: 400 var(--ui-fs-control)/1.3 var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
     margin: 0;
     white-space: nowrap;
   }
 
   .loom-controls {
     display: grid;
-    gap: 0.5rem;
+    font: var(--ui-fw-text) var(--ui-fs-body)/1.45 var(--ui-font-text);
+    gap: var(--ui-s2);
     justify-items: start;
-    left: 1rem;
+    left: var(--ui-s3);
     max-width: min(100%, 940px);
     pointer-events: none;
     position: absolute;
-    top: 1rem;
+    top: var(--ui-s3);
     z-index: 21;
   }
 
+  .loom-toolbar .ui-btn {
+    box-shadow: var(--ui-shadow-float);
+  }
+
   .loom-controls-content {
-    background: var(--loom-background);
-    border: 1px solid var(--loom-grid);
+    box-shadow: var(--ui-shadow-float);
+    color: var(--role-ink);
+    display: grid;
+    gap: var(--ui-s3);
     max-height: calc(100dvh - 11rem);
     max-width: 940px;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0.75rem;
+    padding: var(--ui-s3);
     pointer-events: all;
   }
 
   .loom-controls-content h2 {
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    margin: 0 0 0.55rem;
-    text-transform: uppercase;
+    color: var(--role-muted);
+    font: var(--ui-fw-strong) var(--ui-fs-micro)/1.3 var(--ui-font-text);
+    margin: 0;
   }
 
   .loom-controls.is-collapsed .loom-controls-content {
@@ -160,38 +154,22 @@ toc: false
   }
 
   .loom-controls-toggle {
-    align-items: center;
-    background: var(--loom-background);
-    border: 1px solid var(--loom-grid);
-    border-radius: 0;
-    color: var(--loom-ink);
-    cursor: pointer;
-    display: flex;
-    font: 1.25rem/1 "IBM Plex Mono", monospace;
-    height: 2.25rem;
-    justify-content: center;
-    padding: 0;
+    font-size: var(--ui-fs-lead);
     pointer-events: all;
-    width: 2.25rem;
   }
 
   .loom-control-panel {
-    background: var(--loom-grid);
-    border: 1px solid var(--loom-grid);
     max-width: 900px;
-    padding: 1px;
   }
 
   .loom-control-grid {
     display: grid;
-    gap: 1px;
+    gap: var(--ui-s2);
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
 
   .loom-control {
-    background: var(--loom-background);
-    min-width: 0;
-    padding: 0.6rem 0.7rem;
+    background: var(--role-sunken);
   }
 
   .loom-control.wide {
@@ -201,137 +179,51 @@ toc: false
   .loom-control-head {
     align-items: baseline;
     display: flex;
-    gap: 0.5rem;
+    gap: var(--ui-s2);
     justify-content: space-between;
-    margin-bottom: 0.35rem;
-  }
-
-  .loom-control-label,
-  .loom-control-output {
-    font-size: 0.7rem;
   }
 
   .loom-control-label {
-    color: var(--loom-ink);
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    color: var(--role-muted);
+    font: var(--ui-fw-strong) var(--ui-fs-micro)/1.3 var(--ui-font-text);
   }
 
-  .loom-control-output {
-    color: var(--loom-muted);
-    white-space: nowrap;
+  .loom-motion .loom-control-label {
+    color: var(--role-ink);
+    font: var(--ui-fw-text) var(--ui-fs-body)/1.3 var(--ui-font-text);
   }
 
-  .loom-control input[type="range"] {
-    accent-color: var(--role-accent);
-    background: transparent;
-    display: block;
-    height: 30px;
+  .loom-control .ui-range {
     touch-action: pan-y;
-    width: 100%;
   }
 
-  .loom-control input[type="range"]::-webkit-slider-runnable-track {
-    background: var(--loom-grid);
-    height: 4px;
-  }
-
-  .loom-control input[type="range"]::-moz-range-track {
-    background: var(--loom-grid);
-    height: 4px;
-  }
-
-  .loom-control input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    background: var(--role-accent);
-    border: 1px solid var(--loom-ink);
-    border-radius: 0;
-    height: 14px;
-    margin-top: -5px;
-    width: 14px;
-  }
-
-  .loom-control input[type="range"]::-moz-range-thumb {
-    background: var(--role-accent);
-    border: 1px solid var(--loom-ink);
-    border-radius: 0;
-    height: 14px;
-    width: 14px;
+  .loom-control .ui-range:disabled {
+    opacity: 0.6;
   }
 
   .loom-control .ui-select-root { display: block; width: 100%; }
-  .loom-control select {
-    background: var(--loom-background);
-    border: 1px solid var(--loom-grid);
-    border-radius: 0;
-    color: var(--loom-ink);
-    font: 0.75rem "IBM Plex Mono", monospace;
-    min-height: 40px;
-    padding: 0.4rem;
+  .loom-control .ui-select {
+    background-color: var(--role-raised);
+    margin-top: var(--ui-s1);
     width: 100%;
-  }
-
-  .loom-motion {
-    align-items: center;
-    display: flex;
-    gap: 0.55rem;
-    min-height: 30px;
-  }
-
-  .loom-motion input {
-    accent-color: var(--role-accent);
-    height: 18px;
-    width: 18px;
-  }
-
-  .loom-control input:disabled {
-    opacity: 0.45;
   }
 
   .loom-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-top: 0.65rem;
-  }
-
-  .loom-actions button {
-    background: transparent;
-    border: 1px solid var(--loom-grid);
-    border-radius: 0;
-    box-shadow: none;
-    color: var(--loom-ink);
-    cursor: pointer;
-    font: 0.72rem "IBM Plex Mono", monospace;
-    letter-spacing: 0.04em;
-    min-height: 40px;
-    padding: 0.5rem 0.8rem;
-    text-transform: uppercase;
-  }
-
-  .loom-controls-toggle:hover,
-  .loom-actions button:hover {
-    background: color-mix(in srgb, var(--loom-accent) 12%, var(--loom-background));
-    border-color: var(--loom-accent);
-  }
-
-  .loom-controls-toggle:focus-visible,
-  .loom-actions button:focus-visible,
-  .loom-control :focus-visible {
-    outline: 2px solid var(--loom-accent);
-    outline-offset: 3px;
+    gap: var(--ui-s1);
   }
 
   .loom-readout {
-    background: var(--loom-background);
-    border: 1px solid var(--loom-grid);
-    bottom: 1rem;
-    color: var(--loom-muted);
-    font-size: 0.72rem;
-    left: 1rem;
-    padding: 0.65rem 0.8rem;
+    background: var(--role-raised);
+    border-radius: var(--ui-r-lg);
+    bottom: var(--ui-s3);
+    box-shadow: var(--ui-shadow-float);
+    color: var(--role-muted);
+    font: 400 var(--ui-fs-micro)/1.3 var(--ui-font-mono);
+    font-variant-numeric: tabular-nums;
+    left: var(--ui-s3);
+    padding: var(--ui-s2) var(--ui-s3);
     position: absolute;
     z-index: 20;
   }
@@ -347,30 +239,23 @@ toc: false
     stroke-linecap: round;
   }
 
-  .loom-readout {
-    border-top: 1px solid var(--loom-grid);
-    color: var(--loom-muted);
-    font-size: 0.75rem;
-    padding: 0.75rem 0.25rem 0.1rem;
-  }
-
   @media (max-width: 700px) {
     .loom-controls {
-      left: 0.5rem;
+      left: var(--ui-s2);
       max-width: none;
-      right: 0.5rem;
-      top: 0.5rem;
+      right: var(--ui-s2);
+      top: var(--ui-s2);
     }
 
-    .loom-controls-toggle {
+    .loom-toolbar .ui-btn {
       height: 44px;
-      width: 44px;
+      min-width: 44px;
     }
 
     .loom-controls-content {
       max-height: 62dvh;
       max-width: none;
-      padding: 0.5rem;
+      padding: var(--ui-s2);
       width: min(100%, 560px);
     }
 
@@ -382,41 +267,22 @@ toc: false
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .loom-control {
-      padding: 0.5rem;
+    .loom-control .ui-range {
+      height: 44px;
     }
 
-    .loom-control input[type="range"] {
-      height: 36px;
-    }
-
-    .loom-control input[type="range"]::-webkit-slider-thumb {
-      height: 22px;
-      margin-top: -9px;
-      width: 22px;
-    }
-
-    .loom-control input[type="range"]::-moz-range-thumb {
-      height: 22px;
-      width: 22px;
-    }
-
-    .loom-actions button {
+    .loom-actions .ui-btn {
       flex: 1;
-      min-height: 44px;
+      height: 44px;
     }
 
     .loom-readout {
-      bottom: 0.5rem;
-      left: 0.5rem;
+      bottom: var(--ui-s2);
+      left: var(--ui-s2);
     }
   }
 
   @media (max-width: 360px) {
-    .loom-control-panel {
-      max-width: none;
-    }
-
     .loom-control-grid {
       grid-template-columns: 1fr;
     }
@@ -444,7 +310,7 @@ toc: false
       <section class="loom-controls" id="loomControls" aria-labelledby="loom-controls-title">
         <div class="loom-toolbar">
         <button
-          class="loom-controls-toggle"
+          class="ui-btn is-icon loom-controls-toggle"
           id="loomToggleControls"
           type="button"
           aria-controls="loomControlsContent"
@@ -452,12 +318,12 @@ toc: false
           aria-label="Minimize controls"
           data-tip="Minimize controls"
         >−</button>
-        <button class="loom-info-button" id="loomInfoButton" type="button" aria-haspopup="dialog" aria-controls="loomInfo">Info</button>
+        <button class="ui-btn loom-info-button" id="loomInfoButton" type="button" aria-haspopup="dialog" aria-controls="loomInfo">Info</button>
         </div>
-        <div class="loom-controls-content" id="loomControlsContent">
+        <div class="ui-panel loom-controls-content" id="loomControlsContent">
           <header class="loom-header">
             <div>
-              <span class="loom-kicker">Modular drawing instrument / 01</span>
+              <span class="ui-micro loom-kicker">Modular drawing instrument / 01</span>
               <h1 id="loom-title">Orbit Loom</h1>
             </div>
             <p class="loom-equation" id="loomEquation">i × 2.40 mod 144</p>
@@ -465,85 +331,85 @@ toc: false
           <h2 id="loom-controls-title">Instrument settings</h2>
           <div class="loom-control-panel">
             <div class="loom-control-grid">
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomPointsCount">Points</label>
-              <output class="loom-control-output" id="loomPointsValue" for="loomPointsCount">144</output>
+              <output class="ui-readout loom-control-output" id="loomPointsValue" for="loomPointsCount">144</output>
             </div>
-            <input id="loomPointsCount" type="range" min="32" max="1024" step="1" value="144">
+            <input class="ui-range" id="loomPointsCount" type="range" min="32" max="1024" step="1" value="144">
           </div>
 
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomMultiplier">Multiplier</label>
-              <output class="loom-control-output" id="loomMultiplierValue" for="loomMultiplier">2.40</output>
+              <output class="ui-readout loom-control-output" id="loomMultiplierValue" for="loomMultiplier">2.40</output>
             </div>
-            <input id="loomMultiplier" type="range" min="0.25" max="32" step="0.01" value="2.4">
+            <input class="ui-range" id="loomMultiplier" type="range" min="0.25" max="32" step="0.01" value="2.4">
           </div>
 
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomRotation">Rotation</label>
-              <output class="loom-control-output" id="loomRotationValue" for="loomRotation">0°</output>
+              <output class="ui-readout loom-control-output" id="loomRotationValue" for="loomRotation">0°</output>
             </div>
-            <input id="loomRotation" type="range" min="0" max="360" step="1" value="0">
+            <input class="ui-range" id="loomRotation" type="range" min="0" max="360" step="1" value="0">
           </div>
 
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomLineWidth">Line weight</label>
-              <output class="loom-control-output" id="loomLineWidthValue" for="loomLineWidth">1.2</output>
+              <output class="ui-readout loom-control-output" id="loomLineWidthValue" for="loomLineWidth">1.2</output>
             </div>
-            <input id="loomLineWidth" type="range" min="0.5" max="5" step="0.1" value="1.2">
+            <input class="ui-range" id="loomLineWidth" type="range" min="0.5" max="5" step="0.1" value="1.2">
           </div>
 
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomOpacity">Ink density</label>
-              <output class="loom-control-output" id="loomOpacityValue" for="loomOpacity">36%</output>
+              <output class="ui-readout loom-control-output" id="loomOpacityValue" for="loomOpacity">36%</output>
             </div>
-            <input id="loomOpacity" type="range" min="5" max="80" step="1" value="36">
+            <input class="ui-range" id="loomOpacity" type="range" min="5" max="80" step="1" value="36">
           </div>
 
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomPalette">Palette</label>
             </div>
-            <select id="loomPalette">
+            <select class="ui-select" id="loomPalette">
               <option value="spectrum">Adjacent hues</option>
               <option value="distance" selected>Chord distance</option>
               <option value="single">Single ink</option>
             </select>
           </div>
 
-          <div class="loom-control wide">
-            <label class="loom-motion" for="loomMotion">
+          <div class="ui-cell loom-control wide">
+            <label class="ui-check loom-motion" for="loomMotion">
               <input id="loomMotion" type="checkbox" checked>
               <span class="loom-control-label">Enable slow drift</span>
             </label>
           </div>
 
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomDrift">Drift range</label>
-              <output class="loom-control-output" id="loomDriftValue" for="loomDrift">0.35</output>
+              <output class="ui-readout loom-control-output" id="loomDriftValue" for="loomDrift">0.35</output>
             </div>
-            <input id="loomDrift" type="range" min="0" max="2" step="0.05" value="0.35" disabled>
+            <input class="ui-range" id="loomDrift" type="range" min="0" max="2" step="0.05" value="0.35" disabled>
           </div>
 
-          <div class="loom-control">
+          <div class="ui-cell loom-control">
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomSpeed">Drift speed</label>
-              <output class="loom-control-output" id="loomSpeedValue" for="loomSpeed">0.20</output>
+              <output class="ui-readout loom-control-output" id="loomSpeedValue" for="loomSpeed">0.20</output>
             </div>
-            <input id="loomSpeed" type="range" min="0.05" max="0.25" step="0.01" value="0.2" disabled>
+            <input class="ui-range" id="loomSpeed" type="range" min="0.05" max="0.25" step="0.01" value="0.2" disabled>
           </div>
             </div>
           </div>
 
           <div class="loom-actions">
-            <button type="button" id="loomRandomize">Randomize</button>
-            <button type="button" id="loomReset">Reset</button>
+            <button class="ui-btn" type="button" id="loomRandomize">Randomize</button>
+            <button class="ui-btn" type="button" id="loomReset">Reset</button>
           </div>
         </div>
       </section>
@@ -553,7 +419,7 @@ toc: false
   <dialog class="loom-info" id="loomInfo" aria-labelledby="loomInfoTitle">
     <header class="loom-info-heading">
       <h2 id="loomInfoTitle" tabindex="-1" autofocus>About Orbit Loom</h2>
-      <button class="loom-info-close" id="loomInfoClose" type="button">Close</button>
+      <button class="ui-btn is-quiet loom-info-close" id="loomInfoClose" type="button">Close</button>
     </header>
 ```
 
@@ -709,6 +575,11 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       outputs.speed.textContent = Number(inputs.speed.value).toFixed(2);
       inputs.drift.disabled = !inputs.motion.checked;
       inputs.speed.disabled = !inputs.motion.checked;
+      // Shared .ui-range fills its track up to --p.
+      for (const range of document.querySelectorAll(".orbit-loom .ui-range")) {
+        const span = Number(range.max) - Number(range.min);
+        range.style.setProperty("--p", `${span ? (100 * (Number(range.value) - Number(range.min))) / span : 0}%`);
+      }
     }
 
     function animate(timestamp) {
