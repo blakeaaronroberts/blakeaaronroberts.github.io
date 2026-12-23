@@ -340,3 +340,30 @@ Deno.test("warnings after front matter use original line numbers", () => {
 Deno.test("documents without problems have no warnings", () => {
   eq(mdToLatex("# H\n\nText\n\n- a\n- b").warnings, []);
 });
+
+Deno.test("common Unicode is mapped to LaTeX; unmapped characters stay with a warning and line", () => {
+  eq(texEscape("50 Ω, 3 µF, 10 μs, 25°C, ±1 × 2"), "50 \\ensuremath{\\Omega}, 3 \\ensuremath{\\mu}F, 10 \\ensuremath{\\mu}s, 25\\ensuremath{^{\\circ}}C, \\ensuremath{\\pm}1 \\ensuremath{\\times} 2");
+  eq(texEscape("a–b—c ≤ ≥ ≈ απ"), "a--b---c \\ensuremath{\\leq} \\ensuremath{\\geq} \\ensuremath{\\approx} \\ensuremath{\\alpha}\\ensuremath{\\pi}");
+  const r = mdToLatex("ok Ω\n\nbad ☃ here\n");
+  warned(r, "unicode-unmapped");
+  eq(r.warnings.find((x) => x.code === "unicode-unmapped").line, 3);
+  has(r.tex, "☃");
+  assert(!codes(mdToLatex("ok Ω ° café")).includes("unicode-unmapped"));
+});
+
+Deno.test("image width becomes an includegraphics option; other attributes are ignored with a line", () => {
+  let r = mdToLatex("![Cap](a.png){width=80%}\n");
+  has(r.tex, "\\includegraphics[width=0.8\\linewidth]{a.png}");
+  assert(!r.tex.includes("{width"), "no attribute text");
+  eq(codes(r), []);
+  r = mdToLatex('![Cap](a.png){#fig:x width="5cm"}\n');
+  has(r.tex, "\\includegraphics[width=5cm]{a.png}");
+  has(r.tex, "\\label{fig:x}");
+  r = mdToLatex('text\n\n![Cap](a.png){width="33%" fig-align="center"}\n');
+  has(r.tex, "width=0.33\\linewidth");
+  warned(r, "image-attr-ignored");
+  eq(r.warnings[0].line, 3);
+  assert(!r.tex.includes("fig-align"));
+  r = mdToLatex("![Cap](a.png){width=wide}\n");
+  warned(r, "image-attr-ignored");
+});

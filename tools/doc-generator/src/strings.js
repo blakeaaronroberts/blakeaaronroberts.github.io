@@ -82,6 +82,8 @@ export const S = {
   warn: {
     empty: "{title} is empty.", citeUndefined: "Citation [@{key}] has no entry in References.", refUncited: "Reference {key} is never cited.",
     citeNoRefs: "Citation [@{key}] has no References section to point to.", figureMissing: "Figure file {name} is named in the text but not attached.", noTitle: "The document has no title.",
+    imageAttr: "The image attribute {attr} is not supported and was ignored. Only width (a percentage or a length such as 5cm) is used.",
+    unicode: "The character {char} (U+{code}) has no LaTeX mapping and may stop pdflatex.",
     inlineImage: "An image inside a line of text is dropped; put it alone on its own line.", tableNoCaption: "A table has no caption. Add a line `Table: caption {#tbl:id}` before it.",
     unsafe: "{what} was typeset as plain text, not LaTeX, because LaTeX would run commands or read files from it.", tooLong: "A line of {n} characters is typeset as plain text, not parsed for formatting.",
     captionOrphan: "A `Table:` caption has no table next to it.", figureNoCaption: "Figure {name} has no caption.",

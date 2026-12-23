@@ -58,7 +58,7 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
     `\\author{${authors.join(" \\and ")}}`,
   ];
   if (cls === "corporate") pre.splice(1, 0, ...CORPORATE);
-  if (m.date) pre.push(`\\date{${m.date === "today" ? "\\today" : inline(m.date, ctx)}}`);
+  if (m.date) pre.push(`\\date{${/^\$?\s*(\\today|today)\s*\$?$/.test(m.date.trim()) ?"\\today" : inline(m.date, ctx)}}`);
 
   const doc = ["\\begin{document}", "\\maketitle"];
   if (m.abstract) doc.push("\\begin{abstract}", inline(m.abstract, ctx), "\\end{abstract}");
