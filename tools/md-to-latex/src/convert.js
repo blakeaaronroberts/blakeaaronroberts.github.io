@@ -3,24 +3,47 @@
 // when citations are used, the bibliography lines. Every problem is a warning; nothing is dropped.
 //
 //   toDocument(md, { cls })  -> { tex, meta, cites, figures, warnings }
-//     cls      "IEEEtran" (default) or "article"
+//     cls      "IEEEtran" (default), "article" or "corporate" (Word-style business report; pdflatex, standard fonts)
 //     figures  the file names the text uses; the files must be supplied with the LaTeX
 //     cites    the citation keys; they need an entry in references.bib
 import { inline, mdToLatex, parseFrontMatter } from "../../doc-generator/src/index.js";
 import { S, fill } from "./strings.js";
 
-export const CLASSES = ["IEEEtran", "article"];
+export const CLASSES = ["IEEEtran", "article", "corporate"];
 export const MAX_BYTES = 1_000_000;
 
 const PREAMBLE = {
   IEEEtran: "\\documentclass{IEEEtran}",
   article: "\\documentclass[11pt]{article}",
+  corporate: "\\documentclass[11pt]{article}",
 };
+
+// Corporate: 1 inch margins, Helvetica-style sans (helvet ships with every TeX install; pdflatex, no XeLaTeX), booktabs tables with a
+// header fill and banded rows, numbered sans headings, a business-report title block and the page number in the footer.
+const CORPORATE = [
+  "\\usepackage[letterpaper,margin=1in]{geometry}",
+  "\\usepackage[T1]{fontenc}", "\\usepackage[scaled=.95]{helvet}", "\\renewcommand{\\familydefault}{\\sfdefault}",
+  "\\usepackage{booktabs}", "\\usepackage[table]{xcolor}", "\\usepackage{array}", "\\usepackage{caption}", "\\usepackage{titlesec}", "\\usepackage{fancyhdr}",
+  "\\definecolor{corpblue}{HTML}{1F3864}", "\\definecolor{corphead}{HTML}{D9E2F3}", "\\definecolor{corprow}{HTML}{F2F5FA}",
+  "\\setlength{\\parindent}{0pt}", "\\setlength{\\parskip}{6pt}",
+  "\\captionsetup{font=small,labelfont={bf,color=corpblue},labelsep=period,justification=raggedright,singlelinecheck=false,skip=6pt}",
+  "\\titleformat{\\section}{\\Large\\bfseries\\color{corpblue}}{\\thesection}{0.8em}{}",
+  "\\titleformat{\\subsection}{\\large\\bfseries\\color{corpblue}}{\\thesubsection}{0.8em}{}",
+  "\\titleformat{\\subsubsection}{\\normalsize\\bfseries\\color{corpblue}}{\\thesubsubsection}{0.8em}{}",
+  "\\titlespacing*{\\section}{0pt}{16pt}{8pt}", "\\titlespacing*{\\subsection}{0pt}{12pt}{4pt}", "\\titlespacing*{\\subsubsection}{0pt}{10pt}{3pt}",
+  "\\pagestyle{fancy}", "\\fancyhf{}", "\\renewcommand{\\headrulewidth}{0pt}", "\\fancyfoot[R]{\\small\\thepage}",
+  "\\makeatletter", "\\renewcommand{\\maketitle}{\\begingroup\\raggedright",
+  "  {\\color{corpblue}\\rule{\\linewidth}{2pt}}\\par\\vspace{10pt}",
+  "  {\\Huge\\bfseries\\color{corpblue}\\@title\\par}\\vspace{8pt}",
+  "  {\\large\\@author\\par}\\vspace{2pt}{\\normalsize\\color{gray}\\@date\\par}\\vspace{6pt}",
+  "  {\\color{corpblue}\\rule{\\linewidth}{0.6pt}}\\par\\vspace{12pt}\\endgroup}",
+  "\\makeatother",
+];
 
 /** A whole Markdown document as a complete .tex file. */
 export function toDocument(md, { cls = "IEEEtran" } = {}) {
   const fm = parseFrontMatter(md);
-  const body = mdToLatex(fm.body, { depth: 0, prefix: "s", lineOffset: fm.bodyStart });
+  const body = mdToLatex(fm.body, { depth: 0, prefix: "s", lineOffset: fm.bodyStart, tableStyle: cls === "corporate" ? "corporate" : "" });
   const warnings = [...fm.warnings, ...body.warnings];
   const ctx = { cites: new Set(), warnings };
   const m = fm.meta;
@@ -34,6 +57,7 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
     `\\title{${title}}`,
     `\\author{${authors.join(" \\and ")}}`,
   ];
+  if (cls === "corporate") pre.splice(1, 0, ...CORPORATE);
   if (m.date) pre.push(`\\date{${m.date === "today" ? "\\today" : inline(m.date, ctx)}}`);
 
   const doc = ["\\begin{document}", "\\maketitle"];

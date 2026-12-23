@@ -3,7 +3,7 @@
 export const S = {
   title: "Markdown to LaTeX",
   intro: "Paste a finished Markdown or Quarto document, or open a .md or .qmd file. The page gives a complete .tex file, with IEEE labels and references. Nothing is stored: copy or download the result before you leave.",
-  fileLabel: "Open a .md or .qmd file", classLabel: "Document class", classIeee: "IEEEtran (IEEE)", classArticle: "article",
+  fileLabel: "Open a .md or .qmd file", classLabel: "Document class", classIeee: "IEEEtran (IEEE)", classArticle: "article", classCorporate: "Corporate report (Word-style)",
   pasteLabel: "Markdown or Quarto text",
   placeholder: "---\ntitle: My document\nauthor: Your name\n---\n\n# Introduction {#sec:intro}\n\nText, with a citation [@key] and a cross reference @sec:intro.",
   copy: "Copy LaTeX", copied: "Copied.", copyFailed: "Could not copy. The text is selected; copy it by hand.",

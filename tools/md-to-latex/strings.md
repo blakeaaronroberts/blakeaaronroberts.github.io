@@ -20,6 +20,9 @@ IEEEtran (IEEE)
 ### `S.classArticle`
 article
 
+### `S.classCorporate`
+Corporate report (Word-style)
+
 ### `S.pasteLabel`
 Markdown or Quarto text
 

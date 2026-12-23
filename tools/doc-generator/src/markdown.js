@@ -253,7 +253,7 @@ function takeDefinitions(ls, notes, defs, prefix, map) {
 }
 
 /** A Markdown body as LaTeX. Callouts and other divs recurse into the same counters, labels and warnings. */
-export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0 } = {}) {
+export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableStyle = "" } = {}) {
   const src = String(md ?? "").replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
   const notes = new Map(), defs = [];
   const map = [], lines = takeDefinitions(src, notes, defs, prefix, map);
@@ -274,7 +274,17 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0 } = {}) 
     const n = head.length, spec = `|${head.map((_, k) => colSpec(aligns[k])).join("|")}|`;
     const saved = ctx.defer; ctx.defer = [];   // a footnote in a table is a mark here and its text follows the table
     const row = (r) => Array.from({ length: n }, (_, k) => inline(r[k] ?? "", ctx)).join(" & ") + " \\\\";
-    const res = ["\\begin{table}[!t]", ...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
+    if (tableStyle === "corporate") {   // booktabs rules, header fill, banded rows, padding; no vertical rules
+      const cspec = head.map((_, k) => colSpec(aligns[k])).join("");
+      const cres = ["\\begin{table}[!htbp]", ...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering",
+        "\\begingroup\\renewcommand{\\arraystretch}{1.3}\\setlength{\\tabcolsep}{7pt}\\rowcolors{2}{white}{corprow}",
+        `\\begin{tabularx}{\\linewidth}{${cspec}}`, "\\toprule", "\\rowcolor{corphead}" + head.map((c) => `\\textbf{${inline(c, ctx)}}`).join(" & ") + " \\\\", "\\midrule",
+        ...rows.map(row), "\\bottomrule", "\\end{tabularx}", "\\endgroup", "\\end{table}"];
+      cres.push(...deferred(ctx));
+      ctx.defer = saved;
+      return cres.join("\n");
+    }
+    const res = ["\\begin{table}[!t]",...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
       `\\begin{tabularx}{\\linewidth}{${spec}}`, "\\hline", head.map((c) => `\\textbf{${inline(c, ctx)}}`).join(" & ") + " \\\\", "\\hline",
       ...rows.map(row), "\\hline", "\\end{tabularx}", "\\end{table}"];
     res.push(...deferred(ctx));
