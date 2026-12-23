@@ -96,7 +96,7 @@ export function inline(s, ctx = { cites: new Set(), warnings: [] }) {
 function footnoteTex(body, label, ctx) {
   if (ctx.inNote) { ctx.warnings.push({ code: "footnote-nested", message: S.warn.footnoteNested }); return `(${body})`; }
   const t = `${label ? `\\label{${label}}` : ""}${body}`;
-  if (ctx.defer) { ctx.defer.push(t); return "\\footnotemark{}"; }
+  if (ctx.defer) { ctx.defer.push(t); return "\\protect\\footnotemark{}"; }
   return `${ctx.protect ? "\\protect" : ""}\\footnote{${t}}`;
 }
 /** The text of a footnote as LaTeX (paragraphs split on a blank line), with the same escaping as body text. */

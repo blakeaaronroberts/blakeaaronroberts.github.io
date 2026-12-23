@@ -297,10 +297,10 @@ Deno.test("footnotes: in heading, list, table and figure caption", () => {
   has(h.tex, "\\section{Title\\protect\\footnote{\\label{fn:s-1}N.}}");
   has(h.tex, "\\item item\\textsuperscript{\\ref{fn:s-1}}");
   const t = mdToLatex("| a | b |\n|---|---|\n| x[^1] | y[^2] |\n\nTable: Cap {#tbl:t}\n\n[^1]: One.\n[^2]: Two.");
-  has(t.tex, "x\\footnotemark{} & y\\footnotemark{}");
+  has(t.tex, "x\\protect\\footnotemark{} & y\\protect\\footnotemark{}");
   has(t.tex, "\\end{table}\n\\addtocounter{footnote}{-2}\n\\stepcounter{footnote}\\footnotetext[\\value{footnote}]{\\label{fn:s-1}One.}\n\\stepcounter{footnote}\\footnotetext[\\value{footnote}]{\\label{fn:s-2}Two.}");
   const c = mdToLatex("| a |\n|---|\n| x |\n\nTable: Cap[^1] {#tbl:t}\n\n[^1]: N.");
-  has(c.tex, "\\caption{Cap\\footnotemark{}}");
+  has(c.tex, "\\caption{Cap\\protect\\footnotemark{}}");
   has(c.tex, "\\footnotetext[");
 });
 Deno.test("footnotes: special characters and unsafe maths use body rules", () => {
