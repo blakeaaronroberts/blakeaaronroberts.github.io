@@ -17,7 +17,7 @@ import { createGuidePanel } from "../../guide-panel.js";
 import { guideId, guideSlug } from "../../guide-slug.js";
 import { STRINGS } from "../../strings.js";
 import { startTips } from "../../tips.js";
-import { DOCK_NAMES, FLOAT_ICONS, SIDES, normalizeFloat, sheetRect } from "./float.js";
+import { DOCK_NAMES, DOCK_W, FLOAT_ICONS, SIDES, normalizeFloat, resizedWidth, sheetRect } from "./float.js";
 
 export const paneHtml = (p) => {
   const views = (p.views ? ` data-views="${p.views.join(" ")}"` : "") + (p.icon ? ` data-icon="${esc(p.icon)}"` : "");
@@ -25,6 +25,10 @@ export const paneHtml = (p) => {
   return `<details class="${p.cls}"${views}${p.name ? ` name="${p.name}"` : ""}><summary class="label-mono"${p.tip ? ` data-tip="${esc(p.tip)}"` : ""}>${p.title}</summary>${p.html ?? ""}</details>`;
 };
 export const panesHtml = (defs) => defs.map(paneHtml).join("");
+/** UXREV3 6: the first control a pane offers that is shown: not hidden itself and not inside a hidden block (a display:none ancestor is missed by a [hidden] selector). */
+const visibleControl = (el) => [...el.querySelectorAll("summary, input, select, button")].find((c) => !c.hasAttribute("hidden") && !c.closest("[hidden]")) ?? null;
+/** UXREV3 4: a text field, select or editable block keeps its own keys (Ctrl+B included); contenteditable="false" is not one. */
+const ownsKeys = (t) => { const f = t?.closest?.("input, textarea, select, [contenteditable]"); return !!f && f.getAttribute?.("contenteditable") !== "false"; };
 /** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */
 export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
 const ib = (fly, label, icon, extra = "") => `<button type="button" class="${BUTTON} fe-fly-icon" data-fly="${fly}" aria-label="${label}" data-tip="${label}"${extra}><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`;
@@ -48,6 +52,8 @@ export function mountPanes(ctx) {
   rail.float = normalizeFloat(rail.float);
   const fl = rail.float;
   rail.dock = fl.dock;   // BUG53: the dock side is the one choice; the rail floats opposite it
+  // SHELLFIX resize: a width the user dragged to (saved in the layout) is the pane's width; the tool's own default is the CSS one.
+  if (fl.width) editor.style.setProperty("--fe-left-width", `${fl.width}px`);
   const bar = root.querySelector(".fe-toolbar");
   if (bar && !bar.querySelector("[data-wrench]")) bar.insertAdjacentHTML("afterbegin", WRENCH);   // leftmost icon of the top rail
   const wrench = root.querySelector("[data-wrench]");
@@ -162,7 +168,7 @@ export function mountPanes(ctx) {
       railToggle(b.dataset.pane);
       if (e.detail === 0) {   // by keyboard: focus goes into the flyout, so Escape can bring it back
         const pane = listedNow().find((p) => p.key === b.dataset.pane);
-        if (pane && isOpen(pane.el)) (pane.el.querySelector("summary, input:not([hidden]), select:not([hidden]), button:not([hidden])") ?? pane.el).focus?.();
+        if (pane && isOpen(pane.el)) (visibleControl(pane.el) ?? pane.el).focus?.();
       }
     });
     railEl.addEventListener("keydown", (e) => {   // Escape slides the rail back up and returns to the wrench
@@ -196,12 +202,31 @@ export function mountPanes(ctx) {
       if (e.key !== "Escape" || e.ctrlKey || e.altKey || editor.dataset.fly !== "open") return;
       e.preventDefault(); e.stopPropagation(); railClose(true);
     });
+    // SHELLFIX resize: drag the pane's edge grip (the shell's own `[data-resize="left"]`) to set the docked pane's width; the width is saved
+    // with the layout on release. Only while a docked pane is open (not on a phone sheet).
+    const grip = root.querySelector('[data-resize="left"]');
+    let drag = null;
+    if (grip) life.on(grip, "pointerdown", (e) => {
+      if (editor.dataset.fly !== "open" || editor.hasAttribute("data-sheet")) return;
+      e.preventDefault?.();
+      drag = { x: e.clientX, w: leftEl.getBoundingClientRect?.().width || fl.width || DOCK_W, last: null };
+    });
+    life.on(doc, "pointermove", (e) => {
+      if (!drag) return;
+      drag.last = resizedWidth(drag.w, e.clientX - drag.x, fl.dock, editor.clientWidth || 1280);
+      editor.style.setProperty("--fe-left-width", `${drag.last}px`);
+    });
+    life.on(doc, "pointerup", () => {
+      if (!drag) return;
+      if (drag.last !== null) { fl.width = drag.last; saveOptions(); }
+      drag = null;
+    });
     life.on(doc, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
       if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
     }, true);
     root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
-      if (e.target?.closest?.('input, textarea, [contenteditable="true"]')) return;   // UXFIX-A: the field keeps its own Ctrl+B
+      if (ownsKeys(e.target)) return;   // UXFIX-A, UXREV3 4: the field keeps its own Ctrl+B
       const listed = listedNow(); if (!listed.length) return;
       e.preventDefault(); e.stopPropagation();
       const r = hideOrRestore(listed.filter((p) => isOpen(p.el)).map((p) => p.key), railLast, listed);
