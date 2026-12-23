@@ -30,6 +30,15 @@ Deno.test("no native title= tooltips on toy controls (iframe titles stay)", () =
   if (bad.length) throw new Error(bad.join("\n"));
 });
 
+Deno.test("toy tooltips use the shared tips controller (data-tip placed in the viewport)", () => {
+  const js = Deno.readTextFileSync(new URL("../assets/js/toy-select.js", here));
+  if (!/import \{ startTips \} from "\.\.\/\.\.\/tools\/shared\/src\/tips\.js"/.test(js)) throw new Error("startTips not imported");
+  if (!/startTips\(\s*\{\s*win:\s*window,\s*doc:\s*document\s*\}\s*\)/.test(js)) throw new Error("startTips not started on toy pages");
+  for (const p of ["aftercurrent", "conway", "harmonic-loom", "orbit-loom"]) {
+    if (!text(`${p}.qmd`).includes("toy-select.js")) throw new Error(`${p}: no tips controller`);
+  }
+});
+
 Deno.test("toy select helper hard-codes no colours", () => {
   const t = Deno.readTextFileSync(new URL("../assets/js/toy-select.js", here));
   if (/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(t)) throw new Error("colour literal");
