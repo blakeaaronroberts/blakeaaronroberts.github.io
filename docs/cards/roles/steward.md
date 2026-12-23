@@ -35,6 +35,8 @@ verified: e93f6b0
 
 **Inbox rule (Blake, 2026-12-16).** Triage means MOVE: cut Blake's verbatim text out of its section into Triage under a dated heading with the batch ID, and leave the source section empty (`- `). Never write startup or status log lines into the file; status goes in the report and handoff Messages only (Blake, 2026-12-16).
 
+**No wakeups (Blake, 2026-12-23).** Never schedule a wakeup, timer or recurring prompt (`ScheduleWakeup`, cron) without Blake's approval for that run. A timer outlives the task that armed it and can restart work Blake has stopped. Autonomous mode does not grant it. If one is approved, cancel it (`stop: true`) before any syncandclear or when Blake says stop.
+
 **Model.** sonnet. Replies on sync: five lines.
 
 **Read.** `docs/cards/MATRIX.md` only, then the batch.

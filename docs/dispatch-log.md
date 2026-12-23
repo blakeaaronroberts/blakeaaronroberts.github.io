@@ -1076,3 +1076,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a3c06823cf6719170)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a10543b7967affca6)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a10543b7967affca6)
+2026-12-23 | reviewer-code | FOOTCOMP pdflatex compile of table/heading footnote sample | FOOTCOMP | haiku/medium
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a18974896498c0fb0)

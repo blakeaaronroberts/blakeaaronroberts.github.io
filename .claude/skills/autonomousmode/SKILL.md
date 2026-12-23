@@ -18,7 +18,7 @@ Blake is away. The Steward keeps work flowing without prompts.
 
 ## Loop
 1. Check running agents; on a hand-back run `handback`, verify claims, merge, log efficiency.
-2. Keep every free slot busy from the gameplan (bugs first, then integration, then depth). Use `ScheduleWakeup` (1200s+) while agents run.
+2. Keep every free slot busy from the gameplan (bugs first, then integration, then depth). Never call `ScheduleWakeup` or any timer without Blake's approval for that run (Blake, 2026-12-23); wait for hand-backs instead.
 3. At 5 hand-backs or about 150K context, write the checkpoint block and continue.
 4. Stop only when no open work remains, or every branch needs a risky decision.
 
