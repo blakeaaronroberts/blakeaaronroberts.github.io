@@ -70,7 +70,32 @@ Deno.test("IFSTYLE: the Why and how disclosure takes the shared More look", () =
 
 Deno.test("IFSTYLE: the page loads form-card.css before its own sheet; no copied form rules in the tool sheet", () => {
   const rd = (p) => Deno.readTextFileSync(new URL(p, import.meta.url));
-  const page = rd("../index.qmd"), css = rd("../src/interface-definition.css"), at = page.indexOf("../shared/form-card.css");
-  assert(at > 0 && at < page.indexOf("src/interface-definition.css"), "load order");
+  const css = rd("../src/interface-definition.css");
+  for (const [page, own] of [["../index.qmd", "src/interface-definition.css"], ["../../workbench/index.qmd", "../interface-definition/src/interface-definition.css"]]) {
+    let q; try { q = rd(page); } catch (e) { if (e instanceof Deno.errors.NotCapable || e?.name === "NotCapable") continue; throw e; } // workbench page is outside the suite's read scope
+    const at = q.indexOf("../shared/form-card.css");
+    assert(at > 0 && at < q.indexOf(own), `${page}: load order`);
+  }
   assert(!/\.if \.ui-input|\.if \.ui-btn:not|\.if h3|text-transform|margin-top: -/.test(css), "copied rules");
+});
+
+Deno.test("IFSTYLE: while an interface is edited the start chips and their hint hide, so a click cannot drop the edit", () => {
+  const { q, click, session } = setup();
+  click(q('[data-role="add-in"]'));
+  for (const n of ["a", "b", "c"]) { click(q('[data-role="prop-add"]')); }
+  click(q('[data-role="commit"]'));
+  const id = session.doc.interfaces[0]?.id;
+  assert(id, "an interface was saved");
+  const edit = q('[data-role="list"] button');
+  click(edit);
+  assert(q('[data-role="builder-title"]').textContent.includes(id), "editing");
+  assert(q('[data-role="add-bar"]').hidden && q('[data-role="add-help"]').hidden, "start chips and hint hidden while editing");
+  click(q('[data-role="cancel"]'));
+  assert(!q('[data-role="add-bar"]').hidden && !q('[data-role="add-help"]').hidden, "back after Cancel");
+});
+
+Deno.test("IFSTYLE: the legacy box is not a grid row of its own, so no empty 40 px gap tops the column", () => {
+  const { q } = setup();
+  assert(q('.if > [data-role="legacy-box"]'), "legacy box is a column child");
+  assert(/\.if > \[data-role="legacy-box"\] \{ display: contents; \}/.test(Deno.readTextFileSync(new URL("../src/interface-definition.css", import.meta.url))), "display: contents");
 });

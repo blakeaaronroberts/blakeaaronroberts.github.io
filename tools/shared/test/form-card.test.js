@@ -5,7 +5,7 @@ const css = rd("../form-card.css");
 
 Deno.test("IFSTYLE: form-card.css defines the shared form-page classes", () => {
   for (const sel of [".ui-form,", ".ui-form-pane", ".ui-form-card {", ".ui-form-card > section", ".ui-form :is(h2, h3)", ".ui-form .ui-note", ".ui-form-empty",
-    ".ui-form .ui-input {", ".ui-form .ui-float .ui-input", ".ui-form .ui-select", ".ui-form .ui-btn:not(.is-primary):not(.is-quiet)",
+    ".ui-form .ui-input {", ".ui-form .ui-float .ui-input", ".ui-form .ui-select", ".ui-form .ui-btn:not(.is-primary):not(.is-quiet)", ".ui-form .ui-btn:disabled",
     ".ui-chips {", ".ui-chips .ui-btn", ".ui-chips-head, .ui-form-label", ".ui-form-more > summary", '.fe[data-fit="narrow"] .ui-form', '.fe[data-fit="narrow"] .ui-form-card']) assert(css.includes(sel), sel);
 });
 
