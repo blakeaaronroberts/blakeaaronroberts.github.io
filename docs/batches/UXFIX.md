@@ -20,3 +20,7 @@ Agent limit 12; every agent downgraded one level (Opus low -> Sonnet high, Sonne
 - UXFIX-E (builder-editor): findings 3 (interface-definition CSS), 7, 8 and code.md, code2.md, code3.md findings. Paths: tools/schematic-editor, interface-definition, timing, requirements. Not tools/slides.
 - SL2b (builder-slides): image drag, HTML-div boxes, theme builder, body auto-shrink, slides/src/app.js hex. Path: tools/slides.
 - Reviews (report-only): reviewer-security (since last run), reviewer-code (SYM1 and recent merges).
+
+### SCHSTYLE: intent (Blake, 2026-12-22)
+
+"Make elements have a field to change between \text{} style, variable style, and a consolas type font in the selection pane." Schematic editor; queued behind UXFIX-E (same paths). Decisions taken by the Steward: applies to an element's label/name text; three styles: text (upright roman, \text{}), variable (math italic, default), mono (site monospace token; Consolas is first in the fallback stack on neither theme, so use the token, not a literal font); exports (SVG, LaTeX, PNG) follow the style. Strings picked by the builder (STR1).

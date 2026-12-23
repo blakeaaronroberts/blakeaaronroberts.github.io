@@ -910,3 +910,21 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-security | n/a | n/a | n/a | stopped (agent a59d1122c78ba1059)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a83214f4b54d726e6)
 2026-12-22 | builder-editor | SHELLFIX pane resize bug, default dock sides | UXFIX | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-22 | builder-editor | UXFIX-E2 fsm-editor config.js:265, figure-editor tabs.js | UXFIX | haiku/high
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent ae7a2ed8ce3ffb001)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a7b36cc778ccaeb8e)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a4cc6374ff565dde5)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a4d6c4362b346a3fa)
+2026-12-23 | builder-slides | n/a | n/a | n/a | stopped (agent a55d92fb6d8784508)
+2026-12-22 | builder-slides | SL2c theme builder (Add theme modal) | SL2 | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a7b36cc778ccaeb8e)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a7b36cc778ccaeb8e)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-22 | builder-editor | SCHSTYLE element label style field | SCHSTYLE | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a492b7ecbdac22ecf)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
