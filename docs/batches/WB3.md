@@ -6,6 +6,8 @@ repo: blakeaaronroberts.github.io
 
 ### WB3: three domain workbenches (digital, analog, system), plan only
 
+Superseded: BUG4 and BUG13 replaced the Digital, Analog and System domains with one Workbench, two tab sets (`WORKBENCHES` in `tools/figure-editor/src/domains.js`) and a Circuits/Systems switch (`workbench.js`). No domain selector or Digital/Analog sub-selector exists now. Current facts: `docs/cards/skills/workbench/host.md`. The text below is the history of the plan.
+
 Status: WB3.8 built on `wb3c` (0b9367e), review stop; not merged, not pushed. Plan: `proposals/wb3-plan.md`. Unapproved strings: listed in the handoff row and the end of the plan.
 
 Blake's request (2026-12-11): three workbenches with placeholders for missing tools; a circuits/systems switch; a digital/analog sub-selector; no Block tab in the digital workbench. Folds EMB1's settled domains.
