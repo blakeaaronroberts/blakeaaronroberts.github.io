@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "circulator",
   "variant": {},
   "description": "Circulator: circle with a rotation arrow; ports 1 (left), 2 (right), 3 (bottom)",

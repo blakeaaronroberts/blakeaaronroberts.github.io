@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "ground_signal",
   "variant": {},
   "description": "Signal ground (three bars), connects upward",

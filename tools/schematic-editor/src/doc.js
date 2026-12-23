@@ -424,6 +424,11 @@ export function deleteSelection(doc, pack, sel) {
     doc.groups.solder_crossings = doc.groups.solder_crossings.filter((crossing) => crossing.wires.length >= 2);
     if (!doc.groups.solder_crossings.length) delete doc.groups.solder_crossings;
   }
+  if (doc.groups?.mechanical_links) {
+    doc.groups.mechanical_links = doc.groups.mechanical_links.filter((l) => !els.has(l.a) && !els.has(l.b));
+    if (!doc.groups.mechanical_links.length) delete doc.groups.mechanical_links;
+    if (!Object.keys(doc.groups).length) delete doc.groups;
+  }
   return normalize(doc, pack);
 }
 
@@ -752,6 +757,35 @@ export function connectWiresAt(doc, pack, at, wireIds) {
   if (existing) existing.wires = [...new Set([...existing.wires, ...ids])];
   else crossings.push({ at: [...at], wires: ids });
   next.groups = { ...(next.groups ?? {}), solder_crossings: crossings };
+  return next;
+}
+
+// ---- mechanical links (SYM1) ----------------------------------------------------------------
+
+/** Element types a mechanical link may join: switches and push buttons (any type named so). */
+export const isSwitchType = (type) => /switch|button/.test(String(type));
+
+/** Join two switches with a dashed mechanical link (ganged: S1A/S1B). Kept in groups.mechanical_links as {a, b}. Returns a new document. */
+export function linkSwitches(doc, pack, a, b) {
+  if (a === b) throw new Error("a mechanical link joins two different switches");
+  for (const id of [a, b]) {
+    const el = doc.elements.find((e) => e.id === id);
+    if (!el) throw new Error(`no element ${id}`);
+    if (!isSwitchType(el.type)) throw new Error(`${id} is not a switch; a mechanical link joins two switches`);
+  }
+  const next = clone(doc), links = next.groups?.mechanical_links ?? [];
+  if (!links.some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a))) links.push({ a, b });
+  next.groups = { ...(next.groups ?? {}), mechanical_links: links };
+  return next;
+}
+
+/** Remove the mechanical link between two switches (either order). Returns a new document. */
+export function unlinkSwitches(doc, a, b) {
+  const next = clone(doc);
+  if (!next.groups?.mechanical_links) return next;
+  next.groups.mechanical_links = next.groups.mechanical_links.filter((l) => !((l.a === a && l.b === b) || (l.a === b && l.b === a)));
+  if (!next.groups.mechanical_links.length) delete next.groups.mechanical_links;
+  if (!Object.keys(next.groups).length) delete next.groups;
   return next;
 }
 
@@ -1136,6 +1170,15 @@ export function parse(text) {
         point(crossing.at, `${where}.at`);
         if (!Array.isArray(crossing.wires) || crossing.wires.length < 2) fail(`${where}.wires must contain at least two wire ids`);
         crossing.wires.forEach((wire) => id(wire, `${where}.wires`));
+      });
+    }
+    const links = raw.groups.mechanical_links;
+    if (links !== undefined) {
+      if (!Array.isArray(links)) fail("groups.mechanical_links must be a list");
+      links.forEach((l, i) => {
+        const where = `groups.mechanical_links[${i}]`;
+        if (!l || typeof l !== "object" || Array.isArray(l)) fail(`${where} must be an object`);
+        only(l, ["a", "b"], where); id(l.a, `${where}.a`); id(l.b, `${where}.b`);
       });
     }
     doc.groups = { ...raw.groups };

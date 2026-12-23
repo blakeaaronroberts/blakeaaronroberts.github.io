@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "divider",
   "variant": {},
   "description": "N-bit divider block (option bits): quotient Q and remainder R of A divided by B",

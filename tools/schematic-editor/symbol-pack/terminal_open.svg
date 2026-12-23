@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="0.725cm" height="0.35cm" viewBox="-1.1 -0.35 1.45 0.7" version="1.1">
+  <g class="body">
+    <circle cx="0" cy="0" r="0.25" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -0.25 0 L -1 0" />
+  </g>
+</svg>

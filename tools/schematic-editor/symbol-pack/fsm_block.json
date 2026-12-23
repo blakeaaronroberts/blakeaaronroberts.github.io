@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "fsm_block",
   "variant": {},
   "description": "Finite state machine block (options n_in, n_out, kind = moore, mealy)",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "shifter",
   "variant": {},
   "description": "N-bit shifter block (options bits, kind = sll, srl, sra, rol, ror): A shifted by SHAMT gives Y",

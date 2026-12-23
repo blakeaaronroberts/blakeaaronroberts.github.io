@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "impedance",
   "variant": {},
   "description": "Generic impedance box (option kind = Z or Y), horizontal like the resistor",

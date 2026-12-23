@@ -7,8 +7,8 @@ export const CATEGORIES = [
   { id: "sequential", title: "Sequential", types: ["d_flipflop", "d_flipflop_sr", "d_latch", "jk_flipflop", "t_flipflop", "sr_latch", "register", "shift_register", "counter", "register_file", "sram", "rom"] },
   { id: "arithmetic", title: "Arithmetic and selection", types: ["half_adder", "full_adder", "adder", "adder_chevron", "cla_adder", "prefix_adder", "alu", "comparator", "mux", "demux", "decoder", "encoder", "mux2", "decoder2to4"] },
   { id: "converters", title: "Data converters", types: ["adc", "dac"] },
-  { id: "passive", title: "Passive and semiconductor", types: ["resistor", "variable_resistor", "potentiometer", "capacitor", "electrolytic_capacitor", "variable_capacitor", "inductor", "coupled_inductors", "transformer", "transformer_center_tap", "diode", "zener_diode", "schottky_diode", "varactor", "photodiode", "npn_bjt", "pnp_bjt", "nmos", "njfet", "pjfet", "opamp", "opamp_supplies", "switch", "spdt_switch", "push_button", "relay", "fuse"] },
-  { id: "sources", title: "Sources, ground and meters", types: ["voltage_source", "current_source", "dep_voltage_source", "dep_current_source", "ac_source", "battery", "ground", "vdd", "ammeter", "voltmeter", "test_point", "dc_motor"] },
+  { id: "passive", title: "Passive and semiconductor", types: ["resistor", "variable_resistor", "potentiometer", "capacitor", "electrolytic_capacitor", "variable_capacitor", "inductor", "coupled_inductors", "transformer", "transformer_center_tap", "diode", "zener_diode", "schottky_diode", "varactor", "photodiode", "npn_bjt", "pnp_bjt", "nmos", "njfet", "pjfet", "opamp", "opamp_supplies", "switch", "spdt_switch", "push_button", "relay", "fuse", "fluorescent_tube", "fluorescent_tube_2pin"] },
+  { id: "sources", title: "Sources, ground and meters", types: ["voltage_source", "current_source", "dep_voltage_source", "dep_current_source", "ac_source", "battery", "ground", "vdd", "ammeter", "voltmeter", "test_point", "terminal_open", "dc_motor"] },
   { id: "blocks", title: "Blocks", presets: true },
 ];
 
@@ -57,6 +57,7 @@ const PART_NAMES = {
   mux: "MUX", demux: "DEMUX", mux2: "MUX 2:1", decoder: "Decoder", decoder2to4: "Decoder 2:4", alu: "ALU", sram: "SRAM", rom: "ROM",
   adc: "ADC", dac: "DAC", cla_adder: "CLA Adder", npn_bjt: "NPN BJT", pnp_bjt: "PNP BJT", nmos: "NMOS", njfet: "N-JFET", pjfet: "P-JFET",
   opamp: "Op-Amp", opamp_supplies: "Op-Amp (supplies)", vdd: "VDD", ac_source: "AC Source", dc_motor: "DC Motor", spdt_switch: "SPDT Switch",
+  terminal_open: "Open Terminal", fluorescent_tube: "Fluorescent Tube", fluorescent_tube_2pin: "Fluorescent Tube (2-pin)",
 };
 /** The display name of an element type: a listed name, else the id in Title Case ("half_adder" gives "Half Adder"). */
 export const partName = (t) => PART_NAMES[t] ?? String(t).split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "triac",
   "variant": {},
   "description": "Triac: main terminals MT1 and MT2, gate G beside MT1",

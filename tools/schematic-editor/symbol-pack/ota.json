@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "ota",
   "variant": {},
   "description": "Operational transconductance amplifier: inputs - and +, output OUT, bias current IABC",

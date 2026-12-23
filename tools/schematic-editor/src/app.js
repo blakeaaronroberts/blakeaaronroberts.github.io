@@ -158,7 +158,7 @@ const btn = (cmd, label, keys = "", extra = "", title = label) => {
 export function toolbarGroups() {
   return {
     tool: `${btn("select", "Select", "Escape", ' aria-pressed="true"')}${btn("wire", "Wire", "W", ' aria-pressed="false"')}${btn("port", "Port", "P", ' aria-pressed="false"')}${btn("label", "Label", "T", ' aria-pressed="false"')}${btn("solder", "Solder dot", "", ' aria-pressed="false"', "Connect crossing wires")}`,
-    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
+    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("link", "Link switches", "", "", "Link or unlink two selected switches with a dashed mechanical link")}${btn("delete", "Delete", "Delete")}`,
     clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
     view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
     grid: `<span class="fe-seg">${btn("gridhalf", "Snap ½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "Snap 1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
@@ -708,6 +708,7 @@ export async function mount(root, options = {}) {
     set("rotate", placing || selection.elements.length);
     set("mirror", mirrorable);
     set("mirrorv", mirrorable);
+    set("link", selection.elements.length === 2 && selection.elements.every((id) => D.isSwitchType(doc.elements.find((e) => e.id === id)?.type)));
     set("delete", has);
     set("copy", has);
     set("paste", !!clipboard);
@@ -1425,6 +1426,15 @@ export async function mount(root, options = {}) {
     },
     mirror() { mirrorSelection("h"); },
     mirrorv() { mirrorSelection("v"); },
+    /** SYM1: link two selected switches with a dashed mechanical link, or unlink them if already linked. */
+    link() {
+      const [a, b] = selection.elements;
+      if (selection.elements.length !== 2) { status("Link switches: select exactly two switches.", true); return; }
+      const linked = (doc.groups?.mechanical_links ?? []).some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+      if (linked) { commit(D.unlinkSwitches(doc, a, b), `Mechanical link between ${a} and ${b} removed.`); return; }
+      try { commit(D.linkSwitches(doc, pack, a, b), `${a} and ${b} are mechanically linked.`); }
+      catch (error) { status(error.message, true); }
+    },
     delete() {
       if (!total(selection)) return;
       const n = total(selection);

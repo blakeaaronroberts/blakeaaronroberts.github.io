@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "tristate_buffer",
   "variant": {},
   "description": "Tri-state buffer (options active = high, low enable; bits): input A, enable EN, output Y",

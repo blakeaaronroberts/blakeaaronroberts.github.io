@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "pid_controller",
   "variant": {},
   "description": "PID controller block: error E in, control U out",

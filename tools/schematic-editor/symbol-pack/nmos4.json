@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "nmos4",
   "variant": {},
   "description": "N-channel MOSFET with bulk terminal: gate G, drain D, source S, bulk B (arrow into the channel)",

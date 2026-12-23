@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "two_port",
   "variant": {},
   "description": "Two-port network block: port 1 on the left (P1+, P1-), port 2 on the right (P2+, P2-)",

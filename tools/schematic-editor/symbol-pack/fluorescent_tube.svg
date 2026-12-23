@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="4.1cm" height="1.1cm" viewBox="-4.1 -1.1 8.2 2.2" version="1.1">
+  <g class="body">
+    <rect x="-3" y="-1" width="6" height="2" rx="1" ry="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" />
+    <path fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" d="M -2.25 -0.5 L -2.43 -0.3 L -2.07 -0.1 L -2.43 0.1 L -2.07 0.3 L -2.25 0.5" />
+    <path fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" d="M -3 -0.5 L -2.25 -0.5 M -3 0.5 L -2.25 0.5" />
+    <path fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" d="M 2.25 -0.5 L 2.43 -0.3 L 2.07 -0.1 L 2.43 0.1 L 2.07 0.3 L 2.25 0.5" />
+    <path fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" d="M 3 -0.5 L 2.25 -0.5 M 3 0.5 L 2.25 0.5" />
+    <path fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.25 0.2" d="M -1.75 0 L 1.75 0" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -3 -0.5 L -4 -0.5" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -3 0.5 L -4 0.5" />
+    <path class="lead" data-pin="3" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 3 -0.5 L 4 -0.5" />
+    <path class="lead" data-pin="4" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 3 0.5 L 4 0.5" />
+  </g>
+</svg>

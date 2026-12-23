@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "instrumentation_amp",
   "variant": {},
   "description": "Instrumentation amplifier: inputs - and +, output OUT, reference REF",

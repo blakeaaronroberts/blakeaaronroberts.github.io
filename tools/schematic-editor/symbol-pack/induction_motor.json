@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "induction_motor",
   "variant": {},
   "description": "Three-phase induction motor: circle with M and 3 tilde; phases A, B, C",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "transmission_line",
   "variant": {},
   "description": "Lumped pi section: series inductor between 1 and 2 with a capacitor to the return at each end",

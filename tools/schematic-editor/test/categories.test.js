@@ -37,3 +37,10 @@ Deno.test("partName: gates short, others traditional (BUG47)", async () => {
   const { partName } = await import("../src/categories.js");
   assertEquals(["and_gate", "buffer", "d_latch", "d_flipflop", "mux", "half_adder"].map(partName), ["AND", "BUF", "D Latch", "D Flip-Flop", "MUX", "Half Adder"]);
 });
+
+Deno.test("SYM1: the lamp-schematic symbols have a section and a name", async () => {
+  const { partName } = await import("../src/categories.js");
+  const listed = CATEGORIES.flatMap((c) => c.types ?? []);
+  for (const t of ["terminal_open", "fluorescent_tube", "fluorescent_tube_2pin"]) assertEquals(listed.includes(t), true, t);
+  assertEquals(["terminal_open", "fluorescent_tube", "fluorescent_tube_2pin"].map(partName), ["Open Terminal", "Fluorescent Tube", "Fluorescent Tube (2-pin)"]);
+});

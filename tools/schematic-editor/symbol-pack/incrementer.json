@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "incrementer",
   "variant": {},
   "description": "N-bit incrementer block (option bits): Y is A plus one",

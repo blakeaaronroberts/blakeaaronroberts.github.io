@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "vdd",
   "variant": {},
   "description": "Supply rail (a bar with the supply's name above it); the wire leaves downward",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "adder_subtractor",
   "variant": {},
   "description": "N-bit adder-subtractor block (option bits): SUB = 1 computes A minus B; sum S, carry out Cout",

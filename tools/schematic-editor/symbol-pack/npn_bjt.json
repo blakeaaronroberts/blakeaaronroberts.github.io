@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "npn_bjt",
   "variant": {},
   "description": "NPN bipolar transistor: base B, collector C, emitter E",

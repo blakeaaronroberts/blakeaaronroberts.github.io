@@ -78,6 +78,11 @@ export function drawing(doc, pack, opts = {}) {
     colour: wireColour(dot.on ?? doc.junctions.find((j) => j.id === dot.id)?.on),
   }));
 
+  // SYM1: mechanical links, a dashed line from one switch's centre to the other's.
+  const centreOf = new Map(elements.map((e) => [e.el.id, [(e.box.min[0] + e.box.max[0]) / 2, (e.box.min[1] + e.box.max[1]) / 2]]));
+  const links = (doc.groups?.mechanical_links ?? []).filter((l) => centreOf.has(l.a) && centreOf.has(l.b))
+    .map((l) => ({ a: l.a, b: l.b, points: [centreOf.get(l.a), centreOf.get(l.b)], dash: [lw * 4, lw * 3] }));
+
   // Labels and level tags: outlined paths from MathJax, placed by the pack's label gap and anchors.
   const em = emModules(pack, opts.labelPt ?? packLabelPt(pack));
   const tagEm = emModules(pack, opts.levelTagPt ?? opts.labelPt ?? packLabelPt(pack));
@@ -177,7 +182,7 @@ export function drawing(doc, pack, opts = {}) {
   }
   for (const d of ds) pts.push([d.at[0] - d.r, d.at[1] - d.r], [d.at[0] + d.r, d.at[1] + d.r]);
   for (const l of labels) pts.push(l.box.min, l.box.max);
-  return { elements, wires, joints: jts, dots: ds, labels, problems, pending: [...new Set(pending)], box: pts.length ? boxOf(pts) : null };
+  return { elements, wires, joints: jts, dots: ds, links, labels, problems, pending: [...new Set(pending)], box: pts.length ? boxOf(pts) : null };
 }
 
 /** Where a wire's 0/1/X/Z tag goes: the middle of its longest segment, above it (horizontal) or to its right (vertical). Grid steps, y up. */
@@ -257,6 +262,11 @@ export function exportSvg(doc, pack, opts = {}) {
   for (const e of d.elements) {
     out.push(`  <g transform="${e.transform}">`);
     for (const n of e.nodes) out.push(writeXml(n, "    "));
+    out.push("  </g>");
+  }
+  if (d.links.length) {
+    out.push(`  <g fill="none" stroke="${ink}" stroke-width="${fmt(line.width_module)}" stroke-dasharray="${d.links[0].dash.map(fmt).join(" ")}">`);
+    for (const l of d.links) out.push(`    <path data-link="${esc(l.a)}-${esc(l.b)}" d="${pathData(l.points)}"/>`);
     out.push("  </g>");
   }
   const circles = [...d.joints, ...d.dots];

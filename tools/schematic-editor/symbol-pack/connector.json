@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "connector",
   "variant": {},
   "description": "Header connector (option n = number of pins): P1 to Pn",

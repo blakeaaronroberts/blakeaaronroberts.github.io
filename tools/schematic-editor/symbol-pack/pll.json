@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "pll",
   "variant": {},
   "description": "Phase-locked loop block: reference REF in, OUT out",

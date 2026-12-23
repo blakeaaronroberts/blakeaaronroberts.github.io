@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "adder_chevron",
   "variant": {},
   "description": "Adder as a notched trapezoid: A and B on top, sum S below, Cout on the left; full, CLA and prefix variants add Cin on the right",

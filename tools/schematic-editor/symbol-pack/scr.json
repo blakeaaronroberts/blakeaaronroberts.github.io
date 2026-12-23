@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "scr",
   "variant": {},
   "description": "Silicon controlled rectifier: anode A, cathode K, gate G",

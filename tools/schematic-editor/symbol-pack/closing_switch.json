@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "closing_switch",
   "variant": {},
   "description": "Switch that closes at a stated time (arrow towards the contact); label it with the time",

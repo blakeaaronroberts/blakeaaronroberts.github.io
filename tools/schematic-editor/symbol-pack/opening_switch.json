@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "opening_switch",
   "variant": {},
   "description": "Switch that opens at a stated time (arrow away from the contact); label it with the time",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "inverter_block",
   "variant": {},
   "description": "DC to AC inverter block: input pair IN+, IN-; output pair OUT+, OUT-",

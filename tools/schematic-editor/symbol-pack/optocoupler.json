@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "optocoupler",
   "variant": {},
   "description": "Optocoupler: LED (A, K) lighting a phototransistor (C, E) in one portrait package",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "level_shifter",
   "variant": {},
   "description": "Bidirectional level shifter block: A, B; supplies VA, VB; GND",

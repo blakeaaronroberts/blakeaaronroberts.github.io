@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "saturation",
   "variant": {},
   "description": "Saturation block: a line limited at both ends",

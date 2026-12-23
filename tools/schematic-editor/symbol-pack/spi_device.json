@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "spi_device",
   "variant": {},
   "description": "SPI device block: SCK, MOSI, MISO, CS",
