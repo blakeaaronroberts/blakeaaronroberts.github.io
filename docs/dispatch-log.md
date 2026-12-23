@@ -1120,3 +1120,11 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a0e83333a231eb15b)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent acec819674b775d93)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent acec819674b775d93)
+2026-12-23 | builder-editor | SHELL5 steps 4-5 | SHELL5 | sonnet/low
+2026-12-23 | reviewer-engineer | critic for SHELL5 steps 4-5 | SHELL5 | haiku/medium
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a45d6589bb8b6d3c5)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a45d6589bb8b6d3c5)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a45d6589bb8b6d3c5)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a45d6589bb8b6d3c5)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a74b5b834ba7f4bc1)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a45d6589bb8b6d3c5)
