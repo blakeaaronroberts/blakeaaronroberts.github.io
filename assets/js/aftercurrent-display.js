@@ -3,9 +3,10 @@ import { drawProbe } from "./aftercurrent-probe.js";
 import { artModes, projection } from "./aftercurrent-model.js";
 import { spectrum } from "./aftercurrent-analysis.js";
 export const fmt = (v, n = 3) => Number.isFinite(v) ? v.toFixed(n) : "—";
-export function palette(dark = false) {
-  let style = getComputedStyle(document.body),
-    tmp = document.createElement("canvas").getContext("2d");
+// Resolved token colours read from computed style at call time, in palette order.
+// Canvas drawing takes these strings directly; the worker and GPU take palette() numbers.
+export function paletteCss(dark = false) {
+  let style = getComputedStyle(document.body);
   let prefix = !dark && document.body.classList.contains("quarto-light")
     ? "--fig-"
     : "--fig-dark-";
@@ -18,13 +19,17 @@ export function palette(dark = false) {
     "ink",
     "background",
     "grid",
-  ].flatMap((k) => {
-    tmp.fillStyle = style.getPropertyValue(prefix + k).trim();
+  ].map((k) => style.getPropertyValue(prefix + k).trim());
+}
+export function palette(dark = false) {
+  let tmp = document.createElement("canvas").getContext("2d");
+  return paletteCss(dark).flatMap((c) => {
+    tmp.fillStyle = c;
     tmp.fillRect(0, 0, 1, 1);
     return Array.from(tmp.getImageData(0, 0, 1, 1).data.slice(0, 3));
   });
 }
-const color = (p, i) => "rgb(" + p.slice(3 * i, 3 * i + 3).join(",") + ")";
+const color = (css, i) => css[i];
 function surface(c, w, h) {
   let ratio = devicePixelRatio || 1;
   let x = Math.round(w * ratio), y = Math.round(h * ratio);
