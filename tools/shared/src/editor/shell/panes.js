@@ -81,6 +81,7 @@ export function mountPanes(ctx) {
   const listedFly = () => listedNow().filter((p) => p.el !== rightEl);   // the flyout's panes: the one-open rule and the saved open lists are theirs alone
   /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
   function openSelectionPane() {
+    if (!selectionPane) return;   // WBFIX: createShell already throws when a host drops the props slot
     if (rightEl?.contains(selectionPane)) { if (props?.isOpen() && selectionPane.matches("details")) selectionPane.open = true; return; }   // SHELL5: a selection never opens the properties pane
     if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true;
   }

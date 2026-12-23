@@ -87,6 +87,7 @@ export function shell(tg, tabKeys = REAL) {
     <div class="fe-stack">
       ${SECTIONS.map(([k]) => section(k)).join("\n      ")}
     </div>
+    <div data-slot="right"></div>
     <div data-slot="status"></div>
   </div>`;
 }

@@ -28,6 +28,7 @@ export function workbenchSwitch(element, tool, life) {
   const last = {};   // the tab last in view in each workbench
   let current = null;
   function show(wb) {
+    if (!WORKBENCHES[wb]) throw new Error(`workbenchSwitch: unknown workbench "${wb}"`);   // WBFIX: loud
     current = wb;
     for (const t of all()) t.hidden = !WORKBENCHES[wb].includes(t.dataset.tab);
     for (const b of group.querySelectorAll("[data-wb]")) b.setAttribute("aria-pressed", String(b.dataset.wb === wb));
