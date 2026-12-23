@@ -204,6 +204,11 @@
 :is(.fe, .ts) .fe-left[data-float="sheet"] { border-radius: 0; z-index: 40; }
 :is(.fe, .ts) .fe-fly-icon:focus-visible, :is(.fe, .ts) .fe-wrench:focus-visible { outline: 2px solid var(--role-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { :is(.fe, .ts) .fe-rail { animation: none; } }
+/* UX3: a selection-pane section header opens as a sliding rail section; its body slides in, the focus ring stays, reduced motion stops it. */
+@keyframes fe-pane-slide { from { transform: translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
+:is(.fe, .ts) .fe-pane[open] > :not(summary) { animation: fe-pane-slide var(--ui-dur) var(--ui-ease); }
+:is(.fe, .ts) .fe-pane-head:focus-visible { outline: 2px solid var(--role-focus); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { :is(.fe, .ts) .fe-pane[open] > :not(summary), :is(.fe, .ts) .fe-pane-head { animation: none; } }
 
 /* BUG53: one row, one height: the toolbar's icons (the wrench, the commands, the bug) share a centre line; the side pane's controls shrink to fit, never clip behind its edge. */
 :is(.fe, .ts) .fe-toolbar { align-items: center; }
