@@ -17,5 +17,6 @@ Run this on EVERY agent hand-back, before replying to Blake or anything else.
 6. State the outcome to Blake in one line: `Cleared: ID` or `Kept: ID (reason)`.
 
 ## Efficiency rules (Blake, 2026-12-11, EFF1)
+- **Always pass every required field** to `efficiency.js add` in one call (line 7 of `docs/efficiency/README.md`: --agent --id --role --model --effort --min --msgs --d --done --briefed --rework --outcome --flags --note; `n/a` if unknown). Blake, 2026-12-23.
 - Batch every pending decision from one hand-back (merge, strings, follow-up dispatch) into a single `AskUserQuestion`.
 - Call `quarto run scripts/bookkeeping-commit.js` with each merge (handoff row, dispatch log, efficiency log in one commit). Scripts arrive with the `eff1` branch; until merged, commit by hand.

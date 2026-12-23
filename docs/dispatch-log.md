@@ -1131,3 +1131,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-site | navbar site version (hash+date, also on landing) | NAVVER | sonnet/low
 2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a48cc3209ba0220ac)
 2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a48cc3209ba0220ac)
+2026-12-23 | builder-editor | doc generator: images keep Markdown position, all outputs | DOCFIG | sonnet/low
+2026-12-23 | builder-site | navbar icons misaligned after NAVVER label | NAVFIX | sonnet/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a7f46e1d87b21a81d)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent ab20517a3daecb385)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a7f46e1d87b21a81d)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent a926a857b2ee1533e)
