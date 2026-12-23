@@ -13,5 +13,7 @@ css:
 <script type="module">
   import { mount } from "./src/page.js";
   mount(document.getElementById("md-to-latex"));
+  const { startEmbed } = await import("../shared/src/embed.js");
+  startEmbed("md-to-latex");
 </script>
 ```

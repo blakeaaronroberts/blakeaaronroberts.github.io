@@ -22,6 +22,7 @@ export const TOOLS = [
   { id: "interface-definition", name: "Interface Definition", path: "interface-definition/", group: "Module pages" },
   { id: "requirements", name: "Requirements", path: "requirements/", group: "Module pages" },
   { id: "doc-generator", name: "Documentation Generator", path: "doc-generator/", group: "Module pages" },
+  { id: "md-to-latex", name: "Markdown to LaTeX", path: "md-to-latex/", group: "Module pages" },
   { id: "slides", name: "Slides", path: "slides/", group: "Module pages" },
 ];
 

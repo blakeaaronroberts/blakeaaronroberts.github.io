@@ -23,6 +23,12 @@ export const texEscape = (s) => String(s ?? "").replace(/[\\&%$#_{}~^<>|]/g, (c)
 export const labelId = (s) => String(s ?? "").replace(/[^A-Za-z0-9:_-]+/g, "-").replace(/^-+|-+$/g, "") || "x";
 const SECTION_CMD = ["", "section", "subsection", "subsubsection", "paragraph", "subparagraph"];
 const REF_WORD = { fig: "Fig.~", tbl: "Table~", eq: "(", sec: "Section~" };
+const XREF = /^(fig|tbl|eq|sec):/;
+/** A cross reference: `kind` is the word before the colon, `xid` the id after it (trailing punctuation goes after the reference). */
+function xref(kind, xid) {
+  const id = xid.replace(/[.:]+$/, ""), tail = xid.slice(id.length);
+  return `${REF_WORD[kind]}\\ref{${kind}:${labelId(id)}}${kind === "eq" ? ")" : ""}${tail ? texEscape(tail) : ""}`;
+}
 
 const RE = new RegExp([
   "(?<code>(`+)([\\s\\S]*?[^`])\\2(?!`))",                                  // 1..3
@@ -66,13 +72,15 @@ function inlineRun(s, ctx) {
     if (g.code !== undefined) out += `\\texttt{${texEscape(m[3])}}`;
     else if (g.math !== undefined) out += `$${g.math}$`;
     else if (g.cite !== undefined) {
-      const keys = g.cite.split(/[;,]/).map((k) => labelId(k.trim().slice(1)));
+      // [@fig:id] is a cross reference (pandoc-crossref bracket form); the other keys are citations
+      const toks = g.cite.split(/[;,]/).map((k) => k.trim().slice(1));
+      const refs = toks.filter((t) => XREF.test(t)), keys = toks.filter((t) => !XREF.test(t)).map((k) => labelId(k));
       keys.forEach((k) => ctx.cites.add(k));
-      out += `\\cite{${keys.join(",")}}`;
-    } else if (g.xk !== undefined) {
-      const id = g.xid.replace(/[.:]+$/, ""), tail = g.xid.slice(id.length);
-      out += `${REF_WORD[g.xk]}\\ref{${g.xk}:${labelId(id)}}${g.xk === "eq" ? ")" : ""}${tail ? texEscape(tail) : ""}`;
-    } else if (g.lurl !== undefined) {
+      const parts = keys.length ? [`\\cite{${keys.join(",")}}`] : [];
+      for (const r of refs) parts.push(xref(r.slice(0, r.indexOf(":")), r.slice(r.indexOf(":") + 1)));
+      out += parts.join(", ");
+    } else if (g.xk !== undefined) out += xref(g.xk, g.xid);
+    else if (g.lurl !== undefined) {
       if (g.img) { ctx.warnings.push({ code: "inline-image", message: S.warn.inlineImage }); }
       else out += /^(https?:|mailto:)/i.test(g.lurl) ? `\\href{${url(g.lurl)}}{${inlineRun(g.ltext, ctx)}}` : `${inlineRun(g.ltext, ctx)}`;
     } else if (g.b1 !== undefined || g.b2 !== undefined) out += `\\textbf{${inlineRun(g.b1 ?? g.b2, ctx)}}`;
@@ -86,8 +94,8 @@ function inlineRun(s, ctx) {
 
 // ---- blocks ----
 const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
-const FENCE = /^\s*(```+|~~~+)\s*(\S*)\s*$/;
-const HEAD = /^(#{1,6})\s+(.*?)\s*(?:\{([#.][^}]*)\})?\s*#*\s*$/;
+const FENCE = /^\s*(```+|~~~+)(?!.*`)\s*(.*?)\s*$/;   // a backtick fence's info string has no backtick (CommonMark)
+const HEAD = /^(#{1,6})\s+(.*?)\s*(?:\{([#.][^}]*)\})?(?:\s+#+)?\s*$/;   // the closing #s need a space before them: "C#" keeps its #
 const SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{#([\w:-]+)\})?\s*$/;
 const CAPTION = /^Table:\s*(.*?)\s*(?:\{#([\w:-]+)\})?\s*$/i;
@@ -180,7 +188,12 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
     let title = a.kv.title, rest = inner;
     let k0 = 0;
     while (k0 < inner.length && !inner[k0].trim()) k0++;
-    if (title === undefined && k0 < inner.length && HEAD.test(inner[k0])) { title = HEAD.exec(inner[k0])[2]; rest = inner.slice(k0 + 1); }
+    if (title === undefined && k0 < inner.length && HEAD.test(inner[k0])) {
+      const hm = HEAD.exec(inner[k0]), ha = attrs(hm[3]);
+      title = hm[2]; rest = inner.slice(k0 + 1);
+      // the title is bold text, not a section, so the heading's label and attributes cannot be kept: report them
+      for (const x of [...(ha.id ? [`#${ha.id}`] : []), ...ha.classes.map((c) => `.${c}`), ...Object.keys(ha.kv)]) ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: x }) });
+    }
     const body = blocks(rest).join("\n\n");
     return `\\begin{quote}\n\\textbf{${inline(title ?? S.callout[kind], ctx)}}\\par${body ? `\n${body}` : ""}\n\\end{quote}`;
   };
@@ -212,7 +225,9 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         const a = attrs(DIV_OPEN.exec(line)[1]);
         let nest = 1, j = i + 1;
         while (j < ls.length) {
-          if (DIV_OPEN.test(ls[j])) nest++;
+          const f = FENCE.exec(ls[j]);
+          if (f) { j++; while (j < ls.length && !ls[j].trim().startsWith(f[1])) j++; }   // a code block's lines are never divs
+          else if (DIV_OPEN.test(ls[j])) nest++;
           else if (DIV_CLOSE.test(ls[j]) && --nest === 0) break;
           j++;
         }
@@ -222,11 +237,12 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         out.push(div(a, inner));
       }
       else if ((m = CAPTION.exec(t))) {
-        // caption before a table; a caption after a table was taken by the table below
-        pendingCaption = { text: m[1], id: m[2] };
-        i++;
-        while (i < ls.length && !ls[i].trim()) i++;
-        if (!(i < ls.length && /^\s*\|/.test(ls[i]))) { ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan }); pendingCaption = null; }
+        // a caption goes before a table (blank lines allowed); a caption after a table was taken by the table below.
+        // With no table after it, the line is kept as a paragraph, so its text is not lost.
+        let j = i + 1;
+        while (j < ls.length && !ls[j].trim()) j++;
+        if (j < ls.length && /^\s*\|/.test(ls[j])) { pendingCaption = { text: m[1], id: m[2] }; i++; }
+        else { ctx.warnings.push({ code: "caption-orphan", message: S.warn.captionOrphan }); out.push(inline(t, ctx)); i++; }
       } else if (/^\s*\|/.test(line) && i + 1 < ls.length && SEP.test(ls[i + 1]) && /\|/.test(ls[i + 1])) {
         const head = cells(line), aligns = cells(ls[i + 1]).map((c) => (/^:-+:$/.test(c) ? "c" : /-:$/.test(c) ? "r" : "l"));
         i += 2;
@@ -300,18 +316,21 @@ export function parseFrontMatter(md) {
     while (cont.length && !cont[cont.length - 1].trim()) cont.pop();
     k = j - 1;
     const v = m[2].trim();
-    if (v === "|" || v === ">") {
+    if (/^[|>][+-]?$/.test(v)) {   // | keeps the line breaks, > folds them; |- and >- strip the final newline
       const widths = cont.filter((l) => l.trim()).map((l) => /^\s*/.exec(l)[0].length);
       const ind = widths.length ? Math.min(...widths) : 0;
-      raw[m[1]] = cont.map((l) => (l.trim() ? l.slice(ind) : "")).join(v === "|" ? "\n" : " ").trim();
-    } else if (v === "") {
+      raw[m[1]] = v[0] === "|"
+        ? cont.map((l) => (l.trim() ? l.slice(ind) : "")).join("\n").trim()
+        : cont.map((l) => l.trim()).filter(Boolean).join(" ");
+    } else if (/^\[.*\]$/.test(v)) raw[m[1]] = v.slice(1, -1).split(",").map((s) => unquote(s.trim())).filter(Boolean);   // flow list
+    else if (v === "") {
       const items = [];
       for (const l of cont) {
         if (/^\s*-\s+/.test(l)) items.push(unquote(l.replace(/^\s*-\s+(name:\s*)?/, "").trim()));
         else if (l.trim()) warnings.push(ignored(l.trim().split(":")[0]));
       }
       if (items.length) raw[m[1]] = items;
-    } else raw[m[1]] = unquote(v);
+    } else raw[m[1]] = unquote([v, ...cont.map((l) => l.trim()).filter(Boolean)].join(" "));   // a plain scalar may wrap onto indented lines
   }
   const meta = {};
   for (const [key, val] of Object.entries(raw)) {

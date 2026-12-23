@@ -152,3 +152,57 @@ Deno.test("front matter: unknown keys are reported; no front matter, or an unclo
   eq(codes(u), ["front-matter-unclosed"]);
   eq(u.body, "---\ntitle: X\n# Hi");
 });
+
+// MDTEX review (a6984153): one regression test per reported bug.
+Deno.test("regression: a fence info string with spaces opens a code block, and is reported", () => {
+  const r = mdToLatex("```{r, echo=FALSE}\nx <- 1\n```\n\n# After", { depth: 0 });
+  warned(r, "code-block-unsupported");
+  has(r.tex, "\\begin{verbatim}\nx <- 1\n\\end{verbatim}");
+  has(r.tex, "\\section{After}");
+  const q = mdToLatex('```{.python filename="a.py"}\nprint(1)\n```\n\n# After', { depth: 0 });
+  warned(q, "code-block-unsupported");
+  has(q.tex, "\\section{After}");
+});
+
+Deno.test("regression: a div's nest scan skips code blocks, so ::: inside a fence does not close the div", () => {
+  const r = mdToLatex("::: {.callout-note}\n```\n:::\n```\nstill inside\n:::\n\n# After", { depth: 0 });
+  has(r.tex, "\\begin{verbatim}\n:::\n\\end{verbatim}");
+  has(r.tex, "still inside\n\\end{quote}");
+  has(r.tex, "\\section{After}");
+  eq(codes(r).filter((c) => /^div/.test(c)), []);
+});
+
+Deno.test("regression: block scalars |- and >- keep their text; a wrapped plain scalar joins its lines", () => {
+  eq(parseFrontMatter("---\nabstract: |-\n  Line one.\n  Line two.\n---\nx").meta, { abstract: "Line one.\nLine two." });
+  eq(parseFrontMatter("---\ntitle: >-\n  Long\n  title\n---\nx").meta, { title: "Long title" });
+  eq(parseFrontMatter("---\nabstract: First\n  second\n---\nx").meta, { abstract: "First second" });
+});
+
+Deno.test("regression: a flow list for author is split into names", () => {
+  const r = parseFrontMatter('---\nauthor: [Ada Lovelace, "Alan Turing"]\n---\nx');
+  eq(r.meta.author, ["Ada Lovelace", "Alan Turing"]);
+  eq(r.warnings, []);
+});
+
+Deno.test("regression: [@fig:id] is a cross reference, not a citation; [@key] stays a citation", () => {
+  eq(inline("See [@fig:arch]"), "See Fig.~\\ref{fig:arch}");
+  eq(inline("[@fig:a; @smith]"), "\\cite{smith}, Fig.~\\ref{fig:a}");
+  eq(inline("[@smith2020]"), "\\cite{smith2020}");
+});
+
+Deno.test("regression: a heading ending in # with no space before it keeps the #", () => {
+  has(mdToLatex("## Why C#", { depth: 0 }).tex, "\\subsection{Why C\\#}");
+  has(mdToLatex("## Title ##", { depth: 0 }).tex, "\\subsection{Title}");
+});
+
+Deno.test("regression: a heading used as a callout title reports its attributes", () => {
+  const r = mdToLatex("::: {.callout-tip}\n## Tip {#sec:t}\nBody.\n:::", { depth: 0 });
+  warned(r, "heading-attr-ignored");
+  has(r.tex, "\\textbf{Tip}");
+});
+
+Deno.test("regression: an orphan Table: line is kept as text, and reported", () => {
+  const r = mdToLatex("Table: Something important.\n\nA paragraph.", { depth: 0 });
+  warned(r, "caption-orphan");
+  eq(r.tex, "Table: Something important.\n\nA paragraph.");
+});
