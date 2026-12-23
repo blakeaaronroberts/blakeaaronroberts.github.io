@@ -1078,3 +1078,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a10543b7967affca6)
 2026-12-23 | reviewer-code | FOOTCOMP pdflatex compile of table/heading footnote sample | FOOTCOMP | haiku/medium
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a18974896498c0fb0)
+2026-12-23 | builder-editor | MDFOOT2 caption footnote fix | MDFOOT2 | sonnet/low
+2026-12-23 | reviewer-code | critic for MDFOOT2 | MDFOOT2 | haiku/medium
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a10543b7967affca6)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a10543b7967affca6)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent abf09f933ae77d5d6)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a3c06823cf6719170)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a3c06823cf6719170)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a3c06823cf6719170)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a3c06823cf6719170)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a7501efff694783e4)
