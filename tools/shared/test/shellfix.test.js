@@ -127,3 +127,48 @@ Deno.test("UXREV3 6: a keyboard open focuses a visible control, not one inside a
   eq(env.doc.activeElement?.tagName, "input", "focus lands on the visible input");
   assert(ctl, "mounted");
 });
+
+// SHELLFIX2 4: a saved open list is read as data: no prototype writes from __proto__, constructor or prototype, and a capped key count.
+Deno.test("SHELLFIX2 4: a saved open list cannot set the prototype or add unsafe keys, and its key count is capped", () => {
+  const r = normalizeRail(JSON.parse('{"open":{"__proto__":["x"],"constructor":["y"],"prototype":["z"],"figure":["elements"]}}'));
+  eq(Object.getPrototypeOf(r.open), Object.prototype, "prototype untouched");
+  eq(Object.keys(r.open).filter((k) => ["__proto__", "constructor", "prototype"].includes(k)), [], "no unsafe keys");
+  eq(r.open.figure, ["elements"], "a legit view still reads");
+  const many = {};
+  for (let i = 0; i < 500; i++) many[`v${i}`] = ["p"];
+  const n = normalizeRail({ open: many });
+  assert(Object.keys(n.open).length <= 18 + 64, `capped, got ${Object.keys(n.open).length}`);
+  assert("v0" in n.open, "the first saved keys are kept");
+  assert(!("v499" in n.open), "a key past the cap is dropped");
+});
+
+// SHELLFIX2 1 and 2 on the mounted shell: pointercancel and lostpointercapture end a drag like pointerup; the dock is one value.
+Deno.test("SHELLFIX2 1: pointercancel and lostpointercapture end a resize drag like pointerup", () => {
+  for (const end of ["pointercancel", "lostpointercapture"]) {
+    const { env, root, shell, rail, saved } = mount();
+    shell.el.dataset.fly = "open";
+    shell.left.getBoundingClientRect = () => ({ width: 160 });
+    root.querySelector('[data-resize="left"]').fire("pointerdown", { clientX: 100, preventDefault() {} });
+    for (const f of env.doc.listeners.pointermove ?? []) f({ clientX: 140 });
+    for (const f of env.doc.listeners[end] ?? []) f({ clientX: 140 });
+    eq(rail.float.width, 200, `${end} keeps the dragged width`);
+    assert(saved.length > 0, `${end} saves the layout`);
+    const at = shell.el.style["--fe-left-width"];
+    for (const f of env.doc.listeners.pointermove ?? []) f({ clientX: 300 });
+    eq(shell.el.style["--fe-left-width"], at, `${end}: the drag is over, no further resizing`);
+  }
+});
+Deno.test("SHELLFIX2 2: on the mounted shell a dock click writes the one dock value; rail.dock mirrors it", () => {
+  const { shell, rail } = mount();
+  eq(rail.dock, "left", "default");
+  eq(rail.dock, rail.float.dock, "one value");
+  shell.left.querySelector('[data-fly="dock-right"]').fire("click", {});
+  eq(rail.float.dock, "right", "the layout holds the side");
+  eq(rail.dock, "right", "rail.dock shows it");
+  eq(shell.el.dataset.dock, "right", "the editor shows it");
+});
+Deno.test("SHELLFIX2 3: panes.js describes the pane's edge grip, not 'no move, lock or resize'", async () => {
+  const src = await Deno.readTextFile(new URL("../src/editor/shell/panes.js", import.meta.url));
+  assert(!src.includes("no move, lock or resize"), "stale comment gone");
+  assert(src.includes("edge grip") && src.includes("no move or lock"), "comment matches the code");
+});

@@ -1,5 +1,5 @@
 // RAIL1, BUG53: the side pane is docked (left or right); only the rail floats. Pure state.
-import { DOCK_NAMES, FLOAT_ICONS, SIDES, dockWidth, normalizeFloat, sheetRect } from "../src/editor/shell/float.js";
+import { DOCK_MIN_W, DOCK_NAMES, FLOAT_ICONS, SIDES, dockWidth, normalizeFloat, resizedWidth, sheetRect } from "../src/editor/shell/float.js";
 import * as float from "../src/editor/shell/float.js";
 import { normalizeRail } from "../src/editor/shell/rail.js";
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
@@ -61,4 +61,57 @@ Deno.test("DOCK1: the shell has no pin control, collapse button, move, lock or r
   for (const k of ['data-fly="pin"', "togglePin", "collapsesOnAway", "paneUnpin", "paneCollapse", 'data-fly="lock"', 'data-fly="move"']) assert(!src.includes(k), k);
   const rail = await Deno.readTextFile(new URL("../src/editor/shell/rail.js", import.meta.url));
   assert(!rail.includes("resizeKey"), "no resize keys");
+});
+
+// SHELLFIX2 5: the pure edge-drag width. Left dock: drag right widens. Right dock: drag left widens. Clamp: DOCK_MIN_W and 70% of the editor.
+Deno.test("SHELLFIX2 5: resizedWidth, left dock: drag right widens, drag left narrows, no move keeps the width", () => {
+  eq(DOCK_MIN_W, 120, "minimum");
+  eq(resizedWidth(288, 0, "left", 1000), 288, "no move");
+  eq(resizedWidth(288, 50, "left", 1000), 338, "widens");
+  eq(resizedWidth(288, -100, "left", 1000), 188, "narrows");
+  eq(resizedWidth(288, -500, "left", 1000), 120, "clamped to DOCK_MIN_W");
+  eq(resizedWidth(288, 500, "left", 1000), 700, "clamped to 70% of 1000");
+  eq(resizedWidth(288, 412, "left", 1000), 700, "exactly at the 70% cap");
+  eq(resizedWidth(288, 411, "left", 1000), 699, "one px under the cap");
+  eq(resizedWidth(288, 500, "left", 999), 699, "70% of 999 floors to 699");
+});
+Deno.test("SHELLFIX2 5: resizedWidth, right dock: drag left widens, drag right narrows, same clamps", () => {
+  eq(resizedWidth(288, 0, "right", 1000), 288, "no move");
+  eq(resizedWidth(288, -50, "right", 1000), 338, "widens");
+  eq(resizedWidth(288, 100, "right", 1000), 188, "narrows");
+  eq(resizedWidth(288, 500, "right", 1000), 120, "clamped to DOCK_MIN_W");
+  eq(resizedWidth(288, -500, "right", 1000), 700, "clamped to 70% of 1000");
+  eq(resizedWidth(288, -500, "right", 300), 210, "70% of a 300 px editor is 210, above the minimum");
+});
+Deno.test("SHELLFIX2 5: a tiny editor never sizes the pane under DOCK_MIN_W, either side", () => {
+  eq(resizedWidth(200, 0, "left", 100), 120, "70% of 100 is 70; the minimum wins");
+  eq(resizedWidth(200, 50, "right", 100), 120, "right dock, same floor");
+  eq(resizedWidth(200, 0, "left", 0), 120, "an unmeasured editor (0 px) still gives the minimum");
+});
+Deno.test("SHELLFIX2 5: a saved width is kept from DOCK_MIN_W up and rounded; below it is dropped", () => {
+  eq(normalizeFloat({ width: 119.6 }).width, undefined, "under the minimum after rounding is not kept");
+  eq(normalizeFloat({ width: 120 }).width, 120, "the minimum is kept");
+  eq(normalizeFloat({ width: 240.4 }).width, 240, "rounded");
+});
+
+// SHELLFIX2 2: the dock side is one value, rail.float.dock. rail.dock reads and writes it; resolution is layout, then saved options, then the tool, then the default.
+Deno.test("SHELLFIX2 2: normalizeRail resolves the dock once: saved layout, then saved options, then the tool's default", () => {
+  eq(normalizeRail({ float: { dock: "right" }, dock: "left" }).dock, "right", "saved layout wins over saved options");
+  eq(normalizeRail({ float: { dock: "left" } }, { dock: "right" }).float.dock, "left", "saved layout beats the tool's side");
+  eq(normalizeRail({ dock: "right" }).float.dock, "right", "saved options side when the layout has none");
+  eq(normalizeRail({ float: { slide: true } }, { dock: "right" }).dock, "right", "the tool's side when nothing is saved");
+  eq(normalizeRail({ dock: "middle" }, { dock: "right" }).dock, "right", "an unknown saved side falls to the tool");
+  eq(normalizeRail(undefined).dock, "left", "the default");
+});
+Deno.test("SHELLFIX2 2: rail.dock is a view of rail.float.dock; writing either moves the one value", () => {
+  const r = normalizeRail({ float: { dock: "right" } });
+  eq(r.dock, r.float.dock, "mirror");
+  r.dock = "left";
+  eq(r.float.dock, "left", "a write to rail.dock lands in the layout");
+  r.float.dock = "right";
+  eq(r.dock, "right", "a write to the layout shows on rail.dock");
+  r.dock = "top";
+  eq(r.float.dock, "right", "an unknown side is ignored");
+  eq(JSON.parse(JSON.stringify(r)).dock, "right", "saves with the value");
+  eq(normalizeRail(JSON.parse(JSON.stringify(r))).float.dock, "right", "and loads back");
 });
