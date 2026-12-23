@@ -12,8 +12,8 @@
 // quotes, pipe tables (with a `Table: caption {#tbl:id}` line before or after), figures (`![caption](file.png){#fig:id}` alone on a
 // line), display maths (`$$ ... $$ {#eq:id}`), Quarto callouts (`::: {.callout-note}` ... `:::`, title from the attribute, a heading
 // inside, or the type name) as a quote with a bold title, inline bold, italic, code, links, maths, line breaks (`<br>`), citations
-// `[@key; @key2]` and cross references `@fig:id` `@tbl:id` `@eq:id` `@sec:id`.
-// Anything else is kept as text and reported in `warnings` (raw HTML, footnotes, Quarto `@fig-id` references, shortcodes, executable
+// footnotes (`[^id]` with `[^id]: text` below, or inline `^[text]`, as \\footnote), `[@key; @key2]` and cross references `@fig:id` `@tbl:id` `@eq:id` `@sec:id`.
+// Anything else is kept as text and reported in `warnings` (raw HTML, Quarto `@fig-id` references, shortcodes, executable
 // code cells, other divs and attributes). Nothing is dropped without a warning.
 // IEEE labels come from the class (IEEEtran prints "Fig. 1" and "TABLE I"); references to them read "Fig. 1" and "Table I".
 import { S, fill } from "./strings.js";
@@ -33,6 +33,8 @@ function xref(kind, xid) {
 const RE = new RegExp([
   "(?<code>(`+)([\\s\\S]*?[^`])\\2(?!`))",                                  // 1..3
   "|\\$(?<math>[^\\s$](?:[^$\\n]*?[^\\s$])?)\\$(?!\\d)",
+  "|\\[\\^(?<fnid>[^\\]\\s]+)\\]",                                          // footnote reference [^id]
+  "|\\^\\[(?<fninl>(?:[^\\[\\]\\\\]|\\\\.|\\[[^\\[\\]]*\\])*)\\](?!\\()",           // inline footnote ^[text]
   "|\\[(?<cite>@[\\w:.-]+(?:\\s*[;,]\\s*@[\\w:.-]+)*)\\]",
   "|@(?<xk>fig|tbl|eq|sec):(?<xid>[A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)*)",
   "|(?<img>!)?\\[(?<ltext>[^\\]]*)\\]\\((?<lurl>(?:[^()\\s]|\\([^()\\s]*\\))+)(?:\\s+\"[^\"]*\")?\\)",
@@ -61,7 +63,9 @@ const RAW_TAG = /<\/?([A-Za-z][\w-]*)(?:\s[^<>]*)?\/?>/g;
 function checkInline(s, ctx) {
   const plain = String(s ?? "").replace(/`[^`]*`/g, "");
   for (const m of plain.matchAll(RAW_TAG)) if (m[1].toLowerCase() !== "br") ctx.warnings.push({ code: "html-ignored", message: fill(S.warn.htmlIgnored, { tag: m[0] }) });
-  if (/\[\^[^\]]+\]/.test(plain)) ctx.warnings.push({ code: "footnote-unsupported", message: S.warn.footnote });
+  if (ctx.notes) {
+    for (const m of plain.matchAll(/\[\^([^\]\s]+)\]/g)) if (!ctx.notes.has(m[1])) ctx.warnings.push({ code: "footnote-undefined", message: fill(S.warn.footnoteUndefined, { id: m[1] }) });
+  } else if (/\[\^[^\]]+\]/.test(plain)) ctx.warnings.push({ code: "footnote-unsupported", message: S.warn.footnote });
   for (const m of plain.matchAll(/@(?:fig|tbl|eq|sec)-[\w-]+/g)) ctx.warnings.push({ code: "xref-unsupported", message: fill(S.warn.xref, { ref: m[0] }) });
   for (const m of plain.matchAll(/\{\{<.*?>\}\}/g)) ctx.warnings.push({ code: "shortcode-unsupported", message: fill(S.warn.shortcode, { code: m[0] }) });
 }
@@ -76,6 +80,16 @@ export function inline(s, ctx = { cites: new Set(), warnings: [] }) {
   return inlineRun(s, ctx);
 }
 
+/** A footnote: \\footnote in running text, \\protect\\footnote in a heading, a mark with the text queued in ctx.defer in a table or caption. */
+function footnoteTex(body, label, ctx) {
+  if (ctx.inNote) { ctx.warnings.push({ code: "footnote-nested", message: S.warn.footnoteNested }); return `(${body})`; }
+  const t = `${label ? `\\label{${label}}` : ""}${body}`;
+  if (ctx.defer) { ctx.defer.push(t); return "\\footnotemark{}"; }
+  return `${ctx.protect ? "\\protect" : ""}\\footnote{${t}}`;
+}
+/** The text of a footnote as LaTeX (paragraphs split on a blank line), with the same escaping as body text. */
+const noteBody = (text, ctx) => text.split("\n\n").map((p) => inline(p, { ...ctx, inNote: true, defer: null, protect: false })).join("\n\n");
+
 function inlineRun(s, ctx) {
   let out = "", last = 0;
   for (const m of String(s ?? "").matchAll(RE)) {
@@ -87,6 +101,13 @@ function inlineRun(s, ctx) {
       if (unsafeMath(g.math)) { ctx.warnings.push({ code: "unsafe-math", message: fill(S.warn.unsafe, { what: "A formula" }) }); out += texEscape(`$${g.math}$`); }
       else out += `$${g.math}$`;
     }
+    else if (g.fnid !== undefined) {
+      const n = ctx.notes?.get(g.fnid);
+      if (!n) out += texEscape(m[0]);   // unknown id (reported by checkInline): stays visible
+      else if (n.label && n.used && !ctx.inNote) out += `\\textsuperscript{\\ref{${n.label}}}`;   // a repeated reference points at the first note
+      else if (ctx.inNote) { ctx.warnings.push({ code: "footnote-nested", message: S.warn.footnoteNested }); out += texEscape(m[0]); }
+      else { n.used = true; out += footnoteTex(noteBody(n.text, ctx), n.label, ctx); }
+    } else if (g.fninl !== undefined) out += footnoteTex(noteBody(g.fninl, ctx), null, ctx);
     else if (g.cite !== undefined) {
       // [@fig:id] is a cross reference (pandoc-crossref bracket form); the other keys are citations
       const toks = g.cite.split(/[;,]/).map((k) => k.trim().slice(1));
@@ -157,6 +178,13 @@ function cells(line) {
 }
 const colSpec = (a) => (a === "c" ? ">{\\centering\\arraybackslash}X" : a === "r" ? ">{\\raggedleft\\arraybackslash}X" : ">{\\raggedright\\arraybackslash}X");
 
+/** The footnote texts queued while a table or figure was built, as \\footnotetext lines that follow it. */
+function deferred(ctx) {
+  const d = ctx.defer ?? [];
+  if (!d.length) return [];
+  return [`\\addtocounter{footnote}{-${d.length}}`, ...d.map((t) => `\\stepcounter{footnote}\\footnotetext[\\value{footnote}]{${t}}`)];
+}
+
 function listTex(items, ctx) {   // items: [{ ordered, text, kids: [] }]
   if (!items.length) return "";
   const env = items[0].ordered ? "enumerate" : "itemize";
@@ -185,10 +213,49 @@ function parseList(lines, i) {
   return { items: root.kids, next: i };
 }
 
+const FN_DEF = /^\[\^([^\]\s]+)\]:[ \t]*(.*)$/;
+/**
+ * Cuts footnote definitions (`[^id]: text`, continued by lazy lines and by paragraphs indented 4 spaces) out of the lines, outside code
+ * fences, and leaves a marker line in their place. `defs` gets { id, raw, used }; `notes` maps each first id to { text, label, used }.
+ */
+function takeDefinitions(ls, notes, defs, prefix) {
+  const out = [];
+  let fence = null;
+  for (let i = 0; i < ls.length; i++) {
+    const line = ls[i], f = FENCE.exec(line);
+    if (fence) { if (line.trim().startsWith(fence)) fence = null; out.push(line); continue; }
+    if (f) { fence = f[1]; out.push(line); continue; }
+    const m = FN_DEF.exec(line);
+    if (!m) { out.push(line); continue; }
+    const paras = [m[2].trim()], raw = [line];
+    let j = i + 1, blank = false;
+    while (j < ls.length) {
+      const l = ls[j];
+      if (/^ {4,}\S/.test(l)) { if (blank) paras.push(l.trim()); else paras[paras.length - 1] = `${paras[paras.length - 1]} ${l.trim()}`.trim(); blank = false; }
+      else if (!l.trim()) { if (!/^ {4,}\S/.test(ls[j + 1] ?? "")) break; blank = true; }
+      else if (!blank && paras[paras.length - 1] && !blockStart(l) && !FN_DEF.test(l)) paras[paras.length - 1] += ` ${l.trim()}`;
+      else break;
+      raw.push(l); j++;
+    }
+    const d = { id: m[1], raw: raw.join("\n"), used: false };
+    if (!notes.has(m[1])) {
+      const n = { text: paras.join("\n\n"), label: `fn:${prefix}-${labelId(m[1])}`, used: false };
+      notes.set(m[1], n);
+      Object.defineProperty(d, "used", { get: () => n.used });
+    }
+    out.push("", `\uE000FN${defs.length}\uE001`, "");
+    defs.push(d);
+    i = j - 1;
+  }
+  return out;
+}
+
 /** A Markdown body as LaTeX. Callouts and other divs recurse into the same counters, labels and warnings. */
 export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
-  const lines = String(md ?? "").replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
-  const ctx = { cites: new Set(), warnings: [] };
+  const src = String(md ?? "").replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
+  const notes = new Map(), defs = [];
+  const lines = takeDefinitions(src, notes, defs, prefix);
+  const ctx = { cites: new Set(), warnings: [], notes, defer: null, protect: false, inNote: false };
   const figures = [], tables = [];
   let figN = 0, tblN = 0;
 
@@ -199,10 +266,14 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
     if (!caption) ctx.warnings.push({ code: "table-no-caption", message: S.warn.tableNoCaption });
     tables.push({ label: lab, caption: caption ?? "" });
     const n = head.length, spec = `|${head.map((_, k) => colSpec(aligns[k])).join("|")}|`;
+    const saved = ctx.defer; ctx.defer = [];   // a footnote in a table is a mark here and its text follows the table
     const row = (r) => Array.from({ length: n }, (_, k) => inline(r[k] ?? "", ctx)).join(" & ") + " \\\\";
-    return ["\\begin{table}[!t]", ...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
+    const res = ["\\begin{table}[!t]", ...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
       `\\begin{tabularx}{\\linewidth}{${spec}}`, "\\hline", head.map((c) => `\\textbf{${inline(c, ctx)}}`).join(" & ") + " \\\\", "\\hline",
-      ...rows.map(row), "\\hline", "\\end{tabularx}", "\\end{table}"].join("\n");
+      ...rows.map(row), "\\hline", "\\end{tabularx}", "\\end{table}"];
+    res.push(...deferred(ctx));
+    ctx.defer = saved;
+    return res.join("\n");
   };
 
   // A Quarto div: a callout becomes a quote with a bold title; any other div keeps its text and is reported.
@@ -248,7 +319,10 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         for (const c of a.classes) if (c !== "unnumbered") ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: `.${c}` }) });
         for (const k of Object.keys(a.kv)) ctx.warnings.push({ code: "heading-attr-ignored", message: fill(S.warn.headingAttr, { attr: k }) });
         const d = Math.min(5, depth + hd.level), starred = a.classes.includes("unnumbered") && d <= 3 ? "*" : "";
-        out.push(`\\${SECTION_CMD[d]}${starred}{${inline(hd.text, ctx)}}${a.id ? `\\label{${labelId(a.id.startsWith("sec:") ? a.id : `sec:${a.id}`)}}` : ""}`);
+        ctx.protect = true;
+        const htex = inline(hd.text, ctx);
+        ctx.protect = false;
+        out.push(`\\${SECTION_CMD[d]}${starred}{${htex}}${a.id ? `\\label{${labelId(a.id.startsWith("sec:") ? a.id : `sec:${a.id}`)}}` : ""}`);
         i++;
       } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push("\\noindent\\rule{\\linewidth}{0.4pt}"); i++; }
       else if (DIV_CLOSE.test(line)) { ctx.warnings.push({ code: "div-stray", message: S.warn.divStray }); i++; }
@@ -298,7 +372,9 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         }
         figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
         if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
-        out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=\\linewidth]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}"].join("\n"));
+        ctx.defer = [];
+        out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=\\linewidth]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+        ctx.defer = null;
         i++;
       } else if (/^\s*\$\$/.test(line)) {
         let text = t.slice(2); const body = [];
@@ -318,7 +394,10 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         out.push(listTex(r.items, ctx));
       } else if (i + 1 < ls.length && /^\s*(=+|-+)\s*$/.test(ls[i + 1])) {   // setext heading: "Title" over === (level 1) or --- (level 2)
         const d = Math.min(5, depth + (/=/.test(ls[i + 1]) ? 1 : 2));
-        out.push(`\\${SECTION_CMD[d]}{${inline(t, ctx)}}`);
+        ctx.protect = true;
+        const stex = inline(t, ctx);
+        ctx.protect = false;
+        out.push(`\\${SECTION_CMD[d]}{${stex}}`);
         i += 2;
       } else {
         const body = [line.trim()];
@@ -331,7 +410,15 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
     return out;
   };
 
-  return { tex: blocks(lines).join("\n\n"), cites: ctx.cites, figures, tables, warnings: ctx.warnings };
+  let tex = blocks(lines).join("\n\n");
+  // a definition line was replaced by a marker: a used one leaves no text, an unused one stays visible as plain text
+  tex = tex.replace(/(?:\n\n)?\uE000FN(\d+)\uE001/g, (_, k) => {
+    const d = defs[+k];
+    if (d.used) return "";
+    ctx.warnings.push({ code: "footnote-unused", message: fill(S.warn.footnoteUnused, { id: d.id }) });
+    return `${_.startsWith("\n") ? "\n\n" : ""}${texEscape(d.raw)}`;
+  }).replace(/^\n+/, "");
+  return { tex, cites: ctx.cites, figures, tables, warnings: ctx.warnings };
 }
 
 const FM_KEYS = ["title", "author", "date", "abstract"];

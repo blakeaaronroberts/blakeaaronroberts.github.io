@@ -88,6 +88,7 @@ export const S = {
     refNoKey: "Reference {n} has no key; written as ref{n}. Start the item with [key].", refDuplicate: "Reference key {key} is used twice.",
     // MDTEX: converter warnings (the text is kept, never dropped)
     htmlIgnored: "Raw HTML {tag} is shown as text, not converted.", footnote: "Footnotes are not converted; the note is shown as plain text.",
+    footnoteUndefined: "Footnote [^{id}] has no definition; it is shown as plain text.", footnoteUnused: "Footnote definition [^{id}] is never referenced; it is shown as plain text.", footnoteNested: "A footnote inside a footnote is shown as plain text.",
     xref: "Quarto cross reference {ref} is not converted; write @fig:id, @tbl:id, @eq:id or @sec:id instead.",
     shortcode: "Quarto shortcode {code} is not converted.", codeBlock: "A {lang} code block is shown as plain code; it is not run.",
     divIgnored: "A div with class {cls} is not converted; its text is kept.", divStray: "A closing ::: line has no block to close.",
