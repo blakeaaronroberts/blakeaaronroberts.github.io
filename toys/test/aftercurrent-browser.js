@@ -59,12 +59,12 @@ try {
  let gpu=createGPU(64);gpu.upload(b);
  const {illustrate}=await import('/assets/js/aftercurrent-art.js');
  const {artModes}=await import('/assets/js/aftercurrent-model.js');
- const {palette}=await import('/assets/js/aftercurrent-display.js');
+ const {palette,paletteCss}=await import('/assets/js/aftercurrent-display.js');
  const shade=gpu.shade;
  gpu.shade=(...args)=>{if(!shade(...args))throw Error("GPU shading unavailable");return true};
  const ctx=new OffscreenCanvas(256,256).getContext('2d',{willReadFrequently:true});
  function pixels(s,g){
-   const frame=illustrate(s,g,palette(true),256);
+   const frame=illustrate(s,g,palette(true),256,1,paletteCss(true));
    ctx.drawImage(frame,0,0);frame.close();
    return ctx.getImageData(0,0,256,256).data;
  }

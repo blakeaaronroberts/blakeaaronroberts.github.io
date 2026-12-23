@@ -9,7 +9,7 @@ import {
   validImpulse,
   visuals,
 } from "./aftercurrent-model.js";
-import { field, fmt, instruments, palette } from "./aftercurrent-display.js";
+import { field, fmt, instruments, palette, paletteCss } from "./aftercurrent-display.js";
 import { storage } from "./aftercurrent-storage.js";
 import { audio } from "./aftercurrent-audio.js";
 const $ = (id) => document.getElementById(id);
@@ -39,6 +39,8 @@ let worlds = [],
   capture = null;
 let artPalette = palette(true),
   pal = palette(),
+  artPalCss = paletteCss(true),
+  palCss = paletteCss(),
   data,
   history = [],
   frozen,
@@ -689,20 +691,20 @@ function redraw(fresh = false) {
     worlds,
     data,
     index,
-    pal,
+    palCss,
     cursor,
     brush,
     fresh,
     history,
     probe,
-    artPalette,
+    artPalCss,
   );
   guide();
   if (
     !$("panel").hidden && !$("panel").classList.contains("compact") &&
     (!$("measure").hidden || !$("compare").hidden)
   ) {
-    instruments($, data, frozen || history, index, pal, {
+    instruments($, data, frozen || history, index, palCss, {
       ...opt,
       dt: current().p.dt,
     });
@@ -711,6 +713,8 @@ function redraw(fresh = false) {
 window.addEventListener("resize", () => {
   artPalette = palette(true);
   pal = palette();
+  artPalCss = paletteCss(true);
+  palCss = paletteCss();
   dirty = true;
   redraw();
 });
@@ -841,6 +845,7 @@ function pump(now) {
       !$("panel").classList.contains("compact"),
     palette: pal,
     artPalette,
+    artPalCss,
     resolution: Math.round(devicePixelRatio * box.size),
     visibleRows: Math.min(1, (box.turn ? box.width : box.height) / box.size),
     diff,
