@@ -421,13 +421,20 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
             const w = k === "width" ? figWidth(v) : null;
             if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
           }
-          return { src: x[2], caption: x[1], id: at.id, wid, file: x[2].replace(/\.svg$/i, "") };
+          // the path is URL-decoded once (%20 is a space); a malformed escape decodes to null and safe() rejects it
+          let name = null;
+          try { name = decodeURIComponent(x[2]); } catch { name = null; }
+          return { src: x[2], caption: x[1], id: at.id, wid, file: name === null ? null : name.replace(/\.svg$/i, "") };
         });
         const gid = items.find((it) => it.id)?.id ?? null;
         for (const it of items.slice(1)) if (it.id && it.id !== gid) ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `#${it.id}` }) });
         const label = labelId(gid ? (gid.startsWith("fig:") ? gid : `fig:${gid}`) : `fig:${prefix}-${figN}`);
-        // the path goes into \includegraphics raw: only plain relative names are allowed (no braces, colons, leading slash or ..)
-        const safe = (it) => /^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/.test(it.file) && !it.file.split("/").includes("..");
+        // the decoded path goes into \includegraphics{...} raw, so only names that cannot close the brace or start TeX are allowed:
+        // letters, marks, digits, space, . , + ( ) _ - and / between non-empty segments. Rejected: { } \ % # & ^ ~ $ : ; controls,
+        // absolute paths, . and .. segments, trailing spaces. Spaces and parentheses are inert inside the braces.
+        const SAFE_NAME = /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_ .,+()\/-]*$/u;
+        const safe = (it) => it.file !== null && SAFE_NAME.test(it.file)
+          && it.file.split("/").every((seg) => seg !== "" && seg !== "." && seg !== ".." && !seg.endsWith(" "));
         const unsafeBox = (it) => {
           ctx.warnings.push({ code: "unsafe-figure", message: fill(S.warn.unsafe, { what: `The figure file ${it.src} (a plain relative name is needed)` }) });
           return "\\fbox{figure}";
