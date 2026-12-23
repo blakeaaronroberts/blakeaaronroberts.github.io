@@ -323,6 +323,8 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
   const div = (a, inner, off) => {
     const kind = a.classes.map((c) => CALLOUT.exec(c)).find(Boolean)?.[1];
     if (!kind) {
+      const fig = imageDiv(a, inner);   // a div of only images is one figure group
+      if (fig !== null) return fig;
       for (const c of a.classes) ctx.warnings.push({ code: "div-class-ignored", message: fill(S.warn.divIgnored, { cls: c }) });
       return blocks(inner, off).join("\n\n");
     }
@@ -338,6 +340,79 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
     }
     const body = blocks(rest, restOff).join("\n\n");
     return `\\begin{quote}\n\\textbf{${inline(title ?? S.callout[kind], ctx)}}\\par${body ? `\n${body}` : ""}\n\\end{quote}`;
+  };
+
+  // The images of one figure group: width, file and id per image. The path is URL-decoded once (%20 is a space); a malformed escape decodes to null and safe() rejects it.
+  const imageItems = (run) => run.map((x) => {
+    const at = attrs(x[3] ?? "");
+    let wid = "\\linewidth";
+    for (const [k, v] of Object.entries(at.kv)) {
+      const w = k === "width" ? figWidth(v) : null;
+      if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
+    }
+    let name = null;
+    try { name = decodeURIComponent(x[2]); } catch { name = null; }
+    return { src: x[2], caption: x[1], id: at.id, wid, file: name === null ? null : name.replace(/\.svg$/i, "") };
+  });
+  // The label of a group: the div id if the group is a div, else the first image id that has one, else an auto label. Other image ids are reported.
+  const groupLabel = (items, divId = null) => {
+    const chosen = divId ?? items.find((it) => it.id)?.id ?? null;
+    for (const it of items) if (it.id && it.id !== chosen) ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `#${it.id}` }) });
+    return labelId(chosen ? (chosen.startsWith("fig:") ? chosen : `fig:${chosen}`) : `fig:${prefix}-${figN}`);
+  };
+  // One figure from a group of images: a plain figure for one image, else a figure with subfigures in rows of up to 3.
+  const figureGroup = (items, shared, label) => {
+    // the decoded path goes into \includegraphics{...} raw, so only names that cannot close the brace or start TeX are allowed:
+    // ASCII letters, digits, _ space . , + ( ) - and / between non-empty segments. Non-ASCII is rejected: untested in pdflatex.
+    // Rejected: { } \ % # & ^ ~ $ : ; controls, absolute paths, . and .. segments, trailing spaces. Spaces and parentheses are inert inside the braces.
+    const SAFE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_ .,+()\/-]*$/;
+    const safe = (it) => it.file !== null && SAFE_NAME.test(it.file)
+      && it.file.split("/").every((seg) => seg !== "" && seg !== "." && seg !== ".." && !seg.endsWith(" "));
+    const unsafeBox = (it) => {
+      ctx.warnings.push({ code: "unsafe-figure", message: fill(S.warn.unsafe, { what: `The figure file ${it.src} (a plain relative name is needed)` }) });
+      return "\\fbox{figure}";
+    };
+    ctx.defer = [];
+    let out;
+    if (items.length === 1) {
+      const it = items[0];
+      if (!safe(it)) out = unsafeBox(it);
+      else {
+        figures.push({ file: it.file, source: it.src, label, caption: it.caption });
+        if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
+        out = ["\\begin{figure}[H]", "\\centering", `\\includegraphics[width=${it.wid}]{${it.file}}`, `\\caption{${inline(it.caption, ctx)}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n");
+      }
+    } else {
+      // rows: up to 3 per row, the rows as even as possible (5 = 3+2, 7 = 3+2+2); a row of 2 takes halves, 3 thirds
+      const sizes = rowSizes(items.length);
+      let k = 0;
+      const rows = sizes.map((n) => {
+        const cells = items.slice(k, k += n).map((it) => {
+          const w = n === 3 ? "0.32" : "0.48";
+          const body = !safe(it) ? unsafeBox(it) : (() => {
+            figures.push({ file: it.file, source: it.src, label, caption: it.caption });
+            if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
+            return `\\includegraphics[width=${it.wid}]{${it.file}}` + (it.caption.trim() ? `\n\\caption{${inline(it.caption, ctx)}}` : "");
+          })();
+          return `\\begin{subfigure}[b]{${w}\\linewidth}\n\\centering\n${body}\n\\end{subfigure}`;
+        });
+        return cells.join("\\hfill\n");
+      });
+      out = ["\\begin{figure}[H]", "\\centering", rows.join("\n\\par\\smallskip\n"), `\\caption{${shared ? inline(shared, ctx) : ""}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n");
+    }
+    ctx.defer = null;
+    return out;
+  };
+  // A Quarto div whose lines are only images (one or more; a shared "Figure:"/"Caption:" line may close two or more) is one figure
+  // group, and the div id is its label. Any other content returns null, and the div is handled as before.
+  const imageDiv = (a, inner) => {
+    const body = inner.map((l) => l.trim()).filter(Boolean);
+    const sm = body.length >= 3 ? SHARED_CAPTION.exec(body[body.length - 1]) : null;
+    const imgLines = sm ? body.slice(0, -1) : body;
+    if (!imgLines.length || !imgLines.every((l) => IMAGE.test(l))) return null;
+    figN++;
+    const items = imageItems(imgLines.map((l) => IMAGE.exec(l)));
+    return figureGroup(items, sm ? sm[1].trim() : null, groupLabel(items, a.id ?? null));
   };
 
   const blocks = (ls, off = 0) => {
@@ -414,59 +489,8 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         const sm = j < ls.length ? SHARED_CAPTION.exec(ls[j].trim()) : null;
         if (run.length > 1 && sm) { shared = sm[1].trim(); j++; }
         figN++;
-        const items = run.map((x) => {
-          const at = attrs(x[3] ?? "");
-          let wid = "\\linewidth";
-          for (const [k, v] of Object.entries(at.kv)) {
-            const w = k === "width" ? figWidth(v) : null;
-            if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
-          }
-          // the path is URL-decoded once (%20 is a space); a malformed escape decodes to null and safe() rejects it
-          let name = null;
-          try { name = decodeURIComponent(x[2]); } catch { name = null; }
-          return { src: x[2], caption: x[1], id: at.id, wid, file: name === null ? null : name.replace(/\.svg$/i, "") };
-        });
-        const gid = items.find((it) => it.id)?.id ?? null;
-        for (const it of items.slice(1)) if (it.id && it.id !== gid) ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `#${it.id}` }) });
-        const label = labelId(gid ? (gid.startsWith("fig:") ? gid : `fig:${gid}`) : `fig:${prefix}-${figN}`);
-        // the decoded path goes into \includegraphics{...} raw, so only names that cannot close the brace or start TeX are allowed:
-        // ASCII letters, digits, _ space . , + ( ) - and / between non-empty segments. Non-ASCII is rejected: untested in pdflatex.
-        // Rejected: { } \ % # & ^ ~ $ : ; controls, absolute paths, . and .. segments, trailing spaces. Spaces and parentheses are inert inside the braces.
-        const SAFE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_ .,+()\/-]*$/;
-        const safe = (it) => it.file !== null && SAFE_NAME.test(it.file)
-          && it.file.split("/").every((seg) => seg !== "" && seg !== "." && seg !== ".." && !seg.endsWith(" "));
-        const unsafeBox = (it) => {
-          ctx.warnings.push({ code: "unsafe-figure", message: fill(S.warn.unsafe, { what: `The figure file ${it.src} (a plain relative name is needed)` }) });
-          return "\\fbox{figure}";
-        };
-        ctx.defer = [];
-        if (items.length === 1) {
-          const it = items[0];
-          if (!safe(it)) out.push(unsafeBox(it));
-          else {
-            figures.push({ file: it.file, source: it.src, label, caption: it.caption });
-            if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
-            out.push(["\\begin{figure}[H]", "\\centering", `\\includegraphics[width=${it.wid}]{${it.file}}`, `\\caption{${inline(it.caption, ctx)}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
-          }
-        } else {
-          // rows: up to 3 per row, the rows as even as possible (5 = 3+2, 7 = 3+2+2); a row of 2 takes halves, 3 thirds
-          const sizes = rowSizes(items.length);
-          let k = 0;
-          const rows = sizes.map((n) => {
-            const cells = items.slice(k, k += n).map((it) => {
-              const w = n === 3 ? "0.32" : "0.48";
-              const body = !safe(it) ? unsafeBox(it) : (() => {
-                figures.push({ file: it.file, source: it.src, label, caption: it.caption });
-                if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
-                return `\\includegraphics[width=${it.wid}]{${it.file}}` + (it.caption.trim() ? `\n\\caption{${inline(it.caption, ctx)}}` : "");
-              })();
-              return `\\begin{subfigure}[b]{${w}\\linewidth}\n\\centering\n${body}\n\\end{subfigure}`;
-            });
-            return cells.join("\\hfill\n");
-          });
-          out.push(["\\begin{figure}[H]", "\\centering", rows.join("\n\\par\\smallskip\n"), `\\caption{${shared ? inline(shared, ctx) : ""}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
-        }
-        ctx.defer = null;
+        const items = imageItems(run);
+        out.push(figureGroup(items, shared, groupLabel(items)));
         i = j;
       } else if (/^\s*\$\$/.test(line)) {
         let text = t.slice(2); const body = [];
