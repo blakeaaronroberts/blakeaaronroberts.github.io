@@ -32,6 +32,7 @@ import { requireFormat, shown } from "../../shared/src/tool.js";
 import { rovingIndex, SECTIONS, stepTab, TAB_ICONS } from "./tabs.js";
 import { adoptAnalogCircuits, adoptSystemDiagram, kindOf, workbenchForProject } from "./domains.js";
 import { visibleTabs, workbenchSwitch } from "./workbench.js";
+import { paletteFind } from "./palette-find.js";
 
 /** The tabs that mount a tool. */
 const REAL = SECTIONS.filter(([k]) => kindOf(k) === "real").map(([k]) => k);
@@ -164,6 +165,7 @@ export async function mount(element, options = {}) {
   layoutPresets(element, tool, life);
   numberPanel(element);
   embedPanel(element, life);
+  paletteFind(element, { storage: options.storage ?? "figure-editor/" }, life);   // F21.2: search and recents in the Elements pane
   // M2.2: the Workbench also loads and saves "wavedrom": the Timing Diagram's source, kept with the circuit's own.
   const { load, save, destroy } = tool;
   return Object.assign(tool, {

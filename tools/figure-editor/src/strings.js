@@ -19,6 +19,12 @@ export const W = {
   close: "Close",
   numberFail: "Could not open Number systems: {message}",
   tableSource: "Table source",
+  findLabel: "Find an element",
+  findPlaceholder: "Search elements",
+  findResults: "Matching elements",
+  findCount: "{count} found",
+  findNone: "No element matches “{query}”",
+  recent: "Recent",
 };
 
 export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));

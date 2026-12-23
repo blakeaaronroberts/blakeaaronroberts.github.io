@@ -55,3 +55,21 @@ Could not open Number systems: {message}
 
 ### `W.tableSource`
 Table source
+
+### `W.findLabel`
+Find an element
+
+### `W.findPlaceholder`
+Search elements
+
+### `W.findResults`
+Matching elements
+
+### `W.findCount`
+{count} found
+
+### `W.findNone`
+No element matches “{query}”
+
+### `W.recent`
+Recent
