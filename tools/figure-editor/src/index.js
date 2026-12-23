@@ -16,8 +16,6 @@ import * as timing from "../../timing/src/index.js";
 import * as slide from "./slide.js";
 import * as func from "./function.js";
 import * as sv from "./systemverilog.js";
-import * as simulator from "../../simulator/src/index.js";
-import * as fsmTool from "../../fsm-editor/src/index.js";
 import { fsmCodec } from "./fsmcodec.js";
 import { circuitOfFsmText, fsmOfCircuit } from "./tofsm.js";
 import { FORMATS } from "./frame.js";
@@ -44,10 +42,10 @@ export const parts = {
   slide: { ...slide, FORMATS },
   func,
   sv,
-  sim: simulator,
+  sim: { mount: async (...a) => (await import("../../simulator/src/index.js")).mount(...a) },   // PERF2: loaded on the Simulator section's first use
   blocks: legacy.blocks,   // BUG25: the host's hook for the diagram in the project ZIP (diagram.json); the tab itself is a module (modules.js)
   interface: legacy.interface,   // BUG25: no longer a view of the diagram: a form-tool module (modules.js)
-  fsm: { ...fsmTool, codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
+  fsm: { mount: async (...a) => (await import("../../fsm-editor/src/index.js")).mount(...a), codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },
