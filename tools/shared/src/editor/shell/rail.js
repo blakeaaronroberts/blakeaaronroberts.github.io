@@ -102,10 +102,12 @@ export function fitFor(width) {
 export const needsRefit = (wasPush, push, fitted) => !!fitted && wasPush !== push;
 
 /** `sheet`: the host has a ⋯ sheet for the panes on a phone (the Workbench), so there is no rail under 600 px; a page without one keeps it. */
-export function flyoutLayout({ width, keep, dock, panes, open, sheet = true }) {
+export function flyoutLayout({ width, keep, dock, panes, open, sheet = true, props = false }) {
   const rail = panes > 0 && (!sheet || width >= SINGLE_BELOW), flyout = rail && open > 0;
   const kept = typeof keep === "boolean" ? keep : true;
-  return { rail, flyout, push: flyout && kept && width >= KEEP_FROM, dock: dock === "right" ? "right" : "left" };
+  // SHELL5: the properties pane pushes the canvas on the same width rule as the flyout; `push` is either one, so one refit per layout change.
+  const leftPush = flyout && kept && width >= KEEP_FROM, propsPush = !!props && rail && kept && width >= KEEP_FROM;
+  return { rail, flyout, props: !!props && rail, leftPush, propsPush, push: leftPush || propsPush, dock: dock === "right" ? "right" : "left" };
 }
 
 export function hideOrRestore(open, last, panes) {

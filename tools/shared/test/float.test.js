@@ -115,3 +115,42 @@ Deno.test("SHELLFIX2 2: rail.dock is a view of rail.float.dock; writing either m
   eq(JSON.parse(JSON.stringify(r)).dock, "right", "saves with the value");
   eq(normalizeRail(JSON.parse(JSON.stringify(r))).float.dock, "right", "and loads back");
 });
+
+// SHELL5 step 1: the properties pane's saved part, side-aware resize, combined clamp, layout push term.
+import { MIN_STACK, normalizeProps } from "../src/editor/shell/float.js";
+import { flyoutLayout } from "../src/editor/shell/rail.js";
+Deno.test("SHELL5: old saves load with no props key; new props round-trip; unknown keys dropped", () => {
+  eq(normalizeFloat({ slide: true, dock: "left", width: 200 }), { slide: true, dock: "left", width: 200 }, "old save");
+  eq(normalizeFloat({ props: { open: true, width: 300, x: 1 }, junk: 1 }).props, { open: true, width: 300 });
+  eq(normalizeFloat({ props: { open: "yes", width: 5 } }).props, { open: false }, "bad values");
+  eq(normalizeFloat({ props: 7 }), { slide: true, dock: "left" }, "non-object props");
+  eq(normalizeFloat({ props: [] }), { slide: true, dock: "left" }, "array props");
+  eq(normalizeProps(null), null);
+  const rail = normalizeRail({ float: { slide: true, dock: "right", props: { open: true, width: 260 } } });
+  eq(rail.float.props, { open: true, width: 260 }, "normalizeRail passes props");
+  eq(loadLayout(layoutText(rail.float), null), rail.float, "layout text round trip");
+});
+Deno.test("SHELL5: resizedWidth side argument, both docks", () => {
+  eq(resizedWidth(200, -40, "left", 1000, "right"), 240, "right pane grows when dragged left");
+  eq(resizedWidth(200, 40, "left", 1000, "right"), 160, "and shrinks dragged right");
+  eq(resizedWidth(200, 40, "right", 1000, "left"), 240, "explicit side overrides dock");
+  eq(resizedWidth(200, 40, "right", 1000), 160, "default side is the dock");
+});
+Deno.test("SHELL5: combined clamp keeps the stack at MIN_STACK, each pane <= 70%", () => {
+  eq(MIN_STACK, 240);
+  eq(resizedWidth(200, 900, "left", 1000, "left", 300), 460, "1000-240-300");
+  eq(resizedWidth(200, -900, "left", 1000, "right", 300), 460, "right pane too");
+  eq(resizedWidth(200, 900, "left", 1000, "left", 0), 700, "no other pane: 70%");
+  eq(resizedWidth(200, 900, "left", 1000, "left", 100), 660, "1000-240-100");
+  eq(resizedWidth(200, 900, "left", 500, "left", 300), 120, "never under the minimum");
+});
+Deno.test("SHELL5: flyoutLayout push term includes the props pane; dock stays", () => {
+  const base = { width: 1200, keep: true, dock: "left", panes: 2, open: 0 };
+  eq(flyoutLayout(base).push, false);
+  const a = flyoutLayout({ ...base, props: true });
+  eq([a.props, a.propsPush, a.leftPush, a.push], [true, true, false, true]);
+  eq(flyoutLayout({ ...base, props: true, width: 800 }).push, false, "narrow: overlay");
+  eq(flyoutLayout({ ...base, props: true, keep: false }).push, false, "keep off");
+  eq(flyoutLayout({ ...base, open: 1 }).push, true, "flyout alone as before");
+  eq(flyoutLayout({ ...base, props: true, dock: "right" }).dock, "right");
+});
