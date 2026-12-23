@@ -99,11 +99,12 @@ export function createView(root, session, options = {}) {
     adder("add-in", S.addIn, { from: OUTSIDE, to: SYSTEM }), adder("add-out", S.addOut, { from: SYSTEM, to: OUTSIDE }), adder("add-internal", S.addInternal, { from: SYSTEM, to: SYSTEM }));
 
   // ---- builder (IF5 2.2): title, ends, type, ERs, properties, actions, footer
+  const addHelp = h("p", { class: "ui-note", "data-role": "add-help", text: S.addHelp });
   const builderTitle = h("h3", { "data-role": "builder-title" });
   const builderBody = h("div", { class: "if-builder-body", "data-role": "builder-body" });
   const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "commit", onclick: () => commit() });
   const cancelBtn = h("button", { class: "ui-btn", type: "button", "data-role": "cancel", text: S.cancel, hidden: true, onclick: () => { draft = blankDraft(); paintBuilder(); } });
-  const builder = h("section", { class: "if-builder ui-form-card", "data-role": "builder" }, builderTitle, h("p", { class: "ui-note", text: S.addHelp }), addBar, builderBody, h("div", { class: "if-row" }, addBtn, cancelBtn));
+  const builder = h("section", { class: "if-builder ui-form-card", "data-role": "builder" }, builderTitle, addHelp, addBar, builderBody, h("div", { class: "if-row" }, addBtn, cancelBtn));
   const listHost = h("div", { class: "if-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
   const listBox = h("section", { class: "if-list ui-form-card" }, h("h3", { text: S.listHead }), listHost);
   const legacyBox = h("div", { "data-role": "legacy-box" });
@@ -152,7 +153,7 @@ export function createView(root, session, options = {}) {
           paintBuilder(); live();
         } }),
         d.editingId && h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "interface-remove", text: S.remove, onclick: () => remove(d.editingId) })))].filter(Boolean));
-    addBtn.textContent = d.editingId ? S.saveInterface : S.add; cancelBtn.hidden = !d.editingId;
+    addBtn.textContent = d.editingId ? S.saveInterface : S.add; cancelBtn.hidden = !d.editingId; addBar.hidden = addHelp.hidden = !!d.editingId;
     live();
   }
 

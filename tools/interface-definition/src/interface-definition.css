@@ -8,6 +8,7 @@
 .if-row .ui-label { flex: 1 1 12rem; min-width: 0; }
 
 /* builder card: title, hint, the starting-point chips, then titled sections */
+.if > [data-role="legacy-box"] { display: contents; }
 .if-builder-body { display: grid; gap: 24px; }
 .if-builder-body > section { display: grid; gap: 8px; }
 .if-builder > h3 { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }

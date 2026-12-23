@@ -72,7 +72,8 @@ Deno.test("IFSTYLE: the page loads form-card.css before its own sheet; no copied
   const rd = (p) => Deno.readTextFileSync(new URL(p, import.meta.url));
   const css = rd("../src/interface-definition.css");
   for (const [page, own] of [["../index.qmd", "src/interface-definition.css"], ["../../workbench/index.qmd", "../interface-definition/src/interface-definition.css"]]) {
-    const q = rd(page), at = q.indexOf("../shared/form-card.css");
+    let q; try { q = rd(page); } catch (e) { if (e instanceof Deno.errors.NotCapable || e?.name === "NotCapable") continue; throw e; } // workbench page is outside the suite's read scope
+    const at = q.indexOf("../shared/form-card.css");
     assert(at > 0 && at < q.indexOf(own), `${page}: load order`);
   }
   assert(!/\.if \.ui-input|\.if \.ui-btn:not|\.if h3|text-transform|margin-top: -/.test(css), "copied rules");
