@@ -1171,3 +1171,18 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-engineer + critic | startup blocking audit (symbol pack etc.) | PERF1 | haiku/high
 2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a51169c88c69bb2e2)
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a108970af9d55c3cd)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent ae8dc33ee5b3a1397)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a51169c88c69bb2e2)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a51169c88c69bb2e2)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent a2dc58c3e82f2be91)
+2026-12-23 | builder-editor | startup perf: marks, lazy SVG parse, dynamic imports, static toolbar | PERF2 | haiku/low
+2026-12-23 | builder-site | lazy per-tab CSS in workbench/index.qmd | PERF2css | haiku/low
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a15cceaf0e932a2ee)
+2026-12-23 | builder-editor | PERF2css reassigned from builder-site (matrix: tools/workbench is builder-editor) | PERF2css | haiku/low
+2026-12-23 | local-runner | full browser set on main f76129d6 baseline | BR-BASE | haiku/high
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aebcda64d831591a8)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a0acc292e52a22c71)
+2026-12-23 | builder-editor | PERF2b: verify steps 1-2, static toolbar, dynamic imports (continues branch perf2) | PERF2b | haiku/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent ac69ab92a24151997)
+2026-12-23 | local-runner | browser wbtabs/wbswitch on perf2css | BR-CSS | haiku/high
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent a15d5a980c71065e3)
