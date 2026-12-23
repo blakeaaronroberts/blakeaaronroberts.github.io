@@ -53,7 +53,7 @@ Deno.test("fenced code, quotes, hard breaks", () => {
 Deno.test("tables: caption before or after, alignment, IEEE caption above", () => {
   const md = "Table: Interface values {#tbl:vals}\n\n| Name | Value |\n| :--- | ---: |\n| a_b | 5 \\| 6 |\n| c | |";
   const r = mdToLatex(md);
-  has(r.tex, "\\begin{table}[!t]\n\\caption{Interface values}\n\\label{tbl:vals}");
+  has(r.tex, "\\begin{table}[H]\n\\caption{Interface values}\n\\label{tbl:vals}");
   has(r.tex, "\\begin{tabularx}{\\linewidth}{|>{\\raggedright\\arraybackslash}X|>{\\raggedleft\\arraybackslash}X|}");
   has(r.tex, "\\textbf{Name} & \\textbf{Value} \\\\");
   has(r.tex, "a\\_b & 5 \\textbar{} 6 \\\\");
@@ -375,4 +375,19 @@ Deno.test("DOCFIG: figures are non-floating [H], in Markdown order, with caption
   const at = (s) => r.tex.indexOf(s);
   assert(at("Intro") < at("{a.png}") && at("{a.png}") < at("Middle") && at("Middle") < at("{b.png}") && at("{b.png}") < at("End"), "order");
   has(r.tex, "\\caption{A}\n\\label{fig:a}"); has(r.tex, "Fig.~\\ref{fig:a}");
+});
+
+Deno.test("DOCFIG: tables are non-floating [H], in Markdown order", () => {
+  const r = mdToLatex("Before
+
+| a | b |
+|---|---|
+| 1 | 2 |
+
+Table: Cap {#tbl:t}
+
+After @tbl:t");
+  has(r.tex, "\begin{table}[H]"); assert(!r.tex.includes("[!t]"), "no floating");
+  assert(r.tex.indexOf("Before") < r.tex.indexOf("{table}") && r.tex.indexOf("{table}") < r.tex.indexOf("After"), "order");
+  has(r.tex, "\caption{Cap}"); has(r.tex, "\label{tbl:t}"); has(r.tex, "Table~\ref{tbl:t}");
 });

@@ -304,7 +304,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
       ctx.defer = saved;
       return cres.join("\n");
     }
-    const res = ["\\begin{table}[!t]",...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
+    const res = ["\\begin{table}[H]",...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
       `\\begin{tabularx}{\\linewidth}{${spec}}`, "\\hline", head.map((c) => `\\textbf{${inline(c, ctx)}}`).join(" & ") + " \\\\", "\\hline",
       ...rows.map(row), "\\hline", "\\end{tabularx}", "\\end{table}"];
     res.push(...deferred(ctx));
