@@ -32,6 +32,8 @@
 /* buttons sit on a raised card, so they step to the surface fill; the primary (accent) button keeps its own */
 .ui-form .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-surface); }
 .ui-form .ui-btn:not(.is-primary):not(.is-quiet):hover { background: var(--role-hover); }
+/* a disabled quiet or primary button stays clear, even on hover (ui.css .ui-btn.is-quiet:hover would tint it) */
+.ui-form .ui-btn:disabled { background: transparent; }
 
 /* the optional disclosure */
 .ui-form-more > summary { cursor: pointer; font-weight: 600; padding: var(--ui-s1) 0; }
