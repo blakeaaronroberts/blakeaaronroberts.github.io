@@ -1,8 +1,8 @@
 // L5.2: the analyzer's page. A text editor (type or paste a circuit, or one `output = expression` per line), a verdict,
 // and the truth table. All text from the person typing goes in with textContent, never as HTML.
 
-import { analyzeText, CAP, machineOnlyMessage, sequentialMessage } from "./analyze.js";
-import { shownCell, bestText, circuitFile, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
+import { analyzeText, CAP, linesOfFunctionFiles, machineOnlyMessage, sequentialMessage } from "./analyze.js";
+import { shownCell, bestText, csv, functionFile, latexEquations, latexTable, markdown, verilogAssign } from "../../../shared/src/logic/export.js";
 import { checkAnswer } from "./check.js";
 import { termsMarkdown } from "../../../shared/src/logic/termforms.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
@@ -317,8 +317,8 @@ export function mount(root, { examples = "../../shared/src/logic/model/examples/
     if (files.some((f) => SV_FILE.test(f.name))) { svBox.open = true; sv.open(files); return; }
     const texts = await Promise.all(files.map((f) => f.text()));
     // L1.4: function/0.1 files (from the truth table generator or the solver) become one `output = expression` line each.
-    const lines = texts.map((t) => { try { const fn = JSON.parse(t); return fn?.schema === "function/0.1" ? `${fn.output ?? fn.id} = ${expressionOfFunction(fn) ?? "0"}` : null; } catch { return null; } });
-    if (lines.every(Boolean)) editor.value = lines.join("\n") + "\n";
+    const lines = linesOfFunctionFiles(texts);
+    if (lines) editor.value = lines.join("\n") + "\n";
     else if (files.length === 1) editor.value = texts[0];
     else { status.textContent = "Open one circuit at a time, or several function files together."; shell.say(status.textContent, true); return; }
     sample.value = ""; run();

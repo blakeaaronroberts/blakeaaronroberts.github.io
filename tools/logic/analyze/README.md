@@ -96,7 +96,7 @@ flowchart LR
 
 ## Tests
 
-`quarto run tools/logic/analyze/test/run.js` (10 files, reads `tools/` for the pinned model). Files: `analyze` (verdicts, tables), `dontcare`, `forms`, `machine`, `fsmdiagram`, `sequential`, `modes` (`machineOnly`, `mode`), `handoff` (function out), `steps`, `chrome` (shell wiring). In CI.
+`quarto run tools/logic/analyze/test/run.js` (11 files, reads `tools/` for the pinned model). Files: `analyze` (verdicts, tables), `dontcare`, `functionfiles` (function files opened again), `forms`, `machine`, `fsmdiagram`, `sequential`, `modes` (`machineOnly`, `mode`), `handoff` (function out), `steps`, `chrome` (shell wiring). In CI.
 
 ## Extend
 
