@@ -3,7 +3,7 @@
   "type": "fluorescent_tube_2pin",
   "variant": {},
   "description": "Fluorescent tube, simplified, two pins: rounded envelope, one electrode at each end, dashed centre line; label above for the lamp code (e.g. F15T8)",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -16,32 +16,32 @@
     ],
     "y_axis": "down",
     "viewBox": [
-      -4.1,
-      -1.1,
-      8.2,
-      2.2
+      -5.1,
+      -2.1,
+      10.2,
+      4.2
     ]
   },
   "bbox": {
     "min": [
-      -8.0,
-      -2.0
+      -10.0,
+      -4.0
     ],
     "max": [
-      8.0,
-      2.0
+      10.0,
+      4.0
     ]
   },
   "pins": {
     "1": {
       "tip": [
-        -8,
+        -10,
         0
       ],
       "direction": "left",
       "lead": {
         "from": [
-          -6.0,
+          -8.0,
           0.0
         ],
         "length": 2.0
@@ -49,13 +49,13 @@
     },
     "2": {
       "tip": [
-        8,
+        10,
         0
       ],
       "direction": "right",
       "lead": {
         "from": [
-          6.0,
+          8.0,
           0.0
         ],
         "length": 2.0
@@ -65,7 +65,7 @@
   "label": {
     "anchor": [
       0.0,
-      2.25
+      4.25
     ],
     "direction": "up"
   },

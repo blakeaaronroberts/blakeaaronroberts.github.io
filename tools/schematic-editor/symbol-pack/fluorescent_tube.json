@@ -2,8 +2,8 @@
   "pack": "symbols/0.6",
   "type": "fluorescent_tube",
   "variant": {},
-  "description": "Fluorescent tube, four pins: rounded envelope, a zigzag filament at each end (both ends are pins), dashed centre line; label above for the lamp code (e.g. F15T8)",
-  "status": "draft",
+  "description": "Fluorescent tube, four pins: rounded envelope, a resistor-symbol zigzag filament at each end (both ends are pins), dashed centre line; label above for the lamp code (e.g. F15T8)",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {
@@ -16,75 +16,75 @@
     ],
     "y_axis": "down",
     "viewBox": [
-      -4.1,
-      -1.1,
-      8.2,
-      2.2
+      -5.1,
+      -2.1,
+      10.2,
+      4.2
     ]
   },
   "bbox": {
     "min": [
-      -8.0,
-      -2.0
+      -10.0,
+      -4.0
     ],
     "max": [
-      8.0,
-      2.0
+      10.0,
+      4.0
     ]
   },
   "pins": {
     "1": {
       "tip": [
-        -8,
-        1
+        -10,
+        3
       ],
       "direction": "left",
       "lead": {
         "from": [
-          -6.0,
-          1.0
+          -8.0,
+          3.0
         ],
         "length": 2.0
       }
     },
     "2": {
       "tip": [
-        -8,
-        -1
+        -10,
+        -3
       ],
       "direction": "left",
       "lead": {
         "from": [
-          -6.0,
-          -1.0
+          -8.0,
+          -3.0
         ],
         "length": 2.0
       }
     },
     "3": {
       "tip": [
-        8,
-        1
+        10,
+        3
       ],
       "direction": "right",
       "lead": {
         "from": [
-          6.0,
-          1.0
+          8.0,
+          3.0
         ],
         "length": 2.0
       }
     },
     "4": {
       "tip": [
-        8,
-        -1
+        10,
+        -3
       ],
       "direction": "right",
       "lead": {
         "from": [
-          6.0,
-          -1.0
+          8.0,
+          -3.0
         ],
         "length": 2.0
       }
@@ -93,7 +93,7 @@
   "label": {
     "anchor": [
       0.0,
-      2.25
+      4.25
     ],
     "direction": "up"
   },

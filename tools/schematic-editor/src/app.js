@@ -645,7 +645,7 @@ export async function mount(root, options = {}) {
   }, true);
 
   // ---- families: a popover chooses the size or count before placing (F21.1) ----
-  const PARAM_NAMES = { n: "Inputs or channels", k: "Select lines", bits: "Bits", addr_bits: "Address bits", data_bits: "Data bits", words: "Words", variant: "Variant" };
+  const PARAM_NAMES = { n: "Inputs or channels", k: "Select lines", bits: "Bits", addr_bits: "Address bits", data_bits: "Data bits", words: "Words", core: "Core", variant: "Variant" };
   let familyPop = null;
   function closeFamily() { familyPop?.remove(); familyPop = null; }
   function openFamily(tile, type, viaKeyboard) {

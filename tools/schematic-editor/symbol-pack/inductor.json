@@ -40,6 +40,16 @@
     "anchor": [0.0, 0.75],
     "direction": "up"
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "core",
+      "default": "air",
+      "values": ["air", "iron"],
+      "files": {
+        "air": "inductor",
+        "iron": "inductor--core-iron"
+      }
+    }
+  ],
   "superseded_by": null
 }

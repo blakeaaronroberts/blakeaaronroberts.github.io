@@ -5,7 +5,7 @@
     "core": "iron"
   },
   "description": "Inductor (US bumps) with an iron core: double core line above the coil, optional label above",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

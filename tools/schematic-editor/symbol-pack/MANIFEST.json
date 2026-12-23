@@ -2,9 +2,9 @@
   "note": "Written by tools/schematic-editor/scripts/copy-symbol-pack.js. Do not edit this folder by hand.",
   "source": "circuit-model",
   "path": "symbols/",
-  "ref": "symbols-v0.6.0",
-  "tag": "symbols-v0.6.0",
-  "commit": "b83214c3764b734e9b73a39b615cf815ca0c2634",
+  "ref": "symbols-v0.6.1",
+  "tag": "symbols-v0.6.1",
+  "commit": "efd874efe66d6faf431d7ec95df646ba11e121a9",
   "pack": "symbols/0.6",
   "files": [
     {
@@ -2519,23 +2519,23 @@
     },
     {
       "name": "fluorescent_tube.json",
-      "bytes": 1575,
-      "sha256": "b246e73cdc442fcb06efe118fb79a86d50e536e6146253d36ae22602d7a40995"
+      "bytes": 1601,
+      "sha256": "006355e9ed98b24325a5b7142ce62ed30fb927351a52bea542faedd889bff95f"
     },
     {
       "name": "fluorescent_tube.svg",
-      "bytes": 1767,
-      "sha256": "ee186d115c7af9af661cebfdbba43a319b751aad6a6addb6dc784a4be179c482"
+      "bytes": 2747,
+      "sha256": "4ee540a2dbb51c1cabb0f077e9be4074ea5f7061cc85a6d6f3721fe372726b10"
     },
     {
       "name": "fluorescent_tube_2pin.json",
-      "bytes": 1176,
-      "sha256": "3adca45017ee7096979321e8e11eb4db865981b259b839890838aa049885bd29"
+      "bytes": 1184,
+      "sha256": "64d2df9e7c83d8280ab35ccf5ab46f757928233855d71e4067deb91b3bf982c0"
     },
     {
       "name": "fluorescent_tube_2pin.svg",
-      "bytes": 991,
-      "sha256": "39c66d2abf98cde3abe5bc90958ae6f510073a24ab8224ba26fba7eadba5553a"
+      "bytes": 1000,
+      "sha256": "a15d9524fc13a2ee1aaeb4bd40f912f6f3c168558787786d640881f6683cda11"
     },
     {
       "name": "fsm_block--kind-mealy.json",
@@ -2809,8 +2809,8 @@
     },
     {
       "name": "index.json",
-      "bytes": 142003,
-      "sha256": "28321e5db7f5f556ef72a985c73408aaaf93c2150ca6bdc57cd5e9d1edafde2d"
+      "bytes": 142015,
+      "sha256": "90a11c1703e9371e8a54b2ab8cec8469522990c00fcd95225cb2d77d667c4c0d"
     },
     {
       "name": "induction_motor.json",
@@ -2824,8 +2824,8 @@
     },
     {
       "name": "inductor--core-iron.json",
-      "bytes": 1133,
-      "sha256": "0733b9fff3c6f49741d636041ee3db1803369d9c0ed1a6fc0749bc7d76e2250a"
+      "bytes": 1136,
+      "sha256": "963ca9d9ec2bca05c4be1df03d2a0369828a07c272a16602e56337316f765962"
     },
     {
       "name": "inductor--core-iron.svg",
@@ -2834,8 +2834,8 @@
     },
     {
       "name": "inductor.json",
-      "bytes": 861,
-      "sha256": "183296b90992037a7dd14126afa17e59bb035171fa31b253f21c9b3a1927d63b"
+      "bytes": 1045,
+      "sha256": "a43b389988f4b612f2ee85cb1cf779326910f0019eb504c0636c3b9f205f7471"
     },
     {
       "name": "inductor.svg",
@@ -5724,8 +5724,8 @@
     },
     {
       "name": "terminal_open.json",
-      "bytes": 861,
-      "sha256": "8834c0e5e86b1391b98133c2a99b99e77604d397404e65a9f7d99298aaf06965"
+      "bytes": 864,
+      "sha256": "ab829786ccd7334c6674cda39d0f19dc6e890314e673881c4ad85ed9dc26174c"
     },
     {
       "name": "terminal_open.svg",

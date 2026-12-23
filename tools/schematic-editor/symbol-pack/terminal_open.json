@@ -3,7 +3,7 @@
   "type": "terminal_open",
   "variant": {},
   "description": "Open terminal: small open circle, one pin",
-  "status": "draft",
+  "status": "approved",
   "mirrorable": true,
   "grid_cm": 0.25,
   "svg": {

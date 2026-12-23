@@ -614,7 +614,7 @@
       "variant": {
         "core": "iron"
       },
-      "status": "draft",
+      "status": "approved",
       "json": "inductor--core-iron.json",
       "svg": "inductor--core-iron.svg",
       "superseded_by": null
@@ -6245,7 +6245,7 @@
     {
       "type": "terminal_open",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "terminal_open.json",
       "svg": "terminal_open.svg",
       "superseded_by": null
@@ -6253,7 +6253,7 @@
     {
       "type": "fluorescent_tube",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "fluorescent_tube.json",
       "svg": "fluorescent_tube.svg",
       "superseded_by": null
@@ -6261,7 +6261,7 @@
     {
       "type": "fluorescent_tube_2pin",
       "variant": {},
-      "status": "draft",
+      "status": "approved",
       "json": "fluorescent_tube_2pin.json",
       "svg": "fluorescent_tube_2pin.svg",
       "superseded_by": null
