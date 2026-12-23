@@ -181,7 +181,7 @@ Deno.test("the page is the shared shell: toolbar groups, place only in the Symbo
   eq(symbols, ["place:square", "place:box"], "the first category is open: boxes");
   p.press("Shapes");
   eq(p.root.querySelector(".fe-symbols-pane").querySelectorAll("[data-cmd]").map((b) => b.dataset.cmd), ["place:circle", "place:triangle", "place:diamond", "place:chevron"], "the shapes");
-  assert(p.root.querySelector(".fe-selection-pane").querySelector('[data-cmd="scaleAll"]'), "Scale all sits in the Selection pane");
+  assert(p.root.querySelector(".fe-right .fe-selection-pane").querySelector('[data-cmd="scaleAll"]'), "Scale all sits in the Selection pane");
   eq(p.root.querySelector(".fe-name-title").textContent, "Block diagram");
   ed.commit({ ...ed.doc, title: "Half adder" }); eq(p.root.querySelector(".fe-name-title").textContent, "Half adder");
   ed.destroy(); eq(p.root.children.length, 0);
