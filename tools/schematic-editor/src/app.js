@@ -2822,7 +2822,7 @@ export async function mount(root, options = {}) {
    */
   function setView(v) {
     v = parts.tabs?.tabKey(v) ?? v;   // BUG11: an old Truth table or K-map link or saved tab opens Function Lab
-    if (!workspaceViews.includes(v)) v = "figure";
+    if (!workspaceViews.includes(v)) { console.error(`setView: unknown view "${v}", showing the figure`); v = "figure"; }
     opt.view = v; opt.slideView = false;   // BUG24b: no built-in slide view any more
     root.dataset.workspace = v;
     panesFor = null;

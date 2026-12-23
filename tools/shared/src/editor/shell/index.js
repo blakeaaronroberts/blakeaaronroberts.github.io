@@ -54,6 +54,7 @@ export const shellHtml = (spec) => `
 export function createShell(root, spec, opts = {}) {
   const life = opts.life ?? lifetime();
   if (opts.host) {
+    if (spec.props && !root.querySelector('[data-slot="right"]')) throw new Error('createShell: host markup has no data-slot="right" for the props pane (WBFIX)');
     const slot = (name, html) => { const el = root.querySelector(`[data-slot="${name}"]`); if (el) el.outerHTML = html; };
     slot("left", leftHtml(spec.panes)); slot("resizer", spec.resizer ?? RESIZER_HTML); slot("right", rightHtml(spec.props)); slot("status", statusHtml(statusOf(spec)) + (spec.inputs ?? ""));
     for (const s of spec.sections) { const sec = root.querySelector(`.fe-sec[data-sec="${s.name}"]`); if (sec) sec.innerHTML = s.html; }

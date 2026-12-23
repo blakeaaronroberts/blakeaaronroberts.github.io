@@ -27,6 +27,7 @@ export function element(tag, doc) {
     toggleAttribute(k, on) { const want = on ?? !(k in el.attrs); if (want) el.attrs[k] = ""; else delete el.attrs[k]; return want; },
     get innerHTML() { return el.children.map(html).join(""); },
     set innerHTML(s) { el.children = []; el.text = ""; for (const c of parse(s, doc)) adopt(el, c); },
+    set outerHTML(s) { const kids = parse(s, doc), at = el.parent.children.indexOf(el); kids.forEach((c) => (c.parent = el.parent)); el.parent.children.splice(at, 1, ...kids); },   // WBFIX: host slots are filled this way
     insertAdjacentHTML(where, s) {
       const kids = parse(s, doc), at = el.parent?.children.indexOf(el);
       if (where === "afterbegin") { kids.forEach((c) => (c.parent = el)); el.children.unshift(...kids); }
