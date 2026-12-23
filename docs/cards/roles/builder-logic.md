@@ -7,11 +7,13 @@ effort: low
 paths:
   - tools/logic
   - tools/shared/src/logic
+  - tools/md-to-latex
 covers:
   - .claude/agents/builder-logic.md
   - docs/vision/logic.md
   - tools/logic
   - tools/shared/src/logic
+  - tools/md-to-latex
 needs: [skills/logic/library, skills/checks, skills/report]
 verified: e93f6b0
 ---
@@ -20,7 +22,7 @@ verified: e93f6b0
 
 **Job.** The small logic tools: truth table, K-map, SOP and POS, Boolean solver (step by step), circuit analyzer, number systems and converters, equation library. Each is one page and an instance inside the Workbench; they exchange the `function` and `circuit` formats.
 
-**Owns.** `tools/logic/*` and `tools/shared/src/logic/`. `tools/logic/requirements/` is the Engineering Requirement model library (no page; `tools/requirements` and `tools/doc-generator` import it).
+**Owns.** `tools/logic/*`, `tools/shared/src/logic/` and `tools/md-to-latex/` (Blake, 2026-12-23). `tools/logic/requirements/` is the Engineering Requirement model library (no page; `tools/requirements` and `tools/doc-generator` import it).
 
 **Never touch.** The editor, the simulator, pinned copies (`src/logic/model/`), `themes/`, circuit-model, `VISION.md`, `docs/`.
 
