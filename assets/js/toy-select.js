@@ -3,6 +3,7 @@
 // "change" listeners keep working. Picking in the ui-select sets the native value and fires its "change"; setting the
 // native value or changing its options updates the ui-select. Colours come from theme roles (ui.css).
 import { enhance } from "../../tools/shared/src/editor/ui-select.js";
+import { startTips } from "../../tools/shared/src/tips.js";   // UXFIX-T: data-tip tooltips placed in the viewport (TIP1), not clipped by toy panels
 
 /** [value, text, disabled] rows and the current value of a native select (or a stand-in with the same shape). */
 export function selectRows(sel) {
@@ -36,6 +37,7 @@ export function upgradeSelects(scope = document) {
 }
 
 if (typeof document !== "undefined") {
+  startTips({ win: window, doc: document });   // ref-counted, page lifetime: places every [data-tip] in the viewport
   const run = () => upgradeSelects(document);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => {
