@@ -10,6 +10,7 @@
 
 import { leaving } from "../../shared/src/embed.js";
 import { embedSnippet } from "./domains.js";
+import { figureRole } from "../../shared/src/roles.js";
 import * as numberSystems from "../../logic/number-systems/src/index.js";
 import { W, fill } from "./strings.js";
 
@@ -167,7 +168,7 @@ export function embedPanel(element, life) {
   button.addEventListener("click", async () => {
     if (!pop.hidden) { close(); return; }
     const page = new URL(location.href); page.search = ""; page.hash = "";
-    box.value = embedSnippet(page.href, element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab);
+    box.value = embedSnippet(page.href, element.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab, figureRole("ink"));
     note.textContent = "";
     pop.hidden = false; button.setAttribute("aria-expanded", "true");
     const at = button.getBoundingClientRect(), size = pop.getBoundingClientRect();
