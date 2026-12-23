@@ -335,6 +335,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | FX6 | figures.test.js slide fixture uses key "figure-editor"; add real-key test. | Merged and pushed 2026-12-11; figure-editor 135 pass. Open: reader merges all annotation keys (schematic-editor/src/annotations.js:25). [Detail](batches/FX6.md) | Blake 2026-12-11 |
 | FX7 | Annotation reader filters by owner key (schematic-editor/src/annotations.js:25) so a wrong key is ignored; add tests. | Merged and pushed 2026-12-11. [Detail](batches/FX7.md) | Blake 2026-12-11 (choice) |
 | FX5 | A register file placed from the pack gets `addr_bits` 2 and simulates at once (`DEFAULT_PARAMS` in `tools/schematic-editor/src/doc.js`); saved circuits without it still load, drawn but not simulated. | Merged 2026-12-04. | |
+| DOCFIG | Doc Generator figures stay at their Markdown position in all outputs (non-floating `[H]`); corporate style fonts/colours match light theme tokens. | In progress 2026-12-23 (docfig). [Detail](batches/DOCFIG.md) | 2026-12-23 |
 | NAVVER | Site version label (short hash + date) in navbar left of GitHub icon and on landing page, stamped at build. | In progress 2026-12-23 (navver). [Detail](batches/NAVVER.md) | 2026-12-23 |
 
 ---

@@ -367,3 +367,12 @@ Deno.test("image width becomes an includegraphics option; other attributes are i
   r = mdToLatex("![Cap](a.png){width=wide}\n");
   warned(r, "image-attr-ignored");
 });
+
+Deno.test("DOCFIG: figures are non-floating [H], in Markdown order, with caption and label", () => {
+  const r = mdToLatex("Intro\n\n![A](a.png){#fig:a}\n\nMiddle @fig:a\n\n![B](b.png){#fig:b}\n\nEnd");
+  has(r.tex, "\\begin{figure}[H]\n\\centering");
+  assert(!r.tex.includes("[!t]\n\\centering") && !/\\begin\{figure\}\[(?!H\])/.test(r.tex), "no floating figure");
+  const at = (s) => r.tex.indexOf(s);
+  assert(at("Intro") < at("{a.png}") && at("{a.png}") < at("Middle") && at("Middle") < at("{b.png}") && at("{b.png}") < at("End"), "order");
+  has(r.tex, "\\caption{A}\n\\label{fig:a}"); has(r.tex, "Fig.~\\ref{fig:a}");
+});

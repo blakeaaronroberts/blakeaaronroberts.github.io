@@ -416,7 +416,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
         if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
         ctx.defer = [];
-        out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=${wid}]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+        out.push(["\\begin{figure}[H]", "\\centering", `\\includegraphics[width=${wid}]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
         ctx.defer = null;
         i++;
       } else if (/^\s*\$\$/.test(line)) {
