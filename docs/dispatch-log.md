@@ -1088,3 +1088,19 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a3c06823cf6719170)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a3c06823cf6719170)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a7501efff694783e4)
+2026-12-23 | local-runner | render check on main | n/a | haiku/high
+2026-12-23 | builder-model | SYM2 geometry fix in manimations | SYM2 | sonnet/low
+2026-12-23 | builder-editor | SHELL5 plan only | SHELL5 | sonnet/low
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent a5eb3ac47ec9794d4)
+2026-12-23 | reviewer-code | critic for SYM2 | SYM2 | haiku/medium
+2026-12-23 | reviewer-engineer | critic for SHELL5 plan | SHELL5 | haiku/medium
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a570cf93856d66b98)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a570cf93856d66b98)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a4c9a9d90768a048a)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a4c9a9d90768a048a)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a4c9a9d90768a048a)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a4c9a9d90768a048a)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent ad2fba2e2b42c6e75)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a4c9a9d90768a048a)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a570cf93856d66b98)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a4c9a9d90768a048a)
