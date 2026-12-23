@@ -151,7 +151,7 @@ export async function mount(element, options = {}) {
     w.__ctl = w.querySelector("input"); syncFloat(w);
     w.__ctl.addEventListener("input", () => syncFloat(w)); w.__ctl.addEventListener("blur", () => syncFloat(w));
   }
-  const source = q("textarea"), hl = q(".slides-hl"), frame = q("iframe"), status = shell.statusEl, count = q(".slides-count");
+  const source = q("textarea"), hl = q(".slides-hl"), frame = q("iframe.slides-preview"), status = shell.statusEl, count = q(".slides-count");
   status.classList.add("slides-status");
   status.textContent = S.loading;
   const [bPrint, bView] = [q("[data-print]"), q("[data-view]")];

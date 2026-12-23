@@ -11,7 +11,7 @@ export function installDom() {
     get innerHTML() { return this._html ?? ""; }
     addEventListener(type, fn) { const k = [this, type, fn]; this._ls.set(`${type}`, [...(this._ls.get(type) ?? []), fn]); log.listeners.add(k); fn.__k = k; }
     removeEventListener(type, fn) { for (const k of log.listeners) if (k[0] === this && k[1] === type && k[2] === fn) log.listeners.delete(k); }   // match by target, type and fn: one fn may serve several types (tips: mouseover, focusin)
-    querySelector(sel) { if (sel === ".fe-warnings") return null; if (!this._q.has(sel)) { const n = new Node(sel.replace(/[^a-z].*/i, "") || "div"); if (sel === "iframe") { n.contentDocument = makeDoc(); n.contentWindow = n.contentDocument.defaultView; } this._q.set(sel, n); } return this._q.get(sel); }
+    querySelector(sel) { if (sel === ".fe-warnings") return null; if (!this._q.has(sel)) { const n = new Node(sel.replace(/[^a-z].*/i, "") || "div"); if (/^iframe\b/.test(sel)) { n.contentDocument = makeDoc(); n.contentWindow = n.contentDocument.defaultView; } this._q.set(sel, n); } return this._q.get(sel); }
     querySelectorAll() { return []; }
     append(...n) { this.children.push(...n); } appendChild(n) { this.children.push(n); return n; } replaceChildren(...n) { this.children = n; this._q.clear(); this._html = ""; }
     setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k] ?? null; }
