@@ -49,11 +49,31 @@ const URL_CHARS = { "{": "%7B", "}": "%7D", "^": "%5E", "\\": "%5C", "~": "%7E" 
 /** A URL for \href or \url: braces, carets, tildes and backslashes are percent-encoded so they cannot end the argument; % and # are escaped. */
 const url = (u) => u.replace(/[{}^\\~]/g, (c) => URL_CHARS[c]).replace(/([%#])/g, "\\$1");
 
-// Engine primitives (pdfTeX, XeTeX, LuaTeX) read files or run code, so any control word with those prefixes is refused.
-const UNSAFE_MATH = /\\(?:pdf|XeTeX|lua|latelua|luaexec|directlua)[A-Za-z]*|\\(?:input|include|InputIfFileExists|openin|openout|read|readline|write|immediate|catcode|csname|def|edef|gdef|xdef|let|futurelet|expandafter|scantokens|usepackage|RequirePackage|special|includegraphics|verbatiminput|lstinputlisting|endinput|everyeof|newread|newwrite|jobname|begin|end|newcommand|renewcommand|providecommand|DeclareRobustCommand|newenvironment|renewenvironment|uppercase|lowercase)(?![A-Za-z])|\\[\[\]()]|\$|\^\^|%/;
+// Maths may use only these control words and control symbols. Anything else (\input, \write, \makeatletter, \@@input,
+// expl3 \file_input:n, \csname, \def, ...) is refused. Letters-only tokens stop at _ and :, so expl3 names never match.
+const MATH_WORDS = new Set(("alpha beta gamma delta epsilon varepsilon zeta eta theta vartheta iota kappa lambda mu nu xi pi varpi rho varrho sigma varsigma tau upsilon phi varphi chi psi omega " +
+  "Gamma Delta Theta Lambda Xi Pi Sigma Upsilon Phi Psi Omega " +
+  "frac dfrac tfrac binom sqrt sum prod coprod int iint iiint oint lim limsup liminf sup inf max min arg argmax argmin " +
+  "sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh log ln lg exp det dim ker gcd deg Pr mod pmod bmod " +
+  "partial nabla infty prime pm mp times div cdot ast star circ bullet oplus ominus otimes odot bigoplus bigotimes cup cap bigcup bigcap setminus " +
+  "subset subseteq supset supseteq in notin ni emptyset varnothing forall exists nexists neg lnot land lor wedge vee not " +
+  "leq le geq ge neq ne approx sim simeq cong equiv propto ll gg prec succ mid parallel perp angle triangle hbar ell Re Im aleph " +
+  "to rightarrow leftarrow leftrightarrow Rightarrow Leftarrow Leftrightarrow mapsto longrightarrow longleftarrow Longrightarrow implies iff uparrow downarrow " +
+  "cdots ldots dots vdots ddots quad qquad " +
+  "hat bar vec dot ddot tilde overline underline widehat widetilde overbrace underbrace overset underset stackrel " +
+  "mathrm mathbf mathit mathsf mathtt mathcal mathbb mathfrak text textrm textbf textit textsf texttt operatorname " +
+  "left right bigl bigr Bigl Bigr biggl biggr Biggl Biggr big Big bigg Bigg langle rangle lvert rvert lVert rVert lfloor rfloor lceil rceil vert Vert lbrace rbrace lbrack rbrack " +
+  "displaystyle textstyle scriptstyle limits nolimits").split(" "));
+const MATH_SYMBOLS = new Set(["\\", "{", "}", ",", ";", ":", "!", " ", "|"]);
 const balanced = (s) => { let d = 0; for (const c of s) { if (c === "{") d++; else if (c === "}" && --d < 0) return false; } return d === 0; };
-/** Maths that LaTeX would run as commands or read files from: file and catcode commands, ^^ escapes, comments, delimiters, unbalanced braces. */
-const unsafeMath = (m) => UNSAFE_MATH.test(m) || !balanced(m);
+/** Maths is typeset as LaTeX only if braces balance, it has no $, %, ^^ or @, and every control word and control symbol is on the allowlist (a lone trailing backslash is refused). */
+const unsafeMath = (m) => {
+  if (!balanced(m) || /\$|%|\^\^|@/.test(m)) return true;
+  for (const t of m.matchAll(/\\([A-Za-z]+|[^A-Za-z]|$)/g)) {
+    if (/^[A-Za-z]/.test(t[1]) ? !MATH_WORDS.has(t[1]) : !MATH_SYMBOLS.has(t[1])) return true;
+  }
+  return false;
+};
 const MAX_RUN = 5000;   // longer runs are typeset as plain text, so the inline patterns stay fast
 const RAW_TAG = /<\/?([A-Za-z][\w-]*)(?:\s[^<>]*)?\/?>/g;
 
@@ -241,7 +261,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s" } = {}) {
         i++;
         if (body.some((l) => /\\end\s*\{verbatim\}/.test(l))) {   // a line that ends the verbatim would let LaTeX run: typeset it as text
           ctx.warnings.push({ code: "unsafe-code", message: fill(S.warn.unsafe, { what: "A code block that contains an end-of-verbatim line" }) });
-          out.push(`\\begin{flushleft}\\ttfamily\\small\n${body.map((l) => texEscape(l)).join("\\\\\n")}\n\\end{flushleft}`);
+          out.push(`\\begin{flushleft}\\ttfamily\\small\n${body.map((l) => (l === "" ? "\\mbox{}" : texEscape(l))).join("\\\\\n")}\n\\end{flushleft}`);
         } else out.push(`\\begin{verbatim}\n${body.join("\n")}\n\\end{verbatim}`);
       } else if ((hd = headLine(line))) {
         const a = attrs(hd.attr);
