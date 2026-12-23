@@ -1128,3 +1128,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a45d6589bb8b6d3c5)
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a74b5b834ba7f4bc1)
 2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a45d6589bb8b6d3c5)
+2026-12-23 | builder-site | navbar site version (hash+date, also on landing) | NAVVER | sonnet/low
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a48cc3209ba0220ac)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a48cc3209ba0220ac)
