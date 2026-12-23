@@ -137,7 +137,7 @@ const PREAMBLE = [
   "% Figure files named in \\includegraphics sit in the figures zip (.svg and .png); put them beside this file.",
   "% Prompts and hints from the outline are not in this file. A line \"% UNFILLED\" marks a section with no text.",
   "\\documentclass[journal,onecolumn,11pt]{IEEEtran}",
-  "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{tabularx}", "\\usepackage{array}", "\\usepackage{amsmath}", "\\usepackage{url}", "\\usepackage{hyperref}",
+  "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{subcaption}", "\\usepackage{tabularx}", "\\usepackage{array}", "\\usepackage{amsmath}", "\\usepackage{url}", "\\usepackage{hyperref}",
 ];
 
 /**

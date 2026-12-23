@@ -53,7 +53,7 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
 
   const pre = [
     PREAMBLE[CLASSES.includes(cls) ? cls : "IEEEtran"],
-    "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{tabularx}", "\\usepackage{amsmath}", "\\usepackage{hyperref}",
+    "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{subcaption}", "\\usepackage{tabularx}", "\\usepackage{amsmath}", "\\usepackage{hyperref}",
     `\\title{${title}}`,
     `\\author{${authors.join(" \\and ")}}`,
   ];

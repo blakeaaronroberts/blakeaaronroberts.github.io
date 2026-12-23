@@ -11,7 +11,7 @@
 //
 // Supported: headings (`{#sec:id}` label, `{.unnumbered}` starred), paragraphs, bullet and numbered lists (nested), fenced code,
 // quotes, pipe tables (with a `Table: caption {#tbl:id}` line before or after), figures (`![caption](file.png){#fig:id}` alone on a
-// line), display maths (`$$ ... $$ {#eq:id}`), Quarto callouts (`::: {.callout-note}` ... `:::`, title from the attribute, a heading
+// line; adjacent image lines form one figure with subfigures, see figGroups in the README), display maths (`$$ ... $$ {#eq:id}`), Quarto callouts (`::: {.callout-note}` ... `:::`, title from the attribute, a heading
 // inside, or the type name) as a quote with a bold title, inline bold, italic, code, links, maths, line breaks (`<br>`), citations
 // footnotes (`[^id]` with `[^id]: text` below, or inline `^[text]`, as \\footnote), `[@key; @key2]` and cross references `@fig:id` `@tbl:id` `@eq:id` `@sec:id`.
 // Anything else is kept as text and reported in `warnings` (raw HTML, Quarto `@fig-id` references, shortcodes, executable
@@ -159,6 +159,13 @@ function headLine(line) {
 }
 const SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
 const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{([^}]*)\})?\s*$/;
+const SHARED_CAPTION = /^(?:Figure|Caption):\s*(.*)$/i;   // the shared caption of an image group: `Figure: text` or `Caption: text`
+/** Images per row of a group: at most 3, rows as even as possible (2 = 2, 4 = 2+2, 5 = 3+2, 7 = 3+2+2). */
+const rowSizes = (n) => {
+  if (n <= 3) return [n];
+  const r = Math.ceil(n / 3), base = Math.floor(n / r), extra = n % r;
+  return Array.from({ length: r }, (_, k) => base + (k < extra ? 1 : 0));
+};
 /** An image width as an \includegraphics option: "80%" is a fraction of \linewidth, "5cm" an absolute length; anything else is null. */
 export function figWidth(w) {
   const t = String(w ?? "").trim().replace(/^"|"$/g, "");
@@ -398,27 +405,62 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         }
         out.push(table(head, aligns, rows, cap?.text, cap?.id));
       } else if ((m = IMAGE.exec(t))) {
+        // A run of adjacent image lines (no blank line between) is ONE figure with subfigures. An optional shared caption is the
+        // line right after the last image, if it starts with "Figure:" or "Caption:" (any case). A lone image is as before.
+        let j = i + 1;
+        while (j < ls.length && IMAGE.test(ls[j].trim())) j++;
+        const run = ls.slice(i, j).map((l) => IMAGE.exec(l.trim()));
+        let shared = null;
+        const sm = j < ls.length ? SHARED_CAPTION.exec(ls[j].trim()) : null;
+        if (run.length > 1 && sm) { shared = sm[1].trim(); j++; }
         figN++;
-        const at = attrs(m[3] ?? ""), id = at.id;
-        let wid = "\\linewidth";
-        for (const [k, v] of Object.entries(at.kv)) {
-          const w = k === "width" ? figWidth(v) : null;
-          if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
-        }
-        const file = m[2].replace(/\.svg$/i, ""), label = id ? (id.startsWith("fig:") ? id : `fig:${id}`) : `fig:${prefix}-${figN}`;
+        const items = run.map((x) => {
+          const at = attrs(x[3] ?? "");
+          let wid = "\\linewidth";
+          for (const [k, v] of Object.entries(at.kv)) {
+            const w = k === "width" ? figWidth(v) : null;
+            if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
+          }
+          return { src: x[2], caption: x[1], id: at.id, wid, file: x[2].replace(/\.svg$/i, "") };
+        });
+        const gid = items.find((it) => it.id)?.id ?? null;
+        for (const it of items.slice(1)) if (it.id && it.id !== gid) ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `#${it.id}` }) });
+        const label = labelId(gid ? (gid.startsWith("fig:") ? gid : `fig:${gid}`) : `fig:${prefix}-${figN}`);
         // the path goes into \includegraphics raw: only plain relative names are allowed (no braces, colons, leading slash or ..)
-        if (!/^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/.test(file) || file.split("/").includes("..")) {
-          ctx.warnings.push({ code: "unsafe-figure", message: fill(S.warn.unsafe, { what: `The figure file ${m[2]} (a plain relative name is needed)` }) });
-          out.push("\\fbox{figure}");
-          i++;
-          continue;
-        }
-        figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
-        if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
+        const safe = (it) => /^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/.test(it.file) && !it.file.split("/").includes("..");
+        const unsafeBox = (it) => {
+          ctx.warnings.push({ code: "unsafe-figure", message: fill(S.warn.unsafe, { what: `The figure file ${it.src} (a plain relative name is needed)` }) });
+          return "\\fbox{figure}";
+        };
         ctx.defer = [];
-        out.push(["\\begin{figure}[H]", "\\centering", `\\includegraphics[width=${wid}]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+        if (items.length === 1) {
+          const it = items[0];
+          if (!safe(it)) out.push(unsafeBox(it));
+          else {
+            figures.push({ file: it.file, source: it.src, label, caption: it.caption });
+            if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
+            out.push(["\\begin{figure}[H]", "\\centering", `\\includegraphics[width=${it.wid}]{${it.file}}`, `\\caption{${inline(it.caption, ctx)}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+          }
+        } else {
+          // rows: up to 3 per row, the rows as even as possible (5 = 3+2, 7 = 3+2+2); a row of 2 takes halves, 3 thirds
+          const sizes = rowSizes(items.length);
+          let k = 0;
+          const rows = sizes.map((n) => {
+            const cells = items.slice(k, k += n).map((it) => {
+              const w = n === 3 ? "0.32" : "0.48";
+              const body = !safe(it) ? unsafeBox(it) : (() => {
+                figures.push({ file: it.file, source: it.src, label, caption: it.caption });
+                if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
+                return `\\includegraphics[width=${it.wid}]{${it.file}}` + (it.caption.trim() ? `\n\\caption{${inline(it.caption, ctx)}}` : "");
+              })();
+              return `\\begin{subfigure}[b]{${w}\\linewidth}\n\\centering\n${body}\n\\end{subfigure}`;
+            });
+            return cells.join("\\hfill\n");
+          });
+          out.push(["\\begin{figure}[H]", "\\centering", rows.join("\n\\par\\smallskip\n"), `\\caption{${shared ? inline(shared, ctx) : ""}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+        }
         ctx.defer = null;
-        i++;
+        i = j;
       } else if (/^\s*\$\$/.test(line)) {
         let text = t.slice(2); const body = [];
         if (/\$\$/.test(text)) { body.push(text.slice(0, text.indexOf("$$"))); text = text.slice(text.indexOf("$$") + 2); i++; }
