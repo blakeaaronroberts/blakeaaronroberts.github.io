@@ -13,7 +13,7 @@
 //   a pane's own `icon` (16-unit markup) is drawn before RAIL_ICONS[key]
 //   RAIL_ICONS                              key -> 16-unit line drawing (paths, circles, rects), 1.5 px stroke in currentColor
 
-import { normalizeFloat } from "./float.js";
+import { DEFAULT_DOCK, SIDES, normalizeFloat } from "./float.js";
 
 /** The flyout pushes the module from this width; under SINGLE_BELOW there is no rail (the ⋯ sheet lists the panes). */
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
@@ -51,14 +51,23 @@ export function togglePane(open, key, _panes) {
   return open.includes(key) && open.length === 1 ? [] : [key];
 }
 
-/** `opts.slide`: the tool's default for an unset wrench (see normalizeFloat). */
+/** UXREV3 1b: a saved view name older builds used, read as the view it became. */
+const LEGACY_VIEW = { machine: "fsm" };
+
+/**
+ * `opts.slide`: the tool's default for an unset wrench (see normalizeFloat). `opts.dock`: the tool's own side (SHELLFIX); a saved side wins.
+ * UXREV3 1: every saved view is kept, not only the ones VIEWS lists (fsm, spice, waveforms, interface, document are saved by the tools).
+ */
 export function normalizeRail(saved, opts = {}) {
-  const open = {};
-  for (const v of VIEWS) {
-    const list = saved?.open?.[v];
-    open[v] = Array.isArray(list) ? list.filter((k) => typeof k === "string").slice(-1) : [...(FIRST_OPEN[v] ?? [])];   // WBFX2: one at most, the last saved
+  const open = {}, from = saved?.open && typeof saved.open === "object" ? saved.open : {};
+  for (const key of new Set([...VIEWS, ...Object.keys(from)])) {
+    const name = LEGACY_VIEW[key] ?? key;
+    if (name !== key && Array.isArray(from[name])) continue;   // a saved fsm list beats a legacy machine one
+    const list = from[key];
+    open[name] = Array.isArray(list) ? list.filter((k) => typeof k === "string").slice(-1) : [...(FIRST_OPEN[name] ?? [])];   // WBFX2: one at most, the last saved
   }
-  return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left", float: normalizeFloat(saved?.float, opts) };
+  const dock = SIDES.includes(saved?.dock) ? saved.dock : SIDES.includes(opts.dock) ? opts.dock : DEFAULT_DOCK;
+  return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock, float: normalizeFloat(saved?.float, opts) };
 }
 
 /** RAIL1b: the options keep the rail without its float layout; the layout is its own saved part (a project carries it). */
