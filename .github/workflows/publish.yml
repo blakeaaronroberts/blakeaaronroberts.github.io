@@ -102,6 +102,8 @@ jobs:
         run: quarto run scripts/test/palette-order.test.js
       - name: Picker tests
         run: quarto run scripts/test/picker.test.js
+      - name: Privacy scan tests
+        run: quarto run scripts/test/privacy-scan.test.js
       - name: Role paths hook tests
         run: quarto run scripts/test/role-paths-hook.test.js
       - name: SRI tests
