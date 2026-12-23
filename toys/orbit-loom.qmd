@@ -375,7 +375,7 @@ toc: false
             <div class="loom-control-head">
               <label class="loom-control-label" for="loomPalette">Palette</label>
             </div>
-            <select class="ui-select" id="loomPalette">
+            <select id="loomPalette">
               <option value="spectrum">Adjacent hues</option>
               <option value="distance" selected>Chord distance</option>
               <option value="single">Single ink</option>

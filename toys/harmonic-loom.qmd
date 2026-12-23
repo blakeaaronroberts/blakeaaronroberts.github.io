@@ -35,7 +35,7 @@ toc: false
           <h2>Audio visualization</h2>
           <p>These controls change the display, not the sound.</p>
           <label class="studio-display">Display
-            <select class="ui-select" id="visualMode"><option value="speaker">Speaker surface</option><option value="loom">Harmonic loom</option></select>
+            <select id="visualMode"><option value="speaker">Speaker surface</option><option value="loom">Harmonic loom</option></select>
           </label>
           <button class="ui-btn" type="button" id="lifeMusic" aria-pressed="false" hidden>Enable Life music</button>
           <div class="studio-grid">
@@ -54,7 +54,7 @@ toc: false
           <h2>Synthesizer</h2>
           <p>The sequencer plays this voice. Envelope times are in seconds.</p>
           <div class="studio-grid">
-            <label>Waveform <select class="ui-select" id="synthWaveform"><option value="sine">Sine</option><option value="triangle">Triangle</option><option value="sawtooth" selected>Sawtooth</option><option value="square">Square</option></select></label>
+            <label>Waveform <select id="synthWaveform"><option value="sine">Sine</option><option value="triangle">Triangle</option><option value="sawtooth" selected>Sawtooth</option><option value="square">Square</option></select></label>
             <label>Level <output class="ui-readout" for="synthLevel" id="synthLevelValue">18%</output><input class="ui-range" id="synthLevel" type="range" min="0" max="50" value="18"></label>
             <label>Attack <output class="ui-readout" for="synthAttack" id="synthAttackValue">0.01 s</output><input class="ui-range" id="synthAttack" type="range" min="0.005" max="2" step="0.005" value="0.01"></label>
             <label>Decay <output class="ui-readout" for="synthDecay" id="synthDecayValue">0.08 s</output><input class="ui-range" id="synthDecay" type="range" min="0.005" max="2" step="0.005" value="0.08"></label>
@@ -63,7 +63,7 @@ toc: false
           </div>
           <h3>Filter</h3>
           <div class="studio-grid">
-            <label>Type <select class="ui-select" id="synthFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
+            <label>Type <select id="synthFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
             <label>Cutoff <output class="ui-readout" for="synthCutoff" id="synthCutoffValue">2400 Hz</output><input class="ui-range" id="synthCutoff" type="range" min="80" max="10000" step="10" value="2400"></label>
             <label>Resonance (Q) <output class="ui-readout" for="synthQ" id="synthQValue">1.2</output><input class="ui-range" id="synthQ" type="range" min="0.1" max="15" step="0.1" value="1.2"></label>
           </div>
@@ -93,8 +93,8 @@ toc: false
           <h2>Noise</h2>
           <p>A continuous filtered noise layer, independent of the sequencer.</p>
           <div class="studio-grid">
-            <label>Color <select class="ui-select" id="noiseColor"><option value="white">White</option><option value="pink">Pink (approximate)</option><option value="brown">Brown (approximate)</option></select></label>
-            <label>Filter <select class="ui-select" id="noiseFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
+            <label>Color <select id="noiseColor"><option value="white">White</option><option value="pink">Pink (approximate)</option><option value="brown">Brown (approximate)</option></select></label>
+            <label>Filter <select id="noiseFilter"><option value="lowpass">Low-pass</option><option value="highpass">High-pass</option><option value="bandpass">Band-pass</option></select></label>
             <label>Cutoff <output class="ui-readout" for="noiseCutoff" id="noiseCutoffValue">1800 Hz</output><input class="ui-range" id="noiseCutoff" type="range" min="80" max="10000" step="10" value="1800"></label>
             <label>Resonance (Q) <output class="ui-readout" for="noiseQ" id="noiseQValue">0.7</output><input class="ui-range" id="noiseQ" type="range" min="0.1" max="15" step="0.1" value="0.7"></label>
             <label>Level <output class="ui-readout" for="noiseLevel" id="noiseLevelValue">8%</output><input class="ui-range" id="noiseLevel" type="range" min="0" max="35" value="8"></label>
@@ -106,9 +106,9 @@ toc: false
           <h2>Ambient pad</h2>
           <p>A sustained, detuned three-note chord. Combine it with the noise layer for background texture.</p>
           <div class="studio-grid">
-            <label>Root <select class="ui-select" id="padRoot"><option value="45">A2</option><option value="48" selected>C3</option><option value="50">D3</option><option value="52">E3</option><option value="53">F3</option><option value="55">G3</option></select></label>
-            <label>Chord <select class="ui-select" id="padChord"><option value="minor">Minor</option><option value="major">Major</option><option value="suspended">Suspended</option></select></label>
-            <label>Waveform <select class="ui-select" id="padWave"><option value="sine">Sine</option><option value="triangle" selected>Triangle</option><option value="sawtooth">Sawtooth</option></select></label>
+            <label>Root <select id="padRoot"><option value="45">A2</option><option value="48" selected>C3</option><option value="50">D3</option><option value="52">E3</option><option value="53">F3</option><option value="55">G3</option></select></label>
+            <label>Chord <select id="padChord"><option value="minor">Minor</option><option value="major">Major</option><option value="suspended">Suspended</option></select></label>
+            <label>Waveform <select id="padWave"><option value="sine">Sine</option><option value="triangle" selected>Triangle</option><option value="sawtooth">Sawtooth</option></select></label>
             <label>Detune <output class="ui-readout" for="padDetune" id="padDetuneValue">8 cents</output><input class="ui-range" id="padDetune" type="range" min="0" max="30" value="8"></label>
             <label>Level <output class="ui-readout" for="padLevel" id="padLevelValue">12%</output><input class="ui-range" id="padLevel" type="range" min="0" max="40" value="12"></label>
           </div>
@@ -120,7 +120,7 @@ toc: false
           <p>Play the pads by click or with the keys shown. Load an audio file into any pad; files stay in this tab.</p>
           <div class="studio-grid">
             <label>Level <output class="ui-readout" for="sampleLevel" id="sampleLevelValue">25%</output><input class="ui-range" id="sampleLevel" type="range" min="0" max="60" value="25"></label>
-            <label>Load to <select class="ui-select" id="sampleTarget" aria-label="Pad to receive audio file"></select></label>
+            <label>Load to <select id="sampleTarget" aria-label="Pad to receive audio file"></select></label>
           </div>
           <label class="studio-file">Choose audio file <input id="sampleFile" type="file" accept="audio/*"></label>
           <button class="ui-btn" type="button" id="sampleRestore">Restore selected factory sound</button>
