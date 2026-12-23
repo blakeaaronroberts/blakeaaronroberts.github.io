@@ -18,6 +18,9 @@ body:has(.fe) :is(#title-block-header, .quarto-title-block, #quarto-margin-sideb
 .fe p { margin: 0; }
 .fe, .fe * { scrollbar-width: none; -ms-overflow-style: none; }
 .fe::-webkit-scrollbar, .fe *::-webkit-scrollbar { display: none; }
+/* SCHLAYOUT: the toolbar's own layer sits above every body layer (stage, rail, docked or sheet pane), so a toolbar tip or
+   menu is never drawn behind the canvas (the sticky Export group's z-index 1 tied with .fe-sec's and lost on DOM order) */
+.fe > .fe-toolbar { position: relative; z-index: 41; }
 
 
 /* ---- panes: grouped, collapsible sections ---- */
