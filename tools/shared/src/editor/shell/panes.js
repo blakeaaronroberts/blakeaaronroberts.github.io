@@ -32,7 +32,7 @@ const ownsKeys = (t) => { const f = t?.closest?.("input, textarea, select, [cont
 /** SHELL3: the rail holds the shared Undo, Redo and Open control above the pane buttons; it shows at every width, panes or not. */
 export const RAIL_HTML = `<nav class="fe-rail" aria-label="Side panes" hidden>${railControlsHtml()}<div class="fe-rail-panes"></div></nav>`;
 const ib = (fly, label, icon, extra = "") => `<button type="button" class="${BUTTON} fe-fly-icon" data-fly="${fly}" aria-label="${label}" data-tip="${label}"${extra}><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`;
-// BUG53: dock left, dock right, close. The pane is always docked; there is no move, lock or resize.
+// BUG53: dock left, dock right, close. The pane is always docked to one side (its dock buttons pick it); it has no move or lock. Its width is set by the edge grip (SHELLFIX).
 const FLY_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane">
       ${ib("dock-left", DOCK_NAMES.left, ICONS.dockleft)}${ib("dock-right", DOCK_NAMES.right, ICONS.dockright)}
       <button type="button" class="${BUTTON} fe-fly-close" data-fly="close" aria-label="Close pane" data-tip="Close pane"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button>
@@ -51,7 +51,7 @@ export function mountPanes(ctx) {
   life.add(() => tips.stop());   // BUG47b: the shell starts the tips itself, so every tool (Workbench, Figure Editor too) shows them on the rail and float
   rail.float = normalizeFloat(rail.float);
   const fl = rail.float;
-  rail.dock = fl.dock;   // BUG53: the dock side is the one choice; the rail floats opposite it
+  // BUG53, SHELLFIX2 2: the dock side is rail.float.dock alone (rail.dock reads it); the rail floats opposite it.
   // SHELLFIX resize: a width the user dragged to (saved in the layout) is the pane's width; the tool's own default is the CSS one.
   if (fl.width) editor.style.setProperty("--fe-left-width", `${fl.width}px`);
   const bar = root.querySelector(".fe-toolbar");
@@ -194,7 +194,7 @@ export function mountPanes(ctx) {
       if (k === "close") railClose(true);
       else if (k.startsWith("dock-")) {
         const side = k.slice(5);
-        if (SIDES.includes(side)) { fl.dock = side; rail.dock = side; }
+        if (SIDES.includes(side)) fl.dock = side;
         store();
       }
     });
@@ -216,11 +216,15 @@ export function mountPanes(ctx) {
       drag.last = resizedWidth(drag.w, e.clientX - drag.x, fl.dock, editor.clientWidth || 1280);
       editor.style.setProperty("--fe-left-width", `${drag.last}px`);
     });
-    life.on(doc, "pointerup", () => {
+    // SHELLFIX2 1: a drag ends on pointerup, and also when the browser takes the pointer (pointercancel) or the grip loses capture; the same end.
+    const endDrag = () => {
       if (!drag) return;
       if (drag.last !== null) { fl.width = drag.last; saveOptions(); }
       drag = null;
-    });
+    };
+    life.on(doc, "pointerup", endDrag);
+    life.on(doc, "pointercancel", endDrag);
+    life.on(doc, "lostpointercapture", endDrag);
     life.on(doc, "pointerdown", (e) => {   // a flyout that lies over the module goes away when the module is used
       if (editor.dataset.fly === "open" && editor.dataset.push === "no" && e.target.closest?.(".fe-stack") && !leftEl.contains(e.target)) railClose(false);
     }, true);
