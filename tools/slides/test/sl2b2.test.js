@@ -29,7 +29,7 @@ function fakeImage(md0, line = 0) {
   const s = { md: md0, commits: 0 };
   const c = installCanvas({
     inner, label: "Block", text: () => s.md, live: (t) => { s.md = t; }, commit: () => { s.commits++; },
-    render() {}, undo() {}, redo() {}, exportWindow() {}, changed() {},
+    render() {}, undo: () => { s.undos = (s.undos ?? 0) + 1; }, redo() {}, exportWindow() {}, changed() {},
   });
   const ev = (target, x, y) => ({ button: 0, clientX: x, clientY: y, target, preventDefault() {} });
   return { s, c, img, handlers, ev };
@@ -51,6 +51,16 @@ Deno.test("SL2b: a press without a move writes nothing but selects the picture",
   assert(f.s.md === "![alt](a.png)\n", f.s.md);
   assert(f.s.commits === 0, "no undo step");
   assert(f.c.selected?.start === 0, "selected");
+});
+
+// code2 finding 3: Ctrl+Z with focus on the slide (not a text field) takes the store's undo, not the browser's.
+Deno.test("SL2b: Ctrl+Z on the slide canvas takes the store undo (code2 finding 3)", () => {
+  const f = fakeImage("![alt](a.png)\n");
+  const key = (over) => ({ key: "z", ctrlKey: true, shiftKey: false, altKey: false, target: f.img, preventDefault() {}, stopPropagation() {}, ...over });
+  f.handlers.keydown(key({}));
+  assert(f.s.undos === 1, `undo calls ${f.s.undos}`);
+  f.handlers.keydown(key({ shiftKey: true }));   // Ctrl+Shift+Z is redo: not an undo
+  assert(f.s.undos === 1, "redo is not undo");
 });
 
 Deno.test("SL2b: body auto-shrink shrinks overflowing slides, never grows, floors at half", () => {
