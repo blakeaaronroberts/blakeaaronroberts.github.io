@@ -83,6 +83,15 @@ function nestedSvgRects(n) {
   return { nodes };
 }
 
+// The characters of a <text> fallback, each with its code point: ': "Ω" U+03A9'. Numeric entities are read too.
+function glyphNames(n) {
+  const text = (m) => m.tag === "#text" ? m.text : (m.children ?? []).map(text).join("");
+  const s = text(n).replace(/&#(x[0-9a-f]+|\d+);/gi, (_, c) => String.fromCodePoint(c[0] === "x" || c[0] === "X" ? parseInt(c.slice(1), 16) : Number(c)));
+  const chars = [...new Set([...s.trim()])];
+  if (!chars.length) return "";
+  return `: ${chars.map((c) => `"${c}" U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`).join(", ")}`;
+}
+
 const DROP_ATTRS = new Set(["id", "class", "style", "role", "focusable", "aria-hidden"]);
 
 /**
@@ -104,7 +113,7 @@ export function parseTypeset(svgText) {
       return r.nodes;
     }
     if (!KEEP_TAGS.has(n.tag)) {
-      problem ??= n.tag === "text" ? "a glyph is not in the STIX2 font (it would need a font)" : `unexpected <${n.tag}> in the typeset label`;
+      problem ??= n.tag === "text" ? `a glyph is not in the STIX2 font (it would need a font)${glyphNames(n)}` : `unexpected <${n.tag}> in the typeset label`;
       return [];
     }
     // Label colours come from the theme (currentColor). MathJax draws an unknown TeX command in red, and \color
