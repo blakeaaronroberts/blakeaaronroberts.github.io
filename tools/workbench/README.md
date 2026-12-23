@@ -15,7 +15,7 @@ No tests of its own; the code is covered by [`tools/figure-editor/test/`](../fig
 ## Page contract
 
 - Mount point: `<div id="figure-editor" class="fe-mount">`.
-- CSS (in order): `shared/shell.css`, `schematic-editor/editor.css`, `shared/editor-shell.css`, `timing/src/timing.css`, `shared/logic.css`, then each tab module's own sheet (truth table, K-map, solver, number systems, `shared/svinput.css`, simulator, block diagram, FSM editor, requirements, doc generator, `slides/slides.css`). A new tab module adds its sheet here.
+- CSS: the head holds only `CORE_CSS` (in `index.qmd` front matter): shell, editor, editor-shell, float-field. Each tab's sheets are in `TAB_CSS` in `tab-css.js` and load on the tab's first activation (`watchTabCss` watches `aria-selected`). A new tab module adds its sheet to `TAB_CSS`; `test/` checks the map against the tab list.
 
 ### Query parameters
 
