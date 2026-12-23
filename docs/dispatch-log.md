@@ -1023,3 +1023,21 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-aesthetic | TOYUX review of toyux-a and toyux-b WIP | TOYUXREV | haiku/medium
 2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a79cfbf590b879df2)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a5068dd447d1e0529)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent af47260732cce498a)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent af47260732cce498a)
+2026-12-23 | builder-toys | TOYUXB fix: restore still-point info/close button styles, finish orbit-loom chrome | TOYUXB | sonnet/low
+2026-12-23 | reviewer-code | critic for TOYUXB | TOYUXB | haiku/medium
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent afe3c597f32c09e0d)
+2026-12-23 | builder-site | PRIVFIX allowlist mathjax fixture in privacy scan | PRIVFIX | sonnet/low
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4ca9a9a24c478a0e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4ca9a9a24c478a0e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4ca9a9a24c478a0e)
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent afe3c597f32c09e0d)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a9587c5b41fe79d00)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a9587c5b41fe79d00)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent af47260732cce498a)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent af47260732cce498a)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
