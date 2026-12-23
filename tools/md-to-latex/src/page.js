@@ -19,7 +19,7 @@ export function mount(element) {
   let current = { tex: "", warnings: [], figures: [], cites: [] }, fileName = "";
   const src = h("textarea", { id: "mdl-src", class: "mdl-src", rows: "14", spellcheck: "false", placeholder: S.placeholder, "aria-label": S.pasteLabel });
   const file = h("input", { id: "mdl-file", type: "file", accept: ".md,.qmd", "aria-label": S.fileLabel });
-  const cls = h("select", { id: "mdl-class", "aria-label": S.classLabel }, ...CLASSES.map((c) => h("option", { value: c, text: c === "IEEEtran" ? S.classIeee : S.classArticle })));
+  const cls = h("select", { id: "mdl-class", "aria-label": S.classLabel }, ...CLASSES.map((c) => h("option", { value: c, text: c === "IEEEtran" ? S.classIeee : c === "corporate" ? S.classCorporate : S.classArticle })));
   const status = h("p", { class: "mdl-status", role: "status" });
   const preview = h("pre", { class: "mdl-preview", id: "mdl-preview", tabindex: "0" });
   const warnings = h("ul", { class: "mdl-warnings" });
