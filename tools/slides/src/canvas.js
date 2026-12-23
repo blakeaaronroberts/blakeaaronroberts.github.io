@@ -109,6 +109,7 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
   function onUp() {
     const d = drag;
     drag = null;
+    if (d?.img && !d.moved && d.again && selected) { begin(selected.start); return; }   // SL2b: a second press without a move edits the picture's source, as before
     if (!d?.moved || !d.out) return;
     if (d.box) {
       const o = setBox(d.md, 0, d.md.length, boxSel, d.out);
@@ -281,7 +282,13 @@ export function installCanvas({ inner, text, live, commit, render, undo, redo, e
       if (bx && boxIndex(bx) >= 0) { selected = null; boxSel = boxIndex(bx); mark(); startBoxDrag(e, "move"); return; }
     }
     if (e.target.classList?.contains("md-handle") && startDrag(e, e.target.getAttribute("data-c"))) return;
-    if (e.target === picked() && !edit && startDrag(e, null)) return;
+    if (e.target === picked() && !edit && startDrag(e, null)) { drag.again = true; return; }
+    // SL2b: a press on a picture selects it and drags it in one gesture (a picture's paragraph is rich, so it would start typing).
+    const pic = e.target?.tagName === "IMG" ? e.target.closest?.("[data-md]") : null;
+    if (!edit && pic && pic.getAttribute("data-md-kind") !== "figure") {
+      const again = selected?.start === markOf(pic).start;
+      if (select(markOf(pic).start) && startDrag(e, null)) { drag.again = again; return; }
+    }
     const hit = e.target.closest?.("[data-md]") ?? null;
     let line = hit ? markOf(hit).start : null;
     if (edit) {
