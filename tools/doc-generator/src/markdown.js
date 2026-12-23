@@ -105,9 +105,9 @@ function inlineRun(s, ctx) {
     else if (g.fnid !== undefined) {
       const n = ctx.notes?.get(g.fnid);
       if (!n) out += texEscape(m[0]);   // unknown id (reported by checkInline): stays visible
-      else if (n.label && n.used && !ctx.inNote) out += `\\textsuperscript{\\ref{${n.label}}}`;   // a repeated reference points at the first note
+      else if (n.tag && n.used && !ctx.inNote) out += `\\textsuperscript{\\ref{${n.tag}}}`;   // a repeated reference points at the first note
       else if (ctx.inNote) { ctx.warnings.push({ code: "footnote-nested", message: S.warn.footnoteNested }); out += texEscape(m[0]); }
-      else { n.used = true; out += footnoteTex(noteBody(n.text, ctx), n.label, ctx); }
+      else { n.used = true; out += footnoteTex(noteBody(n.text, ctx), n.tag, ctx); }
     } else if (g.fninl !== undefined) out += footnoteTex(noteBody(g.fninl, ctx), null, ctx);
     else if (g.cite !== undefined) {
       // [@fig:id] is a cross reference (pandoc-crossref bracket form); the other keys are citations
@@ -240,7 +240,7 @@ function takeDefinitions(ls, notes, defs, prefix, map) {
     }
     const d = { id: m[1], raw: raw.join("\n"), used: false, line: i };
     if (!notes.has(m[1])) {
-      const n = { text: paras.join("\n\n"), label: `fn:${prefix}-${labelId(m[1])}`, used: false };
+      const n = { text: paras.join("\n\n"), tag: `fn:${prefix}-${labelId(m[1])}`, used: false };
       notes.set(m[1], n);
       Object.defineProperty(d, "used", { get: () => n.used });
     }

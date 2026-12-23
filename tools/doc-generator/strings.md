@@ -655,6 +655,15 @@ Raw HTML {tag} is shown as text, not converted.
 ### `S.warn.footnote`
 Footnotes are not converted; the note is shown as plain text.
 
+### `S.warn.footnoteUndefined`
+Footnote [^{id}] has no definition; it is shown as plain text.
+
+### `S.warn.footnoteUnused`
+Footnote definition [^{id}] is never referenced; it is shown as plain text.
+
+### `S.warn.footnoteNested`
+A footnote inside a footnote is shown as plain text.
+
 ### `S.warn.xref`
 Quarto cross reference {ref} is not converted; write @fig:id, @tbl:id, @eq:id or @sec:id instead.
 
