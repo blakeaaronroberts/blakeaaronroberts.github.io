@@ -297,3 +297,22 @@ Deno.test("ER9: typing in the Sentence field builds chips above", () => {
   eq(t.all(".rq-part").map((p) => p.attrs["data-kind"]), ["opener", "text", "condition"]);
   eq(s.value, "The system shall log data when power fails");
 });
+
+Deno.test("IFSTYLE: the page uses the shared form-card classes (tools/shared/form-card.css)", () => {
+  const t = setup();
+  const has = (el, c) => ` ${el?.className ?? ""} `.includes(` ${c} `);
+  assert(has(t.q(".rq"), "ui-form") && has(t.q(".rq-results"), "ui-form-pane"), "column and pane");
+  assert(has(t.q('[data-role="builder"]'), "ui-form-card"), "builder card");
+  assert(has(t.q('[data-role="insert"]'), "ui-chips") && has(t.q(".rq-insert-head"), "ui-chips-head"), "chip panel");
+  assert(has(t.q('[data-role="more"]'), "ui-form-more"), "disclosure");
+  assert(t.all(".rq-empty").every((e) => has(e, "ui-form-empty")), "empty lines");
+});
+
+Deno.test("IFSTYLE: the page and the Workbench load form-card.css before requirements.css; no copied form rules", async () => {
+  const rd = (p) => Deno.readTextFile(new URL(p, import.meta.url));
+  for (const [page, own] of [["../index.qmd", "src/requirements.css"], ["../../workbench/index.qmd", "../requirements/src/requirements.css"]]) {
+    const q = await rd(page), at = q.indexOf("../shared/form-card.css");
+    assert(at > 0 && at < q.indexOf(own), `${page}: load order`);
+  }
+  assert(!/\.rq \.ui-input|\.rq \.ui-btn:not|\.rq h3|\.rq-insert-head \{|text-transform/.test(await rd("../src/requirements.css")), "copied rules");
+});
