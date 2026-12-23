@@ -18,9 +18,11 @@ include-in-header:
 
 Inline $F = \bar B\bar C + \bar B\bar D$, or a numbered display equation. IEEE style refers to it as (@eq-minterms):
 
+::: {.scroll-x}
 $$
 F(A,B,C,D) = \sum m(0,1,2,5,8,9,10)
 $$ {#eq-minterms}
+:::
 
 ::: {.column-margin}
 A margin note: definitions, asides, or a pointer to further reading. Text that
