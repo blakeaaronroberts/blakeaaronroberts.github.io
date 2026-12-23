@@ -401,6 +401,8 @@ function buildSteps() {
     const button = document.createElement("button");
     const select = document.createElement("select");
     wrapper.className = "studio-step";
+    button.className = "ui-btn";
+    select.className = "ui-select";
     button.type = "button";
     select.setAttribute("aria-label", `Step ${index + 1} note`);
     for (let note = 36; note <= 84; note++) {
@@ -534,6 +536,7 @@ function buildPads() {
     const name = document.createElement("span");
     const option = document.createElement("option");
     button.type = "button";
+    button.className = "ui-btn";
     key.textContent = keys[index];
     button.append(key, name);
     button.addEventListener("click", () => withAudio(() => playSample(index)));
@@ -558,6 +561,11 @@ const outputs = {
 
 function syncControls() {
   for (const [id, format] of Object.entries(outputs)) $(`${id}Value`).textContent = format(value(id));
+  // Shared .ui-range fills its track up to --p.
+  for (const range of document.querySelectorAll(".harmonic-loom .ui-range")) {
+    const span = Number(range.max) - Number(range.min);
+    range.style.setProperty("--p", `${span ? (100 * (Number(range.value) - Number(range.min))) / span : 0}%`);
+  }
   if (analyser) analyser.smoothingTimeConstant = value("surfaceSmoothing");
   if (synthBus) synthBus.gain.setTargetAtTime(value("synthLevel") / 100, context.currentTime, 0.015);
   if (sampleBus) sampleBus.gain.setTargetAtTime(value("sampleLevel") / 100, context.currentTime, 0.015);
