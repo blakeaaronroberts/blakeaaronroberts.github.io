@@ -887,3 +887,16 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-21 | n/a | n/a | n/a | n/a | stopped (agent a52965e955962a940)
 2026-12-21 | builder-site | DEMO5 Heat Lab infohub publish (branch demo5) | INFOHUB5 | sonnet/low
 2026-12-21 | builder-site | n/a | n/a | n/a | stopped (agent a0a104085a4ef3034)
+2026-12-22 | builder-editor | Lamp schematic symbols (tube, iron-core, link, terminal_open) | SYM1 | opus/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent ae8c4a1df32166167)
+2026-12-22 | builder-model | Lamp symbols in circuit-model (terminal_open, tube x2, iron-core) | SYM1 | opus/low
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent ab10155c8241edb1c)
+2026-12-22 | builder-editor | SYM1 editor side: copy pack v0.6.0, link annotation, palette | SYM1 | opus/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a8a8500ae62d4225f)
+2026-12-22 | builder-model | SYM1 fix: redraw fluorescent_tube with full resistor symbols, approve symbols | SYM1 | opus/low
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a12757004c215f129)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a12757004c215f129)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a12757004c215f129)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a12757004c215f129)
+2026-12-22 | builder-editor | SYM1 re-copy pack v0.6.1 | SYM1 | opus/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a4c3734381e047ec2)
