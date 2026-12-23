@@ -110,12 +110,25 @@ Deno.test("Insert offers a cross-reference chip for each label in the document",
   t.view.destroy();
 });
 
-Deno.test("the page and the Workbench load form-card.css before the Doc Generator sheet", () => {
-  for (const f of ["../index.qmd", "../../workbench/index.qmd"]) {
-    const q = Deno.readTextFileSync(new URL(f, import.meta.url));
-    const card = q.indexOf("../shared/form-card.css"), own = q.indexOf("doc-generator.css");
-    assert(card > 0 && card < own, `${f}: form-card.css before doc-generator.css`);
-  }
+Deno.test("the page and the Workbench load form-card.css before the Doc Generator sheet", async () => {
+  const q = Deno.readTextFileSync(new URL("../index.qmd", import.meta.url));
+  const card = q.indexOf("../shared/form-card.css"), own = q.indexOf("doc-generator.css");
+  assert(card > 0 && card < own, "../index.qmd: form-card.css before doc-generator.css");
+  // Workbench (PERF2css): the Document tab's sheets load on first activation, in TAB_CSS.document order.
+  const { CORE_CSS, TAB_CSS, loadTabCss } = await import("../../workbench/tab-css.js");
+  const cardW = "../shared/form-card.css", ownW = "../doc-generator/src/doc-generator.css";
+  assert(!CORE_CSS.includes(cardW) && !CORE_CSS.includes(ownW), "doc sheets are not in the core head list");
+  const tab = TAB_CSS.document;
+  assert(tab.indexOf(cardW) >= 0 && tab.indexOf(cardW) < tab.indexOf(ownW), "TAB_CSS.document: form-card before doc-generator.css");
+  const holders = Object.keys(TAB_CSS).filter((k) => TAB_CSS[k].includes(ownW));
+  assert(holders.length === 1 && holders[0] === "document", "doc-generator.css only in the document tab");
+  const appended = [];
+  const doc = { baseURI: "file:///w/tools/workbench/index.qmd", createElement: () => ({}), head: { append: (l) => appended.push(l.href) } };
+  loadTabCss("document", doc);
+  const urlOf = (h) => new URL(h, doc.baseURI).href;
+  assert(appended.length === 2 && appended[0] === urlOf(cardW) && appended[1] === urlOf(ownW), `loader order: ${appended}`);
+  const wb = Deno.readTextFileSync(new URL("../../workbench/index.qmd", import.meta.url));
+  assert(!wb.includes("doc-generator.css") && !wb.includes("form-card.css"), "Workbench head does not load them");
 });
 
 Deno.test("the Doc Generator sheet uses the shared sticky chips and textarea rule, no local copies", () => {
