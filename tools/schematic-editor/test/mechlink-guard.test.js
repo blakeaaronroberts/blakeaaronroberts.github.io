@@ -8,7 +8,8 @@ function switches() {
   let { doc, id: a } = addElement(newDoc(), pack, "switch", [0, 0]);
   const s2 = addElement(doc, pack, "switch", [0, 10]);
   const btn = addElement(s2.doc, pack, "push_button", [0, 20]);
-  return { doc: btn.doc, a, b: s2.id, c: btn.id };
+  const r = addElement(btn.doc, pack, "resistor", [0, 30]);
+  return { doc: r.doc, a, b: s2.id, c: r.id };
 }
 
 Deno.test("a stored link to a missing part or a non-switch is dropped on open; a valid one stays", () => {
