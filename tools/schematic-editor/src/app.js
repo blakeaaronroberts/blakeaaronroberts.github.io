@@ -10,6 +10,7 @@ import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { dockPanes, forward, showPanes } from "./hosted.js";
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
+import { readOptions } from "./options.js";
 import * as D from "./doc.js";
 import { fitFor, layoutText, loadLayout, needsRefit, normalizeRail, railForOptions } from "./rail.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
@@ -353,7 +354,7 @@ export async function mount(root, options = {}) {
   const framesWhat = $('[name="fe-frames-what"]');
   const typeset = new Map();         // TeX to parseTypeset's result (every label drawn is typeset once)
 
-  const opt = { frame: null, scale: 1, labelPt: null, levelTags: false, levelTagPt: null, levelTagColour: false, netNames: true, timingMarker: true, timingColour: false, drafts: false, grid: 1, canvas: "auto", exportDark: false, ...(() => { try { return JSON.parse(store.get(OPTIONS) ?? "{}"); } catch { return {}; } })() };
+  const opt = readOptions(store.get(OPTIONS));   // UXFIX-E: options.js holds the defaults (level tags on)
   if (opt.grid !== 2) opt.grid = 1;   // snap for parts, in grid steps: 1 is half a module (default), 2 is a whole module
   if (!["auto", "light", "dark"].includes(opt.canvas)) opt.canvas = "auto";
   opt.exportDark = opt.exportDark === true;
