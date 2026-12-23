@@ -9,10 +9,12 @@ abstract: "Students were tasked with designing a low-pass (LP) switched capacito
 bibliography: references.bib
 ---
 
+::: {.scroll-x}
 ```{ojs}
 //| echo: false
 import {polyMul, roots, freqz, stepResponse, lowpassOrders, linspace, palette, plotStyle} from "../../assets/js/figtools.js"
 ```
+:::
 
 ## Specifications
 
@@ -32,6 +34,7 @@ In order to ensure specifications were met, the designer chose to reduce the rip
 
 @tbl-orders computes the minimum order of each classic approximation for those targets; it reproduces the report's MATLAB results (Butterworth 11, Chebyshev I and II 7, elliptic 5).
 
+::: {.scroll-x}
 ```{ojs}
 //| label: tbl-orders
 //| tbl-cap: "Minimum order for each approximation, computed from the pre-warped band edges (0.1 dB ripple, 52 dB attenuation)."
@@ -40,6 +43,7 @@ Inputs.table(
   {sort: null, layout: "auto"}
 )
 ```
+:::
 
 ## Transfer function
 
@@ -59,6 +63,7 @@ $$ {#eq-h3}
 
 The 5th order elliptic filter was designed by cascading a standard active SC linear filter with two Tow-Thomas Biquads. The Tow-Thomas Biquad is a popular choice for SC filters due to its simplicity and ease of design. By simply matching the coefficients of the transfer functions derived in MATLAB to the symbolic transfer function derived by analyzing the circuit, one can easily obtain the SC realization of the filter. All three stages were derived from examples found in [@carusone2012].
 
+::: {.scroll-x}
 ```{ojs}
 //| echo: false
 fs = 12e6
@@ -66,7 +71,9 @@ fs = 12e6
 num = polyMul(polyMul([0.005133, 0.005133], [1, -1.357, 1]), [1, -0.7563, 1])
 den = polyMul(polyMul([1, -0.744], [1, -1.652, 0.8898]), [1, -1.537, 0.6723])
 ```
+:::
 
+::: {.scroll-x}
 ```{ojs}
 //| label: fig-pz
 //| fig-cap: "Poles (×) and zeros (○) of the cascade, found numerically from the coefficients in (1)–(3). All zeros lie on the unit circle; all poles lie inside it."
@@ -85,7 +92,9 @@ den = polyMul(polyMul([1, -0.744], [1, -1.652, 0.8898]), [1, -1.537, 0.6723])
   });
 }
 ```
+:::
 
+::: {.scroll-x}
 ```{ojs}
 //| label: fig-mag
 //| fig-cap: "Magnitude response of the cascade from 0 to 6 MHz (fs = 12 MHz), evaluated on the unit circle from (1)–(3). Shaded regions are excluded by the specification: below −0.25 dB in the passband, above −50 dB in the stopband."
@@ -103,7 +112,9 @@ den = polyMul(polyMul([1, -0.744], [1, -1.652, 0.8898]), [1, -1.537, 0.6723])
   });
 }
 ```
+:::
 
+::: {.scroll-x}
 ```{ojs}
 //| label: fig-passband
 //| fig-cap: "Passband detail, 0–0.9 MHz. Computed from the published coefficients; the reported Cadence simulation shows ripple under 0.16 dB."
@@ -120,7 +131,9 @@ den = polyMul(polyMul([1, -0.744], [1, -1.652, 0.8898]), [1, -1.537, 0.6723])
   });
 }
 ```
+:::
 
+::: {.scroll-x}
 ```{ojs}
 //| label: fig-step
 //| fig-cap: "Step response of the cascade at fs = 12 MHz, from the difference equation of (1)–(3)."
@@ -137,6 +150,7 @@ den = polyMul(polyMul([1, -0.744], [1, -1.652, 0.8898]), [1, -1.537, 0.6723])
   });
 }
 ```
+:::
 
 ## Capacitor values
 
