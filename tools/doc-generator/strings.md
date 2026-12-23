@@ -625,6 +625,12 @@ Figure file {name} is named in the text but not attached.
 ### `S.warn.noTitle`
 The document has no title.
 
+### `S.warn.imageAttr`
+The image attribute {attr} is not supported and was ignored. Only width (a percentage or a length such as 5cm) is used.
+
+### `S.warn.unicode`
+The character {char} (U+{code}) has no LaTeX mapping and may stop pdflatex.
+
 ### `S.warn.inlineImage`
 An image inside a line of text is dropped; put it alone on its own line.
 

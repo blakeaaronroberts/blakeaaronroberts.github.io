@@ -59,3 +59,20 @@ Deno.test("toDocument warnings carry original line numbers", () => {
   eq(r.warnings.find((w) => w.code === "front-matter-ignored").line, 3);
   eq(r.warnings.find((w) => w.code === "html-ignored").line, 6);
 });
+
+Deno.test("date today is plain \\today, in every form and class", () => {
+  for (const d of ["today", "$\\today$", "\\today"]) for (const cls of ["IEEEtran", "article", "corporate"]) {
+    const r = toDocument(`---\ntitle: T\ndate: ${d}\n---\n\nx\n`, { cls });
+    has(r.tex, "\\date{\\today}");
+    assert(!r.tex.includes("$\\today$"), "no math today");
+  }
+});
+
+Deno.test("Unicode and image width reach the document in every class", () => {
+  for (const cls of ["IEEEtran", "article", "corporate"]) {
+    const r = toDocument("---\ntitle: R Ω\n---\n\n10 Ω and 5 µF\n\n![C](f.png){width=80%}\n", { cls });
+    has(r.tex, "\\title{R \\ensuremath{\\Omega}}");
+    has(r.tex, "5 \\ensuremath{\\mu}F");
+    has(r.tex, "width=0.8\\linewidth");
+  }
+});

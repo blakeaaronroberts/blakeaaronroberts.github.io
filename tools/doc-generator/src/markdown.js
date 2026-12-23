@@ -20,7 +20,18 @@
 import { S, fill } from "./strings.js";
 
 const SPECIAL = { "\\": "\\textbackslash{}", "&": "\\&", "%": "\\%", "$": "\\$", "#": "\\#", "_": "\\_", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}", "<": "\\textless{}", ">": "\\textgreater{}", "|": "\\textbar{}" };
-export const texEscape = (s) => String(s ?? "").replace(/[\\&%$#_{}~^<>|]/g, (c) => SPECIAL[c]);
+// Common non-ASCII text for pdflatex (math-mode commands via \ensuremath, so they work with every class and font encoding).
+const M = (c) => "\\ensuremath{" + c + "}";
+const UNICODE = { "µ": M("\\mu"), "μ": M("\\mu"), "°": M("^{\\circ}"), "±": M("\\pm"), "×": M("\\times"), "·": M("\\cdot"), "–": "--", "—": "---", "−": M("-"),
+  "≤": M("\\leq"), "≥": M("\\geq"), "≈": M("\\approx"), "≠": M("\\neq"), "→": M("\\rightarrow"), "∞": M("\\infty"), "‘": "`", "’": "'", "“": "``", "”": "''", "…": "\\ldots{}", " ": "~" };
+const GREEK = { "Α": "A", "Β": "B", "Ε": "E", "Ζ": "Z", "Η": "H", "Ι": "I", "Κ": "K", "Μ": "M", "Ν": "N", "Ο": "O", "Ρ": "P", "Τ": "T", "Χ": "X",
+  "Γ": "\\Gamma", "Δ": "\\Delta", "Θ": "\\Theta", "Λ": "\\Lambda", "Ξ": "\\Xi", "Π": "\\Pi", "Σ": "\\Sigma", "Φ": "\\Phi", "Ψ": "\\Psi", "Ω": "\\Omega",
+  "α": "\\alpha", "β": "\\beta", "γ": "\\gamma", "δ": "\\delta", "ε": "\\epsilon", "ζ": "\\zeta", "η": "\\eta", "θ": "\\theta", "ι": "\\iota", "κ": "\\kappa", "λ": "\\lambda",
+  "ν": "\\nu", "ξ": "\\xi", "ο": "o", "π": "\\pi", "ρ": "\\rho", "σ": "\\sigma", "τ": "\\tau", "υ": "\\upsilon", "φ": "\\phi", "χ": "\\chi", "ψ": "\\psi", "ω": "\\omega" };
+for (const [k, v] of Object.entries(GREEK)) UNICODE[k] = M(v);
+/** Characters above ASCII that texEscape has no mapping for (they stay in the output and pdflatex may reject them). */
+export const unmappedChars = (s) => [...new Set([...String(s ?? "")].filter((c) => c.charCodeAt(0) > 127 && !UNICODE[c] && !/[À-ɏ]/.test(c)))];   // Latin letters with accents compile as they are (UTF-8 input is the default)
+export const texEscape = (s) => String(s ?? "").replace(/[\\&%$#_{}~^<>| -￿]/g, (c) => SPECIAL[c] ?? UNICODE[c] ?? c);
 export const labelId = (s) => String(s ?? "").replace(/[^A-Za-z0-9:_-]+/g, "-").replace(/^-+|-+$/g, "") || "x";
 const SECTION_CMD = ["", "section", "subsection", "subsubsection", "paragraph", "subparagraph"];
 const REF_WORD = { fig: "Fig.~", tbl: "Table~", eq: "(", sec: "Section~" };
@@ -147,7 +158,15 @@ function headLine(line) {
   return { level: m[1].length, text: text.trim(), attr };
 }
 const SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
-const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{#([\w:-]+)\})?\s*$/;
+const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{([^}]*)\})?\s*$/;
+/** An image width as an \includegraphics option: "80%" is a fraction of \linewidth, "5cm" an absolute length; anything else is null. */
+export function figWidth(w) {
+  const t = String(w ?? "").trim().replace(/^"|"$/g, "");
+  let m = /^(\d+(?:\.\d+)?)%$/.exec(t);
+  if (m) return `${+(m[1] / 100).toFixed(4)}\\linewidth`;
+  m = /^(\d+(?:\.\d+)?)(cm|mm|in|pt|em|ex|bp)$/.exec(t);
+  return m ? `${m[1]}${m[2]}` : null;
+}
 const CAPTION = /^Table:\s*(.*?)\s*(?:\{#([\w:-]+)\})?\s*$/i;
 const DIV_OPEN = /^\s*:{3,}\s*\{([^}]*)\}\s*$/;
 const DIV_CLOSE = /^\s*:{3,}\s*$/;
@@ -263,6 +282,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
   const lineAt = (g) => lineOffset + (map[g] ?? 0) + 1;
   const ctx = { cites: new Set(), warnings, line: 0, listOff: 0, lineAt, notes, defer: null, protect: false, inNote: false };
   const figures = [], tables = [];
+  src.forEach((l, k) => { for (const c of unmappedChars(l)) warnings.push({ code: "unicode-unmapped", message: fill(S.warn.unicode, { char: c, code: c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") }), line: lineOffset + k + 1 }); });
   let figN = 0, tblN = 0;
 
   const table = (head, aligns, rows, caption, id) => {
@@ -379,7 +399,13 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         out.push(table(head, aligns, rows, cap?.text, cap?.id));
       } else if ((m = IMAGE.exec(t))) {
         figN++;
-        const file = m[2].replace(/\.svg$/i, ""), label = m[3] ? (m[3].startsWith("fig:") ? m[3] : `fig:${m[3]}`) : `fig:${prefix}-${figN}`;
+        const at = attrs(m[3] ?? ""), id = at.id;
+        let wid = "\\linewidth";
+        for (const [k, v] of Object.entries(at.kv)) {
+          const w = k === "width" ? figWidth(v) : null;
+          if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
+        }
+        const file = m[2].replace(/\.svg$/i, ""), label = id ? (id.startsWith("fig:") ? id : `fig:${id}`) : `fig:${prefix}-${figN}`;
         // the path goes into \includegraphics raw: only plain relative names are allowed (no braces, colons, leading slash or ..)
         if (!/^[A-Za-z0-9_][A-Za-z0-9_.\/-]*$/.test(file) || file.split("/").includes("..")) {
           ctx.warnings.push({ code: "unsafe-figure", message: fill(S.warn.unsafe, { what: `The figure file ${m[2]} (a plain relative name is needed)` }) });
@@ -390,7 +416,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
         if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
         ctx.defer = [];
-        out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=\\linewidth]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+        out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=${wid}]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
         ctx.defer = null;
         i++;
       } else if (/^\s*\$\$/.test(line)) {

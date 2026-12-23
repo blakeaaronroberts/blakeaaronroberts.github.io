@@ -102,7 +102,7 @@ Deno.test("LaTeX: titles, hints and front labels with special characters stay sa
   const o = { ...tiny(), front: [{ key: "title", label: nasty }], sections: [{ id: "a", title: nasty, hint: `HINT ${nasty}` }, { id: "b", title: "B\n\\input{evil}" }] };
   eq(outlineProblems(o), []);
   const tex = M.compile(M.setFront(M.newDoc(o), "title", nasty)).tex;
-  assert(tex.includes("\\section{R\\&D 100\\% a\\_b \\#1 \\textbackslash{} \\{x\\} \\textasciitilde{} \\textasciicircum{} café Ω}"), tex);
+  assert(tex.includes("\\section{R\\&D 100\\% a\\_b \\#1 \\textbackslash{} \\{x\\} \\textasciitilde{} \\textasciicircum{} café \\ensuremath{\\Omega}}"), tex);
   assert(!tex.includes("HINT"), "hints stay out");
   assert(!/^\\input/m.test(tex), "a line break in a title cannot leave the comment");
 });
