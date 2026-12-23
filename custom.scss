@@ -145,7 +145,9 @@ html.toy-embedded footer.footer { display: none; }
 html.toy-embedded :is(.gol, .orbit-loom, .harmonic-loom) { top: 0; }
 
 code:not(pre code) { padding: .1em .3em; font-size: .9em; }
-pre { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); padding: var(--ui-s3) var(--ui-s4); }
+pre { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); padding: var(--ui-s3) var(--ui-s4); max-width: 100%; overflow-x: auto; }
+// Wide code, tables and maths scroll inside their own box at phone width (UX1); the page never scrolls sideways.
+.scroll-x { max-width: 100%; overflow-x: auto; }
 code:not(pre code) { border-radius: var(--ui-r-sm); background: var(--role-sunken); }
 
 // Callouts: fill tone and radius, no outline

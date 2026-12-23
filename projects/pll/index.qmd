@@ -92,6 +92,7 @@ $$ {#eq-wp3}
 
 : Loop design parameters. {#tbl-loop}
 
+::: {.scroll-x}
 ```{ojs}
 //| label: tbl-loopcheck
 //| tbl-cap: "Loop-filter values recomputed from (1) and (2), and the third pole from (3), for f_ugb = 4 MHz, Φ_M = 65°, R = 10 kΩ."
@@ -111,6 +112,7 @@ $$ {#eq-wp3}
   ], {sort: null, layout: "auto"});
 }
 ```
+:::
 
 ## Performance
 
@@ -123,6 +125,7 @@ The PLL was simulated in 180 nm CMOS technology. the simulations were performed 
 
 : Simulated lock behavior at each end of the tuning range. The 1–2 GHz range spans 0.665 V of control voltage, an average K~VCO~ of 1.50 GHz/V. {#tbl-lock}
 
+::: {.scroll-x}
 ```{ojs}
 //| label: tbl-jitter
 //| tbl-cap: "Integrated jitter (1 kHz–10 MHz) at each end of the tuning range, against the 1800 ppm specification; ppm of the period converted to rms time."
@@ -131,7 +134,9 @@ Inputs.table([{f: 1, ppm: 1504}, {f: 2, ppm: 1475}].map(d => ({
   "Spec (ps rms)": (1800e-6 * 1e3 / d.f).toFixed(2), "Margin": `${((1 - d.ppm / 1800) * 100).toFixed(0)}%`
 })), {sort: null, layout: "auto"})
 ```
+:::
 
+::: {.scroll-x}
 ```{ojs}
 //| label: fig-power
 //| fig-cap: "Power consumption by active block at each end of the tuning range (simulated, Fig. 13 of the report; log scale). Totals: 8.62 mW at 1 GHz and 16.44 mW at 2 GHz; the VCO draws about 93% in both cases."
@@ -154,6 +159,7 @@ Inputs.table([{f: 1, ppm: 1504}, {f: 2, ppm: 1475}].map(d => ({
   });
 }
 ```
+:::
 
 ## Novel additions
 
