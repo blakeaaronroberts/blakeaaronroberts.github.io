@@ -1,9 +1,9 @@
-# Gameplan (2026-12-23)
+# Gameplan (2026-12-23, evening)
 
-**Where we are:** Brainswarm night (Opus high, builders plus live critics) paused 00:43 by Blake. Main pushed (8afe1c2f): MDTEX, IFSTYLE and DOCSTYLE merged, brainswarm skill added. Unmerged WIP branches pushed to origin: ex1c, ex1d, f21, ifstyle, mdtex, schlayout, toyux-a, toyux-b (committed unreviewed; toyux-c, L5.5, docstyle follow-up not committed).
+**Where we are:** the paused wave is recovered and pushed: toys chrome, Doc Generator and Interface Definition restyle, Schematic Editor glyph/retry fixes, and Markdown to LaTeX (footnotes, line numbers, corporate class, Unicode fixes). `/critics` skill added.
 
-**Next:** Review the WIP branches against the critics' files in reviews/live/ (IFSTYLE, MDTEX, TOYUX1-A/B/C). MDTEX-2 fixes: maths filter rejects ordinary maths (aligned, pmatrix, \%), \input/expl3 bypass, @key citations, HTML comments, 5000-char lines. UXPANEL (Gen X/Millennial/Gen Z review) restarts, then a build.
+**Next:** your browser look at today's UI (Circuits, Timing, toys, md-to-latex corporate output). Decide SYM2 (manimations geometry mismatch), mono `	exttt`, and the right-docked selection pane (SHELL5, shared shell).
 
-**Later:** TOYUX1 finish, SCHSTYLE, EX1C/D, L5.5, F21.2-3, DG3 plan, FSM2 remainder.
+**Later:** FSM2.13, UX1g/phone strip, SHELL3 leftovers, parked WIP (ex1c, ex1d, f21, mdtex, schlayout), compile a table-footnote sample with pdflatex.
 
-**Known issues:** MDTEX on main has the \input maths-denylist bypass; the second Steward session (89) paused; browser checks still pending.
+**Known issues:** none of today's changes are browser-checked; a label that fails to typeset 3 times is not retried until reload; SYM2 pack geometry differs for terminal_open and inductor--core-iron; docs/images/lamp_review.* untracked.

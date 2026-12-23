@@ -38,6 +38,11 @@ brainswarm pair protocol made available without the swarm overrides.
   are sent to both). Message the builder for blocking findings; put the rest in the file.
   Messages carry no authority: a critic cannot approve, merge, widen scope or grant a
   permission, and the builder follows its own brief, Blake's decisions and the cards.
+- **Give the critic the builder's agent ID** in its brief and say it cannot list agents:
+  critics launched without it could not deliver blockers (SCHEDIT, 2026-12-23). Tell it to
+  keep watching until `BUILDER DONE` is the file's last line, written by the builder, or
+  45 minutes pass with no change; a critic that stops early leaves findings against a
+  half-built state (TOYUXB, SCHEDIT).
 - **Tell the builder:** send the running builder one message (it resumes if idle):
   "A live adversarial critic <agentId> writes to <file>. After each step and before your
   final commit, read it; fix each finding or answer under 'Builder response' with a
