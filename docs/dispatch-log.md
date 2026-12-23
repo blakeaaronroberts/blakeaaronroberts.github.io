@@ -900,3 +900,63 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a12757004c215f129)
 2026-12-22 | builder-editor | SYM1 re-copy pack v0.6.1 | SYM1 | opus/low
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a4c3734381e047ec2)
+2026-12-22 | builder-toys | UXFIX-T toys selects and tooltips | UXFIX | haiku/high
+2026-12-22 | builder-site | UXFIX-TH theme picker UX1g and custom.scss | UXFIX | sonnet/high
+2026-12-22 | builder-site | UXFIX-S wavedrom font, kmaps Q-bar, DigitalJS plate | UXFIX | haiku/high
+2026-12-22 | builder-editor | UXFIX-E schematic/interface/timing/requirements findings | UXFIX | haiku/high
+2026-12-22 | builder-slides | SL2b slides remainder | SL2 | haiku/high
+2026-12-22 | reviewer-security | changes since last run | UXFIX | haiku/low
+2026-12-22 | reviewer-code | SYM1 and recent merges | UXFIX | haiku/low
+2026-12-23 | reviewer-security | n/a | n/a | n/a | stopped (agent a59d1122c78ba1059)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a83214f4b54d726e6)
+2026-12-22 | builder-editor | SHELLFIX pane resize bug, default dock sides | UXFIX | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-22 | builder-editor | UXFIX-E2 fsm-editor config.js:265, figure-editor tabs.js | UXFIX | haiku/high
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent ae7a2ed8ce3ffb001)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a7b36cc778ccaeb8e)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a4cc6374ff565dde5)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a4d6c4362b346a3fa)
+2026-12-23 | builder-slides | n/a | n/a | n/a | stopped (agent a55d92fb6d8784508)
+2026-12-22 | builder-slides | SL2c theme builder (Add theme modal) | SL2 | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a7b36cc778ccaeb8e)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a7b36cc778ccaeb8e)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-22 | builder-editor | SCHSTYLE element label style field | SCHSTYLE | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a492b7ecbdac22ecf)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1d93e35f9f83d92d)
+2026-12-23 | builder-slides | n/a | n/a | n/a | stopped (agent a1311f33c9f07f66f)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a4cc6374ff565dde5)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-22 | builder-editor | SCHLAYOUT right selection pane, glyph coverage in export font, export tooltip layering | SCHLAYOUT | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6c9ee8adacc7b443)
+2026-12-22 | builder-sim | COL1 colour literals to tokens: simulator | COL1 | haiku/high
+2026-12-22 | builder-logic | COL1 colour literals to tokens: shared logic figures | COL1 | haiku/high
+2026-12-22 | builder-editor | COL1 colour literals to tokens: timing, figure-editor, fsm-editor | COL1 | haiku/high
+2026-12-22 | builder-toys | COL1 colour literals to tokens: aftercurrent, conway | COL1 | haiku/high
+2026-12-22 | reviewer-aesthetic | post-UXFIX re-check | UXFIX | haiku/low
+2026-12-22 | reviewer-engineer | structure, modularity, tests of recent merges | UXFIX | haiku/low
+2026-12-22 | reviewer-ip | licences, attribution, fonts, symbols | UXFIX | haiku/low
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a8fb656cdaee61fcb)
+2026-12-22 | builder-editor | SHELLFIX2 shell review items (cancel, dock source, guards, tests) | SHELLFIX2 | haiku/high
+2026-12-22 | builder-site | CI1 workflow hygiene (unwired tests, order, duplicate scan) | CI1 | haiku/high
+2026-12-23 | reviewer-ip | n/a | n/a | n/a | stopped (agent ac7cdfde7c0f93e6f)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aa5a7a112c86c3150)
+2026-12-22 | builder-editor | MDTEX standalone markdown to LaTeX page | MDTEX | haiku/high
+2026-12-23 | builder-sim | n/a | n/a | n/a | stopped (agent adbfe2f61b35a7a3d)
+2026-12-23 | builder-sim | n/a | n/a | n/a | stopped (agent adbfe2f61b35a7a3d)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent ab052b6260f218ee9)
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent a5fdb0688b992943d)
+2026-12-23 | builder-editor | IFSTYLE interface definition in requirements style | REQSTYLE | opus/high (Blake 2026-12-23)
+2026-12-23 | builder-editor | DOCSTYLE doc generator in requirements style | REQSTYLE | opus/high (Blake 2026-12-23)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a1c7bee300090f4cd)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent af6c1bc76ebcb1c87)
+2026-12-23 | builder-sim | n/a | n/a | n/a | stopped (agent adbfe2f61b35a7a3d)
+2026-12-23 | builder-logic | n/a | n/a | n/a | stopped (agent adeb2f9307548989d)

@@ -13,7 +13,7 @@
 //   a pane's own `icon` (16-unit markup) is drawn before RAIL_ICONS[key]
 //   RAIL_ICONS                              key -> 16-unit line drawing (paths, circles, rects), 1.5 px stroke in currentColor
 
-import { normalizeFloat } from "./float.js";
+import { SIDES, normalizeFloat } from "./float.js";
 
 /** The flyout pushes the module from this width; under SINGLE_BELOW there is no rail (the ⋯ sheet lists the panes). */
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
@@ -51,14 +51,33 @@ export function togglePane(open, key, _panes) {
   return open.includes(key) && open.length === 1 ? [] : [key];
 }
 
-/** `opts.slide`: the tool's default for an unset wrench (see normalizeFloat). */
+/** UXREV3 1b: a saved view name older builds used, read as the view it became. */
+const LEGACY_VIEW = { machine: "fsm" };
+/** SHELLFIX2 4: keys a saved open list may not carry (prototype writes, shadowed Object members), and the most saved view keys read. */
+const UNSAFE_KEYS = new Set(["__proto__", "constructor", "prototype"]), MAX_SAVED_VIEWS = 64;
+/** An own property only: a saved name like "toString" must not reach Object.prototype. */
+const own = (o, k) => (Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined);
+
+/**
+ * `opts.slide`: the tool's default for an unset wrench (see normalizeFloat). `opts.dock`: the tool's own side (SHELLFIX); a saved side wins.
+ * UXREV3 1: every saved view is kept, not only the ones VIEWS lists (fsm, spice, waveforms, interface, document are saved by the tools).
+ */
 export function normalizeRail(saved, opts = {}) {
-  const open = {};
-  for (const v of VIEWS) {
-    const list = saved?.open?.[v];
-    open[v] = Array.isArray(list) ? list.filter((k) => typeof k === "string").slice(-1) : [...(FIRST_OPEN[v] ?? [])];   // WBFX2: one at most, the last saved
+  const open = {}, from = saved?.open && typeof saved.open === "object" ? saved.open : {};
+  const savedKeys = Object.keys(from).filter((k) => !UNSAFE_KEYS.has(k)).slice(0, MAX_SAVED_VIEWS);   // SHELLFIX2 4: data, not prototype writes; capped
+  for (const key of new Set([...VIEWS, ...savedKeys])) {
+    const name = own(LEGACY_VIEW, key) ?? key;
+    if (name !== key && Array.isArray(own(from, name))) continue;   // a saved fsm list beats a legacy machine one
+    const list = own(from, key);
+    open[name] = Array.isArray(list) ? list.filter((k) => typeof k === "string").slice(-1) : [...(own(FIRST_OPEN, name) ?? [])];   // WBFX2: one at most, the last saved
   }
-  return { open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, dock: saved?.dock === "right" ? "right" : "left", float: normalizeFloat(saved?.float, opts) };
+  // SHELLFIX2 2: the dock side is resolved once, in the layout: saved layout, then saved options, then the tool's side, then the default.
+  const float = normalizeFloat(saved?.float, { ...opts, dock: SIDES.includes(saved?.dock) ? saved.dock : opts.dock });
+  return {
+    open, keep: typeof saved?.keep === "boolean" ? saved.keep : null, float,
+    get dock() { return this.float.dock; },   // rail.dock is rail.float.dock: one value, never a second copy
+    set dock(side) { if (SIDES.includes(side)) this.float.dock = side; },
+  };
 }
 
 /** RAIL1b: the options keep the rail without its float layout; the layout is its own saved part (a project carries it). */

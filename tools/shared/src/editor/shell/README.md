@@ -26,6 +26,10 @@ shell: { el, root, toolbar, left, stack, statusEl, keys, mountPanes(ctx), life, 
 - `destroy()` gives back what the shell registered on window and document (`lifetime.js`); listeners on its own nodes go with the nodes.
 - `shellHtml(spec)`, `leftHtml(panes)`, `RESIZER_HTML` are exported for tests and hosts.
 - `mountPanes(ctx)` wires the rail and flyout; `ctx` adds what only the tool knows: `rail`, `getView`, `sheet`, `save`, `onRefit`, `selectionPane`.
+- Side (SHELLFIX): the tool sidebar (the flyout) docks **left** by default (`DEFAULT_DOCK` in `float.js`). A saved layout's `dock` always wins. A tool sets its own default with `normalizeRail(saved, { slide, dock })` or `normalizeFloat(saved, { dock })`; the saved side still wins over it.
+- Resize (SHELLFIX): drag the pane's edge grip (`[data-resize="left"]`) to set its width. The width is clamped to `DOCK_MIN_W` (120 px) and 70% of the editor (`resizedWidth` in `float.js`), kept as `float.width` in the saved layout, and applied on mount. A tool's CSS default (`--fe-left-width`) applies until the user drags.
+- Saved rail state (SHELLFIX): every view a tool saved is kept on reload, not only those in `VIEWS`; the legacy view `machine` reads as `fsm`.
+- Keys (SHELLFIX): Ctrl+B is left to a text field, select or editable block (`contenteditable` other than `false`); a keyboard open focuses the first control not inside a hidden block.
 
 ## Files
 

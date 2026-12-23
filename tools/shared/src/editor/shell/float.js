@@ -7,13 +7,25 @@
 //                                  opts.slide: false closes an unset slide; the default is the rail shown, no pane open (DOCK1, DOCK2)
 //   dockWidth(width)               the docked pane's width for an editor `width` px wide: DOCK_W, or the whole width when narrower
 //   sheetRect(bounds)              phone: the full-width sheet
-export const SIDES = ["left", "right"], DOCK_W = 288;
+//   DEFAULT_DOCK                   "left": the tool sidebar's side when neither the saved layout nor the tool gives one (SHELLFIX)
+//   DOCK_MIN_W                    120: the narrowest the docked pane is dragged; the widest is 70% of the editor
+//   resizedWidth(start, dx, dock, width)   the pane's width after an edge drag of dx px (right dock: the grip is on its left edge)
+export const SIDES = ["left", "right"], DOCK_W = 288, DEFAULT_DOCK = "left", DOCK_MIN_W = 120;
 
+/** `opts.dock`: the tool's own side when it sets one; a saved side always wins over it. */
 export function normalizeFloat(saved, opts = {}) {
+  const dock = SIDES.includes(saved?.dock) ? saved.dock : SIDES.includes(opts.dock) ? opts.dock : DEFAULT_DOCK;
+  const width = Number.isFinite(saved?.width) && saved.width >= DOCK_MIN_W ? Math.round(saved.width) : null;
   return {
     slide: typeof saved?.slide === "boolean" ? saved.slide : opts.slide !== false,
-    dock: SIDES.includes(saved?.dock) ? saved.dock : "left",
+    dock,
+    ...(width === null ? {} : { width }),
   };
+}
+export function resizedWidth(start, dx, dock, width) {
+  const max = Math.max(DOCK_MIN_W, Math.floor(width * 0.7));
+  const want = dock === "right" ? start - dx : start + dx;
+  return Math.round(Math.min(max, Math.max(DOCK_MIN_W, want)));
 }
 export const dockWidth = (width) => Math.min(DOCK_W, width);
 export const sheetRect = (b) => ({ x: 0, y: 0, w: b.w, h: b.h });

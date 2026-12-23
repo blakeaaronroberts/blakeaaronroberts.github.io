@@ -1,4 +1,4 @@
-import { EXPORT_PAINT, createSelection, createView, defaultSignals, instantOfStep, lanesOf, waveSvg } from "../src/wave.js";
+import { FIG_TOKENS, createSelection, createView, defaultSignals, instantOfStep, lanesOf, paintFrom, waveSvg } from "../src/wave.js";
 import { waveFormats } from "../src/output.js";
 import { createPlayback } from "../src/playback.js";
 import { assert, assertEquals } from "./fixtures.js";
@@ -52,18 +52,33 @@ Deno.test("wave: cursor is a step; instantOfStep finds where a click moves the p
   assertEquals(instantOfStep(pb.instants, 9), -1);
 });
 
-Deno.test("wave: svg has a lane label, a cursor on the step and fixed export colours", () => {
+const PAINT = { ink: "#111111", muted: "#222222", rule: "#333333", accent: "#444444", background: "#555555" };
+
+Deno.test("wave: svg has a lane label, a cursor on the step and the paint it is given", () => {
   const view = createView(4), lanes = lanesOf(trace, ["A", "s.0", "s.1"]);
-  const svg = waveSvg(lanes, view, { cursor: 2, width: 510 });
+  const svg = waveSvg(lanes, view, { cursor: 2, width: 510, paint: PAINT });
   assert(svg.includes("s[1:0]") && svg.includes('data-wave="cursor"'), "label and cursor");
   assert(!svg.includes("var(--"), "export svg has no theme variables");
-  assert(svg.includes(EXPORT_PAINT.accent));
-  assert(!waveSvg(lanes, view, { cursor: null }).includes('data-wave="cursor"'));
+  assert(svg.includes(PAINT.accent));
+  const xSvg = waveSvg(lanesOf(trace, ["B"]), view, { cursor: null, paint: PAINT });
+  const xLabel = /<text [^>]*fill="([^"]+)"[^>]*>X<\/text>/.exec(xSvg);
+  assert(xLabel && xLabel[1] === PAINT.ink, `X/Z label text takes ink for contrast: ${xLabel?.[1]}`);
+  assert(!xSvg.includes(`fill="${PAINT.muted}"`), "muted is not used for text");
+  assert(!waveSvg(lanes, view, { cursor: null, paint: PAINT }).includes('data-wave="cursor"'));
+});
+
+Deno.test("wave: export paint is read from the figure tokens, and a missing token is an error", () => {
+  const values = { "--fig-ink": "#111111", "--fig-muted": "#222222", "--fig-rule": "#333333", "--fig-high": "#444444", "--fig-background": "#555555" };
+  assertEquals(paintFrom((name) => values[name]), PAINT);
+  assertEquals(FIG_TOKENS.accent, "--fig-high");
+  let msg = "";
+  try { paintFrom((name) => (name === "--fig-ink" ? "" : values[name])); } catch (e) { msg = e.message; }
+  assert(msg.includes("--fig-ink"), `missing token named: ${msg}`);
 });
 
 Deno.test("wave: export formats give svg and null when nothing is shown", async () => {
-  const f = waveFormats(() => ({ lanes: lanesOf(trace, ["A"]), view: createView(4), cursor: 0, label: "Waves" }), async (svg) => svg);
+  const f = waveFormats(() => ({ lanes: lanesOf(trace, ["A"]), view: createView(4), cursor: 0, label: "Waves" }), async (svg) => svg, () => PAINT);
   assert(f.svg().startsWith("<svg"));
-  const none = waveFormats(() => ({ lanes: [], view: createView(4) }));
+  const none = waveFormats(() => ({ lanes: [], view: createView(4) }), undefined, () => PAINT);
   assertEquals(none.svg(), null);
 });

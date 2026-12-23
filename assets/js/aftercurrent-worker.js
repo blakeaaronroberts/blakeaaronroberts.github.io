@@ -180,6 +180,7 @@ self.onmessage = ({ data: m }) => {
           m.artPalette,
           m.resolution,
           m.visibleRows,
+          m.artPalCss,
         );
       }
       if (diff || s.view.mode === "Crystal" || !engines[i]) {

@@ -204,9 +204,10 @@ function raster(state, s, pal, mode) {
   state.ctx.putImageData(image, 0, 0);
 }
 
-const ink = (pal, j) => "rgb(" + pal.slice(j * 3, j * 3 + 3).join(",") + ")";
+// css: the resolved token colours (paletteCss() in aftercurrent-display.js), in palette order.
+export const ink = (css, j) => css[j];
 // Advect tracers with the phase current Im(conj(z) grad z), plus its tangent.
-function currents(state, s, pal, liquid) {
+function currents(state, s, css, liquid) {
   let { n, z, w, stars, trail, ctx } = state;
   let dt = Math.min(.25, s.t - state.clock), pen = trail.getContext("2d");
   if (dt > 0 || !state.started) {
@@ -238,7 +239,7 @@ function currents(state, s, pal, liquid) {
         stars[i] = nx - Math.floor(nx);
         stars[i + 1] = ny - Math.floor(ny);
       }
-      pen.strokeStyle = ink(pal, [0, 3, 5][layer]);
+      pen.strokeStyle = ink(css, [0, 3, 5][layer]);
       pen.globalAlpha = liquid ? .11 : .24;
       pen.stroke();
     }
@@ -251,7 +252,7 @@ function currents(state, s, pal, liquid) {
   ctx.drawImage(trail, 0, 0);
   if (!liquid) {
     // Glints ride the same particles as the trails. Their brightness comes from local voltage.
-    ctx.fillStyle = ink(pal, 5);
+    ctx.fillStyle = ink(css, 5);
     for (let i = 0; i < stars.length; i += 3) {
       const depth = stars[i + 2];
       if (depth < .64) continue;
@@ -271,7 +272,7 @@ function currents(state, s, pal, liquid) {
   }
   ctx.restore();
 }
-function routes({ ctx, w, n, z }, s, pal) {
+function routes({ ctx, w, n, z }, s, css) {
   // Quantize the steepest local phase-current direction into circuit traces.
   let pitch = w / n, step = Math.max(1, Math.floor(n / 58)), len = step * pitch;
   const paths = [new Path2D(), new Path2D(), new Path2D()], pads = new Path2D();
@@ -309,18 +310,18 @@ function routes({ ctx, w, n, z }, s, pal) {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   paths.forEach((p, i) => {
-    ctx.strokeStyle = ink(pal, [0, 1, 4][i]);
+    ctx.strokeStyle = ink(css, [0, 1, 4][i]);
     for (let [width, alpha] of [[5, .08], [1.8, .23], [.75, .84]]) {
       ctx.lineWidth = width;
       ctx.globalAlpha = sat(alpha * s.view.intensity);
       ctx.stroke(p);
     }
   });
-  ctx.fillStyle = ink(pal, 5);
+  ctx.fillStyle = ink(css, 5);
   ctx.fill(pads);
   ctx.restore();
 }
-export function illustrate(s, gpu, pal, resolution, visibleRows = 1) {
+export function illustrate(s, gpu, pal, resolution, visibleRows = 1, css = []) {
   let mode = artModes.indexOf(s.view.mode), n = gpu ? Math.min(s.n, 96) : s.n;
   let w = Math.max(
     256,
@@ -335,7 +336,7 @@ export function illustrate(s, gpu, pal, resolution, visibleRows = 1) {
   if (gpu) gpu.preview(s, n, state.z);
   else state.z.set(s.z);
   if (!gpu?.shade(state, s.view, pal, mode)) raster(state, s, pal, mode);
-  if (mode === 0 || mode === 1) currents(state, s, pal, mode === 1);
-  if (mode === 3) routes(state, s, pal);
+  if (mode === 0 || mode === 1) currents(state, s, css, mode === 1);
+  if (mode === 3) routes(state, s, css);
   return state.canvas.transferToImageBitmap();
 }

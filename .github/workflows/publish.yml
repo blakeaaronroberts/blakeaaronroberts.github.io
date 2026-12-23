@@ -29,6 +29,23 @@ jobs:
         with:
           version: 1.11.9   # match local version for reproducible renders
 
+      # Fast checks first, so a failure shows before the tool suites run.
+      - name: Colours only from themes/
+        run: |
+          quarto run scripts/test/colour-lint.test.js
+          quarto run scripts/colour-lint.js
+          quarto run themes/build-tokens.js
+          git diff --exit-code themes/tokens.css
+      - name: No Google Fonts references
+        run: quarto run scripts/test/no-google-fonts.test.js
+      - name: Strings documents agree with code
+        run: quarto run scripts/test/strings.test.js
+      - name: Contrast tests and theme contrast check
+        run: |
+          quarto run scripts/test/contrast.test.js
+          quarto run scripts/contrast.js
+
+      # Tool suites, then the scripts' own tests.
       - name: Schematic editor tests
         run: quarto run tools/schematic-editor/test/run.js
       - name: Timing tests
@@ -69,16 +86,27 @@ jobs:
         run: quarto run tools/logic/adder-delay/test/run.js
       - name: Setup and hold tests
         run: quarto run tools/logic/setup-hold/test/run.js
-      - name: Strings documents agree with code
-        run: quarto run scripts/test/strings.test.js
-      - name: Contrast tests and theme contrast check
-        run: |
-          quarto run scripts/test/contrast.test.js
-          quarto run scripts/contrast.js
-      - name: No Google Fonts references
-        run: quarto run scripts/test/no-google-fonts.test.js
-      - name: Privacy scan (tracked files)
-        run: quarto run scripts/privacy-scan.js
+      - name: Beta reporter tests
+        run: quarto run scripts/test/beta-reporter.test.js
+      - name: Cards tests
+        run: quarto run scripts/test/cards.test.js
+      - name: Efficiency log tests
+        run: quarto run scripts/test/eff1.test.js
+      - name: Efficiency tests
+        run: quarto run scripts/test/efficiency.test.js
+      - name: Guide embed tests
+        run: quarto run scripts/test/guide-embed.test.js
+      - name: Hooks tests
+        run: quarto run scripts/test/hooks.test.js
+      - name: Palette order tests
+        run: quarto run scripts/test/palette-order.test.js
+      - name: Picker tests
+        run: quarto run scripts/test/picker.test.js
+      - name: Role paths hook tests
+        run: quarto run scripts/test/role-paths-hook.test.js
+      - name: SRI tests
+        run: quarto run scripts/test/sri.test.js
+      # The privacy scan runs once, in the build job, over tracked files and the rendered site.
 
   build:
     needs: test               # nothing deploys unless the tests and the scan pass

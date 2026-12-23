@@ -11,7 +11,7 @@ import { modeNote } from "./modes.js";
 import { leaving } from "../../shared/src/embed.js";
 import { createHistory } from "./history.js";
 import { createPlayback } from "./playback.js";
-import { THEME_PAINT, createSelection, createView, instantOfStep, lanesOf, waveSvg } from "./wave.js";
+import { THEME_PAINT, createSelection, createView, instantOfStep, lanesOf, paintFrom, waveSvg } from "./wave.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
 import { gridFormats, logFormats, waveFormats, wholeRun } from "./output.js";
 import { LEVELS, addStep, fit, forceNets, generate, inputsOf, newScenario, parse, pokeInput, removeForce, removeStep, run, setCell, setDuration, setForce, setInitial, setLabel, stateElements, stringify } from "./scenario.js";
@@ -139,9 +139,11 @@ export function createPane(element, options = {}, hooks = {}) {
   if (!options.embedded) { const titleBar = make("div", { className: "ts sim-titlebar" }); root.prepend(titleBar); proj = attachProjectName(titleBar, "Simulator"); }
   // Copy and Export beside the log and the stimulus grid. Both containers stay mounted while their content is redrawn,
   // and the formats are read at each click: the whole run of the log (not only up to the playhead), the grid as it is now.
-  mountOutputActions(logPre, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputLog}`, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null)) });
-  mountOutputActions(waveSvgBox, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputWave}`, exports: ["svg", "png"], formats: waveFormats(() => (pb && view ? { lanes: waveLanes(), view, cursor: pb.stepIndex, label: S.outputWave } : null)) });
-  mountOutputActions(gridBox, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputGrid}`, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null)) });
+  // SVG files need resolved colours (a saved file cannot use var()), read from the figure tokens at each export.
+  const figPaint = () => paintFrom((name) => getComputedStyle(document.documentElement).getPropertyValue(name));
+  mountOutputActions(logPre, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputLog}`, formats: logFormats(() => (result?.ok ? wholeRun(lines, S.outputLog) : null), undefined, figPaint) });
+  mountOutputActions(waveSvgBox, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputWave}`, exports: ["svg", "png"], formats: waveFormats(() => (pb && view ? { lanes: waveLanes(), view, cursor: pb.stepIndex, label: S.outputWave } : null), undefined, figPaint) });
+  mountOutputActions(gridBox, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputGrid}`, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null), undefined, figPaint) });
 
   // ---- circuit picker (standalone page only) ----
   if (!options.embedded && options.examples?.length) {
