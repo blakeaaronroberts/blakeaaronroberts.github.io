@@ -125,7 +125,7 @@ Deno.test("unsupported syntax is reported, never dropped", () => {
   eq(codes(h).filter((c) => c === "html-ignored").length, 2);
   eq(codes(mdToLatex("<br> and `<div>` in code")), []);
   eq(codes(mdToLatex("<https://x.org/a>")), []);
-  warned(mdToLatex("A claim.[^1]\n\n[^1]: Note."), "footnote-unsupported");
+  { const c = { cites: new Set(), warnings: [] }; inline("A claim.[^1]", c); warned(c, "footnote-unsupported"); }
   warned(mdToLatex("see @fig-sys"), "xref-unsupported");
   warned(mdToLatex("{{< video https://x >}}"), "shortcode-unsupported");
   const c = mdToLatex("```{python}\nprint(1)\n```");
@@ -265,4 +265,78 @@ Deno.test("regression: setext headings become sections", () => {
 
 Deno.test("regression: link URLs may contain one balanced pair of parentheses", () => {
   eq(inline("[x](https://en.wikipedia.org/wiki/Foo_(bar))"), "\\href{https://en.wikipedia.org/wiki/Foo_(bar)}{x}");
+});
+
+Deno.test("footnotes: reference, definition, inline, repeated", () => {
+  const r = mdToLatex("A claim.[^1] More[^a].\n\n[^1]: Note one.\n[^a]: Second *note*.", { depth: 0 });
+  has(r.tex, "A claim.\\footnote{\\label{fn:s-1}Note one.} More\\footnote{\\label{fn:s-a}Second \\emph{note}.}.");
+  assert(!r.tex.includes("[^") && !r.tex.includes("Note one.\n"), "definition removed");
+  eq(codes(r), []);
+  const i = mdToLatex("Text^[inline note with $x^2$] end.");
+  has(i.tex, "Text\\footnote{inline note with $x^2$} end.");
+  const rep = mdToLatex("A[^1] and B[^1].\n\n[^1]: Once.");
+  has(rep.tex, "\\footnote{\\label{fn:s-1}Once.} and B\\textsuperscript{\\ref{fn:s-1}}.");
+});
+Deno.test("footnotes: multi-paragraph and lazy continuation", () => {
+  const r = mdToLatex("X[^n]\n\n[^n]: First para\ncontinued lazily.\n\n    Second para.\n\nAfter.");
+  has(r.tex, "\\footnote{\\label{fn:s-n}First para continued lazily.\n\nSecond para.}");
+  has(r.tex, "\n\nAfter.");
+  eq(codes(r), []);
+});
+Deno.test("footnotes: undefined and unused stay visible with a warning", () => {
+  const u = mdToLatex("Claim[^zz].");
+  has(u.tex, "Claim[\\textasciicircum{}zz].");
+  warned(u, "footnote-undefined");
+  const n = mdToLatex("Hello.\n\n[^q]: Orphan note.\n\nBye.");
+  has(n.tex, "[\\textasciicircum{}q]: Orphan note.");
+  has(n.tex, "Hello.\n\n");
+  warned(n, "footnote-unused");
+});
+Deno.test("footnotes: in heading, list, table and figure caption", () => {
+  const h = mdToLatex("# Title[^1]\n\n- item[^1]\n\n[^1]: N.", { depth: 0 });
+  has(h.tex, "\\section{Title\\protect\\footnote{\\label{fn:s-1}N.}}");
+  has(h.tex, "\\item item\\textsuperscript{\\ref{fn:s-1}}");
+  const t = mdToLatex("| a | b |\n|---|---|\n| x[^1] | y[^2] |\n\nTable: Cap {#tbl:t}\n\n[^1]: One.\n[^2]: Two.");
+  has(t.tex, "x\\footnotemark{} & y\\footnotemark{}");
+  has(t.tex, "\\end{table}\n\\addtocounter{footnote}{-2}\n\\stepcounter{footnote}\\footnotetext[\\value{footnote}]{\\label{fn:s-1}One.}\n\\stepcounter{footnote}\\footnotetext[\\value{footnote}]{\\label{fn:s-2}Two.}");
+  const c = mdToLatex("| a |\n|---|\n| x |\n\nTable: Cap[^1] {#tbl:t}\n\n[^1]: N.");
+  has(c.tex, "\\caption{Cap\\footnotemark{}}");
+  has(c.tex, "\\footnotetext[");
+});
+Deno.test("footnotes: special characters and unsafe maths use body rules", () => {
+  const r = mdToLatex("A[^1]\n\n[^1]: 50% of R&D_1 {x} and $\\input{f}$ and **bold**.");
+  has(r.tex, "50\\% of R\\&D\\_1 \\{x\\} and ");
+  has(r.tex, "\\textbf{bold}");
+  assert(!r.tex.includes("$\\input"), "unsafe maths refused");
+  warned(r, "unsafe-math");
+  const nest = mdToLatex("A[^1]\n\n[^1]: Inner[^1] ^[x].");
+  warned(nest, "footnote-nested");
+  assert(!/footnote\{[^}]*\\footnote/.test(nest.tex), "no nested footnote");
+});
+Deno.test("footnotes: documents without footnotes are unchanged", () => {
+  eq(mdToLatex("Plain ^ caret [link](https://x.org) text.\n\n# H", { depth: 0 }).tex, "Plain \\textasciicircum{} caret \\href{https://x.org}{link} text.\n\n\\section{H}");
+  const c = mdToLatex("```\n[^1]: not a note\n```");
+  has(c.tex, "[^1]: not a note");
+  eq(codes(c), []);
+});
+
+const lineOf = (r, code) => r.warnings.find((w) => w.code === code)?.line;
+Deno.test("warnings carry the 1-based source line", () => {
+  eq(lineOf(mdToLatex("One.\n\nTwo <span>x</span>."), "html-ignored"), 3, "body");
+  eq(lineOf(mdToLatex("- a\n- b <span>x</span>\n- c"), "html-ignored"), 2, "list");
+  eq(lineOf(mdToLatex("Line one\nline two\nline three[^q] end"), "footnote-undefined"), 3, "multi-line paragraph");
+  eq(lineOf(mdToLatex("::: {.callout-note}\nA\n\nB <i>x</i>\n:::"), "html-ignored"), 4, "inside a div");
+  eq(lineOf(mdToLatex("A\n\n[^q]: Orphan.\n\nB"), "footnote-unused"), 3, "unused definition");
+  eq(lineOf(mdToLatex("A\n\n$$\n\\input{f}\n$$"), "unsafe-math"), 3, "display block starts at its first line");
+  eq(lineOf(mdToLatex("x", { lineOffset: 10 }), "none"), undefined);
+  eq(lineOf(mdToLatex("<b>x</b>", { lineOffset: 10 }), "html-ignored"), 11, "offset");
+});
+Deno.test("warnings after front matter use original line numbers", () => {
+  const fm = parseFrontMatter("---\ntitle: T\nkeywords: [a]\n---\n\nBody <u>x</u>");
+  eq(fm.bodyStart, 4);
+  eq(lineOf(fm, "front-matter-ignored"), 3, "front matter key");
+  eq(lineOf(mdToLatex(fm.body, { lineOffset: fm.bodyStart }), "html-ignored"), 6, "body after front matter");
+});
+Deno.test("documents without problems have no warnings", () => {
+  eq(mdToLatex("# H\n\nText\n\n- a\n- b").warnings, []);
 });

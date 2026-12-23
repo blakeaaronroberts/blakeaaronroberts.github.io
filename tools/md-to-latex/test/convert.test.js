@@ -53,3 +53,9 @@ Deno.test("file names: only .md and .qmd are taken; the .tex name is the stem, c
   eq(texName("design.md"), "design.tex");
   eq(texName(""), "document.tex");
 });
+
+Deno.test("toDocument warnings carry original line numbers", () => {
+  const r = toDocument("---\ntitle: T\nkeywords: [a]\n---\n\nBody <u>x</u>");
+  eq(r.warnings.find((w) => w.code === "front-matter-ignored").line, 3);
+  eq(r.warnings.find((w) => w.code === "html-ignored").line, 6);
+});

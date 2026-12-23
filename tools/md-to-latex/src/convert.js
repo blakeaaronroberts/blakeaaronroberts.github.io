@@ -20,7 +20,7 @@ const PREAMBLE = {
 /** A whole Markdown document as a complete .tex file. */
 export function toDocument(md, { cls = "IEEEtran" } = {}) {
   const fm = parseFrontMatter(md);
-  const body = mdToLatex(fm.body, { depth: 0, prefix: "s" });
+  const body = mdToLatex(fm.body, { depth: 0, prefix: "s", lineOffset: fm.bodyStart });
   const warnings = [...fm.warnings, ...body.warnings];
   const ctx = { cites: new Set(), warnings };
   const m = fm.meta;

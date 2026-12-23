@@ -63,6 +63,9 @@ Warnings to check: {n}.
 ### `S.noWarnings`
 Nothing to check.
 
+### `S.atLine`
+Line {n}: {message}
+
 ### `S.previewHead`
 LaTeX preview
 
