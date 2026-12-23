@@ -55,3 +55,8 @@ Deno.test("both tools: every text field wrapped in a tied visible label, none pl
   }
   for (const f of ["../../requirements/index.qmd", "../../interface-definition/index.qmd", "../../workbench/index.qmd"]) assert(/float-field\.css/.test(read(f)), `${f} loads css`);
 });
+
+Deno.test("DOCSTYLE: a floating textarea keeps its rows, not the 52px input height", () => {
+  assert(/\.ui-float textarea \{[^}]*height: auto/.test(css), "textarea height auto");
+  assert(!/:is\(\.ui-input, textarea\) \{[^}]*height: 52px/.test(css), "textarea pinned to 52px");
+});

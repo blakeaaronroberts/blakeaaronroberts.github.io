@@ -109,3 +109,18 @@ Deno.test("Insert offers a cross-reference chip for each label in the document",
   assert(area.value.endsWith("@fig:plot"), area.value);
   t.view.destroy();
 });
+
+Deno.test("the page and the Workbench load form-card.css before the Doc Generator sheet", () => {
+  for (const f of ["../index.qmd", "../../workbench/index.qmd"]) {
+    const q = Deno.readTextFileSync(new URL(f, import.meta.url));
+    const card = q.indexOf("../shared/form-card.css"), own = q.indexOf("doc-generator.css");
+    assert(card > 0 && card < own, `${f}: form-card.css before doc-generator.css`);
+  }
+});
+
+Deno.test("the Doc Generator sheet uses the shared sticky chips and textarea rule, no local copies", () => {
+  const css = Deno.readTextFileSync(new URL("../src/doc-generator.css", import.meta.url));
+  assert(!/position: sticky|\.ui-float textarea|\.ui-form-card \{|\.ui-chips \{/.test(css), "local copy");
+  const view = Deno.readTextFileSync(new URL("../src/view.js", import.meta.url));
+  assert(/class: "ui-chips is-sticky dg-insert"/.test(view), "is-sticky");
+});
