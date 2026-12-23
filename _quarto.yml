@@ -83,6 +83,8 @@ website:
             href: tools/block-diagram/index.qmd
           - text: Documentation Generator
             href: tools/doc-generator/index.qmd
+          - text: Markdown to LaTeX
+            href: tools/md-to-latex/index.qmd
       - text: Toys
         menu:
           - text: Conway's Game of Life

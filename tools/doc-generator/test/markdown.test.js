@@ -1,5 +1,7 @@
 // Markdown to LaTeX: headings, lists, tables, figures, citations, escapes. Pure.
-import { bibItems, inline, mdToLatex, texEscape } from "../src/markdown.js";
+import { bibItems, inline, mdToLatex, parseFrontMatter, texEscape } from "../src/markdown.js";
+const codes = (r) => r.warnings.map((w) => w.code);
+const warned = (r, code, m = "") => assert(codes(r).includes(code), `${m} expected warning ${code}, got ${JSON.stringify(codes(r))}`);
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -90,4 +92,177 @@ Deno.test("references become bibitems with keys", () => {
   eq(r.warnings.map((w) => w.code), ["ref-no-key"]);
   eq(bibItems("").tex, "");
   eq(bibItems("1. [a] x\n2. [a] y").warnings[0].code, "ref-duplicate");
+});
+
+Deno.test("headings: {#sec:id} labels, {.unnumbered} starred, other attributes reported", () => {
+  const r = mdToLatex("# Intro {#sec:intro}\n\n# Notes {.unnumbered}\n\n# Odd {.foo}", { depth: 0 });
+  has(r.tex, "\\section{Intro}\\label{sec:intro}");
+  has(r.tex, "\\section*{Notes}");
+  has(r.tex, "\\section{Odd}");
+  warned(r, "heading-attr-ignored");
+  eq(mdToLatex("## Plain", { depth: 0 }).tex, "\\subsection{Plain}");
+});
+
+Deno.test("Quarto callouts become a titled quote: attribute title, heading inside, or the type name", () => {
+  eq(mdToLatex("::: {.callout-note}\nCheck the wiring.\n:::").tex, "\\begin{quote}\n\\textbf{Note}\\par\nCheck the wiring.\n\\end{quote}");
+  eq(mdToLatex("::: {.callout-note}\nx\n:::").warnings, []);
+  has(mdToLatex('::: {.callout-warning title="Heads up"}\nText.\n:::').tex, "\\textbf{Heads up}\\par\nText.");
+  has(mdToLatex("::: {.callout-tip}\n## Tip title\nBody line.\n:::").tex, "\\textbf{Tip title}\\par\nBody line.");
+  has(mdToLatex("::: {.callout-important}\n- one\n- two\n:::").tex, "\\begin{itemize}");
+  warned(mdToLatex('::: {.callout-note collapse="true"}\nx\n:::'), "callout-option-ignored");
+});
+
+Deno.test("callouts share figure numbers with the text around them; other divs keep their text", () => {
+  eq(mdToLatex("![A](a.png)\n\n::: {.callout-note}\n![B](b.png)\n:::\n\n![C](c.png)", { prefix: "s" }).figures.map((f) => f.label), ["fig:s-1", "fig:s-2", "fig:s-3"]);
+  eq(mdToLatex("::: {.aside}\nkept\n:::").tex, "kept");
+  warned(mdToLatex("::: {.aside}\nkept\n:::"), "div-class-ignored");
+  warned(mdToLatex("::: {.callout-note}\nunclosed"), "div-unclosed");
+});
+
+Deno.test("unsupported syntax is reported, never dropped", () => {
+  const h = mdToLatex("A <span>x</span> and line<br>break");
+  has(h.tex, "\\textless{}span\\textgreater{}x");
+  eq(codes(h).filter((c) => c === "html-ignored").length, 2);
+  eq(codes(mdToLatex("<br> and `<div>` in code")), []);
+  eq(codes(mdToLatex("<https://x.org/a>")), []);
+  warned(mdToLatex("A claim.[^1]\n\n[^1]: Note."), "footnote-unsupported");
+  warned(mdToLatex("see @fig-sys"), "xref-unsupported");
+  warned(mdToLatex("{{< video https://x >}}"), "shortcode-unsupported");
+  const c = mdToLatex("```{python}\nprint(1)\n```");
+  warned(c, "code-block-unsupported");
+  has(c.tex, "\\begin{verbatim}\nprint(1)\n\\end{verbatim}");
+});
+
+Deno.test("front matter: title, author list, date, abstract; the body follows it", () => {
+  const md = '---\ntitle: "A Study of Gates"\nauthor:\n  - Ada Lovelace\n  - name: Alan Turing\ndate: 2026-12-22\nabstract: |\n  First line.\n  Second line.\n---\n\n# Intro\n\nBody.';
+  const r = parseFrontMatter(md);
+  eq(r.meta, { title: "A Study of Gates", author: ["Ada Lovelace", "Alan Turing"], date: "2026-12-22", abstract: "First line.\nSecond line." });
+  eq(r.body.trim(), "# Intro\n\nBody.");
+  eq(r.warnings, []);
+  eq(parseFrontMatter("---\nabstract: One line.\n---\nx").meta, { abstract: "One line." });
+});
+
+Deno.test("front matter: unknown keys are reported; no front matter, or an unclosed one, is body text", () => {
+  const r = parseFrontMatter("---\ntitle: X\nkeywords: [a, b]\n---\nBody");
+  eq(r.meta, { title: "X" });
+  eq(codes(r), ["front-matter-ignored"]);
+  eq(parseFrontMatter("# Hi").meta, {});
+  eq(parseFrontMatter("# Hi").body, "# Hi");
+  const u = parseFrontMatter("---\ntitle: X\n# Hi");
+  eq(codes(u), ["front-matter-unclosed"]);
+  eq(u.body, "---\ntitle: X\n# Hi");
+});
+
+// MDTEX review (a6984153): one regression test per reported bug.
+Deno.test("regression: a fence info string with spaces opens a code block, and is reported", () => {
+  const r = mdToLatex("```{r, echo=FALSE}\nx <- 1\n```\n\n# After", { depth: 0 });
+  warned(r, "code-block-unsupported");
+  has(r.tex, "\\begin{verbatim}\nx <- 1\n\\end{verbatim}");
+  has(r.tex, "\\section{After}");
+  const q = mdToLatex('```{.python filename="a.py"}\nprint(1)\n```\n\n# After', { depth: 0 });
+  warned(q, "code-block-unsupported");
+  has(q.tex, "\\section{After}");
+});
+
+Deno.test("regression: a div's nest scan skips code blocks, so ::: inside a fence does not close the div", () => {
+  const r = mdToLatex("::: {.callout-note}\n```\n:::\n```\nstill inside\n:::\n\n# After", { depth: 0 });
+  has(r.tex, "\\begin{verbatim}\n:::\n\\end{verbatim}");
+  has(r.tex, "still inside\n\\end{quote}");
+  has(r.tex, "\\section{After}");
+  eq(codes(r).filter((c) => /^div/.test(c)), []);
+});
+
+Deno.test("regression: block scalars |- and >- keep their text; a wrapped plain scalar joins its lines", () => {
+  eq(parseFrontMatter("---\nabstract: |-\n  Line one.\n  Line two.\n---\nx").meta, { abstract: "Line one.\nLine two." });
+  eq(parseFrontMatter("---\ntitle: >-\n  Long\n  title\n---\nx").meta, { title: "Long title" });
+  eq(parseFrontMatter("---\nabstract: First\n  second\n---\nx").meta, { abstract: "First second" });
+});
+
+Deno.test("regression: a flow list for author is split into names", () => {
+  const r = parseFrontMatter('---\nauthor: [Ada Lovelace, "Alan Turing"]\n---\nx');
+  eq(r.meta.author, ["Ada Lovelace", "Alan Turing"]);
+  eq(r.warnings, []);
+});
+
+Deno.test("regression: [@fig:id] is a cross reference, not a citation; [@key] stays a citation", () => {
+  eq(inline("See [@fig:arch]"), "See Fig.~\\ref{fig:arch}");
+  eq(inline("[@fig:a; @smith]"), "\\cite{smith}, Fig.~\\ref{fig:a}");
+  eq(inline("[@smith2020]"), "\\cite{smith2020}");
+});
+
+Deno.test("regression: a heading ending in # with no space before it keeps the #", () => {
+  has(mdToLatex("## Why C#", { depth: 0 }).tex, "\\subsection{Why C\\#}");
+  has(mdToLatex("## Title ##", { depth: 0 }).tex, "\\subsection{Title}");
+});
+
+Deno.test("regression: a heading used as a callout title reports its attributes", () => {
+  const r = mdToLatex("::: {.callout-tip}\n## Tip {#sec:t}\nBody.\n:::", { depth: 0 });
+  warned(r, "heading-attr-ignored");
+  has(r.tex, "\\textbf{Tip}");
+});
+
+Deno.test("regression: an orphan Table: line is kept as text, and reported", () => {
+  const r = mdToLatex("Table: Something important.\n\nA paragraph.", { depth: 0 });
+  warned(r, "caption-orphan");
+  eq(r.tex, "Table: Something important.\n\nA paragraph.");
+});
+
+// MDTEX security and parser review (a282b838): one regression test per reported item.
+Deno.test("regression: maths that reads files or redefines commands is typeset as text", () => {
+  const r = mdToLatex("Text $\\input{x}$ here", { depth: 0 });
+  warned(r, "unsafe-math");
+  assert(!r.tex.includes("\\input{x}"), "no \\input in output");
+  const p = mdToLatex("$\\pdfobj stream file {C:/s.txt}\\pdfrefobj$", { depth: 0 });
+  warned(p, "unsafe-math");
+  assert(!p.tex.includes("\\pdfobj"), "no pdf primitive in output");
+  const d = mdToLatex("$$\n\\input{x}\n$$", { depth: 0 });
+  warned(d, "unsafe-math");
+  assert(!d.tex.includes("\\input{x}"), "no \\input in display output");
+  const n = mdToLatex("$\\newcommand{\\a}{b}$", { depth: 0 });
+  warned(n, "unsafe-math");
+});
+
+Deno.test("regression: a code block cannot end its verbatim and resume LaTeX", () => {
+  const r = mdToLatex("```\n\\end{verbatim}\n\\input{secret}\n\\begin{verbatim}\n```", { depth: 0 });
+  warned(r, "unsafe-code");
+  assert(!r.tex.includes("\\input{secret}"), "no \\input in output");
+});
+
+Deno.test("regression: figure paths are plain relative names, or the figure is replaced and reported", () => {
+  const a = mdToLatex("![c](x}\\input{C:/s.txt}{x)", { depth: 0 });
+  warned(a, "unsafe-figure");
+  assert(!a.tex.includes("includegraphics"), "no includegraphics");
+  const b = mdToLatex("![c](C:/Users/u/private.pdf)", { depth: 0 });
+  warned(b, "unsafe-figure");
+  assert(!b.tex.includes("includegraphics"), "no includegraphics for an absolute path");
+  eq(mdToLatex("![c](plots/a.png)", { depth: 0 }).warnings, []);
+});
+
+Deno.test("regression: braces and carets in URLs are encoded, so they cannot end the \\href argument", () => {
+  const out = inline("[t](https://a}{x}^^5cinput{C:/s.txt}{)");
+  has(out, "\\href{https://a\\%7D");
+  assert(!out.includes("input{"), "no input{ in output");
+  const auto = inline("<https://a}^^5cinput{C:/s.txt}{>");
+  assert(!auto.includes("input{"), "no input{ in autolink");
+});
+
+Deno.test("regression: long headings and long runs stay fast", () => {
+  const t0 = performance.now();
+  mdToLatex("# a" + " ".repeat(3000) + "x}", { depth: 0 });
+  const r = mdToLatex("**a ".repeat(8000), { depth: 0 });
+  assert(performance.now() - t0 < 1500, "under 1.5 s");
+  warned(r, "inline-too-long");
+});
+
+Deno.test("regression: a flow list keeps commas inside quotes", () => {
+  eq(parseFrontMatter('---\nauthor: [Ada Lovelace, "Turing, A."]\n---\nx').meta.author, ["Ada Lovelace", "Turing, A."]);
+});
+
+Deno.test("regression: setext headings become sections", () => {
+  eq(mdToLatex("Intro\n=====\n\nBody.", { depth: 0 }).tex, "\\section{Intro}\n\nBody.");
+  eq(mdToLatex("Intro\n-----\n\nBody.", { depth: 0 }).tex, "\\subsection{Intro}\n\nBody.");
+});
+
+Deno.test("regression: link URLs may contain one balanced pair of parentheses", () => {
+  eq(inline("[x](https://en.wikipedia.org/wiki/Foo_(bar))"), "\\href{https://en.wikipedia.org/wiki/Foo_(bar)}{x}");
 });
