@@ -113,7 +113,6 @@ $site-dark: lightness($role-background) < 50%;
 // Site version stamp (NAVVER): plain text in the navbar and on the landing page.
 .site-version { @include label-mono; text-transform: none; }
 .site-version a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; } }
-.site-version-landing { margin-top: 2rem; }
 
 // ---------- Base typography ----------
 // `html body`, not `body`: DigitalJS injects JointJS's `body { font-family: verdana; font-weight: normal }`
