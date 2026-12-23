@@ -8,11 +8,21 @@
 
 import { DIRECTIONS, fmt, orient, place } from "./geometry.js";
 import { BLOCK, geometryOf } from "./block.js";
-import { allCorners } from "./doc.js";
+import { allCorners, labelFontOf } from "./doc.js";
 import { busMark, tagAnchor } from "./marks.js";
 const NET_SIDES = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };   // as SIDES in levelframes.js
-import { texOf, parseTypeset } from "../../shared/src/editor/typeset.js";
+import { texOf, parseTypeset, escapeText } from "../../shared/src/editor/typeset.js";
 export { texOf, parseTypeset };
+
+/**
+ * SCHSTYLE: a label's TeX in its font. "variable" is texOf as before (math italic, or words where the text reads as words).
+ * "text" is upright \text{...} and "mono" is \texttt{...}, for plain words only: text written with "$" is taken as typed.
+ */
+export function fontTex(text, font) {
+  const t = String(text).trim();
+  if ((font !== "text" && font !== "mono") || !t || t.includes("$")) return texOf(t);
+  return font === "text" ? `\\text{${escapeText(t)}}` : `\\texttt{${escapeText(t)}}`;
+}
 
 function horizontalEdgeAnchor(corners, side, middle) {
   if (side !== "left" && side !== "right") return middle;
@@ -101,7 +111,7 @@ export function labelSpec(def) {
 export function labelItems(doc, pack, corners = allCorners(doc, pack)) {
   const out = [];
   const add = (item) => {
-    try { out.push({ ...item, tex: texOf(item.text), error: null }); } catch (e) { out.push({ ...item, tex: null, error: e.message }); }
+    try { out.push({ ...item, tex: fontTex(item.text, item.font), error: null }); } catch (e) { out.push({ ...item, tex: null, error: e.message }); }
   };
   const side = (s) => (s ? DIRECTIONS[s] ?? null : null);
   for (const el of doc.elements) {
@@ -109,7 +119,7 @@ export function labelItems(doc, pack, corners = allCorners(doc, pack)) {
     const spec = labelSpec(def);
     const turn = (v) => orient(v, el.rotation ?? 0, el.mirror ?? false);
     if (el.label && spec) {
-      add({ key: `element:${el.id}`, kind: "element", id: el.id, text: el.label, at: place(el, spec.anchor), dir: turn(DIRECTIONS[spec.direction]) });
+      add({ key: `element:${el.id}`, kind: "element", id: el.id, text: el.label, font: labelFontOf(doc, `element:${el.id}`), at: place(el, spec.anchor), dir: turn(DIRECTIONS[spec.direction]) });
     }
     // A block's own text is drawn upright whatever its rotation: the label in the middle, and each pin's label just inside the outline.
     const g = el.type === BLOCK ? geometryOf(el.params) : null;
