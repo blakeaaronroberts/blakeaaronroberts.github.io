@@ -75,6 +75,12 @@ jobs:
         run: |
           quarto run scripts/test/contrast.test.js
           quarto run scripts/contrast.js
+      - name: Colours only from themes/
+        run: |
+          quarto run scripts/test/colour-lint.test.js
+          quarto run scripts/colour-lint.js
+          quarto run themes/build-tokens.js
+          git diff --exit-code themes/tokens.css
       - name: No Google Fonts references
         run: quarto run scripts/test/no-google-fonts.test.js
       - name: Privacy scan (tracked files)

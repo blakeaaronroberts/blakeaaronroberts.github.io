@@ -1,0 +1,13 @@
+{
+  "assets/js/aftercurrent-art.js": 1,
+  "assets/js/aftercurrent-display.js": 1,
+  "tools/figure-editor/src/domains.js": 1,
+  "tools/fsm-editor/src/files.js": 1,
+  "tools/schematic-editor/src/app.js": 1,
+  "tools/schematic-editor/src/levelcolours.js": 3,
+  "tools/shared/src/logic/figures.js": 6,
+  "tools/simulator/src/output.js": 4,
+  "tools/simulator/src/wave.js": 5,
+  "tools/timing/src/app.js": 1,
+  "toys/conway.qmd": 1
+}
