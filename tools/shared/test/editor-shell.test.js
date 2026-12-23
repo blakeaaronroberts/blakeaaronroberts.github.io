@@ -188,3 +188,10 @@ Deno.test("BUG53: a docked pane stays open when the selection clears (only a flo
   assert(open() === 1, "open on selection");
   ctl.selectionChanged(0); assert(open() === 1, "still open on deselect");
 });
+
+Deno.test("SHELL5 step 4: a spec with props puts the Selection pane under .fe-right, not in the flyout", () => {
+  const { root, shell } = mount({ props: { title: "Selection", cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props"><div class="fe-props-body"></div></section>` }, panes: PANES.filter((p) => p.title !== "Selection") });
+  assert(root.querySelector(".fe-right .fe-selection-pane"), "selection under .fe-right");
+  assert(!shell.left.querySelector(".fe-selection-pane"), "not in the flyout");
+  assert(root.querySelector('[data-resize="right"]'), "right grip");
+});

@@ -230,6 +230,8 @@ quarto run tools/schematic-editor/scripts/tex-needed.js
 from jsDelivr (the pinned version). Browser checks live in `tools/figure-editor/test/browser/`. A `quarto render` ends a
 running `quarto preview`.
 
+**Selection pane (SHELL5).** The Selection pane (`.fe-selection-pane`, content `.fe-props`) is the shared shell's right-docked props pane (`.fe-right`), closed by default. Toggle: rail button or Ctrl+Alt+B; drag its left edge to resize. A selection updates it but never opens it.
+
 ## How to extend
 
 | To add | Do |

@@ -100,7 +100,7 @@ export function createEditor(root, config, options = {}) {
     const title = shellCfg.panes?.[name] ?? name[0].toUpperCase() + name.slice(1);
     paneDefs.push({ title, cls: `fe-pane fe-${name}-pane`, views: [view], html: `<section class="fe-views" aria-label="${e2(title)}">${extraButtons.filter((x) => x.pane === name).map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</section>` });
   }
-  paneDefs.push({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });
+  const propsDef = ({ title: "Selection", cls: "fe-pane fe-selection-pane", views: [view], html: `<section class="fe-props" aria-label="Selection">${paneBtns.length ? `<div class="fe-props-tools">${paneBtns.map((x) => cmdHtml(x.id, nameOf(x), { title: x.title, pressed: pressedAttr(x), iconless: true })).join("")}</div>` : ""}<div class="fe-props-body"></div></section>` });   // SHELL5: Selection is the right-docked props pane, not a flyout pane
   // SHELL1.10: read-only rail panes of the tool's own (FSM Tables): config.shell.info = { name: { title, html(doc) } }, redrawn when its text changes.
   const infos = Object.entries(shellCfg.info ?? {});
   for (const [name, x] of infos) paneDefs.push({ title: x.title, icon: x.icon, cls: `fe-pane fe-info-pane fe-${name}-pane`, views: [view], html: `<section class="fe-info-body" data-info="${e2(name)}" aria-label="${e2(x.title)}"></section>${ctlHtml(name)}` });
@@ -126,7 +126,7 @@ export function createEditor(root, config, options = {}) {
     ["?", "Show or hide this list"],
   ];
   const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg>${shellCfg.empty ? `<div class="fe-empty" hidden><h2>${e2(shellCfg.empty.title)}</h2><p>${e2(shellCfg.empty.hint)}</p></div>` : ""}</div>`;
-  const shell = createShell(root, { label, openable: !!shellCfg.openable, groups, panes: paneDefs, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d, embed: options.embed });
+  const shell = createShell(root, { label, openable: !!shellCfg.openable, groups, panes: paneDefs, props: propsDef, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d, embed: options.embed });
   if (classes.some((c) => /embedded/.test(c))) shell.el.setAttribute("data-embedded", "");
   const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
   const stageEl = svg.parentNode, paneEl = shell.el.querySelector(".fe-props-body"), statusEl = shell.statusEl;
@@ -516,7 +516,7 @@ export function createEditor(root, config, options = {}) {
   const railKey = `${options.embed ? "embed/" : ""}fe-rail/${format.id}`;
   const rail = normalizeRail((() => { try { return JSON.parse(win?.localStorage?.getItem(railKey) ?? "null") ?? undefined; } catch { return undefined; } })());
   const saveRail = () => { try { win?.localStorage?.setItem(railKey, JSON.stringify(rail)); } catch { /* the layout is not kept */ } };
-  panes = shell.mountPanes({ rail, getView: () => view, sheet: false, save: saveRail, onRefit: () => { if (camera.isFitted()) { camera.refit(); fitScale = camera.cam.scale; } }, selectionPane: shell.left.querySelector(".fe-selection-pane") });
+  panes = shell.mountPanes({ rail, getView: () => view, sheet: false, save: saveRail, onRefit: () => { if (camera.isFitted()) { camera.refit(); fitScale = camera.cam.scale; } }, selectionPane: shell.el.querySelector(".fe-right .fe-selection-pane") });
   panes.railShow();
   shell.life.observe(new ResizeObserver(() => { const fitted = camera.isFitted(); camera.applyCamera(); if (fitted) { camera.refit(); fitScale = camera.cam.scale; } }), stageEl);
   render();
