@@ -1,5 +1,5 @@
 ﻿<script type="module">
-// UX1h2: palette picker in the navbar. The landing page has no navbar, so nothing mounts there.
+// UX1h2: palette picker in the navbar. Mounts on every page; the landing page hides it with .nav-landing (themes/navbar-tools.scss).
 import { initPalette, mountPicker } from "/themes/picker.js";
 initPalette();
 const bar = document.querySelector("#quarto-header .quarto-navbar-tools") || document.querySelector("#quarto-header .navbar-nav.ms-auto, #quarto-header .navbar-container");

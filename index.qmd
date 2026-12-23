@@ -8,9 +8,8 @@ format:
   html:
     grid:
       body-width: 794px      # A4 width (210 mm at 96 dpi): the title block reads as a datasheet page
-include-in-header:
-  # Landing page shows only the dark-mode toggle: no brand link, nav links, menu button or search.
-  - text: "<style>.navbar-brand, .navbar-nav, .navbar-toggler, #quarto-search { display: none !important; }</style>"
+# Landing shows only the dark-mode toggle and the version label; rules live in themes/navbar-tools.scss (.nav-landing).
+body-classes: nav-landing
 date-modified: last-modified
 date-format: "YYYY-MM"       # feeds the REV stamp
 ---
@@ -19,4 +18,3 @@ date-format: "YYYY-MM"       # feeds the REV stamp
 
 [Site under construction]{.label-mono}
 
-<p class="site-version site-version-landing">__SITE_VERSION__</p>

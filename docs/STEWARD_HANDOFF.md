@@ -114,6 +114,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
+| NAVMOD | Navbar tools row has one owner (themes/navbar-tools.scss); landing uses .nav-landing | In progress on `navmod`, not merged. | 2026-12-23 |
 | DG1 | Documentation Generator: outline builder, Markdown sections, autofill from Block Diagram, Interface and ER tools, project-zip persistence, .tex plus figures zip. | Merged to main 2026-12-10 (84b3900); not rendered, strings unapproved. [Detail](batches/DG1.md) | 2026-12-10 |
 | WBFX1 | Workbench tab bar: bigger favicons, subtler selected style, check small-size pixel tearing; font review by ux-designer. | Merged and pushed 2026-12-11 (e3186eb); no bold on selected tab, accepted by Blake. | 2026-12-11 |
 | WBFX2 | Workbench left rail: one item selected at a time; others unhighlighted and cleared. | Merged and pushed 2026-12-11 (0c74875); auto-open of Selection pane kept (Blake). | 2026-12-11 |

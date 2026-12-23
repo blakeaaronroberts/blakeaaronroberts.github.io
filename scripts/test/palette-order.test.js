@@ -12,5 +12,5 @@ const bar = { kids: ["github", "toggle"], insertBefore(x, t) { this.kids.splice(
 bar.insertBefore("palette", "toggle");
 ok(bar.kids.join() === "github,palette,toggle", "order github, palette, toggle");
 ok(/icon: github/.test(yml) && /palette-mount\.html/.test(yml), "navbar has github; mount wired for all pages");
-ok(/none on the landing|no navbar/.test(src), "landing mounts nothing (no navbar)");
+ok(/nav-landing/.test(src), "landing hides the picker by class");
 if (fails) Deno.exit(1);

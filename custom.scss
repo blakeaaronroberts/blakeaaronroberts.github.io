@@ -113,7 +113,6 @@ $site-dark: lightness($role-background) < 50%;
 // Site version stamp (NAVVER): plain text in the navbar and on the landing page.
 .site-version { @include label-mono; text-transform: none; }
 .site-version a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; } }
-.site-version-landing { margin-top: 2rem; }
 
 // ---------- Base typography ----------
 // `html body`, not `body`: DigitalJS injects JointJS's `body { font-family: verdana; font-weight: normal }`
@@ -168,7 +167,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
 
 .navbar { border-bottom: 0; background: var(--role-raised) !important; padding-top: .6rem; padding-bottom: .6rem; }
 // In dark mode $border-color stays Bootstrap's pale grey, a bright stripe across the page: use the rule role.
-// Brand is hidden on the home page (see index.qmd) and slides in on every other page
+// Brand is hidden on the home page (.nav-landing, themes/navbar-tools.scss) and slides in on every other page
 .navbar-brand { font-weight: 600; letter-spacing: -0.01em; animation: brand-in .35s ease-out both; }
 @keyframes brand-in {
   from { opacity: 0; transform: translateX(-12px); }
@@ -181,9 +180,7 @@ hr { border: 0; border-top: 1px solid $border-color; margin: 2.5rem 0; opacity: 
   &:hover, &.active { color: $primary; border-bottom-color: $primary; }
 }
 .navbar .quarto-navbar-tools .quarto-navbar-tools-item { color: $navbar-fg; }
-// BUG46b: bug icon (beta-reporter) sits on the same line box as the other navbar tools.
-.navbar .quarto-navbar-tools .quarto-navbar-tools-item:has(> .beta-btn) { display: flex; align-items: center; }
-.navbar .quarto-navbar-tools .beta-btn { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin: 0; position: relative; }
+// Navbar tools row layout: themes/navbar-tools.scss (NAVMOD).
 // BUG46c: the [data-tip] tip comes from tools/shared/ui.css and src/tips.js, loaded by _includes/beta-reporter.html.
 #quarto-search .aa-Autocomplete .aa-DetachedSearchButton { border: 0; background: var(--role-sunken); border-radius: var(--ui-r-sm); }
 
@@ -367,3 +364,6 @@ figcaption, .quarto-float-caption {
 .ui-palette-item:hover { background: var(--role-hover); }
 .ui-palette-item[aria-checked="true"] { background: var(--role-accent-soft); }
 @media (max-width: 991.98px) { .ui-palette-menu { position: fixed; right: .5rem; top: 3.5rem; } }
+
+// Navbar tools row and landing modifier (NAVMOD).
+@import "themes/navbar-tools";
