@@ -304,7 +304,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
       ctx.defer = saved;
       return cres.join("\n");
     }
-    const res = ["\\begin{table}[!t]",...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
+    const res = ["\\begin{table}[H]",...(caption ? [`\\caption{${inline(caption, ctx)}}`] : []), `\\label{${lab}}`, "\\centering", "\\small",
       `\\begin{tabularx}{\\linewidth}{${spec}}`, "\\hline", head.map((c) => `\\textbf{${inline(c, ctx)}}`).join(" & ") + " \\\\", "\\hline",
       ...rows.map(row), "\\hline", "\\end{tabularx}", "\\end{table}"];
     res.push(...deferred(ctx));
@@ -416,7 +416,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         figures.push({ file, source: m[2], label: labelId(label), caption: m[1] });
         if (!m[1].trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: m[2] }) });
         ctx.defer = [];
-        out.push(["\\begin{figure}[!t]", "\\centering", `\\includegraphics[width=${wid}]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+        out.push(["\\begin{figure}[H]", "\\centering", `\\includegraphics[width=${wid}]{${file}}`, `\\caption{${inline(m[1], ctx)}}`, `\\label{${labelId(label)}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
         ctx.defer = null;
         i++;
       } else if (/^\s*\$\$/.test(line)) {

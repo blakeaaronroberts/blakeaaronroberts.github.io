@@ -53,7 +53,7 @@ Deno.test("fenced code, quotes, hard breaks", () => {
 Deno.test("tables: caption before or after, alignment, IEEE caption above", () => {
   const md = "Table: Interface values {#tbl:vals}\n\n| Name | Value |\n| :--- | ---: |\n| a_b | 5 \\| 6 |\n| c | |";
   const r = mdToLatex(md);
-  has(r.tex, "\\begin{table}[!t]\n\\caption{Interface values}\n\\label{tbl:vals}");
+  has(r.tex, "\\begin{table}[H]\n\\caption{Interface values}\n\\label{tbl:vals}");
   has(r.tex, "\\begin{tabularx}{\\linewidth}{|>{\\raggedright\\arraybackslash}X|>{\\raggedleft\\arraybackslash}X|}");
   has(r.tex, "\\textbf{Name} & \\textbf{Value} \\\\");
   has(r.tex, "a\\_b & 5 \\textbar{} 6 \\\\");
@@ -367,3 +367,20 @@ Deno.test("image width becomes an includegraphics option; other attributes are i
   r = mdToLatex("![Cap](a.png){width=wide}\n");
   warned(r, "image-attr-ignored");
 });
+
+Deno.test("DOCFIG: figures are non-floating [H], in Markdown order, with caption and label", () => {
+  const r = mdToLatex("Intro\n\n![A](a.png){#fig:a}\n\nMiddle @fig:a\n\n![B](b.png){#fig:b}\n\nEnd");
+  has(r.tex, "\\begin{figure}[H]\n\\centering");
+  assert(!r.tex.includes("[!t]\n\\centering") && !/\\begin\{figure\}\[(?!H\])/.test(r.tex), "no floating figure");
+  const at = (s) => r.tex.indexOf(s);
+  assert(at("Intro") < at("{a.png}") && at("{a.png}") < at("Middle") && at("Middle") < at("{b.png}") && at("{b.png}") < at("End"), "order");
+  has(r.tex, "\\caption{A}\n\\label{fig:a}"); has(r.tex, "Fig.~\\ref{fig:a}");
+});
+
+Deno.test("DOCFIG: tables are non-floating [H], in Markdown order", () => {
+  const r = mdToLatex("Before\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nTable: Cap {#tbl:t}\n\nAfter @tbl:t");
+  has(r.tex, "\\begin{table}[H]"); assert(!r.tex.includes("[!t]"), "no floating");
+  assert(r.tex.indexOf("Before") < r.tex.indexOf("{table}") && r.tex.indexOf("{table}") < r.tex.indexOf("After"), "order");
+  has(r.tex, "\\caption{Cap}"); has(r.tex, "\\label{tbl:t}"); has(r.tex, "Table~\\ref{tbl:t}");
+});
+

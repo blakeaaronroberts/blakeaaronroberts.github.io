@@ -146,3 +146,7 @@ flowchart LR
 ## Extend
 
 New outline: add a data file in `src/presets/` (default export, `doc-outline/1`) and list it in `PRESETS` in `outline.js`. New autofill adapter: add its name to `ADAPTERS` and `NEEDS` in `autofill.js`, a branch in `autofill()`, and a test; the outline editor offers it from `ADAPTERS`. New Markdown construct: `markdown.js` plus `markdown.test.js`.
+
+## Figures
+
+Every `![caption](file){#fig:id}` becomes a non-floating `egin{figure}[H]` (the `float` package), so it stays at its Markdown position in the .tex and in anything built from it. Captions, "Fig. N" numbers and `@fig:id` references are unchanged. There is no separate HTML or Markdown output.

@@ -259,3 +259,8 @@ Deno.test("PLAN1F: er-trace and verification adapters; refresh never overwrites 
   const item = { id: "ers", hasBody: true, autofill: "er", instance: null };
   eq(M.sectionContent(doc, item, { requirements: reqs }).body, "Mine.");
 });
+
+Deno.test("DOCFIG: the preamble loads float, so [H] compiles with IEEEtran", () => {
+  const r = M.compile(M.newDoc(presetById("system-doc")), {});
+  has(r.tex, "\\documentclass[journal,onecolumn,11pt]{IEEEtran}"); has(r.tex, "\\usepackage{float}");
+});
