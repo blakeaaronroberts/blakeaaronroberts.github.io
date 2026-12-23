@@ -430,9 +430,9 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         for (const it of items.slice(1)) if (it.id && it.id !== gid) ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `#${it.id}` }) });
         const label = labelId(gid ? (gid.startsWith("fig:") ? gid : `fig:${gid}`) : `fig:${prefix}-${figN}`);
         // the decoded path goes into \includegraphics{...} raw, so only names that cannot close the brace or start TeX are allowed:
-        // letters, marks, digits, space, . , + ( ) _ - and / between non-empty segments. Rejected: { } \ % # & ^ ~ $ : ; controls,
-        // absolute paths, . and .. segments, trailing spaces. Spaces and parentheses are inert inside the braces.
-        const SAFE_NAME = /^[\p{L}\p{N}_][\p{L}\p{M}\p{N}_ .,+()\/-]*$/u;
+        // ASCII letters, digits, _ space . , + ( ) - and / between non-empty segments. Non-ASCII is rejected: untested in pdflatex.
+        // Rejected: { } \ % # & ^ ~ $ : ; controls, absolute paths, . and .. segments, trailing spaces. Spaces and parentheses are inert inside the braces.
+        const SAFE_NAME = /^[A-Za-z0-9_][A-Za-z0-9_ .,+()\/-]*$/;
         const safe = (it) => it.file !== null && SAFE_NAME.test(it.file)
           && it.file.split("/").every((seg) => seg !== "" && seg !== "." && seg !== ".." && !seg.endsWith(" "));
         const unsafeBox = (it) => {
