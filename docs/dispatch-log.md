@@ -1137,3 +1137,12 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent ab20517a3daecb385)
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a7f46e1d87b21a81d)
 2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent a926a857b2ee1533e)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a09566c6f77b8626a)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a09566c6f77b8626a)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a09566c6f77b8626a)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent a58ecd0cc91030fed)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a09566c6f77b8626a)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a09566c6f77b8626a)
+2026-12-23 | builder-site | navbar tools row single owner (navbar-tools.scss), landing modifier | NAVMOD | sonnet/low
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent ad36b1a002c39db15)
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent ad36b1a002c39db15)
