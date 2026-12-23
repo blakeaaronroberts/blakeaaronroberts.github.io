@@ -38,6 +38,8 @@ jobs:
           git diff --exit-code themes/tokens.css
       - name: No Google Fonts references
         run: quarto run scripts/test/no-google-fonts.test.js
+      - name: Version stamp tests
+        run: quarto run scripts/test/version-stamp.test.js
       - name: Strings documents agree with code
         run: quarto run scripts/test/strings.test.js
       - name: Contrast tests and theme contrast check
@@ -126,6 +128,8 @@ jobs:
       - name: Render site
         uses: quarto-dev/quarto-actions/render@8a96df13519ee81fd526f2dfca5962811136661b # v2
 
+      - name: Version stamp is in the built pages
+        run: quarto run scripts/test/version-stamp.test.js --site
       - name: Third-party scripts carry integrity hashes
         run: quarto run scripts/sri.js --check
       - name: Privacy scan (tracked files and rendered site)
