@@ -1,6 +1,7 @@
 // RAIL1c: a floating pane is absolutely placed (the grid rule must not beat it) and the rail reserves no column, so the module keeps the full width.
 import { assert } from "./helpers.js";
-const css = await Deno.readTextFile(new URL("../editor.css", import.meta.url));
+// SHELL5: the rail grid moved from editor.css to the shared editor-shell.css.
+const css = await Deno.readTextFile(new URL("../../shared/editor-shell.css", import.meta.url));
 const lines = css.split("\n");
 Deno.test("RAIL1c: only a docked pane is position:relative in the grid", () => {
   const l = lines.filter((x) => /\.fe-left\b[^{]*\{[^}]*position:\s*relative/.test(x) && x.includes("[data-rail]"));

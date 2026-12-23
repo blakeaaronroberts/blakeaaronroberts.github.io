@@ -1,6 +1,46 @@
 /* SHELL1.3: what the shared editor core adds to schematic-editor/editor.css so Block, Interface and FSM wear the same chrome.
    Roles only (--role-*, --fig-*); no literal colour. Pages load editor.css first, then this. */
 .fe-sec[data-sec="editor"] { grid-template-rows: minmax(0, 1fr); }
+/* WB2.3: the Workbench's icon rail and flyout. Columns: the rail, the flyout, the flyout's resizer, the modules; docked right they
+   run the other way. The modules take everything after the rail, or after the flyout too when it is kept open (it pushes);
+   an unkept flyout lies over them (opaque, with a hairline). No rail on a module with no panes, and none under 600 px (the ⋯ sheet). */
+/* A host with a ⋯ sheet (the Workbench under 600 px) has no rail: data-sheet. The Schematic Editor's own page keeps it at every width. */
+.fe:not([data-sheet])[data-rail] { --fe-rail-w: 0px; --fe-fly: 0px; --fe-grip: 0px; --fe-props: 0px; --fe-pgrip: 0px; grid-template-columns: var(--fe-rail-w) var(--fe-fly) var(--fe-grip) minmax(0, 1fr) var(--fe-pgrip) var(--fe-props); }
+/* SHELL5: the properties pane (.fe-right) is the outermost right column on a left dock (R F g S g P). Closed, its two tracks are 0px: today's grid. */
+.fe:not([data-sheet])[data-rail][data-props="open"][data-float="docked"] { --fe-props: min(var(--fe-right-width, 15rem), 70%); --fe-pgrip: 6px; }
+.fe:not([data-sheet])[data-rail][data-fly="open"][data-float="docked"] { --fe-fly: min(var(--fe-left-width, 15rem), 70%); --fe-grip: 6px; }
+.fe:not([data-sheet])[data-rail] .fe-rail { grid-column: 1; grid-row: 2; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; overflow-y: auto; background: var(--role-background); border-right: 1px solid var(--role-rule); }
+.fe-rail-ctl, .fe-rail-panes { display: contents; }
+.fe-toolbar .fe-rail-ctl { display: flex; }   /* RAIL1: in the toolbar it is the right group */   /* SHELL3: the control and the pane buttons stack in the rail as before */
+.fe:not([data-sheet])[data-rail] :is(.fe-rail-btn, .fe-rail-cmd) { width: 36px; min-width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.fe:not([data-sheet])[data-rail] .fe-rail-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); border-color: var(--role-ink); }
+.fe:not([data-sheet])[data-rail] .fe-left[data-float="docked"] { grid-column: 2; position: relative; z-index: 6; background: var(--role-background); border-right: 0; }   /* the resizer draws the hairline */
+.fe:not([data-sheet])[data-rail] .fe-resizer[data-resize="left"] { grid-column: 3; position: relative; z-index: 6; }
+.fe:not([data-sheet])[data-rail] .fe-stack { grid-column: 1 / -1; }
+.fe:not([data-sheet])[data-rail] .fe-right[data-open] { grid-column: 6; grid-row: 2; position: relative; z-index: 6; background: var(--role-background); min-width: 0; min-height: 0; overflow-y: auto; }
+.fe:not([data-sheet])[data-rail] .fe-resizer[data-resize="right"] { grid-column: 5; grid-row: 2; position: relative; z-index: 6; }   /* RAIL1: the rail floats; the module keeps the full width */
+.fe:not([data-sheet])[data-rail][data-push="yes"] .fe-stack { grid-column: 4 / 5; }   /* any push: the stack alone; closed tracks are 0px */
+.fe:not([data-sheet])[data-rail] .fe-hier { left: .5rem; }
+.fe:not([data-sheet])[data-rail][data-dock="right"] { grid-template-columns: minmax(0, 1fr) var(--fe-pgrip) var(--fe-props) var(--fe-grip) var(--fe-fly) var(--fe-rail-w); }   /* S g P g F R */
+.fe:not([data-sheet])[data-rail][data-dock="right"] .fe-rail { grid-column: 6; border-right: 0; border-left: 1px solid var(--role-rule); }
+.fe:not([data-sheet])[data-rail][data-dock="right"] .fe-left[data-float="docked"] { grid-column: 5; }
+.fe:not([data-sheet])[data-rail][data-dock="right"] .fe-resizer[data-resize="left"] { grid-column: 4; }
+.fe:not([data-sheet])[data-rail][data-dock="right"] .fe-right[data-open] { grid-column: 3; }   /* props sits between the stack and the flyout */
+.fe:not([data-sheet])[data-rail][data-dock="right"] .fe-resizer[data-resize="right"] { grid-column: 2; }
+.fe:not([data-sheet])[data-rail][data-dock="right"] .fe-stack { grid-column: 1 / 6; }
+.fe:not([data-sheet])[data-rail][data-dock="right"][data-push="yes"] .fe-stack { grid-column: 1 / 2; }
+/* the flyout shows only the panes that are open; a closed one has no row (its rail button is its switch) */
+.fe:not([data-sheet])[data-rail="on"] .fe-left > :is(details, [data-views]):not([open], [data-open]) { display: none; }
+.fe:not([data-sheet])[data-rail][data-fly="closed"] :is(.fe-left, .fe-resizer[data-resize="left"]) { display: none; }
+.fe:not([data-sheet])[data-rail] .fe-right:not([data-open]), .fe:not([data-sheet])[data-rail]:not([data-props="open"]) .fe-resizer[data-resize="right"] { display: none; }   /* props closed: no pane, no grip */
+.fe:not([data-sheet])[data-rail] .fe-left > details > summary { top: 32px; }
+.fe-fly-head { position: sticky; top: 0; z-index: 2; box-sizing: border-box; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 4px; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
+.fe-fly-head .fe-btn { height: 26px; padding: 0 6px; font-size: .75rem; }
+.fe-fly-head .fe-btn[aria-pressed="true"] { background: var(--role-ink); color: var(--role-background); border-color: var(--role-ink); }
+.fe-fly-head .fe-fly-close { margin-left: auto; padding: 0 4px; }
+.fe-fly-head .fe-btn:disabled { color: var(--role-muted); }
+.fe[data-sheet] :is(.fe-rail, .fe-fly-head) { display: none; }
+
 .fe[data-viewport="custom"] .fe-sec { grid-template-rows: minmax(0, 1fr); overflow: auto; }
 .fe-form-warnings { margin: 0 0 .5rem; padding-left: 1.1rem; color: var(--role-accent); }
 .fe[data-embedded] { position: relative; inset: auto; height: 100%; z-index: auto; }

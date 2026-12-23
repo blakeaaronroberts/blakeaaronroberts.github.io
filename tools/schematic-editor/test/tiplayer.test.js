@@ -19,9 +19,9 @@ Deno.test("toolbar: above every body layer (stage, rail, docked pane, resizer, s
   const layers = [
     z(rule(editor, ".fe-sec")) || 1,
     z(rule(editor, ".fe-divider")),
-    z(rule(editor, '.fe:not([data-sheet])[data-rail] .fe-rail')),
-    z(rule(editor, '.fe:not([data-sheet])[data-rail] .fe-left[data-float="docked"]')),
-    z(rule(editor, '.fe:not([data-sheet])[data-rail] .fe-resizer[data-resize="left"]')),
+    z(rule(shell, '.fe:not([data-sheet])[data-rail] .fe-rail')),
+    z(rule(shell, '.fe:not([data-sheet])[data-rail] .fe-left[data-float="docked"]')),
+    z(rule(shell, '.fe:not([data-sheet])[data-rail] .fe-resizer[data-resize="left"]')),
     ...[...shell.matchAll(/\.fe-left\[data-float="sheet"\] \{[^}]*z-index: (\d+)/g)].map((m) => Number(m[1])),
   ].filter(Number.isFinite);
   assert(layers.length >= 5, "found the body layers");

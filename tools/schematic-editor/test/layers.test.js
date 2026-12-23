@@ -11,7 +11,7 @@ Deno.test("the toolbar's z-index is above the sheet pane, the rail, the docked p
   assert(Number.isFinite(toolbar) && Number.isFinite(sheet), "both rules were found");
   assert(toolbar > sheet, `toolbar ${toolbar} over sheet ${sheet}`);
   for (const sel of [".fe-rail {", '.fe-left[data-float="docked"] {', ".fe-tabbar {"]) {
-    const line = editor.split("\n").find((l) => l.includes(sel) && /z-index: \d+/.test(l));
+    const line = (editor + "\n" + shell).split("\n").find((l) => l.includes(sel) && /z-index: \d+/.test(l));
     const z = /z-index: (\d+)/.exec(line ?? "")?.[1];
     assert(z !== undefined && Number(z) < toolbar, `${sel} z-index ${z} is under the toolbar ${toolbar}`);
   }
