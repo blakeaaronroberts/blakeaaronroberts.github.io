@@ -16,8 +16,6 @@ import * as timing from "../../timing/src/index.js";
 import * as slide from "./slide.js";
 import * as func from "./function.js";
 import * as sv from "./systemverilog.js";
-import * as simulator from "../../simulator/src/index.js";
-import * as fsmTool from "../../fsm-editor/src/index.js";
 import { fsmCodec } from "./fsmcodec.js";
 import { circuitOfFsmText, fsmOfCircuit } from "./tofsm.js";
 import { FORMATS } from "./frame.js";
@@ -44,10 +42,10 @@ export const parts = {
   slide: { ...slide, FORMATS },
   func,
   sv,
-  sim: simulator,
+  sim: { mount: async (...a) => (await import("../../simulator/src/index.js")).mount(...a) },   // PERF2: loaded on the Simulator section's first use
   blocks: legacy.blocks,   // BUG25: the host's hook for the diagram in the project ZIP (diagram.json); the tab itself is a module (modules.js)
   interface: legacy.interface,   // BUG25: no longer a view of the diagram: a form-tool module (modules.js)
-  fsm: { ...fsmTool, codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
+  fsm: { mount: async (...a) => (await import("../../fsm-editor/src/index.js")).mount(...a), codec: fsmCodec, fromCircuit: fsmOfCircuit, toCircuit: circuitOfFsmText },   // SHELL1.11: the FSM Editor (saved in the project ZIP as fsm.json; the codec turns its file into fsm/0.1)
   timing,
   zip: { zipStore },
   latex: { latexTable, parseTable },
@@ -148,7 +146,7 @@ function phoneMore(element) {
 export async function mount(element, options = {}) {
   const life = lifetime();   // what the shell registers outside its element; destroy() gives it back
   const embedded = String(options.storage ?? "").startsWith("embed/");
-  element.innerHTML = shell(await schematic.toolbarGroups());
+  element.innerHTML = shell(schematic.toolbarGroups());   // PERF2: the toolbar is static, so the shell paints before the editor loads
   phoneMore(element);
   // The diagram saved in the old Systems Workbench comes over once. SAVES1: a browser that refuses storage still mounts.
   if (!embedded && !options.storage) {
@@ -165,6 +163,7 @@ export async function mount(element, options = {}) {
   layoutPresets(element, tool, life);
   numberPanel(element);
   embedPanel(element, life);
+  performance.mark?.("ui:interactive");   // PERF2: tabs and shell are wired (tti probe reads it)
   // M2.2: the Workbench also loads and saves "wavedrom": the Timing Diagram's source, kept with the circuit's own.
   const { load, save, destroy } = tool;
   return Object.assign(tool, {

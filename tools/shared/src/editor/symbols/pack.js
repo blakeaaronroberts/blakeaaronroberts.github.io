@@ -54,22 +54,40 @@ export function steadyReader(read, { pool = 8, tries = 3, wait = (ms) => new Pro
   });
 }
 
+/**
+ * PERF2: the symbol SVGs as a Map that parses each one on its first get (the text is kept from load). A mirrored copy of a
+ * mux-like symbol is derived on its first get too. `parsed` counts the parses, for the tests.
+ */
+class LazySvgs extends Map {
+  constructor(text, mirrorable) { super(); this.text = text; this.mirrorable = mirrorable; this.parsed = 0; }
+  has(k) { return super.has(k) || this.text.has(k) || this.#isMirror(k); }
+  get(k) {
+    if (!super.has(k) && this.text.has(k)) { this.parsed++; super.set(k, parseXml(this.text.get(k))); }
+    if (!super.has(k) && this.#isMirror(k)) super.set(k, unmirrorText(this.get(k.slice(0, -MIRRORED.length))));
+    return super.get(k);
+  }
+  #isMirror(k) { return k.endsWith(MIRRORED) && this.mirrorable.has(k.slice(0, -MIRRORED.length)); }
+  keys() { return new Set([...this.text.keys(), ...[...this.mirrorable].map((s) => s + MIRRORED), ...super.keys()]).values(); }
+}
+
 export async function loadPack(rawRead) {
   const read = steadyReader(rawRead);
   const index = JSON.parse(await read("index.json"));
   if (!/^symbols\/0\./.test(index.pack)) throw new Error(`symbol pack ${index.pack}: this editor reads symbols/0.x`);
-  const theme = JSON.parse(await read(index.theme));
-  checkTheme(theme);
-  const defs = new Map(), svgs = new Map(), svgText = new Map();
-  await Promise.all(index.elements.map(async (e) => {
+  const defs = new Map(), svgText = new Map();
+  // PERF2: the theme is read beside the element files, not before them
+  const themeP = read(index.theme).then((t) => JSON.parse(t));
+  const filesP = Promise.all(index.elements.map(async (e) => {
     const [json, svg] = await Promise.all([read(e.json), read(e.svg)]);
     const stem = e.json.replace(/\.json$/, "");   // pack 0.3: a file per variant (and_gate, and_gate--n3, ...); the default has the type's own name
     defs.set(stem, JSON.parse(json));
     svgText.set(stem, svg);
-    svgs.set(stem, parseXml(svg));
-    if (MIRROR_WITH_TEXT.has(e.type)) svgs.set(stem + MIRRORED, unmirrorText(svgs.get(stem)));
   }));
-  addBuffer({ index, defs, svgs, svgText }, writeXml);   // BUF1: a buffer derived from not_gate
+  const [theme] = await Promise.all([themeP, filesP]);
+  checkTheme(theme);
+  const mirrorable = new Set(index.elements.filter((e) => MIRROR_WITH_TEXT.has(e.type)).map((e) => e.json.replace(/\.json$/, "")));
+  const svgs = new LazySvgs(svgText, mirrorable);
+  addBuffer({ index, defs, svgs, svgText }, writeXml);   // BUF1: a buffer derived from not_gate (parses not_gate once, at load)
   return makePack({ index, theme, defs, svgs, svgText, baseTheme: theme, remap: new Map() });
 }
 
@@ -141,6 +159,8 @@ function makePack(p) {
      */
     drawStem: (el) => {
       const stem = stemOf(el), rotation = el.rotation ?? 0, mirror = !!el.mirror;
+      // PERF2: a missing symbol is drawn as a bare stem; say so, so a blank is never silent
+      if (!p.svgs.has(stem)) { console.error(`symbol pack: no SVG for "${stem}" (drawn as a bare stem)`); return stem; }
       if (!rotation && !mirror) return stem;
       if (!rotation && MIRROR_WITH_TEXT.has(el.type)) return stem + MIRRORED;
       const key = `${stem}--turn${rotation}${mirror ? "m" : ""}`;

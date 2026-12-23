@@ -50,7 +50,7 @@ export async function mount(element, options = {}) {
 }
 
 /** The editor's toolbar button groups, for a host that builds its own toolbar (the Figure Editor, later a simulator). */
-export async function toolbarGroups() { return (await import("./app.js")).toolbarGroups(); }
+export { toolbarGroups } from "./toolbar.js";   // PERF2: static and light, so a host paints before app.js loads
 
 // What other tools may use from the drawing code (DOM-free).
 export { exportSvg, drawing } from "./export.js";
