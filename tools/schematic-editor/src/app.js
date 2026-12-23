@@ -31,7 +31,7 @@ import { defineSelection } from "../../shared/src/editor/selection.js";
 import { createGesture, exceeds, moveDelta, resizeDeltas } from "../../shared/src/editor/gesture.js";
 import { boxDrag, createDrags, panDrag } from "../../shared/src/editor/drags.js";
 import { exportName } from "./filenames.js";
-import { commandForKey } from "./hotkeys.js";
+import { commandForKey, rootSkipsKey } from "./hotkeys.js";
 import { applyEdit, editRequest, opensSelectionPane } from "./edit.js";
 import { nearestOnPolyline, route, snapAngle } from "./router.js";
 import { createView, thumbnail, blockThumbnail } from "./view.js";
@@ -3505,8 +3505,7 @@ export async function mount(root, options = {}) {
     if (!helpEl.open && !startUi?.isOpen) commands.fit();
   }, true);
   root.addEventListener("keydown", (e) => {
-    const saveKey = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "s" && !e.target.closest("input, textarea, select, .fe-import-dialog");   // UXFIX-A: Ctrl+S saves the project from a module pane too, not the browser page
-    if (!saveKey && e.target.closest("input, textarea, select, .fe-import-dialog, .fe-blocksec, .fe-ifsec, .fe-fsmsec, .fe-modsec, .fe-mod-pane, .sim-pane")) return;   // BD2: the Block Diagram has its own keys (undo, delete, escape)
+    if (rootSkipsKey(e)) return;   // UXFIX-A, SCHLAYOUT: Ctrl+S saves from a module pane too; its other keys (undo included) are its own (hotkeys.js)
     const ctrl = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (e.target.closest(".fe-function") && !(ctrl && ["z", "y", "s"].includes(k))) return;   // a K-map cell is not the canvas
     const run = (name) => { e.preventDefault(); commands[name](); };
