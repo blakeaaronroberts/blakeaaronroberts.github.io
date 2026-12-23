@@ -1041,3 +1041,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent af47260732cce498a)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent af47260732cce498a)
 2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4ca9a9a24c478a0e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4ca9a9a24c478a0e)
+2026-12-23 | builder-editor | SCHEDIT SCHSTYLE then SCHLAYOUT3 | SCHEDIT | sonnet/low
+2026-12-23 | reviewer-code | critic for SCHEDIT | SCHEDIT | haiku/medium
+2026-12-23 | builder-site | CIPRIV privacy-scan test into publish.yml | CIPRIV | sonnet/low
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a06314e7684d14548)
