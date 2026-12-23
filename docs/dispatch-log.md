@@ -900,3 +900,10 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a12757004c215f129)
 2026-12-22 | builder-editor | SYM1 re-copy pack v0.6.1 | SYM1 | opus/low
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a4c3734381e047ec2)
+2026-12-22 | builder-toys | UXFIX-T toys selects and tooltips | UXFIX | haiku/high
+2026-12-22 | builder-site | UXFIX-TH theme picker UX1g and custom.scss | UXFIX | sonnet/high
+2026-12-22 | builder-site | UXFIX-S wavedrom font, kmaps Q-bar, DigitalJS plate | UXFIX | haiku/high
+2026-12-22 | builder-editor | UXFIX-E schematic/interface/timing/requirements findings | UXFIX | haiku/high
+2026-12-22 | builder-slides | SL2b slides remainder | SL2 | haiku/high
+2026-12-22 | reviewer-security | changes since last run | UXFIX | haiku/low
+2026-12-22 | reviewer-code | SYM1 and recent merges | UXFIX | haiku/low
