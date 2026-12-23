@@ -21,6 +21,9 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}
 // image names like icon@2x.png are skipped.
 const NOT_MAIL = /\.(png|jpe?g|gif|svg|webp|js|mjs|css|json|map|woff2?)$/i;
 
+// Phone-rule exemption (Blake, 2026-12-23): MathJax SVG fixture; viewBox and path numbers match the pattern. Exact path only.
+const PHONE_EXEMPT = ["tools/schematic-editor/test/fixtures/mathjax.json"];
+
 const problems = [];
 const note = (file, kind) => problems.push(`${file}: ${kind}`);
 
@@ -40,7 +43,7 @@ for (const path of files) {
   const rel = path.slice(base.length + 1);
   if (!TEXT.test(rel) || /^tools\/shared\/(src\/sim|test\/model)\//.test(rel) || rel === "scripts/privacy-scan.js") continue;
   let text; try { text = await Deno.readTextFile(path); } catch { continue; }
-  for (const [kind, re] of rules) if (re.test(text)) note(rel, kind);
+  for (const [kind, re] of rules) if (!(kind === "phone number" && PHONE_EXEMPT.includes(rel)) && re.test(text)) note(rel, kind);
   for (const m of vendored.some((v) => rel.startsWith(v)) ? [] : text.match(EMAIL) ?? []) {
     if (NOT_MAIL.test(m) || /@\d+x\./.test(m)) continue;
     if (!allow.includes(m.toLowerCase())) { note(rel, "email address not on the allow list"); break; }
