@@ -960,3 +960,66 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent af6c1bc76ebcb1c87)
 2026-12-23 | builder-sim | n/a | n/a | n/a | stopped (agent adbfe2f61b35a7a3d)
 2026-12-23 | builder-logic | n/a | n/a | n/a | stopped (agent adeb2f9307548989d)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a065e069b95082a6c)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent aea0a626d843a3027)
+2026-12-23 | builder-toys + reviewer-aesthetic critic | TOYUX1-A conway, aftercurrent | TOYUX1 | opus/high (brainswarm to 01:00)
+2026-12-23 | builder-toys + reviewer-aesthetic critic | TOYUX1-B harmonic-loom, orbit-loom | TOYUX1 | opus/high (brainswarm to 01:00)
+2026-12-23 | builder-toys + reviewer-aesthetic critic | TOYUX1-C still-point, playbench | TOYUX1 | opus/high (brainswarm to 01:00)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent affede0f013e754f6)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent a8d3184d505496fd5)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent affede0f013e754f6)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent a8d3184d505496fd5)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent a8d3184d505496fd5)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent a8d3184d505496fd5)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent af19b7728f75fffc0)
+2026-12-23 | reviewer-security | n/a | n/a | n/a | stopped (agent a1838269f73fe1f18)
+2026-12-23 | n/a | n/a | n/a | n/a | stopped (agent af6b9982fed396e92)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent ae6b57d13a8d738f3)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent ae6b57d13a8d738f3)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aa07d9fa482e14820)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a01e1d6aba9b9e74f)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a6d6c9e3c120f8c21)
+2026-12-23 | reviewer-aesthetic x3 | UXPANEL Gen X, Millennial chair (Gen Z waits for slot) | UXPANEL | opus/high (brainswarm to 01:00)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent af19b7728f75fffc0)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent afec4b42b6b37cfee)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aa07d9fa482e14820)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a52881c04cd557ca1)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent affede0f013e754f6)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent affede0f013e754f6)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent ae6b57d13a8d738f3)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aa07d9fa482e14820)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a01e1d6aba9b9e74f)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4627344e25871624)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent ae6b57d13a8d738f3)
+2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aa07d9fa482e14820)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a065e069b95082a6c)
+2026-12-23 | builder-editor | SYM2 toolbox registry entries for 4 lamp symbols | SYM2 | sonnet/low
+2026-12-23 | reviewer-code | verify paused branches l55, toyux-c, toyux-b | RECOVER1 | haiku/medium
+2026-12-23 | reviewer-code | verify paused branches docstyle, ifstyle | RECOVER1 | haiku/medium
+2026-12-23 | reviewer-code | verify paused branch schlayout | RECOVER1 | haiku/medium
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent ab9f267bb09d45c3b)
+2026-12-23 | builder-editor | MDFOOT footnotes in Markdown to LaTeX | MDFOOT | sonnet/low
+2026-12-23 | builder-model | SYM2 manimations toolbox registry entries | SYM2 | sonnet/low
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a791e2f0fa1509ad6)
+2026-12-23 | builder-toys | TOYUX1-C drop 3 Playbench tests | RECOVER1 | sonnet/low
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a26303aa0d39f9df4)
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent aa6d4c13f1122e797)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a0f86c85bc18b7971)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a55da64955abc380f)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a400c4260ca959cf0)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a55da64955abc380f)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | builder-editor | MDCORP corporate document class option for md-to-latex | MDCORP | sonnet/low
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a583e732602af0587)
+2026-12-23 | builder-editor | MDFIX unicode, \today date, image attrs in md-to-latex | MDFIX | sonnet/low
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | reviewer-code | RENDER1 quarto render check of local main | RENDER1 | haiku/high
+2026-12-23 | reviewer-code | SCHLAYOUT-V verify schlayout branch | SCHLAYOUT-V | haiku/medium
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a79962dc8295e57e5)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4c9e4aac9eaf66d0)
+2026-12-23 | reviewer-code | critic for SYM2 (autonomous+critics) | SYM2 | haiku/medium
+2026-12-23 | reviewer-aesthetic | TOYUX review of toyux-a and toyux-b WIP | TOYUXREV | haiku/medium
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a79cfbf590b879df2)

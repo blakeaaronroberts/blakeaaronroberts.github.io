@@ -44,6 +44,12 @@ export const S = {
   tooLarge: "The file is too large for an outline.",
   statusNeedsBlock: "Needs a block", needsBlockHint: "This autofill needs a block. Put the section under one that repeats for each block.",
   removedHead: "Removed text", removedHelp: "Text of sections no longer in the outline. It is not in the LaTeX.", restoreInto: "Put into", restore: "Restore",
+  // DOCSTYLE: card hints, the Insert panel
+  warnHelp: "Checked as you type. Fix these before you export.", outputHelp: "Built from your sections. Export saves it with the figures.",
+  blocksHelp: "One entry per block. Take the names from the diagram or add them by hand.", importHelp: "Save these outlines, or start a new document from one.",
+  sectionsHelp: "Write each section in Markdown. The LaTeX updates as you type.", insertHead: "Insert", insertWhere: "Click in a section first, then pick what to insert.",
+  insertKinds: { figure: "Figure", table: "Table", equation: "Equation", citation: "Citation" },
+  snippet: { figure: "![Caption](name.png){#fig:name}", table: "Table: Caption {#tbl:name}\n\n| A | B |\n|---|---|\n| 1 | 2 |", equation: "$$ y = mx + b $$ {#eq:name}", citation: "[@key]" },
   // messages from the outline, library, file and state code
   problem: {
     notObject: "The outline is not an object.", format: 'The outline format must be "{format}".', needsId: "The outline needs an id (letters, digits, - and _).",
@@ -76,10 +82,24 @@ export const S = {
   warn: {
     empty: "{title} is empty.", citeUndefined: "Citation [@{key}] has no entry in References.", refUncited: "Reference {key} is never cited.",
     citeNoRefs: "Citation [@{key}] has no References section to point to.", figureMissing: "Figure file {name} is named in the text but not attached.", noTitle: "The document has no title.",
+    imageAttr: "The image attribute {attr} is not supported and was ignored. Only width (a percentage or a length such as 5cm) is used.",
+    unicode: "The character {char} (U+{code}) has no LaTeX mapping and may stop pdflatex.",
     inlineImage: "An image inside a line of text is dropped; put it alone on its own line.", tableNoCaption: "A table has no caption. Add a line `Table: caption {#tbl:id}` before it.",
+    unsafe: "{what} was typeset as plain text, not LaTeX, because LaTeX would run commands or read files from it.", tooLong: "A line of {n} characters is typeset as plain text, not parsed for formatting.",
     captionOrphan: "A `Table:` caption has no table next to it.", figureNoCaption: "Figure {name} has no caption.",
     refNoKey: "Reference {n} has no key; written as ref{n}. Start the item with [key].", refDuplicate: "Reference key {key} is used twice.",
+    // MDTEX: converter warnings (the text is kept, never dropped)
+    htmlIgnored: "Raw HTML {tag} is shown as text, not converted.", footnote: "Footnotes are not converted; the note is shown as plain text.",
+    footnoteUndefined: "Footnote [^{id}] has no definition; it is shown as plain text.", footnoteUnused: "Footnote definition [^{id}] is never referenced; it is shown as plain text.", footnoteNested: "A footnote inside a footnote is shown as plain text.",
+    xref: "Quarto cross reference {ref} is not converted; write @fig:id, @tbl:id, @eq:id or @sec:id instead.",
+    shortcode: "Quarto shortcode {code} is not converted.", codeBlock: "A {lang} code block is shown as plain code; it is not run.",
+    divIgnored: "A div with class {cls} is not converted; its text is kept.", divStray: "A closing ::: line has no block to close.",
+    divUnclosed: "A ::: block is not closed; it runs to the end of its section.", calloutOption: "Callout option {key} is ignored.",
+    headingAttr: "Heading attribute {attr} is ignored.", frontIgnored: "Front matter key {key} is not used in the LaTeX.",
+    frontUnclosed: "Front matter has no closing --- line; it is read as text.",
   },
+  // MDTEX: callout titles when the callout gives none
+  callout: { note: "Note", tip: "Tip", warning: "Warning", important: "Important", caution: "Caution" },
 };
 
 export const fill = (text, params = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in params ? String(params[k]) : m));

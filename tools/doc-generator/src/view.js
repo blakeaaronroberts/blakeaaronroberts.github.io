@@ -16,6 +16,8 @@ import { readFile, emptySources } from "./sources.js";
 import { sectionContent, outlineOf } from "./model.js";
 import { S, fill, plural } from "./strings.js";
 import { outlineEditor } from "./outline-view.js";
+import { floatField } from "../../shared/src/editor/float-field.js";
+import { startTips } from "../../shared/src/tips.js";
 
 const h = (tag, props = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -31,7 +33,13 @@ const h = (tag, props = {}, ...kids) => {
   return el;
 };
 let uid = 0;
-const field = (label, control) => { const id = `dg-${++uid}`; control.id = id; return h("label", { class: "ui-label", for: id }, h("span", { text: label }), control); };
+// DOCSTYLE: the Engineering Requirement look. Floating-label fields, cards with a heading and a tinted hint, muted empty lines.
+const field = (label, control) => floatField(h, label, control, { id: `dg-${++uid}` });
+// Shared classes from tools/shared/form-card.css (IFSTYLE): ui-form, ui-form-card, ui-form-more, ui-form-empty, ui-chips.
+const card = (heading, hint, ...kids) => h("section", { class: "ui-form-card" }, heading, hint ? h("p", { class: "ui-note", text: hint }) : null, ...kids);
+const more = (title) => h("details", { class: "ui-form-more" }, h("summary", { text: title }));
+const empty = (text) => h("p", { class: "ui-form-empty", text });
+const LABEL = /\{#((?:fig|tbl|eq|sec):[\w:.-]+)\}/g;
 const save = (name, data, mime) => {
   const url = URL.createObjectURL(new Blob([data], { type: mime }));
   const a = h("a", { href: url, download: name });
@@ -47,7 +55,7 @@ export function createView(root, session, options = {}) {
   const win = options.win ?? globalThis.window, doc = options.doc ?? globalThis.document;
   let typing = false, editing = false, nextFocus = null;
 
-  const spec = formSpec({ label: S.title, openable: true, main: '<div class="dg dg-main"></div>' });
+  const spec = formSpec({ label: S.title, openable: true, main: '<div class="dg dg-main ui-form"></div>' });
   spec.panes = [];
   spec.resizer = "";
   spec.status.keys = spec.status.keys.filter(([k]) => k !== "Ctrl+B");
@@ -55,7 +63,12 @@ export function createView(root, session, options = {}) {
   shell.el.classList.add("dg-shell");
   if (embedded) shell.el.setAttribute("data-embedded", "");
   const work = root.querySelector(".dg-main");
-  const say = (text, bad = false) => { shell.statusEl.textContent = text; shell.statusEl.title = text; shell.statusEl.toggleAttribute("data-error", bad); };
+  // TIP1: the full message as a data-tip (the line is cut with an ellipsis); no tip when there is no message.
+  const say = (text, bad = false) => {
+    shell.statusEl.textContent = text; shell.statusEl.toggleAttribute("data-error", bad);
+    if (text) shell.statusEl.setAttribute("data-tip", text); else shell.statusEl.toggleAttribute("data-tip", false);
+  };
+  const tips = doc?.addEventListener ? startTips({ win, doc }) : null;
   const pickFile = (accept, onFile) => {
     const input = h("input", { type: "file", accept, hidden: true, onchange: async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) await onFile(f); } });
     return { input, open: () => input.click() };
@@ -82,11 +95,14 @@ export function createView(root, session, options = {}) {
   });
   const modeBtn = h("button", { class: "ui-btn", type: "button", "data-fk": "mode", "aria-pressed": "false", text: S.editOutline,
     onclick: () => { editing = !editing; modeBtn.setAttribute("aria-pressed", String(editing)); paint(); } });
-  const bar = h("div", { class: "dg-row" }, field(S.outlineLabel, outlineSel), modeBtn, outlineFile.input, openFile.input);
+  const bar = h("div", { class: "dg-row dg-bar" }, field(S.outlineLabel, outlineSel), modeBtn, outlineFile.input, openFile.input);
 
-  // ---- front matter and sources
-  const frontBox = h("section", { class: "dg-panel" });
-  const sourceBox = h("section", { class: "dg-panel" });
+  // ---- front matter (the Document card holds the outline choice) and sources (optional: a collapsible card)
+  const frontHint = h("p", { class: "ui-note" }), frontBody = h("div", { class: "dg-grid" });
+  const frontBox = h("section", { class: "ui-form-card dg-front" }, h("h3", { text: S.frontHead }), frontHint, bar, frontBody);
+  const sourceMore = more(S.sourcesHead), sourceBody = h("div", { class: "dg-body" });
+  sourceMore.append(sourceBody);
+  const sourceBox = h("section", { class: "ui-form-card" }, sourceMore);
   const sourceFile = pickFile(".zip,.json,application/zip,application/json", async (f) => {
     try {
       const r = await readFile(f.name, new Uint8Array(await f.arrayBuffer()));
@@ -96,10 +112,9 @@ export function createView(root, session, options = {}) {
   });
   const paintSources = () => {
     const s = session.sources;
-    sourceBox.replaceChildren(h("h2", { text: S.sourcesHead }),
-      h("p", {}, h("b", { text: `${S.sourceDiagram}: ` }), h("span", { text: s.diagram ? plural(S.sourceBlocks, s.diagram.blocks.length) : S.sourceNone })),
-      h("p", {}, h("b", { text: `${S.sourceReqs}: ` }), h("span", { text: s.requirements ? plural(S.sourceReqCount, s.requirements.requirements.length) : S.sourceNone })),
-      h("p", { class: "dg-hint", text: S.sourcesHelp }),
+    sourceBody.replaceChildren(h("p", { class: "ui-note", text: S.sourcesHelp }),
+      h("p", { class: "dg-item" }, h("b", { text: `${S.sourceDiagram}: ` }), h("span", { class: s.diagram ? null : "ui-form-empty", text: s.diagram ? plural(S.sourceBlocks, s.diagram.blocks.length) : S.sourceNone })),
+      h("p", { class: "dg-item" }, h("b", { text: `${S.sourceReqs}: ` }), h("span", { class: s.requirements ? null : "ui-form-empty", text: s.requirements ? plural(S.sourceReqCount, s.requirements.requirements.length) : S.sourceNone })),
       h("div", { class: "dg-row" },
         embed ? null : leaving(h("button", { class: "ui-btn", type: "button", text: S.refresh, onclick: () => { const l = live(); if (!l.diagram && !l.requirements) say(S.noneFound); else { session.setSources(l); say(S.refreshed); } } })),
         h("button", { class: "ui-btn", type: "button", text: S.loadSource, onclick: sourceFile.open }),
@@ -108,12 +123,13 @@ export function createView(root, session, options = {}) {
   const paintFront = () => {
     const o = outlineOf(session.doc);
     const fields = o.front ?? [{ key: "title", label: S.titleDefault }, { key: "authors", label: S.authorsDefault }];
-    frontBox.replaceChildren(h("h2", { text: S.frontHead }), h("p", { class: "dg-hint", text: o.name }), h("div", { class: "dg-grid" }, ...fields.map((f) => {
+    frontHint.textContent = o.name;
+    frontBody.replaceChildren(...fields.map((f) => {
       const many = f.key === "authors";
       const el = h(many ? "textarea" : "input", { class: many ? "ui-editor" : "ui-input", value: session.doc.front[f.key] ?? "", ...(many ? { rows: 3 } : { type: "text" }),
         oninput: (e) => { typing = true; session.setFront(f.key, e.target.value); typing = false; paintResult(); } });
-      return h("div", {}, field(f.label, el), f.hint ? h("p", { class: "dg-hint", text: f.hint }) : null);
-    })));
+      return h("div", {}, field(f.label, el), f.hint ? h("p", { class: "ui-note", text: f.hint }) : null);
+    }));
   };
 
   // ---- repeats (blocks)
@@ -122,20 +138,47 @@ export function createView(root, session, options = {}) {
     const o = outlineOf(session.doc);
     repeatBox.replaceChildren(...repeatsOf(o.sections).map((rp) => {
       const list = session.doc.repeats[rp.id] ?? [];
-      return h("section", { class: "dg-panel" }, h("h2", { text: fill(S.blocksHead, { label: rp.label ?? rp.id }) }),
-        ...list.map((r) => h("div", { class: "dg-row" },
+      return card(h("h3", { text: fill(S.blocksHead, { label: rp.label ?? rp.id }) }), S.blocksHelp,
+        ...list.map((r) => h("div", { class: "dg-row dg-item" },
           field(S.blockName, h("input", { class: "ui-input", type: "text", value: r.name, onchange: (e) => session.setInstance(rp.id, r.key, { name: e.target.value }) })),
           field(S.blockOwner, h("input", { class: "ui-input", type: "text", value: r.owner, onchange: (e) => session.setInstance(rp.id, r.key, { owner: e.target.value }) })),
           h("button", { class: "ui-btn is-quiet", type: "button", text: S.removeBlock, onclick: () => session.removeInstance(rp.id, r.key) }))),
         h("div", { class: "dg-row" },
-          h("button", { class: "ui-btn", type: "button", text: S.addBlock, onclick: () => session.addInstance(rp.id) }),
+          h("button", { class: "ui-btn is-primary", type: "button", text: S.addBlock, onclick: () => session.addInstance(rp.id) }),
           h("button", { class: "ui-btn", type: "button", text: S.fromDiagram, disabled: !session.sources.diagram, onclick: () => session.useBlocksFromDiagram(rp.id) })));
     }));
   };
 
   // ---- sections
-  const secBox = h("div", { class: "dg" });
-  const rows = new Map();   // item id -> { el, badge, item }
+  const secList = h("div", { class: "dg-secs" });
+  const secBox = card(h("h3", { text: S.sectionsHead }), S.sectionsHelp, secList);
+  const rows = new Map();   // item id -> { el, badge, item, area }
+
+  // ---- Insert panel (DOCSTYLE): chips put Markdown at the caret of the section last typed in; one Undo step each.
+  // A chip per label found in the text ({#fig:id} and so on) inserts a cross reference to it.
+  let lastArea = null;
+  const refBox = h("span", { class: "dg-refs" });
+  const insertBar = h("div", { class: "ui-chips is-sticky dg-insert", role: "toolbar", "aria-label": S.insertHead },
+    h("span", { class: "ui-chips-head", text: S.insertHead }),
+    ...Object.keys(S.snippet).map((k) => h("button", { class: "ui-btn", type: "button", "data-insert": k, text: S.insertKinds[k], onclick: () => insertAt(S.snippet[k], k !== "citation") })),
+    refBox);
+  const paintRefs = () => {
+    const seen = new Set();
+    for (const it of session.items()) if (it.hasBody) for (const m of String(session.content(it).body ?? "").matchAll(LABEL)) seen.add(m[1]);
+    refBox.replaceChildren(...[...seen].map((id) => h("button", { class: "ui-btn dg-ref", type: "button", "data-ref": id, text: id, onclick: () => insertAt(`@${id}`, false) })));
+  };
+  function insertAt(snip, block) {
+    const id = lastArea?.getAttribute("data-sec"), row = id ? rows.get(id) : null;
+    if (!row || row.area !== lastArea) { say(S.insertWhere); return; }
+    const v = String(lastArea.value ?? ""), s = lastArea.selectionStart ?? v.length, e = lastArea.selectionEnd ?? s;
+    const before = v.slice(0, s), after = v.slice(e);
+    const pre = !block || !before || before.endsWith("\n\n") ? "" : before.endsWith("\n") ? "\n" : "\n\n";
+    const post = !block || !after || after.startsWith("\n") ? "" : "\n\n";
+    const next = before + pre + snip + post + after, at = (before + pre + snip).length;
+    typing = true; session.endTyping(); session.type(id, next); session.endTyping(); typing = false;
+    lastArea.value = next; lastArea.focus(); lastArea.setSelectionRange?.(at, at);
+    say(""); paintStatus(); paintResult();
+  }
   const noBlock = (it) => !it.instance && !session.doc.front.block?.trim() && needsBlock(session.outline, it.id);
   const badgeText = (it, status) => (status === "empty" && noBlock(it) ? S.statusNeedsBlock : STATUS[status] ?? S.statusNone);
   const paintStatus = () => {
@@ -147,13 +190,15 @@ export function createView(root, session, options = {}) {
   };
   const paintSections = () => {
     rows.clear();
-    secBox.replaceChildren(...session.items().filter((it) => it.kind !== "toc").map((it) => {
+    lastArea = null;
+    secList.replaceChildren(insertBar, ...session.items().filter((it) => it.kind !== "toc").map((it) => {
       const head = (badge) => h("div", { class: "dg-head" }, h(`h${Math.min(it.depth + 2, 6)}`, { text: it.title }), badge);
-      if (!it.hasBody) return h("section", { class: "dg-sec", "data-status": "none" }, head(null), it.hint ? h("p", { class: "dg-hint", text: it.hint }) : null);
+      if (!it.hasBody) return h("section", { class: "dg-sec", "data-status": "none" }, head(null), it.hint ? h("p", { class: "ui-note", "data-tip": S.hintLabel, text: it.hint }) : null);
       const c = session.content(it), status = session.status(it);
       const badge = h("span", { class: "dg-badge", text: badgeText(it, status) });
-      const area = h("textarea", { class: "ui-editor", value: c.body, "aria-label": fill(S.fieldLabel, { title: it.title }),
-        oninput: (e) => { typing = true; session.type(it.id, e.target.value); typing = false; paintStatus(); paintResult(); } });
+      const area = h("textarea", { class: "ui-editor", value: c.body, "data-sec": it.id, "aria-label": fill(S.fieldLabel, { title: it.title }),
+        onfocus: (e) => { lastArea = e.target; },
+        oninput: (e) => { lastArea = e.target; typing = true; session.type(it.id, e.target.value); typing = false; paintStatus(); paintResult(); } });
       const up = pickFile(".md,.markdown,.txt,text/markdown,text/plain", async (f) => { session.setBody(it.id, await f.text()); });
       const tools = h("div", { class: "dg-row" },
         h("button", { class: "ui-btn", type: "button", text: S.upload, onclick: up.open }), up.input,
@@ -161,20 +206,25 @@ export function createView(root, session, options = {}) {
         it.autofill && c.mode === "manual" ? h("button", { class: "ui-btn", type: "button", text: S.autoAgain, onclick: () => session.setAuto(it.id, true) }) : null);
       const notes = c.mode === "auto" ? [S.autoNote, ...c.notes] : it.autofill ? [S.manualNote] : [];
       const el = h("section", { class: "dg-sec" + (c.mode === "auto" ? " is-auto" : ""), "data-status": status }, head(badge),
-        it.hint ? h("p", { class: "dg-hint", title: S.hintLabel, text: it.hint }) : null, area, tools, ...notes.map((n) => h("p", { class: "dg-hint", text: n })));
-      rows.set(it.id, { el, badge, item: it });
+        it.hint ? h("p", { class: "ui-note", "data-tip": S.hintLabel, text: it.hint }) : null, area, tools, ...notes.map((n) => h("p", { class: "ui-note", text: n })));
+      rows.set(it.id, { el, badge, item: it, area });
       return el;
     }));
   };
   // ---- attached figure files
-  const attachBox = h("section", { class: "dg-panel" });
+  const attachMore = more(S.attachHead), attachBody = h("div", { class: "dg-body" });
+  attachMore.append(attachBody);
+  const attachBox = h("section", { class: "ui-form-card" }, attachMore);
   const attachFile = pickFile("image/*,.pdf", async (f) => { session.attach(f.name, new Uint8Array(await f.arrayBuffer())); });
-  const paintAttach = () => attachBox.replaceChildren(h("h2", { text: S.attachHead }), h("p", { class: "dg-hint", text: S.attachHelp }),
-    ...[...session.attached.keys()].map((n) => h("div", { class: "dg-row" }, h("span", { text: n }), h("button", { class: "ui-btn is-quiet", type: "button", text: S.detach, onclick: () => session.detach(n) }))),
-    h("button", { class: "ui-btn", type: "button", text: S.attach, onclick: attachFile.open }), attachFile.input);
+  const paintAttach = () => {
+    const names = [...session.attached.keys()];
+    attachBody.replaceChildren(h("p", { class: "ui-note", text: S.attachHelp }),
+      ...(names.length ? names.map((n) => h("div", { class: "dg-row dg-item" }, h("span", { text: n }), h("button", { class: "ui-btn is-quiet", type: "button", text: S.detach, onclick: () => session.detach(n) }))) : [empty(S.figsNone)]),
+      h("div", { class: "dg-row" }, h("button", { class: "ui-btn is-primary", type: "button", text: S.attach, onclick: attachFile.open })), attachFile.input);
+  };
 
   // ---- outline editor and removed text
-  const editBox = h("div", { class: "dg" });
+  const editBox = h("div", { class: "dg-edit" });
   const editor = outlineEditor({ h, field, session, say,
     focusNext: (fk) => { nextFocus = fk; },
     typed: (run) => { typing = true; run(); typing = false; },
@@ -187,11 +237,11 @@ export function createView(root, session, options = {}) {
   const paintOrphans = () => {
     const list = session.doc.orphans ?? [];
     const targets = session.items().filter((it) => it.hasBody);
-    orphanBox.replaceChildren(...(list.length ? [h("section", { class: "dg-panel" }, h("h2", { text: S.removedHead }), h("p", { class: "dg-hint", text: S.removedHelp }),
+    orphanBox.replaceChildren(...(list.length ? [card(h("h3", { text: S.removedHead }), S.removedHelp,
       ...list.map((o, i) => {
         const into = h("select", { class: "ui-select", "data-fk": `into:${i}` }, ...targets.map((it) => h("option", { value: it.id, text: it.title })));
         into.value = (targets.find((it) => it.id === o.id) ?? targets.find((it) => session.status(it) === "empty") ?? targets[0])?.id ?? "";
-        return h("div", { class: "dg-orphan" }, h("h3", { text: o.title }), h("pre", { class: "dg-tex", tabindex: 0, text: o.body }),
+        return h("div", { class: "dg-orphan dg-item" }, h("h3", { text: o.title }), h("pre", { class: "dg-tex", tabindex: 0, text: o.body }),
           h("div", { class: "dg-row" }, field(S.restoreInto, into),
             h("button", { class: "ui-btn", type: "button", "data-fk": `restore:${i}`, text: S.restore, disabled: !targets.length, onclick: () => { nextFocus = "mode"; session.restoreOrphan(i, into.value); } })));
       }))] : []));
@@ -202,6 +252,7 @@ export function createView(root, session, options = {}) {
   const importBox = h("div", {});
   const libraryBox = h("div", {});
   const button = (fk, text, onclick, props = {}) => h("button", { class: "ui-btn", type: "button", "data-fk": fk, text, onclick, ...props });
+  const primary = (fk, text, onclick, props = {}) => button(fk, text, onclick, { class: "ui-btn is-primary", ...props });
   function importText(text) {
     const r = text === null ? { outlines: [], problems: [S.tooLarge] } : parseOutlineFile(text);
     incoming = r.outlines;
@@ -210,10 +261,10 @@ export function createView(root, session, options = {}) {
   }
   const paintImport = () => {
     const done = () => { incoming = []; paintImport(); };
-    importBox.replaceChildren(...(incoming.length ? [h("section", { class: "dg-panel" }, h("h2", { text: S.importHead }),
+    importBox.replaceChildren(...(incoming.length ? [card(h("h3", { text: S.importHead }), S.importHelp,
       h("ul", { class: "dg-list" }, ...incoming.map((o) => h("li", { text: o.name }))),
       h("div", { class: "dg-row" },
-        button("imp-save", S.importSave, () => {
+        primary("imp-save", S.importSave, () => {
           const error = incoming.map((o) => session.library.add(o).error).find(Boolean);
           if (error) { say(error, true); return; }
           say(S.savedOutline); done(); repaint("imp-open");
@@ -232,9 +283,9 @@ export function createView(root, session, options = {}) {
   const act = (r, fk) => { say(r.error ?? "", !!r.error); repaint(fk); };
   const paintLibrary = () => {
     const list = session.library.list();
-    libraryBox.replaceChildren(h("section", { class: "dg-panel" }, h("h2", { text: S.myOutlines }), h("p", { class: "dg-hint", text: S.libraryHelp }),
+    libraryBox.replaceChildren(card(h("h3", { text: S.myOutlines }), S.libraryHelp,
       h("div", { class: "dg-row" },
-        button("lib-save", S.saveOutline, () => {
+        primary("lib-save", S.saveOutline, () => {
           const old = session.doc.outline && session.library.get(session.doc.outline.id);
           if (old && !confirm(fill(S.confirmReplace, { name: old.name }))) return;
           nextFocus = "lib-save";
@@ -244,8 +295,8 @@ export function createView(root, session, options = {}) {
         button("lib-download", S.downloadOutline, () => downloadOutline(session.outline)),
         button("imp-open", S.importOutline, outlineFile.open),
         button("lib-all", S.exportAll, () => save("my_outlines.json", serializeOutlines(session.library.list().map((e) => e.outline)), "application/json"), { disabled: !list.length })),
-      list.length ? null : h("p", { text: S.noOutlines }),
-      ...list.map((e) => h("div", { class: "dg-row" },
+      list.length ? null : empty(S.noOutlines),
+      ...list.map((e) => h("div", { class: "dg-row dg-item" },
         field(S.savedName, h("input", { class: "ui-input", type: "text", "data-fk": `lib-name:${e.id}`, value: e.name, onchange: (ev) => act(session.library.rename(e.id, ev.target.value), `lib-name:${e.id}`) })),
         h("span", { class: "dg-hint", text: fill(S.versionLabel, { n: e.version }) }),
         button(`lib-use:${e.id}`, S.useOutline, () => { if (confirm(S.confirmNew)) session.use(e.outline); }),
@@ -261,28 +312,30 @@ export function createView(root, session, options = {}) {
   };
 
   // ---- result: warnings, LaTeX, downloads
-  const warnBox = h("section", { class: "dg-panel" });
+  const warnBody = h("div", { class: "dg-warn" });
+  const warnBox = card(h("h3", { text: S.warnHead }), S.warnHelp, warnBody);
   const texPre = h("pre", { class: "dg-tex", tabindex: 0, "aria-label": S.outputHead });
-  const outBox = h("section", { class: "dg-panel" });
+  const outBox = card(h("h3", { text: S.outputHead }), S.outputHelp);
   const withPng = async (figures) => {
     const pngs = new Map();
     for (const f of figures) { try { pngs.set(`${f.name}.png`, new Uint8Array(await (await pngOfPx(f.svg)).arrayBuffer())); } catch { /* no PNG outside a browser */ } }
     return { pngs: new Map([...pngs].filter(([, v]) => v.length)) };
   };
   const pngs = async (figures) => (await withPng(figures)).pngs;
-  outBox.append(h("h2", { text: S.outputHead }), texPre);
+  outBox.append(texPre);
   const paintResult = () => {
     const r = session.result();
     texPre.textContent = r.tex;
     const list = r.warnings.filter((w) => w.code !== "unfilled");
-    warnBox.replaceChildren(...[h("h2", { text: S.warnHead }),
+    paintRefs();
+    warnBody.replaceChildren(...[
       r.unfilled.length ? h("div", {}, h("h3", { text: `${S.unfilledHead} (${r.unfilled.length})` }), h("ul", { class: "dg-list" }, ...r.unfilled.map((u) => h("li", { text: u.title })))) : null,
       list.length ? h("ul", { class: "dg-list" }, ...list.map((w) => h("li", { text: w.title ? `${w.title}: ${w.message}` : w.message }))) : null,
-      !r.unfilled.length && !list.length ? h("p", { text: S.noWarn }) : null].filter(Boolean));
+      !r.unfilled.length && !list.length ? empty(S.noWarn) : null].filter(Boolean));
   };
   mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex }, exports: [], embed });
 
-  work.append(bar, importBox, frontBox, sourceBox, repeatBox, warnBox, editBox, libraryBox, secBox, orphanBox, attachBox, outBox);
+  work.append(importBox, frontBox, sourceBox, repeatBox, warnBox, editBox, libraryBox, secBox, orphanBox, attachBox, outBox);
 
   const paint = () => {
     const mine = session.library.list();
@@ -293,7 +346,7 @@ export function createView(root, session, options = {}) {
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
     paintFront(); paintSources(); paintAttach(); paintOrphans(); paintResult();
     repeatBox.hidden = secBox.hidden = editing;
-    if (editing) { rows.clear(); secBox.replaceChildren(); repeatBox.replaceChildren(); editBox.replaceChildren(editor()); paintLibrary(); }
+    if (editing) { rows.clear(); secList.replaceChildren(); repeatBox.replaceChildren(); editBox.replaceChildren(editor()); paintLibrary(); }
     else { editBox.replaceChildren(); libraryBox.replaceChildren(); paintRepeats(); paintSections(); }
   };
   const off = session.subscribe(() => {
@@ -330,5 +383,5 @@ export function createView(root, session, options = {}) {
   };
   root.addEventListener("keydown", onKey);
   paint();
-  return { say, strings: S, destroy() { off(); root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); } };
+  return { say, strings: S, destroy() { off(); tips?.stop(); root.removeEventListener("keydown", onKey); shell.destroy(); root.replaceChildren(); } };
 }

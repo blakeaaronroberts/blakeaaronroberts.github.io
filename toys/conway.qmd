@@ -8,6 +8,8 @@ toc: false
 <script src="../assets/js/toy-embed.js"></script>
 <link rel="stylesheet" href="../tools/shared/ui.css">
 <script type="module" src="../assets/js/toy-select.js"></script>
+<script type="module">import { bindRanges } from "../tools/shared/src/range.js"; bindRanges(); // TOYUX1: the shared fader fill (--p) on every .ui-range
+</script>
 <style>
   html:has(.gol), body:has(.gol) { overflow: hidden; }
   body:has(.gol) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
@@ -239,23 +241,13 @@ toc: false
     pointer-events: all;
   }
 
-  .gol-controls-toggle {
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0 !important;
-    font-size: 1.25rem !important;
-    line-height: 1;
-    pointer-events: all;
-  }
+  .gol-controls-toggle { pointer-events: all; }
 
   .gol-control-panel {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 1px;
-    padding: 1px;
-    background: var(--gol-grid);
-    border: 1px solid var(--gol-grid);
-    border-radius: 0;
+    gap: var(--ui-s2);
+    padding: var(--ui-s2);
     pointer-events: all;
     width: min(100%, 1000px);
   }
@@ -263,68 +255,14 @@ toc: false
   .control-group {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.65rem 0.75rem;
-    background: var(--gol-background);
+    gap: var(--ui-s1);
+    padding: var(--ui-s2) var(--ui-s3);
+    min-width: 0;
   }
 
-  .control-group label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--gol-ink);
-    font-family: var(--bs-font-monospace);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-
-  .control-group input[type="range"] {
-    width: 100%;
-    height: 4px;
-    border-radius: 0;
-    background: var(--gol-grid);
-    outline: none;
-    -webkit-appearance: none;
-  }
-
-  .control-group input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 14px;
-    height: 14px;
-    border-radius: 0;
-    background: var(--role-accent);
-    border: 1px solid var(--gol-ink);
-    cursor: pointer;
-    box-shadow: none;
-  }
-
-  .control-group input[type="range"]::-moz-range-thumb {
-    width: 14px;
-    height: 14px;
-    border-radius: 0;
-    background: var(--role-accent);
-    cursor: pointer;
-    border: 1px solid var(--gol-ink);
-    box-shadow: none;
-  }
-
-  .control-value {
-    font-size: 0.7rem;
-    color: var(--gol-muted);
-    font-family: var(--bs-font-monospace);
-  }
+  .control-value { white-space: normal; }
 
   .control-group .ui-select-root { display: block; width: 100%; }
-  .control-group select {
-    width: 100%;
-    padding: 0.4rem;
-    border: 1px solid var(--gol-grid);
-    background: var(--gol-background);
-    color: var(--gol-ink);
-    border-radius: 0;
-    font-family: var(--bs-font-monospace);
-    font-size: 0.75rem;
-  }
 
   .button-group {
     display: flex;
@@ -434,7 +372,7 @@ toc: false
     border: 1px solid var(--gol-grid);
   }
 
-  .gol button {
+  .gol button:not(.ui-btn, .ui-tab) {
     padding: 0.5rem 1rem;
     background: var(--gol-background);
     color: var(--gol-ink);
@@ -450,12 +388,12 @@ toc: false
     box-shadow: none;
   }
 
-  .gol button:hover {
+  .gol button:not(.ui-btn, .ui-tab):hover {
     background: color-mix(in srgb, var(--gol-accent) 12%, var(--gol-background));
     border-color: var(--gol-accent);
   }
 
-  .gol button:active {
+  .gol button:not(.ui-btn, .ui-tab):active {
     background: color-mix(in srgb, var(--gol-accent) 22%, var(--gol-background));
   }
 
@@ -488,10 +426,12 @@ toc: false
   }
 
   .gol-info-dialog {
-    background: var(--gol-background);
-    color: var(--gol-ink);
+    background: var(--role-raised);
+    color: var(--role-ink);
     padding: 1.5rem;
-    border: 1px solid var(--gol-grid);
+    border: 0;
+    border-radius: var(--ui-r-lg);
+    box-shadow: var(--ui-shadow-float);
     width: min(42rem, calc(100vw - 2rem));
     max-height: calc(100dvh - 2rem);
     overflow-y: auto;
@@ -499,7 +439,7 @@ toc: false
   }
 
   .gol-info-dialog::backdrop {
-    background: color-mix(in srgb, var(--gol-background) 80%, transparent);
+    background: var(--role-scrim);
   }
 
   .gol-info-heading {
@@ -591,17 +531,14 @@ toc: false
     display: none;
   }
 
-  .automata-tabs, .world-log-nav {
+  .world-log-nav {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-bottom: 1rem;
   }
 
-  .gol .automata-tabs [aria-selected="true"] {
-    border-color: var(--gol-accent);
-    color: var(--gol-accent);
-  }
+  .automata-tabs { width: fit-content; margin-bottom: 1rem; }
 
   .automata-views {
     display: grid;
@@ -759,41 +696,6 @@ toc: false
       padding: 0.5rem;
     }
 
-    .control-group label {
-      font-size: 0.68rem;
-    }
-
-    .control-group input[type="range"] {
-      height: 36px;
-      background: transparent;
-      touch-action: pan-y;
-    }
-
-    .control-group input[type="range"]::-webkit-slider-runnable-track {
-      height: 4px;
-      background: var(--gol-grid);
-    }
-
-    .control-group input[type="range"]::-moz-range-track {
-      height: 4px;
-      background: var(--gol-grid);
-    }
-
-    .control-group input[type="range"]::-webkit-slider-thumb {
-      width: 22px;
-      height: 22px;
-      margin-top: -9px;
-    }
-
-    .control-group input[type="range"]::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-    }
-
-    .control-group select {
-      min-height: 44px;
-    }
-
     .button-group {
       display: grid;
       width: 100%;
@@ -874,7 +776,7 @@ toc: false
       <div class="gol-controls" id="gameControls">
         <div class="gol-controls-heading">
           <button
-            class="gol-controls-toggle"
+            class="gol-controls-toggle ui-btn is-icon"
             id="toggleControls"
             type="button"
             aria-controls="controlsContent"
@@ -882,37 +784,37 @@ toc: false
             aria-label="Minimize controls"
             data-tip="Minimize controls"
           >−</button>
-          <button id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="gameInfo">Info</button>
-          <button id="patternsBtn" type="button" aria-haspopup="dialog" aria-controls="patternInfo">Automata: <span id="patternTotal">0</span></button>
+          <button class="ui-btn" id="infoBtn" type="button" aria-haspopup="dialog" aria-controls="gameInfo">Info</button>
+          <button class="ui-btn" id="patternsBtn" type="button" aria-haspopup="dialog" aria-controls="patternInfo">Automata: <span id="patternTotal">0</span></button>
         </div>
         <div class="gol-controls-content" id="controlsContent">
-          <div class="gol-control-panel">
+          <div class="gol-control-panel ui-panel">
         <div class="control-group">
-          <label for="gridSize">Grid Size</label>
-          <input type="range" id="gridSize" min="4" max="128" value="32" step="2">
-          <div class="control-value"><span id="gridSizeValue">32</span> cells per side</div>
+          <label class="ui-micro" for="gridSize">Grid Size</label>
+          <input class="ui-range" type="range" id="gridSize" min="4" max="128" value="32" step="2">
+          <div class="control-value ui-readout"><span id="gridSizeValue">32</span> cells per side</div>
         </div>
 
         <div class="control-group">
-          <label for="speed">Speed</label>
-          <input type="range" id="speed" min="1" max="32" value="6" step="1">
-          <div class="control-value"><span id="speedValue">6</span> gen/sec</div>
+          <label class="ui-micro" for="speed">Speed</label>
+          <input class="ui-range" type="range" id="speed" min="1" max="32" value="6" step="1">
+          <div class="control-value ui-readout"><span id="speedValue">6</span> gen/sec</div>
         </div>
 
         <div class="control-group">
-          <label for="density">Initial Density</label>
-          <input type="range" id="density" min="0" max="100" value="30" step="5">
-          <div class="control-value"><span id="densityValue">30</span>%</div>
+          <label class="ui-micro" for="density">Initial Density</label>
+          <input class="ui-range" type="range" id="density" min="0" max="100" value="30" step="5">
+          <div class="control-value ui-readout"><span id="densityValue">30</span>%</div>
         </div>
 
         <div class="control-group">
-          <label for="aging">Aging Factor</label>
-          <input type="range" id="aging" min="0" max="100" value="0" step="5">
-          <div class="control-value"><span id="agingValue">0</span>% setting · <span id="agingChance">0%</span> automaton death chance</div>
+          <label class="ui-micro" for="aging">Aging Factor</label>
+          <input class="ui-range" type="range" id="aging" min="0" max="100" value="0" step="5">
+          <div class="control-value ui-readout"><span id="agingValue">0</span>% setting · <span id="agingChance">0%</span> automaton death chance</div>
         </div>
 
         <div class="control-group">
-          <label for="neighborhood">Neighborhood</label>
+          <label class="ui-micro" for="neighborhood">Neighborhood</label>
           <select id="neighborhood">
             <option value="moore">Moore (8-way)</option>
             <option value="von-neumann">Von Neumann (4-way)</option>
@@ -921,17 +823,17 @@ toc: false
         </div>
 
         <div class="control-group">
-          <label for="oscillation">Oscillation</label>
-          <input type="range" id="oscillation" min="0" max="100" value="0" step="1" aria-describedby="oscillationDescription">
-          <div class="control-value" id="oscillationDescription"><span id="oscillationValue">0</span>% setting · <span id="oscillationChance">0%</span> flip chance</div>
+          <label class="ui-micro" for="oscillation">Oscillation</label>
+          <input class="ui-range" type="range" id="oscillation" min="0" max="100" value="0" step="1" aria-describedby="oscillationDescription">
+          <div class="control-value ui-readout" id="oscillationDescription"><span id="oscillationValue">0</span>% setting · <span id="oscillationChance">0%</span> flip chance</div>
         </div>
           </div>
 
           <div class="history-storage-notice" id="historyStorageNotice" role="status" hidden></div>
 
           <div class="button-group">
-            <button id="resetBtn">Reset</button>
-            <button id="pauseBtn">Pause</button>
+            <button class="ui-btn" id="resetBtn" type="button">Reset</button>
+            <button class="ui-btn is-primary" id="pauseBtn" type="button">Pause</button>
           </div>
         </div>
         <div class="automaton-notice" id="automatonNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
@@ -963,7 +865,7 @@ toc: false
     <dialog class="gol-info-dialog" id="gameInfo" aria-labelledby="gameInfoTitle">
       <div class="gol-info-heading">
         <h2 id="gameInfoTitle" tabindex="-1" autofocus>Conway's Game of Life</h2>
-        <button class="gol-info-close" id="closeInfo" type="button">Close</button>
+        <button class="gol-info-close ui-btn" id="closeInfo" type="button">Close</button>
       </div>
       <h3>Rules</h3>
       <p>In standard Life, all cells update simultaneously using their eight surrounding neighbors (<a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life#Rules">Wikipedia</a>):</p>
@@ -1015,11 +917,11 @@ toc: false
     <dialog class="gol-info-dialog" id="patternInfo" aria-labelledby="patternInfoTitle">
       <div class="gol-info-heading">
         <h2 id="patternInfoTitle" tabindex="-1" autofocus>World observer</h2>
-        <button class="gol-info-close" id="closePatterns" type="button">Close</button>
+        <button class="gol-info-close ui-btn" id="closePatterns" type="button">Close</button>
       </div>
-      <div class="automata-tabs" role="tablist" aria-label="World observer">
-        <button id="guideTab" type="button" role="tab" aria-selected="true" aria-controls="guidePanel">Automata</button>
-        <button id="worldTab" type="button" role="tab" aria-selected="false" aria-controls="worldPanel" tabindex="-1">World stats</button>
+      <div class="automata-tabs ui-tabs" role="tablist" aria-label="World observer">
+        <button class="ui-tab" id="guideTab" type="button" role="tab" aria-selected="true" aria-controls="guidePanel">Automata</button>
+        <button class="ui-tab" id="worldTab" type="button" role="tab" aria-selected="false" aria-controls="worldPanel" tabindex="-1">World stats</button>
       </div>
       <div id="guidePanel" class="world-panel" role="tabpanel" aria-labelledby="guideTab">
       <div class="pattern-list-view" id="patternListView">
@@ -1030,7 +932,7 @@ toc: false
         <div class="pattern-list" id="patternList"></div>
       </div>
       <div class="pattern-detail" id="patternDetail" hidden>
-        <button id="backToPatterns" type="button">Back to automata</button>
+        <button class="ui-btn is-quiet" id="backToPatterns" type="button">Back to automata</button>
         <h3 id="patternName" tabindex="-1"></h3>
         <p id="patternKind"></p>
         <p id="patternDescription"></p>
@@ -1071,8 +973,8 @@ toc: false
         <p id="worldLogNote"></p>
         <ol class="world-log" id="worldLog"></ol>
         <div class="world-log-nav">
-          <button id="olderEvents" type="button">Older</button>
-          <button id="newerEvents" type="button">Newer</button>
+          <button class="ui-btn" id="olderEvents" type="button">Older</button>
+          <button class="ui-btn" id="newerEvents" type="button">Newer</button>
         </div>
       </div>
     </dialog>

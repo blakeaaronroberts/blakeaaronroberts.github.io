@@ -12,6 +12,8 @@ import { emitter } from "../../shared/src/tool.js";
 import { focusTarget, targetId } from "../../shared/src/design/nav.js";
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
 export { SOURCE_KEYS } from "./sources.js";
+// MDTEX: the Markdown to LaTeX converter, for the Markdown to LaTeX tool (tools/md-to-latex) through this module's index.js only.
+export { mdToLatex, parseFrontMatter, inline, texEscape, bibItems } from "./markdown.js";
 
 export const meta = {
   id: "doc-generator",

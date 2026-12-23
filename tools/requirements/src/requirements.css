@@ -1,30 +1,13 @@
 /* Engineering Requirement tool. UX2 look: one centred floating column, borderless fields, surface steps instead of lines.
-   Roles and tokens only (tools/shared/ui.css, custom.scss). Spacing 4/8/12/16/24/40/64. Radius 4 small, 8 fields and chips, 12 cards and bars.
+   The column, cards, fields, chip panel, disclosure and empty lines are shared (tools/shared/form-card.css, IFSTYLE); this sheet
+   keeps only what is the tool's own. Roles and tokens only (tools/shared/ui.css, custom.scss). Spacing 4/8/12/16/24/40/64. Radius 4 small, 8 fields and chips, 12 cards and bars.
    State is carried by the word and the mark, never colour alone. */
-.rq, .rq-pane-body { display: grid; gap: 40px; align-content: start; font: 400 var(--ui-text-body)/1.5 var(--ui-font-text); color: var(--role-ink); }
-.rq { --ui-h: 36px; max-width: 45rem; width: 100%; margin: 0 auto; box-sizing: border-box; padding: 40px 16px 64px; background: var(--role-background); min-width: 0; }
-.rq-pane-body { gap: 16px; padding: 8px; }
-.rq h3, .rq-pane-body h3 { margin: 0; padding: 0; border: 0; font: 600 var(--ui-text-body)/1.3 var(--ui-font-text); }
-.rq h3 { font-size: 1.0625rem; }
-.rq .ui-note { color: var(--role-muted); margin: 0; }
 .rq-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .rq-scroll { overflow-x: auto; }
-.rq-empty { color: var(--role-muted); margin: 0; }
 .rq .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* floating cards: a raised surface, no outline */
-.rq > section { background: var(--role-raised); border-radius: var(--ui-r-lg); padding: 24px; display: grid; gap: 24px; min-width: 0; }
-.rq > section > section { display: grid; gap: 8px; }
 [data-role="builder"] { gap: 24px; }
 
-/* fields: borderless fill on the sunken step, label above (UX2). One look for every text input in the tool. */
-.rq .ui-label { display: grid; gap: 4px; }
-.rq .ui-input { box-sizing: border-box; width: 100%; height: 36px; padding: 0 12px; font: 400 var(--ui-text-body)/1 var(--ui-font-text); color: var(--role-ink); background: var(--role-sunken); border: 0; border-radius: var(--ui-r-md); min-width: 0; }
-.rq .ui-input::placeholder { color: var(--role-muted); }
-.rq .ui-input:hover { background: color-mix(in srgb, var(--role-ink) 4%, var(--role-sunken)); }
-.rq .ui-input:focus { background: var(--role-raised); outline: 2px solid var(--role-focus); outline-offset: 0; }
-.rq .ui-input[aria-invalid="true"] { box-shadow: inset 0 -2px 0 var(--role-problem); }
-.rq .ui-select, .rq .ui-select-root button { border: 0; border-radius: var(--ui-r-md); background: var(--role-sunken); min-height: 36px; }
 .rq-slots { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .rq-slots .ui-label { flex: 1 1 12rem; }
 
@@ -35,15 +18,6 @@
 .rq-for, .rq-parts { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .rq-cr { display: flex; gap: 8px; align-items: center; }
 
-/* floating insert bar: raised, radius 12, stays in view while the sentence is built; groups spaced, no dividers */
-.rq-insert { position: sticky; top: 16px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; padding: 8px 12px; background: var(--role-surface); border-radius: var(--ui-r-lg); }
-.rq-insert .ui-btn { background: transparent; }
-.rq-insert .ui-btn:hover { background: var(--role-hover); }
-/* buttons sit on a raised card, so they step to the surface fill */
-.rq .ui-btn:not(.is-primary):not(.is-quiet) { background: var(--role-surface); }
-.rq .ui-btn:not(.is-primary):not(.is-quiet):hover { background: var(--role-hover); }
-.rq .ui-btn:disabled { background: transparent; }
-
 /* sentence parts: a chip is a filled step, never an outline */
 .rq-part { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px; border: 0; border-radius: var(--ui-r-md); }
 .rq-chip { border: 0; background: var(--role-surface); }
@@ -52,9 +26,6 @@
 .rq-ib svg { width: 16px; height: 16px; }
 .rq-flip svg { transform: scaleX(-1); }
 .rq-sentence { margin: 0; padding: 12px; font-style: italic; background: var(--role-surface); border-radius: var(--ui-r-md); }
-.rq-more > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
-.rq-more > summary:focus-visible { outline: 2px solid var(--role-focus); outline-offset: 2px; }
-.rq-more[open] > summary { margin-bottom: 16px; }
 .rq-more > .rq-slots { margin-bottom: 24px; }
 .rq-flags { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .rq-flag { padding: 8px 12px; background: var(--role-surface); border-radius: var(--ui-r-md); }
@@ -72,20 +43,9 @@
 
 /* narrow: one column, 44 px targets */
 .fe[data-fit="narrow"] .ui-btn { min-height: var(--ui-h-touch, 44px); }
-.fe[data-fit="narrow"] .rq { padding: 16px 16px 40px; gap: 24px; }
-.fe[data-fit="narrow"] .rq > section { padding: 16px; }
 .fe[data-fit="narrow"] .rq-er { grid-template-columns: 1fr; }
 .fe[data-fit="narrow"] .rq-meta { grid-column: auto; }
-.fe[data-fit="narrow"] .rq-insert { position: static; }
-@media (prefers-reduced-motion: reduce) { .rq * { transition: none !important; } }
 
-/* ER9: floating-label fields keep their own height and padding in the builder, so the label never sits on the typed text */
-.rq .ui-float .ui-input { height: 52px; padding: 22px 12px 4px; }
-.rq .ui-float .ui-select, .rq .ui-float .ui-select-root button { min-height: 52px; }
-/* the Insert header is a heading, not a button: its own line, small caps weight; the buttons below are the choices */
-.rq-insert { gap: 8px; padding: 12px; }
-.rq-insert-head { flex: 0 0 100%; color: var(--role-muted); font: 600 var(--ui-text-micro)/1.2 var(--ui-font-text); letter-spacing: .06em; text-transform: uppercase; }
-.rq-insert .ui-btn { background: var(--role-raised); border-radius: var(--ui-r-md); }
 /* parts: one chip per row, controls share the row and wrap instead of colliding */
 .rq-parts { display: grid; gap: 8px; }
 .rq-part { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }

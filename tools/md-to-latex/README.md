@@ -1,0 +1,9 @@
+# Markdown to LaTeX (`tools/md-to-latex`)
+
+Turns a finished Markdown or Quarto document into a complete `.tex` file (IEEEtran by default, `article`, or `corporate`, a Word-style business report: 1 inch margins, Helvetica-style sans via `helvet`, booktabs tables with header fill and banded rows; needs pdflatex and the standard packages geometry, booktabs, xcolor, titlesec, fancyhdr, caption). Paste the text or open a `.md` or `.qmd` file; copy or download the result. A live LaTeX preview and a warnings list show what to fix. Stand-alone page: `index.qmd`.
+
+- Input: Markdown text, or a `.md` or `.qmd` file. YAML front matter (`title`, `author`, `date`, `abstract`) fills the preamble.
+- Output: one `.tex` file. Figure files and `references.bib` are not made; the warnings name what to supply.
+- Footnotes: `[^id]` with a `[^id]: text` definition (continue with paragraphs indented 4 spaces) or inline `^[text]` become LaTeX `\footnote`. In a table or caption the note text follows the table. An unknown id or an unused definition stays as plain text with a warning.
+- Converter: `mdToLatex` in `tools/doc-generator/src/markdown.js`, through that module's `src/index.js`.
+- Tests: `quarto run tools/md-to-latex/test/run.js`.

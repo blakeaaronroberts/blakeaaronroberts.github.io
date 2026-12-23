@@ -1,3 +1,5 @@
+/* Still Point. The field (canvas) keeps its own colours (--fig-*); the chrome is the tools' look (TOYUX1-C):
+   controls are ui-btn in a ui-floatbar, labels are ui-micro, spacing and type come from --ui-* tokens. Roles and tokens only. */
 html:has(.still-point), body:has(.still-point) { overflow: hidden; }
 body:has(.still-point) :is(#title-block-header, .quarto-title-block, #quarto-margin-sidebar, footer.footer, nav.page-navigation) { display: none; }
 .still-point {
@@ -7,20 +9,25 @@ body:has(.still-point) :is(#title-block-header, .quarto-title-block, #quarto-mar
 body.quarto-light .still-point { background: var(--fig-background); color: var(--fig-ink); }
 html.toy-embedded .still-point { top: 0; }
 .still-point canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.still-point canvas:focus-visible { outline: 2px solid var(--role-accent); outline-offset: -3px; }
+.still-point canvas:focus-visible { outline: 2px solid var(--role-focus); outline-offset: -3px; }
 .still-header, .still-footer { position: absolute; left: 0; right: 0; pointer-events: none; }
-.still-header { top: 0; display: flex; justify-content: space-between; align-items: start; gap: .75rem; padding: 1.1rem 1.25rem; }
-.still-header h1 { margin: .15rem 0 0; font-size: 1.1rem; }
-.still-kicker, .still-footer { font-family: var(--bs-font-monospace); font-size: .68rem; letter-spacing: .04em; }
-.still-kicker, .still-footer { color: var(--fig-dark-low); }
-body.quarto-light :is(.still-kicker, .still-footer) { color: var(--fig-muted); }
-.still-actions { display: flex; gap: .35rem; pointer-events: auto; }
-.still-footer { bottom: 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: 1rem 1.25rem; }
+.still-header { top: 0; display: flex; justify-content: space-between; align-items: start; gap: var(--ui-s3); padding: var(--ui-s4); }
+.still-header h1 { margin: var(--ui-s1) 0 0; padding: 0; border: 0; font: var(--ui-fw-heading) var(--ui-fs-lead)/1.2 var(--ui-font-text); color: var(--role-ink); }
+.still-kicker { display: block; }
+.still-actions { pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; }
+.still-footer { bottom: 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--ui-s2); padding: var(--ui-s4); }
+.still-footer .ui-micro { padding: var(--ui-s1) var(--ui-s2); border-radius: var(--ui-r-sm); background: var(--role-raised); }
+/* Info: a ui-dialog (raised, r-lg, quiet Close). The heading stays an h2 for the outline, styled as the dialog's h5. */
+.still-info { border: 0; padding: 0; color: var(--role-ink); width: min(32rem, calc(100vw - 2 * var(--ui-s4))); max-width: none; max-height: min(85dvh, 60rem); overflow: auto; box-shadow: var(--ui-shadow-float); }
+.still-info::backdrop { background: color-mix(in srgb, var(--role-background) 70%, transparent); }
+.still-info header h2 { margin: 0; padding: 0; border: 0; font: var(--ui-fw-heading) var(--ui-fs-title)/1.25 var(--ui-font-text); color: var(--role-ink); }
+.still-info header h2:focus { outline: 0; }
+.still-info .b { padding-bottom: var(--ui-s4); }
+.still-info .b p { margin: 0 0 var(--ui-s2); }
+.still-info .b p:last-child { margin-bottom: 0; }
+.still-info .anchorjs-link { display: none; }
 @media (max-width: 600px) {
-  .still-header { padding: .7rem; flex-wrap: wrap; }
-  .still-header h1 { font-size: 1rem; }
-  .still-kicker { font-size: .58rem; }
-  .still-actions { gap: .2rem; }
-  .still-actions button { padding: .35rem .45rem; }
-  .still-footer { padding: .7rem; font-size: .62rem; }
+  .still-header { padding: var(--ui-s2); flex-wrap: wrap; }
+  .still-actions .ui-btn { padding: 0 var(--ui-s2); }
+  .still-footer { padding: var(--ui-s2); }
 }

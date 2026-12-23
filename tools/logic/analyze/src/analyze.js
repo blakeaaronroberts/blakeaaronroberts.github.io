@@ -9,6 +9,24 @@ import { compareNames } from "../../../shared/src/logic/model/logic/expr.mjs";
 import { formsOf } from "../../../shared/src/logic/forms.js";
 import { portLabels } from "../../../shared/src/portlabels.js";
 import { readMachine } from "../../../shared/src/logic/machine.js";
+import { expressionOfFunction } from "../../../shared/src/logic/handoff.js";
+
+/**
+ * L1.4, L5.5: opened files that are all `function/0.1` (one per file, or an array in a file) as one `output = expression`
+ * line each; null when any file is something else, so the caller reads the text as a circuit.
+ */
+export function linesOfFunctionFiles(texts) {
+  if (!texts.length) return null;
+  const lines = [];
+  for (const t of texts) {
+    let v;
+    try { v = JSON.parse(t); } catch { return null; }
+    const list = Array.isArray(v) ? v : [v];
+    if (!list.length || !list.every((fn) => fn?.schema === "function/0.1")) return null;
+    for (const fn of list) lines.push(`${fn.output ?? fn.id} = ${expressionOfFunction(fn) ?? "0"}`);
+  }
+  return lines;
+}
 
 /** Most inputs a table holds. The pinned model's limit (the `function` format allows 8 variables); circuit-model raises it, not this tool. */
 export const CAP = MAX_INPUTS;

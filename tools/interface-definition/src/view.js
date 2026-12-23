@@ -1,6 +1,8 @@
 // The DOM view of the Interface Definition tool (PLAN1 step 5): the shared form chrome (formSpec) like the Engineering Requirement
 // page. One card per interface: ends, type, ERs, then its properties, each with value, why and how. All rules are in the session
 // (state.js) and tools/shared/src/design/. A text edit keeps the cards as they are; only names and flags are repainted.
+// IFSTYLE: the look is the shared form page (tools/shared/form-card.css): card panels, section headings with a hint line,
+// chip panels for the starting directions and suggested properties, primary add buttons, muted empty lines.
 import { STRINGS as S } from "./strings.js";
 import { fill } from "./fill.js";
 import { focusTarget, targetId, toolHref } from "../../shared/src/design/nav.js";
@@ -61,7 +63,7 @@ export function createView(root, session, options = {}) {
   page = doc;
   const spec = formSpec({
     label: S.title, exportable: true,
-    main: '<div class="if"></div>', results: '<div class="if-pane-body if-results"></div>',
+    main: '<div class="if ui-form"></div>', results: '<div class="if-pane-body ui-form-pane if-results"></div>',
     cells: [{ cls: "if-count" }],
   });
   spec.panes = spec.panes.filter((p) => p.title !== "Inputs");   // IF5: the Add bar is in the work area
@@ -90,22 +92,23 @@ export function createView(root, session, options = {}) {
     return el;
   };
 
-  // ---- Add bar (IF5 2.1): each button starts a draft; nothing is saved until Add
+  // ---- Add bar (IF5 2.1): each button starts a draft; nothing is saved until Add. IFSTYLE: a chip panel at the top of the builder card.
   const start = (init) => { draft = blankDraft(init); paintBuilder(); builder.scrollIntoView?.(); };
   const adder = (role, text, init) => h("button", { class: "ui-btn", type: "button", "data-role": role, text, onclick: () => start(init) });
-  const addBar = h("section", { class: "if-insert", "data-role": "add-bar" }, h("h3", { text: S.addHead }), h("p", { class: "ui-note", text: S.addHelp }),
-    h("div", { class: "if-row" }, adder("add-in", S.addIn, { from: OUTSIDE, to: SYSTEM }), adder("add-out", S.addOut, { from: SYSTEM, to: OUTSIDE }), adder("add-internal", S.addInternal, { from: SYSTEM, to: SYSTEM })));
+  const addBar = h("div", { class: "if-insert ui-chips", role: "toolbar", "aria-label": S.addHead, "data-role": "add-bar" }, h("span", { class: "ui-chips-head", text: S.addHead }),
+    adder("add-in", S.addIn, { from: OUTSIDE, to: SYSTEM }), adder("add-out", S.addOut, { from: SYSTEM, to: OUTSIDE }), adder("add-internal", S.addInternal, { from: SYSTEM, to: SYSTEM }));
 
   // ---- builder (IF5 2.2): title, ends, type, ERs, properties, actions, footer
+  const addHelp = h("p", { class: "ui-note", "data-role": "add-help", text: S.addHelp });
   const builderTitle = h("h3", { "data-role": "builder-title" });
   const builderBody = h("div", { class: "if-builder-body", "data-role": "builder-body" });
   const addBtn = h("button", { class: "ui-btn is-primary", type: "button", "data-role": "commit", onclick: () => commit() });
   const cancelBtn = h("button", { class: "ui-btn", type: "button", "data-role": "cancel", text: S.cancel, hidden: true, onclick: () => { draft = blankDraft(); paintBuilder(); } });
-  const builder = h("section", { class: "if-builder", "data-role": "builder" }, builderTitle, builderBody, h("div", { class: "if-row" }, addBtn, cancelBtn));
+  const builder = h("section", { class: "if-builder ui-form-card", "data-role": "builder" }, builderTitle, addHelp, addBar, builderBody, h("div", { class: "if-row" }, addBtn, cancelBtn));
   const listHost = h("div", { class: "if-scroll", role: "region", "aria-label": S.listHead, tabindex: 0, "data-role": "list" });
-  const listBox = h("section", { class: "if-list" }, h("h3", { text: S.listHead }), listHost);
+  const listBox = h("section", { class: "if-list ui-form-card" }, h("h3", { text: S.listHead }), listHost);
   const legacyBox = h("div", { "data-role": "legacy-box" });
-  work.append(legacyBox, addBar, builder, listBox);
+  work.append(legacyBox, builder, listBox);
 
   const live = () => paintResults();
   function paintBuilder() {
@@ -118,11 +121,13 @@ export function createView(root, session, options = {}) {
     const names = suggestions(d.type);
     builderTitle.textContent = d.editingId ? fill(S.builderEditing, { id: d.editingId }) : S.builderHead;
     builderBody.replaceChildren(...[
-      ...(boundary(d) ? [h("p", { class: "ui-note", text: boundary(d) === "in" ? S.boundaryIn : S.boundaryOut })] : []),
+      h("section", { "data-role": "ends-section" }, h("h3", { text: S.endsHead }), h("p", { class: "ui-note", text: S.endsHelp }),
+      boundary(d) && h("p", { class: "ui-note", "data-role": "boundary", text: boundary(d) === "in" ? S.boundaryIn : S.boundaryOut }),
       h("div", { class: "if-ends", "data-role": "ends" },
         field(S.from, select(endOptions(d.from), d.from ?? "", "from", (v) => { d.from = v || null; paintBuilder(); live(); })), arrow(),
         field(S.to, select(endOptions(d.to), d.to ?? "", "to", (v) => { d.to = v || null; paintBuilder(); live(); })),
-        outsideLabel("from"), outsideLabel("to")),
+        outsideLabel("from"), outsideLabel("to"))),
+      h("section", { "data-role": "type-section" }, h("h3", { text: S.typeHead }), h("p", { class: "ui-note", text: S.typeHelp }),
       h("div", { class: "if-row", "data-role": "meta" },
         field(S.type, select(types, d.type, "type", (v) => {
           const fresh = v && !d.type && !d.props.length && typeInfo(v);
@@ -132,14 +137,14 @@ export function createView(root, session, options = {}) {
         })),
         field(S.ers, erIn)),
       erLinks,
-      k.ers && k.ers.length > 0 && h("ul", { class: "if-hints", "data-role": "er-hints" }, ...k.ers.map((e) => h("li", {}, h("b", { text: e.id }), h("span", { text: ` ${e.statement}` })))),
+      k.ers && k.ers.length > 0 && h("ul", { class: "if-hints", "data-role": "er-hints" }, ...k.ers.map((e) => h("li", {}, h("b", { text: e.id }), h("span", { text: ` ${e.statement}` }))))),
       k.ers && h("datalist", { id: "if-ers", "data-role": "er-list" }, ...k.ers.map((e) => h("option", { value: e.id, text: e.statement }))),
       names.length > 0 && h("datalist", { id: "if-sug", "data-role": "prop-suggest" }, ...names.map((v) => h("option", { value: v }))),
       (k.ers || k.blocks) && h("datalist", { id: "if-refs" }, ...[...(k.ers ?? []).map((e) => e.id), ...(k.blocks ?? []).map((b) => b.id)].map((v) => h("option", { value: v }))),
-      h("h4", { "data-role": "prop-head", text: fill(S.propertiesHead, { n: d.props.length }) }),
-      h("ul", { class: "if-props" }, ...d.props.map((p, n) => propertyRow(p, n, names.length > 0))),
-      names.length > 0 && h("div", { class: "if-hints", "data-role": "prop-hints" }, h("span", { class: "if-legend", text: S.suggestHead }),
-        ...names.filter((v) => !d.props.some((p) => p.name === v)).map((v) => h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "prop-hint", text: v, onclick: () => { d.props.push({ name: v, value: "", why: null, how: null }); paintBuilder(); } }))),
+      h("section", { "data-role": "props-section" }, h("h3", { "data-role": "prop-head", text: fill(S.propertiesHead, { n: d.props.length }) }), h("p", { class: "ui-note", text: S.propertiesHelp }),
+      d.props.length ? h("ul", { class: "if-props" }, ...d.props.map((p, n) => propertyRow(p, n, names.length > 0))) : h("p", { class: "ui-form-empty", "data-role": "props-empty", text: S.noProperties }),
+      names.length > 0 && h("div", { class: "ui-chips", role: "toolbar", "aria-label": S.suggestHead, "data-role": "prop-hints" }, h("span", { class: "ui-chips-head", text: S.suggestHead }),
+        ...names.filter((v) => !d.props.some((p) => p.name === v)).map((v) => h("button", { class: "ui-btn", type: "button", "data-role": "prop-hint", text: v, onclick: () => { d.props.push({ name: v, value: "", why: null, how: null }); paintBuilder(); } }))),
       h("div", { class: "if-row" },
         h("button", { class: "ui-btn", type: "button", "data-role": "prop-add", text: S.addProperty, onclick: () => { d.props.push({ name: "", value: "", why: null, how: null }); paintBuilder(); live(); } }),
         h("button", { class: "ui-btn", type: "button", "data-role": "prop-suggested", text: S.fillCommon, onclick: () => {
@@ -147,8 +152,8 @@ export function createView(root, session, options = {}) {
           for (const n of suggestions(d.type)) if (!have.has(n)) d.props.push({ name: n, value: "", why: null, how: null });
           paintBuilder(); live();
         } }),
-        d.editingId && h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "interface-remove", text: S.remove, onclick: () => remove(d.editingId) }))].filter(Boolean));
-    addBtn.textContent = d.editingId ? S.saveInterface : S.add; cancelBtn.hidden = !d.editingId;
+        d.editingId && h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "interface-remove", text: S.remove, onclick: () => remove(d.editingId) })))].filter(Boolean));
+    addBtn.textContent = d.editingId ? S.saveInterface : S.add; cancelBtn.hidden = !d.editingId; addBar.hidden = addHelp.hidden = !!d.editingId;
     live();
   }
 
@@ -167,12 +172,12 @@ export function createView(root, session, options = {}) {
         field(S.propValue, h("input", { class: "ui-input", type: "text", "data-role": "prop-value", value: p.value, oninput: (e) => { p.value = e.target.value; live(); } })),
         field(S.propUnit, select([["", S.unitNone], ...UNITS.map((u) => [u, u])], unit, "prop-unit", (u) => { p.value = splitUnit(p.value)[0] + u; paintBuilder(); })),
         h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "prop-remove", text: S.removeProperty, onclick: () => { draft.props.splice(n, 1); paintBuilder(); } })),
-      h("details", { class: "if-more", "data-role": "more", open: filled(p) }, h("summary", { text: S.whyHowToggle }),
-        h("div", { class: "if-row if-why" }, h("b", { class: "if-legend", text: S.whyHead }),
+      h("details", { class: "if-more ui-form-more", "data-role": "more", open: filled(p) }, h("summary", { text: S.whyHowToggle }),
+        h("div", { class: "if-row if-why" }, h("b", { class: "if-legend ui-form-label", text: S.whyHead }),
           field(S.whyKind, select(whyOpts, why.kind, "why-kind", (v) => { if (v) setWhy({ kind: v }); else { p.why = null; live(); } })),
           field(S.whyRef, h("input", { class: "ui-input", type: "text", "data-role": "why-ref", value: why.ref ?? "", list: k.ers || k.blocks ? "if-refs" : null, oninput: (e) => setWhy({ ref: e.target.value }) })),
           field(S.whyText, h("input", { class: "ui-input", type: "text", "data-role": "why-text", value: why.text ?? "", oninput: (e) => setWhy({ text: e.target.value }) }))),
-        h("div", { class: "if-row if-how" }, h("b", { class: "if-legend", text: S.howHead }),
+        h("div", { class: "if-row if-how" }, h("b", { class: "if-legend ui-form-label", text: S.howHead }),
           ...hows.map(([kind, label]) => h("label", { class: "ui-check" }, h("input", { type: "checkbox", "data-role": `how-${kind}`, checked: how.kinds.includes(kind),
             onchange: (e) => setHow({ kinds: e.target.checked ? [...new Set([...kinds(), kind])] : kinds().filter((x) => x !== kind) }) }), h("span", { text: label }))),
           field(S.howText, h("input", { class: "ui-input", type: "text", "data-role": "how-text", value: how.text ?? "", oninput: (e) => setHow({ text: e.target.value }) })))));
@@ -218,7 +223,7 @@ export function createView(root, session, options = {}) {
   // ---- list (IF5 2.4): grouped by ends; each row has one mark and word, Edit and Delete
   function paintList() {
     const list = session.doc.interfaces, all = session.flags();
-    if (!list.length) { listHost.replaceChildren(h("p", { class: "if-empty", text: S.empty })); return; }
+    if (!list.length) { listHost.replaceChildren(h("p", { class: "if-empty ui-form-empty", text: S.empty })); return; }
     const groups = new Map();
     for (const i of list) {
       const key = i.from || i.to ? `${endWord(i.from)} \u2192 ${endWord(i.to)}` : S.ungrouped;
@@ -240,7 +245,7 @@ export function createView(root, session, options = {}) {
   }
   function paintLegacy() {
     const p = session.pending;
-    legacyBox.replaceChildren(...(p ? [h("section", { class: "if-legacy", "data-role": "legacy" }, h("h3", { text: S.legacyHead }), h("p", { class: "ui-note", text: S.legacyHelp }),
+    legacyBox.replaceChildren(...(p ? [h("section", { class: "if-legacy ui-form-card", "data-role": "legacy" }, h("h3", { text: S.legacyHead }), h("p", { class: "ui-note", text: S.legacyHelp }),
       ...p.choices.map((c, n) => h("button", { class: "ui-btn", type: "button", "data-role": "legacy-choice", text: fill(S.legacyChoice, { n: n + 1, props: c.text }), onclick: () => session.chooseLegacy(n) })),
       h("button", { class: "ui-btn is-quiet", type: "button", "data-role": "legacy-none", text: S.legacyNone, onclick: () => session.chooseLegacy(null) }))] : []));
   }
