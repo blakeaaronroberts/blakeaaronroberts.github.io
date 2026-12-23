@@ -111,9 +111,10 @@ export function paintFrom(read) {
 
 const LABEL_W = 110, LANE_H = 28, PAD = 4, TOP = 16;
 
-/** The lanes and cursor as one SVG. `cursor` is a step index or null; `paint` gives the colours (theme variables on the page, or resolved values for a file). */
-export function waveSvg(lanes, view, { cursor = null, width = 640, paint = THEME_PAINT, title = "Waveforms", labels = true } = {}) {
-  const x0 = labels ? LABEL_W : 0, w = Math.max(20, width - x0), h = TOP + lanes.length * LANE_H + PAD;
+/** The lanes and cursor as one SVG. `cursor` is a step index or null; `paint` gives the colours (theme variables on the page, or resolved values for a file).
+ *  `labelWidth` is the signal-name column (110 px on the page, where clicks are mapped; an export widens it to fit). */
+export function waveSvg(lanes, view, { cursor = null, width = 640, paint = THEME_PAINT, title = "Waveforms", labels = true, labelWidth = LABEL_W } = {}) {
+  const x0 = labels ? labelWidth : 0, w = Math.max(20, width - x0), h = TOP + lanes.length * LANE_H + PAD;
   const X = (s) => x0 + view.xOf(s, w);
   const clipId = "wave-clip";
   let body = "";

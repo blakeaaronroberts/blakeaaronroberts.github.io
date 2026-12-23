@@ -1,6 +1,7 @@
 import { FIG_TOKENS, createSelection, createView, defaultSignals, instantOfStep, lanesOf, paintFrom, waveSvg } from "../src/wave.js";
 import { waveFormats } from "../src/output.js";
 import { createPlayback } from "../src/playback.js";
+import { outputFileName, resolveOutputFormat } from "../../shared/src/output-actions.js";
 import { assert, assertEquals } from "./fixtures.js";
 
 const step = (index, values) => ({ index, start: index, end: index + 1, values });
@@ -81,4 +82,25 @@ Deno.test("wave: export formats give svg and null when nothing is shown", async 
   assert(f.svg().startsWith("<svg"));
   const none = waveFormats(() => ({ lanes: [], view: createView(4) }), undefined, () => PAINT);
   assertEquals(none.svg(), null);
+});
+
+Deno.test("EX1C: wave Copy gives LaTeX and Markdown image references that name the exported PNG", async () => {
+  let file = "adder Waveforms";
+  const f = waveFormats(() => ({ lanes: lanesOf(trace, ["A"]), view: createView(4), cursor: 0, label: "Waveforms", file }), async (svg) => svg, () => PAINT);
+  const png = outputFileName(file, "png");
+  assertEquals(png, "adder-waveforms.png");
+  assertEquals((await resolveOutputFormat(f, "latex")).value, "\\includegraphics{adder-waveforms}\n");
+  assertEquals((await resolveOutputFormat(f, "markdown")).value, "![Waveforms](adder-waveforms.png)\n");
+  file = "counter Waveforms";   // resolved at each click: a renamed project names its own file
+  assert((await resolveOutputFormat(f, "latex")).value.includes("{counter-waveforms}"));
+  const bare = waveFormats(() => ({ lanes: lanesOf(trace, ["A"]), view: createView(4), cursor: 0, label: "Waveforms" }), undefined, () => PAINT);
+  assertEquals(bare.markdown(), "![Waveforms](waveforms.png)\n", "without a file name, the label names the file");
+});
+
+Deno.test("EX1C: wave Copy is unavailable when no signal is shown", async () => {
+  const none = waveFormats(() => ({ lanes: [], view: createView(4), label: "Waveforms" }), undefined, () => PAINT);
+  for (const k of ["latex", "markdown", "svg", "png"]) {
+    let msg = ""; try { await resolveOutputFormat(none, k); } catch (e) { msg = e.message; }
+    assert(/not available/.test(msg), `${k}: ${msg}`);
+  }
 });

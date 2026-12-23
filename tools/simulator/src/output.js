@@ -4,12 +4,16 @@
 //
 //   logFormats(get, raster?, paint?)   get() -> { lines, label } | null     a `formats` map for mountOutputActions
 //   gridFormats(get, raster?, paint?)  get() -> { scenario, label? } | null
-//   waveFormats(get, raster?, paint?)  get() -> { lanes, view, cursor, label } | null
+//   waveFormats(get, raster?, paint?)  get() -> { lanes, view, cursor, label, file? } | null
 //
 // `get` runs at each click, so the formats follow the visible stage. An empty output (no circuit, no run) gives null,
 // which the shared controls report as "not available". Word columns of the grid are included, as the pane shows them.
 // `paint()` runs at each SVG export and returns resolved colours (paintFrom in wave.js): a saved SVG cannot use var().
+// A PNG whose text would fall below 96 dpi (12 px) is refused with a message, not shrunk to a grey stripe: use SVG.
+// The waveform is a drawing, so its LaTeX and Markdown are image references to the exported PNG (Blake, 2026-12-07);
+// `file` is the label the shared control names that PNG from (the project stem and the output name).
 
+import { outputFileName } from "../../shared/src/output-actions.js";
 import { pngOfPx } from "../../shared/src/svg-png.js";
 import { THEME_PAINT, waveSvg } from "./wave.js";
 import { inputWords, showWord, wordText } from "./words.js";
@@ -29,10 +33,18 @@ export function logMarkdown(lines) {
   return `${fence}text\n${body}\n${fence}\n`;
 }
 
+const size = (svg) => [+/width="([\d.]+)"/.exec(svg)[1], +/height="([\d.]+)"/.exec(svg)[1]];
 /** A pixel scale for PNG: 300 dpi, less when the image would pass the canvas limit. The SVG's width and height are px. */
 export function pngScale(svg) {
-  const w = +/width="([\d.]+)"/.exec(svg)[1], h = +/height="([\d.]+)"/.exec(svg)[1];
+  const [w, h] = size(svg);
   return Math.min(300 / 96, MAX_PX / Math.max(w, h, 1));
+}
+
+/** The SVG, if its PNG keeps at least 96 dpi (12 px text); else an error that says why and points to SVG. */
+export function readableForPng(svg) {
+  if (pngScale(svg) >= 1) return svg;
+  const [w, h] = size(svg);
+  throw new Error(`at ${Math.round(w)} x ${Math.round(h)} px it is too large for a readable PNG. Export SVG instead.`);
 }
 
 const frame = (w, h, title, desc, inner, paint) =>
@@ -52,7 +64,7 @@ const make = (build, get, raster) => {
   const text = (fn) => () => { const s = get(); return s ? fn(s) : null; };
   return {
     latex: text(build.latex), markdown: text(build.markdown), svg: text(build.svg),
-    png: async () => { const s = get(); return s ? raster(build.svg(s)) : null; },
+    png: async () => { const s = get(); return s ? raster(readableForPng(build.svg(s))) : null; },
   };
 };
 const defaultRaster = (svg) => pngOfPx(svg, pngScale(svg));
@@ -78,7 +90,8 @@ export function gridTable(scenario) {
 }
 
 const texCell = (s) => String(s).replace(/[\\{}&%$#_~^]/g, (c) => ({ "\\": "\\textbackslash{}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}" })[c] ?? `\\${c}`);
-const mdCell = (s) => String(s).replace(/\r?\n/g, " ").replace(/[\\|]/g, (c) => `\\${c}`);
+/** A Markdown table cell that shows its text as typed: no emphasis, code, link, strike-through or HTML. */
+const mdCell = (s) => String(s).replace(/\r?\n/g, " ").replace(/[\\|*_`[\]<>~]/g, (c) => `\\${c}`);
 
 export function gridLatex({ head, rows }) {
   const line = (r) => `${r.map(texCell).join(" & ")} \\\\`;
@@ -106,7 +119,20 @@ export const gridFormats = (get, raster = defaultRaster, paint = NO_PAINT) => ma
 /** The log source for the controls: every line of the run, whatever the playhead has reached (Blake, EX1C). */
 export const wholeRun = (lines, label) => ({ lines, label });
 
-/** The waveform view for SVG and PNG export (WAVE2): the figure tokens' colours, the whole signal list as shown, the cursor included. */
-export const waveFormats = (get, raster = defaultRaster, paint = NO_PAINT) => make({
-  svg: (s) => waveSvg(s.lanes, s.view, { cursor: s.cursor, width: 800, paint: paint(), title: s.label }),
-}, () => { const s = get(); return s?.lanes?.length ? s : needed(null); }, raster);
+const WAVE_W = 800, LABEL_MIN = 110, LABEL_CHAR = 6.6;   // 11 px label text: about 0.6 em a character
+/** The label column an export needs so the longest signal name is not cut off (the live view keeps 110 px). */
+export const waveLabelWidth = (lanes) => Math.max(LABEL_MIN, Math.ceil(Math.max(0, ...lanes.map((l) => String(l.label).length)) * LABEL_CHAR) + 12);
+
+/** The waveform view (WAVE2): SVG and PNG in the figure tokens' colours, the whole signal list as shown, the cursor
+ *  included; LaTeX and Markdown as image references that name the PNG the Export menu saves. */
+export const waveFormats = (get, raster = defaultRaster, paint = NO_PAINT) => {
+  const png = (s) => outputFileName(s.file ?? s.label, "png");
+  return make({
+    svg: (s) => {
+      const labelWidth = waveLabelWidth(s.lanes);
+      return waveSvg(s.lanes, s.view, { cursor: s.cursor, width: WAVE_W - LABEL_MIN + labelWidth, labelWidth, paint: paint(), title: s.label });
+    },
+    latex: (s) => `\\includegraphics{${png(s).replace(/\.png$/, "")}}\n`,
+    markdown: (s) => `![${String(s.label).replace(/[\\[\]]/g, (c) => `\\${c}`)}](${png(s)})\n`,
+  }, () => { const s = get(); return s?.lanes?.length ? s : needed(null); }, raster);
+};

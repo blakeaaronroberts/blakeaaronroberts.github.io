@@ -71,6 +71,48 @@ Deno.test("the Workbench (links: true) keeps its keys, no Send button", () => wi
   tool.destroy();
 }));
 
+Deno.test("EX1C: the log, the waveforms and the stimulus grid each carry the shared Copy and Export controls", () => withDom(async (root) => {
+  const tool = await mount(root, { embedded: true, links: true, dock: "host" });
+  load(tool);
+  const groups = [root, ...tool.panes().map((p) => p.element)].flatMap((n) => n.querySelectorAll(".fe-output-actions"));
+  assertEquals(groups.map((g) => g.getAttribute("aria-label")).sort(), ["Simulation log copy and export", "Stimulus grid copy and export", "Waveforms copy and export"]);
+  for (const g of groups) {
+    const buttons = g.querySelectorAll("button");
+    assert(buttons.some((b) => b.classList.contains("fe-output-icon") && ["latex", "markdown"].includes(b.dataset.outputFormat)), "a Copy button");
+    assert(buttons.some((b) => b.getAttribute("aria-label") === "Export output"), "an Export menu");
+    assertEquals(g.querySelectorAll("[data-output-format]").map((b) => b.dataset.outputFormat).filter((k) => k === "svg" || k === "png"), ["svg", "png"]);
+    assert(buttons.every((b) => b.type === "button"), "real buttons, reachable by keyboard");
+  }
+  const wave = groups.find((g) => g.getAttribute("aria-label").startsWith("Waveforms"));
+  assert(wave.previousElementSibling?.classList.contains("sim-wavebody"), "under the signal list and drawing, not in their flex row");
+  tool.destroy();
+}));
+
+Deno.test("EX1C: every output resolves LaTeX, Markdown and SVG for the stage on show, and follows a step and an edit", () => withDom(async (root) => {
+  const had = Object.getOwnPropertyDescriptor(globalThis, "getComputedStyle");
+  Object.defineProperty(globalThis, "getComputedStyle", { configurable: true, value: () => ({ getPropertyValue: () => "#123456", position: "relative" }) });
+  try {
+    const tool = await mount(root, { embedded: true, links: true });
+    const empty = tool.pane.outputs;
+    for (const [name, f] of Object.entries(empty)) if (name !== "grid") assertEquals(f.latex(), null, `${name}: nothing to copy before a circuit`);
+    load(tool);
+    const { log, wave, grid } = tool.pane.outputs;
+    for (const [name, f] of Object.entries({ log, wave, grid })) {
+      for (const k of ["latex", "markdown", "svg"]) assert(typeof f[k]() === "string" && f[k]().length, `${name} ${k}`);
+      assert(f.svg().startsWith("<svg") && f.svg().includes("#123456") && !f.svg().includes("var("), `${name}: resolved colours`);
+      assertEquals(typeof f.png, "function", `${name}: PNG offered`);
+    }
+    assertEquals(wave.latex(), "\\includegraphics{waveforms}\n");
+    const before = wave.svg();
+    tool.pane.command("step"); tool.pane.command("step");
+    assert(wave.svg() !== before, "the waveform export moves its cursor with the playhead");
+    const md = grid.markdown();
+    tool.pane.setScenario({ ...tool.pane.scenario, steps: [...tool.pane.scenario.steps, { label: "added", duration: 1, values: {} }] });
+    assert(grid.markdown() !== md && grid.markdown().includes("added"), "the grid copy follows an edit");
+    tool.destroy();
+  } finally { if (had) Object.defineProperty(globalThis, "getComputedStyle", had); else delete globalThis.getComputedStyle; }
+}));
+
 Deno.test("meta lists the options the dock contract uses", () => {
   assert(meta.options.includes("dock") && meta.options.includes("links"));
 });
