@@ -28,7 +28,10 @@ export function editorDataOf(raw) {
     const out = {};
     for (const [owner, obj] of Object.entries(raw.annotations)) {
       if (!isObject(obj)) continue;
-      for (const [k, v] of Object.entries(obj)) if ((OWNER[k] ?? DEFAULT_OWNER) === owner) out[k] = v;
+      for (const [k, v] of Object.entries(obj)) {
+        if (k === "__proto__" || k === "constructor" || k === "prototype") continue;   // never a key of the object itself
+        if ((OWNER[k] ?? DEFAULT_OWNER) === owner) out[k] = v;
+      }
     }
     return out;
   }

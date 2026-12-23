@@ -537,6 +537,7 @@ export function extractFragment(doc, pack, sel) {
     return c;
   });
   const solderDots = Object.fromEntries(doc.junctions.filter((j) => js.has(j.id) && !junctionConnected(doc, j.id)).map((j) => [j.id, false]));
+  const mechLinks = (doc.groups?.mechanical_links ?? []).filter((l) => els.has(l.a) && els.has(l.b)).map((l) => ({ ...l }));   // both switches copied: the link is copied too
   const portTaps = Object.fromEntries(Object.entries(doc.groups?.port_taps ?? {}).filter(([port, wire]) => ports.has(port) && ws.has(wire)));
   const crossings = (doc.groups?.solder_crossings ?? []).map((crossing) => ({ ...crossing, wires: crossing.wires.filter((id) => ws.has(id)) })).filter((crossing) => crossing.wires.length >= 2);
   return {
@@ -545,6 +546,7 @@ export function extractFragment(doc, pack, sel) {
     junctions: doc.junctions.filter((j) => js.has(j.id)).map(clone),
     ports: doc.ports.filter((p) => ports.has(p.id)).map(clone),
     labels: (sel.labels ?? []).filter((i) => doc.labels[i]).map((i) => clone(doc.labels[i])),
+    ...(mechLinks.length ? { mechanical_links: mechLinks } : {}),
     ...(Object.keys(solderDots).length ? { solderDots } : {}),
     ...(Object.keys(portTaps).length ? { portTaps } : {}),
     ...(crossings.length ? { crossings } : {}),
@@ -588,6 +590,10 @@ export function pasteFragment(doc, pack, frag, d) {
   }
   const firstLabel = doc.labels.length;
   for (const l of frag.labels ?? []) doc.labels.push({ ...clone(l), at: add(l.at, d) });
+  for (const l of frag.mechanical_links ?? []) {   // the copied pair is linked to itself; the original link is untouched
+    const a = map.get(l.a), b = map.get(l.b);
+    if (a && b) doc.groups = { ...(doc.groups ?? {}), mechanical_links: [...(doc.groups?.mechanical_links ?? []), { a, b }] };
+  }
   return {
     doc: normalize(doc, pack),
     selection: {
@@ -777,6 +783,15 @@ export function linkSwitches(doc, pack, a, b) {
   if (!links.some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a))) links.push({ a, b });
   next.groups = { ...(next.groups ?? {}), mechanical_links: links };
   return next;
+}
+
+/** The Selection pane's link action: null unless exactly two switches or push buttons are selected; else the pair and whether they are linked. */
+export function linkPairState(doc, ids) {
+  if (ids.length !== 2) return null;
+  const ok = ids.every((id) => { const el = doc.elements.find((e) => e.id === id); return !!el && isSwitchType(el.type); });
+  if (!ok) return null;
+  const [a, b] = ids;
+  return { a, b, linked: (doc.groups?.mechanical_links ?? []).some((l) => (l.a === a && l.b === b) || (l.a === b && l.b === a)) };
 }
 
 /** Remove the mechanical link between two switches (either order). Returns a new document. */
@@ -1229,6 +1244,11 @@ export function parse(text) {
   const ports = new Set(doc.ports.map((p) => p.id));
   const named = Object.entries(raw.nets ?? {}).filter(([name, refs]) => !ports.has(name) && !/^n\d+$/.test(name) && Array.isArray(refs) && refs.every((r) => typeof r === "string"));
   if (named.length) doc.netNames = Object.fromEntries(named);
+  if (doc.groups?.mechanical_links) {   // a link joins two switches in this file, from groups or annotations; any other is dropped, not an error
+    const switchAt = (id) => doc.elements.some((el) => el.id === id && isSwitchType(el.type));
+    const kept = doc.groups.mechanical_links.filter((l) => switchAt(l.a) && switchAt(l.b));
+    if (kept.length) doc.groups.mechanical_links = kept; else delete doc.groups.mechanical_links;
+  }
   return { doc: structuredClone(doc), nets: raw.nets ?? {} };
 }
 

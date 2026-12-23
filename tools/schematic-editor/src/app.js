@@ -10,6 +10,7 @@ import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { dockPanes, forward, showPanes } from "./hosted.js";
 import { LEVELS, loadPack, parsePrivateTheme } from "./pack.js";
 import { levelRoles, warnings as levelWarnings, withLevelColour } from "./levelcolours.js";
+import { readOptions } from "./options.js";
 import * as D from "./doc.js";
 import { fitFor, layoutText, loadLayout, needsRefit, normalizeRail, railForOptions } from "./rail.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
@@ -158,7 +159,7 @@ const btn = (cmd, label, keys = "", extra = "", title = label) => {
 export function toolbarGroups() {
   return {
     tool: `${btn("select", "Select", "Escape", ' aria-pressed="true"')}${btn("wire", "Wire", "W", ' aria-pressed="false"')}${btn("port", "Port", "P", ' aria-pressed="false"')}${btn("label", "Label", "T", ' aria-pressed="false"')}${btn("solder", "Solder dot", "", ' aria-pressed="false"', "Connect crossing wires")}`,
-    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("link", "Link switches", "", "", "Link or unlink two selected switches with a dashed mechanical link")}${btn("delete", "Delete", "Delete")}`,
+    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
     clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
     view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
     grid: `<span class="fe-seg">${btn("gridhalf", "Snap ½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "Snap 1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,
@@ -353,7 +354,7 @@ export async function mount(root, options = {}) {
   const framesWhat = $('[name="fe-frames-what"]');
   const typeset = new Map();         // TeX to parseTypeset's result (every label drawn is typeset once)
 
-  const opt = { frame: null, scale: 1, labelPt: null, levelTags: false, levelTagPt: null, levelTagColour: false, netNames: true, timingMarker: true, timingColour: false, drafts: false, grid: 1, canvas: "auto", exportDark: false, ...(() => { try { return JSON.parse(store.get(OPTIONS) ?? "{}"); } catch { return {}; } })() };
+  const opt = readOptions(store.get(OPTIONS));   // UXFIX-E: options.js holds the defaults (level tags on)
   if (opt.grid !== 2) opt.grid = 1;   // snap for parts, in grid steps: 1 is half a module (default), 2 is a whole module
   if (!["auto", "light", "dark"].includes(opt.canvas)) opt.canvas = "auto";
   opt.exportDark = opt.exportDark === true;
@@ -880,6 +881,9 @@ export async function mount(root, options = {}) {
       text.levelText = one === null ? "Mixed levels" : "";
       values.level = one ?? "";
     }
+    // The link action (Blake: no top-rail button): exactly two switches or push buttons, and nothing else selected.
+    const pair = total(selection) === 2 ? D.linkPairState(doc, selection.elements) : null;
+    if (pair) html += group("Mechanical link", btn("link", pair.linked ? "Unlink switches" : "Link switches", "", "", pair.linked ? "Remove the dashed mechanical link between the two" : "Join the two with a dashed mechanical link (ganged)"));
     return { key, html, text, values };
   }
 

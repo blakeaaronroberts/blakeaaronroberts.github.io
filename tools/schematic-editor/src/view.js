@@ -15,6 +15,12 @@ import { place } from "./geometry.js";
 
 const NS = "http://www.w3.org/2000/svg";
 export const symbolId = (type) => `fe-sym-${type}`;
+
+/** A selected wire's outline: a dashed ink line wider than the wire. The net and floating (Z) wires use the accent blue, so
+ *  the selection must not (UXREV3 aesthetic 7). Pure: render passes the theme's ink and the line weight. */
+export function selectedWireOutline(id, points, { ink, lw }) {
+  return `<path data-selected-wire="${id}" stroke="${ink}" stroke-opacity="0.8" stroke-width="${fmt(lw * 4)}" stroke-dasharray="${fmt(lw * 3)} ${fmt(lw * 2)}" stroke-linejoin="round" fill="none" d="${pathData(points)}"/>`;
+}
 const same = (a, b) => a.toUpperCase() === b.toUpperCase();
 
 export function createView(svg, basePack, { onCamera } = {}) {
@@ -115,7 +121,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
     const lit = netHighlight(state.doc, pack, sel.wires, state.hoverWire ?? null);
     const halo = (w, opacity) => `<path data-net-halo="${w.id}" stroke="${roles.accent}" stroke-opacity="${opacity}" stroke-width="${fmt(lw * 4)}" stroke-linejoin="round" stroke-linecap="round" fill="none" d="${pathData(w.points)}"/>`;
     for (const w of d.wires) {
-      if (lit.selected.includes(w.id)) under.push(halo(w, "0.45"));
+      if (lit.selected.includes(w.id)) under.push(selectedWireOutline(w.id, w.points, { ink: roles.ink, lw }));
       else if (lit.net.includes(w.id)) under.push(halo(w, "0.22"));
     }
     if (sel.wires.length === 1 && total(sel) === 1) {
