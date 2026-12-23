@@ -2,10 +2,15 @@
 //
 // Every name and value is drawn from TeX through `glyph(tex)`, which returns the outlined MathJax glyphs the caller has
 // already typeset ({ markup, width, height, depth } in em, markup with currentColor) or null; a missing glyph falls back
-// to a <text> in the figure font. Colours are the figure roles the caller passes (ink, highlight, background), as
-// literal colours, so the SVG pastes anywhere. One `highlight` (a row, a minterm) marks the current frame, in the accent the Timing Diagram marks its step with.
+// to a <text> in the figure font. Colours are the figure roles (ink, accent, background): the caller's `roles`, else the page's
+// --fig-* tokens resolved by figureRole(), else currentColor (ink, accent) and a transparent plate (background). Resolved
+// colours paste anywhere; this file writes no colour. One `highlight` (a row, a minterm) marks the current frame, in the accent the Timing Diagram marks its step with.
+
+import { figureRole } from "../roles.js";
 
 const R = (n) => Math.round(n * 100) / 100;
+/** A figure role: the caller's colour, else the page's token, else the fallback (no page, no token). */
+const roleOf = (roles, name, fallback) => roles[name] ?? figureRole(name) ?? fallback;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** One piece of TeX at (cx, baseline y), centred, `em` px per em. Returns { svg, width }. */
@@ -26,7 +31,7 @@ export const valueTex = (v) => `\\mathrm{${v === "x" || v === "X" || v === "-" ?
  * `highlight` a row index or null. Rules as a booktabs table: top, under the names, bottom; a rule between inputs and outputs.
  */
 export function truthTableSvg({ inputs, outputs, rows, highlight = null, glyph = null, roles = {}, em = 18 }) {
-  const ink = roles.ink ?? "#000000", mark = roles.accent ?? "#0072B2", bg = roles.background ?? "#FFFFFF";
+  const ink = roleOf(roles, "ink", "currentColor"), mark = roleOf(roles, "accent", "currentColor"), bg = roleOf(roles, "background", "none");
   const cols = [...inputs, ...outputs];
   const padX = em * 0.8, rowH = em * 1.5, headH = em * 1.9, line = Math.max(1, em / 16);
   const widths = cols.map((c) => Math.max(widthOf(c.tex, em, glyph), em * 0.7) + 2 * padX);
@@ -48,7 +53,7 @@ export function truthTableSvg({ inputs, outputs, rows, highlight = null, glyph =
  * down the left and the column variables across the top, the function's name above. `highlight` is a minterm or null.
  */
 export function kmapSvg({ map, varTex, nameTex, highlight = null, glyph = null, roles = {}, em = 18 }) {
-  const ink = roles.ink ?? "#000000", mark = roles.accent ?? "#0072B2", bg = roles.background ?? "#FFFFFF";
+  const ink = roleOf(roles, "ink", "currentColor"), mark = roleOf(roles, "accent", "currentColor"), bg = roleOf(roles, "background", "none");
   const cell = em * 2.2, line = Math.max(1, em / 16);
   const rowLab = map.rowVariables.map((v) => varTex(v)).join(""), colLab = map.colVariables.map((v) => varTex(v)).join("");
   const codeW = Math.max(...map.rowCodes.map((c) => widthOf(valueTex(c || "0"), em, glyph)), em) + em;
