@@ -29,6 +29,6 @@ Deno.test("toolbar: above every body layer (stage, rail, docked pane, resizer, s
 });
 
 Deno.test("toolbar: Export button still carries its tip", async () => {
-  const app = await read("../src/app.js");
+  const app = (await read("../src/app.js")) + (await read("../src/toolbar.js"));   // PERF2: buttons moved to toolbar.js
   assert(/fe-export" data-cmd="export" data-tip="/.test(app));
 });

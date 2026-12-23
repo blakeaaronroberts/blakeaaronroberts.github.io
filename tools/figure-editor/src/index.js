@@ -148,7 +148,7 @@ function phoneMore(element) {
 export async function mount(element, options = {}) {
   const life = lifetime();   // what the shell registers outside its element; destroy() gives it back
   const embedded = String(options.storage ?? "").startsWith("embed/");
-  element.innerHTML = shell(await schematic.toolbarGroups());
+  element.innerHTML = shell(schematic.toolbarGroups());   // PERF2: the toolbar is static, so the shell paints before the editor loads
   phoneMore(element);
   // The diagram saved in the old Systems Workbench comes over once. SAVES1: a browser that refuses storage still mounts.
   if (!embedded && !options.storage) {
