@@ -28,6 +28,7 @@ shell: { el, root, toolbar, left, stack, statusEl, keys, mountPanes(ctx), life, 
 - `mountPanes(ctx)` wires the rail and flyout; `ctx` adds what only the tool knows: `rail`, `getView`, `sheet`, `save`, `onRefit`, `selectionPane`.
 - Side (SHELLFIX): the tool sidebar (the flyout) docks **left** by default (`DEFAULT_DOCK` in `float.js`). A saved layout's `dock` always wins. A tool sets its own default with `normalizeRail(saved, { slide, dock })` or `normalizeFloat(saved, { dock })`; the saved side still wins over it.
 - Resize (SHELLFIX): drag the pane's edge grip (`[data-resize="left"]`) to set its width. The width is clamped to `DOCK_MIN_W` (120 px) and 70% of the editor (`resizedWidth` in `float.js`), kept as `float.width` in the saved layout, and applied on mount. A tool's CSS default (`--fe-left-width`) applies until the user drags.
+- Properties pane (SHELL5): `spec.props` `{ title, cls, html, views?, icon? }` adds `.fe-right` and its grip `[data-resize="right"]` (`rightHtml`; host slot `data-slot="right"`). It is one rail pane (key `selection`) that opens apart from the flyout: exempt from the one-open rule, closed on first visit, never opened by a selection. State is `float.props` `{ open, width? }` in the saved rail layout (`props.js`); width var `--fe-right-width`, clamped with the flyout (`resizedWidth` side and `other` args, `MIN_STACK` 240). Toggle: rail button or Ctrl+Alt+B; Escape inside closes it. `editor.dataset.props` and `propsPush` are set for the CSS (step 3).
 - Saved rail state (SHELLFIX): every view a tool saved is kept on reload, not only those in `VIEWS`; the legacy view `machine` reads as `fsm`.
 - Keys (SHELLFIX): Ctrl+B is left to a text field, select or editable block (`contenteditable` other than `false`); a keyboard open focuses the first control not inside a hidden block.
 
@@ -36,6 +37,7 @@ shell: { el, root, toolbar, left, stack, statusEl, keys, mountPanes(ctx), life, 
 | File | Exports | Job |
 |---|---|---|
 | `index.js` | `createShell`, `shellHtml`, `leftHtml`, `RESIZER_HTML` | Assembles the page |
+| `props.js` | `mountProps` | The right-docked properties pane: open state, grip, keys |
 | `toolbar.js` | `toolbarHtml`, `groupHtml` | Toolbar groups (a group with `raw` is used as is) |
 | `panes.js` | `paneHtml`, `panesHtml`, `mountPanes`, `RAIL_HTML` | Flyout panes and the rail |
 | `rail-controls.js` | `railControlsHtml`, `bindRailControls`, `RAIL_CONTROLS` | SHELL3: the shared Undo, Redo and Open at the top of the rail, on every tool. A tool keeps no copy in its toolbar. Its `[data-cmd="undo"|"redo"|"open"]` handler hears the click (or `bindRailControls` runs a tool-interface); a command the tool lacks stays disabled. `formSpec({ openable })` and the spec's `openable` turn Open on. |

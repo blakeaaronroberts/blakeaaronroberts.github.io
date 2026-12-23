@@ -17,6 +17,7 @@ import { createGuidePanel } from "../../guide-panel.js";
 import { guideId, guideSlug } from "../../guide-slug.js";
 import { STRINGS } from "../../strings.js";
 import { startTips } from "../../tips.js";
+import { mountProps } from "./props.js";
 import { DOCK_NAMES, DOCK_W, FLOAT_ICONS, SIDES, normalizeFloat, resizedWidth, sheetRect } from "./float.js";
 
 export const paneHtml = (p) => {
@@ -69,18 +70,28 @@ export function mountPanes(ctx) {
   const RAIL = true;
   const isOpen = (el) => (el.matches("details") ? el.open : el.hasAttribute("data-open"));
   const setOpen = (el, yes) => { if (el.matches("details")) el.open = yes; else el.toggleAttribute("data-open", yes); };
+  // SHELL5: the properties pane (.fe-right) is a rail pane (key "selection") that opens apart from the flyout: never closed by adopt, saved in float.props.
+  const rightEl = ctx.rightEl ?? root.querySelector(".fe-right");
+  const propsDesc = () => (rightEl?.dataset.views ? [{ el: rightEl, key: rightEl.dataset.pane ?? "selection", title: rightEl.dataset.title ?? "", icon: rightEl.dataset.icon || undefined, views: rightEl.dataset.views.split(" "), group: false, present: true, props: true }] : []);
   const paneDescs = () => [...leftEl.children].filter((el) => el.matches("[data-views], .fe-warnings")).map((el) => {
     const title = el.dataset.title ?? el.querySelector(":scope > summary")?.textContent.trim() ?? "";
     return { el, key: el.dataset.pane ?? paneKey(title), title, icon: el.dataset.icon || undefined, views: el.dataset.views?.split(" ") ?? null, group: el.getAttribute("name") === "fe-doc", present: !el.hidden };
   });
-  const listedNow = () => railPanes(paneDescs(), ctx.getShown?.() ?? getView());   // a split view lists both modules' panes
+  const listedNow = () => railPanes([...paneDescs(), ...propsDesc()], ctx.getShown?.() ?? getView());   // a split view lists both modules' panes
+  const listedFly = () => listedNow().filter((p) => p.el !== rightEl);   // the flyout's panes: the one-open rule and the saved open lists are theirs alone
   /** What a pane's flyout opens by; a closed flyout leaves the Selection pane shut so a selection never moves the drawing. */
-  function openSelectionPane() { if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true; }
+  function openSelectionPane() {
+    if (rightEl?.contains(selectionPane)) { if (props?.isOpen() && selectionPane.matches("details")) selectionPane.open = true; return; }   // SHELL5: a selection never opens the properties pane
+    if (!RAIL || editor.dataset.fly === "open") selectionPane.open = true;
+  }
   /** BUG53: a docked pane stays as it is when the selection clears (BUG47c's hide-on-deselect was for the floating pane). */
   function selectionChanged() {}
   let railSig = "", railLayoutSig = "", railPush = false;
+  const props = rightEl && propsDesc().length ? mountProps({ editor, rightEl, grip: root.querySelector('[data-resize="right"]'), rail, life, save: saveOptions,
+    sync: () => railSync(), otherWidth: () => (editor.dataset.fly === "open" ? leftEl.getBoundingClientRect?.().width || 0 : 0), doc,
+    returnTo: () => railEl.querySelector(`[data-pane="${rightEl.dataset.pane}"]`) ?? railEl.querySelector("button") }) : null;
   function railRecord() {   // the open panes of the module in view, saved
-    const listed = listedNow();
+    const listed = listedFly();
     if (!listed.length) return;   // SHELL2.14: a tool still loading lists no pane yet; its saved (or first-visit) state stays
     const open = listed.filter((p) => isOpen(p.el)).map((p) => p.key);
     if (JSON.stringify(rail.open[getView()]) !== JSON.stringify(open)) { rail.open[getView()] = open; saveOptions(); }
@@ -97,11 +108,14 @@ export function mountPanes(ctx) {
   }
   /** Draw the rail for the module in view and size the flyout. Called on every change of module, open pane, width or warning. */
   function railSync() {
-    const listed = listedNow(), open = listed.filter((p) => isOpen(p.el));
+    const listed = listedNow(), open = listed.filter((p) => p.el === rightEl ? !!props?.isOpen() : isOpen(p.el));
     const width = editor.clientWidth || 1280;
-    const L = flyoutLayout({ width, keep: rail.keep, dock: rail.dock, panes: listed.length, open: open.length, sheet: SHEET });
+    const L = flyoutLayout({ width, keep: rail.keep, dock: rail.dock, panes: listed.length, open: open.filter((p) => p.el !== rightEl).length, sheet: SHEET, props: props ? props.isOpen() : undefined });
     const mode = applyFloat(width);
-    L.flyout = L.flyout && fl.slide; L.push = L.push && L.flyout && mode === "docked";   // only a pane docked left or right pushes the module; a floating one lies over it
+    L.flyout = L.flyout && fl.slide;
+    L.leftPush = L.flyout && L.leftPush !== undefined ? L.leftPush && mode === "docked" : L.push && L.flyout && mode === "docked";
+    const propsOn = !!props && props.isOpen() && fl.slide, propsPush = propsOn && !!L.propsPush && mode === "docked";
+    L.push = L.leftPush || propsPush;   // only a pane docked left or right pushes the module; a floating one lies over it   // only a pane docked left or right pushes the module; a floating one lies over it
     editor.dataset.fit = fitFor(width);   // WB2.4: the layout's width class is the editor's own box (editor.css reads data-fit), not the window's
     editor.toggleAttribute("data-sheet", SHEET && width < SINGLE_BELOW);
     const sig = listed.map((p) => `${p.key}${p.next ? "|" : ""}`).join(" ");
@@ -117,9 +131,10 @@ export function mountPanes(ctx) {
     if (bar) railEl.style.top = `${bar.offsetTop + bar.offsetHeight}px`;
     if (wrench) { wrench.setAttribute("aria-pressed", String(fl.slide)); wrench.setAttribute("aria-expanded", String(fl.slide)); }
     editor.dataset.rail = railOn ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
+    if (props) { editor.dataset.props = propsOn ? "open" : "closed"; editor.dataset.propsPush = propsPush ? "yes" : "no"; }
     for (const side of SIDES) leftEl.querySelector(`[data-fly="dock-${side}"]`)?.setAttribute("aria-pressed", String(fl.dock === side));
     for (const side of SIDES) { const el = leftEl.querySelector(`[data-fly="dock-${side}"]`); if (el) el.disabled = width < SINGLE_BELOW; }
-    const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}${mode}${fl.slide}`;
+    const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}${mode}${fl.slide}${propsOn}${propsPush}`;
     if (now !== railLayoutSig) {
       const wasPush = railPush; railPush = L.push; railLayoutSig = now;
       requestAnimationFrame(() => {
@@ -130,18 +145,20 @@ export function mountPanes(ctx) {
   }
   /** The module changed: its saved panes open, the others shut, and the rail follows. */
   function railShow() {
-    const listed = listedNow(), shown = openFor(rail.open[getView()], listed);
+    const listed = listedFly(), shown = openFor(rail.open[getView()], listed);
     for (const p of listed) { const want = shown.includes(p.key); if (isOpen(p.el) !== want) setOpen(p.el, want); }
     railRecord();
     railSync();
   }
   function railToggle(key) {
-    const listed = listedNow(), next = togglePane(listed.filter((p) => isOpen(p.el)).map((p) => p.key), key, listed);
+    const all = listedNow(), at = all.find((p) => p.key === key);
+    if (at?.el === rightEl && props) { props.toggle(undefined, false); return; }   // SHELL5: the properties pane toggles on its own
+    const listed = listedFly(), next = togglePane(listed.filter((p) => isOpen(p.el)).map((p) => p.key), key, listed);
     for (const p of listed) setOpen(p.el, next.includes(p.key));
     railRecord(); railSync();
   }
   function railClose(returnFocus) {
-    const listed = listedNow(), at = listed.find((p) => p.el.contains(doc.activeElement))?.key;
+    const listed = listedFly(), at = listed.find((p) => p.el.contains(doc.activeElement))?.key;
     const open = listed.filter((p) => isOpen(p.el)).map((p) => p.key);
     if (open.length) railLast = open;
     for (const p of listed) setOpen(p.el, false);
@@ -151,14 +168,14 @@ export function mountPanes(ctx) {
   /** Watch a pane's open state; a host calls it for a pane added after the mount (SHELL2.14). */
   function adopt(el) {
     el.addEventListener("toggle", () => {
-      if (isOpen(el)) for (const q of listedNow()) if (q.el !== el && isOpen(q.el)) setOpen(q.el, false);   // WBFX2: whatever opens a pane (rail, selection, code) closes the other
+      if (isOpen(el)) for (const q of listedFly()) if (q.el !== el && isOpen(q.el)) setOpen(q.el, false);   // WBFX2: whatever opens a pane (rail, selection, code) closes the other
       railRecord(); railSync();
     });
   }
   if (RAIL) {
     leftEl.insertAdjacentHTML("afterbegin", FLY_HEAD);
     editor.dataset.rail = "off"; editor.dataset.fly = "closed"; editor.dataset.push = "no"; editor.dataset.dock = rail.dock;
-    for (const p of paneDescs()) adopt(p.el);
+    for (const p of paneDescs()) adopt(p.el);   // the properties pane is not adopted: exempt from the one-open rule
     const warnings = leftEl.querySelector(".fe-warnings");   // only a tool with a Warnings pane has one
     if (warnings) life.observe(new MutationObserver(railSync), warnings, { attributes: true, attributeFilter: ["hidden"] });
     life.observe(new ResizeObserver(railSync), editor);
@@ -168,7 +185,7 @@ export function mountPanes(ctx) {
       railToggle(b.dataset.pane);
       if (e.detail === 0) {   // by keyboard: focus goes into the flyout, so Escape can bring it back
         const pane = listedNow().find((p) => p.key === b.dataset.pane);
-        if (pane && isOpen(pane.el)) (visibleControl(pane.el) ?? pane.el).focus?.();
+        if (pane && (pane.el === rightEl ? props.isOpen() : isOpen(pane.el))) (visibleControl(pane.el) ?? pane.el).focus?.();
       }
     });
     railEl.addEventListener("keydown", (e) => {   // Escape slides the rail back up and returns to the wrench
@@ -183,7 +200,7 @@ export function mountPanes(ctx) {
     const store = () => { saveOptions(); railSync(); };
     const slide = (yes, focus) => {
       fl.slide = yes;
-      if (!yes) for (const p of listedNow()) setOpen(p.el, false);
+      if (!yes) for (const p of listedFly()) setOpen(p.el, false);
       railRecord(); store();
       if (focus) (yes ? railEl.querySelector("button") : wrench)?.focus();
     };
@@ -213,7 +230,7 @@ export function mountPanes(ctx) {
     });
     life.on(doc, "pointermove", (e) => {
       if (!drag) return;
-      drag.last = resizedWidth(drag.w, e.clientX - drag.x, fl.dock, editor.clientWidth || 1280);
+      drag.last = resizedWidth(drag.w, e.clientX - drag.x, fl.dock, editor.clientWidth || 1280, fl.dock, props?.width() ?? 0);
       editor.style.setProperty("--fe-left-width", `${drag.last}px`);
     });
     // SHELLFIX2 1: a drag ends on pointerup, and also when the browser takes the pointer (pointercancel) or the grip loses capture; the same end.
@@ -231,7 +248,7 @@ export function mountPanes(ctx) {
     root.addEventListener("keydown", (e) => {   // Ctrl+B shows or hides the side pane
       if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "b") return;
       if (ownsKeys(e.target)) return;   // UXFIX-A, UXREV3 4: the field keeps its own Ctrl+B
-      const listed = listedNow(); if (!listed.length) return;
+      const listed = listedFly(); if (!listed.length) return;
       e.preventDefault(); e.stopPropagation();
       const r = hideOrRestore(listed.filter((p) => isOpen(p.el)).map((p) => p.key), railLast, listed);
       railLast = r.last;
@@ -239,5 +256,5 @@ export function mountPanes(ctx) {
       railRecord(); railSync();
     }, true);
   }
-  return { railEl, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, selectionChanged, isOpen, setOpen, adopt };
+  return { railEl, props, listedNow, railShow, railSync, railToggle, railClose, openSelectionPane, selectionChanged, isOpen, setOpen, adopt };
 }
