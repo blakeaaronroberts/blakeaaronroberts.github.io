@@ -1,26 +1,13 @@
 ---
 title: "Workbench"
 page-layout: full
+resources:
+  - tab-css.js
 css:
   - ../shared/shell.css
   - ../schematic-editor/editor.css
   - ../shared/editor-shell.css
-  - ../timing/src/timing.css
-  - ../shared/logic.css
   - ../shared/src/editor/float-field.css
-  - ../logic/truth-table/src/table.css
-  - ../logic/kmap/src/kmap.css
-  - ../logic/solver/src/solver.css
-  - ../logic/number-systems/src/numbers.css
-  - ../shared/svinput.css
-  - ../simulator/src/simulator.css
-  - ../block-diagram/src/block-diagram.css
-  - ../fsm-editor/src/fsm-editor.css
-  - ../shared/form-card.css
-  - ../interface-definition/src/interface-definition.css
-  - ../requirements/src/requirements.css
-  - ../doc-generator/src/doc-generator.css
-  - ../slides/slides.css
 ---
 
 [Guide](../../guides/workbench.qmd)
@@ -62,6 +49,8 @@ css:
   window.figureEditorTool = tool;   // the shared interface (load, save, on, command, ...)
   if (handed?.error) { const p = document.createElement("p"); p.setAttribute("role", "status"); p.textContent = handed.error; document.getElementById("figure-editor").before(p); }
   window.figureEditor = tool.app;   // the editor's own API, for the page and its browser checks
+  // PERF2css: each tab's stylesheet loads on its first activation (tab-css.js); the head keeps only the core sheets.
+  (await import("./tab-css.js")).watchTabCss(document.getElementById("figure-editor"));
   const { startEmbed } = await import("../shared/src/embed.js");
   startEmbed("figure-editor");
 </script>
