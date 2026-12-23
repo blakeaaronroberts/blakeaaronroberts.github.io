@@ -6,6 +6,7 @@ import { cutLinks } from "../../shared/src/embed.js";
 import { lifetime } from "../../shared/src/editor/lifetime.js";
 import { setTheme } from "../../shared/src/theme.js";
 import { parseSource, tidy, waveText } from "./wave.js";
+import { pickerValue } from "./picker.js";
 import { drawTiming, naturalSize, lanesOf, stepsOf } from "./draw.js";
 import { stepLevels } from "./steplevels.js";
 import { fitSize, fitScale } from "./fit.js";
@@ -133,7 +134,7 @@ export function mount(root, {
   const dataRoles = (dark) => (dark ? ["--fig-dark-high", "--fig-dark-flow", "--fig-dark-accent", "--fig-dark-highlight", "--fig-dark-floating", "--fig-dark-unknown", "--fig-dark-low"] : ["--fig-high", "--fig-flow", "--fig-accent", "--fig-highlight", "--fig-shade", "--fig-muted", "--fig-rule"]);
   const figureRole = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || undefined;
   const dataDefaults = (dark) => dataRoles(dark).map(figureRole);
-  const pickerColour = (colour) => /^#[\da-f]{6}$/i.test(colour ?? "") ? colour : "#000000";
+  const pickerColour = (colour) => pickerValue(colour, figureRole("ink"));
   function fitToView() { custom = false; render(); say("Diagram fitted to the viewer."); }
   const nodesMarkup = (nodes) => nodes.map((node) => `<${node.tag}${node.attrs.map(([k, v]) => ` ${k}="${esc(v)}"`).join("")}>${nodesMarkup(node.children)}</${node.tag}>`).join("");
   const inlineMath = (text) => {

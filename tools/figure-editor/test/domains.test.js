@@ -59,3 +59,10 @@ Deno.test("BUG13: an opened project picks the workbench by its contents", () => 
   eq(workbenchForProject({}), null, "empty");
   eq(workbenchForProject(undefined), null, "nothing");
 });
+
+Deno.test("embed code: the frame takes the ink given, else currentColor (no grey literal)", () => {
+  const page = "https://example.org/tools/workbench/";
+  assert(embedSnippet(page, "sim").includes("border:1px solid currentColor"), "default frame");
+  assert(embedSnippet(page, "sim", "#101010").includes("border:1px solid #101010"), "given ink");
+  assert(!embedSnippet(page, "sim").includes("#888"), "no old grey");
+});
