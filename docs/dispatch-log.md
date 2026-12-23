@@ -1202,3 +1202,22 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a4a6bb6c2997f246f)
 2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aa22acddc88db16e1)
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a9b7981c2eb3b9328)
+2026-12-23 | local-runner | full local CI on merged main (cssfix, perf2, perf3, multifig) | CI-ALL2 | haiku/high
+2026-12-23 | builder-editor | figure paths with spaces/%20 render as fbox placeholder | PATHFIX | haiku/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a82cc0c3311e01f3e)
+2026-12-23 | ux-designer | n/a | n/a | n/a | stopped (agent a52a3847034c29bb8)
+2026-12-23 | general-purpose critic | challenge UXREV4 report | UXREV4-critic | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a82cc0c3311e01f3e)
+2026-12-23 | n/a | n/a | n/a | n/a | stopped (agent acbd6482aa5b8c528)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aedfe4fb91653bae7)
+2026-12-23 | builder-editor? no: builder-site/doc-generator owner | DIVFIG div-based multi-figure | DIVFIG | haiku/low
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent aebcda64d831591a8)
+2026-12-23 | builder-logic | n/a | n/a | n/a | stopped (agent adff3c1dcf3824e8c)
+2026-12-23 | local-runner | full render + full browser set on main 3e14e190 | BRBASE2 | haiku/low
+2026-12-23 | ux-designer | n/a | n/a | n/a | stopped (agent a52a3847034c29bb8)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent a57ef398394f692ae)
+2026-12-23 | ux-designer | n/a | n/a | n/a | stopped (agent a52a3847034c29bb8)
+2026-12-23 | ux-designer | UXREV5 re-crawl on main with critic fixes | UXREV5 | haiku/medium
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent aa2063b94fcb2069d)
+2026-12-23 | ux-designer | n/a | n/a | n/a | stopped (agent a7654d8939d1f3df1)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent af7a6d63f7900cc61)
