@@ -61,3 +61,7 @@ $h1-font-size: 1.75rem !default;
 $h2-font-size: 1.35rem !default;
 $h3-font-size: 1.1rem !default;
 $h4-font-size: 1rem !default;
+
+/*-- scss:rules --*/
+// Skip link (Quarto's visually-hidden-focusable): accent role in dark, not the light fallback colour (UX1)
+a.visually-hidden-focusable, a.visually-hidden-focusable:focus { color: $role-accent; }
