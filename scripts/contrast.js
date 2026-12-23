@@ -1,6 +1,7 @@
 // Contrast check for the site themes (UX1a). Run: quarto run scripts/contrast.js
-// Reads $role-* values from themes/{blueprint,okabe-ito}/{light,dark}.scss, evaluates hex, mix() and $var refs,
+// Also checks every picker palette in themes/palettes.js. Reads $role-* values from themes/{blueprint,okabe-ito}/{light,dark}.scss, evaluates hex, mix() and $var refs,
 // and fails when text is under 4.5:1 or a control surface is under 3:1 against its parent.
+import { PALETTES } from "../themes/palettes.js";
 const THEMES = ["blueprint", "okabe-ito"], MODES = ["light", "dark"];
 
 const hex = (h) => { h = h.replace("#", ""); if (h.length === 3) h = [...h].map((c) => c + c).join(""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
@@ -41,11 +42,17 @@ export function checks(vars) {
   ];
 }
 
+// The picker palettes (themes/palettes.js) as $role-* vars, so checks() covers them too.
+export const paletteVars = (set) => Object.fromEntries(Object.entries(set).map(([k, v]) => ["$role-" + k, v]));
+
 if (import.meta.main) {
   let bad = 0;
   for (const t of THEMES) for (const m of MODES) {
     const vars = parseVars(await Deno.readTextFile(`themes/${t}/${m}.scss`));
     for (const [name, r, min] of checks(vars)) if (r < min) { bad++; console.log(`FAIL ${t} ${m}: ${name} ${r.toFixed(2)} < ${min}`); }
+  }
+  for (const [id, p] of Object.entries(PALETTES)) for (const m of MODES) {
+    for (const [name, r, min] of checks(paletteVars(p[m]))) if (r < min) { bad++; console.log(`FAIL palette ${id} ${m}: ${name} ${r.toFixed(2)} < ${min}`); }
   }
   console.log(bad ? `${bad} contrast failure(s)` : "contrast: clean");
   Deno.exit(bad ? 1 : 0);

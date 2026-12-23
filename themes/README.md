@@ -73,3 +73,5 @@ colours and fonts from roles.
 ## Palette picker (UX1g)
 
 `palettes.js` holds Blueprint, Okabe-Ito and Graphite as data (same tokens, light and dark); `lintPalettes()` fails on a missing or extra token or a bad colour. `quarto run themes/build-tokens.js` lints, then writes `tokens.css` (`html[data-palette=x] body.quarto-light|dark`). `picker.js` sets `html[data-palette]` and stores `ts-palette`; `palette-head.html` is the first-paint include. Wiring into `_quarto.yml` and the navbar is the site builder's.
+
+`quarto run scripts/colour-lint.js` fails when a tracked file outside `themes/` holds more colour literals than `scripts/colour-allow.json` allows (a ratchet; lower it with `--write`). `scripts/contrast.js` also checks the three palettes.
