@@ -159,7 +159,7 @@ const btn = (cmd, label, keys = "", extra = "", title = label) => {
 export function toolbarGroups() {
   return {
     tool: `${btn("select", "Select", "Escape", ' aria-pressed="true"')}${btn("wire", "Wire", "W", ' aria-pressed="false"')}${btn("port", "Port", "P", ' aria-pressed="false"')}${btn("label", "Label", "T", ' aria-pressed="false"')}${btn("solder", "Solder dot", "", ' aria-pressed="false"', "Connect crossing wires")}`,
-    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("link", "Link switches", "", "", "Link or unlink two selected switches with a dashed mechanical link")}${btn("delete", "Delete", "Delete")}`,
+    edit: `${btn("rotate", "Rotate", "R")}${btn("mirror", "Mirror", "M")}${btn("mirrorv", "Mirror vertically", "V")}${btn("delete", "Delete", "Delete")}`,
     clipboard: `${btn("copy", "Copy", "Control+C")}${btn("paste", "Paste", "Control+V")}`,
     view: `${btn("zoomout", "Zoom out", "-")}${btn("zoomin", "Zoom in", "+")}${btn("fit", "Fit", "F")}`,
     grid: `<span class="fe-seg">${btn("gridhalf", "Snap ½", "", ' aria-pressed="true"', "Snap parts to half a module")}${btn("gridfull", "Snap 1", "", ' aria-pressed="false"', "Snap parts to a whole module")}</span>`,

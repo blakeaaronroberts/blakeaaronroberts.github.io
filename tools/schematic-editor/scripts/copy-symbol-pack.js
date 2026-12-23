@@ -17,7 +17,10 @@ const repoRoot = new URL("../../../", here);
 
 function arg(name, fallback) {
   const i = Deno.args.indexOf(name);
-  return i >= 0 && i + 1 < Deno.args.length ? Deno.args[i + 1] : fallback;
+  if (i < 0 || i + 1 >= Deno.args.length) return fallback;
+  const v = Deno.args[i + 1];
+  if (v.startsWith("-")) throw new Error(`${name} needs a value; "${v}" looks like a flag`);
+  return v;
 }
 
 async function git(cwd, args, binary = false) {

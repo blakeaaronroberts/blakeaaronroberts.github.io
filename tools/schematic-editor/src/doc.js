@@ -537,6 +537,7 @@ export function extractFragment(doc, pack, sel) {
     return c;
   });
   const solderDots = Object.fromEntries(doc.junctions.filter((j) => js.has(j.id) && !junctionConnected(doc, j.id)).map((j) => [j.id, false]));
+  const mechLinks = (doc.groups?.mechanical_links ?? []).filter((l) => els.has(l.a) && els.has(l.b)).map((l) => ({ ...l }));   // both switches copied: the link is copied too
   const portTaps = Object.fromEntries(Object.entries(doc.groups?.port_taps ?? {}).filter(([port, wire]) => ports.has(port) && ws.has(wire)));
   const crossings = (doc.groups?.solder_crossings ?? []).map((crossing) => ({ ...crossing, wires: crossing.wires.filter((id) => ws.has(id)) })).filter((crossing) => crossing.wires.length >= 2);
   return {
@@ -545,6 +546,7 @@ export function extractFragment(doc, pack, sel) {
     junctions: doc.junctions.filter((j) => js.has(j.id)).map(clone),
     ports: doc.ports.filter((p) => ports.has(p.id)).map(clone),
     labels: (sel.labels ?? []).filter((i) => doc.labels[i]).map((i) => clone(doc.labels[i])),
+    ...(mechLinks.length ? { mechanical_links: mechLinks } : {}),
     ...(Object.keys(solderDots).length ? { solderDots } : {}),
     ...(Object.keys(portTaps).length ? { portTaps } : {}),
     ...(crossings.length ? { crossings } : {}),
@@ -588,6 +590,10 @@ export function pasteFragment(doc, pack, frag, d) {
   }
   const firstLabel = doc.labels.length;
   for (const l of frag.labels ?? []) doc.labels.push({ ...clone(l), at: add(l.at, d) });
+  for (const l of frag.mechanical_links ?? []) {   // the copied pair is linked to itself; the original link is untouched
+    const a = map.get(l.a), b = map.get(l.b);
+    if (a && b) doc.groups = { ...(doc.groups ?? {}), mechanical_links: [...(doc.groups?.mechanical_links ?? []), { a, b }] };
+  }
   return {
     doc: normalize(doc, pack),
     selection: {
@@ -1182,6 +1188,11 @@ export function parse(text) {
       });
     }
     doc.groups = { ...raw.groups };
+    if (Array.isArray(links)) {   // a link joins two switches in this file; any other link is dropped, not an error
+      const switchAt = (id) => (raw.elements ?? []).some((el) => el?.id === id && isSwitchType(el.type));
+      const kept = links.filter((l) => switchAt(l.a) && switchAt(l.b));
+      if (kept.length) doc.groups.mechanical_links = kept; else delete doc.groups.mechanical_links;
+    }
     if (raw.groups.backdrop !== undefined) doc.groups.backdrop = checkedBackdrop(raw.groups.backdrop);
   }
   if (buses) doc.buses = structuredClone(buses);   // a circuit/0.3 file's groups: buses, kept as they are
