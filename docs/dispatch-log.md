@@ -1165,3 +1165,9 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent a2dc58c3e82f2be91)
 2026-12-23 | builder-editor | md-to-latex preamble missing float package (DOCFIG regression) | FLOATFIX | haiku/low
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent aaeda77edd393ae2e)
+2026-12-23 | local-runner | browser scenarios wbtabs/wbswitch on main (rerun) | WBFIX-BR2 | haiku/high
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent ab122df84f4684efd)
+2026-12-23 | builder-editor | schematic propsModel TDZ crash on select all | SELFIX | haiku/low
+2026-12-23 | reviewer-engineer + critic | startup blocking audit (symbol pack etc.) | PERF1 | haiku/high
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a51169c88c69bb2e2)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a108970af9d55c3cd)
