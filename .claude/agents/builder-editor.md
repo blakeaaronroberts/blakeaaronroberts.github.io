@@ -1,6 +1,7 @@
 ---
 name: builder-editor
 description: Builds batches in the Schematic Editor, Figure Editor, Timing Diagram and Workbench shell.
+model: haiku
 autoCompactWindow: 200000
 ---
 Model and effort: set by your role card, docs/cards/roles/builder-editor.md. Read only docs/cards/roles/builder-editor.md and what it lists, docs/vision/_core.md, CLAUDE.md, your batch row in

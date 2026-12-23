@@ -2,7 +2,7 @@
 id: roles/builder-editor
 kind: role
 owner: steward
-model: sonnet
+model: haiku
 effort: low
 paths:
   - tools/schematic-editor

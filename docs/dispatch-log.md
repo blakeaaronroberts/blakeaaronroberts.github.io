@@ -1146,3 +1146,22 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-site | navbar tools row single owner (navbar-tools.scss), landing modifier | NAVMOD | sonnet/low
 2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent ad36b1a002c39db15)
 2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent ad36b1a002c39db15)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a39eaaa8dd4965967)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a0e7e5ad99dd1e328)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent a5c2449c2c12a84c7)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a0e7e5ad99dd1e328)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent ac76943fd13ba7d66)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent a5c2449c2c12a84c7)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a39eaaa8dd4965967)
+2026-12-23 | general-purpose | n/a | n/a | n/a | stopped (agent a5c2449c2c12a84c7)
+2026-12-23 | reviewer-engineer | n/a | n/a | n/a | stopped (agent a39eaaa8dd4965967)
+2026-12-23 | builder-editor | Workbench broken: host right slot, contract test, list-agreement test | WBFIX | sonnet/low
+2026-12-23 | local-runner | quarto render check on main | RENDER1 | haiku/high
+2026-12-23 | scribe | fix stale Workbench docs | SCRIBE-WB | haiku/high
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a714bdbf84662ca08)
+2026-12-23 | local-runner | browser scenarios wbtabs/wbswitch on wbfix | WBFIX-BR | haiku/high
+2026-12-23 | scribe | n/a | n/a | n/a | stopped (agent a7d01def92175a497)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent a84261806ebb40b1e)
+2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent a2dc58c3e82f2be91)
+2026-12-23 | builder-editor | md-to-latex preamble missing float package (DOCFIG regression) | FLOATFIX | haiku/low
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent aaeda77edd393ae2e)
