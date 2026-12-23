@@ -993,3 +993,33 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent ae6b57d13a8d738f3)
 2026-12-23 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aa07d9fa482e14820)
 2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a065e069b95082a6c)
+2026-12-23 | builder-editor | SYM2 toolbox registry entries for 4 lamp symbols | SYM2 | sonnet/low
+2026-12-23 | reviewer-code | verify paused branches l55, toyux-c, toyux-b | RECOVER1 | haiku/medium
+2026-12-23 | reviewer-code | verify paused branches docstyle, ifstyle | RECOVER1 | haiku/medium
+2026-12-23 | reviewer-code | verify paused branch schlayout | RECOVER1 | haiku/medium
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent ab9f267bb09d45c3b)
+2026-12-23 | builder-editor | MDFOOT footnotes in Markdown to LaTeX | MDFOOT | sonnet/low
+2026-12-23 | builder-model | SYM2 manimations toolbox registry entries | SYM2 | sonnet/low
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a791e2f0fa1509ad6)
+2026-12-23 | builder-toys | TOYUX1-C drop 3 Playbench tests | RECOVER1 | sonnet/low
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a26303aa0d39f9df4)
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent aa6d4c13f1122e797)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a0f86c85bc18b7971)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a55da64955abc380f)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a400c4260ca959cf0)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a55da64955abc380f)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | builder-editor | MDCORP corporate document class option for md-to-latex | MDCORP | sonnet/low
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a583e732602af0587)
+2026-12-23 | builder-editor | MDFIX unicode, \today date, image attrs in md-to-latex | MDFIX | sonnet/low
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | reviewer-code | RENDER1 quarto render check of local main | RENDER1 | haiku/high
+2026-12-23 | reviewer-code | SCHLAYOUT-V verify schlayout branch | SCHLAYOUT-V | haiku/medium
+2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent a79962dc8295e57e5)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a4c9e4aac9eaf66d0)
+2026-12-23 | reviewer-code | critic for SYM2 (autonomous+critics) | SYM2 | haiku/medium
+2026-12-23 | reviewer-aesthetic | TOYUX review of toyux-a and toyux-b WIP | TOYUXREV | haiku/medium
+2026-12-23 | builder-model | n/a | n/a | n/a | stopped (agent a8a89ea90df5c050e)
+2026-12-23 | reviewer-code | n/a | n/a | n/a | stopped (agent a79cfbf590b879df2)
