@@ -36,7 +36,7 @@ Deno.test("BUG53: toolbar icons share one row and the compact menus do not clip"
   assert(/\.fe-toolbar\s*\{[^}]*align-items:\s*center/.test(sh), "toolbar row centred");
   assert(/fe-menu-compact|fe-left :is/.test(sh) || /max-width:\s*100%/.test(sh), "compact menus");
 });
-Deno.test("BUG53: the bug icon sits in the navbar's row at the same height as the other icons", async () => {
-  const fr = await Deno.readTextFile(new URL("../../shared/frame.css", import.meta.url));
-  assert(/quarto-navbar-tools-item\s*\{[^}]*align-items:\s*center/.test(fr) && /\.beta-btn\s*\{[^}]*position:\s*static/.test(fr), "bug icon in the row");
+Deno.test("BUG53: the navbar tools row layout is owned by themes/navbar-tools.scss (NAVMOD)", async () => {
+  const sc = await Deno.readTextFile(new URL("../../../themes/navbar-tools.scss", import.meta.url));
+  assert(/quarto-navbar-tools\s*\{[^}]*display:\s*flex[^}]*align-items:\s*center/.test(sc), "tools row is one centred flex row");
 });

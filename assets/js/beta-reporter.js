@@ -117,7 +117,7 @@ body.beta-debug *{cursor:crosshair}
   btn.type = "button"; btn.className = "beta-btn"; btn.setAttribute("aria-label", S.icon); btn.setAttribute("data-tip", S.icon); btn.setAttribute("aria-pressed", "false");
   btn.innerHTML = '<svg viewBox="0 0 16 16" width="1.1em" height="1.1em" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true" focusable="false"><ellipse cx="8" cy="9.5" rx="3.2" ry="4.3"/><path d="M5.5 5.5a2.5 2.5 0 0 1 5 0M8 5.5v8.3M4.8 8H2M11.2 8H14M5 11.5l-2.4 1.5M11 11.5l2.4 1.5M5.3 6.2 3 4.5M10.7 6.2 13 4.5"/></svg>';
   startTips({ win, doc });   // ref-counted shared tips: places [data-tip] in the viewport
-  const host = doc.createElement("div"); host.className = "quarto-navbar-tools-item"; host.append(btn);
+  const host = doc.createElement("div"); host.className = "quarto-navbar-tools-item beta-host"; host.append(btn);
   bar.append(host);
   const state = makeDebugState((on) => { btn.setAttribute("aria-pressed", String(on)); on ? cap.start() : cap.stop(); doc.body.classList.toggle("beta-debug", on); live.textContent = on ? S.on : S.off; });
   btn.addEventListener("click", () => state.toggle());

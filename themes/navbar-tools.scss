@@ -1,0 +1,14 @@
+// NAVMOD: the only owner of the navbar tools row (version label is a nav item; GitHub, palette, bug, toggle sit here).
+// Quarto renders .quarto-navbar-tools as a sibling after .navbar-collapse. Scripts append items, so order is fixed by CSS, not by mount timing.
+.navbar .quarto-navbar-tools {
+  display: flex; flex-wrap: nowrap; align-items: center; align-self: center; gap: .15rem; min-width: 0;
+  > * { margin: 0; display: flex; align-items: center; }
+  .ui-palette-host { order: 1; }
+  .beta-host { order: 2; }
+  .quarto-color-scheme-toggle { order: 3; }
+}
+@media (max-width: 991.98px) { .navbar .quarto-navbar-tools { flex-wrap: wrap; } }
+// Landing page (body class nav-landing, set by index.qmd): only the dark-mode toggle and the version label remain.
+.nav-landing :is(.navbar-brand, .navbar-toggler, #quarto-search) { display: none; }
+.nav-landing .navbar-nav > .nav-item:not(:has(.site-version)) { display: none; }
+.nav-landing .navbar .quarto-navbar-tools :is(.ui-palette-host, .beta-host) { display: none; }
