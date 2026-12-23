@@ -165,6 +165,7 @@ export async function mount(element, options = {}) {
   layoutPresets(element, tool, life);
   numberPanel(element);
   embedPanel(element, life);
+  performance.mark?.("ui:interactive");   // PERF2: tabs and shell are wired (tti probe reads it)
   // M2.2: the Workbench also loads and saves "wavedrom": the Timing Diagram's source, kept with the circuit's own.
   const { load, save, destroy } = tool;
   return Object.assign(tool, {

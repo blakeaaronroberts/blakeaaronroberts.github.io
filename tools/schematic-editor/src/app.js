@@ -207,6 +207,7 @@ export async function mount(root, options = {}) {
       if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`);
       return r.text();
     });
+    performance.mark?.("pack:ready");   // PERF2: the symbol pack is in memory (tti probe reads it)
   } catch (e) {
     skeleton.remove();
     say0(`<p class="fe-status" role="alert">Could not load the symbol pack: ${esc(e.message)}</p>`);
