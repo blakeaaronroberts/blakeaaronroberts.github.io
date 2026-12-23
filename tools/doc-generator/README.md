@@ -88,6 +88,40 @@ My outlines (`library.js`): `createLibrary({ key, storage, now })` with `list, g
 
 `mdToLatex(md, { depth, prefix }) -> { tex, cites, figures, tables, warnings }`: headings, paragraphs, nested lists, fenced code, quotes, pipe tables (`Table: caption {#tbl:id}`), figures (`![caption](file.png){#fig:id}`), display maths (`$$ ... $$ {#eq:id}`), inline bold, italic, code, links, maths, `<br>`, citations `[@key; @key2]` and references `@fig:id`, `@tbl:id`, `@eq:id`, `@sec:id`. IEEEtran prints "Fig. 1" and "TABLE I"; references read "Fig. 1" and "Table I". `texEscape` here escapes `\ & % $ # _ { } ~ ^ < > |` (one of three differing copies, engineer review E6).
 
+**Image groups.** Adjacent image lines (no blank line between) make ONE figure with subfigures (package `subcaption`, loaded in every preamble), labelled (a), (b), ...; each image's caption is its subcaption. Up to 3 per row (2 = halves, 3 = thirds, 4 = 2+2, 5 = 3+2, 7 = 3+2+2). An optional shared caption is the line right after the last image, starting `Figure:` or `Caption:` (any case). The group takes the `{#fig:id}` of its first image that has one (later ids are ignored with a warning); `@fig:id` gives "Fig. N" for the group. A blank line between images makes separate figures; a lone image is unchanged. Example:
+
+```markdown
+![Left](left.png){#fig:pair}
+![Right](right.png)
+Figure: Two views of the rig.
+
+See @fig:pair.
+```
+
+produces (checked by the suite; not compiled here):
+
+```latex
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{left.png}
+\caption{Left}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{right.png}
+\caption{Right}
+\end{subfigure}
+\caption{Two views of the rig.}
+\label{fig:pair}
+\end{figure}
+
+See Fig.~\ref{fig:pair}.
+```
+
+Package choice: `subcaption` in all classes. It works with IEEEtran and with `caption` (corporate loads `caption` first); `subfig` with `caption=false` is the alternative if IEEEtran complains. Not compiled here.
+
 ### Sources (`src/sources.js`, `autofill.js`)
 
 ```js
