@@ -66,29 +66,65 @@ class LazySvgs extends Map {
     if (!super.has(k) && this.#isMirror(k)) super.set(k, unmirrorText(this.get(k.slice(0, -MIRRORED.length))));
     return super.get(k);
   }
-  #isMirror(k) { return k.endsWith(MIRRORED) && this.mirrorable.has(k.slice(0, -MIRRORED.length)); }
+  // PERF3: a mirror exists only once its source has landed (a mux may still be in an idle chunk)
+  #isMirror(k) { return k.endsWith(MIRRORED) && this.mirrorable.has(k.slice(0, -MIRRORED.length)) && this.text.has(k.slice(0, -MIRRORED.length)); }
   keys() { return new Set([...this.text.keys(), ...[...this.mirrorable].map((s) => s + MIRRORED), ...super.keys()]).values(); }
 }
 
-export async function loadPack(rawRead) {
+/** PERF3: the idle scheduler: requestIdleCallback when the host has it, else a timer. */
+const scheduleIdle = (cb) => (globalThis.requestIdleCallback ? globalThis.requestIdleCallback(() => cb()) : setTimeout(() => cb(), 0));
+
+/** PERF3: the types the hot set always carries: not_gate (the buffer derives from it) and the muxes (their mirrors derive from them). */
+const HOT_TYPES = new Set(["not_gate", "mux", "demux", "mux2"]);
+const isHot = (e) => isDefault(e) && ((e.status === "approved" && !e.superseded_by) || HOT_TYPES.has(e.type));
+
+/** PERF3: runs `load` over `items` in chunks, one chunk per idle callback; resolves when all have landed. */
+function runChunks(items, load, idle, chunk) {
+  return new Promise((resolve, reject) => {
+    let i = 0;
+    const step = () => {
+      if (i >= items.length) return resolve();
+      const batch = items.slice(i, i + chunk);
+      i += chunk;
+      idle(() => Promise.all(batch.map(load)).then(step, reject));
+    };
+    step();
+  });
+}
+
+/**
+ * Loads the symbol pack. Default (`hot` false): every element is read before the promise resolves, as before.
+ * `hot: true` (PERF3): resolves once the hot set is read; the rest arrive in idle chunks of `chunk` elements, and
+ * `pack.complete()` resolves when they have all landed. Drafts and superseded entries are read only with `drafts: true`
+ * (default: on for the full load, off for the hot one). `idle` schedules each chunk (tests pass their own).
+ */
+export async function loadPack(rawRead, { hot = false, drafts = !hot, idle = scheduleIdle, chunk = 8 } = {}) {
   const read = steadyReader(rawRead);
   const index = JSON.parse(await read("index.json"));
   if (!/^symbols\/0\./.test(index.pack)) throw new Error(`symbol pack ${index.pack}: this editor reads symbols/0.x`);
   const defs = new Map(), svgText = new Map();
-  // PERF2: the theme is read beside the element files, not before them
-  const themeP = read(index.theme).then((t) => JSON.parse(t));
-  const filesP = Promise.all(index.elements.map(async (e) => {
+  const wanted = (e) => drafts || (e.status === "approved" && !e.superseded_by);
+  const load = async (e) => {
     const [json, svg] = await Promise.all([read(e.json), read(e.svg)]);
     const stem = e.json.replace(/\.json$/, "");   // pack 0.3: a file per variant (and_gate, and_gate--n3, ...); the default has the type's own name
     defs.set(stem, JSON.parse(json));
     svgText.set(stem, svg);
-  }));
-  const [theme] = await Promise.all([themeP, filesP]);
+  };
+  const els = index.elements.filter(wanted);
+  const first = index.elements.filter((e) => (hot ? isHot(e) : wanted(e)));
+  const rest = hot ? els.filter((e) => !isHot(e)) : [];
+  // PERF2: the theme is read beside the element files, not before them
+  const themeP = read(index.theme).then((t) => JSON.parse(t));
+  const [theme] = await Promise.all([themeP, Promise.all(first.map(load))]);
   checkTheme(theme);
   const mirrorable = new Set(index.elements.filter((e) => MIRROR_WITH_TEXT.has(e.type)).map((e) => e.json.replace(/\.json$/, "")));
   const svgs = new LazySvgs(svgText, mirrorable);
   addBuffer({ index, defs, svgs, svgText }, writeXml);   // BUF1: a buffer derived from not_gate (parses not_gate once, at load)
-  return makePack({ index, theme, defs, svgs, svgText, baseTheme: theme, remap: new Map() });
+  const done = runChunks(rest, load, idle, chunk);
+  return makePack({
+    index, theme, defs, svgs, svgText, baseTheme: theme, remap: new Map(), complete: () => done,
+    loaded: (stem) => defs.has(stem) && svgText.has(stem),
+  });
 }
 
 const isDefault = (e) => !e.variant || Object.keys(e.variant).length === 0;
