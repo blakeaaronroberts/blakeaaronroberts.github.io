@@ -3,7 +3,9 @@
 .ui-float { position: relative; display: block; }
 .ui-float > .ui-float-text { position: absolute; left: 12px; top: 18px; max-width: calc(100% - 24px); font: 400 var(--ui-text-body)/1.2 var(--ui-font-text); color: var(--role-ink);
   pointer-events: none; transform-origin: left top; transition: top 120ms ease, font-size 120ms ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ui-float :is(.ui-input, textarea) { height: 52px; padding: 22px 12px 4px; }
+.ui-float .ui-input { height: 52px; padding: 22px 12px 4px; }
+/* a textarea keeps its rows and grows; only the top padding clears the floated label (DOCSTYLE) */
+.ui-float textarea { height: auto; min-height: 5.5rem; padding: 22px 12px 8px; }
 .ui-float .ui-select, .ui-float .ui-select-root { margin-top: 0; }
 .ui-float:focus-within > .ui-float-text, .ui-float[data-filled="1"] > .ui-float-text { top: 6px; font-size: var(--ui-text-micro); font-weight: 600; line-height: 1.2; }
 .ui-float[data-filled="1"]:not(:has(:is(.ui-input, textarea))) > .ui-float-text { position: static; display: block; margin-bottom: 4px; max-width: none; }

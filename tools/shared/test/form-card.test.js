@@ -15,3 +15,8 @@ Deno.test("IFSTYLE: tokens only; no colour literal, border or glyph content", ()
   assert(!/content:\s*"/.test(css), "glyph content");
   assert(/var\(--role-raised\)/.test(css) && /var\(--role-sunken\)/.test(css), "role tokens");
 });
+
+Deno.test("DOCSTYLE: one shared sticky chip panel, static on narrow layouts", () => {
+  assert(/\.ui-chips\.is-sticky \{[^}]*position: sticky/.test(css), "sticky");
+  assert(/\[data-fit="narrow"\] \.ui-chips\.is-sticky \{[^}]*position: static/.test(css), "narrow static");
+});

@@ -49,3 +49,6 @@
 .ui-form .ui-float .ui-select, .ui-form .ui-float .ui-select-root button { min-height: 52px; }
 .ui-chips-head, .ui-form-label { flex: 0 0 100%; color: var(--role-muted); font: 600 var(--ui-text-micro)/1.2 var(--ui-font-text); letter-spacing: .06em; text-transform: uppercase; }
 .ui-chips .ui-btn { border-radius: var(--ui-r-md); }
+/* a chip panel that stays in view while its form scrolls; static on narrow layouts (DOCSTYLE) */
+.ui-chips.is-sticky { position: sticky; top: var(--ui-s4); z-index: 2; }
+.fe[data-fit="narrow"] .ui-chips.is-sticky { position: static; }

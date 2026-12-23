@@ -158,7 +158,7 @@ export function createView(root, session, options = {}) {
   // A chip per label found in the text ({#fig:id} and so on) inserts a cross reference to it.
   let lastArea = null;
   const refBox = h("span", { class: "dg-refs" });
-  const insertBar = h("div", { class: "ui-chips dg-insert", role: "toolbar", "aria-label": S.insertHead },
+  const insertBar = h("div", { class: "ui-chips is-sticky dg-insert", role: "toolbar", "aria-label": S.insertHead },
     h("span", { class: "ui-chips-head", text: S.insertHead }),
     ...Object.keys(S.snippet).map((k) => h("button", { class: "ui-btn", type: "button", "data-insert": k, text: S.insertKinds[k], onclick: () => insertAt(S.snippet[k], k !== "citation") })),
     refBox);

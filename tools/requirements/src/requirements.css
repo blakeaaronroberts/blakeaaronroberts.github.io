@@ -18,8 +18,6 @@
 .rq-for, .rq-parts { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .rq-cr { display: flex; gap: 8px; align-items: center; }
 
-.rq-insert { position: sticky; top: 16px; z-index: 2; }   /* the chip panel (.ui-chips) stays in view while the sentence is built */
-
 /* sentence parts: a chip is a filled step, never an outline */
 .rq-part { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 4px; border: 0; border-radius: var(--ui-r-md); }
 .rq-chip { border: 0; background: var(--role-surface); }
@@ -47,7 +45,6 @@
 .fe[data-fit="narrow"] .ui-btn { min-height: var(--ui-h-touch, 44px); }
 .fe[data-fit="narrow"] .rq-er { grid-template-columns: 1fr; }
 .fe[data-fit="narrow"] .rq-meta { grid-column: auto; }
-.fe[data-fit="narrow"] .rq-insert { position: static; }
 
 /* parts: one chip per row, controls share the row and wrap instead of colliding */
 .rq-parts { display: grid; gap: 8px; }
