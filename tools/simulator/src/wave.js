@@ -6,6 +6,7 @@
 //   createView(steps)                zoom and pan over step positions: { start, span, zoomBy, panBy, fit, stepAt, xOf }
 //   instantOfStep(instants, step)    the first instant of a scenario step (where a click moves the cursor)
 //   waveSvg(lanes, view, { cursor, width, paint })  a standalone SVG string
+//   paintFrom(read)                  export colours from the figure tokens (FIG_TOKENS), read by the caller
 //
 // The trace has no step durations, so every step is one width. Per-bit signals stay per bit; a word whose bits are all
 // shown becomes one bus lane (value label in hex, X or Z marks where a bit is unknown or floating).
@@ -93,12 +94,25 @@ export function instantOfStep(instants, step) {
 
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const THEME_PAINT = { ink: "var(--role-ink)", muted: "var(--role-muted)", rule: "var(--role-rule)", accent: "var(--role-accent)", background: "var(--role-background)" };
-export const EXPORT_PAINT = { ink: "#000000", muted: "#555555", rule: "#cccccc", accent: "#d55e00", background: "#ffffff" };   // Okabe-Ito vermillion for the cursor
+/** Paint role -> the universal figure token it reads (themes/okabe-ito/figures.scss, published on :root by custom.scss). */
+export const FIG_TOKENS = { ink: "--fig-ink", muted: "--fig-muted", rule: "--fig-rule", accent: "--fig-high", background: "--fig-background" };
+
+/**
+ * Export paint from the page's figure tokens. `read(name)` returns a token's value (the pane reads computed style).
+ * A standalone SVG file cannot hold var(), so the values are resolved here; an unset token is an error, not black.
+ */
+export function paintFrom(read) {
+  return Object.fromEntries(Object.entries(FIG_TOKENS).map(([key, name]) => {
+    const value = String(read(name) ?? "").trim();
+    if (!value) throw new Error(`figure token ${name} is not set`);
+    return [key, value];
+  }));
+}
 
 const LABEL_W = 110, LANE_H = 28, PAD = 4, TOP = 16;
 
-/** The lanes and cursor as one SVG. `cursor` is a step index or null; `paint` gives the colours (theme variables or fixed). */
-export function waveSvg(lanes, view, { cursor = null, width = 640, paint = EXPORT_PAINT, title = "Waveforms", labels = true } = {}) {
+/** The lanes and cursor as one SVG. `cursor` is a step index or null; `paint` gives the colours (theme variables on the page, or resolved values for a file). */
+export function waveSvg(lanes, view, { cursor = null, width = 640, paint = THEME_PAINT, title = "Waveforms", labels = true } = {}) {
   const x0 = labels ? LABEL_W : 0, w = Math.max(20, width - x0), h = TOP + lanes.length * LANE_H + PAD;
   const X = (s) => x0 + view.xOf(s, w);
   const clipId = "wave-clip";

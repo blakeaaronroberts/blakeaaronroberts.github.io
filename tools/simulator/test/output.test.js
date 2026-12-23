@@ -1,4 +1,4 @@
-import { gridFormats, gridTable, logFormats, logLatex, logMarkdown, logSvg, pngScale, wholeRun } from "../src/output.js";
+import { gridFormats, gridSvg, gridTable, logFormats, logLatex, logMarkdown, logSvg, pngScale, wholeRun } from "../src/output.js";
 import { logLines } from "../src/log.js";
 import { run } from "../src/scenario.js";
 import { resolveOutputFormat } from "../../shared/src/output-actions.js";
@@ -28,6 +28,26 @@ Deno.test("log SVG is a labelled, escaped, sized image whose width and height co
   assertEquals((svg.match(/<text /g) ?? []).length, 2);
 });
 
+const PAINT = { ink: "#101010", muted: "#202020", rule: "#303030", accent: "#404040", background: "#505050" };
+
+Deno.test("export SVG takes every colour from the paint it is given, and writes none of its own", () => {
+  const svg = logSvg(text("a"), "L", PAINT);
+  assert(svg.includes('fill="#505050"') && svg.includes('fill="#101010"'), "log colours");
+  assert(!/#000000|#ffffff/.test(svg), "no literal black or white");
+  const grid = gridSvg(gridTable(flipflopScenario()), "G", PAINT);
+  assert(grid.includes('stroke="#101010"') && grid.includes('fill="#505050"'), "grid colours");
+  assert(!/#000000|#ffffff/.test(grid), "grid: no literal black or white");
+});
+
+Deno.test("export formats read the paint when asked, so the file uses the page's figure tokens", () => {
+  let calls = 0;
+  const paint = () => { calls++; return PAINT; };
+  const log = logFormats(() => ({ lines: text("x"), label: "L" }), undefined, paint).svg();
+  const grid = gridFormats(() => ({ scenario: flipflopScenario() }), undefined, paint).svg();
+  assertEquals(calls, 2);
+  assert(log.includes("#505050") && grid.includes("#101010"));
+});
+
 Deno.test("the grid table carries each input's level down the steps, like the pane does", () => {
   const t = gridTable(flipflopScenario());
   assertEquals(t.head, ["#", "Label", "Dur", "D", "CLK"]);
@@ -38,7 +58,7 @@ Deno.test("the grid table carries each input's level down the steps, like the pa
 
 Deno.test("grid formats: LaTeX escapes, Markdown escapes pipes, SVG is a table image", () => {
   const s = { ...flipflopScenario(), inputs: ["a_b"], steps: [{ label: "x|y & 50%", duration: 1, values: { a_b: "1" } }] };
-  const f = gridFormats(() => ({ scenario: s }));
+  const f = gridFormats(() => ({ scenario: s }), undefined, () => PAINT);
   const tex = f.latex(), md = f.markdown(), svg = f.svg();
   assert(tex.includes("\\begin{tabular}") && tex.includes("a\\_b") && tex.includes("x|y \\& 50\\%") && tex.includes("\\end{tabular}"));
   assert(md.includes("| # | Label | Dur | a_b |") && md.includes("x\\|y & 50%") && md.includes("| --- |"));
@@ -57,7 +77,7 @@ Deno.test("formats are resolved when asked, so they follow the visible stage", a
 Deno.test("PNG is the SVG passed to the rasteriser, and an empty output reports itself unavailable", async () => {
   let got = null;
   let state = { lines: text("one"), label: "Simulation log" };
-  const f = logFormats(() => state, async (svg) => { got = svg; return new Blob(["p"], { type: "image/png" }); });
+  const f = logFormats(() => state, async (svg) => { got = svg; return new Blob(["p"], { type: "image/png" }); }, () => PAINT);
   const png = (await resolveOutputFormat(f, "png")).value;
   assert(png instanceof Blob && got.startsWith("<svg"));
   state = null;
@@ -68,7 +88,7 @@ Deno.test("PNG is the SVG passed to the rasteriser, and an empty output reports 
 });
 
 Deno.test("a real log gives all four formats for the visible lines", async () => {
-  const f = logFormats(() => ({ lines: lines(), label: "Simulation log" }), async () => new Blob(["p"]));
+  const f = logFormats(() => ({ lines: lines(), label: "Simulation log" }), async () => new Blob(["p"]), () => PAINT);
   for (const k of ["latex", "markdown", "svg", "png"]) assert((await resolveOutputFormat(f, k)).value != null, k);
 });
 
