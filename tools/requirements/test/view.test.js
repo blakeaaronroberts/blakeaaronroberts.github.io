@@ -308,12 +308,26 @@ Deno.test("IFSTYLE: the page uses the shared form-card classes (tools/shared/for
   assert(t.all(".rq-empty").every((e) => has(e, "ui-form-empty")), "empty lines");
 });
 
-Deno.test("IFSTYLE: the page and the Workbench load form-card.css before requirements.css; no copied form rules", async () => {
+Deno.test("IFSTYLE: form-card.css loads before requirements.css on the page and in the Workbench; no copied form rules", async () => {
   const rd = (p) => Deno.readTextFile(new URL(p, import.meta.url));
-  for (const [page, own] of [["../index.qmd", "src/requirements.css"], ["../../workbench/index.qmd", "../requirements/src/requirements.css"]]) {
-    const q = await rd(page), at = q.indexOf("../shared/form-card.css");
-    assert(at > 0 && at < q.indexOf(own), `${page}: load order`);
-  }
+  const q = await rd("../index.qmd"), at = q.indexOf("../shared/form-card.css");
+  assert(at > 0 && at < q.indexOf("src/requirements.css"), "../index.qmd: load order");
+  // Workbench (PERF2css): sheets are deferred per tab. Both sit in TAB_CSS.requirements, form-card first, and
+  // requirements.css nowhere else; the loader appends them in that order after the core sheets.
+  const { CORE_CSS, TAB_CSS, loadTabCss } = await import("../../workbench/tab-css.js");
+  const card = "../shared/form-card.css", own = "../requirements/src/requirements.css";
+  assert(!CORE_CSS.includes(card) && !CORE_CSS.includes(own), "requirements sheets are not in the core head list");
+  const tab = TAB_CSS.requirements;
+  assert(tab.indexOf(card) >= 0 && tab.indexOf(card) < tab.indexOf(own), "TAB_CSS.requirements: form-card before requirements.css");
+  const holders = Object.keys(TAB_CSS).filter((k) => TAB_CSS[k].includes(own));
+  eq(holders, ["requirements"], "requirements.css only in the requirements tab");
+  const appended = [];
+  const doc = { baseURI: "file:///w/tools/workbench/index.qmd", createElement: () => ({}), head: { append: (l) => appended.push(l.href) } };
+  loadTabCss("requirements", doc);
+  const urlOf = (h) => new URL(h, doc.baseURI).href;
+  eq(appended, [urlOf(card), urlOf(own)], "deferred loader order");
+  const wb = await rd("../../workbench/index.qmd");
+  assert(!wb.includes("requirements.css") && !wb.includes("form-card.css"), "Workbench head does not load them");
   assert(!/\.rq \.ui-input|\.rq \.ui-btn:not|\.rq h3|\.rq-insert-head \{|text-transform/.test(await rd("../src/requirements.css")), "copied rules");
 });
 
