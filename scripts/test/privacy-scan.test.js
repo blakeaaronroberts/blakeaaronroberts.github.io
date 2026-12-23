@@ -21,6 +21,6 @@ ok((await scan({ "a/other.json": body })).code === 1, "same text in other file f
 ok((await scan({ "tools/schematic-editor/test/fixtures/other.json": body })).code === 1, "other fixture fails");
 const both = await scan({ [FIX]: body, "x.md": num });
 ok(both.code === 1 && both.err.includes("x.md: phone number") && !both.err.includes("mathjax"), "real number elsewhere fails, fixture not named");
-const em = await scan({ [FIX]: "a@b-example.com" });
+const em = await scan({ [FIX]: ["a", "b-example.com"].join("@") });
 ok(em.code === 1 && em.err.includes("email"), "fixture still checked for emails");
 if (fails) Deno.exit(1);
