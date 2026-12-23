@@ -26,6 +26,9 @@
 .an-side [hidden], .an-results [hidden] { display: none; }
 .an-link { align-self: center; color: var(--role-accent); font: 450 var(--ui-text-body)/1.4 var(--ui-font-text); }
 .km-ctl[hidden] { display: none; }
+/* UX5: at 375px the grid and legend children must shrink, not push the page wide. */
+.km-ctl > *, .km-legend li > *, .st-step > *, .st-primes li > *, .st-body, .st-fold { min-width: 0; max-width: 100%; }
+.km-legend li, .st-step, .st-primes li { min-width: 0; }
 
 /* B1: the steps from the canonical form to the minimal form (shared/src/logic/stepsview.js). Roles only. */
 .st-steps { margin: var(--ui-space-4) 0; }
