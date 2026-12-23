@@ -19,7 +19,7 @@ import { watchTheme } from "./themewatch.js";
 import { drawFigure, figureCode, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { themeEdit } from "./themes.js";
 import { addBox } from "./boxes.js";
-import { buildTheme, readSpec, DEFAULTS } from "./themebuilder.js";
+import { buildTheme, BUILDER_FIELDS, COLOURS, DEFAULTS, FONTS, previewCss, readSpec } from "./themebuilder.js";
 import { TOKENS, EMOJI, directiveAt, setBackground, setColor, notesAt, setNotes, insertAt, toggleFit } from "./essentials.js";
 import { applyEdit, linesOf, insertFigure, layoutAt, refOfForm, SAMPLE_DECK, setFigureForm, setLayout } from "./insert.js";
 import { buildDeckZip, deckFiles, imageDataUrl, openDeckFiles, openDeckZip, stemsOf } from "./bundle.js";
@@ -56,14 +56,15 @@ const SNIPPETS = { text: [S.addText, S.textSnippet], heading: [S.addHeading, S.h
 const MODES = [["slides", S.modeSlides], ["source", S.modeSource], ["both", S.modeBoth]];
 
 /** The shared shell: toolbar, the Slides and Insert panes, the work area (slide and Markdown) and the status line. */
-const BUILD_FIELDS = [["name", "Name"], ["background", "Background"], ["ink", "Text colour"], ["accent", "Accent"], ["shade", "Code shade"], ["font", "Font"], ["mono", "Code font"], ["size", "Size px"], ["h1", "H1 em"], ["h2", "H2 em"]];
+/** The Theme pane: the builder form (colour and font selects from the site tokens; options set in the page), a live preview, Add and Save, and paste or open CSS. */
+const themePaneHtml = () => `<div class="slides-pane-actions" data-build-pane><p>Colours and fonts are the site's own tokens. The preview follows your choices. Add puts the theme in this deck's list.</p>${BUILDER_FIELDS.map(([k, label, kind]) => (kind === "text" || kind === "number" ? `<label class="slides-attach ui-label ui-float"><span class="ui-float-text">${esc(label)}</span><input class="ui-input" data-b="${k}" value="${esc(String(DEFAULTS[k]))}"${kind === "number" ? ' type="number" step="0.05"' : ""}></label>` : `<span class="slides-attach">${esc(label)} ${uiSelectHtml({ label, attrs: { "data-b": k } })}</span>`)).join("")}<iframe class="slides-theme-preview" data-build-preview title="Theme preview" sandbox="" aria-label="Theme preview"></iframe><p data-build-msg role="alert"></p><button type="button" class="${BUTTON}" data-build-add>Add theme</button><button type="button" class="${BUTTON}" data-build-save>Save .css</button><details class="slides-theme-paste"><summary>Paste or open a theme CSS</summary><textarea class="code-entry" data-theme-css rows="8" spellcheck="false" aria-label="Theme CSS"></textarea><p data-theme-msg role="alert"></p><label class="${BUTTON}">Open .css <input type="file" data-theme-file accept=".css,text/css" hidden></label><button type="button" class="${BUTTON}" data-theme-add>Add CSS</button></details></div>`;
 const SPEC = {
   label: S.appName, openable: true,   // SHELL3: Undo, Redo and Open are the rail's; Open runs "Open .md"
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
     { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: S.slideBackgroundLabel, attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: S.slideTextColourLabel, attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: S.insertEmojiLabel, attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: S.themeLabel, attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
     { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
-    { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions" data-build-pane><p>Colours are suite tokens or #hex. The theme is added to the list and used by this deck.</p>${BUILD_FIELDS.map(([k, l]) => `<label class="slides-attach ui-label ui-float"><span class="ui-float-text">${l}</span><input class="ui-input" data-b="${k}" value="${esc(String(DEFAULTS[k]))}"></label>`).join("")}<p data-build-msg role="alert"></p><button type="button" class="${BUTTON}" data-build-add>Add</button><button type="button" class="${BUTTON}" data-build-save>Save .css</button></div>` },
+    { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: themePaneHtml() },
   ],
   groups: [
     { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
@@ -607,25 +608,28 @@ export async function mount(element, options = {}) {
   const fillThemes = (pick) => { themeSel.options = deck.themes().map((n) => [n, n]); if (pick) themeSel.value = pick; };
   fillThemes();
   themeSel.addEventListener("change", () => applyToBox(themeEdit(source.value, themeSel.value)));
-  const themeDialog = Object.assign(document.createElement("dialog"), { className: "slides-dialog" });
-  themeDialog.innerHTML = `<form method="dialog"><h2>Add theme</h2><p>Paste Marp theme CSS that starts with <code>/* @theme name */</code>, or open a .css file. A theme that loads anything from the web is refused.</p><textarea class="code-entry" data-theme-css rows="10" spellcheck="false" aria-label="Theme CSS"></textarea><p data-theme-msg role="alert"></p><label class="${BUTTON}">Open .css <input type="file" data-theme-file accept=".css,text/css" hidden></label><button type="button" class="${BUTTON}" data-theme-add>Add</button><button type="button" class="${BUTTON}" data-theme-cancel>Close</button></form>`;
-  document.body.append(themeDialog);
-  const themeCss = themeDialog.querySelector("[data-theme-css]"), themeMsg = themeDialog.querySelector("[data-theme-msg]");
-  q("[data-theme-load]").addEventListener("click", () => { themeMsg.textContent = ""; themeDialog.showModal(); themeCss.focus(); });
-  themeDialog.querySelector("[data-theme-cancel]").addEventListener("click", () => themeDialog.close());
-  themeDialog.querySelector("[data-theme-file]").addEventListener("change", async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) themeCss.value = await f.text(); });
-  themeDialog.querySelector("[data-theme-add]").addEventListener("click", () => {
-    const r = deck.addTheme(themeCss.value);
-    if (!r.ok) { themeMsg.textContent = r.errors.join(" "); return; }
-    fillThemes(r.name);
-    applyToBox(themeEdit(source.value, r.name));
-    themeDialog.close();
-  });
-
-  // SL2d2: add a free-position box (move and resize it on the slide; saved as an inline-HTML div); build a theme from choices.
-  q("[data-add-box]").addEventListener("click", () => { const r = addBox(source.value, caretAt ?? source.selectionStart ?? 0, { x: 80, y: 80, w: 300, h: 100, text: "Text" }); applyToBox({ from: 0, to: source.value.length, insert: r.text }); });
-  const FIELDS = BUILD_FIELDS, buildDialog = q("[data-build-pane]");
+  // SL2c2: the Theme pane is the theme builder (no dialog). "Add theme" in the toolbar opens it. Choices come from the site tokens only.
+  const FIELDS = BUILDER_FIELDS, buildDialog = q("[data-build-pane]");
   const bmsg = buildDialog.querySelector("[data-build-msg]"), bspec = () => Object.fromEntries(FIELDS.map(([k]) => [k, buildDialog.querySelector(`[data-b="${k}"]`).value.trim()]));
+  const setField = (k, v) => { buildDialog.querySelector(`[data-b="${k}"]`).value = String(v); };
+  for (const [k, , kind] of FIELDS) {
+    const f = buildDialog.querySelector(`[data-b="${k}"]`);
+    if (kind === "colour") f.options = COLOURS;
+    if (kind === "font") f.options = FONTS;
+    if (kind !== "text") setField(k, DEFAULTS[k]);
+  }
+  // Live preview: a sample slide in a sandboxed frame (no script), built from the same CSS the theme gets, with the site's roles.
+  const preview = buildDialog.querySelector("[data-build-preview]");
+  const previewDoc = (css) => `<!doctype html><html><head><meta charset="utf-8"><style>:root{${rolesText()}}html,body{margin:0;overflow:hidden;background:var(--role-surface)}</style><style>${css}</style><style>section{width:1280px;height:720px;zoom:.25;box-sizing:border-box;overflow:hidden}</style></head><body><section><h1>Heading</h1><p>Body text with <a href="#">a link</a>.</p><pre><code>x = 1</code></pre></section></body></html>`;
+  const paintPreview = () => { const css = previewCss(bspec()); preview.srcdoc = css ? previewDoc(css) : ""; };
+  for (const [k] of FIELDS) { const f = buildDialog.querySelector(`[data-b="${k}"]`); f.addEventListener("input", paintPreview); f.addEventListener("change", paintPreview); }
+  paintPreview();
+  q("[data-theme-load]").addEventListener("click", () => {
+    const p = panes.listedNow().find((x) => x.title === S.paneTheme);
+    if (p) panes.setOpen(p.el, true);
+    buildDialog.querySelector('[data-b="name"]').focus();
+  });
+  q("[data-add-box]").addEventListener("click", () => { const r = addBox(source.value, caretAt ?? source.selectionStart ?? 0, { x: 80, y: 80, w: 300, h: 100, text: "Text" }); applyToBox({ from: 0, to: source.value.length, insert: r.text }); });
   buildDialog.querySelector("[data-build-add]").addEventListener("click", () => {
     const b = buildTheme(bspec(), deck.themes());
     if (!b.ok) { bmsg.textContent = b.errors.join(" "); return; }
@@ -639,8 +643,21 @@ export async function mount(element, options = {}) {
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([b.css], { type: "text/css" })), download: `${b.name}.css` });
     a.click(); URL.revokeObjectURL(a.href);
   });
-  // A theme the builder made fills the form when it is opened from the Add theme box.
-  themeDialog.querySelector("[data-theme-file]").addEventListener("change", async (e) => { const t = themeCss.value, s = readSpec(t); if (s) for (const [k] of FIELDS) buildDialog.querySelector(`[data-b="${k}"]`).value = s[k]; });
+  // Paste or open a theme CSS (a theme from elsewhere, refused if it loads from the web). A builder theme fills the form.
+  const themeCss = buildDialog.querySelector("[data-theme-css]"), themeMsg = buildDialog.querySelector("[data-theme-msg]");
+  buildDialog.querySelector("[data-theme-file]").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    themeCss.value = await f.text();
+    const s = readSpec(themeCss.value);
+    if (s) for (const [k] of FIELDS) setField(k, s[k]);
+    paintPreview();
+  });
+  buildDialog.querySelector("[data-theme-add]").addEventListener("click", () => {
+    const r = deck.addTheme(themeCss.value);
+    if (!r.ok) { themeMsg.textContent = r.errors.join(" "); return; }
+    fillThemes(r.name); applyToBox(themeEdit(source.value, r.name)); themeMsg.textContent = "";
+  });
 
   // SL2c: per-slide background and text colour (theme tokens), emoji, speaker notes, fit-to-slide title.
   const bgSel = q("[data-bg]"), fgSel = q("[data-fg]"), emojiSel = q("[data-emoji]");
@@ -831,7 +848,8 @@ export async function mount(element, options = {}) {
   const railStore = draftStore(own("slides-rail"));
   const saved = () => { try { return JSON.parse(railStore.get()); } catch { return null; } };
   const rail = normalizeRail(saved() ?? { open: { slide: ["slides"] } });
-  shell.mountPanes({ root: shell.el, rail, getView: () => "slide", sheet: false, save: () => railStore.set(JSON.stringify(rail)) }).railShow();
+  const panes = shell.mountPanes({ root: shell.el, rail, getView: () => "slide", sheet: false, save: () => railStore.set(JSON.stringify(rail)) });
+  panes.railShow();
   historyState();
   await update();
 
