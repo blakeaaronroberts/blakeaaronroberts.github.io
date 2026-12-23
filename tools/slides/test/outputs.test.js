@@ -56,3 +56,73 @@ Deno.test("mount keeps the theme watch's stop function and destroy() calls it (n
   assertEquals(m !== null, true);
   assertEquals(new RegExp(`destroy\\(\\) \\{[^}]*\\b${m[1]}\\(\\)`).test(src), true);
 });
+
+// EX1D (second pass): each slide, and a figure shown as code, are outputs too.
+import { codeFormats, codeSvg, slideFormats, slideSvg } from "../src/outputs.js";
+
+Deno.test("a figure shown as code copies its code as verbatim and a fenced block, and exports it as a picture", async () => {
+  const code = "module m;\n  assign y = a & b; // <ok>\nendmodule\n";
+  let rastered = null;
+  const f = codeFormats("adder-code", "verilog", () => code, async (s) => { rastered = s; return new Blob(["x"], { type: "image/png" }); });
+  assertEquals(f.latex(), "\begin{verbatim}\nmodule m;\n  assign y = a & b; // <ok>\nendmodule\n\end{verbatim}");
+  assertEquals(f.markdown(), "```verilog\nmodule m;\n  assign y = a & b; // <ok>\nendmodule\n```");
+  const s = f.svg();
+  assert(s.startsWith('<svg xmlns="http://www.w3.org/2000/svg"'));
+  assertEquals((s.match(/<tspan /g) ?? []).length, 3);
+  assert(s.includes("assign y = a &amp; b; // &lt;ok&gt;"));
+  assert(!/fill="#|stroke="#/.test(s), "no colour is set outside themes/");
+  assertEquals((await f.png()).type, "image/png");
+  assertEquals(rastered, s);
+});
+
+Deno.test("code with backticks gets a longer fence; code that would end verbatim is refused, not altered", () => {
+  assertEquals(codeFormats("c", "", () => "a ``` b", null).markdown(), "````\na ``` b\n````");
+  let threw = false;
+  try { codeFormats("c", "", () => "x \end{verbatim} y", null).latex(); } catch { threw = true; }
+  assert(threw);
+  threw = false;
+  try { codeFormats("c", "", () => null, null).svg(); } catch { threw = true; }
+  assert(threw);
+});
+
+Deno.test("code svg expands tabs and grows with the longest line and the line count", () => {
+  const a = codeSvg("ab"), b = codeSvg("abcd\nx\ty");
+  const w = (s) => +/width="(\d+)"/.exec(s)[1], h = (s) => +/height="(\d+)"/.exec(s)[1];
+  assert(w(b) > w(a));
+  assert(h(b) > h(a));
+  assert(b.includes("x  y"));
+});
+
+Deno.test("a slide copies its own Markdown, references its picture in LaTeX, and exports the drawn slide", async () => {
+  const md = "\n# Title\n\n- one\n";
+  const pic = '<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"/>';
+  const f = slideFormats(3, "deck", () => md, () => pic, raster);
+  assertEquals(f.markdown(), "# Title\n\n- one");
+  assertEquals(f.latex(), "\includegraphics{deck-slide-3}");
+  assertEquals(f.svg(), pic);
+  assertEquals((await f.png()).type, "image/png");
+  let threw = false;
+  try { slideFormats(1, "deck", () => null, () => null, raster).markdown(); } catch { threw = true; }
+  assert(threw);
+});
+
+Deno.test("a slide svg stands alone: the deck's css and roles inside, sized from the slide's viewBox", () => {
+  const slide = '<svg xmlns="http://www.w3.org/2000/svg" data-marpit-svg="" viewBox="0 0 960 540"><foreignObject width="960" height="540"><section xmlns="http://www.w3.org/1999/xhtml">Hi</section></foreignObject></svg>';
+  const s = slideSvg(slide, "@import url(x.css); div.marpit > svg > foreignObject > section { a: b > c; } ]]>", "--role-ink:#123");
+  assert(s.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">'));
+  assert(s.includes('<div xmlns="http://www.w3.org/1999/xhtml" class="marpit">'));
+  assert(s.includes(":root{--role-ink:#123}"));
+  assert(s.includes("div.marpit > svg > foreignObject > section { a: b > c; }"));
+  assert(!s.includes("@import"), "no remote stylesheet");
+  assert(s.includes("]]]]><![CDATA[>"), "a \"]]>\" in the css cannot end the CDATA early");
+  assert(s.includes(slide));
+});
+
+Deno.test("app mounts Copy and Export on each slide in the list and on code figures", async () => {
+  const src = await Deno.readTextFile(new URL("../src/app.js", import.meta.url));
+  assert(/outputs\.slides\.push\(mountOutputActions\(li, \{ label: \(\) => `\$\{stem\(\)\}-slide-\$\{i \+ 1\}`, formats: slideFormats\(/.test(src));
+  assert(/codeFormats\(stem, /.test(src));
+  assert(/code: r\.code, lang: r\.lang/.test(src));
+  assertEquals((src.match(/dropOutputs\("(slides|figures|others)"\)/g) ?? []).length, 3, "each list ends its old controls when drawn again");
+  assert(/destroy\(\) \{ for \(const list of Object\.keys\(outputs\)\) dropOutputs\(list\);/.test(src));
+});

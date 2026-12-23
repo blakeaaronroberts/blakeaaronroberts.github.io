@@ -14,7 +14,7 @@ import { slidesExports } from "./export.js";
 import { stripJpegMetadata } from "./jpeg.js";
 import { describeOverflow, formatOf, measureRegions, overflowOf } from "./layout.js";
 import { mountOutputActions } from "../../shared/src/output-actions.js";
-import { circuitFormats, figureFormats, mathFormats } from "./outputs.js";
+import { circuitFormats, codeFormats, figureFormats, mathFormats, slideFormats, slideSvg } from "./outputs.js";
 import { watchTheme } from "./themewatch.js";
 import { drawFigure, figureCode, figureImg, figureRolesOf, kindOfJson, loadFigures, namesOf, stemOf, unitOf } from "./figures.js";
 import { themeEdit } from "./themes.js";
@@ -194,6 +194,9 @@ export async function mount(element, options = {}) {
   const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
 
   const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
+  // Copy and Export controls by list: a list drawn again ends its old controls, so none keeps a page listener.
+  const outputs = { slides: [], figures: [], others: [] };
+  const dropOutputs = (list) => { for (const c of outputs[list]) c.destroy(); outputs[list] = []; };
   let figs = null, layouts = [], blocked = 0, notice = "";
   let pack = null, last = null;
 
@@ -226,7 +229,7 @@ export async function mount(element, options = {}) {
     const root = getComputedStyle(document.documentElement);
     const r = await drawFigure(ref, { circuit, wavedrom: waves.get(ref.source), pack: await pack, figures: await figs, typeset, figureRoles: figureRolesOf((n) => root.getPropertyValue(n)) });
     if (r.svg) return { html: figureImg(r.svg, ref), svg: r.svg, ref };
-    if (r.code !== undefined) return { html: figureCode(r.code, r.lang), ref };
+    if (r.code !== undefined) return { html: figureCode(r.code, r.lang), code: r.code, lang: r.lang, ref };
     return { error: r.error ?? r.cannot.message, ref };
   }
   async function draw(key) {
@@ -284,6 +287,7 @@ export async function mount(element, options = {}) {
     const seen = new Set(), items = [];
     for (const b of blocks) { if (!seen.has(b.key)) { seen.add(b.key); items.push({ ref: b.ref, key: b.key, svg: drawn.get(b.key)?.svg ?? null }); } }
     figBox.hidden = !items.length;
+    dropOutputs("figures");
     figList.replaceChildren(...items.map(({ ref, key, svg }) => {
       const li = document.createElement("li"), stem = stemOf(ref);
       li.innerHTML = `<span class="slides-figure-name"></span> <button type="button" class="btn fe-btn" data-svg>Download SVG</button> <button type="button" class="btn fe-btn" data-png>Download PNG</button> <label class="slides-check" data-as-code><input type="checkbox"> ${S.showAsCode}</label> <button type="button" class="btn fe-btn" data-edit>Edit figure</button> <button type="button" class="btn fe-btn" data-replace>Replace source</button>`;
@@ -295,7 +299,9 @@ export async function mount(element, options = {}) {
       li.querySelector("[data-edit]").addEventListener("click", (e) => openEditor(ref, e.currentTarget));
       li.querySelector("[data-replace]").addEventListener("click", () => replaceFile(ref.source));
       // Formats are read from the drawing at click time, so they follow the figure as drawn now.
-      mountOutputActions(li, { label: stem, formats: figureFormats(ref, stem, () => drawn.get(key)?.svg ?? null, rasterOf) });
+      // A figure shown as code copies and exports its code; a drawn one its picture.
+      const asCode = drawn.get(key)?.code !== undefined;
+      outputs.figures.push(mountOutputActions(li, { label: stem, formats: asCode ? codeFormats(stem, drawn.get(key).lang, () => drawn.get(key)?.code ?? null, rasterOf) : figureFormats(ref, stem, () => drawn.get(key)?.svg ?? null, rasterOf) }));
       li.querySelector(".slides-figure-name").textContent = [ref.source, ref.show.view, ref.show.arg, Number.isInteger(ref.frame) ? `frame ${ref.frame}` : null].filter(Boolean).join(", ");
       li.querySelector("[data-svg]").addEventListener("click", () => save(`${stem}.svg`, svg, "image/svg+xml"));
       li.querySelector("[data-png]").addEventListener("click", async () => {
@@ -310,6 +316,7 @@ export async function mount(element, options = {}) {
   function showOthers(keys) {
     const items = keys.filter((k) => /^[DIC]:/.test(k) && drawn.get(k)?.svg);
     othersBox.hidden = !items.length;
+    dropOutputs("others");
     othersList.replaceChildren(...items.map((key) => {
       const li = document.createElement("li"), name = key.slice(2), math = key[0] !== "C";
       const label = document.createElement("span");
@@ -317,7 +324,7 @@ export async function mount(element, options = {}) {
       label.textContent = math ? `${key[0] === "D" ? "Equation" : "Formula"}: ${name}` : `Circuit: ${name}`;
       li.append(label);
       const svgOf = () => drawn.get(key)?.svg ?? null;
-      mountOutputActions(li, { label: math ? `equation-${name}` : `${name}-circuit`, formats: math ? mathFormats(name, key[0] === "D", svgOf, rasterOf) : circuitFormats(name, svgOf, rasterOf) });
+      outputs.others.push(mountOutputActions(li, { label: math ? `equation-${name}` : `${name}-circuit`, formats: math ? mathFormats(name, key[0] === "D", svgOf, rasterOf) : circuitFormats(name, svgOf, rasterOf) }));
       return li;
     }));
   }
@@ -357,14 +364,24 @@ export async function mount(element, options = {}) {
     const titles = slidesOf(source.value).map((sl) => titleOf(source.value, sl) || S.untitled);
     if (titles.join("\n") !== listed) {
       listed = titles.join("\n");
+      dropOutputs("slides");
       slideList.replaceChildren(...titles.map((t, i) => {
         const li = document.createElement("li"), b = Object.assign(document.createElement("button"), { type: "button", className: "slides-item", textContent: t });
         b.dataset.index = i;
         li.append(b);
+        // EX1D: each slide is an output: its Markdown, and the slide as drawn, read at click time.
+        outputs.slides.push(mountOutputActions(li, { label: () => `${stem()}-slide-${i + 1}`, formats: slideFormats(i + 1, stem, () => slideText(i), () => slidePicture(i), rasterOf) }));
         return li;
       }));
     }
     markSlide();
+  }
+  const slideText = (i) => { const sl = slidesOf(source.value)[i]; return sl ? source.value.slice(sl.start, sl.end) : null; };
+  /** Slide i as drawn last, standing alone; none while the deck is drawing, so the file never lags the text. */
+  function slidePicture(i) {
+    if (!ready || !last) return null;
+    const node = new DOMParser().parseFromString(last.html, "text/html").querySelectorAll("div.marpit > svg")[i];
+    return node ? slideSvg(new XMLSerializer().serializeToString(node), last.css, rolesText()) : null;
   }
   function markSlide() {
     for (const [i, li] of [...(slideList.children ?? [])].entries()) li.children[0]?.setAttribute("aria-current", String(i === nav.index));
@@ -853,5 +870,5 @@ export async function mount(element, options = {}) {
   historyState();
   await update();
 
-  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, canvas, destroy() { canvas.destroy(); clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
+  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, canvas, destroy() { for (const list of Object.keys(outputs)) dropOutputs(list); canvas.destroy(); clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
 }

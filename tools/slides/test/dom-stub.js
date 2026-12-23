@@ -23,7 +23,7 @@ export function installDom() {
     const win = new Node("window");
     Object.assign(d, {
       defaultView: win, head: new Node("head"), body: new Node("body"), documentElement: new Node("html"), images: [],
-      open() {}, write() {}, close() {}, createElement: (t) => new Node(t), importNode: (n) => n,
+      open() {}, write() {}, close() {}, createElement: (t) => Object.assign(new Node(t), { ownerDocument: d }), importNode: (n) => n,
     });
     d.querySelectorAll = () => [];
     return d;
