@@ -132,7 +132,7 @@ export function waveSvg(lanes, view, { cursor = null, width = 640, paint = THEME
         if (prev) { const py = prev.level === "1" ? top : prev.level === "0" ? bot : mid; if (py !== y) g += `<line x1="${a}" x2="${a}" y1="${py}" y2="${y}" stroke="${paint.ink}" stroke-width="1.5"/>`; }
         const dash = seg.level === "X" ? ` stroke-dasharray="3 2"` : seg.level === "Z" ? ` stroke-dasharray="1 3"` : "";
         g += `<line x1="${a}" x2="${b}" y1="${y}" y2="${y}" stroke="${paint.ink}" stroke-width="1.5"${dash}/>`;
-        if (seg.level === "X" || seg.level === "Z") g += `<text x="${(a + b) / 2}" y="${mid - 6}" text-anchor="middle" font-size="9" fill="${paint.muted}">${seg.level}</text>`;
+        if (seg.level === "X" || seg.level === "Z") g += `<text x="${(a + b) / 2}" y="${mid - 6}" text-anchor="middle" font-size="9" fill="${paint.ink}">${seg.level}</text>`;
       } else {
         const d = Math.min(4, (b - a) / 3), dash = seg.level === "value" ? "" : ` stroke-dasharray="3 2"`;
         g += `<path d="M${a + d} ${top} H${b - d} L${b} ${mid} L${b - d} ${bot} H${a + d} L${a} ${mid} Z" fill="none" stroke="${paint.ink}" stroke-width="1.2"${dash}/>`;

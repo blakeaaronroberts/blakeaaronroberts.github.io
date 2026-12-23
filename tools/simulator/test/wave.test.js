@@ -60,6 +60,10 @@ Deno.test("wave: svg has a lane label, a cursor on the step and the paint it is 
   assert(svg.includes("s[1:0]") && svg.includes('data-wave="cursor"'), "label and cursor");
   assert(!svg.includes("var(--"), "export svg has no theme variables");
   assert(svg.includes(PAINT.accent));
+  const xSvg = waveSvg(lanesOf(trace, ["B"]), view, { cursor: null, paint: PAINT });
+  const xLabel = /<text [^>]*fill="([^"]+)"[^>]*>X<\/text>/.exec(xSvg);
+  assert(xLabel && xLabel[1] === PAINT.ink, `X/Z label text takes ink for contrast: ${xLabel?.[1]}`);
+  assert(!xSvg.includes(`fill="${PAINT.muted}"`), "muted is not used for text");
   assert(!waveSvg(lanes, view, { cursor: null, paint: PAINT }).includes('data-wave="cursor"'));
 });
 
