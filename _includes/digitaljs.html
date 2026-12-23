@@ -1,9 +1,12 @@
 <!-- DigitalJS (bundles its own jQuery as window.$). ~2.4 MB, so include only on pages that need it. -->
 <style>
-  /* UXFIX-S: DigitalJS wires take the figure palette. Its own low, high, undefined and default stroke colours
-     (#fc7c68, #03c03c, #999, #779ecb) are off-palette. Wire state is not carried by colour alone: the status line under
-     each circuit spells out every value (VISION.md §7). */
+  /* UXFIX-S: DigitalJS wires take the figure palette. DigitalJS sets each wire's stroke attribute from its state
+     (attrs.signal in its bundle): high #03c03c, low #fc7c68, defined but not 0/1 #779ecb, undefined #999.
+     Each state maps to a figure token: high = --fig-high; low, defined and any other = --fig-ink; undefined = --fig-muted.
+     Wire state is not carried by colour alone: the status line under each circuit spells out every value (VISION.md §7). */
   .digitaljs-paper .joint-link .connection { stroke: var(--fig-ink); }
+  .digitaljs-paper .joint-link .connection[stroke="#03c03c"] { stroke: var(--fig-high); }
+  .digitaljs-paper .joint-link .connection[stroke="#999"] { stroke: var(--fig-muted); }
 </style>
 <script defer src="https://unpkg.com/digitaljs@0.14.2/dist/main.js"></script>
 <script>
