@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "d_latch",
   "variant": {
     "async": "preclr"

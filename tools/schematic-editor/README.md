@@ -158,7 +158,7 @@ Pins (`MODEL_PIN.json` is written only by `tools/shared/scripts/copy-model.js`; 
 | Model tag (editors) | `model-v0.19.0` |
 | Logic tag | `model-v0.20.0` |
 | Schema | `circuit/0.4`; reads `0.2`, `0.3`, `0.4` |
-| Symbol pack | `symbols-v0.5.4` (`symbol-pack/MANIFEST.json`, `VERSION`; written only by `scripts/copy-symbol-pack.js`) |
+| Symbol pack | `symbols-v0.6.0` (`symbol-pack/MANIFEST.json`, `VERSION`; written only by `scripts/copy-symbol-pack.js`) |
 
 ## Data flow
 
@@ -221,7 +221,7 @@ From the repository root, with Quarto's bundled Deno:
 
 ```
 quarto run tools/schematic-editor/test/run.js
-quarto run tools/schematic-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.5.4]
+quarto run tools/schematic-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.6.0]
 quarto run tools/schematic-editor/scripts/build-sample.js
 quarto run tools/schematic-editor/scripts/tex-needed.js
 ```

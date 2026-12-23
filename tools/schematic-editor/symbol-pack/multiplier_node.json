@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "multiplier_node",
   "variant": {},
   "description": "Product node: circle with a cross; inputs 1 (left) and 2 (bottom), output Y",

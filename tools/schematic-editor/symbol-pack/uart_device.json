@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "uart_device",
   "variant": {},
   "description": "UART device block: TX, RX",

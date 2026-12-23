@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "wye_delta_load",
   "variant": {},
   "description": "Three-phase load block (option connection = wye, delta): lines A, B, C; neutral N on the wye",

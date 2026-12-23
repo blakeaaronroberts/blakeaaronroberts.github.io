@@ -99,6 +99,7 @@ export function createView(svg, basePack, { onCamera } = {}) {
     for (const w of d.wires) for (const h of w.heads) parts.push(`<path data-head="${w.id}"${same(w.colour, roles.ink) ? "" : ` fill="${w.colour}"`} d="${headPath(h)}"/>`);
     parts.push("</g>");
     for (const e of d.elements) parts.push(`<g data-el="${e.el.id}" transform="${e.transform}">${e.nodes.map((n) => writeXml(n)).join("")}</g>`);
+    if (d.links.length) parts.push(`<g fill="none" stroke="${roles.ink}" stroke-width="${fmt(lw)}" stroke-dasharray="${d.links[0].dash.map(fmt).join(" ")}">${d.links.map((l) => `<path data-link="${l.a}-${l.b}" d="${pathData(l.points)}"/>`).join("")}</g>`);
     parts.push(`<g fill="${roles.ink}">`);
     for (const c of [...d.joints, ...d.dots]) parts.push(`<circle cx="${fmt(c.at[0])}" cy="${fmt(c.at[1])}" r="${fmt(c.r)}"${same(c.colour, roles.ink) ? "" : ` fill="${c.colour}"`}/>`);
     parts.push("</g>");

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "wattmeter",
   "variant": {},
   "description": "Wattmeter: circle with W; current pins I+, I- left and right, voltage pins V+, V- top and bottom",

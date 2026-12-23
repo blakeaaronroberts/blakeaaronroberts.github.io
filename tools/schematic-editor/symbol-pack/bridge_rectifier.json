@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "bridge_rectifier",
   "variant": {},
   "description": "Four-diode bridge rectifier: AC inputs AC1, AC2 at the sides, + at the top, - at the bottom",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "rectifier_block",
   "variant": {},
   "description": "AC to DC rectifier block: input pair IN+, IN-; output pair OUT+, OUT-",

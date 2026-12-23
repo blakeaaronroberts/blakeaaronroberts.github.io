@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "i2c_device",
   "variant": {},
   "description": "I2C device block: SCL, SDA",

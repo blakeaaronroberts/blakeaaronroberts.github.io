@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "h_bridge",
   "variant": {},
   "description": "H-bridge motor driver block: IN1, IN2, OUT1, OUT2, VCC, GND",

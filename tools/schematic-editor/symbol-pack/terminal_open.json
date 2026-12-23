@@ -1,0 +1,60 @@
+{
+  "pack": "symbols/0.6",
+  "type": "terminal_open",
+  "variant": {},
+  "description": "Open terminal: small open circle, one pin",
+  "status": "approved",
+  "mirrorable": true,
+  "grid_cm": 0.25,
+  "svg": {
+    "file": "terminal_open.svg",
+    "unit": "module",
+    "unit_cm": 0.5,
+    "origin": [
+      0,
+      0
+    ],
+    "y_axis": "down",
+    "viewBox": [
+      -1.1,
+      -0.35,
+      1.45,
+      0.7
+    ]
+  },
+  "bbox": {
+    "min": [
+      -2.0,
+      -0.5
+    ],
+    "max": [
+      0.5,
+      0.5
+    ]
+  },
+  "pins": {
+    "1": {
+      "tip": [
+        -2,
+        0
+      ],
+      "direction": "left",
+      "lead": {
+        "from": [
+          -0.5,
+          0.0
+        ],
+        "length": 1.5
+      }
+    }
+  },
+  "label": {
+    "anchor": [
+      0.0,
+      0.75
+    ],
+    "direction": "up"
+  },
+  "parameters": [],
+  "superseded_by": null
+}

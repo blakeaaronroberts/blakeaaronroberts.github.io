@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "circuit_breaker",
   "variant": {},
   "description": "Circuit breaker: two contacts, a cross on the fixed one and an open blade",

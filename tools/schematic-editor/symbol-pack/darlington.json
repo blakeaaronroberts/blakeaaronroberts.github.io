@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "darlington",
   "variant": {},
   "description": "NPN Darlington pair: base B, collector C, emitter E",

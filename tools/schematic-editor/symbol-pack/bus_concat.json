@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "bus_concat",
   "variant": {},
   "description": "Bus concatenation block (option n = 2 to 4 parts): Y is {A0, A1, ...}, A0 most significant",

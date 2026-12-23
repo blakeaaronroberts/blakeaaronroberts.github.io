@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "inductor",
   "variant": {},
   "description": "Inductor (US bumps), horizontal, optional label above",
@@ -40,6 +40,16 @@
     "anchor": [0.0, 0.75],
     "direction": "up"
   },
-  "parameters": [],
+  "parameters": [
+    {
+      "name": "core",
+      "default": "air",
+      "values": ["air", "iron"],
+      "files": {
+        "air": "inductor",
+        "iron": "inductor--core-iron"
+      }
+    }
+  ],
   "superseded_by": null
 }

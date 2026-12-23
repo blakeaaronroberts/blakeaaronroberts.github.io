@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "microcontroller",
   "variant": {},
   "description": "Microcontroller block (option gpio = number of general-purpose pins)",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "wye_delta_load",
   "variant": {
     "connection": "delta"

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "sign_extend",
   "variant": {},
   "description": "Sign extension block (options in_bits, out_bits): widens bus A to bus Y",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "timer_555",
   "variant": {},
   "description": "555 timer block",

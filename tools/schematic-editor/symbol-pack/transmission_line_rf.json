@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "transmission_line_rf",
   "variant": {},
   "description": "Coaxial transmission line: centre conductor from 1 to 2 inside the outer conductor",

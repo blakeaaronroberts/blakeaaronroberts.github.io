@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "mixer",
   "variant": {},
   "description": "Mixer: circle with a cross; RF and LO in, IF out",

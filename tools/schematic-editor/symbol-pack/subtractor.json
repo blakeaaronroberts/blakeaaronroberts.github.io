@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "subtractor",
   "variant": {},
   "description": "N-bit subtractor block (option bits): A minus B with borrow in Bin; difference Diff, borrow out Bout",

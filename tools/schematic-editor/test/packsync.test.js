@@ -104,3 +104,22 @@ Deno.test("a draft type or variant an open figure uses is offered, and no other 
   assert(!pack.offers("d_flipflop", { edge: "falling" }));
   assert(pack.offers("d_flipflop", { edge: "falling" }, [{ type: "d_flipflop", params: { edge: "falling" } }]));
 });
+
+Deno.test("SYM1: symbols-v0.6.1 lamp parts are on the palette and the inductor offers an iron core", async () => {
+  const { addElement, newDoc } = await import("../src/doc.js");
+  const { drawing } = await import("../src/export.js");
+  const shown = paletteSections(pack).flatMap((s) => s.types);
+  for (const t of ["terminal_open", "fluorescent_tube", "fluorescent_tube_2pin", "inductor"]) {
+    assert(shown.includes(t), t);
+    assertEquals(pack.statusOf(t), "approved", t);
+  }
+  assertEquals(pack.parametersOf("inductor"), [{ name: "core", default: "air", values: ["air", "iron"] }]);
+  assert(pack.offers("inductor", { core: "iron" }));
+  assertEquals(pack.stemOf({ type: "inductor", params: { core: "iron" } }), "inductor--core-iron");
+  const r = addElement(newDoc(), pack, "inductor", [0, 0], 0, { core: "iron" });
+  const doc = r.doc ?? r;
+  const el = doc.elements.at(-1);
+  assertEquals(el.params?.core, "iron");
+  const svg = JSON.stringify(drawing(doc, pack));
+  assert(svg.length > 0, "the iron-core inductor draws");
+});

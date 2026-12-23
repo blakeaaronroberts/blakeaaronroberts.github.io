@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "ldr",
   "variant": {},
   "description": "Light-dependent resistor: the resistor with two incoming arrows",

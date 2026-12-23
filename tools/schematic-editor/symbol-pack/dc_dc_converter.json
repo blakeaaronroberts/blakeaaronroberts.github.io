@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "dc_dc_converter",
   "variant": {},
   "description": "DC to DC converter block: input pair IN+, IN-; output pair OUT+, OUT-",

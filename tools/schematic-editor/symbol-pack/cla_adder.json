@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "cla_adder",
   "variant": {},
   "description": "Carry-lookahead adder block (A, B, Cin in; S, Cout out), drawn like the 1-bit adder block",

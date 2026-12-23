@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "oscillator",
   "variant": {},
   "description": "Oscillator: circle with a sine; output OUT",

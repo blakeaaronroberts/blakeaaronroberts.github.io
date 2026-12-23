@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="5.1cm" height="2.1cm" viewBox="-5.1 -2.1 10.2 4.2" version="1.1">
+  <g class="body">
+    <rect x="-4" y="-2" width="8" height="4" rx="0.4" ry="0.4" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" />
+    <path fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" d="M -4 0 L -3.25 0 M -3.25 -1.04 L -3.25 1.04 M 4 0 L 3.25 0 M 3.25 -1.04 L 3.25 1.04" />
+    <path fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0.25 0.225" d="M -2.5 0 L 2.5 0" />
+  </g>
+  <g class="leads">
+    <path class="lead" data-pin="1" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M -4 0 L -5 0" />
+    <path class="lead" data-pin="2" fill="none" stroke="#000000" stroke-width="0.07732" stroke-linecap="butt" d="M 4 0 L 5 0" />
+  </g>
+</svg>

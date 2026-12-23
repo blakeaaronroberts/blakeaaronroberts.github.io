@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "dep_current_source",
   "variant": {},
   "description": "Dependent (controlled) current source, diamond with arrow, vertical; optional label to the right",

@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "multiplier",
   "variant": {},
   "description": "N-bit multiplier block (options bits, signed): product P is 2N bits",

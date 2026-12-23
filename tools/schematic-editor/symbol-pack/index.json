@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "module_version": "0.3.0",
   "registry_sha": "aff4f7c66df5f3fcafe48c79e9aad83f403fe03c2a186e8ea38a42b13c6fb33f",
   "theme": "theme.json",
@@ -607,6 +607,16 @@
       "status": "approved",
       "json": "inductor.json",
       "svg": "inductor.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "inductor",
+      "variant": {
+        "core": "iron"
+      },
+      "status": "approved",
+      "json": "inductor--core-iron.json",
+      "svg": "inductor--core-iron.svg",
       "superseded_by": null
     },
     {
@@ -6230,6 +6240,30 @@
       "status": "approved",
       "json": "prefix_adder.json",
       "svg": "prefix_adder.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "terminal_open",
+      "variant": {},
+      "status": "approved",
+      "json": "terminal_open.json",
+      "svg": "terminal_open.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fluorescent_tube",
+      "variant": {},
+      "status": "approved",
+      "json": "fluorescent_tube.json",
+      "svg": "fluorescent_tube.svg",
+      "superseded_by": null
+    },
+    {
+      "type": "fluorescent_tube_2pin",
+      "variant": {},
+      "status": "approved",
+      "json": "fluorescent_tube_2pin.json",
+      "svg": "fluorescent_tube_2pin.svg",
       "superseded_by": null
     }
   ]

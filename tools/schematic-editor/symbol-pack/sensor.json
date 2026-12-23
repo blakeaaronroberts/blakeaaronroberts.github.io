@@ -1,5 +1,5 @@
 {
-  "pack": "symbols/0.5",
+  "pack": "symbols/0.6",
   "type": "sensor",
   "variant": {},
   "description": "Generic sensor block with an analogue output: VCC, GND, OUT",
