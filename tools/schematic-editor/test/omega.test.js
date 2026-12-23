@@ -22,9 +22,17 @@ Deno.test("an element label keeps \\Omega when set, saved, loaded and snapshotte
   const parsed = D.parse(D.serialize(doc, pack));
   const back = parsed.doc ?? parsed;
   assertEquals(back.elements[0].label, OHMS, "save and load");
+  // The editor's real undo: the shared history with JSON snapshots, as app.js builds it.
   const h = snapshotHistory(10);
-  h.push?.(doc);
-  assertEquals(JSON.parse(JSON.stringify(doc)).elements[0].label, OHMS, "undo snapshot encoding");
+  const MU = "220 $\\mu$F";
+  const changed = D.setElementLabel(doc, doc.elements[0].id, MU);
+  h.push(doc);
+  const undone = h.undo(changed);
+  assert(undone, "undo gives the value before the edit");
+  assertEquals(undone.elements[0].label, OHMS, "undo brings back 140 Omega");
+  const redone = h.redo(undone);
+  assertEquals(redone.elements[0].label, MU, "redo brings back the mu label");
+  assertEquals(h.undo(redone).elements[0].label, OHMS, "a second undo still has Omega");
 });
 
 Deno.test("a free label keeps \\Omega", () => {
@@ -42,12 +50,33 @@ Deno.test("140 $\\Omega$ exports (SVG, the PNG source) with no font refusal", ()
   assert(svg.includes("<path"), "the label is drawn as paths");
 });
 
-Deno.test("Greek, operators, arrows and units in an element label all export", () => {
-  for (const label of ["$\\mu$F", "$\\pm$", "$\\times$", "$\\le$", "$\\rightarrow$", "$\\Omega$", "Ω", "µ", "°"]) {
-    const tex = labelItems(withResistor(label), pack).find((i) => i.kind === "element").tex;
-    if (!typeset.has(tex)) continue;   // only labels with captured MathJax output (glyphs.test.js holds the full list)
-    exportSvg(withResistor(label), pack, { typeset });
+// Every Greek letter (the TeX command and the typed character) and the common symbols. Each must have real MathJax
+// output in fixtures/mathjax.json and export: a missing capture or a font refusal fails here, it is never skipped.
+const GREEK = ["Gamma", "Delta", "Theta", "Lambda", "Xi", "Pi", "Sigma", "Upsilon", "Phi", "Psi", "Omega",
+  "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa", "lambda", "mu", "nu", "xi",
+  "pi", "rho", "sigma", "tau", "upsilon", "phi", "chi", "psi", "omega", "varepsilon", "vartheta", "varphi"];
+const SYMBOLS = ["pm", "times", "le", "ge", "approx", "infty", "rightarrow"].map((c) => `$\\${c}$`).concat(["$^\\circ$", "Ω", "µ", "°", "±", "→"]);
+
+Deno.test("every Greek letter, and operators, arrows and units, in an element label export", () => {
+  const labels = [...GREEK.map((g) => `$\\${g}$`), ...SYMBOLS, OHMS, "100 $\\mu$F"];
+  for (const label of labels) {
+    const item = labelItems(withResistor(label), pack).find((i) => i.kind === "element");
+    const ts = typeset.get(item.tex);
+    assert(ts, `${JSON.stringify(label)} (TeX ${JSON.stringify(item.tex)}) has no captured MathJax output`);
+    assert(ts.ok, `${JSON.stringify(label)}: ${ts.error}`);
+    const svg = exportSvg(withResistor(label), pack, { typeset });
+    assert(svg.includes("<path") && !svg.includes("<text"), `${JSON.stringify(label)} exports as paths`);
   }
+});
+
+Deno.test("an element label with a missing glyph is refused, so the loop above can fail", () => {
+  const label = "$\\Omega$";
+  const tex = labelItems(withResistor(label), pack).find((i) => i.kind === "element").tex;
+  const broken = new Map(typeset);
+  broken.set(tex, parseTypeset('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -657 100 657"><text>Ω</text></svg>'));
+  let threw = null;
+  try { exportSvg(withResistor(label), pack, { typeset: broken }); } catch (e) { threw = e; }
+  assert(threw && /STIX2/.test(threw.message), `export refuses the label: ${threw?.message}`);
 });
 
 Deno.test("the font refusal names the character and its code point", () => {

@@ -141,9 +141,10 @@ export function parseTypeset(svgText) {
 // "+ B"):
 //   - Automatic line breaking is on by default. A label has no container width, so MathJax would split
 //     "A+B" into two <svg> lines. Inline breaking is switched off, and output in more than one piece is refused.
-//   - Glyphs of less common characters live in dynamic font files. They are all loaded once, after start-up,
-//     so the synchronous tex2svg below is complete. (The promise form, tex2svgPromise, never settled in
-//     headless Chrome, so it is not used.)
+//   - Glyphs of less common characters (Greek, arrows, operators) live in dynamic font files. They are loaded after
+//     start-up, with retries, so the synchronous tex2svg below is complete; if they fail, each typeset run tries again
+//     and no label's refusal is kept (SCHLAYOUT3). (The promise form, tex2svgPromise, never settled in headless
+//     Chrome, so it is not used.)
 
 
 // The URL and hash are written once, in tools/shared/src/mathjax.js.
@@ -153,39 +154,90 @@ export const MATHJAX_SRI = MATHJAX.svg.sri;
 /** The MathJax configuration the editor needs. test/fixtures/capture-mathjax.html uses the same. */
 export const MATHJAX_CONFIG = { loader: LOADER, startup: { typeset: false }, svg: { fontCache: "none", linebreaks: { inline: false } } };
 
-let loading = null;
+// Loader state. `fontsReady` turns true only once the dynamic font files have loaded; until then every typeset run
+// tries again, so one failed or late download does not refuse Greek labels until a reload.
+let loading = null, fontsReady = false, fontsLoading = null;
+const timing = { tries: 3, delayMs: 400, timeoutMs: 15000 };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function withTimeout(p, ms, what) {
+  let t;
+  return Promise.race([Promise.resolve(p).finally(() => clearTimeout(t)), new Promise((_, no) => { t = setTimeout(() => no(new Error(`${what} timed out`)), ms); })]);
+}
+
+/** Test hook: forget the loader state and set its timing ({tries, delayMs, timeoutMs}). */
+export function resetMathJaxLoader(t = {}) {
+  loading = null; fontsReady = false; fontsLoading = null;
+  Object.assign(timing, { tries: 3, delayMs: 400, timeoutMs: 15000 }, t);
+}
+
+/** `ours` set over `base`, nested plain objects merged, so a page's own MathJax settings (and functions) stay. */
+export function mergeMathJaxConfig(base, ours) {
+  const plain = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  const out = plain(base) ? { ...base } : {};
+  for (const [k, v] of Object.entries(ours)) out[k] = plain(v) ? mergeMathJaxConfig(out[k], v) : v;
+  return out;
+}
+
+/**
+ * Load the dynamic font files (Greek, arrows, operators), trying `timing.tries` times. Resolves true once they are in;
+ * false if not, and the next call tries again. Never rejects.
+ */
+async function ensureFonts(MathJax) {
+  if (fontsReady) return true;
+  const font = MathJax?.startup?.output?.font;
+  if (typeof font?.loadDynamicFiles !== "function") { fontsReady = true; return true; }
+  fontsLoading ??= (async () => {
+    for (let i = 0; i < timing.tries; i++) {
+      if (i) await sleep(timing.delayMs * i);
+      try { await withTimeout(font.loadDynamicFiles(), timing.timeoutMs, "loading the STIX2 font files"); fontsReady = true; return true; } catch { /* try again */ }
+    }
+    return false;
+  })().finally(() => { fontsLoading = null; });
+  return fontsLoading;
+}
 
 export function loadMathJax() {
   loading ??= new Promise((resolve, reject) => {
-    if (window.MathJax?.tex2svg) { resolve(window.MathJax); return; }
-    window.MathJax = structuredClone(MATHJAX_CONFIG);
+    const fail = (e) => { loading = null; reject(e); };
+    const ready = (MathJax) => ensureFonts(MathJax).then(() => resolve(MathJax));   // fonts that fail retry per typeset run
+    const have = window.MathJax;
+    if (have?.tex2svg) { ready(have); return; }
+    if (have?.startup?.promise) {   // a MathJax is already loading on the page: use it, do not load a second one
+      have.startup.promise.then(() => (window.MathJax.tex2svg ? ready(window.MathJax) : fail(new Error("the page's MathJax has no SVG output"))), fail);
+      return;
+    }
+    window.MathJax = mergeMathJaxConfig(have, MATHJAX_CONFIG);   // keep any configuration the page set
     const s = document.createElement("script");
     s.src = MATHJAX_URL;
     s.integrity = MATHJAX_SRI;   // hash of the pinned file (test/mathjax.test.js checks scripts/third-party.json holds the same)
     s.crossOrigin = "anonymous";
     s.async = true;
-    s.onload = () => window.MathJax.startup.promise.then(async () => {
-      // A failure here is not fatal: tex2svg then reports any character whose glyph it could not load.
-      try { await window.MathJax.startup.output.font.loadDynamicFiles(); } catch { /* reported per label */ }
-      resolve(window.MathJax);
-    }, reject);
-    s.onerror = () => { loading = null; reject(new Error("could not load MathJax from jsDelivr (offline?)")); };
+    s.onload = () => window.MathJax.startup.promise.then(() => ready(window.MathJax), fail);
+    s.onerror = () => { s.remove(); fail(new Error("could not load MathJax from jsDelivr (offline?)")); };
     document.head.append(s);
   });
   return loading;
 }
 
-/** Typeset one TeX string to SVG text (or throw MathJax's error). */
-function tex2svgText(MathJax, tex) {
-  const node = MathJax.tex2svg(tex, { display: false });
-  const svgs = node.querySelectorAll(":scope > svg");   // MathJax 4 nests an <svg> for a stretched piece (the bar of overline)
-  if (svgs.length !== 1) throw new Error(svgs.length ? "MathJax broke the label over several lines" : "MathJax produced no SVG");
-  return new XMLSerializer().serializeToString(svgs[0]);
+/** Typeset one TeX string to SVG text (or throw MathJax's error). A MathJax "retry" (a font file still loading) is awaited. */
+async function tex2svgText(MathJax, tex) {
+  for (let i = 0; ; i++) {
+    let node;
+    try { node = MathJax.tex2svg(tex, { display: false }); } catch (e) {
+      if (!e?.retry || i >= timing.tries) throw e;
+      await withTimeout(e.retry, timing.timeoutMs, "loading a font file");
+      continue;
+    }
+    const svgs = node.querySelectorAll(":scope > svg");   // MathJax 4 nests an <svg> for a stretched piece (the bar of overline)
+    if (svgs.length !== 1) throw new Error(svgs.length ? "MathJax broke the label over several lines" : "MathJax produced no SVG");
+    return new XMLSerializer().serializeToString(svgs[0]);
+  }
 }
 
 /**
  * Make sure `cache` (a Map from TeX to parseTypeset's result) holds every string in `needed`.
- * A string that fails is cached as {ok: false, error}, so it is not retried on every redraw.
+ * A failure is cached as {ok: false, error, retry: true}: it shows as the label's error and is typeset again on the next
+ * run (an edit or an export), never kept for good, so a font file that loads late fixes the label without a reload.
  * Returns true if anything was added.
  */
 export async function typesetAll(needed, cache) {
@@ -196,8 +248,12 @@ export async function typesetAll(needed, cache) {
     for (const t of todo) cache.set(t, { ok: false, error: e.message, retry: true });
     return true;
   }
+  const fonts = await ensureFonts(MathJax);
   for (const t of todo) {
-    try { cache.set(t, parseTypeset(tex2svgText(MathJax, t))); } catch (e) { cache.set(t, { ok: false, error: String(e.message ?? e).split("\n")[0] }); }
+    let r;
+    try { r = parseTypeset(await tex2svgText(MathJax, t)); } catch (e) { r = { ok: false, error: String(e?.message ?? e).split("\n")[0] }; }
+    if (!r.ok && !fonts && /not in the STIX2 font/.test(r.error)) r.error = `the STIX2 font files did not load (offline?), so ${r.error.replace(/^.*?font( \(it would need a font\))?:? ?/, "") || "a glyph"} cannot be drawn yet; it tries again on the next edit or export`;
+    cache.set(t, r.ok ? r : { ...r, retry: true });
   }
   return true;
 }
