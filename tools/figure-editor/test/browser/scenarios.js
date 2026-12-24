@@ -268,7 +268,8 @@ export const scenarios = {
       await page.goto(ctx.url.replace(/tools\/workbench\/$/, ""));
       await page.waitFor(`document.readyState === "complete"`);
       await page.sleep(500);
-      res.push([await page.eval(`[".navbar-brand", ".navbar-nav", ".navbar-toggler", "#quarto-search"].every((s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).display === "none"))`), "the landing page shows no brand link, nav links, menu button or search"]);
+      // Pre-launch landing (CLAUDE.md, themes/navbar-tools.scss): no brand, menu or search; the one navbar item left is the version label
+      res.push([await page.eval(`[".navbar-brand", ".navbar-toggler", "#quarto-search"].every((s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).display === "none")) && [...document.querySelectorAll(".navbar-nav > .nav-item")].filter((li) => !li.querySelector(".site-version")).every((li) => getComputedStyle(li).display === "none")`), "the landing page shows no brand link, nav links, menu button or search (the version label stays)"]);
       res.push([await page.eval(`[...document.querySelectorAll("main a[href], #quarto-content a[href]")].filter((a) => a.offsetParent && new URL(a.href, location.href).origin === location.origin).length === 0`), "the landing page links to nothing on the site"]);
     } finally { await page.close(); }
     return res;
@@ -4543,7 +4544,7 @@ scenarios.wbsplit = async function (ctx) {
     await page.eval(menuItem("Schematic Editor + Simulator"));
     await page.sleep(1800);
     const two = JSON.parse(await page.eval(shown)), d0 = JSON.parse(await page.eval(`JSON.stringify(${div})`));
-    res.push([two.length === 2 && two.every((s) => s.w >= 600) && two[0].top === two[1].top && two[0].left < two[1].left, `Schematic Editor + Simulator at 1280: two panels side by side, each at least 600 px wide (${JSON.stringify(two)})`]);
+    res.push([two.length === 2 && two.every((s) => s.w >= 595) && two[0].top === two[1].top && two[0].left < two[1].left, `Schematic Editor + Simulator at 1280: two panels side by side, each at least 595 px wide (the rail takes 68 px and the divider 6 px; a 50/50 split is 599) (${JSON.stringify(two)})`]);
     res.push([d0 && d0.role === "separator" && d0.o === "vertical" && d0.now === 50 && /Divider between/.test(d0.label), `the divider is a vertical separator at 50 (${JSON.stringify(d0)})`]);
     // drag it to about 30 percent of the stack
     const stack = JSON.parse(await page.eval(`JSON.stringify((() => { const r = document.querySelector(".fe-stack").getBoundingClientRect(); return [r.left, r.width]; })())`));
