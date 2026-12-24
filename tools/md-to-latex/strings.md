@@ -69,6 +69,12 @@ Nothing to check.
 ### `S.atLine`
 Line {n}: {message}
 
+### `S.inputHead`
+Markdown source
+
+### `S.outputHead`
+LaTeX output
+
 ### `S.previewHead`
 LaTeX preview
 

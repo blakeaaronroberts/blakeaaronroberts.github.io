@@ -1,8 +1,10 @@
-/* Layout only: colours and fonts come from themes/ through the shared shell. */
-.mdl-mount { max-width: 60rem; min-width: 0; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
-.mdl-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; min-width: 0; margin: 0.5rem 0; }
+/* MDLSTYLE: the shared form look comes from form-card.css (ui-form, ui-form-card, ui-note) and ui.css (ui-btn, ui-input,
+   ui-label). Layout only here. Colours and fonts are roles and tokens. */
+.mdl-mount { min-width: 0; box-sizing: border-box; }
+.mdl-row { display: flex; flex-wrap: wrap; gap: var(--ui-s2); align-items: center; min-width: 0; }
 #mdl-file { max-width: 100%; min-width: 0; }
-.mdl-src { width: 100%; box-sizing: border-box; min-height: 14rem; font-family: ui-monospace, Consolas, monospace; font-size: 0.9rem; }
-.mdl-preview { max-height: 28rem; overflow: auto; white-space: pre; border: 1px solid; padding: 0.75rem; font-size: 0.85rem; }
-.mdl-warnings li { margin: 0.25rem 0; }
-.mdl-named ul { margin: 0.25rem 0 0.75rem; }
+.mdl-src { width: 100%; box-sizing: border-box; min-height: 14rem; font-family: var(--ui-font-mono); font-size: var(--ui-text-micro); }
+.mdl-preview { max-height: 28rem; overflow: auto; white-space: pre; margin: 0; padding: var(--ui-s3); background: var(--role-sunken); color: var(--role-ink); border-radius: var(--ui-r-md); font: 400 var(--ui-text-micro)/1.4 var(--ui-font-mono); }
+.mdl-warnings { margin: 0; padding-left: 1.2em; }
+.mdl-warnings li { margin: var(--ui-s1) 0; }
+.mdl-named ul { margin: var(--ui-s1) 0 var(--ui-s3); padding-left: 1.2em; }

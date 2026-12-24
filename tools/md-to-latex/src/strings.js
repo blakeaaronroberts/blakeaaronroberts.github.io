@@ -10,6 +10,7 @@ export const S = {
   download: "Download .tex", empty: "Nothing to convert yet.", notMarkdown: "Open a .md or .qmd file.",
   tooBig: "That file is too large for this page.", failed: "The text could not be converted.",
   status: "Warnings to check: {n}.", noWarnings: "Nothing to check.", atLine: "Line {n}: {message}",
+  inputHead: "Markdown source", outputHead: "LaTeX output",
   previewHead: "LaTeX preview", previewHelp: "The source of the .tex file, updated as you type.",
   warnHead: "To check before you compile",
   namedHead: "Named in the text", figuresNamed: "Figure files: supply each one with the .tex file.", citesNamed: "Citation keys: add them to references.bib.",

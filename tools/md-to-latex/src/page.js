@@ -1,7 +1,10 @@
 // The Markdown to LaTeX page (tools/md-to-latex/index.qmd). Markdown in (pasted, or a .md or .qmd file), a complete .tex out:
 // copy, download, a live LaTeX preview and a warnings list. Nothing is stored. Stand-alone: it is not a tool-interface module.
+// MDLSTYLE: the Engineering Requirement look. The shared form column and cards (form-card.css), the shared select (ui-select)
+// and the shared buttons (ui.css). Only layout is local (md-to-latex.css); colours and fonts are roles and tokens.
 import { S, fill } from "./strings.js";
 import { CLASSES, MAX_BYTES, isSourceName, texName, toDocument } from "./convert.js";
+import { createUiSelect } from "../../shared/src/editor/ui-select.js";
 
 const h = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -13,19 +16,24 @@ const h = (tag, attrs = {}, ...kids) => {
   n.append(...kids.filter((x) => x != null));
   return n;
 };
+// A shared form card: a section heading, an optional tinted hint line (ui-note), then the card's content.
+const card = (heading, hint, ...kids) => h("section", { class: "ui-form-card" }, heading, hint ? h("p", { class: "ui-note", text: hint }) : null, ...kids);
 
 /** Mount the page into `element`. Returns nothing; all state lives in the page. */
 export function mount(element) {
   let current = { tex: "", warnings: [], figures: [], cites: [] }, fileName = "";
-  const src = h("textarea", { id: "mdl-src", class: "mdl-src", rows: "14", spellcheck: "false", placeholder: S.placeholder, "aria-label": S.pasteLabel });
+  const src = h("textarea", { id: "mdl-src", class: "ui-input mdl-src", rows: "14", spellcheck: "false", placeholder: S.placeholder, "aria-label": S.pasteLabel });
   const file = h("input", { id: "mdl-file", type: "file", accept: ".md,.qmd", "aria-label": S.fileLabel });
-  const cls = h("select", { id: "mdl-class", "aria-label": S.classLabel }, ...CLASSES.map((c) => h("option", { value: c, text: c === "IEEEtran" ? S.classIeee : c === "corporate" ? S.classCorporate : S.classArticle })));
-  const status = h("p", { class: "mdl-status", role: "status" });
+  const cls = createUiSelect(document, {
+    options: CLASSES.map((c) => [c, c === "IEEEtran" ? S.classIeee : c === "corporate" ? S.classCorporate : S.classArticle]),
+    value: CLASSES[0], label: S.classLabel, extra: { id: "mdl-class" },
+  });
+  const status = h("p", { class: "ui-note mdl-status", role: "status" });
   const preview = h("pre", { class: "mdl-preview", id: "mdl-preview", tabindex: "0" });
   const warnings = h("ul", { class: "mdl-warnings" });
   const named = h("div", { class: "mdl-named" });
 
-  const copy = h("button", { type: "button", text: S.copy, on: { click: async () => {
+  const copy = h("button", { type: "button", class: "ui-btn is-primary", text: S.copy, on: { click: async () => {
     try { await navigator.clipboard.writeText(current.tex); status.textContent = S.copied; }
     catch {
       const range = document.createRange(); range.selectNodeContents(preview);
@@ -33,23 +41,22 @@ export function mount(element) {
       status.textContent = S.copyFailed;
     }
   } } });
-  const download = h("button", { type: "button", text: S.download, on: { click: () => {
+  const download = h("button", { type: "button", class: "ui-btn", text: S.download, on: { click: () => {
     const url = URL.createObjectURL(new Blob([current.tex], { type: "application/x-tex" }));
     const a = h("a", { href: url, download: texName(fileName) });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } } });
 
-  const list = (items) => (items.length ? h("ul", {}, ...items.map((t) => h("li", { text: t }))) : h("p", { text: S.none }));
+  const list = (items) => (items.length ? h("ul", {}, ...items.map((t) => h("li", { text: t }))) : h("p", { class: "ui-form-empty", text: S.none }));
 
   const show = () => {
     preview.textContent = current.tex;
     warnings.replaceChildren(...current.warnings.map((w) => h("li", { text: w.line ? fill(S.atLine, { n: w.line, message: w.message }) : w.message })));
     if (!current.warnings.length) warnings.replaceChildren(h("li", { text: S.noWarnings }));
     named.replaceChildren(
-      h("h4", { text: S.namedHead }),
-      h("p", { text: S.figuresNamed }), list(current.figures),
-      h("p", { text: S.citesNamed }), list(current.cites),
+      h("p", { class: "ui-note", text: S.figuresNamed }), list(current.figures),
+      h("p", { class: "ui-note", text: S.citesNamed }), list(current.cites),
     );
     status.textContent = current.warnings.length ? fill(S.status, { n: current.warnings.length }) : S.noWarnings;
   };
@@ -79,16 +86,19 @@ export function mount(element) {
   });
 
   element.replaceChildren(
-    h("p", { class: "mdl-intro", text: S.intro }),
-    h("div", { class: "mdl-row" }, h("label", { for: "mdl-file", text: S.fileLabel }), file),
-    h("div", { class: "mdl-row" }, h("label", { for: "mdl-class", text: S.classLabel }), cls),
-    h("label", { for: "mdl-src", text: S.pasteLabel }),
-    src,
-    h("div", { class: "mdl-row" }, copy, download),
-    status,
-    h("h3", { text: S.previewHead }), h("p", { class: "mdl-help", text: S.previewHelp }), preview,
-    h("h3", { text: S.warnHead }), warnings,
-    named,
+    h("div", { class: "ui-form mdl-form" },
+      card(h("h3", { text: S.inputHead }), S.intro,
+        h("div", { class: "mdl-row" }, h("label", { for: "mdl-file", class: "ui-label", text: S.fileLabel }), file),
+        h("div", { class: "mdl-row" }, h("span", { class: "ui-label", text: S.classLabel }), cls),
+        h("label", { for: "mdl-src", class: "ui-label", text: S.pasteLabel }),
+        src,
+        h("div", { class: "mdl-row" }, copy, download),
+        status),
+      card(h("h3", { text: S.outputHead }), null,
+        h("h4", { text: S.previewHead }), h("p", { class: "ui-note", text: S.previewHelp }), preview),
+      card(h("h3", { text: S.warnHead }), null, warnings),
+      card(h("h3", { text: S.namedHead }), null, named),
+    ),
   );
   run();
 }
