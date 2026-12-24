@@ -91,7 +91,7 @@ Deno.test("one label per group: first image id names it; @fig refs to it work; p
 });
 
 Deno.test("auto labels count groups, not images", () => {
-  const r = mdToLatex(`${imgs(2)}\n\n![C](c.png)`, { prefix: "s" });
+  const r = mdToLatex(`${imgs(2)}\n\nText splits.\n\n![C](c.png)`, { prefix: "s" });
   has(r.tex, "\\label{fig:s-1}"); has(r.tex, "\\label{fig:s-2}");
 });
 

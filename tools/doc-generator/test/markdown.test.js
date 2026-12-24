@@ -67,7 +67,7 @@ Deno.test("tables: caption before or after, alignment, IEEE caption above", () =
 });
 
 Deno.test("figures: IEEE caption below, svg name loses its extension, label default", () => {
-  const r = mdToLatex("![System block diagram](system.svg){#fig:sys}\n\n![Photo](p.png)", { prefix: "sec1" });
+  const r = mdToLatex("![System block diagram](system.svg){#fig:sys}\n\nA paragraph splits the figures.\n\n![Photo](p.png)", { prefix: "sec1" });
   has(r.tex, "\\includegraphics[width=\\linewidth]{system}\n\\caption{System block diagram}\n\\label{fig:sys}");
   has(r.tex, "{p.png}"); has(r.tex, "\\label{fig:sec1-2}");
   eq(r.figures.map((f) => [f.file, f.source, f.label]), [["system", "system.svg", "fig:sys"], ["p.png", "p.png", "fig:sec1-2"]]);
