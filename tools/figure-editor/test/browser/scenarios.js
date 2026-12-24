@@ -1374,7 +1374,7 @@ scenarios.timing = async (ctx) => {
     const pane = await page.eval(`(() => {
       const body = document.querySelector(".td-source").getBoundingClientRect(), editor = document.querySelector(".td-srctext").getBoundingClientRect();
       const rect = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.width, r.height]; };
-      return { visible: !document.querySelector(".td-source").hidden, pane: [body.width, body.height], editor: [editor.width, editor.height], center: rect(".td-center"), dock: rect(".td-dock"), section: rect('[data-sec="timing"]'), grid: getComputedStyle(document.querySelector(".td-dock")).gridTemplateRows, centerGrid: getComputedStyle(document.querySelector(".td-center")).gridTemplateRows, sourceDisplay: getComputedStyle(document.querySelector(".td-source")).display, wrap: document.querySelector(".td-srctext").wrap, tab: document.querySelector('[data-view="source"]').textContent.trim(), hint: !!document.querySelector(".td-source .fe-hint") };
+      return { visible: !document.querySelector(".td-source").hidden, pane: [body.width, body.height], editor: [editor.width, editor.height], center: rect(".td-center"), dock: rect(".td-dock"), section: rect('[data-sec="timing"]'), grid: getComputedStyle(document.querySelector(".td-dock")).gridTemplateRows, centerGrid: getComputedStyle(document.querySelector(".td-center")).gridTemplateRows, sourceDisplay: getComputedStyle(document.querySelector(".td-source")).display, wrap: document.querySelector(".td-srctext").wrap, tab: document.querySelector('[data-view="source"]').getAttribute("aria-label"), hint: !!document.querySelector(".td-source .fe-hint") };
     })()`);
     res.push([pane.visible && pane.editor[0] >= pane.pane[0] * 0.9 && pane.editor[1] >= pane.pane[1] * 0.65 && pane.wrap === "off" && pane.tab === "Source" && !pane.hint, `Source fills the pane as an unwrapped editor without the old hint (${JSON.stringify(pane)})`]);
 
@@ -1566,7 +1566,7 @@ scenarios.timingText = async (ctx) => {
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0 && !!document.querySelector(".td-tabs")`);
       await page.eval(useSource(SOURCE));
       await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 24`);
-      const strip = await page.eval(`(() => { const s = document.querySelector(".td-strip"); return { shown: !s.hidden, lanes: [...s.querySelectorAll("[data-strip=lane] option")].map((o) => o.textContent), add: document.querySelector("[data-signal-menu]")?.textContent }; })()`);
+      const strip = await page.eval(`(() => { const s = document.querySelector(".td-strip"); return { shown: !s.hidden, lanes: [...s.querySelectorAll("[data-strip=lane] [role=option]")].map((o) => o.textContent), add: document.querySelector("[data-signal-menu]")?.textContent }; })()`);
       res.push([strip.shown && strip.lanes.join("|") === "1: D|2: Q|3: B" && strip.add === "+ Signal", `${tag}: the strip lists every lane; + Signal sits in the bar (${JSON.stringify(strip)})`]);
 
       // F2 renames the focused lane on the drawing; Enter keeps it; one Undo step.
@@ -2149,7 +2149,7 @@ scenarios.layoutAndFit = async (ctx) => {
       return { paired, maximized, resizers: document.querySelectorAll("[data-stack-resize]").length, leftVisible: document.querySelector(".fe-left").getBoundingClientRect().width > 0 };
     })()`);
     res.push([workspace.paired.figure === 55 && workspace.paired.timing === 45 && workspace.resizers === 0, `the Draw preset shows Schematic and Timing at 55/45; no stack resizers (${JSON.stringify(workspace.paired)})`]);
-    res.push([workspace.maximized.figure === 100 && workspace.maximized.timing === 0 && workspace.leftVisible, "clicking a tab shows its module alone while keeping controls visible"]);
+    res.push([workspace.maximized.figure === 100 && workspace.maximized.timing === 0 && workspace.leftVisible, `clicking a tab shows its module alone while keeping controls visible (${JSON.stringify({ figure: workspace.maximized.figure, timing: workspace.maximized.timing, leftVisible: workspace.leftVisible })})`]);
     await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.sleep(300);
     await page.shot(`${ctx.out}/beta-workspace-layout.png`);
@@ -2332,7 +2332,7 @@ scenarios.exports = async (ctx) => {
     await page.eval(`document.querySelector('[data-cmd="framesexport"]').click()`);
     await page.waitFor(`document.querySelector(".fe-xw").open`, 10000);
     const frames = await page.eval(`({
-      timingOption: !!document.querySelector('[name="fe-frames-what"] option[value="timing"]'),
+      timingOption: !!document.querySelector('[name="fe-frames-what"] [role=option][data-value="timing"]'),
       title: document.querySelector("#fe-export-title").textContent,
     })`);
     res.push([frames.timingOption && frames.title === "Export cycles", `frame export offers timing diagrams and prompts for a format (${JSON.stringify(frames)})`]);
@@ -3801,7 +3801,7 @@ scenarios.svmarks = async function (ctx) {
     await page.eval(`[...document.querySelectorAll('${sec} button')].find((b) => b.textContent === "Load module").click()`);
     await page.waitFor(`/^(Loaded module|[0-9]+ problem|Refused)/.test(document.querySelector('${sec} .svin-status').textContent)`, 120000);
   };
-  const marks = (page) => page.eval(`JSON.stringify([...document.querySelectorAll('${sec} .svc-mark')].map((b) => ({ label: b.getAttribute("aria-label"), title: b.title, row: [...b.closest(".svc-numbers").children].indexOf(b.parentElement) + 1 })))`).then(JSON.parse);
+  const marks = (page) => page.eval(`JSON.stringify([...document.querySelectorAll('${sec} .svc-mark')].map((b) => ({ label: b.getAttribute("aria-label"), title: b.getAttribute("data-tip") ?? "", row: [...b.closest(".svc-numbers").children].indexOf(b.parentElement) + 1 })))`).then(JSON.parse);
   for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 800], ["dark", 375, 800]]) {
     const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
     page_eval = (s) => page.eval(s);
@@ -4144,9 +4144,16 @@ scenarios.timingRename = async (ctx) => {
     res.push([await page.eval(status) === "Renamed A to X.", `status: ${await page.eval(status)}`]);
 
     // One Undo step in each history: the editor's Undo gives the net its name back (the frame sync is part of the step); the diagram's Undo gives the lane its name.
+    // The editor's Undo is pressed on the schematic tab: on the diagram tab the toolbar Undo is the diagram's own.
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
+    await page.sleep(300);
     await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);
     await page.sleep(300);
     const netBack = await page.eval(labels);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await page.sleep(300);
+    await page.eval(`document.querySelector('[data-view="diagram"]')?.click()`);
+    await page.sleep(300);
     await page.eval(`document.querySelector(".td-canvas").focus()`);
     await page.key("z", "KeyZ", 90, 2);
     await page.sleep(300);
@@ -4197,6 +4204,8 @@ scenarios.timingRenameUndo = async (ctx) => {
     await ctrl("z", "KeyZ", 90);
     res.push([await page.eval(lanes) === "A S" && await page.eval(labels) === "", `a second Undo has nothing more to revert: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
     await ctrl("y", "KeyY", 89);
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);   // the editor's Undo is pressed on the schematic tab
+    await page.sleep(300);
     await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);
     await page.sleep(400);
     res.push([await page.eval(labels) === "", `the editor's own Undo still undoes the net label alone ("${await page.eval(labels)}", lanes ${await page.eval(lanes)})`]);

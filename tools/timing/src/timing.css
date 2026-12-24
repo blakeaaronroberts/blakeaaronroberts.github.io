@@ -189,7 +189,7 @@
 .td-beta .td-source { min-width: 0; min-height: 0; overflow: hidden; }
 .td-beta .td-code-editor { min-width: 0; min-height: 0; height: 100%; display: grid; grid-template-columns: max-content minmax(0, 1fr); overflow: hidden; border: 1px solid transparent; background: var(--role-surface); }   /* TM7b: the site's code surface */
 .td-beta .td-line-numbers { box-sizing: border-box; min-width: 3ch; margin: 0; padding: var(--ui-space-3) .7rem; overflow: hidden; border-right: 1px solid var(--role-rule); background: transparent; color: var(--role-muted); font: 400 var(--ui-text-control)/1.5 var(--ui-font-mono); text-align: right; white-space: pre; user-select: none; }
-.td-beta .td-srctext { background: transparent; min-width: 0; min-height: 0; height: 100%; resize: none; border: 0; overflow-wrap: normal; }
+.td-beta .td-srctext { background: transparent; min-width: 0; min-height: 0; height: 100%; resize: none; border: 0; overflow-wrap: normal; font: 400 var(--ui-text-control)/1.5 var(--ui-font-mono); padding: var(--ui-space-3) .7rem; white-space: pre; }   /* SRC1: same metrics as the line-number gutter, one line per row */
 .td-beta .td-code-editor:focus-within { outline: 2px solid var(--role-focus); outline-offset: -2px; }
 .td-beta .td-srctext:focus { outline: 0; box-shadow: none; }
 
