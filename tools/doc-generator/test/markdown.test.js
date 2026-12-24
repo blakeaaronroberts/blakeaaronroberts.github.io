@@ -359,11 +359,11 @@ Deno.test("image width becomes an includegraphics option; other attributes are i
   r = mdToLatex('![Cap](a.png){#fig:x width="5cm"}\n');
   has(r.tex, "\\includegraphics[width=5cm]{a.png}");
   has(r.tex, "\\label{fig:x}");
-  r = mdToLatex('text\n\n![Cap](a.png){width="33%" fig-align="center"}\n');
+  r = mdToLatex('text\n\n![Cap](a.png){width="33%" fig-pos="center"}\n');
   has(r.tex, "width=0.33\\linewidth");
   warned(r, "image-attr-ignored");
   eq(r.warnings[0].line, 3);
-  assert(!r.tex.includes("fig-align"));
+  assert(!r.tex.includes("fig-pos"));
   r = mdToLatex("![Cap](a.png){width=wide}\n");
   warned(r, "image-attr-ignored");
 });

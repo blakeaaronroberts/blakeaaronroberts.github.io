@@ -183,4 +183,6 @@ New outline: add a data file in `src/presets/` (default export, `doc-outline/1`)
 
 ## Figures
 
+**Alignment (`fig-align`).** `{fig-align="left"}` or `{fig-align="right"}` on an image aligns the figure and its caption: `\raggedright` with `\captionsetup{justification=raggedright,singlelinecheck=false}`, or `\raggedleft` with the raggedleft caption. Centre (the default, and any other value) keeps `\centering`. In an image group each subfigure follows its own image; the shared caption follows the first image. Works in IEEEtran, article and corporate (`subcaption` loads `caption`).
+
 Every `![caption](file){#fig:id}` becomes a non-floating `egin{figure}[H]` (the `float` package), so it stays at its Markdown position in the .tex and in anything built from it. Captions, "Fig. N" numbers and `@fig:id` references are unchanged. There is no separate HTML or Markdown output.
