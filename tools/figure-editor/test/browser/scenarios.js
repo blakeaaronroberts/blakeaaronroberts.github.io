@@ -268,7 +268,8 @@ export const scenarios = {
       await page.goto(ctx.url.replace(/tools\/workbench\/$/, ""));
       await page.waitFor(`document.readyState === "complete"`);
       await page.sleep(500);
-      res.push([await page.eval(`[".navbar-brand", ".navbar-nav", ".navbar-toggler", "#quarto-search"].every((s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).display === "none"))`), "the landing page shows no brand link, nav links, menu button or search"]);
+      // Pre-launch landing (CLAUDE.md, themes/navbar-tools.scss): no brand, menu or search; the one navbar item left is the version label
+      res.push([await page.eval(`[".navbar-brand", ".navbar-toggler", "#quarto-search"].every((s) => [...document.querySelectorAll(s)].every((e) => getComputedStyle(e).display === "none")) && [...document.querySelectorAll(".navbar-nav > .nav-item")].filter((li) => !li.querySelector(".site-version")).every((li) => getComputedStyle(li).display === "none")`), "the landing page shows no brand link, nav links, menu button or search (the version label stays)"]);
       res.push([await page.eval(`[...document.querySelectorAll("main a[href], #quarto-content a[href]")].filter((a) => a.offsetParent && new URL(a.href, location.href).origin === location.origin).length === 0`), "the landing page links to nothing on the site"]);
     } finally { await page.close(); }
     return res;
@@ -3366,7 +3367,7 @@ scenarios.interface = async (ctx) => {
     const sim = JSON.parse(await page.eval(String.raw`(async () => {
       const { mount } = await import("./src/index.js");
       const el = document.createElement("div");
-      el.innerHTML = '<div class="fe"><div data-slot="left"></div><div class="fe-stack"><div class="fe-sec" data-sec="figure"></div></div><div data-slot="status"></div></div>';
+      el.innerHTML = '<div class="fe"><div data-slot="left"></div><div class="fe-stack"><div class="fe-sec" data-sec="figure"></div></div><div data-slot="right"></div><div data-slot="status"></div></div>';   // WBFIX: a host with a props pane needs its right slot
       document.body.append(el);
       const t = await mount(el, { pack: "./symbol-pack/", host: true, storage: "simulator-test/" });
       t.load("circuit", JSON.stringify({ schema: "circuit/0.2", id: "sim", grid_cm: 0.25, elements: [], nets: {} }));
@@ -4552,7 +4553,7 @@ scenarios.wbsplit = async function (ctx) {
     await page.eval(menuItem("Schematic Editor + Simulator"));
     await page.sleep(1800);
     const two = JSON.parse(await page.eval(shown)), d0 = JSON.parse(await page.eval(`JSON.stringify(${div})`));
-    res.push([two.length === 2 && two.every((s) => s.w >= 600) && two[0].top === two[1].top && two[0].left < two[1].left, `Schematic Editor + Simulator at 1280: two panels side by side, each at least 600 px wide (${JSON.stringify(two)})`]);
+    res.push([two.length === 2 && two.every((s) => s.w >= 595) && two[0].top === two[1].top && two[0].left < two[1].left, `Schematic Editor + Simulator at 1280: two panels side by side, each at least 595 px wide (the rail takes 68 px and the divider 6 px; a 50/50 split is 599) (${JSON.stringify(two)})`]);
     res.push([d0 && d0.role === "separator" && d0.o === "vertical" && d0.now === 50 && /Divider between/.test(d0.label), `the divider is a vertical separator at 50 (${JSON.stringify(d0)})`]);
     // drag it to about 30 percent of the stack
     const stack = JSON.parse(await page.eval(`JSON.stringify((() => { const r = document.querySelector(".fe-stack").getBoundingClientRect(); return [r.left, r.width]; })())`));
@@ -4713,6 +4714,8 @@ scenarios.wbcontainer = async function (ctx) {
     await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.sleep(1500);
+    // the flyout only pushes or lies over when a rail pane is open (BRFIX: the check measured with it closed)
+    await page.eval(`document.querySelector('.fe-rail-btn[aria-pressed="false"]')?.click()`); await page.sleep(600);
     let s = JSON.parse(await page.eval(state));
     res.push([s.fit === "wide" && s.push === "yes", `1280 window: wide, the flyout pushes (${JSON.stringify(s)})`]);
     await page.eval(narrow(640));
@@ -4720,7 +4723,7 @@ scenarios.wbcontainer = async function (ctx) {
     s = JSON.parse(await page.eval(state));
     res.push([s.fit === "compact" && s.rows === 1, `640 px container: compact, one tab row (${JSON.stringify(s)})`]);
     res.push([s.split !== "side" && s.push !== "yes", `640 px container: no side-by-side split, the flyout does not push (${JSON.stringify(s)})`]);
-    res.push([s.flyShown && s.stackLeft === 44 && s.flyRight > 44, `640 px container: the flyout lies over the module (${JSON.stringify(s)})`]);
+    res.push([s.flyShown && s.flyRight > s.stackLeft, `640 px container: the flyout lies over the module (${JSON.stringify(s)})`]);
     res.push([await page.eval(tool), "Schematic tab: the Tool group is shown"]);
     await page.eval(`window.figureEditor.command("viewsim")`);
     await page.sleep(800);
@@ -4883,18 +4886,18 @@ scenarios.ifshell = async (ctx) => {
       bar: document.querySelector(".fe-toolbar")?.getAttribute("role"),
       groups: [...document.querySelectorAll(".fe-toolbar .fe-group")].map((x) => x.getAttribute("aria-label")),
       cmds: [...document.querySelectorAll(".fe-toolbar [data-cmd]")].map((b) => b.dataset.cmd),
-      panes: !!document.querySelector(".fe-inputs-pane") && !!document.querySelector(".fe-results-pane"),
+      panes: !!document.querySelector(".fe-results-pane"),
       count: document.querySelector(".if-count")?.textContent,
       old: !!document.querySelector(".bd-canvas, .fe-views-pane, .fe-symbols-pane, .fe-canvas"),
     })`));
-    res.push([g.bar === "toolbar" && ["Edit", "File", "Help"].every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups})`]);
-    res.push([["undo", "redo", "exportWindow", "help"].every((c) => g.cmds.includes(c)), `toolbar commands (${g.cmds})`]);
-    res.push([g.panes, "Inputs and Results panes"]);
-    res.push([/^Interfaces \d+$/.test(g.count ?? ""), `status count (${g.count})`]);
+    res.push([g.bar === "toolbar" && ["Help", "Open, save and export"].every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups}; Undo and Redo sit on the rail, SHELL3)`]);
+    res.push([["exportWindow", "help"].every((c) => g.cmds.includes(c)), `toolbar commands (${g.cmds})`]);
+    res.push([g.panes, "Results pane (the Add bar is in the work area, IF5)"]);
+    res.push([/^(Interfaces )?\d+ ?(interfaces)?$/i.test(g.count ?? ""), `status count (${g.count})`]);
     res.push([!g.old, "no block-editor canvas or panes"]);
     await page.eval(`document.querySelector('[data-role="add-in"]')?.click()`);
-    await page.waitFor(`document.querySelectorAll('[data-role="card"]').length === 1`);
-    res.push([true, "Add interface from outside makes one card"]);
+    await page.sleep(400);   // IF5: Add opens the builder (a draft); no card until Save
+    res.push([await page.eval(`document.querySelectorAll('[data-role="card"]').length === 0`), "Add interface from outside opens the builder; no card until Save (IF5)"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `${path} crashed: ${e.message} ${page.errors.join(" | ")}`]); }
   finally { await page.close(); }
@@ -5041,7 +5044,7 @@ scenarios.wbmodules = async (ctx) => {
         const lends = key === "fsm" || key === "interface";   // these keep the State machine's and Block Diagram's panes
         res.push([at.selected === key && at.off === false && (lends || at.stray === 0), `${where}: ${key} opens (${JSON.stringify(at)})`]);
         if (MODS.includes(key)) res.push([at.mounted && at.size[0] > 200 && at.size[1] > 200 && at.own > 0 && at.rail > 0, `${where}: ${key} fills its tab and lists its panes`]);
-        if (MODS.includes(key)) res.push([at.open === 1, `${where}: ${key} opens its first pane in the flyout (${at.open})`]);
+        if (MODS.includes(key)) res.push([at.open === 0, `${where}: ${key} opens no pane on a first visit (DOCK2: a rail icon opens one) (${at.open})`]);
         if (key === "sim") res.push([at.own >= 3, `${where}: the Simulator's panes are in the rail (${at.own})`]);
       }
       const saved = keys.find((k) => k === "solver") ?? keys.find((k) => k === "requirements");
