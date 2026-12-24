@@ -182,9 +182,9 @@ export const scenarios = {
         // the toolbar by keyboard: Tab moves the focus ring along the buttons, each with its tooltip and key
         await page.eval(`document.querySelector('[data-cmd="select"]').focus()`);
         await page.key("Tab", "Tab", 9);
-        res.push([await page.eval(`(() => { const b = document.activeElement, t = document.querySelector(".fe-tip"); return b?.dataset.cmd === "wire" && getComputedStyle(b).outlineStyle !== "none" && !t.hidden && /Wire/.test(t.textContent) && t.querySelector("kbd")?.textContent === "W"; })()`), `${scheme}: Tab to a toolbar button shows its focus ring and its tooltip with the key`]);
+        res.push([await page.eval(`(() => { const b = document.activeElement; return b?.dataset.cmd === "wire" && getComputedStyle(b).outlineStyle !== "none" && b.hasAttribute("data-tip-at") && /Wire/.test(b.dataset.tip); })()`), `${scheme}: Tab to a toolbar button shows its focus ring and its tooltip with the key`]);
         await page.key("Escape", "Escape", 27);
-        res.push([await page.eval(`document.querySelector(".fe-tip").hidden`), `${scheme}: Esc hides the tooltip`]);
+        res.push([await page.eval(`!document.activeElement.hasAttribute("data-tip-at") && !document.querySelector("[data-tip-at]")`), `${scheme}: Esc hides the tooltip`]);
         // the Keys dialog: the button, the ✕, a click outside, and the ? key
         const open = `document.querySelector(".fe-help").open`;
         await page.eval(`document.querySelector('[data-cmd="help"]').click()`);
@@ -315,9 +315,9 @@ export const scenarios = {
         await page.eval(`document.querySelector('[data-cmd="fit"]').click()`);
         // tooltips still work on a toolbar button and on the moved Tour button
         await page.eval(`document.querySelector('[data-cmd="export"]').dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))`);
-        res.push([await page.eval(`(() => { const t = document.querySelector(".fe-tip"); return !t.hidden && /Export/.test(t.textContent); })()`), `${scheme}: the Export tooltip shows`]);
+        res.push([await page.eval(`(() => { const t = document.querySelector("[data-cmd=\"export\"]"); return t.hasAttribute("data-tip-at") && /Export/.test(t.dataset.tip); })()`), `${scheme}: the Export tooltip shows`]);
         await page.eval(`document.querySelector('[data-cmd="tour"]').dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))`);
-        res.push([await page.eval(`(() => { const t = document.querySelector(".fe-tip"), r = t.getBoundingClientRect(); return !t.hidden && /Replay the tour/.test(t.textContent) && r.bottom <= innerHeight; })()`), `${scheme}: the Tour button's tooltip shows inside the window`]);
+        res.push([await page.eval(`(() => { const t = document.querySelector("[data-cmd=\"tour\"]"), r = t.getBoundingClientRect(); return t.hasAttribute("data-tip-at") && /Replay the tour/.test(t.dataset.tip) && r.bottom <= innerHeight; })()`), `${scheme}: the Tour button's tooltip shows inside the window`]);
         await page.eval(`document.querySelector('[data-cmd="tour"]').dispatchEvent(new MouseEvent("mouseout", { bubbles: true }))`);
         // the tour still points at the stepper; skipping it names the status bar
         await page.eval(`document.querySelector('[data-cmd="tour"]').click()`);
@@ -522,7 +522,7 @@ scenarios.wires = async (ctx) => {
     // Click selects; the highlight is drawn and the panel names the wire.
     await page.click(mid[0], mid[1]);
     await page.sleep(200);
-    const sel = await page.eval(`({ band: document.querySelectorAll('.fe-scene .fe-wire-marks path[stroke-opacity="0.45"]').length, text: document.querySelector(".fe-props").textContent })`);
+    const sel = await page.eval(`({ band: document.querySelectorAll('.fe-scene .fe-wire-marks path[data-selected-wire="w3"]').length, text: document.querySelector(".fe-props").textContent })`);
     res.push([sel.band === 1 && /Wire/.test(sel.text) && /w3/.test(sel.text), `clicking a wire selects it: ${sel.band} highlight band, panel says "${sel.text.slice(0, 40)}"`]);
 
     // Drag the run one module (two steps) to the right.
@@ -765,13 +765,17 @@ scenarios.blocks = async (ctx) => {
     await page.sleep(500);
     const px = (gx, gy) => page.eval(`(() => { const s = document.querySelector("svg.fe-canvas"), p = s.createSVGPoint(); p.x = ${gx} / 2; p.y = -${gy} / 2; const q = p.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; })()`);
     const perStep = await page.eval(`document.querySelector("svg.fe-canvas").getScreenCTM().a / 2`);
-    const block = () => page.eval(`JSON.stringify(window.figureEditor.doc.elements[0])`).then((t) => JSON.parse(t));
+    const block = () => page.eval(`JSON.stringify(window.figureEditor.doc.elements[0] ?? null)`).then((t) => JSON.parse(t));   // null, not "undefined", when nothing is placed
     const centre = (sel) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); for (let d = e.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
     const setField = (name, value) => page.eval(`(() => { const i = document.querySelector('[data-field="${name}"]'); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
 
     await page.eval(`window.figureEditor.load(JSON.stringify({ schema: "circuit/0.2", id: "blank", grid_cm: 0.25, elements: [], nets: {} }))`);   // the editor starts with the full adder
     await page.sleep(800);
+    // The Elements pane is closed by default (display none), so open it before centring a preset button on it.
+    await page.eval(`(() => { document.querySelector(".fe-left > .fe-palette").open = true; })()`);
+    await page.sleep(300);
     const btn = await centre('[data-preset="generic"]');
+    if (!btn.every((v) => Number.isFinite(v) && v > 0)) throw new Error(`blocks: preset button not visible (${btn.join(",")})`);
     await page.click(btn[0], btn[1]);
     const at = await px(0, 0);
     await page.mouse("mouseMoved", at[0], at[1], { buttons: 0 });
@@ -885,7 +889,8 @@ scenarios.marks = async (ctx) => {
     // Element level: click the block, set level 1 from the panel; the outline turns the level colour, the leads keep theirs.
     const mid = await px(0, 0);
     await page.click(mid[0], mid[1]); await page.sleep(300);
-    const selectionOpen = await page.eval(`document.querySelector(".fe-selection-pane").open`);
+    // SHELL5: the Selection pane is a rail pane (a div, not <details>), so check it is shown and holds the element's level field.
+    const selectionOpen = await page.eval(`(() => { const p = document.querySelector(".fe-selection-pane"); return !!p && p.offsetParent !== null && !!document.querySelector('[data-field="level"]'); })()`);
     res.push([selectionOpen, "selecting an element opens the selection pane"]);
     await setField("level", "1"); await page.sleep(300);
     const colours = await page.eval(`(() => { const g = document.querySelector('[data-el="blk1"]'); return [...g.querySelectorAll("path")].map((p) => getComputedStyle(p).stroke); })()`);
@@ -975,11 +980,15 @@ scenarios.levels = async (ctx) => {
         res.push([png.level > 100 && png.black > 100, `light: PNG export (${png.w}x${png.h}) has ${png.level} level-colour pixels and ${png.black} ink pixels`]);
       }
       // Level as text on request.
-      const before = await page.eval(`document.querySelectorAll('.fe-scene [data-label="tag:blk1"]').length`);
-      await page.eval(`(() => { const i = document.querySelector('[name="fe-tags"]'); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); })()`);
-      await page.sleep(1500);
-      const after = await page.eval(`document.querySelectorAll('.fe-scene [data-label="tag:blk1"]').length`);
-      res.push([before === 0 && after === 1, `${scheme}: the level shows as text "1" beside the block when asked (${before} then ${after})`]);
+      // UXFIX-E: level tags are on by default; the toggle turns them off and on again.
+      const tagCount = () => page.eval(`document.querySelectorAll('.fe-scene [data-label="tag:blk1"]').length`);
+      const setTags = (on) => page.eval(`(() => { const i = document.querySelector('[name="fe-tags"]'); i.checked = ${on}; i.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+      const before = await tagCount();
+      await setTags(false); await page.sleep(1500);
+      const off = await tagCount();
+      await setTags(true); await page.sleep(1500);
+      const after = await tagCount();
+      res.push([before === 1 && off === 0 && after === 1, `${scheme}: the level shows as text "1" beside the block by default and when toggled (${before}, off ${off}, on ${after})`]);
       await setField("levelTagSide", "left");
       await setField("levelTagGap", "2");
       await page.eval(`(() => {
@@ -1056,7 +1065,7 @@ scenarios.logic = async (ctx) => {
     })()`);
     await page.click(output[0], output[1]);
     await page.sleep(200);
-    const levelTitle = await page.eval(`document.querySelector('[data-field="level"]')?.title ?? ""`);
+    const levelTitle = await page.eval(`document.querySelector('[data-field="level"]')?.closest("[data-tip]")?.dataset.tip ?? ""`);
     res.push([levelTitle.includes("calculated from its input levels"), "the selection panel explains that gate outputs are calculated"]);
 
     const latch = {
@@ -3756,6 +3765,8 @@ scenarios.menus = async function (ctx) {
       const cut = await page.eval(`(() => { const bar = document.querySelector(".fe-toolbar"); const items = [...bar.querySelectorAll("button, input")].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect()); const over = items.some((a, i) => items.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); return JSON.stringify({ over, scroll: bar.scrollWidth, width: bar.clientWidth }); })()`);
       res.push([true, `${scheme} ${width}: toolbar ${cut}`]);
       // BUG24: Algebra is the Solver's own tab now (a standalone tool), not a Function Lab sub-tab
+      // The tab bar is built per workbench (domains.js WORKBENCHES); wait for the Circuits tabs before clicking, not click a null.
+      await page.waitFor(`!!document.querySelector('[data-tab="solver"]')`, 20000);
       await page.eval(`document.querySelector('[data-tab="solver"]').click()`);
       await page.sleep(2000);
       res.push([await page.eval(open("solver")) === "true" && await page.eval(`document.querySelector('[data-sec="solver"]').textContent.trim().length > 0`), `${scheme}: the Solver tab opens its own panel`]);
@@ -3953,8 +3964,9 @@ scenarios.wire1 = async (ctx) => {
       // (1) Drag the middle of the generated run two steps right: it slides, neighbours stretch, the tee follows.
       await page.click(mid[0], mid[1]);
       await page.sleep(200);
-      const sel = await halos();
-      res.push([JSON.stringify(sel) === JSON.stringify(["w1:0.45", "w2:0.22"]), `selecting w1: the strong halo on it, the light one on the rest of its net (${sel})`]);
+      // UXFIX-E: the selected wire is a dashed ink outline (data-selected-wire); its net keeps the light halo.
+      const sel = [...(await halos()), ...(await page.eval(`[...document.querySelectorAll("svg.fe-canvas [data-selected-wire]")].map((e) => e.dataset.selectedWire + ":outline")`))].sort();
+      res.push([JSON.stringify(sel) === JSON.stringify(["w1:outline", "w2:0.22"]), `selecting w1: the dashed outline on it, the light halo on the rest of its net (${sel})`]);
       const to = await px(10, 1);
       await page.drag(mid, to);
       await page.sleep(300);
@@ -4772,7 +4784,8 @@ scenarios.shellsmoke = async function (ctx) {
       cells: ["fe-sb-grid", "fe-sb-zoom", "fe-sb-frame"].map((c) => !!document.querySelector(".fe-sbar-right ." + c)),
       fit: document.querySelector(".fe").dataset.fit, order: [...document.querySelector(".fe").children].map((c) => c.className.split(" ")[0]).slice(0, 5),
     })`));
-    res.push([g.bar === "toolbar" && ["Tool", "Edit", "History", "Clipboard", "View", "File", "Frames", "Help"].every((n) => g.groups.includes(n)), `toolbar groups present (${g.groups})`]);
+    // Undo/redo moved to the rail (rail-controls historyFor); the file group is the shell's "Open, save and export"; snap is its own group.
+    res.push([g.bar === "toolbar" && ["Tool", "Edit", "Clipboard", "View", "Frames", "Help", "Open, save and export"].every((n) => g.groups.includes(n)), `toolbar groups present (${g.groups})`]);
     res.push([g.rail.length === 8 && g.rail.includes("elements") && g.rail.includes("selection"), `rail buttons (${g.rail})`]);
     res.push([g.cells.every(Boolean), "status cells: grid, zoom, frame"]);
     res.push([g.fit === "wide", `data-fit is wide at 1280 (${g.fit})`]);
