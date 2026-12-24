@@ -2082,7 +2082,9 @@ export async function mount(root, options = {}) {
     if (redo ? !(history.depth === linkedRenameDepth - 1 && history.redoSize) : history.depth !== linkedRenameDepth) return false;
     settlingLinked = true;
     queueMicrotask(() => { settlingLinked = false; });
-    commands[redo ? "redo" : "undo"]();
+    // The circuit's own history, not commands.undo(): that routes to the Timing view when it is in view, so the net undo never ran.
+    historyFor("figure")?.[redo ? "redo" : "undo"]();
+    syncRailHistory();
     return true;
   }
   /**
