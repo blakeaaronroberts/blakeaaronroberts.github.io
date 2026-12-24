@@ -323,7 +323,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
   const div = (a, inner, off) => {
     const kind = a.classes.map((c) => CALLOUT.exec(c)).find(Boolean)?.[1];
     if (!kind) {
-      for (const c of [...a.classes, ...(a.id ? [`#${a.id}`] : []), ...Object.keys(a.kv)]) ctx.warnings.push({ code: "div-class-ignored", message: fill(S.warn.divIgnored, { cls: c }) });
+      for (const c of [...a.classes, ...(a.id ? [`#${a.id}`] : [])]) ctx.warnings.push({ code: "div-class-ignored", message: fill(S.warn.divIgnored, { cls: c }) });
       return blocks(inner, off).join("\n\n");
     }
     for (const k of Object.keys(a.kv)) if (k !== "title") ctx.warnings.push({ code: "callout-option-ignored", message: fill(S.warn.calloutOption, { key: k }) });
@@ -418,6 +418,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
           const at = attrs(x[3] ?? "");
           let wid = "\\linewidth";
           for (const [k, v] of Object.entries(at.kv)) {
+            if (k === "caption" || k === "alt") continue;   // used as the caption below
             const w = k === "width" ? figWidth(v) : null;
             if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
           }
