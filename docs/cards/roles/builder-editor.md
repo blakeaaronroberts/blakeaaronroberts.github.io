@@ -17,6 +17,7 @@ paths:
   - tools/fsm-editor
   - tools/interface-definition
   - tools/requirements
+  - tools/doc-generator
 covers:
   - .claude/agents/builder-editor.md
   - tools/schematic-editor
