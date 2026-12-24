@@ -158,7 +158,7 @@ function headLine(line) {
   return { level: m[1].length, text: text.trim(), attr };
 }
 const SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
-const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)\s*(?:\{([^}]*)\})?\s*$/;
+const IMAGE = /^!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+?)(?:\s+"[^"]*")?\)\s*(?:\{([^}]*)\})?\s*$/;   // a path may hold spaces and one level of parentheses ("IMG (1)/x.JPEG")
 const SHARED_CAPTION = /^(?:Figure|Caption):\s*(.*)$/i;   // the shared caption of an image group: `Figure: text` or `Caption: text`
 /** Images per row of a group: at most 3, rows as even as possible (2 = 2, 4 = 2+2, 5 = 3+2, 7 = 3+2+2). */
 const rowSizes = (n) => {
@@ -323,7 +323,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
   const div = (a, inner, off) => {
     const kind = a.classes.map((c) => CALLOUT.exec(c)).find(Boolean)?.[1];
     if (!kind) {
-      for (const c of a.classes) ctx.warnings.push({ code: "div-class-ignored", message: fill(S.warn.divIgnored, { cls: c }) });
+      for (const c of [...a.classes, ...(a.id ? [`#${a.id}`] : [])]) ctx.warnings.push({ code: "div-class-ignored", message: fill(S.warn.divIgnored, { cls: c }) });
       return blocks(inner, off).join("\n\n");
     }
     for (const k of Object.keys(a.kv)) if (k !== "title") ctx.warnings.push({ code: "callout-option-ignored", message: fill(S.warn.calloutOption, { key: k }) });
@@ -418,13 +418,16 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
           const at = attrs(x[3] ?? "");
           let wid = "\\linewidth";
           for (const [k, v] of Object.entries(at.kv)) {
+            if (k === "caption" || k === "alt") continue;   // used as the caption below
             const w = k === "width" ? figWidth(v) : null;
             if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
           }
           // the path is URL-decoded once (%20 is a space); a malformed escape decodes to null and safe() rejects it
           let name = null;
           try { name = decodeURIComponent(x[2]); } catch { name = null; }
-          return { src: x[2], caption: x[1], id: at.id, wid, file: name === null ? null : name.replace(/\.svg$/i, "") };
+          // caption= or alt= supply the caption when the image text is empty (pandoc-style attributes)
+          const caption = x[1].trim() || at.kv.caption || at.kv.alt || "";
+          return { src: x[2], caption, id: at.id, wid, pct: /%$/.test(at.kv.width ?? "") && figWidth(at.kv.width) !== null, file: name === null ? null : name.replace(/\.svg$/i, "") };
         });
         const gid = items.find((it) => it.id)?.id ?? null;
         for (const it of items.slice(1)) if (it.id && it.id !== gid) ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `#${it.id}` }) });
@@ -454,11 +457,11 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
           let k = 0;
           const rows = sizes.map((n) => {
             const cells = items.slice(k, k += n).map((it) => {
-              const w = n === 3 ? "0.32" : "0.48";
+              const w = it.pct ? it.wid.replace(/\\linewidth$/, "") : n === 3 ? "0.32" : "0.48";   // a percentage width sizes the subfigure; the image fills it
               const body = !safe(it) ? unsafeBox(it) : (() => {
                 figures.push({ file: it.file, source: it.src, label, caption: it.caption });
                 if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
-                return `\\includegraphics[width=${it.wid}]{${it.file}}` + (it.caption.trim() ? `\n\\caption{${inline(it.caption, ctx)}}` : "");
+                return `\\includegraphics[width=${it.pct ? "\\linewidth" : it.wid}]{${it.file}}` + (it.caption.trim() ? `\n\\caption{${inline(it.caption, ctx)}}` : "");
               })();
               return `\\begin{subfigure}[b]{${w}\\linewidth}\n\\centering\n${body}\n\\end{subfigure}`;
             });
