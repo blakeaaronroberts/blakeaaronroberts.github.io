@@ -13,7 +13,7 @@ Deno.test("a Markdown file becomes a complete IEEEtran document", () => {
   has(r.tex, "\\title{Gates \\& Wires}");
   has(r.tex, "\\author{Ada Lovelace \\and Alan Turing}");
   has(r.tex, "\\date{2026-12-22}");
-  has(r.tex, "\\begin{document}\n\\maketitle\n\\begin{abstract}\nShort text.\n\\end{abstract}");
+  has(r.tex, "\\end{titlepage}\n\\clearpage\n\\begin{abstract}\nShort text.\n\\end{abstract}");
   has(r.tex, "\\section{Intro}\\label{sec:intro}");
   has(r.tex, "Section~\\ref{sec:intro}");
   has(r.tex, "\\includegraphics[width=\\linewidth]{plot.png}");
@@ -24,10 +24,10 @@ Deno.test("a Markdown file becomes a complete IEEEtran document", () => {
   assert(!r.tex.includes("bibliography"), "no citations, no bibliography");
 });
 
-Deno.test("article class; no front matter gives Untitled and a warning; citations listed", () => {
+Deno.test("article class; no front matter leaves the title blank and warns; citations listed", () => {
   const r = toDocument("# A\n\nAs shown [@smith20; @lee19].", { cls: "article" });
   has(r.tex, "\\documentclass[11pt]{article}");
-  has(r.tex, "\\title{Untitled}");
+  assert(!r.tex.includes("Untitled"), "no invented title");
   has(r.tex, "\\bibliographystyle{IEEEtran}\n\\bibliography{references}");
   eq(r.cites, ["smith20", "lee19"]);
   eq(codes(r), ["no-title", "cite-key", "cite-key"]);
