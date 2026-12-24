@@ -521,7 +521,7 @@ scenarios.wires = async (ctx) => {
     // Click selects; the highlight is drawn and the panel names the wire.
     await page.click(mid[0], mid[1]);
     await page.sleep(200);
-    const sel = await page.eval(`({ band: document.querySelectorAll('.fe-scene .fe-wire-marks path[stroke-opacity="0.45"]').length, text: document.querySelector(".fe-props").textContent })`);
+    const sel = await page.eval(`({ band: document.querySelectorAll('.fe-scene .fe-wire-marks path[data-selected-wire="w3"]').length, text: document.querySelector(".fe-props").textContent })`);
     res.push([sel.band === 1 && /Wire/.test(sel.text) && /w3/.test(sel.text), `clicking a wire selects it: ${sel.band} highlight band, panel says "${sel.text.slice(0, 40)}"`]);
 
     // Drag the run one module (two steps) to the right.
