@@ -1,6 +1,6 @@
 // Markdown to a complete LaTeX document. Pure, no DOM. The converter itself is the Documentation Generator's (mdToLatex, through its
-// src/index.js); this module adds the document around it: the class, the preamble from the YAML front matter, the abstract and,
-// when citations are used, the bibliography lines. Every problem is a warning; nothing is dropped.
+// src/index.js); this module adds the document around it: the class, the preamble from the YAML front matter, the cover (title) page,
+// the abstract and, when citations are used, the bibliography lines. Every problem is a warning; nothing is dropped.
 //
 //   toDocument(md, { cls })  -> { tex, meta, cites, figures, warnings }
 //     cls      "IEEEtran" (default), "article" or "corporate" (Word-style business report; pdflatex, standard fonts)
@@ -32,13 +32,25 @@ const CORPORATE = [
   "\\titleformat{\\subsubsection}{\\normalsize\\bfseries\\color{corpblue}}{\\thesubsubsection}{0.8em}{}",
   "\\titlespacing*{\\section}{0pt}{16pt}{8pt}", "\\titlespacing*{\\subsection}{0pt}{12pt}{4pt}", "\\titlespacing*{\\subsubsection}{0pt}{10pt}{3pt}",
   "\\pagestyle{fancy}", "\\fancyhf{}", "\\renewcommand{\\headrulewidth}{0pt}", "\\fancyfoot[R]{\\small\\thepage}",
-  "\\makeatletter", "\\renewcommand{\\maketitle}{\\begingroup\\raggedright",
-  "  {\\color{corpblue}\\rule{\\linewidth}{2pt}}\\par\\vspace{10pt}",
-  "  {\\Huge\\bfseries\\color{corpblue}\\@title\\par}\\vspace{8pt}",
-  "  {\\large\\@author\\par}\\vspace{2pt}{\\normalsize\\color{gray}\\@date\\par}\\vspace{6pt}",
-  "  {\\color{corpblue}\\rule{\\linewidth}{0.6pt}}\\par\\vspace{12pt}\\endgroup}",
-  "\\makeatother",
 ];
+
+// The cover page: its own page, built only from the front matter. Blank fields are left out, never filled in. It reuses the
+// classes' own fonts and colours (corpblue and gray for corporate; the standard sizes elsewhere).
+function coverPage(cls, { title, authors, date }) {
+  if (cls === "corporate") return [
+    "\\raggedright", "{\\color{corpblue}\\rule{\\linewidth}{2pt}}\\par\\vspace{10pt}",
+    title ? `{\\Huge\\bfseries\\color{corpblue}${title}\\par}\\vspace{8pt}` : "",
+    ...authors.map((a) => `{\\large ${a}\\par}`),
+    date ? `\\vspace{2pt}{\\normalsize\\color{gray}${date}\\par}` : "",
+    "\\vspace{6pt}{\\color{corpblue}\\rule{\\linewidth}{0.6pt}}\\par",
+  ].filter(Boolean);
+  return [
+    "\\centering",
+    title ? `{\\LARGE\\bfseries ${title}\\par}\\vspace{1.5em}` : "",
+    ...authors.map((a) => `{\\large ${a}\\par}`),
+    date ? `\\vspace{1em}{\\normalsize ${date}\\par}` : "",
+  ].filter(Boolean);
+}
 
 /** A whole Markdown document as a complete .tex file. */
 export function toDocument(md, { cls = "IEEEtran" } = {}) {
@@ -48,8 +60,9 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
   const ctx = { cites: new Set(), warnings };
   const m = fm.meta;
   if (!m.title) warnings.push({ code: "no-title", message: S.warn.noTitle });
-  const title = m.title ? inline(m.title, ctx) : S.untitled;
+  const title = m.title ? inline(m.title, ctx) : "";
   const authors = (m.author ?? []).map((a) => inline(a, ctx));
+  const date = !m.date ? "" : /^\$?\s*(\\today|today)\s*\$?$/.test(m.date.trim()) ? "\\today" : inline(m.date, ctx);
 
   const pre = [
     PREAMBLE[CLASSES.includes(cls) ? cls : "IEEEtran"],
@@ -58,9 +71,9 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
     `\\author{${authors.join(" \\and ")}}`,
   ];
   if (cls === "corporate") pre.splice(1, 0, ...CORPORATE);
-  if (m.date) pre.push(`\\date{${/^\$?\s*(\\today|today)\s*\$?$/.test(m.date.trim()) ?"\\today" : inline(m.date, ctx)}}`);
+  pre.push(`\\date{${date}}`);
 
-  const doc = ["\\begin{document}", "\\maketitle"];
+  const doc = ["\\begin{document}", "\\begin{titlepage}", ...coverPage(cls, { title, authors, date }), "\\end{titlepage}", "\\clearpage"];
   if (m.abstract) doc.push("\\begin{abstract}", inline(m.abstract, ctx), "\\end{abstract}");
   doc.push(body.tex);
 

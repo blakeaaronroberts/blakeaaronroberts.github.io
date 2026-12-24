@@ -17,7 +17,7 @@ export const S = {
   warn: {
     figureFile: "Figure {name} is named in the text. Supply that file with the .tex, or the LaTeX will not compile.",
     citeKey: "Citation {key} needs an entry in references.bib. Add that file with the .tex.",
-    noTitle: "The front matter has no title. The LaTeX says Untitled.",
+    noTitle: "The front matter has no title. The cover page has no title.",
   },
   untitled: "Untitled",
 };
