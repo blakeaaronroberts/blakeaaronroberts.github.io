@@ -160,6 +160,10 @@ function headLine(line) {
 const SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
 const IMAGE = /^!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+?)(?:\s+"[^"]*")?\)\s*(?:\{([^}]*)\})?\s*$/;   // a path may hold spaces and one level of parentheses ("IMG (1)/x.JPEG")
 const SHARED_CAPTION = /^(?:Figure|Caption):\s*(.*)$/i;   // the shared caption of an image group: `Figure: text` or `Caption: text`
+// fig-align on an image: left and right align the figure and its caption; centre, the default, and any other value keep \centering.
+const figAlign = (v) => (v === "left" || v === "right" ? v : "center");
+const alignCmd = (a) => (a === "left" ? "\\raggedright" : a === "right" ? "\\raggedleft" : "\\centering");
+const capAlign = (a) => (a === "center" ? null : `\\captionsetup{justification=${a === "left" ? "raggedright" : "raggedleft"},singlelinecheck=false}`);
 /** Images per row of a group: at most 3, rows as even as possible (2 = 2, 4 = 2+2, 5 = 3+2, 7 = 3+2+2). */
 const rowSizes = (n) => {
   if (n <= 3) return [n];
@@ -424,7 +428,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
           const at = attrs(x[3] ?? "");
           let wid = "\\linewidth";
           for (const [k, v] of Object.entries(at.kv)) {
-            if (k === "caption" || k === "alt") continue;   // used as the caption below
+            if (k === "caption" || k === "alt" || k === "fig-align") continue;   // caption used below; fig-align read below
             const w = k === "width" ? figWidth(v) : null;
             if (w) wid = w; else ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `${k}=${v}` }) });
           }
@@ -433,7 +437,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
           try { name = decodeURIComponent(x[2]); } catch { name = null; }
           // caption= or alt= supply the caption when the image text is empty (pandoc-style attributes)
           const caption = x[1].trim() || at.kv.caption || at.kv.alt || "";
-          return { src: x[2], caption, id: at.id, wid, pct: /%$/.test(at.kv.width ?? "") && figWidth(at.kv.width) !== null, file: name === null ? null : name.replace(/\.svg$/i, "") };
+          return { src: x[2], caption, id: at.id, wid, align: figAlign(at.kv["fig-align"]), pct: /%$/.test(at.kv.width ?? "") && figWidth(at.kv.width) !== null, file: name === null ? null : name.replace(/\.svg$/i, "") };
         });
         const gid = items.find((it) => it.id)?.id ?? null;
         for (const it of items.slice(1)) if (it.id && it.id !== gid) ctx.warnings.push({ code: "image-attr-ignored", message: fill(S.warn.imageAttr, { attr: `#${it.id}` }) });
@@ -455,7 +459,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
           else {
             figures.push({ file: it.file, source: it.src, label, caption: it.caption });
             if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
-            out.push(["\\begin{figure}[H]", "\\centering", `\\includegraphics[width=${it.wid}]{${it.file}}`, `\\caption{${inline(it.caption, ctx)}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+            out.push(["\\begin{figure}[H]", alignCmd(it.align), ...(capAlign(it.align) ? [capAlign(it.align)] : []), `\\includegraphics[width=${it.wid}]{${it.file}}`, `\\caption{${inline(it.caption, ctx)}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
           }
         } else {
           // rows: up to 3 per row, the rows as even as possible (5 = 3+2, 7 = 3+2+2); a row of 2 takes halves, 3 thirds
@@ -469,11 +473,14 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
                 if (!it.caption.trim()) ctx.warnings.push({ code: "figure-no-caption", message: fill(S.warn.figureNoCaption, { name: it.src }) });
                 return `\\includegraphics[width=${it.pct ? "\\linewidth" : it.wid}]{${it.file}}` + (it.caption.trim() ? `\n\\caption{${inline(it.caption, ctx)}}` : "");
               })();
-              return `\\begin{subfigure}[b]{${w}\\linewidth}\n\\centering\n${body}\n\\end{subfigure}`;
+              // each subfigure's caption follows its own image's fig-align
+              return `\\begin{subfigure}[b]{${w}\\linewidth}\n${alignCmd(it.align)}\n${capAlign(it.align) ? capAlign(it.align) + "\n" : ""}${body}\n\\end{subfigure}`;
             });
             return cells.join("\\hfill\n");
           });
-          out.push(["\\begin{figure}[H]", "\\centering", rows.join("\n\\par\\smallskip\n"), `\\caption{${shared ? inline(shared, ctx) : ""}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
+          // the shared caption follows the first image's fig-align
+          const lead = items[0].align;
+          out.push(["\\begin{figure}[H]", alignCmd(lead), rows.join("\n\\par\\smallskip\n"), ...(capAlign(lead) ? [capAlign(lead)] : []), `\\caption{${shared ? inline(shared, ctx) : ""}}`, `\\label{${label}}`, "\\end{figure}", ...deferred(ctx)].join("\n"));
         }
         ctx.defer = null;
         i = j;
