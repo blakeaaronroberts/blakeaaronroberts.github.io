@@ -32,8 +32,8 @@ Deno.test("inline: citations and cross references", () => {
 });
 
 Deno.test("headings shift below the section depth", () => {
-  eq(mdToLatex("# One\n\n## Two", { depth: 1 }).tex, "\\subsection{One}\n\n\\subsubsection{Two}");
-  eq(mdToLatex("# One", { depth: 3 }).tex, "\\paragraph{One}");
+  eq(mdToLatex("# One\n\n## Two", { depth: 1 }).tex, "\\Needspace{14\\baselineskip}\n\\subsection{One}\n\n\\Needspace{7\\baselineskip}\n\\subsubsection{Two}");
+  eq(mdToLatex("# One", { depth: 3 }).tex, "\\Needspace{7\\baselineskip}\n\\paragraph{One}");
   has(mdToLatex("# One {#intro}", { depth: 1 }).tex, "\\label{sec:intro}");
 });
 
@@ -100,7 +100,7 @@ Deno.test("headings: {#sec:id} labels, {.unnumbered} starred, other attributes r
   has(r.tex, "\\section*{Notes}");
   has(r.tex, "\\section{Odd}");
   warned(r, "heading-attr-ignored");
-  eq(mdToLatex("## Plain", { depth: 0 }).tex, "\\subsection{Plain}");
+  eq(mdToLatex("## Plain", { depth: 0 }).tex, "\\Needspace{7\\baselineskip}\n\\subsection{Plain}");
 });
 
 Deno.test("Quarto callouts become a titled quote: attribute title, heading inside, or the type name", () => {
@@ -259,8 +259,8 @@ Deno.test("regression: a flow list keeps commas inside quotes", () => {
 });
 
 Deno.test("regression: setext headings become sections", () => {
-  eq(mdToLatex("Intro\n=====\n\nBody.", { depth: 0 }).tex, "\\section{Intro}\n\nBody.");
-  eq(mdToLatex("Intro\n-----\n\nBody.", { depth: 0 }).tex, "\\subsection{Intro}\n\nBody.");
+  eq(mdToLatex("Intro\n=====\n\nBody.", { depth: 0 }).tex, "\\Needspace{8\\baselineskip}\n\\section{Intro}\n\nBody.");
+  eq(mdToLatex("Intro\n-----\n\nBody.", { depth: 0 }).tex, "\\Needspace{7\\baselineskip}\n\\subsection{Intro}\n\nBody.");
 });
 
 Deno.test("regression: link URLs may contain one balanced pair of parentheses", () => {
@@ -314,7 +314,7 @@ Deno.test("footnotes: special characters and unsafe maths use body rules", () =>
   assert(!/footnote\{[^}]*\\footnote/.test(nest.tex), "no nested footnote");
 });
 Deno.test("footnotes: documents without footnotes are unchanged", () => {
-  eq(mdToLatex("Plain ^ caret [link](https://x.org) text.\n\n# H", { depth: 0 }).tex, "Plain \\textasciicircum{} caret \\href{https://x.org}{link} text.\n\n\\section{H}");
+  eq(mdToLatex("Plain ^ caret [link](https://x.org) text.\n\n# H", { depth: 0 }).tex, "Plain \\textasciicircum{} caret \\href{https://x.org}{link} text.\n\n\\Needspace{8\\baselineskip}\n\\section{H}");
   const c = mdToLatex("```\n[^1]: not a note\n```");
   has(c.tex, "[^1]: not a note");
   eq(codes(c), []);

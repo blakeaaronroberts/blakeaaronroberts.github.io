@@ -10,3 +10,7 @@ Turns a finished Markdown or Quarto document into a complete `.tex` file (IEEEtr
 - Footnotes: `[^id]` with a `[^id]: text` definition (continue with paragraphs indented 4 spaces) or inline `^[text]` become LaTeX `\footnote`. In a table or caption the note text follows the table. An unknown id or an unused definition stays as plain text with a warning.
 - Converter: `mdToLatex` in `tools/doc-generator/src/markdown.js`, through that module's `src/index.js`.
 - Tests: `quarto run tools/md-to-latex/test/run.js`.
+
+## Page breaks
+
+Every heading gets a `\Needspace` before it (sections 8, subsections 7, deeper 7 baselineskip lines; IEEEtran 5/4/3; a heading that opens a figure, table or div reserves 0.25	extheight). A heading followed by another heading reserves both. The preamble loads `needspace` once and sets the three penalties to 10000; article and corporate add `aggedbottom`. Stranded-heading check: `node tools/doc-generator/test/pagebreak-check.js <file.pdf> <source.md>`.

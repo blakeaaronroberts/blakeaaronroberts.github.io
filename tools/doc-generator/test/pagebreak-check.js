@@ -60,7 +60,7 @@ export function findStranded(pages, headings, { minBody = MIN_BODY } = {}) {
         let below = 0;
         for (let q = end + 1; q < pg.length; q++) {
           if (!pg[q].n || isPageNumber(pg[q].raw)) continue;
-          if (hn.includes(pg[q].n)) break;   // the next heading: the body below this one is empty
+          if (hn.includes(pg[q].n)) continue;   // a heading is not body; a run of headings above the body is not stranded
           below++;
         }
         found.push({ page: p + 1, level: headings[j].level, text: headings[j].text, below });

@@ -186,3 +186,7 @@ New outline: add a data file in `src/presets/` (default export, `doc-outline/1`)
 **Alignment (`fig-align`).** `{fig-align="left"}` or `{fig-align="right"}` on an image aligns the figure and its caption: `\raggedright` with `\captionsetup{justification=raggedright,singlelinecheck=false}`, or `\raggedleft` with the raggedleft caption. Centre (the default, and any other value) keeps `\centering`. In an image group each subfigure follows its own image; the shared caption follows the first image. Works in IEEEtran, article and corporate (`subcaption` loads `caption`).
 
 Every `![caption](file){#fig:id}` becomes a non-floating `egin{figure}[H]` (the `float` package), so it stays at its Markdown position in the .tex and in anything built from it. Captions, "Fig. N" numbers and `@fig:id` references are unchanged. There is no separate HTML or Markdown output.
+
+## Page breaks
+
+Every heading gets a `\Needspace` before it (sections 8, subsections 7, deeper 7 baselineskip lines; IEEEtran 5/4/3; a heading that opens a figure, table or div reserves 0.25	extheight). A heading followed by another heading reserves both. The preamble loads `needspace` once and sets the three penalties to 10000; article and corporate add `aggedbottom`. Stranded-heading check: `node tools/doc-generator/test/pagebreak-check.js <file.pdf> <source.md>`.
