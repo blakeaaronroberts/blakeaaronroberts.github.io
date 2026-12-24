@@ -1221,3 +1221,16 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-23 | builder-editor | n/a | n/a | n/a | stopped (agent aa2063b94fcb2069d)
 2026-12-23 | ux-designer | n/a | n/a | n/a | stopped (agent a7654d8939d1f3df1)
 2026-12-23 | local-runner | n/a | n/a | n/a | stopped (agent af7a6d63f7900cc61)
+2026-12-23 | builder-site/slides/toys/logic | UXREV5 batches B1 B2 B4 B5 | ux1 ux2 ux4 ux5 | haiku/low
+2026-12-23 | builder-slides | n/a | n/a | n/a | stopped (agent a8c269254c221ea30)
+2026-12-23 | builder-logic | n/a | n/a | n/a | stopped (agent a869b1ed277c8ba9e)
+2026-12-23 | builder-toys | n/a | n/a | n/a | stopped (agent ad6e05e5bb20805d3)
+2026-12-23 | builder-logic | md-to-latex 375px overflow | UX6 | haiku/low
+2026-12-23 | builder-site | n/a | n/a | n/a | stopped (agent a9082593f1947f9ee)
+2026-12-23 | builder-editor | UXREV5 B3 shared rail, hover, doc-generator select | UX3 | haiku/low
+2026-12-23 | builder-logic | n/a | n/a | n/a | stopped (agent ad034f1c8bcb55d54)
+2026-12-24 | builder-editor | n/a | n/a | n/a | stopped (agent aa907029807bd4d50)
+2026-12-23 | local-runner | full local CI on main | CIALL3 | haiku/low
+2026-12-23 | builder-editor | review+debug lamp_review.md compile | LAMP | haiku/low
+2026-12-24 | local-runner | n/a | n/a | n/a | stopped (agent a9335da2751d85a39)
+2026-12-24 | local-runner | n/a | n/a | n/a | stopped (agent a9335da2751d85a39)
