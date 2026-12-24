@@ -1566,7 +1566,7 @@ scenarios.timingText = async (ctx) => {
       await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0 && !!document.querySelector(".td-tabs")`);
       await page.eval(useSource(SOURCE));
       await page.waitFor(`document.querySelectorAll(".td-canvas [role=gridcell]").length === 24`);
-      const strip = await page.eval(`(() => { const s = document.querySelector(".td-strip"); return { shown: !s.hidden, lanes: [...s.querySelectorAll("[data-strip=lane] option")].map((o) => o.textContent), add: document.querySelector("[data-signal-menu]")?.textContent }; })()`);
+      const strip = await page.eval(`(() => { const s = document.querySelector(".td-strip"); return { shown: !s.hidden, lanes: [...s.querySelectorAll("[data-strip=lane] [role=option]")].map((o) => o.textContent), add: document.querySelector("[data-signal-menu]")?.textContent }; })()`);
       res.push([strip.shown && strip.lanes.join("|") === "1: D|2: Q|3: B" && strip.add === "+ Signal", `${tag}: the strip lists every lane; + Signal sits in the bar (${JSON.stringify(strip)})`]);
 
       // F2 renames the focused lane on the drawing; Enter keeps it; one Undo step.
