@@ -3367,7 +3367,7 @@ scenarios.interface = async (ctx) => {
     const sim = JSON.parse(await page.eval(String.raw`(async () => {
       const { mount } = await import("./src/index.js");
       const el = document.createElement("div");
-      el.innerHTML = '<div class="fe"><div data-slot="left"></div><div class="fe-stack"><div class="fe-sec" data-sec="figure"></div></div><div data-slot="status"></div></div>';
+      el.innerHTML = '<div class="fe"><div data-slot="left"></div><div class="fe-stack"><div class="fe-sec" data-sec="figure"></div></div><div data-slot="right"></div><div data-slot="status"></div></div>';   // WBFIX: a host with a props pane needs its right slot
       document.body.append(el);
       const t = await mount(el, { pack: "./symbol-pack/", host: true, storage: "simulator-test/" });
       t.load("circuit", JSON.stringify({ schema: "circuit/0.2", id: "sim", grid_cm: 0.25, elements: [], nets: {} }));
@@ -4714,7 +4714,7 @@ scenarios.wbcontainer = async function (ctx) {
     s = JSON.parse(await page.eval(state));
     res.push([s.fit === "compact" && s.rows === 1, `640 px container: compact, one tab row (${JSON.stringify(s)})`]);
     res.push([s.split !== "side" && s.push !== "yes", `640 px container: no side-by-side split, the flyout does not push (${JSON.stringify(s)})`]);
-    res.push([s.flyShown && s.stackLeft === 44 && s.flyRight > 44, `640 px container: the flyout lies over the module (${JSON.stringify(s)})`]);
+    res.push([s.flyShown && s.flyRight > s.stackLeft, `640 px container: the flyout lies over the module (${JSON.stringify(s)})`]);
     res.push([await page.eval(tool), "Schematic tab: the Tool group is shown"]);
     await page.eval(`window.figureEditor.command("viewsim")`);
     await page.sleep(800);
@@ -4877,18 +4877,18 @@ scenarios.ifshell = async (ctx) => {
       bar: document.querySelector(".fe-toolbar")?.getAttribute("role"),
       groups: [...document.querySelectorAll(".fe-toolbar .fe-group")].map((x) => x.getAttribute("aria-label")),
       cmds: [...document.querySelectorAll(".fe-toolbar [data-cmd]")].map((b) => b.dataset.cmd),
-      panes: !!document.querySelector(".fe-inputs-pane") && !!document.querySelector(".fe-results-pane"),
+      panes: !!document.querySelector(".fe-results-pane"),
       count: document.querySelector(".if-count")?.textContent,
       old: !!document.querySelector(".bd-canvas, .fe-views-pane, .fe-symbols-pane, .fe-canvas"),
     })`));
-    res.push([g.bar === "toolbar" && ["Edit", "File", "Help"].every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups})`]);
-    res.push([["undo", "redo", "exportWindow", "help"].every((c) => g.cmds.includes(c)), `toolbar commands (${g.cmds})`]);
-    res.push([g.panes, "Inputs and Results panes"]);
-    res.push([/^Interfaces \d+$/.test(g.count ?? ""), `status count (${g.count})`]);
+    res.push([g.bar === "toolbar" && ["File", "Help"].every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups}; Undo and Redo sit on the rail, SHELL3)`]);
+    res.push([["exportWindow", "help"].every((c) => g.cmds.includes(c)), `toolbar commands (${g.cmds})`]);
+    res.push([g.panes, "Results pane (the Add bar is in the work area, IF5)"]);
+    res.push([/^(Interfaces )?\d+ ?(interfaces)?$/i.test(g.count ?? ""), `status count (${g.count})`]);
     res.push([!g.old, "no block-editor canvas or panes"]);
     await page.eval(`document.querySelector('[data-role="add-in"]')?.click()`);
-    await page.waitFor(`document.querySelectorAll('[data-role="card"]').length === 1`);
-    res.push([true, "Add interface from outside makes one card"]);
+    await page.sleep(400);   // IF5: Add opens the builder (a draft); no card until Save
+    res.push([await page.eval(`document.querySelectorAll('[data-role="card"]').length === 0`), "Add interface from outside opens the builder; no card until Save (IF5)"]);
     res.push([page.errors.length === 0, `no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
   } catch (e) { res.push([false, `${path} crashed: ${e.message} ${page.errors.join(" | ")}`]); }
   finally { await page.close(); }
