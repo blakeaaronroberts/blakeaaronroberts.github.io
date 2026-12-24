@@ -11,7 +11,7 @@
 //
 // Supported: headings (`{#sec:id}` label, `{.unnumbered}` starred), paragraphs, bullet and numbered lists (nested), fenced code,
 // quotes, pipe tables (with a `Table: caption {#tbl:id}` line before or after), figures (`![caption](file.png){#fig:id}` alone on a
-// line; adjacent image lines form one figure with subfigures, see figGroups in the README), display maths (`$$ ... $$ {#eq:id}`), Quarto callouts (`::: {.callout-note}` ... `:::`, title from the attribute, a heading
+// line; image lines with only blank lines between form one figure with subfigures, see figGroups in the README), display maths (`$$ ... $$ {#eq:id}`), Quarto callouts (`::: {.callout-note}` ... `:::`, title from the attribute, a heading
 // inside, or the type name) as a quote with a bold title, inline bold, italic, code, links, maths, line breaks (`<br>`), citations
 // footnotes (`[^id]` with `[^id]: text` below, or inline `^[text]`, as \\footnote), `[@key; @key2]` and cross references `@fig:id` `@tbl:id` `@eq:id` `@sec:id`.
 // Anything else is kept as text and reported in `warnings` (raw HTML, Quarto `@fig-id` references, shortcodes, executable
@@ -405,11 +405,17 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         }
         out.push(table(head, aligns, rows, cap?.text, cap?.id));
       } else if ((m = IMAGE.exec(t))) {
-        // A run of adjacent image lines (no blank line between) is ONE figure with subfigures. An optional shared caption is the
-        // line right after the last image, if it starts with "Figure:" or "Caption:" (any case). A lone image is as before.
+        // A run of image lines separated only by blank lines (no other text) is ONE figure with subfigures. Any other non-blank
+        // line ends the run. An optional shared caption is the line right after the last image (no blank between), if it starts
+        // with "Figure:" or "Caption:" (any case). A lone image is as before.
+        const run = [m];
         let j = i + 1;
-        while (j < ls.length && IMAGE.test(ls[j].trim())) j++;
-        const run = ls.slice(i, j).map((l) => IMAGE.exec(l.trim()));
+        for (;;) {
+          let k = j;
+          while (k < ls.length && !ls[k].trim()) k++;
+          if (k < ls.length && IMAGE.test(ls[k].trim())) { run.push(IMAGE.exec(ls[k].trim())); j = k + 1; }
+          else break;
+        }
         let shared = null;
         const sm = j < ls.length ? SHARED_CAPTION.exec(ls[j].trim()) : null;
         if (run.length > 1 && sm) { shared = sm[1].trim(); j++; }
