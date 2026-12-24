@@ -1056,7 +1056,7 @@ scenarios.logic = async (ctx) => {
     })()`);
     await page.click(output[0], output[1]);
     await page.sleep(200);
-    const levelTitle = await page.eval(`document.querySelector('[data-field="level"]')?.title ?? ""`);
+    const levelTitle = await page.eval(`document.querySelector('[data-field="level"]')?.closest("[data-tip]")?.dataset.tip ?? ""`);
     res.push([levelTitle.includes("calculated from its input levels"), "the selection panel explains that gate outputs are calculated"]);
 
     const latch = {

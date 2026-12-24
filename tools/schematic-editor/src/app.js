@@ -814,10 +814,11 @@ export async function mount(root, options = {}) {
       const netHtml = wires.length
         ? field("Name", "wireNet", "", "Net label: the signal name used by the timing diagram")
         : "";
-      const levelTitle = wires.some((wire) => doc.groups?.logic_generated_levels?.[wire.id] === wire.level)
-        ? 'data-tip="This gate-driven level is calculated from its input levels."'
-        : "";
-      const levelHtml = `<p class="fe-level" data-text="levelText"></p>${choice("Level", "level", levelOpts(), levelTitle, "Logic level")}`;
+      // choice() takes the tip as its last argument (data-tip); a gate-driven level explains itself there.
+      const levelTip = wires.some((wire) => doc.groups?.logic_generated_levels?.[wire.id] === wire.level)
+        ? "This gate-driven level is calculated from its input levels."
+        : "Logic level";
+      const levelHtml = `<p class="fe-level" data-text="levelText"></p>${choice("Level", "level", levelOpts(), "", levelTip)}`;
       let restHtml = "";
       key += "|level";
       const tagStyles = [...wires, ...els].map((item) => levelTagStyleOf(doc, item.id));
