@@ -7,7 +7,7 @@
 //   A section with an autofill adapter follows its source (`auto`, the default) until its text is typed; "Autofill again" turns it back on.
 import { S, fill } from "./strings.js";
 import { ADAPTERS, autofill } from "./autofill.js";
-import { bibItems, inline, labelId, mdToLatex, texEscape } from "./markdown.js";
+import { bibItems, inline, labelId, mdToLatex, reserveAt, texEscape } from "./markdown.js";
 import { expand, outlineProblems, presetById } from "./outline.js";
 
 export const FORMAT = "doc-generator/1";
@@ -138,7 +138,10 @@ const PREAMBLE = [
   "% Prompts and hints from the outline are not in this file. A line \"% UNFILLED\" marks a section with no text.",
   "\\documentclass[journal,onecolumn,11pt]{IEEEtran}",
   "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{subcaption}", "\\usepackage{tabularx}", "\\usepackage{array}", "\\usepackage{amsmath}", "\\usepackage{url}", "\\usepackage{hyperref}",
+  "\\usepackage{needspace}", "\\clubpenalty=10000", "\\widowpenalty=10000", "\\displaywidowpenalty=10000",
 ];
+// Headings reserve less room in IEEEtran's columns (see markdown.js needspaceFor).
+const IEEE_SPACE = { section: 5, subsection: 4, deeper: 3 };
 
 /**
  * Compile to LaTeX.
@@ -171,13 +174,13 @@ export function compile(doc, sources = {}, attached = [], options = {}) {
       body.push(bib.tex);
       continue;
     }
-    body.push(`\\${cmd}{${texEscape(it.title)}}\\label{sec:${labelId(it.id)}}`);
-    if (!it.hasBody) continue;
-    const c = sectionContent(doc, it, sources);
+    const c = it.hasBody ? sectionContent(doc, it, sources) : null;
+    body.push(`${reserveAt(Math.max(1, Math.min(5, it.depth)), String(c?.body ?? "").split("\n"), 0, 0, IEEE_SPACE)}\n\\${cmd}{${texEscape(it.title)}}\\label{sec:${labelId(it.id)}}`);
+    if (!c) continue;
     c.notes.forEach((n) => warn(it, "autofill", n));
     if (isBlank(c.body)) { empty.push({ id: it.id, title: it.title }); warn(it, "unfilled", fill(S.warn.empty, { title: it.title })); body.push(unfilledTex(it.title)); continue; }
     c.figures.forEach((f) => figures.set(f.name, f));
-    const r = mdToLatex(c.body, { depth: it.depth, prefix: labelId(it.id) });
+    const r = mdToLatex(c.body, { depth: it.depth, prefix: labelId(it.id), space: IEEE_SPACE });
     r.warnings.forEach((w) => warn(it, w.code, w.message));
     for (const k of r.cites) if (!cites.has(k)) cites.set(k, it);
     for (const f of r.figures) named.add(f.source);

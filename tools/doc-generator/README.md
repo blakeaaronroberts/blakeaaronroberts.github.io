@@ -186,3 +186,9 @@ New outline: add a data file in `src/presets/` (default export, `doc-outline/1`)
 **Alignment (`fig-align`).** `{fig-align="left"}` or `{fig-align="right"}` on an image aligns the figure and its caption: `\raggedright` with `\captionsetup{justification=raggedright,singlelinecheck=false}`, or `\raggedleft` with the raggedleft caption. Centre (the default, and any other value) keeps `\centering`. In an image group each subfigure follows its own image; the shared caption follows the first image. Works in IEEEtran, article and corporate (`subcaption` loads `caption`).
 
 Every `![caption](file){#fig:id}` becomes a non-floating `egin{figure}[H]` (the `float` package), so it stays at its Markdown position in the .tex and in anything built from it. Captions, "Fig. N" numbers and `@fig:id` references are unchanged. There is no separate HTML or Markdown output.
+
+## Page breaks
+
+Headings do not strand at a page foot. Every heading gets Needspace before it, one amount per level: sections 9, subsections 8, deeper levels 7 baselineskip lines (IEEEtran columns: 5, 4, 3). A heading followed by another heading reserves both amounts, plus 2 lines. A heading that opens a figure, table or Quarto div reserves 0.25	extheight instead. The preamble loads `needspace` once and sets clubpenalty, widowpenalty and displaywidowpenalty to 10000; article and corporate add aggedbottom.
+
+Check a compiled PDF: `node tools/doc-generator/test/pagebreak-check.js <file.pdf> <source.md>` prints each stranded heading (last on its page, or fewer than 3 body lines below it) and a count. A heading run above a body is not stranded.

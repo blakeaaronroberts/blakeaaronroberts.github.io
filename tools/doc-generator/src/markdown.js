@@ -34,6 +34,24 @@ export const unmappedChars = (s) => [...new Set([...String(s ?? "")].filter((c) 
 export const texEscape = (s) => String(s ?? "").replace(/[\\&%$#_{}~^<>| -￿]/g, (c) => SPECIAL[c] ?? UNICODE[c] ?? c);
 export const labelId = (s) => String(s ?? "").replace(/[^A-Za-z0-9:_-]+/g, "-").replace(/^-+|-+$/g, "") || "x";
 const SECTION_CMD = ["", "section", "subsection", "subsubsection", "paragraph", "subparagraph"];
+// Room a heading needs before it (Needspace, in baselineskip lines) so it is not stranded at a page foot: the heading itself,
+// then at least three body lines. A heading that opens a figure, table or div reserves a quarter page instead. A heading
+// followed directly by another heading reserves for both. Classes pass their own `space` (IEEEtran columns are short).
+export const SPACE_DEFAULT = { section: 9, subsection: 8, deeper: 7 };
+const FLOAT_START = /^\s*(!\[|Table:|\||:::)/;
+/** The \Needspace line for a heading at level d (1 = section); `next` is its next non-blank line; `after` the level of a heading right after it (0 if none). */
+export function needspaceFor(d, next = "", space = SPACE_DEFAULT, after = 0) {
+  if (FLOAT_START.test(next)) return "\\Needspace{0.25\\textheight}";
+  const at = (x) => (x <= 1 ? space.section : x === 2 ? space.subsection : space.deeper);
+  return `\\Needspace{${at(d) + (after ? at(after) + 2 : 0)}\\baselineskip}`;
+}
+/** The first non-blank line at or after index k (or ""). */
+export const nextText = (ls, k) => { let j = k; while (j < ls.length && !ls[j].trim()) j++; return ls[j] ?? ""; };
+/** The \Needspace line for a heading of emitted level d whose source line is at index k-1 (`rel` = its own # count, or setext depth). */
+export function reserveAt(d, ls, k, rel, space = SPACE_DEFAULT) {
+  const nx = nextText(ls, k), m = /^\s*(#{1,6})\s/.exec(nx);
+  return needspaceFor(d, nx, space, m ? Math.min(5, d + m[1].length - rel) : 0);
+}
 const REF_WORD = { fig: "Fig.~", tbl: "Table~", eq: "(", sec: "Section~" };
 const XREF = /^(fig|tbl|eq|sec):/;
 /** A cross reference: `kind` is the word before the colon, `xid` the id after it (trailing punctuation goes after the reference). */
@@ -283,7 +301,7 @@ function takeDefinitions(ls, notes, defs, prefix, map) {
 }
 
 /** A Markdown body as LaTeX. Callouts and other divs recurse into the same counters, labels and warnings. */
-export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableStyle = "" } = {}) {
+export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableStyle = "", space = SPACE_DEFAULT } = {}) {
   const src = String(md ?? "").replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
   const notes = new Map(), defs = [];
   const map = [], lines = takeDefinitions(src, notes, defs, prefix, map);
@@ -370,7 +388,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         ctx.protect = true;
         const htex = inline(hd.text, ctx);
         ctx.protect = false;
-        out.push(`\\${SECTION_CMD[d]}${starred}{${htex}}${a.id ? `\\label{${labelId(a.id.startsWith("sec:") ? a.id : `sec:${a.id}`)}}` : ""}`);
+        out.push(`${reserveAt(d, ls, i + 1, hd.level, space)}\n\\${SECTION_CMD[d]}${starred}{${htex}}${a.id ? `\\label{${labelId(a.id.startsWith("sec:") ? a.id : `sec:${a.id}`)}}` : ""}`);
         i++;
       } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { out.push("\\noindent\\rule{\\linewidth}{0.4pt}"); i++; }
       else if (DIV_CLOSE.test(line)) { ctx.warnings.push({ code: "div-stray", message: S.warn.divStray }); i++; }
@@ -506,7 +524,7 @@ export function mdToLatex(md, { depth = 1, prefix = "s", lineOffset = 0, tableSt
         ctx.protect = true;
         const stex = inline(t, ctx);
         ctx.protect = false;
-        out.push(`\\${SECTION_CMD[d]}{${stex}}`);
+        out.push(`${reserveAt(d, ls, i + 2, /=/.test(ls[i + 1]) ? 1 : 2, space)}\n\\${SECTION_CMD[d]}{${stex}}`);
         i += 2;
       } else {
         const body = [line.trim()], i0 = i;
