@@ -764,7 +764,7 @@ scenarios.blocks = async (ctx) => {
     await page.sleep(500);
     const px = (gx, gy) => page.eval(`(() => { const s = document.querySelector("svg.fe-canvas"), p = s.createSVGPoint(); p.x = ${gx} / 2; p.y = -${gy} / 2; const q = p.matrixTransform(s.getScreenCTM()); return [q.x, q.y]; })()`);
     const perStep = await page.eval(`document.querySelector("svg.fe-canvas").getScreenCTM().a / 2`);
-    const block = () => page.eval(`JSON.stringify(window.figureEditor.doc.elements[0])`).then((t) => JSON.parse(t));
+    const block = () => page.eval(`JSON.stringify(window.figureEditor.doc.elements[0] ?? null)`).then((t) => JSON.parse(t));   // null, not "undefined", when nothing is placed
     const centre = (sel) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); for (let d = e.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true; e.scrollIntoView({ block: "center" }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
     const setField = (name, value) => page.eval(`(() => { const i = document.querySelector('[data-field="${name}"]'); i.value = ${JSON.stringify(value)}; i.dispatchEvent(new Event("change", { bubbles: true })); return true; })()`);
 
