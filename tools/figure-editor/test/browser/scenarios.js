@@ -770,7 +770,11 @@ scenarios.blocks = async (ctx) => {
 
     await page.eval(`window.figureEditor.load(JSON.stringify({ schema: "circuit/0.2", id: "blank", grid_cm: 0.25, elements: [], nets: {} }))`);   // the editor starts with the full adder
     await page.sleep(800);
+    // The Elements pane is closed by default (display none), so open it before centring a preset button on it.
+    await page.eval(`(() => { document.querySelector(".fe-left > .fe-palette").open = true; })()`);
+    await page.sleep(300);
     const btn = await centre('[data-preset="generic"]');
+    if (!btn.every((v) => Number.isFinite(v) && v > 0)) throw new Error(`blocks: preset button not visible (${btn.join(",")})`);
     await page.click(btn[0], btn[1]);
     const at = await px(0, 0);
     await page.mouse("mouseMoved", at[0], at[1], { buttons: 0 });
