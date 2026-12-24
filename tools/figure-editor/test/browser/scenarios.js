@@ -975,11 +975,15 @@ scenarios.levels = async (ctx) => {
         res.push([png.level > 100 && png.black > 100, `light: PNG export (${png.w}x${png.h}) has ${png.level} level-colour pixels and ${png.black} ink pixels`]);
       }
       // Level as text on request.
-      const before = await page.eval(`document.querySelectorAll('.fe-scene [data-label="tag:blk1"]').length`);
-      await page.eval(`(() => { const i = document.querySelector('[name="fe-tags"]'); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); })()`);
-      await page.sleep(1500);
-      const after = await page.eval(`document.querySelectorAll('.fe-scene [data-label="tag:blk1"]').length`);
-      res.push([before === 0 && after === 1, `${scheme}: the level shows as text "1" beside the block when asked (${before} then ${after})`]);
+      // UXFIX-E: level tags are on by default; the toggle turns them off and on again.
+      const tagCount = () => page.eval(`document.querySelectorAll('.fe-scene [data-label="tag:blk1"]').length`);
+      const setTags = (on) => page.eval(`(() => { const i = document.querySelector('[name="fe-tags"]'); i.checked = ${on}; i.dispatchEvent(new Event("change", { bubbles: true })); })()`);
+      const before = await tagCount();
+      await setTags(false); await page.sleep(1500);
+      const off = await tagCount();
+      await setTags(true); await page.sleep(1500);
+      const after = await tagCount();
+      res.push([before === 1 && off === 0 && after === 1, `${scheme}: the level shows as text "1" beside the block by default and when toggled (${before}, off ${off}, on ${after})`]);
       await setField("levelTagSide", "left");
       await setField("levelTagGap", "2");
       await page.eval(`(() => {
