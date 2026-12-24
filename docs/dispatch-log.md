@@ -1305,3 +1305,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-24 | builder-logic | n/a | n/a | n/a | stopped (agent a43ea21e836952110)
 2026-12-24 | builder-editor | n/a | n/a | n/a | stopped (agent ae5f87ed1997839ef)
 2026-12-24 | builder-editor | n/a | n/a | n/a | stopped (agent ae5f87ed1997839ef)
+2026-12-23 | local-runner | full local CI on main | CIALL4 | haiku/low
+2026-12-24 | local-runner | n/a | n/a | n/a | stopped (agent a22b6bb989b6724bc)
