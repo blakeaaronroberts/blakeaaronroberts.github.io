@@ -23,7 +23,7 @@ import { DOCK_NAMES, DOCK_W, FLOAT_ICONS, SIDES, normalizeFloat, resizedWidth, s
 export const paneHtml = (p) => {
   const views = (p.views ? ` data-views="${p.views.join(" ")}"` : "") + (p.icon ? ` data-icon="${esc(p.icon)}"` : "");
   if (p.tag === "div") return `<div class="${p.cls}"${views}${p.pane ? ` data-pane="${p.pane}"` : ""}${p.title ? ` data-title="${esc(p.title)}"` : ""}>${p.html ?? ""}</div>`;
-  return `<details class="${p.cls}"${views}${p.name ? ` name="${p.name}"` : ""}><summary class="label-mono"${p.tip ? ` data-tip="${esc(p.tip)}"` : ""}>${p.title}</summary>${p.html ?? ""}</details>`;
+  return `<details class="${p.cls}"${views}${p.name ? ` name="${p.name}"` : ""}><summary class="label-mono fe-pane-head"${p.tip ? ` data-tip="${esc(p.tip)}"` : ""}>${p.title}</summary>${p.html ?? ""}</details>`;
 };
 export const panesHtml = (defs) => defs.map(paneHtml).join("");
 /** UXREV3 6: the first control a pane offers that is shown: not hidden itself and not inside a hidden block (a display:none ancestor is missed by a [hidden] selector). */
