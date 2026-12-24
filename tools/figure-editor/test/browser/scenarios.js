@@ -4766,7 +4766,8 @@ scenarios.shellsmoke = async function (ctx) {
       cells: ["fe-sb-grid", "fe-sb-zoom", "fe-sb-frame"].map((c) => !!document.querySelector(".fe-sbar-right ." + c)),
       fit: document.querySelector(".fe").dataset.fit, order: [...document.querySelector(".fe").children].map((c) => c.className.split(" ")[0]).slice(0, 5),
     })`));
-    res.push([g.bar === "toolbar" && ["Tool", "Edit", "History", "Clipboard", "View", "File", "Frames", "Help"].every((n) => g.groups.includes(n)), `toolbar groups present (${g.groups})`]);
+    // Undo/redo moved to the rail (rail-controls historyFor); the file group is the shell's "Open, save and export"; snap is its own group.
+    res.push([g.bar === "toolbar" && ["Tool", "Edit", "Clipboard", "View", "Frames", "Help", "Open, save and export"].every((n) => g.groups.includes(n)), `toolbar groups present (${g.groups})`]);
     res.push([g.rail.length === 8 && g.rail.includes("elements") && g.rail.includes("selection"), `rail buttons (${g.rail})`]);
     res.push([g.cells.every(Boolean), "status cells: grid, zoom, frame"]);
     res.push([g.fit === "wide", `data-fit is wide at 1280 (${g.fit})`]);
