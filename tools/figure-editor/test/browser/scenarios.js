@@ -3952,8 +3952,9 @@ scenarios.wire1 = async (ctx) => {
       // (1) Drag the middle of the generated run two steps right: it slides, neighbours stretch, the tee follows.
       await page.click(mid[0], mid[1]);
       await page.sleep(200);
-      const sel = await halos();
-      res.push([JSON.stringify(sel) === JSON.stringify(["w1:0.45", "w2:0.22"]), `selecting w1: the strong halo on it, the light one on the rest of its net (${sel})`]);
+      // UXFIX-E: the selected wire is a dashed ink outline (data-selected-wire); its net keeps the light halo.
+      const sel = [...(await halos()), ...(await page.eval(`[...document.querySelectorAll("svg.fe-canvas [data-selected-wire]")].map((e) => e.dataset.selectedWire + ":outline")`))].sort();
+      res.push([JSON.stringify(sel) === JSON.stringify(["w1:outline", "w2:0.22"]), `selecting w1: the dashed outline on it, the light halo on the rest of its net (${sel})`]);
       const to = await px(10, 1);
       await page.drag(mid, to);
       await page.sleep(300);
