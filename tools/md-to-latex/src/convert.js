@@ -57,7 +57,7 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
   const fm = parseFrontMatter(md);
   // IEEEtran columns are short, so its headings reserve less room (see markdown.js needspaceFor)
   const ieee = !CLASSES.includes(cls) || cls === "IEEEtran";
-  const space = ieee ? { section: 5, subsection: 4, deeper: 3 } : { section: 8, subsection: 7, deeper: 7 };
+  const space = ieee ? { section: 5, subsection: 4, deeper: 3 } : { section: 9, subsection: 8, deeper: 7 };
   const body = mdToLatex(fm.body, { depth: 0, prefix: "s", lineOffset: fm.bodyStart, tableStyle: cls === "corporate" ? "corporate" : "", space });
   const warnings = [...fm.warnings, ...body.warnings];
   const ctx = { cites: new Set(), warnings };

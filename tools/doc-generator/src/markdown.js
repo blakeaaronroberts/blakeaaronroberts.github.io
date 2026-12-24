@@ -37,13 +37,13 @@ const SECTION_CMD = ["", "section", "subsection", "subsubsection", "paragraph", 
 // Room a heading needs before it (Needspace, in baselineskip lines) so it is not stranded at a page foot: the heading itself,
 // then at least three body lines. A heading that opens a figure, table or div reserves a quarter page instead. A heading
 // followed directly by another heading reserves for both. Classes pass their own `space` (IEEEtran columns are short).
-export const SPACE_DEFAULT = { section: 8, subsection: 7, deeper: 7 };
+export const SPACE_DEFAULT = { section: 9, subsection: 8, deeper: 7 };
 const FLOAT_START = /^\s*(!\[|Table:|\||:::)/;
 /** The \Needspace line for a heading at level d (1 = section); `next` is its next non-blank line; `after` the level of a heading right after it (0 if none). */
 export function needspaceFor(d, next = "", space = SPACE_DEFAULT, after = 0) {
   if (FLOAT_START.test(next)) return "\\Needspace{0.25\\textheight}";
   const at = (x) => (x <= 1 ? space.section : x === 2 ? space.subsection : space.deeper);
-  return `\\Needspace{${at(d) + (after ? at(after) : 0)}\\baselineskip}`;
+  return `\\Needspace{${at(d) + (after ? at(after) + 2 : 0)}\\baselineskip}`;
 }
 /** The first non-blank line at or after index k (or ""). */
 export const nextText = (ls, k) => { let j = k; while (j < ls.length && !ls[j].trim()) j++; return ls[j] ?? ""; };

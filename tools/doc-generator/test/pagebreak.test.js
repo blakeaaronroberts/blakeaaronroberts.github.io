@@ -18,7 +18,7 @@ const HEADS = [[1, "section"], [2, "subsection"], [3, "subsubsection"], [4, "par
 Deno.test("mdToLatex: a Needspace precedes every heading level", () => {
   for (const [level, cmd] of HEADS) {
     const md = `${"#".repeat(level)} Title ${level}\n\nBody text.\n`;
-    const tex = mdToLatex(md, { depth: 1, prefix: "p" }).tex;
+    const tex = mdToLatex(md, { depth: 0, prefix: "p" }).tex;   // depth 0 is the converter's real use: # = section
     const lines = tex.split("\n");
     const i = lines.findIndex((l) => l.startsWith(`\\${cmd}`));
     assert(i > 0, `no \\${cmd} line for level ${level}: ${tex}`);

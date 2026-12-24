@@ -189,4 +189,6 @@ Every `![caption](file){#fig:id}` becomes a non-floating `egin{figure}[H]` (the
 
 ## Page breaks
 
-Every heading gets a `\Needspace` before it (sections 8, subsections 7, deeper 7 baselineskip lines; IEEEtran 5/4/3; a heading that opens a figure, table or div reserves 0.25	extheight). A heading followed by another heading reserves both. The preamble loads `needspace` once and sets the three penalties to 10000; article and corporate add `aggedbottom`. Stranded-heading check: `node tools/doc-generator/test/pagebreak-check.js <file.pdf> <source.md>`.
+Headings do not strand at a page foot. Every heading gets Needspace before it, one amount per level: sections 9, subsections 8, deeper levels 7 baselineskip lines (IEEEtran columns: 5, 4, 3). A heading followed by another heading reserves both amounts, plus 2 lines. A heading that opens a figure, table or Quarto div reserves 0.25	extheight instead. The preamble loads `needspace` once and sets clubpenalty, widowpenalty and displaywidowpenalty to 10000; article and corporate add aggedbottom.
+
+Check a compiled PDF: `node tools/doc-generator/test/pagebreak-check.js <file.pdf> <source.md>` prints each stranded heading (last on its page, or fewer than 3 body lines below it) and a count. A heading run above a body is not stranded.
