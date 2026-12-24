@@ -4881,7 +4881,7 @@ scenarios.ifshell = async (ctx) => {
       count: document.querySelector(".if-count")?.textContent,
       old: !!document.querySelector(".bd-canvas, .fe-views-pane, .fe-symbols-pane, .fe-canvas"),
     })`));
-    res.push([g.bar === "toolbar" && ["File", "Help"].every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups}; Undo and Redo sit on the rail, SHELL3)`]);
+    res.push([g.bar === "toolbar" && ["Help", "Open, save and export"].every((n) => g.groups.includes(n)), `${path} toolbar groups (${g.groups}; Undo and Redo sit on the rail, SHELL3)`]);
     res.push([["exportWindow", "help"].every((c) => g.cmds.includes(c)), `toolbar commands (${g.cmds})`]);
     res.push([g.panes, "Results pane (the Add bar is in the work area, IF5)"]);
     res.push([/^(Interfaces )?\d+ ?(interfaces)?$/i.test(g.count ?? ""), `status count (${g.count})`]);
