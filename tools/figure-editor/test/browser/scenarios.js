@@ -4705,6 +4705,8 @@ scenarios.wbcontainer = async function (ctx) {
     await page.goto(ctx.url + "?open=examples/full-adder-levels.json");
     await page.waitFor(`!!window.figureEditor && window.figureEditor.doc.elements.length > 0`);
     await page.sleep(1500);
+    // the flyout only pushes or lies over when a rail pane is open (BRFIX: the check measured with it closed)
+    await page.eval(`document.querySelector('.fe-rail-btn[aria-pressed="false"]')?.click()`); await page.sleep(600);
     let s = JSON.parse(await page.eval(state));
     res.push([s.fit === "wide" && s.push === "yes", `1280 window: wide, the flyout pushes (${JSON.stringify(s)})`]);
     await page.eval(narrow(640));
@@ -5033,7 +5035,7 @@ scenarios.wbmodules = async (ctx) => {
         const lends = key === "fsm" || key === "interface";   // these keep the State machine's and Block Diagram's panes
         res.push([at.selected === key && at.off === false && (lends || at.stray === 0), `${where}: ${key} opens (${JSON.stringify(at)})`]);
         if (MODS.includes(key)) res.push([at.mounted && at.size[0] > 200 && at.size[1] > 200 && at.own > 0 && at.rail > 0, `${where}: ${key} fills its tab and lists its panes`]);
-        if (MODS.includes(key)) res.push([at.open === 1, `${where}: ${key} opens its first pane in the flyout (${at.open})`]);
+        if (MODS.includes(key)) res.push([at.open === 0, `${where}: ${key} opens no pane on a first visit (DOCK2: a rail icon opens one) (${at.open})`]);
         if (key === "sim") res.push([at.own >= 3, `${where}: the Simulator's panes are in the rail (${at.own})`]);
       }
       const saved = keys.find((k) => k === "solver") ?? keys.find((k) => k === "requirements");
