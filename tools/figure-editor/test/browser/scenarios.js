@@ -2149,7 +2149,7 @@ scenarios.layoutAndFit = async (ctx) => {
       return { paired, maximized, resizers: document.querySelectorAll("[data-stack-resize]").length, leftVisible: document.querySelector(".fe-left").getBoundingClientRect().width > 0 };
     })()`);
     res.push([workspace.paired.figure === 55 && workspace.paired.timing === 45 && workspace.resizers === 0, `the Draw preset shows Schematic and Timing at 55/45; no stack resizers (${JSON.stringify(workspace.paired)})`]);
-    res.push([workspace.maximized.figure === 100 && workspace.maximized.timing === 0 && workspace.leftVisible, "clicking a tab shows its module alone while keeping controls visible"]);
+    res.push([workspace.maximized.figure === 100 && workspace.maximized.timing === 0 && workspace.leftVisible, `clicking a tab shows its module alone while keeping controls visible (${JSON.stringify({ figure: workspace.maximized.figure, timing: workspace.maximized.timing, leftVisible: workspace.leftVisible })})`]);
     await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
     await page.sleep(300);
     await page.shot(`${ctx.out}/beta-workspace-layout.png`);
@@ -4144,9 +4144,16 @@ scenarios.timingRename = async (ctx) => {
     res.push([await page.eval(status) === "Renamed A to X.", `status: ${await page.eval(status)}`]);
 
     // One Undo step in each history: the editor's Undo gives the net its name back (the frame sync is part of the step); the diagram's Undo gives the lane its name.
+    // The editor's Undo is pressed on the schematic tab: on the diagram tab the toolbar Undo is the diagram's own.
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);
+    await page.sleep(300);
     await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);
     await page.sleep(300);
     const netBack = await page.eval(labels);
+    await page.eval(`document.querySelector('[data-tab="timing"]').click()`);
+    await page.sleep(300);
+    await page.eval(`document.querySelector('[data-view="diagram"]')?.click()`);
+    await page.sleep(300);
     await page.eval(`document.querySelector(".td-canvas").focus()`);
     await page.key("z", "KeyZ", 90, 2);
     await page.sleep(300);
@@ -4197,6 +4204,8 @@ scenarios.timingRenameUndo = async (ctx) => {
     await ctrl("z", "KeyZ", 90);
     res.push([await page.eval(lanes) === "A S" && await page.eval(labels) === "", `a second Undo has nothing more to revert: lanes ${await page.eval(lanes)}, net labels "${await page.eval(labels)}"`]);
     await ctrl("y", "KeyY", 89);
+    await page.eval(`document.querySelector('[data-tab="figure"]').click()`);   // the editor's Undo is pressed on the schematic tab
+    await page.sleep(300);
     await page.eval(`document.querySelector('[data-cmd="undo"]').click()`);
     await page.sleep(400);
     res.push([await page.eval(labels) === "", `the editor's own Undo still undoes the net label alone ("${await page.eval(labels)}", lanes ${await page.eval(lanes)})`]);
