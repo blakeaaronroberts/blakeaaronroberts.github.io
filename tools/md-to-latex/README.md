@@ -9,4 +9,5 @@ Turns a finished Markdown or Quarto document into a complete `.tex` file (IEEEtr
 - Output: one `.tex` file. Figure files and `references.bib` are not made; the warnings name what to supply.
 - Footnotes: `[^id]` with a `[^id]: text` definition (continue with paragraphs indented 4 spaces) or inline `^[text]` become LaTeX `\footnote`. In a table or caption the note text follows the table. An unknown id or an unused definition stays as plain text with a warning.
 - Converter: `mdToLatex` in `tools/doc-generator/src/markdown.js`, through that module's `src/index.js`.
-- Tests: `quarto run tools/md-to-latex/test/run.js`.
+- Page look (MDLSTYLE): the Engineering Requirement form look, as Requirements and Interface Definition use it. `index.qmd` loads `../shared/form-card.css` and `../shared/editor-shell.css`. The page is one `.ui-form` column of `.ui-form-card` sections (Markdown source, LaTeX output, To check, Named in the text), with `ui-note` hint lines, `ui-btn` buttons and the shared `ui-select` for the document class (`createUiSelect`). Ids `mdl-file`, `mdl-class`, `mdl-src`, `mdl-preview` are unchanged. `md-to-latex.css` holds layout only, with `#mdl-file { max-width: 100% }` for a 375 px phone.
+- Tests: `quarto run tools/md-to-latex/test/run.js` (includes `test/style.test.js`, the static check of the shared look: no raw colours, no native select).
