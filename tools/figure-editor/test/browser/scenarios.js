@@ -3801,7 +3801,7 @@ scenarios.svmarks = async function (ctx) {
     await page.eval(`[...document.querySelectorAll('${sec} button')].find((b) => b.textContent === "Load module").click()`);
     await page.waitFor(`/^(Loaded module|[0-9]+ problem|Refused)/.test(document.querySelector('${sec} .svin-status').textContent)`, 120000);
   };
-  const marks = (page) => page.eval(`JSON.stringify([...document.querySelectorAll('${sec} .svc-mark')].map((b) => ({ label: b.getAttribute("aria-label"), title: b.title, row: [...b.closest(".svc-numbers").children].indexOf(b.parentElement) + 1 })))`).then(JSON.parse);
+  const marks = (page) => page.eval(`JSON.stringify([...document.querySelectorAll('${sec} .svc-mark')].map((b) => ({ label: b.getAttribute("aria-label"), title: b.getAttribute("data-tip") ?? "", row: [...b.closest(".svc-numbers").children].indexOf(b.parentElement) + 1 })))`).then(JSON.parse);
   for (const [scheme, width, height] of [["light", 1280, 900], ["dark", 1280, 900], ["light", 375, 800], ["dark", 375, 800]]) {
     const tag = `${scheme} ${width}`, page = await ctx.launch({ scheme, width, height, port: nextPort++ });
     page_eval = (s) => page.eval(s);
