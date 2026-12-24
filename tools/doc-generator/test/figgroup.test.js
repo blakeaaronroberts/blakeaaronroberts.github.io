@@ -1,4 +1,5 @@
-// Consecutive image lines form one figure with subfigures (subcaption). Blank-line-separated images stay separate figures.
+// Consecutive image lines form one figure with subfigures (subcaption). Images separated ONLY by blank lines join the same group;
+// any other non-blank, non-image line (a paragraph, heading, list, code) breaks it.
 import { mdToLatex } from "../src/markdown.js";
 const codes = (r) => r.warnings.map((w) => w.code);
 const warned = (r, code, m = "") => assert(codes(r).includes(code), `${m} expected warning ${code}, got ${JSON.stringify(codes(r))}`);
@@ -8,10 +9,32 @@ const has = (s, part, m = "") => assert(s.includes(part), `${m} expected to find
 const count = (s, part) => s.split(part).length - 1;
 const imgs = (n, withCap = true) => Array.from({ length: n }, (_, k) => `![${withCap ? String.fromCharCode(65 + k) : ""}](${String.fromCharCode(97 + k)}.png)`).join("\n");
 
-Deno.test("one figure env per run of adjacent images; blank line splits figures", () => {
+Deno.test("one figure env per run of images; blank lines alone do not split figures", () => {
   eq(count(mdToLatex(imgs(3)).tex, "\\begin{figure}"), 1, "3 adjacent = 1 figure");
-  eq(count(mdToLatex(`${imgs(2)}\n\n${imgs(1)}`).tex, "\\begin{figure}"), 2, "2 adjacent + blank + 1 = 2 figures");
-  eq(count(mdToLatex("![A](a.png)\n\n![B](b.png)").tex, "\\begin{figure}"), 2, "blank-separated = 2 figures");
+  eq(count(mdToLatex(`${imgs(2)}\n\n${imgs(1)}`).tex, "\\begin{figure}"), 1, "2 adjacent + blank + 1 = 1 figure, 3 subfigures");
+  eq(count(mdToLatex("![A](a.png)\n\n![B](b.png)").tex, "\\begin{figure}"), 1, "blank-separated = 1 figure");
+});
+
+Deno.test("3 images separated by blank lines = one 3-subfigure figure", () => {
+  const r = mdToLatex("![A](a.png)\n\n![B](b.png)\n\n![C](c.png)");
+  eq(count(r.tex, "\\begin{figure}"), 1, "one figure");
+  eq(count(r.tex, "\\begin{subfigure}"), 3, "3 subfigures");
+  has(r.tex, "\\caption{A}"); has(r.tex, "\\caption{B}"); has(r.tex, "\\caption{C}");
+  eq(count(r.tex, "\\includegraphics"), 3, "3 includegraphics");
+});
+
+Deno.test("blank-separated images with a paragraph between = separate figures", () => {
+  const r = mdToLatex("![A](a.png)\n\nSome text between.\n\n![B](b.png)");
+  eq(count(r.tex, "\\begin{figure}"), 2, "2 figures");
+  eq(count(r.tex, "\\begin{subfigure}"), 0, "no subfigures");
+  has(r.tex, "Some text between.");
+});
+
+Deno.test("a caption line after the last image of a blank-separated group works", () => {
+  const r = mdToLatex("![A](a.png)\n\n![B](b.png)\nFigure: Both, spaced.");
+  eq(count(r.tex, "\\begin{figure}"), 1, "one figure");
+  has(r.tex, "\\caption{Both, spaced.}");
+  assert(!r.tex.includes("Figure: Both"), "caption line not kept as paragraph");
 });
 
 Deno.test("subfigures: one subfigure per image, captions (a) (b) (c) via subcaption", () => {
