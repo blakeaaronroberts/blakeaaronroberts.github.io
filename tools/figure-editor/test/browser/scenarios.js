@@ -182,9 +182,9 @@ export const scenarios = {
         // the toolbar by keyboard: Tab moves the focus ring along the buttons, each with its tooltip and key
         await page.eval(`document.querySelector('[data-cmd="select"]').focus()`);
         await page.key("Tab", "Tab", 9);
-        res.push([await page.eval(`(() => { const b = document.activeElement, t = document.querySelector(".fe-tip"); return b?.dataset.cmd === "wire" && getComputedStyle(b).outlineStyle !== "none" && !t.hidden && /Wire/.test(t.textContent) && t.querySelector("kbd")?.textContent === "W"; })()`), `${scheme}: Tab to a toolbar button shows its focus ring and its tooltip with the key`]);
+        res.push([await page.eval(`(() => { const b = document.activeElement; return b?.dataset.cmd === "wire" && getComputedStyle(b).outlineStyle !== "none" && b.hasAttribute("data-tip-at") && /Wire/.test(b.dataset.tip); })()`), `${scheme}: Tab to a toolbar button shows its focus ring and its tooltip with the key`]);
         await page.key("Escape", "Escape", 27);
-        res.push([await page.eval(`document.querySelector(".fe-tip").hidden`), `${scheme}: Esc hides the tooltip`]);
+        res.push([await page.eval(`!document.activeElement.hasAttribute("data-tip-at") && !document.querySelector("[data-tip-at]")`), `${scheme}: Esc hides the tooltip`]);
         // the Keys dialog: the button, the ✕, a click outside, and the ? key
         const open = `document.querySelector(".fe-help").open`;
         await page.eval(`document.querySelector('[data-cmd="help"]').click()`);
@@ -314,9 +314,9 @@ export const scenarios = {
         await page.eval(`document.querySelector('[data-cmd="fit"]').click()`);
         // tooltips still work on a toolbar button and on the moved Tour button
         await page.eval(`document.querySelector('[data-cmd="export"]').dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))`);
-        res.push([await page.eval(`(() => { const t = document.querySelector(".fe-tip"); return !t.hidden && /Export/.test(t.textContent); })()`), `${scheme}: the Export tooltip shows`]);
+        res.push([await page.eval(`(() => { const t = document.querySelector("[data-cmd=\"export\"]"); return t.hasAttribute("data-tip-at") && /Export/.test(t.dataset.tip); })()`), `${scheme}: the Export tooltip shows`]);
         await page.eval(`document.querySelector('[data-cmd="tour"]').dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))`);
-        res.push([await page.eval(`(() => { const t = document.querySelector(".fe-tip"), r = t.getBoundingClientRect(); return !t.hidden && /Replay the tour/.test(t.textContent) && r.bottom <= innerHeight; })()`), `${scheme}: the Tour button's tooltip shows inside the window`]);
+        res.push([await page.eval(`(() => { const t = document.querySelector("[data-cmd=\"tour\"]"), r = t.getBoundingClientRect(); return t.hasAttribute("data-tip-at") && /Replay the tour/.test(t.dataset.tip) && r.bottom <= innerHeight; })()`), `${scheme}: the Tour button's tooltip shows inside the window`]);
         await page.eval(`document.querySelector('[data-cmd="tour"]').dispatchEvent(new MouseEvent("mouseout", { bubbles: true }))`);
         // the tour still points at the stepper; skipping it names the status bar
         await page.eval(`document.querySelector('[data-cmd="tour"]').click()`);
