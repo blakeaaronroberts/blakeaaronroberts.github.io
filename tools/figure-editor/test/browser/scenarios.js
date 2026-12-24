@@ -3760,6 +3760,8 @@ scenarios.menus = async function (ctx) {
       const cut = await page.eval(`(() => { const bar = document.querySelector(".fe-toolbar"); const items = [...bar.querySelectorAll("button, input")].filter((b) => b.offsetParent).map((b) => b.getBoundingClientRect()); const over = items.some((a, i) => items.some((b, j) => j > i && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)); return JSON.stringify({ over, scroll: bar.scrollWidth, width: bar.clientWidth }); })()`);
       res.push([true, `${scheme} ${width}: toolbar ${cut}`]);
       // BUG24: Algebra is the Solver's own tab now (a standalone tool), not a Function Lab sub-tab
+      // The tab bar is built per workbench (domains.js WORKBENCHES); wait for the Circuits tabs before clicking, not click a null.
+      await page.waitFor(`!!document.querySelector('[data-tab="solver"]')`, 20000);
       await page.eval(`document.querySelector('[data-tab="solver"]').click()`);
       await page.sleep(2000);
       res.push([await page.eval(open("solver")) === "true" && await page.eval(`document.querySelector('[data-sec="solver"]').textContent.trim().length > 0`), `${scheme}: the Solver tab opens its own panel`]);
