@@ -2332,7 +2332,7 @@ scenarios.exports = async (ctx) => {
     await page.eval(`document.querySelector('[data-cmd="framesexport"]').click()`);
     await page.waitFor(`document.querySelector(".fe-xw").open`, 10000);
     const frames = await page.eval(`({
-      timingOption: !!document.querySelector('[name="fe-frames-what"] option[value="timing"]'),
+      timingOption: !!document.querySelector('[name="fe-frames-what"] [role=option][data-value="timing"]'),
       title: document.querySelector("#fe-export-title").textContent,
     })`);
     res.push([frames.timingOption && frames.title === "Export cycles", `frame export offers timing diagrams and prompts for a format (${JSON.stringify(frames)})`]);
