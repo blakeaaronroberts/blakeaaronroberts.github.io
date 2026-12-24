@@ -884,7 +884,8 @@ scenarios.marks = async (ctx) => {
     // Element level: click the block, set level 1 from the panel; the outline turns the level colour, the leads keep theirs.
     const mid = await px(0, 0);
     await page.click(mid[0], mid[1]); await page.sleep(300);
-    const selectionOpen = await page.eval(`document.querySelector(".fe-selection-pane").open`);
+    // SHELL5: the Selection pane is a rail pane (a div, not <details>), so check it is shown and holds the element's level field.
+    const selectionOpen = await page.eval(`(() => { const p = document.querySelector(".fe-selection-pane"); return !!p && p.offsetParent !== null && !!document.querySelector('[data-field="level"]'); })()`);
     res.push([selectionOpen, "selecting an element opens the selection pane"]);
     await setField("level", "1"); await page.sleep(300);
     const colours = await page.eval(`(() => { const g = document.querySelector('[data-el="blk1"]'); return [...g.querySelectorAll("path")].map((p) => getComputedStyle(p).stroke); })()`);
