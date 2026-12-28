@@ -71,9 +71,10 @@ Deno.test("export provider offers only the configured formats", async () => {
   eq(all.targets.project, true); eq(all.describe("data").items.map((i) => i.id), ["tex", "figures"]);
 });
 
+let afters = 0;   // mountOutputActions places its buttons with output.after
 function view(config) {
   const doc = fakeDocument(), make = doc.createElement;
-  doc.createElement = (tag) => { const el = make(tag); Object.assign(el, { value: "", checked: false, after() {} }); return el; };
+  doc.createElement = (tag) => { const el = make(tag); Object.assign(el, { value: "", checked: false, after() { afters++; } }); return el; };
   globalThis.document = doc; globalThis.confirm = () => true;
   const session = createSession({ config }), root = doc.createElement("div");
   doc.body.append(root);
@@ -89,4 +90,31 @@ Deno.test("view: Style picker lists only offered styles; hidden with one", () =>
   assert(!b.root.querySelector('.dg-front [data-fk="style"]'), "one style: no picker");
   b.v.destroy();
   assert(STYLES.ieee && STYLES.corporate);
+});
+
+Deno.test("view: Copy LaTeX follows the tex export option", () => {
+  afters = 0;
+  const a = view(embedConfig({ exports: ["project"] }));
+  const n = afters;
+  a.v.destroy();
+  afters = 0;
+  const b = view(embedConfig());
+  const m = afters;
+  b.v.destroy();
+  assert(m > n, `copy buttons: with tex ${m}, without ${n}`);
+});
+
+Deno.test("mount: URL options apply only with ?embed", async () => {
+  const { mount } = await import("../src/index.js");
+  const doc = fakeDocument(), make = doc.createElement;
+  doc.createElement = (tag) => { const el = make(tag); Object.assign(el, { value: "", checked: false, after() {} }); return el; };
+  globalThis.document = doc;
+  const run = async (search) => {
+    globalThis.location = { search, hash: "" };
+    const root = doc.createElement("div"); doc.body.append(root);
+    const t = await mount(root, {}); const ids = t.session.config.styles; t.destroy(); return ids;
+  };
+  eq(await run("?styles=article"), STYLE_IDS, "standalone ignores URL");
+  eq(await run("?embed&styles=article"), ["article"], "embed reads URL");
+  delete globalThis.location;
 });

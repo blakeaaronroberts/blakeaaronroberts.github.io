@@ -337,7 +337,8 @@ export function createView(root, session, options = {}) {
       list.length ? h("ul", { class: "dg-list" }, ...list.map((w) => h("li", { text: w.title ? `${w.title}: ${w.message}` : w.message }))) : null,
       !r.unfilled.length && !list.length ? empty(S.noWarn) : null].filter(Boolean));
   };
-  mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex }, exports: [], embed });
+  // DOCFIG2: the Copy LaTeX action follows the "tex" export option.
+  if (session.config?.exports?.includes("tex") ?? true) mountOutputActions(texPre, { label: S.copyLabel, formats: { latex: () => session.result().tex }, exports: [], embed });
 
   work.append(importBox, frontBox, sourceBox, repeatBox, warnBox, editBox, libraryBox, secBox, orphanBox, attachBox, outBox);
 

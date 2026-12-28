@@ -66,7 +66,7 @@ The embedder limits what is offered:
 | Default style | `defaultStyle: "corporate"` | `?style=corporate` | one offered style |
 | Export formats | `exports: ["tex"]` | `?exports=tex,figures` | `project`, `tex`, `figures` |
 
-Example iframe: `tools/doc-generator/?embed&styles=article,corporate&style=corporate&exports=tex`. Mount options override URL parameters. `embedConfig` validates them: unknown ids are dropped, an empty or non-list value offers everything, a default that is not offered becomes the first offered style; each fallback logs a console warning, nothing throws. A loaded document whose style is not offered compiles in the default. A target (Project or Data) with no allowed format is turned off in the Export window.
+Example iframe: `tools/doc-generator/?embed&styles=article,corporate&style=corporate&exports=tex`. URL parameters apply only with `?embed`; a standalone page offers everything. Mount options override URL parameters. Without `tex`, the Copy LaTeX action is hidden too (the LaTeX preview stays visible). `embedConfig` validates them: unknown ids are dropped, an empty or non-list value offers everything, a default that is not offered becomes the first offered style; each fallback logs a console warning, nothing throws. A loaded document whose style is not offered compiles in the default. A target (Project or Data) with no allowed format is turned off in the Export window.
 
 ### Document (`src/model.js`)
 

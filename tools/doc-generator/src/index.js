@@ -36,7 +36,9 @@ export async function mount(element, options = {}) {
   const key = prefix ? `${prefix}${STORAGE_NAME}` : null;
   const bus = emitter({ origin: "doc-generator" });
   const live = () => (off ? {} : readSources(options.sourceStorage ?? globalThis.localStorage));
-  const config = embedConfig({ ...configFromQuery(globalThis.location?.search ?? ""), ...Object.fromEntries(["styles", "defaultStyle", "exports"].filter((k) => options[k] != null).map((k) => [k, options[k]])) });
+  // URL options apply only to an embedded page (?embed); a standalone page always offers everything.
+  const search = globalThis.location?.search ?? "", query = /[?&]embed(=|&|$)/.test(search) ? configFromQuery(search) : {};
+  const config = embedConfig({ ...query, ...Object.fromEntries(["styles", "defaultStyle", "exports"].filter((k) => options[k] != null).map((k) => [k, options[k]])) });
   for (const w of config.warnings) globalThis.console?.warn?.(`doc-generator: ${w}`);
   const session = createSession({ key, live, config, onFail: () => view.say(view.strings.storageFailed, true) });
   const view = createView(element, session, { live, embed: off, embedded: !!options.embedded });
