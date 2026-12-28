@@ -1,9 +1,9 @@
 # Gameplan (2026-12-28)
 
-**Where we are:** Pushed at 655e0256: Function Lab controls now sit in the top-left Inputs pane (LOGICLAB1); Doc Generator offers IEEE, Article and Corporate styles and embed options for styles, default style and export formats (DOCFIG2). Full local CI and render (53 pages) are green. The critics skill is now event-driven.
+**Where we are:** Pushed at 5844a875: properties pane now works on phones and in the Workbench (SHELL5 steps 6-7); slide box drag no longer writes the wrong box when a code block holds box markup; lamp symbols match the site pack (manimations 2c80730). Render and privacy scan clean.
 
-**Next:** PERF3b (lazy symbol pack), BRFIX2 (marks, menus, exportwin, firstrun Esc), md-to-latex importing the shared styles.
+**Next:** merge F26/F27 (WaveDrom and DigitalJS self-hosted) once you edit `scripts/privacy-allow.json`; UX1g theme picker; FSM2 remainder.
 
-**Later:** layoutAndFit (needs your call: flyout stays open after tab click?), stranded headings left (3), WBREG, INFOHUB3, F30 favicon, SYM2 leftovers, PLAN1 build, DG3 plan, FSM2.13, parked WIP (ex1c, ex1d, f21, mdtex, schlayout).
+**Later:** MathJax self-host, F27.3 editor demo, arrow-key move/resize for slide boxes, PERF3b, BRFIX2, md-to-latex shared styles, layoutAndFit (needs your call), WBREG, INFOHUB3, F30 favicon, DG3 plan, parked WIP (ex1c, ex1d, f21, mdtex, schlayout).
 
-**Known issues:** the morning bug list (WBFIX2, SLBUG1) came from a cached old site and was dropped; tell me if the left rail or Simulator/State-machine pane sizing is still wrong on a fresh load. docs/images/lamp_review.* untracked (yours).
+**Known issues:** phone layout of the properties pane and Ctrl+Alt+B (AltGr) not seen in a browser. docs/images/lamp_review.* untracked (yours).

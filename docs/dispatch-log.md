@@ -1363,3 +1363,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-28 | builder-slides | n/a | n/a | n/a | stopped (agent a09dfb9f14afb7b40)
 2026-12-28 | builder-editor | n/a | n/a | n/a | stopped (agent a99e21e43ca2cbbbc)
 2026-12-28 | builder-site | n/a | n/a | n/a | stopped (agent aff5176e984e53c06)
+2026-12-28 | n/a | n/a | n/a | n/a | stopped (agent ac9f39e0254b46f8b)
+2026-12-28 | local-runner | n/a | n/a | n/a | stopped (agent aadb16316352b42d7)
+2026-12-28 | n/a | n/a | n/a | n/a | stopped (agent a7a8a4ebbbceb4348)
