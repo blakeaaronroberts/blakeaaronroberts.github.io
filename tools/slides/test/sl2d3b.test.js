@@ -52,3 +52,15 @@ Deno.test("a click without movement writes nothing", () => {
   f.handlers.mousedown(f.ev({})); f.handlers.mouseup(f.ev({}));
   assert(f.s.md === md && f.s.commits === 0, "unchanged");
 });
+Deno.test("box markup shown in a code fence is not counted, so the drag writes the real box", () => {
+  const shown = '<div class="sbox" style="position:absolute;left:1px;top:2px;width:30px;height:40px">code</div>';
+  for (const [f3, eol] of [["```", "\n"], ["~~~~", "\r\n"]]) {
+    const head = ["# A", "", f3 + "html", shown, f3, ""].join(eol);
+    const md = addBox(head, head.length, { x: 40, y: 60, w: 300, h: 100, text: "hi" }).text;
+    assert(findBoxes(md).length === 1, `boxes ${findBoxes(md).length}`);
+    const f = fake(md);
+    f.handlers.mousedown(f.ev({})); f.handlers.mousemove(f.ev({ clientX: 10, clientY: 10 })); f.handlers.mouseup(f.ev({}));
+    assert(f.s.md.startsWith(head), "fence unchanged");
+    assert(findBoxes(f.s.md)[0].x === 50, "real box moved");
+  }
+});
