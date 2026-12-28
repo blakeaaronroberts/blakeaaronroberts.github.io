@@ -21,6 +21,14 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ### Workbench
 
+The selection pane should be docked right by default. 
+
+Clicking the project title in the top rail should allow you to rename it.
+
+The bottom rail with the aeror codes is floating away from the bottom of the screen. It should be all the way at the bottom and all the way across the screen
+
+
+
 - The left rail should only be slightly wider than the icons. Right now it is too wide.
 
 ![alt text](image-54.png)

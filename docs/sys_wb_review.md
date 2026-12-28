@@ -58,6 +58,6 @@ These tools are going into the hands of 19-20 year old tech savvy engineering st
 
 This is getting there, but still needs that elegance. The symbol pane is weird. The shapes don't load in the workbench but do in the tool. There's work here. You can infer what it is. We're looking for this to feel as pollished as schematic editor, just pared back in functionality.
 
-## Doc Generator 
+## Doc Generator
 
 We actually need to have a planning session about this, because i need to figure out how all these tools are actually going to work into the students workflow and how I'm going to host them, get data from them, ensure that everything is secure and all that. This is kind of the culmination of that.
