@@ -7,11 +7,15 @@
 //   tool.load(text) / tool.save()                      the document's own JSON (format doc-generator/1)
 //   tool.panes: [] (none). Opened as #<id> from another tool, it scrolls to and focuses the element with that data-id, if any.
 //   Events: change (no payload).
+//   DOCFIG2 embed options: styles (ids offered), defaultStyle, exports (Export window items); or the page URL
+//   ?styles=ieee,corporate&style=corporate&exports=tex,figures (mount options win). Invalid values fall back (styles.js embedConfig).
 // Reads no shared format through the interface: sources are read from the other tools' own autosave keys and from files.
 import { emitter } from "../../shared/src/tool.js";
 import { focusTarget, targetId } from "../../shared/src/design/nav.js";
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
+import { configFromQuery, embedConfig } from "./styles.js";
 export { SOURCE_KEYS } from "./sources.js";
+export { STYLES, STYLE_IDS, EXPORT_IDS, embedConfig } from "./styles.js";
 // MDTEX: the Markdown to LaTeX converter, for the Markdown to LaTeX tool (tools/md-to-latex) through this module's index.js only.
 export { mdToLatex, parseFrontMatter, inline, texEscape, bibItems } from "./markdown.js";
 
@@ -21,7 +25,7 @@ export const meta = {
   interface: 1,
   reads: [],
   writes: [],
-  options: ["storage", "embedded", "links"],
+  options: ["storage", "embedded", "links", "styles", "defaultStyle", "exports"],
   cannotShow: [],
 };
 
@@ -32,7 +36,9 @@ export async function mount(element, options = {}) {
   const key = prefix ? `${prefix}${STORAGE_NAME}` : null;
   const bus = emitter({ origin: "doc-generator" });
   const live = () => (off ? {} : readSources(options.sourceStorage ?? globalThis.localStorage));
-  const session = createSession({ key, live, onFail: () => view.say(view.strings.storageFailed, true) });
+  const config = embedConfig({ ...configFromQuery(globalThis.location?.search ?? ""), ...Object.fromEntries(["styles", "defaultStyle", "exports"].filter((k) => options[k] != null).map((k) => [k, options[k]])) });
+  for (const w of config.warnings) globalThis.console?.warn?.(`doc-generator: ${w}`);
+  const session = createSession({ key, live, config, onFail: () => view.say(view.strings.storageFailed, true) });
   const view = createView(element, session, { live, embed: off, embedded: !!options.embedded });
   const detach = session.attachPage(globalThis.window, globalThis.document);
   session.subscribe(() => bus.emit("change", {}));

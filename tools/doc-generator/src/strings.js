@@ -1,6 +1,10 @@
 // Every on-screen string of the Documentation Generator, in one place. All are unapproved (DG1) until Blake approves them.
 // {name} slots are filled with `fill`. Plurals are .one and .other.
 export const S = {
+  // DOCFIG2: document styles and embed config warnings
+  styleLabel: "Style", styleNames: { ieee: "IEEE (IEEEtran)", article: "Article", corporate: "Corporate report" },
+  embedWarn: { notList: "Embed option {what} is not a list; all are offered.", unknown: "Embed option {what}: unknown id {id} is ignored.",
+    empty: "Embed option {what} names nothing usable; all are offered.", badDefault: "Embed default style {id} is not offered; the first offered style is used." },
   outlineLabel: "Outline", customOutline: "Load an outline file...", outlineFailed: "That outline cannot be used",
   title: "Documentation Generator", openFailed: "Could not open that file",
   opened: "Opened.", newDoc: "New document", confirmNew: "Start a new document from this outline? Your text is replaced; Undo brings it back.",

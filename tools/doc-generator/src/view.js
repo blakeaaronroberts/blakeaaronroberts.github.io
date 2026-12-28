@@ -95,7 +95,11 @@ export function createView(root, session, options = {}) {
   });
   const modeBtn = h("button", { class: "ui-btn", type: "button", "data-fk": "mode", "aria-pressed": "false", text: S.editOutline,
     onclick: () => { editing = !editing; modeBtn.setAttribute("aria-pressed", String(editing)); paint(); } });
-  const bar = h("div", { class: "dg-row dg-bar" }, field(S.outlineLabel, outlineSel), modeBtn, outlineFile.input, openFile.input);
+  // DOCFIG2: the style choice, only the styles the embed offers; hidden when it offers one.
+  const styleSel = h("select", { class: "ui-select", "data-fk": "style", onchange: (e) => session.setStyle(e.target.value) },
+    ...(session.config?.styles ?? []).map((id) => h("option", { value: id, text: S.styleNames[id] ?? id })));
+  const styleField = (session.config?.styles?.length ?? 0) > 1 ? field(S.styleLabel, styleSel) : null;
+  const bar = h("div", { class: "dg-row dg-bar" }, field(S.outlineLabel, outlineSel), styleField, modeBtn, outlineFile.input, openFile.input);
 
   // ---- front matter (the Document card holds the outline choice) and sources (optional: a collapsible card)
   const frontHint = h("p", { class: "ui-note" }), frontBody = h("div", { class: "dg-grid" });
@@ -343,6 +347,7 @@ export function createView(root, session, options = {}) {
       ...(mine.length ? [h("optgroup", { label: S.myOutlines }, ...mine.map((e) => h("option", { value: `lib:${e.id}`, text: e.name })))] : []),
       ...(session.doc.outline ? [h("option", { value: "__own", text: fill(S.ownOutline, { name: session.doc.outline.name }) })] : []), h("option", { value: "__custom", text: S.customOutline }));
     outlineSel.value = session.doc.outline ? "__own" : session.doc.outlineId;
+    styleSel.value = session.style.id;
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
     paintFront(); paintSources(); paintAttach(); paintOrphans(); paintResult();
     repeatBox.hidden = secBox.hidden = editing;

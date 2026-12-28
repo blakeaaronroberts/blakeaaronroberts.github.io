@@ -6,7 +6,9 @@ import { S } from "./strings.js";
 
 const size = (data) => (typeof data === "string" ? new TextEncoder().encode(data).length : data.length ?? data.size ?? 0);
 
-export function docProvider({ session, pngs, download }) {
+// DOCFIG2: `exports` (default session.config.exports) limits the items: "project", "tex", "figures". A target with none is off.
+export function docProvider({ session, pngs, download, exports = session.config?.exports ?? ["project", "tex", "figures"] }) {
+  const on = (id) => exports.includes(id);
   const hasFigures = () => session.result().figures.length > 0 || session.attached.size > 0;
   const make = {
     project: async () => {
@@ -26,16 +28,16 @@ export function docProvider({ session, pngs, download }) {
   };
   const build = async (state) => {
     const out = [];
-    for (const id of state.items) if (make[id]) out.push(await make[id]());
+    for (const id of state.items) if (make[id] && on(id)) out.push(await make[id]());
     return out;
   };
   return {
-    targets: { project: true, data: true, figures: false, hardware: false },
+    targets: { project: on("project"), data: on("tex") || on("figures"), figures: false, hardware: false },
     begin() {},
     describe(target) {
       const items = target === "project" ? [{ id: "project", label: S.exportProject, checked: true }]
         : [{ id: "tex", label: S.exportTex, checked: true },
-          { id: "figures", label: S.exportFigs, checked: hasFigures(), disabled: !hasFigures(), why: hasFigures() ? undefined : S.figsNone }];
+          { id: "figures", label: S.exportFigs, checked: hasFigures(), disabled: !hasFigures(), why: hasFigures() ? undefined : S.figsNone }].filter((i) => on(i.id));
       return { items, options: [] };
     },
     async files(_target, state) { return { files: (await build(state)).map(({ path, data }) => ({ path, data, size: size(data) })) }; },
