@@ -41,10 +41,10 @@ Dependencies on other tools go only through their `src/index.js` (boundary test)
 export const meta = {
   id: "doc-generator", name: "Documentation Generator", interface: 1,
   reads: [], writes: [],
-  options: ["storage", "embedded", "links"],
+  options: ["storage", "embedded", "links", "styles", "defaultStyle", "exports"],
   cannotShow: [],
 };
-const tool = await mount(element, { storage, embedded, links });
+const tool = await mount(element, { storage, embedded, links, styles, defaultStyle, exports });
 // tool: { meta, session, panes: [], load(text), save(), on, off, undo(), redo(), destroy() }
 ```
 
@@ -53,6 +53,20 @@ const tool = await mount(element, { storage, embedded, links });
 - `panes: []`: the tool docks nothing in a host rail.
 - Opened as `#<id>`, it scrolls to and focuses the element with that `data-id`, if any (`focusTarget`).
 - Event `change`, no payload.
+
+### Document styles and embed options (`src/styles.js`, DOCFIG2)
+
+Styles: `ieee` (IEEEtran, the default), `article`, `corporate` (business report; same look as `tools/md-to-latex`). The document keeps its choice in `style`; the Document card has a Style picker (hidden when only one style is offered). `compile` uses the style's class, preamble, heading space and table style.
+
+The embedder limits what is offered:
+
+| Option | Mount option | URL parameter | Values |
+|---|---|---|---|
+| Styles offered | `styles: ["ieee", "corporate"]` | `?styles=ieee,corporate` | `ieee`, `article`, `corporate` |
+| Default style | `defaultStyle: "corporate"` | `?style=corporate` | one offered style |
+| Export formats | `exports: ["tex"]` | `?exports=tex,figures` | `project`, `tex`, `figures` |
+
+Example iframe: `tools/doc-generator/?embed&styles=article,corporate&style=corporate&exports=tex`. URL parameters apply only with `?embed`; a standalone page offers everything. Mount options override URL parameters. Without `tex`, the Copy LaTeX action is hidden too (the LaTeX preview stays visible). `embedConfig` validates them: unknown ids are dropped, an empty or non-list value offers everything, a default that is not offered becomes the first offered style; each fallback logs a console warning, nothing throws. A loaded document whose style is not offered compiles in the default. A target (Project or Data) with no allowed format is turned off in the Export window.
 
 ### Document (`src/model.js`)
 
@@ -175,7 +189,7 @@ flowchart LR
 
 ## Tests
 
-`quarto run tools/doc-generator/test/run.js` (83 tests in 9 files: `model`, `markdown`, `outline`, `outline-edit`, `outline-view`, `library`, `session`, `shell`, `tool`; `sample.js` is a helper). **Not run in CI** (engineer review E1): run it by hand before changing this folder.
+`quarto run tools/doc-generator/test/run.js` (tests include `styles`; earlier count: 83 tests in 9 files: `model`, `markdown`, `outline`, `outline-edit`, `outline-view`, `library`, `session`, `shell`, `tool`; `sample.js` is a helper). **Not run in CI** (engineer review E1): run it by hand before changing this folder.
 
 ## Extend
 
@@ -189,6 +203,7 @@ Every `![caption](file){#fig:id}` becomes a non-floating `egin{figure}[H]` (the
 
 ## Page breaks
 
-Headings do not strand at a page foot. Every heading gets Needspace before it, one amount per level: sections 9, subsections 8, deeper levels 7 baselineskip lines (IEEEtran columns: 5, 4, 3). A heading followed by another heading reserves both amounts, plus 2 lines. A heading that opens a figure, table or Quarto div reserves 0.25	extheight instead. The preamble loads `needspace` once and sets clubpenalty, widowpenalty and displaywidowpenalty to 10000; article and corporate add aggedbottom.
+Headings do not strand at a page foot. Every heading gets Needspace before it, one amount per level: sections 9, subsections 8, deeper levels 7 baselineskip lines (IEEEtran columns: 5, 4, 3). A heading followed by another heading reserves both amounts, plus 2 lines. A heading that opens a figure, table or Quarto div reserves 0.25	extheight instead. The preamble loads `needspace` once and sets clubpenalty, widowpenalty and displaywidowpenalty to 10000; article and corporate add 
+aggedbottom.
 
 Check a compiled PDF: `node tools/doc-generator/test/pagebreak-check.js <file.pdf> <source.md>` prints each stranded heading (last on its page, or fewer than 3 body lines below it) and a count. A heading run above a body is not stranded.

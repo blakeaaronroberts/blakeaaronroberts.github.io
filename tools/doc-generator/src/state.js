@@ -2,7 +2,8 @@
 // No DOM. Each document edit is one Undo step. The autosave keeps the document and the sources; attached figure files stay in the
 // session (they can be large) and travel in the project ZIP.
 //
-//   const s = createSession({ storage, key, onFail })    key: none = nothing kept
+//   const s = createSession({ storage, key, onFail, config })    key: none = nothing kept; config: styles.js embedConfig() result
+//   s.config  s.style (STYLES entry in use)  s.setStyle(id) (ignored when the embed does not offer id)
 //   s.doc  s.sources  s.attached  s.items()  s.content(item)  s.status(item)  s.result()
 //   s.use(outline)  s.setFront(k, v)  s.setBody(id, text)  s.setAuto(id, on)  s.addInstance(repeat, patch)  s.setInstance(...)  s.removeInstance(...)
 //   s.useBlocksFromDiagram(repeatId)  s.setSources(patch)  s.attach(name, bytes)  s.detach(name)  s.loadDocument(doc)
@@ -18,11 +19,12 @@ import { createLibrary } from "./library.js";
 import { reset } from "./outline-edit.js";
 import { expand, presetById, PRESETS } from "./outline.js";
 import { emptySources, readSources } from "./sources.js";
+import { embedConfig, styleOf } from "./styles.js";
 
 export const STORAGE_NAME = "document";
 export const STORE_VERSION = 1;   // the autosave envelope: { version, doc, sources }
 
-export function createSession({ storage, key, onFail, live = () => emptySources() } = {}) {
+export function createSession({ storage, key, onFail, live = () => emptySources(), config = embedConfig() } = {}) {
   const store = createStore({ key, storage, onFail });
   const history = createHistory({ limit: 200, encode: JSON.stringify, decode: JSON.parse });
   const library = createLibrary({ key: key ? key.replace(/[^/]*$/, "outlines") : null, storage });
@@ -59,6 +61,9 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
     get canUndo() { return history.canUndo; },
     get canRedo() { return history.canRedo; },
     get outline() { return M.outlineOf(doc); },
+    get config() { return config; },
+    get style() { return styleOf(doc, config); },
+    setStyle(id) { if (config.styles.includes(id)) edit(M.setStyle(doc, id)); },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     flush() { store.flush(); },
     attachPage: (w, d) => store.attach(w, d),
@@ -66,7 +71,7 @@ export function createSession({ storage, key, onFail, live = () => emptySources(
     content: (item) => M.sectionContent(doc, item, sources),
     status: (item) => M.sectionStatus(doc, item, sources),
     /** The compile result for the current state (kept until the next change). */
-    result: () => (cache ??= M.compile(doc, sources, attached.keys())),
+    result: () => (cache ??= M.compile(doc, sources, attached.keys(), { style: styleOf(doc, config) })),
 
     use(outline) { history.push(doc); doc = M.newDoc(outline); changed(); },
     setFront: (k, v) => edit(M.setFront(doc, k, v)),

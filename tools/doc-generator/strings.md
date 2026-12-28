@@ -2,6 +2,30 @@
 
 ## S
 
+### `S.styleLabel`
+Style
+
+### `S.styleNames.ieee`
+IEEE (IEEEtran)
+
+### `S.styleNames.article`
+Article
+
+### `S.styleNames.corporate`
+Corporate report
+
+### `S.embedWarn.notList`
+Embed option {what} is not a list; all are offered.
+
+### `S.embedWarn.unknown`
+Embed option {what}: unknown id {id} is ignored.
+
+### `S.embedWarn.empty`
+Embed option {what} names nothing usable; all are offered.
+
+### `S.embedWarn.badDefault`
+Embed default style {id} is not offered; the first offered style is used.
+
 ### `S.outlineLabel`
 Outline
 
