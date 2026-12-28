@@ -1,9 +1,9 @@
-# Gameplan (2026-12-23, evening)
+# Gameplan (2026-12-28)
 
-**Where we are:** Pushed at 1e722728: site version stamp in the navbar, Workbench fixed, symbol pack loads faster, UXREV5 fixes (contrast, slides crash, overflow, animated selection-pane sections), browser-test fixes with two real bug fixes (schematic level tip, linked Undo), and the Markdown-to-LaTeX converter: subfigures (adjacent or blank-separated images), paths with spaces, caption alignment, cover page, heading page-break rule, restyled page.
+**Where we are:** Pushed at 655e0256: Function Lab controls now sit in the top-left Inputs pane (LOGICLAB1); Doc Generator offers IEEE, Article and Corporate styles and embed options for styles, default style and export formats (DOCFIG2). Full local CI and render (53 pages) are green. The critics skill is now event-driven.
 
-**Next:** PERF3b (app-side lazy symbol pack), BRFIX2 (marks, menus, exportwin, firstrun Esc), doc-generator native select. Your look at the live site and a compile of lamp_review with the photos.
+**Next:** PERF3b (lazy symbol pack), BRFIX2 (marks, menus, exportwin, firstrun Esc), md-to-latex importing the shared styles.
 
 **Later:** layoutAndFit (needs your call: flyout stays open after tab click?), stranded headings left (3), WBREG, INFOHUB3, F30 favicon, SYM2 leftovers, PLAN1 build, DG3 plan, FSM2.13, parked WIP (ex1c, ex1d, f21, mdtex, schlayout).
 
-**Known issues:** several browser scenarios still red (above); docs/UPDATES_FROM_BLAKE.md and docs/sys_wb_review.md have your uncommitted edits; docs/images/lamp_review.* untracked (yours).
+**Known issues:** the morning bug list (WBFIX2, SLBUG1) came from a cached old site and was dropped; tell me if the left rail or Simulator/State-machine pane sizing is still wrong on a fresh load. docs/images/lamp_review.* untracked (yours).
