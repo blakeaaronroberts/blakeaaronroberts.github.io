@@ -114,3 +114,19 @@ Deno.test("hint names the one input box and the views that follow it", async () 
   assert(/only place|one box|single box/i.test(S.hint), S.hint);
   assert(!/Type the function once/.test(S.hint), "old wording");
 });
+
+Deno.test("LOGICLAB1: each view's controls sit in the Inputs pane, none under the view", opts, async () => {
+  const root = dom();
+  const tool = await mount(root, { schemaUrl, chrome: true, drawing: false });
+  const lab = tool.app;
+  for (const name of VIEW_NAMES) {
+    await lab.show(name);
+    await lab.settled();
+    assert(!root.querySelector(".fl-view .ts-toolbar"), `${name}: no toolbar under the view`);
+    assert(!root.querySelector(".fl-view .fl-style"), `${name}: style not under the view`);
+    eq(root.querySelectorAll(".lg-inputs .fl-controls").filter((e) => !e.hidden).length, 1, name);
+  }
+  assert(root.querySelector(".lg-inputs .fl-controls .fl-style select"), "circuit style in the Inputs pane");
+  assert(root.querySelector(".lg-inputs .fl-output"), "output picker in the Inputs pane");
+  tool.destroy();
+});

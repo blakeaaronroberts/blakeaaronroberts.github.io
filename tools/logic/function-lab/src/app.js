@@ -41,6 +41,8 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
   // In the chrome each view's copy and export controls go to the Results pane, and follow the view on show.
   const slots = new Map(shell.outputs ? names.map((n) => [n, el("div", { className: "fl-export", hidden: n !== names[0] })]) : []);
   shell.outputs?.append(...slots.values());
+  // LOGICLAB1: in the chrome each view's own controls go to the Inputs pane under the function, and follow the view on show.
+  const controls = new Map(shell.inputs ? names.map((n) => [n, el("div", { className: "fl-controls", hidden: n !== names[0] })]) : []);
 
   let schema = null, state = null, active = names[0], seen = 0;
   const mounted = new Map(), loaded = new Map();
@@ -48,8 +50,8 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
   const tabs = shell.tabs(S.views, names.map((n) => [LABELS[n], () => show(n)]), LABELS[active]);
   shell.group(S.inputGroup, toolButton(S.open, () => file.click(), S.openTitle), file);
   shell.group(S.views, tabs.el);
-  const work = el("div", { className: "fl-work" }, outputRow, ...panels.values());
-  if (shell.inputs) { shell.inputs.append(side); shell.main.append(work); } else shell.main.append(side, work);
+  const work = el("div", { className: "fl-work" }, ...(shell.inputs ? [] : [outputRow]), ...panels.values());
+  if (shell.inputs) { shell.inputs.append(side, outputRow, ...controls.values()); shell.main.append(work); } else shell.main.append(side, work);
 
   /** Take a new function (function-file text). `from` is the view that made it, which already shows it. */
   function setState(text, { from = null, write = true } = {}) {
@@ -85,7 +87,7 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
       if (!mounted.has(name)) {
         const holder = el("div", {});
         panels.get(name).append(holder);
-        mounted.set(name, await mountView(name, holder, { schemaUrl, embedded, storage, params, drawing, exportSlot: slots.get(name), onEdit: (text) => edited(name, text) }));
+        mounted.set(name, await mountView(name, holder, { schemaUrl, embedded, storage, params, drawing, exportSlot: slots.get(name), controlSlot: controls.get(name), onEdit: (text) => edited(name, text) }));
       }
       if (loaded.get(name) === seen) return;
       loaded.set(name, seen);
@@ -108,6 +110,7 @@ export function mount(root, { schemaUrl, params, features, views = VIEW_NAMES, c
     active = name;
     for (const [n, panel] of panels) panel.hidden = n !== name;
     for (const [n, slot] of slots) slot.hidden = n !== name;
+    for (const [n, box] of controls) box.hidden = n !== name;
     tabs.select(LABELS[name]);
     outputRow.hidden = !(name === "steps" && output.options?.length > 1);
     return refresh();
