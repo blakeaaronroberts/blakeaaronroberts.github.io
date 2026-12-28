@@ -75,3 +75,5 @@ flowchart LR
 ## How to extend
 
 Add a pane: one entry in `spec.panes`. Add a toolbar group: one entry in `spec.groups`. Add a status cell: one entry in `spec.status.cells` (its `cls` is the class, `fe-sb-zoom` is the zoom cell a `custom` viewport drops). Do not add tool-specific code here.
+
+Properties pane under 600 px: bottom overlay (strip button), or a second tab in a host's sheet (the Workbench).
