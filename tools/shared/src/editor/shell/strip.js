@@ -10,6 +10,14 @@ import { RAIL_CONTROLS } from "./rail-controls.js";
 export const stripHtml = () => `<div class="fe-strip" role="group" aria-label="Undo, redo and open">${RAIL_CONTROLS.map(([id, name, icon]) =>
   `<button type="button" class="${BUTTON} fe-strip-cmd" data-cmd="${id}" aria-label="${esc(name)}" disabled><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[icon]}</svg></button>`).join("")}</div>`;
 
+/** SHELL5: the strip's button for the properties pane (a tool with no sheet reaches it here on a phone). */
+export function addStripToggle(strip, label, icon, onClick) {
+  strip.insertAdjacentHTML("beforeend", `<button type="button" class="${BUTTON} fe-strip-cmd fe-strip-props" aria-label="${esc(label)}" aria-pressed="false"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`);
+  const b = strip.querySelector(".fe-strip-props");
+  b.addEventListener("click", onClick);
+  return b;
+}
+
 export function mountStrip(root, railCtl, life) {
   if (!railCtl) return { sync() {} };
   root.insertAdjacentHTML("beforeend", stripHtml());
