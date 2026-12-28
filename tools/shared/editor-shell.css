@@ -32,7 +32,16 @@
 /* the flyout shows only the panes that are open; a closed one has no row (its rail button is its switch) */
 .fe:not([data-sheet])[data-rail="on"] .fe-left > :is(details, [data-views]):not([open], [data-open]) { display: none; }
 .fe:not([data-sheet])[data-rail][data-fly="closed"] :is(.fe-left, .fe-resizer[data-resize="left"]) { display: none; }
-.fe:not([data-sheet])[data-rail] .fe-right:not([data-open]), .fe:not([data-sheet])[data-rail]:not([data-props="open"]) .fe-resizer[data-resize="right"] { display: none; }   /* props closed: no pane, no grip */
+.fe:not([data-sheet])[data-rail] .fe-right:not([data-open]), .fe:not([data-sheet])[data-rail]:not([data-props="open"]) .fe-right, .fe:not([data-sheet])[data-rail]:not([data-props="open"]) .fe-resizer[data-resize="right"] { display: none; }   /* props closed: no pane, no grip */
+/* SHELL5: phone. No docking: the properties pane is a bottom overlay; in a host with a sheet it is the sheet's second tab. */
+.fe:not([data-sheet])[data-rail][data-float="sheet"][data-props="open"] .fe-right[data-open] { position: absolute; grid-area: auto; left: 0; right: 0; bottom: 0; height: 45%; z-index: 25; overflow-y: auto; background: var(--role-raised); border-top: 1px solid var(--role-edge); }
+.fe:not([data-sheet])[data-rail][data-float="sheet"] .fe-resizer[data-resize="right"] { display: none; }
+.fe[data-sheet] .fe-right, .fe .fe-sheet-tabs { display: none; }
+.fe[data-sheet].fe-more-open .fe-sheet-tabs:not([hidden]) { display: flex; gap: var(--ui-s2); position: sticky; top: 0; z-index: 2; padding: var(--ui-s2); background: var(--role-raised); }
+.fe .fe-sheet-tab { flex: 1; min-height: 44px; }
+.fe .fe-sheet-tab[aria-selected="true"] { background: var(--role-ink); color: var(--role-background); }
+.fe[data-sheet].fe-more-open[data-sheet-tab="selection"] > .fe-left { display: none; }
+.fe[data-sheet].fe-more-open[data-sheet-tab="selection"] > .fe-right { display: block; position: absolute; top: 0; left: 0; right: 0; grid-column: 1; grid-row: 2; z-index: 40; max-height: 70%; overflow-y: auto; background: var(--role-background); border-top: 1px solid var(--role-edge); }
 .fe:not([data-sheet])[data-rail] .fe-left > details > summary { top: 32px; }
 .fe-fly-head { position: sticky; top: 0; z-index: 2; box-sizing: border-box; min-height: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px 4px; background: var(--role-surface); border-bottom: 1px solid var(--role-rule); }
 .fe-fly-head .fe-btn { height: 26px; padding: 0 6px; font-size: .75rem; }
@@ -177,8 +186,10 @@
 :is(.fe, .ts) .fe-rail-menus :is(.ui-select, button) { height: var(--ui-h); border: 0; border-radius: var(--ui-r-sm); background: var(--role-sunken); color: var(--role-ink); white-space: nowrap; }
 :is(.fe, .ts) .fe-rail-menus :is(.ui-select, button):hover { background: var(--role-hover); }
 .fe-strip { display: none; }
+.fe-strip .fe-strip-cmd[hidden] { display: none; }   /* SHELL5: the class sets display, so hidden needs its own rule */
 @media (max-width: 600px) {
   .fe-rail-menus { display: none; }
+  .fe:not([data-sheet])[data-rail][data-float="sheet"][data-props="open"] .fe-right[data-open] { bottom: calc(44px + var(--ui-s2) * 2); }   /* SHELL5: clear of the strip, so its button can close the pane */
   .fe-strip { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; justify-content: center; gap: var(--ui-s2); padding: var(--ui-s2); background: var(--role-raised); }
   .fe-strip-cmd { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 }

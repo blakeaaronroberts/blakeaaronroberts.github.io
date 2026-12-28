@@ -88,7 +88,7 @@ export function mountPanes(ctx) {
   /** BUG53: a docked pane stays as it is when the selection clears (BUG47c's hide-on-deselect was for the floating pane). */
   function selectionChanged() {}
   let railSig = "", railLayoutSig = "", railPush = false;
-  const props = rightEl && propsDesc().length ? mountProps({ editor, rightEl, grip: root.querySelector('[data-resize="right"]'), rail, life, save: saveOptions,
+  const props = rightEl && propsDesc().length ? mountProps({ editor, rightEl, leftEl, strip: root.querySelector(".fe-strip"), grip: root.querySelector('[data-resize="right"]'), rail, life, save: saveOptions,
     sync: () => railSync(), otherWidth: () => (editor.dataset.fly === "open" ? leftEl.getBoundingClientRect?.().width || 0 : 0), doc,
     returnTo: () => railEl.querySelector(`[data-pane="${rightEl.dataset.pane}"]`) ?? railEl.querySelector("button") }) : null;
   function railRecord() {   // the open panes of the module in view, saved
@@ -115,7 +115,8 @@ export function mountPanes(ctx) {
     const mode = applyFloat(width);
     L.flyout = L.flyout && fl.slide;
     L.leftPush = L.flyout && L.leftPush !== undefined ? L.leftPush && mode === "docked" : L.push && L.flyout && mode === "docked";
-    const propsOn = !!props && props.isOpen() && fl.slide, propsPush = propsOn && !!L.propsPush && mode === "docked";
+    const propsIn = listed.some((p) => p.el === rightEl);   // the module in view lists it
+    const propsOn = !!props && props.isOpen() && propsIn && (fl.slide || mode === "sheet"), propsPush = propsOn && !!L.propsPush && mode === "docked";
     L.push = L.leftPush || propsPush;   // only a pane docked left or right pushes the module; a floating one lies over it   // only a pane docked left or right pushes the module; a floating one lies over it
     editor.dataset.fit = fitFor(width);   // WB2.4: the layout's width class is the editor's own box (editor.css reads data-fit), not the window's
     editor.toggleAttribute("data-sheet", SHEET && width < SINGLE_BELOW);
@@ -132,7 +133,7 @@ export function mountPanes(ctx) {
     if (bar) railEl.style.top = `${bar.offsetTop + bar.offsetHeight}px`;
     if (wrench) { wrench.setAttribute("aria-pressed", String(fl.slide)); wrench.setAttribute("aria-expanded", String(fl.slide)); }
     editor.dataset.rail = railOn ? "on" : "off"; editor.dataset.fly = L.flyout ? "open" : "closed"; editor.dataset.push = L.push ? "yes" : "no"; editor.dataset.dock = L.dock;
-    if (props) { editor.dataset.props = propsOn ? "open" : "closed"; editor.dataset.propsPush = propsPush ? "yes" : "no"; }
+    if (props) { editor.dataset.props = propsOn ? "open" : "closed"; editor.dataset.propsPush = propsPush ? "yes" : "no"; props.phone({ inView: propsIn, sheet: editor.hasAttribute("data-sheet") }); }
     for (const side of SIDES) leftEl.querySelector(`[data-fly="dock-${side}"]`)?.setAttribute("aria-pressed", String(fl.dock === side));
     for (const side of SIDES) { const el = leftEl.querySelector(`[data-fly="dock-${side}"]`); if (el) el.disabled = width < SINGLE_BELOW; }
     const now = `${L.rail}${L.flyout}${L.push}${L.dock}${width < KEEP_FROM}${mode}${fl.slide}${propsOn}${propsPush}`;

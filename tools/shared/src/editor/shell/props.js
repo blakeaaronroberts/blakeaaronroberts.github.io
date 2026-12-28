@@ -3,15 +3,20 @@
 // open state and width are saved in the rail layout (`rail.float.props`), and selecting never opens it (see panes.js openSelectionPane).
 //
 //   mountProps({ editor, rightEl, grip?, rail, life, save, sync, otherWidth(), doc?, win? })
-//     returns { isOpen(), toggle(open?, focus?), close(returnTo?), width() }
+//     returns { isOpen(), toggle(open?, focus?), close(returnTo?), width(), phone({ inView, sheet }) }
+//   Phone (under 600 px), no docking: with no sheet the rail or strip button opens a bottom overlay (CSS); with a sheet (the Workbench)
+//   the pane is the sheet's second tab ("Tools" and the pane's title), and Escape is left to the host, which closes the sheet.
 //   Keys: Ctrl+Alt+B toggles (not in a text field); Escape inside the pane closes it and focuses `returnTo`.
 //   Width: --fe-right-width on the editor, from the saved width or a drag; clamped with the flyout's width (resizedWidth).
+import { BUTTON, esc } from "./html.js";
+import { RAIL_ICONS } from "./rail.js";
+import { addStripToggle } from "./strip.js";
 import { DOCK_W, normalizeProps, resizedWidth } from "./float.js";
 
 const visibleControl = (el) => [...el.querySelectorAll("summary, input, select, button")].find((c) => !c.hasAttribute("hidden") && !c.closest("[hidden]")) ?? null;
 const ownsKeys = (t) => { const f = t?.closest?.("input, textarea, select, [contenteditable]"); return !!f && f.getAttribute?.("contenteditable") !== "false"; };
 
-export function mountProps({ editor, rightEl, grip, rail, life, save, sync, otherWidth = () => 0, returnTo, doc = document }) {
+export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, save, sync, otherWidth = () => 0, returnTo, doc = document }) {
   const fl = rail.float;
   const state = () => (fl.props ??= normalizeProps({}));
   const isOpen = () => rightEl.hasAttribute("data-open");
@@ -29,10 +34,37 @@ export function mountProps({ editor, rightEl, grip, rail, life, save, sync, othe
   function close(back) {
     const had = rightEl.contains(doc.activeElement);
     toggle(false);
-    if (back || had) (typeof returnTo === "function" ? returnTo() : returnTo)?.focus?.();
+    if (!(back || had)) return;
+    const onStrip = editor.dataset.float === "sheet" && stripBtn;
+    (onStrip ? stripBtn : typeof returnTo === "function" ? returnTo() : returnTo)?.focus?.();
+  }
+  const title = rightEl.dataset.title || "Selection";
+  const stripBtn = strip ? addStripToggle(strip, title, RAIL_ICONS.selection, (e) => toggle(undefined, e.detail === 0)) : null;
+  // The sheet's tab bar heads whichever of the two panes the sheet is showing.
+  let bar = null;
+  const setTab = (tab) => {
+    if (!bar) return;
+    editor.dataset.sheetTab = tab;
+    for (const b of bar.querySelectorAll("[data-sheet-tab]")) b.setAttribute("aria-selected", String(b.dataset.sheetTab === tab));
+    const host = tab === "selection" ? rightEl : leftEl;
+    if (bar.parentNode !== host) { bar.remove(); host.prepend(bar); }
+  };
+  if (leftEl) {
+    const tab = (id, name) => `<button type="button" class="${BUTTON} fe-sheet-tab" role="tab" data-sheet-tab="${id}">${esc(name)}</button>`;
+    leftEl.insertAdjacentHTML("afterbegin", `<div class="fe-sheet-tabs" role="tablist" aria-label="Sheet" hidden>${tab("controls", "Tools")}${tab("selection", title)}</div>`);
+    bar = leftEl.querySelector(".fe-sheet-tabs");
+    for (const b of bar.querySelectorAll("[data-sheet-tab]")) b.addEventListener("click", () => { setTab(b.dataset.sheetTab); b.focus?.(); });
+    setTab("controls");
+  }
+  /** `inView`: the module in view lists the pane; `sheet`: the host's sheet holds the panes now. */
+  function phone({ inView, sheet }) {
+    if (stripBtn) { stripBtn.hidden = !inView || sheet; stripBtn.setAttribute("aria-pressed", String(isOpen())); }
+    if (!bar) return;
+    bar.hidden = !inView || !sheet;
+    if (bar.hidden) setTab("controls");
   }
   life.on(rightEl, "keydown", (e) => {
-    if (e.key !== "Escape" || e.ctrlKey || e.altKey || !isOpen()) return;
+    if (e.key !== "Escape" || e.ctrlKey || e.altKey || !isOpen() || editor.hasAttribute("data-sheet")) return;
     e.preventDefault(); e.stopPropagation(); close(true);
   });
   life.on(editor, "keydown", (e) => {
@@ -52,5 +84,5 @@ export function mountProps({ editor, rightEl, grip, rail, life, save, sync, othe
   });
   const end = () => { if (!drag) return; if (drag.last !== null) { state().width = drag.last; save(); } drag = null; };
   for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) life.on(doc, t, end);
-  return { isOpen, toggle, close, width };
+  return { isOpen, toggle, close, width, phone };
 }
