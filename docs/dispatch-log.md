@@ -1354,3 +1354,12 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-28 | reviewer-code | n/a | n/a | n/a | stopped (agent aa7ef216639f65f1f)
 2026-12-28 | reviewer-code | n/a | n/a | n/a | stopped (agent aa7ef216639f65f1f)
 2026-12-28 | local-runner | n/a | n/a | n/a | stopped (agent a9bf6087852baa44f)
+2026-12-28 | builder-editor | SHELL5 steps 6-7 (phone, host, Timing) | SHELL5 | sonnet/low
+2026-12-28 | builder-model | SYM2 leftovers (terminal_open, label, iron bbox) | SYM2 | sonnet/low
+2026-12-28 | builder-site | F26 self-host + F27 figure fixes (bundle) | F26,F27 | sonnet/low
+2026-12-28 | builder-slides | SL2d3 box drag handles | SL2d | sonnet/low
+2026-12-28 | n/a | n/a | n/a | n/a | stopped (agent ab4eff512576aa20e)
+2026-12-28 | builder-model | n/a | n/a | n/a | stopped (agent acfd7c73d9c85ad6d)
+2026-12-28 | builder-slides | n/a | n/a | n/a | stopped (agent a09dfb9f14afb7b40)
+2026-12-28 | builder-editor | n/a | n/a | n/a | stopped (agent a99e21e43ca2cbbbc)
+2026-12-28 | builder-site | n/a | n/a | n/a | stopped (agent aff5176e984e53c06)

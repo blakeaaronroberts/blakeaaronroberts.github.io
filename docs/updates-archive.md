@@ -294,3 +294,14 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - If an industry standard abbreviation exists, it may be used.
 - Make this a scribe/ux batch
 - VS Code
+- Change your protocols so that whenever you read this document, you go into planning mode, ask me questions about the requests, and then triage and update the plan.
+- The left rail should only be slightly wider than the icons. Right now it is too wide.
+- The bottom bar on the workbench is floating away from the bottom of the browser window. IT should line up like it does in the loading screen.
+- The simulators selection pane needs to be the correct size
+- All this stuff in the bottom of the function lab needs to be integrated into the controls at the top left
+- The state machine tab has a similar selection pane sizing issue
+- All these buttons are broken on the slide tool. IT's basivally unusable as-is
+- Workbench shell bugs -> WBFIX2. Function Lab bottom controls into top-left -> LOGICLAB1 (builder-logic). Slide tool buttons: clicks do nothing -> SLBUG1 (builder-slides). Symbol-pack blocking -> merged into PERF3b.
+- Doc-generator embed options -> DOCFIG2: embedder chooses which styles are offered, the default style, and which export formats.
+- The loading time for the workbench should be fast. LEt's figure out some way to keep "Loading the Symbol Pack" from blocking everything. It makes the whole site feel sluggish. Picture below:
+- Let's integrate our abitrary document styles as options into the document generator. When you are embedding the tool somewhere, you should be able to choose what options are available in your embed.

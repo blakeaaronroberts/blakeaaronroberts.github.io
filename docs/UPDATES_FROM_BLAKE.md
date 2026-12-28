@@ -34,7 +34,6 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Startup: planning-mode protocol (done: Steward asks questions on read, then triages)
 
-- Change your protocols so that whenever you read this document, you go into planning mode, ask me questions about the requests, and then triage and update the plan.
 
 #### WBFIX2: Workbench shell bugs (builder-editor)
 
@@ -48,42 +47,32 @@ The bottom rail with the aeror codes is floating away from the bottom of the scr
 
 
 
-- The left rail should only be slightly wider than the icons. Right now it is too wide.
 
 ![alt text](image-54.png)
 
-- The bottom bar on the workbench is floating away from the bottom of the browser window. IT should line up like it does in the loading screen.
 
 ![alt text](image-55.png)
 
-- The simulators selection pane needs to be the correct size
 
 ![alt text](image-56.png)
 
-- All this stuff in the bottom of the function lab needs to be integrated into the controls at the top left
 
 ![alt text](image-57.png)
 
-- The state machine tab has a similar selection pane sizing issue
 
 ![alt text](image-58.png)
 
-- All these buttons are broken on the slide tool. IT's basivally unusable as-is
 
 ![alt text](image-59.png)
 
 #### Routing (Blake's answers 2026-12-28)
 
-- Workbench shell bugs -> WBFIX2. Function Lab bottom controls into top-left -> LOGICLAB1 (builder-logic). Slide tool buttons: clicks do nothing -> SLBUG1 (builder-slides). Symbol-pack blocking -> merged into PERF3b.
-- Doc-generator embed options -> DOCFIG2: embedder chooses which styles are offered, the default style, and which export formats.
 
 #### PERF3b / DOCFIG2: features
 
-- The loading time for the workbench should be fast. LEt's figure out some way to keep "Loading the Symbol Pack" from blocking everything. It makes the whole site feel sluggish. Picture below:
 
 ![alt text](image-53.png)
 
-- Let's integrate our abitrary document styles as options into the document generator. When you are embedding the tool somewhere, you should be able to choose what options are available in your embed.
 
 
 ### Triaged 2026-12-18 (Proposed; stabilisation wave)
