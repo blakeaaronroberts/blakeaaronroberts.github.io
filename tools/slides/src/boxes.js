@@ -14,9 +14,13 @@ export function boxHtml({ x = 0, y = 0, w = 200, h = 80, text = "Text" }) {
   return `<div class="sbox" style="position:absolute;left:${r(x)}px;top:${r(y)}px;width:${Math.max(MIN_BOX, r(w))}px;height:${Math.max(MIN_BOX, r(h))}px">${t}</div>`;
 }
 
+// Fenced code is shown, not drawn: blank it (same length) so box indexes match the .sbox elements on the slide.
+const FENCE = /^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*\r?$|(?![\s\S]))/gm;
+const unfenced = (text) => text.replace(FENCE, (m) => m.replace(/[^\n]/g, " "));
+
 /** Every box between from and to: [{ from, to, x, y, w, h, text }], offsets into text. */
 export function findBoxes(text, from = 0, to = text.length) {
-  const seg = text.slice(from, to), out = [];
+  const seg = unfenced(text).slice(from, to), out = [];
   for (const m of seg.matchAll(BOX)) out.push({ from: from + m.index, to: from + m.index + m[0].length, x: +m[1], y: +m[2], w: +m[3], h: +m[4], text: unesc(m[5]) });
   return out;
 }
