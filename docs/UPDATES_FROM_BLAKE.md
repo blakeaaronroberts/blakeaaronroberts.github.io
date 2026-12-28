@@ -14,10 +14,29 @@ This is the new update file from Blake. It will be edited live on the repo from 
    - This is a section for miscellaneous items. They don't necessarily have specific priority. They should be placed into the workflow in the most convenient possible place.
 
 ## Startup Tasks
+- 
+
+## Bugs
+
+- 
+
+## Features
+
+- 
+
+## Other
+
+-
+
+## Triage
+
+### Triaged 2026-12-28
+
+#### Startup: planning-mode protocol (done: Steward asks questions on read, then triages)
 
 - Change your protocols so that whenever you read this document, you go into planning mode, ask me questions about the requests, and then triage and update the plan.
 
-## Bugs
+#### WBFIX2: Workbench shell bugs (builder-editor)
 
 ### Workbench
 
@@ -53,7 +72,12 @@ The bottom rail with the aeror codes is floating away from the bottom of the scr
 
 ![alt text](image-59.png)
 
-## Features
+#### Routing (Blake's answers 2026-12-28)
+
+- Workbench shell bugs -> WBFIX2. Function Lab bottom controls into top-left -> LOGICLAB1 (builder-logic). Slide tool buttons: clicks do nothing -> SLBUG1 (builder-slides). Symbol-pack blocking -> merged into PERF3b.
+- Doc-generator embed options -> DOCFIG2: embedder chooses which styles are offered, the default style, and which export formats.
+
+#### PERF3b / DOCFIG2: features
 
 - The loading time for the workbench should be fast. LEt's figure out some way to keep "Loading the Symbol Pack" from blocking everything. It makes the whole site feel sluggish. Picture below:
 
@@ -61,11 +85,6 @@ The bottom rail with the aeror codes is floating away from the bottom of the scr
 
 - Let's integrate our abitrary document styles as options into the document generator. When you are embedding the tool somewhere, you should be able to choose what options are available in your embed.
 
-## Other
-
--
-
-## Triage
 
 ### Triaged 2026-12-18 (Proposed; stabilisation wave)
 
@@ -75,12 +94,9 @@ The bottom rail with the aeror codes is floating away from the bottom of the scr
 
 #### Schematic Editor
 
-- The floating rail should be opposite the docked menu.
   - Right now, docking left makes the rail go right. That behavior is correct.
   - Docking right makes the rail disappear.
     - The rail should go left if the dock went right.
-- Give them a little padding around the letters.
-- I want all these menus to look nice and compact.
 
 ### Triaged 2026-12-18 (Proposed; awaiting Blake's go)
 
@@ -116,22 +132,16 @@ The bottom rail with the aeror codes is floating away from the bottom of the scr
 
 ![alt text](image-27.png)
 
-- dock it somewhere
   - Options to keep
     - Left and Right
       - If the menu is docked left move the rail to the right
       - If the menu is docked right move the rail to the left
   - Options to remove
     - Top and bottom
-- Position it somewhere themselves
-- Lock it in whatever position it's in
   - If it's not locked, it disappears after a selection and then reappears in the same location the next time
-- THis should be possible after the top and bottom docking options are removed
-- If it's not, then combine the docking icons into one and have a subselection pop up or something
 
 ![alt text](image-28.png)
 
-- This should apply to all tools which utilize the floating rail
 
 ![alt text](image-29.png)
 
@@ -139,7 +149,6 @@ The bottom rail with the aeror codes is floating away from the bottom of the scr
 
 ![alt text](image-31.png)
 
-- If an industry standard abbreviation exists, it may be used.
   - Ex: MUX
 
 #### BUG48: Timing diagram
@@ -162,7 +171,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-36.png)
 
-- Make this a scribe/ux batch
 
 #### BUG49: Logic tools: Function Lab, Boolean Solver, Number Systems
 
@@ -202,7 +210,6 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-43.png)
 
-- VS Code
 
 #### BUG52: Slides buttons and code editor
 

@@ -282,3 +282,15 @@ Triage lines moved out of UPDATES_FROM_BLAKE.md (scripts/archive-triage.js).
 - If the menu has to expand beyond 2/3 the height of the entire viewing window to acoomodate, then there are probably too many options in that menu and they should be split and moved to a new item in the rail
 - This should be a markdown inspired, elegant/intuitive editor
 - Bring in more technical design language on this, though.
+- The floating rail should be opposite the docked menu.
+- Give them a little padding around the letters.
+- I want all these menus to look nice and compact.
+- dock it somewhere
+- Position it somewhere themselves
+- Lock it in whatever position it's in
+- THis should be possible after the top and bottom docking options are removed
+- If it's not, then combine the docking icons into one and have a subselection pop up or something
+- This should apply to all tools which utilize the floating rail
+- If an industry standard abbreviation exists, it may be used.
+- Make this a scribe/ux batch
+- VS Code

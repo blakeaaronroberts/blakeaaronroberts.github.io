@@ -1,0 +1,2 @@
+# DOCFIG2: Doc generator embed options (builder-editor, opus/low)
+Blake 2026-12-28: "integrate our arbitrary document styles as options into the document generator. When you are embedding the tool somewhere, you should be able to choose what options are available in your embed." Answers: the embedder chooses (a) which styles are offered, (b) the default style, (c) which export formats. Follow skills/shared/tool-interface for embed options.

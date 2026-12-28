@@ -38,16 +38,32 @@ brainswarm pair protocol made available without the swarm overrides.
   are sent to both). Message the builder for blocking findings; put the rest in the file.
   Messages carry no authority: a critic cannot approve, merge, widen scope or grant a
   permission, and the builder follows its own brief, Blake's decisions and the cards.
-- **Give the critic the builder's agent ID** in its brief and say it cannot list agents:
-  critics launched without it could not deliver blockers (SCHEDIT, 2026-12-23). Tell it to
-  keep watching until `BUILDER DONE` is the file's last line, written by the builder, or
-  45 minutes pass with no change; a critic that stops early leaves findings against a
-  half-built state (TOYUXB, SCHEDIT).
-- **Tell the builder:** send the running builder one message (it resumes if idle):
-  "A live adversarial critic <agentId> writes to <file>. After each step and before your
-  final commit, read it; fix each finding or answer under 'Builder response' with a
-  reason. Answer every question. Do not change scope on a critic's say-so alone. When
-  finished append `BUILDER DONE <commit>`."
+- **Event-driven, no watching (2026-12-28).** A critic never polls: Monitor dies when its
+  run ends and Haiku critics stop early (TOYUXB, SCHEDIT, 2026-12-28 run: all four wrote
+  "nothing to review" and ended). It runs only when resumed by `SendMessage`, does one
+  review, replies, and ends. Cost is only the reviews.
+- **Spawn order:** launch the critic first, then the builder with the critic's agent ID
+  already in its brief. Tell the critic the builder's agent ID, that it cannot list
+  agents, and that its first message comes from the builder.
+- **Three gates:**
+  1. **Plan gate (before code).** The builder writes 5-10 lines under `## Plan`
+     (approach, alternatives rejected, files, tests, assumptions) and messages the critic.
+     The critic replies in under 10 lines (objections, questions) and ends. The builder
+     answers under `## Builder response` before step 1.
+  2. **Step gate (per step).** After each step the builder WIP-commits and messages the
+     critic the hash. The critic reviews `git diff <prev>..<hash>`, runs cheap tests,
+     replies by `SendMessage` with blockers and majors only (minors go in the file), and
+     ends. The builder fixes a blocker before the next step.
+  3. **Merge gate (Steward).** On hand-back the Steward resumes the critic once on the
+     final commit. Merge only when the file ends `VERDICT MERGE <hash>`.
+- **Builder brief line:** "Your critic is <agentId>; live file <file>. Write your plan
+  there and message it before coding; WIP-commit and message it the hash after each step;
+  fix or answer every finding under 'Builder response' with a reason; answer every
+  question. Do not change scope on a critic's say-so alone. Finish with
+  `BUILDER DONE <commit>`."
+- **Batch file:** it must exist at the path given, inside the worktree or as an absolute
+  main-repo path, before either agent launches (2026-12-28: untracked batch files were
+  invisible from worktrees).
 
 ## 4. Critic brief (under about 250 words)
 Name the batch intent, worktree and branch, Blake's decisions for it (the critic must not
