@@ -15,16 +15,43 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ## Startup Tasks
 
--
+- Change your protocols so that whenever you read this document, you go into planning mode, ask me questions about the requests, and then triage and update the plan.
 
 ## Bugs
 
--
+### Workbench
 
+- The left rail should only be slightly wider than the icons. Right now it is too wide.
+
+![alt text](image-54.png)
+
+- The bottom bar on the workbench is floating away from the bottom of the browser window. IT should line up like it does in the loading screen.
+
+![alt text](image-55.png)
+
+- The simulators selection pane needs to be the correct size
+
+![alt text](image-56.png)
+
+- All this stuff in the bottom of the function lab needs to be integrated into the controls at the top left
+
+![alt text](image-57.png)
+
+- The state machine tab has a similar selection pane sizing issue
+
+![alt text](image-58.png)
+
+- All these buttons are broken on the slide tool. IT's basivally unusable as-is
+
+![alt text](image-59.png)
 
 ## Features
 
--
+- The loading time for the workbench should be fast. LEt's figure out some way to keep "Loading the Symbol Pack" from blocking everything. It makes the whole site feel sluggish. Picture below:
+
+![alt text](image-53.png)
+
+- Let's integrate our abitrary document styles as options into the document generator. When you are embedding the tool somewhere, you should be able to choose what options are available in your embed.
 
 ## Other
 
@@ -40,12 +67,12 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 #### Schematic Editor
 
-  - The floating rail should be opposite the docked menu.
-    - Right now, docking left makes the rail go right. That behavior is correct.
-    - Docking right makes the rail disappear.
-      - The rail should go left if the dock went right.
-  - Give them a little padding around the letters.
-  - I want all these menus to look nice and compact.
+- The floating rail should be opposite the docked menu.
+  - Right now, docking left makes the rail go right. That behavior is correct.
+  - Docking right makes the rail disappear.
+    - The rail should go left if the dock went right.
+- Give them a little padding around the letters.
+- I want all these menus to look nice and compact.
 
 ### Triaged 2026-12-18 (Proposed; awaiting Blake's go)
 
@@ -57,21 +84,17 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-22.png)
 
-
 ##### Start a figure
 
 ![alt text](image-23.png)
-
 
 ##### Tab bar button size
 
 ![alt text](image-24.png)
 
-
 ##### Tour
 
 ![alt text](image-25.png)
-
 
 ##### Bug icon
 
@@ -85,41 +108,37 @@ This is the new update file from Blake. It will be edited live on the repo from 
 
 ![alt text](image-27.png)
 
-  - dock it somewhere
-    - Options to keep
-      - Left and Right
-        - If the menu is docked left move the rail to the right
-        - If the menu is docked right move the rail to the left
-    - Options to remove
-      - Top and bottom
-  - Position it somewhere themselves
-  - Lock it in whatever position it's in
-    - If it's not locked, it disappears after a selection and then reappears in the same location the next time
-  - THis should be possible after the top and bottom docking options are removed
-  - If it's not, then combine the docking icons into one and have a subselection pop up or something
+- dock it somewhere
+  - Options to keep
+    - Left and Right
+      - If the menu is docked left move the rail to the right
+      - If the menu is docked right move the rail to the left
+  - Options to remove
+    - Top and bottom
+- Position it somewhere themselves
+- Lock it in whatever position it's in
+  - If it's not locked, it disappears after a selection and then reappears in the same location the next time
+- THis should be possible after the top and bottom docking options are removed
+- If it's not, then combine the docking icons into one and have a subselection pop up or something
 
 ![alt text](image-28.png)
 
-  - This should apply to all tools which utilize the floating rail
-
+- This should apply to all tools which utilize the floating rail
 
 ![alt text](image-29.png)
 
-
 ![alt text](image-30.png)
-
 
 ![alt text](image-31.png)
 
-  - If an industry standard abbreviation exists, it may be used.
-    - Ex: MUX
+- If an industry standard abbreviation exists, it may be used.
+  - Ex: MUX
 
 #### BUG48: Timing diagram
 
 ##### Timing Diagram
 
 ![alt text](image-32.png)
-
 
 ![alt text](image-33.png)
 
@@ -135,7 +154,7 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-36.png)
 
-  - Make this a scribe/ux batch
+- Make this a scribe/ux batch
 
 #### BUG49: Logic tools: Function Lab, Boolean Solver, Number Systems
 
@@ -143,12 +162,9 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-37.png)
 
-
 ![alt text](image-38.png)
 
-
 ![alt text](image-39.png)
-
 
 ##### Boolean Solver
 
@@ -168,9 +184,7 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-40.png)
 
-
 ![alt text](image-41.png)
-
 
 ![alt text](image-42.png)
 
@@ -180,7 +194,7 @@ Internal nodes aren't populating after "calculate timing from schematic"
 
 ![alt text](image-43.png)
 
-  - VS Code
+- VS Code
 
 #### BUG52: Slides buttons and code editor
 
