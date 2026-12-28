@@ -33,17 +33,29 @@ export const circuitText = (functions, style = "sop") => JSON.stringify(buildCir
 
 const hosted = (name, { schemaUrl, embedded, storage, params, exportSlot }) => ({ schemaUrl, embedded, storage, params, exportSlot, chrome: false, features: FEATURES[name] });
 
+/** LOGICLAB1: move a hosted module's toolbar groups into `slot` (the lab's Inputs pane) and drop its toolbar. Returns what moved. */
+function liftControls(host, slot) {
+  const bar = host.querySelector(".ts-toolbar");
+  if (!slot || !bar) return [];
+  const moved = [...bar.children].filter((c) => !c.classList.contains("fe-name"));
+  slot.append(...moved);
+  bar.remove();
+  return moved;
+}
+
 /** A module view: `onEdit(text)` hears the edits the module makes itself (a clicked table or map cell). */
 async function moduleView(name, element, options) {
   const { mount } = await MODULES[name]();
   const host = el("div", {});
   element.append(host);
   const tool = await mount(host, hosted(name, options));
+  // LOGICLAB1: given a control slot (the lab's Inputs pane), the module's toolbar groups move there and its toolbar goes.
+  const moved = liftControls(host, options.controlSlot);
   const offEdit = options.onEdit ? tool.on("change", (e) => { if (e.format === "function") options.onEdit(e.text); }) : null;
   return {
     tool,
     load: (text) => tool.load("function", text),
-    destroy() { offEdit?.(); tool.destroy(); host.remove(); },
+    destroy() { offEdit?.(); tool.destroy(); for (const c of moved) c.remove(); host.remove(); },
   };
 }
 
@@ -54,8 +66,11 @@ async function circuitView(element, options) {
   style.value = "sop";
   const picture = el("div", { className: "fl-drawing" });
   const host = el("div", {});
-  element.append(el("label", { className: "fl-style" }, el("span", { className: "fe-grouplabel label-mono", textContent: S.style }), style), picture, host);
+  const styleRow = el("label", { className: "fl-style" }, el("span", { className: "fe-grouplabel label-mono", textContent: S.style }), style);
+  if (options.controlSlot) options.controlSlot.append(styleRow); else element.append(styleRow);
+  element.append(picture, host);
   const tool = await mount(host, { ...hosted("circuit", options), examples: [] });
+  const moved = liftControls(host, options.controlSlot);
   let functions = null, pack = null, drawn = 0, text = "", ready = Promise.resolve();
 
   async function draw() {
@@ -84,7 +99,7 @@ async function circuitView(element, options) {
     /** The circuit file of what is shown (for tests and hosts). */
     circuit: () => text,
     ready: () => ready,
-    destroy() { tool.destroy(); element.replaceChildren(); },
+    destroy() { tool.destroy(); styleRow.remove(); for (const c of moved) c.remove(); element.replaceChildren(); },
   };
 }
 

@@ -6,3 +6,5 @@
 .fl-output .fe-grouplabel, .fl-style .fe-grouplabel { display: inline; }   /* shell.css hides it outside a toolbar */
 .fl-drawing { overflow: auto; margin-bottom: var(--ui-space-3); }
 .fl-drawing img { max-width: 100%; height: auto; color-scheme: light; background: Canvas; }   /* the drawing's ink is dark in both themes */
+.fl-controls[hidden] { display: none; }
+.fl-controls { display: flex; flex-direction: column; gap: var(--ui-space-2); margin-top: var(--ui-space-2); }
