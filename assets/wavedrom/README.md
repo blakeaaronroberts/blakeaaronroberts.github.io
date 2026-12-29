@@ -10,6 +10,6 @@
 `lecture.js` (it overrides `WaveSkin.default`), then WaveDrom 3.7.0, then calls
 `WaveDrom.ProcessAll()` on load. The page writes
 `<script type="WaveDrom">{ signal: [...] }</script>` inside a raw HTML block.
-Both CDN scripts carry integrity hashes from `scripts/third-party.json`.
+Both scripts are served from `assets/vendor/wavedrom-3.7.0/`.
 
 The skin must name only the figure fonts; `tools/schematic-editor/test/wavedrom-skin.test.js` checks that.

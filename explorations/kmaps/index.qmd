@@ -33,7 +33,15 @@ would clutter the main column.
 
 Reference it as @fig-kmap. Labels follow IEEE style, set site-wide in `_quarto.yml` (`crossref`).
 
-![Figure caption.](kmap.svg){#fig-kmap fig-alt="Four-variable Karnaugh map with rows AB and columns CD in Gray-code order (00, 01, 11, 10). Minterms 0, 1, 2, 5, 8, 9 and 10 hold 1; the other cells hold 0. Three groups are circled: B′C′ (minterms 0, 1, 8 and 9, wrapping from the top row to the bottom row), B′D′ (the four corners: 0, 2, 8 and 10) and A′C′D (1 and 5). Beside the map: F = Σm(0,1,2,5,8,9,10) = B′C′ + B′D′ + A′C′D."}
+::: {#fig-kmap}
+```{=html}
+<div role="img" aria-label="Four-variable Karnaugh map with rows AB and columns CD in Gray-code order (00, 01, 11, 10). Minterms 0, 1, 2, 5, 8, 9 and 10 hold 1; the other cells hold 0. Three groups are circled: B′C′ (minterms 0, 1, 8 and 9, wrapping from the top row to the bottom row), B′D′ (the four corners: 0, 2, 8 and 10) and A′C′D (1 and 5). Beside the map: F = Σm(0,1,2,5,8,9,10) = B′C′ + B′D′ + A′C′D.">
+{{< include kmap.svg >}}
+</div>
+```
+
+Figure caption.
+:::
 
 ### Table
 
@@ -59,7 +67,7 @@ Diagrams are figures too; wrap them in a `#fig-` div to number and caption them 
   { name: "D",   wave: "0.....1.......0...10..1...0.....", period: 0.5 },
   {},
   { name: "Q",   wave: "x...0...1.......0.......1...0...", period: 0.5, phase: -0.5 },
-  { name: "Q̅",   wave: "x...1...0.......1.......0...1...", period: 0.5, phase: -0.5 }
+  { name: ["tspan", {"text-decoration": "overline"}, "Q"],   wave: "x...1...0.......1.......0...1...", period: 0.5, phase: -0.5 }
 ]}
 </script>
 </div>

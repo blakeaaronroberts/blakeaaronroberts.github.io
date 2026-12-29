@@ -9,3 +9,4 @@ tools/shared/src/sv/** -text
 tools/slides/src/third_party/** -text
 *.sh text eol=lf
 infohub/** -text
+assets/vendor/** -text

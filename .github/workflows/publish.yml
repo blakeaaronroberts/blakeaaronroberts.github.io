@@ -110,6 +110,10 @@ jobs:
         run: quarto run scripts/test/role-paths-hook.test.js
       - name: SRI tests
         run: quarto run scripts/test/sri.test.js
+      - name: Self-hosted assets
+        run: quarto run scripts/test/selfhost.test.js
+      - name: Figure rules
+        run: quarto run scripts/test/kmap-figures.test.js
       # The privacy scan runs once, in the build job, over tracked files and the rendered site.
 
   build:

@@ -7,8 +7,16 @@
   .digitaljs-paper .joint-link .connection { stroke: var(--fig-ink); }
   .digitaljs-paper .joint-link .connection[stroke="#03c03c"] { stroke: var(--fig-high); }
   .digitaljs-paper .joint-link .connection[stroke="#999"] { stroke: var(--fig-muted); }
+  /* F27.2: ports, bodies and labels take the figure roles and fonts; the paper is only as big as the circuit. */
+  .digitaljs-paper .joint-element .body { stroke: var(--fig-ink); fill: var(--fig-background); }
+  .digitaljs-paper .joint-port .wire, .digitaljs-paper .joint-port .port { stroke: var(--fig-ink); }
+  .digitaljs-paper .joint-port .port { fill: var(--fig-background); }
+  .digitaljs-paper .joint-port .port[stroke="#03c03c"] { stroke: var(--fig-high); fill: var(--fig-high); }
+  .digitaljs-paper .joint-port .port[stroke="#999"] { stroke: var(--fig-muted); }
+  .digitaljs-paper svg text { font-family: var(--fig-font); fill: var(--fig-ink); }
+  .digitaljs-paper.djs { margin-inline: auto; max-width: 100%; overflow-x: auto; }
 </style>
-<script defer src="https://unpkg.com/digitaljs@0.14.2/dist/main.js"></script>
+<script defer src="/assets/vendor/digitaljs-0.14.2/main.js"></script>
 <script>
   // Usage: <div class="digitaljs-paper" data-circuit="circuit.json"></div>   (a file of this site; see sameSiteUrl below)
 
@@ -54,7 +62,8 @@
         if (!res.ok) throw new Error(res.status + " " + res.statusText);
         const json = await res.json();
         const circuit = new digitaljs.Circuit(json);
-        circuit.displayOn($(el));
+        const paper = circuit.displayOn($(el));
+        paper.on("render:done", () => paper.fitToContent({ padding: 12, allowNewOrigin: "any" }));
         addStatusLine(circuit, el);
         circuit.start();
       } catch (err) {
