@@ -1418,3 +1418,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent af6da57fcb169be36)
 2026-12-29 | builder-site | n/a | n/a | n/a | stopped (agent a0eb8eb413405f26e)
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a72401f9b92f22733)
+2026-12-29 | builder-slides | Slides fix checks 12,13,15 | SLIDESFIX | opus/medium | dispatched
+2026-12-29 | builder-editor | Block Diagram panes and top bar | BDHOT1 merge 1 | opus/medium | dispatched
+2026-12-29 | builder-logic | serial adder label crossing | FLAG1 | opus/medium | dispatched
+2026-12-29 | builder-site | CI steps | PROT1 + FLAG1 | opus/medium | dispatched

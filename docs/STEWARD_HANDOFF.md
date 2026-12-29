@@ -125,7 +125,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| BDHOT1 | Block Diagram hotfix: panes, workbench top bar, open arrows, interface editing, extras. [Detail](batches/BDHOT1.md) | Approved; not launched (held for a fresh Steward session). STAB2 is merged. | 2026-12-29 |
+| BDHOT1 | Block Diagram hotfix: panes, workbench top bar, open arrows, interface editing, extras. [Detail](batches/BDHOT1.md) | In progress (2026-12-29, merge 1). STAB2 is merged. | 2026-12-29 |
 | STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | Merged and pushed 2026-12-29: 29 checks, 17 pass, 11 fail, check 29 waits for approved pictures (recapture after STAB2). | 2026-12-29  |
 | STAB2 | Fix what STAB1 fails, with one UX designer. Opus 5.6, medium (UX designer: Sonnet, medium). | Merged and pushed 2026-12-29. Open: checks 12, 13, 15 on Slides; check 29 waits for pictures (recapture after Slides fix). | 2026-12-29 (batch; dispatch not approved) |
 | CHK1 | Pre-commit privacy scan and Lychee link check. Opus 5.6, medium. | Merged and pushed 2026-12-29. Lychee 0.25.0 in C:/Users/blake/bin (checksum matched); offline link check 0 errors. Hook on only after Blake sets core.hooksPath. | 2026-12-29 (batch; dispatch not approved) |
