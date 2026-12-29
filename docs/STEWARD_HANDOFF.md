@@ -35,7 +35,7 @@ Checkpoint 2026-12-29. Hand-back count: 0. No agents running. Main pushed (a70f8
 - After Slides: recapture STAB1 baseline pictures for Blake (scripts/browser/README.md), check 29.
 - FLAG1 queued: serial-adder diagram line crosses a label (C:/Users/blake/reviews/live/FLAG1.md, finding 1); CI step for tools/logic/adder-flagship/test/run.js; empty src folder in the flag1 worktree; step 4 page.
 - PROT1 queued: CI step for scripts/test/steward-rules.test.js. Blake: critics never wait with Monitor (fix critics section 4 and brainswarm section 3); checkpoint trigger is 5 hand-backs (the list and skill say 8; changing a listed rule needs an approval line quoting Blake).
-- Blake to do: turn hook on (git config core.hooksPath C:/Users/blake/blakeaaronroberts.github.io/scripts/githooks); try Block Diagram mouse place/connect and Doc Generator outline switch on the live site; D1 deck needs his facts.
+- Blake to do: (commit hook is on since 2026-12-29); try Block Diagram mouse place/connect and Doc Generator outline switch on the live site; D1 deck needs his facts.
 - Scribe: DECISIONS.md licence lines (see Messages).
 - Passed over, do not re-ask: a screenshot exception line in CLAUDE.md for browser tests.
 - docs/inbox/steward-handoff-2026-12-29.md stays uncommitted (Blake).
