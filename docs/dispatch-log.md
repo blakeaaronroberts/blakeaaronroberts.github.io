@@ -1456,3 +1456,17 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aaa1976863e7a17a9)
 2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a69650233a90e1ac9)
 2026-12-29 | builder-logic | n/a | n/a | n/a | stopped (agent afa767d822e810d66)
+2026-12-29 | local-runner | full render and browser checks on merged main | CHECK | haiku/high | dispatched
+2026-12-29 | builder-slides | n/a | n/a | n/a | stopped (agent a1c9201633557da2d)
+2026-12-29 | builder-editor | n/a | n/a | n/a | stopped (agent a9e690811abbc1f84)
+2026-12-29 | local-runner | n/a | n/a | n/a | stopped (agent ac0557b6f846d92cd)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a663850cf51ac6d45)
+2026-12-29 | builder-slides | dead Markdown box, Export race | SLIDESBUG | opus/high (brainswarm) | dispatched
+2026-12-29 | local-runner | n/a | n/a | n/a | stopped (agent ac0557b6f846d92cd)
+2026-12-29 | local-runner | n/a | n/a | n/a | stopped (agent ac0557b6f846d92cd)
+2026-12-29 | builder-editor | open arrows | BDHOT1-3 | opus/high (brainswarm, until Block Diagram done) | dispatched
+2026-12-29 | builder-editor | interface editing | BDHOT1-4 | opus/high (brainswarm, until Block Diagram done) | dispatched
+2026-12-29 | builder-site | block diagram browser checks | BDHOT1-T | opus/high (brainswarm, until Block Diagram done) | dispatched
+2026-12-29 | reviewer-code | critic open arrows | BDHOT1-3 | opus/high (brainswarm, until Block Diagram done) | dispatched
+2026-12-29 | reviewer-code | critic interface editing | BDHOT1-4 | opus/high (brainswarm, until Block Diagram done) | dispatched
+2026-12-29 | reviewer-code | critic browser checks | BDHOT1-T | opus/high (brainswarm, until Block Diagram done) | dispatched
