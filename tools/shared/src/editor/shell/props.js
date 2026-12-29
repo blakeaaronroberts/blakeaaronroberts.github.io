@@ -13,7 +13,7 @@ import { RAIL_ICONS } from "./rail.js";
 import { addStripToggle } from "./strip.js";
 import { DOCK_W, normalizeProps, resizedWidth } from "./float.js";
 
-const visibleControl = (el) => [...el.querySelectorAll("summary, input, select, button")].find((c) => !c.hasAttribute("hidden") && !c.closest("[hidden]")) ?? null;
+const visibleControl = (el) => [...el.querySelectorAll("summary, input, select, button")].find((c) => !c.hasAttribute("hidden") && !c.closest("[hidden]") && !c.closest(".fe-fly-head")) ?? null;
 const ownsKeys = (t) => { const f = t?.closest?.("input, textarea, select, [contenteditable]"); return !!f && f.getAttribute?.("contenteditable") !== "false"; };
 
 export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, save, sync, otherWidth = () => 0, returnTo, doc = document }) {
@@ -63,6 +63,7 @@ export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, s
     bar.hidden = !inView || !sheet;
     if (bar.hidden) setTab("controls");
   }
+  life.on(rightEl, "click", (e) => { if (e.target.closest?.("[data-props-close]")) close(true); });   // STAB2 A3
   life.on(rightEl, "keydown", (e) => {
     if (e.key !== "Escape" || e.ctrlKey || e.altKey || !isOpen() || editor.hasAttribute("data-sheet")) return;
     e.preventDefault(); e.stopPropagation(); close(true);

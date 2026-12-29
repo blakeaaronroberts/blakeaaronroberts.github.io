@@ -137,7 +137,7 @@ Deno.test("Keys panel: opens, closes, toggles, closes on a click on the scrim; t
 });
 
 Deno.test("destroy gives back every listener the shell put on window and document, once", () => {
-  const before = observed.length, { env, shell } = mount(), mine = observed.slice(before);
+  const before = observed.length, { env, shell } = mount(), mine = [...new Set(observed.slice(before))];   // one observer may watch several elements
   assert(mine.length === 3, "three observers (UX1g: the phone strip mirrors the rail control)");
   assert(env.count() >= 2, `registered ${env.count()}`);
   assert(mine.every((o) => !o.gone), "observers watching");

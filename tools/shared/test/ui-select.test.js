@@ -72,3 +72,12 @@ Deno.test("DOC1: opens on a browser element, whose removeAttribute returns undef
   eq(btn.getAttribute("aria-expanded"), "true");
   assert(sel, "still mounted");
 });
+Deno.test("STAB2: an icon menu shows its icon; its name and tooltip are the label and the choice", () => {
+  const doc = fakeDocument(); doc.body.innerHTML = uiSelectHtml({ label: "Goal", options: OPTS, value: "a", icon: "goal" });
+  hydrateSelects(doc.body, doc);
+  const sel = doc.body.querySelector(".ui-select-icon"), btn = sel.querySelector("button");
+  eq(btn.textContent, ""); assert(btn.innerHTML.includes("<circle"), "icon");
+  eq([btn.getAttribute("aria-label"), btn.getAttribute("data-tip")], ["Goal: Alpha", "Goal: Alpha"]);
+  key(btn, "ArrowDown"); key(btn, "ArrowDown"); key(btn, "Enter");
+  eq(sel.value, "b"); eq(btn.getAttribute("aria-label"), "Goal: Beta");
+});

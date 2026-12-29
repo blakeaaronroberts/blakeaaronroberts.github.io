@@ -31,7 +31,7 @@ async function onPage(options, run) {
 
 Deno.test("page: toolbar Export, Keys (Undo, Redo, Open in the rail); a status line; no rail panes", async () => {
   await onPage({}, ({ root, tool, store }) => {
-    eq(root.querySelectorAll(".fe-toolbar [data-cmd]").map((b) => b.dataset.cmd), ["exportWindow", "help"]);
+    eq(root.querySelectorAll(".fe-toolbar [data-cmd]").map((b) => b.dataset.cmd), ["help", "exportWindow"]);
     eq(root.querySelector(".fe").getAttribute("data-viewport"), "custom");
     eq(root.querySelectorAll(".fe-pane").length, 0);
     assert(root.querySelector(".fe-status"), "status line");

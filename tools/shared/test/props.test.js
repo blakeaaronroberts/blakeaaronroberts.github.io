@@ -91,3 +91,20 @@ Deno.test("SHELL5: destroy frees the listeners the props pane registered", () =>
   shell.destroy();
   eq(n(), 0, "all doc listeners freed");
 });
+Deno.test("STAB2: the pane has a Close, which hides it, keeps the selection and returns focus to the rail button", () => {
+  const { env, root, shell, ctl } = mount();
+  ctl.railToggle("selection");
+  const x = root.querySelector(".fe-right [data-props-close]");
+  eq([x.getAttribute("aria-label"), x.dataset.tip], ["Close", "Close"]);
+  x.fire("click");
+  assert(!ctl.props.isOpen(), "closed");
+  eq(shell.el.dataset.props, "closed");
+  eq(env.doc.activeElement?.dataset.pane, "selection", "focus");
+});
+Deno.test("STAB2: one pane per side: docked right, the flyout and the Selection pane close each other", () => {
+  const { ctl } = mount({ float: { slide: true, dock: "right" } });
+  const tool = () => ctl.isOpen(ctl.listedNow()[0].el);
+  ctl.railToggle("elements"); assert(tool(), "tool pane open");
+  ctl.railToggle("selection"); assert(ctl.props.isOpen() && !tool(), "Selection closes the tool pane");
+  ctl.railToggle("elements"); assert(tool() && !ctl.props.isOpen(), "the tool pane closes Selection");
+});

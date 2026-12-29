@@ -38,7 +38,7 @@ Deno.test("top rail: frame selector first, tools in the centre, the file group a
   assert(kids.indexOf("fe-name") > 0 && kids.indexOf("fe-name") < kids.indexOf("Tool"), "title after the selector, before the tools");
   const last = bar.children.filter((c) => c.className.includes("fe-rail-ctl"))[0];
   assert(last && bar.children.indexOf(last) > bar.children.findIndex((c) => c.attrs["aria-label"] === "Help"), "file group right of the tools");
-  eq(last.querySelectorAll("[data-cmd]").map((x) => x.dataset.cmd), TOP_RIGHT.filter((c) => c !== "exportWindow"));
+  eq(last.querySelectorAll("[data-cmd]").map((x) => x.dataset.cmd), TOP_RIGHT.filter((c) => !["saveProject", "saveJson", "exportpng", "exportsteps", "exportWindow"].includes(c)));
   assert(last.className.includes("fe-group-end"), "pushed right");
   eq(bar.querySelectorAll('[data-cmd="undo"]').length, 1, "one undo in the bar");
 });

@@ -96,7 +96,7 @@ function formatSwitch(doc) {
     el.type = "button";
     el.dataset.copyChoice = kind;
     el.textContent = text;
-    el.setAttribute("aria-label", `Copy as ${OUTPUT_FORMATS[kind].label}`);
+    el.setAttribute("aria-label", `${text}: copy as ${OUTPUT_FORMATS[kind].label}`);   // the name holds the text shown
     el.setAttribute("data-tip", `Copy as ${OUTPUT_FORMATS[kind].label}`);
     el.style.cssText = "border:0;border-radius:0;padding:0 5px;min-height:24px;font:inherit;font-size:.7rem;line-height:1;cursor:pointer";
     group.append(el);
@@ -162,7 +162,7 @@ export function mountOutputActions(output, { label = "Output", formats = {}, exp
     const kind = copyFormat(kept());
     copy.dataset.outputFormat = kind;
     copy.setAttribute("data-tip", `Copy output as ${OUTPUT_FORMATS[kind].label}`);
-    copy.setAttribute("aria-label", copy.title);
+    copy.setAttribute("aria-label", copy.getAttribute("data-tip"));
     for (const el of format.choices) {
       const on = el.dataset.copyChoice === kind;
       el.setAttribute("aria-pressed", String(on));

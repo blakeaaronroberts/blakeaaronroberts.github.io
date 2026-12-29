@@ -165,7 +165,8 @@
 
 /* ---- UX1f-2: rail, flyout and canvas as one system: ground behind, md-radius cards, s2 gap, no seams or rules ---- */
 :is(.fe, .ts) { background: var(--role-background); }
-:is(.fe, .ts):not([data-sheet])[data-rail] { column-gap: 0; padding: 0 var(--ui-s2) var(--ui-s2) var(--ui-s2); box-sizing: border-box; }
+:is(.fe, .ts):not([data-sheet])[data-rail] { column-gap: 0; padding: 0 var(--ui-s2); box-sizing: border-box; }
+:is(.fe, .ts):not([data-sheet])[data-rail] > .fe-statusbar { margin-inline: calc(-1 * var(--ui-s2)); }   /* STAB2: the bottom bar reaches the window's edges */
 /* BUG39: the padding shorthand above beat .fe:has(.fe-tabbar) and zeroed the top inset, sliding the title row and toolbar under the absolute tab bar */
 :is(.fe, .ts):not([data-sheet])[data-rail]:has(.fe-tabbar) { padding-top: var(--fe-tabbar-h); }
 :is(.fe, .ts):not([data-sheet])[data-rail] .fe-rail { margin: var(--ui-s2) var(--ui-s2) 0 0; border: 0; border-radius: var(--ui-r-md); background: var(--role-raised); }
@@ -209,6 +210,10 @@
 :is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="left"] > .fe-stack { margin-right: var(--fe-rail-room); }
 :is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="right"] > .fe-stack { margin-left: var(--fe-rail-room); }
 :is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="sheet"] > .fe-stack { margin-left: var(--fe-rail-room); }
+/* STAB2 A1: the Selection pane docks at the right, inboard of the rail: its track carries the rail's room, and the module gives none. */
+:is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="left"][data-props="open"] { --fe-props: calc(min(var(--fe-right-width, 15rem), 70%) + var(--fe-rail-room)); }
+:is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="left"] > .fe-right[data-open] { margin-right: var(--fe-rail-room); }
+:is(.fe, .ts)[data-rail="on"][data-slide="down"]:not([data-sheet])[data-float="docked"][data-dock="left"][data-props-push="yes"] > .fe-stack { margin-right: 0; }
 @keyframes fe-rail-slide { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
 :is(.fe, .ts)[data-slide="up"] .fe-left { display: none; }
 :is(.fe, .ts) .fe-left[data-float="sheet"] { position: absolute; grid-area: auto; z-index: 20; margin: 0; overflow: auto; }
