@@ -58,3 +58,43 @@ Deno.test("geometry follows the states: move one and the arc moves with it", () 
   const moved = D.moveState(d, "S1", 0, 100);
   assert(geometry(moved).get(ids[0]).samples.at(-1)[1] > 10, "the end is lower now");
 });
+
+// FSMLBL: no line runs through a label. The box is the label's own: 25 px tall, as wide as its drawn text.
+const example = async (p) => D.readAny(await Deno.readTextFile(new URL(`../../${p}`, import.meta.url)));
+/** Labels a line runs through, as "label on line"; lines are checked every px. `half` gives a label's half-width. */
+function crossed(d, half) {
+  const g = geometry(d), bad = [];
+  const dense = (pts) => pts.slice(1).flatMap((q, i) => { const p = pts[i], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1])) || 1; return Array.from({ length: n + 1 }, (_, k) => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); });
+  const lines = new Map([...g].map(([id, v]) => [id, dense(v.samples)]));
+  for (const a of d.arcs) {
+    const [x, y] = g.get(a.id).label, w = half(a);
+    for (const [id, pts] of lines) if (pts.some((p) => Math.abs(p[0] - x) <= w && Math.abs(p[1] - y) <= 12.5)) bad.push(`${a.id} on ${id}`);
+    for (const s of d.states) if (Math.hypot(Math.max(0, Math.abs(s.x - x) - w), Math.max(0, Math.abs(s.y - y) - 12.5)) < D.RADIUS) bad.push(`${a.id} on ${s.id}`);
+    for (const b of d.arcs) if (b.id > a.id && Math.abs(g.get(b.id).label[0] - x) < w + half(b) && Math.abs(g.get(b.id).label[1] - y) < 25) bad.push(`${a.id} on label ${b.id}`);
+  }
+  return bad;
+}
+/** Typeset half-widths of the serial adder's labels at 25 px: "A'B' / 0", "A'B + AB' / 1", "AB / 0". */
+const SERIAL_HALF = { a1: 37, a2: 71, a3: 37, a4: 37, a5: 71, a6: 37 };
+
+Deno.test("serial adder with no layout file: no line runs through a label, loops and side labels alike", async () => {
+  const d = await example("logic/adder-flagship/examples/serial-adder.fsm.json");
+  eq(d.arcs.map((a) => a.id), Object.keys(SERIAL_HALF), "arcs");
+  eq(crossed(d, (a) => SERIAL_HALF[a.id]), []);
+});
+
+Deno.test("the 1011 detector: a side label in another line's way slides clear", async () => {
+  eq(crossed(await example("shared/src/logic/model/examples/fsm/detector_1011.json"), () => 26), []);
+});
+
+Deno.test("two loops on a state and two nested bends keep their labels clear, whichever way they point", () => {
+  for (let k = 0; k < 12; k++) {
+    const t = k * Math.PI / 6, at = [Math.round(400 * Math.cos(t)), Math.round(400 * Math.sin(t))];
+    let d = D.newDoc("T"), b;
+    d = D.moveState(d, "S0", -d.states[0].x, -d.states[0].y);
+    ({ doc: d, id: b } = D.addState(d, at));
+    for (const [f, to] of [["S0", "S0"], ["S0", "S0"], [b, b], [b, b], ["S0", b], ["S0", b], [b, "S0"]]) d = D.addArc(d, f, to).doc;
+    d = { ...d, arcs: d.arcs.map((a) => ({ ...a, when: "AB + CD" })) };
+    eq(crossed(d, () => 55), [], `direction ${k * 30} degrees:`);
+  }
+});
