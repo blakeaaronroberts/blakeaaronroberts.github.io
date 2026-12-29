@@ -37,7 +37,8 @@ $font-family-base: $role-font-text !default;
 $font-family-monospace: $role-font-mono !default;
 $body-color: $role-ink !default;
 $headings-color: $role-ink !default;
-$text-muted: $role-muted !default;
+$text-muted: $role-muted;   // no !default: Quarto sets this and $gray-600 before the theme, so a default is ignored (STAB2)
+$gray-600: $role-muted;   // as in themes/blueprint (STAB2)
 $primary: $role-accent !default;
 $border-color: $role-rule !default;
 $code-bg: $role-surface !default;
