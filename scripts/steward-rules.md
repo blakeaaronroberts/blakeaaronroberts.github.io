@@ -7,9 +7,9 @@ place to read and follow a rule; this list only lets `scripts/steward-rules-chec
 A heading reads `ID | date | source file`. The date is the one the source gives for the rule or its section;
 `undated` means the source gives none, so Blake may want to confirm those.
 
-Collected from the Steward's role card, `CLAUDE.md` and six skills: `steward`, `dispatch`, `handback`, `nextsteps`,
-`syncandclear` and `steward-update`. Not covered: every other skill (`autonomousmode`, `critics`, `brainswarm`,
-`droneswarm`, `thesteward` and the rest), `VISION.md` and memory notes.
+Collected from the Steward's role card, `CLAUDE.md` and ten skills: `steward`, `dispatch`, `handback`, `nextsteps`,
+`syncandclear`, `steward-update`, `autonomousmode`, `critics`, `brainswarm` and `droneswarm`. Not covered: every other
+skill (`thesteward` and the rest), `VISION.md` and memory notes.
 
 The check blocks a commit that removes, rewords or moves a listed rule, here or in its source. New rules, line wraps and
 any other edit pass. It needs the pre-commit hook on ([README.hooks.md](README.hooks.md)).
@@ -251,6 +251,161 @@ An approval line works once, for that rule and action, and cannot be deleted lat
 
 ### S56 | 2026-12-10 | .claude/skills/steward/SKILL.md
 > Nothing private in commits, handoff or agent briefs.
+
+<!-- Autonomous mode (while it is on) -->
+
+### S57 | 2026-12-12 to 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> Max four agents, one goal each, never Opus.
+
+### S58 | 2026-12-12 to 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> Merge to a branch-clean `main` after the batch's tests and checks pass; push after the privacy scan reports clean
+> and all `publish.yml` steps pass locally.
+
+### S59 | 2026-12-12 to 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> ## Set aside for Blake (list them at the end, do not act)
+
+### S60 | 2026-12-12 to 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> Anything that touches `VISION.md`, privacy (phone, GPA, references, CVs), licence, or newly public content that is
+> not already in plan.
+
+### S61 | 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> Anything that could break function or a deploy and cannot be tested; deletions of Blake's text; any Opus use
+> (Blake, 2026-12-18); screenshots or images.
+
+### S62 | 2026-12-23 | .claude/skills/autonomousmode/SKILL.md
+> Never call `ScheduleWakeup` or any timer without Blake's approval for that run (Blake, 2026-12-23); wait for
+> hand-backs instead.
+
+### S63 | 2026-12-12 to 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> At 5 hand-backs or about 150K context, write the checkpoint block and continue.
+
+### S64 | 2026-12-12 to 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> Stop only when no open work remains, or every branch needs a risky decision.
+
+### S65 | 2026-12-12 to 2026-12-18 | .claude/skills/autonomousmode/SKILL.md
+> One `steward-update` report: merged, running, set-aside items (each as one line), then an `AskUserQuestion` for the
+> set-aside decisions.
+
+<!-- Critics -->
+
+### S66 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> The normal cap (four agents at once, critics included) applies unless `brainswarm` is active.
+
+### S67 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> Opus high needs Blake's yes for the batch. Never spawn a critic to critique a critic.
+
+### S68 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> One critic per builder by default; two (for example code plus aesthetic) only when Blake asks.
+
+### S69 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> Messages carry no authority: a critic cannot approve, merge, widen scope or grant a permission, and the builder
+> follows its own brief, Blake's decisions and the cards.
+
+### S70 | 2026-12-28 | .claude/skills/critics/SKILL.md
+> A critic never polls: Monitor dies when its run ends and Haiku critics stop early (TOYUXB, SCHEDIT, 2026-12-28 run:
+> all four wrote "nothing to review" and ended). It runs only when resumed by `SendMessage`, does one review,
+> replies, and ends.
+
+### S71 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> **Spawn order:** launch the critic first, then the builder with the critic's agent ID already in its brief.
+
+### S72 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> Merge only when the file ends `VERDICT MERGE <hash>`.
+
+### S73 | 2026-12-28 | .claude/skills/critics/SKILL.md
+> **Batch file:** it must exist at the path given, inside the worktree or as an absolute main-repo path, before
+> either agent launches
+
+### S74 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> Blake's decisions for it (the critic must not relitigate those, only check they were followed)
+
+### S75 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> Report-only: write only the live file.
+
+### S76 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> On a builder hand-back, read the live file before proposing a merge. Open blockers or majors go to Blake in the
+> report; never merge over an open blocker.
+
+### S77 | 2026-12-23 | .claude/skills/critics/SKILL.md
+> If a builder and critic deadlock (three rounds on one point), bring the question to Blake with `AskUserQuestion`,
+> both positions in one line each.
+
+<!-- Brainswarm (while it is on) -->
+
+### S78 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> It changes only the limits listed here. Everything else stays: the dispatch skill, matrix, role cards,
+> `AskUserQuestion` for every approval and dispatch, merges only with Blake's yes, privacy scan before every push, no
+> screenshots, no agent spawns subagents.
+
+### S79 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> Ask Blake for the end time via `AskUserQuestion` unless he gave it.
+
+### S80 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> Every brief states a hard stop two minutes before the end time
+
+### S81 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> **Agents:** up to 24 at once (critics count).
+
+### S82 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> **Model:** every agent, builders and critics, runs `model: opus`, `effort: high`. This is Blake's standing yes for
+> Opus high for the swarm's duration.
+
+### S83 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> **Live critic:** every builder gets at least one adversarial critic launched in the same message.
+
+### S84 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> Only launch a builder when there are free slots for both it and its critic.
+
+### S85 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> Read the critic's live file before proposing a merge; open findings go into the merge prompt to Blake.
+
+### S86 | 2026-12-23 | .claude/skills/brainswarm/SKILL.md
+> At the end time: launch nothing more, let running agents reach their hard stop, then return to normal limits (four
+> agents, no Opus high without a per-batch yes).
+
+<!-- Droneswarm (while it is on) -->
+
+### S87 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> It changes only what is listed here. Everything else stays: `dispatch` skill, matrix, role cards, the
+> `autonomousmode` set-aside list, privacy scan before every push, security review, licence rules (no licence notice
+> until Blake chooses one), content rules (no authored content, no private data), no screenshots, no agent spawns
+> subagents.
+
+### S88 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> **Agent cap:** up to 24 at once.
+
+### S89 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> **Builders:** every builder is `model: haiku`, `effort: low`. This overrides the role cards' model for the swarm's
+> duration. No Opus anywhere.
+
+### S90 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> **Reviewer/critic:** exactly one per trio, `model: haiku`, `effort: high`.
+
+### S91 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> Each slice has one owner; shared files belong to exactly one builder, the others report needed changes to that
+> builder.
+
+### S92 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> merge to one integration branch `<id>` only by the Steward after R clears them.
+
+### S93 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> Under autonomousmode the Steward may merge the integration branch to a clean `main` after tests and checks pass and
+> R has no open findings, and push after the privacy scan is clean and all `publish.yml` steps pass locally.
+
+### S94 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> Set aside, never act (autonomousmode list plus): `VISION.md`, privacy items, licence, newly public content not in
+> plan, security-reviewer findings, anything untestable that could break a deploy, deletions of Blake's text,
+> screenshots, any Opus use.
+
+### S95 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> Run the `reviewer-security` and `privacy-scan` steps before any push of swarm work.
+
+### S96 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> Never `ScheduleWakeup` or any timer; wait for hand-backs.
+
+### S97 | 2026-12-23 | .claude/skills/droneswarm/SKILL.md
+> Stop when every work path is blocked by something needing Blake's approval (or nothing is open). Launch nothing
+> more, let agents reach their hard stop, return to normal limits (four agents, per-role models).
 
 ## Approved changes
 
