@@ -17,8 +17,8 @@ import { SIDES, normalizeFloat } from "./float.js";
 
 /** The flyout pushes the module from this width; under SINGLE_BELOW there is no rail (the ⋯ sheet lists the panes). */
 export const KEEP_FROM = 1024, SINGLE_BELOW = 600;
-/** DOCK2: no module opens a pane on a first visit; a rail icon opens one and the choice is saved. */
-const FIRST_OPEN = {};
+/** DOCK2: no module opens a pane on a first visit; a rail icon opens one and the choice is saved. ER8 (Blake, 2026-12-29): only Requirements opens its checker. */
+const FIRST_OPEN = { requirements: ["results"] };
 const VIEWS = ["figure", "timing", "sim", "function", "fsm", "sv", "spice", "waveforms", "interface", "document", "blocks", "slide", "form", "truth", "kmap", "solver", "numbers", "requirements"];
 
 export const paneKey = (title) => String(title).trim().toLowerCase().replace(/\s+/g, "-");

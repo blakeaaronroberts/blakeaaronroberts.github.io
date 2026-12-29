@@ -11,7 +11,7 @@ css:
   - ../shared/src/editor/float-field.css
 ---
 
-[Guide](../../guides/requirements.qmd)
+[Guide](../../guides/requirements.qmd) Optional for students, not required.
 
 ```{=html}
 <div id="requirements" class="fe-mount"></div>

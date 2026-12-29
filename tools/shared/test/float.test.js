@@ -154,3 +154,10 @@ Deno.test("SHELL5: flyoutLayout push term includes the props pane; dock stays", 
   eq(flyoutLayout({ ...base, open: 1 }).push, true, "flyout alone as before");
   eq(flyoutLayout({ ...base, props: true, dock: "right" }).dock, "right");
 });
+
+Deno.test("DOC1/ER8: a first visit opens only the Requirements checker; a saved choice wins", () => {
+  const { open } = normalizeRail({});
+  eq(open.requirements, ["results"]);
+  eq(Object.keys(open).filter((k) => open[k].length), ["requirements"]);
+  eq(normalizeRail({ open: { requirements: [] } }).open.requirements, []);
+});
