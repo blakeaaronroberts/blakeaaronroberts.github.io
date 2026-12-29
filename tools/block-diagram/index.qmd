@@ -9,7 +9,7 @@ css:
   - src/block-diagram.css
 ---
 
-[Guide](../../guides/block-diagram.qmd)
+[Guide](../../guides/block-diagram.qmd) Optional for students, not required.
 
 ```{=html}
 <div id="bd-app" class="fe-mount"></div>

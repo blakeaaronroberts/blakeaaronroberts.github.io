@@ -11,7 +11,7 @@ css:
   - ../shared/src/editor/float-field.css
 ---
 
-[Guide](../../guides/interface-definition.qmd)
+[Guide](../../guides/interface-definition.qmd) Optional for students, not required.
 
 ```{=html}
 <div id="if-app" class="fe-mount"></div>

@@ -59,3 +59,16 @@ Deno.test("BUG45: enhance never assigns Element.children and never calls forEach
   assert(!/root\.children\s*=\s*root\.children/.test(src), "assigns a read-only property");
   assert(src.includes("[...list.children]") && !/list.children.forEach/.test(src), "iterates a collection with forEach");
 });
+
+Deno.test("DOC1: opens on a browser element, whose removeAttribute returns undefined and which has no attrs", () => {
+  const { sel, btn, list } = make();
+  // What a real Element gives: removeAttribute works and returns undefined; there is no `attrs`.
+  const attrs = list.attrs;
+  Object.defineProperty(list, "attrs", { get: () => undefined, configurable: true });
+  list.removeAttribute = (k) => { delete attrs[k]; };
+  list.setAttribute = (k, v) => { attrs[k] = String(v); };
+  btn.fire("click");
+  assert(!("hidden" in attrs), "the list shows");
+  eq(btn.getAttribute("aria-expanded"), "true");
+  assert(sel, "still mounted");
+});

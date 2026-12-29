@@ -87,6 +87,7 @@ function parse(s, doc) {
 const split = (s, ch) => { const out = []; let d = 0, cur = ""; for (const c of s) { if (c === "[") d++; if (c === "]") d--; if (c === ch && !d) { out.push(cur); cur = ""; } else cur += c; } out.push(cur); return out; };
 function simple(el, s) {
   if (s === ":scope") return true;
+  if (s.endsWith(":checked")) return (el.checked ?? "checked" in el.attrs) && simple(el, s.slice(0, -8));   // DOC1: the Export window asks for its ticked rows
   const m = /^([a-z][\w-]*)?((?:\.[\w-]+|\[[^\]]+\])*)$/i.exec(s); if (!m) throw new Error(`selector ${s} not in the stand-in`);
   if (m[1] && el.tagName !== m[1]) return false;
   for (const p of m[2].matchAll(/\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)) {
