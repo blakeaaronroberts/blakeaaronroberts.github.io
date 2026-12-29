@@ -26,6 +26,20 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 
 
 ## Messages
+
+## Steward state
+
+Checkpoint 2026-12-29. Hand-back count: 0. No agents running. Main pushed (a70f8cf5).
+
+- Approved, not launched (brainswarm over, so ask which model/effort): Slides pair (browser checks 12, 13, 15; tools/slides only) and BDHOT1 pair (docs/batches/BDHOT1.md, two merges; STAB2 is merged).
+- After Slides: recapture STAB1 baseline pictures for Blake (scripts/browser/README.md), check 29.
+- FLAG1 queued: serial-adder diagram line crosses a label (C:/Users/blake/reviews/live/FLAG1.md, finding 1); CI step for tools/logic/adder-flagship/test/run.js; empty src folder in the flag1 worktree; step 4 page.
+- PROT1 queued: CI step for scripts/test/steward-rules.test.js. Blake: critics never wait with Monitor (fix critics section 4 and brainswarm section 3); checkpoint trigger is 5 hand-backs (the list and skill say 8; changing a listed rule needs an approval line quoting Blake).
+- Blake to do: turn hook on (git config core.hooksPath C:/Users/blake/blakeaaronroberts.github.io/scripts/githooks); try Block Diagram mouse place/connect and Doc Generator outline switch on the live site; D1 deck needs his facts.
+- Scribe: DECISIONS.md licence lines (see Messages).
+- Passed over, do not re-ask: a screenshot exception line in CLAUDE.md for browser tests.
+- docs/inbox/steward-handoff-2026-12-29.md stays uncommitted (Blake).
+
 - 2026-12-28 Steward | Resume: no agents running; main pushed (655e0256). Merged: LOGICLAB1, DOCFIG2 (strings synced). Dropped: WBFIX2, SLBUG1 (morning bug list was a stale cached site). /critics rewritten event-driven (plan, step, merge gates; critic launched first); dispatch skill: batch file must be reachable. Next: PERF3b (lazy symbol pack), BRFIX2, layoutAndFit (flyout decision), md-to-latex style import.
 2026-12-23 Steward | Resume: no agents running; main pushed 1e722728, full local CI 44/44 and privacy scan clean. Merged and pushed: NAVVER, DOCFIG, NAVMOD, WBFIX, FLOATFIX, SELFIX, PERF2/2b/2css/3 (pack side), CSSFIX, MULTIFIG, PATHFIX, LAMP, BLANKFIG, TITLEPG, CAPALIGN, PGBRK, MDLSTYLE, UX1-UX6 (UXREV5 fixes), BRFIX a/b/c (browser-test fixes plus two real bugs: schematic levelTip, linked Undo), builder-editor now haiku, builder-logic owns tools/md-to-latex, builder-editor owns tools/doc-generator. Open: browser checks marks, menus, firstrun Esc, exportwin (needs fill+Save step), layoutAndFit (Blake: should the flyout stay open after a tab click?), doc-generator native select view.js:78, 3 stranded headings left in lamp review (corporate 2, article 1), IEEEtran checker blind, typed heading numbers in lamp_review.md, hyperref duplicate-destination warning on cover (harmless). Next three: PERF3b (app-side lazy pack wiring), BRFIX2 (marks/menus/exportwin/firstrun), doc-generator select + UXREV5 B3 follow-ups. Droneswarm ended (Blake). Unmerged reports: uxrev4 (superseded), uxrev5 (docs/ux/UXREV5.md, 44c5f5ad).
 - 2026-12-23 00:33 MDTEX builder (opus) | Status: paused, no commit by me. Another agent is live in worktree mdtex: it committed a282b838 (00:21) and has uncommitted edits in markdown.js, strings, markdown.test.js, page.js (00:28-00:29). I did not write, to avoid clobbering. Suites at a282b838: md-to-latex 5/5, doc-generator 98/98, shared 513/513 (TIP1d flaked once). Critic: C:/Users/blake/reviews/live/MDTEX.md, 15 findings open. Decision for Blake: stop the old MDTEX agent and let one builder own the worktree. Update 00:36: Steward merged mdtex (582c8c8b) meanwhile; my 00:33 status line rode into that merge by accident (index race), now corrected. No code from me.
