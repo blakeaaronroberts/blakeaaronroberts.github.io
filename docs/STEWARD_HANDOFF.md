@@ -101,6 +101,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 2026-12-23 Steward | Resume (night): no agents running; main pushed. Merged: MDFOOT2, SHELL5 steps 1-5 (7b732556). sym2 merged in manimations main locally (48a7b53, no tag, not pushed); site pack untouched. Defaults taken: canvas pushed from 1024 px, Selection last in rail, mono texttt accepted. Open for Blake: browser look, Ctrl+Alt+B AltGr, SYM2 terminal_open/fluorescent leftovers. Next three: SHELL5 steps 6-7, SYM2 leftovers, PLAN1 build. Gameplan change: right-docked props pane exists in shared shell; critics ran on every batch (cheap Haiku critics often reviewed too early).
 - 2026-12-29 Steward | Blake: yes to pre-commit hooks, axe-core, Lychee; later for Vitest, ESLint, Stylelint. Protocol protection: A (protected-rules check at commit) and C (weekly diff). Added STAB1, STAB2, CHK1, DOC1, FLAG1, REC1. f26-f27 not merged: privacy-allow.json vendored entry still missing.
 - 2026-12-29 Steward | Blake: builders that would run on Sonnet use Opus 5.6, medium. f26-f27 merged (render and privacy scan clean, not pushed).
+- 2026-12-29 builder-site -> Steward | STAB1 step 1 done on stab1: 29 checks, 5 already covered, 24 new or partly covered. No tests written or run. Decision for Blake: Engineering Requirements checker open on first visit (ER8), or closed like every other pane (DOCK2)? Many reports are picture-only; see Gaps in the check list.
 
 ## How builders use this file
 
@@ -117,7 +118,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | In progress 2026-12-29 | 2026-12-29  |
+| STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | Step 1 done 2026-12-29 on branch stab1; review stop: Blake reviews [check list](batches/STAB1-checks.md) | 2026-12-29  |
 | STAB2 | Fix what STAB1 fails, with one UX designer. Opus 5.6, medium (UX designer: Sonnet, medium). | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
 | CHK1 | Pre-commit privacy scan and Lychee link check. Opus 5.6, medium. | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
 | DOC1 | Engineering requirements, interface definitions, block diagram and document generator ready for students, marked optional; runs alongside STAB1. Opus 5.6, medium. | In progress 2026-12-29 | 2026-12-29  |
