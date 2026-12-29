@@ -32,7 +32,7 @@ function setup(outline) {
   const pick = (fk, v) => { const el = get(fk); el.focus(); el.value = v; el.fire("change"); };
   const check = (fk, v) => { const el = get(fk); el.focus(); el.checked = v; el.fire("change"); };
   const key = (fk, k) => { const el = get(fk); el.focus(); return el.fire("keydown", { key: k, altKey: true }); };
-  const focused = () => doc.activeElement?.getAttribute("data-fk");
+  const focused = () => doc.activeElement?.closest("[data-fk]")?.getAttribute("data-fk");
   const ids = () => expand(session.outline, session.doc.repeats).map((i) => `${i.depth}${i.nodeId}`);
   return { doc, root, session, all, get, click, type, pick, check, key, focused, ids };
 }
@@ -186,7 +186,7 @@ Deno.test("my outlines: save, rename, duplicate, delete, picker, new document", 
   t.click(`lib-copy:${id}`); eq(t.session.library.list().map((e) => e.name), ["Mine", "Mine copy"]);
   t.click(`lib-del:${id}`); eq(asked, [fill(S.confirmDelete, { name: "Mine" })]); eq(t.session.library.list().length, 1);
   const other = t.session.library.list()[0];
-  const sel = t.root.querySelectorAll("select")[0];
+  const sel = t.get("outline");
   sel.value = `lib:${other.id}`; sel.fire("change"); eq(t.session.doc.outlineId, other.id);
 });
 

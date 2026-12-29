@@ -9,9 +9,9 @@ import { S } from "./strings.js";
 const FIXED_FRONT = ["title", "authors"];
 
 /**
- * @param ctx { h, field, session, say, focusNext(fk), typed() (run an edit without a rebuild), afterTyping() }
+ * @param ctx { h, field, select(fk, label, { options, value, onchange }), session, say, focusNext(fk), typed() (run an edit without a rebuild), afterTyping() }
  */
-export function outlineEditor({ h, field, session, say, focusNext, typed, afterTyping }) {
+export function outlineEditor({ h, field, select, session, say, focusNext, typed, afterTyping }) {
   const open = new Set();   // ids whose options are open
 
   /** One edit, with a confirm when it would move text to Removed text. */
@@ -38,11 +38,9 @@ export function outlineEditor({ h, field, session, say, focusNext, typed, afterT
       onchange: (e) => { const r = fn(session.outline, e.target.value); if (r.error) e.target.value = value; else value = e.target.value; session.endTyping(); } });
     return el;
   };
-  const select = (fk, value, options, onchange) => {
-    const el = h("select", { class: "ui-select", "data-fk": fk, onchange }, ...options.map(([v, t]) => h("option", { value: v, text: t })));
-    el.value = value;
-    return el;
-  };
+  /** A labelled choice; a refused pick is put back. */
+  const choice = (fk, label, value, options, change) => field(label, select(fk, label, { options, value,
+    onchange: (e) => { if (!change(e.target.value)) e.target.value = value; } }));
   /** A checkbox; a refused change is put back. */
   const box = (fk, label, checked, change) => h("label", { class: "ui-check dg-check" },
     h("input", { type: "checkbox", "data-fk": fk, checked, onchange: (e) => { if (!change(e.target.checked)) e.target.checked = checked; } }), h("span", { text: label }));
@@ -79,9 +77,9 @@ export function outlineEditor({ h, field, session, say, focusNext, typed, afterT
     const auto = n.autofill ?? "";
     const details = h("details", { class: "dg-options ui-form-more", "data-fk": `options:${id}`, open: open.has(id), ontoggle: (e) => { if (e.target.open) open.add(id); else open.delete(id); } },
       h("summary", { text: S.options }),
-      field(S.kindLabel, select(`kind:${id}`, n.kind ?? "text", KINDS.map((k) => [k, S.kinds[k]]), (e) => { if (!apply((x) => E.setKind(x, id, e.target.value))) e.target.value = n.kind ?? "text"; })),
+      choice(`kind:${id}`, S.kindLabel, n.kind ?? "text", KINDS.map((k) => [k, S.kinds[k]]), (v) => apply((x) => E.setKind(x, id, v))),
       box(`nobody:${id}`, S.headingOnly, n.body === false, (on) => apply((x) => E.setBody(x, id, !on))),
-      field(S.autofillLabel, select(`auto:${id}`, auto, [["", S.sourceNone], ...ADAPTERS.map((a) => [a, a])], (e) => { if (!apply((x) => E.setAutofill(x, id, e.target.value))) e.target.value = auto; })),
+      choice(`auto:${id}`, S.autofillLabel, auto, [["", S.sourceNone], ...ADAPTERS.map((a) => [a, a])], (v) => apply((x) => E.setAutofill(x, id, v))),
       auto ? h("p", { class: "ui-note", text: S.needs[NEEDS[auto]] }) : null,
       E.needsBlock(o, id) ? h("p", { class: "ui-err", text: S.needsBlockHint }) : null,
       box(`repeat:${id}`, S.repeatLabel, !!n.repeat, (on) => apply((x) => E.setRepeat(x, id, on ? { id: `r-${id}`, label: n.title } : null))),
