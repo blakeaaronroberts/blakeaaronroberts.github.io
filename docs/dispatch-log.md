@@ -1422,3 +1422,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | builder-editor | Block Diagram panes and top bar | BDHOT1 merge 1 | opus/medium | dispatched
 2026-12-29 | builder-logic | serial adder label crossing | FLAG1 | opus/medium | dispatched
 2026-12-29 | builder-site | CI steps | PROT1 + FLAG1 | opus/medium | dispatched
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent afc4d66eef626f6af)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a4f6e747d5a620c02)
+2026-12-29 | builder-logic | n/a | n/a | n/a | stopped (agent ab2c688ab4e2ac6bf)
+2026-12-29 | builder-editor | FSM label spacing | FSMLBL | opus/medium | dispatched
