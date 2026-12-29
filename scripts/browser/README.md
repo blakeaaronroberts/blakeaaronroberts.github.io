@@ -1,0 +1,39 @@
+# Browser tests
+
+Playwright tests for the 29 checks in `docs/batches/STAB1-checks.md`. They drive the Chrome already installed on this machine against the rendered site. The publish workflow does not run them.
+
+## Run
+
+```
+quarto render
+cd scripts/browser
+npm ci --ignore-scripts        # once: playwright-core and @axe-core/playwright, no browser download
+node run.js                    # all checks
+node run.js 1 2 14             # some checks
+node run.js --site <folder>    # another rendered site (default: ../../_site)
+```
+
+Prints PASS, FAIL or SKIP per page, then the failing check numbers. Exits non-zero on a failure. Read the text; open a picture only when check 29 fails.
+
+## Pictures (check 29)
+
+- `node run.js 29 --capture` writes one picture per tool page, light and dark, to `baselines/unapproved/`.
+- `node run.js 29 --against unapproved` compares with those: a check that the pictures repeat.
+- Approved pictures go in `baselines/approved/`, moved there only after Blake approves them. `node run.js 29` compares with these and skips a page that has none.
+- More than 0.1% of pixels different is a failure; the new picture goes to `results/`.
+
+`node_modules/`, `baselines/` and `results/` are not tracked.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `run.js` | The command: picks checks, prints results. |
+| `checks.js` | The 29 checks, by number. |
+| `lib.js` | The page list, static server, Chrome launch, opening a page. |
+
+Development packages, not part of the site: playwright-core 1.66.1 (Apache-2.0), @axe-core/playwright 4.14.1 and axe-core (MPL-2.0).
+
+Check 24's bug report was a picture nobody opened; the check reads it as "one box placed, one arrow drawn".
+
+The 19 pages leave out the two redirects (`figure-editor`, `figure-editor-beta`) and `specimen`.

@@ -103,6 +103,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 - 2026-12-29 Steward | Blake: yes to pre-commit hooks, axe-core, Lychee; later for Vitest, ESLint, Stylelint. Protocol protection: A (protected-rules check at commit) and C (weekly diff). Added STAB1, STAB2, CHK1, DOC1, FLAG1, REC1. f26-f27 not merged: privacy-allow.json vendored entry still missing.
 - 2026-12-29 Steward | Blake: builders that would run on Sonnet use Opus 5.6, medium. f26-f27 merged (render and privacy scan clean, not pushed).
 - 2026-12-29 Steward | For the Scribe: DECISIONS.md needs licence lines for Lychee (Apache-2.0), playwright-core (Apache-2.0), @axe-core/playwright and axe-core (MPL-2.0), development only.
+- 2026-12-29 builder-site -> Steward | STAB1 step 1 done on stab1: 29 checks, 5 already covered, 24 new or partly covered. No tests written or run. Decision for Blake: Engineering Requirements checker open on first visit (ER8), or closed like every other pane (DOCK2)? Many reports are picture-only; see Gaps in the check list.
+- 2026-12-29 builder-site -> Steward | STAB1 steps 2, 3 done on stab1 (290246b9, `scripts/browser/`): 17 checks pass, 11 fail (1, 2, 3, 8, 10, 12, 13, 14, 15, 22, 28), 29 waits for approved pictures. Causes seen: Schematic Editor page does not load `shared/editor-shell.css`, the Workbench page does (likely 1, 2, part of 8, 12, 14); Simulator opens with an example selected but not loaded (22). Outside my paths: `DECISIONS.md` needs a line for playwright-core (Apache-2.0) and @axe-core/playwright, axe-core (MPL-2.0), development only. Decision for Blake: approve the 38 baseline pictures (untracked, `scripts/browser/baselines/unapproved/`, 2.6 MB) now, or after STAB2 fixes?
 
 ## How builders use this file
 
@@ -119,8 +121,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | Built on stab1 (290246b9): 29 checks, 17 pass, 11 fail, 1 waits for approved pictures; not merged. | 2026-12-29  |
-| STAB2 | Fix what STAB1 fails, with one UX designer. Opus 5.6, medium (UX designer: Sonnet, medium). | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
+| STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | Merged and pushed 2026-12-29: 29 checks, 17 pass, 11 fail, check 29 waits for approved pictures (recapture after STAB2). | 2026-12-29  |
+| STAB2 | Fix what STAB1 fails, with one UX designer. Opus 5.6, medium (UX designer: Sonnet, medium). | In progress 2026-12-29 | 2026-12-29 (batch; dispatch not approved) |
 | CHK1 | Pre-commit privacy scan and Lychee link check. Opus 5.6, medium. | Merged and pushed 2026-12-29. Lychee 0.25.0 in C:/Users/blake/bin (checksum matched); offline link check 0 errors. Hook on only after Blake sets core.hooksPath. | 2026-12-29 (batch; dispatch not approved) |
 | DOC1 | Engineering requirements, interface definitions, block diagram and document generator ready for students, marked optional; runs alongside STAB1. Opus 5.6, medium. | Merged and pushed 2026-12-29 (deployed). Unchecked by mouse: Block Diagram place/connect, Doc Generator outline switch. | 2026-12-29  |
 | FLAG1 | Four-bit ripple-carry adder flagship with a small state machine demo; check the state machine tool first. Opus 5.6, medium. | Readiness checked 2026-12-29; serial adder demo chosen; build after STAB1. [Detail](batches/FLAG1.md) | 2026-12-29 (batch; dispatch not approved) |
