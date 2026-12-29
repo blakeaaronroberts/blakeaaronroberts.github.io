@@ -146,27 +146,34 @@ export function createPane(element, options = {}, hooks = {}) {
   mountOutputActions(gridBox, { embed: !!options.embed, label: () => `${proj ? `${proj.stem()} ` : ""}${S.outputGrid}`, formats: gridFormats(() => (circuit && scenario ? { scenario, label: S.outputGrid } : null), undefined, figPaint) });
 
   // ---- circuit picker (standalone page only) ----
+  let loads = 0;   // counts circuit loads: an example that arrives after a newer load is dropped
+  let openFirst = null;
   if (!options.embedded && options.examples?.length) {
     const workbench = leaving(make("a", { className: "sim-btn", hidden: true, textContent: S.inWorkbench }));
-    const loadExample = async () => {
+    const loadExample = async (keepSaved = false) => {
       if (!pick.value) return;
+      const turn = ++loads;
+      let applied = false;
       const x = options.examples[Number(pick.value)];
       workbench.hidden = !(options.workbench && x.id);
       if (!workbench.hidden) workbench.href = options.workbench(x);
       try {
-        api.setCircuit(JSON.parse(await (await fetch(x.url)).text()));
-        if (x.scenario) api.setScenario(parse(await (await fetch(x.scenario)).text()));   // an example brings a scenario that exercises it
-      } catch (e) { say(`Could not open that circuit: ${e.message}`, true); }
+        const [c, s] = await Promise.all([x.url, x.scenario].map(async (url) => (url ? (await fetch(url)).text() : null)));
+        if (turn !== loads) return;
+        applied = true;
+        api.setCircuit(JSON.parse(c));
+        if (s && !(keepSaved && store.get(keyOf()))) api.setScenario(parse(s));   // an example brings a scenario that exercises it
+      } catch (e) { if (applied || turn === loads) say(`Could not open that circuit: ${e.message}`, true); }
     };
-    const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: loadExample }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x, i) => make("option", { value: String(i), textContent: x.name })));
+    const pick = make("select", { className: "sim-field", ariaLabel: S.circuit, onchange: () => loadExample() }, make("option", { value: "", textContent: `${S.circuit}...` }), ...options.examples.map((x, i) => make("option", { value: String(i), textContent: x.name })));
     const file = make("input", { type: "file", accept: ".json,application/json", hidden: true, onchange: async () => {
       const f = file.files[0]; file.value = "";
       if (f) try { api.setCircuit(JSON.parse(await f.text())); } catch (e) { say(`Could not read that circuit: ${e.message}`, true); }
     } });
     circuitRow.hidden = false;
     circuitRow.append(make("span", { className: "sim-inline", textContent: S.circuit }), pick, btn(S.openCircuit, () => file.click()), file, workbench);
-    // BUG31b: open on the first example so Run works at once; a failed load leaves the "no circuit" message.
-    if (!circuit) { pick.value = "0"; loadExample(); }
+    // BUG31b: open on the first example so Run works at once, keeping a scenario saved for it.
+    openFirst = () => { pick.value = "0"; loadExample(true); };
   }
 
   // ---- helpers ----
@@ -419,6 +426,7 @@ export function createPane(element, options = {}, hooks = {}) {
     /** The circuit (an object). The scenario follows it: kept (and fitted) when it fits, else a new one. */
     setCircuit(c) {
       if (!c || typeof c !== "object" || !Array.isArray(c.elements ?? [])) throw new Error("not a circuit file");
+      loads++;
       const sameCircuit = circuit && circuit.id === c.id;
       circuit = c;
       try { notSimulated = describe(c).notSimulated; } catch { notSimulated = []; }
@@ -451,5 +459,6 @@ export function createPane(element, options = {}, hooks = {}) {
   };
   renderAll();
   say(S.noCircuit);
+  openFirst?.();   // last: it uses `api`, and its messages must not be overwritten
   return api;
 }
