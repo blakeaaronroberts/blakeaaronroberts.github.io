@@ -1387,3 +1387,12 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | ux-designer | n/a | n/a | n/a | stopped (agent a842b864f2dd384c4)
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent abbefbc36a375752e)
 2026-12-29 | builder-sim | n/a | n/a | n/a | stopped (agent a228897e3f6f3ebed)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a79e3f275e51ffad4)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent ae6b263a479e211d9)
+2026-12-29 | builder-site | n/a | n/a | n/a | stopped (agent a6cc8ba071f756c72)
+2026-12-29 | builder-logic | axe findings in logic tools | STAB2 | opus/medium
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent aba6eac59c65f53dd)
+2026-12-29 | builder-site | n/a | n/a | n/a | stopped (agent a6cc8ba071f756c72)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a27c3daacf784efdf)
+2026-12-29 | builder-logic | n/a | n/a | n/a | stopped (agent aee97a67f8bc8aba0)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a309a9e3e9bfd47f3)
