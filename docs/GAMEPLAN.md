@@ -1,9 +1,9 @@
-# Gameplan (2026-12-28)
+# Gameplan (2026-12-29)
 
-**Where we are:** Pushed at 5844a875: properties pane now works on phones and in the Workbench (SHELL5 steps 6-7); slide box drag no longer writes the wrong box when a code block holds box markup; lamp symbols match the site pack (manimations 2c80730). Render and privacy scan clean.
+**Where we are:** Pushed and live: document tools for students (optional), self-hosted WaveDrom and DigitalJS, browser tests and their fixes, Simulator example load, adder flagship files, protected Steward rules. The commit hook is on.
 
-**Next:** merge F26/F27 (WaveDrom and DigitalJS self-hosted) once you edit `scripts/privacy-allow.json`; UX1g theme picker; FSM2 remainder.
+**Next:** Slides fix (browser checks 12, 13, 15); BDHOT1 Block Diagram hotfix (panes and workbench top bar, then interfaces); FLAG1 fixes (diagram label, CI step, page).
 
-**Later:** MathJax self-host, F27.3 editor demo, arrow-key move/resize for slide boxes, PERF3b, BRFIX2, md-to-latex shared styles, layoutAndFit (needs your call), WBREG, INFOHUB3, F30 favicon, DG3 plan, parked WIP (ex1c, ex1d, f21, mdtex, schlayout).
+**Later:** approve baseline pictures (after Slides), PROT1 CI step, FSM2 remainder, MathJax self-host, F27.3 editor demo, F30 favicon, parked WIP (ex1c, ex1d, f21, mdtex, schlayout, uxrev4, uxrev5).
 
-**Known issues:** phone layout of the properties pane and Ctrl+Alt+B (AltGr) not seen in a browser. docs/images/lamp_review.* untracked (yours).
+**Known issues:** Block Diagram mouse placing and the Doc Generator outline switch not checked in a browser; D1 deck needs your facts; new on-screen strings not reviewed.
