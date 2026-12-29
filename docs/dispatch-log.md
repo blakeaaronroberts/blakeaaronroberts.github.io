@@ -1426,3 +1426,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a4f6e747d5a620c02)
 2026-12-29 | builder-logic | n/a | n/a | n/a | stopped (agent ab2c688ab4e2ac6bf)
 2026-12-29 | builder-editor | FSM label spacing | FSMLBL | opus/medium | dispatched
+2026-12-29 | builder-logic | FLAG1 step 4 page | FLAG1 | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | reviewer-aesthetic | critic FLAGPG | FLAG1 | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | builder-editor | Doc Generator dropdown and follow-ups | DGFIX | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | reviewer-code | critic DGFIX | DGFIX | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | explore | stale handoff rows | AUDIT | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | explore | parked branches | AUDIT | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | reviewer-code | critic SLIDESFIX | SLIDESFIX | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | reviewer-code | critic BDHOT1 | BDHOT1 | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | reviewer-code | critic CI steps | PROT1 | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | reviewer-code | critic FSMLBL | FSMLBL | opus/high (brainswarm, until wave reports) | dispatched
