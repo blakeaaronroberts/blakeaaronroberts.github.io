@@ -9,8 +9,9 @@ One full adder used two ways: four copies side by side (a four-bit ripple-carry 
 | `full-adder.json` | `circuit/0.2` | The full adder: the Schematic Editor's sample `full-adder-levels.json` without its drawn levels |
 | `ripple-carry-adder-4.json` | `circuit/0.4` | FA3 to FA0, four instances of the module `full_adder`. Inputs `A3..A0`, `B3..B0`, `Cin`; outputs `S3..S0`, `Cout`; nets `C1` to `C3` are the carries between bits |
 | `serial-adder.fsm.json` | `fsm/0.1` | Two states, `Carry0` and `Carry1`; inputs `A`, `B`; output `S` |
+| `serial-adder.fsm-layout.json` | `fsm-layout/0.2` | Side file for that machine: state positions, and corners that take the outer self-loop of each state around the inner loop's label |
 
-The circuits open in the Schematic Editor and the machine opens in the FSM Editor.
+The circuits open in the Schematic Editor and the machine opens in the FSM Editor. The FSM Editor reads the side file only from a project ZIP, where it is named `fsm-layout.json` beside `fsm.json`. Opening `serial-adder.fsm.json` alone uses the automatic layout, which draws a line through two labels. A page reads both with `readAny(machineText, sideText)` from `tools/fsm-editor/src/doc.js`.
 
 ## Using the serial adder
 
@@ -26,5 +27,5 @@ The ripple-carry adder has nine inputs. The circuit analyzer makes truth tables 
 
 ## Build and test
 
-- `quarto run tools/logic/adder-flagship/scripts/build.js` writes the three files. Run it after the Schematic Editor's sample changes; a test fails until you do.
+- `quarto run tools/logic/adder-flagship/scripts/build.js` writes the four files. Run it after the Schematic Editor's sample changes; a test fails until you do.
 - `quarto run tools/logic/adder-flagship/test/run.js` checks all 512 inputs of the ripple-carry adder and of the serial adder against integer addition.

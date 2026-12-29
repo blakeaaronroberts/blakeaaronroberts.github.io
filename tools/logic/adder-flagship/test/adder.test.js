@@ -4,6 +4,10 @@
 import * as D from "../../../schematic-editor/src/doc.js";
 import { loadPack } from "../../../schematic-editor/src/pack.js";
 import { fromFsm, problems, toFsmText } from "../../../fsm-editor/src/index.js";
+import { arc, layoutText, RADIUS, readAny } from "../../../fsm-editor/src/doc.js";
+import { geometry } from "../../../fsm-editor/src/arcs.js";
+import { LABEL_PX } from "../../../fsm-editor/src/draw.js";
+import { expressionOf, patternsOf } from "../../../fsm-editor/src/labels.js";
 import { checkCircuit } from "../../../shared/test/model/formats.mjs";
 import { circuitToFsm } from "../../../shared/src/logic/model/analyze/index.mjs";
 import { behaviour, checkFsm, equivalent, simulateSteps } from "../../../shared/src/logic/model/fsm/fsm.mjs";
@@ -17,7 +21,7 @@ const pack = await loadPack((p) => Deno.readTextFile(new URL(`../../../schematic
 const schema = async (name) => JSON.parse(await read(`../../../shared/src/logic/model/schema/${name}.schema.json`));
 const circuitSchema = await schema("circuit"), fsmSchema = await schema("fsm");
 
-const NAMES = ["full-adder.json", "ripple-carry-adder-4.json", "serial-adder.fsm.json"];
+const NAMES = ["full-adder.json", "ripple-carry-adder-4.json", "serial-adder.fsm.json", "serial-adder.fsm-layout.json"];
 const text = Object.fromEntries(await Promise.all(NAMES.map(async (n) => [n, await read(`../examples/${n}`)])));
 const [fullAdder, ripple, serial] = NAMES.map((n) => JSON.parse(text[n]));
 
@@ -87,6 +91,35 @@ Deno.test("serial adder: valid, readable by the FSM Editor, and unchanged by its
   const doc = fromFsm(serial);
   equal(problems(doc), [], "editor problems");
   equal(toFsmText(doc) === text["serial-adder.fsm.json"], true, "same bytes");
+});
+
+Deno.test("serial adder: the side file gives a2 and a6 corners, and the FSM Editor writes the same side file back", () => {
+  const side = text["serial-adder.fsm-layout.json"], doc = readAny(text["serial-adder.fsm.json"], side);
+  equal(doc.arcs.filter((a) => a.via).map((a) => a.id), ["a2", "a6"], "arcs with corners");
+  equal(toFsmText(doc) === text["serial-adder.fsm.json"], true, "the machine is unchanged");
+  equal(layoutText(doc) === side, true, "same bytes");
+});
+
+Deno.test("serial adder: with the side file, no arc runs through another arc's label, no self-loop through its own, and no label touches a state or label", () => {
+  const doc = readAny(text["serial-adder.fsm.json"], text["serial-adder.fsm-layout.json"]), geo = geometry(doc);
+  // The editor draws a condition as an expression. The box allows 0.55 em for every character of that
+  // whole label ("A'B + AB' / 1", spaces and primes included), which is wider than the typeset label, and 32 px of height.
+  const { inputs } = doc.machine, label = (a) => `${expressionOf(patternsOf(a.when, inputs), inputs)} / ${a.outputs.S}`;
+  const boxAt = ([x, y], t) => { const half = 0.55 * LABEL_PX * t.length / 2; return { min: [x - half, y - 16], max: [x + half, y + 16] }; };
+  const boxes = new Map([...geo].map(([id, g]) => [id, boxAt(g.label, label(arc(doc, id)))]));
+  const gap = (box, [x, y]) => Math.hypot(Math.max(box.min[0] - x, 0, x - box.max[0]), Math.max(box.min[1] - y, 0, y - box.max[1]));
+  // Points at most 1 px apart, so a line cannot slip between two samples.
+  const dense = (pts) => pts.slice(1).flatMap((q, i) => {
+    const p = pts[i], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1])));
+    return Array.from({ length: n + 1 }, (_, k) => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]);
+  });
+  const bad = [];
+  for (const [id, box] of boxes) {
+    for (const [other, g] of geo) if ((other !== id || arc(doc, id).from === arc(doc, id).to) && dense(g.samples).some((p) => gap(box, p) < 3)) bad.push(`label ${id} on curve ${other}`);
+    for (const [other, b] of boxes) if (other > id && box.min[0] < b.max[0] && b.min[0] < box.max[0] && box.min[1] < b.max[1] && b.min[1] < box.max[1]) bad.push(`label ${id} on label ${other}`);
+    for (const s of doc.states) if (gap(box, [s.x, s.y]) < RADIUS) bad.push(`label ${id} on state ${s.id}`);
+  }
+  equal(bad, [], "crossings");
 });
 
 const stateOf = { 0: "Carry0", 1: "Carry1" };
