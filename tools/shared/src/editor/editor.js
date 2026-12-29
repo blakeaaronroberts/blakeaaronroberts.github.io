@@ -419,7 +419,7 @@ export function createEditor(root, config, options = {}) {
     move: (a) => commit(moveSelected(doc, a.dir.map((v) => v * (grid || 1)))),
     pan: (a) => camera.panBy(-a.by[0], -a.by[1]),
   };
-  stops.push(bindKeys(root, {
+  const keys = {
     handle: (a, e) => (typeof a === "string" ? actions[a](e) : actions[a.action](a, e)),
     letter: (e) => {
       if (e.key === "?") { shell.keys.toggle(); return; }
@@ -429,7 +429,8 @@ export function createEditor(root, config, options = {}) {
     },
     ctx: () => ({ selected: sel.total(selection) > 0 }),
     space: (held) => { spaceHeld = held; if (!gesture.active) svg.dataset.pan = held ? "held" : ""; },
-  }));
+  };
+  stops.push(bindKeys(root, keys));
   const clicked = new WeakSet();   // BUG27: the shell and a docked pane's parts both hear a click; it runs once
   const onCommandClick = (e) => {   // every command button: toolbar, Symbols pane, Selection pane
     if (clicked.has(e)) return;
@@ -521,6 +522,12 @@ export function createEditor(root, config, options = {}) {
   const saveRail = () => { try { win?.localStorage?.setItem(railKey, JSON.stringify(rail)); } catch { /* the layout is not kept */ } };
   panes = shell.mountPanes({ rail, getView: () => view, sheet: false, save: saveRail, onRefit: () => { if (camera.isFitted()) { camera.refit(); fitScale = camera.cam.scale; } }, selectionPane: shell.el.querySelector(".fe-right .fe-selection-pane") });
   panes.railShow();
+  // BDHOT1: a host may move toolbar buttons to its own bar, out of the root (figure-editor lendToolbar): each keeps its click, and the
+  // editor's keys while it has the focus. Bound here, once the rail's Open is in the toolbar. Space presses the button; Ctrl+S is the host's.
+  for (const b of shell.toolbar?.querySelectorAll?.("[data-cmd]") ?? []) {
+    on(b, "click", onCommandClick);
+    stops.push(bindKeys(b, { ...keys, skip: (e) => root.contains(b) || e.key === " " || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") }));
+  }
   shell.life.observe(new ResizeObserver(() => { const fitted = camera.isFitted(); camera.applyCamera(); if (fitted) { camera.refit(); fitScale = camera.cam.scale; } }), stageEl);
   render();
   if (needed().length) ready();
