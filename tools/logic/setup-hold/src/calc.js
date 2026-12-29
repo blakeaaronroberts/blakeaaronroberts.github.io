@@ -46,7 +46,7 @@ const n2 = (v) => String(Math.round(v * 100) / 100);
  * Colours are the figure theme's tokens (var(--fig-*)); `label` supplies the words.
  */
 export function timingFigure(r, p, label = {}) {
-  const L = { clk: "CLK", data: "D", setup: "setup", hold: "hold", change: "data may change", ...label };
+  const L = { clk: "CLK", data: "D", setup: "setup", hold: "hold", change: "data may change", aria: "Timing figure", ...label };
   const W = 640, H = 230, x0 = 60, x1 = W - 30;
   const span = Math.max(p.tc + Math.abs(p.skew), r.setupNeed, r.holdArrive, p.tpcq + p.tpd) * 1.15 || 1;
   const X = (t) => x0 + (t / span) * (x1 - x0);
@@ -55,7 +55,7 @@ export function timingFigure(r, p, label = {}) {
   const ink = "var(--fig-ink)", muted = "var(--fig-muted)";
   const clk = (hi, lo) => `M${n2(x0)} ${lo}H${n2(X(0))}V${hi}H${n2(X(p.tc / 2))}V${lo}H${n2(X(p.tc))}V${hi}H${n2(X(p.tc + p.tc / 2 > span ? span : p.tc + p.tc / 2))}`;
   const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" font-family="var(--fig-font, sans-serif)" font-size="12">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${L.aria}" font-family="var(--fig-font, sans-serif)" font-size="12">`,
     `<rect width="${W}" height="${H}" fill="var(--fig-background)"/>`,
     `<text x="8" y="50" fill="${ink}">${L.clk}</text>`,
     `<path d="${clk(30, 60)}" fill="none" stroke="${ink}" stroke-width="1.5"/>`,

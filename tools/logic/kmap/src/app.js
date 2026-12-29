@@ -37,13 +37,15 @@ function drawMap(m, onCell) {
   m.colCodes.forEach((code, c) => s.append(text(left + c * CELL + CELL / 2, top - 22, code, "km-muted", "middle", 14)));
   m.rowCodes.forEach((code, r) => s.append(text(left - 8, top + r * CELL + CELL / 2 + 5, code, "km-muted", "end", 14)));
   m.cells.forEach((row, r) => row.forEach((cell, c) => {
-    const g = svg("g", { class: "km-cell", tabindex: 0, role: "button", "aria-label": fill(S.cellAria, { row: m.rowCodes[r], col: m.colCodes[c], minterm: cell.minterm, value: cell.value === "-" ? S.dontCare : cell.value }) });
+    const g = svg("g", { class: "km-cell", tabindex: 0, role: "button", "aria-label": fill(S.cellAria, { row: m.rowCodes[r], col: m.colCodes[c], minterm: cell.minterm, value: cell.value === "-" ? `${shownCell(cell.value)}, ${S.dontCare}` : cell.value }) });
     g.append(svg("rect", { x: left + c * CELL, y: top + r * CELL, width: CELL, height: CELL }));
-    g.append(text(left + c * CELL + CELL - 5, top + r * CELL + 13, String(cell.minterm), "km-muted", "end", 10));
     g.append(text(left + c * CELL + CELL / 2, top + r * CELL + CELL / 2 + 7, shownCell(cell.value), cell.value === "-" ? "km-x km-muted" : "", "middle", 22));
     g.addEventListener("click", () => onCell(r, c));
     g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onCell(r, c); } });
-    s.append(g);
+    // The minterm number is drawn beside the button, not in it: the button's visible text is its value, which its name says too.
+    const number = text(left + c * CELL + CELL - 5, top + r * CELL + 13, String(cell.minterm), "km-muted km-minterm", "end", 10);
+    number.setAttribute("aria-hidden", "true");
+    s.append(g, number);
   }));
   // The groups: one colour and dash each, nested outlines inset a little more each time. A side that runs off the map's edge (a group that
   // wraps round) is left open, so the pieces read as one group.

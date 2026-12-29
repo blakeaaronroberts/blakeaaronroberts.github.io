@@ -9,6 +9,7 @@
 .km-svg .km-cell rect { fill: var(--role-surface); stroke: none; }
 .km-svg .km-cell:hover rect, .km-svg .km-cell:focus-visible rect { stroke: var(--role-accent); stroke-width: 2; }
 .km-svg .km-cell { cursor: pointer; outline: none; }
+.km-svg .km-minterm { pointer-events: none; }
 .km-svg .km-x { font-style: italic; }
 .km-svg .km-line { fill: none; stroke-width: 2.5; stroke-linecap: round; }
 .km-svg .km-badge { font-weight: 700; font-size: 11px; }
