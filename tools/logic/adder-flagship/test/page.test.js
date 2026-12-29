@@ -82,6 +82,14 @@ Deno.test("page: the state machine is drawn with its side file, so the outer sel
   assert(!/<text/.test(svg), "no untypeset label");
 });
 
+Deno.test("page: each figure says Loading until its drawing or its error message replaces it", () => {
+  const boxes = { "ripple-drawing": {}, "serial-drawing": {} };
+  const waiting = /<script>\n([\s\S]*?)<\/script>\n<script type="module">/.exec(page)[1];   // a plain script, so it runs before the module's imports load
+  new Function("document", waiting)({ getElementById: (id) => boxes[id] });
+  equal(boxes, { "ripple-drawing": { textContent: "Loading" }, "serial-drawing": { textContent: "Loading" } }, "both boxes");
+  assert(/box\.innerHTML = /.test(script) && /box\.textContent = /.test(script), "the drawing and the message each replace the whole box");
+});
+
 Deno.test("page: a file that does not load leaves a message in its own figure and the other figure drawn", async () => {
   const r = await runPage({ broken: "ripple-carry-adder-4.json" });
   assert(/^Not drawn: .*ripple-carry-adder-4\.json.*404/.test(r.ripple.textContent), r.ripple.textContent);

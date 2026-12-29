@@ -11,7 +11,7 @@ One full adder used two ways: four copies side by side (a four-bit ripple-carry 
 | `serial-adder.fsm.json` | `fsm/0.1` | Two states, `Carry0` and `Carry1`; inputs `A`, `B`; output `S` |
 | `serial-adder.fsm-layout.json` | `fsm-layout/0.2` | Side file for that machine: state positions, and corners that take the outer self-loop of each state around the inner loop's label |
 
-The circuits open in the Schematic Editor and the machine opens in the FSM Editor. The FSM Editor reads the side file only from a project ZIP, where it is named `fsm-layout.json` beside `fsm.json`. Opening `serial-adder.fsm.json` alone uses the automatic layout, which draws a line through two labels. A page reads both with `readAny(machineText, sideText)` from `tools/fsm-editor/src/index.js`.
+The circuits open in the Schematic Editor and the machine opens in the FSM Editor. The FSM Editor reads the side file only from a project ZIP, where it is named `fsm-layout.json` beside `fsm.json`. Opening `serial-adder.fsm.json` alone uses the automatic layout, without those positions and corners. A page reads both with `readAny(machineText, sideText)` from `tools/fsm-editor/src/index.js`.
 
 ## Using the serial adder
 

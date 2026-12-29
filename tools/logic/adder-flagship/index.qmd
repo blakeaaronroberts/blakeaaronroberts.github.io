@@ -47,6 +47,10 @@ Serial adder, a Mealy state machine: the state is the carry. Double ring: start 
   @media (max-width: 1000px) { .af-pair { grid-template-columns: minmax(0, 1fr); } }
 </style>
 <noscript><p>The drawings need JavaScript.</p></noscript>
+<script>
+  // Set here, not in the page text, so that a reader without JavaScript is not told to wait.
+  for (const id of ["ripple-drawing", "serial-drawing"]) document.getElementById(id).textContent = "Loading";
+</script>
 <script type="module">
   import { figureSvg, loadPack, typesetAll } from "../../schematic-editor/src/index.js";
   import { diagramSvg, readAny, typesetNeeded } from "../../fsm-editor/src/index.js";
