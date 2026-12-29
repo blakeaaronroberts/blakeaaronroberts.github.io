@@ -1,6 +1,7 @@
 // Arc geometry: where each arc runs, from the states alone (no stored ports).
 import * as D from "../src/doc.js";
-import { distToArc, geometry } from "../src/arcs.js";
+import { distToArc, geometry, labelHalf } from "../src/arcs.js";
+import { crossings } from "../src/layout.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -97,4 +98,37 @@ Deno.test("two loops on a state and two nested bends keep their labels clear, wh
     d = { ...d, arcs: d.arcs.map((a) => ({ ...a, when: "AB + CD" })) };
     eq(crossed(d, () => 55), [], `direction ${k * 30} degrees:`);
   }
+});
+
+/** States at `points` (S0 first) and arcs as [from, to, when, via?]. */
+function build(points, arcs) {
+  let d = D.newDoc("T"); const ids = ["S0"];
+  d = D.moveState(d, "S0", points[0][0] - d.states[0].x, points[0][1] - d.states[0].y);
+  for (const p of points.slice(1)) { const r = D.addState(d, p); d = r.doc; ids.push(r.id); }
+  for (const [f, t, , via] of arcs) d = D.addArc(d, ids[f], ids[t], via ?? []).doc;
+  return { ...d, arcs: d.arcs.map((a, i) => ({ ...a, when: arcs[i][2] })) };
+}
+
+Deno.test("an arc with corners keeps its label clear on an upright leg, and its path is the stored corners", () => {
+  const d = build([[0, 0], [0, 600]], [[0, 1, "AB + CD", [[300, 0], [300, 600]]]]);
+  eq(crossed(d, () => 55), []);
+  eq(geometry(d).get(d.arcs[0].id).path, "M 70 0 L 300 0 L 300 600 L 70 600");
+  eq(crossed(build([[0, 0], [600, 0]], [[0, 0, "AB + CD", [[-200, -100], [-200, 100]]]]), () => 55), [], "a loop with corners:");
+});
+
+Deno.test("three loops with unequal labels: each goes round every label and loop inside it", () => {
+  const W = { "AB' + CD + A'C": 90, A: 14, B: 14 };
+  for (const whens of [["AB' + CD + A'C", "A", "B"], ["A", "AB' + CD + A'C", "B"], ["A", "B", "AB' + CD + A'C"]]) for (let k = 0; k < 12; k++) {
+    const t = k * Math.PI / 6, p = [Math.round(300 * Math.cos(t)), Math.round(300 * Math.sin(t))];
+    const d = build([p, [-p[0], -p[1]]], whens.map((w) => [0, 0, w]));
+    eq(crossed(d, (a) => W[a.when]), [], `${whens[0]} first, ${k * 30} degrees:`);
+    eq(crossings(d), 3, "only their shared ends touch");
+  }
+});
+
+Deno.test("label width: XOR signs and the space between factors are counted", () => {
+  const d = build([[0, 0], [0, 400]], [[0, 1, "A^B^C"]]);
+  assert(labelHalf(d, d.arcs[0]) >= 59, "A^B^C");
+  const six = { ...d, machine: { ...d.machine, inputs: ["A", "B", "C", "D", "E", "F"] } };
+  assert(labelHalf(six, { ...d.arcs[0], when: ["000000"] }) >= 68, "six inputs");
 });
