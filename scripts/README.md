@@ -33,6 +33,7 @@ flowchart TD
 | Script | When | Inputs | Output |
 |---|---|---|---|
 | `privacy-scan.js` | CI (twice), before every push to `main` | git-tracked files, `_site/` if present, `privacy-allow.json` | Exit 1 on a tracked `*_CV_*.pdf`, a phone number, a GPA, or an email not on the allow list. Prints file and kind only, never the match |
+| `link-check.js`, `lychee.toml` | by hand, after a render | `_site/`, Lychee installed separately; `--offline` for local links only | Lychee's report; exit 2 on broken links |
 | `sri.js` | post-render; `--check` in CI; `--hash <url>` to get a hash | `_site/` pages, `third-party.json` | Adds `integrity` and `crossorigin` to external scripts; `--check` fails if one has no pinned hash |
 | `third-party.json` | data | | Pinned CDN script URLs with SHA-384, `vendored` files with sources, `blocked` URLs |
 | `copy-infohub.js` | post-render | `infohub/` | Copies it byte for byte to `_site/infohub/` and fails if any byte differs |
@@ -42,7 +43,8 @@ flowchart TD
 Usage lines (copied from the scripts):
 
 ```
-quarto run scripts/privacy-scan.js
+quarto run scripts/privacy-scan.js [--staged]
+quarto run scripts/link-check.js [--offline]
 quarto run scripts/sri.js              # add integrity to _site pages
 quarto run scripts/sri.js --check      # fail if an external <script src> lacks a pinned hash
 quarto run scripts/sri.js --hash <url> # print the SHA-384 value
