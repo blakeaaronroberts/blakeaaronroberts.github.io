@@ -120,7 +120,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | In progress 2026-12-29 | 2026-12-29  |
 | STAB2 | Fix what STAB1 fails, with one UX designer. Opus 5.6, medium (UX designer: Sonnet, medium). | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
 | CHK1 | Pre-commit privacy scan and Lychee link check. Opus 5.6, medium. | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
-| DOC1 | Engineering requirements, interface definitions, block diagram and document generator ready for students, marked optional; runs alongside STAB1. Opus 5.6, medium. | Review stop 2026-12-29: doc1 f42934c3, not merged. New string on the four tool pages (unapproved): "Optional for students, not required." | 2026-12-29  |
+| DOC1 | Engineering requirements, interface definitions, block diagram and document generator ready for students, marked optional; runs alongside STAB1. Opus 5.6, medium. | Merged and pushed 2026-12-29 (deployed). Unchecked by mouse: Block Diagram place/connect, Doc Generator outline switch. | 2026-12-29  |
 | FLAG1 | Four-bit ripple-carry adder flagship with a small state machine demo; check the state machine tool first. Opus 5.6, medium. | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
 | REC1 | Add the end-of-session update of the Action Items sheet and Steward Log to the Steward instructions. Opus 5.6, medium. | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
 | PROT1 | Dated protected-rules file for the Steward plus a commit hook that rejects unapproved removals; after CHK1. The weekly diff needs no batch. Opus 5.6, medium. | Proposed 2026-12-29; not dispatched | 2026-12-29 |
@@ -194,8 +194,8 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 | F30 | Small logo for browser tabs (favicon), light and dark; the design is shown to Blake before it goes live. Soon (Blake, 2026-11-28) | Open | 2026-11-28 |
 | F24 | Editor uses scenario `initial` and `force` (circuit-model C14) instead of its own hand-set Frame 0 values | In progress; open: F24.4 adapter fixes, F24.5 handover (audit 2026-12-11). | 2026-11-19 |
 | F25 | Hardening and records from the 2026-11-20 reviews: CI gates, privacy scan, integrity hashes, housekeeping, licence table | In progress; open: F25.5 licence table, F25.1 unconfirmed (audit 2026-12-11). | 2026-11-20 |
-| F26 | Self-host fonts, MathJax, WaveDrom and DigitalJS (before launch) | WaveDrom and DigitalJS built on f26-f27 7b4ef066, await merge; MathJax open (needs shared owner) | 2026-11-20 |
-| F27 | Figure fixes from the Aesthetic review: K-map page, DigitalJS plate, editor demo | F27.1-2 built on f26-f27; F27.3 editor demo open | 2026-11-20 |
+| F26 | Self-host fonts, MathJax, WaveDrom and DigitalJS (before launch) | WaveDrom and DigitalJS self-hosted, merged and pushed 2026-12-29; MathJax open (needs shared owner) | 2026-11-20 |
+| F27 | Figure fixes from the Aesthetic review: K-map page, DigitalJS plate, editor demo | F27.1-2 merged and pushed 2026-12-29; F27.3 editor demo open | 2026-11-20 |
 | F26m | Self-host MathJax (left from F26): tools/shared/src/mathjax.js pins the CDN and a test locks _quarto.yml to it. | Proposed 2026-12-28 | Blake (queue) |
 | F27.3 | Editor demo figure fix (left from F27; tool code, builder-editor). | Proposed 2026-12-28 | Blake (queue) |
 | F23 | FSM tool: state diagram, transition table and equations kept in sync (waits for circuit-model C15) | In progress; open: table/equations/run views; see FSM2 (audit 2026-12-11). | 2026-11-19 |
