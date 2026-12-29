@@ -39,6 +39,8 @@ verified: e93f6b0
 
 **Model.** sonnet. Replies on sync: five lines.
 
+**Records (Blake, 2026-12-29).** At the end of each session, briefly update two claude.ai artifacts on Blake's account: the "Rising Edge Action Items" sheet and the Steward Log (titled "Overseer Log"). Find them by title; do not put their links in this public repo. If you cannot reach one, say so.
+
 **Read.** `docs/cards/MATRIX.md` only, then the batch.
 
 **Report.** Short, scannable, decisions as prompts to Blake. Load `steward-update` before every report.
