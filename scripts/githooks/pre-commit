@@ -1,6 +1,13 @@
 #!/bin/sh
-# Blocks a commit whose staged content fails the privacy scan (scripts/README.hooks.md).
+# Blocks a commit whose staged content fails the privacy scan or changes a listed Steward rule without an approval
+# (scripts/README.hooks.md).
 if ! quarto run scripts/privacy-scan.js --staged; then
   echo "pre-commit: commit blocked by the privacy scan. Fix the files named above, git add them, commit again." >&2
+  exit 1
+fi
+# The copy beside this hook, so a worktree whose branch lacks the script is still checked. No copy: skip.
+rules="$(dirname "$0")/../steward-rules-check.js"
+if [ -f "$rules" ] && ! quarto run "$rules" --staged; then
+  echo "pre-commit: commit blocked by the Steward rules check (scripts/steward-rules.md)." >&2
   exit 1
 fi
