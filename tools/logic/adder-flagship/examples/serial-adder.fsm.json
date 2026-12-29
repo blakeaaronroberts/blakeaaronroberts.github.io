@@ -1,0 +1,94 @@
+{
+  "schema": "fsm/0.1",
+  "id": "serial_adder",
+  "title": "Serial adder: the state is the carry",
+  "kind": "mealy",
+  "inputs": [
+    "A",
+    "B"
+  ],
+  "outputs": [
+    "S"
+  ],
+  "states": [
+    {
+      "id": "Carry0",
+      "title": "Carry is 0"
+    },
+    {
+      "id": "Carry1",
+      "title": "Carry is 1"
+    }
+  ],
+  "reset": "Carry0",
+  "transitions": [
+    {
+      "from": "Carry0",
+      "to": "Carry0",
+      "when": [
+        "00"
+      ],
+      "outputs": {
+        "S": "0"
+      }
+    },
+    {
+      "from": "Carry0",
+      "to": "Carry0",
+      "when": [
+        "01",
+        "10"
+      ],
+      "outputs": {
+        "S": "1"
+      }
+    },
+    {
+      "from": "Carry0",
+      "to": "Carry1",
+      "when": [
+        "11"
+      ],
+      "outputs": {
+        "S": "0"
+      }
+    },
+    {
+      "from": "Carry1",
+      "to": "Carry0",
+      "when": [
+        "00"
+      ],
+      "outputs": {
+        "S": "1"
+      }
+    },
+    {
+      "from": "Carry1",
+      "to": "Carry1",
+      "when": [
+        "01",
+        "10"
+      ],
+      "outputs": {
+        "S": "0"
+      }
+    },
+    {
+      "from": "Carry1",
+      "to": "Carry1",
+      "when": [
+        "11"
+      ],
+      "outputs": {
+        "S": "1"
+      }
+    }
+  ],
+  "encoding": {
+    "type": "binary",
+    "bits": [
+      "C"
+    ]
+  }
+}
