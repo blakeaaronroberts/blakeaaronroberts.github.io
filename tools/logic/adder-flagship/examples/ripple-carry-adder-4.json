@@ -1,0 +1,390 @@
+{
+  "schema": "circuit/0.4",
+  "id": "ripple_carry_adder_4",
+  "title": "Four-bit ripple-carry adder",
+  "grid_cm": 0.25,
+  "elements": [
+    { "id": "FA3", "type": "block", "at": [-54, 0], "params": { "shape": "rect", "w": 6, "h": 4, "label": "$\\mathrm{FA}_3$", "module": "full_adder", "pins": { "left": [{ "name": "Cout", "label": "$C_{\\mathrm{out}}$" }], "right": [{ "name": "Cin", "label": "$C_{\\mathrm{in}}$" }], "top": [{ "name": "A", "label": "$A$" }, { "name": "B", "label": "$B$" }], "bottom": [{ "name": "S", "label": "$S$" }] } } },
+    { "id": "FA2", "type": "block", "at": [-36, 0], "params": { "shape": "rect", "w": 6, "h": 4, "label": "$\\mathrm{FA}_2$", "module": "full_adder", "pins": { "left": [{ "name": "Cout", "label": "$C_{\\mathrm{out}}$" }], "right": [{ "name": "Cin", "label": "$C_{\\mathrm{in}}$" }], "top": [{ "name": "A", "label": "$A$" }, { "name": "B", "label": "$B$" }], "bottom": [{ "name": "S", "label": "$S$" }] } } },
+    { "id": "FA1", "type": "block", "at": [-18, 0], "params": { "shape": "rect", "w": 6, "h": 4, "label": "$\\mathrm{FA}_1$", "module": "full_adder", "pins": { "left": [{ "name": "Cout", "label": "$C_{\\mathrm{out}}$" }], "right": [{ "name": "Cin", "label": "$C_{\\mathrm{in}}$" }], "top": [{ "name": "A", "label": "$A$" }, { "name": "B", "label": "$B$" }], "bottom": [{ "name": "S", "label": "$S$" }] } } },
+    { "id": "FA0", "type": "block", "at": [0, 0], "params": { "shape": "rect", "w": 6, "h": 4, "label": "$\\mathrm{FA}_0$", "module": "full_adder", "pins": { "left": [{ "name": "Cout", "label": "$C_{\\mathrm{out}}$" }], "right": [{ "name": "Cin", "label": "$C_{\\mathrm{in}}$" }], "top": [{ "name": "A", "label": "$A$" }, { "name": "B", "label": "$B$" }], "bottom": [{ "name": "S", "label": "$S$" }] } } }
+  ],
+  "ports": [
+    { "id": "A3", "dir": "in", "at": [-55, 12], "label": "$A_3$", "side": "left" },
+    { "id": "B3", "dir": "in", "at": [-53, 12], "label": "$B_3$", "side": "right" },
+    { "id": "S3", "dir": "out", "at": [-54, -12], "label": "$S_3$", "side": "down" },
+    { "id": "A2", "dir": "in", "at": [-37, 12], "label": "$A_2$", "side": "left" },
+    { "id": "B2", "dir": "in", "at": [-35, 12], "label": "$B_2$", "side": "right" },
+    { "id": "S2", "dir": "out", "at": [-36, -12], "label": "$S_2$", "side": "down" },
+    { "id": "A1", "dir": "in", "at": [-19, 12], "label": "$A_1$", "side": "left" },
+    { "id": "B1", "dir": "in", "at": [-17, 12], "label": "$B_1$", "side": "right" },
+    { "id": "S1", "dir": "out", "at": [-18, -12], "label": "$S_1$", "side": "down" },
+    { "id": "A0", "dir": "in", "at": [-1, 12], "label": "$A_0$", "side": "left" },
+    { "id": "B0", "dir": "in", "at": [1, 12], "label": "$B_0$", "side": "right" },
+    { "id": "S0", "dir": "out", "at": [0, -12], "label": "$S_0$", "side": "down" },
+    { "id": "Cin", "dir": "in", "at": [12, 0], "label": "$C_{\\mathrm{in}}$", "side": "right" },
+    { "id": "Cout", "dir": "out", "at": [-66, 0], "label": "$C_{\\mathrm{out}}$", "side": "left" }
+  ],
+  "nets": {
+    "A0": ["A0", "FA0.A"],
+    "A1": ["A1", "FA1.A"],
+    "A2": ["A2", "FA2.A"],
+    "A3": ["A3", "FA3.A"],
+    "B0": ["B0", "FA0.B"],
+    "B1": ["B1", "FA1.B"],
+    "B2": ["B2", "FA2.B"],
+    "B3": ["B3", "FA3.B"],
+    "Cin": ["Cin", "FA0.Cin"],
+    "Cout": ["Cout", "FA3.Cout"],
+    "S0": ["FA0.S", "S0"],
+    "S1": ["FA1.S", "S1"],
+    "S2": ["FA2.S", "S2"],
+    "S3": ["FA3.S", "S3"],
+    "C1": ["FA0.Cout", "FA1.Cin"],
+    "C2": ["FA1.Cout", "FA2.Cin"],
+    "C3": ["FA2.Cout", "FA3.Cin"]
+  },
+  "wires": [
+    { "id": "w1", "from": "A3", "to": "FA3.A", "arrow": "end" },
+    { "id": "w2", "from": "B3", "to": "FA3.B", "arrow": "end" },
+    { "id": "w3", "from": "FA3.S", "to": "S3", "arrow": "end" },
+    { "id": "w4", "from": "A2", "to": "FA2.A", "arrow": "end" },
+    { "id": "w5", "from": "B2", "to": "FA2.B", "arrow": "end" },
+    { "id": "w6", "from": "FA2.S", "to": "S2", "arrow": "end" },
+    { "id": "w7", "from": "A1", "to": "FA1.A", "arrow": "end" },
+    { "id": "w8", "from": "B1", "to": "FA1.B", "arrow": "end" },
+    { "id": "w9", "from": "FA1.S", "to": "S1", "arrow": "end" },
+    { "id": "w10", "from": "A0", "to": "FA0.A", "arrow": "end" },
+    { "id": "w11", "from": "B0", "to": "FA0.B", "arrow": "end" },
+    { "id": "w12", "from": "FA0.S", "to": "S0", "arrow": "end" },
+    { "id": "w13", "from": "Cin", "to": "FA0.Cin", "arrow": "end" },
+    { "id": "w14", "from": "FA0.Cout", "to": "FA1.Cin", "arrow": "end" },
+    { "id": "w15", "from": "FA1.Cout", "to": "FA2.Cin", "arrow": "end" },
+    { "id": "w16", "from": "FA2.Cout", "to": "FA3.Cin", "arrow": "end" },
+    { "id": "w17", "from": "FA3.Cout", "to": "Cout", "arrow": "end" }
+  ],
+  "groups": {
+    "A": ["A3", "A2", "A1", "A0"],
+    "B": ["B3", "B2", "B1", "B0"],
+    "S": ["S3", "S2", "S1", "S0"]
+  },
+  "modules": {
+    "full_adder": {
+      "title": "Full adder",
+      "elements": [
+        {
+          "id": "xor1",
+          "type": "xor_gate",
+          "at": [
+            0,
+            24
+          ]
+        },
+        {
+          "id": "and1",
+          "type": "and_gate",
+          "at": [
+            0,
+            12
+          ]
+        },
+        {
+          "id": "and2",
+          "type": "and_gate",
+          "at": [
+            0,
+            0
+          ]
+        },
+        {
+          "id": "and3",
+          "type": "and_gate",
+          "at": [
+            0,
+            -12
+          ]
+        },
+        {
+          "id": "xor2",
+          "type": "xor_gate",
+          "at": [
+            20,
+            22
+          ]
+        },
+        {
+          "id": "or1",
+          "type": "or_gate",
+          "at": [
+            20,
+            6
+          ]
+        },
+        {
+          "id": "or2",
+          "type": "or_gate",
+          "at": [
+            36,
+            -2
+          ]
+        }
+      ],
+      "ports": [
+        {
+          "id": "A",
+          "dir": "in",
+          "at": [
+            -40,
+            13
+          ],
+          "label": "$A$",
+          "side": "left"
+        },
+        {
+          "id": "B",
+          "dir": "in",
+          "at": [
+            -40,
+            7
+          ],
+          "label": "$B$",
+          "side": "left"
+        },
+        {
+          "id": "Cin",
+          "dir": "in",
+          "at": [
+            -40,
+            -1
+          ],
+          "label": "$C_{\\mathrm{in}}$",
+          "side": "left"
+        },
+        {
+          "id": "S",
+          "dir": "out",
+          "at": [
+            48,
+            22
+          ],
+          "label": "$S$",
+          "side": "right"
+        },
+        {
+          "id": "Cout",
+          "dir": "out",
+          "at": [
+            48,
+            -2
+          ],
+          "label": "$C_{\\mathrm{out}}$",
+          "side": "right"
+        }
+      ],
+      "nets": {
+        "A": [
+          "A",
+          "and1.A",
+          "and3.A",
+          "xor1.A"
+        ],
+        "B": [
+          "B",
+          "and1.B",
+          "and2.A",
+          "xor1.B"
+        ],
+        "Cin": [
+          "Cin",
+          "and2.B",
+          "and3.B",
+          "xor2.B"
+        ],
+        "Cout": [
+          "Cout",
+          "or2.Y"
+        ],
+        "S": [
+          "S",
+          "xor2.Y"
+        ],
+        "n1": [
+          "and1.Y",
+          "or1.A"
+        ],
+        "n2": [
+          "and2.Y",
+          "or1.B"
+        ],
+        "n3": [
+          "and3.Y",
+          "or2.B"
+        ],
+        "n4": [
+          "or1.Y",
+          "or2.A"
+        ],
+        "n5": [
+          "xor1.Y",
+          "xor2.A"
+        ]
+      },
+      "wires": [
+        {
+          "id": "w1",
+          "from": "xor1.A",
+          "to": "and3.A",
+          "via": [
+            [
+              -30,
+              25
+            ],
+            [
+              -30,
+              -11
+            ]
+          ]
+        },
+        {
+          "id": "w2",
+          "from": "xor1.B",
+          "to": "and2.A",
+          "via": [
+            [
+              -26,
+              23
+            ],
+            [
+              -26,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "w3",
+          "from": "xor2.B",
+          "to": "and3.B",
+          "via": [
+            [
+              -22,
+              21
+            ],
+            [
+              -22,
+              -13
+            ]
+          ]
+        },
+        {
+          "id": "w4",
+          "from": "A",
+          "to": "j1"
+        },
+        {
+          "id": "w5",
+          "from": "j1",
+          "to": "and1.A"
+        },
+        {
+          "id": "w6",
+          "from": "Cin",
+          "to": "j2"
+        },
+        {
+          "id": "w7",
+          "from": "j2",
+          "to": "and2.B"
+        },
+        {
+          "id": "w8",
+          "from": "B",
+          "to": "j3"
+        },
+        {
+          "id": "w9",
+          "from": "j4",
+          "to": "and1.B"
+        },
+        {
+          "id": "w10",
+          "from": "xor1.Y",
+          "to": "xor2.A"
+        },
+        {
+          "id": "w11",
+          "from": "xor2.Y",
+          "to": "S"
+        },
+        {
+          "id": "w12",
+          "from": "and1.Y",
+          "to": "or1.A"
+        },
+        {
+          "id": "w13",
+          "from": "and2.Y",
+          "to": "or1.B"
+        },
+        {
+          "id": "w14",
+          "from": "or1.Y",
+          "to": "or2.A"
+        },
+        {
+          "id": "w15",
+          "from": "and3.Y",
+          "to": "or2.B"
+        },
+        {
+          "id": "w16",
+          "from": "or2.Y",
+          "to": "Cout"
+        }
+      ],
+      "junctions": [
+        {
+          "id": "j1",
+          "on": "w1",
+          "at": [
+            -30,
+            13
+          ]
+        },
+        {
+          "id": "j2",
+          "on": "w3",
+          "at": [
+            -22,
+            -1
+          ]
+        },
+        {
+          "id": "j3",
+          "on": "w2",
+          "at": [
+            -26,
+            7
+          ]
+        },
+        {
+          "id": "j4",
+          "on": "w2",
+          "at": [
+            -26,
+            11
+          ]
+        }
+      ],
+      "labels": [
+        {
+          "text": "$A \\oplus B$",
+          "at": [
+            8,
+            24
+          ],
+          "side": "up"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# Adder flagship (`tools/logic/adder-flagship`)
+
+One full adder used two ways: four copies side by side (a four-bit ripple-carry adder), or one copy used again on every clock (a serial adder, as a state machine). Draft. No page yet; the page is step 4 of FLAG1.
+
+## Files (`examples/`)
+
+| File | Format | What it is |
+|---|---|---|
+| `full-adder.json` | `circuit/0.2` | The full adder: the Schematic Editor's sample `full-adder-levels.json` without its drawn levels |
+| `ripple-carry-adder-4.json` | `circuit/0.4` | FA3 to FA0, four instances of the module `full_adder`. Inputs `A3..A0`, `B3..B0`, `Cin`; outputs `S3..S0`, `Cout`; nets `C1` to `C3` are the carries between bits |
+| `serial-adder.fsm.json` | `fsm/0.1` | Two states, `Carry0` and `Carry1`; inputs `A`, `B`; output `S` |
+
+The circuits open in the Schematic Editor and the machine opens in the FSM Editor.
+
+## Using the serial adder
+
+- Give the bits of A and B least significant bit first, one pair per clock.
+- It is a Mealy machine: read `S` before the clock edge, while that pair of bits is on the inputs. After the edge the state is the new carry.
+- Four clocks give four sum bits. The carry out is the state that is left, not one of those bits.
+- A fifth clock with A = B = 0 puts the carry out on `S` and returns the machine to `Carry0`, ready for the next addition. Without it, a carry left over is added into the next sum. The machine has no reset input; `Carry0` is its start state.
+- A carry in of 1 means starting in `Carry1`.
+
+## Limits
+
+The ripple-carry adder has nine inputs. The circuit analyzer makes truth tables for at most eight, so it gives none for `S3` and `Cout`; the simulator runs the whole circuit.
+
+## Build and test
+
+- `quarto run tools/logic/adder-flagship/scripts/build.js` writes the three files. Run it after the Schematic Editor's sample changes; a test fails until you do.
+- `quarto run tools/logic/adder-flagship/test/run.js` checks all 512 inputs of the ripple-carry adder and of the serial adder against integer addition.
