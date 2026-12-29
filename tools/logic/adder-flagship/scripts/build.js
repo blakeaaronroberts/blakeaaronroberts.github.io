@@ -1,11 +1,13 @@
-// Write the three example files of the adder flagship:  quarto run tools/logic/adder-flagship/scripts/build.js
+// Write the four example files of the adder flagship:  quarto run tools/logic/adder-flagship/scripts/build.js
 //
 // full-adder.json             the Schematic Editor's labelled sample, without the levels drawn on its wires
 // ripple-carry-adder-4.json   four instances of that full adder (circuit/0.4 module), carry from right to left
 // serial-adder.fsm.json       one full adder used once per clock; the state is the carry (Mealy, least significant bit first)
+// serial-adder.fsm-layout.json  where that machine's states and two outer self-loops are drawn (fsm-layout/0.2 side file)
 //
 // The circuits are saved by the Schematic Editor's own serializer, so opening and saving one there changes nothing.
 import { parse, serialize } from "../../../schematic-editor/src/doc.js";
+import { fromFsm, layoutText, withCorners } from "../../../fsm-editor/src/doc.js";
 import { loadPack } from "../../../schematic-editor/src/pack.js";
 
 const schematic = new URL("../../../schematic-editor/", import.meta.url);
@@ -79,6 +81,13 @@ const serialAdder = {
   encoding: { type: "binary", bits: ["C"] },
 };
 
+/** The outer self-loop of each state goes around the inner one and its label; the automatic layout runs it through that label. */
+const serialPlaces = { Carry0: [260, 260], Carry1: [260, 460] };
+const serialCorners = [
+  { from: "Carry0", to: "Carry0", when: ["01", "10"], via: [[130, 90], [390, 90]] },
+  { from: "Carry1", to: "Carry1", when: ["11"], via: [[410, 610], [110, 610]] },
+];
+
 /** File name to text. */
 export async function buildFiles() {
   const pack = await loadPack((p) => readSchematic(`symbol-pack/${p}`));
@@ -88,6 +97,7 @@ export async function buildFiles() {
     "full-adder.json": fullAdder,
     "ripple-carry-adder-4.json": serialize(rippleDoc(module), pack),
     "serial-adder.fsm.json": `${JSON.stringify(serialAdder, null, 2)}\n`,
+    "serial-adder.fsm-layout.json": layoutText(withCorners(fromFsm(serialAdder, serialPlaces), serialCorners)),
   };
 }
 
