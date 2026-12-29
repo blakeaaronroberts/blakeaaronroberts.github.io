@@ -1372,3 +1372,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | builder-site | browser test check list | STAB1 | opus/medium
 2026-12-29 | builder-site | n/a | n/a | n/a | stopped (agent a86d419d47f08f9a1)
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a754445a49a888287)
+2026-12-29 | builder-editor | n/a | n/a | n/a | stopped (agent a14ffd7fc85a1dcd9)
+2026-12-29 | builder-site | browser tests from approved check list | STAB1 | opus/medium
