@@ -403,7 +403,7 @@ export function createEditor(root, config, options = {}) {
     },
     grid: () => { if (!grids.length) return; grid = grids[(grids.indexOf(grid) + 1) % grids.length]; if (gridCell) gridCell.textContent = `Grid ${grid}`; layGrid(); say(`Grid ${grid}`); },
     save: () => commands.saveProject(),
-    export: () => commands.exportWindow(),
+    export: () => commands.exportWindow(), exportWindow: () => commands.exportWindow(),   // Ctrl+Enter; the toolbar button
     delete: (e) => {
       if (e?.key === "Backspace" && wiring?.via.length) { wiring.via.pop(); render(); return; }   // takes back one corner
       if (cancelWire()) { render(); return; }

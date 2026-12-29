@@ -64,7 +64,7 @@ export function enhance(root, doc, { options = [], value = "", label = "" } = {}
   const outside = (e) => { if (!root.contains(e.target)) close(); };
   function open() {
     if (isOpen || root.hasAttribute("disabled")) return;
-    isOpen = true; list.removeAttribute?.("hidden") ?? delete list.attrs.hidden; button.setAttribute("aria-expanded", "true");
+    isOpen = true; list.removeAttribute?.("hidden") ?? delete list.attrs?.hidden; button.setAttribute("aria-expanded", "true");
     active = Math.max(0, opts.findIndex(([v]) => v === current)); mark();
     doc.addEventListener?.("click", outside);
   }

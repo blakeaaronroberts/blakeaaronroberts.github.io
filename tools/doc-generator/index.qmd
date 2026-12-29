@@ -11,7 +11,7 @@ css:
   - src/doc-generator.css
 ---
 
-[Guide](../../guides/doc-generator.qmd)
+[Guide](../../guides/doc-generator.qmd) Optional for students, not required.
 
 ```{=html}
 <div id="doc-generator" class="fe-mount"></div>

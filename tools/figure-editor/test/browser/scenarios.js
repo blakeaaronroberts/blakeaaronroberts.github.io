@@ -5057,7 +5057,7 @@ scenarios.wbmodules = async (ctx) => {
         const lends = key === "fsm" || key === "interface";   // these keep the State machine's and Block Diagram's panes
         res.push([at.selected === key && at.off === false && (lends || at.stray === 0), `${where}: ${key} opens (${JSON.stringify(at)})`]);
         if (MODS.includes(key)) res.push([at.mounted && at.size[0] > 200 && at.size[1] > 200 && at.own > 0 && at.rail > 0, `${where}: ${key} fills its tab and lists its panes`]);
-        if (MODS.includes(key)) res.push([at.open === 0, `${where}: ${key} opens no pane on a first visit (DOCK2: a rail icon opens one) (${at.open})`]);
+        if (MODS.includes(key)) res.push([at.open === (key === "requirements" ? 1 : 0), `${where}: ${key} opens ${key === "requirements" ? "its checker (ER8)" : "no pane"} on a first visit (DOCK2: a rail icon opens one) (${at.open})`]);
         if (key === "sim") res.push([at.own >= 3, `${where}: the Simulator's panes are in the rail (${at.own})`]);
       }
       const saved = keys.find((k) => k === "solver") ?? keys.find((k) => k === "requirements");

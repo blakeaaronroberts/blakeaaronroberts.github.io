@@ -101,3 +101,18 @@ Deno.test("the editor has an Export button in the File group, the command and a 
   assert(!q.bar().querySelector('[data-cmd="exportWindow"]'), "no exports, no button");
   plain.destroy();
 });
+
+Deno.test("DOC1: a click on the toolbar's Export button opens the Export window", () => {
+  const p = page(), before = globalThis.document;
+  globalThis.document = p.docs;
+  try {
+    const ed = createEditor(p.root, config, { actions: false });
+    assert(!p.root.querySelector("dialog.fe-xw"), "not built before it is asked for");
+    const b = p.bar().querySelector('[data-cmd="exportWindow"]');
+    b.fire("click", { target: b });
+    const win = p.root.querySelector("dialog.fe-xw");
+    assert(win && win.hasAttribute("open"), "the window is open");
+    win.close();   // the file list is not under test
+    ed.destroy();
+  } finally { globalThis.document = before; }
+});
