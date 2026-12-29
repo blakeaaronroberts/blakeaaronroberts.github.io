@@ -35,6 +35,8 @@ Labels: **Goal** (one sentence), **Inputs** (exact file paths and line ranges, n
 5. Checks: the checks card plus anything specific.
 6. Stop and report: at most eight lines (result, commit, tests, skipped, one decision for Blake); update Status and Messages.
 
+**Browser tests (STAB1; added 2026-12-29 after Blake caught merges without them).** Every brief that changes a page, tool, style or shared code adds: "Before reporting, render the site and run the Playwright checks (`scripts/browser/README.md`), and add or extend a check for what you changed; report the result." Run `quarto render` only if no preview is running. **Merge gate:** never put a merge to Blake until the report shows the browser result; if it is missing, run it first (a `local-runner`) or say in the prompt exactly what was not run.
+
 The batch file named in the brief must exist where the agent can read it: commit it, copy it into the worktree, or give its absolute main-repo path (2026-12-28: untracked batch files were invisible from worktrees and stalled all four builders). Paired critic: launch it first and put its agent ID in the builder brief (see `critics`).
 Every brief says: "Never spawn subagents", "No screenshots", "Files to read: <paths>, no repo sweeps", "first do a test write in an owned path; if denied, stop and report", "stop and report at 40 turns".
 
