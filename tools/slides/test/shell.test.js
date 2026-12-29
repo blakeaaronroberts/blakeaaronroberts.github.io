@@ -20,7 +20,7 @@ Deno.test("mount() draws the shell: toolbar, status line, side panes, undo and t
   assert(h.includes('data-cmd="exportWindow"') && h.includes('data-cmd="help"'));
   assert(!h.includes("data-html"), "data-html");
   for (const added of ["fe-resizer", 'class="slides-pane"', 'data-cmd="undo"', 'data-cmd="redo"', 'data-mode="slides"', 'data-mode="source"', 'data-slide="duplicate"', 'data-block="table"', "slides-format", "fe-export", "slides-hl", "slides-source-wrap", "slides-others"]) assert(h.includes(added), added);
-  for (const kept of ["data-open", "data-save-deck", "data-insert", "data-layout", "data-present", "data-print", "<textarea", "<iframe"]) assert(h.includes(kept), kept);
+  for (const kept of ["data-md", 'data-cmd="open"', "data-open-deck", "data-save-deck", "data-insert", "data-layout", "data-present", "data-print", "<textarea", "<iframe"]) assert(h.includes(kept), kept);
   assert(!/<a [^>]*href/.test(h), "a link out");
 }));
 

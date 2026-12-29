@@ -8,6 +8,7 @@ import { createDeck, EXAMPLES, exportHtml, imageType, installNav, mathKey, PREVI
 import { editableName } from "../../shared/src/shell.js";
 import { createShell } from "../../shared/src/editor/shell/index.js";
 import { BUTTON } from "../../shared/src/editor/shell/html.js";
+import { MODES, placeFileCommands, TOOLBAR } from "./toolbar.js";
 import { embedStorage, isDisconnected, storageKey } from "../../shared/src/embed.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { slidesExports } from "./export.js";
@@ -53,7 +54,6 @@ const attach = (label, data, accept, many = " multiple") => `<label class="slide
 const PICTURES = "image/png,image/jpeg,image/gif,image/webp,image/svg+xml", JSON_FILES = ".json,application/json";
 const STYLE_NAMES = { text: S.styleText, h1: S.styleH1, h2: S.styleH2, h3: S.styleH3, bullet: S.styleBullet, number: S.styleNumber };
 const SNIPPETS = { text: [S.addText, S.textSnippet], heading: [S.addHeading, S.headingSnippet], list: [S.addList, S.listSnippet], table: [S.addTable, S.tableSnippet], equation: [S.addEquation, S.equationSnippet] };
-const MODES = [["slides", S.modeSlides], ["source", S.modeSource], ["both", S.modeBoth]];
 
 /** The shared shell: toolbar, the Slides and Insert panes, the work area (slide and Markdown) and the status line. */
 /** The Theme pane: the builder form (colour and font selects from the site tokens; options set in the page), a live preview, Add and Save, and paste or open CSS. */
@@ -66,12 +66,7 @@ const SPEC = {
     { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
     { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: themePaneHtml() },
   ],
-  groups: [
-    { label: S.groupFile, html: `<button type="button" class="${BUTTON}" data-open>Open .md</button><button type="button" class="${BUTTON}" data-save>Save .md</button><button type="button" class="${BUTTON}" data-open-deck>Open deck</button><button type="button" class="${BUTTON}" data-save-deck>Save deck</button><button type="button" class="${BUTTON}" data-open-folder>Open deck folder</button><button type="button" class="${BUTTON}" data-save-folder hidden>Save deck folder</button>` },
-    { label: S.groupView, end: true, html: `<button type="button" class="${BUTTON}" data-view aria-pressed="true">Slide view</button><span class="slides-modes" role="group">${MODES.map(([id, name]) => button(`data-mode="${id}" aria-pressed="false"`, name)).join("")}</span><button type="button" class="${BUTTON}" data-prev aria-label="Previous slide">&larr;</button><span class="slides-count" aria-live="polite">–</span><button type="button" class="${BUTTON}" data-next aria-label="Next slide">&rarr;</button><button type="button" class="${BUTTON}" data-present>Present</button>` },
-    { label: S.groupExport, end: true, html: `<button type="button" class="${BUTTON} fe-export" data-cmd="exportWindow" data-tip="Export. Ctrl+Enter">Export</button><button type="button" class="${BUTTON}" data-print disabled>Print / PDF</button>` },
-    { label: S.groupHelp, end: true, html: `<button type="button" class="${BUTTON}" data-cmd="help" data-tip="Keys. ?" aria-label="Keys">?</button>` },
-  ],
+  groups: TOOLBAR,
   inputs: `<input type="file" data-md accept=".md,.markdown,text/markdown,text/plain" hidden><input type="file" data-zip accept=".zip,application/zip" hidden><input type="file" data-folder webkitdirectory hidden>`,
   status: { keys: [["Ctrl+Enter", "Open the Export window"], ["Arrows, PageUp, PageDown, Space", "Previous and next slide (in the preview)"], ["F", "Full screen (in the preview)"], ["L", "List or slide view (in the preview)"], ["?", "Show or hide this list"], ["Enter", S.keyEdit], ["Escape", S.keyEscape], ["Ctrl+Z, Ctrl+Y", S.keyUndo], ["Delete", S.keyDelete]] },
   sections: [{ name: "slides", html: `
@@ -191,7 +186,7 @@ export async function mount(element, options = {}) {
   const historyState = () => { bUndo.disabled = !history.canUndo && source.value === committed; bRedo.disabled = !history.canRedo; };
   const commit = () => { history.record(committed, source.value); committed = source.value; historyState(); };
   nav = installNav(inner, (i, n) => { count.textContent = n ? `${i + 1} / ${n}` : "–"; if (nav) markSlide(); });
-  const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); bView.textContent = single ? "Slide view" : "List view"; };
+  const setView = (single) => { nav.mode(single); bView.setAttribute("aria-pressed", String(single)); };
 
   const drawn = new Map(), attached = new Map(), waves = new Map(), images = new Map(), typeset = new Map();
   let figs = null, layouts = [], blocked = 0, notice = "";
@@ -500,7 +495,6 @@ export async function mount(element, options = {}) {
   q("[data-circuit]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-wavedrom]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
   q("[data-md]").addEventListener("change", async (e) => { await take(e.target.files); e.target.value = ""; });
-  q("[data-open]").addEventListener("click", () => q("[data-md]").click());
   q("[data-save]").addEventListener("click", () => save(`${stem()}.md`, source.value, "text/markdown"));
   source.addEventListener("dragover", (e) => e.preventDefault());
   source.addEventListener("drop", (e) => { if (e.dataTransfer?.files.length) { e.preventDefault(); take([...e.dataTransfer.files], true); } });
@@ -834,7 +828,7 @@ export async function mount(element, options = {}) {
     }
     xw.open();
   }
-  const commands = { undo: () => step(true), redo: () => step(false), open: () => q("[data-open]")?.click(), exportWindow: openExport, help: () => shell.keys.toggle() };
+  const commands = { undo: () => step(true), redo: () => step(false), open: () => q("[data-md]").click(), exportWindow: openExport, help: () => shell.keys.toggle() };
   shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.getAttribute("data-cmd")]?.(); });
   const onKey = (e) => {
     if (e.target.closest?.("dialog, .slides-drawer")) return;   // the drawer's Workbench has its own keys
@@ -849,6 +843,7 @@ export async function mount(element, options = {}) {
   const saved = () => { try { return JSON.parse(railStore.get()); } catch { return null; } };
   const rail = normalizeRail(saved() ?? { open: { slide: ["slides"] } });
   const panes = shell.mountPanes({ root: shell.el, rail, getView: () => "slide", sheet: false, save: () => railStore.set(JSON.stringify(rail)) });
+  placeFileCommands(element);
   panes.railShow();
   historyState();
   await update();

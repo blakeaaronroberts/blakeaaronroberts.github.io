@@ -74,7 +74,7 @@ export const storageFor = (search) => (isEmbed(search)
 | Control | What it does |
 |---|---|
 | Export (Ctrl+Enter) | The deck as one HTML file, Markdown or deck ZIP (`src/export.js`, no DOM) |
-| Open .md / Save .md | Read or download the Markdown. The text is also kept in this browser (local storage) as you type |
+| Open .md / Save .md (toolbar icons, named by their tooltips) | Read or download the Markdown. The text is also kept in this browser (local storage) as you type |
 | Add images | PNG, JPEG, GIF, WebP or SVG, used by file name: `![w:300](photo.png)`, `![bg right](photo.png)`. Pasting or dropping a picture in the box adds it and inserts the line. Pictures are not kept across a reload. A JPEG is added without its location and camera data. Only pictures inside the deck are shown: a web address in an image or background is not loaded (preview and downloaded HTML) |
 | Attach circuit | A Schematic Editor `.json` for a `circuit` block to name |
 | Attach timing diagram | A WaveDrom `.json` (a `signal` list). A `.json` dropped or attached is sorted by that. The diagram belongs to the circuit of the same name |
