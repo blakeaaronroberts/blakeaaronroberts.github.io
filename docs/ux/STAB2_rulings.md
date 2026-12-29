@@ -1,5 +1,4 @@
 # STAB2 rulings (branch stab2ux): checks 3, 8, 12, 13
-
 RAIL1 = top toolbar. It says nothing on side rail or Selection pane, so A1-A5 are new rulings.
 
 ## Selection pane (3, 8)
