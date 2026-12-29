@@ -136,6 +136,8 @@ jobs:
 
       - name: Version stamp is in the built pages
         run: quarto run scripts/test/version-stamp.test.js --site
+      - name: Development files stay out of the site
+        run: quarto run scripts/test/site-files.test.js --site
       - name: Third-party scripts carry integrity hashes
         run: quarto run scripts/sri.js --check
       - name: Privacy scan (tracked files and rendered site)

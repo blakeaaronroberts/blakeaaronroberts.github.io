@@ -37,6 +37,7 @@ project:
     - "!tools/**/strings.md"     # strings documents, configs and state (STR1) stay out of the site
     - "!tools/**/strings.json"
     - "!tools/**/strings.state.json"
+    - "!scripts/**"              # "assets/**" matches at any depth, so it would copy files out of scripts/browser/node_modules (STAB2)
 
 shortcodes:
   - _includes/tool.lua     # {{< tool <id> >}}: a curated embed on a page
