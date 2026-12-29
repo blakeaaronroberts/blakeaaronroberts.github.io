@@ -1396,3 +1396,7 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a27c3daacf784efdf)
 2026-12-29 | builder-logic | n/a | n/a | n/a | stopped (agent aee97a67f8bc8aba0)
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a309a9e3e9bfd47f3)
+2026-12-29 | builder-logic | FLAG1 | FLAG1 | opus/high (brainswarm, one wave)
+2026-12-29 | reviewer-code | FLAG1 critic | FLAG1 | opus/high (brainswarm, one wave)
+2026-12-29 | builder-site | PROT1 | PROT1 | opus/high (brainswarm, one wave)
+2026-12-29 | reviewer-code | PROT1 critic | PROT1 | opus/high (brainswarm, one wave)
