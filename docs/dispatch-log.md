@@ -1400,3 +1400,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | reviewer-code | FLAG1 critic | FLAG1 | opus/high (brainswarm, one wave)
 2026-12-29 | builder-site | PROT1 | PROT1 | opus/high (brainswarm, one wave)
 2026-12-29 | reviewer-code | PROT1 critic | PROT1 | opus/high (brainswarm, one wave)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent ac028e07e4650e887)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent af6da57fcb169be36)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent ac028e07e4650e887)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a974f9b6224030b7f)
+2026-12-29 | builder-editor | n/a | n/a | n/a | stopped (agent af61964f750e33301)
