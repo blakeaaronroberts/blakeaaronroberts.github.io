@@ -46,3 +46,9 @@ Deno.test("figure: svg, tokens only, no hard-coded colours", () => {
   assert(!/#[0-9a-fA-F]{3,6}\b|rgb\(/.test(svg), "no literal colours");
   assert(svg.includes("setup") && svg.includes("hold"), "labels");
 });
+
+Deno.test("figure: the drawing has a name", () => {
+  const name = /^<svg[^>]* aria-label="([^"]+)"/;
+  assert(name.test(timingFigure(timing(P), P)), "a default name");
+  eq(name.exec(timingFigure(timing(P), P, { aria: "Named" }))?.[1], "Named");
+});

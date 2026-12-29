@@ -20,6 +20,9 @@ export function mount(root, { chrome = false, embedded = false, links, storage }
   shell.inputGroup(UI.inputs, ...nodes);
   const out = el("section", { className: "an-card" });
   shell.main.append(out);
+  if (chrome) {   // this area scrolls and holds no control: it takes the focus, so the keyboard can scroll it
+    for (const [k, v] of [["tabindex", "0"], ["role", "group"], ["aria-label", UI.name]]) shell.main.setAttribute(k, v);
+  }
 
   function draw() {
     const p = readNumbers(Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value])));

@@ -22,7 +22,7 @@ export const UI = {
   minPeriod: "Least clock period",
   fmax: "Highest clock rate (1 / least period)",
   figure: "Timing figure",
-  fig: { clk: "CLK", data: "D", setup: "setup", hold: "hold", change: "data may change" },
+  fig: { clk: "CLK", data: "D", setup: "setup", hold: "hold", change: "data may change", aria: "Clock and data waveforms with the setup and hold windows at the capturing clock edge" },
 };
 
 export const STEP = {

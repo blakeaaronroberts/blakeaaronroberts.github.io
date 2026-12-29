@@ -54,3 +54,20 @@ Deno.test({ name: "K-map: a host may say where copy and export go; without one t
   assert(plain.root.querySelector(".an-results .an-export"), "under the map");
   plain.tool.destroy();
 });
+
+// STAB2 (check 28): the only text inside a cell's button is its value, and the button's name says that value.
+Deno.test({ name: "K-map: a cell's name holds the text it shows, X included", ...quiet }, async () => {
+  const { root, tool } = await page({ chrome: true });
+  globalThis.document.querySelectorAll = (sel) => root.querySelectorAll(sel);   // a press puts the focus back on its cell
+  const cells = () => root.querySelectorAll(".km-cell");
+  const check = (cell, value) => {
+    const shown = cell.querySelectorAll("text").map((t) => t.textContent), name = cell.getAttribute("aria-label");
+    assert(shown.length === 1 && shown[0] === value, `one text, ${value}: ${shown}`);
+    assert(name.includes(`: ${value}`), `name says ${value}: ${name}`);
+  };
+  assert(cells().length > 0, "cells");
+  for (const value of ["1", "X", "0"]) { cells()[0].fire("click"); check(cells()[0], value); }
+  const numbers = root.querySelectorAll(".km-svg .km-minterm");
+  assert(numbers.length === cells().length && numbers.every((n) => n.getAttribute("aria-hidden") === "true"), "minterm numbers stay on the map, outside the buttons");
+  tool.destroy();
+});

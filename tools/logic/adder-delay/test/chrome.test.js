@@ -39,3 +39,11 @@ Deno.test({ name: "a bad entry shows a message, not a crash", ...opts }, async (
   first.value = "zz"; tool.app.draw();
   tool.destroy();
 });
+
+// STAB2 (check 28): the work area scrolls and holds no control, so it takes the keyboard focus itself.
+Deno.test({ name: "the work area is reachable by keyboard", ...opts }, async () => {
+  const { root, tool } = await page({ chrome: true });
+  const main = root.querySelector(".lg-work");
+  assert(main.getAttribute("tabindex") === "0" && main.getAttribute("role") === "group" && main.getAttribute("aria-label"), "focusable, with a role and a name");
+  tool.destroy();
+});

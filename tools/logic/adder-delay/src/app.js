@@ -27,6 +27,9 @@ export function mount(root, { chrome = false, embedded = false, links, storage }
   const adders = el("section", { className: "an-card" });
   const paths = el("section", { className: "an-card" });
   shell.main.append(adders, paths);
+  if (chrome) {   // this area scrolls and holds no control: it takes the focus, so the keyboard can scroll it
+    for (const [k, v] of [["tabindex", "0"], ["role", "group"], ["aria-label", UI.name]]) shell.main.setAttribute(k, v);
+  }
   const say = (e) => fill(ERRORS[e.error], { field: UI.fields[e.field]?.[0] ?? e.field, line: e.line });
 
   function drawAdders() {
