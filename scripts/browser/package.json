@@ -1,0 +1,10 @@
+{
+  "name": "site-browser-tests",
+  "private": true,
+  "type": "module",
+  "description": "Developer-only browser tests (STAB1). Not part of the site build or the publish workflow.",
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}
