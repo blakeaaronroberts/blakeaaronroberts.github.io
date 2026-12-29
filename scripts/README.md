@@ -56,6 +56,7 @@ quarto run scripts/strings.js [--write | --accept | --migrate]
 | Script | Job | Detail |
 |---|---|---|
 | `hooks.js`, `role-paths-hook.js`, `steward-brief.js` | Claude Code hooks (fail open) | [README.hooks.md](README.hooks.md) |
+| `steward-rules-check.js`, `steward-rules.md` | Blake's standing Steward rules and the check that they are not removed or reworded unapproved | [README.hooks.md](README.hooks.md) |
 | `cards-check.js`, `cards-matrix.js`, `cards-exempt.json` | Card tree checks and the generated `docs/cards/MATRIX.md` | [README.cards.md](README.cards.md) |
 | `efficiency.js`, `efficiency-rows.js`, `agent-usage.js` | Efficiency log and subagent token use | `docs/efficiency/README.md` |
 | `archive-triage.js`, `bookkeeping-commit.js`, `overlap-check.js` | Handoff and branch bookkeeping | [README.workflow.md](README.workflow.md) |
