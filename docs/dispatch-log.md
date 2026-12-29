@@ -1384,3 +1384,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | builder-editor | shell, rail, toolbar fixes | STAB2 | opus/medium
 2026-12-29 | builder-sim | simulator example load | STAB2 | opus/medium
 2026-12-29 | builder-site | axe findings | STAB2 | opus/medium
+2026-12-29 | ux-designer | n/a | n/a | n/a | stopped (agent a842b864f2dd384c4)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent abbefbc36a375752e)
+2026-12-29 | builder-sim | n/a | n/a | n/a | stopped (agent a228897e3f6f3ebed)
