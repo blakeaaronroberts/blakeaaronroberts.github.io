@@ -1436,3 +1436,16 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | reviewer-code | critic BDHOT1 | BDHOT1 | opus/high (brainswarm, until wave reports) | dispatched
 2026-12-29 | reviewer-code | critic CI steps | PROT1 | opus/high (brainswarm, until wave reports) | dispatched
 2026-12-29 | reviewer-code | critic FSMLBL | FSMLBL | opus/high (brainswarm, until wave reports) | dispatched
+2026-12-29 | builder-site | n/a | n/a | n/a | stopped (agent ab2e0fdf509ad37b5)
+2026-12-29 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent aaa1976863e7a17a9)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a981100008d2bfeeb)
+2026-12-29 | Explore | n/a | n/a | n/a | stopped (agent ae9476532ab62ae3f)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a36ec5d6785196c30)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a888e1feea47e7f80)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a663850cf51ac6d45)
+2026-12-29 | builder-editor | n/a | n/a | n/a | stopped (agent af8d4c93bccbc5795)
+2026-12-29 | Explore | n/a | n/a | n/a | stopped (agent a75a580f6eff6cc54)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a3545c23bbf9f7cdd)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a4f30127c452820e3)
+2026-12-29 | builder-editor | n/a | n/a | n/a | stopped (agent aa55f73d41868411e)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a69650233a90e1ac9)
