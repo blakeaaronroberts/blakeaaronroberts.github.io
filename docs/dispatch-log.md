@@ -1368,3 +1368,5 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-28 | n/a | n/a | n/a | n/a | stopped (agent a7a8a4ebbbceb4348)
 2026-12-28 | n/a | n/a | n/a | n/a | stopped (agent a3746df17fe8bd7f9)
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a2115dd35bdd12cea)
+2026-12-29 | builder-editor | document tools ready for students | DOC1 | opus/medium
+2026-12-29 | builder-site | browser test check list | STAB1 | opus/medium
