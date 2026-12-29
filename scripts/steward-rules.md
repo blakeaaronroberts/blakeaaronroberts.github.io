@@ -172,7 +172,7 @@ An approval line works once, for that rule and action, and cannot be deleted lat
 > Any "not merged" or "not pushed" text left for a branch that is merged is a stale-state bug; fix it before clearing.
 
 ### S39 | 2026-12-10 | .claude/skills/steward/SKILL.md
-> After **8 hand-backs, or any compaction**, say once at the next quiet point: "Checkpoint: safe to pause builders and
+> After **5 hand-backs, or any compaction**, say once at the next quiet point: "Checkpoint: safe to pause builders and
 > clear."
 
 <!-- Wakeups -->
@@ -410,3 +410,4 @@ An approval line works once, for that rule and action, and cannot be deleted lat
 ## Approved changes
 
 Newest last.
+- 2026-12-29 | S39 | reworded | Blake: "Yes, 5"
