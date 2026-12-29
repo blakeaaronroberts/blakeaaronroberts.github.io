@@ -1377,3 +1377,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent ad197e3a20267e9c8)
 2026-12-29 | builder-site | pre-commit privacy scan, link check | CHK1 | opus/medium
 2026-12-29 | builder-logic | state machine tool readiness check | FLAG1 | opus/medium
+2026-12-29 | builder-logic | n/a | n/a | n/a | stopped (agent ac5fd555e4bc28c34)
