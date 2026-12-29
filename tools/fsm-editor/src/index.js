@@ -66,7 +66,12 @@ export async function mount(element, options = {}) {
 }
 
 export { addArc, addState, fromFsm, newDoc, problems, toFsm, toLayout } from "./doc.js";
-export { diagramSvg } from "./draw.js";
+// For a page that only shows a machine: readAny(machineText, sideFileText) keeps the places and corners; await typesetAll(typesetNeeded(doc), cache)
+// fills the Map `cache`, and diagramSvg(doc, { typeset: cache }) then draws each arc as "condition / outputs". A label that failed is
+// { ok: false, error } in the cache: check for it, since the plain fallback shows the condition without the outputs.
+export { readAny } from "./doc.js";
+export { diagramSvg, typesetNeeded } from "./draw.js";
+export { typesetAll } from "../../shared/src/editor/typeset.js";
 export { docOfCircuit, docOfSv } from "./reverse.js";
 export { circuitOf } from "./circuit.js";
 export { toFsmText } from "./doc.js";

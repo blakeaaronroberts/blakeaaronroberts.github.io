@@ -8,7 +8,7 @@ const cross = (p, q, r, s) => side(p, q, r) * side(p, q, s) <= 0 && side(r, s, p
 
 /** How many pairs of arcs cross, plus how many arcs run through a state that is not their own. */
 export function crossings(doc) {
-  const g = geometry(doc), list = doc.arcs.filter((a) => g.has(a.id));
+  const g = geometry(doc, RADIUS, { labels: false }), list = doc.arcs.filter((a) => g.has(a.id));
   let n = 0;
   for (let i = 0; i < list.length; i++) {
     const A = g.get(list[i].id).samples;

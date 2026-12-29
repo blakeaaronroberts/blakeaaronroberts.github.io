@@ -50,3 +50,17 @@ Deno.test("commands: the list, new clears to one state, an unknown one is refuse
   try { t.command("nope"); } catch { return; }
   throw new Error("took nope");
 });
+
+Deno.test("a page can show a machine from index.js alone: the side file's corners are kept and every arc's label has its output", async () => {
+  const file = (n) => Deno.readTextFile(new URL(`../../logic/adder-flagship/examples/${n}`, import.meta.url));
+  const doc = I.readAny(await file("serial-adder.fsm.json"), await file("serial-adder.fsm-layout.json"));
+  eq(doc.arcs.filter((a) => a.via).map((a) => a.id), ["a2", "a6"], "arcs with corners");
+  eq(typeof I.typesetAll, "function", "typesetAll");
+  const need = I.typesetNeeded(doc), out = need.filter((t) => t.includes("\\,/\\,"));
+  eq(out.map((t) => t.match(/\\mathrm\{(\d)\}$/)?.[1]).sort(), ["0", "0", "0", "1", "1", "1"], "S on each of the six labels");
+  // Stand-in glyphs that carry their TeX: the drawing uses the typeset label, not the plain condition.
+  const cache = new Map(need.map((t) => [t, { ok: true, nodes: [{ tag: "path", attrs: [["data-tex", t]], children: [] }], width: 2, height: 0.7, depth: 0, left: 0 }]));
+  const svg = I.diagramSvg(doc, { typeset: cache });
+  for (const t of out) assert(svg.includes(`data-tex="${t}"`), `drawn: ${t}`);
+  assert(!svg.includes("<text"), "no plain fallback");
+});

@@ -77,7 +77,9 @@ const tool = await mount(element, { storage })   // storage: key prefix for the 
 
 ```js
 export { addArc, addState, fromFsm, newDoc, problems, toFsm, toLayout } from "./doc.js";
-export { diagramSvg } from "./draw.js";
+export { readAny } from "./doc.js";
+export { diagramSvg, typesetNeeded } from "./draw.js";
+export { typesetAll } from "../../shared/src/editor/typeset.js";
 export { docOfCircuit, docOfSv } from "./reverse.js";
 export { circuitOf } from "./circuit.js";
 export { toFsmText } from "./doc.js";
