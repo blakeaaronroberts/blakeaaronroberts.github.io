@@ -84,7 +84,7 @@ function view(config) {
 Deno.test("view: Style picker lists only offered styles; hidden with one", () => {
   const a = view(embedConfig({ styles: ["ieee", "corporate"] }));
   const sel = a.root.querySelector('[data-fk="style"]');
-  eq(sel.querySelectorAll("option").map((o) => o.value), ["ieee", "corporate"]);
+  eq(sel.options.map(([v]) => v), ["ieee", "corporate"]);
   a.v.destroy();
   const b = view(embedConfig({ styles: ["article"] }));
   assert(!b.root.querySelector('.dg-front [data-fk="style"]'), "one style: no picker");

@@ -18,6 +18,7 @@ import { S, fill, plural } from "./strings.js";
 import { outlineEditor } from "./outline-view.js";
 import { floatField } from "../../shared/src/editor/float-field.js";
 import { startTips } from "../../shared/src/tips.js";
+import { createUiSelect } from "../../shared/src/editor/ui-select.js";
 
 const h = (tag, props = {}, ...kids) => {
   const el = document.createElement(tag);
@@ -34,7 +35,20 @@ const h = (tag, props = {}, ...kids) => {
 };
 let uid = 0;
 // DOCSTYLE: the Engineering Requirement look. Floating-label fields, cards with a heading and a tinted hint, muted empty lines.
-const field = (label, control) => floatField(h, label, control, { id: `dg-${++uid}` });
+const field = (label, control) => {
+  const wrap = floatField(h, label, control, { id: control.id || `dg-${++uid}` });
+  // A <label> cannot activate a ui-select (its root is a div), so a click on the caption puts focus on the choice here.
+  if (control.matches(".ui-select-root")) wrap.addEventListener("click", (e) => { if (!control.contains(e.target)) control.focus(); });
+  return wrap;
+};
+// DGFIX: the shared ui-select (SEL1). `options` are [value, text, off?] rows. The root carries `data-fk` and an id (its rows' ids are
+// made from it). A mouse pick drops focus to the page, so focus goes back to the choice before the edit.
+const select = (fk, label, { options, value, onchange } = {}) => {
+  const el = createUiSelect(document, { options, value, label, extra: { id: `dg-${++uid}`, "data-fk": fk } });
+  el.addEventListener("change", (e) => { el.focus(); onchange?.(e); });
+  return el;
+};
+const focusKey = (el) => el?.getAttribute?.("data-fk") ?? el?.closest?.(".ui-select-root")?.getAttribute("data-fk") ?? null;
 // Shared classes from tools/shared/form-card.css (IFSTYLE): ui-form, ui-form-card, ui-form-more, ui-form-empty, ui-chips.
 const card = (heading, hint, ...kids) => h("section", { class: "ui-form-card" }, heading, hint ? h("p", { class: "ui-note", text: hint }) : null, ...kids);
 const more = (title) => h("details", { class: "ui-form-more" }, h("summary", { text: title }));
@@ -77,7 +91,7 @@ export function createView(root, session, options = {}) {
   };
 
   // ---- outline choice (in the work area) and the Open picker
-  const outlineSel = h("select", { class: "ui-select", onchange: (e) => {
+  const outlineSel = select("outline", S.outlineLabel, { onchange: (e) => {
     const v = e.target.value, current = session.doc.outline ? "__own" : session.doc.outlineId;
     if (v === "__custom") { outlineFile.open(); e.target.value = current; return; }
     const next = v.startsWith("lib:") ? session.library.get(v.slice(4))?.outline : presetById(v);
@@ -98,8 +112,8 @@ export function createView(root, session, options = {}) {
   const modeBtn = h("button", { class: "ui-btn", type: "button", "data-fk": "mode", "aria-pressed": "false", text: S.editOutline,
     onclick: () => { editing = !editing; modeBtn.setAttribute("aria-pressed", String(editing)); paint(); } });
   // DOCFIG2: the style choice, only the styles the embed offers; hidden when it offers one.
-  const styleSel = h("select", { class: "ui-select", "data-fk": "style", onchange: (e) => session.setStyle(e.target.value) },
-    ...(session.config?.styles ?? []).map((id) => h("option", { value: id, text: S.styleNames[id] ?? id })));
+  const styleSel = select("style", S.styleLabel, { onchange: (e) => session.setStyle(e.target.value),
+    options: (session.config?.styles ?? []).map((id) => [id, S.styleNames[id] ?? id]) });
   const styleField = (session.config?.styles?.length ?? 0) > 1 ? field(S.styleLabel, styleSel) : null;
   const bar = h("div", { class: "dg-row dg-bar" }, field(S.outlineLabel, outlineSel), styleField, modeBtn, outlineFile.input, openFile.input);
 
@@ -231,7 +245,7 @@ export function createView(root, session, options = {}) {
 
   // ---- outline editor and removed text
   const editBox = h("div", { class: "dg-edit" });
-  const editor = outlineEditor({ h, field, session, say,
+  const editor = outlineEditor({ h, field, select, session, say,
     focusNext: (fk) => { nextFocus = fk; },
     typed: (run) => { typing = true; run(); typing = false; },
     afterTyping: () => {
@@ -245,8 +259,8 @@ export function createView(root, session, options = {}) {
     const targets = session.items().filter((it) => it.hasBody);
     orphanBox.replaceChildren(...(list.length ? [card(h("h3", { text: S.removedHead }), S.removedHelp,
       ...list.map((o, i) => {
-        const into = h("select", { class: "ui-select", "data-fk": `into:${i}` }, ...targets.map((it) => h("option", { value: it.id, text: it.title })));
-        into.value = (targets.find((it) => it.id === o.id) ?? targets.find((it) => session.status(it) === "empty") ?? targets[0])?.id ?? "";
+        const into = select(`into:${i}`, S.restoreInto, { options: targets.map((it) => [it.id, it.title]),
+          value: (targets.find((it) => it.id === o.id) ?? targets.find((it) => session.status(it) === "empty") ?? targets[0])?.id });
         return h("div", { class: "dg-orphan dg-item" }, h("h3", { text: o.title }), h("pre", { class: "dg-tex", tabindex: 0, text: o.body }),
           h("div", { class: "dg-row" }, field(S.restoreInto, into),
             h("button", { class: "ui-btn", type: "button", "data-fk": `restore:${i}`, text: S.restore, disabled: !targets.length, onclick: () => { nextFocus = "mode"; session.restoreOrphan(i, into.value); } })));
@@ -346,9 +360,9 @@ export function createView(root, session, options = {}) {
 
   const paint = () => {
     const mine = session.library.list();
-    outlineSel.replaceChildren(...PRESETS.map((p) => h("option", { value: p.id, text: p.name })),
-      ...(mine.length ? [h("optgroup", { label: S.myOutlines }, ...mine.map((e) => h("option", { value: `lib:${e.id}`, text: e.name })))] : []),
-      ...(session.doc.outline ? [h("option", { value: "__own", text: fill(S.ownOutline, { name: session.doc.outline.name }) })] : []), h("option", { value: "__custom", text: S.customOutline }));
+    outlineSel.options = [...PRESETS.map((p) => [p.id, p.name]),
+      ...(mine.length ? [["group:mine", S.myOutlines, true], ...mine.map((e) => [`lib:${e.id}`, e.name])] : []),
+      ...(session.doc.outline ? [["__own", fill(S.ownOutline, { name: session.doc.outline.name })]] : []), ["__custom", S.customOutline]];
     outlineSel.value = session.doc.outline ? "__own" : session.doc.outlineId;
     styleSel.value = session.style.id;
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
@@ -360,7 +374,7 @@ export function createView(root, session, options = {}) {
   const off = session.subscribe(() => {
     undoBtn.disabled = !session.canUndo; redoBtn.disabled = !session.canRedo;
     if (typing) return;
-    const fk = nextFocus ?? document.activeElement?.getAttribute?.("data-fk");
+    const fk = nextFocus ?? focusKey(document.activeElement);
     nextFocus = null;
     paint();
     if (!fk) return;
@@ -381,7 +395,7 @@ export function createView(root, session, options = {}) {
   const commands = { undo: () => session.undo(), redo: () => session.redo(), open: () => openFile.open(), exportWindow: () => openExport(), help: () => shell.keys.toggle() };
   shell.el.addEventListener("click", (e) => { const b = e.target.closest("[data-cmd]"); if (b && !b.disabled) commands[b.dataset.cmd]?.(); });
   const onKey = (e) => {
-    const inField = /^(input|textarea|select)$/i.test(e.target.tagName), mod = e.ctrlKey || e.metaKey;
+    const inField = /^(input|textarea)$/i.test(e.target.tagName) || !!e.target.closest?.(".ui-select-root"), mod = e.ctrlKey || e.metaKey;
     if (e.target.closest?.("dialog")) return;
     if (mod && e.key === "Enter") { e.preventDefault(); openExport(); return; }
     if (inField) return;
