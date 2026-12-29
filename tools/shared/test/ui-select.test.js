@@ -47,6 +47,19 @@ Deno.test("disabled option cannot be picked; letter jumps", () => {
   btn.fire("click"); list.querySelectorAll("li")[2].fire("click"); eq(sel.value, "a");
   key(btn, "Escape"); key(btn, "D"); eq(sel.value, "d");
 });
+Deno.test("DGFIX: a shortcut (Ctrl, Cmd or Alt held) never picks or opens; Alt+ArrowDown still opens", () => {
+  for (const mod of ["ctrlKey", "metaKey", "altKey"]) {
+    const { sel, btn } = make(); let n = 0;
+    sel.addEventListener("change", () => n++);
+    const press = (k) => btn.fire("keydown", { key: k, [mod]: true });
+    const shut = (m) => { eq(sel.value, "a", `${mod} ${m}`); eq(n, 0); eq(btn.getAttribute("aria-expanded"), "false", `${mod} ${m}`); };
+    press("b"); shut("letter"); press("Enter"); shut("Enter"); press(" "); shut("Space");
+    key(btn, "ArrowDown"); key(btn, "ArrowDown");   // open, on Beta
+    press("d"); press("Enter"); press(" "); eq([sel.value, n], ["a", 0], `${mod} open list`);
+    key(btn, "Enter"); eq(sel.value, "b", "the active row did not move");
+  }
+  const { btn } = make(); btn.fire("keydown", { key: "ArrowDown", altKey: true }); eq(btn.getAttribute("aria-expanded"), "true");
+});
 Deno.test("markup form hydrates, keeps data-field and value", () => {
   const doc = fakeDocument(); doc.body.innerHTML = uiSelectHtml({ label: "Type", name: "kind", options: [["moore", "Moore"], ["mealy", "Mealy"]], value: "mealy" });
   hydrateSelects(doc.body, doc);

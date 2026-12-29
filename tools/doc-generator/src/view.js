@@ -35,7 +35,12 @@ const h = (tag, props = {}, ...kids) => {
 };
 let uid = 0;
 // DOCSTYLE: the Engineering Requirement look. Floating-label fields, cards with a heading and a tinted hint, muted empty lines.
-const field = (label, control) => floatField(h, label, control, { id: control.id || `dg-${++uid}` });
+const field = (label, control) => {
+  const wrap = floatField(h, label, control, { id: control.id || `dg-${++uid}` });
+  // A <label> cannot activate a ui-select (its root is a div), so a click on the caption puts focus on the choice here.
+  if (control.matches(".ui-select-root")) wrap.addEventListener("click", (e) => { if (!control.contains(e.target)) control.focus(); });
+  return wrap;
+};
 // DGFIX: the shared ui-select (SEL1). `options` are [value, text, off?] rows. The root carries `data-fk` and an id (its rows' ids are
 // made from it). A mouse pick drops focus to the page, so focus goes back to the choice before the edit.
 const select = (fk, label, { options, value, onchange } = {}) => {

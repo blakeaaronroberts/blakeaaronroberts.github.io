@@ -20,13 +20,13 @@ function setup({ config, outline } = {}) {
     return el;
   };
   globalThis.document = doc;
-  const state = { answer: true };
+  const state = { answer: true, exported: 0 };
   globalThis.confirm = () => state.answer;
   const session = createSession(config ? { config } : {});
   if (outline) session.use(outline);
   const root = doc.createElement("div");
   doc.body.append(root);
-  const view = createView(root, session, { doc });
+  const view = createView(root, session, { doc, exportWindow: () => { state.exported++; } });
   const get = (fk) => { const el = root.querySelector(`[data-fk="${fk}"]`); assert(el, `no control ${fk}`); return el; };
   const button = (fk) => get(fk).querySelector("button");
   const rows = (fk) => get(fk).querySelectorAll("li");
@@ -105,10 +105,20 @@ Deno.test("style choice sets the style; Restore uses the picked section", () => 
   t.view.destroy();
 });
 
-Deno.test("keys typed on a choice do not reach the page's shortcuts", () => {
-  const t = setup({ outline: tiny });
+Deno.test("shortcuts on a choice change nothing: Ctrl+letter, Ctrl+Z, and Ctrl+Enter only opens Export", () => {
+  const t = setup({ config: embedConfig({ styles: ["ieee", "corporate", "article"] }), outline: tiny });
   t.session.setFront("title", "X"); t.session.endTyping?.();
-  t.button("outline").fire("keydown", { key: "z", ctrlKey: true });
-  eq(t.session.doc.front.title, "X", "no undo from a field");
+  t.get("mode").fire("click");
+  const state = () => JSON.stringify([t.session.doc, t.session.outline, t.session.style.id]), before = state();
+  const ctrl = (fk, key) => t.button(fk).fire("keydown", { key, ctrlKey: true });
+  for (const fk of ["outline", "style", "kind:a", "auto:a"]) for (const k of "abcrsvz") { ctrl(fk, k); eq(state(), before, `Ctrl+${k} on ${fk}`); }
+  ctrl("style", "Enter"); eq(t.state.exported, 1); eq(t.button("style").getAttribute("aria-expanded"), "false", "list stays shut");
+  t.view.destroy();
+});
+
+Deno.test("a click on a choice's caption puts focus on it, and does not open it", () => {
+  const t = setup({ outline: tiny });
+  t.get("outline").closest("label").fire("click");
+  assert(t.focusIn("outline"), "focus"); eq(t.button("outline").getAttribute("aria-expanded"), "false");
   t.view.destroy();
 });
