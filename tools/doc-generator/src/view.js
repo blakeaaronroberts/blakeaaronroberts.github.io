@@ -57,6 +57,8 @@ export function createView(root, session, options = {}) {
 
   const spec = formSpec({ label: S.title, openable: true, main: '<div class="dg dg-main ui-form"></div>' });
   spec.panes = [];
+  // STAB2: no rail here, so the page sets its own order: Keys, then Export at the right end.
+  spec.groups = [...spec.groups.filter((g) => g.label !== "File").map((g) => ({ ...g, end: false })), ...spec.groups.filter((g) => g.label === "File").map((g) => ({ ...g, end: true }))];
   spec.resizer = "";
   spec.status.keys = spec.status.keys.filter(([k]) => k !== "Ctrl+B");
   const shell = createShell(root, spec, { embed, win, doc });

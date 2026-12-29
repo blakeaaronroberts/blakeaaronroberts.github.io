@@ -5,13 +5,21 @@
 //   uiSelectHtml({ label, name, options, value })                       -> markup; call hydrateSelects(root, doc) after inserting it
 //   hydrateSelects(root, doc)                                           -> turns each [data-ui-select] in markup into the live control
 //
+// STAB2: `icon` (a TOP_ICONS or ICONS id) makes it an icon menu: the button shows the icon, and its name and tooltip are "Label: choice".
+// Its list opens in the top layer, so a scrolling toolbar does not clip it.
+//
 // The root holds `value` (get and set; setting does not fire) and fires a bubbling "change" when the user picks, like a native select.
 // options: [value, text, disabled?] rows. A value not in the list shows as empty until set.
+import { ICONS } from "../icons.js";
+import { TOP_ICONS } from "./shell/top-rail.js";
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export const UI_SELECT_CSS = `
 .ui-select-root { position: relative; display: inline-block; min-width: 0; }
 .ui-select-root > .ui-select { width: 100%; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-select-icon > .ui-select { width: var(--ui-h); height: var(--ui-h); padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; }
+.ui-select-icon > .ui-select > svg { width: 16px; height: 16px; pointer-events: none; }
+.ui-select-icon > .ui-select-list { position: fixed; right: auto; bottom: auto; min-width: 10rem; margin: 0; }
 .ui-select-list { position: absolute; z-index: 20; left: 0; min-width: 100%; max-height: 14rem; overflow-y: auto; margin: 2px 0 0; padding: 2px; list-style: none; background: var(--role-raised); color: var(--role-ink); border: 0; border-radius: var(--ui-r-sm); box-shadow: none; }
 .ui-select-list[hidden] { display: none; }
 .ui-select-list > li { padding: 6px var(--ui-s2); border-radius: var(--ui-r-sm); cursor: pointer; white-space: nowrap; font: var(--ui-fw-text) var(--ui-fs-control)/1.2 var(--ui-font-text); }
@@ -29,7 +37,7 @@ function addStyle(doc) {
 }
 
 /** Make `root` a live select. */
-export function enhance(root, doc, { options = [], value = "", label = "" } = {}) {
+export function enhance(root, doc, { options = [], value = "", label = "", icon = "" } = {}) {
   addStyle(doc);
   let opts = options, current = value ?? "", active = -1, isOpen = false, ready = true;
   root.className = [...new Set(["ui-select-root", ...(root.className || "").split(/\s+/).filter(Boolean)])].join(" ");
@@ -43,10 +51,16 @@ export function enhance(root, doc, { options = [], value = "", label = "" } = {}
   list.className = "ui-select-list"; list.setAttribute("role", "listbox"); list.setAttribute("hidden", "");
   if (label) list.setAttribute("aria-label", label);
   root.append(button, list);
+  if (icon) {
+    root.className += " ui-select-icon";
+    button.innerHTML = `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TOP_ICONS[icon] ?? ICONS[icon] ?? ""}</svg>`;
+    list.setAttribute("popover", "manual");
+  }
   const textOf = (v) => (opts.find(([x]) => x === v)?.[1] ?? "");
   const items = () => [...list.children];
   function paint() {
-    button.textContent = textOf(current);
+    if (icon) { const tip = textOf(current) ? `${label}: ${textOf(current)}` : label; button.setAttribute("aria-label", tip); button.setAttribute("data-tip", tip); }
+    else button.textContent = textOf(current);
     list.replaceChildren();
     opts.forEach(([v, t, off], i) => {
       const li = doc.createElement("li");
@@ -64,13 +78,22 @@ export function enhance(root, doc, { options = [], value = "", label = "" } = {}
   const outside = (e) => { if (!root.contains(e.target)) close(); };
   function open() {
     if (isOpen || root.hasAttribute("disabled")) return;
+    root.beforeOpen?.();
     isOpen = true; list.removeAttribute?.("hidden") ?? delete list.attrs?.hidden; button.setAttribute("aria-expanded", "true");
     active = Math.max(0, opts.findIndex(([v]) => v === current)); mark();
+    if (icon) place();
     doc.addEventListener?.("click", outside);
+  }
+  function place() {   // under the button, inside the window
+    list.showPopover?.();
+    const b = button.getBoundingClientRect?.(), win = doc.defaultView; if (!b || !list.style) return;
+    list.style.top = `${b.bottom + 2}px`;
+    list.style.left = `${Math.max(4, Math.min(b.left, (win?.innerWidth ?? 1280) - (list.offsetWidth || 0) - 4))}px`;
+    win?.addEventListener?.("resize", close, { once: true });
   }
   function close() {
     if (!isOpen) return;
-    isOpen = false; list.setAttribute("hidden", ""); button.setAttribute("aria-expanded", "false"); button.removeAttribute?.("aria-activedescendant") ?? delete button.attrs?.["aria-activedescendant"];
+    isOpen = false; if (icon) list.hidePopover?.(); list.setAttribute("hidden", ""); button.setAttribute("aria-expanded", "false"); button.removeAttribute?.("aria-activedescendant") ?? delete button.attrs?.["aria-activedescendant"];
     doc.removeEventListener?.("click", outside);
   }
   function pick(i) {
@@ -102,21 +125,21 @@ export function enhance(root, doc, { options = [], value = "", label = "" } = {}
   return root;
 }
 
-export function createUiSelect(doc, { options = [], value = "", label = "", role, field, extra = {} } = {}) {
+export function createUiSelect(doc, { options = [], value = "", label = "", icon = "", role, field, extra = {} } = {}) {
   const root = doc.createElement("div");
   if (role) root.setAttribute("data-role", role);
   if (field) root.setAttribute("data-field", field);
   for (const [k, v] of Object.entries(extra)) root.setAttribute(k, v);
-  return enhance(root, doc, { options, value, label });
+  return enhance(root, doc, { options, value, label, icon });
 }
 
 // attrs: extra attributes ({ "data-strip": "lane" }); name may be empty when attrs carry the identity.
-export const uiSelectHtml = ({ label = "", name = "", options = [], value = "", attrs = {} }) =>
-  `<div class="ui-select-root" data-ui-select${name ? ` data-field="${esc(name)}"` : ""}${Object.entries(attrs).map(([k, v]) => ` ${esc(k)}="${esc(v)}"`).join("")} data-label="${esc(label)}" data-options="${esc(JSON.stringify(options))}" data-value="${esc(value)}"></div>`;
+export const uiSelectHtml = ({ label = "", name = "", options = [], value = "", icon = "", attrs = {} }) =>
+  `<div class="ui-select-root" data-ui-select${name ? ` data-field="${esc(name)}"` : ""}${Object.entries(attrs).map(([k, v]) => ` ${esc(k)}="${esc(v)}"`).join("")} data-label="${esc(label)}"${icon ? ` data-icon="${esc(icon)}"` : ""} data-options="${esc(JSON.stringify(options))}" data-value="${esc(value)}"></div>`;
 
 export function hydrateSelects(root, doc = root.ownerDocument) {
   for (const el of root.querySelectorAll("[data-ui-select]")) {
     if (el.hasAttribute("data-ready")) continue;
-    enhance(el, doc, { options: JSON.parse(el.getAttribute("data-options") || "[]"), value: el.getAttribute("data-value") ?? "", label: el.getAttribute("data-label") ?? "" });
+    enhance(el, doc, { options: JSON.parse(el.getAttribute("data-options") || "[]"), value: el.getAttribute("data-value") ?? "", label: el.getAttribute("data-label") ?? "", icon: el.getAttribute("data-icon") ?? "" });
   }
 }

@@ -16,6 +16,9 @@ const page = async (options) => {
 };
 const opts = { sanitizeOps: false, sanitizeResources: false };
 const tab = (root, name) => [...root.querySelectorAll(".ts-tabs button")].find((b) => b.textContent === name);
+// STAB2: on the page the modes are an icon menu; hosted they stay tabs.
+const mode = (root) => root.querySelectorAll(".fe-toolbar .ui-select-icon").find((m) => m.options?.some(([v]) => v === S.yourTurn));
+const go = (root, name) => { const m = mode(root); if (m) { m.value = name; m.fire("change"); } else tab(root, name).onclick(); };
 
 for (const chrome of [true, false]) {
   Deno.test({ name: `BUG14 ${chrome ? "page" : "hosted"}: header only, no check note, no canonical algebra; Your turn is a mode`, ...opts }, async () => {
@@ -23,9 +26,9 @@ for (const chrome of [true, false]) {
     assert(root.querySelector(".sv-head")?.textContent === "Minimal sum of products (SOP)", "header");
     assert(!root.querySelector(".sv-checked") && !root.querySelector(".sv-canonical") && !root.querySelector(".an-info"), "removed text");
     assert(!root.querySelector(".sv-turn"), "solve mode first");
-    tab(root, S.yourTurn).onclick();
+    go(root, S.yourTurn);
     assert(root.querySelector(".sv-turn"), "your turn");
-    tab(root, S.solveMode).onclick();
+    go(root, S.solveMode);
     assert(!root.querySelector(".sv-turn"), "back");
     tool.destroy();
   });
@@ -34,7 +37,7 @@ for (const chrome of [true, false]) {
 Deno.test({ name: "BUG14: ?turn=1 starts in Your turn", ...opts }, async () => {
   const { root, tool } = await page({ chrome: true, params: new URLSearchParams({ expr: "A + AB", goal: "sop", turn: "1" }) });
   assert(root.querySelector(".sv-turn"));
-  assert(tab(root, S.yourTurn).getAttribute("aria-selected") === "true");
+  assert(mode(root).value === S.yourTurn);
   tool.destroy();
 });
 

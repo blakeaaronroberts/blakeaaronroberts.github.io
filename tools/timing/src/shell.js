@@ -3,6 +3,7 @@ import { createShell, shellHtml } from "../../shared/src/editor/shell/index.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";
 import { bindRailControls } from "../../shared/src/editor/shell/rail-controls.js";
 import { uiSelectHtml } from "../../shared/src/editor/ui-select.js";
+import { ICONS } from "../../shared/src/icons.js";
 // SEL2: every list is the shared ui-select; app.js and canvas.js fill the options, hydrateSelects makes them live.
 const sel = (label, attrs) => uiSelectHtml({ label, options: [], value: "", attrs });
 // The timing tool's layouts. All carry the same hooks (classes, data-do, data-size), so app.js drives any of them.
@@ -151,16 +152,18 @@ const sizeFields = (B, showFit = false) => `<fieldset class="td-band"><legend cl
             </fieldset>`;
 const credit = `<p class="fe-hint td-credit">Source format based on <a href="https://wavedrom.com">WaveDrom</a>. The drawing is this site's own code.</p>`;
 
+/** STAB2: a file command in the top rail's right group: `top` is its place there (top-rail.js TOP_RIGHT). */
+const fileButton = (B, act, top, name, tip, icon) => `<button type="button" class="${B}" data-do="${act}" data-top="${top}" aria-label="${name}" data-tip="${tip}"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg></button>`;
+
 /** SHELL2.9: the page as a createShell spec. */
 export const pageSpec = (B) => ({
   label: "Timing Diagram",
   groups: [
     { label: "File", html: `
-        <button type="button" class="${B}" data-do="new" data-tip="Start over: clears the diagram and the figure">New</button>
-        <button type="button" class="${B}" data-do="export">Export SVG</button>
-        <button type="button" class="${B}" data-do="export-png" data-tip="PNG at 300 dpi">Export PNG</button>
-        <button type="button" class="${B}" data-do="steps-export" data-tip="One SVG and one PNG per step, each with its step marked">Export steps</button>
-        <label class="${B} td-file">Open circuit…<input type="file" accept=".json,application/json" data-do="open" hidden></label>` },
+        ${fileButton(B, "new", "new", "New", "Start over: clears the diagram and the figure", ICONS.new)}
+        ${fileButton(B, "export-png", "exportpng", "Export PNG", "Export PNG at 300 dpi", ICONS.png)}
+        ${fileButton(B, "steps-export", "exportsteps", "Export steps", "Export steps: one SVG and one PNG per step, each with its step marked", ICONS.navframes)}
+        <button type="button" class="${B} fe-export" data-do="export" data-top="export" aria-label="Export SVG" data-tip="Export SVG">Export</button>` },
     { label: "View", html: viewTabs(B) },
     { label: "Cycles", html: `<span class="td-barframes td-frames" hidden><span>Cycle ${sel("Cycle", { "data-do": "frame" })}</span><button type="button" class="${B}" data-do="frames-export">Export cycles</button></span>` },
   ],
@@ -169,7 +172,7 @@ export const pageSpec = (B) => ({
     { title: "Slide", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad"><div class="fe-theme-buttons"><button type="button" class="${B}" data-do="fit-slide" data-tip="Size the diagram to the timing region of the Workbench's slide">Fit to slide</button></div></div>` },
     { title: "About", cls: "fe-pane", views: ["timing"], html: `<div class="td-pad">${credit}</div>` },
   ],
-  resizer: "",
+  resizer: "", openable: true, inputs: `<input type="file" accept=".json,application/json" data-do="open" aria-label="Open circuit" hidden>`,
   sections: [{ name: "timing", html: `<div class="td-center">${views(B, { look: false })}</div>` }],
   status: {},
 });
@@ -179,9 +182,11 @@ export const pageShell = (B) => shellHtml(pageSpec(B));
 export function mountPage(root, B, { life, embed, win, doc, saved = null, save = () => {} } = {}) {
   const shell = createShell(root, pageSpec(B), { life, embed, win, doc });
   shell.statusEl.classList.add("td-status");
-  // SHELL3: the rail's Undo and Redo press this pane's own buttons (data-do); it has no file Open of its own there, so that one stays disabled
+  // SHELL3: the rail's Undo and Redo press this pane's own buttons (data-do); its Open opens the hidden file field
   const press = (act) => () => root.querySelector(`[data-do="${act}"]`)?.click();
-  const rc = bindRailControls(shell.el.querySelector(".fe-rail-ctl"), { undo: press("undo"), redo: press("redo"), canUndo: () => root.querySelector('[data-do="undo"]')?.getAttribute("aria-disabled") !== "true", canRedo: () => root.querySelector('[data-do="redo"]')?.getAttribute("aria-disabled") !== "true" }, shell.life);
+  const openButton = shell.el.querySelector('.fe-rail-ctl [data-cmd="open"]');
+  if (openButton) { openButton.setAttribute("aria-label", "Open circuit"); openButton.setAttribute("data-tip", "Open circuit"); }
+  const rc = bindRailControls(shell.el.querySelector(".fe-rail-ctl"), { undo: press("undo"), redo: press("redo"), open: press("open"), canUndo: () => root.querySelector('[data-do="undo"]')?.getAttribute("aria-disabled") !== "true", canRedo: () => root.querySelector('[data-do="redo"]')?.getAttribute("aria-disabled") !== "true" }, shell.life);
   for (const t of ["click", "keyup", "pointerup"]) shell.el.addEventListener(t, () => rc.sync());
   return {
     shell,

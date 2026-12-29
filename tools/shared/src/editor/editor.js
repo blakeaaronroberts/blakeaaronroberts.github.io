@@ -22,6 +22,7 @@ import { normalizeRail } from "./shell/rail.js";
 import { RAIL_CMD_IDS } from "./shell/rail-controls.js";
 import { createStatus } from "./status.js";
 import { ICONS } from "../icons.js";
+import { TOP_ICONS } from "./shell/top-rail.js";
 import { mountSymbols } from "./symbols-pane.js";
 
 const SVG = "http://www.w3.org/2000/svg";
@@ -63,9 +64,10 @@ export function createEditor(root, config, options = {}) {
   const e2 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const nameOf = (x) => strings[x.id] ?? x.label ?? x.id;
   const ICON_OF = { select: "select", port: "port", connect: "wire", undo: "undo", redo: "redo", remove: "delete", open: "open", saveProject: "projectzip", saveJson: "save", copy: "copy", paste: "paste", exportWindow: "export", zoomOut: "zoomout", zoomIn: "zoomin", fit: "fit", help: "help" };
+  const TOP_OF = { arc: "arc" };
   /** A command button: an icon with its name as tooltip and accessible name, or its text when no icon is drawn for it. */
   const cmdHtml = (id, text, { title, pressed, key, iconless, family, art } = {}) => {   // art: a symbol drawn above the text
-    const icon = !iconless && ICONS[ICON_OF[id]], tip = (title ? `${text}. ${title}` : text) + (key ? ` (${key.toUpperCase()})` : "");
+    const icon = !iconless && (ICONS[ICON_OF[id]] ?? TOP_ICONS[TOP_OF[id]]), tip = (title ? `${text}. ${title}` : text) + (key ? ` (${key.toUpperCase()})` : "");
     return `<button type="button" class="btn btn-sm fe-btn${art ? " fe-part" : ""}" data-cmd="${e2(id)}"${family ? ' data-family="1" aria-haspopup="dialog"' : ""} data-tip="${e2(tip)}" aria-label="${e2(text)}"${pressed === undefined ? "" : ' aria-pressed="false"'}${key ? ` aria-keyshortcuts="${e2(key.toUpperCase())}"` : ""}>${icon ? `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${icon}</svg>` : art ? `${art}<span>${e2(text)}</span>` : e2(text)}</button>`;
   };
   const pressedAttr = (x) => (x.toggle || x.pressed ? false : undefined);
@@ -244,7 +246,8 @@ export function createEditor(root, config, options = {}) {
     menuEl.setAttribute("class", "fe-group fe-rail-menus"); menuEl.setAttribute("role", "group"); menuEl.setAttribute("aria-label", "Machine menus");
     const end = shell.toolbar.querySelector(".fe-rail-ctl");
     shell.toolbar.append(menuEl);
-    if (end?.parent === undefined ? false : true) shell.toolbar.append(end);   // the right group stays last (append moves it)
+    if (end) shell.toolbar.append(end);
+    shell.toolbar.watchGroup?.(menuEl);   // the right group stays last (append moves it)
   }
   const emptyEl = shell.el.querySelector(".fe-empty");   // SHELL1.12: config.shell.empty = { title, hint, is(doc) }; gone at the first item
   function render() {

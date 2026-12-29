@@ -16,6 +16,9 @@ export const choice = (label, name, opts, extra = "", full = label) => `<div cla
 /** SEL1: a labelled ui-select (no native select), hydrated by renderPane and the shell panes. */
 export const uiChoice = (label, name, opts, value = "", full = label) => `<div class="form-label" data-tip="${full}"><span>${label}</span> ${uiSelectHtml({ label: full, name, options: opts, value: value || (opts[0]?.[0] ?? "") })}</div>`;
 
+/** STAB2: a top-rail menu shown as an icon; its name and tooltip are "label: choice". `icon` is a TOP_ICONS id. */
+export const iconChoice = (label, name, opts, icon, value = "") => uiSelectHtml({ label, name, options: opts, value: value || (opts[0]?.[0] ?? ""), icon });
+
 /** A titled group of fields. */
 export const group = (title, inner) => `<fieldset class="fe-insp"><legend>${title}</legend>${inner}</fieldset>`;
 

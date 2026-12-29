@@ -10,7 +10,7 @@ import { createOutputPane } from "./output.js";
 import { extraFiles } from "./files.js";
 import { convertLabel } from "./labels.js";
 import { encodingPane, equationsPane, guard, machinePane, optionsPane, removeByPref, removingPane, tablesPane } from "./panes.js";
-import { uiChoice as choice, esc, field, group } from "../../shared/src/editor/pane.js";
+import { iconChoice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
@@ -122,17 +122,17 @@ const LEVEL_OPTIONS = [["0", "0"], ["1", "1"], ["-", "- (either)"]];
 
 // RAIL2: the selects of the side pane are menus in the top rail. Each keeps its data-field name, so onField and saved docs are unchanged.
 const KIND_OPTIONS = [["moore", "Moore"], ["mealy", "Mealy"]], ENC_OPTIONS = [["binary", "Binary"], ["gray", "Gray"], ["one_hot", "One-hot"], ["user", "User"]];
-const menu = (label, name, opts, value) => choice(label, name, opts, value);
+const menu = (label, name, opts, value, icon = "output") => iconChoice(label, name, opts, icon, value);
 export function railMenus(doc, selection) {
   const one = only(selection), m = doc.machine, a = one.arc && D.arc(doc, one.arc), s = one.state && D.state(doc, one.state);
   let html = "", key = `m:${m.kind}:${m.outputs.join(",")}:${doc.states.map((x) => x.id).join(",")}`;
   const values = { kind: m.kind, reset: m.reset, encoding: m.encoding?.type ?? "binary" };
-  html += menu("Type", "kind", KIND_OPTIONS, values.kind) + menu("Reset state", "reset", doc.states.map((x) => [x.id, x.id]), values.reset) + menu("Encoding", "encoding", ENC_OPTIONS, values.encoding);
-  const outs = (names, outputs) => names.map((n) => { values[`out:${n}`] = outputs?.[n] ?? "0"; return menu(esc(n), `out:${n}`, LEVEL_OPTIONS, values[`out:${n}`]); }).join("");
+  html += menu("Type", "kind", KIND_OPTIONS, values.kind, "machine") + menu("Reset state", "reset", doc.states.map((x) => [x.id, x.id]), values.reset, "resetstate") + menu("Encoding", "encoding", ENC_OPTIONS, values.encoding, "encoding");
+  const outs = (names, outputs) => names.map((n) => { values[`out:${n}`] = outputs?.[n] ?? "0"; return menu(n, `out:${n}`, LEVEL_OPTIONS, values[`out:${n}`]); }).join("");
   if (s && m.kind === "moore" && m.outputs.length) { key += `:s:${s.id}`; html += outs(m.outputs, s.outputs); }
   if (a) {
     key += `:a:${a.id}`; values.labelMode = a.labelMode ?? (Array.isArray(a.when) ? "vector" : "expression");
-    html += menu("Label", "labelMode", [["expression", "Expression"], ["vector", "Input patterns"]], values.labelMode);
+    html += menu("Label", "labelMode", [["expression", "Expression"], ["vector", "Input patterns"]], values.labelMode, "labelmode");
     if (m.kind === "mealy" && m.outputs.length) html += outs(m.outputs, a.outputs);
   }
   return { key, html, values };

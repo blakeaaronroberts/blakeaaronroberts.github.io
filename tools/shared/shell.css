@@ -55,7 +55,7 @@
 :is(.fe, .ts) .fe-toolbar .fe-btn { --bs-btn-padding-x: 0; --bs-btn-hover-bg: var(--role-raised); --bs-btn-hover-border-color: transparent; min-width: var(--ui-h); height: var(--ui-h); padding: 0 5px; font-size: var(--ui-text-control); }
 :is(.fe, .ts) .fe-toolbar .fe-btn .fe-icon { width: 16px; height: 16px; }
 :is(.fe, .ts) .fe-toolbar .fe-btn:disabled { opacity: .35; }
-:is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"], :is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"]:hover { color: var(--role-background); }
+:is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"], :is(.fe, .ts) .fe-toolbar .fe-btn[aria-pressed="true"]:hover { color: var(--role-ink); }
 
 .fe-toolbar .fe-grouplabel { display: inline; padding: 0 6px 0 0; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
 .fe-seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--role-sunken); border-radius: var(--ui-r-sm); }
@@ -64,7 +64,11 @@
 
 /* in a window too narrow for every button the toolbar scrolls, but Open, Save and Export stay in view */
 .fe-toolbar { padding-right: 0; }
-.fe-toolbar .fe-group:last-of-type { position: sticky; right: 0; z-index: 1; padding-right: var(--ui-space-4); background: var(--role-background); }
+.fe-toolbar .fe-group:last-of-type { padding-right: var(--ui-space-4); }
+.fe-toolbar .fe-name { flex-shrink: 1; min-width: 5rem; }   /* STAB2: the title gives way before a command does */
+@media (max-width: 1100px) { .fe-toolbar .fe-group, .fe-toolbar .fe-group:last-of-type { padding-inline: 1px; gap: 0; } :is(.fe, .ts) .fe-toolbar .fe-btn { min-width: 26px; padding-inline: 3px; }
+  .fe:not([data-sheet])[data-rail] .fe-toolbar .fe-rail-cmd { width: 26px; min-width: 26px; } .fe .fe-toolbar .fe-export { padding-inline: 8px; } .fe-toolbar .fe-name { min-width: 4rem; padding-inline: var(--ui-space-2); } }
+@media (max-width: 1000px) { .fe-toolbar .fe-group:last-of-type { position: sticky; right: 0; z-index: 1; background: var(--role-background); } }
 
 /* ================= the logic tools' page (.ts): the toolbar, then a centred column that grows the page ================= */
 /* The toolbar replaces the page's title block; the page itself scrolls (nothing here has a scrollbar of its own). */

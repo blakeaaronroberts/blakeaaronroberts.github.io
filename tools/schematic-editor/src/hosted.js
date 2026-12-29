@@ -16,7 +16,8 @@ export function dockPanes(leftEl, view, panes, { adopt = () => {}, borrow = fals
     let el = pane;
     if (borrow) {
       const summary = [...pane.children].find((c) => c.tagName.toLowerCase() === "summary");
-      const title = summary?.textContent.trim() ?? "";
+      // STAB2: a pane with no heading (the tool's own Selection) takes the name of its labelled section, so its rail button has one
+      const title = summary?.textContent.trim() || pane.dataset?.title || pane.querySelector("[aria-label]")?.getAttribute("aria-label") || "";
       el = doc.createElement("details");
       el.className = "fe-pane fe-mod-pane";
       el.dataset.pane = paneKey(title);

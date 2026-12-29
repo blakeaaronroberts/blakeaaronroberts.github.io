@@ -89,7 +89,7 @@ async function fillIn(page, id) {
   if (id === "md-to-latex") await page.fill("#mdl-src", "# Title\n\nSome text.");
   if (id === "simulator") { await page.locator("#sim-app select").first().selectOption({ index: 3 }); await wait(page, 1000); await page.getByRole("button", { name: "Run", exact: true }).click(); await wait(page, 1500); }
   if (id === "timing-diagram") { await page.evaluate((s) => localStorage.setItem("timing-diagram/source", s), adderTiming); await page.reload(); await ready(page); }
-  if (["truth-table", "solver", "analyze"].includes(id)) await page.locator(".fe-toolbar select").first().selectOption({ index: 1 });
+  if (["truth-table", "solver", "analyze"].includes(id)) { await page.locator(".fe-toolbar .ui-select").first().click(); await page.locator(".fe-toolbar .ui-select-list:visible > li").nth(1).click(); }
   if (id === "requirements") { await page.fill('[data-role="customer-input"]', "The amplifier runs from a battery."); await page.click('[data-role="customer-add"]'); }
   if (id === "interface-definition") { await page.click('[data-role="add-in"]'); await wait(page); for (const box of await page.locator('.fe-stack input[type="text"]:visible, .fe-stack input:not([type]):visible').all()) if (!(await box.inputValue())) await box.fill("Block"); await page.click('[data-role="commit"]'); }
   if (id === "block-diagram") { await page.click(rail("symbols")); await wait(page); await page.click('[data-cmd="place:box"]'); const c = await page.locator("svg.fe-canvas").boundingBox(); await page.mouse.click(c.x + c.width / 2, c.y + c.height / 2); await page.keyboard.press("Escape"); }
@@ -160,7 +160,9 @@ export const checks = {
         if (key === "selection") {
           const s = await read(page, () => { const p = document.querySelector(".fe-right"); return { seen: __t.seen(p), inside: __t.inside(p), close: [...p.querySelectorAll("button")].some((b) => __t.seen(b) && /^close/i.test(__t.name(b))) }; });
           if (!s.seen) bad.push("selection opens nothing"); else if (!s.inside) bad.push("selection leaves the window"); else if (!s.close) bad.push("selection pane has no Close button");
-          await page.click(rail(key), { timeout: 3000 }); await wait(page, 250); continue;
+          await page.locator('.fe-right button[aria-label^="Close"]:visible').first().click({ timeout: 3000 }); await wait(page, 250);
+          if (await read(page, () => __t.seen(document.querySelector(".fe-right")))) bad.push("selection does not close");
+          continue;
         }
         const s = await read(page, () => { const f = document.querySelector(".fe-left"); return { seen: __t.seen(f), inside: __t.inside(f), filled: [...f.children].some((c) => !c.matches(".fe-fly-head") && __t.seen(c) && (c.tagName !== "DETAILS" || c.open)) }; });
         if (!s.seen || !s.filled) { bad.push(`${key} opens nothing`); continue; }

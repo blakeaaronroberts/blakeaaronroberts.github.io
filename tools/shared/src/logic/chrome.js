@@ -9,6 +9,8 @@
 //   Returns mountShell's { main, group, labelled, tabs } plus { inputs (the Inputs pane, or null), outputs (the Results pane's
 //   body, or null: copy and export controls go here), inputGroup(label, ...nodes), say(text, bad), destroy() }.
 //   inputGroup is `group` for controls that belong in the Inputs pane: in the chrome, a headed block of labelled fields there.
+import { ICONS } from "../icons.js";
+import { createUiSelect } from "../editor/ui-select.js";
 import { createShell } from "../editor/shell/index.js";
 import { formSpec, FORM_VIEW } from "../editor/shell/form.js";
 import { BUTTON } from "../editor/shell/html.js";
@@ -43,6 +45,30 @@ export function filesProvider(exports, save = download, options = () => []) {
   };
 }
 
+/** The icon of a top-rail menu, from its name; a menu with no icon of its own gets the sliders. */
+const MENU_ICONS = [[/sample/i, "sample"], [/goal/i, "goal"], [/view/i, "views"], [/task|convert/i, "task"], [/output/i, "output"], [/group/i, "group"], [/form/i, "labelmode"]];
+const menuIcon = (name) => MENU_ICONS.find(([re]) => re.test(name))?.[1] ?? "mode";
+/** Stand an icon menu beside a native select, which stays (hidden) as the one place its value and options live. */
+function selectMenu(select, label, box = null) {
+  const rows = () => [...(select.options ?? select.children)].map((o, i) => [String(i), o.textContent, o.disabled]);
+  const menu = createUiSelect(document, { options: rows(), value: String(select.selectedIndex ?? 0), label, icon: menuIcon(label) });
+  const sync = () => { menu.options = rows(); menu.value = String(select.selectedIndex ?? 0); };
+  menu.beforeOpen = sync;
+  for (const t of ["pointerenter", "focusin"]) menu.addEventListener(t, sync);
+  menu.addEventListener("change", (e) => { e.stopPropagation(); select.selectedIndex = +menu.value; select.dispatchEvent(new Event("change", { bubbles: true })); sync(); });
+  select.hidden = true;
+  if (box) box.querySelector(".fe-grouplabel").remove();
+  select.after(menu);
+}
+const BUTTON_ICONS = [[/^open/i, "open"], [/^clear/i, "delete"]];
+/** A text button becomes its icon; the text is its name, and its title (or the text) its tooltip. */
+function iconButton(b) {
+  const text = b.textContent.trim(), id = BUTTON_ICONS.find(([re]) => re.test(text))?.[1];
+  if (!id) return;
+  b.setAttribute("aria-label", text); b.setAttribute("data-tip", b.title || text); b.removeAttribute("title");
+  b.innerHTML = `<svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS[id]}</svg>`;
+}
+
 const store = () => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 
 export function mountLogicShell(root, { current, title: heading, chrome = false, options = {}, exports = null, exportOptions, win = globalThis.window, doc = globalThis.document } = {}) {
@@ -74,22 +100,33 @@ export function mountLogicShell(root, { current, title: heading, chrome = false,
 
   const say = (text, bad = false) => { shell.statusEl.textContent = text; shell.statusEl.toggleAttribute("data-error", bad); };
 
-  const group = (label, ...nodes) => {
+  const boxed = (label, nodes) => {
     const g = make("div", { className: "fe-group" }, ...nodes);
     g.setAttribute("role", "group"); g.setAttribute("aria-label", label);
-    shell.toolbar.append(g);
+    return g;
+  };
+  // STAB2: the top rail shows icons. A select or a set of tabs put there becomes an icon menu, a text button an icon; the tool's own
+  // elements stay, so its code and listeners are unchanged. File buttons join the right group, the rest goes before Keys.
+  const group = (label, ...nodes) => {
+    const g = boxed(label, nodes);
+    for (const n of nodes) { if (n?.tagName === "SELECT") selectMenu(n, n.getAttribute("aria-label") || label); else if (n?._label) selectMenu(n._control, n._label, n); else if (n?._tabs) n._tabs.menu(label); else if (n?.tagName === "BUTTON") iconButton(n); }
+    const end = shell.toolbar.querySelector(".fe-rail-ctl"), keys = shell.toolbar.querySelector('[aria-label="Help"]');
+    for (const n of nodes) if (n?.tagName === "BUTTON" && /^open\b/i.test(n.getAttribute("aria-label") ?? "") && end) end.querySelector('[data-cmd="exportWindow"]') ? end.querySelector('[data-cmd="exportWindow"]').before(n) : end.append(n);
+    if (!g.children.length) return g;
+    if (keys ?? end) (keys ?? end).before(g); else shell.toolbar.append(g);
+    shell.toolbar.watchGroup?.(g);
     return g;
   };
   // Held, not looked up again: a host (the Workbench) moves the pane out of `root`, and tasks built later still add to it.
   const inputsPane = root.querySelector(".lg-inputs");
   const inputGroup = (label, ...nodes) => {
-    const g = group(label, ...nodes);
+    const g = boxed(label, nodes);
     g.className += " lg-group";
     g.prepend(make("span", { className: "lg-heading label-mono", textContent: label }));
     inputsPane.append(g);
     return g;
   };
-  const labelled = (text, control) => make("label", {}, make("span", { className: "fe-grouplabel label-mono", textContent: text }), control);
+  const labelled = (text, control) => Object.assign(make("label", {}, make("span", { className: "fe-grouplabel label-mono", textContent: text }), control), { _label: text, _control: control });
   const tabs = (label, items, selected = items[0]?.[0]) => {
     const wrap = make("span", { className: "fe-seg ts-tabs" });
     wrap.setAttribute("role", "tablist"); wrap.setAttribute("aria-label", label);
@@ -101,7 +138,13 @@ export function mountLogicShell(root, { current, title: heading, chrome = false,
     const select = (n) => buttons.forEach((b) => b.setAttribute("aria-selected", String(b.textContent === n)));
     select(selected);
     wrap.append(...buttons);
-    return { el: wrap, select };
+    let menuEl = null, now = selected;
+    wrap._tabs = { menu(name) {
+      menuEl = createUiSelect(document, { options: items.map(([n]) => [n, n]), value: now, label: name, icon: menuIcon(name) });
+      menuEl.addEventListener("change", (e) => { e.stopPropagation(); const n = menuEl.value; select(n); items.find(([x]) => x === n)[1](n); });
+      wrap.className = "ts-tabmenu"; wrap.removeAttribute("role"); wrap.removeAttribute("aria-label"); wrap.replaceChildren(menuEl);
+    } };
+    return { el: wrap, select: (n) => { now = n; select(n); if (menuEl) menuEl.value = n; } };
   };
 
   let xw = null;

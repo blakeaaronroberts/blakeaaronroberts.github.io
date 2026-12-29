@@ -21,17 +21,20 @@ import { toolbarHtml } from "./toolbar.js";
 import { panesHtml, mountPanes, RAIL_HTML } from "./panes.js";
 import { statusHtml } from "./status.js";
 import { createKeysPanel } from "./keys-panel.js";
-import { esc } from "./html.js";
+import { BUTTON, esc } from "./html.js";
+import { ICONS } from "../../icons.js";
 import { cutLinks } from "../../embed.js";
 
 export const RESIZER_HTML = `<div class="fe-resizer" data-resize="left" aria-hidden="true"></div>`;
 export const leftHtml = (panes) => `${RAIL_HTML}<div class="fe-left" role="region" aria-label="Editor controls">${panesHtml(panes)}</div>`;
 /** SHELL5: the properties pane (`spec.props`: { title, cls, html, views?, icon? }) and its grip. It is one rail pane (key "selection") that opens apart from the flyout. */
 export const RIGHT_RESIZER_HTML = `<div class="fe-resizer" data-resize="right" aria-hidden="true"></div>`;
+/** STAB2 A2: the pane's header, with the same Close as the flyout's. */
+const PROPS_HEAD = `<div class="fe-fly-head" role="group" aria-label="Side pane"><button type="button" class="${BUTTON} fe-fly-close" data-props-close aria-label="Close" data-tip="Close"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.close}</svg></button></div>`;
 export const rightHtml = (p) => {
   if (!p) return "";
   const views = (p.views ? ` data-views="${p.views.join(" ")}"` : "") + (p.icon ? ` data-icon="${esc(p.icon)}"` : "");
-  return `${RIGHT_RESIZER_HTML}<div class="fe-right" role="region" aria-label="${esc(p.title ?? "Properties")}" data-pane="selection" data-title="${esc(p.title ?? "")}"${views}><div class="${p.cls ?? "fe-pane fe-selection-pane"}">${p.html ?? ""}</div></div>`;
+  return `${RIGHT_RESIZER_HTML}<div class="fe-right" role="region" aria-label="${esc(p.title ?? "Properties")}" data-pane="selection" data-title="${esc(p.title ?? "")}"${views}>${PROPS_HEAD}<div class="${p.cls ?? "fe-pane fe-selection-pane"}">${p.html ?? ""}</div></div>`;
 };
 const sectionHtml = (s) => `<div class="fe-sec" data-sec="${s.name}">${s.html}</div>`;
 
