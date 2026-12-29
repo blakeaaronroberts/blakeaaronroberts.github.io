@@ -102,6 +102,7 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 - 2026-12-29 CHK1 -> Steward | Built on chk1: pre-commit privacy scan (scripts/githooks, off until Blake runs the command in scripts/README.hooks.md, after merge) and scripts/link-check.js. Decision for Blake: approve the Lychee 0.25.0 download (GitHub release, 7.1 MB zip)?
 - 2026-12-29 Steward | Blake: yes to pre-commit hooks, axe-core, Lychee; later for Vitest, ESLint, Stylelint. Protocol protection: A (protected-rules check at commit) and C (weekly diff). Added STAB1, STAB2, CHK1, DOC1, FLAG1, REC1. f26-f27 not merged: privacy-allow.json vendored entry still missing.
 - 2026-12-29 Steward | Blake: builders that would run on Sonnet use Opus 5.6, medium. f26-f27 merged (render and privacy scan clean, not pushed).
+- 2026-12-29 Steward | For the Scribe: DECISIONS.md needs licence lines for Lychee (Apache-2.0), playwright-core (Apache-2.0), @axe-core/playwright and axe-core (MPL-2.0), development only.
 
 ## How builders use this file
 
@@ -118,9 +119,9 @@ Older messages, and the open decisions for Blake in them, are in `docs/handoff-a
 
 | Batch | Intent | Status | Approved by Blake |
 |---|---|---|---|
-| STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | In progress 2026-12-29 | 2026-12-29  |
+| STAB1 | Playwright tests for rails, flyouts, toolbars and navigation, written from Blake's bug reports, with screenshot comparison and axe-core; Blake reviews the check list once; images opened only on a failure. Opus 5.6, medium. | Built on stab1 (290246b9): 29 checks, 17 pass, 11 fail, 1 waits for approved pictures; not merged. | 2026-12-29  |
 | STAB2 | Fix what STAB1 fails, with one UX designer. Opus 5.6, medium (UX designer: Sonnet, medium). | Proposed 2026-12-29; not dispatched | 2026-12-29 (batch; dispatch not approved) |
-| CHK1 | Pre-commit privacy scan and Lychee link check. Opus 5.6, medium. | Built 2026-12-29 on branch chk1; at review stop, not merged. Lychee not installed, so its config is untested | 2026-12-29 (batch; dispatch not approved) |
+| CHK1 | Pre-commit privacy scan and Lychee link check. Opus 5.6, medium. | Merged and pushed 2026-12-29. Lychee 0.25.0 in C:/Users/blake/bin (checksum matched); offline link check 0 errors. Hook on only after Blake sets core.hooksPath. | 2026-12-29 (batch; dispatch not approved) |
 | DOC1 | Engineering requirements, interface definitions, block diagram and document generator ready for students, marked optional; runs alongside STAB1. Opus 5.6, medium. | Merged and pushed 2026-12-29 (deployed). Unchecked by mouse: Block Diagram place/connect, Doc Generator outline switch. | 2026-12-29  |
 | FLAG1 | Four-bit ripple-carry adder flagship with a small state machine demo; check the state machine tool first. Opus 5.6, medium. | Readiness checked 2026-12-29; serial adder demo chosen; build after STAB1. [Detail](batches/FLAG1.md) | 2026-12-29 (batch; dispatch not approved) |
 | REC1 | Add the end-of-session update of the Action Items sheet and Steward Log to the Steward instructions. Opus 5.6, medium. | Done 2026-12-29 (roles/steward.md) | 2026-12-29 (batch; dispatch not approved) |

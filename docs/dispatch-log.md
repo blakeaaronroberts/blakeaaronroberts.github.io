@@ -1379,3 +1379,4 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | builder-logic | state machine tool readiness check | FLAG1 | opus/medium
 2026-12-29 | builder-logic | n/a | n/a | n/a | stopped (agent ac5fd555e4bc28c34)
 2026-12-29 | builder-site | n/a | n/a | n/a | stopped (agent aa5edce8e1ad2811c)
+2026-12-29 | builder-site | n/a | n/a | n/a | stopped (agent a2370fb0e2837de4d)
