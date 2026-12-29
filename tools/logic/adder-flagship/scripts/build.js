@@ -81,7 +81,7 @@ const serialAdder = {
   encoding: { type: "binary", bits: ["C"] },
 };
 
-/** The outer self-loop of each state goes around the inner one and its label; the automatic layout runs it through that label. */
+/** The outer self-loop of each state goes around the inner one and its label. */
 const serialPlaces = { Carry0: [260, 260], Carry1: [260, 460] };
 const serialCorners = [
   { from: "Carry0", to: "Carry0", when: ["01", "10"], via: [[130, 90], [390, 90]] },
