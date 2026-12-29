@@ -8,4 +8,8 @@ Claude Code hooks, registered in `.claude/settings.json`. All fail open.
 - `hooks.js pre-agent`: brief must contain "Never spawn subagents" and "No screenshots". The fifth-concurrent-agent check is not done (hooks cannot see running agents).
 - `hooks.js subagent-stop`: append a `docs/dispatch-log.md` line and an `efficiency.js add --agent` row; unknown fields `n/a`.
 
-Test: `quarto run scripts/test/hooks.test.js`. Hooks reach other worktrees only after merge.
+Git hook, separate from the above: `githooks/pre-commit` runs `privacy-scan.js --staged` and blocks the commit on a finding or an error.
+It does not run on merge commits. Turn on once per clone, after merge to `main` (covers every worktree):
+`git config core.hooksPath C:/Users/blake/blakeaaronroberts.github.io/scripts/githooks`. Off: `git config --unset core.hooksPath`.
+
+Test: `quarto run scripts/test/hooks.test.js`; git hook: `quarto run scripts/test/privacy-scan.test.js`. Hooks reach other worktrees only after merge.

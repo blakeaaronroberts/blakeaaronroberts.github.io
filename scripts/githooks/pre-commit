@@ -1,0 +1,6 @@
+#!/bin/sh
+# Blocks a commit whose staged content fails the privacy scan (scripts/README.hooks.md).
+if ! quarto run scripts/privacy-scan.js --staged; then
+  echo "pre-commit: commit blocked by the privacy scan. Fix the files named above, git add them, commit again." >&2
+  exit 1
+fi

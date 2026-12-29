@@ -1,0 +1,10 @@
+# Lychee settings for scripts/link-check.js (written for Lychee 0.25.0).
+extensions = ["html"]
+index_files = ["index.html"]   # as GitHub Pages: a folder link needs an index page
+no_ignore = true               # _site is git-ignored; check it anyway
+exclude_loopback = true
+no_progress = true
+timeout = 20
+max_retries = 2
+host_concurrency = 2
+accept = ["200..=204", "429"]  # 429: the host is limiting us, not a dead link
