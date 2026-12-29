@@ -74,3 +74,47 @@ Deno.test("the Workbench (links: true) keeps its keys, no Send button", () => wi
 Deno.test("meta lists the options the dock contract uses", () => {
   assert(meta.options.includes("dock") && meta.options.includes("links"));
 });
+
+// STAB2, check 22: the first example must really load, not only be selected.
+const exampleUrl = (f) => new URL(`../examples/${f}`, import.meta.url).href;
+const EXAMPLES = ["half_adder", "mux_2to1"].map((n) => ({ name: n, id: n, url: exampleUrl(`${n}.json`), scenario: exampleUrl(`${n}.scenario.json`) }));
+const fileText = (url) => Deno.readTextFile(new URL(url));
+async function withFetch(read, fn) {
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url) => { const text = await read(url); return { ok: true, text: async () => text }; };
+  try { return await fn(); } finally { globalThis.fetch = real; }
+}
+async function until(done) { for (let i = 0; i < 200 && !done(); i++) await new Promise((r) => setTimeout(r, 5)); }
+
+Deno.test("standalone: opens with the first example loaded and its scenario ready to run", () => withDom((root) => withFetch(fileText, async () => {
+  const tool = await mount(root, { examples: EXAMPLES });
+  await until(() => tool.pane.trace);
+  assertEquals(tool.pane.scenario?.circuit, "half_adder");
+  assertEquals(tool.pane.scenario.steps.length, 4);
+  assert(tool.pane.playback?.atStart && tool.pane.playback.length > 0, "a run is ready");
+  tool.command("step");
+  assertEquals(tool.pane.playback.index, 0);
+  tool.destroy();
+})));
+
+Deno.test("standalone: opening keeps a saved scenario of the first example", () => withDom((root) => withFetch(fileText, async () => {
+  const saved = JSON.parse(await fileText(EXAMPLES[0].scenario));
+  saved.steps = saved.steps.slice(0, 2);
+  localStorage.setItem("simulator/scenario/half_adder", JSON.stringify(saved));
+  const tool = await mount(root, { examples: EXAMPLES, storage: "simulator/" });
+  await until(() => tool.pane.trace);
+  assertEquals(tool.pane.scenario.steps.length, 2);
+  tool.destroy();
+})));
+
+Deno.test("standalone: a circuit loaded while the first example is on its way is kept", () => withDom((root) => {
+  let release; const gate = new Promise((r) => { release = r; });
+  return withFetch(async (url) => { await gate; return fileText(url); }, async () => {
+    const tool = await mount(root, { examples: EXAMPLES });
+    load(tool);
+    release();
+    await new Promise((r) => setTimeout(r, 100));
+    assertEquals(tool.pane.scenario.circuit, circuit("d_flipflop").id);
+    tool.destroy();
+  });
+}));
