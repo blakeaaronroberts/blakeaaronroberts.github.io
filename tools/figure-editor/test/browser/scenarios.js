@@ -3695,7 +3695,7 @@ scenarios.labels = async function (ctx) {
     await page.eval(`window.copied = []; navigator.clipboard.writeText = (t) => (window.copied.push(t), Promise.resolve())`);
     const bar = (k) => page.eval(`document.querySelector('[data-tab="${k}"]').click()`);
     const heads = () => page.eval(`[...document.querySelectorAll('${fn} [data-fn="truth-table"] thead tr:nth-child(2) th')].map((t) => t.title || t.textContent).join(",")`);
-    const copy = async (label) => { await page.eval(`(() => { window.copied.length = 0; [...document.querySelectorAll('${fn} [data-fn="truth-table"] button')].find((b) => b.textContent === ${JSON.stringify(label)}).click(); })()`); await page.sleep(200); return page.eval(`window.copied[0] ?? ""`); };
+    const copy = async (label) => { await page.eval(`(() => { window.copied.length = 0; [...document.querySelectorAll('${fn} [data-fn="truth-table"] button, .fe-fn-export button')].find((b) => b.textContent === ${JSON.stringify(label)}).click(); })()`); await page.sleep(200); return page.eval(`window.copied[0] ?? ""`); };
     const shows = async (name, want) => {
       await bar("function");
       await page.waitFor(`document.querySelectorAll('${fn} [data-fn="truth-table"] thead tr:nth-child(2) th').length > 0`);
