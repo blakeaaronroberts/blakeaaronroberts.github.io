@@ -480,7 +480,7 @@ export const checks = {
     t.ok(c.blocks.length === 5 && saved.at(-1).name === saved[0].name, `${id}: Ctrl+D gives ${tally(c)}; the copy is named "${saved.at(-1).name}"`);
   })],
   // MDTEX2.
-  37: ["Markdown to LaTeX: converts, reports by line, downloads what is typed", (t) => one(t, "md-to-latex", async (page, id) => {
+  38: ["Markdown to LaTeX: converts, reports by line, downloads what is typed", (t) => one(t, "md-to-latex", async (page, id) => {
     let files = 0; page.on("download", () => { files++; });
     const press = (name) => page.getByRole("button", { name }).click(), said = () => page.locator(".mdl-status").textContent(), empty = await said();
     const save = async () => { const [d] = await Promise.all([page.waitForEvent("download"), press("Download .tex")]); return [d.suggestedFilename(), fs.readFileSync(await d.path(), "utf8")]; };
