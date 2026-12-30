@@ -12,7 +12,7 @@ export const UI = {
     tcd: ["Logic delay, min", "Fastest path through the logic between the flip-flops."],
     tsetup: ["Setup time", "How long before the clock edge the data must be steady."],
     thold: ["Hold time", "How long after the clock edge the data must stay steady."],
-    skew: ["Clock skew", "How much later the capturing clock arrives than the launching clock (negative if earlier)."],
+    skew: ["Clock skew", "How much later the capturing clock arrives than the launching clock (negative if earlier). Later helps setup and hurts hold."],
   },
   setup: "Setup",
   hold: "Hold",
@@ -21,12 +21,13 @@ export const UI = {
   fail: "Violates timing",
   minPeriod: "Least clock period",
   fmax: "Highest clock rate (1 / least period)",
+  noLimit: "Setup sets no limit: the skew covers the whole path.",
   figure: "Timing figure",
   fig: { clk: "CLK", data: "D", setup: "setup", hold: "hold", change: "data may change", aria: "Clock and data waveforms with the setup and hold windows at the capturing clock edge" },
 };
 
 export const STEP = {
-  setupNeed: "Setup needs: {tpcq} + {tpd} + {tsetup} + {skew} = {total}",
+  setupNeed: "Setup needs: {tpcq} + {tpd} + {tsetup} - {skew} = {total}",
   setupSlack: "Setup slack: {tc} - {need} = {slack}",
   holdArrive: "Earliest new data: {tccq} + {tcd} = {total}",
   holdSlack: "Hold slack: {arrive} - {thold} - {skew} = {slack}",

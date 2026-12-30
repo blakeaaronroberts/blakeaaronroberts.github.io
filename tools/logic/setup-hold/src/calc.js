@@ -1,17 +1,20 @@
 // L2.4: setup and hold timing between two flip-flops, and the figure of it. No DOM.
 // Same unit throughout (the page says ps). Skew is the capture clock arriving late (positive) or early (negative).
-//   setup: tpcq + tpd + tsetup + skew <= Tc          hold: tccq + tcd > thold + skew
+//   setup: tpcq + tpd + tsetup - skew <= Tc          hold: tccq + tcd >= thold + skew
+// So a late capture clock helps setup and hurts hold.
 
-/** Slacks, the least period, the highest clock rate (1 / period) and the working as steps ({ key, params }). */
+/** Slacks, the least period, the highest clock rate (1 / period) and the working as steps ({ key, params }).
+ * When skew covers the whole path, setup sets no limit: minPeriod is 0 and fmax is Infinity. */
 export function timing({ tc, tpcq, tccq, tpd, tcd, tsetup, thold, skew }) {
-  const setupNeed = tpcq + tpd + tsetup + skew;
+  const setupNeed = tpcq + tpd + tsetup - skew;
+  const minPeriod = Math.max(setupNeed, 0);
   const setupSlack = tc - setupNeed;
   const holdArrive = tccq + tcd;
   const holdSlack = holdArrive - thold - skew;
   return {
     setupNeed, setupSlack, setupOk: setupSlack >= 0,
     holdArrive, holdSlack, holdOk: holdSlack >= 0,
-    minPeriod: setupNeed, fmax: 1 / setupNeed,
+    minPeriod, fmax: minPeriod > 0 ? 1 / minPeriod : Infinity,
     steps: [
       { key: "setupNeed", params: { tpcq, tpd, tsetup, skew, total: setupNeed } },
       { key: "setupSlack", params: { tc, need: setupNeed, slack: setupSlack } },
