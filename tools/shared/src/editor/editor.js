@@ -444,6 +444,11 @@ export function createEditor(root, config, options = {}) {
     space: (held) => { spaceHeld = held; if (!gesture.active) svg.dataset.pan = held ? "held" : ""; },
   };
   stops.push(bindKeys(root, keys));
+  /** A button that its own click turned off or took away drops the focus to the page, where no key is heard: the canvas takes it. */
+  const keepKeys = (b) => {
+    const at = svg.ownerDocument?.activeElement;
+    if ((b.disabled || b.isConnected === false) && (!at || at === b || at === svg.ownerDocument.body)) svg.focus?.({ preventScroll: true });
+  };
   const clicked = new WeakSet();   // BUG27: the shell and a docked pane's parts both hear a click; it runs once
   const onCommandClick = (e) => {   // every command button: toolbar, Symbols pane, Selection pane
     if (clicked.has(e)) return;
@@ -456,6 +461,7 @@ export function createEditor(root, config, options = {}) {
     else if (x) x.run(buttonCtx());
     else if (id === "help") shell.keys.toggle();
     else if (actions[id]) actions[id]();
+    keepKeys(b);
   };
   on(shell.el, "click", onCommandClick);
   for (const pane of shell.el.querySelectorAll?.(".fe-pane") ?? []) listenPane(pane, "click", onCommandClick);
@@ -485,6 +491,7 @@ export function createEditor(root, config, options = {}) {
       if (!el) return;
       const r = config.onAction(doc, el.dataset.action, { ...el.dataset }, selection);
       if (r?.doc) commit(r.doc, r.message);
+      keepKeys(el);
     };
     on(paneEl, "click", click);
   }

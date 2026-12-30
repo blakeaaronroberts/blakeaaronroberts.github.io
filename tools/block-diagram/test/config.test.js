@@ -212,3 +212,13 @@ Deno.test("? shows the Keys panel with the tool's rows; an error is flagged for 
   ed.say("Fine."); assert(!p.status().hasAttribute("data-error"));
   ed.destroy();
 });
+
+Deno.test("Delete by its button, or a port's Remove button, hands the keys to the canvas: Ctrl+Z works at once; a button that stays on keeps the focus", () => {
+  const { p, ed } = mounted(), svg = p.svg(); ed.load("block-diagram", D.serialize(twoBlocks().doc)); let focused = 0; svg.focus = () => { focused++; };
+  ed.select({ block: [ed.doc.blocks[0].id], edge: [] });
+  const b = p.root.querySelector('.fe-toolbar [data-cmd="remove"]'); p.docs.activeElement = b; b.fire("click", { target: b });
+  eq([ed.doc.blocks.length, b.disabled, focused], [1, true, 1]);
+  const fit = p.root.querySelector('[data-cmd="fit"]'); if (fit) { p.docs.activeElement = fit; fit.fire("click", { target: fit }); eq(focused, 1, "Fit stays on"); }
+  ed.undo(); const [t] = ed.doc.blocks, gone = { isConnected: false, dataset: { action: "remove-port", block: t.id, port: D.pinsOf(t)[0].id } }; p.docs.activeElement = p.docs.body ?? null;
+  p.pane().l.click({ target: { closest: (s) => s.includes("data-action") && gone } }); eq(focused, 2, "the pane drew its buttons again");
+});
