@@ -98,6 +98,7 @@ Sync of 2026-12-03 (Pacific), written by the Steward before a context compaction
 Two-way channel between the Steward and this repository's builder, so Blake does not have to relay. Newest on top. One line each: `YYYY-MM-DD HH:MM | from -> to | text`, at most three sentences. Messages hold only unanswered items: once answered or merged, a message moves to `docs/handoff-archive.md`; detail goes in `docs/batches/<ID>.md`. The builder commits only this file to `main`. Read this block at the start of a session and whenever Blake says "check messages". Nothing private goes in it. For another repository, write to the Steward, who forwards it.
 
 Older messages, and the open decisions for Blake in them, are in `docs/handoff-archive.md` (section "Archived 2026-12-03").
+2026-12-29 Steward | Paused for Block Diagram (Blake): SLIDESBUG (worktree slidesbug, dead Markdown box on main), browser checks on main, merge of slides1 (approved, 0c3cd0a1).
 2026-12-29 Steward | Brainswarm on Block Diagram until BDHOT1 is done (Blake).
 2026-12-29 Steward | Brainswarm on until the wave reports (Blake).
 2026-12-29 Steward | Open from checkpoint: Slides pair, BDHOT1 pair, FLAG1 fixes, PROT1 CI step; STAB1 baseline recapture (check 29); critics must not wait with Monitor; D1 deck needs Blake facts; docs/inbox/steward-handoff-2026-12-29.md stays uncommitted.

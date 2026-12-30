@@ -1470,3 +1470,14 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | reviewer-code | critic open arrows | BDHOT1-3 | opus/high (brainswarm, until Block Diagram done) | dispatched
 2026-12-29 | reviewer-code | critic interface editing | BDHOT1-4 | opus/high (brainswarm, until Block Diagram done) | dispatched
 2026-12-29 | reviewer-code | critic browser checks | BDHOT1-T | opus/high (brainswarm, until Block Diagram done) | dispatched
+2026-12-29 | local-runner | n/a | n/a | n/a | stopped (agent ac0557b6f846d92cd)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a657a85801bbcb29d)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent a6dbf39a1d867ac77)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent a9da4b221f9fdbcb2)
+2026-12-29 | n/a | n/a | n/a | n/a | stopped (agent af03543e7769c5f14)
+2026-12-29 | reviewer-code | n/a | n/a | n/a | stopped (agent adf68ad3685aa8910)
+2026-12-29 | local-runner | n/a | n/a | n/a | stopped (agent ac0557b6f846d92cd)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent aa91c7a55e32c9b02)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent ad6e17178b6e5141d)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent af5b23378afb1822c)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent ac0557b6f846d92cd)
