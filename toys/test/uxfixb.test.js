@@ -1,5 +1,5 @@
 // UXFIX-B: toy selects use the shared ui-select; toy tooltips are data-tip, not native title=.
-import { firePick, selectName, selectRows } from "../../assets/js/toy-select.js";
+import { firePick, listPlace, selectName, selectRows } from "../../assets/js/toy-select.js";
 const here = new URL("../", import.meta.url);
 const text = (n) => Deno.readTextFileSync(new URL(n, here));
 const PAGES = ["aftercurrent", "conway", "harmonic-loom", "orbit-loom", "playbench", "still-point", "history"];
@@ -59,4 +59,14 @@ Deno.test("a dropdown is named by its label text, not by its options", () => {
   if (selectName(sel(null, el("LABEL", t("Neighborhood")))) !== "Neighborhood") throw new Error("label for");
   if (selectName(sel("Tool", wrap)) !== "Tool") throw new Error("aria-label");
   if (selectName(sel(null)) !== "") throw new Error("none");
+});
+
+Deno.test("an open list stays inside the window: below, above, or shortened", () => {
+  const list = { width: 160, height: 212 }, phone = { width: 375, height: 700 };
+  const low = listPlace({ top: 640, bottom: 680, left: 300 }, list, phone);
+  if (low.top !== 424 || low.left !== 211 || low.height !== 212) throw new Error(JSON.stringify(low));
+  const high = listPlace({ top: 20, bottom: 60, left: 10 }, list, phone);
+  if (high.top !== 64 || high.left !== 10) throw new Error(JSON.stringify(high));
+  const tight = listPlace({ top: 100, bottom: 140, left: 10 }, list, { width: 800, height: 300 });
+  if (tight.top + tight.height > 300 || tight.height < 100) throw new Error(JSON.stringify(tight));
 });

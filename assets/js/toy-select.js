@@ -18,6 +18,32 @@ export function selectName(sel) {
   return [...(sel.labels ?? [])].map(words).join(" ").replace(/\s+/g, " ").trim();
 }
 
+/** Where an open list goes: under its button, or above when there is more room there; always inside the window. */
+export function listPlace(b, list, win, gap = 4) {
+  const below = win.height - b.bottom - 2 * gap, above = b.top - 2 * gap;
+  const up = list.height > below && above > below, height = Math.max(0, Math.min(list.height, up ? above : below));
+  return { top: up ? b.top - gap - height : b.bottom + gap, left: Math.max(gap, Math.min(b.left, win.width - list.width - gap)), height };
+}
+
+/** Open the list in the top layer, so a scrolling toy panel does not clip it. */
+function floatList(root, doc) {
+  const list = root.querySelector(".ui-select-list"), button = root.querySelector(".ui-select"), win = doc.defaultView;
+  if (!list?.showPopover) return;
+  list.setAttribute("popover", "manual");
+  const shut = (e) => { if (e.type === "resize" || !list.contains(e.target)) root.close(); };
+  new MutationObserver(() => {
+    const open = !list.hasAttribute("hidden");
+    if (open === list.matches(":popover-open")) return;
+    if (!open) { list.hidePopover(); win.removeEventListener("scroll", shut, true); win.removeEventListener("resize", shut); return; }
+    const b = button.getBoundingClientRect();
+    Object.assign(list.style, { position: "fixed", inset: "auto", margin: "0", minWidth: `${b.width}px`, maxHeight: "" });
+    list.showPopover();
+    const p = listPlace(b, { width: list.offsetWidth, height: list.offsetHeight }, { width: win.innerWidth, height: win.innerHeight });
+    Object.assign(list.style, { top: `${p.top}px`, left: `${p.left}px`, maxHeight: `${p.height}px`, boxSizing: "border-box" });
+    win.addEventListener("scroll", shut, true); win.addEventListener("resize", shut);
+  }).observe(list, { attributes: true, attributeFilter: ["hidden"] });
+}
+
 /** A native select fires "input", then "change"; listeners may use either. */
 export function firePick(sel) {
   for (const type of ["input", "change"]) sel.dispatchEvent(new Event(type, { bubbles: true }));
@@ -32,6 +58,7 @@ export function upgradeSelect(sel, doc = sel.ownerDocument) {
   const rows = selectRows(sel);
   sel.after(root);
   enhance(root, doc, { options: rows.options, value: rows.value, label });
+  floatList(root, doc);
   sel.hidden = true; sel.style.display = "none"; sel.setAttribute("tabindex", "-1"); sel.setAttribute("aria-hidden", "true");
   const sync = () => { const r = selectRows(sel); root.options = r.options; root.value = r.value; };
   root.addEventListener("change", (e) => { e.stopPropagation(); sel.value = root.value; firePick(sel); });
