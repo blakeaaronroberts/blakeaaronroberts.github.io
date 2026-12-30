@@ -323,5 +323,13 @@ export const mergedChecks = ({ ADDER, OWN, fillIn, each, one, read, wait, rail, 
         errors(t, page, id);
       }, { pages: [WB] });
     }],
+  // UXFB1a (Blake, 2026-12-30): the docked tool pane is only slightly wider than the icons, the top bar is slim, every tool.
+  82: ["Shell: a docked tool pane is at most 200 px wide and the top bar at most 44 px high, on every tool", (t) => each(t, async (page, id) => {
+    await step(t, `${id}: open a rail pane`, async () => { const b = page.locator(".fe-rail [data-pane]:visible").first(); if (await b.count()) { await b.click(); await wait(page, 600); } });
+    const l = await read(page, () => { const f = document.querySelector(".fe-left"), bar = document.querySelector(".fe-toolbar"); return { pane: !!f && __t.seen(f), w: f ? f.getBoundingClientRect().width : 0, bar: bar ? bar.getBoundingClientRect().height : 0 }; });
+    if (l.pane) t.ok(l.w <= 200, `${id}: tool pane ${Math.round(l.w)} px wide (limit 200)`);
+    if (l.bar) t.ok(l.bar <= 44, `${id}: top bar ${Math.round(l.bar)} px high (limit 44)`);
+    errors(t, page, id);
+  })],
   };
 };

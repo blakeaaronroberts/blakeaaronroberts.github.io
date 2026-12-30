@@ -22,8 +22,8 @@ Deno.test("the rail options carry the float layout", () => {
   eq(normalizeRail({}).float.slide, true);   // DOCK2: the rail is shown by default; first-open panes are none
   eq(normalizeRail({}, { slide: true }).float.slide, true);
 });
-Deno.test("the docked pane is 288 px wide (fits the width); phone sheet fills", () => {
-  eq(dockWidth(1000), 288); eq(dockWidth(200), 200);
+Deno.test("the docked pane is 176 px wide (slightly wider than the icons; fits the width); phone sheet fills", () => {
+  eq(dockWidth(1000), 176); eq(dockWidth(150), 150);
   eq(sheetRect({ w: 375, h: 700 }), { x: 0, y: 0, w: 375, h: 700 });
 });
 
@@ -66,21 +66,21 @@ Deno.test("DOCK1: the shell has no pin control, collapse button, move, lock or r
 // SHELLFIX2 5: the pure edge-drag width. Left dock: drag right widens. Right dock: drag left widens. Clamp: DOCK_MIN_W and 70% of the editor.
 Deno.test("SHELLFIX2 5: resizedWidth, left dock: drag right widens, drag left narrows, no move keeps the width", () => {
   eq(DOCK_MIN_W, 120, "minimum");
-  eq(resizedWidth(288, 0, "left", 1000), 288, "no move");
-  eq(resizedWidth(288, 50, "left", 1000), 338, "widens");
-  eq(resizedWidth(288, -100, "left", 1000), 188, "narrows");
-  eq(resizedWidth(288, -500, "left", 1000), 120, "clamped to DOCK_MIN_W");
-  eq(resizedWidth(288, 500, "left", 1000), 700, "clamped to 70% of 1000");
-  eq(resizedWidth(288, 412, "left", 1000), 700, "exactly at the 70% cap");
-  eq(resizedWidth(288, 411, "left", 1000), 699, "one px under the cap");
-  eq(resizedWidth(288, 500, "left", 999), 699, "70% of 999 floors to 699");
+  eq(resizedWidth(176, 0, "left", 1000), 176, "no move");
+  eq(resizedWidth(176, 50, "left", 1000), 226, "widens");
+  eq(resizedWidth(176, -40, "left", 1000), 136, "narrows");
+  eq(resizedWidth(176, -500, "left", 1000), 120, "clamped to DOCK_MIN_W");
+  eq(resizedWidth(176, 600, "left", 1000), 700, "clamped to 70% of 1000");
+  eq(resizedWidth(176, 524, "left", 1000), 700, "exactly at the 70% cap");
+  eq(resizedWidth(176, 523, "left", 1000), 699, "one px under the cap");
+  eq(resizedWidth(176, 600, "left", 999), 699, "70% of 999 floors to 699");
 });
 Deno.test("SHELLFIX2 5: resizedWidth, right dock: drag left widens, drag right narrows, same clamps", () => {
-  eq(resizedWidth(288, 0, "right", 1000), 288, "no move");
-  eq(resizedWidth(288, -50, "right", 1000), 338, "widens");
-  eq(resizedWidth(288, 100, "right", 1000), 188, "narrows");
-  eq(resizedWidth(288, 500, "right", 1000), 120, "clamped to DOCK_MIN_W");
-  eq(resizedWidth(288, -500, "right", 1000), 700, "clamped to 70% of 1000");
+  eq(resizedWidth(176, 0, "right", 1000), 176, "no move");
+  eq(resizedWidth(176, -50, "right", 1000), 226, "widens");
+  eq(resizedWidth(176, 40, "right", 1000), 136, "narrows");
+  eq(resizedWidth(176, 500, "right", 1000), 120, "clamped to DOCK_MIN_W");
+  eq(resizedWidth(176, -600, "right", 1000), 700, "clamped to 70% of 1000");
   eq(resizedWidth(288, -500, "right", 300), 210, "70% of a 300 px editor is 210, above the minimum");
 });
 Deno.test("SHELLFIX2 5: a tiny editor never sizes the pane under DOCK_MIN_W, either side", () => {

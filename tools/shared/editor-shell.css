@@ -7,8 +7,8 @@
 /* A host with a ⋯ sheet (the Workbench under 600 px) has no rail: data-sheet. The Schematic Editor's own page keeps it at every width. */
 .fe:not([data-sheet])[data-rail] { --fe-rail-w: 0px; --fe-fly: 0px; --fe-grip: 0px; grid-template-columns: var(--fe-rail-w) var(--fe-fly) var(--fe-grip) minmax(0, 1fr); }
 /* BDHOT1: the Selection pane (.fe-right) and the flyout share one pane track on the dock side (R F g S; docked right S g F R); one is open at a time (panes.js). */
-.fe:not([data-sheet])[data-rail][data-props="open"][data-float="docked"] { --fe-fly: min(var(--fe-right-width, 15rem), 70%); --fe-grip: 6px; }
-.fe:not([data-sheet])[data-rail][data-fly="open"][data-float="docked"] { --fe-fly: min(var(--fe-left-width, 15rem), 70%); --fe-grip: 6px; }
+.fe:not([data-sheet])[data-rail][data-props="open"][data-float="docked"] { --fe-fly: min(var(--fe-right-width, 11rem), 70%); --fe-grip: 6px; }
+.fe:not([data-sheet])[data-rail][data-fly="open"][data-float="docked"] { --fe-fly: min(var(--fe-left-width, 11rem), 70%); --fe-grip: 6px; }
 .fe:not([data-sheet])[data-rail] .fe-rail { grid-column: 1; grid-row: 2; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; overflow-y: auto; background: var(--role-background); border-right: 1px solid var(--role-rule); }
 .fe-rail-ctl, .fe-rail-panes { display: contents; }
 .fe-toolbar .fe-rail-ctl { display: flex; }   /* RAIL1: in the toolbar it is the right group */   /* SHELL3: the control and the pane buttons stack in the rail as before */

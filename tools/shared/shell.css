@@ -6,7 +6,7 @@
 /* ---- toolbar ---- */
 .fe-toolbar {
   grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .5rem;
-  padding: .3rem .75rem; background: var(--role-raised);
+  padding: .2rem .5rem; background: var(--role-raised);
 }
 .fe-group { display: flex; align-items: center; gap: 2px; padding-right: .5rem; }
 .fe-group-end { margin-left: auto; padding-right: 0; }
@@ -18,7 +18,7 @@
   --bs-btn-hover-color: var(--role-ink); --bs-btn-hover-bg: var(--role-background); --bs-btn-hover-border-color: transparent;
   --bs-btn-active-color: var(--role-ink); --bs-btn-active-bg: var(--role-background); --bs-btn-active-border-color: transparent;
   --bs-btn-disabled-color: var(--role-muted); --bs-btn-disabled-bg: transparent; --bs-btn-disabled-border-color: transparent;
-  display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem;
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.75rem; height: 1.75rem;
   font-family: var(--bs-font-monospace); font-size: .8rem; line-height: 1;
 }
 :is(.fe, .ts) .fe-btn:disabled { opacity: .4; }
@@ -42,7 +42,7 @@
 
 /* ---- toolbar, status bar and loading skeleton (U1.5). Roles only; no colours or fonts of its own. ---- */
 .fe-toolbar { height: var(--ui-h-toolbar); box-sizing: border-box; flex-wrap: nowrap; gap: 0; column-gap: 0; padding: 0 var(--ui-space-4) 0 0; background: var(--role-background); }
-.fe-name { flex: none; box-sizing: border-box; width: var(--fe-left-width, 15rem); align-self: stretch; min-width: 0; padding: 0 var(--ui-space-5); display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+.fe-name { flex: none; box-sizing: border-box; width: var(--fe-left-width, 11rem); align-self: stretch; min-width: 0; padding: 0 var(--ui-space-5); display: flex; flex-direction: column; justify-content: center; gap: 1px; }
 .fe-name-title { font-size: var(--ui-text-body); font-weight: 600; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fe-save { display: flex; align-items: center; gap: 5px; min-width: 0; font-family: var(--bs-font-monospace); font-size: var(--ui-text-micro); line-height: 1.2; color: var(--role-muted); }
 .fe-save-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
