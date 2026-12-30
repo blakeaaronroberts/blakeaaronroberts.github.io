@@ -247,6 +247,7 @@ canvas.addEventListener("pointermove", event => {
   lastDrag = performance.now();
 });
 canvas.addEventListener("keydown", event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
   const delta = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[event.key];
   if (delta) {
     event.preventDefault();
@@ -322,6 +323,7 @@ window.addEventListener("pagehide", () => {
   if (audio && audio.state !== "closed") audio.close().catch(error => { status.textContent = `Could not close sound: ${error.message}`; });
   audio = null;
   audioMaster = null;
+  lastSound = -Infinity;
 });
 if (embedded) window.addEventListener("message", event => {
   if (event.origin !== location.origin || event.source !== window.parent ||

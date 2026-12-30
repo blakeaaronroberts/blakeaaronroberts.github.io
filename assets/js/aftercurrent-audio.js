@@ -30,7 +30,14 @@ export function audio($, warn) {
       warn(e.message);
     }
   };
-  window.addEventListener("pagehide", () => ctx?.close());
+  // The page may come back from the back/forward cache: forget the closed context so the button builds a new one.
+  window.addEventListener("pagehide", () => {
+    ctx?.close();
+    ctx = null;
+    channels = [];
+    enabled = false;
+    $("audio").textContent = "Enable sound";
+  });
   return (samples, active, settings) => {
     let hz =
       samples?.map((v) => Math.abs(v.w) * settings.rate / (2 * Math.PI)) || [];

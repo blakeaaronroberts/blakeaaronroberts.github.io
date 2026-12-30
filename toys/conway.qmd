@@ -1551,7 +1551,7 @@ const directions = {
 };
 canvas.addEventListener('keydown', event => {
   const direction = directions[event.key];
-  if (!direction) return;
+  if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
   event.preventDefault();
   if (!event.repeat) startPan(event.key, direction[0], direction[1]);
 });
@@ -2125,7 +2125,7 @@ document.getElementById('backToPatterns').addEventListener('click', () => {
 const historyStorageKey = 'toys-simulations-v1';
 const historyStorageNotice = document.getElementById('historyStorageNotice');
 
-let historyAvailable = true;
+let historyLocked = false;   // unreadable saved history: never overwrite it
 let historyRecords = [];
 let currentRun = null;
 let nextRunNumber = 1;
@@ -2186,7 +2186,6 @@ function recordPopulation(liveCount) {
 }
 
 function showHistoryStorageIssue() {
-  historyAvailable = false;
   historyStorageNotice.hidden = false;
   historyStorageNotice.textContent = 'Session history unavailable.';
 }
@@ -2203,6 +2202,7 @@ try {
   }
 } catch (error) {
   if (error instanceof DOMException || error instanceof SyntaxError || error instanceof TypeError) {
+    historyLocked = true;
     showHistoryStorageIssue();
   } else {
     throw error;
@@ -2224,11 +2224,12 @@ function getRunSettings() {
 
 function saveHistory(force = false) {
   const now = Date.now();
-  if (!historyAvailable || (!force && now - lastHistorySave < 1000)) return;
+  if (historyLocked || (!force && now - lastHistorySave < 1000)) return;
+  lastHistorySave = now;
 
   try {
     sessionStorage.setItem(historyStorageKey, JSON.stringify(historyRecords));
-    lastHistorySave = now;
+    historyStorageNotice.hidden = true;
   } catch (error) {
     if (error instanceof DOMException) {
       showHistoryStorageIssue();
