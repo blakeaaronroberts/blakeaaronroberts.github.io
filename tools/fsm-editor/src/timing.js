@@ -1,6 +1,6 @@
 // A machine run on an input sequence, and the data for its timing diagram (FSM2.6). No DOM.
 // Cycle k: the machine is in state_k, sees inputs_k (outputs follow at once for Mealy, from the state for Moore), and the edge
-// takes it to next_k. A reset input at 1 sends the next state to the reset state (synchronous), as the suite's simulateSteps does.
+// takes it to next_k. A reset input at its active level sends the next state to the reset state (taken at the edge, also when the option says asynchronous).
 import { dontCareCovers } from "./doc.js";
 import { transitionTable } from "./tabled.js";
 
@@ -31,16 +31,18 @@ export function parseSequence(text, inputs, resetInput = null) {
 
 /**
  * Run the machine from its reset state. Returns { cycles: [{ cycle, inputs, state, code, outputs, next }], final, finalCode }.
- * Throws a plain sentence when a cycle reaches an input combination the machine does not cover.
+ * Throws a plain sentence when a cycle reaches an input combination the machine does not cover; with { partial: true } it gives the
+ * cycles before that one and the sentence as `error` instead.
  */
-export function runSequence(doc, cycles) {
+export function runSequence(doc, cycles, { partial = false } = {}) {
   const m = doc.machine, t = transitionTable(doc), rowOf = new Map(t.rows.map((r) => [`${r.state}|${r.inputs}`, r]));
   let state = m.reset;
   const out = [];
-  cycles.forEach((values, k) => {
+  let error;
+  const step = (values, k) => {
     const combo = m.inputs.map((n) => values[n]).join(""), row = rowOf.get(`${state}|${combo}`);
     if (!row || /[^01]/.test(combo) || combo.length !== m.inputs.length) throw new Error(`Cycle ${k} does not give every input a 0 or 1.`);
-    const reset = m.reset_input !== undefined && values[m.reset_input] === "1";
+    const reset = m.reset_input !== undefined && values[m.reset_input] === (m.options?.resetLevel === "low" ? "0" : "1");
     let next = row.next;
     if (reset) next = m.reset;
     else if (next === "-") {
@@ -49,9 +51,10 @@ export function runSequence(doc, cycles) {
     }
     out.push({ cycle: k, inputs: { ...values }, state, code: row.code, outputs: { ...row.outputs }, next });
     state = next;
-  });
+  };
+  try { cycles.forEach(step); } catch (err) { if (!partial) throw err; error = String(err.message ?? err); }
   const enc = t.codes;
-  return { cycles: out, final: state, finalCode: enc[state] };
+  return { cycles: out, final: state, finalCode: enc[state], ...(error ? { error } : {}) };
 }
 
 /**

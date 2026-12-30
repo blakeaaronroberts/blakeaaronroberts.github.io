@@ -7,9 +7,10 @@ import { distToArc, geometry } from "./arcs.js";
 import { arcTex, diagramBody, diagramSvg, labelBox, plainPack, typesetNeeded } from "./draw.js";
 import { latexOf } from "./tables.js";
 import { createOutputPane } from "./output.js";
+import { createRun } from "./run.js";
 import { extraFiles } from "./files.js";
 import { convertLabel } from "./labels.js";
-import { encodingPane, equationsPane, guard, machinePane, optionsPane, removeByPref, removingPane, tablesPane } from "./panes.js";
+import { encodingPane, equationsPane, guard, machinePane, optionsPane, removeByPref, removingPane, setKind, tablesPane } from "./panes.js";
 import { iconChoice, esc, field, group } from "../../shared/src/editor/pane.js";
 import { within } from "../../shared/src/editor/hit.js";
 import { projectSlug } from "../../shared/src/projectname.js";
@@ -87,6 +88,7 @@ const ICON = {
   encoding: '<path d="M2 4h3M7 4h1M10 4h4M2 8h1M5 8h4M11 8h3M2 12h4M8 12h2M12 12h2"/>',
   tables: '<rect x="2" y="3" width="12" height="10"/><path d="M2 7h12M2 10h12M7 3v10"/>',
   equations: '<path d="M3 5h4M3 9h4M10 3v10M10 8h4"/>',
+  run: '<circle cx="8" cy="8" r="6"/><path d="M6.5 5.5l4 2.5-4 2.5z"/>',
   output: '<path d="M2 3h8v10H2zM10 8h4M12 6l2 2-2 2"/>',
 };
 
@@ -174,10 +176,23 @@ function onField(doc, name, value, selection) {
     if (name === "when") return D.setWhen(doc, one.arc, value);
     if (name === "labelMode") return convertLabel(doc, one.arc, value);
     if (name === "curve") return D.setCurve(doc, one.arc, value);
-    return level ? D.setArcOutput(doc, one.arc, level, value) : doc;
+    return level ? (value === "-" ? D.setArcDontCare(doc, one.arc, level, true) : D.setArcOutput(doc, one.arc, level, value)) : doc;
   }
   return D.setMachine(doc, name, value);
 }
+
+/** A rail pane as this editor's host answers it: a flag's button selects what it is about, and { refused } from a field says why and puts the field back. */
+const wired = (pane, icon, host) => ({
+  ...pane, icon,
+  ...(pane.onField ? { onField(doc, name, value, data) { const r = pane.onField(doc, name, value, data); if (!r?.refused) return r; host.refuse?.(r.refused, name); return null; } } : {}),
+  onAction(doc, action, data, ctx) {
+    host.settle?.();
+    if (action !== "flag") return pane.onAction?.(doc, action, data, ctx) ?? null;
+    const arcs = data.arcs ? data.arcs.split(" ") : [];
+    host.select?.({ state: arcs.length ? [] : [data.state], arc: arcs });
+    return null;
+  },
+});
 
 // ---- files ----
 
@@ -187,9 +202,9 @@ async function openFile(c, file) {
     if (/\.zip$/i.test(file.name)) {
       const r = await openProject(new Uint8Array(await file.arrayBuffer()));
       if (!r.ok) throw new Error(r.problems.map((p) => p.message).join(" "));
-      const bytes = r.files.get("fsm.json"), side = r.files.get("fsm-layout.json"), dec = new TextDecoder();
+      const bytes = r.files.get("fsm.json"), side = r.files.get("fsm-layout.json"), opts = r.files.get("fsm-options.json"), dec = new TextDecoder();
       if (!bytes) throw new Error("This project has no state machine in it.");
-      doc = D.readAny(dec.decode(bytes), side ? dec.decode(side) : "");
+      doc = D.readAny(dec.decode(bytes), side ? dec.decode(side) : "", opts ? dec.decode(opts) : "");
     } else doc = D.readAny(await file.text());
     c.load("fsm-diagram", D.serialize(doc));
     c.say(`Opened ${file.name}.`);
@@ -238,8 +253,9 @@ function fit(d) {
   return { min: [x0, y0], max: [x1, y1] };
 }
 
-/** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the states), or none for the built-in line weight. */
-export const createConfig = (pack = plainPack) => ({
+/** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the states), or none for the built-in line weight.
+ *  `host`: what one mounted editor gives its panes ({ refresh(action), select(selection), refuse(sentence, field), settle() }, all optional; `say` is put there for them); the run session is this configuration's own. */
+export const createConfig = (pack = plainPack, host = {}) => { const run = createRun(host); return ({
   // The editor's own document, with positions. The machine alone is fsm/0.1 (index.js load and save "fsm").
   format: { id: "fsm-diagram", storageName: "fsm", newDoc: () => D.newDoc("Machine"), parse: D.parse, serialize: D.serialize },
   units: { dots: true, grid: D.GRID, scale: 1, margin: 0, fit },
@@ -262,11 +278,11 @@ export const createConfig = (pack = plainPack) => ({
     },
   },
   defaultMode: "select",
-  shell: { label: "State machine editor", openable: true, view: "fsm", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: { ...machinePane, icon: ICON.machine }, options: { ...optionsPane, icon: ICON.options }, encoding: { ...encodingPane, icon: ICON.encoding }, tables: { ...tablesPane, icon: ICON.tables }, equations: { ...equationsPane, icon: ICON.equations }, output: { ...createOutputPane(), icon: ICON.output } }, controls: [{ pane: "symbols", ...removingPane }], count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
+  shell: { label: "State machine editor", openable: true, view: "fsm", symbols: "States", empty: { title: "Empty state machine", hint: "Add a state with the State tool, then click the canvas.", is: (d) => !d.states.length }, info: { machine: wired(machinePane, ICON.machine, host), options: wired(optionsPane, ICON.options, host), encoding: wired(encodingPane, ICON.encoding, host), tables: wired(tablesPane, ICON.tables, host), equations: wired(equationsPane, ICON.equations, host), run: { ...run, icon: ICON.run }, output: { ...createOutputPane(), icon: ICON.output } }, controls: [{ pane: "symbols", ...removingPane }], count: (d) => `States ${d.states.length}`, keys: [["Click a state or an arc", "Select it; the Selection pane edits it"]] },
   guard,
   modes,
   buttons,
-  onMode(mode, say) { say(mode === "state" ? STRINGS.hintState : mode === "arc" ? STRINGS.hintArc : STRINGS.hintSelect); },
+  onMode(mode, say) { host.say = say; say(mode === "state" ? STRINGS.hintState : mode === "arc" ? STRINGS.hintArc : STRINGS.hintSelect); },
   // Copy and paste (SHELL1.10): states, and the arcs between them; the core supplies the offset and the Undo step.
   copy: (d, s) => D.copyStates(d, s.state),
   paste(d, clip, { offset }) {
@@ -274,11 +290,16 @@ export const createConfig = (pack = plainPack) => ({
     const r = D.pasteStates(d, clip, offset);
     return { doc: r.doc, selection: { state: r.states, arc: r.arcs } };
   },
-  draw: (d, { selection, cache }) => diagramBody(d, { pack, ink: "currentColor", selection, typeset: cache, flags: true }),
+  draw: (d, { selection, cache }) => diagramBody(d, { pack, ink: "currentColor", selection, typeset: cache, flags: true, current: run.view(d).state }),
   texNeeded: typesetNeeded,
   pane,
   railMenus,
-  onField,
+  onField(d, name, value, selection) {
+    if (name !== "kind") return onField(d, name, value, selection);
+    const r = setKind(d, value);   // the Type menu
+    if (r.message) host.say?.(r.message);
+    return r.doc;
+  },
   title: { get: (d) => d.machine.title, set: (d, name) => D.setMachine(d, "title", name) },
   fileStem: (d) => projectSlug(d.machine.title),
   exportKind: "fsm",
@@ -303,6 +324,6 @@ export const createConfig = (pack = plainPack) => ({
     connectMiss: "Drop the arc on a state.",
     storageFailed: "Could not save to this browser.",
   },
-});
+}); };
 
 export const config = createConfig();

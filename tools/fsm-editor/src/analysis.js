@@ -49,13 +49,15 @@ export function analyze(doc) {
   return out;
 }
 
-/** Plain sentences for the flags. */
-export function flagText(doc) {
+/** The flags as [{ text, state, arcs }]: a plain sentence, the state it is about, and the arcs of an overlap ([] for a gap). */
+export function flags(doc) {
   const a = analyze(doc), name = (c) => (doc.machine.inputs.length ? doc.machine.inputs.map((n, i) => `${n}=${c[i]}`).join(" ") : "(no inputs)");
   return [
-    ...a.overlaps.map((o) => `Overlapping transitions in ${o.state} for ${name(o.inputs)}${o.conflict ? " (they disagree)" : ""}.`),
-    ...a.unspecified.filter((u) => !u.stay && !u.dc).map((u) => `${u.state} has no transition for ${name(u.inputs)}.`),
+    ...a.overlaps.map((o) => ({ text: `Overlapping transitions in ${o.state} for ${name(o.inputs)}${o.conflict ? " (they disagree)" : ""}.`, state: o.state, arcs: o.arcs })),
+    ...a.unspecified.filter((u) => !u.stay && !u.dc).map((u) => ({ text: `${u.state} has no transition for ${name(u.inputs)}.`, state: u.state, arcs: [] })),
   ];
 }
+/** Plain sentences for the flags. */
+export const flagText = (doc) => flags(doc).map((f) => f.text);
 
 export { whenText };

@@ -23,10 +23,35 @@ export const meta = {
 
 export async function mount(element, options = {}) {
   // On demand, so the exports below stay DOM-free: the shared editor core and this tool's configuration for it.
-  const [{ createEditor }, { config, createConfig }, D] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
+  const [{ createEditor }, { createConfig }, D] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
   const pack = await readPackOption(options.pack);
   const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
-  const raw = createEditor(element, pack ? createConfig(pack) : config, { storage: off ? embedStorage(options.storage) : options.storage, embed: off, actions: options.actions, className: options.embedded ? "fsm fsm-embedded" : "fsm" });
+  const host = {};   // what this editor's panes may ask of it, filled in once it stands
+  const raw = createEditor(element, createConfig(pack ?? undefined, host), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, actions: options.actions, className: options.embedded ? "fsm fsm-embedded" : "fsm" });
+  // A pane whose session is not in the document (Run) redraws the editor; the button pressed keeps the focus through the redraw.
+  const redraw = (action) => {
+    raw.refresh();
+    if (!action) return;
+    const pane = element.querySelector('[data-info="run"]'), open = (a) => { const b = pane?.querySelector(`[data-action="${a}"]`); return b && !b.disabled ? b : null; };
+    (open(action) ?? open("run-step") ?? open("run-back") ?? open("run-start"))?.focus?.();
+  };
+  host.refresh = (action) => {
+    let held = null;
+    try { held = !action && element.querySelector(":active"); } catch { held = null; }
+    if (!held) return redraw(action);
+    // Typed, and left by pressing a button of the pane: redrawing now would take the button away before its click.
+    element.ownerDocument.addEventListener("pointerup", () => setTimeout(() => redraw(null), 0), { once: true, capture: true });
+  };
+  host.select = (selection) => raw.select(selection);
+  // A pane button that its own click takes away drops the focus to the page, where no key is heard: the canvas takes it, so Ctrl+Z works at once.
+  host.settle = () => setTimeout(() => {
+    const page = element.ownerDocument, at = page?.activeElement;
+    if (at === null || at === page?.body) element.querySelector("svg.fe-canvas")?.focus?.({ preventScroll: true });
+  }, 0);
+  host.refuse = (sentence, field) => {
+    host.say?.(sentence, true);
+    for (const el of element.querySelectorAll("[data-info] [data-field]")) if (el.dataset?.field === field && el.defaultValue !== undefined) el.value = el.defaultValue;
+  };
   const clear = () => { raw.commit(D.newDoc(raw.doc.machine.title), "Cleared."); raw.select({ state: [], arc: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const text = () => D.toFsmText(raw.doc), wrapped = new Map();
@@ -42,6 +67,8 @@ export async function mount(element, options = {}) {
         doc = D.withCorners(D.fromFsm(fsm, keep), D.toCorners(raw.doc));   // corners, like places, are not in fsm/0.1
         const opts = D.cleanOptions(raw.doc.machine.options, doc.machine.outputs);   // options are not in fsm/0.1: the tool keeps its own
         if (opts) doc = { ...doc, machine: { ...doc.machine, options: opts } };
+        const made = (d) => { const f = D.toFsm(d); return JSON.stringify([f.kind, f.inputs, f.outputs, f.states, f.transitions]); };
+        if (made(doc) === made(raw.doc)) doc = D.withExtras(doc, D.toExtras(raw.doc));   // the same machine: its don't cares, curves and label modes stay too
       } catch (err) { return cannotShow("not-a-state-machine", `This is not a state machine: ${err.message}`); }
       const r = core.load("fsm-diagram", D.serialize(doc));
       last = text();

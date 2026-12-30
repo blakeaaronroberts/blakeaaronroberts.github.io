@@ -77,7 +77,7 @@ export function timingWave(doc, sequence) {
   const squash = (vals) => vals.map((v, i) => (i && v === vals[i - 1] ? "." : v)).join("");
   return {
     signal: data.signals.map((s) => {
-      if (s.kind === "clock") return { name: s.name, wave: `p${".".repeat(data.cycles - 1)}` };
+      if (s.kind === "clock") return { name: s.name, wave: `${m.options?.clockEdge === "falling" ? "n" : "p"}${".".repeat(data.cycles - 1)}` };
       if (s.kind === "state") {
         const changed = s.values.map((v, i) => !i || v !== s.values[i - 1]);
         return { name: s.name, wave: changed.map((c) => (c ? "=" : ".")).join(""), data: s.values.filter((_, i) => changed[i]) };

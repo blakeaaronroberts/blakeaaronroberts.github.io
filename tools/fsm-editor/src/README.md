@@ -37,7 +37,7 @@ flowchart TD
 | `arcs.js` | Arc geometry worked out at draw time (`geometry`, `entryArrow`, `distToArc`, `arrowAt`). |
 | `draw.js` | SVG of the diagram (`diagramSvg`, `diagramBody`), `typesetNeeded`, `labelBox`, `plainPack`. |
 | `labels.js` | Arc label modes: `expression` or `vector` (`patternsOf`, `expressionOf`, `convertLabel`). |
-| `analysis.js` | `analyze(doc)` (overlaps, unspecified inputs, problems), `flagText`, `conditionOf`. |
+| `analysis.js` | `analyze(doc)` (overlaps, unspecified inputs, problems), `flags`, `flagText`, `conditionOf`. |
 | `tabled.js` | State and transition tables as data (`stateTable`, `transitionTable`), and `tableToDoc` for a typed table. |
 | `tables.js` | The same tables as LaTeX (`tablesOf`, `tablesLatex`, `latexOf`). |
 | `excitation.js` | D, JK, T, SR rules and tables (`FLIPFLOPS`, `PINS`, `excite`, `apply`, `excitationTable`). |
@@ -46,6 +46,8 @@ flowchart TD
 | `sv.js` | SystemVerilog out (`toSv`) and back in (`fromSv`, text `toSv` wrote only). |
 | `steps.js` | Worked solution (`stepsOf`, `stepsMarkdown`). |
 | `timing.js` | A machine run on an input sequence (`parseSequence`, `runSequence`, `timingData`; `MAX_CYCLES = 256`). |
+| `run.js` | The Run pane (`createRun`): steps through a sequence, marks the current state; one session per mounted editor. |
+| `gaps.js` | `fixGaps(doc, state, how)` closes a state's unspecified inputs; `changeKind(doc, kind)` carries outputs between Moore and Mealy. |
 | `circuit.js` | `circuitOf(doc, options)`: D flip-flops and gates via the suite's `toCircuit`. Throws a sentence when it cannot. |
 | `files.js` | Every derived output as text (`exportItems`, `extraFiles`, `timingWave`, `circuitText`, `stateCsv`, ...). |
 | `reverse.js` | A circuit or SystemVerilog read into a document (`docOfCircuit`, `docOfSv`, `docOfText`, `docOfHandoff`, `openHandoff`). |

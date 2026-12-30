@@ -11,6 +11,18 @@ import { tableToDoc, transitionTable } from "./tabled.js";
 const lit = (n, bits) => `${n}'b${bits}`;
 const level = (v) => (v === "-" ? "1'bx" : `1'b${v}`);
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*$/;
+/** The reserved words of IEEE 1800: none can be a module, port or state name. */
+const KEYWORDS = new Set(`accept_on alias always always_comb always_ff always_latch and assert assign assume automatic before begin bind bins binsof bit break buf bufif0 bufif1 byte
+case casex casez cell chandle checker class clocking cmos config const constraint context continue cover covergroup coverpoint cross deassign default defparam design disable dist do
+edge else end endcase endchecker endclass endclocking endconfig endfunction endgenerate endgroup endinterface endmodule endpackage endprimitive endprogram endproperty endsequence endspecify endtable endtask
+enum event eventually expect export extends extern final first_match for force foreach forever fork forkjoin function generate genvar global highz0 highz1
+if iff ifnone ignore_bins illegal_bins implements implies import incdir include initial inout input inside instance int integer interconnect interface intersect
+join join_any join_none large let liblist library local localparam logic longint macromodule matches medium modport module nand negedge nettype new nexttime nmos nor noshowcancelled not notif0 notif1 null
+or output package packed parameter pmos posedge primitive priority program property protected pull0 pull1 pulldown pullup pulsestyle_ondetect pulsestyle_onevent pure
+rand randc randcase randsequence rcmos real realtime ref reg reject_on release repeat restrict return rnmos rpmos rtran rtranif0 rtranif1
+s_always s_eventually s_nexttime s_until s_until_with scalared sequence shortint shortreal showcancelled signed small soft solve specify specparam static string strong strong0 strong1 struct super supply0 supply1 sync_accept_on sync_reject_on
+table tagged task this throughout time timeprecision timeunit tran tranif0 tranif1 tri tri0 tri1 triand trior trireg type typedef
+union unique unique0 unsigned until until_with untyped use uwire var vectored virtual void wait wait_order wand weak weak0 weak1 while wildcard wire with within wor xnor xor`.split(/\s+/));
 
 /** The SystemVerilog text of a machine, or throws a plain sentence when it cannot be written. */
 export function toSv(doc, options = {}) {
@@ -22,6 +34,8 @@ export function toSv(doc, options = {}) {
   const rst = m.reset_input ?? (lvl === "low" ? "rst_n" : "rst");
   const names = [m.id, "clk", rst, ...m.inputs, ...m.outputs, "state", "next_state", ...doc.states.map((s) => s.id)];
   if (names.some((n) => !IDENT.test(n))) throw new Error(`"${names.find((n) => !IDENT.test(n))}" is not a SystemVerilog identifier.`);
+  const word = names.find((n) => KEYWORDS.has(n));
+  if (word) throw new Error(`"${word}" is a SystemVerilog keyword; rename it to get SystemVerilog.`);
   if (new Set(names.slice(1)).size !== names.length - 1) throw new Error(`A name is used twice (the machine uses clk, ${rst}, state and next_state too).`);
   const active = lvl === "low" ? `!${rst}` : rst, clkEdge = `${edge === "falling" ? "negedge" : "posedge"} clk`;
   const sens = style === "async" ? `${clkEdge} or ${lvl === "low" ? "negedge" : "posedge"} ${rst}` : clkEdge;
@@ -103,7 +117,7 @@ export function fromSv(text) {
   if (!order.includes(reset)) fail("the reset state is not a state");
   if (k === 0 && kind === "moore" && !outputs.length) kind = "moore";
   // zero inputs and outputs in a single row per state (Moore) are read from the flat lines; a Mealy machine with no inputs reads as Moore
-  const fsm = { schema: "fsm/0.1", id: mod, kind, inputs, outputs, reset, states: order.map((id) => ({ id, ...(kind === "moore" ? { outputs: Object.fromEntries(outputs.map((n) => [n, states[id]?.[n] ?? "0"])) } : {}) })), transitions: [], encoding: { type: "user", codes } };
+  const fsm = { schema: "fsm/0.1", id: mod, kind, inputs, outputs, reset, ...(["rst", "rst_n"].includes(rst) ? {} : { reset_input: rst }), states: order.map((id) => ({ id, ...(kind === "moore" ? { outputs: Object.fromEntries(outputs.map((n) => [n, states[id]?.[n] ?? "0"])) } : {}) })), transitions: [], encoding: { type: "user", codes } };
   let doc = fromFsm(fsm);
   doc = { ...doc, machine: { ...doc.machine, options } };
   const nextRows = rows.filter((r) => !r.outputsOnly).map((r) => ({ ...r, outputs: r.outputs ?? {} }));

@@ -3,7 +3,7 @@
 // the suite's fromEquations does the walk. SR equations are first turned into D equations (q+ = S + R'q), because the suite's
 // model has no SR (layer 2, until fsm/0.2 is pinned).
 import { combinations, fromEquations as modelFromEquations } from "../../shared/src/logic/model/fsm/fsm.mjs";
-import { parse, evaluate } from "../../shared/src/logic/model/logic/index.mjs";
+import { parse, evaluate, fromTable } from "../../shared/src/logic/model/logic/index.mjs";
 import { FORMAT, defaultOptions, fromFsm, setSource } from "./doc.js";
 import { pinFunctionName } from "./excitation.js";
 
@@ -12,6 +12,13 @@ const valueAt = (fn, row) => {
   if (ch !== "-") return ch;
   return String(evaluate(parse(fn.minimal?.sop?.[0] ?? fn.sop), Object.fromEntries(fn.variables.map((n, i) => [n, Number(row[i])]))));
 };
+
+/** Equations whose reset input resets at 0, as ones where it resets at 1 (what the suite reads): the reset input is the last variable, so each pair of rows changes places. */
+function resetHigh(eq) {
+  const flip = (f) => { const rows = combinations(f.variables.length), at = rows.map((r) => valueAt(f, r)); return fromTable({ id: f.id, variables: f.variables, table: at.map((_, i) => at[i ^ 1]).join(""), output: f.output, title: f.title }); };
+  const { reset_level: _l, ...rest } = eq;
+  return { ...rest, next: eq.next.map(flip) };
+}
 
 /** SR excitation equations as D equations over the same variables, plus the rows where S and R are both 1. */
 function srToD(eq) {
@@ -39,6 +46,7 @@ function srToD(eq) {
  */
 export function fromEquations(eq, options = {}) {
   if (!eq || !Array.isArray(eq.next) || !Array.isArray(eq.output_functions) || !Array.isArray(eq.bits)) throw new Error("these are not equations of a state machine");
+  if (eq.reset_level === "low" && eq.reset_input) eq = resetHigh(eq);
   let use = eq, conflicts = [];
   if (eq.flipflop === "sr") ({ eq: use, conflicts } = srToD(eq));
   if (!["d", "jk", "t"].includes(use.flipflop)) throw new Error(`unknown flip-flop type "${eq.flipflop}"`);

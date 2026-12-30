@@ -3,13 +3,13 @@
 // synchronous, active-high reset input, so options that change those are refused here with a sentence, not dropped.
 import { toCircuit } from "../../shared/src/logic/model/fsm/circuit.mjs";
 import { analyze, flagText } from "./analysis.js";
-import { defaultOptions, toFsm } from "./doc.js";
+import { defaultOptions, toCompleteFsm } from "./doc.js";
 
 const FF_NAMES = { jk: "JK", t: "T", sr: "SR" };
 
 /**
  * circuit/0.2 for the machine. options: { flipflop, id, title } (flipflop defaults to the machine's). Throws a plain sentence when the
- * machine is incomplete, or an option has no circuit.
+ * machine is incomplete, or an option has no circuit. An input marked don't care stays in its state in the circuit.
  */
 export function circuitOf(doc, options = {}) {
   const m = doc.machine, o = { ...defaultOptions(), ...(m.options ?? {}) }, ff = options.flipflop ?? m.flipflop ?? "d";
@@ -23,5 +23,5 @@ export function circuitOf(doc, options = {}) {
   if (o.registeredOutputs?.length) throw new Error(`The circuit does not register outputs (${o.registeredOutputs.join(", ")}); registered outputs are not available yet.`);
   const a = analyze(doc);
   if (!a.readable || !a.complete || flagText(doc).length) throw new Error(flagText(doc)[0] ?? a.problems[0] ?? "The machine is not complete, so there is no circuit.");
-  return toCircuit(toFsm(doc), { flipflop: "d", ...(options.id ? { id: options.id } : {}), ...(options.title ? { title: options.title } : {}) });
+  return toCircuit(toCompleteFsm(doc), { flipflop: "d", ...(options.id ? { id: options.id } : {}), ...(options.title ? { title: options.title } : {}) });
 }

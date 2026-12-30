@@ -8,13 +8,13 @@
 //   State: { id, x, y, title?, outputs, dontCares? }   x, y: the centre; only a Moore machine writes `outputs`; dontCares: input patterns ("01-") that cannot happen in this state, so their unspecified rows are don't cares
 //   Arc:   { id, from, to, when, outputs, dontCares?, labelMode? }                       one arc is one transition; only a Mealy machine writes `outputs`
 // Positions are not part of fsm/0.1. toLayout() gives them as { stateId: [x, y] }, for the side file in the project.
-import { encode, toTable } from "../../shared/src/logic/model/fsm/fsm.mjs";
+import { encode, toTable, widthFor } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs";
 import { layoutFsm } from "../../shared/src/logic/fsmdiagram.js";
 
 export const FORMAT = "fsm-diagram/0.3";
 export const FORMATS = ["fsm-diagram/0.1", "fsm-diagram/0.2", FORMAT];
-export const OPTIONS_FORMAT = "fsm-options/0.1";
+export const OPTIONS_FORMAT = "fsm-options/0.1", OPTIONS_EXTRAS = "fsm-options/0.2";   // 0.2: options and `editor`, what else fsm/0.1 cannot hold
 /** The machine options (editor-only until the site repins to model-v0.21.0; layer 2, never in fsm/0.1). The first value of each is the default. */
 export const OPTION_VALUES = { clockEdge: ["rising", "falling"], resetStyle: ["sync", "async"], resetLevel: ["high", "low"], unused: ["reset", "dontcare"] };
 export const SOURCES = ["diagram", "table", "equations"];
@@ -155,7 +155,11 @@ export const whenOf = (s) => { const t = String(s).trim(); return /^[01-]+(\s*,\
 export const whenText = (when) => (Array.isArray(when) ? when.join(", ") : String(when));
 
 export const setWhen = (doc, id, value) => mapArc(doc, id, (a) => ({ ...a, when: whenOf(text(value, 400)) || "1" }));
-export const setArcOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapArc(doc, id, (a) => ({ ...a, outputs: { ...a.outputs, [name]: level } })) : doc);
+/** Set an arc's output level. 0 or 1 takes a don't-care mark off it; "-" alone does not add one (setArcDontCare does). */
+export const setArcOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapArc(doc, id, (a) => {
+  const { dontCares, ...rest } = a, left = level === "-" ? dontCares ?? [] : (dontCares ?? []).filter((n) => n !== name);
+  return { ...rest, ...(left.length ? { dontCares: left } : {}), outputs: { ...a.outputs, [name]: level } };
+}) : doc);
 export const mapArcWhen = (doc, id, when) => mapArc(doc, id, (a) => ({ ...a, when }));
 export const removeArc = (doc, id) => ({ ...doc, arcs: doc.arcs.filter((a) => a.id !== id) });
 
@@ -171,22 +175,34 @@ export function nameList(value, re, max) {
   return out.length <= max ? out : null;
 }
 
-const refill = (doc, outputs) => ({
-  ...doc, machine: { ...doc.machine, outputs },
-  states: doc.states.map((s) => ({ ...s, outputs: shape(s.outputs, outputs) })),
-  arcs: doc.arcs.map((a) => ({ ...a, outputs: shape(a.outputs, outputs) })),
-});
+/** `doc` with these outputs: a name that goes also leaves the arcs' don't cares and the registered outputs. */
+const refill = (doc, outputs) => {
+  const o = doc.machine.options;
+  return {
+    ...doc, machine: { ...doc.machine, outputs, ...(o?.registeredOutputs ? { options: { ...o, registeredOutputs: o.registeredOutputs.filter((n) => outputs.includes(n)) } } : {}) },
+    states: doc.states.map((s) => ({ ...s, outputs: shape(s.outputs, outputs) })),
+    arcs: doc.arcs.map(({ dontCares, ...a }) => { const left = (dontCares ?? []).filter((n) => outputs.includes(n)); return { ...a, outputs: shape(a.outputs, outputs), ...(left.length ? { dontCares: left } : {}) }; }),
+  };
+};
 
 /** Set one machine field: kind, id, title, inputs, outputs, reset, encoding ("binary" ... "user"). A bad value leaves the document as it was. */
 export function setMachine(doc, name, value) {
   const m = doc.machine;
   switch (name) {
-    case "kind": return value === "moore" || value === "mealy" ? { ...doc, machine: { ...m, kind: value } } : doc;
+    case "kind": {   // the type alone; gaps.js changeKind also carries the outputs across
+      if (value !== "moore" && value !== "mealy") return doc;
+      const { unlisted, ...rest } = m;   // "stay" is for a Moore machine only
+      return { ...doc, machine: { ...rest, kind: value, ...(unlisted && value === "moore" ? { unlisted } : {}) } };
+    }
     case "title": return { ...doc, machine: { ...m, title: text(value, 80) } };
     case "id": return ID_RE.test(String(value).trim()) ? { ...doc, machine: { ...m, id: String(value).trim() } } : doc;
     case "inputs": {
       const l = nameList(value, VAR_RE, 8);
       if (!l) return doc;
+      if (l.length === m.inputs.length && l.every((n) => m.inputs.includes(n))) {   // the same inputs in another order: each pattern follows its names
+        const at = l.map((n) => m.inputs.indexOf(n)), turn = (p) => at.map((i) => p[i]).join("");
+        return { ...doc, machine: { ...m, inputs: l }, states: doc.states.map((s) => (s.dontCares ? { ...s, dontCares: s.dontCares.map(turn) } : s)), arcs: doc.arcs.map((a) => (Array.isArray(a.when) ? { ...a, when: a.when.map(turn) } : a)) };
+      }
       const states = doc.states.map((s) => { const { dontCares: _d, ...rest } = s; const k = cleanPatterns(s.dontCares, l.length); return k.length ? { ...rest, dontCares: k } : rest; });
       return { ...doc, machine: { ...m, inputs: l }, states };
     }
@@ -260,11 +276,11 @@ export function setArcDontCare(doc, id, name, on) {
 /** The encoding type. "user" starts from the codes the machine has now, so every state has one. */
 export function setEncoding(doc, type) {
   if (!ENCODINGS.includes(type)) return doc;
-  const { encoding: _old, ...m } = doc.machine;
-  if (type !== "user") return { ...doc, machine: type === "binary" ? m : { ...m, encoding: { type } } };
+  const { encoding: old, ...m } = doc.machine, bits = old?.bits ? { bits: old.bits } : {};   // the bit names stay; toFsm leaves them out while they do not fit
+  if (type !== "user") return { ...doc, machine: type === "binary" && !old?.bits ? m : { ...m, encoding: { type, ...bits } } };
   let codes = {};
   try { codes = { ...encode(toFsm(doc)).codes }; } catch { codes = {}; }
-  return { ...doc, machine: { ...m, encoding: { type: "user", codes } } };
+  return { ...doc, machine: { ...m, encoding: { type: "user", codes, ...bits } } };
 }
 
 /** One state's code; only binary strings. The encoding becomes "user" with every other state's code kept. */
@@ -273,7 +289,21 @@ export function setCode(doc, id, code) {
   if (!state(doc, id) || !/^[01]+$/.test(code) || code.length > 64) return doc;
   const base = doc.machine.encoding?.type === "user" ? doc : setEncoding(doc, "user");
   const e = base.machine.encoding;
-  return { ...base, machine: { ...base.machine, encoding: { type: "user", codes: { ...e.codes, [id]: code } } } };
+  return { ...base, machine: { ...base.machine, encoding: { ...e, type: "user", codes: { ...e.codes, [id]: code } } } };
+}
+
+/** The state bits' names, most significant first, from "Q1, Q0" ("" goes back to S1, S0, ...): { doc } or { doc, error }, the sentence that says why not. */
+export function setBits(doc, value) {
+  const names = String(value).split(/[\s,]+/).filter(Boolean), m = doc.machine, no = (error) => ({ doc, error });
+  const { bits: _b, ...enc } = m.encoding ?? { type: "binary" };
+  if (!names.length) { const { encoding: _e, ...rest } = m; return { doc: { ...doc, machine: enc.type === "binary" ? rest : { ...m, encoding: enc } } }; }
+  if (names.some((n) => !VAR_RE.test(n) || n.length > 256)) return no("A state bit name is one letter, then digits if any, for example Q1.");
+  if (new Set(names).size !== names.length) return no("Two state bits have the same name.");
+  const clash = names.find((n) => m.inputs.includes(n) || m.outputs.includes(n) || n === m.reset_input);
+  if (clash) return no(`${clash} is also an input or output.`);
+  const width = widthFor(enc.type, doc.states.length, enc.codes);
+  if (names.length !== width) return no(`The codes have ${width} state bit${width === 1 ? "" : "s"}, but ${names.length} name${names.length === 1 ? " was" : "s were"} given.`);
+  return { doc: { ...doc, machine: { ...m, encoding: { ...enc, bits: names } } } };
 }
 
 /** The code a state has now (binary unless the machine says otherwise), or "" when the encoding cannot be worked out. */
@@ -294,8 +324,22 @@ export function toFsm(doc) {
     transitions: doc.arcs.map((a) => ({ from: a.from, to: a.to, when: Array.isArray(a.when) ? [...a.when] : a.when, ...(moore ? {} : { outputs: shape(a.outputs, m.outputs) }) })),
   };
   if (m.unlisted) fsm.unlisted = m.unlisted;
-  if (m.encoding) fsm.encoding = JSON.parse(JSON.stringify(m.encoding));
+  if (m.encoding) {
+    const { bits, ...enc } = JSON.parse(JSON.stringify(m.encoding));
+    const fits = Array.isArray(bits) && bits.length === widthFor(enc.type, doc.states.length, enc.codes) && new Set(bits).size === bits.length && bits.every((b) => VAR_RE.test(b));
+    if (enc.type !== "binary" || fits || !bits) fsm.encoding = { ...enc, ...(fits ? { bits } : {}) };   // names for another number of bits are left out
+  }
   if (m.flipflop && m.flipflop !== "sr") fsm.flipflop = m.flipflop;
+  return fsm;
+}
+
+/**
+ * toFsm for the suite's table and circuit, which know no unspecified input: a state's don't-care inputs that no arc takes stay in the
+ * state (outputs 0). Appended last, so an arc always wins. The file (toFsmText) never has these.
+ */
+export function toCompleteFsm(doc) {
+  const fsm = toFsm(doc);
+  for (const s of doc.states) if (s.dontCares?.length) fsm.transitions.push({ from: s.id, to: s.id, when: doc.machine.inputs.length ? [...s.dontCares] : "1", ...(fsm.kind === "moore" ? {} : { outputs: zeros(fsm.outputs) }) });
   return fsm;
 }
 
@@ -378,7 +422,7 @@ export function problems(doc) {
     catch { out.push(`The condition "${whenText(a.when)}" on ${a.from} to ${a.to} cannot be read.`); }
   }
   if (out.length) return out;
-  try { toTable(toFsm(doc)); } catch (err) { out.push(String(err.message ?? err)); }
+  try { toTable(toCompleteFsm(doc)); } catch (err) { out.push(String(err.message ?? err)); }
   return out;
 }
 
@@ -413,12 +457,45 @@ export function readCorners(t) {
   try { const l = JSON.parse(t); return l?.schema === LAYOUT && Array.isArray(l.corners) ? l.corners : []; } catch { return []; }
 }
 
-/** The options as the project's fsm-options.json text (fsm-options/0.1), until fsm/0.2 carries them. */
-export const optionsText = (doc) => `${JSON.stringify({ schema: OPTIONS_FORMAT, ...doc.machine.options }, null, 2)}\n`;
+/** What else fsm/0.1 cannot hold: { flipflop?: "sr", states?: { id: don't-care patterns }, arcs?: [{ from, to, when, curve?, labelMode?, dontCares? }] }, or null. */
+export function toExtras(doc) {
+  const states = Object.fromEntries(doc.states.filter((s) => s.dontCares?.length).map((s) => [s.id, s.dontCares]));
+  const arcs = doc.arcs.filter((a) => a.curve != null || a.labelMode || a.dontCares?.length)
+    .map((a) => ({ from: a.from, to: a.to, when: a.when, ...(a.curve != null ? { curve: a.curve } : {}), ...(a.labelMode ? { labelMode: a.labelMode } : {}), ...(a.dontCares?.length ? { dontCares: a.dontCares } : {}) }));
+  const out = { ...(doc.machine.flipflop === "sr" ? { flipflop: "sr" } : {}), ...(Object.keys(states).length ? { states } : {}), ...(arcs.length ? { arcs } : {}) };
+  return Object.keys(out).length ? out : null;
+}
+/** `doc` with those put back, each arc on the first matching one; what does not fit the machine is left out. */
+export function withExtras(doc, x) {
+  if (!x || typeof x !== "object") return doc;
+  let d = x.flipflop === "sr" && !doc.machine.flipflop ? setMachine(doc, "flipflop", "sr") : doc;
+  for (const s of doc.states) for (const p of Array.isArray(x.states?.[s.id]) ? x.states[s.id] : []) d = addStateDontCare(d, s.id, p);
+  const used = new Set();
+  for (const c of Array.isArray(x.arcs) ? x.arcs : []) {
+    const a = c && d.arcs.find((b) => !used.has(b.id) && arcKey(b) === arcKey(c));
+    if (!a) continue;
+    used.add(a.id);
+    if (Number.isFinite(c.curve)) d = setCurve(d, a.id, c.curve);
+    d = setLabelMode(d, a.id, c.labelMode);
+    for (const n of Array.isArray(c.dontCares) ? c.dontCares : []) if (a.outputs[n] === "-") d = setArcDontCare(d, a.id, n, true);
+  }
+  return d;
+}
 
-/** A document from the text of an fsm/0.1 file (with the side file's text, if there is one) or of an editor file. */
-export function readAny(t, layout = "") {
+/** The options as the project's fsm-options.json text, until fsm/0.2 carries them; `editor` holds toExtras when there is any. */
+export const optionsText = (doc) => { const editor = toExtras(doc); return `${JSON.stringify({ schema: editor ? OPTIONS_EXTRAS : OPTIONS_FORMAT, ...doc.machine.options, ...(editor ? { editor } : {}) }, null, 2)}\n`; };
+/** `doc` with an fsm-options.json text put back; one that is not such a file, or does not fit, changes nothing. */
+export function withOptions(doc, t) {
+  let j;
+  try { j = JSON.parse(t); } catch { return doc; }
+  if (![OPTIONS_FORMAT, OPTIONS_EXTRAS].includes(j?.schema)) return doc;
+  const { schema: _s, editor, ...o } = j, options = cleanOptions(o, doc.machine.outputs);
+  return withExtras(options ? { ...doc, machine: { ...doc.machine, options } } : doc, editor);
+}
+
+/** A document from the text of an fsm/0.1 file (with the side files' texts, fsm-layout.json and fsm-options.json, if there are any) or of an editor file. */
+export function readAny(t, layout = "", options = "") {
   let j;
   try { j = JSON.parse(t); } catch { throw new Error("this is not a state machine file"); }
-  return FORMATS.includes(j?.format) ? parse(t) : withCorners(fromFsm(j, readLayout(layout)), readCorners(layout));
+  return FORMATS.includes(j?.format) ? parse(t) : withOptions(withCorners(fromFsm(j, readLayout(layout)), readCorners(layout)), options);
 }

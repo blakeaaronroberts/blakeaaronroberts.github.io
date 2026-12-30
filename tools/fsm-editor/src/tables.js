@@ -1,7 +1,8 @@
-// The tables of a machine, as LaTeX. They come from the suite's fsm model (encode, toTable), not from this editor's drawing, so a
-// table here is the one the other tools would give for the same fsm/0.1. No DOM.
-import { encode, toTable } from "../../shared/src/logic/model/fsm/fsm.mjs";
+// The tables of a machine, as LaTeX. The rows are the transition table's (tabled.js): the ones the suite's toTable gives for
+// the same fsm/0.1, and "-" where the state's don't cares leave the next state open. No DOM.
+import { encode } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { problems, toFsm } from "./doc.js";
+import { transitionTable } from "./tabled.js";
 
 /** Text for a LaTeX cell: names and bits as written, TeX's special characters escaped. */
 export const cell = (s) => String(s).replace(/[\\{}#%&_^~$]/g, (c) => (c === "\\" ? "\\textbackslash{}" : c === "~" ? "\\textasciitilde{}" : c === "^" ? "\\textasciicircum{}" : `\\${c}`));
@@ -15,7 +16,7 @@ const tabular = (head, rows) => `\\begin{tabular}{${"c".repeat(head.length)}}\n\
 export function tablesOf(doc) {
   const bad = problems(doc);
   if (bad.length) throw new Error(bad[0]);
-  const fsm = toFsm(doc), enc = encode(fsm), t = toTable(fsm), moore = fsm.kind === "moore";
+  const fsm = toFsm(doc), enc = encode(fsm), t = transitionTable(doc), moore = fsm.kind === "moore";
   const levels = (o) => fsm.outputs.map((n) => o?.[n] ?? "-");
   return {
     codes: {
