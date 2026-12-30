@@ -7,6 +7,7 @@
 //
 // STAB2: `icon` (a TOP_ICONS or ICONS id) makes it an icon menu: the button shows the icon, and its name and tooltip are "Label: choice".
 // Its list opens in the top layer, so a scrolling toolbar does not clip it.
+// A list that a narrow pane would cut off at the side opens in the top layer too; any other list stays in place, as before.
 //
 // The root holds `value` (get and set; setting does not fire) and fires a bubbling "change" when the user picks, like a native select.
 // options: [value, text, disabled?] rows. A value not in the list shows as empty until set.
@@ -19,8 +20,8 @@ export const UI_SELECT_CSS = `
 .ui-select-root > .ui-select { width: 100%; text-align: left; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-select-icon > .ui-select { width: var(--ui-h); height: var(--ui-h); padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; }
 .ui-select-icon > .ui-select > svg { width: 16px; height: 16px; pointer-events: none; }
-.ui-select-icon > .ui-select-list { position: fixed; right: auto; bottom: auto; min-width: 10rem; margin: 0; }
 .ui-select-list { position: absolute; z-index: 20; left: 0; min-width: 100%; max-height: 14rem; overflow-y: auto; margin: 2px 0 0; padding: 2px; list-style: none; background: var(--role-raised); color: var(--role-ink); border: 0; border-radius: var(--ui-r-sm); box-shadow: none; }
+:is(.ui-select-icon, .ui-select-lifted) > .ui-select-list { position: fixed; right: auto; bottom: auto; min-width: 10rem; max-width: calc(100vw - 8px); margin: 0; }
 .ui-select-list[hidden] { display: none; }
 .ui-select-list > li { padding: 6px var(--ui-s2); border-radius: var(--ui-r-sm); cursor: pointer; white-space: nowrap; font: var(--ui-fw-text) var(--ui-fs-control)/1.2 var(--ui-font-text); }
 .ui-select-list > li[data-active] { background: var(--role-hover); }
@@ -39,7 +40,7 @@ function addStyle(doc) {
 /** Make `root` a live select. */
 export function enhance(root, doc, { options = [], value = "", label = "", icon = "" } = {}) {
   addStyle(doc);
-  let opts = options, current = value ?? "", active = -1, isOpen = false, ready = true;
+  let opts = options, current = value ?? "", active = -1, isOpen = false, lifted = false, ready = true;
   root.className = [...new Set(["ui-select-root", ...(root.className || "").split(/\s+/).filter(Boolean)])].join(" ");
   root.setAttribute("data-ready", "");
   if (root.children === undefined) root.children = [];   // test doubles only; a real Element has a read-only children
@@ -81,20 +82,37 @@ export function enhance(root, doc, { options = [], value = "", label = "", icon 
     root.beforeOpen?.();
     isOpen = true; list.removeAttribute?.("hidden") ?? delete list.attrs?.hidden; button.setAttribute("aria-expanded", "true");
     active = Math.max(0, opts.findIndex(([v]) => v === current)); mark();
-    if (icon) place();
+    if (icon) place(); else if (cutOff()) { lifted = true; root.classList.add("ui-select-lifted"); list.setAttribute("popover", "manual"); place(); }
     doc.addEventListener?.("click", outside);
   }
-  function place() {   // under the button, inside the window
+  function cutOff() {   // does an ancestor that clips or scrolls hide a side of the open list?
+    const win = doc.defaultView, r = list.getBoundingClientRect?.(); if (!r?.width || !win?.getComputedStyle) return false;
+    for (let el = root.parentElement; el && el !== doc.body; el = el.parentElement) {
+      if (win.getComputedStyle(el).overflowX === "visible") continue;
+      const b = el.getBoundingClientRect(), left = b.left + el.clientLeft;
+      if (r.right > left + el.clientWidth + 1 || r.left < left - 1) return true;
+    }
+    return false;
+  }
+  const scrolled = (e) => { if (!list.contains(e.target)) close(); };   // a lifted list does not follow its button
+  function place() {   // under the button, or over it when there is no room below; inside the window
     list.showPopover?.();
     const b = button.getBoundingClientRect?.(), win = doc.defaultView; if (!b || !list.style) return;
-    list.style.top = `${b.bottom + 2}px`;
+    if (lifted) { list.style.minWidth = `${b.width}px`; win?.addEventListener?.("scroll", scrolled, true); }
+    const h = list.offsetHeight || 0, up = b.bottom + 2 + h > (win?.innerHeight ?? Infinity) && b.top - 2 - h >= 0;
+    list.style.top = `${up ? b.top - 2 - h : b.bottom + 2}px`;
     list.style.left = `${Math.max(4, Math.min(b.left, (win?.innerWidth ?? 1280) - (list.offsetWidth || 0) - 4))}px`;
     win?.addEventListener?.("resize", close, { once: true });
   }
   function close() {
     if (!isOpen) return;
-    isOpen = false; if (icon) list.hidePopover?.(); list.setAttribute("hidden", ""); button.setAttribute("aria-expanded", "false"); button.removeAttribute?.("aria-activedescendant") ?? delete button.attrs?.["aria-activedescendant"];
+    isOpen = false; if (icon || lifted) list.hidePopover?.(); if (lifted) drop(); list.setAttribute("hidden", ""); button.setAttribute("aria-expanded", "false"); button.removeAttribute?.("aria-activedescendant") ?? delete button.attrs?.["aria-activedescendant"];
     doc.removeEventListener?.("click", outside);
+  }
+  function drop() {   // back in place
+    lifted = false; root.classList.remove("ui-select-lifted"); list.removeAttribute("popover");
+    for (const k of ["top", "left", "minWidth"]) list.style[k] = "";
+    doc.defaultView?.removeEventListener?.("scroll", scrolled, true);
   }
   function pick(i) {
     const [v, , off] = opts[i] ?? []; if (v === undefined || off) return;

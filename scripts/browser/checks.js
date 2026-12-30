@@ -1,4 +1,4 @@
-// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5); 37: the interface of an open arrow. Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
@@ -517,4 +517,27 @@ export const checks = {
       await p.context().close();
     }
   }],
+  38: ["Block Diagram: an open arrow's interface follows its free end's name; at an outside block it can be made", (t) => diagrams(t, async (d, id) => {
+    const type = async (field, text) => { const f = d.page.locator(`[data-field="${field}"]:visible`).first(); await f.fill(text); await f.press("Enter"); await wait(d.page); };
+    const act = async (action) => { await d.page.locator(`[data-action="${action}"]:visible`).first().click(); await wait(d.page); };
+    const set = async () => { await wait(d.page, 1300); return d.page.evaluate(() => { const k = Object.keys(localStorage).find((k) => k.endsWith("interface-definition/interfaces")); return k ? JSON.parse(localStorage.getItem(k)).interfaces : []; }); };
+    const said = (i) => (i ? `${i.from} (${i.fromLabel ?? ""}) to ${i.to} (${i.toLabel ?? ""}), type ${i.type}` : "none");
+    await d.place(0.3); await d.press("connect"); const [b] = (await d.drawn()).blocks;
+    await d.drag([b.r - 1, b.cy], [b.r + 160, b.cy]); await d.page.keyboard.press("Escape"); await wait(d.page);
+    await d.press("select"); await d.page.mouse.click(b.r + 60, b.cy); await wait(d.page); await d.pane("selection");
+    await type("freeName", "Battery"); await act("open-interface"); await act("add-signal"); const made = (await set()).at(-1);
+    await type("freeName", "USB"); const now = (await set()).find((i) => i.id === made?.id);
+    const ways = await d.page.locator('[data-field$=":direction"]:visible').first().locator('[role="option"]').allTextContents();
+    t.ok(made?.toLabel === "Battery" && now?.toLabel === "USB" && now.type === "USB" && ways[0]?.endsWith("to USB") && !ways.join().includes("Battery"), `${id}: made as ${said(made)}; after the rename ${said(now)}; directions ${ways.join(", ")}`);
+
+    await d.pick(0); await type("name", "Host"); await type("tag", "outside");
+    await d.page.mouse.click(b.r + 60, b.cy); await wait(d.page); const link = d.page.locator('[data-field="interfaceLink"]:visible').first(); await link.locator("button").click(); await wait(d.page);
+    // By mouse at the option's far end: a list wider than the pane must not be cut off there (a locator click would scroll it into view first).
+    const o = await link.locator('[role="option"]').first().boundingBox(), end = [o.x + o.width - 6, o.y + o.height / 2];
+    const hit = await d.page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('[role="option"]')?.textContent ?? "not the list", end);
+    t.ok(hit === "(no interface)", `${id}: the far end of the first option, ${Math.round(o.width)} px wide, is ${hit}`);
+    await d.page.mouse.click(...end); await wait(d.page);
+    const flagged = await d.page.locator(".bd-warn:visible").count(), n = (await set()).length; await act("open-interface"); const all = await set(), last = all.at(-1);
+    t.ok(flagged === 1 && all.length === n + 1 && last.from === "outside" && last.fromLabel === "Host" && last.to === "system", `${id}: at an outside block, ${flagged} flag, then ${said(last)}`);
+  })],
 };

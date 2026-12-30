@@ -1,6 +1,6 @@
 // Pure readers: each takes a parsed JSON value and returns one plain shape, or null when it is not that document.
 // No reader writes, migrates or keeps a reference into its input. No DOM, no storage.
-import { newCheck, OUTSIDE, problems } from "./schema.js";
+import { newCheck, OUTSIDE, problems, SYSTEM } from "./schema.js";
 import { crIdsOf } from "./requirements.js";
 
 const str = (v) => (typeof v === "string" ? v : "");
@@ -30,7 +30,8 @@ const isExternal = (b) => str(b.tag).trim().toLowerCase() === "external" || str(
 const isFree = (end) => end?.block == null && Array.isArray(end?.at);
 
 /** A Block Diagram document. Blocks tagged external and free ends read as the end "outside", with their name as its label; arrows run from
- *  tail to head. An open arrow with no label of its own takes the name of its free end. */
+ *  tail to head. An open arrow with no label of its own takes the name of its free end. At a block that is itself outside, the free end
+ *  is the system. An arrow between two outside blocks is left out: it is no interface of the system. */
 export function readDiagram(value) {
   if (!str(value?.format).startsWith("block-diagram/")) return null;
   const all = list(value.blocks), outer = new Map(all.filter(isExternal).map((b) => [b.id, str(b.name)]));
@@ -38,9 +39,13 @@ export function readDiagram(value) {
   for (const e of list(value.edges)) {
     const [tail, head] = (e.arrows === "start" ? [e.to, e.from] : [e.from, e.to]).map((end) => {
       const out = isFree(end) || outer.has(end?.block);
-      return { out, id: out ? OUTSIDE : end?.block, name: isFree(end) ? str(end.name).trim() : outer.get(end?.block) ?? "" };
+      return { out, free: isFree(end), id: out ? OUTSIDE : end?.block, name: isFree(end) ? str(end.name).trim() : outer.get(end?.block) ?? "" };
     });
-    if (tail.out && head.out) continue;
+    if (tail.out && head.out) {
+      const free = [tail, head].find((q) => q.free);
+      if (!free || (tail.free && head.free)) continue;
+      Object.assign(free, { id: SYSTEM, name: "" });
+    }
     arrows.push({
       id: e.id,
       from: tail.id,

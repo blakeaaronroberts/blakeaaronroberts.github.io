@@ -152,6 +152,9 @@ LaTeX
 ### `STRINGS.freeName`
 Free end (outside the system)
 
+### `STRINGS.freeNameIn`
+Free end (inside the system)
+
 ### `STRINGS.interfaceId`
 Interface (id)
 
@@ -250,6 +253,9 @@ New interface from this arrow
 
 ### `STRINGS.interfaceUnlinked`
 This arrow has no interface definition yet. Pick one or create a stub.
+
+### `STRINGS.interfaceBothOutside`
+Both ends of this arrow are outside the system, so it has no interface to define.
 
 ### `STRINGS.interfaceStub`
 Create interface stub

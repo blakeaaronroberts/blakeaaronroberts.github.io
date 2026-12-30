@@ -34,7 +34,7 @@ Any tool may create an interface. Each document works alone: a missing one is no
 | `schema.js` | `INTERFACE_FORMAT = "design-interfaces/0.1"`, `OUTSIDE`, `SYSTEM`, `MIN_PROPERTIES = 3`, `WHY_KINDS`, `HOW_KINDS`, `RESULTS`, `newCheck`, `newInterfaceSet`, `addInterface`, `removeInterface`, `addProperty`, `problems` |
 | `read.js` | `readRequirements`, `readDiagram`, `readInterfaces`, `interfaceName`: tolerant readers returning one plain shape or `null` |
 | `interface.js` | `setInterface`, `setProperty`, `removeProperty`, `boundary`, `fromArrows`, `arrowsDiffer`, `interfaceFlags` |
-| `link.js` | `arrowLinkFlags`, `stubInterfaces` |
+| `link.js` | `arrowLinkFlags`, `stubInterfaces`, `followNames` (a rename in the diagram, taken over by the linked interfaces) |
 | `merge.js` | `rebaseSet` (two editors of one set), `joinSet`, `flushSet`, `setChanged` (the editors open in one page) |
 | `ends.js` | `fits(interface, arrow)`: whether an arrow's ends match an interface's |
 | `populate.js` | `populate(docs)`: interface set with stubs, arrow links and arrows to draw |
