@@ -372,8 +372,8 @@ const build = (pack, edits, workbench) => ({
   connect: {
     wire: true,
     portAt: (d, p, { mode, selection, over }) => (mode === "connect" || over ? portNear(d, p) : mode === "select" || !mode ? selectPort(d, p, selection) : null),
-    // Empty canvas as an end (0.7): a press there starts an arrow only in Connect; any arrow may be dropped there.
-    freeAt(d, p, { mode, start } = {}) { const at = start && mode !== "connect" ? null : D.freeSpot(d, p); return at && { p: at, at, free: true }; },
+    // Empty canvas as an end (0.7): an arrow starts or ends there only in Connect, so a near miss on a block in Select leaves nothing.
+    freeAt(d, p, { mode } = {}) { const at = mode === "connect" ? D.freeSpot(d, p) : null; return at && { p: at, at, free: true }; },
     // The rubber is the route the edge will take (the schematic's router).
     corners: true,
     rubber(d, from, at, to, via = []) {

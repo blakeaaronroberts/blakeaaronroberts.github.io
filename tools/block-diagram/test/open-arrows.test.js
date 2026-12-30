@@ -127,9 +127,10 @@ Deno.test("refused: canvas to canvas, inside a block, and a drag too short to se
   m.down(30, 30); eq(p.status().textContent, STRINGS.connectStart); m.up();
 });
 
-Deno.test("select tool: a drag from a border to empty canvas is an open arrow; a drag on empty canvas still selects by box", () => {
+Deno.test("select tool: a drag from a border to empty canvas makes no arrow, a drag to another block still does; empty canvas selects by box", () => {
   const { m, ed } = mounted(two().doc);
-  m.drag([30, 60], [30, 160]); eq(ed.doc.edges.length, 1);
+  m.drag([30, 60], [30, 160]); eq(ed.doc.edges.length, 0, "a near miss leaves no stray arrow");
+  m.drag([60, 30], [200, 30]); eq(ed.doc.edges.length, 1); assert(!D.isFree(ed.doc.edges[0].from) && !D.isFree(ed.doc.edges[0].to), "border to border joins");
   m.drag([-20, -20], [80, 80]); eq(ed.doc.edges.length, 1); eq(ed.selection.block, ["b1"]);
 });
 

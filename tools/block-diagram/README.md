@@ -205,7 +205,7 @@ Rules: every edit returns a new document; colours and fonts from `themes/`; no s
 ## Open arrows (BDHOT1, format 0.7)
 
 - One end of an arrow may be free: `{ at: [x, y], name }` in place of `{ block, port }`. Never both ends. It is a system-level interface; its name stands where an outside block's name would.
-- Drawn from a port to empty canvas, or in Connect mode from empty canvas to a port. Click-to-wire ends open on a double-click or Enter. A free end is not placed inside a block or within 10 px of one.
+- Drawn in Connect mode only, from a port to empty canvas or from empty canvas to a port. Click-to-wire ends open on a double-click or Enter. A free end is not placed inside a block or within 10 px of one.
 - Its name is set in the Selection pane. Its handle moves it, or joins it to a port and keeps the arrow's id, label and interface.
 - A free end moves, copies and is deleted with its block. Names already stored in an interface set do not follow a later rename.
 - A version before 0.7 refuses a 0.7 file.

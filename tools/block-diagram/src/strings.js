@@ -12,7 +12,7 @@ export const STRINGS = {
 
   size: "Size", boxes: "Boxes", shapes: "Shapes",
   placed: "{name} placed.", portRemoved: "Port removed.", edgeAdded: "Edge added.", openAdded: "Open arrow added. Name its free end in the Selection pane.", cleared: "Cleared.",
-  connectStart: "Start the edge on a port or on empty canvas, not inside a block.", connectMiss: "Drop the edge on another port. One end may be on empty canvas, clear of every block.",
+  connectStart: "Start the edge on a port or on empty canvas, not inside a block.", connectMiss: "Drop the edge on another port. With Connect on, one end may be on empty canvas, clear of every block.",
   blockRemoved: "Block removed.", edgeRemoved: "Edge removed.", storageFailed: "Could not save to this browser.",
   opened: "Opened {name}.", openFailed: "Could not open {name}: {message}", noDiagram: "This project has no block diagram in it.",
   downloaded: "Downloaded {name}.",

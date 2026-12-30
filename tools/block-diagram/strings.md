@@ -78,7 +78,7 @@ Cleared.
 Start the edge on a port or on empty canvas, not inside a block.
 
 ### `STRINGS.connectMiss`
-Drop the edge on another port. One end may be on empty canvas, clear of every block.
+Drop the edge on another port. With Connect on, one end may be on empty canvas, clear of every block.
 
 ### `STRINGS.blockRemoved`
 Block removed.
