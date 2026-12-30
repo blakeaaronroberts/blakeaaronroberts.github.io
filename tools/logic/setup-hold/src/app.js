@@ -34,7 +34,9 @@ export function mount(root, { chrome = false, embedded = false, links, storage }
       el("ul", {}, ...r.steps.map((s) => el("li", { textContent: fill(STEP[s.key], s.params) }))),
       el("p", { className: "ns-setup", textContent: `${UI.setup}: ${UI.slack} ${r.setupSlack}. ${verdict(r.setupOk)}.` }),
       el("p", { className: "ns-hold", textContent: `${UI.hold}: ${UI.slack} ${r.holdSlack}. ${verdict(r.holdOk)}.` }),
-      el("p", { textContent: `${UI.minPeriod}: ${r.minPeriod}. ${UI.fmax}: ${Math.round(r.fmax * 1e6) / 1e3} (per 1000 time units).` }),
+      el("p", { textContent: r.minPeriod > 0
+        ? `${UI.minPeriod}: ${r.minPeriod}. ${UI.fmax}: ${Math.round(r.fmax * 1e6) / 1e3} (per 1000 time units).`
+        : UI.noLimit }),
       el("h3", { textContent: UI.figure }),
     );
     const fig = el("div", { className: "ns-figure" });

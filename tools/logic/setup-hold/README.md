@@ -24,14 +24,14 @@ flowchart LR
 
 | Quantity | Sum |
 |---|---|
-| Setup needs (least period) | t<sub>pcq</sub> + t<sub>pd</sub> + t<sub>setup</sub> + t<sub>skew</sub> |
+| Setup needs (least period, when above 0) | t<sub>pcq</sub> + t<sub>pd</sub> + t<sub>setup</sub> - t<sub>skew</sub> |
 | Setup slack | T<sub>c</sub> - setup needs |
 | Hold slack | t<sub>ccq</sub> + t<sub>cd</sub> - t<sub>hold</sub> - t<sub>skew</sub> |
 | Highest clock rate | 1 / setup needs |
 
 t<sub>pcq</sub> and t<sub>ccq</sub> are the longest and shortest clock-to-Q delays; t<sub>pd</sub> and t<sub>cd</sub> are the longest and shortest logic delays. All times are in one unit; the page says ps.
 
-**Open question: the sign of skew.** The setup sum counts skew against the path, which is the worst-case reading (skew as an uncertainty of unknown sign). The page and the figure define it as signed: positive when the capturing clock is late. With that definition a late capturing clock gives setup more time, and the sum should subtract it. See [the site review](../../../docs/SITE_REVIEW_2026-12-29.md).
+**Sign of skew.** Skew is positive when the capturing clock is late. A late capturing clock gives setup more time and hold less, so skew is subtracted in both the setup sum and the hold slack (Blake, 2026-12-30). If skew covers the whole path, setup sets no least period.
 
 ## Input rules
 
