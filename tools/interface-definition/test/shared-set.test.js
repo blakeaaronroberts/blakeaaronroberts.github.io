@@ -116,3 +116,11 @@ Deno.test("signals made in the Block Diagram are read, kept by an edit here, and
   assert(md.includes("- Name: Bus") && md.includes("| d | b2 to b1 | 8 |"), md);
   stop();
 });
+
+Deno.test("critic 10: an id taken back by Undo is not given out again, so an arrow linked to it never points at another interface", () => {
+  const box = memory(), s = createSession({ key: KEY, storage: () => box }), stop = s.attach(win(), null);
+  s.addInterface({ type: "a" }); eq(s.addInterface({ type: "b" }), "I2");
+  s.undo(); eq(ids(s.doc), ["I1"]); eq(s.addInterface({ type: "c" }), "I3");
+  s.undo(); s.undo(); s.redo(); eq(s.addInterface({ type: "d" }), "I4", "after Redo too");
+  stop();
+});

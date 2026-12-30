@@ -26,22 +26,29 @@ export function readRequirements(value) {
 
 const isExternal = (b) => str(b.tag).trim().toLowerCase() === "external" || str(b.tag).trim().toLowerCase() === "outside";
 
-/** A Block Diagram document. Blocks tagged external read as the end "outside"; arrows run from tail to head. */
+/** An end of an arrow on no block (block-diagram/0.7): free on the canvas, with a name. */
+const isFree = (end) => end?.block == null && Array.isArray(end?.at);
+
+/** A Block Diagram document. Blocks tagged external and free ends read as the end "outside", with their name as its label; arrows run from
+ *  tail to head. An open arrow with no label of its own takes the name of its free end. */
 export function readDiagram(value) {
   if (!str(value?.format).startsWith("block-diagram/")) return null;
   const all = list(value.blocks), outer = new Map(all.filter(isExternal).map((b) => [b.id, str(b.name)]));
   const arrows = [];
   for (const e of list(value.edges)) {
-    const [tail, head] = e.arrows === "start" ? [e.to.block, e.from.block] : [e.from.block, e.to.block];
-    if (outer.has(tail) && outer.has(head)) continue;
+    const [tail, head] = (e.arrows === "start" ? [e.to, e.from] : [e.from, e.to]).map((end) => {
+      const out = isFree(end) || outer.has(end?.block);
+      return { out, id: out ? OUTSIDE : end?.block, name: isFree(end) ? str(end.name).trim() : outer.get(end?.block) ?? "" };
+    });
+    if (tail.out && head.out) continue;
     arrows.push({
       id: e.id,
-      from: outer.has(tail) ? OUTSIDE : tail,
-      to: outer.has(head) ? OUTSIDE : head,
-      ...(outer.get(tail) ? { fromLabel: outer.get(tail) } : {}),
-      ...(outer.get(head) ? { toLabel: outer.get(head) } : {}),
+      from: tail.id,
+      to: head.id,
+      ...(tail.name ? { fromLabel: tail.name } : {}),
+      ...(head.name ? { toLabel: head.name } : {}),
       interfaceId: str(e.interfaceId) || null,
-      label: str(e.label?.text),
+      label: str(e.label?.text) || [e.from, e.to].filter(isFree).map((end) => str(end.name).trim())[0] || "",
       props: { ...(e.props ?? {}) },
     });
   }

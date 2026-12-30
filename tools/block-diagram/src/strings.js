@@ -7,12 +7,12 @@ export const STRINGS = {
   open: "Open", saveProject: "Save project", saveJson: "Save file",
   place: "Place {name}",
   hintSelect: "Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Drag from a box's border to connect.",
-  hintConnect: "Drag from one port to another to join them.",
+  hintConnect: "Drag from one port to another to join them. Drag from a port to empty canvas, or the other way, for an open arrow.",
   none: "Nothing selected. Select a block or an edge to edit its labels.",
 
   size: "Size", boxes: "Boxes", shapes: "Shapes",
-  placed: "{name} placed.", portRemoved: "Port removed.", edgeAdded: "Edge added.", cleared: "Cleared.",
-  connectStart: "Start the edge on a port.", connectMiss: "Drop the edge on another port.",
+  placed: "{name} placed.", portRemoved: "Port removed.", edgeAdded: "Edge added.", openAdded: "Open arrow added. Name its free end in the Selection pane.", cleared: "Cleared.",
+  connectStart: "Start the edge on a port or on empty canvas, not inside a block.", connectMiss: "Drop the edge on another port. One end may be on empty canvas, clear of every block.",
   blockRemoved: "Block removed.", edgeRemoved: "Edge removed.", storageFailed: "Could not save to this browser.",
   opened: "Opened {name}.", openFailed: "Could not open {name}: {message}", noDiagram: "This project has no block diagram in it.",
   downloaded: "Downloaded {name}.",
@@ -21,6 +21,7 @@ export const STRINGS = {
   portRow: "Port {id}, side {side}", removePort: "Remove",
   fieldName: "Name (inside)", fieldTag: "Tag (outside)", fieldDesc: "Description (under the name)", fieldLink: "Link to child diagram",
   edgeTitle: "Edge {id}", edgeLabel: "Label", labelIs: "Label is", labelText: "Text", labelTex: "LaTeX",
+  freeName: "Free end (outside the system)",
   interfaceId: "Interface (id)",
   // BDHOT1 step 4: the linked interface's own fields (unapproved wording)
   ifHead: "Interface {id}", ifShared: "Shared by {n} arrows. A change here changes it for all of them.", ifName: "Name", ifDescription: "Description",

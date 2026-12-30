@@ -58,6 +58,7 @@ export function createSession({ storage, key, onFail, legacy } = {}) {
   const changed = (kind, msg) => { if (msg !== undefined) say = msg; save(); tell(kind); };
   if (doc !== base) save();   // moved over from an old diagram: the Block Diagram must see it
   const edit = (next, kind, msg) => { history.push(doc); doc = next; changed(kind, msg); };
+  const keepSeq = (d) => ({ ...d, seq: Math.max(d.seq ?? 0, doc.seq ?? 0) });   // Undo gives no id out again: an arrow may hold it
   const must = (id) => { sync(); if (!doc.interfaces.some((i) => i.id === id)) throw new Error(`no interface "${id}"`); };
 
   return {
@@ -130,8 +131,8 @@ export function createSession({ storage, key, onFail, legacy } = {}) {
       if (choice) doc = fromArrows(choice.diagram, doc).set;
       changed("structure", choice ? S.legacyUsed : S.legacyDeclined);
     },
-    undo() { sync(); const prev = history.undo(doc); if (!prev) return false; doc = prev; changed("structure", S.undone); return true; },
-    redo() { sync(); const next = history.redo(doc); if (!next) return false; doc = next; changed("structure", S.redone); return true; },
+    undo() { sync(); const prev = history.undo(doc); if (!prev) return false; doc = keepSeq(prev); changed("structure", S.undone); return true; },
+    redo() { sync(); const next = history.redo(doc); if (!next) return false; doc = keepSeq(next); changed("structure", S.redone); return true; },
     load(text) {
       const next = parse(text), bad = problems(next);
       if (bad.length) throw new Error(bad[0]);

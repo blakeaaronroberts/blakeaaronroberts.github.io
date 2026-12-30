@@ -2,7 +2,7 @@
 // them, what the modes and buttons do, the sidebar, and the exports. The page, pointer handling, history, autosave, typesetting
 // queue and Copy/Export are tools/shared/src/editor. No DOM here except the file picker the Open button makes.
 import * as D from "./doc.js";
-import { diagramBody, diagramSvg, exportFormats, labelBox, outputName, plainPack, typesetNeeded } from "./draw.js";
+import { diagramBody, diagramSvg, endName, exportFormats, labelBox, outputName, plainPack, typesetNeeded } from "./draw.js";
 import { choice, esc, field } from "../../shared/src/editor/pane.js";
 import { route } from "../../shared/src/editor/router.js";
 import { within } from "../../shared/src/editor/hit.js";
@@ -99,7 +99,9 @@ const edge = {
     for (const e of d.edges) {
       const path = pathOf(d, e);
       if (!path) continue;
-      if (e.label && within(p, labelBox(path, e, ctx?.cache))) out.push({ id: e.id, d: 0, part: "label" });
+      const nm = endName(path, e, ctx?.cache);
+      if (nm && within(p, nm)) out.push({ id: e.id, d: 0, part: "name" });
+      else if (e.label && within(p, labelBox(path, e, ctx?.cache))) out.push({ id: e.id, d: 0, part: "label" });
       else { const dd = distToPath(path, p); if (dd <= EDGE_PICK) out.push({ id: e.id, d: dd, part: "line" }); }
     }
     return out;
@@ -114,8 +116,18 @@ const edge = {
   },
   remove: (d, ids) => ids.reduce((acc, id) => D.removeEdge(acc, id), d),
   // BUG9: one square on each corner of the selected edge; dragging it moves that corner.
-  handles: (d, id) => (D.edge(d, id)?.via ?? []).map((p, i) => ({ name: `corner${i}`, p })),
+  // An open arrow has one on its free end too: it goes to empty canvas, or onto a port, which joins the arrow there.
+  handles(d, id) {
+    const e = D.edge(d, id), side = e && D.freeSide(e);
+    return [...(e?.via ?? []).map((p, i) => ({ name: `corner${i}`, p })), ...(side ? [{ name: "free", p: e[side].at }] : [])];
+  },
   resize(base, id, handle, [dx, dy]) {
+    if (handle === "free") {
+      const e = D.edge(base, id), side = D.freeSide(e), at = [e[side].at[0] + dx, e[side].at[1] + dy], port = portNear(base, at), other = e[side === "from" ? "to" : "from"];
+      if (port) return port.block === other.block && port.port === other.port ? base : D.setFreeEnd(base, id, { join: port });
+      const spot = D.freeSpot(base, at);
+      return spot ? D.setFreeEnd(base, id, { at: spot }) : base;
+    }
     const i = Number(handle.slice(6)), q = D.edge(base, id).via[i];
     return D.moveCorner(base, id, i, [q[0] + dx, q[1] + dy]);
   },
@@ -137,7 +149,7 @@ const modes = [
   {
     id: "connect", label: STRINGS.connect, group: "Tool", key: "w",
     down({ doc, say }, p) {
-      if (portNear(doc, p)) return false;   // the core starts the edge from this port
+      if (portNear(doc, p) || D.freeSpot(doc, p)) return false;   // the core starts the edge from this port, or from empty canvas
       say(STRINGS.connectStart);
       return true;
     },
@@ -194,12 +206,13 @@ function pane(doc, selection, set, saved = true) {
     };
   }
   if (e) {
+    const side = D.freeSide(e), open = side ? field(STRINGS.freeName, "freeName") : "";
     const l = e.label ?? { text: "", mode: "text", t: 0.5 }, row = interfaceRow(e, doc, set), own = interfaceFields(e, doc, set);
     const flag = arrowLinkFlags(doc, saved ? set : null).find((f) => f.arrowId === e.id), warn = flag ? `<p class="bd-warn fe-hint" role="status">${esc(flag.code === "unlinked-arrow" ? STRINGS.interfaceUnlinked : fill(STRINGS.interfaceMissing, { id: e.interfaceId }))}</p>` : "";
     return {
-      key: `edge:${e.id}:${row.key ?? ""}:${flag?.code ?? ""}:${own.key}`,
-      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${row.html}${warn}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}${own.html}`,
-      values: { arrows: e.arrows, ...row.values, ...own.values, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
+      key: `edge:${e.id}:${side ?? ""}:${row.key ?? ""}:${flag?.code ?? ""}:${own.key}`,
+      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${open}${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${row.html}${warn}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}${own.html}`,
+      values: { ...(side ? { freeName: e[side].name } : {}), arrows: e.arrows, ...row.values, ...own.values, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
     };
   }
   return { key: "none", html: `<p class="fe-hint">${esc(STRINGS.none)}</p>`, values: {} };
@@ -272,6 +285,7 @@ function onField(doc, name, value, selection, edits) {
   if (one.block) return D.BLOCK_FIELDS.includes(name) ? D.setBlockField(doc, one.block, name, value) : doc;
   const e = one.edge && D.edge(doc, one.edge);
   if (!e) return doc;
+  if (name === "freeName") return D.freeSide(e) ? D.setFreeEnd(doc, e.id, { name: value }) : doc;
   if (name === "arrows") return D.setEdge(doc, e.id, { arrows: value });
   if (name === "interfaceId") return D.setEdgeInterface(doc, e.id, value);
   if (name === "interfaceLink") {
@@ -339,7 +353,7 @@ const buttons = [
 /** The extent to show: the diagram with room round it, never smaller than a working area; an empty diagram is the 1200 by 800 area it always had. */
 function fit(d) {
   if (!d.blocks.length) return { min: [0, 0], max: [1200, 800] };
-  const via = d.edges.flatMap((e) => e.via ?? []), xs = [...d.blocks.flatMap((b) => [b.x, b.x + b.w]), ...via.map((q) => q[0])], ys = [...d.blocks.flatMap((b) => [b.y, b.y + b.h]), ...via.map((q) => q[1])];
+  const via = d.edges.flatMap((e) => { const side = D.freeSide(e), nm = side && endName(D.edgePath(d, e), e); return [...(e.via ?? []), ...(side ? [e[side].at] : []), ...(nm ? [nm.min, nm.max] : [])]; }), xs = [...d.blocks.flatMap((b) => [b.x, b.x + b.w]), ...via.map((q) => q[0])], ys = [...d.blocks.flatMap((b) => [b.y, b.y + b.h]), ...via.map((q) => q[1])];
   let [x0, y0, x1, y1] = [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
   if (x1 - x0 < 600) { const c = (x0 + x1) / 2; x0 = c - 300; x1 = c + 300; }
   if (y1 - y0 < 400) { const c = (y0 + y1) / 2; y0 = c - 200; y1 = c + 200; }
@@ -358,17 +372,19 @@ const build = (pack, edits, workbench) => ({
   connect: {
     wire: true,
     portAt: (d, p, { mode, selection, over }) => (mode === "connect" || over ? portNear(d, p) : mode === "select" || !mode ? selectPort(d, p, selection) : null),
+    // Empty canvas as an end (0.7): a press there starts an arrow only in Connect; any arrow may be dropped there.
+    freeAt(d, p, { mode, start } = {}) { const at = start && mode !== "connect" ? null : D.freeSpot(d, p); return at && { p: at, at, free: true }; },
     // The rubber is the route the edge will take (the schematic's router).
     corners: true,
     rubber(d, from, at, to, via = []) {
-      const a = D.portPoint(d, from.block, from.port), b = to ? D.portPoint(d, to.block, to.port) : { at: at.map(Math.round), dir: null };
+      const a = D.endPoint(d, from), b = to ? D.portPoint(d, to.block, to.port) : { at: at.map(Math.round), dir: null };
       return "M " + route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }, via).map((q) => q.join(" ")).join(" L ");
     },
     join(d, from, to, via) {
-      if (from.block === to.block && from.port === to.port) return { error: STRINGS.connectMiss };
+      if (from.free ? to.free : from.block === to.block && from.port === to.port) return { error: STRINGS.connectMiss };
       try {
-        const r = D.addEdge(d, { block: from.block, port: from.port }, { block: to.block, port: to.port }, "end", via);
-        return { doc: r.doc, message: STRINGS.edgeAdded, selection: { block: [], edge: [r.id] } };
+        const r = D.addEdge(d, from, to, "end", via);
+        return { doc: r.doc, message: from.free || to.free ? STRINGS.openAdded : STRINGS.edgeAdded, selection: { block: [], edge: [r.id] } };
       } catch (err) { return { error: err.message }; }
     },
   },

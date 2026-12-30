@@ -146,11 +146,29 @@ Deno.test("text from the set is escaped; the pane key does not hold typed text",
   assert(!show(bad).html.includes("<img"), "escaped"); eq(show("a").key, show("b").key);
 });
 
-Deno.test("a pane button that the edit redraws away leaves focus on its successor, so Ctrl+Z still reaches the editor", () => {
-  const t = open(memoryInterfaces(linkedSet(two()))), pane = t.p.pane(), asked = [];
-  let focused = 0;
-  pane.querySelector = (q) => { asked.push(q); return { focus: () => { focused++; } }; };
-  const el = { dataset: { action: "add-signal", interface: "I1" }, isConnected: false, closest: () => el };
-  pane.fire("click", { target: el });
-  eq([focused, asked.at(-1)], [1, '[data-action="add-signal"]']);
+Deno.test("a pane button that the edit redraws away gives focus to the canvas, so Ctrl+Z still reaches the editor", () => {
+  const t = open(memoryInterfaces(linkedSet(two()))), svg = t.p.svg();
+  let focused = 0; svg.focus = () => { focused++; };
+  const el = { dataset: { action: "add-signal", interface: "I1" }, isConnected: false, closest: (q) => (q === "[data-action]" ? el : null) };
+  t.p.pane().fire("click", { target: el });
+  eq(focused, 1);
+});
+
+Deno.test("an open arrow (one free end): interface pane, Undo and paste work, and directions use the free end's name", () => {
+  let { doc, id: a } = D.addBlock(D.newDoc("t"), "box", [0, 0]);
+  doc = D.setBlockField(doc, a, "name", "A");
+  const r = D.addEdge(doc, { block: a, port: "@e1" }, { at: [400, 0], name: "Clock <in>" }), s = sel(r.id), store = memoryInterfaces(), p = page();
+  const c = createConfig(undefined, { interfaces: store }), ed = createEditor(p.root, c, { actions: false, className: "bd", storage: undefined });
+  ed.load("block-diagram", D.serialize(r.doc)); ed.select(s);
+  const made = c.onAction(ed.doc, "open-interface", { edge: r.id }, s); ed.commit(made.doc);
+  p.pane().fire("change", { target: { dataset: { field: "if:I1:name" }, value: "Clk" } });
+  const add = { dataset: { action: "add-signal", interface: "I1" }, closest: (q) => (q === "[data-action]" ? add : null) };
+  p.pane().fire("click", { target: add });
+  const html = c.pane(ed.doc, s).html;
+  assert(html.includes('data-field="freeName"') && html.includes('data-field="if:I1:name"'), "both sets of fields");
+  assert(html.includes("Clock &lt;in&gt;") && !html.includes("<in>"), html);
+  eq([store.read().interfaces[0].to, store.read().interfaces[0].signals.length], ["outside", 1]);
+  const twice = c.paste(ed.doc, c.copy(ed.doc, { block: [a], edge: [] }), { offset: [40, 40] });
+  eq(twice.doc.edges.map((e) => e.interfaceId ?? null), ["I1", null]);
+  ed.undo(); ed.undo(); eq(store.read().interfaces[0].name ?? "", ""); ed.undo(); eq(store.read().interfaces, []); eq(D.serialize(ed.doc), D.serialize(D.parse(D.serialize(r.doc))));
 });

@@ -1,7 +1,7 @@
 // The Block Diagram document and every edit to it. No DOM. Every edit returns a new document; none changes one in place,
 // so shared/src/history.js can keep whole values.
 //
-// A document (format "block-diagram/0.6"; 0.6 adds an edge's optional interfaceId, the link to an interface definition; 0.1 to 0.5 files open and are migrated; 0.5 adds grid ports; 0.4 added an edge's optional
+// A document (format "block-diagram/0.7"; 0.7 adds open arrows: one end of an edge may be free on the canvas; 0.6 added an edge's optional interfaceId, the link to an interface definition; 0.1 to 0.6 files open and are migrated; 0.5 adds grid ports; 0.4 added an edge's optional
 // corners, via: [[x, y], ...] in px, which the route passes through):
 //   { format, title, seq, blocks: [Block], edges: [Edge] }
 //   Block: { id, symbol: "block", x, y, params, name, tag, desc, link }   (SHELL1.7: the schematic's built-in block element)
@@ -19,14 +19,16 @@
 //           label: { text, mode: "text" | "tex", t } | null, props: { <name>: <string> } }
 //     port is a pin name, or a grid port "@<side><k>": the k-th 10 px grid mark along side n/e/s/w, from the left or the top
 //     (BUG17: every mark on the border is a port, no pin needed; k past the end of a shrunken side is its last mark). One label per edge, t along the route; props are the interface properties (set by interface-definition)
+//     One end (never both) may be free instead: { at: [x, y], name } in px (0.7). It is a system-level interface: what the name says is
+//     outside the system. A free end moves with its block, and goes when the block or the pin goes.
 // Fields a later interface-definition tool fills go through fillFields(); nothing else is needed to feed them.
 
 import { route } from "../../shared/src/editor/router.js";
 import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, leadEnd, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
 import { STRINGS } from "./strings.js";
 
-export const FORMAT = "block-diagram/0.6";
-export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3", "block-diagram/0.4", "block-diagram/0.5"]);   // read, then migrated forward
+export const FORMAT = "block-diagram/0.7";
+export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3", "block-diagram/0.4", "block-diagram/0.5", "block-diagram/0.6"]);   // read, then migrated forward
 export const SHAPES = Object.freeze([...BLOCK_SHAPES]);
 export const SIDES = Object.freeze(["n", "e", "s", "w"]);
 export const ARROWS = Object.freeze(["none", "start", "end", "both"]);
@@ -248,23 +250,57 @@ export function markLead(doc, id, port) {
 // ---- edges ----
 
 const isPoint = (q) => Array.isArray(q) && q.length === 2 && q.every(Number.isFinite);
-const moved = (e, f) => (e.via ? { ...e, via: e.via.map(f) } : e);
+const moved = (e, f) => {
+  const end = (x) => (isFree(x) ? { ...x, at: f(x.at) } : x);
+  return { ...e, from: end(e.from), to: end(e.to), ...(e.via ? { via: e.via.map(f) } : {}) };
+};
+const NAME_MAX = 120, FREE_GAP = 10;
+/** Is this end of an edge free on the canvas (not on a block)? */
+export const isFree = (end) => end?.block == null && Array.isArray(end?.at);
+/** The free end of an edge: "from", "to" or null. */
+export const freeSide = (e) => (isFree(e.from) ? "from" : isFree(e.to) ? "to" : null);
+/** Where an end of an edge is, and which way it leaves its block (null for a free end). */
+export function endPoint(doc, end) {
+  if (!isFree(end)) return portPoint(doc, end?.block, end?.port);
+  if (!isPoint(end.at)) throw new Error("a free end is not a point");
+  return { at: [...end.at], dir: null };
+}
+const cleanEnd = (end) => (isFree(end) ? { at: end.at.map(Math.round), name: text(end.name, NAME_MAX) } : { block: end.block, port: end.port });
 
-/** The corners of the edges whose two blocks are both among `ids`, moved by (dx, dy) with them. */
+/** Where a free end dropped at p goes: the nearest grid point, or null when that is in a block or so near one that it would look joined. */
+export function freeSpot(doc, p) {
+  const [x, y] = p.map(snap);
+  return doc.blocks.map(S).some((b) => x >= b.x - FREE_GAP && x <= b.x + b.w + FREE_GAP && y >= b.y - FREE_GAP && y <= b.y + b.h + FREE_GAP) ? null : [x, y];
+}
+
+/** Change the free end of an open arrow: its name, its place, or (`join`: { block, port }) put it on a port. */
+export function setFreeEnd(doc, id, { name, at, join } = {}) {
+  const e = edge(doc, id), side = e && freeSide(e);
+  if (!side) throw new Error(`no open arrow "${id}"`);
+  const next = join ? { block: join.block, port: join.port } : cleanEnd({ at: at ?? e[side].at, name: name ?? e[side].name });
+  endPoint(doc, next);
+  return { ...doc, edges: doc.edges.map((x) => (x.id === id ? { ...x, [side]: next } : x)) };
+}
+
+/** Whether every block an edge touches is among `set`: what the edge then travels with. */
+const goesWith = (set, e) => [e.from, e.to].every((end) => isFree(end) || set.has(end.block));
+
+/** The corners and the free ends of the edges that go with the blocks `ids`, moved by (dx, dy) with them. */
 export function shiftCorners(doc, ids, dx, dy) {
   const set = new Set(ids);
-  return { ...doc, edges: doc.edges.map((e) => (set.has(e.from.block) && set.has(e.to.block) ? moved(e, (q) => [q[0] + Math.round(dx), q[1] + Math.round(dy)]) : e)) };
+  return { ...doc, edges: doc.edges.map((e) => (goesWith(set, e) ? moved(e, (q) => [q[0] + Math.round(dx), q[1] + Math.round(dy)]) : e)) };
 }
 
 /** Move corner `i` of an edge to `at`. */
 export const moveCorner = (doc, id, i, at) => ({ ...doc, edges: doc.edges.map((e) => (e.id === id && e.via?.[i] ? { ...e, via: e.via.map((q, j) => (j === i ? at.map(Math.round) : q)) } : e)) });
 
 export function addEdge(doc, from, to, arrows = "end", via = []) {
-  for (const end of [from, to]) portPoint(doc, end.block, end.port);   // both ends must exist
+  if (isFree(from) && isFree(to)) throw new Error("one end of an arrow must be on a block");
+  for (const end of [from, to]) endPoint(doc, end);   // both ends must exist
   if (from.block === to.block && from.port === to.port) throw new Error("an edge needs two different ports");
   if (!ARROWS.includes(arrows)) throw new Error(`not an arrow mode: ${arrows}`);
   const [d, id] = next(doc, "e");
-  return { doc: { ...d, edges: [...d.edges, { id, from: { ...from }, to: { ...to }, arrows, label: null, props: {}, ...(via.length ? { via: via.map((q) => [...q]) } : {}) }] }, id };
+  return { doc: { ...d, edges: [...d.edges, { id, from: cleanEnd(from), to: cleanEnd(to), arrows, label: null, props: {}, ...(via.length ? { via: via.map((q) => [...q]) } : {}) }] }, id };
 }
 
 export function setEdge(doc, id, patch) {
@@ -304,9 +340,9 @@ export function setEdgeProps(doc, id, props) {
   return { ...doc, edges: doc.edges.map((e) => (e.id === id ? { ...e, props: cleanProps(props) } : e)) };
 }
 
-/** The corners of an edge: right angles only, leaving and entering each port along its side's normal. */
+/** The corners of an edge: right angles only, leaving and entering each port along its side's normal (a free end has none). */
 export function edgePath(doc, e) {
-  const a = portPoint(doc, e.from.block, e.from.port), b = portPoint(doc, e.to.block, e.to.port);
+  const a = endPoint(doc, e.from), b = endPoint(doc, e.to);
   const pts = route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }, e.via ?? []);
   return pts.length < 2 ? [a.at, b.at] : pts;
 }
@@ -386,24 +422,26 @@ export function parse(source) {
   });
   const doc = { format: FORMAT, title: text(o.title, 80), seq: Number.isInteger(o.seq) ? o.seq : o.blocks.length + o.edges.length, blocks, edges: [] };
   for (const e of o.edges) {
-    try { portPoint(doc, e.from?.block, e.from?.port); portPoint(doc, e.to?.block, e.to?.port); } catch { throw new Error(`Edge ${e.id}: it joins a pin that does not exist`); }
+    if (isFree(e.from) && isFree(e.to)) throw new Error(`Edge ${e.id}: one end must be on a block`);
+    for (const end of [e.from, e.to]) if (isFree(end) && !isPoint(end.at)) throw new Error(`Edge ${e.id}: its free end is not a point`);
+    try { endPoint(doc, e.from); endPoint(doc, e.to); } catch { throw new Error(`Edge ${e.id}: it joins a pin that does not exist`); }
     if (e.via != null && !(Array.isArray(e.via) && e.via.every(isPoint))) throw new Error(`Edge ${e.id}: a corner is not a point`);
     const label = e.label?.text ? { text: text(e.label.text, 200), mode: e.label.mode === "tex" ? "tex" : "text", t: clamp(Number(e.label.t) || 0.5, 0, 1) } : null;
-    doc.edges.push({ id: String(e.id), from: { block: e.from.block, port: e.from.port }, to: { block: e.to.block, port: e.to.port }, arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props), ...(typeof e.interfaceId === "string" && e.interfaceId.trim() ? { interfaceId: text(e.interfaceId, 80).trim() } : {}), ...(e.via?.length ? { via: e.via.map((q) => [...q]) } : {}) });
+    doc.edges.push({ id: String(e.id), from: cleanEnd(e.from), to: cleanEnd(e.to), arrows: ARROWS.includes(e.arrows) ? e.arrows : "end", label, props: cleanProps(e.props), ...(typeof e.interfaceId === "string" && e.interfaceId.trim() ? { interfaceId: text(e.interfaceId, 80).trim() } : {}), ...(e.via?.length ? { via: e.via.map((q) => [...q]) } : {}) });
   }
   return doc;
 }
 
-/** Copy blocks: the blocks and the edges whose both ends are among them, as plain data (ids are renumbered on paste). */
+/** Copy blocks: the blocks and the edges that go with them (both ends among them, or one and a free end), as plain data (ids are renumbered on paste). */
 export function copyBlocks(doc, ids) {
   const set = new Set(ids), blocks = doc.blocks.filter((b) => set.has(b.id));
-  return { blocks: structuredClone(blocks), edges: structuredClone(doc.edges.filter((e) => set.has(e.from.block) && set.has(e.to.block))) };
+  return { blocks: structuredClone(blocks), edges: structuredClone(doc.edges.filter((e) => goesWith(set, e))) };
 }
 
 /** Paste a copy shifted by `offset`: fresh ids, edges between the pasted blocks kept. Returns { doc, blocks, edges } (the new ids). */
 export function pasteBlocks(doc, clip, offset = [0, 0]) {
   let d = doc;
-  const map = new Map(), blocks = [], edges = [];
+  const map = new Map(), blocks = [], edges = [], onto = (end) => (isFree(end) ? end : { ...end, block: map.get(end.block) });
   for (const b of clip.blocks) {
     let id; [d, id] = next(d, "b");
     map.set(b.id, id); blocks.push(id);
@@ -412,7 +450,8 @@ export function pasteBlocks(doc, clip, offset = [0, 0]) {
   for (const e of clip.edges) {
     let id; [d, id] = next(d, "e");
     edges.push(id);
-    d = { ...d, edges: [...d.edges, { ...moved(structuredClone(e), (q) => [q[0] + offset[0], q[1] + offset[1]]), id, from: { ...e.from, block: map.get(e.from.block) }, to: { ...e.to, block: map.get(e.to.block) } }] };
+    const m = moved(structuredClone(e), (q) => [q[0] + offset[0], q[1] + offset[1]]);
+    d = { ...d, edges: [...d.edges, { ...m, id, from: onto(m.from), to: onto(m.to) }] };
   }
   return { doc: d, blocks, edges };
 }

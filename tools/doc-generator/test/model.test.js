@@ -1,3 +1,4 @@
+import * as D from "../../block-diagram/src/doc.js";
 import { autofill, diagramBlocks } from "../src/autofill.js";
 import * as M from "../src/model.js";
 import { presetById } from "../src/outline.js";
@@ -263,4 +264,20 @@ Deno.test("PLAN1F: er-trace and verification adapters; refresh never overwrites 
 Deno.test("DOCFIG: the preamble loads float, so [H] compiles with IEEEtran", () => {
   const r = M.compile(M.newDoc(presetById("system-doc")), {});
   has(r.tex, "\\documentclass[journal,onecolumn,11pt]{IEEEtran}"); has(r.tex, "\\usepackage{float}");
+});
+
+Deno.test("open arrows: a free end is a system interface with its own name; direction follows the arrowhead; table ids do not repeat", () => {
+  let { doc, id: a } = D.addBlock(D.newDoc("T"), "square", [0, 0], [3, 3]);
+  doc = D.setBlockField(doc, a, "name", "CPU");
+  const add = (from, to, mode) => { doc = D.addEdge(doc, from, to, mode).doc; };
+  add({ block: a, port: "@s3" }, { at: [30, 160], name: "USB" });
+  add({ at: [-100, 30], name: "USB" }, { block: a, port: "@w3" });
+  add({ block: a, port: "@n3" }, { at: [30, -100], name: "Power" }, "start");
+  for (const [name, ctx] of [["system-interfaces", {}], ["block-interfaces", { block: "CPU" }]]) {
+    const r = autofill(name, { diagram: doc }, ctx);
+    has(r.body, "Table: Interface USB (output) {#tbl:if-usb}"); has(r.body, "Table: Interface USB (input) {#tbl:if-usb_2}");
+    has(r.body, "Table: Interface Power (input) {#tbl:if-power}");
+    eq(r.notes.length, 3, "only the short property lists are noted"); assert(r.notes.every((n) => n.includes("of the 3 properties")), r.notes.join());
+  }
+  for (const [name, ctx] of [["system-diagram", {}], ["architecture-diagram", {}], ["block-diagram", { block: "CPU" }]]) has(autofill(name, { diagram: doc }, ctx).figures[0].svg, "Power");
 });
