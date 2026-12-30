@@ -1560,3 +1560,45 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | builder-editor + critic | AUDIT-editors Timing findings | TIMFIX | opus/high (brainswarm to 00:55) | dispatched
 2026-12-30 | builder-editor + critic | AUDIT-editors Schematic findings | SCHFIX | opus/high (brainswarm to 00:55) | dispatched
 2026-12-30 | resumed | CHECKS1, F26m, MDTEX2, DOC-FULL after spend limit | - | opus/high | resumed
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a4b4b1bfb168253b3)
+2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent aa2fb9800344b1ab1)
+2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent a66795151159c3f3c)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a271780146099c128)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a9d0ba9e8938aac33)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a9d0ba9e8938aac33)
+2026-12-30 | scribe | n/a | n/a | n/a | stopped (agent a8d2852d07b8cbc53)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a9d0ba9e8938aac33)
+2026-12-30 | builder-logic | setup-and-hold skew sign (subtract) | SKEW | opus/medium | dispatched
+2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent a66795151159c3f3c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a9d0ba9e8938aac33)
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent ae58a03a4de182a53)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a9c665ca773798de5)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a9d0ba9e8938aac33)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent a69c162e14dde4e6c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | builder-editor | State Machine settings not saved (CHECKS1 47) | FSMSAVE | opus/high (swarm) | dispatched
+2026-12-30 | builder-logic | Function Lab circuit and slow minimise (CHECKS1 42,43) | FLAB | opus/high (swarm) | dispatched
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a14486129578168ad)
+2026-12-30 | builder-toys | AUDIT-toys highs | TOYFIX | opus/high (swarm) | dispatched
+2026-12-30 | builder-logic | AUDIT-logic 3,5,6 | TTFIX | opus/high (swarm) | dispatched
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a7e03a7a943e81195)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | builder-toys | n/a | n/a | n/a | stopped (agent aae2681c4beb46ea9)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent a3e4db0852e6b02bc)
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent ad1501edd3c52c160)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a9d0ba9e8938aac33)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a0856b8900fb592a4)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent ab5a1be26457058eb)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a9a4cb1a58e4e3f8a)
+2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent a9825ca52a407e760)
