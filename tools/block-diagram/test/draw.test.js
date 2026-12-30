@@ -1,3 +1,4 @@
+// The SVG drawing against its golden file, label typesetting and export names (src/draw.js).
 import * as D from "../src/doc.js";
 import { LABEL_PX, diagramSvg, exportFormats, outputName, plainPack, texFor, typesetNeeded } from "../src/draw.js";
 import { loadPack } from "../../shared/src/editor/symbols/pack.js";

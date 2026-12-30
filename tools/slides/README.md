@@ -75,7 +75,7 @@ export const storageFor = (search) => (isEmbed(search)
 
 | Control | What it does |
 |---|---|
-| Export (Ctrl+Enter) | The deck as one HTML file, Markdown or deck ZIP (`src/export.js`, no DOM) |
+| Export (Ctrl+Enter) | The deck as one HTML file, Markdown or deck ZIP (`src/export.js`, no DOM). It waits until the text as typed is drawn |
 | Open .md / Save .md (toolbar icons, named by their tooltips) | Read or download the Markdown. The text is also kept in this browser (local storage) as you type |
 | Add images | PNG, JPEG, GIF, WebP or SVG, used by file name: `![w:300](photo.png)`, `![bg right](photo.png)`. Pasting or dropping a picture in the box adds it and inserts the line. Pictures are not kept across a reload. A JPEG is added without its location and camera data. Only pictures inside the deck are shown: a web address in an image or background is not loaded (preview and downloaded HTML) |
 | Attach circuit | A Schematic Editor `.json` for a `circuit` block to name |
@@ -193,6 +193,6 @@ M2.6 (`src/bundle.js` and `src/edit.js`, no DOM): "Save deck" and "Open deck" wr
 
 ## Boxes and theme builder (SL2d2)
 
-- Boxes: "Add box" writes `<div class="sbox" style="position:absolute;left:80px;top:80px;width:300px;height:100px">Text</div>` on its own line in the Markdown. Plain Marp CLI draws it too. Text is escaped; the existing sanitiser is not widened. Pure edits: `src/boxes.js` (`boxHtml`, `findBoxes`, `addBox`, `setBox`, `deleteBox`, `dragBox`). On the slide, press a box to select it and drag to move; drag a corner handle to resize (floor 20 px). One undo step per drag; written back through `setBox` (`canvas.js`). Box markup inside a code fence is ignored. No keyboard move or resize (pictures have none either); edit the numbers in the Markdown.
+- Boxes: "Add box" adds a box to the slide in view: it writes `<div class="sbox" style="position:absolute;left:80px;top:80px;width:300px;height:100px">Text</div>` on its own line in the Markdown. Plain Marp CLI draws it too. Text is escaped; the existing sanitiser is not widened. Pure edits: `src/boxes.js` (`boxHtml`, `findBoxes`, `addBox`, `setBox`, `deleteBox`, `dragBox`). On the slide, press a box to select it and drag to move; drag a corner handle to resize (floor 20 px). One undo step per drag; written back through `setBox` (`canvas.js`). Box markup inside a code fence is ignored. No keyboard move or resize (pictures have none either); edit the numbers in the Markdown.
 - Theme builder: the Theme pane in the left rail is a form (name, colours as suite tokens or #hex, fonts, sizes). `src/themebuilder.js` (`buildTheme`, `readSpec`, `cleanSpec`) makes theme CSS checked by `validateTheme`, which the form adds through `deck.addTheme` or saves as .css. Importing a built theme via Add theme fills the form.
 - Tests: `test/sl2d2.test.js`, `test/sl2d3b.test.js` (handles).
