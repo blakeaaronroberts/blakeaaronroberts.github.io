@@ -1,5 +1,6 @@
 import { editorDataOf } from "../../schematic-editor/src/index.js";
 import { namingLabel } from "../../shared/src/svlabels.js";
+import { MODELS, outputPins } from "../../shared/src/sim/logic.mjs";
 // DOM-free: the labelled nodes of a circuit file (ports and net names), starter WaveDrom lines, unknown-name check.
 // The file is untrusted: it is parsed as data, only strings of a safe shape are kept, and the count is capped.
 
@@ -70,10 +71,23 @@ export function nodesOf(text, { mergeConnected = false, allowTexNames = false } 
     }
     return best;
   };
-  const add = (name, dir) => { const n = clean(name); if (n && !seen.has(n) && nodes.length < 200) { seen.add(n); nodes.push({ name: n, dir: dir === "in" || dir === "out" ? dir : null }); } };
+  // Whether the circuit drives a net: an output port or an element's output pin is on it, and no input port is.
+  const portById = new Map((Array.isArray(doc.ports) ? doc.ports : []).map((p) => [p?.id, p])), elementById = new Map((Array.isArray(doc.elements) ? doc.elements : []).map((e) => [e?.id, e]));
+  const isOutput = (ref) => {
+    if (typeof ref !== "string") return false;
+    if (portById.get(ref)?.dir === "out") return true;
+    const dot = ref.lastIndexOf("."), el = dot > 0 ? elementById.get(ref.slice(0, dot)) : null, pin = ref.slice(dot + 1);
+    if (!el) return false;
+    try {
+      if (Object.hasOwn(MODELS, el.type)) return outputPins(MODELS[el.type], el).includes(pin);
+      return (doc.modules?.[el.params?.module]?.ports ?? []).some((p) => p?.id === pin && p.dir === "out");
+    } catch { return false; }   // an element whose options leave its pins open
+  };
+  const drivenBy = (refs) => refs.some(isOutput) && !refs.some((ref) => portById.get(ref)?.dir === "in");
+  const add = (name, dir, driven = false) => { const n = clean(name); if (n && !seen.has(n) && nodes.length < 200) { seen.add(n); nodes.push({ name: n, dir: dir === "in" || dir === "out" ? dir : null, ...(driven ? { driven: true } : {}) }); } };
   const netPorts = new Set(mergeConnected ? Object.values(doc.nets ?? {}).flatMap((refs) => Array.isArray(refs) ? refs : []) : []);
-  if (Array.isArray(doc.ports)) for (const p of doc.ports) if (p && typeof p === "object" && !(mergeConnected && netPorts.has(p.id))) add(clean(namingLabel(p)) ?? p.id, p.dir);
-  if (doc.nets && typeof doc.nets === "object" && !Array.isArray(doc.nets)) for (const [k, refs] of Object.entries(doc.nets)) add(Array.isArray(refs) ? (labelFor(k, refs) ?? k) : k, null);
+  if (Array.isArray(doc.ports)) for (const p of doc.ports) if (p && typeof p === "object" && !(mergeConnected && netPorts.has(p.id))) add(clean(namingLabel(p)) ?? p.id, p.dir, p.dir === "out");
+  if (doc.nets && typeof doc.nets === "object" && !Array.isArray(doc.nets)) for (const [k, refs] of Object.entries(doc.nets)) add(Array.isArray(refs) ? (labelFor(k, refs) ?? k) : k, null, Array.isArray(refs) && drivenBy(refs));
   if (mergeConnected) {
     const visited = new Set();
     for (const w of Array.isArray(doc.wires) ? doc.wires : []) {
@@ -81,7 +95,7 @@ export function nodesOf(text, { mergeConnected = false, allowTexNames = false } 
       const connected = wireIdsForRefs([], [w.id]);
       connected.forEach((id) => visited.add(id));
       const label = labelFor(w.id, [], [...connected]);
-      if (label) add(label, null);
+      if (label) add(label, null, drivenBy((doc.wires ?? []).filter((x) => connected.has(x?.id)).flatMap((x) => [x.from, x.to])));
     }
   }
   return { ok: true, title: typeof doc.title === "string" ? doc.title.slice(0, 120) : "", nodes };

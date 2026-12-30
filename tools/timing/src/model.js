@@ -56,7 +56,7 @@ export function expandSubCycle(v, si) {
 /** The longest wave in characters, or config.steps for a diagram with no waves yet. A lane's cells are indexed by wave character. */
 export function charCount(v) {
   const n = Math.max(0, ...lanes(v).map((s) => (typeof s?.wave === "string" ? s.wave.length : 0)));
-  return n || Math.max(1, Number(v?.config?.steps) || 8);
+  return n || Math.max(1, Math.min(MAX_STEPS, Number(v?.config?.steps) || 8));
 }
 
 /**
@@ -66,7 +66,7 @@ export function charCount(v) {
  */
 export function stepCount(v) {
   const n = Math.max(0, ...lanes(v).map((s) => { if (typeof s?.wave !== "string") return 0; const x = subCycleOf(s.wave, s.period); return x && !x.unsupported ? drawnSteps(x.wave.length, x.period) : drawnSteps(s.wave.length, s.period); }));
-  return n || Math.max(1, Number(v?.config?.steps) || 8);
+  return n || Math.max(1, Math.min(MAX_STEPS, Number(v?.config?.steps) || 8));
 }
 
 /** A signal's steps as the editor shows them: {value, held} per step (held: a "." continuing the step before). */
@@ -84,16 +84,44 @@ export function cellsOf(sig, n) {
 const pad = (wave, n) => (wave.length >= n ? wave.slice(0, n) : wave + ".".repeat(n - wave.length));
 const isClock = (sig) => /^[pPnN]/.test(sig?.wave ?? "");
 
-/** Add a signal (a clock if `clock`): starts low, or as a clock, for every step. Names already present are skipped. */
-export function addSignal(v, name, { clock = false } = {}) {
+/** The most steps edits build. A diagram pasted or opened with more keeps them, but takes no more. */
+export const MAX_STEPS = 64;
+export const stepLimit = (v) => Math.max(MAX_STEPS, stepCount(v));
+
+/**
+ * Add a signal (a clock if `clock`): starts low, or as a clock, for every step. Names already present are skipped.
+ * `calculated`: the circuit drives this signal, so its steps are marked as calculated, not set by hand.
+ */
+export function addSignal(v, name, { clock = false, calculated = false } = {}) {
   const d = clone(v ?? empty()), n = stepCount(d);
   d.signal = lanes(d);
   if (d.signal.some((s) => s?.name === name)) return d;
-  d.signal.push({ name, wave: clock ? pad("p", n) : pad("0", n) });
+  d.signal.push({ name, wave: clock ? pad("p", n) : calculated ? "0".repeat(n) : pad("0", n) });
+  if (calculated && !clock) markCalculated(d.signal.at(-1), 0, n);
   return d;
 }
 
-export const removeSignal = (v, i) => { const d = clone(v); d.signal = lanes(d).filter((_, k) => k !== i); return d; };
+/** Mark steps from..to-1 of a lane as calculated: each holds its own wave character, so an edit beside it leaves it alone. */
+function markCalculated(sig, from, to) {
+  sig.calculated = { ...(sig.calculated ?? {}) };
+  for (let i = from; i < to; i++) sig.calculated[i] = sig.wave[i];
+}
+
+/** Remove the arrows that name a letter in `gone` which no lane has any more. */
+function dropArrows(d, gone) {
+  const kept = new Set(nodeLetters(d)), lost = (c) => gone.has(c) && !kept.has(c);
+  if (!gone.size || !Array.isArray(d.edge)) return;
+  d.edge = d.edge.filter((raw) => { const x = edgesOf({ edge: [raw] })[0]; return !lost(x.from) && !lost(x.to); });
+  if (!d.edge.length) delete d.edge;
+}
+
+/** Remove lane i, with the arrows that start or end on it. */
+export function removeSignal(v, i) {
+  const d = clone(v), gone = new Set(nodeLetters({ signal: lanes(d).slice(i, i + 1) }));
+  d.signal = lanes(d).filter((_, k) => k !== i);
+  dropArrows(d, gone);
+  return d;
+}
 
 /** Move lane i to place `to` (the others close up behind it). Out of range or in place: the same value. */
 export function moveLane(v, i, to) {
@@ -106,13 +134,15 @@ export function moveLane(v, i, to) {
 
 /**
  * The levels a schematic frame pushes into the diagram: step `step` of each named signal set to 0, 1, X or Z (as the
- * Workbench's frames have always set them, setCell). A step past the end adds steps. Names with no lane are `missing`;
+ * Workbench's frames have always set them, setCell). A step past the end adds steps,
+ * up to the step limit; past that nothing changes. Names with no lane are `missing`;
  * levels that are not 0, 1, X or Z are skipped. Nothing matched: the same value.
  */
 export function setLevelsAt(v, step, levels) {
   const entries = Object.entries(levels ?? {}).filter(([, level]) => ["0", "1", "X", "Z"].includes(level));
   const missing = [], wave = { "0": "0", "1": "1", X: "x", Z: "z" };
   let next = step >= stepCount(v) ? setSteps(v, step + 1) : v, updated = 0;
+  if (step >= stepCount(next)) return { value: v, updated, missing };
   for (const [name, level] of entries) {
     const index = lanes(next).findIndex((signal) => signal?.name === name);
     if (index < 0) { missing.push(name); continue; }
@@ -131,15 +161,23 @@ export function moveSignal(v, i, by) {
 /**
  * Change the diagram's number of steps (the shared count, stepCount): every lane is padded with "." or cut to cover `n`
  * drawn steps (a lane of period 2 needs half as many characters). A cut takes with it the node letters, arrows, data
- * labels and calculated steps beyond the new end. 1 to 64.
+ * labels and calculated steps beyond the new end. Steps added to a calculated lane are calculated too, not set by hand.
+ * 1 to 64; a diagram that already has more keeps them and takes no more (the same value comes back).
  */
 export function setSteps(v, n) {
-  const d = clone(v), m = Math.max(1, Math.min(64, Math.round(n))), gone = new Set();
+  const max = stepLimit(v), m = Math.max(1, Math.min(max, Math.round(n))), gone = new Set();
+  if (n > max && m === stepCount(v)) return v;
+  const d = clone(v);
   d.config = { ...(d.config ?? {}), steps: m };
   for (const s of lanes(d)) if (typeof s.wave === "string") {
     const period = Number(s.period) > 0 ? Number(s.period) : 1, now = drawnSteps(s.wave.length, period);
     const len = m > now ? Math.ceil(m / period - 1e-9) : m < now ? Math.max(1, Math.floor(m / period + 1e-9)) : s.wave.length;
-    if (len > s.wave.length) s.wave = pad(s.wave, len);
+    if (len > s.wave.length && s.calculated) {
+      const from = s.wave.length, ch = charAt(cellsFor(s).cells, from - 1);
+      s.wave += (/[01xz]/.test(ch) ? ch : "x").repeat(len - from);
+      markCalculated(s, from, len);
+    }
+    else if (len > s.wave.length) s.wave = pad(s.wave, len);
     else if (len < s.wave.length) {
       const { cells, extras } = cellsFor(s);
       cells.length = len;
@@ -155,10 +193,7 @@ export function setSteps(v, n) {
       if (!Object.keys(s.calculated).length) delete s.calculated;
     }
   }
-  if (gone.size && Array.isArray(d.edge)) {
-    d.edge = d.edge.filter((raw) => { const x = edgesOf({ edge: [raw] })[0]; return !gone.has(x.from) && !gone.has(x.to); });
-    if (!d.edge.length) delete d.edge;
-  }
+  dropArrows(d, gone);
   return d;
 }
 
@@ -174,7 +209,7 @@ export function setCell(v, si, step, value, label) {
   const d = clone(v), sig = lanes(d)[si];
   if (!sig) return d;
   const n = charCount(d);
-  const before = [...(sig.data ?? [])];
+  const before = labelsOf(sig);
   const wasData = dataIndex(sig, step), startedData = /[=2-9]/.test(sig.wave[step] ?? "");
   const w = pad(sig.wave, n).split("");
   w[step] = value;
@@ -188,7 +223,7 @@ export function setCell(v, si, step, value, label) {
   if (startedData && !isData) before.splice(wasData, 1);
   if (isData && !startedData) before.splice(dataIndex(sig, step), 0, label ?? "");
   else if (isData && label !== undefined) before[dataIndex(sig, step)] = label;
-  if (before.some((x) => x !== "")) sig.data = before; else delete sig.data;
+  storeLabels(sig, before);
   return d;
 }
 
@@ -244,7 +279,7 @@ export function setDelay(v, si, delay) {
 /** The label of the data value at a step (or ""). */
 export function dataAt(sig, step) {
   const k = dataIndex(sig, step);
-  return k >= 0 ? (sig.data?.[k] ?? "") : "";
+  return k >= 0 ? (labelsOf(sig)[k] ?? "") : "";
 }
 
 export { isClock };
@@ -267,7 +302,7 @@ export function setProp(v, si, key, val) {
   if (key === "group") { const g = String(val ?? "").trim().slice(0, 40); if (g) sig.group = g; else delete sig.group; return d; }
   delete sig.calculated;
   const x = Math.round((Number(val) || 0) * 100) / 100;
-  if (key === "period" ? x > 0 && x !== 1 : x !== 0) sig[key] = key === "period" ? Math.min(64, Math.max(0.25, x)) : x; else delete sig[key];
+  if (key === "period" ? x > 0 && x !== 1 : x !== 0) sig[key] = key === "period" ? Math.min(8, Math.max(0.25, x)) : x; else delete sig[key];
   if (key === "period" && sig.period) {   // TM3: WaveDrom draws 2 x period x hscale bricks a character; keep that a whole number
     const now = Number(d.config?.hscale) > 0 ? Number(d.config.hscale) : 1;
     const whole = (h) => { const bricks = 2 * sig.period * h; return bricks > 1 - 1e-9 && Math.abs(bricks - Math.round(bricks)) <= 1e-9; };
@@ -291,9 +326,9 @@ export function setNode(v, si, step, letter) {
 /** Every node letter in use, in order. */
 export const nodeLetters = (v) => lanes(v).flatMap((s) => [...(s.node ?? "")].filter((c) => c !== "." && c !== " "));
 
-/** The first letter not yet used as a node (a to z, then A to Z). */
+/** The first letter no node and no arrow uses (a to z, then A to Z): a leftover arrow must not come back on the new node. */
 export function nextLetter(v) {
-  const used = new Set(nodeLetters(v));
+  const used = new Set([...nodeLetters(v), ...edgesOf(v).flatMap((e) => [e.from, e.to])]);
   return [..."abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"].find((c) => !used.has(c)) ?? null;
 }
 
@@ -336,7 +371,9 @@ const startOf = (cells, i) => { for (let j = Math.min(i, cells.length - 1); j >=
 const charAt = (cells, i) => { const j = startOf(cells, i); return j < 0 ? "x" : cells[j].ch; };
 function writeBack(sig, cells, extras) {
   sig.wave = cells.map((c) => c.ch).join("");
-  const labels = [...cells.filter((c) => c.start && DATA.test(c.ch)).map((c) => c.label ?? ""), ...extras];
+  storeLabels(sig, [...cells.filter((c) => c.start && DATA.test(c.ch)).map((c) => c.label ?? ""), ...extras]);
+}
+function storeLabels(sig, labels) {
   if (!labels.some((x) => x !== "" && x !== null && x !== undefined)) delete sig.data;
   else if (typeof sig.data === "string" && labels.every((x) => typeof x === "string" && x && !/\s/.test(x))) sig.data = labels.join(" ");   // WaveDrom's one-string form stays one string
   else sig.data = labels;
@@ -432,16 +469,18 @@ export function moveTransition(v, si, step, to) {
   return d;
 }
 
-/** Insert `count` held steps at step `at` in every lane (at 0: after the first step, holding its value). 64 steps at most. */
+/** Insert `count` held steps at step `at` in every lane (at 0: after the first step, holding its value); after a calculated step they are calculated. 64 steps at most. */
 export function insertSteps(v, at, count = 1) {
-  const n = charCount(v), k = Math.min(Math.round(count), 64 - n);
+  const n = charCount(v), k = Math.min(Math.round(count), MAX_STEPS - n);
   if (!(k > 0)) return v;
   const p = Math.max(1, Math.min(n, Math.round(at))), d = clone(v);
   for (const s of lanes(d)) {
     if (typeof s.wave !== "string" || !s.wave.length || p > s.wave.length) continue;
-    s.wave = s.wave.slice(0, p) + ".".repeat(k) + s.wave.slice(p);
+    const calculated = isCalculatedCell(s, p - 1);
+    s.wave = s.wave.slice(0, p) + (calculated ? s.wave[p - 1] : ".").repeat(k) + s.wave.slice(p);
     if (typeof s.node === "string" && s.node.length > p) s.node = s.node.slice(0, p) + ".".repeat(k) + s.node.slice(p);
     dropCalculated(s, (i) => (i >= p ? i + k : i));
+    if (calculated) markCalculated(s, p, p + k);
   }
   if (d.config && "steps" in d.config) d.config.steps = Math.min(64, (Number(d.config.steps) || n) + k);
   return d;
@@ -468,10 +507,7 @@ export function deleteSteps(v, at, count = 1) {
     }
     dropCalculated(s, (i) => (i < p ? i : i < e ? null : i - k));
   }
-  if (gone.size && Array.isArray(d.edge)) {
-    d.edge = d.edge.filter((raw) => { const x = edgesOf({ edge: [raw] })[0]; return !gone.has(x.from) && !gone.has(x.to); });
-    if (!d.edge.length) delete d.edge;
-  }
+  dropArrows(d, gone);
   if (d.config && "steps" in d.config) d.config.steps = Math.max(1, (Number(d.config.steps) || n) - k);
   return d;
 }

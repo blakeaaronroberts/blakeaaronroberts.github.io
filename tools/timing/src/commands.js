@@ -8,7 +8,7 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
-import { addSignal, addSpacer, connect, expandSubCycle, subCycleOf, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
+import { addSignal, MAX_STEPS, stepLimit, addSpacer, connect, expandSubCycle, subCycleOf, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
 
 /** A node named like a clock is added as one (the step editor's rule, app.js). */
 const CLOCK_NAME = /^(clk|clock|ck|phi\d?)$/i;
@@ -78,6 +78,7 @@ const lanesOf = (v) => (Array.isArray(v?.signal) ? v.signal : []);
 const nameOf = (v, i) => lanesOf(v)[i]?.name || `lane ${i + 1}`;
 const spacer = (s) => !!s && !s.name && !s.wave;
 const steps = (k) => `${k} step${k === 1 ? "" : "s"}`;
+export const LIMIT = `${MAX_STEPS} steps at most.`;
 const fmt = (x) => String(Math.round(x * 100) / 100);
 
 /** The next value for an intent, and a status line ("" when nothing changed). Intents that edit nothing return the value as it was. */
@@ -102,7 +103,7 @@ export function apply(value, intent) {
       const to = Math.max(lim.min, Math.min(lim.max, Math.round(i.to ?? i.step + (i.by ?? 0))));
       return done(moveTransition(value, i.lane, i.step, to), `Moved the change on ${name} to step ${to + 1}.`);
     }
-    case "insert": { const k = i.count ?? 1; return done(insertSteps(value, i.at, k), `Added ${steps(k)} at step ${i.at + 1}.`); }
+    case "insert": { const k = i.count ?? 1; const next = insertSteps(value, i.at, k), added = charCount(next) - charCount(value); return next === value && k > 0 ? { value, status: LIMIT } : done(next, `Added ${steps(added)} at step ${i.at + 1}.`); }
     case "delete": {
       const next = deleteSteps(value, i.at, i.count ?? 1), k = charCount(value) - charCount(next);
       return done(next, `Removed ${steps(k)} at step ${i.at + 1}.`);
@@ -130,7 +131,7 @@ export function apply(value, intent) {
       const names = [...new Set((i.names ?? []).map((x) => String(x ?? "").trim()).filter(Boolean))];
       const fresh = names.filter((x) => !lanesOf(value).some((s) => s?.name === x));
       if (!fresh.length) return { value, status: names.length === 1 && !i.all ? `${names[0]} is already a signal.` : "" };
-      const next = fresh.reduce((v, x) => addSignal(v, x, { clock: CLOCK_NAME.test(x) }), value);
+      const next = fresh.reduce((v, x) => addSignal(v, x, { clock: CLOCK_NAME.test(x), calculated: !!i.driven?.includes(x) }), value);   // driven: nets the circuit drives
       return { value: next, status: i.all ? "Added every node." : `Added ${fresh.join(", ")}.` };
     }
     case "add-spacer":
@@ -145,8 +146,8 @@ export function apply(value, intent) {
       if (!lanesOf(value)[i.lane]) return { value, status: "" };
       return { value: removeSignal(value, i.lane), status: spacer(sig) ? "Removed the spacer." : `Removed ${name}.` };
     case "steps": {   // the end handle: the diagram has this many steps
-      const n = stepCount(value), c = Math.max(1, Math.min(64, Math.round(Number(i.count) || n)));
-      if (c === n) return { value, status: "" };
+      const n = stepCount(value), want = Math.round(Number(i.count) || n), c = Math.max(1, Math.min(stepLimit(value), want));
+      if (c === n) return { value, status: want > n ? LIMIT : "" };
       // BUG1: the same operation as the Edit view's Steps buttons (setSteps), so the two can never disagree.
       const next = setSteps(value, c);
       if (!("steps" in (value.config ?? {}))) { delete next.config.steps; if (!Object.keys(next.config).length) delete next.config; }
@@ -209,9 +210,9 @@ export function stickyX(g, { clientX, gridLeft, scrollerLeft, scrollLeft, scale 
   return (clientX - gridLeft) / s;
 }
 
-/** The number of steps after the end handle is pulled dx (the drawing's units) from where n steps end: whole steps, 1 to 64. */
+/** The number of steps after the end handle is pulled dx (the drawing's units) from where n steps end: whole steps, 1 to 64 (or as many as there are). */
 export function stepsAfterDrag(g, n, dx) {
-  return Math.max(1, Math.min(64, n + Math.round(dx / (g?.stepW || 40))));
+  return Math.max(1, Math.min(Math.max(MAX_STEPS, n), n + Math.round(dx / (g?.stepW || 40))));
 }
 
 /** The two ends of arrow `index`, {from: {lane, step}, to: {lane, step}}, found from its node letters; null when a letter is on no lane. */

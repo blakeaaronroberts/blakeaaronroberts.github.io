@@ -17,6 +17,7 @@ import { attachProjectName } from "../../shared/src/shell.js";
 import { dockSettings, dockShell, mountPage, viewTabs } from "./shell.js";
 import { fromTrace } from "./trace.js";
 import { mountCanvas } from "./canvas.js";
+import { LIMIT } from "./commands.js";
 import { createHistory, linkHistory } from "../../shared/src/history.js";
 import { stepExportPlan, stepCaption, withStepCaption, untypesetLabels } from "./stepexport.js";
 import { startFrame } from "../../shared/src/frame.js";
@@ -106,7 +107,7 @@ export function mount(root, {
   const load = (next, msg) => { commit(next, msg, { record: false }); history.clear(); canvas?.update(); };
   let geometry = null;   // the drawing on screen, for the canvas's hit testing
   const canvas = betaFeatures ? mountCanvas(view.parentElement, {
-    value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say, nodes: () => nodes.map((nd) => nd.name), renameNode: onRenameNode, linked,
+    value: () => value, geometry: () => geometry, history, show: (next, msg, o) => commit(next, msg, o), say, nodes: () => nodes.map((nd) => nd.name), driven: () => nodes.filter((nd) => nd.driven).map((nd) => nd.name), renameNode: onRenameNode, linked,
     // E3.5: + Signal's menu shows node names typeset (as the old buttons did); a press on a step marks that frame, as the Edit grid's click did
     typesetNames: texSignalName && typesetSignalNames ? { tex: texSignalName, run: async (el, names) => { await typesetSignalNames(names); if (!window.MathJax?.typesetPromise) throw new Error("MathJax is unavailable"); await window.MathJax.typesetPromise([el]); } } : null,
     onStep: (step) => selectFrameAtStep(step),
@@ -403,7 +404,7 @@ export function mount(root, {
       if (!changed) { render(); say("Restored the timing look to defaults."); }
     }
     if (act === "steps-") commit(setSteps(value, stepCount(value) - 1));
-    if (act === "steps+") commit(setSteps(value, stepCount(value) + 1));
+    if (act === "steps+") { const next = setSteps(value, stepCount(value) + 1); if (next === value || stepCount(next) === stepCount(value)) say(LIMIT); else commit(next); }
     if (act === "natural" && natural) {
       custom = true; wIn.value = natural.w; hIn.value = natural.h;
       if (aspectLockIn?.checked) lockedAspectRatio = natural.w / natural.h;
@@ -424,7 +425,7 @@ export function mount(root, {
       try { localStorage.removeItem(editorKey); } catch { /* storage unavailable */ }
       nodes = []; renderChips(); say("New: the diagram and the figure are cleared.");
     }
-    if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name) }); commit(v, "Added every node."); }
+    if (act === "add-all") { let v = value; for (const nd of nodes) v = addSignal(v, nd.name, { clock: CLOCK.test(nd.name), calculated: nd.driven }); commit(v, "Added every node."); }
     if (act === "add-custom") { const name = window.prompt("Name of the signal"); if (name?.trim()) commit(addSignal(value, name.trim(), { clock: CLOCK.test(name.trim()) })); }
     if (act === "src-apply") { const r = parseSource(srcText.value); if (!r.ok) return say(r.error, true); load(resetTimingLook(fromWaveDrom(r.value), { keepSizes: true }), "Using the source; the look is back to the defaults."); showView(editing ? "edit" : "diagram"); }
     if (act === "src-clear" && betaFeatures) { srcText.value = ""; syncSourceLines(); srcText.focus(); say("Source editor cleared; the diagram is unchanged until you use this source."); }
@@ -500,7 +501,7 @@ export function mount(root, {
     const bad = nodes.length ? unknownNames(value.signal.map((s) => s.name).filter(Boolean), nodes) : [];
     if (flag) flag.textContent = bad.length ? `Not in the circuit: ${bad.join(", ")}` : "";
   }
-  chips.addEventListener("click", (e) => { const b = e.target.closest("[data-node]"); if (b) commit(addSignal(value, b.dataset.node, { clock: CLOCK.test(b.dataset.node) }), `Added ${b.dataset.node}.`); });
+  chips.addEventListener("click", (e) => { const b = e.target.closest("[data-node]"); if (b) commit(addSignal(value, b.dataset.node, { clock: CLOCK.test(b.dataset.node), calculated: nodes.some((nd) => nd.driven && nd.name === b.dataset.node) }), `Added ${b.dataset.node}.`); });
   /** The editor hands over its circuit: node names for the buttons and its frames for the Cycle list. */
   function setCircuit(text) {
     const res = nodesOf(text, { mergeConnected: mergeConnectedNodes, allowTexNames: allowTexSignalNames });
