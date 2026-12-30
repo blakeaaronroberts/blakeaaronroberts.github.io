@@ -38,7 +38,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const pct = (a, b) => `${Math.round((a / b) * 1e5) / 1e3}%`;
 const menuKey = (v) => (/^[xzhlud]$/.test(v) ? v.toUpperCase() : v);
 
-export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], renameNode = null, linked = null, typesetNames = null, onStep = null }) {
+export function mountCanvas(area, { value, geometry, history, show, say, nodes = () => [], driven = () => [], renameNode = null, linked = null, typesetNames = null, onStep = null }) {
   const life = lifetime();   // the document listener below; destroy() gives it back
   const grid = area.querySelector(".td-canvas"), rows = grid.querySelector(".td-canvas-rows"), box = grid.querySelector(".td-canvas-focus");
   const wrap = area.querySelector(".td-canvas-wrap"), scroller = wrap?.parentElement ?? null;   // the scroller is #WaveDrom_Display_0
@@ -661,8 +661,8 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
       closeAddMenu();
       if (b.hasAttribute("data-add-other")) return openNameField();
       const before = value().signal.length;
-      if (b.dataset.add) run({ op: "add", names: [b.dataset.add] });
-      else if (b.hasAttribute("data-add-all")) run({ op: "add", names, all: true });
+      if (b.dataset.add) run({ op: "add", names: [b.dataset.add], driven: driven() });
+      else if (b.hasAttribute("data-add-all")) run({ op: "add", names, all: true, driven: driven() });
       else run({ op: "add-spacer" });
       afterAdd(before);
     });
@@ -701,7 +701,7 @@ export function mountCanvas(area, { value, geometry, history, show, say, nodes =
     setFloatHidden(nameIn, true);
     if (!name) return addBtn?.focus();
     const before = value().signal.length;
-    run({ op: "add", names: [name] });
+    run({ op: "add", names: [name], driven: driven() });
     afterAdd(before);
   });
   nameIn?.addEventListener("blur", () => { setFloatHidden(nameIn, true); });

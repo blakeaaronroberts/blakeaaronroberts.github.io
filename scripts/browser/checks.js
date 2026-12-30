@@ -1,5 +1,5 @@
 // Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5); 37: Slides (SLIDESBUG); 38: the interface of an open arrow. 39: maths with other hosts blocked (F26m). 51: Markdown to LaTeX (MDTEX2). 60: State Machine run and gap fixes (FSM2). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
-// 80: Schematic Editor records kept by id (SCHFIX).
+// 80: Schematic Editor records kept by id (SCHFIX). 70, 71: Timing Diagram and Calculate (TIMFIX).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
@@ -623,4 +623,23 @@ export const checks = {
     t.ok(JSON.stringify(await names()) === '{"w1":"N"}', `${id}: the net names are ${JSON.stringify(await names())}`);
     t.ok(!page.errors.length, `${id}: ${page.errors.length} page errors ${page.errors.join("; ")}`);
   }, { pages: EDITORS })],
+  70: ["Timing Diagram: a period on a fractional step width is set, and the page still answers", (t) => one(t, "timing-diagram", async (page, id) => {
+    await page.evaluate(() => localStorage.setItem("timing-diagram/source", JSON.stringify({ signal: [{ name: "A", wave: "0.1....." }] }))); await page.reload(); await ready(page);
+    await page.evaluate(() => { const s = document.querySelector("[data-size=hscale]"); s.value = "1.25"; for (const e of ["input", "change"]) s.dispatchEvent(new Event(e, { bubbles: true })); }); await wait(page);
+    await page.evaluate(() => { const s = document.querySelector("[data-strip=lane]"); s.value = "0"; s.dispatchEvent(new Event("change", { bubbles: true })); }); await wait(page);
+    page.setDefaultTimeout(10000);   // a frozen tab fails here
+    await page.locator('[data-strip="period"]').fill("0.5"); await page.keyboard.press("Enter"); await wait(page);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("timing-diagram/source")));
+    t.ok(saved.signal[0].period === 0.5 && saved.config?.hscale === 2, `${id}: ${JSON.stringify(saved)}`);
+  })],
+  71: ["Calculate fills output lanes added with All", (t) => one(t, "workbench", async (page, id) => {
+    const levels = () => page.evaluate(() => Object.fromEntries(JSON.parse(localStorage.getItem("timing-diagram/source") ?? '{"signal":[]}').signal.filter((x) => x?.name).map((x) => { let was = "x"; return [x.name, [...(x.wave ?? "")].map((c) => (was = c === "." ? was : c)).join("")]; })));
+    const calculate = async () => { if (!(await page.locator('[data-do="calculate-timing"]').first().isVisible())) { await page.click(rail("calculate")); await wait(page); } await page.locator('[data-do="calculate-timing"]').first().click(); await wait(page, 1500); };
+    const wrong = (v) => [...v.S].flatMap((s, i) => { const n = Number(v.A[i]) + Number(v.B[i]) + Number(v.Cin[i]); return s === String(n % 2) && v.Cout[i] === String(n >> 1) ? [] : [i + 1]; });
+    await page.evaluate(() => localStorage.setItem("timing-diagram/source", JSON.stringify({ signal: [{ name: "A", wave: "0101" }, { name: "B", wave: "0011" }, { name: "Cin", wave: "0001" }] })));
+    await page.evaluate(() => localStorage.removeItem("figure-editor/autosave")); await page.reload(); await ready(page);
+    await tab(page, "timing"); await wait(page, 1000);
+    await page.click("[data-signal-menu]"); await page.click(".td-signal-menu [data-add-all]"); await wait(page); await calculate();
+    const a = await levels(); t.ok(a.S?.length > 0 && !wrong(a).length, `${id}: A ${a.A} B ${a.B} Cin ${a.Cin} gives S ${a.S} Cout ${a.Cout}; wrong at steps ${wrong(a)}`);
+  })],
 };
