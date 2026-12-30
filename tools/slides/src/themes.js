@@ -17,7 +17,7 @@ export function validateTheme(css, taken = []) {
   const m = /\/\*\s*@theme\s+([A-Za-z0-9_-]+)\s*\*\//.exec(text);
   if (!m) errors.push("The theme has no name. Add /* @theme name */ at the top (letters, digits, - and _).");
   const name = m?.[1] ?? "";
-  if (name && [...BUILTIN_THEMES, "suite", ...taken].includes(name)) errors.push(`The theme name "${name}" is taken by a built-in or loaded theme. Choose another.`);
+  if (name && [...BUILTIN_THEMES, "suite", "lecture", ...taken].includes(name)) errors.push(`The theme name "${name}" is taken by a built-in or loaded theme. Choose another.`);
   if (new RegExp(String.raw`@import\s+(?:url\(\s*)?["']?\s*${REMOTE}`, "i").test(text)) errors.push("A remote @import is not allowed. Opening a deck must not contact anyone.");
   if (new RegExp(String.raw`url\(\s*(?:&quot;|["'])?\s*${REMOTE}`, "i").test(text)) errors.push("A remote address in url() is not allowed. Use a data: address.");
   if (/expression\s*\(|javascript:|vbscript:/i.test(text)) errors.push("Script in a theme (expression, javascript:) is not allowed.");

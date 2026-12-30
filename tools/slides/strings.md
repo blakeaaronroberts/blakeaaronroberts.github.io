@@ -26,6 +26,15 @@ Insert
 ### `S.showAsCode`
 Show source code
 
+### `S.gridLayouts`
+Grid layouts
+
+### `S.classLayouts`
+Class layouts
+
+### `S.classNote`
+Choices combine. The lecture theme styles them.
+
 ### `S.insertAsCode`
 Insert the source code instead of the drawing
 
