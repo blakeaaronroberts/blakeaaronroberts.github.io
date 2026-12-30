@@ -1,3 +1,5 @@
+// Aftercurrent's WebGL2 solver: the same equations and Runge-Kutta steps as aftercurrent-model.js, in float textures.
+// Runs in the worker. createGPU throws when float targets are missing, and the worker then uses the CPU solver.
 import { createShade } from "./aftercurrent-shade.js";
 const vertex = `#version 300 es
 void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`;

@@ -1,4 +1,6 @@
+// Aftercurrent's snapshot dialog: named copies in IndexedDB on this device, and JSON files. Browser only.
 import { save, validate } from "./aftercurrent-model.js";
+/** Wire the dialog. `capture` resolves to the current worlds; `load` receives validated ones. */
 export function storage($, capture, load) {
   let db;
   async function request(method, ...args) {

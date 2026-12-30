@@ -321,6 +321,7 @@ function routes({ ctx, w, n, z }, s, css) {
   ctx.fill(pads);
   ctx.restore();
 }
+/** Draw a world in one of the artModes and return it as an ImageBitmap. Runs in the worker, on the GPU when it can. */
 export function illustrate(s, gpu, pal, resolution, visibleRows = 1, css = []) {
   let mode = artModes.indexOf(s.view.mode), n = gpu ? Math.min(s.n, 96) : s.n;
   let w = Math.max(

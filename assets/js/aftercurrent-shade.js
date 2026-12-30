@@ -66,6 +66,7 @@ void main(){
  outputColor=vec4(.06*colors[6]+.04*colors[0]+1.-exp(-mapped),1.);
 }`;
 
+/** Compile the illustrative views' fragment shader for a WebGL2 context. */
 export function createShade(g, vertex) {
   const program = g.createProgram();
   for (

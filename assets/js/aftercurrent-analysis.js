@@ -1,6 +1,8 @@
+// Aftercurrent's measurements: transforms, field statistics and phase defects. Pure; no DOM.
 export const tau = 2 * Math.PI;
 const wrap = (x) => x > Math.PI ? x - tau : x < -Math.PI ? x + tau : x;
 // 96 = 3 × 32. Split that grid into three decimated power-of-two transforms.
+/** Discrete Fourier transform in place: `x` real, `y` imaginary. Length 96 or a power of two. */
 export function fft(x, y) {
   const n = x.length;
   if (n === 96) {
@@ -49,6 +51,7 @@ export function fft(x, y) {
     }
   }
 }
+/** 2-D spectrum of a world: log magnitude with zero frequency at the centre, the peak's kx, ky, and its wavelength in cells. */
 export function spatial({ n, z }) {
   let x = new Float32Array(n * n), y = x.slice();
   for (let i = 0; i < x.length; i++) {
@@ -82,6 +85,10 @@ export function spatial({ n, z }) {
   }
   return { mag, kx, ky, peak: Math.log1p(peak), wave: n / Math.hypot(kx, ky) };
 }
+/**
+ * Statistics of a world: phase order R over M cells, mean amplitude A and its square Q, the largest amplitude, and phase
+ * defects counted by sign. Throws when an amplitude reaches 32: the field is unstable.
+ */
 export function stats({ z, n, p }) {
   let phase = new Float32Array(n * n),
     X = 0,
@@ -137,11 +144,13 @@ export function stats({ z, n, p }) {
     defects,
   };
 }
+/** RMS distance between two worlds of the same size. */
 export function rms(a, b) {
   let sum = 0;
   for (let i = 0; i < a.z.length; i++) sum += (a.z[i] - b.z[i]) ** 2;
   return Math.sqrt(sum / (a.n * a.n));
 }
+/** Amplitude spectrum of a probe trace: newest power-of-two samples, mean removed, Hann window. Null under 16 samples. */
 export function spectrum(values, dt) {
   let n = 2 ** Math.floor(Math.log2(values.length));
   if (n < 16) return null;

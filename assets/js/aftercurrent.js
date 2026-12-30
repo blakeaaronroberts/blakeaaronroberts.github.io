@@ -1,3 +1,5 @@
+// Aftercurrent page code (toys/aftercurrent.qmd): controls, pointer and keys, the frame loop and the worker's messages.
+// The simulation runs in aftercurrent-worker.js; the module graph is in assets/js/README.md.
 import { viewport } from "./aftercurrent-camera.js";
 import {
   make,

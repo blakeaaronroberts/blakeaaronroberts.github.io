@@ -1,3 +1,6 @@
+// Aftercurrent's Web Worker: owns the worlds, steps them on the GPU or CPU, and posts frames and measurements.
+// One message in per frame: { steps, actions, palette, ... }, or init, worlds, config, restore, capture.
+// The page can restore the last measured state (checkpoint) after an error.
 import { derivative, make, paint, step } from "./aftercurrent-model.js";
 import { rms, spatial, stats } from "./aftercurrent-analysis.js";
 import { illustrate } from "./aftercurrent-art.js";

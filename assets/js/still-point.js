@@ -1,3 +1,5 @@
+// Still Point page code (toys/still-point.qmd): drawing, pointer and keys, pause, clear, picture export, and the
+// toybench-v1 messages (toys/README.md). The wave itself is in still-point-field.js.
 import { createField, disturb, stepField, clearField, sampleField } from "./still-point-field.js";
 import { TOY_PROTOCOL } from "./toy-protocol.js";
 
