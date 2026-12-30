@@ -1,3 +1,4 @@
+// ER8, IF5: the shared checker (src/editor/checker.js): row states, the three sections, examples, flags and the jump to a fix.
 import { fakeEnv } from "./shell-dom.js";
 import { createChecker, rowState, MARK } from "../src/editor/checker.js";
 

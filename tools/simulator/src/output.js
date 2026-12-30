@@ -59,6 +59,7 @@ const defaultRaster = (svg) => pngOfPx(svg, pngScale(svg));
 
 const NO_PAINT = () => { throw new Error("export: the figure paint is not given"); };
 
+/** Copy and export entries for the log. `get` returns the current state when the user asks. */
 export const logFormats = (get, raster = defaultRaster, paint = NO_PAINT) => make({
   latex: (s) => logLatex(s.lines), markdown: (s) => logMarkdown(s.lines), svg: (s) => logSvg(s.lines, s.label, paint()),
 }, () => { const s = get(); return s?.lines?.length ? s : needed(null); }, raster);
@@ -80,6 +81,7 @@ export function gridTable(scenario) {
 const texCell = (s) => String(s).replace(/[\\{}&%$#_~^]/g, (c) => ({ "\\": "\\textbackslash{}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}" })[c] ?? `\\${c}`);
 const mdCell = (s) => String(s).replace(/\r?\n/g, " ").replace(/[\\|]/g, (c) => `\\${c}`);
 
+/** The stimulus grid (from gridTable) in each text format. */
 export function gridLatex({ head, rows }) {
   const line = (r) => `${r.map(texCell).join(" & ")} \\\\`;
   return `\\begin{tabular}{${"l".repeat(head.length)}}\n\\hline\n${line(head)}\n\\hline\n${rows.map(line).join("\n")}\n\\hline\n\\end{tabular}\n`;
@@ -98,6 +100,7 @@ export function gridSvg({ head, rows }, label = "Stimulus grid", paint = THEME_P
   return frame(w, h, label, all.map((r) => r.join(" | ")).join("\n"), `<g ${MONO} font-size="${FONT}" fill="${paint.ink}">${body}</g>`, paint);
 }
 
+/** Copy and export entries for the stimulus grid. */
 export const gridFormats = (get, raster = defaultRaster, paint = NO_PAINT) => make({
   latex: (s) => gridLatex(gridTable(s.scenario)), markdown: (s) => gridMarkdown(gridTable(s.scenario)),
   svg: (s) => gridSvg(gridTable(s.scenario), s.label, paint()),

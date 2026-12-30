@@ -4,6 +4,7 @@
 import { MATHJAX, LOADER } from "../mathjax.js";
 import { floatField } from "../editor/float-field.js";
 
+/** Make an element with properties and children. */
 export const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), props);
   for (const k of kids) e.append(k);
@@ -16,7 +17,9 @@ export const floatLabel = (label, control) => floatField((tag, a = {}, ...k) => 
   for (const [n, v] of Object.entries(rest)) e.setAttribute(n, v);
   return e;
 }, label, control);
+/** A button; `onclick` is given the button itself. */
 export const button = (label, onclick, title = "") => el("button", { type: "button", textContent: label, title, onclick: (e) => onclick(e.currentTarget) });
+/** Text as a safe file name. */
 export const fileName = (s) => String(s).replace(/[^A-Za-z0-9_-]/g, "_");
 export const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
@@ -26,6 +29,7 @@ export function copyText(text, b) {
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
 }
 
+/** Save text as a file through the browser. */
 export function download(name, text, type = "application/json") {
   const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   document.body.append(a); a.click(); a.remove();

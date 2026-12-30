@@ -1,3 +1,4 @@
+// The field's camera (screen to cell and back), and the brushes that make vortices.
 import { camera } from "../../assets/js/aftercurrent-camera.js";
 import { make, paint } from "../../assets/js/aftercurrent-model.js";
 import { stats } from "../../assets/js/aftercurrent-analysis.js";

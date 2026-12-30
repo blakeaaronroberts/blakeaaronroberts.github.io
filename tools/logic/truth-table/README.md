@@ -72,7 +72,7 @@ flowchart LR
 
 ## Tests
 
-`quarto run tools/logic/truth-table/test/run.js`: `table.test.js` (state operations, formats) and `chrome.test.js` (shell wiring). In CI.
+`quarto run tools/logic/truth-table/test/run.js`: `table.test.js` (state operations, formats), `chrome.test.js` (shell wiring) and `ux2l.test.js` (static check of the floating labels and focus ring, also for the other logic pages). In CI.
 
 ## Extend
 

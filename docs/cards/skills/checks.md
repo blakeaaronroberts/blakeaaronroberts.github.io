@@ -8,7 +8,7 @@ covers:
   - scripts/sri.js
   - tools/figure-editor/test/browser/check.js
 needs: []
-verified: c7164f0
+verified: 229276cf
 ---
 
 # Checks
@@ -16,11 +16,11 @@ verified: c7164f0
 **What it is.** What every batch ends with. Cadence is in `CLAUDE.md`: edit first, render once, screenshot only changed pages.
 
 **Architecture.** Each tool's tests are one Deno script: `quarto run <dir>/test/run.js`, for `tools/schematic-editor`,
-`timing`, `block-diagram`, `fsm-editor`, `interface-definition`, `figure-editor`, `shared`, `simulator`, `slides`, `logic/{number-systems,truth-table,analyze,kmap,solver}`, and
-`toys`. CI runs them all.
+`timing`, `block-diagram`, `fsm-editor`, `interface-definition`, `requirements`, `doc-generator`, `figure-editor`, `shared`, `simulator`, `slides` and each `logic/*` folder. CI runs these.
+Not in CI, run by hand: `tools/md-to-latex`, `tools/workbench`, `toys`, the browser checks.
 
 **Rules and gotchas.**
-- The privacy scan is run by the security reviewer (`privacy-scan` skill), not per batch. Integrity hashes: `quarto run scripts/sri.js --check`.
+- Before every push to `main`: `quarto run scripts/privacy-scan.js` must be clean. Integrity hashes: `quarto run scripts/sri.js --check`.
 - Never publish `*_CV_*.pdf`, phone numbers, references' contacts, GPAs or others' emails.
 - `quarto render` stops a running preview. Stop the preview first.
 - Screenshots: only with Blake's approval (CLAUDE.md); then headless Chrome, light and dark, 1280 px, plus 375 px for anything with controls.

@@ -2,13 +2,17 @@
 // Every rule is a hint: it never blocks and never proves a property. Weak/strong examples reuse the pairs approved in
 // docs/inbox/engineering_requirements.md (the old "Spot the flaw" pairs) plus plan examples (unapproved wording).
 import { EXAMPLES, REASON, fill } from "./strings.js";
+/** Words that cannot be measured. */
 export const VAGUE = ["big", "small", "fast", "slow", "cheap", "long distance", "long distances", "better", "closer", "easy", "user-friendly", "robust", "quickly", "efficient"];
+/** Comparisons that need something to compare with. */
 export const COMPARATIVES = ["bigger", "smaller", "faster", "slower", "cheaper", "better", "closer", "larger", "lighter", "heavier", "longer", "shorter"];
+/** Names of parts and methods: they say how, not what. */
 export const HOW_TERMS = ["802.11", "802.15", "wireless network", "router", "bluetooth", "wifi", "wi-fi", "usb", "arduino", "python", "sql"];
 // Unit words the checker accepts after a number. "x" is a separator, not a unit.
 export const UNITS = ["ms", "s", "sec", "second", "seconds", "min", "minute", "minutes", "h", "hr", "hour", "hours", "day", "days", "hz", "khz", "mhz", "ghz", "w", "mw", "kw", "v", "mv", "a", "ma", "in", "inch", "inches", "ft", "foot", "feet", "m", "cm", "mm", "km", "kg", "g", "lb", "lbs", "db", "mmhg", "c", "f", "k", "°c", "°f", "%", "percent", "b", "kb", "mb", "gb", "bit", "bits", "byte", "bytes", "bps", "kbps", "mbps", "users", "cycles", "times", "'", '"'];
 // Unit words that cannot be an everyday word, so a bare one means "unit without a number".
 export const SURE_UNITS = ["seconds", "minutes", "hours", "feet", "inches", "volts", "watts", "hertz", "percent", "ms"];
+/** Units that make a number a time. */
 export const TIME_UNITS = ["ms", "s", "sec", "second", "seconds", "min", "minute", "minutes", "h", "hr", "hour", "hours", "day", "days"];
 export const VERBS = ["log", "upload", "download", "store", "send", "receive", "display", "record", "measure", "transmit", "read", "write", "save", "report", "alert", "notify", "detect", "monitor", "process", "charge", "start", "stop", "run", "connect", "encrypt", "decrypt", "print", "export", "import", "load", "delete", "update"];
 

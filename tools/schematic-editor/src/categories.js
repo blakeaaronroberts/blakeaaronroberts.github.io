@@ -2,6 +2,7 @@
 // An element type that no section lists falls into "Other", so nothing is ever hidden.
 // `presets: true` marks the section that holds the block presets.
 
+/** Sections of the Elements pane, in order. A type listed nowhere falls into "Other". */
 export const CATEGORIES = [
   { id: "logic", title: "Logic gates", types: ["and_gate", "or_gate", "not_gate", "buffer", "nand_gate", "nor_gate", "xor_gate", "xnor_gate", "schmitt_inverter", "open_drain_buffer", "bus_transceiver"] },
   { id: "sequential", title: "Sequential", types: ["d_flipflop", "d_flipflop_sr", "d_latch", "jk_flipflop", "t_flipflop", "sr_latch", "register", "shift_register", "counter", "register_file", "sram", "rom"] },

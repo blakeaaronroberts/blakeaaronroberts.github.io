@@ -1,3 +1,4 @@
+// What the pane says and hides in the Workbench's Combinational and Sequential modes.
 import { MODE_STRINGS, modeNote, modeOf } from "../src/modes.js";
 import { assertEquals } from "./fixtures.js";
 

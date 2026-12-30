@@ -93,7 +93,7 @@ The lab keeps one `state` (function-file text). A view that edits the function r
 
 ## Tests
 
-`quarto run tools/logic/function-lab/test/run.js` (one file, `lab.test.js`, 8 tests): meta is complete; a function goes to a circuit in each style and back; each view mounts alone; one input feeds every view and a view edit comes back; a circuit file gives its function with no echo; Results-pane controls; label CSS. **Not run in CI** (engineer review E1). Run it by hand before changing this folder.
+`quarto run tools/logic/function-lab/test/run.js` (one file, `lab.test.js`): meta is complete; a function goes to a circuit in each style and back; each view mounts alone; one input feeds every view and a view edit comes back; a circuit file gives its function with no echo; Results-pane controls; label CSS. In CI.
 
 ## Extend
 

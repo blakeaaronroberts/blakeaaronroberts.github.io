@@ -24,6 +24,7 @@ flowchart TD
   PAGES --> CSS["assets/css/ styles"]
   PB -->|"iframe ?embed=1"| CW
   PB -->|"iframe ?embed=1"| RS
+  PB -->|"iframe ?embed=1"| OL
   CW -->|"life:generation<br/>(toybench-v1)"| PB
   PB -->|"forwards"| RS
   PB -->|"forwards"| OL
@@ -37,7 +38,11 @@ flowchart TD
 | `still-point.qmd` | Still Point (wave field) |
 | `aftercurrent.qmd` | Aftercurrent (complex-lattice oscillator simulation; `_aftercurrent-guide.md` is its guide text) |
 | `history.qmd` | Simulation History |
-| `playbench.qmd` | Playbench: hosts Conway and Resonance Studio in two iframes and relays events |
+| `playbench.qmd` | Playbench: hosts Conway beside Resonance Studio or Orbit Loom, in iframes, and relays Conway's events |
+
+Controls take the tools' look: the shared tooltip (`data-tip`) and drop-down
+come from `tools/shared/src/` through `assets/js/toy-select.js`, which keeps
+each page's native `<select>` as the model.
 
 ## Tests
 
@@ -50,7 +55,8 @@ quarto run toys/test/aftercurrent-browser.js      # Chrome checks (after a full 
 `run.js` runs `deno test` with read access to the repository. `*.test.js`
 cover the model code (`life-rules`, `life-patterns`, `life-observer`,
 `harmonic-engine`, `toy-protocol`, `still-point`, the Aftercurrent model,
-camera, guide, experiments). The files without `.test` in the name
+camera, colours, guide, experiments) and the pages' use of the shared
+controls (`toyuxb`, `toyux-c`, `uxfixb`). The files without `.test` in the name
 (`*-browser.js`, `-failures.js`, `-performance.js`, `-views.js`) drive Chrome
 and need a rendered site. **None of these run in CI.**
 

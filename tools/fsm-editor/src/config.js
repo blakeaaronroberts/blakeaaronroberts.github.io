@@ -29,6 +29,7 @@ export const STRINGS = {
   tables: "Tables", stateEncoding: "State encoding", stateTransitions: "State transitions",
 };
 
+/** How near a click must be to a state or an arc, in px. */
 export const STATE_PICK = 4, ARC_PICK = 6;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -125,6 +126,7 @@ const LEVEL_OPTIONS = [["0", "0"], ["1", "1"], ["-", "- (either)"]];
 // RAIL2: the selects of the side pane are menus in the top rail. Each keeps its data-field name, so onField and saved docs are unchanged.
 const KIND_OPTIONS = [["moore", "Moore"], ["mealy", "Mealy"]], ENC_OPTIONS = [["binary", "Binary"], ["gray", "Gray"], ["one_hot", "One-hot"], ["user", "User"]];
 const menu = (label, name, opts, value, icon = "output") => iconChoice(label, name, opts, icon, value);
+/** The top rail's drop-downs for the machine and the selection. */
 export function railMenus(doc, selection) {
   const one = only(selection), m = doc.machine, a = one.arc && D.arc(doc, one.arc), s = one.state && D.state(doc, one.state);
   let html = "", key = `m:${m.kind}:${m.outputs.join(",")}:${doc.states.map((x) => x.id).join(",")}`;

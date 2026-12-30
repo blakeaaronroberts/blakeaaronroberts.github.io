@@ -1,3 +1,4 @@
+// Draws one probe on the field: its dial, phase vector and recent voltage.
 const tau = Math.PI * 2;
 // Phase increases counterclockwise. All distances are in CSS pixels.
 export function drawProbe(

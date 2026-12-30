@@ -1,12 +1,20 @@
+// Resonance Studio's sound maths: notes, step times, envelopes, noise and the built-in drum samples. No DOM; the
+// envelope function takes a Web Audio AudioParam, or a stand-in in tests.
+/** Hertz of a MIDI note, with A4 (69) at 440 Hz. */
 export function midiFrequency(note) {
   return 440 * 2 ** ((note - 69) / 12);
 }
 
+/** Seconds of one sixteenth-note step. `swing` lengthens even steps and shortens odd ones by the same share. */
 export function stepDuration(tempo, swing, index) {
   const base = 60 / tempo / 4;
   return base * (index % 2 === 0 ? 1 + swing : 1 - swing);
 }
 
+/**
+ * Schedule attack, decay, sustain and release on an AudioParam. A gate shorter than the attack or decay releases from the
+ * level reached. Returns the time the release ends.
+ */
 export function scheduleEnvelope(gain, start, gate, envelope) {
   const end = start + gate;
   gain.setValueAtTime(0, start);
@@ -23,6 +31,7 @@ export function scheduleEnvelope(gain, start, gate, envelope) {
   return end + envelope.release;
 }
 
+/** White, pink (eight octave bands held and averaged) or brown (leaky sum) noise, from -1 to 1. */
 export function noiseSamples(color, length, random = Math.random) {
   const result = new Float32Array(length);
   const bands = new Float32Array(8);
@@ -47,6 +56,7 @@ export function noiseSamples(color, length, random = Math.random) {
   return result;
 }
 
+/** Built-in sample `index`: four families in turn (kick, snare, hat, clap), then variations. The seed makes it repeatable. */
 export function factorySample(index, sampleRate) {
   const family = index % 4;
   const variation = Math.floor(index / 4);

@@ -4,10 +4,12 @@
 // WaveDrom, but nobody has to type it: the step editor sets one step at a time. A wave has one character per step:
 // 0 1 x z (levels), = (a data value, labelled from `data`), p (a clock) and . (the step before continues).
 
+/** A new diagram: no signals, eight steps. */
 export const empty = () => ({ signal: [], config: { steps: 8 } });
 
 /** The value cycle a click steps through. */
 export const CYCLE = ["0", "1", "x", "z", "="];
+/** What a level is called on buttons. */
 export const LABEL = { 0: "0", 1: "1", x: "X", z: "Z", "=": "=", p: "clk" };
 
 const clone = (v) => structuredClone(v);
@@ -122,6 +124,7 @@ export function setLevelsAt(v, step, levels) {
   return { value: updated ? next : v, updated, missing };
 }
 
+/** Move lane i up or down by `by` places. */
 export function moveSignal(v, i, by) {
   const d = clone(v), s = lanes(d), j = i + by;
   if (s[i] && j >= 0 && j < s.length) [s[i], s[j]] = [s[j], s[i]];
@@ -198,6 +201,7 @@ export function nextValue(current, back = false) {
   return CYCLE[(i + (back ? CYCLE.length - 1 : 1) + CYCLE.length) % CYCLE.length] ?? "0";
 }
 
+/** Make lane si a clock, or a plain lane of 0s. Its data labels go. */
 export function setClock(v, si, on) {
   const d = clone(v), sig = lanes(d)[si], n = charCount(d);
   if (!sig) return d;
@@ -233,6 +237,7 @@ export function setCalculatedLevels(v, updates) {
   return d;
 }
 
+/** Shift a lane right by `delay` of its own periods. */
 export function setDelay(v, si, delay) {
   const d = clone(v), sig = lanes(d)[si], x = Number(delay) || 0;
   if (!sig) return d;
@@ -301,6 +306,7 @@ export function nextLetter(v) {
 export const EDGE_OPS = [["->", "straight, arrow"], ["<->", "straight, both"], ["-", "straight, no head"], ["~>", "curve, arrow"], ["<~>", "curve, both"], ["~", "curve, no head"], ["-|>", "square (across, then up or down)"], ["|->", "square (up or down, then across)"], ["-|->", "square (across, up or down, across)"]];
 const OP_DRAW = { "->": "->", "<->": "<->", "-": "-", "~>": "~>", "<~>": "<~>", "~": "~", "-|>": "-|>", "|->": "|->", "-|->": "-|->" };
 
+/** The arrows of a diagram, parsed from WaveDrom's `edge` strings. */
 export const edgesOf = (v) => (Array.isArray(v?.edge) ? v.edge : []).map((s) => {
   const m = /^\s*([^\s<>\-~|])([<>\-~|]+)([^\s<>\-~|])\s*(.*)$/.exec(String(s));
   return m ? { from: m[1], op: m[2], to: m[3], label: m[4] } : { from: "", op: "->", to: "", label: "" };
@@ -529,6 +535,7 @@ export function setBand(v, which, patch) {
   return d;
 }
 
+/** WaveDrom's horizontal scale, kept to hundredths and at most 8. */
 export function setHscale(v, x) {
   const d = clone(v), k = Math.round((Number(x) || 1) * 100) / 100;
   d.config = { ...(d.config ?? {}) };
@@ -536,6 +543,7 @@ export function setHscale(v, x) {
   return d;
 }
 
+// Each look setting below is a pair: xOf(v) reads it from `config`, clamped or defaulted, and setX(v, x) returns a changed copy.
 export const textSizeOf = (v) => Math.min(64, Math.max(8, Number(v?.config?.fontSize) || 12));
 export function setTextSize(v, x) {
   const d = clone(v), k = Math.round(Math.max(8, Math.min(64, Number(x) || 12)));
@@ -567,6 +575,7 @@ export const headSizeOf = (v) => Math.min(96, Math.max(6, Number(v?.config?.head
 export const footSizeOf = (v) => Math.min(96, Math.max(6, Number(v?.config?.footSize) || 18));
 export const setHeadSize = (v, x) => setLabelSize(v, "headSize", x, 6);
 export const setFootSize = (v, x) => setLabelSize(v, "footSize", x, 6);
+/** The texts that can have a colour of their own. */
 export const TEXT_COLOUR_KEYS = ["head", "foot", "name", "arrow", "tick", "data"];
 export const textColourOf = (v, key) => { const c = v?.config?.textColours?.[key]; return typeof c === "string" && /^#[\da-f]{6}$/i.test(c) ? c : null; };
 export function setTextColour(v, key, colour) {
@@ -658,6 +667,7 @@ export const arrowHeadColourOf = (v, fallback) =>
   isHexColour(v?.config?.arrowHeadColour) ? v.config.arrowHeadColour : fallback;
 export const setEdgeLineColour = (v, colour) => setColour(v, "edgeLineColour", colour);
 export const setArrowHeadColour = (v, colour) => setColour(v, "arrowHeadColour", colour);
+/** Arrow shapes that can have a style of their own. */
 export const EDGE_TYPES = ["straight", "curved", "square"];
 export const edgeStyleOf = (v, type) => {
   const style = EDGE_TYPES.includes(type) ? v?.config?.edgeStyles?.[type] : null;
@@ -666,6 +676,7 @@ export const edgeStyleOf = (v, type) => {
     dotted: typeof style?.dotted === "boolean" ? style.dotted : type === "straight",
   };
 };
+/** The style of each arrow shape, with missing colours filled in from `accent`. */
 export const edgeStylesFor = (v, accent) => {
   const straight = edgeStyleOf(v, "straight"), colour = straight.colour ?? edgeLineColourOf(v, accent);
   return { ...(v?.config?.edgeStyles ?? {}), straight: { ...straight, colour, headColour: straight.colour ?? arrowHeadColourOf(v, colour) } };
@@ -688,6 +699,7 @@ export function setEdgeStyle(v, type, patch) {
   if (!Object.keys(d.config).length) delete d.config;
   return d;
 }
+/** Drop every chosen colour, so the theme's are used again. */
 export function resetTimingColours(v) {
   const d = clone(v);
   if (d.config) {
@@ -761,4 +773,5 @@ export function setSlant(v, x) {
   if (x === "" || x === null || k === 5) delete d.config.slant; else d.config.slant = k;
   return d;
 }
+/** The slant of level changes, in px (default 5; 0 is vertical). */
 export const slantOf = (v) => (v?.config?.slant === undefined ? 5 : Number(v.config.slant) || 0);

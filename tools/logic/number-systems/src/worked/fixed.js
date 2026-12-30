@@ -72,6 +72,7 @@ function checkResult(f, r, res, typed, extra) {
   return { ok, text: parts.join("; ") };
 }
 
+/** fixedCompute's result with `steps`, `answer` and `check`; `input` is fixedCompute's. */
 export function fixedWorked(input) {
   const r = fixedCompute(input);
   if (r.error) return { error: r.error, operand: r.operand };

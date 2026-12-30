@@ -1,3 +1,5 @@
+// Resonance Studio page code (toys/harmonic-loom.qmd): the sequencer, Web Audio graph, controls, surface drawing and the
+// Life music input (toybench-v1). Sound maths is in harmonic-engine.js, surface maths in harmonic-surface.js.
 import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "./harmonic-engine.js";
 import { spectrumBands, surfaceDisplacement } from "./harmonic-surface.js";
 import { TOY_PROTOCOL, lifeNote } from "./toy-protocol.js";

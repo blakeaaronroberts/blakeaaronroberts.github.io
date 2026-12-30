@@ -11,14 +11,14 @@ covers:
   - tools/slides/scripts/build-marp.js
   - tools/slides/README.md
 needs: [skills/checks]
-verified: be7a050
+verified: 229276cf
 ---
 
 # Slides (Marp)
 
 **What it is.** A Markdown editor with a live Marp preview (Slide or List view), text and image entry, single-figure SVG and PNG, HTML download and print to PDF. Unlisted `noindex` draft in the Tools menu.
 
-**Architecture.** `src/app.js` the page (preview iframe runs no scripts); `deck.js` Marp set-up, `$` maths, `circuit` block, HTML export (DOM only in `installNav`); `jpeg.js` strips EXIF, GPS, XMP, IPTC; `marp-theme.css` the one theme, figure roles only. Vendored marp-core 4.4.0 is in `src/third_party/marp/`, written only by `scripts/build-marp.js`.
+**Architecture.** `src/app.js` the page (preview iframe runs no scripts); `deck.js` Marp set-up, `$` maths, `circuit` block, HTML export (DOM only in `installNav`); `canvas.js` editing on the slide; `blocks.js`, `insert.js`, `essentials.js`, `imagebox.js`, `boxes.js` pure Markdown edits; `themebuilder.js` the theme form; `toolbar.js`, `icons.js`; `jpeg.js` strips EXIF, GPS, XMP, IPTC; `marp-theme.css` the one theme, figure roles only. Vendored marp-core 4.4.0 is in `src/third_party/marp/`, written only by `scripts/build-marp.js`.
 
 **Rules and gotchas.**
 - A static site cannot run marp-cli: PDF is the browser's print dialog, HTML downloads. No PowerPoint.

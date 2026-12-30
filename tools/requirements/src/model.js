@@ -1,6 +1,7 @@
 // Engineering Requirement tool, v2 model (ER6.1). DOM-free. Reuses the logic core's v1 reader; see migrate.js.
 // v2: { version, title, customers: [{id, text}], requirements: [{id, customerId|null, statement, opener, verification?, type?}] }
 import { S, PROPERTY, PROBLEM, REASON, fill } from "./strings.js";
+/** The document version this model writes. Version 1 is read through migrate.js. */
 export const VERSION = 2;
 
 // Property names: ISO/IEC/IEEE 29148:2018 (Blake, ER6 D1). IEEE Std 1233-1998 is cited as predecessor only.

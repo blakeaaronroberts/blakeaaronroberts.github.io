@@ -15,7 +15,9 @@ import { STYLE_IDS, styleOf } from "./styles.js";
 export const FORMAT = "doc-generator/1";
 const SECTION_CMD = ["", "section", "subsection", "subsubsection", "paragraph", "subparagraph"];
 
+/** The document's own outline, else its preset. */
 export const outlineOf = (doc) => doc.outline ?? presetById(doc.outlineId);
+/** An empty document for an outline. Throws when the outline is not usable. */
 export function newDoc(outline) {
   const problems = outlineProblems(outline);
   if (problems.length) throw new Error(fill(S.problem.notUsable, { problem: problems[0] }));
@@ -49,14 +51,20 @@ export const serializeDoc = (doc) => JSON.stringify(doc, null, 2) + "\n";
 // ---- edits ----
 /** DOCFIG2: the document style; an unknown id leaves the document unchanged. */
 export const setStyle = (doc, id) => (STYLE_IDS.includes(id) && doc.style !== id ? { ...doc, style: id } : doc);
+/** Set one front matter field. */
 export const setFront = (doc, key, value) => ({ ...doc, front: { ...doc.front, [key]: String(value ?? "") } });
+/** Set a section's text; typing stops it following its source. */
 export const setBody = (doc, id, body) => ({ ...doc, sections: { ...doc.sections, [id]: { body: String(body ?? ""), auto: false } } });
+/** Turn "follow the source" on or off for a section; its typed text is kept. */
 export const setAuto = (doc, id, auto) => ({ ...doc, sections: { ...doc.sections, [id]: { body: doc.sections[id]?.body ?? "", auto: !!auto } } });
+/** Add one instance to a repeating section. */
 export function addInstance(doc, repeatId, { name = "", owner = "" } = {}) {
   const seq = doc.seq + 1;
   return { ...doc, seq, repeats: { ...doc.repeats, [repeatId]: [...(doc.repeats[repeatId] ?? []), { key: `i${seq}`, name, owner }] } };
 }
+/** Change an instance's name or owner. */
 export const setInstance = (doc, repeatId, key, patch) => ({ ...doc, repeats: { ...doc.repeats, [repeatId]: (doc.repeats[repeatId] ?? []).map((r) => (r.key === key ? { ...r, ...patch } : r)) } });
+/** Remove an instance and the text of its sections. */
 export function removeInstance(doc, repeatId, key) {
   const sections = Object.fromEntries(Object.entries(doc.sections).filter(([id]) => !id.includes(`@${key}`)));
   return { ...doc, sections, repeats: { ...doc.repeats, [repeatId]: (doc.repeats[repeatId] ?? []).filter((r) => r.key !== key) } };
@@ -73,6 +81,7 @@ export function setInstancesFromNames(doc, repeatId, names) {
 
 // ---- reading a section ----
 const BLANK = /^\s*(?:…|\.{3})?\s*$/;
+/** Whether text holds nothing but blank lines and ellipses. */
 export const isBlank = (text) => String(text ?? "").split("\n").every((l) => BLANK.test(l));
 
 // ---- changing the outline ----

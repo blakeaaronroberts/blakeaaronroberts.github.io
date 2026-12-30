@@ -6,7 +6,7 @@ covers:
   - toys/orbit-loom.qmd
   - assets/css/loom-info.css
 needs: [skills/toys/protocol, skills/checks]
-verified: c7164f0
+verified: 229276cf
 ---
 
 # Orbit Loom

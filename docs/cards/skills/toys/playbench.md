@@ -6,7 +6,7 @@ covers:
   - toys/playbench.qmd
   - assets/js/playbench.js
 needs: [skills/toys/protocol, skills/toys/conway, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Playbench

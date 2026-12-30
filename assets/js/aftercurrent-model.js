@@ -1,3 +1,6 @@
+// Aftercurrent's lattice model: parameters, starting states, brushes, the CPU solver, and snapshot files. Each cell is a
+// complex oscillator coupled to its four neighbours; `z` holds real and imaginary parts in turn. No DOM.
+// Parameters: [label, minimum, maximum, step].
 export const ranges = {
   mu: ["Gain μ", -1, 2, .01],
   omega: ["Natural ω", -5, 5, .01],
@@ -25,14 +28,17 @@ export const artModes = [
   "Living Circuitry",
 ];
 export const modes = [...artModes, "Flow", "Storm", "Crystal"];
+/** Whether a view folds or transforms the field, so a pointer cannot edit cells directly. */
 export const projection = (mode) =>
   mode === "Mathematical Hallucination" || mode === "Crystal";
+// Display settings: [label, minimum, maximum, step]. They never change the simulation.
 export const visuals = {
   persistence: ["Persistence", 0, .96, .01],
   intensity: ["Intensity", .1, 3, .01],
   contrast: ["Contrast", .2, 3, .01],
   offset: ["Phase offset", -3.15, 3.15, .01],
 };
+/** A new world: preset `id` (index in presets), size `n`, and a seed that makes its random start repeatable. */
 export function make(id, n, seed = 7021) {
   let p = {
     mu: 1,
@@ -125,6 +131,7 @@ export function make(id, n, seed = 7021) {
   };
 }
 // Each map texel holds normalized disorder, detuning and the complex drive weight.
+/** Apply one brush stroke of radius `r` at cell x, y, in place. "Vortex pair" and "Impulse" change the field; the rest change `map`. */
 export function paint(s, tool, x, y, r, strength, phase) {
   let { n, z, map } = s;
   for (let j = 0; j < n * n; j++) {
@@ -158,6 +165,7 @@ export function paint(s, tool, x, y, r, strength, phase) {
     }
   }
 }
+/** dz/dt of every cell at time `t`. Edges wrap when `p.periodic`; otherwise an edge cell is its own missing neighbour. */
 export function derivative(
   s,
   z = s.z,
@@ -189,7 +197,9 @@ export function derivative(
   }
   return d;
 }
+// Work arrays per world, so step() allocates once.
 const buffers = new WeakMap();
+/** One fourth-order Runge-Kutta step of length `h`, in place. */
 export function step(s, h) {
   let { z, t } = s;
   if (!buffers.has(s)) {
@@ -209,6 +219,7 @@ export function step(s, h) {
   }
   s.t += h;
 }
+/** A version 1 snapshot of one or two worlds as plain JSON data (format: toys/README.md). */
 export function save(worlds, name) {
   return {
     version: 1,
@@ -221,6 +232,7 @@ export function save(worlds, name) {
     })),
   };
 }
+/** The worlds of a snapshot file, or an error. Every number is range-checked: files are untrusted. */
 export function validate(file) {
   const check = (b) => {
     if (!b) throw Error("Invalid Aftercurrent snapshot");
@@ -273,6 +285,7 @@ export function validate(file) {
     return { ...s, z: new Float32Array(z), map: new Float32Array(map) };
   });
 }
+/** Whether a message from an embedding page is a well-formed impulse. */
 export function validImpulse(d) {
   return d?.protocol === "toybench-v1" && d.type === "aftercurrent:impulse" &&
     [d.x, d.y].every((v) => Number.isFinite(v) && v >= 0 && v <= 1) &&

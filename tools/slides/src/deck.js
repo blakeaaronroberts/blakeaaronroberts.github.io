@@ -82,6 +82,7 @@ export function cleanMath(svg) {
 /** Maths macros that make a link, a class, a style or load an extension; maths here is a picture, so they are refused. */
 const MATH_DENIED = /\\(?:href|url|class|style|cssId|require|unicode|mathbox|data)(?![A-Za-z])/;
 
+/** The key of a formula in `needs` and `drawn`. */
 export const mathKey = (tex, display) => `${display ? "D" : "I"}:${tex}`;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -274,11 +275,13 @@ export function createDeck(Marp, theme) {
 /** The key a `figure` block is drawn under, and the reference back from a key. */
 /** A marked render (the slide canvas's) as the plain one, for exports. */
 export const stripMarks = (html) => html.replace(/ data-md="\d+:\d+" data-md-kind="[a-z]+"/g, "");
+/** The key of a `figure` block in `needs` and `drawn`. refOfKey reads it back. */
 export const figureKey = (ref) => `F:${writeFigure(ref).replace(/\n/g, "|")}`;
 export const refOfKey = (key) => parseFigure(key.slice(2).replace(/\|/g, "\n")).ref;
 
 /** Image types that may be attached; each is shown as a picture, so nothing in it can act in the page. */
 export const IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml" };
+/** The MIME type for a picture's file name, or null when the type is not accepted. */
 export const imageType = (name) => IMAGE_TYPES[String(name).split(".").pop().toLowerCase()] ?? null;
 
 /** Page CSS for the preview and the downloaded file: a list of slides, or one slide fitted to the window. */

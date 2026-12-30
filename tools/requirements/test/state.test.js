@@ -1,3 +1,4 @@
+// The session: edits as single Undo steps, autosave, and version 1 autosaves.
 import { createSession, STORAGE_NAME } from "../src/state.js";
 import { meta } from "../src/index.js";
 import { metaProblems } from "../../shared/src/tool.js";

@@ -10,12 +10,14 @@ import { stepsNode, addAnswerNode } from "./steps.js";
 import { toDom } from "./vnode.js";
 import { UI, FRAME, BCD_SAMPLES, fill } from "../strings.js";
 
+/** The task's starting entries: `init` with anything not allowed replaced by a default. */
 export function bcdInit(init = {}) {
   return { mode: ["encode", "decode", "add"].includes(init.mode) ? init.mode : "encode", a: init.a ?? "", b: init.b ?? "" };
 }
 
 const PLACEHOLDER = { encode: ["395", ""], decode: ["0011 1001 0101", ""], add: ["58", "27"] };
 
+/** Build the task: { groups (toolbar), pane, draw, ... } for app.js. */
 export function bcdView(shell, initial = {}) {
   const init = bcdInit(initial);
   const field = (label, value) => {

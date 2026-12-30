@@ -9,7 +9,7 @@ covers:
   - assets/js/harmonic-surface.js
   - assets/css/harmonic-loom.css
 needs: [skills/toys/protocol, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Harmonic Loom (Resonance Studio)

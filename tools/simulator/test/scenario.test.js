@@ -1,3 +1,4 @@
+// The scenario grid: edits, generated input patterns, and the simulation-scenario file.
 import { LEVELS, addStep, fit, fromGrid, generate, inputsOf, newScenario, parse, removeStep, run, setCell, setDuration, setLabel, stringify, toGrid } from "../src/scenario.js";
 import { assert, assertEquals, assertThrows, circuit, latchScenario } from "./fixtures.js";
 

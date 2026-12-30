@@ -5,7 +5,7 @@ owner: steward
 covers:
   - docs/STEWARD_HANDOFF.md
 needs: []
-verified: e93f6b0
+verified: 229276cf
 ---
 
 # Report

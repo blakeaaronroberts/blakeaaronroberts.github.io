@@ -5,14 +5,14 @@ owner: builder-editor
 covers:
   - tools/interface-definition
 needs: [skills/checks]
-verified: e93f6b0
+verified: 229276cf
 ---
 
 # Interface Definition
 
 **What it is.** A form tool: one card per interface (ends, type, engineering requirement ids), each with properties (value, why, how). Linked by id to the Engineering Requirements and the Block Diagram; the link is severable (embed).
 
-**Architecture.** `src/state.js` session (Undo, autosave, legacy move), `src/view.js` form page on `formSpec` (shared editor shell), `src/index.js` tool interface 1 (`meta.id` `interface-definition`, own format `design-interfaces/0.1`, `reads`/`writes` empty), `src/exports.js` and `src/export-provider.js` (Export window: Data target, `interfaces.json` and `interfaces.md`), `src/types.js` interface types as data. Rules live in `tools/shared/src/design/` (`interface.js`). `views.js` stays only for the Doc Generator. Page: `index.qmd`; storage `interface-definition/interfaces`, `embed/interface-definition/` in an embed; Workbench tab uses `MODULE_STORAGE.interface` = `interface-definition/`.
+**Architecture.** `src/state.js` session (Undo, autosave, legacy move), `src/view.js` form page on `formSpec` (shared editor shell), `src/index.js` tool interface 1 (`meta.id` `interface-definition`, own format `design-interfaces/0.1`, `reads`/`writes` empty), `src/exports.js` and `src/export-provider.js` (Export window: Data target, `interfaces.json` and `interfaces.md`), `src/types.js` interface types as data. Rules live in `tools/shared/src/design/` (`interface.js`). `checks.js`, `fill.js` checker rows and type presets. Page: `index.qmd`; storage `interface-definition/interfaces`, `embed/interface-definition/` in an embed; Workbench tab uses `MODULE_STORAGE.interface` = `interface-definition/`.
 
 **Rules and gotchas.**
 - Interface types, codes, common/possible properties and presets are data in `src/types.js`; codes smech, dmech, sw, data await Blake's confirmation.

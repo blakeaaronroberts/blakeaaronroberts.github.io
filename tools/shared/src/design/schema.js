@@ -3,13 +3,17 @@
 export const INTERFACE_FORMAT = "design-interfaces/0.1";
 export const OUTSIDE = "outside";   // an end beyond the system
 export const SYSTEM = "system";     // an end on the system, not yet given to a block
+/** Fewer properties than this raises the flag `few-properties`. */
 export const MIN_PROPERTIES = 3;
+/** What a property's value rests on: a requirement, a block, or the chosen components. */
 export const WHY_KINDS = Object.freeze(["er", "block", "components"]);
+/** How a property's value is shown to hold. */
 export const HOW_KINDS = Object.freeze(["calculation", "simulation", "datasheet"]);
 /** A signal's direction, relative to the interface's own ends: from -> to, to -> from, or both. */
 export const SIGNAL_DIRECTIONS = Object.freeze(["forward", "reverse", "both"]);
 export const MAX_WIDTH = 4096;   // bits of one signal
 export const isWidth = (v) => Number.isInteger(v) && v >= 1 && v <= MAX_WIDTH;
+/** A check's result; "" is not done yet. */
 export const RESULTS = Object.freeze(["", "pass", "fail"]);
 
 const str = (v) => (typeof v === "string" ? v : "");
@@ -20,6 +24,7 @@ const nextSeq = (seq, rows) => 1 + Math.max(Number.isInteger(seq) ? seq : 0, ...
 /** A verification record: fields of an ER or of one side of an interface property. */
 export const newCheck = (c = {}) => ({ setup: str(c.setup), steps: str(c.steps), passRule: str(c.passRule), result: RESULTS.includes(c.result) ? c.result : "" });
 
+/** An empty interface set. */
 export const newInterfaceSet = () => ({ format: INTERFACE_FORMAT, seq: 0, interfaces: [] });
 
 /** A new interface, from any tool. Returns { set, id }; the input set is not changed. */
@@ -29,6 +34,7 @@ export function addInterface(set, { type = "", from = null, to = null, fromLabel
   return { set: { ...set, seq, interfaces: [...set.interfaces, row] }, id };
 }
 
+/** Remove an interface. Its id is not given out again. */
 export const removeInterface = (set, id) => ({ ...set, seq: nextSeq(set.seq, set.interfaces) - 1, interfaces: set.interfaces.filter((i) => i.id !== id) });
 
 /** A new property. Its id is unique inside the interface; refer to it elsewhere as "I1.P2". */

@@ -12,6 +12,7 @@ import { MAX_INPUTS } from "../../../shared/src/logic/model/analyze/index.mjs";
 import { GOALS, S, fill } from "./strings.js";
 import { shortestRoute } from "./shortest.js";
 
+/** The most variables an expression may have (circuit-model's limit). */
 export const CAP = MAX_INPUTS;
 export { GOALS };
 /** The laws a student can choose from (everything but the starting line). */

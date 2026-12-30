@@ -2,7 +2,7 @@
 title: "How to update a pinned copy"
 module: site
 doc-type: how-to
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # How to update a pinned copy
@@ -58,7 +58,7 @@ or pass `--source <path>`).
 ## A newer symbol pack
 
 ```
-quarto run tools/schematic-editor/scripts/copy-symbol-pack.js --ref symbols-v0.5.4
+quarto run tools/schematic-editor/scripts/copy-symbol-pack.js --ref symbols-v0.6.1
 ```
 
 With no `--ref` it takes the newest `symbols-v*` tag, and records `HEAD` as

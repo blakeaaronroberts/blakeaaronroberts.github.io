@@ -1,3 +1,6 @@
+// Aftercurrent's sound: one tone per probe, its pitch following the probe's phase velocity. Browser only. Nothing plays
+// until the button is pressed; a compressor limits the output.
+/** Wire the sound button. `$` finds an element by id. Returns update(samples, active, settings), called once per frame. */
 export function audio($, warn) {
   let ctx, channels = [], enabled = false;
   $("audio").onclick = async () => {

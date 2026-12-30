@@ -1,3 +1,4 @@
+// The tool declares itself to the suite (interface 1), and its view loads without a browser.
 import { meta } from "../src/index.js";
 
 Deno.test("the tool declares itself and its view module loads without a DOM", async () => {

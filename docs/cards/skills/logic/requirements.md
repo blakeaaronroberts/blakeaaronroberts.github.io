@@ -9,7 +9,7 @@ covers:
   - tools/logic/requirements/src/words.js
   - tools/logic/requirements/test/run.js
 needs: [skills/checks]
-verified: 118950e
+verified: 229276cf
 ---
 
 # Requirements core

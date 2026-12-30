@@ -13,8 +13,11 @@ const DIGITS = { 2: "01", 10: "0123456789", 16: "0123456789ABCDEF" };
 const pow2 = (k) => 1n << BigInt(k);
 const mask = (n) => pow2(n) - 1n;
 
+/** Null for a usable width, else the message to show. */
 export const checkWidth = (n) => (Number.isInteger(n) && n >= 1 && n <= MAX_WIDTH ? null : fill(ERRORS.width, { max: MAX_WIDTH }));
+/** A bit pattern as n binary digits. */
 export const toBits = (pattern, n) => pattern.toString(2).padStart(n, "0");
+/** A bit pattern as hexadecimal, padded to cover n bits. */
 export const toHex = (pattern, n) => pattern.toString(16).toUpperCase().padStart(Math.ceil(n / 4), "0");
 const invert = (bits) => [...bits].map((b) => (b === "0" ? "1" : "0")).join("");
 const addOne = (bits) => toBits((BigInt("0b" + bits) + 1n) & mask(bits.length), bits.length);

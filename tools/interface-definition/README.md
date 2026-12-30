@@ -20,7 +20,7 @@ flowchart TD
   IDX -->|lazy| ST & VW
   ST --> TY
   VW --> EX
-  VS --> BD["tools/block-diagram/src/index.js"]
+
   ST --> DES["shared/src/design/: schema, interface, read, trace, nav"]
   VW --> DES
   ST --> SH["shared: history.js, editor/store.js"]
@@ -110,13 +110,14 @@ Old data: arrow `props` in an older Block Diagram autosave (`interface-definitio
 | `src/index.js` | `meta`, `mount`, `readContext` |
 | `src/state.js`, `src/view.js` | Session and DOM form |
 | `src/types.js` | Interface types and presets (data) |
+| `src/checks.js` | The checker's rows: one per property an interface needs, from `interfaceFlags` |
 | `src/exports.js`, `src/export-provider.js` | Export formats and window target |
 | `src/strings.js`, `src/fill.js`, `strings.md`, `strings.json`, `strings.state.json` | Strings (edit `strings.md`); `fill` replaces `{slots}` |
 | `src/interface-definition.css` | Page CSS |
 
 ## Tests
 
-`quarto run tools/interface-definition/test/run.js` (53 tests in `model`, `state`, `types`, `view`, `export`; `form-dom.js` and `sample.js` are helpers). In CI.
+`quarto run tools/interface-definition/test/run.js` (9 files: `model`, `state`, `types`, `view`, `export`, `checks`, `context`, `ifstyle`, and `shared-set`, which edits one interface set from this tool, the Block Diagram and two browser tabs; `form-dom.js` and `sample.js` are helpers). In CI.
 
 ## Extend
 

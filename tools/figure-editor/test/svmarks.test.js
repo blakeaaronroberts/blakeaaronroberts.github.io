@@ -1,3 +1,4 @@
+// Problem marks in the source editor: which line each is drawn on, and how marks move when the text changes.
 import { describe, lineOffset, marksFor, remapMarks, summary } from "../src/svmarks.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

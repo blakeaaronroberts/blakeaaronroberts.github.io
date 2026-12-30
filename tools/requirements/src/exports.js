@@ -19,6 +19,7 @@ const verif = (r) => String(r.verification ?? "").trim();
 // ---- Markdown ----
 const mdCell = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
 const mdHead = (s) => String(s ?? "").replace(/\r?\n/g, " ");
+/** One table per customer requirement. */
 export function toMarkdown(doc) {
   const out = [`# ${mdHead(doc.title) || "Requirements"}`];
   for (const g of groupsOf(doc)) {
@@ -33,7 +34,9 @@ export function toMarkdown(doc) {
 
 // ---- LaTeX ----
 const TEX = { "\\": "\\textbackslash{}", "&": "\\&", "%": "\\%", "$": "\\$", "#": "\\#", "_": "\\_", "{": "\\{", "}": "\\}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}" };
+/** Text safe inside LaTeX. The Documentation Generator has its own copy that also maps Unicode (doc-generator/src/markdown.js). */
 export const texEscape = (s) => String(s ?? "").replace(/[\\&%$#_{}~^]/g, (c) => TEX[c]).replace(/\r?\n/g, " ");
+/** One IEEE "TABLE I" longtable, grouped by customer requirement. */
 export function toLatex(doc) {
   const e = texEscape;
   const head = "ID & Requirement & Verification & Check & Customer requirements & Approval \\\\\n\\hline";

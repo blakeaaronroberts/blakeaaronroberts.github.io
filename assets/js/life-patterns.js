@@ -1,5 +1,7 @@
+// Named Conway patterns and how they are found on the grid. Pure; no DOM.
 import { nextLifeCell } from './life-rules.js';
 
+// The library: id, name, description and the cells of one phase; `period` for patterns that repeat.
 export const patterns = [
   {
     id: 'block', name: 'Block', kind: 'Still life', period: 1,
@@ -105,12 +107,14 @@ for (let y = -1; y <= 1; y++) {
   }
 }
 
+/** A pattern's cells moved to the origin and sorted, as text: equal for two copies of one shape. */
 function key(cells) {
   const minX = Math.min(...cells.map(([x]) => x));
   const minY = Math.min(...cells.map(([, y]) => y));
   return cells.map(([x, y]) => `${x - minX},${y - minY}`).sort().join(';');
 }
 
+/** The next generation of a set of cells in an unbounded world. */
 export function nextPhase(cells) {
   const alive = new Set(cells.map(([x, y]) => `${x},${y}`));
   const neighbors = new Map();
@@ -125,6 +129,8 @@ export function nextPhase(cells) {
   ).map(([position]) => position.split(',').map(Number));
 }
 
+// Every phase of every pattern in all eight orientations, as offsets from its first cell in reading order. Templates are
+// grouped by which four later neighbours of that cell are alive, so a grid cell is compared with one group only.
 const templates = Array.from({ length: 16 }, () => []);
 const maskOffsets = [[1, 0], [-1, 1], [0, 1], [1, 1]];
 for (const pattern of patterns) {
@@ -160,8 +166,10 @@ for (const pattern of patterns) {
   }
 }
 
+// Largest first, so a small pattern is not reported inside a larger one.
 for (const bucket of templates) bucket.sort((a, b) => b.live.length - a.live.length);
 
+/** Isolated patterns on a grid (rows of 0 or 1): how many of each, the cells of one example, and every match. */
 export function findAutomata(grid) {
   const counts = Object.fromEntries(patterns.map(pattern => [pattern.id, 0]));
   const examples = {};
@@ -191,6 +199,7 @@ export function findAutomata(grid) {
   return { counts, examples, matches };
 }
 
+/** A copy of the grid with each recognised pattern removed at the given probability. */
 export function removeAgedAutomata(grid, probability, random = Math.random) {
   if (probability === 0) return grid;
   const { matches } = findAutomata(grid);
@@ -203,4 +212,5 @@ export function removeAgedAutomata(grid, probability, random = Math.random) {
   return survivors;
 }
 
+/** Only the counts of findAutomata. */
 export const findPatterns = grid => findAutomata(grid).counts;

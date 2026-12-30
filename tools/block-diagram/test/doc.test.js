@@ -1,3 +1,4 @@
+// The document and its edits: shapes, ports, arrows, labels, fillFields, old formats, round trip (src/doc.js).
 import * as D from "../src/doc.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };

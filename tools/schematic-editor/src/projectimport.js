@@ -95,6 +95,7 @@ const READERS = {
   },
 };
 const ENTRY = Object.fromEntries(STORAGE_KEYS.map((s) => [s.part, s]));
+/** The order an opened project's parts are listed and applied in. */
 export const PART_ORDER = Object.freeze(["circuit", "timing", "truth", "simulator", "settings", "layout", "history", "diagram", "fsm", "requirements", "docgen"]);
 const NOT_READ_YET = new Set(["deck", "source", "image"]);   // the Slides deck is opened by Slides (PX1.5)
 const dec = new TextDecoder("utf-8");

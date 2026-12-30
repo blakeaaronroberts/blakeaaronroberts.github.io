@@ -9,6 +9,7 @@ Status: draft. Written from the code; where an older document disagrees, the cod
 ```mermaid
 flowchart TD
   subgraph tools["tools/ (modules)"]
+    ML[md-to-latex]
     SE[schematic-editor]
     TD[timing]
     FSM[fsm-editor]
@@ -18,14 +19,14 @@ flowchart TD
     DG[doc-generator]
     SL[slides]
     SIM[simulator]
-    LG["logic/* (truth-table, kmap, solver, analyze, number-systems, function-lab)"]
+    LG["logic/* (truth-table, kmap, solver, analyze, number-systems, function-lab, adder-delay, setup-hold)"]
     FE["figure-editor (Workbench host)"]
   end
   SH["tools/shared (this folder)"]
   PIN[["pinned copies of circuit-model:<br/>src/sim, src/sv, src/logic/model, test/model"]]
   CM[("circuit-model git, by tag")]
   FE --> SE & TD & SIM & FSM & BD & IF & RQ & DG & SL & LG
-  SE & TD & FSM & BD & IF & RQ & DG & SL & SIM & LG & FE --> SH
+  SE & TD & FSM & BD & IF & RQ & DG & SL & SIM & LG & ML & FE --> SH
   SH --> PIN
   CM -.->|"scripts/copy-model.js, copy-yowasp.js (git show tag:path)"| PIN
 ```
@@ -114,6 +115,8 @@ The page, not the tool, reads the address bar and passes what it found. `?embed`
 | Key | Where | Content |
 |---|---|---|
 | `ts-handoff/v1` | `src/handoff.js` | One `{ format, text, at }` hand-off (`circuit` or `function`); taken once, dropped after 5 minutes |
+| `<autosave key>` plus a suffix (`setAside`) | `src/editor/store.js` | A copy of saved work that would not open, so nothing is overwritten |
+| `fe-rail/<format id>` | `src/editor/editor.js` | The rail and pane layout; under `embed/` in an embed |
 | `fe-copy-format` | `src/output-actions.js` | The site-wide Copy format; under `embed/` in an embed |
 | `quarto-color-scheme` | read by `src/theme.js` | Quarto's own value (`alternate` is dark); never written here |
 | `STORAGE_KEYS` | `src/project.js` | The keys a project ZIP carries (table in [src/README.md](src/README.md)) |
@@ -129,6 +132,7 @@ All use roles and tokens only (`--role-*`, `--ui-*`, `--fig-*`); no literal colo
 | `ui.css` | pages; `logic.css` imports it | The shared component sheet: `.ui-btn` and the other controls, with `.st-*` classes that force a state for the specimen |
 | `shell.css` | every tool page | The toolbar (`.fe-toolbar`), the logic tools' page (`.ts`), and the `html.ts-embed` rules |
 | `editor-shell.css` | editor pages, after `schematic-editor/editor.css` | What the shared editor core adds so Block, Interface and FSM wear the same chrome |
+| `form-card.css` | Interface Definition, Doc Generator, Markdown to LaTeX; after `ui.css`, before the page's own sheet | The form page look: a centred column of cards (`.ui-form`, `.ui-form-card`, `.ui-chips`, `.ui-form-more`) |
 | `logic.css` | logic pages | Shared layout (`an-*`) of the logic tools |
 | `svinput.css` | pages that mount the SV panel | The panel's look (`.svin*`) |
 | `frame.css` | pages (from `_metadata.yml`) | The compact site navbar; the offset `--ui-top` is written by `src/frame.js` |

@@ -1,6 +1,6 @@
 # Component specimen
 
-A page showing every shared control in each state, in light and dark, side by side. It is the catalogue and the visual reference for `tools/shared/ui.css`. It is a page, not a module: no `src/`, no `mount`, no tests of its own.
+A page showing every shared control in each state, in light and dark, side by side. It is the catalogue and the visual reference for `tools/shared/ui.css`. It is a page, not a module: no `src/` and no `mount`.
 
 Parent: `tools/`. Depends on: `tools/shared/ui.css` (the controls), `tools/shared/src/icons.js` (`ICONS`, `iconSvg`), `tools/shared/src/range.js` (`bindRanges`, `fillRange`), and `tools/requirements/src/requirements.css` (the tool-owned controls that have a catalogue entry: kind card `rq-kind`, trait meter `rq-meter` / `rq-trait`, badge `rq-badge`, anatomy `rq-anatomy`). Used by: Blake and reviewers checking the look; nothing imports it.
 
@@ -39,6 +39,9 @@ quarto render tools/specimen/index.qmd
 ```
 
 Rendering while a preview runs terminates the preview (CLAUDE.md). The page is noindex before launch (`tools/_metadata.yml`).
+
+`test/specimen.test.js` checks the page's source against the shared-control rules. The folder has no `run.js`, so CI does
+not run it and there is no `quarto run` command for it yet.
 
 ## How to extend
 

@@ -9,12 +9,12 @@ covers:
   - tools/schematic-editor/scripts/copy-symbol-pack.js
   - tools/schematic-editor/examples
 needs: [skills/simulator/engine-pin, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Symbol pack and examples
 
-**What it is.** The pinned symbol pack (one JSON per symbol) the Schematic Editor draws from, `APPROVED.json` (the registry list recorded with the pack tag, pack `symbols/0.5`), and the shipped sample circuits.
+**What it is.** The pinned symbol pack (one JSON per symbol) the Schematic Editor draws from, `APPROVED.json` (the registry list recorded with the pack tag, now `symbols-v0.6.1`, pack `symbols/0.6`), and the shipped sample circuits.
 
 **Architecture.** `symbol-pack/` is written only by `scripts/copy-symbol-pack.js`; `MANIFEST.json` and `VERSION` record it. `examples/*.json` (with `.js` builders and `.svg`) are the samples `?open=examples/<file>` opens.
 

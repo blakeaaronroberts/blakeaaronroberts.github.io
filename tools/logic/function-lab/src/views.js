@@ -20,6 +20,7 @@ export const FEATURES = {
   circuit: ["analyze.export"],
   steps: ["solver.goal", "solver.turn", "solver.export"],
 };
+/** The names mountView takes, in tab order. */
 export const VIEW_NAMES = Object.keys(FEATURES);
 
 const MODULES = {

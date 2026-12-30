@@ -1,3 +1,4 @@
+// Whole experiments on the CPU solver: presets, spectra, limit cycles, and resuming a snapshot.
 import {
   make,
   paint,

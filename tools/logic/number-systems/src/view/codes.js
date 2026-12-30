@@ -9,6 +9,7 @@ import { stepsNode, addAnswerNode } from "./steps.js";
 import { toDom } from "./vnode.js";
 import { UI, FRAME, CODE_SAMPLES } from "../strings.js";
 
+/** Build the task: { groups (toolbar), pane, draw, ... } for app.js. */
 export function codesView(shell, initial = {}) {
   const field = (label, value, type = "text") => {
     const f = el("input", { type, className: "tt-field ns-text", ariaLabel: label, spellcheck: false, value });

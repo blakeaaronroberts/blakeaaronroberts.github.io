@@ -1,6 +1,7 @@
 // HF4.1: exact rounding of a ratio of integers, and exact decimal text. No DOM. Shared by fixedpoint.js and ieee754.js.
 // Everything is BigInt, so a 64-bit result is exact and nothing passes through a floating-point number.
 
+/** The IEEE 754 rounding directions. */
 export const MODES = ["nearest-even", "nearest-away", "toward-zero", "up", "down"];
 export const MODE_NAMES = {
   "nearest-even": "Round to nearest, ties to even",

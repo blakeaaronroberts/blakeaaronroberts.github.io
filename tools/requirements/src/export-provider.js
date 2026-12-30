@@ -8,6 +8,7 @@ const ITEMS = [
   { id: "json", label: S.exportJson, path: "requirements.json", make: "toJson", mime: "application/json" },
 ];
 
+/** The provider for tools/shared/src/editor/shell/export.js. `doc` returns the current document. */
 export function dataProvider({ doc, download }) {
   const build = async (state) => {
     const make = await loadExports();

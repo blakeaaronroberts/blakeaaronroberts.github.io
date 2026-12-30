@@ -27,6 +27,7 @@ import { backspaced, typed } from "./svedit.js";
 
 let counter = 0;
 
+/** Wrap a textarea with colours, a line gutter and problem marks. The textarea stays the real input. */
 export function codeView(textarea) {
   const make = (tag, className) => Object.assign(document.createElement(tag), { className });
   const wrap = make("div", "svc");

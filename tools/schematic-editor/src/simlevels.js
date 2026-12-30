@@ -105,6 +105,7 @@ const configured = (model, el) => {
   try { outputPins(model, el); if (typeof model.inputs === "function") model.inputs(el); return true; } catch { return false; }
 };
 
+/** The drawing as the circuit the pinned simulator runs: simulated elements, one net per key, and an input for every hand-set undriven net. */
 export function circuitOf(doc, pack, net = networkOf(doc, pack)) {
   const keys = [...new Set([...net.refsByKey.keys(), ...net.wiresByKey.keys()])];
   const netId = new Map(keys.map((key, i) => [key, `n${i}`]));
@@ -253,10 +254,12 @@ function inputIds(doc) {
 
 const sameStep = (a, b) => a && b && a.size === b.size && [...a].every(([k, v]) => b.get(k) === v);
 
+/** "calculated" (the default) or "manual". Saved with the figure. */
 export function logicModeOf(doc) {
   return doc.groups?.[MODE] === "manual" ? "manual" : "calculated";
 }
 
+/** Switch between calculated and hand-set levels. */
 export function setLogicMode(doc, pack, mode) {
   if (mode !== "calculated" && mode !== "manual") throw new Error('logic mode must be "calculated" or "manual"');
   const next = clone(doc), groups = { ...(next.groups ?? {}) };

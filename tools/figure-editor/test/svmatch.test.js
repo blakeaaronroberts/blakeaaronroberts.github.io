@@ -1,3 +1,4 @@
+// Which bracket matches the one at the caret, ignoring comments and strings.
 import { matchAt } from "../src/svmatch.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

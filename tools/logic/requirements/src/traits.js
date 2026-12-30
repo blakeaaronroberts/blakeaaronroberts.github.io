@@ -5,6 +5,7 @@ import { VAGUE, COMPARATIVES, HOW_TERMS, DEFINE_TERMS } from "./words.js";
 
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wordRe = (w) => new RegExp(`(^|[^\\w.])${esc(w)}(?![\\w])`, "i");
+/** The words of `list` (words.js entries) found in the text as whole words, ignoring case. */
 export const findWords = (text, list) => list.filter((e) => wordRe(e.word).test(text)).map((e) => e.word);
 
 const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
@@ -14,6 +15,7 @@ const NUM_UNIT = new RegExp(String.raw`(?:\$\s?\d|\d+(?:\.\d+)?\s?${UNIT}|\.\d+\
 const DATE = new RegExp(`\\b(?:\\d{1,2}(?:st|nd|rd|th)?\\s+of\\s+(?:${MONTHS})|(?:${MONTHS})\\s+\\d{1,2})`, "i");
 const NUMERIC_WORDS = /\b(?:\d+|\.\d+)/;
 
+/** Whether the text holds a number followed by a unit, an amount in dollars, or a calendar date. */
 export function hasNumberWithUnit(text) {
   const t = text.replace(/\b(?:\d+)(?:st|nd|rd|th)\b(?!\s+of)/gi, "");
   return NUM_UNIT.test(t) || DATE.test(text);
@@ -44,6 +46,7 @@ export function longestDurationDays(text) {
 
 const R = (ok, reason, auto) => ({ ok, reason, auto });
 
+/** Abstract: says what, not how. Unmet until the student confirms it. */
 export function checkAbstract(req, text) {
   const how = findWords(text, HOW_TERMS);
   if (how.length) return R(false, `Names how, not what: ${how.join(", ")}. If truly mandated, make it a Constraint.`, true);
@@ -51,6 +54,7 @@ export function checkAbstract(req, text) {
   return req.traits.abstract.confirmed ? R(true, "You confirmed it describes what, not how.", false) : R(false, "Needs your confirmation: it describes what, not how.", false);
 }
 
+/** Traceable: names a source; checked on form alone (`ctx.ids` holds the known requirement ids). */
 export function checkTraceable(req, ctx) {
   const { stakeholder, parentId } = req.source || {};
   if (parentId) {
@@ -61,6 +65,7 @@ export function checkTraceable(req, ctx) {
   return R(false, "No source: pick a stakeholder or a parent requirement.", true);
 }
 
+/** Unambiguous: no vague word or comparative without a reference; the student confirms the rest. */
 export function checkUnambiguous(req, text, ctx) {
   const kind = getKind(req.kind);
   const vague = findWords(text, VAGUE);
@@ -72,6 +77,7 @@ export function checkUnambiguous(req, text, ctx) {
   return req.traits.unambiguous.confirmed ? R(true, "You confirmed stakeholders could not disagree.", false) : R(false, "Needs your confirmation: stakeholders could not disagree.", false);
 }
 
+/** Verifiable: measurable within the time limit (`ctx.maxVerifyDays`); the student confirms the rest. */
 export function checkVerifiable(req, text, ctx) {
   const v = req.verification || {};
   if (!String(v.method || "").trim()) return R(false, "No verification method.", true);
@@ -98,6 +104,7 @@ export function checkTraits(req, ctx = {}) {
 // Hints only: terms the document says need agreed definitions.
 export const definitionHints = (text) => findWords(text, DEFINE_TERMS);
 
+/** checkTraits for every requirement of a document. */
 export function checkDocument(doc, opts = {}) {
   const ids = new Set(doc.requirements.map((r) => r.id));
   return doc.requirements.map((r) => ({ id: r.id, ...checkTraits(r, { ids, ...opts }) }));

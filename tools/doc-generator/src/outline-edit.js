@@ -81,12 +81,15 @@ export function addSection(o, parentId = null, index, title = S.newSection) {
 }
 export const renameSection = (o, id, title) => editNode(o, id, (n) => (String(title ?? "").trim() ? void (n.title = String(title)) : S.problem.titleNeeded));
 export const setHint = (o, id, hint) => editNode(o, id, (n) => void clean(n, "hint", hint === undefined ? undefined : String(hint)));
+/** "text" (the default, not stored), "references" or "toc". */
 export const setKind = (o, id, kind) => editNode(o, id, (n) => (kind === "text" || kind === undefined ? void delete n.kind : KINDS.includes(kind) ? void (n.kind = kind) : fill(S.problem.unknownKind, { kind })));
+/** An adapter name from autofill.js, or nothing to clear. */
 export const setAutofill = (o, id, name) => editNode(o, id, (n) => (!name ? void delete n.autofill : ADAPTERS.includes(name) ? void (n.autofill = name) : fill(S.problem.unknownAutofill, { name })));
 /** `repeat`: { id, label } or null to clear. */
 export const setRepeat = (o, id, repeat) => editNode(o, id, (n) => (repeat ? void (n.repeat = { id: repeat.id, label: repeat.label ?? "" }) : void delete n.repeat));
 /** `body` false: a heading only. */
 export const setBody = (o, id, body) => editNode(o, id, (n) => void (body === false ? (n.body = false) : delete n.body));
+/** The Markdown a new section starts with; undefined clears it. */
 export const setStarter = (o, id, text) => editNode(o, id, (n) => void clean(n, "starter", text === undefined ? undefined : String(text)));
 
 /** Remove a section and everything under it. A parent left with no children and no body is refused (give it a body first). */

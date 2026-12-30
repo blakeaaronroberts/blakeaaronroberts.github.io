@@ -1,7 +1,9 @@
+// Aftercurrent's canvases on the page: the field with its probes and legend, and the instrument charts. Browser only.
 import { viewport } from "./aftercurrent-camera.js";
 import { drawProbe } from "./aftercurrent-probe.js";
 import { artModes, projection } from "./aftercurrent-model.js";
 import { spectrum } from "./aftercurrent-analysis.js";
+/** A number to `n` decimals, or a dash. */
 export const fmt = (v, n = 3) => Number.isFinite(v) ? v.toFixed(n) : "—";
 // Resolved token colours read from computed style at call time, in palette order.
 // Canvas drawing takes these strings directly; the worker and GPU take palette() numbers.
@@ -21,6 +23,7 @@ export function paletteCss(dark = false) {
     "grid",
   ].map((k) => style.getPropertyValue(prefix + k).trim());
 }
+/** The same colours as flat RGB numbers, 0 to 255, for the worker and the GPU. */
 export function palette(dark = false) {
   let tmp = document.createElement("canvas").getContext("2d");
   return paletteCss(dark).flatMap((c) => {
@@ -42,6 +45,7 @@ function surface(c, w, h) {
   return ctx;
 }
 const layers = [];
+/** Draw the newest frames on the stage, with legend, defect markers, brush and probes. */
 export function field(
   $,
   worlds,
@@ -221,6 +225,7 @@ export function field(
     ctx.restore();
   });
 }
+/** Fill in the numbers and draw the trace, phase and spectrum charts for world `i`. */
 export function instruments($, data, hist, i, pal, opt) {
   let m = data.metrics[i], sample = data.samples[i], dt = opt.dt;
   $("values").textContent =

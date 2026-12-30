@@ -20,8 +20,8 @@ quarto run tools/figure-editor/test/run.js
 | Parts the host lends | `figures.test.js` (against `fixtures/figures-golden.json`), `latex-table.test.js`, `report.test.js`, `zip.test.js`, `tofsm.test.js` |
 | Function Lab | `function.test.js`, `function-names.test.js`, `function-cases.test.js`, `function-mount.test.js`, `functionlab.test.js` |
 | SystemVerilog view | `svtokens.test.js`, `svedit.test.js`, `svmatch.test.js`, `svmarks.test.js` |
-| Mounting and lifetime | `hosted.test.js` (each tab module mounts on the DOM stand-in, panes dock into the host's flyout), `destroy.test.js` (everything registered on window and document is given back), `bug25.test.js` |
-| Source checks | `strings-sync.test.js` (next-step sentences copied in other tools match `domains.js`), `scen-sch.test.js` (reads source files for two defects the browser scenarios found) |
+| Mounting and lifetime | `hosted.test.js` (each tab module mounts on the DOM stand-in, panes dock into the host's flyout), `destroy.test.js` (everything registered on window and document is given back), `bug25.test.js`, `lazy-modules.test.js` (tools load on first use; a failed import breaks one tab), `props-host.test.js` (one properties slot for all tabs), `toolbar-parity.test.js` (the top bar has every Block Diagram command), `wbfix.test.js` (the shell's right slot; the four tab lists agree) |
+| Source checks | `strings-sync.test.js` (next-step sentences copied in other tools match `domains.js`), `scen-sch.test.js` (reads source files for two defects the browser scenarios found), `ux2g.test.js` (shared selects and floating labels in Function Lab) |
 
 DOM-using tests use the stand-in `tools/shared/test/shell-dom.js` (`fakeEnv`).
 
@@ -43,6 +43,7 @@ quarto run tools/figure-editor/test/browser/check.js [scenario ...] [--out <dir>
 ```
 
 - `check.js` serves `_site` (default) on `--port` (default 4177), runs each named scenario (all when none is named) against `http://127.0.0.1:<port>/tools/workbench/`, prints `PASS` or `FAIL` per check, and exits non-zero if any fail. Screenshots go to `--out`.
+- `tti.js` reports the page's time to interactive from two performance marks: `quarto run --allow-all tools/figure-editor/test/browser/tti.js`.
 - `cdp.js` is a small headless-Chrome driver with no dependency: `serve(root, port)` and `launch({ port, width, height, scheme })` over the DevTools protocol. It looks for Chrome or Edge at the usual Windows paths.
 - `scenarios.js` exports `scenarios`, each `async (ctx)` returning `[[passed, message], ...]`. Names include `start`, `firstrun`, `prelaunch`, `bars`, `tour`, `dark`, `toggle`, `wires`, `saves`, `blocks`, `levels`, `logic`, `import`, `frame`, `timing`, `exports`, `projectZip`, `svimport`, `svsection`, `wbtabs`, `wbsplit`, `wbrail`, `wbswitch`, `wbmodules` and others; list them with `Object.keys(scenarios)`.
 - CI does not run them. SCN2 retired the stale Slide-view checks and rewrote the frame and export checks to the current UI.

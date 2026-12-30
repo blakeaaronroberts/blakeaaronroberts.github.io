@@ -1,3 +1,4 @@
+// The Conway page's pattern log and charts.
 import { automataTimeline, populationHistogram, recordSighting } from "../../assets/js/life-observer.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

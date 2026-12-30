@@ -5,6 +5,7 @@
 // scrolls instead: steps may narrow to 40% of their natural width (16 px at hscale 1) and lanes to 60% of their natural
 // height; text of 24 pt and above is not squeezed at all (its natural size is already the minimum).
 
+/** The least share of its natural step width and lane height a diagram is squeezed to before the view scrolls. */
 export const MIN_STEP_SHARE = 0.4;
 export const MIN_HEIGHT_SHARE = 0.6;
 

@@ -47,6 +47,7 @@ const textBox = (label, placeholder) => {
   return t;
 };
 
+/** Build one of the two tasks: `kind` is "fixed" or "float". Same result as the other views. */
 export function realView(kind, shell, params = new URLSearchParams()) {
   const fixed = kind === "fixed", samples = fixed ? FIXED_SAMPLES : FLOAT_SAMPLES;
   const sample = select(UI.sample, { "": FRAME.sample, ...Object.fromEntries(Object.keys(samples).map((k) => [k, k])) }, "");

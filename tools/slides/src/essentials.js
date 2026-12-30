@@ -32,7 +32,9 @@ export function setDirective(text, offset, key, value) {
   const next = s.first < s.lines.length ? s.lines[s.first].text.trim() : "";
   return { from: at, to: at, insert: `<!-- _${key}: ${value} -->${eol}${next ? "" : eol}` };
 }
+/** Set this slide's background colour; no value removes it. */
 export const setBackground = (t, o, v) => setDirective(t, o, "backgroundColor", v);
+/** Set this slide's text colour; no value removes it. */
 export const setColor = (t, o, v) => setDirective(t, o, "color", v);
 
 /** Presenter notes: a plain comment (not `key: value`) in the slide. */
@@ -42,6 +44,7 @@ const bounds = (text, offset) => {
   const last = Math.min(s.last, s.lines.length - 1), to = last >= 0 && s.last >= s.first ? s.lines[last].at + s.lines[last].len : from;
   return { from, to: Math.max(from, from + text.slice(from, Math.max(from, to)).trimEnd().length) };
 };
+/** The speaker notes of the slide at `offset`, or "". */
 export function notesAt(text, offset) {
   const b = bounds(text, offset), m = NOTE.exec(text.slice(b.from, b.to));
   return m ? m[1].trim() : "";

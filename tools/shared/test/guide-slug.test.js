@@ -1,3 +1,4 @@
+// GUIDE1: which guide page each tool id and Workbench view opens (src/guide-slug.js).
 import { guideSlug, guideId, GUIDE_SLUGS } from "../src/guide-slug.js";
 import { TOOLS } from "../src/tools.js";
 const eq = (a, b) => { if (a !== b) throw new Error(`expected ${b}, got ${a}`); };

@@ -8,7 +8,7 @@ covers:
   - assets/js/life-patterns.js
   - assets/js/life-observer.js
 needs: [skills/toys/protocol, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Conway's Game of Life

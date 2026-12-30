@@ -1,3 +1,4 @@
+// Typed sentence parts: the sentence they make, and what a draft may leave open.
 import { newPart, statementOf, partsFromStatement, measureProblems, moveItem, PART_KINDS, partOk } from "../src/parts.js";
 import { newDocument, newCustomer, newER, problems, crIdsOf, approvalWarnings } from "../src/model.js";
 import { migrate } from "../src/migrate.js";

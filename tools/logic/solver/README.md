@@ -77,7 +77,7 @@ flowchart LR
 
 ## Tests
 
-`quarto run tools/logic/solver/test/run.js`: `solver.test.js`, `bug5.test.js`, `bug14.test.js` (regressions), `input.test.js` (`solver.input`), `markdown.test.js`, `handoff.test.js`, `chrome.test.js`. In CI.
+`quarto run tools/logic/solver/test/run.js`: `solver.test.js`, `bug5.test.js`, `bug14.test.js`, `bug49.test.js` (regressions), `input.test.js` (`solver.input`), `markdown.test.js`, `handoff.test.js`, `chrome.test.js`. In CI.
 
 ## Extend
 

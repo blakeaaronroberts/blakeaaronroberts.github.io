@@ -1,3 +1,4 @@
+// F26: neither the Marp bundle nor an exported deck loads a font from another site.
 const assert = (c, m) => { if (!c) throw new Error(m); };
 import { exportHtml } from "../src/deck.js";
 const here = new URL("../src/third_party/marp/marp.js", import.meta.url);

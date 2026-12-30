@@ -1,7 +1,7 @@
 ---
 title: "Weekly routine"
 doc-type: reference
-updated: 2026-12-02
+updated: 2026-12-29
 ---
 
 # Weekly routine
@@ -22,7 +22,9 @@ in Messages in five lines.
 | Card refresh: run `cards-check`, Steward writes a `Gameplan change:` line, Scribe runs `docs/recipes/card-refresh.md` after syncandclear | Cards must match the code and the plan | Steward, Scribe |
 | Dependabot pull requests and pinned copies (`symbols`, `model`, marp) against their tags | Drift | Steward |
 | Rebuild the all-docs viewer: pull all three repos, regenerate `docs.json`, republish the same artifact (`docs/viewer/README.md`) | The viewer reads `main`, so it goes stale | Scribe |
+| Link check: `quarto run scripts/link-check.js` after a render (needs Lychee) | External links rot slowly | local runner |
+| Browser checks: `scripts/browser/run.js` after a render | They need Chrome, so CI cannot run them | local runner |
 | Reviewer run before a milestone (not weekly): security, engineer, code review, aesthetic, IP | Blake's call | Blake |
 
-Still per batch, never skipped: tests, one
-screenshot of each changed page.
+Still per batch, never skipped: tests. Screenshots only with Blake's prior
+approval (`CLAUDE.md`, 2026-12-09).

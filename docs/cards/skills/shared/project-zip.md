@@ -9,7 +9,7 @@ covers:
   - tools/shared/src/zip-write.js
   - docs/PROJECT_FORMAT.md
 needs: [skills/checks]
-verified: 894a480
+verified: 229276cf
 ---
 
 # Project ZIP
@@ -17,8 +17,8 @@ verified: 894a480
 **What it is.** A project is one ZIP: `project.json` (format `project/0.1`, files with role, size, SHA-256) then the
 listed files. Full description: `docs/PROJECT_FORMAT.md`.
 
-**Roles (SHELL1.11 added `fsm`; `diagram` is also listed).** `ROLES` in `project.js`: `circuit`, `timing`, `truth`,
-`simulator`, `settings`, `history`, `deck`, `source`, `image`, `diagram`, `fsm`, `derived`. The FSM part is `fsm.json`
+**Roles.** `ROLES` in `project.js`: `circuit`, `timing`, `truth`,
+`simulator`, `settings`, `history`, `deck`, `source`, `image`, `diagram`, `fsm`, `requirements`, `docgen`, `derived`. The FSM part is `fsm.json`
 (`fsm/0.1` text), written only when a machine is drawn; older ZIPs without it open unchanged. The host's codec
 (`tools/figure-editor/src/fsmcodec.js`) is passed in as `fsmCodec` (open) and `fsmFromStored` (write). Storage key
 `figure-editor/fsm-editor/fsm`.

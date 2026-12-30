@@ -9,6 +9,7 @@ import { TOOLS_BASE } from "./tools.js";
 import { STRINGS } from "./strings.js";
 import { ICONS } from "./icons.js";
 
+/** The address of one guide page, shown without the site's navbar and footer. */
 export const guideUrl = (slug, base = new URL("../", TOOLS_BASE)) => `${new URL(`guides/${slug}.html`, base).href}?embed=1`;
 
 export function createGuidePanel({ doc = document, win = window, button, slug, base, life } = {}) {

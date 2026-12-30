@@ -1,3 +1,4 @@
+// The outlines that ship with the tool, outline checking, and repeating sections.
 import { expand, outlineProblems, parseOutline, PRESETS, presetById } from "../src/outline.js";
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);

@@ -1,3 +1,4 @@
+// The physics claims of the Aftercurrent guide, section by section, checked against the solver.
 import {
   derivative,
   make,

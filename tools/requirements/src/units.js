@@ -13,6 +13,7 @@ export const UNIT_GROUPS = [
   ["Field and signal", [["T", "tesla"], ["mT", "millitesla"], ["V/m", "volt per metre"], ["A/m", "ampere per metre"], ["nV/rtHz", "noise density, nanovolt per root hertz"], ["pA/rtHz", "noise density, picoampere per root hertz"], ["dBuV", "decibel microvolt"], ["lm", "lumen"], ["lux", "lux"]]],
   ["Count", [["units", "units"], ["channels", "channels"], ["pins", "pins"], ["layers", "board layers"], ["ports", "ports"]]],
 ];
+/** Every listed unit symbol, in one list. */
 export const UNITS = UNIT_GROUPS.flatMap(([, list]) => list.map(([v]) => v));
 // The groups to show, plus the current value as its own option when it is not a listed unit (an old requirement keeps its text).
 export function unitGroups(current = "") {
@@ -21,6 +22,7 @@ export function unitGroups(current = "") {
 }
 export const CONDITION_LEADS = ["when", "if", "while", "after", "before", "during", "unless"];
 export const TIME_LEADS = ["within", "every", "after", "before", "for", "at least", "at most"];
+/** The lead words to offer for a "time" or "condition" part, with the current one first when it is not listed. */
 export const leadsFor = (kind, current = "") => {
   const base = kind === "time" ? TIME_LEADS : CONDITION_LEADS, c = String(current ?? "").trim();
   return c && !base.includes(c) ? [c, ...base] : base;

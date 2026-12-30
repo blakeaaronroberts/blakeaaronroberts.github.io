@@ -1,3 +1,4 @@
+// The version 2 document shape, and reading version 1 documents.
 import { migrate, parseDocument } from "../src/migrate.js";
 import { OPENERS, PROPERTIES, STANDARD, newDocument, newCustomer, newER, toJson, problems, VERSION } from "../src/model.js";
 

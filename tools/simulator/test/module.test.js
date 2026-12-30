@@ -1,3 +1,4 @@
+// The simulator as a tool: its declaration and mount interface.
 import { metaProblems } from "../../shared/src/tool.js";
 import { meta } from "../src/index.js";
 import { assert, assertEquals } from "./fixtures.js";

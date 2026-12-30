@@ -1,3 +1,6 @@
+// Playbench page code (toys/playbench.qmd): shows Resonance Studio or Orbit Loom beside Conway, and relays Conway's
+// "life:generation" messages to them. A message is relayed only if it came from the Conway frame, on this origin, and
+// its counts add up.
 import { TOY_PROTOCOL, lifeNote } from "./toy-protocol.js";
 
 const life = document.getElementById("lifeFrame");
@@ -9,6 +12,7 @@ const title = document.getElementById("benchInstrumentTitle");
 const status = document.getElementById("benchStatus");
 const driveOrbit = document.getElementById("driveOrbit");
 
+/** Show one instrument frame, hide the other, and set the two toggle buttons to match. */
 function selectToy(studioSelected) {
   studio.hidden = !studioSelected;
   orbit.hidden = studioSelected;

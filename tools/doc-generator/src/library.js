@@ -15,6 +15,7 @@ const FOREIGN = S.problem.libraryForeign;
 const FULL = S.problem.libraryFull;
 const GONE = S.problem.libraryGone;
 
+/** The "My outlines" list. `key` null keeps it in memory only. Methods are listed in the header. */
 export function createLibrary({ key, storage = () => globalThis.localStorage, now = () => Date.now() } = {}) {
   let memory = null;
   const store = () => (key ? storage() : { getItem: () => memory, setItem: (_, v) => { memory = v; } });

@@ -12,9 +12,11 @@ import { isFree, parseName, project } from "../../block-diagram/src/index.js";
 import { interfaceName, readDiagram, readInterfaces, readRequirements } from "../../shared/src/design/index.js";
 import { assembleStatement } from "../../logic/requirements/src/index.js";
 
+/** The names an outline node may give as `autofill`. */
 export const ADAPTERS = Object.freeze(["er", "system-diagram", "architecture-diagram", "block-list", "system-interfaces", "block-diagram", "block-interfaces", "er-trace", "verification"]);
 /** Which source each adapter reads. */
 export const NEEDS = Object.freeze({ "er": "requirements", "system-diagram": "diagram", "architecture-diagram": "diagram", "block-list": "diagram", "system-interfaces": "diagram", "block-diagram": "diagram", "block-interfaces": "diagram", "er-trace": "requirements", "verification": "requirements" });
+/** An interface with fewer properties than this gets a note. */
 export const MIN_PROPERTIES = 3;
 
 const slug = (s) => String(s ?? "").normalize("NFKD").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase() || "x";

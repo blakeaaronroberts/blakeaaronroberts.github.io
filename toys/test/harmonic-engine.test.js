@@ -1,3 +1,4 @@
+// Resonance Studio's sound maths.
 import { factorySample, midiFrequency, noiseSamples, scheduleEnvelope, stepDuration } from "../../assets/js/harmonic-engine.js";
 import { spectrumBands, surfaceDisplacement } from "../../assets/js/harmonic-surface.js";
 

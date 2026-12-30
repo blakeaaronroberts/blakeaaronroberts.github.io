@@ -8,6 +8,7 @@
 
 import { MODULE_CM } from "./geometry.js";
 
+/** The largest SVG file that is opened. */
 export const MAX_SVG_BYTES = 5e6;
 
 /** Validate a saved backdrop and sanitize SVG again when opening an untrusted project. */

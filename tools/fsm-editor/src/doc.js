@@ -13,17 +13,21 @@ import { parse as parseExpr } from "../../shared/src/logic/model/logic/index.mjs
 import { layoutFsm } from "../../shared/src/logic/fsmdiagram.js";
 
 export const FORMAT = "fsm-diagram/0.3";
+/** Every version parse reads; FORMAT is the one written. */
 export const FORMATS = ["fsm-diagram/0.1", "fsm-diagram/0.2", FORMAT];
 export const OPTIONS_FORMAT = "fsm-options/0.1", OPTIONS_EXTRAS = "fsm-options/0.2";   // 0.2: options and `editor`, what else fsm/0.1 cannot hold
 /** The machine options (editor-only until the site repins to model-v0.21.0; layer 2, never in fsm/0.1). The first value of each is the default. */
 export const OPTION_VALUES = { clockEdge: ["rising", "falling"], resetStyle: ["sync", "async"], resetLevel: ["high", "low"], unused: ["reset", "dontcare"] };
+/** The view a machine was last typed in (machine.source.kind). */
 export const SOURCES = ["diagram", "table", "equations"];
+/** An arc's condition as an expression, or as input patterns. */
 export const LABEL_MODES = ["expression", "vector"];
 export const FLIPFLOP_TYPES = ["d", "jk", "t", "sr"];   // sr is the editor's own until fsm/0.2: toFsm leaves it out
 export const defaultOptions = () => ({ clockEdge: "rising", resetStyle: "sync", resetLevel: "high", unused: "reset", registeredOutputs: [] });
 export const defaultSource = () => ({ kind: "diagram", edited: false });
 export const GRID = 10, RADIUS = 70;   // a 7-module circle: an 8-character name at 25 px fits (see the "state fits" test)
 export const ID_RE = /^[A-Za-z][A-Za-z0-9_]*$/, VAR_RE = /^[A-Za-z][0-9]*$/, LEVELS = ["0", "1", "-"];
+/** State encodings; "user" takes each state's typed code. */
 export const ENCODINGS = ["binary", "gray", "one_hot", "user"];
 
 const snap = (v) => Math.round(v / GRID) * GRID;
@@ -34,6 +38,7 @@ const zeros = (names) => Object.fromEntries(names.map((n) => [n, "0"]));
 /** `outputs` with exactly the names given: levels kept where there, "0" for a new name. */
 const shape = (outputs, names) => Object.fromEntries(names.map((n) => [n, LEVELS.includes(outputs?.[n]) ? outputs[n] : "0"]));
 
+/** A new Moore machine with input x, output z and one state, S0. */
 export const newDoc = (title = "Machine") => ({
   format: FORMAT, seq: 0,
   machine: { schema: "fsm/0.1", id: "machine", title: text(title, 80), kind: "moore", inputs: ["x"], outputs: ["z"], reset: "S0", options: defaultOptions() },
@@ -42,7 +47,9 @@ export const newDoc = (title = "Machine") => ({
   arcs: [],
 });
 
+/** The state with this id, or null. */
 export const state = (doc, id) => doc.states.find((s) => s.id === id) ?? null;
+/** The arc with this id, or null. */
 export const arc = (doc, id) => doc.arcs.find((a) => a.id === id) ?? null;
 const mapState = (doc, id, fn) => ({ ...doc, states: doc.states.map((s) => (s.id === id ? fn(s) : s)) });
 const mapArc = (doc, id, fn) => ({ ...doc, arcs: doc.arcs.map((a) => (a.id === id ? fn(a) : a)) });
@@ -52,6 +59,7 @@ export function freeStateId(doc) {
   for (let i = 0; ; i++) if (!state(doc, `S${i}`)) return `S${i}`;
 }
 
+/** Add a state at a point, with the next free id. */
 export function addState(doc, at = [0, 0]) {
   const id = freeStateId(doc);
   return { doc: { ...doc, states: [...doc.states, { id, x: snap(at[0]), y: snap(at[1]), outputs: zeros(doc.machine.outputs) }] }, id };
@@ -89,6 +97,7 @@ export function shiftCorners(doc, ids, dx, dy) {
 /** Move corner `i` of an arc to `at`. */
 export const moveCorner = (doc, id, i, at) => mapArc(doc, id, (a) => (a.via?.[i] ? { ...a, via: a.via.map((q, j) => (j === i ? at.map(Math.round) : q)) } : a));
 
+/** Move a state by dx, dy; its arcs follow. */
 export const moveState = (doc, id, dx, dy) => mapState(doc, id, (s) => ({ ...s, x: s.x + Math.round(dx), y: s.y + Math.round(dy) }));
 
 /** Remove a state and every arc that touches it. The last state stays (a machine has one). A removed reset state hands over to the first left. */
@@ -121,6 +130,7 @@ export function renameState(doc, id, to) {
 }
 
 export const setStateTitle = (doc, id, title) => mapState(doc, id, (s) => { const { title: _t, ...rest } = s; const t = text(title, 200); return t ? { ...rest, title: t } : rest; });
+/** Set a Moore output of a state to 0, 1 or - (don't care). */
 export const setStateOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapState(doc, id, (s) => ({ ...s, outputs: { ...s.outputs, [name]: level } })) : doc);
 
 /** BUG36: the input a new arc from `from` starts with: 0 when the state already leaves on 1, 1 when it leaves on 0, else 1. */
@@ -130,6 +140,7 @@ function defaultWhen(doc, from) {
   return "1";
 }
 
+/** Join two states, or one to itself, with optional corners. */
 export function addArc(doc, from, to, via = []) {
   if (!state(doc, from) || !state(doc, to)) throw new Error("an arc joins two states");
   const seq = doc.seq + 1, id = `a${seq}`;
@@ -144,6 +155,7 @@ export function addStateDontCare(doc, id, pattern) {
   if (!state(doc, id) || p.length !== n || !/^[01-]*$/.test(p)) return doc;
   return mapState(doc, id, (s) => ({ ...s, dontCares: cleanPatterns([...(s.dontCares ?? []), p], n) }));
 }
+/** Drop one don't-care input pattern of a state. */
 export function removeStateDontCare(doc, id, pattern) {
   return mapState(doc, id, (s) => { const { dontCares: _d, ...rest } = s; const left = (s.dontCares ?? []).filter((p) => p !== pattern); return left.length ? { ...rest, dontCares: left } : rest; });
 }
@@ -154,6 +166,7 @@ export const dontCareCovers = (s, combo) => (s.dontCares ?? []).some((p) => [...
 export const whenOf = (s) => { const t = String(s).trim(); return /^[01-]+(\s*,\s*[01-]+)*$/.test(t) && (t.includes(",") || t.length > 1) ? t.split(/\s*,\s*/) : t; };
 export const whenText = (when) => (Array.isArray(when) ? when.join(", ") : String(when));
 
+/** An arc's condition; an empty one becomes "1" (always). */
 export const setWhen = (doc, id, value) => mapArc(doc, id, (a) => ({ ...a, when: whenOf(text(value, 400)) || "1" }));
 /** Set an arc's output level. 0 or 1 takes a don't-care mark off it; "-" alone does not add one (setArcDontCare does). */
 export const setArcOutput = (doc, id, name, level) => (LEVELS.includes(level) && doc.machine.outputs.includes(name) ? mapArc(doc, id, (a) => {
@@ -343,6 +356,7 @@ export function toCompleteFsm(doc) {
   return fsm;
 }
 
+/** The machine alone as fsm/0.1 file text. */
 export const toFsmText = (doc) => `${JSON.stringify(toFsm(doc), null, 2)}\n`;
 
 /** Positions for the side file: { stateId: [x, y] }. */
@@ -378,6 +392,7 @@ export function fromFsm(fsm, positions = {}) {
 
 // ---- the editor's own file (autosave and the Save file button) ----
 
+/** The editor's own document as text (fsm-diagram). */
 export const serialize = (doc) => `${JSON.stringify(doc, null, 2)}\n`;
 
 /** Read an editor file; throws a plain message when it is not one or does not hold together. */

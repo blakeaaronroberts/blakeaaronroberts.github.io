@@ -5,7 +5,7 @@ owner: shared
 covers:
   - tools/shared/README.md
 needs: [skills/checks]
-verified: c12629a
+verified: 229276cf
 ---
 
 # Shared code

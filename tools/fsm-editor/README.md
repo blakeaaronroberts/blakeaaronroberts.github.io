@@ -208,8 +208,6 @@ Rules: no drawing constants (the pack supplies them); colours and fonts from `th
 
 ## Known drift
 
-- The earlier page gave the test command as `deno run -A tools/fsm-editor/test/run.js`. `run.js` calls `Deno.Command`, so the
-  command is `quarto run tools/fsm-editor/test/run.js`.
-- The earlier page headed the logic modules "no UI yet". Machine, Encoding, Tables and Equations panes exist in `panes.js`.
+
 - `setStateTitle` (`doc.js`) and `openHandoff` (`reverse.js`, used by the page) are noted by engineer review REV1 as unused
   outside their file or tests.

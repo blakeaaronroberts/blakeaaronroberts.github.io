@@ -35,6 +35,10 @@ Parent: [tools/shared](../README.md). Imports nothing outside `tools/shared/`.
 | `icons.js` | `ICONS`, `iconSvg(id, cls)`: the one icon set | shells |
 | `mathjax.js` | `VERSION` (4.1.3), `LOADER`, `MATHJAX`: the pinned MathJax URL, hash and configuration | `editor/typeset.js`, `logic/ui.js` |
 | `projectname.js` | `resolveName`, `projectSlug`, `NAME_MAX` (80), `STEM_MAX` (64): the project name rules | shells |
+| `strings.js` | `STRINGS`: the few words shared code shows itself (the guide button, damaged saved work) | `guide-panel.js`, editors |
+| `guide-slug.js` | `guideSlug(id)`, `guideId({ path, view })`, `GUIDE_SLUGS`: which guide page belongs to a tool or Workbench tab | the shell |
+| `guide-panel.js` | `createGuidePanel(...)`: the in-page guide, an iframe on `guides/<slug>.html?embed=1`, loaded on first open | the shell |
+| `tips.js` (`tips/place.js`, `events.js`, `controller.js`) | `startTips({ win, doc })`: `[data-tip]` tooltips that no ancestor clips. Use `data-tip`, never `title=`, on a control | the shell, pages |
 | `range.js` | `rangePercent`, `fillRange`, `bindRanges`: fill colour of a range input | pages |
 | `source-buttons.js` | `SOURCE_BUTTONS`, `sourceButtonsHtml`: Open/Paste/Save buttons for source pickers | logic tools |
 

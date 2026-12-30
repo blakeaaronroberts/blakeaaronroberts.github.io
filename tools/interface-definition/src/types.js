@@ -5,6 +5,7 @@
 const p = (name, description = "") => ({ name, description });
 const type = (code, name, description, common, possible) => ({ code, name, description, common, possible });
 
+/** Interface types: { code, name, description, common, possible }, the last two lists of { name, description }. */
 export const TYPES = Object.freeze([
   type("dcpwr", "DC Power", "A DC power interface would be an input or an output from a block intended to supply operating power to another block.",
     [p("Vmin", "The minimum voltage that may be applied to the interface."), p("Vmax", "The maximum voltage that may be applied to the interface."),
@@ -46,5 +47,7 @@ export const PRESETS = Object.freeze([
   { id: "uart", name: "UART Style Communications", type: "comm", values: { Protocol: "UART 8N1", Datarate: "9600 baud", "Logic-Level": "+-12V (RS232)", Data: "Response to each packet expected. 0x01 for success, 0x02 for resend" } },
 ]);
 
+/** The type with this code, or null. */
 export const typeInfo = (code) => TYPES.find((t) => t.code === code) ?? null;
+/** The example list with this id, or null. */
 export const preset = (id) => PRESETS.find((x) => x.id === id) ?? null;

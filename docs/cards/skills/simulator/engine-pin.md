@@ -9,7 +9,7 @@ covers:
   - tools/schematic-editor/MODEL_PIN.json
   - docs/HOW_TO_update_a_pinned_copy.md
 needs: [skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Engine pin
@@ -22,7 +22,7 @@ verified: 2420a0e
 - Never edit a pinned folder by hand: a test fails on any changed file. Change circuit-model, Blake tags it, the Steward edits `MODEL_PIN.json`, re-copy.
 - `copy-model.js` refuses a tag whose commit differs from the pin.
 - New element models and format changes belong to circuit-model, with tests.
-- `tools/simulator/src/log.js` is the site's own log; `format.mjs` is not in the pin.
+- `tools/simulator/src/log.js` is the site's own log; the pinned README names files that are not copied.
 - Procedure: `docs/HOW_TO_update_a_pinned_copy.md`.
 
 **Tests.** `quarto run tools/schematic-editor/test/run.js` (`manifests.test.js`); `quarto run tools/shared/test/run.js`

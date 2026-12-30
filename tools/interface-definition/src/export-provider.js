@@ -8,6 +8,7 @@ const ITEMS = [
   { id: "markdown", label: S.exportMd, path: "interfaces.md", make: toMarkdown, mime: "text/markdown;charset=utf-8" },
 ];
 
+/** The provider for tools/shared/src/editor/shell/export.js. `doc` returns the current document. */
 export function dataProvider({ doc, download }) {
   const build = (state) => ITEMS.filter((i) => state.items.includes(i.id)).map((i) => ({ ...i, data: i.make(doc()) }));
   return {

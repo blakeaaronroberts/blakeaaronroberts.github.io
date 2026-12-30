@@ -4,6 +4,7 @@
 import { dontCareCovers } from "./doc.js";
 import { transitionTable } from "./tabled.js";
 
+/** The longest input sequence that is run. */
 export const MAX_CYCLES = 256;
 
 /**

@@ -30,6 +30,7 @@ const unsizedFill = /^'[01xXzZ]/;
 const decimal = /^\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?(?:[munpf]?s)?(?![\w$])/;
 const identifier = /^[A-Za-z_][\w$]*/;
 
+/** Tokens of the whole text, in order. Never throws: unknown text is a plain token. */
 export function tokenize(text) {
   const out = [];
   const push = (type, s) => {

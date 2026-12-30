@@ -16,9 +16,11 @@ function pictureFormats(stem, alt, svgOf, rasterOf) {
   };
 }
 
+/** Copy and export entries for a `figure` block. */
 export const figureFormats = (ref, stem, svgOf, rasterOf) =>
   pictureFormats(stem, [ref.source, ref.show.view, ref.show.arg].filter(Boolean).join(" "), svgOf, rasterOf);
 
+/** Copy and export entries for a `circuit` block. */
 export const circuitFormats = (name, svgOf, rasterOf) =>
   pictureFormats(`${name.replace(/[^A-Za-z0-9_.-]+/g, "_")}-circuit`, `circuit ${name}`, svgOf, rasterOf);
 

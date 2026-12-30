@@ -1,3 +1,4 @@
+// The Truth table export: CSV or tab-separated text to a LaTeX table.
 import { assert, assertEquals, assertThrows } from "../../schematic-editor/test/helpers.js";
 import { latexTable, parseTable } from "../src/latex-table.js";
 

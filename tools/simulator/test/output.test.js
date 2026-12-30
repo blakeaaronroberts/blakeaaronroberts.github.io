@@ -1,3 +1,4 @@
+// Copy and export formats of the log, the grid and the waveform.
 import { gridFormats, gridSvg, gridTable, logFormats, logLatex, logMarkdown, logSvg, pngScale, wholeRun } from "../src/output.js";
 import { logLines } from "../src/log.js";
 import { run } from "../src/scenario.js";

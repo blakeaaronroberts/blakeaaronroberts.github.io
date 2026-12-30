@@ -1,3 +1,4 @@
+// The VCD (value change dump) export.
 import { traceToVcd } from "../src/vcd.js";
 import { run } from "../src/scenario.js";
 import { assert, assertEquals, assertThrows, circuit, latchScenario } from "./fixtures.js";

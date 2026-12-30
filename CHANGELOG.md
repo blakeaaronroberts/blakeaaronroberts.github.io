@@ -7,6 +7,58 @@ versioned yet; suite modules documented here will carry their own versions.
 
 ## [Unreleased]
 
+### Documentation (2026-12-29 full pass)
+- New READMEs: `tools/`, `guides/`, `assets/vendor/`. New summary with suggestions: `docs/SITE_REVIEW_2026-12-29.md`.
+- `docs/ARCHITECTURE.md`, `docs/SUITE_ARCHITECTURE.md`, the three HOW_TO guides, the root, CI, scripts, themes and
+  module READMEs checked against the code at `ac9e2324` and corrected; the module diagram redrawn.
+- `THIRD_PARTY.md`: licences filled in, vendored libraries and development packages added.
+- Header comments and docstrings added to tool, toy and test files that had none (comments only, no behaviour change).
+- Skill cards checked and shortened; new cards for Markdown to LaTeX and the adder and setup/hold pages.
+
+### Added (2026-12-18 to 2026-12-29)
+- **Block Diagram** (BDHOT1): format `block-diagram/0.7` with open arrows (an arrow with one free end); edit the linked
+  interface's name, description and signals from the pane; Ctrl+D duplicate, double-click rename, alignment guides,
+  starter example.
+- **Adder pages** (L2, FLAG1): `tools/logic/adder-delay/`, `tools/logic/setup-hold/` and `tools/logic/adder-flagship/`
+  (one full adder used as a ripple-carry adder and as a serial adder).
+- **Markdown to LaTeX** (MDTEX and follow-ups): `tools/md-to-latex/`, with IEEEtran, article and corporate classes, cover
+  page, footnotes, figure groups and alignment, page-break control, and source line numbers on warnings.
+- **Guides** (DOC2, GUIDE1): `guides/`, one short page per tool, and a book button on the tool rail that shows the guide
+  in a pop-up.
+- **Editor shell** (SHELL4, SHELL5): pane controls in the rail; a properties pane docked beside the canvas, and as a
+  bottom sheet on a phone.
+- **Palette picker** (UX1g): Blueprint, Okabe-Ito and Graphite, light and dark, in the navbar. **Bug reporter** (BETA1):
+  bug icon and debug mode. **Site version** (NAVVER): commit and date in the navbar.
+- **Symbol pack** `symbols-v0.6.1` (SYM1): lamp symbols, inductor cores, a dashed mechanical link between switches.
+- **Checks**: Playwright browser tests in `scripts/browser/` (STAB1), a commit hook with the privacy scan and the Steward
+  rules check (CHK1, PROT1), a Lychee link check, a colour linter and a contrast check, all script tests in CI.
+- Information Hub demo replaced with DEMO4, then DEMO5 (INFOHUB4, INFOHUB5).
+
+### Changed (2026-12-18 to 2026-12-29)
+- WaveDrom, DigitalJS and all fonts are served by this site (F26); MathJax is the one library left on a CDN.
+- Workbench: each tab's code and styles load on the tab's first use; the symbol pack reads its drawings on demand
+  (PERF2, PERF3).
+- One tooltip (`data-tip`) and one drop-down (`ui-select`) across tools and toys; native `title=` tooltips removed
+  (TIP1, TIPS2, SEL1, SEL2).
+- Interface Definition, Documentation Generator and Markdown to LaTeX take the Requirements form look
+  (`tools/shared/form-card.css`).
+- Slides: toolbar as icons, figure and theme panes, local fonts only, stricter export security policy.
+- Function Lab: view controls are in the Inputs pane. FSM Editor: arc and loop labels stay clear of every line.
+
+### Added and changed (2026-12-03 to 2026-12-17)
+- **One editor core and shell** (SHELL1 to SHELL3): Schematic, Block Diagram, Interface, FSM, Timing, logic tools, Slides
+  and the form tools share `tools/shared/src/editor/` and one rail, toolbar and Export window.
+- **New tools**: FSM Editor, Block Diagram, Interface Definition, Requirements, Documentation Generator, Function Lab, and
+  Slides rewritten with editing on the slide.
+- **Workbench**: Circuits and Systems tab sets, split view, floating and docked panes, layout saved in the project.
+- **Project files** (PX1): `project/0.1` ZIP, see `docs/PROJECT_FORMAT.md`. Design data shared between the systems tools
+  (PLAN1): `tools/shared/src/design/`.
+- **Strings documents** (STR1): each module's on-screen text in `strings.md`, checked in CI.
+- **Look** (UX1, UX2): design tokens, flat borderless chrome, floating labels.
+- Simulator, importer and schemas re-pinned to `model-v0.19.0`; the logic library to `model-v0.20.0`.
+- Aftercurrent toy; Information Hub demo at `/infohub/`.
+- READMEs for every module (SCRIBE1, 2026-12-16).
+
 ### Changed (2026-12-02, SIM1.3)
 - Simulator, validator and importer copies re-pinned to circuit-model `model-v0.16.0` (was `model-v0.15.2`); the logic tools stay on `model-v0.10.0`. New narrow models: XNOR, half adder, tristate buffer, 2/4/8:1 multiplexer and 1 to 3 bit decoder (each with optional EN), 1-bit equality and magnitude comparators. A model's `outputs` may now be a function (`outputPins`); `simlevels.js` and `scenario.js` use it, and `drivenWireIds` counts every model output pin.
 - Simulator: 13 example circuits with scenarios in `tools/simulator/examples/` (built by `scripts/build-examples.js`), a picker that loads a scenario with the circuit, an "Open in the Workbench" link, and a line naming the element types in the circuit that do not simulate.

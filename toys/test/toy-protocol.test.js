@@ -1,3 +1,4 @@
+// The numbers Conway sends to the instruments.
 import { lifeBands, lifeNote } from "../../assets/js/toy-protocol.js";
 
 Deno.test("Life bands count cells from left to right", () => {

@@ -1,3 +1,4 @@
+// The SystemVerilog tokenizer that colours the source editor.
 import { tokenize, tokenizeLines } from "../src/svtokens.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message); };

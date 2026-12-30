@@ -141,6 +141,7 @@ const stand = (kind) => ({
 });
 export const legacy = { blocks: stand("blocks"), interface: stand("interface") };
 
+/** Every tab that mounts a whole tool, in no particular order; tabs.js SECTIONS sets the order on screen. */
 export const MODULES = [
   module("requirements", "requirements", REQUIREMENTS),
   { key: "interface", store: "interface-definition", mount: (element, options) => withTool("interface", element, IFDEF, (t) => t.mount(element, { ...options, chrome: true, sourceStorage: sourceStorageFor(options.storage) })) },   // BUG25: the form tool, with its rail panes docked (it was the Block Diagram)

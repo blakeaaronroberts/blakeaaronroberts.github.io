@@ -11,8 +11,10 @@
 import { MODE_NAMES, roundDiv, parseRational, ratToDecimal, dyadicToDecimal } from "./rounding.js";
 
 const mk = (name, e, f) => ({ name, e, f, width: 1 + e + f, bias: (1 << (e - 1)) - 1, emin: 2 - (1 << (e - 1)), emax: (1 << (e - 1)) - 1 });
+/** Exponent and fraction widths of the IEEE 754 formats offered. */
 export const FORMATS = { half: mk("half", 5, 10), single: mk("single", 8, 23), double: mk("double", 11, 52) };
 
+/** Least and greatest width of a custom format's exponent (e) and fraction (f). */
 export const CUSTOM_LIMITS = { e: [2, 15], f: [1, 112] };
 /** A format with e exponent bits and f fraction bits, laid out and biased as IEEE 754 does, or { error }. */
 export function makeFloatFormat(e, f) {
@@ -189,7 +191,9 @@ export function mul(a, b, fmt, { rounding: mode = "nearest-even" } = {}) {
   return result(fmt, r.pattern, r.flags, r.rounding, steps, { a: da, b: db, unrounded: ratToDecimal(sign ? -m : m, e >= 0 ? 1n : pow2(-e)).text });
 }
 
+/** a + b on bit patterns, with every step (alignment, sum, normalisation, rounding). */
 export const add = (a, b, fmt, { rounding = "nearest-even" } = {}) => addCore(a, b, fmt, rounding, false);
+/** a - b, as add. */
 export const sub = (a, b, fmt, { rounding = "nearest-even" } = {}) => addCore(a, b, fmt, rounding, true);
 
 /** Text (a decimal, a fraction such as 1/3, -0, inf, -inf, nan) to the nearest value of the format. */

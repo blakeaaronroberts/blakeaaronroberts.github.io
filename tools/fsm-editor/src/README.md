@@ -24,6 +24,7 @@ flowchart TD
   FIL --> TIM["timing.js"]
   CIR --> ANA
   CFG --> LBL["labels.js"]
+  CFG --> LAY["layout.js"]
   IDX -.-> REV["reverse.js"]
   REV --> SV
   EQ -.-> FRE["fromeq.js"]
@@ -36,6 +37,7 @@ flowchart TD
 | `doc.js` | Document and every edit (`addState`, `moveState`, `removeState`, `renameState`, `addArc`, `setWhen`, `setMachine`, `setOptions`, `setSource`, `setEncoding`, `setCode`), `toFsm`, `fromFsm`, `parse`, `serialize`, `problems`, layout and options text. `FORMAT = "fsm-diagram/0.3"`, `GRID = 10`, `RADIUS = 70`. |
 | `arcs.js` | Arc geometry worked out at draw time (`geometry`, `entryArrow`, `distToArc`, `arrowAt`). |
 | `draw.js` | SVG of the diagram (`diagramSvg`, `diagramBody`), `typesetNeeded`, `labelBox`, `plainPack`. |
+| `layout.js` | `untangle(doc)`: moves as few states as it can so that no two arcs cross and no arc runs through a state. |
 | `labels.js` | Arc label modes: `expression` or `vector` (`patternsOf`, `expressionOf`, `convertLabel`). |
 | `analysis.js` | `analyze(doc)` (overlaps, unspecified inputs, problems), `flags`, `flagText`, `conditionOf`. |
 | `tabled.js` | State and transition tables as data (`stateTable`, `transitionTable`), and `tableToDoc` for a typed table. |

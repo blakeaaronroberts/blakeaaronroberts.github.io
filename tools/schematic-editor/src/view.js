@@ -14,6 +14,7 @@ import { place } from "./geometry.js";
 
 
 const NS = "http://www.w3.org/2000/svg";
+/** The id of an element type's <symbol> in the page. */
 export const symbolId = (type) => `fe-sym-${type}`;
 
 /** A selected wire's outline: a dashed ink line wider than the wire. The net and floating (Z) wires use the accent blue, so
@@ -23,6 +24,7 @@ export function selectedWireOutline(id, points, { ink, lw }) {
 }
 const same = (a, b) => a.toUpperCase() === b.toUpperCase();
 
+/** Draw the document into `svg` on the shared camera. The result has render(), setSymbols() and the camera's methods. */
 export function createView(svg, basePack, { onCamera } = {}) {
   // Palette previews reuse these <symbol>s. Colours baked into the pack's SVGs go through the active pack's mapping,
   // so the palette matches the canvas (as shipped in light; dark roles in dark).

@@ -1,6 +1,6 @@
 # tools/logic
 
-The Boolean-logic and number-systems tools. Seven small tools plus one DOM-free data core. Each tool is a folder with its own `src/index.js` that exports the suite's mount interface. Logic itself is not here: it lives in `tools/shared/src/logic/` and in the pinned circuit-model copy `tools/shared/src/logic/model/`.
+The Boolean-logic, number-systems and timing tools: eight small tools, one worked example (`adder-flagship/`) and one DOM-free data core (`requirements/`). Each tool is a folder with its own `src/index.js` that exports the suite's mount interface. Logic itself is not here: it lives in `tools/shared/src/logic/` and in the pinned circuit-model copy `tools/shared/src/logic/model/`.
 
 ## Position in the hierarchy
 
@@ -12,6 +12,9 @@ The Boolean-logic and number-systems tools. Seven small tools plus one DOM-free 
 | `solver/` | Boolean step-by-step solver and prover | `function` | nothing | [solver](solver/README.md) |
 | `function-lab/` | One function in four views (table, map, circuit, steps) | `function`, `circuit` | `function` | [function-lab](function-lab/README.md) |
 | `number-systems/` | Base conversion, signed integers, add/subtract, BCD, fixed and floating point, codes | nothing | nothing | [number-systems](number-systems/README.md) |
+| `adder-delay/` | Ripple, block-lookahead and prefix adder delays; longest and shortest path of a small gate network | nothing | nothing | [adder-delay](adder-delay/README.md) |
+| `setup-hold/` | Setup and hold slack, least clock period, highest clock rate | nothing | nothing | [setup-hold](setup-hold/README.md) |
+| `adder-flagship/` | One full adder used as a ripple-carry adder and as a serial adder: example files and a page, no `src/` | n/a | n/a | [adder-flagship](adder-flagship/README.md) |
 | `requirements/` | DOM-free requirements data core, model v1 (see warning below) | n/a | n/a | [requirements](requirements/README.md) |
 
 ```mermaid
@@ -23,13 +26,16 @@ flowchart TD
     SOL[solver]
     FL[function-lab]
     NS[number-systems]
+    AD[adder-delay]
+    SU[setup-hold]
     LR["requirements (core, no UI)"]
   end
   SH["tools/shared/src<br/>tool.js, logic/*, shell, embed, editor/shell"]
   MODEL["tools/shared/src/logic/model<br/>pinned circuit-model copy"]
   FL -->|"formats only"| AN
   FL -.->|"lazy mountView"| TT & KM & SOL
-  AN & TT & KM & SOL & FL & NS --> SH
+  FL -->|"drawing only"| SE["tools/schematic-editor"]
+  AN & TT & KM & SOL & FL & NS & AD & SU --> SH
   SH --> MODEL
   FE["figure-editor (Workbench)"] --> AN & TT & KM & SOL & NS
   REQ["tools/requirements"] --> LR
@@ -39,7 +45,7 @@ flowchart TD
 Dependencies that cross tool folders (checked by `tools/shared/test/boundary.test.js`, which allows another tool only through its `src/index.js`):
 
 - `function-lab/src/index.js` imports `formats` from `analyze/src/index.js`.
-- `function-lab/src/views.js` lazy-imports `truth-table`, `kmap` and `solver` through their `src/index.js`.
+- `function-lab/src/views.js` lazy-imports `truth-table`, `kmap` and `solver` through their `src/index.js`, and the Schematic Editor's to draw the gate circuit.
 - `tools/requirements` and `tools/doc-generator` import `requirements/src/index.js`.
 - Everything else goes to `tools/shared/src/`.
 
@@ -106,7 +112,8 @@ flowchart LR
 
 - Page: `quarto preview`, open `tools/logic/<tool>/`. Do not run `quarto render` while a preview runs.
 - Tests: `quarto run tools/logic/<tool>/test/run.js`. Each `run.js` starts Quarto's Deno with `deno test --no-config --no-lock --no-remote` over its `test/` folder; no network, no DOM.
-- CI (`.github/workflows/publish.yml`): `analyze`, `kmap`, `number-systems`, `solver`, `truth-table` run. **`function-lab` and `requirements` do not run in CI** (engineer review E1, drift noted in `docs/SCRIBE_HANDOFF.md`). Run them by hand.
+- CI (`.github/workflows/publish.yml`) runs all ten suites in this folder on every push to `main`.
+- `page.css` is the page-level layout every logic page loads: one centred work column that clears the floating rail.
 
 ## Extend
 
@@ -114,6 +121,3 @@ flowchart LR
 - Strings: edit `strings.md` (Blake's copy); `/updatestrings` regenerates `strings.js` and `strings.json`. Do not edit those by hand.
 - Logic belongs in `tools/shared/src/logic/`, not here; the pinned model under `shared/src/logic/model/` is written only by `tools/shared/scripts/copy-model.js`.
 
-## Known drift
-
-- `docs/ARCHITECTURE.md` (section 5, section 2) still says the logic tools do not use the mount interface and lists `tools/logic/common`. Code wins: every tool here has `meta`, `mount`, `load`, `save`, `on`.

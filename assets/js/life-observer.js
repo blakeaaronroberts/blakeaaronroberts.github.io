@@ -1,3 +1,8 @@
+// Bookkeeping for the Conway page's pattern log and charts. Pure; no DOM.
+/**
+ * The running record of one pattern: first and last generation, top-left cell, sightings and peak count.
+ * Counting the same generation twice adds only what is new.
+ */
 export function recordSighting(previous, generation, count, cells) {
   const sameGeneration = previous?.countGeneration === generation;
   const priorCount = sameGeneration ? previous.generationCount : 0;
@@ -14,6 +19,7 @@ export function recordSighting(previous, generation, count, cells) {
   };
 }
 
+/** Bins of equal width over [generation, population] samples, as { min, max, count }; [] without samples. */
 export function populationHistogram(samples, binCount = 8) {
   if (!samples.length) return [];
   const max = Math.max(...samples.map(([, population]) => population));
@@ -25,6 +31,10 @@ export function populationHistogram(samples, binCount = 8) {
   return bins;
 }
 
+/**
+ * How many of pattern `id` were alive, as segments { start, end, count } over generations. A null count means unknown
+ * (the log was truncated, or detection was off).
+ */
 export function automataTimeline(events, id, lastGeneration, truncated) {
   let count = truncated ? null : 0;
   let start = 0;

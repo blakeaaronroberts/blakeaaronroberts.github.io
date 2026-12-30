@@ -7,6 +7,7 @@ import { ERRORS, TEXT, fill } from "../strings.js";
 import { MAX_WIDTH, checkWidth } from "../numbers.js";
 import { MAX_DIGITS } from "./bcd.js";
 
+/** To and from each code: Gray, excess-3, offset binary. */
 export const CODE_MODES = ["gray", "ungray", "xs3", "unxs3", "offset", "unoffset"];
 const step = (key, params, rows, result) => ({ key, params, layout: "lines", rows, result });
 const nib = (v) => v.toString(2).padStart(4, "0");
@@ -64,6 +65,7 @@ function offset(mode, s, w) {
   return done(mode, bits, String(v), [head, step("offsetSubtract", {}, [`${bits} = ${raw}`, `${raw} - ${bias} = ${v}`], String(v))], back === bits, back);
 }
 
+/** See the header. */
 export function codesWorked({ mode = "gray", a = "", w } = {}) {
   const s = String(a).replace(/[\s_]/g, "");
   if (s === "") return { empty: true };

@@ -42,6 +42,7 @@ export function migrateBeta(get, set, now = new Date().toISOString()) {
 
 export const FLAG_R1 = "figure-editor/migrated-r1";
 
+/** The second one-time move (R1). `get` and `set` read and write storage. Null when it already ran. */
 export function migrateR1(get, set, now = new Date().toISOString()) {
   if (get(FLAG_R1)) return null;
   const moved = [], B = (k) => get(`figure-editor-beta/${k}`), F = (k) => get(`figure-editor/${k}`);

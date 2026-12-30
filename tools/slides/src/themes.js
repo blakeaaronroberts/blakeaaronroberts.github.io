@@ -2,6 +2,7 @@
 // A theme is accepted only if it names itself (`/* @theme name */`) and reaches nothing outside the deck: no remote address,
 // no remote @import, no script. Errors are returned as text for the page to show.
 
+/** Marp's own themes, chosen by the `theme:` directive. */
 export const BUILTIN_THEMES = ["default", "gaia", "uncover"];
 export const MAX_THEME_BYTES = 200_000;
 

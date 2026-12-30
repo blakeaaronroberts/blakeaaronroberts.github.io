@@ -1,3 +1,4 @@
+// The Timing Diagram's HTML: its Source and Diagram views, the page around them, and the Workbench dock's settings.
 import { sourceButtonsHtml } from "../../shared/src/source-buttons.js";
 import { createShell, shellHtml } from "../../shared/src/editor/shell/index.js";
 import { normalizeRail } from "../../shared/src/editor/shell/rail.js";

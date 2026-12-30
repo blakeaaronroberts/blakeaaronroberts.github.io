@@ -9,7 +9,7 @@ disagree, the code wins. They are not rendered into the site (plain Markdown;
 | Group | Files |
 |---|---|
 | Suite and engine | `engine-memo.md` (SystemVerilog, simulation, analog; approved 2026-11-19), `r1-modular-tools.md`, `plan1-design-flow.md`, `figure-editor.md` |
-| Shell and workbench | `shell1-plan.md`, `shell2-plan.md`, `wb1-fsm-plan.md`, `wb2-workbench-layout-plan.md` (+ `wb2-workbench-layout/` figures), `wb3-plan.md`, `ec1-editor-core-plan.md` |
+| Shell and workbench | `ux1-site-overhaul.md`, `shell1-plan.md`, `shell2-plan.md`, `wb1-fsm-plan.md`, `wb2-workbench-layout-plan.md` (+ `wb2-workbench-layout/` figures), `wb3-plan.md`, `ec1-editor-core-plan.md` |
 | Editors and logic | `e3-timing-wysiwyg-plan.md`, `fsm2-plan.md`, `f22-systemverilog-plan.md`, `n1-number-systems-plan.md`, `tm5-plan.md` |
 | Requirements and documents | `er1-engineering-requirement-plan.md`, `er6-streamline-plan.md`, `dg2-outline-plan.md`, `px1-project-import-export-plan.md` |
 | Slides and embedding | `marp-slides.md`, `m2-marp-integration-plan.md`, `emb1-embeddable-plan.md`, `sim1-simulator-plan.md`, `str1-strings-plan.md` |

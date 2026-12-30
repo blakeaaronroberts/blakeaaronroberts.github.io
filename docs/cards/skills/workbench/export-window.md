@@ -8,7 +8,7 @@ covers:
   - tools/schematic-editor/src/projectimport.js
   - tools/schematic-editor/src/app.js
 needs: [skills/shared/project-zip, skills/checks]
-verified: e93f6b0
+verified: 229276cf
 ---
 
 # Export window

@@ -1,3 +1,4 @@
+// Colours that come from page tokens keep their order on the way to the worker.
 import { ink } from "../../assets/js/aftercurrent-art.js";
 const ok = (a) => {
   if (!a) throw Error("assertion failed");

@@ -1,3 +1,4 @@
+// Sources read from other tools' autosaves and files, the project ZIP round trip, and the session's autosave and Undo.
 import * as M from "../src/model.js";
 import { presetById } from "../src/outline.js";
 import { buildDocProject } from "../src/projectio.js";

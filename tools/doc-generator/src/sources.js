@@ -11,6 +11,7 @@ import { FORMAT, parseDoc } from "./model.js";
 export const SOURCE_KEYS = Object.freeze({ diagram: ["block-diagram/source"], requirements: ["requirements/requirements"], interfaces: ["interface-definition/interfaces"] });
 const dec = new TextDecoder("utf-8", { fatal: false });
 
+/** No source of any kind. */
 export const emptySources = () => ({ diagram: null, requirements: null, interfaces: null });
 
 /** What a piece of text is: { kind: "diagram" | "requirements" | "interfaces" | "document", value } or { kind: null, why }. */

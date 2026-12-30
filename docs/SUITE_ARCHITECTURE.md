@@ -2,7 +2,7 @@
 title: "Architecture of the suite: how the repositories, formats and tools fit together"
 module: suite
 doc-type: explanation
-updated: 2026-12-16
+updated: 2026-12-29
 draft: true
 ---
 
@@ -11,7 +11,7 @@ draft: true
 > **Draft for Blake's approval.** Nothing on this page is approved. It is
 > written from [VISION.md](../VISION.md) and the three repository pages
 > (`docs/ARCHITECTURE.md` here, in `circuit-model` and in `manimations`), and
-> checked against the pin files in this repository on 2026-11-28. Where this
+> checked against the pin files in this repository on 2026-12-29. Where this
 > page and a repository's own architecture page disagree, that page and the
 > code win, and this page is wrong. The repository pages hold the detail; this
 > one holds the picture that spans them.
@@ -55,7 +55,7 @@ These are the interfaces (VISION.md section 4). The schemas live in
 | `trace` | Every net's value at every step | 0.1 | Simulator | Timing Diagram, frames (animation: the intended route, see section 5) |
 | `function` | A Boolean function: truth table, expressions, variable names | 0.1 | Logic tools; `analyze/` | Logic tools, Figure Editor |
 | `fsm` | A finite state machine | 0.1 | FSM library | Conversions to table, equations, circuit, scenario |
-| Symbol pack | Each element as one SVG plus one JSON file of pins, grid and roles | schema 0.1; the pack itself is labelled `symbols/0.3` | `manimations` (`export_symbols.py`) | `circuit-model` (stores it), site editors (draw with it) |
+| Symbol pack | Each element as one SVG plus one JSON file of pins, grid and roles | schema 0.1; the pack the site pins is labelled `symbols/0.6` | `manimations` (`export_symbols.py`) | `circuit-model` (stores it), site editors (draw with it) |
 | SystemVerilog | Source text in, source text out | the language itself | Exporter in `circuit-model` | Importer in `circuit-model` (slang for structure, Yosys for behaviour) |
 
 The Schematic Editor reads `circuit/0.2`, `0.3` and `0.4` and writes `0.3` or
@@ -97,7 +97,7 @@ Three things travel between repositories:
 1. **The symbol pack goes from `manimations` to `circuit-model` to the site.**
    The exporter writes the pack into a sibling checkout (`../circuit-model/symbols`,
    a convention, not a checked path). `circuit-model` commits it and tags it
-   `symbols-v…` (newest in the clone: `symbols-v0.3.0`). The site copies it
+   `symbols-v…`. The site copies it
    into `tools/schematic-editor/symbol-pack/`, with a `MANIFEST.json` that
    names the tag and commit. The browser editors draw with it, so a symbol in
    the editor is the symbol the toolbox draws.
@@ -112,10 +112,10 @@ Three things travel between repositories:
    `manimations` has no simulator and no trace reader, and its animations use
    their own small `Signal` helper (`circuits.py`).
 
-On 2026-12-16 the pins in the site (`tools/schematic-editor/MODEL_PIN.json`)
+On 2026-12-29 the pins in the site (`tools/schematic-editor/MODEL_PIN.json`)
 were: editors, simulator and SystemVerilog import `model-v0.19.0`; the logic
 tools' model copy (`tools/shared/src/logic/model/`) `model-v0.20.0`; symbol
-pack `symbols-v0.5.4`. How far a pin trails the newest tag is a decision, and
+pack `symbols-v0.6.1`. How far a pin trails the newest tag is a decision, and
 nothing reports it automatically.
 
 ## 5 How the pieces become one output
@@ -150,15 +150,15 @@ VISION.md describes but no code implements.
 Each tool is small, has its own page and does one job (VISION.md sections 2
 and 4). The site's `docs/ARCHITECTURE.md` holds the module map; the shape is:
 
-- **Seventeen modules** (`tools/` and `tools/logic/`) share one **mount
+- **Twenty modules** (`tools/` and `tools/logic/`) share one **mount
   interface** (`tools/shared/src/tool.js`, interface 1): `mount(element,
   options)` returns `load`, `save`, `on`, `off`, `command`, `commands`, `panes`
   and `destroy`, and each `index.js` exports `meta` (what it reads and writes).
-  A format a tool does not handle throws. Two modules have no mount yet
-  (`logic/number-systems`, `logic/requirements`). The editors cover circuits
+  A format a tool does not handle throws. One module, the data model
+  `logic/requirements`, has no page and no mount. The editors cover circuits
   (Schematic Editor, Timing Diagram, FSM Editor, Simulator), systems
-  (Block Diagram, Requirements, Interface Definition, Documentation Generator),
-  Slides, and the logic tools.
+  (Block Diagram, Requirements, Interface Definition, Documentation Generator,
+  Markdown to LaTeX), Slides, and the logic tools.
 - The **Figure Editor** is the composite, served as the Workbench: it mounts
   the others as tabs and **injects** the slide, ZIP and LaTeX table parts into
   the Schematic Editor, so the Schematic Editor never imports the composite.
@@ -210,9 +210,9 @@ fault list. The repository pages say more.
 5. **Output depends on the poppler version.** The pack export differs between
    poppler releases, so a clean regeneration on another machine may not match
    the committed pack byte for byte (the `manimations` page, weakness 4).
-6. **Interface coverage is not complete.** `logic/number-systems` and
-   `logic/requirements` have no mount; CI runs 15 tool suites but not
-   `doc-generator`, `logic/function-lab` or `logic/requirements`.
+6. **Interface coverage is not complete.** Six tools mount but read and write
+   no shared format (the form tools, Slides, Number Systems); CI runs 21 tool suites but not
+   `md-to-latex`, `specimen`, `workbench` or the toys.
 7. **A consumer's copy is not checked for completeness.** A copy can omit a
    file the module now needs, as happened once with `sim/flatten.mjs`.
 

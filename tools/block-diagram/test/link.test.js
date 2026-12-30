@@ -1,3 +1,4 @@
+// Arrow-to-interface links: flags, stubs, the stored interface set and the #id address.
 import * as D from "../src/doc.js";
 import { project } from "../src/views.js";
 import { arrowLinkFlags, stubInterfaces } from "../../shared/src/design/link.js";

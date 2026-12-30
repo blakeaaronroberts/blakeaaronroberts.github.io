@@ -47,6 +47,7 @@ function pair(list) {
   return partner;
 }
 
+/** The bracket or block word at the caret and its partner, or null. */
 export function matchAt(text, caret, end = caret) {
   if (caret !== end) return null;
   const list = candidates(String(text));

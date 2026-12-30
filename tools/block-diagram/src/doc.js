@@ -27,12 +27,15 @@ import { route } from "../../shared/src/editor/router.js";
 import { SHAPES as BLOCK_SHAPES, canonicalParams, geometryOf, leadEnd, minSize, normalizeBlock } from "../../shared/src/editor/symbols/block.js";
 import { STRINGS } from "./strings.js";
 
+/** The version written. parse also reads OLD_FORMATS and brings them forward. */
 export const FORMAT = "block-diagram/0.7";
 export const OLD_FORMATS = Object.freeze(["block-diagram/0.1", "block-diagram/0.2", "block-diagram/0.3", "block-diagram/0.4", "block-diagram/0.5", "block-diagram/0.6"]);   // read, then migrated forward
 export const SHAPES = Object.freeze([...BLOCK_SHAPES]);
 export const SIDES = Object.freeze(["n", "e", "s", "w"]);
 export const ARROWS = Object.freeze(["none", "start", "end", "both"]);
+/** The text fields of a block, which another tool may fill (fillFields). */
 export const BLOCK_FIELDS = Object.freeze(["name", "tag", "desc", "link"]);
+/** In px: the grid, one module, one pin step and how near a click must be to a port. */
 export const GRID = 10, MODULE = 20, STEP = 10, PORT_PICK = 6;
 export const MIN_SIZE = MODULE;
 /** The shapes the place buttons offer (a square is a box of equal sides). */
@@ -51,8 +54,11 @@ const snap = (v) => Math.round(v / GRID) * GRID;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const text = (v, max = 400) => String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").slice(0, max);
 
+/** An empty diagram. */
 export const newDoc = (title = STRINGS.newTitle) => ({ format: FORMAT, title: text(title, 80), seq: 0, blocks: [], edges: [] });
+/** The block with this id, or null. */
 export const block = (doc, id) => doc.blocks.find((b) => b.id === id) ?? null;
+/** The arrow with this id, or null. */
 export const edge = (doc, id) => doc.edges.find((e) => e.id === id) ?? null;
 const replaceBlock = (doc, id, fn) => ({ ...doc, blocks: doc.blocks.map((b) => (b.id === id ? fn(S(b)) : b)) });
 const need = (doc, id) => block(doc, id) ?? (() => { throw new Error(`no block "${id}"`); })();
@@ -108,6 +114,7 @@ export function sizeFor(shape, size = "medium") {
   return base.map((v) => Math.max(2, Math.round(v * f)));
 }
 
+/** Add a block of a palette shape with its top-left corner near `at`. `size` is a name, or [w, h] in modules. */
 export function addBlock(doc, shape, at = [0, 0], size = "medium") {
   const kind = LEGACY[shape] ?? shape;
   if (!SHAPES.includes(kind) || !DEFAULT_SIZE[shape]) throw new Error(`not a shape: ${shape}`);
@@ -117,6 +124,7 @@ export function addBlock(doc, shape, at = [0, 0], size = "medium") {
   return { doc: { ...d, blocks: [...d.blocks, b] }, id };
 }
 
+/** Move a block by dx, dy px; its arrows follow. */
 export function moveBlock(doc, id, dx, dy) {
   need(doc, id);
   return replaceBlock(doc, id, (b) => ({ ...b, x: b.x + Math.round(dx), y: b.y + Math.round(dy) }));
@@ -156,6 +164,7 @@ export function scaleAll(doc, factor, about = [0, 0]) {
   };
 }
 
+/** Set one of BLOCK_FIELDS. */
 export function setBlockField(doc, id, field, value) {
   if (!BLOCK_FIELDS.includes(field)) throw new Error(`not a block field: ${field}`);
   need(doc, id);
@@ -197,6 +206,7 @@ export function addPort(doc, id, side, t = 0.5) {
   return { doc: nd, port };
 }
 
+/** Remove a named pin and the arrows on it. */
 export function removePort(doc, id, port) {
   need(doc, id);
   const nd = replaceBlock(doc, id, (b) => {
@@ -208,6 +218,7 @@ export function removePort(doc, id, port) {
 }
 const touches = (e, id, port) => (e.from.block === id && (!port || e.from.port === port)) || (e.to.block === id && (!port || e.to.port === port));
 
+/** Remove a block and the arrows on it. */
 export function removeBlock(doc, id) {
   need(doc, id);
   return { ...doc, blocks: doc.blocks.filter((b) => b.id !== id), edges: doc.edges.filter((e) => !touches(e, id)) };
@@ -294,6 +305,7 @@ export function shiftCorners(doc, ids, dx, dy) {
 /** Move corner `i` of an edge to `at`. */
 export const moveCorner = (doc, id, i, at) => ({ ...doc, edges: doc.edges.map((e) => (e.id === id && e.via?.[i] ? { ...e, via: e.via.map((q, j) => (j === i ? at.map(Math.round) : q)) } : e)) });
 
+/** Join two ends with an arrow; `via` holds optional corners in px. */
 export function addEdge(doc, from, to, arrows = "end", via = []) {
   if (isFree(from) && isFree(to)) throw new Error("one end of an arrow must be on a block");
   for (const end of [from, to]) endPoint(doc, end);   // both ends must exist
@@ -303,6 +315,7 @@ export function addEdge(doc, from, to, arrows = "end", via = []) {
   return { doc: { ...d, edges: [...d.edges, { id, from: cleanEnd(from), to: cleanEnd(to), arrows, label: null, props: {}, ...(via.length ? { via: via.map((q) => [...q]) } : {}) }] }, id };
 }
 
+/** Change which ends of an arrow have heads (`patch.arrows`). Label, properties and interface have their own setters. */
 export function setEdge(doc, id, patch) {
   if (!edge(doc, id)) throw new Error(`no edge "${id}"`);
   if (patch.arrows !== undefined && !ARROWS.includes(patch.arrows)) throw new Error(`not an arrow mode: ${patch.arrows}`);
@@ -319,6 +332,7 @@ export function setEdgeInterface(doc, id, interfaceId) {
 /** Store links from the interface tool: [{ arrowId, interfaceId }]. Unknown arrows are skipped. */
 export const applyLinks = (doc, links = []) => links.reduce((d, l) => (edge(d, l.arrowId) ? setEdgeInterface(d, l.arrowId, l.interfaceId) : d), doc);
 
+/** Remove one arrow. */
 export const removeEdge = (doc, id) => ({ ...doc, edges: doc.edges.filter((e) => e.id !== id) });
 
 /** The single label of an edge: a patch of { text, mode, t }. Empty text removes the label. */

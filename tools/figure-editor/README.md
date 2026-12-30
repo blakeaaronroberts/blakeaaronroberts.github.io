@@ -20,13 +20,13 @@ flowchart TD
   MOD --> DG[doc-generator]
   MOD --> SOL[logic/solver]
   MOD --> NS[logic/number-systems]
-  MOD --> SL[slides]
+  MOD -.->|"import() on first use"| SL[slides]
   FE --> FN["function.js: logic/analyze, truth-table, kmap, solver"]
   FE --> SH["shared/src (tool.js, editor/lifetime.js, ...)"]
   X["figure-editor-beta (redirect page)"] -.-> PG
 ```
 
-The Workbench is a hub: `index.js`, `modules.js` and `function.js` import the `index.js` of many tools. The static import closure is large (all tab modules load eagerly except Slides, which loads lazily). See the REV1 engineer review (findings E2, E4).
+The Workbench is a hub: `index.js`, `modules.js` and `function.js` import the `index.js` of many tools. The tools in `modules.js`, the Simulator and the FSM Editor's mount load with `import()` when their tab is first opened (PERF2), so the page paints before their code arrives. The Schematic Editor, Timing Diagram, the four Function Lab tools and the FSM Editor's DOM-free code (through `tofsm.js` and `fsmcodec.js`) are static imports. A tool that fails to load breaks only its own tab, which shows the error.
 
 ## Mount contract
 
@@ -101,6 +101,10 @@ flowchart LR
   DOCS["Requirements, Interface, Block Diagram"] -->|"shared storage keys"| DG["Doc Generator (follows)"]
 ```
 
+### What the export ZIP holds
+
+The Export window's Project target writes one ZIP. `project.json` lists every other file. The parts that open again are `circuit.json`, `timing.json`, `truth-table.json`, `simulator.json`, `settings.json`, `layout.json`, `diagram.json`, `fsm.json`, `requirements.json` and `document.json`; a part with nothing in it is left out, and `history/saves.json` is written only when asked for. Figures, the LaTeX report, SystemVerilog and tables are `derived`: written for reading, never read back. Format: [docs/PROJECT_FORMAT.md](../../docs/PROJECT_FORMAT.md).
+
 ## Run and test
 
 ```
@@ -113,7 +117,7 @@ CI runs `test/run.js` (unit tests). `check.js` drives headless Chrome against th
 
 ## How to extend
 
-- A tool with a tab of its own: add `module(key, store, tool, extra)` to `MODULES` in `src/modules.js` (it is mounted with `chrome: true`; its side panes go to the host's rail), add its tab to `SECTIONS` and an icon to `TAB_ICONS` in `src/tabs.js`, and its CSS to `tools/workbench/index.qmd`. `lendToolbar(element, key)` moves a tool's own Tool, Edit, Clipboard, View and file buttons to the Workbench's top bar on its tab (Block Diagram only so far).
+- A tool with a tab of its own: add `module(key, store, tool, extra)` to `MODULES` in `src/modules.js` (`tool` is a function that calls `import()`; the tool is mounted with `chrome: true` and its side panes go to the host's rail), add its tab to `SECTIONS` and an icon to `TAB_ICONS` in `src/tabs.js`, its key to `WORKBENCHES` in `src/domains.js`, and its CSS to `TAB_CSS` in `tools/workbench/tab-css.js`. `lendToolbar(element, key)` moves a tool's own Tool, Edit, Clipboard, View and file buttons to the Workbench's top bar on its tab (Block Diagram only so far).
 - A new on-screen string: edit `strings.md`, not `src/strings.js` (see [src/README.md](src/README.md)).
 - A part the Schematic Editor should be lent: add it to `parts` in `src/index.js`.
 

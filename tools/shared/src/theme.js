@@ -19,6 +19,7 @@ export function setTheme({ site, canvas = site }, { doc = document } = {}) {
   applyTheme(site, { doc, canvas });
 }
 
+/** Put the light or dark look on the document. */
 export function applyTheme(dark, { doc = document, canvas = dark } = {}) {
   for (const l of doc.querySelectorAll("link.quarto-color-scheme")) {
     const alt = l.classList?.contains("quarto-color-alternate");
@@ -36,6 +37,7 @@ export function applyTheme(dark, { doc = document, canvas = dark } = {}) {
   root.setAttribute?.("data-canvas", canvas ? "dark" : "light");
 }
 
+/** Keep the look in step with the site's own light and dark switch. */
 export function followSiteTheme({ doc = document, win = window } = {}) {
   if (doc.documentElement.dataset?.embedTheme) return () => {};   // ?theme= pins an embed
   applyTheme(isDark({ doc, win }), { doc });

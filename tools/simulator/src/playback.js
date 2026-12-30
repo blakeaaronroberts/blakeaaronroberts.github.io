@@ -29,6 +29,7 @@ export function instantsOf(trace) {
   return out;
 }
 
+/** A cursor over a finished trace; its methods are listed in src/README.md. */
 export function createPlayback(trace) {
   const instants = instantsOf(trace);
   const state = new Map(trace.signals.map((s) => [s, "X"]));

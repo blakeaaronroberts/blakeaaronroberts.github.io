@@ -1,4 +1,5 @@
 // One mapping drives the raster, probe anchors, brush and pointer coordinates.
+/** The mapping for a stage of w by h pixels: split for two worlds, turned a quarter when tall, cropped unless `fit`. */
 export function camera(w, h, split, fit) {
   const stacked = split && h > w;
   const width = w / (split && !stacked ? 2 : 1), height = h / (stacked ? 2 : 1);
@@ -34,6 +35,7 @@ export function camera(w, h, split, fit) {
     },
   };
 }
+/** The camera of the page's stage as it is now. */
 export function viewport($, split) {
   let stage = $("stage"),
     fit = $("fit").getAttribute("aria-pressed") === "true";

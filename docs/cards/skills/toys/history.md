@@ -5,7 +5,7 @@ owner: builder-toys
 covers:
   - toys/history.qmd
 needs: [skills/toys/conway, skills/toys/protocol, skills/checks]
-verified: 2420a0e
+verified: 229276cf
 ---
 
 # Simulation History

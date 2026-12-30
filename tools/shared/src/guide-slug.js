@@ -9,6 +9,7 @@ export const GUIDE_SLUGS = ["block-diagram", "doc-generator", "fsm-editor", "int
 const LOGIC = ["function-lab", "truth-table", "kmap", "solver", "analyze", "number-systems", "adder-delay", "setup-hold", "function"];
 const VIEWS = { figure: "schematic-editor", timing: "timing-diagram", slide: "slides", sv: "simulator", function: "logic-tools" };
 
+/** The guide page for a tool id or a Workbench view name; "index" when it is not known. */
 export function guideSlug(id) {
   const k = VIEWS[id] ?? id;
   if (LOGIC.includes(k)) return "logic-tools";

@@ -41,6 +41,9 @@ shell: { el, root, toolbar, left, stack, statusEl, keys, mountPanes(ctx), life, 
 | `toolbar.js` | `toolbarHtml`, `groupHtml` | Toolbar groups (a group with `raw` is used as is) |
 | `panes.js` | `paneHtml`, `panesHtml`, `mountPanes`, `RAIL_HTML` | Flyout panes and the rail |
 | `rail-controls.js` | `railControlsHtml`, `bindRailControls`, `RAIL_CONTROLS` | SHELL3: the shared Undo, Redo and Open at the top of the rail, on every tool. A tool keeps no copy in its toolbar. Its `[data-cmd="undo"|"redo"|"open"]` handler hears the click (or `bindRailControls` runs a tool-interface); a command the tool lacks stays disabled. `formSpec({ openable })` and the spec's `openable` turn Open on. |
+| `float.js` | `normalizeFloat`, `resizedWidth`, `DEFAULT_DOCK`, `DOCK_MIN_W` | Pure: which side the flyout docks on, and its width |
+| `top-rail.js` | `arrangeTopRail`, `centreTools`, `textItems`, `TOP_RIGHT`, `TOP_TEXT`, `TOP_ICONS` | The top rail's one order: title left, commands centre, file commands and Export right |
+| `strip.js` | `stripHtml`, `mountStrip`, `addStripToggle` | The phone strip (under 600 px): Undo, Redo, Open and the properties toggle |
 | `rail.js` | `fitFor(width)`, `railPanes`, `togglePane`, `normalizeRail`, `flyoutLayout`, `hideOrRestore`, `openFor`, `paneKey`, `RAIL_ICONS`, `KEEP_FROM` 1024, `SINGLE_BELOW` 600, `WIDTH_MIN` 160, `WIDTH_MAX` 480, `WIDTH_STEP` 16 | Pure rail and flyout state. `fitFor(width)` sets `data-fit` on `.fe`: narrow under 600, compact under 900, medium under 1024, wide |
 | `status.js` | `statusHtml`, `cellHtml`, `cellOf` | Status bar cells |
 | `keys-panel.js`, `keychips.js` | `keysHtml`, `createKeysPanel`, `keyChips` | The Keys dialog (opened with `?`) |

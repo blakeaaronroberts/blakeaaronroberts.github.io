@@ -61,8 +61,10 @@ export function lineOffset(text, line) {
   return at;
 }
 
+/** A mark's text for its tooltip. */
 export const describe = (mark) => `Line ${mark.line}: ${mark.messages.join("; ")}`;
 
+/** All marks as one line for the status text; "" when there are none. */
 export function summary(marks) {
   if (!marks.length) return "";
   const n = marks.length;

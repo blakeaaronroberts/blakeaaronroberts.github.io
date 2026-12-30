@@ -3,7 +3,7 @@
 //   const tool = await mount(element, { storage, embedded, links })   storage: a key prefix for the autosave and the rail
 //   (none: nothing is kept); a disconnected tool (embed) keeps its own copy under "embed/". tool.panes: Inputs and Results, for a host.
 //
-// No shared format: the requirements document is this tool's own JSON (tools/logic/requirements, version 1), so `reads` and
+// No shared format: the requirements document is this tool's own JSON (model.js, version 2; version 1 is migrated), so `reads` and
 // `writes` are empty. The tool offers load(text)/save() of that JSON directly. Events: change (no payload; read save() on demand).
 import { emitter } from "../../shared/src/tool.js";
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";

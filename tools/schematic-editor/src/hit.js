@@ -80,6 +80,7 @@ const bodies = {
   },
 };
 
+/** Hit tests in priority order: the first one that answers wins. */
 export const PROVIDERS = [points, wires, text, bodies];
 
 /**

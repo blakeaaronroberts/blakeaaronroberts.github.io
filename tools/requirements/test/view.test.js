@@ -1,3 +1,4 @@
+// The page, on the DOM stand-in (dom.js).
 import { installDom } from "./dom.js";
 import { createSession } from "../src/state.js";
 import { createView } from "../src/view.js";

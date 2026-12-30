@@ -1,3 +1,4 @@
+// CSV or tab-separated text to a LaTeX table, for the Truth table export. Pure; no DOM.
 const LATEX_ESCAPE = {
   "\\": "\\textbackslash{}",
   "{": "\\{",
@@ -29,6 +30,7 @@ function splitRow(line, delimiter) {
   return cells;
 }
 
+/** Rows of cells from pasted text. Throws a plain message when the rows are ragged. */
 export function parseTable(text) {
   const lines = String(text ?? "").replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
   if (!lines.length) throw new Error("Enter a truth-table header.");

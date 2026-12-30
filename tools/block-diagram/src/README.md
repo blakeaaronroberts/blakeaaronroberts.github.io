@@ -10,7 +10,8 @@ ES modules. Everything except `index.js` `mount` and `links.js` (storage) is DOM
 | `draw.js` | SVG: blocks, edges, labels, selection | `diagramSvg`, `diagramBody`, `typesetNeeded`, `texNeeded`, `labelBox`, `exportFormats`, `outputName`, `plainPack`, `LABEL_PX = 25` |
 | `views.js` | Naming rule `from_to_type` and the three views | `VIEWS` (`system`, `architecture`, `block`), `NAMES` (`full`, `abbreviated`), `EXTERNAL`, `SYSTEM_ID`, `parseName`, `typeOf`, `fullName`, `syncNames`, `project`, `part` |
 | `links.js` | Reads and writes the Interface Definition tool's autosave | `INTERFACES_KEY = "interface-definition/interfaces"`, `interfacesKeyFor`, `storageInterfaces`, `memoryInterfaces` |
-| `strings.js` | Every on-screen string; `strings.md` at the tool root is the editable copy | `STRINGS`, `PLACE_NAMES`, `SIZE_NAMES`, `SHAPE_NAMES`, `fill` |
+| `starter.js` | The starter example an empty diagram offers | `starter(doc)` |
+| `strings.js` | Every on-screen string; `strings.md` at the tool root is the editable copy | `STRINGS`, `PLACE_NAMES`, `SIZE_NAMES`, `SHAPE_NAMES`, `STARTER`, `fill` |
 | `block-diagram.css` | Theme roles only | |
 
 ```mermaid

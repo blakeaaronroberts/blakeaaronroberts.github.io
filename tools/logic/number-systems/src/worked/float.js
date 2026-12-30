@@ -84,6 +84,7 @@ function operandSteps(fmt, o) {
   return [...pre, ...fieldSteps(fmt, d), ...post];
 }
 
+/** floatCompute's result with `steps`, `answer` and `check`; `input` is floatCompute's. */
 export function floatWorked(input) {
   const r = floatCompute(input);
   if (r.error) return { error: r.error, operand: r.operand };

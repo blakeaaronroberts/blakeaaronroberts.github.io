@@ -2,7 +2,7 @@
 title: "How to add a page"
 module: site
 doc-type: how-to
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # How to add a page
@@ -49,6 +49,14 @@ for `<meta name="robots" content="noindex">`.
 ## A toy
 
 See [toys/README.md](../toys/README.md). A toy is `toys/<name>.qmd` plus its code in `assets/js/` and styles in `assets/css/`; `toys/*.qmd` is already in `project.render` and the folder's `_metadata.yml` supplies `noindex`.
+
+## A user guide
+
+A guide is `guides/<name>.qmd`; `guides/*.qmd` is already in `project.render`
+and the folder's `_metadata.yml` supplies `noindex` and the `?embed=1` mode.
+Add it to the list in `guides/index.qmd`, and its slug to
+`tools/shared/src/guide-slug.js` if a tool's rail should open it (builder
+work). See [guides/README.md](../guides/README.md).
 
 ## A documentation page
 

@@ -45,6 +45,7 @@ function runAt(doc, pack, at, skip = () => false) {
   return undefined;
 }
 
+/** Join the wire ends and pins that touch, inside `scope`, and add the junctions that makes. */
 export function connectTouching(doc, pack, scope = {}) {
   const before = junctionCounts(doc), min = pack.theme.junction.min_wires;
   const next = clone(doc), spots = anchors(next, pack);

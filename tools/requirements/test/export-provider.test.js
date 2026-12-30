@@ -1,3 +1,4 @@
+// What the tool offers the Export window.
 import { dataProvider } from "../src/export-provider.js";
 import { createSession } from "../src/state.js";
 import { S } from "../src/strings.js";

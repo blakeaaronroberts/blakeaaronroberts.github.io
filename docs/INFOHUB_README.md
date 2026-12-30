@@ -1,7 +1,10 @@
 # infohub
 
 A standalone demo package, "Information Hub", served unchanged. Deliberately
-absent from the site's navigation.
+absent from the site's navigation. This page sits in `docs/` because
+everything inside `infohub/` is served byte for byte: a README there would be
+published with the demo. The current package is DEMO5 (batch INFOHUB5,
+2026-12-20). `.gitattributes` keeps the files byte-exact on checkout.
 
 | File | What it is |
 |---|---|

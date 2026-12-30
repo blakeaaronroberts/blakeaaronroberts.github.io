@@ -20,8 +20,10 @@ const MAX_STEPS = 10000;
 
 const idOf = (s) => { const t = String(s ?? "").replace(/[^A-Za-z0-9_]/g, "_"); return /^[A-Za-z]/.test(t) ? t : `s_${t}`; };
 
+/** The ids of a circuit's input ports. */
 export const inputsOf = (circuit) => (circuit.ports ?? []).filter((p) => p.dir === "in").map((p) => p.id);
 
+/** A one-step scenario with every input at 0. */
 export function newScenario(circuit, { id } = {}) {
   const inputs = inputsOf(circuit);
   return {
@@ -30,6 +32,7 @@ export function newScenario(circuit, { id } = {}) {
   };
 }
 
+/** A scenario as a full table: every input's level in every step. fromGrid is the reverse. */
 export function toGrid(scenario) {
   const inputs = [...scenario.inputs], now = {};
   const rows = scenario.steps.map((step) => {
@@ -59,6 +62,7 @@ export function fromGrid(grid, base = {}) {
 const edit = (scenario, fn) => { const g = toGrid(scenario); fn(g); return fromGrid(g, scenario); };
 const inRange = (g, i) => { if (!Number.isInteger(i) || i < 0 || i >= g.rows.length) throw new Error(`step ${i} is not in the scenario (0 to ${g.rows.length - 1})`); };
 
+/** The scenario with its inputs matched to the circuit's: missing ones added, extra ones dropped. */
 export function fit(circuit, scenario) {
   const inputs = inputsOf(circuit), g = toGrid(scenario);
   const rows = g.rows.map((r) => ({ ...r, cells: Object.fromEntries(inputs.map((n) => [n, r.cells[n] ?? "0"])) }));
@@ -71,6 +75,7 @@ export function fit(circuit, scenario) {
   return out;
 }
 
+/** Set one input in one step. Later steps keep the level they showed. */
 export function setCell(scenario, step, input, level) {
   if (!LEVELS.includes(level)) throw new Error(`level must be 0, 1, X or Z, not ${JSON.stringify(level)}`);
   return edit(scenario, (g) => {
@@ -80,6 +85,7 @@ export function setCell(scenario, step, input, level) {
   });
 }
 
+/** A step's duration, a whole number of time units. */
 export function setDuration(scenario, step, duration) {
   if (!Number.isInteger(duration) || duration < 1) throw new Error(`duration must be a whole number of at least 1, not ${JSON.stringify(duration)}`);
   return edit(scenario, (g) => { inRange(g, step); g.rows[step].duration = duration; });
@@ -97,6 +103,7 @@ export function addStep(scenario, after = scenario.steps.length - 1) {
   });
 }
 
+/** Remove one step. The last one cannot be removed. */
 export function removeStep(scenario, step) {
   if (scenario.steps.length <= 1) throw new Error("a scenario needs at least one step");
   return edit(scenario, (g) => { inRange(g, step); g.rows.splice(step, 1); });
@@ -133,6 +140,7 @@ export function generate(scenario, kind, opts = {}) {
   });
 }
 
+/** The scenario as file text. */
 export const stringify = (scenario) => JSON.stringify(scenario, null, 2) + "\n";
 
 /** Read a scenario file. Throws with the reason when it is not one; whether the circuit accepts it is run()'s question. */
@@ -183,6 +191,7 @@ export function setForce(scenario, { net, level, from, to }) {
   return { ...scenario, force: [...(scenario.force ?? []), { net, level, from, to }] };
 }
 
+/** Remove a force by its place in the list. */
 export function removeForce(scenario, index) {
   const force = scenario.force ?? [];
   if (!Number.isInteger(index) || index < 0 || index >= force.length) throw new Error(`there is no force number ${index}`);

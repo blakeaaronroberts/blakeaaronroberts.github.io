@@ -155,6 +155,7 @@ export function texOfText(text, escape = (s) => s) {
 // ---- writing ----
 
 const LATEX_CHAR = { "\\": "\\textbackslash{}", "~": "\\textasciitilde{}", "^": "\\textasciicircum{}", "✓": "$\\checkmark$", "✕": "$\\times$", "×": "$\\times$", "→": "$\\to$", "—": "---", "’": "'", "Σ": "$\\Sigma$", "Π": "$\\Pi$" };
+/** Text safe to put in LaTeX. */
 export const escapeLatex = (text) => String(text).replace(/[\\{}#$%&_~^✓✕×→—’ΣΠ]/g, (c) => LATEX_CHAR[c] ?? `\\${c}`);
 const escapeMd = (text) => String(text).replace(/[\\*_$<]/g, "\\$&").replace(/\|/g, "\\|");
 
@@ -240,7 +241,9 @@ function markdownOf(blocks) {
   }).join("\n\n");
 }
 
+/** Blocks (headings, text, tables, maths) as LaTeX. */
 export const blocksLatex = (blocks) => `${latexOf(blocks)}\n`;
+/** The same blocks as Markdown. */
 export const blocksMarkdown = (blocks) => `${markdownOf(blocks)}\n`;
 
 // ---- SVG ----
