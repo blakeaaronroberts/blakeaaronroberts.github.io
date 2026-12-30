@@ -7,7 +7,7 @@ import { esc } from "../../shared/src/editor/pane.js";
 import { uiSelectHtml } from "../../shared/src/editor/ui-select.js";
 import * as D from "./doc.js";
 import { analyze, flagText, flags } from "./analysis.js";
-import { changeKind, fixGaps } from "./gaps.js";
+import { changeKind, fixGaps, setOutputs } from "./gaps.js";
 import { stateTable, tableToDoc, transitionTable } from "./tabled.js";
 import { toEquations } from "./equations.js";
 import { fromEquations } from "./fromeq.js";
@@ -156,13 +156,6 @@ function newConflict(eq, report, made) {
   return null;
 }
 
-/** `next`, made from equations (which fill every row), with the don't-care rows of `doc` open again. */
-function keepMarks(doc, next, open) {
-  const was = new Set(open.map((r) => `${r.state} ${r.inputs}`)), marked = { ...next, states: next.states.map((s) => { const dc = doc.states.find((x) => x.id === s.id)?.dontCares; return dc ? { ...s, dontCares: dc } : s; }) };
-  const rows = transitionTable(next).rows.map((r) => (was.has(`${r.state} ${r.inputs}`) ? { ...r, next: "-", status: "dontcare" } : r)), made = tableToDoc(marked, rows);
-  return { ...made, source: next.source };
-}
-
 export const equationsPane = {
   title: S.equations, bypass: true,
   html(doc) {
@@ -182,8 +175,9 @@ export const equationsPane = {
       if (!old || !text) return null;
       if (variablesOf(parseExpr(text)).some((v) => !old.variables.includes(v))) return null;
       const fn = fromExpression(text, { id: old.id, variables: old.variables, output: old.output, title: old.title });
+      if (eq.output_functions.includes(old)) return { doc: D.setSource(setOutputs(doc, eq, fn), "equations", true), message: S.equationSource };
       const swap = (l) => l.map((f) => (f === old ? fn : f));
-      const { doc: made, report } = fromEquations({ ...eq, next: swap(eq.next), output_functions: swap(eq.output_functions) });
+      const { doc: made, report } = fromEquations({ ...eq, next: swap(eq.next) });
       const both = newConflict(eq, report, made);
       if (both) return { refused: `${S.srBoth.replace("#", both.bit)}${both.where}${S.notChanged}` };
       const at = new Map(doc.states.map((s) => [s.id, s]));
@@ -192,8 +186,8 @@ export const equationsPane = {
         machine: { ...made.machine, id: doc.machine.id, title: doc.machine.title, options: doc.machine.options, ...(doc.machine.flipflop ? { flipflop: doc.machine.flipflop } : {}) },
         states: made.states.map((s) => (at.has(s.id) ? { ...s, x: at.get(s.id).x, y: at.get(s.id).y, ...(at.get(s.id).title ? { title: at.get(s.id).title } : {}) } : s)),
       };
-      const open = transitionTable(doc).rows.filter((r) => r.status === "dontcare"), output = eq.output_functions.includes(old);
-      return { doc: output && open.length ? keepMarks(doc, next, open) : next, message: [S.equationSource, ...(!output && open.length ? [S.marksGone] : []), ...report.unreachableText].join(" ") };
+      const open = transitionTable(doc).rows.some((r) => r.status === "dontcare");
+      return { doc: next, message: [S.equationSource, ...(open ? [S.marksGone] : []), ...report.unreachableText].join(" ") };
     } catch { return null; }
   },
 };

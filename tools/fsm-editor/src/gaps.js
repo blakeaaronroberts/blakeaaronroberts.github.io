@@ -5,6 +5,7 @@ import * as D from "./doc.js";
 import { analyze, conditionOf } from "./analysis.js";
 import { expressionOf, primes } from "./labels.js";
 import { untangle } from "./layout.js";
+import { tableToDoc, transitionTable } from "./tabled.js";
 import { combinations } from "../../shared/src/logic/model/fsm/fsm.mjs";
 
 export const GAP_FIXES = ["dontcare", "stay", "reset"];
@@ -48,4 +49,21 @@ export function changeKind(doc, kind) {
     return { ...s, outputs };
   });
   return { doc: D.setMachine({ ...doc, states }, "kind", "moore"), disagree };
+}
+
+/**
+ * The document with output function `fn` (over the state bits, and the inputs of a Mealy machine) in place of the one it has; `eq` is its
+ * toEquations. States, transitions and don't-care inputs stay as drawn; only a Mealy arc on which the output now varies is split.
+ */
+export function setOutputs(doc, eq, fn) {
+  const name = fn.output, m = doc.machine, at = (state, combo = "") => fn.table[parseInt(eq.codes[state] + combo, 2)];
+  if (m.kind === "moore") return { ...doc, states: doc.states.map((s) => ({ ...s, outputs: { ...s.outputs, [name]: at(s.id) } })) };
+  const levels = new Map(doc.arcs.map((a) => { const on = conditionOf(a.when, m.inputs); return [a.id, new Set(combinations(m.inputs.length).filter(on).map((c) => at(a.from, c)))]; }));
+  if ([...levels.values()].every((l) => l.size < 2)) return { ...doc, arcs: doc.arcs.map((a) => {
+    const [level] = levels.get(a.id);
+    if (level === undefined || level === a.outputs[name]) return a;
+    const { dontCares, ...rest } = a, left = (dontCares ?? []).filter((n) => n !== name);
+    return { ...rest, outputs: { ...a.outputs, [name]: level }, ...(left.length ? { dontCares: left } : {}) };
+  }) };
+  return tableToDoc(doc, transitionTable(doc).rows.map((r) => (r.next === "-" ? r : { ...r, outputs: { ...r.outputs, [name]: at(r.state, r.inputs) } })));
 }

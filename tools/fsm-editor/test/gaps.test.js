@@ -10,7 +10,7 @@ import { exportItems, extraFiles, timingWave } from "../src/files.js";
 import { tablesOf } from "../src/tables.js";
 import { toEquations } from "../src/equations.js";
 import { fromSv, toSv } from "../src/sv.js";
-import { transitionTable } from "../src/tabled.js";
+import { tableToDoc, transitionTable } from "../src/tabled.js";
 import { parseSequence, runSequence } from "../src/timing.js";
 import { behaviour } from "../../shared/src/logic/model/fsm/fsm.mjs";
 import { page } from "./dom.js";
@@ -166,4 +166,19 @@ Deno.test("with Stay in state, X in the table is refused with a sentence; a mark
   const { p, ed, status } = await open(D.setMachine(gapped(), "unlisted", "stay")), before = D.serialize(ed.doc);
   type(p, "tables", "t:0:next", "X"); eq(D.serialize(ed.doc), before); assert(/Stay in state/.test(status()), status());
   ed.commit(D.addStateDontCare(ed.doc, "S0", "0")); type(p, "machine", "kind", "mealy"); eq(transitionTable(ed.doc).rows.map((r) => r.next), ["S0", "S1", "S1", "S1"]);
+});
+
+Deno.test("Equations pane: an output equation typed again changes no state, arc or row, also with a don't care that reads as an unused code", async () => {
+  const next = { S0: ["S2", "S0"], S1: ["S0", "S1"], S2: [null, "S1"] };
+  for (const kind of ["moore", "mealy"]) {
+    let d = D.addState(gapped(kind), [200, 300]).doc;
+    d = tableToDoc(d, Object.entries(next).flatMap(([state, to]) => to.map((n, x) => ({ state, inputs: String(x), next: n ?? "-", status: n ? "ok" : "dontcare", outputs: { z: String(x) } }))), { S0: { z: "0" }, S1: { z: "1" }, S2: { z: "0" } });
+    const { p, ed } = await open(d), z = toEquations(d).output_functions[0], before = transitionTable(d);
+    type(p, "equations", "eq:z", z.minimal.sop[0]);
+    eq(ed.doc.states, d.states, kind); eq(ed.doc.arcs.map((a) => [a.id, a.from, a.to, a.when]), d.arcs.map((a) => [a.id, a.from, a.to, a.when]), kind); eq(transitionTable(ed.doc).rows, before.rows, kind);
+    // An equation that splits an arc: every row has the level the equation says.
+    type(p, "equations", "eq:z", z.variables.at(-1));
+    const fn = toEquations(ed.doc).output_functions[0]; eq(fn.minimal.sop[0], z.variables.at(-1), kind); eq(ed.doc.states.map((s) => s.id), ["S0", "S1", "S2"], kind);
+    eq(transitionTable(ed.doc).rows.map((r) => r.next), before.rows.map((r) => r.next), kind);
+  }
 });
