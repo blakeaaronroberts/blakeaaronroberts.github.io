@@ -5,7 +5,7 @@ import { arc, mapArcWhen, setLabelMode } from "./doc.js";
 import { conditionOf } from "./analysis.js";
 
 /** Every prime pattern of a set of input combinations (merging pairs that differ in one place). */
-function primes(combos) {
+export function primes(combos) {
   let level = new Set(combos), out = new Set();
   while (level.size) {
     const next = new Set(), used = new Set(), list = [...level];

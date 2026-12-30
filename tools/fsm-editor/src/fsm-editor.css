@@ -15,3 +15,7 @@
 .fsm-run-buttons { display: flex; flex-wrap: wrap; gap: .25rem; padding: .4rem 0; }
 .fsm-run-line { margin: 0 0 .4rem; font-size: .8rem; }
 .fsm-run [aria-current="step"] { font-weight: 700; }
+
+/* Machine and Tables panes: a flag is a sentence that selects its state or arcs; under a state's gaps, the ways to close them. */
+.fsm .fsm-flag-text { display: block; width: 100%; height: auto; min-height: var(--ui-h-control, 32px); margin: .15rem 0; text-align: left; white-space: normal; }
+.fsm-fixes { display: flex; flex-wrap: wrap; gap: .25rem; padding: 0 0 .4rem; }

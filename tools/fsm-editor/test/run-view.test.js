@@ -48,6 +48,12 @@ Deno.test("Run: a gap, an unreadable sequence and an empty one each give a sente
   run.onAction(d, "run-back"); eq(run.view(d).state, "S0", "one Back is enough");
 });
 
+Deno.test("Run: a Moore state's outputs are said for the state it ends in", () => {
+  let d = D.newDoc("M"); const r = D.addState(d, [300, 100]); d = D.addArc(r.doc, "S0", r.id).doc; d = D.setStateOutput(D.setWhen(d, "a1", "x"), "S1", "z", "1");
+  const run = createRun(); run.onField(d, "sequence", "1"); run.onAction(d, "run-start"); assert(/State S0, z=0\./.test(run.html(d)));
+  run.onAction(d, "run-step"); assert(/State S1, z=1\. End of the sequence\./.test(run.html(d)), run.html(d));
+});
+
 Deno.test("Run: an edit under a run is followed; a machine without inputs steps without a sequence", () => {
   let d = D.newDoc("C"); d = D.setMachine(d, "inputs", ""); const r = D.addState(d, [300, 100]); d = D.addArc(D.addArc(r.doc, "S0", r.id).doc, r.id, "S0").doc;
   const run = createRun(); run.onAction(d, "run-start"); run.onAction(d, "run-step"); eq(run.view(d).state, "S1");

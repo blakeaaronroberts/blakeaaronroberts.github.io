@@ -8,7 +8,7 @@ import { PINS, excite, pinFunctionName } from "./excitation.js";
 import { transitionTable } from "./tabled.js";
 
 /**
- * { fsm, kind, inputs, outputs, reset_input?, flipflop, encoding, bits, codes, reset_code, unused, next, output_functions }.
+ * { fsm, kind, inputs, outputs, reset_input?, reset_level? ("low": the reset input resets at 0), flipflop, encoding, bits, codes, reset_code, unused, next, output_functions }.
  * options: { flipflop: "d"|"jk"|"t"|"sr" (default the machine's, else d), unused: "reset"|"dontcare" (default the machine option) }.
  * Unused state codes: "dontcare" leaves their rows "-"; "reset" sends them to the reset code (outputs stay "-": nobody sees them).
  * Throws a plain sentence when a function would have more than MAX_VARIABLES variables or the machine cannot be tabled.
@@ -18,6 +18,7 @@ export function toEquations(doc, options = {}) {
   const fsm = toFsm(doc), enc = encode(fsm), t = transitionTable(doc), reset = m.reset_input ? [m.reset_input] : [];
   const nextVars = [...enc.bits, ...m.inputs, ...reset], outVars = m.kind === "moore" ? [...enc.bits] : [...enc.bits, ...m.inputs];
   for (const vars of [nextVars, outVars]) if (vars.length > MAX_VARIABLES) throw new Error(`${vars.length} variables (${vars.join(", ")}) is more than an equation file holds (${MAX_VARIABLES}).`);
+  const low = reset.length > 0 && m.options?.resetLevel === "low", active = low ? "0" : "1";
   const w = enc.width, k = m.inputs.length, resetCode = enc.codes[m.reset];
   const rowOf = new Map(t.rows.map((r) => [`${r.state}|${r.inputs}`, r]));
   const next = [];
@@ -25,7 +26,7 @@ export function toEquations(doc, options = {}) {
     for (const pin of PINS[flipflop]) {
       let table = "";
       for (const row of combinations(nextVars.length)) {
-        const code = row.slice(0, w), state = enc.stateOf[code], rst = reset.length && row[w + k] === "1";
+        const code = row.slice(0, w), state = enc.stateOf[code], rst = reset.length && row[w + k] === active;
         let toCode;
         if (rst) toCode = resetCode;
         else if (state === undefined) toCode = unused === "reset" ? resetCode : null;
@@ -48,7 +49,7 @@ export function toEquations(doc, options = {}) {
     return fromTable({ id: `${m.id}_${name}`, variables: outVars, table, output: name, title: `${name} for ${m.id}` });
   });
   return {
-    fsm: m.id, kind: m.kind, inputs: [...m.inputs], outputs: [...m.outputs], ...(reset.length ? { reset_input: reset[0] } : {}),
+    fsm: m.id, kind: m.kind, inputs: [...m.inputs], outputs: [...m.outputs], ...(reset.length ? { reset_input: reset[0] } : {}), ...(low ? { reset_level: "low" } : {}),
     flipflop, encoding: enc.type, bits: enc.bits, codes: enc.codes, reset_code: resetCode, unused, next, output_functions,
   };
 }

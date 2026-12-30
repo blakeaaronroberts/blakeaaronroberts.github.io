@@ -42,6 +42,11 @@ export async function mount(element, options = {}) {
     // Typed, and left by pressing a button of the pane: redrawing now would take the button away before its click.
     element.ownerDocument.addEventListener("pointerup", () => setTimeout(() => redraw(null), 0), { once: true, capture: true });
   };
+  host.select = (selection) => raw.select(selection);
+  host.refuse = (sentence, field) => {
+    host.say?.(sentence, true);
+    for (const el of element.querySelectorAll("[data-info] [data-field]")) if (el.dataset?.field === field && el.defaultValue !== undefined) el.value = el.defaultValue;
+  };
   const clear = () => { raw.commit(D.newDoc(raw.doc.machine.title), "Cleared."); raw.select({ state: [], arc: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const text = () => D.toFsmText(raw.doc), wrapped = new Map();
@@ -57,6 +62,8 @@ export async function mount(element, options = {}) {
         doc = D.withCorners(D.fromFsm(fsm, keep), D.toCorners(raw.doc));   // corners, like places, are not in fsm/0.1
         const opts = D.cleanOptions(raw.doc.machine.options, doc.machine.outputs);   // options are not in fsm/0.1: the tool keeps its own
         if (opts) doc = { ...doc, machine: { ...doc.machine, options: opts } };
+        const made = (d) => { const f = D.toFsm(d); return JSON.stringify([f.kind, f.inputs, f.outputs, f.states, f.transitions]); };
+        if (made(doc) === made(raw.doc)) doc = D.withExtras(doc, D.toExtras(raw.doc));   // the same machine: its don't cares, curves and label modes stay too
       } catch (err) { return cannotShow("not-a-state-machine", `This is not a state machine: ${err.message}`); }
       const r = core.load("fsm-diagram", D.serialize(doc));
       last = text();

@@ -46,16 +46,17 @@ export function transitionTable(doc) {
 /**
  * A document from edited tables. `rows`: transition rows ({ state, inputs, next, outputs? }); `states`: optional Moore outputs
  * { stateId: { name: level } }. States and their places stay; the arcs are rebuilt, one per state, next state and outputs, with
- * the input combinations as a pattern list. A row with next "-" is left unspecified; with status "dontcare" it joins its state's don't-care list. The table becomes the source.
+ * the input combinations as a pattern list. A row with next "-" and status "dontcare" is in its state's don't-care list, with
+ * status "unspecified" it is not, with no status it is as it was. The table becomes the source.
  */
 export function tableToDoc(doc, rows, states = {}) {
   const m = doc.machine, moore = m.kind === "moore", ids = new Set(doc.states.map((s) => s.id));
   if (!Array.isArray(rows)) throw new Error("the table has no rows");
-  const groups = new Map(), dcs = new Map();
+  const groups = new Map(), open = new Map(ids.size ? doc.states.map((s) => [s.id, new Map()]) : []);   // open: state -> its rows without a next state, combination -> don't care?
   for (const r of rows) {
     if (!ids.has(r.state)) throw new Error(`"${r.state}" is not a state`);
     if (r.next === "-") {
-      if (r.status === "dontcare" && typeof r.inputs === "string" && r.inputs.length === m.inputs.length && !/[^01]/.test(r.inputs)) (dcs.get(r.state) ?? dcs.set(r.state, []).get(r.state)).push(r.inputs);
+      if (typeof r.inputs === "string" && r.inputs.length === m.inputs.length && !/[^01]/.test(r.inputs)) open.get(r.state).set(r.inputs, r.status ? r.status === "dontcare" : dontCareCovers(doc.states.find((s) => s.id === r.state), r.inputs));
       continue;
     }
     if (!ids.has(r.next)) throw new Error(`"${r.next}" is not a state`);
@@ -74,9 +75,18 @@ export function tableToDoc(doc, rows, states = {}) {
     const dc = m.outputs.filter((n) => g.outputs[n] === "-" && (prior?.dontCares ?? []).includes(n));
     return { ...(prior?.labelMode ? { labelMode: prior.labelMode } : {}), id, from: g.from, to: g.to, when: m.inputs.length ? [...new Set(g.combos)].sort() : "1", outputs: g.outputs, ...(dc.length ? { dontCares: dc } : {}) };
   });
+  // The patterns stay as they were when they still say the same about every open row; else a pattern that covers a cleared row goes, and the marked rows it leaves are listed.
+  const marks = (s) => {
+    const rows = [...open.get(s.id)];
+    if (rows.every(([combo, dc]) => dontCareCovers(s, combo) === dc)) return s;
+    const { dontCares = [], ...rest } = s, clear = rows.filter(([, dc]) => !dc).map(([combo]) => combo);
+    const kept = dontCares.filter((p) => !clear.some((combo) => dontCareCovers({ dontCares: [p] }, combo)));
+    const all = [...kept, ...rows.filter(([combo, dc]) => dc && !dontCareCovers({ dontCares: kept }, combo)).map(([combo]) => combo)];
+    return all.length ? { ...rest, dontCares: all } : rest;
+  };
   const out = {
     ...doc, seq, arcs,
-    states: doc.states.map((s0) => { const s = dcs.has(s0.id) ? { ...s0, dontCares: [...new Set([...(s0.dontCares ?? []), ...dcs.get(s0.id)])] } : s0; return s; }).map((s) => (moore && states[s.id] ? { ...s, outputs: Object.fromEntries(m.outputs.map((n) => [n, LEVELS.includes(states[s.id][n]) ? states[s.id][n] : s.outputs[n]])) } : s)),
+    states: doc.states.map(marks).map((s) => (moore && states[s.id] ? { ...s, outputs: Object.fromEntries(m.outputs.map((n) => [n, LEVELS.includes(states[s.id][n]) ? states[s.id][n] : s.outputs[n]])) } : s)),
   };
   return setSource(out, "table", true);
 }

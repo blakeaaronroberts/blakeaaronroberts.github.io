@@ -92,7 +92,7 @@ export { toFsmText } from "./doc.js";
 | `fsm/0.1` | The machine alone (`load`, `save`). Positions, options and source are **not** in it. |
 | `fsm-diagram/0.3` | The editor's document (autosave): machine, source, states with positions, arcs with optional corners `via`. Reads `0.1` and `0.2` with defaults. |
 | `fsm-layout/0.2` | `{ schema, states: { <id>: [x, y] } }` plus arc corners; `0.1` still read. Inside the project ZIP as `fsm-layout.json`. |
-| `fsm-options/0.1` | The options the model does not carry (`fsm-options.json`): `clockEdge`, `resetStyle`, `resetLevel`, `unused`, `registeredOutputs`. |
+| `fsm-options/0.1`, `0.2` | The options the model does not carry (`fsm-options.json`): `clockEdge`, `resetStyle`, `resetLevel`, `unused`, `registeredOutputs`. `0.2` is written only when there is more to keep, under `editor`: SR flip-flops, don't cares, curves, label modes. Opening the project ZIP reads it back. |
 
 ```js
 export const newDoc = (title = "Machine") => ({
@@ -110,7 +110,8 @@ export const newDoc = (title = "Machine") => ({
 - `machine.source` (`diagram`, `table` or `equations`) records which view the machine was last typed in; an edit of the
   diagram after a typed table asks first.
 - A state's `dontCares` (input patterns such as `0-`) mark unspecified rows as don't cares: no flag, `dontcare` status in the
-  table.
+  table. The minimizer gets them; the circuit stays in its state there (`toCompleteFsm`).
+- The Run pane steps through an input sequence and marks the current state. The run is never saved, exported or on Undo.
 - `flipflop` is `d`, `jk`, `t` or `sr`. `sr` is the editor's own until `fsm/0.2`; `toFsm` leaves it out. Circuits are D only.
 
 ## Data flow

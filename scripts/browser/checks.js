@@ -1,4 +1,4 @@
-// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5). 60: State Machine run and gap fixes (FSM2). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
@@ -115,7 +115,7 @@ async function runExport(page, id) {
 }
 
 /** Rail panes that belong to one Workbench tab only. */
-const OWN = { fsm: ["states", "machine", "options", "encoding", "tables", "equations", "output"], timing: ["timing-controls"], sim: ["sim-stimulus", "sim-state", "sim-breakpoints"], blocks: ["symbols"], figure: ["elements", "backdrop"], slide: ["slides", "insert", "figures"] };
+const OWN = { fsm: ["states", "machine", "options", "encoding", "tables", "equations", "run", "output"], timing: ["timing-controls"], sim: ["sim-stimulus", "sim-state", "sim-breakpoints"], blocks: ["symbols"], figure: ["elements", "backdrop"], slide: ["slides", "insert", "figures"] };
 
 /** The Block Diagram on its own page and in its Workbench tab: `fn(d, id)` drives each by mouse and keyboard as a visitor would. */
 const diagrams = (t, fn) => each(t, async (page, id) => {
@@ -478,5 +478,26 @@ export const checks = {
 
     await d.pick(0); await d.page.keyboard.press("Control+D"); await wait(d.page); const c = await d.drawn(), saved = (await d.saved()).blocks;
     t.ok(c.blocks.length === 5 && saved.at(-1).name === saved[0].name, `${id}: Ctrl+D gives ${tally(c)}; the copy is named "${saved.at(-1).name}"`);
+  })],
+  // FSM2.
+  60: ["State Machine: run a sequence with the current state marked; flags select; a gap is closed by its button", (t) => one(t, "fsm-editor", async (page, id) => {
+    const machine = { schema: "fsm/0.1", id: "check", title: "Check", kind: "moore", inputs: ["x"], outputs: ["z"], reset: "A", states: [{ id: "A", outputs: { z: "0" } }, { id: "B", outputs: { z: "1" } }],
+      transitions: [{ from: "A", to: "B", when: "x" }, { from: "A", to: "A", when: "x'" }, { from: "B", to: "A", when: "x" }] };
+    const loaded = await page.evaluate((text) => window.fsmEditor.load("fsm", text).shown, JSON.stringify(machine)); await wait(page, 800);
+    const mark = () => page.evaluate(() => [...document.querySelectorAll("svg.fe-canvas [data-current]")].map((e) => e.dataset.current).join(","));
+    const show = async (key) => { if (!(await page.locator(fly(key)).isVisible())) await page.click(rail(key)); await wait(page); };
+    const press = (action) => page.locator(`[data-info="run"] [data-action="${action}"]`);
+    await show("run"); const before = await mark(); await page.fill('[data-info="run"] [data-field="sequence"]', "11");
+    await press("run-start").click(); await wait(page); const first = await mark();   // one click, straight from the field
+    t.ok(loaded && before === "" && first === "A", `${id}: "${before}" marked before the run, "${first}" after one click on Start`);
+    await press("run-step").focus(); await page.keyboard.press("Enter"); await wait(page); const second = await mark(), focus = await page.evaluate(() => document.activeElement?.dataset?.action ?? null);
+    t.ok(second === "B" && focus === "run-step", `${id}: Step by keyboard marks "${second}"; focus is on "${focus}"`);
+    const [file] = await page.evaluate(() => [window.fsmEditor.save("fsm")]); t.ok(!file.includes("current"), `${id}: the saved machine has no trace of the run`);
+    await press("run-stop").click(); await wait(page); const after = await mark(); t.ok(after === "", `${id}: "${after}" marked after Stop`);
+
+    await show("machine"); const flag = page.locator('[data-info="machine"] [data-action="flag"]'), n = await flag.count(); await flag.first().click(); await wait(page);
+    const picked = await page.evaluate(() => window.fsmEditor.selection.state.join(",")); t.ok(n === 1 && picked === "B", `${id}: ${n} flag; a click on it selects "${picked}"`);
+    await show("machine"); await page.locator('[data-info="machine"] [data-action="gap"][data-how="stay"]').click(); await wait(page); const left = await flag.count();
+    await page.keyboard.press("Control+Z"); await wait(page); const back = await flag.count(); t.ok(left === 0 && back === 1, `${id}: ${left} flags after Stay in state, ${back} after Ctrl+Z`);
   })],
 };

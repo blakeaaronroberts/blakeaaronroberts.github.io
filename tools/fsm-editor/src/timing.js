@@ -1,6 +1,6 @@
 // A machine run on an input sequence, and the data for its timing diagram (FSM2.6). No DOM.
 // Cycle k: the machine is in state_k, sees inputs_k (outputs follow at once for Mealy, from the state for Moore), and the edge
-// takes it to next_k. A reset input at 1 sends the next state to the reset state (synchronous), as the suite's simulateSteps does.
+// takes it to next_k. A reset input at its active level sends the next state to the reset state (taken at the edge, also when the option says asynchronous).
 import { dontCareCovers } from "./doc.js";
 import { transitionTable } from "./tabled.js";
 
@@ -42,7 +42,7 @@ export function runSequence(doc, cycles, { partial = false } = {}) {
   const step = (values, k) => {
     const combo = m.inputs.map((n) => values[n]).join(""), row = rowOf.get(`${state}|${combo}`);
     if (!row || /[^01]/.test(combo) || combo.length !== m.inputs.length) throw new Error(`Cycle ${k} does not give every input a 0 or 1.`);
-    const reset = m.reset_input !== undefined && values[m.reset_input] === "1";
+    const reset = m.reset_input !== undefined && values[m.reset_input] === (m.options?.resetLevel === "low" ? "0" : "1");
     let next = row.next;
     if (reset) next = m.reset;
     else if (next === "-") {

@@ -2,6 +2,7 @@
 // drawing. No DOM. The session { text, step, on } belongs to one mounted editor, never to the document: nothing here is saved, exported
 // or on Undo. Everything shown is worked out from the document as it is now, so an edit or an Undo under a run is safe.
 import { esc } from "../../shared/src/editor/pane.js";
+import * as D from "./doc.js";
 import { MAX_CYCLES, parseSequence, runSequence } from "./timing.js";
 
 export const RUN_STRINGS = {
@@ -53,7 +54,8 @@ export function createRun(host = {}) {
       const v = view(doc);
       const field = names(doc).length ? `<label class="form-label"><span>${esc(S.sequence)}</span> <input aria-label="${esc(S.sequence)}" class="form-control form-control-sm" data-field="sequence" spellcheck="false" value="${esc(st.text)}"></label><p class="fsm-hint">${esc(S.hint)}</p>` : "";
       const buttons = v.live ? btn("run-back", S.back, v.position === 0) + btn("run-step", S.step, v.end || !!v.error || v.position >= MAX_CYCLES - 1) + btn("run-reset", S.reset, v.position === 0) + btn("run-stop", S.stop) : btn("run-start", S.start);
-      const say = [v.live ? `${S.state} ${v.state}.` : "", v.end ? S.end : "", v.error].filter(Boolean).join(" ");
+      const now = v.live && doc.machine.kind === "moore" ? D.state(doc, v.state)?.outputs ?? {} : {};   // a Moore state's outputs hold now, also after the last cycle
+      const say = [v.live ? `${S.state} ${v.state}${Object.entries(now).map(([n, level]) => `, ${n}=${level}`).join("")}.` : "", v.end ? S.end : "", v.error].filter(Boolean).join(" ");
       return `${field}<div class="fsm-run-buttons" role="group" aria-label="${esc(S.title)}">${buttons}</div>${say ? `<p class="fsm-run-line" role="status">${esc(say)}</p>` : ""}${table(doc, v)}`;
     },
     onField(doc, name, value) {
