@@ -9,6 +9,7 @@
 import { functionsOf } from "../../../shared/src/logic/functions.js";
 import { buildCircuit, STYLES } from "../../../shared/src/logic/build.js";
 import { el } from "../../../shared/src/logic/ui.js";
+import { typesetSvg } from "../../../shared/src/logic/svgmath.js";
 import { S, fill } from "./strings.js";
 
 export { STYLES };
@@ -76,10 +77,13 @@ async function circuitView(element, options) {
   async function draw() {
     const mine = ++drawn;
     try {
-      const { figureSvg, loadPack } = await import("../../../schematic-editor/src/index.js");
+      const { loadPack, parseCircuit, convertHandLevels, resolveLogic, texNeeded, exportSvg } = await import("../../../schematic-editor/src/index.js");
       const base = new URL("../../../schematic-editor/symbol-pack/", import.meta.url);
       pack ??= loadPack(async (p) => { const r = await fetch(new URL(p, base)); if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.text(); });
-      const svg = await figureSvg(text, await pack);
+      // As the editor's figureSvg, but the labels come from svgmath.js: this page's own MathJax writes HTML, not SVG.
+      const symbols = await pack, doc = resolveLogic(convertHandLevels(parseCircuit(text).doc, symbols), symbols), typeset = new Map();
+      await typesetSvg(texNeeded(doc, symbols), typeset);
+      const svg = exportSvg(doc, symbols, { typeset, preserveLevels: true });
       if (mine !== drawn) return;
       picture.replaceChildren(el("img", { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, alt: fill(S.drawingAlt, { names: functions.map((f) => f.output ?? f.id).join(", ") }) }));
     } catch (e) {
