@@ -1,5 +1,6 @@
 // BDHOT1 step 4: the interface set is edited by two tools (Interface Definition, Block Diagram) and by two browser tabs.
 // Real session and real Block Diagram store on one storage: no edit is lost and no id is used twice.
+import { toMarkdown } from "../src/exports.js";
 import { createSession } from "../src/state.js";
 import { storageInterfaces } from "../../block-diagram/src/links.js";
 import { addInterface, addProperty, removeInterface } from "../../shared/src/design/index.js";
@@ -101,5 +102,17 @@ Deno.test("arrow props moved over from an old diagram are saved, so the Block Di
   const diagram = JSON.stringify({ format: "block-diagram/0.5", blocks: [{ id: "b1", name: "A" }, { id: "b2", name: "B" }], edges: [{ id: "e1", from: { block: "b1" }, to: { block: "b2" }, label: null, props: { rate: "1" } }] });
   const box = memory(), s = createSession({ key: KEY, storage: () => box, legacy: () => [diagram] }), stop = s.attach(win(), null);
   eq(ids(storageInterfaces(() => box, KEY).read()), ["I1"]);
+  stop();
+});
+
+Deno.test("signals made in the Block Diagram are read, kept by an edit here, and exported", () => {
+  const box = memory(), s = createSession({ key: KEY, storage: () => box }), stop = s.attach(win(), null), bd = storageInterfaces(() => box, KEY);
+  const id = s.addInterface({ type: "bus", from: "b1", to: "b2" }), set = bd.read();
+  bd.write({ ...set, interfaces: [{ ...set.interfaces[0], name: "Bus", description: "Data", signals: [{ id: "S1", name: "d", direction: "reverse", width: 8 }] }] });
+  s.commitInterface(id, { type: "spi" });
+  const now = bd.read().interfaces[0];
+  eq([now.type, now.name, now.signals.length], ["spi", "Bus", 1]);
+  const md = toMarkdown(s.doc);
+  assert(md.includes("- Name: Bus") && md.includes("| d | b2 to b1 | 8 |"), md);
   stop();
 });

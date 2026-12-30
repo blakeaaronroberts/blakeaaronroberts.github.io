@@ -74,7 +74,8 @@ What the tool supplies:
 | `modes` | `[{ id, label, key?, down(ctx, p, e) }]`; ctx has `doc, commit, say, select, setMode, snap, selection`; `down` may return `false` to fall through; also `move(doc, ids, delta, { p, start, top })` and `resize(doc, id, name, delta, { shift, flags })`; hits and exports get `{ cache }` |
 | `draw` | `draw(doc, { selection, cache, scale, mode }) -> SVG markup` |
 | `texNeeded` | `texNeeded(doc) -> [tex]` |
-| `pane` | `pane(doc, selection) -> { key, html, values, text }`; `onField(doc, name, value, selection) -> doc \| { doc, selection }` (the second form sets the selection after the edit, so a rename keeps it) |
+| `pane` | `pane(doc, selection) -> { key, html, values, text }`; `onField(doc, name, value, selection) -> doc \| { doc, selection, message, error }` (the second form sets the selection after the edit, so a rename keeps it; with `error` the message is said and the field goes back) |
+| `onStep` | Optional `onStep(from, to)` on Undo and Redo, for an edit that also changed data outside the document |
 | `exports` | `{ svg, png?, latex?, markdown?, projectFiles? }`; `copy?(doc, selection)`, `paste?(doc, clip) -> { doc, selection }`; `key?(e, ctx)` for letter keys; `strings` (every on-screen word is the tool's) |
 | `shell?` | `{ label, view, symbols, count(doc), keys }`: toolbar groups from `buttons` and `modes` `group`, a rail and flyout, a status bar with count, grid and zoom cells, a Keys panel on `?`. `label` names the toolbar; `view` picks the rail's view (`blocks`, `machine`); `symbols` titles the pane holding modes with `pane: true`; `keys` are the tool's rows of the Keys panel. A mode or button with `pane: true` sits in the Symbols or Selection pane; a mode `key` is its single-key shortcut. Load `tools/shared/editor-shell.css` after `schematic-editor/editor.css` |
 

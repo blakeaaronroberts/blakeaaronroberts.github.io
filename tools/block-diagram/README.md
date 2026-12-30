@@ -132,7 +132,7 @@ document to draw; `names: "abbreviated"` shortens labels.
 ### Interface links (`links.js`)
 
 The interface set belongs to the Interface Definition tool. This tool only reads and writes its autosave so that an edge can
-link to an interface: `storageInterfaces(storage, key)` gives `{ read(), write(set) }`; `memoryInterfaces(set)` is the same in
+link to an interface: `storageInterfaces(storage, key)` gives `{ read(), write(set), fresh(), watch(fn) }`; `memoryInterfaces(set)` is the same in
 memory for tests. The key is `interface-definition/interfaces`, under the diagram's own host prefix
 (`interfacesKeyFor("figure-editor/block-diagram/")` gives `"figure-editor/interface-definition/interfaces"`).
 
@@ -203,5 +203,7 @@ Rules: every edit returns a new document; colours and fonts from `themes/`; no s
 
 ## Arrow-to-interface links (PLAN1E)
 
+- With a linked arrow selected, the Selection pane edits the interface's name, description and signals (name, direction, width in bits)
+  in that set. Each edit is one Undo step; Undo leaves later Interface Definition work alone (`rebaseSet`).
 - An arrow's `interfaceId` links it to an interface definition. With an interface set (`links` store), the pane offers a dropdown, a stub button and a warning on an unlinked or unknown link (warn only). Embedded alone (no store) the link is severed: plain id field, no warning.
 - Blocks tagged `outside` (legacy `external`) lie outside the system. The views come from `src/views.js`; the Doc Generator imports them from here.
