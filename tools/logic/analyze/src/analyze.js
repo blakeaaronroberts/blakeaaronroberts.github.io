@@ -5,7 +5,7 @@
 
 import { circuitToFunctions, MAX_INPUTS } from "../../../shared/src/logic/model/analyze/index.mjs";
 import { parse, variablesOf, truthTable, fromTable } from "../../../shared/src/logic/model/logic/index.mjs";
-import { compareNames } from "../../../shared/src/logic/model/logic/expr.mjs";
+import { compareNames, isVariableName } from "../../../shared/src/logic/model/logic/expr.mjs";
 import { formsOf } from "../../../shared/src/logic/forms.js";
 import { portLabels } from "../../../shared/src/portlabels.js";
 import { readMachine } from "../../../shared/src/logic/machine.js";
@@ -13,7 +13,7 @@ import { expressionOfFunction } from "../../../shared/src/logic/handoff.js";
 
 /**
  * L1.4, L5.5: opened files that are all `function/0.1` (one per file, or an array in a file) as one `output = expression`
- * line each; null when any file is something else, so the caller reads the text as a circuit.
+ * line each, or `output(inputs) = table` when it has don't cares (an expression cannot hold them); null when any file is something else, so the caller reads the text as a circuit.
  */
 export function linesOfFunctionFiles(texts) {
   if (!texts.length) return null;
@@ -23,7 +23,10 @@ export function linesOfFunctionFiles(texts) {
     try { v = JSON.parse(t); } catch { return null; }
     const list = Array.isArray(v) ? v : [v];
     if (!list.length || !list.every((fn) => fn?.schema === "function/0.1")) return null;
-    for (const fn of list) lines.push(`${fn.output ?? fn.id} = ${expressionOfFunction(fn) ?? "0"}`);
+    for (const fn of list) {
+      const name = fn.output ?? fn.id;
+      lines.push(fn.table?.includes("-") ? `${name}(${fn.variables.join(", ")}) = ${fn.table.replace(/-/g, "X")}` : `${name} = ${expressionOfFunction(fn) ?? "0"}`);
+    }
   }
   return lines;
 }
@@ -59,6 +62,27 @@ export function machineOnlyMessage(r, mode = null) {
 export const detect = (text) => (/^\s*[{[]/.test(text) ? "circuit" : "expressions");
 
 const OUTPUT_NAME = /^[A-Za-z][A-Za-z0-9]*(\[\d+\])?$/;
+
+/** `Y(A, B) = 01X0`: a table, first input the most significant bit, X or - for a don't care. */
+const TABLE_LINE = /^([^=(]+?)\s*\(([^)]*)\)\s*=\s*([01Xx\-\s]+)$/;
+
+/** Read a table line's inputs and digits: { variables, table } or { error }. */
+function readTable(inputs, digits, cap) {
+  const variables = inputs.split(/[\s,]+/).filter(Boolean), table = digits.replace(/\s/g, "").replace(/x/gi, "-");
+  if (!variables.length) return { error: "list the inputs in brackets, for example  Y(A, B) = 01X0 ." };
+  const bad = variables.find((v) => !isVariableName(v));
+  if (bad) return { error: `"${bad}" is not an input name: use a letter, then digits if you like (A, B, X1).` };
+  if (new Set(variables).size !== variables.length) return { error: "two inputs have the same name." };
+  if (variables.length > cap) return { error: `${variables.length} inputs is too many: this tool takes at most ${cap}.` };
+  if (table.length !== 1 << variables.length) return { error: `${variables.length} input${variables.length === 1 ? " needs" : "s need"} ${1 << variables.length} table digits; there are ${table.length}.` };
+  return { variables, table };
+}
+
+/** The table of `from` written over `to`, which holds every input of `from`. */
+function tableOver(table, from, to) {
+  const n = to.length, place = from.map((v) => n - 1 - to.indexOf(v));
+  return Array.from({ length: 1 << n }, (_, r) => table[place.reduce((k, shift) => k * 2 + ((r >> shift) & 1), 0)]).join("");
+}
 
 /** One table per group of functions that share their variables. Rows list each input bit and each output value. */
 function groupsOf(functions, names, labels = {}) {
@@ -119,15 +143,22 @@ function fromExpressions(text, cap) {
   if (!lines.length) return { mode: "expressions", empty: true };
   const parsed = [];
   for (const [i, line] of lines.entries()) {
+    const t = TABLE_LINE.exec(line);
+    if (t && OUTPUT_NAME.test(t[1])) {
+      const read = readTable(t[2], t[3], cap);
+      if (read.error) return { mode: "expressions", error: `Line ${i + 1}: ${read.error}` };
+      parsed.push({ name: t[1], ...read });
+      continue;
+    }
     const m = /^([^=]+?)\s*=\s*(.+)$/.exec(line);
     if (!m) return { mode: "expressions", error: `Line ${i + 1}: write each line as  name = expression  (for example  Y = A'B + C).` };
     const name = m[1].trim();
     if (!OUTPUT_NAME.test(name)) return { mode: "expressions", error: `Line ${i + 1}: "${name}" is not an output name (letters and digits, optionally with [n]).` };
     try { parsed.push({ name, text: m[2], expr: parse(m[2]) }); } catch (e) { return { mode: "expressions", error: `Line ${i + 1}: ${e.message}` }; }
   }
-  const variables = [...new Set(parsed.flatMap((p) => variablesOf(p.expr)))].sort(compareNames);
+  const variables = [...new Set(parsed.flatMap((p) => p.variables ?? variablesOf(p.expr)))].sort(compareNames);
   if (variables.length > cap) return { mode: "expressions", error: `These expressions use ${variables.length} inputs; this tool takes at most ${cap}.` };
-  const functions = parsed.map((p) => fromTable({ id: p.name, output: p.name, variables, table: truthTable(p.expr, variables), expression: p.text }));
+  const functions = parsed.map((p) => fromTable({ id: p.name, output: p.name, variables, table: p.table ? tableOver(p.table, p.variables, variables) : truthTable(p.expr, variables), expression: p.text }));
   return {
     mode: "expressions", title: "", cap,
     verdict: { combinational: true, undecided: false, sequential: false, reasons: [], from: "expressions" },
