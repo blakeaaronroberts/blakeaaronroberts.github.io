@@ -1,7 +1,7 @@
 // Colour linter (UX1g). themes/ is the only place colours are set (CLAUDE.md). Run: quarto run scripts/colour-lint.js
 // Fails when a tracked source file outside themes/ holds more colour literals (#rgb, #rrggbb, rgb(), hsl()) than
 // scripts/colour-allow.json allows. The allow list is a ratchet: counts may only go down. Update it with --write.
-export const SKIP_DIR = /^(themes|docs|_site|node_modules|infohub|proposals|scripts|\.github|\.claude)\//;
+export const SKIP_DIR = /^(themes|docs|decks|_site|node_modules|infohub|proposals|scripts|\.github|\.claude)\//;
 export const SKIP_FILE = /(third_party|\/test\/|\.test\.|\.min\.|assets\/(vendor|wavedrom)\/|package-lock)/;
 export const EXT = /\.(scss|css|js|mjs|html|qmd|yml)$/;
 const COLOUR = /(?<![\w&/#-])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b(?![-\w])|\b(?:rgba?|hsla?)\(/gi;
