@@ -384,3 +384,21 @@ Deno.test("DOCFIG: tables are non-floating [H], in Markdown order", () => {
   has(r.tex, "\\caption{Cap}"); has(r.tex, "\\label{tbl:t}"); has(r.tex, "Table~\\ref{tbl:t}");
 });
 
+
+// REVFIX-E (review items 1 and 2): citation page options and maths primitives that read or expand.
+Deno.test("regression: a citation option with braces or brackets is one braced argument", () => {
+  const c = inline("See [@a}\\input{y}].");
+  assert(!c.includes("\\cite[\\}"), "option must not start with a bare \\} inside [ ]: " + c);
+  has(c, "\\cite[{", "option is braced");
+  assert(c.endsWith("]{a}."), "key stays the last argument: " + c);
+  const b = inline("x [@a, p. 5]");
+  eq(b, "x \\cite[p. 5]{a}", "plain page option unchanged");
+});
+
+Deno.test("regression: expansion and read primitives are refused in maths", () => {
+  for (const cmd of ["\\detokenize{x}", "\\unexpanded{y}", "\\meaning\\x", "\\fontname\\x", "\\romannumeral1"]) {
+    const r = mdToLatex(`$${cmd}$`, { depth: 0 });
+    warned(r, "unsafe-math", cmd);
+    assert(!r.tex.includes(cmd), "no " + cmd + " in output");
+  }
+});

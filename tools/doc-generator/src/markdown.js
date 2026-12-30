@@ -113,7 +113,7 @@ const url = (u) => u.replace(/[{}^\\~]/g, (c) => URL_CHARS[c]).replace(/([%#])/g
 // (pdfTeX, XeTeX, LuaTeX), commands that read, write, define or hook, ^^ escapes, comments, delimiters, unbalanced braces and environments.
 const UNSAFE_WORD = new RegExp("^(?:if(?!f$)|(?:if(?!f$)|pdf|XeTeX|lua|every|file|show|new|RequirePackage|LoadClass|NewDocument|RenewDocument|ProvideDocument|DeclareDocument|NewExpandable)[A-Za-z]*|" + ("input include includeonly InputIfFileExists IfFileExists openin openout closein closeout read readline write immediate " +
   "catcode csname def edef gdef xdef let futurelet expandafter scantokens usepackage special includegraphics includepdf verbatiminput lstinputlisting endinput newread newwrite " +
-  "jobname newcommand renewcommand providecommand DeclareRobustCommand newenvironment renewenvironment uppercase lowercase directlua latelua makeatletter ExplSyntaxOn UseName ExpandArgs AtBeginDocument " +
+  "jobname detokenize unexpanded meaning fontname romannumeral newcommand renewcommand providecommand DeclareRobustCommand newenvironment renewenvironment uppercase lowercase directlua latelua makeatletter ExplSyntaxOn UseName ExpandArgs AtBeginDocument " +
   "AtEndDocument AddToHook addtocontents addcontentsline ShellEscape bibliography filecontents document enddocument verbatim endverbatim font chardef mathchardef NewCommandCopy RenewCommandCopy DeclareCommandCopy href hyperref url " +
   "mdfivesum loop repeat else fi or begingroup endgroup bgroup egroup par output shipout aftergroup afterassignment message errmessage batchmode nonstopmode scrollmode errorstopmode " +
   "advance global long outer protected the cr crcr noalign omit span halign valign").replaceAll(" ", "|") + ")$");
@@ -212,7 +212,9 @@ function citeTex(src, ctx) {
     ctx.cites.add(key);
     if (!before && !after) { run.push(key); return; }
     flush();
-    parts.push(`${before ? `${inlineRun(before, ctx)} ` : ""}\\cite${after ? `[${inlineRun(after, ctx)}]` : ""}{${key}}`);
+    const opt = after ? inlineRun(after, ctx) : "";
+    // A page or note with brackets or braces is braced, so its ] or } cannot end the optional argument early.
+    parts.push(`${before ? `${inlineRun(before, ctx)} ` : ""}\\cite${after ? `[${/[\[\]{}\\]/.test(after) ? `{${opt}}` : opt}]` : ""}{${key}}`);
   };
   for (const item of src.split(";")) {
     const m = CITE_PARTS.exec(item), keys = m[2].split(",").map((k) => k.trim().replace(/^-?@/, ""));
