@@ -7,6 +7,7 @@ import { checkAnswer } from "./check.js";
 import { termsMarkdown } from "../../../shared/src/logic/termforms.js";
 import { typesetWhenDrawn } from "../../../shared/src/logic/ui.js";
 import { mountLogicOutput } from "../../../shared/src/logic/output.js";
+import { splitLatex } from "../../../shared/src/logic/wrap.js";
 import { stepsOf } from "../../../shared/src/logic/steps.js";
 import { stepsView } from "../../../shared/src/logic/stepsview.js";
 import { toolButton } from "../../../shared/src/shell.js";
@@ -154,7 +155,7 @@ function exportView(r) {
   return box;
 }
 
-const line = (label, latex, cost) => el("li", {}, el("span", { className: "an-label", textContent: label }), " ", el("span", { className: "an-math", textContent: `\\(${latex}\\)` }), cost ? el("span", { className: "an-cost", textContent: ` ${cost}` }) : "");
+const line = (label, latex, cost) => el("li", {}, el("span", { className: "an-label", textContent: label }), " ", el("span", { className: "an-math" }, ...splitLatex(latex).flatMap((p) => [el("span", { textContent: `\\(${p}\\)` }), " "])), cost ? el("span", { className: "an-cost", textContent: ` ${cost}` }) : "");
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 /** B1: the steps to the minimal SOP and to the minimal POS, each folded under its own heading. */

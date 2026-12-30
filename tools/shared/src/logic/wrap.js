@@ -13,3 +13,24 @@ export function pieces(tree, lhs, render = toLatex) {
   if (lhs) out[0] = `${lhs} = ${out[0]}`;
   return out;
 }
+
+/**
+ * A long TeX string as pieces that each typeset on their own, so the line can wrap between them: before a top-level "+" or
+ * "\left(" group, and after a top-level comma (row lists). Short strings stay whole.
+ */
+export function splitLatex(latex, max = 60) {
+  if (latex.length <= max) return [latex];
+  const out = [];
+  let depth = 0, from = 0;
+  const cut = (at) => { if (latex.slice(from, at).trim()) { out.push(latex.slice(from, at).trim()); from = at; } };
+  for (const m of latex.matchAll(/\\left\b|\\right\b|\\.|[{}+,]/g)) {
+    const t = m[0];
+    if (t === "\\left") { if (depth === 0 && !/[=+]\s*$/.test(latex.slice(0, m.index))) cut(m.index); depth++; }
+    else if (t === "{") depth++;
+    else if (t === "\\right" || t === "}") depth--;
+    else if (depth === 0 && t === "+") cut(m.index);
+    else if (depth === 0 && t === ",") cut(m.index + 1);
+  }
+  out.push(latex.slice(from).trim());
+  return out.map((p) => (p.startsWith("+") ? `{}${p}` : p));
+}

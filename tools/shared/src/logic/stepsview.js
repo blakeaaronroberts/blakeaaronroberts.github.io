@@ -3,10 +3,11 @@
 // `mark(prime)` may return a node put in front of a prime (the K-map puts the group's outline there); `heading` is the section's title.
 
 import { el } from "./ui.js";
+import { splitLatex } from "./wrap.js";
 
 const rowName = (steps, r) => `${steps.kind === "sop" ? "m" : "M"}${r}`;
 const rowList = (steps, rows) => rows.map((r) => rowName(steps, r)).join(", ");
-const math = (latex) => el("span", { className: "st-math", textContent: String.raw`\(${latex}\)` });
+const math = (latex) => el("span", { className: "st-math" }, ...splitLatex(latex).flatMap((p) => [el("span", { textContent: String.raw`\(${p}\)` }), " "]));
 const row = (label, ...kids) => el("li", { className: "st-step" }, el("span", { className: "st-label", textContent: label }), el("div", { className: "st-body" }, ...kids.filter(Boolean)));
 const plain = (text, cls = "st-note") => el("p", { className: cls, textContent: text });
 
