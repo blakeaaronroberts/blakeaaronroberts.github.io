@@ -1612,3 +1612,31 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
 2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
 2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
+| 2026-12-30 | builder-logic | checks 42, 43 (Function Lab) | STAB3 | sonnet/low |
+| 2026-12-30 | builder-editor | checks 45, 47, 48 + Figure Editor suite 9 fails | STAB3 | haiku/low |
+| 2026-12-30 | builder-slides | check 46 (slide buttons) | STAB3 | sonnet/low |
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a1cbb2d7449e6cb3a)
+2026-12-30 | builder-slides | n/a | n/a | n/a | stopped (agent a74facad4c2acbbbb)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a1cbb2d7449e6cb3a)
+| 2026-12-30 | builder-editor | checks 45, 47, 48 + Figure Editor suite, restart after haiku stopped | STAB3 | sonnet/low |
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent ad766b46094a2fb78)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a69d9b264675165c3)
+| 2026-12-30 | builder-model | minimiser hang on 11 terms of 6 vars (check 42) | STAB3 | sonnet/low |
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a12075f053deb12f6)
+2026-12-30 | builder-model | n/a | n/a | n/a | stopped (agent ad99a9ebf76a248f5)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent abedd9873f88015d9)
+| 2026-12-30 | builder-site | merge fix-slides+fix-editor, re-pin model-v0.21.1, Frame N wording, full checks | STAB3 | sonnet/low |
+| 2026-12-30 | reviewer-aesthetic | Block Diagram editor review: side panes, menus (screenshots approved) | BD4 | haiku/high |
+| 2026-12-30 | builder-toys | toy audit items 5-8, 10-17 | TOYFIX2 | sonnet/low |
+| 2026-12-30 | builder-logic | K-map retype wipes cells | LOGFIX2 | sonnet/low |
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent a1aa70f08748e0bb9)
+2026-12-30 | builder-toys | n/a | n/a | n/a | stopped (agent a286900b7ba88eab8)
+| 2026-12-30 | builder-model | solver A^1 and A.1' (AUDIT-logic 2) | MODELFIX | sonnet/low |
+| 2026-12-30 | reviewer-code | report-only review 6cccabed..c65f7639 | REVIEW | haiku/low |
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a1787a16734524768)
+2026-12-30 | reviewer-aesthetic | n/a | n/a | n/a | stopped (agent a2ed80ffd3e9bebf9)
+2026-12-30 | builder-model | n/a | n/a | n/a | stopped (agent a92e735badbd9fa98)
+2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent a3a9565157152b90a)
+| 2026-12-30 | builder-logic | check 42 overflow; merge logfix2+toyfix2 into stab3; full checks | STAB3 | sonnet/low |
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent affa6452ecf7bf6e5)
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent affa6452ecf7bf6e5)
