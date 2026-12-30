@@ -37,6 +37,7 @@ export const TAB_ICONS = {
 
 /** BUG11: tabs that are gone, and the tab that opens for their old saved layouts and links. */
 const RETIRED = { truth: "function", kmap: "function", lab: "function", machine: "fsm" };   // BUG12: one Function Lab; BUG16: the State machine tab is the FSM Editor
+/** A tab key from an old layout or link, as today's key. */
 export const tabKey = (key) => (Object.hasOwn(RETIRED, key) ? RETIRED[key] : key);
 
 /** The keys that change module from anywhere in the Workbench, as the Keys list writes them. */

@@ -22,6 +22,9 @@ args: ["test", "--no-config", "--no-lock", "--no-remote", `--allow-read=${path},
 | `fsm2b.test.js` | FSM2.6, FSM2.7: timing sequence, worked steps, circuit |
 | `fsm2c.test.js` | FSM2.8, FSM2.9: Machine and Encoding panes, flags, label modes, curve handle, Tables and Equations as entry points |
 | `fsm2d.test.js` | FSM2.10, FSM2.11: Output pane, hand-off, copy and download, export all |
+| `files.test.js` | The table and equation images take the page's ink |
+| `layout.test.js` | The crossing-free layout and an arc's default input |
+| `rail2.test.js`, `ux2f.test.js` | Selects in the top rail; floating labels, focus ring (static checks) |
 
 `dom.js` re-exports the shell's DOM stand-in from `tools/shared/test/editor-page.js`, so the pane tests run with no browser and
 no MathJax. The tests also check the machine against the pinned model (`simulateSteps`, `toTable`) on fixtures. To add a test,

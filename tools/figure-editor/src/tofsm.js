@@ -9,6 +9,7 @@ import { circuitOf, docOfSv, fromFsm, toFsmText } from "../../fsm-editor/src/ind
 
 export const STRINGS = { open: "Open in FSM Editor", noCircuit: "There is no circuit to hand over.", noStorage: "This browser would not keep the hand-off.", noSv: "There is no SystemVerilog to hand over." };
 
+/** A circuit read as a state machine: { text } (fsm/0.1), or { error } with a sentence that says why it is not one. */
 export function fsmOfCircuit(text) {
   let circuit;
   try { circuit = JSON.parse(String(text)); } catch { return { error: "This is not a circuit file." }; }

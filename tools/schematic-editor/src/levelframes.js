@@ -11,6 +11,7 @@
 
 import { clone, connectedWireIds, wiresForRefs } from "./doc.js";
 
+/** Where frames sit in the document's `groups`. */
 export const KEY = "frames";
 
 const zeroFrame = (levels = {}, forced = null) => ({
@@ -68,6 +69,7 @@ export function applyFrame(doc, frame) {
   return d;
 }
 
+/** Rename frame i. */
 export const renameFrame = (doc, i, name) => {
   const frames = framesOf(doc);
   if (i > 0 && frames[i] && name.trim()) frames[i].name = name.trim();
@@ -93,6 +95,7 @@ function remapForces(doc, map) {
   return { ...doc, groups };
 }
 
+/** Remove frame i and move later frames' forces down. Frame 0 stays. */
 export const removeFrame = (doc, i) => i <= 0 ? withFrames(doc, framesOf(doc))
   : remapForces(withFrames(doc, framesOf(doc).filter((_, k) => k !== i)), (k) => k === i ? null : k > i ? k - 1 : k);
 
@@ -160,6 +163,7 @@ export function gridShape(n, aspect) {
 
 // Net labels: a wire's signal name, kept in groups["wire_labels"] ({ wireId: text }) so the file stays valid.
 export const wireLabelOf = (doc, id) => doc.groups?.wire_labels?.[id] ?? "";
+/** Give several wires the same label; empty text removes it. */
 export function setWireLabels(doc, ids, text) {
   const d = clone(doc), map = { ...(d.groups?.wire_labels ?? {}) };
   const label = typeof text === "string" ? text.trim() : "";
@@ -173,6 +177,7 @@ export function setWireLabels(doc, ids, text) {
 // Where a wire's net label sits: groups["wire_label_style"] = { wireId: { side, gap } }. side is up, down, left or right
 // (absent: above a horizontal run, right of a vertical one); gap is extra distance in grid steps along that side.
 export const SIDES = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] };
+/** A wire label's own style (side, size, ...), or {}. */
 export const wireLabelStyleOf = (doc, id) => doc.groups?.wire_label_style?.[id] ?? {};
 export function setWireLabelStyle(doc, ids, patch) {
   const d = clone(doc), map = { ...(d.groups?.wire_label_style ?? {}) };

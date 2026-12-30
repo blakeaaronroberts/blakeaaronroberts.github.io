@@ -9,8 +9,10 @@ Parent: `tools/`. Depends on: `tools/figure-editor/` (code), `tools/shared/` (em
 | File | Role |
 |---|---|
 | `index.qmd` | The page: CSS list, mount point `#figure-editor`, and one `<script type="module">` |
+| `tab-css.js` | `CORE_CSS`, `TAB_CSS`, `watchTabCss`: which stylesheets each tab adds on first use |
+| `test/css-split.test.js` | Checks that the page head, the tab map and the tab list agree |
 
-No tests of its own; the code is covered by [`tools/figure-editor/test/`](../figure-editor/test/README.md) (unit tests, and the browser scenarios that load this page).
+Run its test with `quarto run tools/workbench/test/run.js` (**not in CI**). The mounted code is covered by [`tools/figure-editor/test/`](../figure-editor/test/README.md) (unit tests, and the browser scenarios that load this page).
 
 ## Page contract
 

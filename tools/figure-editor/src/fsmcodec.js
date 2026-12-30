@@ -6,6 +6,7 @@
 import { fromFsm, toFsm } from "../../fsm-editor/src/index.js";
 
 const json = (v) => `${JSON.stringify(v, null, 2)}\n`;
+/** Between fsm/0.1 text (the project ZIP) and the FSM Editor's own stored file. */
 export const fsmCodec = {
   fromStored(text) {
     const d = JSON.parse(text);

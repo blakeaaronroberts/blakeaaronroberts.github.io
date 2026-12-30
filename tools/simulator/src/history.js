@@ -7,6 +7,7 @@
 //   h.redo(current)     the scenario the last undo replaced (current goes back to undo), or null
 //   h.canUndo, h.canRedo, h.size, h.clear()
 
+/** Undo and redo over whole values, at most `limit` steps back. */
 export function createHistory(limit = 200) {
   let past = [], future = [];
   return {

@@ -40,8 +40,7 @@ flowchart TD
 - **Depends on:** `tools/shared` (mount interface, `history.js`, shell, embed, frame, output actions, `svlabels.js`) and the
   Schematic Editor **only through** `tools/schematic-editor/src/index.js` (`nodes.js` imports `editorDataOf`). The page also
   loads the Schematic Editor's `editor.css`.
-- **Depended on by:** the Workbench (docks it), the Schematic Editor (hand-off keys), the FSM Editor (writes `timing-diagram/source`), Slides and exports (read the `source` key, per the earlier page; not re-verified here).
-  (reads the `source` key), the FSM Editor (writes `timing-diagram/source`).
+- **Depended on by:** the Workbench (docks it), the Schematic Editor (hand-off keys), the FSM Editor (writes `timing-diagram/source`), the Figure Editor's figures and slides (`timingSvg`, `drawTiming`), and project files (read the `source` key).
 - It imports no simulator code. A simulator trace arrives as text through `load("trace", ...)`.
 
 ## Mount contract
@@ -112,6 +111,18 @@ diagram names none.
 The diagram is a WaveDrom value `{ signal: [...], config: {...}, edge: [...] }`. Size and look settings sit in `config` and
 survive a load (Reset look clears them): `tickSize`, `dataSize`, `signalNameSize`, `arrowLabelSize`, `headSize`, `footSize`,
 `imageScale` (0.25 to 4), `grid` (a line at each step boundary), `tickAbove`, `lineWidth`, `textColours`, and colours.
+
+### Spacers, data colours, labels and tags
+
+- **Spacer lane.** `+ Spacer` adds an empty lane, `{}` in the source: a gap between groups of signals. It has no name and
+  takes no steps.
+- **Data colours.** WaveDrom has seven filled data styles, the wave characters `3` to `9`. The Colours controls set each one
+  (`config.dataColours`, seven `#RRGGBB` values or empty for the theme's colour). A data value's text is in the lane's `data`.
+- **LaTeX labels.** Signal names, tick labels, data labels and arrow labels may hold TeX between `$` signs. MathJax typesets
+  them; an export waits until every label is set.
+- **Level tags.** The schematic's level tags show the level of the frame in view. Selecting a step here selects that frame.
+- **Calculated cells.** The rules and limits of "Calculate timing from schematic" are in the
+  [Schematic Editor README](../schematic-editor/README.md#calculate-timing).
 
 ### Half and quarter cycles
 
@@ -209,8 +220,7 @@ Colours and fonts from `themes/` (roles `--fig-*`).
 
 ## Known drift
 
-- The earlier page listed `nav.js` ("the tool list in every toolbar"). `src/nav.js` does not exist; the shared nav lives in
-  `tools/shared/src/design/nav.js` and the shell.
+
 - Two near-copies of the drawing exist by design: `app.js` draws for the screen (roles from CSS, size from its window) and
   `figure.js` draws the Workbench's SVG export; the Figure Editor's figures test compares them.
 - `themewatch.js` duplicates `tools/slides/src/themewatch.js` (engineer review REV1).

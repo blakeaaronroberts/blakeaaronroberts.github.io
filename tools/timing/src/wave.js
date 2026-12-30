@@ -49,6 +49,7 @@ export function tidy(value) {
   return `{\n${parts.join(",\n")}\n}\n`;
 }
 
+/** The diagram a new page opens on. */
 export const SAMPLE = `{
   "signal": [
     { "name": "clk", "wave": "p......." },

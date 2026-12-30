@@ -22,6 +22,7 @@ export { hex, standaloneSymbol, withBodyColour, withLeadColours };
 import { frameTex, gridShape, levelTagStyleOf, SIDES } from "./levelframes.js";
 import { resolveLogic } from "./simlevels.js";
 
+/** The export refused, with a message for the user. */
 export class ExportError extends Error {}
 
 
@@ -199,10 +200,12 @@ export function labelBoxes(d) {
   });
 }
 
+/** Points as SVG path data. */
 export const pathData = (points) => points.map(([x, y], i) => `${i ? "L" : "M"} ${fmt(x)} ${fmt(y)}`).join(" ");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** The document to embed in an exported file: without the imported backdrop unless it is asked for. */
 export function exportDocument(doc, includeBackdrop) {
   if (includeBackdrop || !doc.groups?.backdrop) return doc;
   const groups = { ...doc.groups };

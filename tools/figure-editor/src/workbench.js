@@ -10,6 +10,7 @@ const NAMES = { circuits: W.circuits, systems: W.systems };
 /** The tab buttons of the bar that are on screen (the other workbench's are hidden). */
 export const visibleTabs = (list) => [...list.querySelectorAll("[data-tab]")].filter((t) => !t.hidden);
 
+/** Mount the Circuits / Systems switch at the start of the tab bar. */
 export function workbenchSwitch(element, tool, life) {
   const bar = element.querySelector(".fe-tabbar"), list = element.querySelector(".fe-tabs");
   if (!bar || !list) return null;

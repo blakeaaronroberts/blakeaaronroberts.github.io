@@ -86,6 +86,7 @@ export function timingWave(doc, sequence) {
     }),
   };
 }
+/** The WaveDrom text of a run on `sequence`. */
 export const timingText = (doc, sequence) => `${JSON.stringify(timingWave(doc, sequence), null, 2)}\n`;
 
 /**

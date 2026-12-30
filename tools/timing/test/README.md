@@ -20,7 +20,8 @@ args: ["test", "--no-config", "--no-lock", "--no-remote", `--allow-read=${path},
 | Draw-the-diagram editing | `hit.test.js`, `commands.test.js`, `touch.test.js` (375 px layout and grips) |
 | Source and trace | `wave.test.js`, `trace.test.js` (fixtures in `traces/*.trace.json`) |
 | Export | `stepexport.test.js` |
-| Mount and shell | `shell.test.js`, `mount-options.test.js` (BUG2: a comment in `mount`'s parameter list once swallowed four options), `themewatch.test.js` |
+| Mount and shell | `shell.test.js`, `mount-options.test.js` (BUG2: a comment in `mount`'s parameter list once swallowed four options), `themewatch.test.js`, `shell-props.test.js` (the right-docked pane re-measures once), `listener-leak.test.js` (`destroy()` gives back every listener) |
+| Look and controls | `picker.test.js`, `ux2t.test.js`, `ux2t2.test.js`, `ux2t3.test.js` (focus ring, floating labels) |
 
 `fixtures.js` holds the diagrams the save-identical tests run over: WaveDrom source using every wave character, data labels,
 groups, spacers, period, phase, delay, hidden lanes, nodes, edges, head and foot, calculated cells and non-compact waves.

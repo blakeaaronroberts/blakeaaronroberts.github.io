@@ -10,6 +10,7 @@ import { directionProblems, nearestOnPolyline, onPolyline, onSegment, route, sna
 import { checkedBackdrop } from "./svgimport.js";
 import { annotationsFor, busesOf, editorDataOf } from "./annotations.js";
 
+/** What serialize writes when a file needs more than circuit/0.2 (see serialize). */
 export const SCHEMA = "circuit/0.3";
 export const SCHEMA_04 = "circuit/0.4";   // F22.1a: adds `modules` (hierarchy) and a block's params.module
 const LEGACY_SCHEMA = "circuit/0.2";
@@ -17,12 +18,15 @@ const ID = /^[A-Za-z][A-Za-z0-9_]*$/;
 const REF = /^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z0-9_+-]+)?$/;
 const SOLDER_DOTS = "solder_dots";
 
+/** Every edit starts with a deep copy, so its input is never changed. */
 export const clone = (doc) => structuredClone(doc);
+/** A wire end is a grid point [x, y], or a reference to a pin, port or junction. */
 export const isPoint = (end) => Array.isArray(end);
 const same = (p, q) => p[0] === q[0] && p[1] === q[1];
 const key = (p) => `${p[0]},${p[1]}`;
 const add = (p, d) => [p[0] + d[0], p[1] + d[1]];
 
+/** An empty figure. It is circuit/0.2 until it holds something only a newer schema can. */
 export function newDoc(id = "figure") {
   return { schema: LEGACY_SCHEMA, id, grid_cm: 0.25, elements: [], ports: [], wires: [], junctions: [], labels: [] };
 }
@@ -35,6 +39,7 @@ const PREFIX = {
   resistor: "R", capacitor: "C", inductor: "L", voltage_source: "V", switch: "SW", ground: "gnd",
   diode: "D", npn_bjt: "Q", nmos: "M", vdd: "vdd", block: "blk",
 };
+/** The letter(s) a new element's id starts with. */
 export const prefixFor = (type) => PREFIX[type] ?? type.replace(/[^A-Za-z0-9_]/g, "_");
 
 function allIds(doc) {
@@ -71,11 +76,13 @@ export function endpoint(doc, pack, end) {
   return null;
 }
 
+/** A wire's points in order, with both ends resolved to grid points. */
 export function wireCorners(doc, pack, w) {
   const a = endpoint(doc, pack, w.from), b = endpoint(doc, pack, w.to);
   return a && b ? route(a, b, w.via ?? [], w.first ?? null, w.route ?? []) : null;
 }
 
+/** wireCorners for every wire, by wire id. */
 export function allCorners(doc, pack) {
   const m = new Map();
   for (const w of doc.wires) { const c = wireCorners(doc, pack, w); if (c) m.set(w.id, c); }
@@ -122,6 +129,7 @@ function freeEndsAt(doc, ref, at) {
 /** Options a placed element gets when none is given: the model will not guess a register file's address width, and its symbol lists no such option. */
 const DEFAULT_PARAMS = { register_file: { addr_bits: 2 } };
 
+/** Place an element (or a block, which needs `params`) at a grid point. */
 export function addElement(doc, pack, type, at, rotation = 0, params = null) {
   if (type === BLOCK) { if (!params) throw new Error("a block needs params: { shape, w, h }"); }
   else if (!pack.def(type)) throw new Error(`no element "${type}" in the symbol pack`);
@@ -618,6 +626,7 @@ export function pasteFragment(doc, pack, frag, d) {
 // ---- ports, labels and wire levels -------------------------------------------------------
 
 const SIDES = ["left", "right", "up", "down"];
+/** Logic levels: low, high, unknown, floating (high impedance). */
 export const LEVEL_VALUES = ["0", "1", "X", "Z"];
 export const ARROWS = ["none", "start", "end", "both"];
 
@@ -696,6 +705,7 @@ export function addLabel(doc, at, text, side = null) {
   return { doc, index: doc.labels.length - 1 };
 }
 
+/** Change fields of the free label at `index`. */
 export function setLabel(doc, index, fields) {
   doc = clone(doc);
   const l = doc.labels[index];
@@ -721,6 +731,7 @@ export function setElementLabel(doc, id, text) {
 // An element's label is set as a variable (math italic, the default), as upright text, or in monospace. The choice is
 // editor data: groups.label_style["element:<id>"].font. It is not a field of the element, which the circuit schema forbids.
 
+/** How an element's label is set: math italic (the default), upright, or monospace. */
 export const LABEL_FONTS = ["variable", "text", "mono"];
 const STYLED_FONTS = ["text", "mono"];
 
@@ -989,6 +1000,7 @@ export function wiresForRefs(doc, pack, refs) {
   return doc.wires.filter((w) => selected.has(graph.find(`~${w.id}`))).map((w) => w.id);
 }
 
+/** The nets as { id: [pin and port references] }. A port's id names its net; any other net is n1, n2, ... */
 export function deriveNets(doc, pack) {
   const { find, node, members, wired } = netGraph(doc, pack);
 
@@ -1043,6 +1055,7 @@ export function savedNets(doc, pack) {
 
 // ---- lint (warnings only; never blocks a save: proposal 10.5) ---------------------------
 
+/** Drawing problems worth telling the user, as a list; empty when there are none. */
 export function lint(doc, pack) {
   const out = [];
   const els = doc.elements;

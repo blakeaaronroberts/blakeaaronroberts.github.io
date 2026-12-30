@@ -13,6 +13,7 @@ import { wordSignals } from "../../shared/src/sim/words.mjs";
 const NAME_BIT = /^([A-Za-z][A-Za-z0-9]*(?:_[A-Za-z][A-Za-z0-9]*)*)_(\d+)$/;
 const labelOf = (name, width) => `${name}[${width - 1}:0]`;
 
+/** An element output such as `U1.Q`; a word's bit such as `sum.0` is not one. */
 export const isOutputSignal = (signal) => signal.includes(".") && !/\.\d+$/.test(signal);
 
 /** Runs of names `X_0`, `X_1` ... in the given order: at least two bits, contiguous from 0. */
@@ -50,6 +51,7 @@ export function inputWords(inputs) {
   return found;
 }
 
+/** Bits given least significant first, as text with the most significant first. */
 export const wordText = (levels) => [...levels].reverse().join("");
 
 function hexDigit(four) {

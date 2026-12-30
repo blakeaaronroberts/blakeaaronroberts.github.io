@@ -2,6 +2,7 @@
 // floatField (a visible <label for=id> around the control). Labels reuse the text the fields already had; behaviour is unchanged.
 import { floatField } from "../../shared/src/editor/float-field.js";
 
+/** Wrap every data-float input in `area`. */
 export function floatTimingFields(area, doc = area.ownerDocument ?? document) {
   const h = (tag, a = {}, ...kids) => {
     const e = doc.createElement(tag);

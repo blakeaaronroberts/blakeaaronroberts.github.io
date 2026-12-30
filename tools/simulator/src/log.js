@@ -17,6 +17,7 @@ import { isOutputSignal as isOutput, showChange, signalWords, wordText } from ".
 /** Why each element that has no simulation model says so: factual, one line each. */
 export const noModelNote = ({ id, type }) => `note: ${id} (${type}) has no simulation model; nothing drives its outputs.`;
 
+/** The log of a trace: [{ kind, index, t, text }]. `signals` picks what is listed and `match` filters by name. */
 export function logLines(trace, { notSimulated = [], signals = "nets", match = "" } = {}) {
   const lines = [];
   const add = (kind, index, t, text) => lines.push({ kind, index, t, text });
@@ -65,6 +66,7 @@ export function logLines(trace, { notSimulated = [], signals = "nets", match = "
 /** The lines a cursor has reached: the header and notes, and every instant up to the cursor (-1: before the run). */
 export const shownAt = (lines, cursor) => lines.filter((l) => l.index <= cursor);
 
+/** Log lines as plain text. */
 export const logText = (lines) => lines.map((l) => l.text).join("\n") + (lines.length ? "\n" : "");
 
 /**

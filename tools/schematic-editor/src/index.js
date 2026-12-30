@@ -4,7 +4,7 @@
 //
 //   const tool = await mount(element, { pack, open, storage, host, parts })
 //
-// Formats: load and save "circuit" (circuit/0.2 text). Events: change (with the circuit as text, read on demand; none
+// Formats: load and save "circuit" (circuit/0.2, 0.3 or 0.4 text; which one, see serialize in doc.js). Events: change (with the circuit as text, read on demand; none
 // while a load runs), status, frame.
 
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";

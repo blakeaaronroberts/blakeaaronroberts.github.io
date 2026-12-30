@@ -15,11 +15,11 @@ tool's internals.
 ```mermaid
 flowchart TD
   FE["figure-editor (Workbench)<br/>mounts the editor, injects parts"]
-  TD["timing, slides, block-diagram,<br/>doc-generator (import index.js)"]
+  TD["timing, slides, logic/function-lab<br/>(import index.js)"]
   SIMB["simulator/scripts/build-examples.js<br/>(imports pack.js, doc.js: known violation, E4)"]
   subgraph SE["tools/schematic-editor"]
     IDX["src/index.js<br/>meta, mount, DOM-free exports"]
-    APP["src/app.js<br/>browser wiring (3700 lines)"]
+    APP["src/app.js<br/>browser wiring (about 3700 lines)"]
     DOC["doc.js, export.js, simlevels.js, ...<br/>DOM-free modules"]
     PACK["symbol-pack/<br/>pinned copy, never edited"]
   end
@@ -37,8 +37,8 @@ flowchart TD
 
 - **Depends on:** `tools/shared/src` (mount interface, shared editor parts, the pinned simulator `sim/`, the SystemVerilog
   code `sv/`, logic libraries `logic/`) and the pinned `symbol-pack/`.
-- **Depended on by:** `tools/figure-editor` (host), `tools/timing` (`editorDataOf`), `tools/slides` (`figureSvg`),
-  `tools/block-diagram` (`route`), `tools/doc-generator`.
+- **Depended on by:** `tools/figure-editor` (host), `tools/timing` (`editorDataOf`), `tools/slides` (`figureSvg`) and
+  `tools/logic/function-lab` (`figureSvg`, `loadPack`). The Block Diagram takes its router from `tools/shared` directly.
 - **Does not import** the Timing Diagram, Simulator, FSM Editor or Block Diagram. A host hands them in as `options.parts`,
   so the editor never imports its own host.
 
@@ -90,8 +90,9 @@ All under the `storage` prefix: the page uses `schematic-editor/`, the Workbench
 | `autosave` | The current circuit text. |
 | `saves` | The saved list. |
 | `options` | Editor options. |
-| `private-theme` | The private theme (stays in the browser, never saved in a figure). |
-| `truth-table` | The truth-table grid. |
+| `private-theme` | The private theme (stays in the browser, never saved in a figure; format below). |
+| `pane-layout` | The rail's floating panes: positions, sizes, docks, locks. |
+| `truth-table:<circuit id>` | The truth-table grid of one circuit. |
 | `report-author` | Remembered author for the Export window. |
 | `tour-seen` | The first-run tour has been shown. |
 | `<timingStorage>source`, `<timingStorage>send` | Hand-off with the Timing Diagram. |
@@ -158,7 +159,58 @@ Pins (`MODEL_PIN.json` is written only by `tools/shared/scripts/copy-model.js`; 
 | Model tag (editors) | `model-v0.19.0` |
 | Logic tag | `model-v0.20.0` |
 | Schema | `circuit/0.4`; reads `0.2`, `0.3`, `0.4` |
-| Symbol pack | `symbols-v0.6.0` (`symbol-pack/MANIFEST.json`, `VERSION`; written only by `scripts/copy-symbol-pack.js`) |
+| Symbol pack | `symbols-v0.6.1` (`symbol-pack/MANIFEST.json`, `VERSION`; written only by `scripts/copy-symbol-pack.js`) |
+
+### Private theme file
+
+A private theme recolours the canvas and the export in this browser only. The Theme pane loads it ("Private theme...") and
+removes it ("Default theme"). The file is JSON with one object, `roles`; every other field is ignored:
+
+```json
+{ "roles": { "ink": "#112233", "high": "#D55E00" } }
+```
+
+- A role name is lower case and matches the pack's `symbol-pack/theme.json` (`ink`, `background`, `low`, `high`, `flow`,
+  `accent`, `highlight`, ...). Roles left out keep the pack's colour.
+- Every value is `#RRGGBB`. A named colour, a short hex value or an empty `roles` is refused with a message
+  (`parsePrivateTheme` in `tools/shared/src/editor/symbols/`).
+- Level colours saved in the figure itself (`style.levels`) win over the private theme.
+- A project ZIP never carries it (`NEVER_EXPORTED` in `tools/shared/src/project.js`).
+
+## Working in the editor
+
+The full key list is the `KEYS` table in `src/app.js`; `?` shows it on the page. `src/hotkeys.js` holds the letter keys only.
+
+| Tool or key | What it does |
+|---|---|
+| `W` | Wire tool. Each click adds a corner; legs are horizontal or vertical. Click a pin, junction or wire to finish. `D` switches to 45-degree legs |
+| `P` | Port tool. Click a point, a pin tip or a wire end to put an input or output port there |
+| `T` | Label tool. Click a point, then type the label in the panel. TeX goes between `$` signs |
+| `E`, `R`, `M`, `V` | Open Elements; rotate; mirror left to right; mirror top to bottom |
+| `0`, `1`, `X`, `Z` | Set the level of the selected wires and elements: low, high, unknown, floating |
+
+- **Block presets** (`src/presets.js`) place an ordinary block with its shape, size and pins filled in: adders, comparator,
+  shifter, multiplier, ALU, register file and others. Nothing about the preset is remembered afterwards, so every field can
+  be changed. Pin names follow Harris and Harris, *Digital Design and Computer Architecture*, chapter 5.
+- **Frames** are named snapshots of the levels on the drawing. Frame 0 is the initial state and always exists. Each timing
+  step adds one frame after it. Frames are saved in the circuit file and drive slides and the per-step export.
+- **Level tags** print `0`, `1`, `X` or `Z` beside a wire, so a level is never shown by colour alone. They are on by default
+  (`src/options.js`); the Export pane sets their size and colour.
+
+### Calculate timing
+
+In the Workbench's Timing Diagram tab, the button **Calculate timing from schematic** (Calculate pane) runs the circuit
+over the diagram's steps and writes the results into the diagram and into the frames (`calculateTiming` in `src/app.js`).
+Flip-flops and latches keep their state from step to step; a clock pulse is simulated as low, then high.
+
+| It stops when | Because |
+|---|---|
+| "Calculate logic levels" is off | The levels on the drawing are then set by hand |
+| The diagram has no signals | There is nothing to drive |
+| A signal's level changes inside a step (a fractional period, phase or delay) | A frame holds one level per step |
+| A calculated signal has a period other than 1, or a phase or delay | Its calculated cells are its own wave characters |
+
+Feedback that does not settle is reported and its outputs read `X`. A level typed by hand on a driven net is kept as a force.
 
 ## Data flow
 
@@ -221,7 +273,7 @@ From the repository root, with Quarto's bundled Deno:
 
 ```
 quarto run tools/schematic-editor/test/run.js
-quarto run tools/schematic-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.6.0]
+quarto run tools/schematic-editor/scripts/copy-symbol-pack.js [--ref symbols-v0.6.1]
 quarto run tools/schematic-editor/scripts/build-sample.js
 quarto run tools/schematic-editor/scripts/tex-needed.js
 ```
@@ -248,7 +300,7 @@ supplies them). Colours and fonts come only from `themes/`.
 
 ## Known drift and size
 
-- `src/app.js` is 3722 lines and `src/doc.js` 1258 (engineer review REV1, A1, A2).
+- `src/app.js` is about 3700 lines and `src/doc.js` about 1400 (engineer review REV1, A1, A2).
 - `parse`, `newDoc`, `serialize` exist in three tools (this one, FSM Editor, Block Diagram) as separate document models.
 - `simulator/scripts/build-examples.js` imports `pack.js` and `doc.js` from here; the boundary test does not scan `scripts/`
   (REV1 E4).

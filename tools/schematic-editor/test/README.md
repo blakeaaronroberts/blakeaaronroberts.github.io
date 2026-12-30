@@ -1,6 +1,6 @@
 # Schematic Editor: `test/`
 
-About 70 Deno test files, no Node and no other dependency. Parent: [../README.md](../README.md).
+Deno test files, no Node and no other dependency. Parent: [../README.md](../README.md).
 
 ## Run
 
@@ -25,12 +25,13 @@ Read access is limited to the tests, the pinned `symbol-pack/`, `examples/`, `to
 
 | Area | Files |
 |---|---|
-| Document and edits | `connect`, `drags`, `junctions`, `segments`, `snap`, `anchoring`, `mirrorv`, `upright`, `wire1`, `ports`, `outputpins`, `history`, `roundtrip`, `migrate`, `names` |
-| Levels and simulation | `levels`, `levelcolours`, `levelframes`, `simlevels`, `scenario`, `sweep`, `truthfn`, `samenet`, `element-level`, `timingdefaults`, `sendtiming`, `tm7b`, `fsmfollow` |
-| Labels and drawing | `labels`, `labelstyle`, `blocklabels`, `block`, `buffer`, `geometry`, `symbols-draw`, `marks`, `theme`, `dots`, `router` |
+| Document and edits | `connect`, `drags`, `junctions`, `segments`, `snap`, `anchoring`, `mirrorv`, `upright`, `wire1`, `ports`, `outputpins`, `history`, `roundtrip`, `migrate`, `names`, `options`, `annotations-keys`, `mechlink`, `mechlink-guard`, `link-pane`, `link-button` |
+| Levels and simulation | `levels`, `levelcolours`, `levelframes`, `simlevels`, `scenario`, `sweep`, `truthfn`, `samenet`, `element-level`, `timingdefaults`, `sendtiming`, `tm7b`, `bug48b` (a timing lane for every internal net), `fsmfollow` |
+| Labels and drawing | `labels`, `labelstyle`, `labelfont`, `glyphs`, `omega`, `selection-halo`, `blocklabels`, `block`, `buffer`, `geometry`, `symbols-draw`, `marks`, `theme`, `dots`, `router` |
 | Export and import | `export`, `exportdialog`, `svexport`, `svgimport`, `svimported.js`, `svengine`, `svjob`, `svlabels`, `svlayout`, `slidedeck`, `projectfiles`, `projectimport`, `projectdocs`, `imports`, `openurl`, `open`, `railopen` |
-| Hierarchy and pack | `hierarchy`, `modules`, `categories`, `manifests`, `packsync`, `same-site` |
-| First run and UI | `start`, `firstrun`, `tour`, `tabbar`, `rail`, `demo`, `annotations`, `marks`, `wavedrom-skin`, `nb1` |
+| Hierarchy and pack | `hierarchy`, `modules`, `categories`, `manifests`, `packsync`, `copy-pack-args`, `same-site` |
+| First run and UI | `start`, `firstrun`, `tour`, `tabbar`, `rail`, `demo`, `annotations`, `marks`, `wavedrom-skin`, `nb1`, `modulekeys` |
+| Look and controls (mostly static checks of the source and CSS) | `bug43`, `layers`, `rail1c`, `sel2b`, `selfix`, `tiplayer`, `tipsdestroy`, `toolbar-static`, `ux2h` |
 | SystemVerilog engine | `yowaspcache`, `yowaspfetch` |
 
 `manifests.test.js` recomputes the hashes of the pinned copies and compares them with `MODEL_PIN.json`; it fails if a copy

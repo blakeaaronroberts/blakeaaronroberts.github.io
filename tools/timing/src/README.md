@@ -43,6 +43,8 @@ flowchart TD
 | `commands.js` | Intents for the drawn diagram: `KEYMAP`, `intentForKey`, `intentForPointer`, `apply`, `perform`, grips, menus | none |
 | `canvas.js` | The overlay on the Diagram view: click, drag, keyboard grid, name editing, lane moves, arrows | yes |
 | `shell.js` | The two layouts: `pageShell`, `mountPage`, `dockShell`, `dockSettings`, `viewTabs` | yes |
+| `floatfields.js` | Puts the shared floating label on every `<input data-float="...">` | yes |
+| `picker.js` | The value a colour input shows: a hex colour, else the page's ink | none |
 | `themewatch.js` | `watchTheme(doc, onChange, { wait: 60, scopes })` | yes |
 | `timing.css` | Theme roles only | |
 

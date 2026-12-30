@@ -15,6 +15,7 @@ function idOf(n) {
   return s;
 }
 
+/** A trace/0.1 as VCD text. Throws for anything else. */
 export function traceToVcd(trace) {
   if (!trace || typeof trace !== "object" || trace.schema !== "trace/0.1" || !Array.isArray(trace.signals)) throw new Error("This is not a trace/0.1 file.");
   const changes = Array.isArray(trace.changes) ? trace.changes : [];

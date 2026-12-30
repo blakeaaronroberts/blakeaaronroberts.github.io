@@ -13,6 +13,7 @@
 
 import { hexOf, isOutputSignal, signalWords, wordText } from "./words.js";
 
+/** The signals shown at first: nets and ports, not element outputs such as U1.Q. */
 export const defaultSignals = (trace) => (trace?.signals ?? []).filter((s) => !isOutputSignal(s));
 
 /** Which signals are listed, in what order, and which are shown. Bits of one word stay separate here; lanesOf joins them. */
@@ -87,12 +88,14 @@ export function createView(steps) {
   return v;
 }
 
+/** The index of a step's first instant. */
 export function instantOfStep(instants, step) {
   const i = instants.findIndex((n) => n.step === step);
   return i;
 }
 
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** Paint for the screen: page roles, resolved by CSS. */
 export const THEME_PAINT = { ink: "var(--role-ink)", muted: "var(--role-muted)", rule: "var(--role-rule)", accent: "var(--role-accent)", background: "var(--role-background)" };
 /** Paint role -> the universal figure token it reads (themes/okabe-ito/figures.scss, published on :root by custom.scss). */
 export const FIG_TOKENS = { ink: "--fig-ink", muted: "--fig-muted", rule: "--fig-rule", accent: "--fig-high", background: "--fig-background" };

@@ -43,6 +43,7 @@ const stateful = (mode) => mode === "combinational" ? STATEFUL_NEXT_STEP
   : mode === "sequential" ? "The circuit can store a level (a flip-flop, a latch or feedback)."
   : "The circuit can store a level (a flip-flop, a latch or feedback), so it has no truth table.";
 
+/** Simulate every input combination. Returns rows for the truth table, or { code, error } with a sentence for the user. */
 export function sweep(doc, pack, { inputs = portsOf(doc).inputs, outputs = portsOf(doc).outputs, title = null, mode = null } = {}) {
   if (!inputs.length || !outputs.length) return { code: "no-ports", error: "Choose at least one input and one output net." };
   if (inputs.length > MAX_SWEEP_INPUTS) return { code: "too-many-inputs", error: `A timing diagram holds at most 64 cases; choose ${MAX_SWEEP_INPUTS} or fewer inputs.` };

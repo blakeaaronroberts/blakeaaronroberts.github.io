@@ -48,6 +48,7 @@ function inside(tokens, p) {
 /** The token holding the character at index i. */
 const holding = (tokens, i) => tokens.find((t) => t.start <= i && i < t.end);
 
+/** The edit for typing `ch` over a selection, or null to let the browser do it. */
 export function typed(text, start, end, ch) {
   text = String(text);
   if (typeof ch !== "string" || ch.length !== 1 || start > end) return null;
@@ -67,6 +68,7 @@ export function typed(text, start, end, ch) {
   return { from: start, to: start, insert: ch + PAIRS[ch], selStart: start + 1, selEnd: start + 1 };
 }
 
+/** The edit for Backspace, or null to let the browser do it. */
 export function backspaced(text, start, end) {
   text = String(text);
   if (start !== end || start < 1) return null;

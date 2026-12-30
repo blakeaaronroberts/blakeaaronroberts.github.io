@@ -7,6 +7,10 @@ import { namingLabel } from "../../shared/src/svlabels.js";
 const NAME = /^[A-Za-z_][A-Za-z0-9_.\[\]:-]{0,40}$/;
 const TEX_NAME = /^\$[^\r\n$]{1,118}\$$/;
 
+/**
+ * The named nodes of a circuit file: { ok, nodes } or { ok: false, ... }. `mergeConnected` counts wires joined by a label as one
+ * node; `allowTexNames` accepts TeX labels as names. The file is untrusted: parsed as data, and names are checked.
+ */
 export function nodesOf(text, { mergeConnected = false, allowTexNames = false } = {}) {
   let doc;
   try { doc = JSON.parse(String(text)); } catch { return { ok: false, error: "Not a circuit file (not JSON)." }; }

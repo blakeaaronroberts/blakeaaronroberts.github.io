@@ -18,6 +18,7 @@ const make = (tag, props = {}) => Object.assign(document.createElement(tag), pro
 
 const PICTURES = [["SVG", { picture: "svg" }], ["PNG", { picture: "png" }], ["Frames", { command: "navframes" }]];
 const fn = (name, id) => [name, { command: "exportfunction", picture: id }];
+/** What the tab bar's menu offers on each tab. */
 export const SECTION_ITEMS = {
   figure: PICTURES,
   timing: PICTURES,
@@ -28,6 +29,7 @@ export const SECTION_ITEMS = {
   slide: PICTURES,
 };
 
+/** Mount that menu on the tab bar. */
 export function sectionMenus(element, tool, life) {
   const list = element.querySelector(".fe-tabs");
   if (!list) return;
@@ -187,6 +189,7 @@ export function embedPanel(element, life) {
   pop.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") close(true); });
 }
 
+/** Wire the button that opens Number Systems as a side panel. */
 export function numberPanel(element) {
   const button = element.querySelector("[data-numbers]");
   if (!button) return;

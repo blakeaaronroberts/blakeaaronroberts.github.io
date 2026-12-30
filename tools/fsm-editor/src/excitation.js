@@ -3,6 +3,7 @@
 // "-" is a don't care. An unspecified next state ("-") makes every pin "-".
 import { transitionTable } from "./tabled.js";
 
+/** Flip-flop types with excitation rules. */
 export const FLIPFLOPS = ["d", "jk", "t", "sr"];
 /** The pins of each type, and the name of each excitation function for a state bit. */
 export const PINS = { d: ["D"], jk: ["J", "K"], t: ["T"], sr: ["S", "R"] };

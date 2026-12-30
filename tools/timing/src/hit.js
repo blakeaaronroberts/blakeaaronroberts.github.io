@@ -35,6 +35,7 @@ function stepAt(g, lane, x) {
   return Math.max(0, Math.min(last, Math.floor(raw + 1e-9)));
 }
 
+/** The target under a point, or null. `g` is drawTiming's geometry. */
 export function hitTest(g, { x, y }, { tolerance = 4 } = {}) {
   if (!g || !(x >= 0 && y >= 0 && x <= g.width && y <= g.height)) return null;
   const tol = Math.max(0, tolerance), p = [x, y];
