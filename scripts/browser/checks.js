@@ -1,4 +1,4 @@
-// The 29 checks Blake approved on 2026-12-29 (docs/batches/STAB1-checks.md). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
@@ -117,16 +117,63 @@ async function runExport(page, id) {
 /** Rail panes that belong to one Workbench tab only. */
 const OWN = { fsm: ["states", "machine", "options", "encoding", "tables", "equations", "output"], timing: ["timing-controls"], sim: ["sim-stimulus", "sim-state", "sim-breakpoints"], blocks: ["symbols"], figure: ["elements", "backdrop"], slide: ["slides", "insert", "figures"] };
 
+/** The Block Diagram on its own page and in its Workbench tab: `fn(d, id)` drives each by mouse and keyboard as a visitor would. */
+const diagrams = (t, fn) => each(t, async (page, id) => {
+  const inTab = id !== "block-diagram", root = inTab ? '.fe-sec[data-sec="blocks"] ' : "";
+  const enter = async () => { if (inTab) { await tab(page, "blocks"); await page.waitForSelector(`${root}svg.fe-canvas`, { timeout: 20000 }); await wait(page, 1000); } };
+  await enter();
+  const circuit = () => page.evaluate(() => (window.figureEditor ? JSON.stringify(window.figureEditor.doc.elements) : null)), before = await circuit();
+  const press = async (cmd) => { await page.click(`.fe-toolbar [data-cmd="${cmd}"]:visible`); await wait(page); };
+  const pane = async (key) => { const b = page.locator(`${rail(key)}:visible`).first(); if ((await b.getAttribute("aria-pressed")) !== "true") { await b.click(); await wait(page, 600); } };
+  const d = {
+    page, press, pane, enter,
+    /** What is drawn: blocks left to right with their boxes and names, and the ids of the arrows. */
+    drawn: () => page.evaluate((root) => {
+      const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2 }; };
+      const all = (q) => [...document.querySelectorAll(`${root}svg.fe-canvas ${q}`)];
+      return { blocks: all(".bd-block").map((e) => ({ id: e.dataset.block, ...box(e) })).sort((a, b) => a.x - b.x), names: all(".bd-name").map((e) => ({ ...box(e), marks: e.querySelectorAll("path, use, rect").length || e.textContent.trim().length })), arrows: all(".bd-edge").map((e) => e.dataset.edge) };
+    }, root),
+    /** The diagram the tool keeps in this browser (saved 0.8 s after a change). */
+    async saved() { await wait(page, 1300); return page.evaluate(() => { const k = Object.keys(localStorage).find((k) => k.endsWith("block-diagram/source")); return k ? JSON.parse(localStorage.getItem(k)) : null; }); },
+    /** Place a box at a fraction of the canvas; gives the point clicked. */
+    async place(fx, fy = 0.5) {
+      await pane("symbols"); await page.click('[data-cmd="place:box"]:visible'); const c = await page.locator(`${root}svg.fe-canvas`).boundingBox(), at = [c.x + c.width * fx, c.y + c.height * fy];
+      await page.mouse.click(...at); await wait(page); return at;
+    },
+    async drag(a, b) { await page.mouse.move(...a); await page.mouse.down(); await page.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 6 }); await page.mouse.move(...b, { steps: 6 }); await page.mouse.up(); await wait(page); },
+    /** Two boxes and one arrow from the left one to the right one. */
+    async pair() { await d.place(0.3); await d.place(0.7); await press("connect"); await d.join(); await page.keyboard.press("Escape"); await wait(page); },
+    async join() { const [a, b] = (await d.drawn()).blocks; await d.drag([a.r - 1, a.cy], [b.x + 1, b.cy]); },
+    async pick(n) { const b = (await d.drawn()).blocks[n]; await page.mouse.click(b.cx, b.cy); await wait(page); },
+  };
+  await fn(d, id);
+  if (inTab) t.ok((await circuit()) === before, `${id}: the circuit on the Schematic tab is unchanged`);
+  t.ok(!page.errors.length, `${id}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`);
+}, { pages: [["block-diagram", "tools/block-diagram/"], ["workbench, Block Diagram tab", "tools/workbench/" + ADDER]] });
+const tally = (s) => `${s.blocks.length} blocks, ${s.arrows.length} arrows`;
+
 export const checks = {
   1: ["Pane docked left: rail visible on the right", (t) => dock(t, "left")],
   2: ["Pane docked right: rail visible on the left", (t) => dock(t, "right")],
-  3: ["Selection pane docks right by default", (t) => one(t, "workbench", async (page, id) => {
-    await page.click(rail("selection")); await wait(page);
-    // The Selection pane is the properties column (.fe-right), not the flyout the other panes share.
-    const s = await read(page, () => { const p = document.querySelector(".fe-right"), r = document.querySelector(".fe-rail"), a = __t.box(p), b = __t.box(r); return { seen: __t.seen(p), pane: a, rail: b, over: __t.seen(r) && Math.min(a.r, b.r) - Math.max(a.x, b.x) > 2 && Math.min(a.b, b.b) - Math.max(a.y, b.y) > 2, width: innerWidth }; });
-    t.ok(s.seen && s.pane.x > s.width / 2, `${id}: selection pane at ${px(s.pane)} of ${s.width}`);
-    t.ok(!s.over, `${id}: rail (${px(s.rail)}) and selection pane do not overlap`);
-  }, { query: ADDER })],
+  // BDHOT1 (Blake, 2026-12-29) changed this one: it was "Selection pane docks right by default".
+  3: ["Selection docks on the tool pane's side; each replaces the other, left and right", (t) => each(t, async (page, id) => {
+    const key = id === "block-diagram" ? "symbols" : "elements";
+    // The Selection pane is the properties column (.fe-right), not the flyout (.fe-left) the other panes share.
+    const look = () => read(page, () => { const f = document.querySelector(".fe-left"), p = document.querySelector(".fe-right"), r = document.querySelector(".fe-rail"), b = __t.box(p), c = __t.box(r); return { tool: __t.seen(f), toolBox: __t.box(f), sel: __t.seen(p), selBox: b, inside: __t.inside(p), rail: __t.seen(r), over: Math.min(b.r, c.r) - Math.max(b.x, c.x) > 2 && Math.min(b.b, c.b) - Math.max(b.y, c.y) > 2, width: innerWidth }; });
+    const side = (b, width) => ((b.x + b.r) / 2 < width / 2 ? "left" : "right");
+    await page.click(rail("selection")); await wait(page); const first = await look();
+    t.ok(first.sel && side(first.selBox, first.width) === "left", `${id}: on a first visit Selection opens on the left, the tool pane's default side (${px(first.selBox)})`);
+    for (const want of ["left", "right"]) {
+      if (!(await look()).tool) { await page.click(rail(key)); await wait(page); }
+      await page.click(fly(`dock-${want}`)); await wait(page); const a = await look();
+      await page.click(rail("selection")); await wait(page); const b = await look();
+      await page.click(rail(key)); await wait(page); const c = await look();
+      t.ok(a.tool && !a.sel && side(a.toolBox, a.width) === want, `${id}: tool pane alone on the ${want} (tool ${a.tool}, selection ${a.sel}, ${px(a.toolBox)})`);
+      t.ok(b.sel && !b.tool && b.inside && side(b.selBox, b.width) === want, `${id}: Selection replaces it on the ${want} (tool ${b.tool}, selection ${b.sel}, ${px(b.selBox)})`);
+      t.ok(b.sel && b.rail && !b.over, `${id}: rail shown (${b.rail}); it and Selection do not overlap, docked ${want}`);
+      t.ok(c.tool && !c.sel && side(c.toolBox, c.width) === want, `${id}: the tool pane replaces Selection on the ${want} (tool ${c.tool}, selection ${c.sel})`);
+    }
+  }, { pages: [EDITORS[0], ["block-diagram", "tools/block-diagram/"]] })],
   4: ["Panes offer left and right only", (t) => one(t, "workbench", async (page, id) => {
     await page.click(rail("elements")); await wait(page);
     const docks = await page.$$eval('.fe-left [data-fly^="dock"]', (a) => a.map((b) => b.dataset.fly).sort());
@@ -345,4 +392,69 @@ export const checks = {
       t.ok(d <= 0.001, `${id} ${scheme}: ${(d * 100).toFixed(2)}% of pixels differ`);
     }, { scheme });
   }],
+  // 30 to 35: BDTESTS (Blake, 2026-12-29), the Block Diagram by mouse on its own page and in the Workbench.
+  30: ["Block Diagram: a symbol picked, then a click, places one block there", (t) => diagrams(t, async (d, id) => {
+    const at = await d.place(0.4), s = await d.drawn(), b = s.blocks[0];
+    t.ok(s.blocks.length === 1 && at[0] > b.x && at[0] < b.r && at[1] > b.y && at[1] < b.b, `${id}: ${s.blocks.length} block${b ? `, x ${Math.round(b.x)} to ${Math.round(b.r)}, clicked at ${Math.round(at[0])}` : ""}`);
+    await d.page.mouse.click(at[0] + 220, at[1] + 120); await wait(d.page);
+    const n = (await d.drawn()).blocks.length; t.ok(n === 1, `${id}: a second click places nothing more (${n} blocks)`);
+  })],
+  31: ["Block Diagram: a drag from port to port makes one arrow, with Connect and with Select", (t) => diagrams(t, async (d, id) => {
+    for (const mode of ["connect", "select"]) {
+      if (mode === "connect") { await d.place(0.3); await d.place(0.7); } else { await d.page.keyboard.press("Escape"); await d.press("undo"); const n = (await d.drawn()).arrows.length; t.ok(n === 0, `${id}: Undo takes the arrow off (${n} left)`); await d.page.mouse.click(...(await d.drawn()).blocks.map((b) => [b.cx, b.b + 90])[0]); await wait(d.page); }
+      if (mode === "connect") {
+        const on = () => d.page.locator('.fe-toolbar [data-cmd="connect"]:visible').getAttribute("aria-pressed");
+        await d.press("connect"); const a = await on(); await d.page.keyboard.press("Escape"); await wait(d.page); const b = await on();
+        t.ok(a === "true" && b === "false", `${id}: Connect on ${a}, after Escape with no click on the canvas ${b}`);
+      }
+      await d.press(mode); await d.join();
+      const s = await d.drawn(), e = (await d.saved())?.edges ?? [];
+      t.ok(s.blocks.length === 2 && s.arrows.length === 1 && e.length === 1 && e[0].from?.block === s.blocks[0].id && e[0].to?.block === s.blocks[1].id, `${id}, ${mode}: ${tally(s)}, saved ${e.map((x) => `${x.from?.block} to ${x.to?.block}`).join() || "none"}`);
+    }
+  })],
+  32: ["Block Diagram: a name typed in the Selection pane is drawn and saved", (t) => diagrams(t, async (d, id) => {
+    await d.place(0.35); await d.place(0.7); await d.pick(0); await d.pane("selection");
+    const type = async (text) => { await d.page.locator('[data-field="name"]:visible').first().click(); await d.page.keyboard.press("Control+A"); await d.page.keyboard.type(text); await d.page.keyboard.press("Enter"); await wait(d.page, 800); };
+    // Names are typeset as outlines, one per letter, so the drawing is read by count and place.
+    const look = async (text, when) => {
+      const s = await d.drawn(), b = s.blocks[0], n = s.names[0], saved = ((await d.saved())?.blocks ?? []).filter((x) => (x.name ?? x.label) === text).map((x) => x.id);
+      t.ok(s.blocks.length === 2 && s.names.length === 1 && n.marks === text.length && n.cx > b.x && n.cx < b.r && n.cy > b.y && n.cy < b.b, `${id}: ${when}, ${s.names.length} name drawn, ${n?.marks ?? 0} letters for "${text}", ${n && n.cx > b.x && n.cx < b.r ? "in" : "not in"} the clicked block`);
+      t.ok(saved.join() === b.id, `${id}: ${when}, "${text}" saved on ${saved.join() || "no block"}, clicked ${b.id}`);
+    };
+    const none = (await d.drawn()).names.length; t.ok(none === 0, `${id}: ${none} names before`);
+    await type("Filter"); await look("Filter", "named"); await type("Gain"); await look("Gain", "renamed");
+    await d.page.reload(); await ready(d.page); await d.enter(); await look("Gain", "after a reload");
+  })],
+  33: ["Block Diagram: the Delete key and the Delete button remove the selection", (t) => diagrams(t, async (d, id) => {
+    await d.pair(); const a = await d.drawn(); t.ok(a.blocks.length === 2 && a.arrows.length === 1, `${id}: start ${tally(a)}`);
+    await d.page.mouse.click((a.blocks[0].r + a.blocks[1].x) / 2, a.blocks[0].cy); await wait(d.page); await d.page.keyboard.press("Delete"); await wait(d.page);
+    const b = await d.drawn(); t.ok(b.blocks.length === 2 && b.arrows.length === 0, `${id}: arrow clicked, Delete key: ${tally(b)}`);
+    await d.pick(1); await d.press("remove");
+    const c = await d.drawn(); t.ok(c.blocks.length === 1 && c.blocks[0].id === a.blocks[0].id, `${id}: right block clicked, Delete button: ${tally(c)}`);
+    await d.page.keyboard.press("Escape"); await d.press("undo"); await d.press("undo"); const u = await d.drawn(); t.ok(u.blocks.length === 2 && u.arrows.length === 1, `${id}: two undos: ${tally(u)}`);
+    await d.pick(0); await d.page.keyboard.press("Delete"); await wait(d.page);
+    const e = await d.drawn(); t.ok(e.blocks.length === 1 && e.arrows.length === 0, `${id}: a block with an arrow deleted takes the arrow too: ${tally(e)}`);
+  })],
+  34: ["Block Diagram: Undo and Redo, by button and by key, one step each", (t) => diagrams(t, async (d, id) => {
+    await d.pair(); const start = JSON.stringify(await d.saved()), steps = [[2, 1], [2, 0], [1, 0], [0, 0]], is = (s, [b, a]) => s.blocks.length === b && s.arrows.length === a;
+    for (const [how, undo, redo] of [["buttons", () => d.press("undo"), () => d.press("redo")], ["keys", () => d.page.keyboard.press("Control+Z"), () => d.page.keyboard.press("Control+Y")]]) {
+      if (how === "keys") { const c = (await d.drawn()).blocks[0]; await d.page.mouse.click(c.cx, c.b + 90); await wait(d.page); }   // the keys act once the canvas has the focus
+      const seen = [], good = [];
+      for (const want of steps.slice(1)) { await undo(); await wait(d.page); const s = await d.drawn(); seen.push(tally(s)); good.push(is(s, want)); }
+      for (const want of steps.slice(0, 3).reverse()) { await redo(); await wait(d.page); const s = await d.drawn(); seen.push(tally(s)); good.push(is(s, want)); }
+      t.ok(good.every(Boolean), `${id}, ${how}: ${seen.join(" | ")}`);
+      const same = JSON.stringify(await d.saved()) === start; t.ok(same, `${id}, ${how}: the saved diagram is ${same ? "" : "not "}the one before the undos`);
+    }
+    await d.pick(1); await d.press("remove"); const gone = await d.drawn(); await d.page.keyboard.press("Control+Z"); await wait(d.page); const back = await d.drawn();
+    t.ok(gone.blocks.length === 1 && back.blocks.length === 2, `${id}: Delete button gives ${tally(gone)}; Ctrl+Z straight after, no click on the canvas, gives ${tally(back)}`);
+  })],
+  35: ["Block Diagram: Open in the top bar loads the file that Save file wrote", (t) => diagrams(t, async (d, id) => {
+    await d.place(0.35); const [got] = await Promise.all([d.page.waitForEvent("download"), d.press("saveJson")]), name = got.suggestedFilename(), buffer = fs.readFileSync(await got.path());
+    const file = JSON.parse(buffer); t.ok(file.blocks?.length === 1, `${id}: ${name} holds ${file.blocks?.length} block`);
+    await d.place(0.7); const n = (await d.drawn()).blocks.length; t.ok(n === 2, `${id}: ${n} blocks before Open`);
+    let pickers = 0; const count = () => { pickers++; }; d.page.on("filechooser", count);
+    const [chooser] = await Promise.all([d.page.waitForEvent("filechooser"), d.press("open")]);
+    await chooser.setFiles({ name, mimeType: "application/json", buffer }); await wait(d.page, 800);
+    const s = await d.drawn(); t.ok(pickers === 1 && s.blocks.length === 1 && s.blocks[0].id === file.blocks[0].id, `${id}: Open shows ${pickers} file picker, then ${tally(s)}`);
+  })],
 };
