@@ -485,6 +485,8 @@ export function createEditor(root, config, options = {}) {
       if (!el) return;
       const r = config.onAction(doc, el.dataset.action, { ...el.dataset }, selection);
       if (r?.doc) commit(r.doc, r.message); else if (r?.message) say(r.message, r.error);
+      // The edit redrew the pane and took the pressed button away: keep focus in the pane, or the keys (Undo) stop working.
+      if (el.isConnected === false) (paneEl.querySelector(`[data-action="${el.dataset.action}"]`) ?? paneEl.querySelector("[data-action]"))?.focus();
     };
     on(paneEl, "click", click);
   }

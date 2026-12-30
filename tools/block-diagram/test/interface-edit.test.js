@@ -145,3 +145,12 @@ Deno.test("text from the set is escaped; the pane key does not hold typed text",
   const show = (name) => createConfig(undefined, { interfaces: memoryInterfaces(with_(name)) }).pane(D.setBlockField(D.setEdgeInterface(d.doc, d.e, "I1"), d.a, "name", bad), sel(d.e));
   assert(!show(bad).html.includes("<img"), "escaped"); eq(show("a").key, show("b").key);
 });
+
+Deno.test("a pane button that the edit redraws away leaves focus on its successor, so Ctrl+Z still reaches the editor", () => {
+  const t = open(memoryInterfaces(linkedSet(two()))), pane = t.p.pane(), asked = [];
+  let focused = 0;
+  pane.querySelector = (q) => { asked.push(q); return { focus: () => { focused++; } }; };
+  const el = { dataset: { action: "add-signal", interface: "I1" }, isConnected: false, closest: () => el };
+  pane.fire("click", { target: el });
+  eq([focused, asked.at(-1)], [1, '[data-action="add-signal"]']);
+});
