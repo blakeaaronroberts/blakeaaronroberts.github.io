@@ -82,5 +82,5 @@ Deno.test("xml: round trip, text refused outside title/desc/metadata", () => {
 Deno.test("old schematic paths re-export the shared code", () => {
   assert(old.typesetAll === typesetAll && oldLabels.texOf === texOf && oldLabels.parseTypeset === parseTypeset);
   assert(oldXml.parseXml === parseXml && oldXml.writeXml === writeXml);
-  assert(typeof old.loadMathJax === "function" && /^https:/.test(old.MATHJAX_URL) && old.MATHJAX_SRI);
+  assert(typeof old.loadMathJax === "function" && /^\/assets\/vendor\//.test(old.MATHJAX_URL) && old.MATHJAX_SRI);
 });

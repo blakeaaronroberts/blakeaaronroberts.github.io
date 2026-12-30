@@ -137,9 +137,9 @@ format:
       body-width: 700px
       margin-width: 260px
       sidebar-width: 250px
-    html-math-method:                 # MathJax 4 with STIX Two Math (VISION.md §7); version pinned
+    html-math-method:                 # MathJax 4 with STIX Two Math (VISION.md §7); version pinned, served by this site
       method: mathjax
-      url: "https://cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3/tex-mml-chtml-mathjax-stix2.js"
+      url: "/assets/vendor/mathjax@4.1.3/mathjax-stix2-font/tex-mml-chtml-mathjax-stix2.js"
     csl: _csl/ieee.csl                # IEEE numeric citations [1] and reference list (citation-style-language/styles)
     toc: true
     code-copy: true
@@ -147,7 +147,7 @@ format:
     include-in-header:
       - themes/blueprint/fonts.html     # site pages (Inter, Plex Mono)
       - themes/okabe-ito/fonts.html     # figures (STIX Two Text, Fira Mono)
-      - _includes/mathjax-config.html   # where MathJax finds its speech worker
+      - _includes/mathjax-config.html   # where MathJax finds its fonts and speech worker
       - themes/palette-head.html        # UX1g tokens.css and the stored palette, before first paint
       - themes/palette-mount.html       # picker in the navbar (hidden on the landing page by .nav-landing)
       - _includes/beta-reporter.html    # BETA1: bug icon and debug-mode reporter

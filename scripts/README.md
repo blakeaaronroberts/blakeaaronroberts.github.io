@@ -34,7 +34,7 @@ flowchart TD
 |---|---|---|---|
 | `privacy-scan.js` | CI (twice), before every push to `main` | git-tracked files, `_site/` if present, `privacy-allow.json` | Exit 1 on a tracked `*_CV_*.pdf`, a phone number, a GPA, or an email not on the allow list. Prints file and kind only, never the match |
 | `link-check.js`, `lychee.toml` | by hand, after a render | `_site/`, Lychee installed separately; `--offline` for local links only | Lychee's report; exit 2 on broken links |
-| `sri.js` | post-render; `--check` in CI; `--hash <url>` to get a hash | `_site/` pages, `third-party.json` | Adds `integrity` and `crossorigin` to external scripts; `--check` fails if one has no pinned hash |
+| `sri.js` | post-render; `--check` in CI; `--hash <url or file>` to get a hash | `_site/` pages, `third-party.json` | Adds `integrity` and `crossorigin` to external scripts and to this site's pinned ones (MathJax); `--check` fails if one has no pinned hash or no tag is pinned |
 | `third-party.json` | data | | Pinned CDN script URLs with SHA-384, `vendored` files with sources, `blocked` URLs |
 | `copy-infohub.js` | post-render | `infohub/` | Copies it byte for byte to `_site/infohub/` and fails if any byte differs |
 | `build-embeds.js`, `embeds-lib.js` | post-render | `embeds/*/embed.json` | `_site/embeds/<id>/`; see [embeds/README.md](../embeds/README.md) |
@@ -47,7 +47,7 @@ quarto run scripts/privacy-scan.js [--staged]
 quarto run scripts/link-check.js [--offline]
 quarto run scripts/sri.js              # add integrity to _site pages
 quarto run scripts/sri.js --check      # fail if an external <script src> lacks a pinned hash
-quarto run scripts/sri.js --hash <url> # print the SHA-384 value
+quarto run scripts/sri.js --hash <url or file> # print the SHA-384 value
 quarto run scripts/strings.js [--write | --accept | --migrate]
 ```
 
