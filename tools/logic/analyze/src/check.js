@@ -16,7 +16,7 @@ export function parseExpected(text) {
   const expected = [];
   for (const [i, line] of lines.entries()) {
     const at = `Line ${i + 1}: `;
-    const compact = /^([A-Za-z][A-Za-z0-9]*(?:\[\d+\])?)\s*\(([^)]*)\)\s*=\s*([01Xx\-\s_]+)$/.exec(line);
+    const compact = /^([A-Za-z][A-Za-z0-9_]*(?:\[\d+\])?)\s*\(([^)]*)\)\s*=\s*([01Xx\-\s_]+)$/.exec(line);
     if (compact) {
       const variables = compact[2].split(/[\s,]+/).filter(Boolean), table = compact[3].replace(/[\s_]/g, "").replace(/[Xx]/g, "-");
       if (!variables.length || !variables.every((v) => NAME.test(v))) return { error: `${at}list the inputs in brackets, for example Y(A,B) = 0110.` };
@@ -25,7 +25,7 @@ export function parseExpected(text) {
       expected.push({ output: compact[1], variables, table });
       continue;
     }
-    const m = /^([A-Za-z][A-Za-z0-9]*(?:\[\d+\])?)\s*=\s*(.+)$/.exec(line);
+    const m = /^([A-Za-z][A-Za-z0-9_]*(?:\[\d+\])?)\s*=\s*(.+)$/.exec(line);
     const body = m ? m[2] : line;
     try {
       const e = parse(body), variables = variablesOf(e);

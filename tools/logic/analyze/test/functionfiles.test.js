@@ -3,6 +3,7 @@
 // Run: quarto run tools/logic/analyze/test/run.js
 import { analyzeText, linesOfFunctionFiles } from "../src/analyze.js";
 import { functionFile } from "../../../shared/src/logic/export.js";
+import { checkAnswer } from "../src/check.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
@@ -57,4 +58,15 @@ Deno.test("a table line with the wrong count or inputs gets a message, never a t
   assert(analyzeText("F(A, A) = 01X0").error.startsWith("Line 1:"));
   assert(analyzeText("F(A, foo) = 01X0").error.startsWith("Line 1:"));
   assert(analyzeText("F() = 0").error.startsWith("Line 1:"));
+});
+
+Deno.test("output names with _ (the other logic tools write them) analyze and can be checked", () => {
+  const lines = linesOfFunctionFiles([fileOf({ output: "Y_1", variables: ["A", "B"], table: "0001", expression: "AB" }), fileOf({ output: "Y_2", variables: ["A", "B"], table: "0-01" })]);
+  const r = analyzeText(lines.join("\n"));
+  assertEquals(r.error, undefined);
+  assertEquals(tablesOf(r), [["Y_1", ["A", "B"], "0001"], ["Y_2", ["A", "B"], "0-01"]]);
+  for (const text of ["Y_1 = AB", "Y_1(A, B) = 0001"]) {
+    const c = checkAnswer(r, text);
+    assert(!c.error && c.results[0].equal, `${text}: ${JSON.stringify(c)}`);
+  }
 });

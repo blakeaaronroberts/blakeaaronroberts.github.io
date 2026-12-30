@@ -61,7 +61,7 @@ export function machineOnlyMessage(r, mode = null) {
 /** What the text is: a circuit (JSON) or lines of `output = expression`. */
 export const detect = (text) => (/^\s*[{[]/.test(text) ? "circuit" : "expressions");
 
-const OUTPUT_NAME = /^[A-Za-z][A-Za-z0-9]*(\[\d+\])?$/;
+const OUTPUT_NAME = /^[A-Za-z][A-Za-z0-9_]*(\[\d+\])?$/;
 
 /** `Y(A, B) = 01X0`: a table, first input the most significant bit, X or - for a don't care. */
 const TABLE_LINE = /^([^=(]+?)\s*\(([^)]*)\)\s*=\s*([01Xx\-\s]+)$/;
@@ -153,7 +153,7 @@ function fromExpressions(text, cap) {
     const m = /^([^=]+?)\s*=\s*(.+)$/.exec(line);
     if (!m) return { mode: "expressions", error: `Line ${i + 1}: write each line as  name = expression  (for example  Y = A'B + C).` };
     const name = m[1].trim();
-    if (!OUTPUT_NAME.test(name)) return { mode: "expressions", error: `Line ${i + 1}: "${name}" is not an output name (letters and digits, optionally with [n]).` };
+    if (!OUTPUT_NAME.test(name)) return { mode: "expressions", error: `Line ${i + 1}: "${name}" is not an output name (letters, digits and _, optionally with [n]).` };
     try { parsed.push({ name, text: m[2], expr: parse(m[2]) }); } catch (e) { return { mode: "expressions", error: `Line ${i + 1}: ${e.message}` }; }
   }
   const variables = [...new Set(parsed.flatMap((p) => p.variables ?? variablesOf(p.expr)))].sort(compareNames);
