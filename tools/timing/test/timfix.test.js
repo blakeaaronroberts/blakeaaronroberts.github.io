@@ -94,3 +94,21 @@ Deno.test("removing a lane removes its arrows; the next arrow gets a letter no a
   const old = { signal: [{ name: "B", wave: "01", node: ".b" }], edge: ["a->b"] };   // saved before this fix
   eq(nextLetter(old), "c", "a letter only a leftover arrow names is not given out");
 });
+
+// ---- found by the critic ----
+Deno.test("a lane in WaveDrom's <...> syntax gains and loses whole steps, never its closing bracket", () => {
+  const v = { signal: [{ name: "A", wave: "01<0101>1" }, { name: "B", wave: "0" }] };
+  eq(stepCount(v), 5);
+  const more = setSteps(v, 6);
+  eq([more.signal[0].wave, more.signal[0].period, stepCount(more)], ["0.1.01011...", 0.5, 6]);
+  const long = { signal: [{ name: "A", wave: `<${"01".repeat(60)}>` }] };
+  eq([stepCount(long), stepCount(apply(long, { op: "steps", count: 61 }).value), stepCount(setSteps(long, 59))], [60, 61, 59]);
+  const odd = { signal: [{ name: "A", wave: "0<01>1", period: 0.75 }, { name: "B", wave: "0..." }] };
+  eq(setSteps(odd, 20).signal[0].wave, "0<01>1", "one that cannot be written plainly is left alone");
+});
+
+Deno.test("a named lane with no wave takes a level; an arrow with no letter left says why", () => {
+  eq(setCell({ signal: [{ name: "A" }], config: { steps: 4 } }, 0, 1, "1").signal[0].wave, ".1..");
+  const letters = [..."abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"], v = { signal: [{ name: "A", wave: "01" }], edge: letters.map((c) => `${c}->${c}`) };
+  eq(apply(v, { op: "connect", from: { lane: 0, step: 0 }, to: { lane: 0, step: 1 } }).status, "No node letters left (52 in use).");
+});

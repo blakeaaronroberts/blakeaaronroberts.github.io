@@ -8,7 +8,7 @@
 //
 // Status lines and menu labels are on-screen strings once the canvas shows them: unapproved until Blake approves them.
 
-import { addSignal, MAX_STEPS, stepLimit, addSpacer, connect, expandSubCycle, subCycleOf, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
+import { addSignal, MAX_STEPS, nextLetter, stepLimit, addSpacer, connect, expandSubCycle, subCycleOf, deleteSteps, EDGE_OPS, edgesOf, removeEdge, setEdge, insertSteps, isClock, LABEL, moveLane, moveTransition, nextValue, paintRange, removeSignal, renameSignal, segmentAt, setClock, setDataLabel, setDelay, charCount, setProp, setSteps, stepCount, transitionLimits, transitionsOf, WAVE } from "./model.js";
 
 /** A node named like a clock is added as one (the step editor's rule, app.js). */
 const CLOCK_NAME = /^(clk|clock|ck|phi\d?)$/i;
@@ -119,8 +119,7 @@ export function apply(value, intent) {
     }
     case "connect": {
       const next = connect(value, i.from, i.to, { op: i.shape, label: i.label });
-      const used = new Set(lanesOf(value).flatMap((s) => [...(s.node ?? "")].filter((c) => c !== "." && c !== " ")));
-      if (next === value && used.size >= 52) return { value, status: "No node letters left (52 in use)." };
+      if (next === value && nextLetter(value) === null) return { value, status: "No node letters left (52 in use)." };
       return done(next, `Added an arrow from ${nameOf(value, i.from?.lane)} to ${nameOf(value, i.to?.lane)}.`);
     }
     case "reorder": {   // by: one place (Alt+Up, Alt+Down); to: the place a grip drag dropped it

@@ -167,9 +167,10 @@ export function moveSignal(v, i, by) {
 export function setSteps(v, n) {
   const max = stepLimit(v), m = Math.max(1, Math.min(max, Math.round(n))), gone = new Set();
   if (n > max && m === stepCount(v)) return v;
-  const d = clone(v);
+  let d = clone(v);
+  lanes(v).forEach((s, i) => { const x = subCycleOf(s?.wave, s?.period); if (x && !x.unsupported && drawnSteps(x.wave.length, x.period) !== m) d = expandSubCycle(d, i); });   // a <...> lane is counted, and cut, as plain characters
   d.config = { ...(d.config ?? {}), steps: m };
-  for (const s of lanes(d)) if (typeof s.wave === "string") {
+  for (const s of lanes(d)) if (typeof s.wave === "string" && !/[<>]/.test(s.wave)) {
     const period = Number(s.period) > 0 ? Number(s.period) : 1, now = drawnSteps(s.wave.length, period);
     const len = m > now ? Math.ceil(m / period - 1e-9) : m < now ? Math.max(1, Math.floor(m / period + 1e-9)) : s.wave.length;
     if (len > s.wave.length && s.calculated) {
@@ -210,6 +211,7 @@ export function setCell(v, si, step, value, label) {
   if (!sig) return d;
   const n = charCount(d);
   const before = labelsOf(sig);
+  if (typeof sig.wave !== "string") sig.wave = "";   // a named lane may have no wave yet
   const wasData = dataIndex(sig, step), startedData = /[=2-9]/.test(sig.wave[step] ?? "");
   const w = pad(sig.wave, n).split("");
   w[step] = value;
