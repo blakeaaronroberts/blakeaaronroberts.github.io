@@ -59,7 +59,7 @@ export const parts = {
 };
 
 /** One tab of the bar; the first is selected. */
-const tabHtml = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
+const tabHtml = (key, title, i) => `<button type="button" role="tab" class="fe-tab" id="fe-tab-${key}" data-tab="${key}" data-tip="${title}" data-cmd="view${key}" aria-controls="fe-sec-${key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}"><svg class="fe-icon fe-tab-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${TAB_ICONS[key] ?? ""}</svg>${title}</button>`;
 /** The tab buttons for these keys, in order. */
 export const tabsHtml = (keys) => keys.map((k, i) => tabHtml(k, SECTIONS.find(([key]) => key === k)[1], i)).join("");
 

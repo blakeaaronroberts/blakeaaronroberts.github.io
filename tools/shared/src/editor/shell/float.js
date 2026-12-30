@@ -2,17 +2,17 @@
 // a rail button opens is docked to the left or right edge, never floating (BUG53 removed the floating pane). The rail floats on the opposite side.
 //
 //   SIDES                          ["left", "right"]
-//   DOCK_W                         288: the docked pane's width in px (the default float width is the same)
+//   DOCK_W                         176: the docked pane's width in px (the default float width is the same)
 //   normalizeFloat(saved, { slide })   { slide, dock } from saved options; anything unknown dropped, an old floating, top or bottom pane docks left;
 //                                  opts.slide: false closes an unset slide; the default is the rail shown, no pane open (DOCK1, DOCK2)
 //   dockWidth(width)               the docked pane's width for an editor `width` px wide: DOCK_W, or the whole width when narrower
 //   sheetRect(bounds)              phone: the full-width sheet
-//   DEFAULT_DOCK                   "left": the tool sidebar's side when neither the saved layout nor the tool gives one (SHELLFIX)
+//   DEFAULT_DOCK                   "right" (so the icon strip, opposite it, is on the left): the pane's side when neither the saved layout nor the tool gives one (SHELLFIX)
 //   DOCK_MIN_W                    120: the narrowest the docked pane is dragged; the widest is 70% of the editor
 //   resizedWidth(start, dx, dock, width)   the pane's width after an edge drag of dx px (right dock: the grip is on its left edge)
 //   normalizeProps(saved)          SHELL5: { open, width? } for the right-docked properties pane, or null when nothing valid is saved
 //   MIN_STACK                      240: the narrowest the canvas stack stays between the two panes
-export const SIDES = ["left", "right"], DOCK_W = 288, DEFAULT_DOCK = "left", DOCK_MIN_W = 120, MIN_STACK = 240;
+export const SIDES = ["left", "right"], DOCK_W = 176, DEFAULT_DOCK = "right", DOCK_MIN_W = 120, MIN_STACK = 240;
 
 const goodWidth = (w) => Number.isFinite(w) && w >= DOCK_MIN_W ? Math.round(w) : null;
 /** SHELL5: the properties pane's saved part. Unknown keys dropped; no object saved gives null (the key is then absent). */

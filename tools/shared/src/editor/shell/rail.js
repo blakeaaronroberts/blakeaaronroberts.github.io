@@ -107,7 +107,7 @@ export function flyoutLayout({ width, keep, dock, panes, open, sheet = true, pro
   const kept = typeof keep === "boolean" ? keep : true;
   // SHELL5: the properties pane pushes the canvas on the same width rule as the flyout; `push` is either one, so one refit per layout change.
   const leftPush = flyout && kept && width >= KEEP_FROM, propsPush = props === true && rail && kept && width >= KEEP_FROM;
-  const out = { rail, flyout, push: leftPush || propsPush, dock: dock === "right" ? "right" : "left" };
+  const out = { rail, flyout, push: leftPush || propsPush, dock: dock === "left" ? "left" : "right" };
   return props === undefined ? out : { ...out, props: !!props && rail, leftPush, propsPush };   // old callers get the old shape
 }
 

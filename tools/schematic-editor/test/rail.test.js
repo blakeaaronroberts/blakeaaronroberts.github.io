@@ -41,13 +41,13 @@ Deno.test("Elements is open on a first visit to the Schematic tab, nothing is op
   assertEquals(s.open.figure, []);
   assertEquals(s.open.timing, []);
   assertEquals(s.keep, null);
-  assertEquals(s.dock, "left");
+  assertEquals(s.dock, "right");
   const t = normalizeRail({ open: { figure: [], timing: ["figure", 3, "figure"] }, keep: false, dock: "right", junk: 1 });
   assertEquals(t.open.figure, [], "closed stays closed");
   assertEquals(t.open.timing, ["figure"]);
   assertEquals(t.keep, false);
   assertEquals(t.dock, "right");
-  assertEquals(normalizeRail({ dock: "top", keep: "yes" }).dock, "left");
+  assertEquals(normalizeRail({ dock: "top", keep: "yes" }).dock, "right");
   assertEquals(normalizeRail({ dock: "top", keep: "yes" }).keep, null);
 });
 

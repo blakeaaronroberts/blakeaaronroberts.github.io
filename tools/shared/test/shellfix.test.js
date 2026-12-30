@@ -32,17 +32,17 @@ Deno.test("SHELLFIX 1b: a saved legacy rail key `machine` maps to the `fsm` view
   eq(r.open.machine, undefined, "the legacy key is not kept");
 });
 
-Deno.test("SHELLFIX 2: the tool sidebar docks left by default; a saved side wins; a tool may set its own default side", () => {
-  eq(DEFAULT_DOCK, "left", "shell default");
-  eq(normalizeFloat(undefined).dock, "left");
-  eq(normalizeRail(undefined).dock, "left");
-  eq(normalizeRail(undefined).float.dock, "left");
-  eq(flyoutLayout({ width: 1200, keep: true, dock: undefined, panes: 2, open: 1 }).dock, "left", "layout with no dock");
+Deno.test("SHELLFIX 2: the tool sidebar docks right by default; a saved side wins; a tool may set its own default side", () => {
+  eq(DEFAULT_DOCK, "right", "shell default");
+  eq(normalizeFloat(undefined).dock, "right");
+  eq(normalizeRail(undefined).dock, "right");
+  eq(normalizeRail(undefined).float.dock, "right");
+  eq(flyoutLayout({ width: 1200, keep: true, dock: undefined, panes: 2, open: 1 }).dock, "right", "layout with no dock");
   eq(normalizeFloat({ dock: "right" }).dock, "right", "saved right wins over the default");
   eq(normalizeFloat({ dock: "left" }, { dock: "right" }).dock, "left", "saved left wins over a tool's right");
   eq(normalizeFloat(undefined, { dock: "right" }).dock, "right", "a tool's explicit side is its default");
   eq(normalizeFloat({ dock: "middle" }, { dock: "right" }).dock, "right", "unknown saved side falls to the tool's default");
-  eq(loadLayout(null, undefined, {}).dock, "left", "no saved layout");
+  eq(loadLayout(null, undefined, {}).dock, "right", "no saved layout");
   eq(loadLayout('{"dock":"right"}', undefined, {}).dock, "right", "saved layout text wins");
 });
 
@@ -87,9 +87,9 @@ Deno.test("SHELLFIX resize: dragging the pane's edge grip sets the pane width on
   const grip = root.querySelector('[data-resize="left"]');
   assert(grip, "the resizer exists");
   grip.fire("pointerdown", { clientX: 100, preventDefault() {} });
-  for (const f of env.doc.listeners.pointermove ?? []) f({ clientX: 140 });
+  for (const f of env.doc.listeners.pointermove ?? []) f({ clientX: 60 });
   eq(shell.el.style["--fe-left-width"], "200px", "the width follows the drag");
-  for (const f of env.doc.listeners.pointerup ?? []) f({ clientX: 140 });
+  for (const f of env.doc.listeners.pointerup ?? []) f({ clientX: 60 });
   eq(rail.float.width, 200, "the new width is kept on the layout");
   assert(saved.length > 0, "the layout is saved");
   for (const f of env.doc.listeners.pointermove ?? []) f({ clientX: 300 });
@@ -149,8 +149,8 @@ Deno.test("SHELLFIX2 1: pointercancel and lostpointercapture end a resize drag l
     shell.el.dataset.fly = "open";
     shell.left.getBoundingClientRect = () => ({ width: 160 });
     root.querySelector('[data-resize="left"]').fire("pointerdown", { clientX: 100, preventDefault() {} });
-    for (const f of env.doc.listeners.pointermove ?? []) f({ clientX: 140 });
-    for (const f of env.doc.listeners[end] ?? []) f({ clientX: 140 });
+    for (const f of env.doc.listeners.pointermove ?? []) f({ clientX: 60 });
+    for (const f of env.doc.listeners[end] ?? []) f({ clientX: 60 });
     eq(rail.float.width, 200, `${end} keeps the dragged width`);
     assert(saved.length > 0, `${end} saves the layout`);
     const at = shell.el.style["--fe-left-width"];
@@ -160,12 +160,12 @@ Deno.test("SHELLFIX2 1: pointercancel and lostpointercapture end a resize drag l
 });
 Deno.test("SHELLFIX2 2: on the mounted shell a dock click writes the one dock value; rail.dock mirrors it", () => {
   const { shell, rail } = mount();
-  eq(rail.dock, "left", "default");
+  eq(rail.dock, "right", "default");
   eq(rail.dock, rail.float.dock, "one value");
-  shell.left.querySelector('[data-fly="dock-right"]').fire("click", {});
-  eq(rail.float.dock, "right", "the layout holds the side");
-  eq(rail.dock, "right", "rail.dock shows it");
-  eq(shell.el.dataset.dock, "right", "the editor shows it");
+  shell.left.querySelector('[data-fly="dock-left"]').fire("click", {});
+  eq(rail.float.dock, "left", "the layout holds the side");
+  eq(rail.dock, "left", "rail.dock shows it");
+  eq(shell.el.dataset.dock, "left", "the editor shows it");
 });
 Deno.test("SHELLFIX2 3: panes.js describes the pane's edge grip, not 'no move, lock or resize'", async () => {
   const src = await Deno.readTextFile(new URL("../src/editor/shell/panes.js", import.meta.url));

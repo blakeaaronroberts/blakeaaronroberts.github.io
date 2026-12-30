@@ -26,7 +26,7 @@ Deno.test("BDHOT1 grid, docked right: S g F R; the same two tracks, mirrored", (
   assert(rule(D + '[data-push="yes"] .fe-stack').includes("grid-column: 1 / 2"), "push");
 });
 Deno.test("BDHOT1 grid: the open pane sizes the track; Selection closed draws no pane and no grip", () => {
-  assert(rule(R + '[data-props="open"][data-float="docked"]').includes("--fe-fly: min(var(--fe-right-width, 15rem), 70%); --fe-grip: 6px"));
+  assert(rule(R + '[data-props="open"][data-float="docked"]').includes("--fe-fly: var(--fe-right-width, fit-content(18rem)); --fe-grip: 6px"));
   assert(css.includes(".fe-right:not([data-open])") && css.includes(':not([data-props="open"]) .fe-resizer[data-resize="right"]'));
   assert(!css.includes("--fe-props") && !css.includes("--fe-pgrip"), "no second pane track is left");
 });

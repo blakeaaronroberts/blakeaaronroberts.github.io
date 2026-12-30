@@ -164,8 +164,8 @@ export const checks = {
     const look = () => read(page, () => { const f = document.querySelector(".fe-left"), p = document.querySelector(".fe-right"), r = document.querySelector(".fe-rail"), b = __t.box(p), c = __t.box(r); return { tool: __t.seen(f), toolBox: __t.box(f), sel: __t.seen(p), selBox: b, inside: __t.inside(p), rail: __t.seen(r), over: Math.min(b.r, c.r) - Math.max(b.x, c.x) > 2 && Math.min(b.b, c.b) - Math.max(b.y, c.y) > 2, width: innerWidth }; });
     const side = (b, width) => ((b.x + b.r) / 2 < width / 2 ? "left" : "right");
     await page.click(rail("selection")); await wait(page); const first = await look();
-    t.ok(first.sel && side(first.selBox, first.width) === "left", `${id}: on a first visit Selection opens on the left, the tool pane's default side (${px(first.selBox)})`);
-    for (const want of ["left", "right"]) {
+    t.ok(first.sel && side(first.selBox, first.width) === "right", `${id}: on a first visit Selection opens on the right, the tool pane's default side (${px(first.selBox)})`);
+    for (const want of ["right", "left"]) {
       if (!(await look()).tool) { await page.click(rail(key)); await wait(page); }
       await page.click(fly(`dock-${want}`)); await wait(page); const a = await look();
       await page.click(rail("selection")); await wait(page); const b = await look();
@@ -348,8 +348,8 @@ export const checks = {
   })],
   24: ["Adding one output makes one, not two", (t) => one(t, "block-diagram", async (page, id) => {
     // The report's picture was not opened. Read here as: one box placed is one box, and one arrow dragged out of it is one arrow.
-    const c = await page.locator("svg.fe-canvas").boundingBox(), count = () => page.evaluate(() => ({ blocks: window.blockDiagram.doc.blocks.length, drawn: document.querySelectorAll("svg.fe-canvas .bd-block").length, arrows: window.blockDiagram.doc.edges.length }));
     await page.click(rail("symbols")); await wait(page);
+    const c = await page.locator("svg.fe-canvas").boundingBox(), count = () => page.evaluate(() => ({ blocks: window.blockDiagram.doc.blocks.length, drawn: document.querySelectorAll("svg.fe-canvas .bd-block").length, arrows: window.blockDiagram.doc.edges.length }));
     const place = async (x) => { await page.click('[data-cmd="place:box"]'); await page.mouse.click(c.x + c.width * x, c.y + c.height * 0.5); await wait(page); await page.keyboard.press("Escape"); };
     await place(0.45); const a = await count(); t.ok(a.blocks === 1 && a.drawn === 1, `${id}: one box placed gives ${a.blocks} (${a.drawn} drawn)`);
     await place(0.8);

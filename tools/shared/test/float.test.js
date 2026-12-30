@@ -5,12 +5,12 @@ import { normalizeRail } from "../src/editor/shell/rail.js";
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };
 const eq = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringify(b), `${m} expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);
 
-Deno.test("BUG53: normalizeFloat docks left by default and drops anything unknown, rect and lock included", () => {
-  eq(normalizeFloat(undefined), { slide: true, dock: "left" });
-  eq(normalizeFloat({ slide: 1, dock: "middle", rect: { x: "a" } }), { slide: true, dock: "left" });
+Deno.test("BUG53: normalizeFloat docks right by default and drops anything unknown, rect and lock included", () => {
+  eq(normalizeFloat(undefined), { slide: true, dock: "right" });
+  eq(normalizeFloat({ slide: 1, dock: "middle", rect: { x: "a" } }), { slide: true, dock: "right" });
   eq(normalizeFloat({ slide: true, dock: "right", locked: true, rect: { x: 5, y: 6, w: 10, h: 10 } }), { slide: true, dock: "right" });
-  eq(normalizeFloat({ dock: "top" }).dock, "left", "old top dock");
-  eq(normalizeFloat({ dock: null }).dock, "left", "old floating pane docks left");
+  eq(normalizeFloat({ dock: "top" }).dock, "right", "old top dock");
+  eq(normalizeFloat({ dock: null }).dock, "right", "old floating pane docks right");
 });
 Deno.test("BUG53: the floating-pane helpers are gone", () => {
   for (const k of ["moveRect", "resizeRect", "snapSide", "keyAction", "defaultRect", "clampRect", "dockRect", "PANE_MIN", "TILE_W", "DOCK_EDGE", "STEP"]) assert(!(k in float), k);
@@ -22,8 +22,8 @@ Deno.test("the rail options carry the float layout", () => {
   eq(normalizeRail({}).float.slide, true);   // DOCK2: the rail is shown by default; first-open panes are none
   eq(normalizeRail({}, { slide: true }).float.slide, true);
 });
-Deno.test("the docked pane is 288 px wide (fits the width); phone sheet fills", () => {
-  eq(dockWidth(1000), 288); eq(dockWidth(200), 200);
+Deno.test("the docked pane is 176 px wide (slightly wider than the icons; fits the width); phone sheet fills", () => {
+  eq(dockWidth(1000), 176); eq(dockWidth(150), 150);
   eq(sheetRect({ w: 375, h: 700 }), { x: 0, y: 0, w: 375, h: 700 });
 });
 
@@ -48,13 +48,13 @@ Deno.test("SHELL4: unset slide takes the tool's default (open unless a tool opts
   if (normalizeFloat({}).slide !== true || normalizeFloat({}, { slide: false }).slide !== false) throw new Error("slide default");
   if (normalizeFloat({ slide: false }).slide !== false || normalizeFloat({ slide: true }).slide !== true) throw new Error("saved wins");
   const f = normalizeFloat({ dock: "top", rect: { x: 0, y: 0, w: 1280, h: 200 } });
-  if (f.dock !== "left") throw new Error("top dock resets to left");
+  if (f.dock !== "right") throw new Error("top dock resets to right");
   const p = railPanes([{ key: "a", title: "A", views: ["x"], icon: "<path/>" }], "x");
   if (p[0].icon !== "<path/>") throw new Error("icon kept");
 });
 Deno.test("DOCK1: stored pinned, collapsed, locked and rect fields are dropped on load", () => {
   eq(normalizeFloat({ slide: true, dock: "right", pinned: false, collapsed: true, locked: true, rect: { x: 1, y: 2, w: 3, h: 4 } }), { slide: true, dock: "right" });
-  eq(loadLayout('{"pinned":false,"collapsed":true}', undefined), { slide: true, dock: "left" });
+  eq(loadLayout('{"pinned":false,"collapsed":true}', undefined), { slide: true, dock: "right" });
 });
 Deno.test("DOCK1: the shell has no pin control, collapse button, move, lock or resize", async () => {
   const src = await Deno.readTextFile(new URL("../src/editor/shell/panes.js", import.meta.url));
@@ -66,21 +66,21 @@ Deno.test("DOCK1: the shell has no pin control, collapse button, move, lock or r
 // SHELLFIX2 5: the pure edge-drag width. Left dock: drag right widens. Right dock: drag left widens. Clamp: DOCK_MIN_W and 70% of the editor.
 Deno.test("SHELLFIX2 5: resizedWidth, left dock: drag right widens, drag left narrows, no move keeps the width", () => {
   eq(DOCK_MIN_W, 120, "minimum");
-  eq(resizedWidth(288, 0, "left", 1000), 288, "no move");
-  eq(resizedWidth(288, 50, "left", 1000), 338, "widens");
-  eq(resizedWidth(288, -100, "left", 1000), 188, "narrows");
-  eq(resizedWidth(288, -500, "left", 1000), 120, "clamped to DOCK_MIN_W");
-  eq(resizedWidth(288, 500, "left", 1000), 700, "clamped to 70% of 1000");
-  eq(resizedWidth(288, 412, "left", 1000), 700, "exactly at the 70% cap");
-  eq(resizedWidth(288, 411, "left", 1000), 699, "one px under the cap");
-  eq(resizedWidth(288, 500, "left", 999), 699, "70% of 999 floors to 699");
+  eq(resizedWidth(176, 0, "left", 1000), 176, "no move");
+  eq(resizedWidth(176, 50, "left", 1000), 226, "widens");
+  eq(resizedWidth(176, -40, "left", 1000), 136, "narrows");
+  eq(resizedWidth(176, -500, "left", 1000), 120, "clamped to DOCK_MIN_W");
+  eq(resizedWidth(176, 600, "left", 1000), 700, "clamped to 70% of 1000");
+  eq(resizedWidth(176, 524, "left", 1000), 700, "exactly at the 70% cap");
+  eq(resizedWidth(176, 523, "left", 1000), 699, "one px under the cap");
+  eq(resizedWidth(176, 600, "left", 999), 699, "70% of 999 floors to 699");
 });
 Deno.test("SHELLFIX2 5: resizedWidth, right dock: drag left widens, drag right narrows, same clamps", () => {
-  eq(resizedWidth(288, 0, "right", 1000), 288, "no move");
-  eq(resizedWidth(288, -50, "right", 1000), 338, "widens");
-  eq(resizedWidth(288, 100, "right", 1000), 188, "narrows");
-  eq(resizedWidth(288, 500, "right", 1000), 120, "clamped to DOCK_MIN_W");
-  eq(resizedWidth(288, -500, "right", 1000), 700, "clamped to 70% of 1000");
+  eq(resizedWidth(176, 0, "right", 1000), 176, "no move");
+  eq(resizedWidth(176, -50, "right", 1000), 226, "widens");
+  eq(resizedWidth(176, 40, "right", 1000), 136, "narrows");
+  eq(resizedWidth(176, 500, "right", 1000), 120, "clamped to DOCK_MIN_W");
+  eq(resizedWidth(176, -600, "right", 1000), 700, "clamped to 70% of 1000");
   eq(resizedWidth(288, -500, "right", 300), 210, "70% of a 300 px editor is 210, above the minimum");
 });
 Deno.test("SHELLFIX2 5: a tiny editor never sizes the pane under DOCK_MIN_W, either side", () => {
@@ -101,7 +101,7 @@ Deno.test("SHELLFIX2 2: normalizeRail resolves the dock once: saved layout, then
   eq(normalizeRail({ dock: "right" }).float.dock, "right", "saved options side when the layout has none");
   eq(normalizeRail({ float: { slide: true } }, { dock: "right" }).dock, "right", "the tool's side when nothing is saved");
   eq(normalizeRail({ dock: "middle" }, { dock: "right" }).dock, "right", "an unknown saved side falls to the tool");
-  eq(normalizeRail(undefined).dock, "left", "the default");
+  eq(normalizeRail(undefined).dock, "right", "the default");
 });
 Deno.test("SHELLFIX2 2: rail.dock is a view of rail.float.dock; writing either moves the one value", () => {
   const r = normalizeRail({ float: { dock: "right" } });
@@ -123,8 +123,8 @@ Deno.test("SHELL5: old saves load with no props key; new props round-trip; unkno
   eq(normalizeFloat({ slide: true, dock: "left", width: 200 }), { slide: true, dock: "left", width: 200 }, "old save");
   eq(normalizeFloat({ props: { open: true, width: 300, x: 1 }, junk: 1 }).props, { open: true, width: 300 });
   eq(normalizeFloat({ props: { open: "yes", width: 5 } }).props, { open: false }, "bad values");
-  eq(normalizeFloat({ props: 7 }), { slide: true, dock: "left" }, "non-object props");
-  eq(normalizeFloat({ props: [] }), { slide: true, dock: "left" }, "array props");
+  eq(normalizeFloat({ props: 7 }), { slide: true, dock: "right" }, "non-object props");
+  eq(normalizeFloat({ props: [] }), { slide: true, dock: "right" }, "array props");
   eq(normalizeProps(null), null);
   const rail = normalizeRail({ float: { slide: true, dock: "right", props: { open: true, width: 260 } } });
   eq(rail.float.props, { open: true, width: 260 }, "normalizeRail passes props");
