@@ -3,17 +3,15 @@
 //   quarto render
 //   node tools/shared/test/browser/shell-check.mjs --site _site --out <folder for screenshots> [--only truth-table,kmap] [--widths 1280,1920]
 //
-// Needs `playwright` (Node). It is a developer check, not part of CI: CI's suites run under Quarto's Deno. MathJax is the pinned
-// bundle from jsDelivr; pass --offline-mathjax <node_modules folder holding @mathjax/mathjax-stix2-font and mathjax, both 4.1.3> to serve it from disk instead.
-// Each address is served only from its own package, so a file asked of the wrong package is a 404 here as it is on jsDelivr
-// (the speech worker is in mathjax, not in the font package). A page that stays "busy", a MathJax file that fails to load
+// Needs `playwright` (Node). It is a developer check, not part of CI: CI's suites run under Quarto's Deno. MathJax is the
+// site's own copy (assets/vendor/mathjax@4.1.3), served with the rendered site. A page that stays "busy", a MathJax file that fails to load
 // and a speech-worker error are all failures.
 // Exits non-zero if any check fails. One screenshot per page, scheme and width goes to --out.
 
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module";
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const { chromium } = createRequire(path.resolve(arg("--playwright-from", "."), "x.js"))("playwright");   // resolved from this folder, or --playwright-from <folder that has node_modules/playwright>
-const site = path.resolve(arg("--site", "_site")), out = path.resolve(arg("--out", "shell-shots")), mjDir = arg("--offline-mathjax", null);
+const site = path.resolve(arg("--site", "_site")), out = path.resolve(arg("--out", "shell-shots"));
 const only = arg("--only", "").split(",").filter(Boolean), widths = arg("--widths", "1280,1920").split(",").map(Number);
 fs.mkdirSync(out, { recursive: true });
 
@@ -40,13 +38,8 @@ const browser = await chromium.launch();
 async function context(scheme, width, { blockMathJax = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 } });
   await ctx.addInitScript((s) => { try { localStorage.setItem("quarto-color-scheme", s); localStorage.setItem("scheme", s); } catch { /* storage may be blocked */ } }, scheme);
-  if (blockMathJax) await ctx.route("https://cdn.jsdelivr.net/**", (r) => r.abort("failed"));
-  else if (mjDir) await ctx.route("https://cdn.jsdelivr.net/**", (r) => {
-    const m = new URL(r.request().url()).pathname.match(/^\/npm\/(@mathjax\/mathjax-stix2-font|mathjax)@4\.1\.3\/(.*)$/), f = m && path.join(path.resolve(mjDir), m[1], m[2]);
-    const headers = { "access-control-allow-origin": "*" };
-    return f && fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), headers: { ...headers, "content-type": TYPES[path.extname(f)] ?? "application/octet-stream" } }) : r.fulfill({ status: 404, headers, body: "not found" });
-  });
-  // Every MathJax request that fails, the speech worker's included (empty when the CDN is blocked on purpose).
+  if (blockMathJax) await ctx.route("**/assets/vendor/mathjax@*/**", (r) => r.abort("failed"));
+  // Every MathJax request that fails, the speech worker's included (empty when MathJax is blocked on purpose).
   ctx.mathjaxFailed = [];
   if (!blockMathJax) {
     ctx.on("response", (r) => { if (/mathjax/i.test(r.url()) && r.status() >= 400) ctx.mathjaxFailed.push(`${r.status()} ${r.url()}`); });
