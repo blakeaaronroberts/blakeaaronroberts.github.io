@@ -19,3 +19,29 @@ export function stylesheetProblems(html, declared) {
   for (const [, , url] of html.matchAll(IMPORT)) if (!known(url)) out.push(`${url} is an undeclared @import`);
   return out;
 }
+
+const SCRIPT = /<script\b[^>]*\bsrc=(["'])([^"']+)\1[^>]*>(<\/script>)?/gi;
+const SITE = "https://this-site.invalid";
+
+/**
+ * Pin the script tags of one page. `page` is its path in the site, so that a script this site serves, which Quarto writes
+ * relative to the page, is looked up by its path from the site root. `check` only reports. Returns the new text, the
+ * problems, how many tags are pinned (hash present, or added now) and how many hashes were added.
+ */
+export function pinScripts(html, page, { scripts, blocked = [] }, check = false) {
+  const problems = []; let pinned = 0, added = 0;
+  const out = html.replace(SCRIPT, (tag, _q, src, close = "") => {
+    const at = new URL(src.replace(/&amp;/g, "&"), `${SITE}/${page}`), own = at.origin === SITE, address = own ? at.pathname : at.href;
+    if (!own && !/^https?:$/.test(at.protocol)) return tag;   // data: and blob: scripts
+    if (blocked.includes(address)) return check ? (problems.push(`${address} is blocked`), tag) : "";
+    const hash = scripts[address];
+    if (!hash) { if (!own) problems.push(`${address} has no pinned hash`); return tag; }
+    if (/\bintegrity=/i.test(tag) || check) {
+      if (tag.includes(`integrity="${hash}"`)) pinned++; else problems.push(`${address} lacks its integrity attribute`);
+      return tag;
+    }
+    pinned++; added++;
+    return tag.slice(0, tag.length - close.length).replace(/\s*>$/, ` integrity="${hash}" crossorigin="anonymous">`) + close;
+  });
+  return { out, problems, pinned, added };
+}

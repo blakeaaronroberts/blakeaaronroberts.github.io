@@ -216,7 +216,7 @@ export function createTypesetter(env = {}, timingIn = {}) {
       s.crossOrigin = "anonymous";
       s.async = true;
       s.onload = () => w.MathJax.startup.promise.then(() => ready(w.MathJax), fail);
-      s.onerror = () => { s.remove(); fail(new Error("could not load MathJax from jsDelivr (offline?)")); };
+      s.onerror = () => { s.remove(); fail(new Error("could not load MathJax (offline?)")); };
       d.head.append(s);
     });
     return loading;

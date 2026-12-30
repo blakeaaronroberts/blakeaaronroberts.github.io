@@ -561,4 +561,35 @@ export const checks = {
     await show("machine"); await page.locator('[data-info="machine"] [data-action="gap"][data-how="stay"]').click(); await wait(page); const left = await flag.count();
     await page.keyboard.press("Control+Z"); await wait(page); const back = await flag.count(); t.ok(left === 0 && back === 1, `${id}: ${left} flags after Stay in state, ${back} after Ctrl+Z`);
   })],
+  // F26m: MathJax is this site's own copy. Every other host is blocked, and none may be asked for a MathJax file.
+  39: ["Maths renders with every other host blocked: a site page, the logic tools, the Schematic Editor, an embed", async (t) => {
+    // address, then a function that is true once the maths is drawn. Omega and the bold letters need font files loaded on demand.
+    const html = () => !!document.querySelector("mjx-container mjx-c") && [...document.fonts].some((f) => /^"?mjx-|mathjax/i.test(f.family) && f.status === "loaded");
+    const cases = [
+      ["site page", "explorations/kmaps/", html], ["kmap", "tools/logic/kmap/?expr=F%20%3D%20AB%20%2B%20CD", html],
+      ["truth-table", "tools/logic/truth-table/?expr=F%20%3D%20A%20%5E%20B", html], ["embed", "embeds/kmap-majority/", html],
+      ["schematic-editor", "tools/schematic-editor/" + ADDER, () => !!document.querySelector("svg.fe-canvas g[data-label] path")],
+    ];
+    for (const [id, address, drawn] of cases) {
+      const context = await t.browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" }), page = await context.newPage(), away = [], broken = [], local = [];
+      await context.route((u) => /^https?:/.test(u.protocol) && !u.href.startsWith(t.base), (r) => { away.push(r.request().url()); return r.abort("failed"); });
+      page.on("response", (r) => { if (/mathjax/i.test(r.url())) (r.status() >= 400 ? broken : local).push(r.url().replace(t.base, "")); });
+      page.on("console", (m) => { if (m.type() === "error" && /speech-worker|importScripts|MathJax/i.test(m.text())) broken.push(m.text().slice(0, 120)); });
+      await page.goto(t.base + address, { waitUntil: "load" });
+      const shown = await page.waitForFunction(drawn, null, { timeout: 20000 }).then(() => true, () => false);
+      // The tex2svg build is synchronous once its fonts are in; the HTML build is asked to typeset the same characters.
+      const glyphs = shown && await page.waitForFunction(() => window.MathJax?.startup?.promise, null, { timeout: 20000 }).then(() => page.evaluate(async () => {
+        const mj = window.MathJax; await mj.startup.promise; await mj.startup.output.font.loadDynamicFiles();
+        const node = mj.tex2svg ? mj.tex2svg("\\Omega + \\mathbf{B}") : mj.tex2chtml("\\Omega + \\mathbf{B}");
+        document.body.append(node); await document.fonts.ready; const box = node.getBoundingClientRect(), wrong = node.querySelector("mjx-merror, [data-mjx-error]"); node.remove();
+        return box.width > 10 && !wrong;
+      })).catch((e) => { broken.push(e.message.split("\n")[0]); return false; });
+      await wait(page, 1500);   // the speech worker starts after the first equation
+      const maths = away.filter((u) => /mathjax|speech-rule|jsdelivr/i.test(u));
+      t.ok(shown && glyphs, `${id}: maths drawn (${shown}), Omega and a bold letter too (${glyphs}), from ${local.length} files of this site`);
+      t.ok(local.some((u) => u.includes("/sre/speech-worker.js")), `${id}: the speech worker came from this site`);
+      t.ok(!maths.length && !broken.length, `${id}: ${maths.length} MathJax requests to other hosts, ${broken.length} failures ${list([...maths, ...broken], 3)}`);
+      await context.close();
+    }
+  }],
 };

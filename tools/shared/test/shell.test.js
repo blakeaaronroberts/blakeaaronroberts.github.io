@@ -45,7 +45,7 @@ Deno.test("every tool page loads the shared shell CSS and keeps its noindex incl
   }
 });
 
-Deno.test("the pinned MathJax URL and hashes in _quarto.yml and scripts/third-party.json are the ones in shared/src/mathjax.js", async () => {
+Deno.test("the pinned MathJax address and hashes in _quarto.yml and scripts/third-party.json are the ones in shared/src/mathjax.js", async () => {
   const yml = await read("_quarto.yml"), pins = JSON.parse(await read("scripts/third-party.json")).scripts;
   assert(yml.includes(`url: "${MATHJAX.chtml.url}"`), "_quarto.yml html-math-method.url");
   assert(pins[MATHJAX.chtml.url] === MATHJAX.chtml.sri, "third-party.json hash of the HTML build");
@@ -53,18 +53,30 @@ Deno.test("the pinned MathJax URL and hashes in _quarto.yml and scripts/third-pa
   assert(MATHJAX.chtml.url.includes(`@${MATHJAX.version}/`) && MATHJAX.svg.url.includes(`@${MATHJAX.version}/`), "both builds are the pinned version");
 });
 
-Deno.test("the MathJax speech worker is asked of the mathjax package, at the pinned version", () => {
-  // The font package has no sre/ folder: asked there, the worker is a 404 and typesetting never finishes.
-  assert(MATHJAX.sre === "https://cdn.jsdelivr.net/npm/mathjax@4.1.3/sre", `worker folder ${MATHJAX.sre}`);
-  assert(MATHJAX.sre.endsWith(`/mathjax@${MATHJAX.version}/sre`), "the worker is the version of the bundles");
-  assert(LOADER.paths.sre === MATHJAX.sre, "LOADER");
+Deno.test("this site serves MathJax: the bundles, the font files and the speech worker are in assets/vendor (F26m)", async () => {
+  const root = `/assets/vendor/mathjax@${MATHJAX.version}`;
+  for (const build of [MATHJAX.chtml, MATHJAX.svg]) {
+    assert(build.url.startsWith(`${root}/mathjax-stix2-font/`), build.url);
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-384", await Deno.readFile(new URL(`.${build.url}`, repo))));
+    assert("sha384-" + btoa(String.fromCharCode(...digest)) === build.sri, `${build.url} is not the pinned file`);
+  }
+  // The worker runs from a blob, where an address without a host means nothing, so both folders are full addresses.
+  const { fonts, sre } = LOADER.paths;
+  for (const [name, at, path] of [["fonts", fonts, root], ["sre", sre, `${root}/sre`]]) assert(URL.canParse(at) && new URL(at).pathname.endsWith(path), `${name}: ${at}`);
+  // MathJax asks for <fonts>/mathjax-stix2-font/<chtml|svg>/...; without `fonts` it asks jsDelivr.
+  for (const f of ["mathjax-stix2-font/chtml/dynamic/greek.js", "mathjax-stix2-font/chtml/woff2/mjx-stx-b.woff2", "mathjax-stix2-font/svg/dynamic/greek.js", "sre/speech-worker.js", "sre/mathmaps/en.json", "LICENSE"]) {
+    assert((await Deno.stat(new URL(`.${root}/${f}`, repo))).isFile, f);
+  }
 });
 
-Deno.test("every MathJax configuration sets the speech worker folder, and none turns speech or braille off", async () => {
-  for (const [name, c] of [["logic tools", MATH_CONFIG], ["Schematic Editor", MATHJAX_CONFIG]]) assert(c.loader?.paths?.sre === MATHJAX.sre, name);
-  for (const p of ["_includes/mathjax-config.html", "tools/schematic-editor/test/fixtures/capture-mathjax.html"]) {
-    assert((await read(p)).includes(`loader: { paths: { sre: "${MATHJAX.sre}" } }`), p);
-  }
+Deno.test("every MathJax configuration sets the font and speech worker folders, and none turns speech or braille off", async () => {
+  for (const [name, c] of [["logic tools", MATH_CONFIG], ["Schematic Editor", MATHJAX_CONFIG]]) assert(c.loader?.paths?.sre === LOADER.paths.sre && c.loader.paths.fonts === LOADER.paths.fonts, name);
+  const page = await read("_includes/mathjax-config.html"), code = page.match(/<script>([\s\S]*?)<\/script>/)[1], win = {};
+  new Function("window", "location", code)(win, { href: "https://site.example/a/b/" });   // what a page two folders down sets
+  const root = `https://site.example/assets/vendor/mathjax@${MATHJAX.version}`, paths = win.MathJax.loader.paths;
+  assert(paths.fonts === root && paths.sre === `${root}/sre`, `_includes/mathjax-config.html: ${JSON.stringify(paths)}`);
+  // A developer page, opened from disk to capture test data: it keeps jsDelivr, at the same version.
+  assert((await read("tools/schematic-editor/test/fixtures/capture-mathjax.html")).includes(`/mathjax@${MATHJAX.version}/sre"`), "capture-mathjax.html version");
   assert((await read("_quarto.yml")).includes("- _includes/mathjax-config.html"), "_quarto.yml include-in-header");
   for (const p of ["_includes/mathjax-config.html", "tools/shared/src/logic/ui.js", "tools/schematic-editor/src/mathjax.js"]) {
     assert(!/enable(Speech|Braille|Enrichment)\s*:\s*false/.test(await read(p)), `${p} turns accessibility off`);

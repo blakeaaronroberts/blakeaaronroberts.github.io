@@ -23,6 +23,15 @@ const both = await scan({ [FIX]: body, "x.md": num });
 ok(both.code === 1 && both.err.includes("x.md: phone number") && !both.err.includes("mathjax"), "real number elsewhere fails, fixture not named");
 const em = await scan({ [FIX]: ["a", "b-example.com"].join("@") });
 ok(em.code === 1 && em.err.includes("email"), "fixture still checked for emails");
+// F26m: 15 vendored MathJax SVG font files and their rendered copies, by exact path, phone rule only.
+const MJ = "assets/vendor/mathjax@4.1.3/mathjax-stix2-font/", SVG15 = [..."calligraphic cyrillic enclosed greek latin-b latin-bi latin-i math script shapes stretchy symbols-other symbols upright".split(" ").map((n) => `${MJ}svg/dynamic/${n}.js`), `${MJ}tex-mml-svg-mathjax-stix2.js`];
+ok(SVG15.length === 15 && (await scan(Object.fromEntries(SVG15.flatMap((f) => [[f, num], [`_site/${f}`, num]])))).code === 0, "the 15 MathJax SVG font files and their rendered copies pass");
+const near = [`${MJ}svg/dynamic/arrows.js`, `${MJ}chtml/dynamic/greek.js`, `${MJ}tex-mml-chtml-mathjax-stix2.js`, SVG15[3].replace("4.1.3", "4.1.4"), `x/${SVG15[3]}`, `_site/${MJ}svg/dynamic/arrows.js`, "assets/vendor/other.js"];
+const nr = await scan(Object.fromEntries([...near, SVG15[3]].map((f) => [f, num])));
+const named = nr.err.split(/\r?\n/).filter((l) => l.endsWith(": phone number")).map((l) => l.slice(0, -14)).sort();
+ok(nr.code === 1 && named.join() === [...near].sort().join(), "every file beside them still fails the phone rule");
+const gp = await scan({ [SVG15[3]]: ["GP", "A 3", ".9"].join("") });
+ok(gp.code === 1 && gp.err.includes("GPA"), "an exempt font file is still checked for GPAs");
 // --staged and the pre-commit hook (CHK1): judge what is in the index, not the working tree.
 const SRC = new URL("../", import.meta.url);
 async function repo() {

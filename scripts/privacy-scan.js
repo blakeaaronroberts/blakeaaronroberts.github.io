@@ -30,7 +30,12 @@ const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}
 const NOT_MAIL = /\.(png|jpe?g|gif|svg|webp|js|mjs|css|json|map|woff2?)$/i;
 
 // Phone-rule exemption (Blake, 2026-12-23): MathJax SVG fixture; viewBox and path numbers match the pattern. Exact path only.
-const PHONE_EXEMPT = ["tools/schematic-editor/test/fixtures/mathjax.json"];
+// Also (Blake, 2026-12-30, F26m): these 15 vendored MathJax SVG font files and their rendered copies, for the same reason.
+// scripts/test/selfhost.test.js pins their content. A new MathJax version has a new path, so it needs a new decision.
+const MATHJAX_SVG = ["dynamic/calligraphic", "dynamic/cyrillic", "dynamic/enclosed", "dynamic/greek", "dynamic/latin-b", "dynamic/latin-bi", "dynamic/latin-i",
+  "dynamic/math", "dynamic/script", "dynamic/shapes", "dynamic/stretchy", "dynamic/symbols-other", "dynamic/symbols", "dynamic/upright"].map((n) => `svg/${n}.js`)
+  .concat("tex-mml-svg-mathjax-stix2.js").map((n) => `assets/vendor/mathjax@4.1.3/mathjax-stix2-font/${n}`);
+const PHONE_EXEMPT = ["tools/schematic-editor/test/fixtures/mathjax.json", ...MATHJAX_SVG, ...MATHJAX_SVG.map((f) => `_site/${f}`)];
 
 const problems = [];
 const note = (file, kind) => problems.push(`${file}: ${kind}`);

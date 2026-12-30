@@ -14,7 +14,7 @@ time. Nothing imports from here; pages name the file in `include-in-header`,
 |---|---|---|
 | `noindex.html` | every page except `index.qmd`: front matter, and `explorations/_metadata.yml`, `projects/_metadata.yml`, `toys/_metadata.yml`, `docs/_metadata.yml`, `tools/_metadata.yml` | `<meta name="robots" content="noindex">`. Pre-launch only: remove at launch |
 | `captions.html` | `_quarto.yml` (`include-after-body`), every page | Splits the label off each float caption and wraps it in `<span class="caption-label">`: "Fig. 1." before figure captions, bare "TABLE I" above tables (IEEE). Without JS the plain "Fig. 1: Text" still reads correctly |
-| `mathjax-config.html` | `_quarto.yml` (`include-in-header`) | Sets `window.MathJax.loader.paths.sre` so the speech worker is found. Address is pinned in `tools/shared/src/mathjax.js`; a test keeps the two equal |
+| `mathjax-config.html` | `_quarto.yml` (`include-in-header`) | Sets `window.MathJax.loader.paths` (`fonts`, `sre`) so the font files and the speech worker come from this site. Address is pinned in `tools/shared/src/mathjax.js`; a test keeps the two equal |
 | `wavedrom.html` | a page's front matter | Loads WaveDrom 3.7.0 default skin, then `assets/wavedrom/lecture.js`, then WaveDrom, then `WaveDrom.ProcessAll()` on load |
 | `digitaljs.html` | a page's front matter | Loads DigitalJS 0.14.2 (about 2.4 MB: only on pages that need it). Adds an `aria-live` status line under each `.digitaljs-paper` that spells out every input and output value. `data-circuit` may name only a file of this site |
 | `embed.html` | `tools/_metadata.yml` | On `?embed`, adds class `ts-embed` to `<html>` before first paint (no navbar flash); `?theme=light|dark` sets the colours without changing the stored choice |

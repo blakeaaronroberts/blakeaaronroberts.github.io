@@ -1,4 +1,4 @@
-// F26: WaveDrom and DigitalJS are served by this site, byte-exact, with their licences.
+// F26, F26m: WaveDrom, DigitalJS and MathJax are served by this site, byte-exact, with their licences.
 //   quarto run scripts/test/selfhost.test.js
 const root = new URL("../../", import.meta.url);
 const read = (p) => Deno.readTextFileSync(new URL(p, root));
@@ -19,4 +19,17 @@ for (const inc of ["_includes/wavedrom.html", "_includes/digitaljs.html"]) {
   for (const s of srcs) ok((() => { try { return Deno.statSync(new URL("." + s, root)).isFile; } catch { return false; } })(), `${s} exists`);
 }
 ok(!/cdnjs|unpkg/.test(read("scripts/third-party.json").split('"scripts"')[1]), "no WaveDrom or DigitalJS CDN pin left");
+
+// MathJax fetches its font files and speech rules itself, without integrity hashes, so the whole folder is pinned here:
+// one SHA-256 over "path sha256" lines, sorted. To update, check the npm packages' integrity, then paste the digest printed.
+const M = "assets/vendor/mathjax@4.1.3/", hex = async (b) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].map((x) => x.toString(16).padStart(2, "0")).join("");
+const under = (dir) => [...Deno.readDirSync(new URL(dir, root))].flatMap((e) => (e.isDirectory ? under(`${dir}${e.name}/`) : [dir + e.name]));
+const files = under(M).sort(), lines = [];
+for (const f of files) lines.push(`${f.slice(M.length)} ${await hex(Deno.readFileSync(new URL(f, root)))}`);
+const digest = await hex(new TextEncoder().encode(lines.join("\n")));
+ok(files.length === 139 && digest === "0a53802cab080cc8bd5f03fed5e9e4d8ae90f5308c8e2a7eeac9fa2bd2649171", `${M} is the pinned copy (${files.length} files, ${digest})`);
+for (const f of ["LICENSE", "STIXTwo-OFL.txt"]) ok(files.includes(M + f), `${M}${f} present`);
+const { scripts } = JSON.parse(read("scripts/third-party.json"));
+ok(Object.keys(scripts).length > 0 && Object.keys(scripts).every((s) => s.startsWith("/assets/")), "every pinned script is this site's own");
+for (const [s, h] of Object.entries(scripts)) ok(await sha("." + s) === h, `${s} matches its integrity hash`);
 if (fails) Deno.exit(1);
