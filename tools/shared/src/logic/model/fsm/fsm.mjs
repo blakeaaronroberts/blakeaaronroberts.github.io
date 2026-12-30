@@ -1,7 +1,9 @@
-// The `fsm/0.1` format and its conversions. Plain JavaScript, no dependencies,
+// The `fsm/0.2` format (0.1 files still load) and its conversions. Plain JavaScript, no dependencies,
 // no file access, no drawing: browser, Node and Deno.
 //
 //   checkFsm(schema, fsm)              problems (empty: valid); fsm/fsm.py is the Python twin
+//   migrate(fsm)                       a 0.1 file as fsm/0.2 (a copy); a 0.2 file is returned as a copy
+//   resetOf(fsm)                       { state, input?, sync, level } for either version
 //   encode(fsm, encoding?)             state bits and codes
 //   toTable(fsm, options?)             the transition table, one row per state and input combination
 //   toEquations(fsm, options?)         next-state (or excitation) and output functions (function/0.1)
@@ -9,7 +11,7 @@
 //   equivalent(a, b)                   same outputs for every input sequence from reset?
 //   simulateSteps(fsm, cycles, options?) the machine run directly, two steps per clock cycle
 //
-// options: { encoding: { type, codes?, bits? }, flipflop: "d" | "jk" | "t" },
+// options: { encoding: { type, codes?, bits? }, flipflop: "d" | "jk" | "t" | "sr" },
 // defaulting to the file's own `encoding` and `flipflop`, then binary and d.
 
 import { parse, evaluate, variablesOf } from "../logic/expr.mjs";
@@ -40,6 +42,28 @@ function conditionOf(when, inputs) {
   if (unknown.length) throw new Error(`condition "${when}" uses ${unknown.join(", ")}, which ${unknown.length > 1 ? "are not inputs" : "is not an input"}`);
   return (combo) => evaluate(e, Object.fromEntries(inputs.map((n, i) => [n, Number(combo[i])]))) === 1;
 }
+
+/** The reset of either version as { state, input?, sync, level }. */
+export function resetOf(fsm) {
+  if (typeof fsm.reset === "string") {
+    return { state: fsm.reset, ...(fsm.reset_input !== undefined ? { input: fsm.reset_input } : {}), sync: true, level: 1 };
+  }
+  return { state: fsm.reset.state, ...(fsm.reset.input !== undefined ? { input: fsm.reset.input } : {}), sync: fsm.reset.sync ?? true, level: fsm.reset.level ?? 1 };
+}
+
+/** A 0.1 file as fsm/0.2: `reset` becomes an object, `reset_input` moves into it. Nothing else changes. A copy. */
+export function migrate(fsm) {
+  const out = JSON.parse(JSON.stringify(fsm));
+  if (out.schema === "fsm/0.2") return out;
+  if (out.schema !== "fsm/0.1") throw new Error(`cannot migrate schema "${out.schema}": only fsm/0.1 and fsm/0.2 are known`);
+  const r = resetOf(out);
+  out.schema = "fsm/0.2";
+  out.reset = { state: r.state, ...(r.input !== undefined ? { input: r.input } : {}), sync: true, level: 1 };
+  delete out.reset_input;
+  return out;
+}
+
+const ZERO_TWO = ["clock_edge", "output_kind"];
 
 /** Number of state bits an encoding type needs for n states. */
 export function widthFor(type, n, codes) {
@@ -84,17 +108,35 @@ export function checkFsm(schema, fsm) {
   const problems = validate(schema, fsm).map((e) => `${e.path || "(top level)"} ${e.message}`);
   if (problems.length) return problems;
 
+  const v2 = fsm.schema === "fsm/0.2";
+  if (!v2) {
+    for (const k of ZERO_TWO) if (fsm[k] !== undefined) problems.push(`/${k} needs schema fsm/0.2`);
+    if (typeof fsm.reset !== "string") problems.push("/reset as an object needs schema fsm/0.2");
+    if (fsm.flipflop === "sr") problems.push('/flipflop "sr" needs schema fsm/0.2');
+    fsm.transitions.forEach((t, i) => { if (t.dont_care !== undefined) problems.push(`/transitions/${i}/dont_care needs schema fsm/0.2`); });
+  } else {
+    if (typeof fsm.reset === "string") problems.push("/reset must be an object { state, input?, sync?, level? } in fsm/0.2");
+    if (fsm.reset_input !== undefined) problems.push("/reset_input is fsm/0.1 only: use reset.input in fsm/0.2");
+  }
+  if (problems.length) return problems;
+  const rst = resetOf(fsm);
+
   const ids = fsm.states.map((s) => s.id);
   const seen = new Set();
   ids.forEach((id, i) => {
     if (seen.has(id)) problems.push(`/states/${i} repeats the state id "${id}"`);
     seen.add(id);
   });
-  if (!seen.has(fsm.reset)) problems.push(`/reset "${fsm.reset}" is not a state`);
-  if (fsm.reset_input !== undefined && fsm.inputs.includes(fsm.reset_input)) {
-    problems.push(`/reset_input "${fsm.reset_input}" is also listed in inputs`);
+  const rpath = v2 ? "/reset/state" : "/reset";
+  if (!seen.has(rst.state)) problems.push(`${rpath} "${rst.state}" is not a state`);
+  if (rst.input !== undefined && fsm.inputs.includes(rst.input)) {
+    problems.push(`${v2 ? "/reset/input" : "/reset_input"} "${rst.input}" is also listed in inputs`);
   }
   const moore = fsm.kind === "moore";
+  const ok = fsm.output_kind;
+  if (ok === "moore" && fsm.kind !== "moore") problems.push('/output_kind "moore" needs kind "moore"');
+  if (ok === "mealy" && fsm.kind !== "mealy") problems.push('/output_kind "mealy" needs kind "mealy"');
+  if (ok === "mixed" && fsm.kind !== "mealy") problems.push('/output_kind "mixed" is saved as a Mealy machine: kind must be "mealy"');
   const sameKeys = (o) => {
     const keys = Object.keys(o ?? {});
     const missing = fsm.outputs.filter((n) => !keys.includes(n));
@@ -111,9 +153,13 @@ export function checkFsm(schema, fsm) {
   });
   const conditions = fsm.transitions.map((t, i) => {
     if (!seen.has(t.from)) problems.push(`/transitions/${i}/from "${t.from}" is not a state`);
-    if (!seen.has(t.to)) problems.push(`/transitions/${i}/to "${t.to}" is not a state`);
+    if (t.dont_care) {
+      if (t.to !== undefined) problems.push(`/transitions/${i} is a don't care and has no "to"`);
+      if (t.outputs !== undefined) problems.push(`/transitions/${i} is a don't care and has no outputs`);
+    } else if (t.to === undefined) problems.push(`/transitions/${i} has no "to" and is not marked dont_care`);
+    else if (!seen.has(t.to)) problems.push(`/transitions/${i}/to "${t.to}" is not a state`);
     if (moore && t.outputs !== undefined) problems.push(`/transitions/${i} has outputs, but a Moore machine's outputs sit on states`);
-    if (!moore && fsm.outputs.length) {
+    if (!moore && fsm.outputs.length && !t.dont_care) {
       const [missing, extra] = sameKeys(t.outputs);
       if (missing.length) problems.push(`/transitions/${i} does not give output ${missing.join(", ")}`);
       if (extra.length) problems.push(`/transitions/${i} gives ${extra.join(", ")}, which ${extra.length > 1 ? "are not outputs" : "is not an output"}`);
@@ -148,7 +194,7 @@ export function checkFsm(schema, fsm) {
       const width = widthFor(e.type, ids.length, e.codes);
       if (e.bits.length !== width) problems.push(`/encoding/bits names ${e.bits.length} bits but the encoding has ${width}`);
       for (const b of e.bits) {
-        if (fsm.inputs.includes(b) || b === fsm.reset_input) problems.push(`/encoding/bits "${b}" is also an input`);
+        if (fsm.inputs.includes(b) || b === rst.input) problems.push(`/encoding/bits "${b}" is also an input`);
         else if (fsm.outputs.includes(b)) problems.push(`/encoding/bits "${b}" is also an output`);
       }
     }
@@ -170,7 +216,8 @@ export function checkFsm(schema, fsm) {
 
 /**
  * The machine as a function: next(state, combo) and outputs(state, combo).
- * Assumes a valid fsm (see checkFsm).
+ * Assumes a valid fsm (see checkFsm). On a dont_care transition next() is
+ * null and a Mealy machine's outputs are all "-".
  */
 export function behaviour(fsm) {
   const conditions = fsm.transitions.map((t) => conditionOf(t.when, fsm.inputs));
@@ -182,6 +229,7 @@ export function behaviour(fsm) {
       throw new Error(`state "${state}", inputs ${describeCombo(fsm.inputs, combo)}: no transition`);
     }
     const t = fsm.transitions[i];
+    if (t.dont_care) return { to: null, outputs: fsm.kind === "mealy" ? Object.fromEntries(fsm.outputs.map((n) => [n, "-"])) : stateById.get(state).outputs ?? {} };
     return { to: t.to, outputs: fsm.kind === "mealy" ? t.outputs ?? {} : stateById.get(state).outputs ?? {} };
   }
   return {
@@ -193,7 +241,7 @@ export function behaviour(fsm) {
 function settings(fsm, options) {
   const enc = encode(fsm, options.encoding ?? fsm.encoding ?? { type: "binary" });
   const flipflop = options.flipflop ?? fsm.flipflop ?? "d";
-  if (!["d", "jk", "t"].includes(flipflop)) throw new Error(`unknown flip-flop type "${flipflop}"`);
+  if (!["d", "jk", "t", "sr"].includes(flipflop)) throw new Error(`unknown flip-flop type "${flipflop}"`);
   return { enc, flipflop };
 }
 
@@ -208,7 +256,7 @@ export function toTable(fsm, options = {}) {
   for (const s of fsm.states) {
     for (const combo of combinations(fsm.inputs.length)) {
       const to = m.next(s.id, combo);
-      rows.push({ state: s.id, code: enc.codes[s.id], inputs: combo, next: to, next_code: enc.codes[to], outputs: { ...m.outputs(s.id, combo) } });
+      rows.push({ state: s.id, code: enc.codes[s.id], inputs: combo, next: to ?? "-", next_code: to === null ? "-".repeat(enc.width) : enc.codes[to], outputs: { ...m.outputs(s.id, combo) } });
     }
   }
   return { inputs: fsm.inputs, outputs: fsm.outputs, bits: enc.bits, codes: enc.codes, rows };
@@ -219,10 +267,12 @@ const EXCITE = {
   d: (q, n) => ({ D: n }),
   jk: (q, n) => (q === "0" ? { J: n, K: "-" } : { J: "-", K: n === "1" ? "0" : "1" }),
   t: (q, n) => ({ T: q === n ? "0" : "1" }),
+  // 0 to 0: S=0, R=-; 0 to 1: S=1, R=0; 1 to 0: S=0, R=1; 1 to 1: S=-, R=0.
+  sr: (q, n) => (q === "0" ? { S: n, R: n === "1" ? "0" : "-" } : { S: n === "1" ? "-" : "0", R: n === "1" ? "0" : "1" }),
 };
 /** The excitation functions' names for a bit. */
 const excitationNames = (flipflop, bit) =>
-  flipflop === "d" ? [[`${bit}_next`, "D"]] : flipflop === "jk" ? [[`J_${bit}`, "J"], [`K_${bit}`, "K"]] : [[`T_${bit}`, "T"]];
+  flipflop === "d" ? [[`${bit}_next`, "D"]] : flipflop === "jk" ? [[`J_${bit}`, "J"], [`K_${bit}`, "K"]] : flipflop === "sr" ? [[`S_${bit}`, "S"], [`R_${bit}`, "R"]] : [[`T_${bit}`, "T"]];
 
 /**
  * Next-state (or excitation) and output equations as function/0.1 objects.
@@ -233,7 +283,9 @@ const excitationNames = (flipflop, bit) =>
 export function toEquations(fsm, options = {}) {
   const { enc, flipflop } = settings(fsm, options);
   const m = behaviour(fsm);
-  const reset = fsm.reset_input !== undefined ? [fsm.reset_input] : [];
+  const rst = resetOf(fsm);
+  if (!rst.sync && rst.input !== undefined) throw new Error("an asynchronous reset is not in the equations: it acts on the flip-flops, not on the next-state functions");
+  const reset = rst.input !== undefined ? [rst.input] : [];
   const nextVars = [...enc.bits, ...fsm.inputs, ...reset];
   const outVars = fsm.kind === "moore" ? [...enc.bits] : [...enc.bits, ...fsm.inputs];
   for (const vars of [nextVars, outVars]) {
@@ -241,7 +293,7 @@ export function toEquations(fsm, options = {}) {
   }
   const w = enc.width;
   const k = fsm.inputs.length;
-  const resetCode = enc.codes[fsm.reset];
+  const resetCode = enc.codes[rst.state];
 
   const next = [];
   enc.bits.forEach((bit, b) => {
@@ -252,7 +304,10 @@ export function toEquations(fsm, options = {}) {
         const state = enc.stateOf[code];
         if (state === undefined) { table += "-"; continue; }
         const combo = row.slice(w, w + k);
-        const toCode = reset.length && row[w + k] === "1" ? resetCode : enc.codes[m.next(state, combo)];
+        const active = reset.length && row[w + k] === String(rst.level);
+        const to = active ? null : m.next(state, combo);
+        if (!active && to === null) { table += "-"; continue; }
+        const toCode = active ? resetCode : enc.codes[to];
         table += EXCITE[flipflop](code[b], toCode[b])[pin];
       }
       next.push(fromTable({ id: `${fsm.id}_${name}`, variables: nextVars, table, output: name, title: `${name} for ${fsm.id}` }));
@@ -270,7 +325,8 @@ export function toEquations(fsm, options = {}) {
 
   return {
     fsm: fsm.id, kind: fsm.kind, inputs: [...fsm.inputs], outputs: [...fsm.outputs],
-    ...(fsm.reset_input !== undefined ? { reset_input: fsm.reset_input } : {}),
+    ...(rst.input !== undefined ? { reset_input: rst.input } : {}),
+    ...(rst.input !== undefined && rst.level !== 1 ? { reset_level: rst.level } : {}),
     flipflop, encoding: enc.type, bits: enc.bits, codes: enc.codes, reset_code: resetCode,
     next, output_functions: outputs,
   };
@@ -326,6 +382,7 @@ export function fromEquations(eq, options = {}) {
       };
       const q = code[b];
       if (eq.flipflop === "d") out += get(`${bit}_next`);
+      else if (eq.flipflop === "sr") { const sv = get(`S_${bit}`), rv = get(`R_${bit}`); out += sv === "1" ? "1" : rv === "1" ? "0" : q; }
       else if (eq.flipflop === "t") out += get(`T_${bit}`) === "1" ? (q === "1" ? "0" : "1") : q;
       // A JK flip-flop reads only J when Q is 0 and only K when Q is 1.
       else out += q === "0" ? get(`J_${bit}`) : get(`K_${bit}`) === "1" ? "0" : "1";
@@ -344,11 +401,11 @@ export function fromEquations(eq, options = {}) {
     const code = order[i];
     const list = [];
     for (const combo of combinations(k)) {
-      const to = nextCode(code, combo, "0");
+      const to = nextCode(code, combo, String(1 - (eq.reset_level ?? 1)));
       list.push({ combo, to, outputs: eq.kind === "mealy" ? outputsAt(code, combo) : null });
       if (!seen.has(to)) { seen.add(to); order.push(to); }
       if (hasReset) {
-        const r = nextCode(code, combo, "1");
+        const r = nextCode(code, combo, String(eq.reset_level ?? 1));
         if (r !== eq.reset_code) report.reset_problems.push({ state: nameOf(code), inputs: combo, goes_to: nameOf(r) });
       }
     }
@@ -376,7 +433,11 @@ export function fromEquations(eq, options = {}) {
     }
   }
   const fsm = { schema: "fsm/0.1", id: options.id ?? eq.fsm ?? "fsm", kind: eq.kind, inputs: [...eq.inputs], outputs: [...eq.outputs], states, reset: nameOf(eq.reset_code) };
-  if (hasReset) fsm.reset_input = eq.reset_input;
+  // fsm/0.1 unless the machine needs a 0.2 field (an active-low reset or SR flip-flops).
+  if (eq.flipflop === "sr" || (hasReset && (eq.reset_level ?? 1) !== 1)) {
+    fsm.schema = "fsm/0.2";
+    fsm.reset = { state: fsm.reset, ...(hasReset ? { input: eq.reset_input } : {}), sync: true, level: eq.reset_level ?? 1 };
+  } else if (hasReset) fsm.reset_input = eq.reset_input;
   fsm.transitions = transitions;
   fsm.encoding = { type: "user", codes: Object.fromEntries(order.map((c) => [nameOf(c), c])), bits: [...eq.bits] };
   fsm.flipflop = eq.flipflop;
@@ -394,14 +455,16 @@ export function equivalent(a, b) {
   if (a.inputs.join() !== b.inputs.join() || a.outputs.join() !== b.outputs.join()) return { equal: false, path: [], reason: "inputs or outputs differ" };
   const ma = behaviour(a), mb = behaviour(b);
   const differ = (oa, ob) => a.outputs.find((n) => oa[n] !== "-" && ob[n] !== "-" && oa[n] !== ob[n]);
-  const queue = [[a.reset, b.reset, []]];
-  const seen = new Set([`${a.reset}|${b.reset}`]);
+  const ra = resetOf(a).state, rb = resetOf(b).state;
+  const queue = [[ra, rb, []]];
+  const seen = new Set([`${ra}|${rb}`]);
   while (queue.length) {
     const [sa, sb, path] = queue.shift();
     for (const combo of combinations(a.inputs.length)) {
       const bad = differ(ma.outputs(sa, combo), mb.outputs(sb, combo));
       if (bad) return { equal: false, path: [...path, combo], reason: `output ${bad} differs in states ${sa} and ${sb}` };
       const na = ma.next(sa, combo), nb = mb.next(sb, combo);
+      if (na === null || nb === null) continue; // a don't care matches anything
       const key = `${na}|${nb}`;
       if (!seen.has(key)) { seen.add(key); queue.push([na, nb, [...path, combo]]); }
     }
@@ -418,13 +481,16 @@ export function equivalent(a, b) {
  */
 export function simulateSteps(fsm, cycles) {
   const m = behaviour(fsm);
-  let state = fsm.reset;
+  const rst = resetOf(fsm);
+  let state = rst.state;
   const steps = [];
   for (const values of cycles) {
     const combo = fsm.inputs.map((n) => values[n]).join("");
     if (!/^[01]*$/.test(combo) || combo.length !== fsm.inputs.length) throw new Error(`cycle inputs must give every input a 0 or 1: ${JSON.stringify(values)}`);
     steps.push({ state, outputs: { ...m.outputs(state, combo) } });
-    state = fsm.reset_input !== undefined && values[fsm.reset_input] === "1" ? fsm.reset : m.next(state, combo);
+    const next = rst.input !== undefined && values[rst.input] === String(rst.level) ? rst.state : m.next(state, combo);
+    if (next === null) throw new Error(`state "${state}", inputs ${describeCombo(fsm.inputs, combo)}: a don't care, the machine has no defined next state`);
+    state = next;
     steps.push({ state, outputs: { ...m.outputs(state, combo) } });
   }
   return steps;

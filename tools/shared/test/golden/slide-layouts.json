@@ -228,7 +228,7 @@
    {
     "id": "r1",
     "kind": "schematic",
-    "label": "Frame 1",
+    "label": "Cycle 1",
     "x": 1,
     "y": 6,
     "w": 32,
@@ -238,7 +238,7 @@
    {
     "id": "r2",
     "kind": "schematic",
-    "label": "Frame 2",
+    "label": "Cycle 2",
     "x": 34,
     "y": 6,
     "w": 32,
@@ -248,7 +248,7 @@
    {
     "id": "r3",
     "kind": "schematic",
-    "label": "Frame 3",
+    "label": "Cycle 3",
     "x": 1,
     "y": 21,
     "w": 32,
@@ -258,7 +258,7 @@
    {
     "id": "r4",
     "kind": "schematic",
-    "label": "Frame 4",
+    "label": "Cycle 4",
     "x": 34,
     "y": 21,
     "w": 32,
@@ -624,7 +624,7 @@
    {
     "id": "r1",
     "kind": "schematic",
-    "label": "Frame 0",
+    "label": "Cycle 0",
     "x": 1,
     "y": 6,
     "w": 32,
@@ -634,7 +634,7 @@
    {
     "id": "r2",
     "kind": "schematic",
-    "label": "Frame 1",
+    "label": "Cycle 1",
     "x": 34,
     "y": 6,
     "w": 32,
@@ -3013,7 +3013,7 @@
    {
     "id": "r1",
     "kind": "schematic",
-    "label": "Frame 1",
+    "label": "Cycle 1",
     "x": 1,
     "y": 6,
     "w": 23,
@@ -3023,7 +3023,7 @@
    {
     "id": "r2",
     "kind": "schematic",
-    "label": "Frame 2",
+    "label": "Cycle 2",
     "x": 25,
     "y": 6,
     "w": 23,
@@ -3033,7 +3033,7 @@
    {
     "id": "r3",
     "kind": "schematic",
-    "label": "Frame 3",
+    "label": "Cycle 3",
     "x": 1,
     "y": 21,
     "w": 23,
@@ -3043,7 +3043,7 @@
    {
     "id": "r4",
     "kind": "schematic",
-    "label": "Frame 4",
+    "label": "Cycle 4",
     "x": 25,
     "y": 21,
     "w": 23,
@@ -3409,7 +3409,7 @@
    {
     "id": "r1",
     "kind": "schematic",
-    "label": "Frame 0",
+    "label": "Cycle 0",
     "x": 1,
     "y": 6,
     "w": 23,
@@ -3419,7 +3419,7 @@
    {
     "id": "r2",
     "kind": "schematic",
-    "label": "Frame 1",
+    "label": "Cycle 1",
     "x": 25,
     "y": 6,
     "w": 24,

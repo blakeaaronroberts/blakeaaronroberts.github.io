@@ -216,7 +216,7 @@ export async function mount(root, options = {}) {
         <fieldset class="fe-splits"><legend class="label-mono">Dividers</legend>${Object.entries(SPLITS).map(([k, v]) => `<label class="form-label" data-split="${k}">${v.name} (%) <input class="form-control form-control-sm" type="number" min="${v.min}" max="${v.max}" step="1" name="fe-split-${k}" data-tip="${v.hint}"></label>`).join("")}<button type="button" class="${BUTTON}" data-cmd="splitsreset">Reset dividers to the layout's defaults</button></fieldset>
         <ul class="fe-slide-regions" aria-label="Regions"></ul>
         <div class="fe-theme-buttons" role="group" aria-label="Add a region">${btn("addschematic", "+ Schematic")}${btn("addtiming", "+ Timing")}${btn("addtruth", "+ Truth table")}${btn("addkmap", "+ K-map")}${btn("addtext", "+ Text")}</div>
-        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected frame's step on the timing diagram</span></label>
+        <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tmarker"> <span class="form-check-label">Mark the selected cycle's step on the timing diagram</span></label>
         <label class="form-check"><input class="form-check-input" type="checkbox" name="fe-tcolour"> <span class="form-check-label">Colour the timing diagram like the nets (by level)</span></label>` },
     { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: "Timing", html: "" },
     { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected cycle.</p><label class="form-label fe-nl-cycle-label">Cycle ${uiSelectHtml({ label: "Cycle being edited", attrs: { "data-nl-cycle": "" } })}</label>
@@ -2043,7 +2043,7 @@ export async function mount(root, options = {}) {
   /** One slide with every frame as a small figure, labelled with its name. */
   async function gridNow(frames, includeBackdrop = false) {
     const pk = packFor(opt.exportDark), size = slideSize(currentSlide().format);
-    await typesetAll([...texNeeded(doc, pk, { levelTags: opt.levelTags }), ...frames.map((f) => frameTex(f.name))], typeset);
+    await typesetAll([...texNeeded(doc, pk, { levelTags: opt.levelTags }), ...frames.map((f) => frameTex(shownName(f.name)))], typeset);
     return exportGridSvg(doc, pk, frames.map((f) => ({ name: f.name, doc: applyFrame(doc, f) })), size, { ...drawOpts(), includeBackdrop });
   }
 

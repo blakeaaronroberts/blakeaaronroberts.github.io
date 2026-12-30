@@ -9,9 +9,10 @@
 // "Minimal" means the fewest terms, then the fewest literals. All covers with
 // that cost are returned; `covers.length > 1` means the choice is not unique.
 
+const rank = (s) => s.replace(/1/g, "a").replace(/0/g, "b").replace(/-/g, "c");
+
 /** Order cubes: "1" before "0" before "-", position by position. */
 export function compareCubes(a, b) {
-  const rank = (s) => s.replace(/1/g, "a").replace(/0/g, "b").replace(/-/g, "c");
   const ra = rank(a);
   const rb = rank(b);
   return ra < rb ? -1 : ra > rb ? 1 : 0;
@@ -93,47 +94,147 @@ export function quineMcCluskey(n, on, dc = []) {
   const coveredByEssentials = new Set(essentials.flatMap((p) => [...covering.get(p)]));
   const remaining = careOn.filter((m) => !coveredByEssentials.has(m));
 
-  // Petrick's method over the remaining rows: every irredundant choice of
-  // primes, as bit sets, absorbing supersets as it goes.
-  const index = new Map(primeList.map((p, i) => [p, BigInt(1) << BigInt(i)]));
-  let sets = [BigInt(0)];
-  for (const m of remaining) {
-    const options = chart[m].map((p) => index.get(p));
-    const grown = [];
-    for (const s of sets) {
-      if (options.some((o) => (s & o) !== BigInt(0))) grown.push(s);
-      else for (const o of options) grown.push(s | o);
-    }
-    sets = absorb(grown);
-    if (sets.length > 50000) throw new Error("too many covers to enumerate; the function is too large for this minimiser");
-  }
-
-  const cost = (cubes) => [cubes.length, cubes.reduce((k, q) => k + literalCount(q), 0)];
-  let best = null;
-  let covers = [];
-  for (const s of sets) {
-    const chosen = primeList.filter((p) => (s & index.get(p)) !== BigInt(0));
-    const cover = [...new Set([...essentials, ...chosen])].sort(compareCubes);
-    const [t, l] = cost(cover);
-    if (!best || t < best[0] || (t === best[0] && l < best[1])) {
-      best = [t, l];
-      covers = [cover];
-    } else if (t === best[0] && l === best[1]) covers.push(cover);
-  }
-  covers.sort((a, b) => compareCubes(a.join(","), b.join(",")));
-  return { columns, primes: primeList, essentials, chart, covers };
+  // Every minimal way to cover the remaining rows.
+  const lits = primeList.map(literalCount);
+  const solved = solveChart(remaining.map((m) => chart[m].map((p) => primeList.indexOf(p))), lits);
+  const covers = solved.sets
+    .map((set) => [...essentials, ...set.map((i) => primeList[i])].sort(compareCubes))
+    .map((cover) => ({ cover, key: rank(cover.join(",")) }))
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map((x) => x.cover);
+  const result = { columns, primes: primeList, essentials, chart, covers };
+  if (!solved.optimal) result.optimal = false;
+  if (!solved.complete) result.complete = false;
+  return result;
 }
 
-function absorb(sets) {
-  const unique = [...new Set(sets)].sort((a, b) => popcountBig(a) - popcountBig(b));
-  const kept = [];
-  for (const s of unique) if (!kept.some((k) => (s & k) === k)) kept.push(s);
-  return kept;
+/** Search limits. Counts, not times, so every run (and the Python twin) agrees. */
+const NODE_LIMIT = 20000;
+const COVER_LIMIT = 2048;
+
+/**
+ * Every cheapest set of columns (fewest, then fewest literals) that covers all
+ * rows. `rows[r]` lists the columns covering row r; `lits[c]` is c's cost.
+ * Row and strict column dominance first, then branch and bound, seeded with a
+ * greedy cover. `optimal` is false if the node limit stopped the search (the
+ * sets are then the best found); `complete` is false if ties may be missing.
+ */
+function solveChart(rows, lits) {
+  let table = rows.map((options) => new Set(options));
+  const subset = (a, b) => { for (const x of a) if (!b.has(x)) return false; return true; };
+  for (let changed = true; changed;) {
+    changed = false;
+    // A row whose columns include another row's is covered with it.
+    const kept = [];
+    for (const row of [...table].sort((a, b) => a.size - b.size)) {
+      if (kept.some((k) => subset(k, row))) changed = true;
+      else kept.push(row);
+    }
+    table = kept;
+    // A column covering no more than a strictly cheaper one is in no minimal cover.
+    const covered = new Map();
+    table.forEach((row, r) => { for (const c of row) (covered.get(c) ?? covered.set(c, new Set()).get(c)).add(r); });
+    for (const [c, mine] of covered) {
+      for (const [d, theirs] of covered) {
+        if (lits[d] < lits[c] && subset(mine, theirs)) {
+          for (const row of table) row.delete(c);
+          covered.delete(c);
+          changed = true;
+          break;
+        }
+      }
+    }
+  }
+
+  const options = table.map((row) => [...row].sort((a, b) => a - b));
+  const rowsBy = new Map();
+  options.forEach((row, r) => { for (const c of row) rowsBy.set(c, (rowsBy.get(c) ?? 0n) | (1n << BigInt(r))); });
+  const all = (1n << BigInt(options.length)) - 1n;
+
+  // Greedy cover: most new rows, then fewest literals.
+  const greedy = [];
+  for (let left = all; left !== 0n;) {
+    let best = -1;
+    let gain = 0;
+    for (const [c, mask] of rowsBy) {
+      const k = popcountBig(mask & left);
+      if (k > gain || (k === gain && k > 0 && lits[c] < lits[best])) { best = c; gain = k; }
+    }
+    greedy.push(best);
+    left &= ~rowsBy.get(best);
+  }
+  for (let i = greedy.length - 1; i >= 0; i--) {
+    const others = greedy.reduce((m, c, j) => (j === i ? m : m | rowsBy.get(c)), 0n);
+    if (others === all) greedy.splice(i, 1);
+  }
+
+  let bestTerms = greedy.length;
+  let bestLits = greedy.reduce((k, c) => k + lits[c], 0);
+  let sets = [];
+  let complete = true;
+  let nodes = 0;
+  let stopped = false;
+  // A node costs about one pass over the rows: fewer nodes for big charts.
+  const limit = Math.floor((NODE_LIMIT * 32) / Math.max(32, options.length));
+  const chosen = [];
+  const excluded = new Set();
+
+  const search = (left, cost) => {
+    if (stopped) return;
+    if (++nodes > limit) { stopped = true; return; }
+    if (left === 0n) {
+      if (chosen.length < bestTerms || (chosen.length === bestTerms && cost < bestLits)) {
+        bestTerms = chosen.length;
+        bestLits = cost;
+        sets = [];
+        complete = true;
+      }
+      if (chosen.length === bestTerms && cost === bestLits) {
+        if (sets.length < COVER_LIMIT) sets.push([...chosen]);
+        else complete = false;
+      }
+      return;
+    }
+    // Rows sharing no column each need their own: a lower bound.
+    const open = [];
+    for (let r = 0; r < options.length; r++) {
+      if ((left >> BigInt(r)) & 1n) {
+        const free = options[r].filter((c) => !excluded.has(c));
+        if (free.length === 0) return;
+        open.push(free);
+      }
+    }
+    open.sort((a, b) => a.length - b.length);
+    const taken = new Set();
+    let terms = chosen.length;
+    let low = cost;
+    for (const free of open) {
+      if (free.some((c) => taken.has(c))) continue;
+      for (const c of free) taken.add(c);
+      terms++;
+      low += Math.min(...free.map((c) => lits[c]));
+    }
+    if (terms > bestTerms || (terms === bestTerms && low > bestLits)) return;
+    // Branch on the row with fewest columns; each set is reached once.
+    const tried = [];
+    for (const c of open[0]) {
+      chosen.push(c);
+      search(left & ~rowsBy.get(c), cost + lits[c]);
+      chosen.pop();
+      excluded.add(c);
+      tried.push(c);
+    }
+    for (const c of tried) excluded.delete(c);
+  };
+  search(all, 0);
+
+  if (sets.length === 0) sets = [greedy];
+  return { sets, optimal: !stopped, complete: complete && !stopped };
 }
 
 function popcountBig(x) {
   let k = 0;
-  for (; x; x &= x - BigInt(1)) k++;
+  for (; x; x &= x - 1n) k++;
   return k;
 }
 

@@ -127,7 +127,7 @@ export const keyOf = (list) => list.map((f) => `${nameOf(f)}(${f.variables.join(
 import { casesHtml } from "./function-cases.js";
 import { createUiSelect, hydrateSelects } from "../../shared/src/editor/ui-select.js";
 import { floatField } from "../../shared/src/editor/float-field.js";
-import { W } from "./strings.js";
+import { fill, W } from "./strings.js";
 
 const VIEWS = [["truth-table", "Truth table", truthTable], ["kmap", "K-map", kmap], ["circuit", "Circuit", null], ["solver", "Algebra", solver]];
 
@@ -196,7 +196,7 @@ export async function mount(element, host) {
         const svg = exportSvg(doc, symbols, { typeset, preserveLevels: true });
         if (mine === drawing) picture.replaceChildren(make("img", { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, alt: `Gate circuit of ${names}` }));
       } catch (e) {
-        if (mine === drawing) picture.replaceChildren(make("p", { className: "an-error", role: "alert", textContent: `No drawing: ${e.message}` }));
+        if (mine === drawing) picture.replaceChildren(make("p", { className: "an-error", role: "alert", textContent: fill(W.noDrawing, { message: e.message }) }));
       }
     }
     return {

@@ -19,7 +19,7 @@ import { colourNodes, emModules, labelItems, levelTagTex, packLabelPt, placeLabe
 import { writeXml } from "./xml.js";
 import { hex, sameColour, standaloneSymbol, symbolNodes, lineWidth, withBodyColour, withLeadColours } from "../../shared/src/editor/symbols/draw.js";
 export { hex, standaloneSymbol, withBodyColour, withLeadColours };
-import { frameTex, gridShape, levelTagStyleOf, SIDES } from "./levelframes.js";
+import { frameTex, gridShape, levelTagStyleOf, shownName, SIDES } from "./levelframes.js";
 import { resolveLogic } from "./simlevels.js";
 
 /** The export refused, with a message for the user. */
@@ -327,8 +327,8 @@ export function exportGridSvg(doc, pack, frames, slide, opts = {}) {
     // centre the figure's box in the cell's figure area
     const tx = cx - (vx + vw / 2) * s, ty = top + (figH - vh * s) / 2 - vy * s;
     out.push(`  <g transform="translate(${fmt(tx)} ${fmt(ty)}) scale(${fmt(s)})">`, p.inner.replace(/\n$/, ""), "  </g>");
-    const ts = typeset.get(frameTex(p.f.name));
-    if (!ts?.ok) throw new ExportError(`The name "${p.f.name}" could not be drawn${ts?.error ? `: ${ts.error}` : ""}.`);
+    const ts = typeset.get(frameTex(shownName(p.f.name)));
+    if (!ts?.ok) throw new ExportError(`The name "${shownName(p.f.name)}" could not be drawn${ts?.error ? `: ${ts.error}` : ""}.`);
     const placed = placeLabel(ts, ref, [cx, top + (figH + vh * s) / 2], [0, 1], em, gap);
     out.push(`  <g transform="${placed.transform}">`);
     for (const node of colourNodes(ts.nodes, pack.theme.roles.ink)) out.push(writeXml(node, "    "));

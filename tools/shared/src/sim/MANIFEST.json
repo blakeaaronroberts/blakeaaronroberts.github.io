@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.19.0",
-  "commit": "35a73b3ebcd23a9fce95e4437763a4de9dc7bc56",
+  "ref": "model-v0.21.1",
+  "commit": "4491d0e6086115e76690c86a6201d8e81a484b99",
   "files": [
     {
       "name": "simulate.mjs",

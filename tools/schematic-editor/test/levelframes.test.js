@@ -110,7 +110,7 @@ Deno.test("all frames on one slide: slide-size SVG, every frame drawn once, no t
   const names = ["Frame 1", "Frame 2", "Frame 3"];
   for (const n of names) doc = captureFrame(setLevel(doc, [doc.wires[0].id], n === "Frame 2" ? "1" : "0"), n);
   const ts = new Map(typeset);
-  for (const n of ["Cycle 0", ...names]) ts.set(frameTex(n), typeset.get(REFERENCE_TEX));
+  for (const n of ["Cycle 0", ...names]) ts.set(frameTex(n.replace("Frame", "Cycle")), typeset.get(REFERENCE_TEX));
   const slide = { w: 33.867 / 0.5, h: 19.05 / 0.5 };
   const svg = exportGridSvg(doc, pack, framesOf(doc).map((f) => ({ name: f.name, doc: applyFrame(doc, f) })), slide, { typeset: ts });
   assert(/width="33\.867cm" height="19\.05cm"/.test(svg), "slide size");

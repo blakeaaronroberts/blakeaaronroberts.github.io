@@ -179,8 +179,8 @@ export function checkFunction(schema, fn) {
       const expected = new Set(m[form].covers.map(coverKey));
       const got = new Set(keys);
       if (got.size !== keys.length) problems.push(`/minimal/${form} lists the same cover twice`);
-      for (const k of got) if (!expected.has(k)) problems.push(`/minimal/${form} lists a form that is not minimal: ${k}`);
-      for (const k of expected) if (!got.has(k)) problems.push(`/minimal/${form} is missing a minimal form: ${k}`);
+      if (m[form].complete !== false) for (const k of got) if (!expected.has(k)) problems.push(`/minimal/${form} lists a form that is not minimal: ${k}`);
+      if (m[form].complete !== false) for (const k of expected) if (!got.has(k)) problems.push(`/minimal/${form} is missing a minimal form: ${k}`);
     }
   }
   return problems;

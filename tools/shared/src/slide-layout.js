@@ -55,7 +55,7 @@ export const LAYOUTS = {
   grid: {
     name: "Four frames, 2 by 2", defaults: {}, uses: [], make: (a) => {
       const w = Math.floor((a.w - 1) / 2), h = Math.floor((a.h - 1) / 2);
-      return [0, 1, 2, 3].map((i) => R(`r${i + 1}`, "schematic", a.x + (i % 2) * (w + 1), a.y + Math.floor(i / 2) * (h + 1), w, h, { label: `Frame ${i + 1}`, frame: i }));
+      return [0, 1, 2, 3].map((i) => R(`r${i + 1}`, "schematic", a.x + (i % 2) * (w + 1), a.y + Math.floor(i / 2) * (h + 1), w, h, { label: `Cycle ${i + 1}`, frame: i }));
     },
   },
   textleft: { name: "Text left, figure right", defaults: { v: 40 }, uses: ["v"], make: (a, p) => { const l = Math.round(a.w * p.v / 100); return [R("r1", "text", a.x, a.y, l - 1, a.h, { label: "Text" }), R("r2", "schematic", a.x + l, a.y, a.w - l, a.h)]; } },
@@ -81,7 +81,7 @@ export const LAYOUTS = {
   twoSchematics: {
     name: "Two schematic frames side by side", defaults: { v: 50 }, uses: ["v"], make: (a, p) => {
       const l = Math.round(a.w * p.v / 100);
-      return [R("r1", "schematic", a.x, a.y, l - 1, a.h, { label: "Frame 0", frame: 0 }), R("r2", "schematic", a.x + l, a.y, a.w - l, a.h, { label: "Frame 1", frame: 1 })];
+      return [R("r1", "schematic", a.x, a.y, l - 1, a.h, { label: "Cycle 0", frame: 0 }), R("r2", "schematic", a.x + l, a.y, a.w - l, a.h, { label: "Cycle 1", frame: 1 })];
     },
   },
 };

@@ -58,3 +58,6 @@ Table source
 
 ### `W.diagramFile`
 Diagram file
+
+### `W.noDrawing`
+No drawing: {message}

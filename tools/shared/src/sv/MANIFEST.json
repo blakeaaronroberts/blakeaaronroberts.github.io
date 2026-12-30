@@ -1,8 +1,8 @@
 {
   "note": "Written by tools/shared/scripts/copy-model.js. Do not edit this folder by hand.",
   "source": "circuit-model",
-  "ref": "model-v0.19.0",
-  "commit": "35a73b3ebcd23a9fce95e4437763a4de9dc7bc56",
+  "ref": "model-v0.21.1",
+  "commit": "4491d0e6086115e76690c86a6201d8e81a484b99",
   "files": [
     {
       "name": "import/sv/index.mjs",
@@ -55,8 +55,8 @@
     {
       "name": "analyze/combinational.mjs",
       "from": "analyze/combinational.mjs",
-      "bytes": 15833,
-      "sha256": "6e17e4c9ab6203a411a838ecf54f8eb281aa504eff8e8d10a0f1013092f17cda"
+      "bytes": 15840,
+      "sha256": "f181621d59230c8a4d91af6328032dfa935cf1aff6f80e8d5217cd0af620f35f"
     },
     {
       "name": "logic/expr.mjs",
@@ -67,14 +67,14 @@
     {
       "name": "logic/function.mjs",
       "from": "logic/function.mjs",
-      "bytes": 7911,
-      "sha256": "88938a0bd8218428fb00ccd45eb5fc631f5ac3976f16e009a78e45d65126a2fa"
+      "bytes": 7975,
+      "sha256": "1f79405c1668702b6b0e36cd7a91b4f7590f16576bceba1d2e8dded3e4bffd35"
     },
     {
       "name": "logic/qm.mjs",
       "from": "logic/qm.mjs",
-      "bytes": 6179,
-      "sha256": "1350dd3fe1b369544f90a5b9e6a8f1581998ace5bfc52e50bbaf7acb262a6f77"
+      "bytes": 9768,
+      "sha256": "4b504cfe319aa1a4dc300d7454cc312ae278577d4dc207237a80630c22364e5c"
     },
     {
       "name": "sim/flatten.mjs",

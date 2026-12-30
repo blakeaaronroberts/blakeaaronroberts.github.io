@@ -100,7 +100,7 @@ function connectivity(circuit) {
  * Port ids in table order: buses (circuit.groups, in order, most significant
  * bit first), then the remaining ports in the order they are listed.
  */
-function ordered(circuit, dir) {
+export function ordered(circuit, dir) {
   const ports = (circuit.ports ?? []).filter((p) => p.dir === dir);
   const ids = new Set(ports.map((p) => p.id));
   const out = [];

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "fsm/0.1.1",
-  "title": "FSM schema v0.1",
-  "description": "A finite state machine, described once: its inputs and outputs, its states, the transitions between them with input conditions, Moore or Mealy outputs, the reset state and, optionally, a state encoding and flip-flop type. Clocked: one transition per rising clock edge. Levels in outputs are \"0\", \"1\" or \"-\" (don't care). A condition (`when`) is either an expression over the inputs in the syntax of logic/expr.mjs (\"A'B + C\", \"1\" for always) or a list of input combinations, one character per input in `inputs` order (\"0\", \"1\" or \"-\" for either). Structure only: that states exist, outputs are complete, conditions parse, and transitions are complete and do not overlap is checked by fsm/ (both languages). No layout: drawing the state diagram is the renderer's job.",
+  "$id": "fsm/0.2.0",
+  "title": "FSM schema v0.2",
+  "description": "A finite state machine, described once: its inputs and outputs, its states, the transitions between them with input conditions, Moore or Mealy outputs, the reset state and, optionally, a state encoding and flip-flop type. Clocked: one transition per rising clock edge. Levels in outputs are \"0\", \"1\" or \"-\" (don't care). A condition (`when`) is either an expression over the inputs in the syntax of logic/expr.mjs (\"A'B + C\", \"1\" for always) or a list of input combinations, one character per input in `inputs` order (\"0\", \"1\" or \"-\" for either). Structure only: that states exist, outputs are complete, conditions parse, and transitions are complete and do not overlap is checked by fsm/ (both languages). fsm/0.2 is a superset of fsm/0.1: every 0.1 file still loads, and migrate() in fsm.mjs (migrate in fsm.py) upgrades it. Fields marked 0.2 only are refused in a file whose `schema` is fsm/0.1. No layout: drawing the state diagram is the renderer's job.",
   "type": "object",
   "required": ["schema", "id", "kind", "inputs", "outputs", "states", "reset", "transitions"],
   "additionalProperties": false,
   "properties": {
-    "schema": { "const": "fsm/0.1", "description": "Format and version. Readers reject an unknown major version." },
+    "schema": { "enum": ["fsm/0.1", "fsm/0.2"], "description": "Format and version. Readers reject an unknown major version (a 0.1-only reader rejects fsm/0.2)." },
     "id": { "$ref": "#/$defs/id" },
     "title": { "type": "string", "maxLength": 1000 },
     "kind": {
@@ -35,10 +35,13 @@
       "items": { "$ref": "#/$defs/state" },
       "description": "States in order. Binary and Gray codes are assigned in this order (the first state gets 0)."
     },
-    "reset": { "$ref": "#/$defs/id", "description": "Id of the reset state: the state before the first clock edge (the circuit's `initial` state)." },
+    "reset": {
+      "oneOf": [{ "$ref": "#/$defs/id" }, { "$ref": "#/$defs/reset" }],
+      "description": "fsm/0.1: the id of the reset state (the circuit's `initial` state). fsm/0.2: a reset object (a bare id is a 0.1 form and is refused in 0.2)."
+    },
     "reset_input": {
       "$ref": "#/$defs/variable",
-      "description": "Optional: a synchronous, active-high reset input. When it is 1 at a clock edge, the next state is the reset state whatever the other inputs are."
+      "description": "fsm/0.1 only: a synchronous, active-high reset input. When it is 1 at a clock edge, the next state is the reset state whatever the other inputs are. In 0.2 use reset.input."
     },
     "transitions": {
       "type": "array",
@@ -51,13 +54,30 @@
     },
     "encoding": { "$ref": "#/$defs/encoding" },
     "flipflop": {
-      "enum": ["d", "jk", "t"],
-      "description": "Flip-flop type for the excitation equations. Default d."
+      "enum": ["d", "jk", "t", "sr"],
+      "description": "Flip-flop type for the excitation equations. Default d. sr is 0.2 only."
+    },
+    "clock_edge": { "enum": ["rising", "falling"], "description": "0.2 only. Active clock edge. Default rising." },
+    "output_kind": {
+      "enum": ["moore", "mealy", "mixed", "registered"],
+      "description": "0.2 only. How the outputs were authored. moore and mealy must agree with `kind`. mixed: some outputs Moore, some Mealy; the file is saved as Mealy (state outputs copied onto its transitions), so `kind` is mealy. registered: every output passes through a flip-flop, one clock late; `kind` says where the pre-register value sits. Absent: same as `kind`."
     }
   },
   "$defs": {
     "id": { "type": "string", "maxLength": 256, "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
     "variable": { "type": "string", "maxLength": 256, "pattern": "^[A-Za-z][0-9]*$" },
+    "reset": {
+      "type": "object",
+      "required": ["state"],
+      "additionalProperties": false,
+      "description": "0.2 only.",
+      "properties": {
+        "state": { "$ref": "#/$defs/id", "description": "Id of the reset state." },
+        "input": { "$ref": "#/$defs/variable", "description": "Optional reset input, not listed in `inputs`. Absent: the machine starts in `state` and has no reset input." },
+        "sync": { "type": "boolean", "description": "true (default): the reset acts at the active clock edge. false: asynchronous, immediate." },
+        "level": { "enum": [0, 1], "description": "Active level of the reset input. Default 1." }
+      }
+    },
     "out_level": { "enum": ["0", "1", "-"] },
     "outputs": {
       "type": "object",
@@ -77,11 +97,12 @@
     },
     "transition": {
       "type": "object",
-      "required": ["from", "to", "when"],
+      "required": ["from", "when"],
       "additionalProperties": false,
       "properties": {
         "from": { "$ref": "#/$defs/id" },
-        "to": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id", "description": "Required, except on a dont_care transition (which has none)." },
+        "dont_care": { "const": true, "description": "0.2 only. The machine's next state and (Mealy) outputs for this condition are don't cares. No `to`, no `outputs`. Without a mark an unlisted condition is still an error." },
         "when": {
           "oneOf": [
             { "type": "string", "minLength": 1, "maxLength": 4096 },

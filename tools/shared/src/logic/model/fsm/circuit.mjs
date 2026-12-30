@@ -12,7 +12,7 @@
 // drawing.
 
 import { parse, key as keyOf } from "../logic/expr.mjs";
-import { encode, toEquations } from "./fsm.mjs";
+import { encode, toEquations, resetOf } from "./fsm.mjs";
 
 const COLUMN = 16;
 const ROW = 8;
@@ -34,7 +34,7 @@ export function toCircuit(fsm, options = {}) {
   const flipflop = options.flipflop ?? fsm.flipflop ?? "d";
   if (flipflop !== "d") throw new Error(`a ${flipflop.toUpperCase()} circuit needs the ${flipflop}_flipflop symbol, which is still a draft; use D flip-flops`);
   const eq = toEquations(fsm, { encoding: options.encoding, flipflop: "d" });
-  const names = [...fsm.inputs, ...(fsm.reset_input ? [fsm.reset_input] : []), ...fsm.outputs, ...eq.bits];
+  const names = [...fsm.inputs, ...(resetOf(fsm).input ? [resetOf(fsm).input] : []), ...fsm.outputs, ...eq.bits];
   if (names.includes(CLOCK)) throw new Error(`the name ${CLOCK} is taken by the clock input`);
   const dup = names.find((n, i) => names.indexOf(n) !== i);
   if (dup) throw new Error(`the name ${dup} is used twice (inputs, outputs and state bits share one name space in the circuit)`);
@@ -47,7 +47,7 @@ export function toCircuit(fsm, options = {}) {
     readers.get(source).push(reader);
   };
   // Sources: input ports and the flip-flops (Q, and Qn for a complemented bit).
-  const inputs = [...fsm.inputs, ...(fsm.reset_input ? [fsm.reset_input] : [])];
+  const inputs = [...fsm.inputs, ...(resetOf(fsm).input ? [resetOf(fsm).input] : [])];
   for (const n of inputs) level.set(n, 0);
   for (const b of eq.bits) {
     elements.push({ id: flipflopId(b), type: "d_flipflop", level: 0 });
@@ -151,8 +151,8 @@ export function toCircuit(fsm, options = {}) {
  */
 export function toScenario(fsm, cycles, options = {}) {
   const enc = encode(fsm, options.encoding ?? fsm.encoding ?? { type: "binary" });
-  const inputs = [...fsm.inputs, ...(fsm.reset_input ? [fsm.reset_input] : [])];
-  const code = enc.codes[fsm.reset];
+  const inputs = [...fsm.inputs, ...(resetOf(fsm).input ? [resetOf(fsm).input] : [])];
+  const code = enc.codes[resetOf(fsm).state];
   const s = {
     schema: "scenario/0.2",
     id: options.id ?? `${fsm.id}_run`,
