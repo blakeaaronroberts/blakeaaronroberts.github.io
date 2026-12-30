@@ -23,10 +23,25 @@ export const meta = {
 
 export async function mount(element, options = {}) {
   // On demand, so the exports below stay DOM-free: the shared editor core and this tool's configuration for it.
-  const [{ createEditor }, { config, createConfig }, D] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
+  const [{ createEditor }, { createConfig }, D] = await Promise.all([import("../../shared/src/editor/editor.js"), import("./config.js"), import("./doc.js")]);
   const pack = await readPackOption(options.pack);
   const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
-  const raw = createEditor(element, pack ? createConfig(pack) : config, { storage: off ? embedStorage(options.storage) : options.storage, embed: off, actions: options.actions, className: options.embedded ? "fsm fsm-embedded" : "fsm" });
+  const host = {};   // what this editor's panes may ask of it, filled in once it stands
+  const raw = createEditor(element, createConfig(pack ?? undefined, host), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, actions: options.actions, className: options.embedded ? "fsm fsm-embedded" : "fsm" });
+  // A pane whose session is not in the document (Run) redraws the editor; the button pressed keeps the focus through the redraw.
+  const redraw = (action) => {
+    raw.refresh();
+    if (!action) return;
+    const pane = element.querySelector('[data-info="run"]'), open = (a) => { const b = pane?.querySelector(`[data-action="${a}"]`); return b && !b.disabled ? b : null; };
+    (open(action) ?? open("run-step") ?? open("run-back") ?? open("run-start"))?.focus?.();
+  };
+  host.refresh = (action) => {
+    let held = null;
+    try { held = !action && element.querySelector(":active"); } catch { held = null; }
+    if (!held) return redraw(action);
+    // Typed, and left by pressing a button of the pane: redrawing now would take the button away before its click.
+    element.ownerDocument.addEventListener("pointerup", () => setTimeout(() => redraw(null), 0), { once: true, capture: true });
+  };
   const clear = () => { raw.commit(D.newDoc(raw.doc.machine.title), "Cleared."); raw.select({ state: [], arc: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   const text = () => D.toFsmText(raw.doc), wrapped = new Map();

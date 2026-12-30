@@ -85,7 +85,7 @@ export function labelBox(at, tex, typeset = null, plain = tex) {
 /** A flag: a small ringed "!" the live drawing shows where the machine has a flaw (never in an export). */
 const flagMark = (at, ink, what, name) => `<g class="fsm-flag" data-flag="${esc(what)}" data-for="${esc(name)}"><circle cx="${n(at[0])}" cy="${n(at[1])}" r="9" fill="none" stroke="${ink}" stroke-width="1"/><text x="${n(at[0])}" y="${n(at[1] + 5)}" text-anchor="middle" font-size="14" fill="${ink}">!</text></g>`;
 
-function body(doc, { ink = "currentColor", paper = "none", selection = {}, typeset = null, pack = plainPack, flags = false } = {}) {
+function body(doc, { ink = "currentColor", paper = "none", selection = {}, typeset = null, pack = plainPack, flags = false, current = null } = {}) {
   const found = flags ? analyze(doc) : null;
   const overlapping = new Set((found?.overlaps ?? []).flatMap((o) => o.arcs)), gaps = new Set((found?.unspecified ?? []).filter((u) => !u.stay && !u.dc).map((u) => u.state));
   const wire = n(lineWidth(pack.theme) * MODULE);   // arcs, the entry arrow and the reset ring draw at the symbols' line weight
@@ -117,6 +117,8 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, types
     // The state is the schematic's built-in circle, drawn by the same function in its own frame (modules, y down) and scaled to px.
     const nodes = symbolNodes(pack, { type: "block", params: { shape: "circle", w: STATE_MODULES, h: STATE_MODULES }, body: ink }, ink);
     parts.push(`<g class="fsm-state" data-state="${esc(s.id)}"><g class="fsm-symbol" transform="translate(${n(s.x)},${n(s.y)}) scale(${MODULE})">${nodesText(nodes, ink)}</g>`);
+    // The Run pane's current state (live drawing only): a faint fill and a heavier ring, so it reads without colour.
+    if (s.id === current) parts.push(`<circle class="fsm-current" data-current="${esc(s.id)}" cx="${n(s.x)}" cy="${n(s.y)}" r="${RADIUS}" fill="${ink}" fill-opacity="0.15" stroke="${ink}" stroke-width="${n(wire * SEL_FACTOR)}"/>`);
     if (sel) parts.push(`<rect class="fsm-selected" x="${n(s.x - RADIUS - SEL_GAP)}" y="${n(s.y - RADIUS - SEL_GAP)}" width="${2 * (RADIUS + SEL_GAP)}" height="${2 * (RADIUS + SEL_GAP)}" fill="none" stroke="${ink}" stroke-width="1" stroke-dasharray="3 3"/>`);
     if (s.id === doc.machine.reset) parts.push(`<circle class="fsm-reset" cx="${n(s.x)}" cy="${n(s.y)}" r="${RADIUS - 4.5}" fill="none" stroke="${ink}" stroke-width="${wire}"/>`);
     const lines = stateLines(doc, s, codes), top = s.y - (lines.length - 1) * LINE_STEP / 2 + NAME_PX * 0.3;
