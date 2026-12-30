@@ -1490,3 +1490,6 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a6dbf39a1d867ac77)
 2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent abe90993b540495cc)
 2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a20c6e2c041590581)
+2026-12-29 | builder-slides | dead Markdown box, Export race (resume WIP) | SLIDESBUG | opus/medium | dispatched
+2026-12-29 | local-runner | full browser run on main | STAB1 | haiku/high | dispatched
+2026-12-29 | builder-editor | step 5 extras | BDHOT1 | opus/medium | dispatched
