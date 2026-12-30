@@ -11,7 +11,7 @@ Each script is pinned to an exact version and carries an integrity hash (`script
 
 | Library | Version | Licence | Loaded from |
 |---|---|---|---|
-| MathJax, with the `@mathjax/mathjax-stix2-font` package | 4.1.3 | Apache-2.0 (`DECISIONS.md`, 2026-11-20) | `cdn.jsdelivr.net/npm/@mathjax/mathjax-stix2-font@4.1.3/` (`tex-mml-chtml-mathjax-stix2.js`, `tex-mml-svg-mathjax-stix2.js`); its speech worker from `cdn.jsdelivr.net/npm/mathjax@4.1.3/sre` |
+| MathJax, with the `@mathjax/mathjax-stix2-font` package | 4.1.3 | Apache-2.0 (`DECISIONS.md`, 2026-11-20) | this site: `assets/vendor/mathjax@4.1.3/` (the two builds, their fonts and the speech worker in `sre/`; `LICENSE` and `STIXTwo-OFL.txt`, the fonts' SIL OFL 1.1) |
 
 ## Bundled into the repository
 

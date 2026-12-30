@@ -31,7 +31,7 @@ site's fonts to `assets/fonts/` (F26). The licences are unchanged. The current l
 **Decision (spike, not approved for publication).**
 - `@marp-team/marp-core` **4.4.0** (npm `latest`; integrity `sha512-YTiS0oIo25KiqjfMtDchTMc/uuFhR48weKNVw4QPPAM/9UQ71QI0JnDkC1qenJSmFPMlXQK72wQ8vlhmgQS3Cg==`), **MIT**, bundled into `tools/slides/src/third_party/marp/marp.js` (1,594,212 bytes; 502,881 gzipped) and served by this site; no CDN for Marp. `tools/slides/scripts/build-marp.js` is the only writer; it uses Quarto's Deno and esbuild, with `deno.lock` pinning every package, and gave the same bytes on two runs.
 - The 24 bundled packages and their licences (MIT, MIT-0, ISC, BSD-2-Clause, BSD-3-Clause) are in `NOTICES.md` beside the file (email addresses removed) and listed in `MANIFEST.json`.
-- Marp's maths libraries (mathjax-full **3.2.2**, KaTeX 0.17.0) are left out; with them the bundle is 3,844,939 bytes (1,198,941 gzipped). Slides run Marp with `math: false` and typeset with the site's pinned **MathJax 4.1.3 STIX2** SVG build (jsDelivr, SHA-384, as the editors load it). marp-core 5.0.2 (npm `next`) declares `@mathjax/src` ^4.1.3 as a peer dependency.
+- Marp's maths libraries (mathjax-full **3.2.2**, KaTeX 0.17.0) are left out; with them the bundle is 3,844,939 bytes (1,198,941 gzipped). Slides run Marp with `math: false` and typeset with the site's pinned **MathJax 4.1.3 STIX2** SVG build (served from this site, SHA-384, as the editors load it). marp-core 5.0.2 (npm `next`) declares `@mathjax/src` ^4.1.3 as a peer dependency.
 - Marp's default HTML allow-list is kept; the preview iframe runs no script; emoji images (a CDN) and Marp's browser script are off; Marp's built-in themes are removed in favour of one theme from figure roles.
 
 **Why.** To see whether slides can be written, previewed and printed on this site (memo, 2026-11-30). One maths engine and font across the suite, and a smaller bundle.
@@ -69,7 +69,7 @@ them again.
 
 | Component | Version | Licence | Where it is used | Loaded from |
 |---|---|---|---|---|
-| MathJax 4 with the STIX2 font package | 4.1.3 | Apache-2.0 | page maths; labels in the editors | jsDelivr, pinned, SHA-384 integrity |
+| MathJax 4 with the STIX2 font package | 4.1.3 | Apache-2.0 | page maths; labels in the editors | this site (`assets/vendor/`), pinned, SHA-384 integrity |
 | WaveDrom (and its default skin) | 3.7.0 | MIT | WaveDrom pages; the timing tool credits its source format | cdnjs, pinned, SHA-384 integrity |
 | DigitalJS | 0.14.2 | BSD-2-Clause | DigitalJS pages | unpkg, pinned, SHA-384 integrity |
 | IBM Plex Sans and Mono | Google Fonts | SIL OFL 1.1 | site pages | Google Fonts stylesheet (cannot be hashed) |
@@ -86,7 +86,7 @@ them again.
 - `.github/workflows/publish.yml`: the tests and the privacy scan run first and the deploy needs them; the workflow
   starts with no permissions and each job asks only for what it uses; actions are pinned to commits (Dependabot proposes
   updates).
-- `scripts/third-party.json` and `scripts/sri.js`: the CDN scripts above get `integrity` attributes after each render, and the
+- `scripts/third-party.json` and `scripts/sri.js`: the pinned scripts above get `integrity` attributes after each render, and the
   build fails if an external script has none. MathJax's dynamic font files load after the pinned bundle and carry no hash.
 - `scripts/privacy-scan.js`: fails on a tracked or rendered CV file, a phone number, a GPA, or an email address not listed in
   `scripts/privacy-allow.json` (Blake's own). Third-party files with authors' contact lines (`_csl/`, `site_libs/`) are skipped
