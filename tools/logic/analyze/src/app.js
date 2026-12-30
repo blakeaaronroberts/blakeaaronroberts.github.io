@@ -100,7 +100,7 @@ function resultView(r, exporting = true, ctx = {}) {
   if (r.renames?.length) out.append(el("p", { className: "an-info", textContent: `In expressions and equations the inputs are named ${r.renames.map((c) => `${c.id} (${c.shown})`).join(", ")}.` }));
   for (const g of r.groups) {
     const cells = g.rows.length;
-    const info = `${g.inputs.length} input${g.inputs.length === 1 ? "" : "s"}, ${g.outputs.length} output${g.outputs.length === 1 ? "" : "s"}, ${cells} rows` + (g.dontCares ? `, ${g.dontCares} don't-care cell${g.dontCares === 1 ? "" : "s"} (X or Z in the simulation, shown as X)` : "");
+    const info = `${g.inputs.length} input${g.inputs.length === 1 ? "" : "s"}, ${g.outputs.length} output${g.outputs.length === 1 ? "" : "s"}, ${cells} rows` + (g.dontCares ? `, ${g.dontCares} don't-care cell${g.dontCares === 1 ? "" : "s"} (${r.mode === "circuit" ? "X or Z in the simulation, " : ""}shown as X)` : "");
     out.append(el("p", { className: "an-info", textContent: info }));
     const table = tableView(g);
     out.append(table);

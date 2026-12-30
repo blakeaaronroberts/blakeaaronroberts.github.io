@@ -65,6 +65,14 @@ Deno.test("changing the inputs: a rename keeps the columns, a new count starts t
   assertEquals(setVariables(s, ["X", "Y"]).outputs[0].table, "0001");
   assertEquals(setVariables(s, ["X", "Y", "Z"]).outputs[0].table, "00000000");
 });
+Deno.test("renaming or swapping the inputs renames them in the expression too, so the function file still checks", () => {
+  const s = fromExpressions("F = A B'\nG = A ^ 1").state;
+  for (const [names, f, g] of [[["X", "Y"], "X Y'", "X ^ 1"], [["B", "A"], "B A'", "B ^ 1"], [["A1", "A"], "A1 A'", "A1 ^ 1"]]) {
+    const r = setVariables(s, names);
+    assertEquals(r.outputs.map((o) => [o.table, o.expression]), [["0010", f], ["1100", g]], names.join(" "));
+    assertEquals(toFunctions(r, schema).map((fn) => fn.variables), [names, names]);
+  }
+});
 Deno.test("outputs can be added, renamed and removed, and the last one stays", () => {
   let s = addOutput(blank(["A"], ["F"]), "");
   assertEquals(s.outputs.map((o) => o.name), ["F", "F1"]);
