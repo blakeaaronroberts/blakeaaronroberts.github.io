@@ -26,9 +26,9 @@ Deno.test("an arrow keeps interfaceId through save and open", () => {
 
 Deno.test("old files open unchanged: no interfaceId appears", () => {
   const { doc } = two();
-  const old = D.serialize(doc).replace("block-diagram/0.6", "block-diagram/0.5");
+  const old = D.serialize(doc).replace("block-diagram/0.7", "block-diagram/0.5");
   const d = D.parse(old);
-  eq(d.format, "block-diagram/0.6");
+  eq(d.format, "block-diagram/0.7");
   assert(!("interfaceId" in d.edges[0]), "no link invented");
   assert(!D.serialize(d).includes("interfaceId"), "not written");
 });

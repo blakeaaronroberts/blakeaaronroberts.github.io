@@ -234,9 +234,11 @@ export function createView(root, session, options = {}) {
       h("ul", { class: "if-ifs" }, ...items.map((i) => {
         const n = all.filter((f) => f.interfaceId === i.id).length;
         return h("li", { class: "if-if", "data-id": i.id, "data-role": "card" },
-          h("b", { text: i.id }), h("span", { "data-role": "card-name", text: session.name(i.id) }),
+          h("b", { text: i.id }), h("span", { "data-role": "card-name", text: `${session.name(i.id)}${i.name ? `: ${i.name}` : ""}` }),
           h("span", { class: "if-sum", "data-role": "card-status", "data-state": n ? "warn" : "ok", text: n ? `${MARK.fix} ${fill(S.summaryFix, { n })}` : `${MARK.ok} ${S.summaryOk}` }),
           h("span", { class: "if-summary", text: fill(S.summaryLine, { from: endWord(i.from), to: endWord(i.to), type: i.type ? typeInfo(i.type)?.name ?? i.type : S.noType, n: i.properties.length }) }),
+          i.description && h("small", { class: "if-meta", "data-role": "description", text: i.description }),   // edited in the Block Diagram
+          i.signals?.length > 0 && h("small", { class: "if-meta", "data-role": "signals", text: i.signals.map((s) => `${s.name || s.id} [${s.width}] ${endWord(s.direction === "reverse" ? i.to : i.from)} ${s.direction === "both" ? "\u2194" : "\u2192"} ${endWord(s.direction === "reverse" ? i.from : i.to)}`).join("; ") }),
           i.erIds.length > 0 && h("small", { class: "if-meta", "data-role": "meta", text: i.erIds.join(", ") }),
           h("span", { class: "if-row" },
             h("button", { class: "ui-btn", type: "button", "data-role": "edit", text: S.edit, "aria-label": `${S.edit} ${i.id}`, onclick: () => edit(i) }),

@@ -1,6 +1,6 @@
 # Browser tests
 
-Playwright tests for the 29 checks in `docs/batches/STAB1-checks.md`. They drive the Chrome already installed on this machine against the rendered site. The publish workflow does not run them.
+Playwright tests: checks 1 to 29 are in `docs/batches/STAB1-checks.md`; 30 to 35 place, connect, rename, delete, undo and open in the Block Diagram, on its own page and in the Workbench tab. Check 3 follows BDHOT1: Selection and the tool pane share a side and replace each other. They drive the Chrome already installed on this machine against the rendered site. The publish workflow does not run them.
 
 ## Run
 
@@ -29,7 +29,7 @@ Prints PASS, FAIL or SKIP per page, then the failing check numbers. Exits non-ze
 | File | What it holds |
 |---|---|
 | `run.js` | The command: picks checks, prints results. |
-| `checks.js` | The 29 checks, by number. |
+| `checks.js` | The checks, by number. |
 | `lib.js` | The page list, static server, Chrome launch, opening a page. |
 
 Development packages, not part of the site: playwright-core 1.66.1 (Apache-2.0), @axe-core/playwright 4.14.1 and axe-core (MPL-2.0).

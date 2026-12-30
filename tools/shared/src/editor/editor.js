@@ -14,6 +14,7 @@ import { editableName } from "../shell.js";
 import { createTypesetQueue } from "./typeset.js";
 import { bindKeys } from "./keys.js";
 import { createStore } from "./store.js";
+import { STRINGS as SHARED } from "../strings.js";
 import { createExports } from "./exports.js";
 import { createExportWindow } from "./shell/export-window.js";
 import { coreExportProvider } from "./shell/export-provider.js";
@@ -27,9 +28,11 @@ import { mountSymbols } from "./symbols-pane.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const DRAG_PX = 3, HANDLE_PX = 6, SNAP_PX = 6, DOT_R = 1;
-/** onField may return the next document, or {doc, selection} (the selection to hold after the edit, as a rename needs). */
+/** onField may return the next document, or {doc, selection, message?, error?} (the selection to hold after the edit, as a rename needs; what to say). */
 const isFieldResult = (r) => typeof r === "object" && r !== null && "doc" in r && "selection" in r;
 const jsonSame = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+
+const fillKey = (text, v) => text.replace(/\{(key|message)\}/g, (_, k) => v[k] ?? "");
 
 export function createEditor(root, config, options = {}) {
   const { format, units = {}, kinds, connect, modes = [], buttons: extraButtons = [], strings = {} } = config;
@@ -198,9 +201,17 @@ export function createEditor(root, config, options = {}) {
   // ---- wire-style connect (connect.wire): click a port, the rubber follows the pointer, click the other; drag works too ----
   function cancelWire() { if (!wiring) return false; wiring = hover = null; return true; }
   const toGrid = (p) => (grid ? p.map((v) => Math.round(v / grid) * grid) : p.map(Math.round));
+  /** End the wire on empty canvas at p, where the tool allows it (connect.freeAt); a wire that began free needs a port. */
+  function endFree(p) {
+    const { from, via } = wiring, to = from.free ? null : connect.freeAt?.(doc, p, { mode });
+    if (!to) { if (strings.connectMiss) say(strings.connectMiss); return; }
+    wiring = hover = null;
+    join(from, to, via);
+  }
   function addCorner(p) {
     const q = toGrid(p), last = wiring.via[wiring.via.length - 1];
     if (!last || last[0] !== q[0] || last[1] !== q[1]) wiring.via.push(q);
+    else if (connect.freeAt) { wiring.via.pop(); endFree(p); render(); return; }   // the same spot twice (a double click) ends the wire there
     overlay.innerHTML = overlayMarkup();
   }
   function join(from, to, via = []) {
@@ -295,7 +306,14 @@ export function createEditor(root, config, options = {}) {
     return true;
   }
   const select = (next) => { selection = next; bus.emit("selection", { selection }); if (sel.total(next)) panes?.openSelectionPane(); panes?.selectionChanged(sel.total(next)); render(); };
-  function step(from) { if (from === null) return false; doc = from; changed(); return true; }
+  function step(to) {
+    if (to === null) return false;
+    const from = doc; doc = to;
+    const r = config.onStep?.(from, to);   // BDHOT1: an edit that also changed data outside the document takes that back too
+    if (r?.message) say(r.message, r.error);
+    changed();
+    return true;
+  }
   const undo = () => step(history.undo(doc)), redo = () => step(history.redo(doc));
   const moveSelected = (base, delta, info) => names.reduce((dc, k) => (selection[k].length ? kinds[k].move(dc, selection[k], delta, info) : dc), base);
   const removeSelected = () => names.reduce((dc, k) => (selection[k].length && kinds[k].remove ? kinds[k].remove(dc, selection[k]) : dc), doc);
@@ -325,7 +343,7 @@ export function createEditor(root, config, options = {}) {
     svg.setPointerCapture?.(e.pointerId);
     const m = modes.find((x) => x.id === mode);
     if (m?.down && m.down(modeCtx(), p, e) !== false) return;   // a mode with no `down`, or one returning false, leaves the press to the default handling
-    const port = connect?.portAt(doc, p, { mode, selection });
+    const port = connect?.portAt(doc, p, { mode, selection }) ?? connect?.freeAt?.(doc, p, { mode, start: true });
     if (port) { gesture.begin("connect", null, { from: port, at: p, to: null, screen: [e.clientX, e.clientY], moved: false, shift: e.shiftKey }); hover = null; render(); return; }
     const one = single(), px = camera.cam.scale;
     const grab = one && (kinds[one.kind].handles?.(doc, one.id) ?? []).find((h) => within(p, { min: [h.p[0] - HANDLE_PX * px, h.p[1] - HANDLE_PX * px], max: [h.p[0] + HANDLE_PX * px, h.p[1] + HANDLE_PX * px] }));
@@ -380,6 +398,7 @@ export function createEditor(root, config, options = {}) {
         return select(!top ? sel.none() : ctx.shift ? sel.toggle(selection, top.kind, top.id) : sel.only(top.kind, top.id));
       }
       if (connect.wire && !ctx.moved) { wiring = { from: ctx.from, at: ctx.at, to: null, via: [] }; render(); return; }   // a click: the wire stays on the pointer
+      if (!ctx.to && !ctx.from.free) ctx.to = connect.freeAt?.(doc, ctx.at, { mode }) ?? null;
       if (!ctx.to) { if (strings.connectMiss) say(strings.connectMiss); render(); return; }
       join(ctx.from, ctx.to);
     } else if (did) changed();
@@ -423,6 +442,7 @@ export function createEditor(root, config, options = {}) {
     handle: (a, e) => (typeof a === "string" ? actions[a](e) : actions[a.action](a, e)),
     letter: (e) => {
       if (e.key === "?") { shell.keys.toggle(); return; }
+      if (e.key === "Enter" && wiring && connect.freeAt) { endFree(wiring.at); render(); return; }   // as the schematic: Enter ends the wire where it is
       const m = modes.find((x) => x.key && x.key === e.key.toLowerCase());
       if (m && !e.ctrlKey && !e.metaKey) setMode(m.id);
       else config.key?.(e, { ...modeCtx(), setMode });
@@ -431,6 +451,11 @@ export function createEditor(root, config, options = {}) {
     space: (held) => { spaceHeld = held; if (!gesture.active) svg.dataset.pan = held ? "held" : ""; },
   };
   stops.push(bindKeys(root, keys));
+  /** A button that its own click turned off or took away drops the focus to the page, where no key is heard: the canvas takes it. */
+  const keepKeys = (b) => {
+    const at = svg.ownerDocument?.activeElement;
+    if ((b.disabled || b.isConnected === false) && (!at || at === b || at === svg.ownerDocument.body)) svg.focus?.({ preventScroll: true });
+  };
   const clicked = new WeakSet();   // BUG27: the shell and a docked pane's parts both hear a click; it runs once
   const onCommandClick = (e) => {   // every command button: toolbar, Symbols pane, Selection pane
     if (clicked.has(e)) return;
@@ -443,6 +468,7 @@ export function createEditor(root, config, options = {}) {
     else if (x) x.run(buttonCtx());
     else if (id === "help") shell.keys.toggle();
     else if (actions[id]) actions[id]();
+    keepKeys(b);
   };
   on(shell.el, "click", onCommandClick);
   for (const pane of shell.el.querySelectorAll?.(".fe-pane") ?? []) listenPane(pane, "click", onCommandClick);
@@ -453,9 +479,15 @@ export function createEditor(root, config, options = {}) {
     if (!next) return;
     if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);
   }));
-  if (config.pane) stops.push(onFieldChange(paneEl, (name, value) => {
+  if (config.pane) stops.push(onFieldChange(paneEl, (name, value, target) => {
     const next = config.onField(doc, name, value, selection);
     if (!next) return;
+    if (next.error && isFieldResult(next)) {   // refused: say why and put the field back
+      say(next.message, true);
+      const values = config.pane(doc, selection).values ?? {};
+      if (name in values) target.value = values[name];
+      return;
+    }
     if (isFieldResult(next)) { if (commit(next.doc) && next.selection) select(next.selection); } else commit(next);   // {doc, selection}: a rename keeps its selection
   }));
   // FSM2.9: an info pane may take edits (a field changed, a button pressed); `bypass: true` skips the tool's guard (the pane that holds the source).
@@ -471,7 +503,8 @@ export function createEditor(root, config, options = {}) {
       const el = e.target?.closest?.("[data-action]");
       if (!el) return;
       const r = config.onAction(doc, el.dataset.action, { ...el.dataset }, selection);
-      if (r?.doc) commit(r.doc, r.message);
+      if (r?.doc) commit(r.doc, r.message); else if (r?.message) say(r.message, r.error);
+      keepKeys(el);
     };
     on(paneEl, "click", click);
   }
@@ -513,7 +546,8 @@ export function createEditor(root, config, options = {}) {
 
   // ---- start ----
   const saved = store.read();
-  if (saved) { try { doc = format.parse(saved); } catch { /* a bad saved file starts empty */ } }
+  // A saved document that will not open (damaged, or from a newer version) is moved aside before anything can write over it.
+  if (saved) { try { doc = format.parse(saved); } catch (e) { const key = store.setAside(saved); say(fillKey(key ? SHARED.savedAside : SHARED.savedBlocked, { key, message: e.message }), true); } }
   stops.push(store.attach(d.defaultView, d));
   camera.applyCamera();
   fitView();
@@ -569,6 +603,8 @@ export function createEditor(root, config, options = {}) {
     get doc() { return doc; },
     get selection() { return selection; },
     ready, exports: exp, say, select, commit,
+    /** Draw again: something the pane shows changed outside the document. */
+    refresh() { if (!destroyed) render(); },
   };
   if (options.initial) api.load(options.initial.format, options.initial.text);
   return api;

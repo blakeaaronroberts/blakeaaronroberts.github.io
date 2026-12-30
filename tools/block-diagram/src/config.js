@@ -2,7 +2,7 @@
 // them, what the modes and buttons do, the sidebar, and the exports. The page, pointer handling, history, autosave, typesetting
 // queue and Copy/Export are tools/shared/src/editor. No DOM here except the file picker the Open button makes.
 import * as D from "./doc.js";
-import { diagramBody, diagramSvg, exportFormats, labelBox, outputName, plainPack, typesetNeeded } from "./draw.js";
+import { diagramBody, diagramSvg, endName, exportFormats, labelBox, outputName, plainPack, typesetNeeded } from "./draw.js";
 import { choice, esc, field } from "../../shared/src/editor/pane.js";
 import { route } from "../../shared/src/editor/router.js";
 import { within } from "../../shared/src/editor/hit.js";
@@ -10,6 +10,9 @@ import { geometryOf, outlinePath } from "../../shared/src/editor/symbols/block.j
 import { projectSlug } from "../../shared/src/projectname.js";
 import { openProject } from "../../shared/src/project.js";
 import { interfaceName, readDiagram } from "../../shared/src/design/index.js";
+import { MAX_WIDTH, newInterfaceSet, OUTSIDE } from "../../shared/src/design/schema.js";
+import { addSignal, removeSignal, setInterface, setSignal } from "../../shared/src/design/interface.js";
+import { rebaseSet } from "../../shared/src/design/merge.js";
 import { openTool } from "../../shared/src/design/nav.js";
 import { arrowLinkFlags, stubInterfaces } from "../../shared/src/design/link.js";
 import { fill, PLACE_NAMES, SHAPE_NAMES, SIZE_NAMES, STRINGS } from "./strings.js";
@@ -96,7 +99,9 @@ const edge = {
     for (const e of d.edges) {
       const path = pathOf(d, e);
       if (!path) continue;
-      if (e.label && within(p, labelBox(path, e, ctx?.cache))) out.push({ id: e.id, d: 0, part: "label" });
+      const nm = endName(path, e, ctx?.cache);
+      if (nm && within(p, nm)) out.push({ id: e.id, d: 0, part: "name" });
+      else if (e.label && within(p, labelBox(path, e, ctx?.cache))) out.push({ id: e.id, d: 0, part: "label" });
       else { const dd = distToPath(path, p); if (dd <= EDGE_PICK) out.push({ id: e.id, d: dd, part: "line" }); }
     }
     return out;
@@ -111,8 +116,18 @@ const edge = {
   },
   remove: (d, ids) => ids.reduce((acc, id) => D.removeEdge(acc, id), d),
   // BUG9: one square on each corner of the selected edge; dragging it moves that corner.
-  handles: (d, id) => (D.edge(d, id)?.via ?? []).map((p, i) => ({ name: `corner${i}`, p })),
+  // An open arrow has one on its free end too: it goes to empty canvas, or onto a port, which joins the arrow there.
+  handles(d, id) {
+    const e = D.edge(d, id), side = e && D.freeSide(e);
+    return [...(e?.via ?? []).map((p, i) => ({ name: `corner${i}`, p })), ...(side ? [{ name: "free", p: e[side].at }] : [])];
+  },
   resize(base, id, handle, [dx, dy]) {
+    if (handle === "free") {
+      const e = D.edge(base, id), side = D.freeSide(e), at = [e[side].at[0] + dx, e[side].at[1] + dy], port = portNear(base, at), other = e[side === "from" ? "to" : "from"];
+      if (port) return port.block === other.block && port.port === other.port ? base : D.setFreeEnd(base, id, { join: port });
+      const spot = D.freeSpot(base, at);
+      return spot ? D.setFreeEnd(base, id, { at: spot }) : base;
+    }
     const i = Number(handle.slice(6)), q = D.edge(base, id).via[i];
     return D.moveCorner(base, id, i, [q[0] + dx, q[1] + dy]);
   },
@@ -134,7 +149,7 @@ const modes = [
   {
     id: "connect", label: STRINGS.connect, group: "Tool", key: "w",
     down({ doc, say }, p) {
-      if (portNear(doc, p)) return false;   // the core starts the edge from this port
+      if (portNear(doc, p) || D.freeSpot(doc, p)) return false;   // the core starts the edge from this port, or from empty canvas
       say(STRINGS.connectStart);
       return true;
     },
@@ -156,14 +171,31 @@ const only = (selection) => {
 function interfaceRow(e, doc, set) {
   if (!set) return { html: field(STRINGS.interfaceId, "interfaceId"), values: { interfaceId: e.interfaceId ?? "" } };
   const bd = readDiagram(doc), linked = set.interfaces.some((i) => i.id === e.interfaceId);
-  const opts = [["", STRINGS.interfaceNone], ...set.interfaces.map((i) => [i.id, `${i.id} ${interfaceName(i, bd)}`]), ...(e.interfaceId && !linked ? [[e.interfaceId, fill(STRINGS.interfaceMissing, { id: e.interfaceId })]] : []), ["__new", STRINGS.interfaceNew]];
+  const opts = [["", STRINGS.interfaceNone], ...set.interfaces.map((i) => [i.id, `${i.id} ${interfaceName(i, bd)}${i.name ? `: ${i.name}` : ""}`]), ...(e.interfaceId && !linked ? [[e.interfaceId, fill(STRINGS.interfaceMissing, { id: e.interfaceId })]] : []), ["__new", STRINGS.interfaceNew]];
   return {
     html: `${choice(STRINGS.interfaceId, "interfaceLink", opts)}<button type="button" class="btn btn-sm fe-btn" data-action="open-interface" data-edge="${esc(e.id)}">${esc(linked ? STRINGS.interfaceOpen : STRINGS.interfaceStub)}</button>`,
     values: { interfaceLink: e.interfaceId ?? "" }, key: `${linked ? "L" : "U"}:${opts.map((o) => o[0]).join(",")}`,
   };
 }
 
-function pane(doc, selection, set) {
+/** The linked interface's own fields: name, description and signals. Empty when the arrow has none in the set. */
+function interfaceFields(e, doc, set) {
+  const i = set?.interfaces.find((x) => x.id === e.interfaceId);
+  if (!i) return { html: "", values: {}, key: "" };
+  const bd = readDiagram(doc), at = `if:${i.id}`, signals = i.signals ?? [], shared = doc.edges.filter((x) => x.interfaceId === i.id).length;
+  const end = (v, label) => (v === OUTSIDE && label) || bd?.blocks.find((b) => b.id === v)?.name || v || STRINGS.ifUnset;
+  const from = end(i.from, i.fromLabel), to = end(i.to, i.toLabel);
+  const ways = [["forward", fill(STRINGS.ifForward, { from, to })], ["reverse", fill(STRINGS.ifForward, { from: to, to: from })], ["both", STRINGS.ifBoth]];
+  const row = ({ id }) => `<div class="bd-signal" role="group" aria-label="${esc(`${STRINGS.ifSignalName} ${id}`)}">${field(STRINGS.ifSignalName, `${at}:${id}:name`, "", fill(STRINGS.ifSignalNameOf, { id }))}${choice(STRINGS.ifDirection, `${at}:${id}:direction`, ways, "", fill(STRINGS.ifDirectionOf, { id }))}${field(STRINGS.ifWidth, `${at}:${id}:width`, 'inputmode="numeric"', fill(STRINGS.ifWidthOf, { id }))}<button type="button" class="btn btn-sm fe-btn" data-action="remove-signal" data-interface="${esc(i.id)}" data-signal="${esc(id)}" aria-label="${esc(fill(STRINGS.ifRemoveSignalOf, { id }))}">${esc(STRINGS.ifRemoveSignal)}</button></div>`;
+  return {
+    key: JSON.stringify([i.id, from, to, shared, signals.map((s) => s.id)]),
+    html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.ifHead, { id: i.id }))}</h2>${shared > 1 ? `<p class="fe-hint">${esc(fill(STRINGS.ifShared, { n: shared }))}</p>` : ""}${field(STRINGS.ifName, `${at}:name`)}${field(STRINGS.ifDescription, `${at}:description`)}<h3 class="bd-side-title label-mono">${esc(STRINGS.ifSignals)}</h3>${signals.length ? signals.map(row).join("") : `<p class="fe-hint">${esc(STRINGS.ifNoSignals)}</p>`}<button type="button" class="btn btn-sm fe-btn" data-action="add-signal" data-interface="${esc(i.id)}">${esc(STRINGS.ifAddSignal)}</button>`,
+    values: { [`${at}:name`]: i.name ?? "", [`${at}:description`]: i.description ?? "", ...Object.fromEntries(signals.flatMap((s) => [[`${at}:${s.id}:name`, s.name], [`${at}:${s.id}:direction`, s.direction], [`${at}:${s.id}:width`, String(s.width)]])) },
+  };
+}
+
+/** `set`: the interface set to offer; `saved`: false when it is only a start (nothing kept yet), so unlinked arrows are not flagged. */
+function pane(doc, selection, set, saved = true) {
   const one = only(selection), b = one.block && D.block(doc, one.block) && D.asSymbol(D.block(doc, one.block)), e = one.edge && D.edge(doc, one.edge);
   if (b) {
     const pins = D.pinsOf(b), ports = pins.map((p) => `<div class="bd-port-row"><span>${esc(fill(STRINGS.portRow, { id: p.id, side: p.side.toUpperCase() }))}</span><button type="button" class="btn btn-sm fe-btn" data-action="remove-port" data-block="${esc(b.id)}" data-port="${esc(p.id)}">${esc(STRINGS.removePort)}</button></div>`).join("");
@@ -174,35 +206,93 @@ function pane(doc, selection, set) {
     };
   }
   if (e) {
-    const l = e.label ?? { text: "", mode: "text", t: 0.5 }, row = interfaceRow(e, doc, set);
-    const flag = arrowLinkFlags(doc, set).find((f) => f.arrowId === e.id), warn = flag ? `<p class="bd-warn fe-hint" role="status">${esc(flag.code === "unlinked-arrow" ? STRINGS.interfaceUnlinked : fill(STRINGS.interfaceMissing, { id: e.interfaceId }))}</p>` : "";
+    const side = D.freeSide(e), open = side ? field(STRINGS.freeName, "freeName") : "";
+    const l = e.label ?? { text: "", mode: "text", t: 0.5 }, row = interfaceRow(e, doc, set), own = interfaceFields(e, doc, set);
+    const flag = arrowLinkFlags(doc, saved ? set : null).find((f) => f.arrowId === e.id), warn = flag ? `<p class="bd-warn fe-hint" role="status">${esc(flag.code === "unlinked-arrow" ? STRINGS.interfaceUnlinked : fill(STRINGS.interfaceMissing, { id: e.interfaceId }))}</p>` : "";
     return {
-      key: `edge:${e.id}:${row.key ?? ""}:${flag?.code ?? ""}`,
-      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${row.html}${warn}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}`,
-      values: { arrows: e.arrows, ...row.values, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
+      key: `edge:${e.id}:${side ?? ""}:${row.key ?? ""}:${flag?.code ?? ""}:${own.key}`,
+      html: `<h2 class="bd-side-title label-mono">${esc(fill(STRINGS.edgeTitle, { id: e.id }))}</h2>${open}${choice(STRINGS.arrows, "arrows", ARROW_OPTIONS)}${row.html}${warn}${field(STRINGS.edgeLabel, "label")}${choice(STRINGS.labelIs, "mode", [["text", STRINGS.labelText], ["tex", STRINGS.labelTex]])}${field(STRINGS.labelPosition, "t", 'type="range" min="0" max="100" step="1"')}${own.html}`,
+      values: { ...(side ? { freeName: e[side].name } : {}), arrows: e.arrows, ...row.values, ...own.values, label: l.text, mode: l.mode, t: String(Math.round(l.t * 100)) },
     };
   }
   return { key: "none", html: `<p class="fe-hint">${esc(STRINGS.none)}</p>`, values: {} };
 }
 
-/** A new stub interface for one arrow, written to the store: { doc, id } with the arrow linked. Null when there is nothing to write to. */
-function stubFor(doc, e, store) {
-  const set = store?.read();
+/**
+ * Edits of the interface set from this pane (BDHOT1 step 4). The set is not in the diagram, so each edit remembers the set before and
+ * after it for that pair of documents: `step` (Undo, Redo) makes the same change to the set as it is then, and leaves later work
+ * from Interface Definition alone (rebaseSet). Null when this diagram stands alone.
+ */
+function setEdits(store) {
+  if (!store) return null;
+  const marks = new WeakMap(), marked = (a, b) => marks.get(a)?.after === b;
+  const read = () => store.read() ?? (store.fresh?.() ? newInterfaceSet() : null);   // an unreadable save gives null: never written over
+  return {
+    read, saved: () => store.read(),
+    /** Write the set, and give the diagram that goes with it; null when the browser refused. */
+    write(doc, next, was, now) {
+      if (!store.write(now)) return null;
+      const after = next === doc ? { ...doc } : next;
+      marks.set(doc, { after, was, now });
+      return after;
+    },
+    /** The core's "nothing changed" test: an edit of the set alone is still an edit. */
+    same: (a, b) => a === b || (!marked(a, b) && !marked(b, a) && JSON.stringify(a) === JSON.stringify(b)),
+    step(from, to) {
+      const back = marked(to, from), m = back ? marks.get(to) : marked(from, to) ? marks.get(from) : null, cur = m && read();
+      if (!cur) return null;
+      const { set } = back ? rebaseSet(m.now, m.was, cur) : rebaseSet(m.was, m.now, cur);
+      return store.write(set) ? null : { message: STRINGS.ifUndoNotKept, error: true };
+    },
+  };
+}
+const refused = (doc, selection, message) => ({ doc, selection, message, error: true });
+
+/** An interface for one arrow, written to the set, with the arrow linked: { doc, id, made }, { failed } when it was not kept, or null with no set. */
+function stubFor(doc, e, edits, { reuse = true } = {}) {
+  const set = edits?.read();
   if (!set) return null;
-  const cleared = D.setEdgeInterface(doc, e.id, null), r = stubInterfaces(cleared, set, [e.id]);
-  if (!r.links.length) return null;
-  store.write(r.set);
-  return { doc: D.applyLinks(cleared, r.links), id: r.links[0].interfaceId };
+  // Nothing saved yet: arrows with old props come along, as Interface Definition would have moved them over on its first run.
+  const old = edits.saved() ? [] : doc.edges.filter((x) => !x.interfaceId && Object.keys(x.props ?? {}).length).map((x) => x.id);
+  const cleared = D.setEdgeInterface(doc, e.id, null), r = stubInterfaces(cleared, set, [e.id, ...old], { reuse });
+  const id = r.links.find((l) => l.arrowId === e.id)?.interfaceId;
+  if (!id) return null;
+  const next = edits.write(doc, D.applyLinks(cleared, r.links), set, r.set);
+  return next ? { doc: next, id, made: !set.interfaces.some((i) => i.id === id) } : { failed: true };
 }
 
-function onField(doc, name, value, selection, store) {
+const REFUSED = { width: fill(STRINGS.ifBadWidth, { max: MAX_WIDTH }), direction: STRINGS.ifBadDirection, "name-used": STRINGS.ifNameUsed, missing: STRINGS.ifNoSignal };
+/** One change `fn(set)` to interface `id`: { doc, message } or { message, error }. */
+function editInterface(doc, id, edits, fn, message = fill(STRINGS.ifSaved, { id })) {
+  const set = edits?.read();
+  if (!set?.interfaces.some((i) => i.id === id)) return { message: fill(STRINGS.ifGone, { id }), error: true };
+  let now;
+  try { now = fn(set); } catch (err) { return { message: REFUSED[err.code] ?? err.message, error: true }; }
+  if (JSON.stringify(now) === JSON.stringify(set)) return { doc, message: "" };
+  const next = edits.write(doc, doc, set, now);
+  return next ? { doc: next, message } : { message: STRINGS.ifNotKept, error: true };
+}
+/** The pane's interface fields name their interface ("if:I1:name", "if:I1:S2:width"), so a late change never lands on a new selection. */
+const IF_FIELD = /^if:(I\d+):(?:(S\d+):)?(name|description|direction|width)$/;
+
+function onField(doc, name, value, selection, edits) {
+  const f = IF_FIELD.exec(name);
+  if (f) {
+    const [, id, sid, key] = f, r = editInterface(doc, id, edits, (set) => (sid ? setSignal(set, id, sid, { [key]: value }) : setInterface(set, id, { [key]: value.trim() })));
+    return r.error ? refused(doc, selection, r.message) : r.doc;
+  }
   const one = only(selection);
   if (one.block) return D.BLOCK_FIELDS.includes(name) ? D.setBlockField(doc, one.block, name, value) : doc;
   const e = one.edge && D.edge(doc, one.edge);
   if (!e) return doc;
+  if (name === "freeName") return D.freeSide(e) ? D.setFreeEnd(doc, e.id, { name: value }) : doc;
   if (name === "arrows") return D.setEdge(doc, e.id, { arrows: value });
   if (name === "interfaceId") return D.setEdgeInterface(doc, e.id, value);
-  if (name === "interfaceLink") return value === "__new" ? stubFor(doc, e, store)?.doc ?? doc : D.setEdgeInterface(doc, e.id, value);
+  if (name === "interfaceLink") {
+    if (value !== "__new") return D.setEdgeInterface(doc, e.id, value);
+    const r = stubFor(doc, e, edits, { reuse: false });
+    return r?.failed ? refused(doc, selection, STRINGS.ifNotKept) : r?.doc ?? doc;
+  }
   if (name === "label") return D.setEdgeLabel(doc, e.id, { text: value });
   if (!e.label) return doc;   // the mode and the position belong to a label that is there
   if (name === "mode") return D.setEdgeLabel(doc, e.id, { mode: value });
@@ -263,7 +353,7 @@ const buttons = [
 /** The extent to show: the diagram with room round it, never smaller than a working area; an empty diagram is the 1200 by 800 area it always had. */
 function fit(d) {
   if (!d.blocks.length) return { min: [0, 0], max: [1200, 800] };
-  const via = d.edges.flatMap((e) => e.via ?? []), xs = [...d.blocks.flatMap((b) => [b.x, b.x + b.w]), ...via.map((q) => q[0])], ys = [...d.blocks.flatMap((b) => [b.y, b.y + b.h]), ...via.map((q) => q[1])];
+  const via = d.edges.flatMap((e) => { const side = D.freeSide(e), nm = side && endName(D.edgePath(d, e), e); return [...(e.via ?? []), ...(side ? [e[side].at] : []), ...(nm ? [nm.min, nm.max] : [])]; }), xs = [...d.blocks.flatMap((b) => [b.x, b.x + b.w]), ...via.map((q) => q[0])], ys = [...d.blocks.flatMap((b) => [b.y, b.y + b.h]), ...via.map((q) => q[1])];
   let [x0, y0, x1, y1] = [Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40];
   if (x1 - x0 < 600) { const c = (x0 + x1) / 2; x0 = c - 300; x1 = c + 300; }
   if (y1 - y0 < 400) { const c = (y0 + y1) / 2; y0 = c - 200; y1 = c + 200; }
@@ -272,25 +362,29 @@ function fit(d) {
 
 /** The configuration for the editor core; `pack` is a loaded symbol pack (its line weight and theme draw the blocks), or none for the built-in line weight. */
 /** `interfaces`: a store from links.js ({ read, write }); none = the diagram stands alone and arrows keep a plain interface id field. */
-export const createConfig = (pack = plainPack, { interfaces = null, workbench = false } = {}) => ({
+export const createConfig = (pack = plainPack, { interfaces = null, workbench = false } = {}) => build(pack, setEdits(interfaces), workbench);
+const build = (pack, edits, workbench) => ({
   // The saved diagram keeps its key from before the core: `${storage}source`.
-  format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc(STRINGS.newTitle), parse: D.parse, serialize: D.serialize },
+  format: { id: "block-diagram", storageName: "source", newDoc: () => D.newDoc(STRINGS.newTitle), parse: D.parse, serialize: D.serialize, ...(edits && { same: edits.same }) },
+  ...(edits && { onStep: edits.step }),
   units: { dots: true, grid: D.GRID, scale: 1, margin: 0, fit },
   kinds: { block, edge },
   connect: {
     wire: true,
     portAt: (d, p, { mode, selection, over }) => (mode === "connect" || over ? portNear(d, p) : mode === "select" || !mode ? selectPort(d, p, selection) : null),
+    // Empty canvas as an end (0.7): an arrow starts or ends there only in Connect, so a near miss on a block in Select leaves nothing.
+    freeAt(d, p, { mode } = {}) { const at = mode === "connect" ? D.freeSpot(d, p) : null; return at && { p: at, at, free: true }; },
     // The rubber is the route the edge will take (the schematic's router).
     corners: true,
     rubber(d, from, at, to, via = []) {
-      const a = D.portPoint(d, from.block, from.port), b = to ? D.portPoint(d, to.block, to.port) : { at: at.map(Math.round), dir: null };
+      const a = D.endPoint(d, from), b = to ? D.portPoint(d, to.block, to.port) : { at: at.map(Math.round), dir: null };
       return "M " + route({ at: a.at, dir: a.dir }, { at: b.at, dir: b.dir }, via).map((q) => q.join(" ")).join(" L ");
     },
     join(d, from, to, via) {
-      if (from.block === to.block && from.port === to.port) return { error: STRINGS.connectMiss };
+      if (from.free ? to.free : from.block === to.block && from.port === to.port) return { error: STRINGS.connectMiss };
       try {
-        const r = D.addEdge(d, { block: from.block, port: from.port }, { block: to.block, port: to.port }, "end", via);
-        return { doc: r.doc, message: STRINGS.edgeAdded, selection: { block: [], edge: [r.id] } };
+        const r = D.addEdge(d, from, to, "end", via);
+        return { doc: r.doc, message: from.free || to.free ? STRINGS.openAdded : STRINGS.edgeAdded, selection: { block: [], edge: [r.id] } };
       } catch (err) { return { error: err.message }; }
     },
   },
@@ -306,23 +400,28 @@ export const createConfig = (pack = plainPack, { interfaces = null, workbench = 
   copy: (d, s) => D.copyBlocks(d, s.block),
   paste(d, clip, { offset }) {
     if (!clip.blocks.length) return null;
-    const r = D.pasteBlocks(d, clip, offset);
-    return { doc: r.doc, selection: { block: r.blocks, edge: r.edges } };
+    const r = D.pasteBlocks(d, clip, offset), taken = new Set(d.edges.map((e) => e.interfaceId));
+    // A copy is another arrow: it does not share the interface of the first. After a cut nobody holds the link, so it stays.
+    const doc = r.edges.reduce((acc, id) => (taken.has(D.edge(acc, id).interfaceId) ? D.setEdgeInterface(acc, id, null) : acc), r.doc);
+    return { doc, selection: { block: r.blocks, edge: r.edges } };
   },
   onMode(mode, say) { say(mode === "connect" ? STRINGS.hintConnect : mode?.startsWith("place:") ? fill(STRINGS.place, { name: PLACE_NAMES[mode.slice(6)] }) : STRINGS.hintSelect); },
   click() {},   // a click adds nothing: every grid mark is a port already
   draw: (d, { selection, cache, mode }) => diagramBody(d, { pack, ink: "currentColor", selection, ports: mode === "connect", typeset: cache, handles: false }),
   texNeeded: typesetNeeded,
-  pane: (d, selection) => pane(d, selection, interfaces?.read() ?? null),
-  onField: (d, name, value, selection) => onField(d, name, value, selection, interfaces),
+  pane: (d, selection) => { const saved = edits?.saved() ?? null; return pane(d, selection, saved ?? edits?.read() ?? null, !!saved); },
+  onField: (d, name, value, selection) => onField(d, name, value, selection, edits),
   onAction(d, action, data) {
     if (action === "remove-port") return { doc: D.removePort(d, data.block, data.port), message: STRINGS.portRemoved };
+    if (action === "add-signal") return editInterface(d, data.interface, edits, (set) => addSignal(set, data.interface), STRINGS.ifSignalAdded);
+    if (action === "remove-signal") return editInterface(d, data.interface, edits, (set) => removeSignal(set, data.interface, data.signal), STRINGS.ifSignalRemoved);
     if (action !== "open-interface") return null;
-    const e = D.edge(d, data.edge);
-    if (!e || !interfaces?.read()) return null;
-    if (e.interfaceId && interfaces.read().interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(openTool("interface", e.interfaceId, { workbench }) ? STRINGS.interfaceOpened : STRINGS.interfaceLinkedOnly, { id: e.interfaceId }) };
-    const r = stubFor(d, e, interfaces);
-    return r ? { doc: r.doc, message: fill(STRINGS.interfaceCreated, { id: r.id }) } : null;
+    const e = D.edge(d, data.edge), set = edits?.read();
+    if (!e || !set) return null;
+    if (e.interfaceId && set.interfaces.some((i) => i.id === e.interfaceId)) return { message: fill(openTool("interface", e.interfaceId, { workbench }) ? STRINGS.interfaceOpened : STRINGS.interfaceLinkedOnly, { id: e.interfaceId }) };
+    const r = stubFor(d, e, edits);
+    if (r?.failed) return { message: STRINGS.ifNotKept, error: true };
+    return r ? { doc: r.doc, message: fill(r.made ? STRINGS.interfaceCreated : STRINGS.interfaceLinkedOnly, { id: r.id }) } : null;
   },
   title: { get: (d) => d.title, set: (d, name) => ({ ...d, title: name }) },
   fileStem: (d) => projectSlug(d.title),

@@ -16,3 +16,4 @@
 .fe-props:has(.bd-side-title) .form-label > span { display: block; white-space: normal; }
 .bd-side-title { margin: 0 0 .5rem; font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--role-muted); }
 .bd-port-row { color: var(--role-muted); }
+.bd-signal { padding: .35rem 0; border-top: 1px solid var(--role-rule); }

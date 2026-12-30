@@ -11,8 +11,5 @@ export function arrowLinkFlags(diagram, set) {
   return bd.arrows.flatMap((a) => (!a.interfaceId ? [{ code: "unlinked-arrow", arrowId: a.id }] : ids.has(a.interfaceId) ? [] : [{ code: "unknown-interface", arrowId: a.id }]));
 }
 
-/** A stub interface for every unlinked arrow: { set, links: [{ arrowId, interfaceId }] }. Pass `only` (arrow ids) to limit it. */
-export function stubInterfaces(diagram, set, only = null) {
-  const r = fromArrows(diagram, set);
-  return only ? { set: r.set, links: r.links.filter((l) => only.includes(l.arrowId)) } : r;
-}
+/** A stub interface for every unlinked arrow: { set, links: [{ arrowId, interfaceId }] }. `only` (arrow ids) limits it; `reuse: false` never takes an unused interface that fits. */
+export const stubInterfaces = (diagram, set, only = null, { reuse = true } = {}) => fromArrows(diagram, set, { only, reuse });

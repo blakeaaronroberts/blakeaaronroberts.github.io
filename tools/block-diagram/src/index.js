@@ -4,7 +4,7 @@
 //   const tool = await mount(element, { storage, pack })   storage: a key prefix for the autosave (none: nothing is kept)
 //     pack: the symbol pack the blocks are drawn with: a URL of the pack folder, a loadPack result, or a read function (none: the built-in line weight)
 //
-// Format: load and save "block-diagram" (block-diagram/0.6 JSON text; 0.1 to 0.5 open and migrate). Events: change (the text, read on demand; none while a load runs), status.
+// Format: load and save "block-diagram" (block-diagram/0.7 JSON text; 0.1 to 0.6 open and migrate). Events: change (the text, read on demand; none while a load runs), status.
 // Fields another tool fills (an interface definition) go through fillFields(); see doc.js.
 
 import { embedStorage, isDisconnected } from "../../shared/src/embed.js";
@@ -38,7 +38,8 @@ export async function mount(element, options = {}) {
   const pack = await readPack(options.pack);
   const off = isDisconnected(options);   // SHELL2.7: cut off from the rest of the site in an embed
   const { storageInterfaces, interfacesKeyFor } = await import("./links.js");
-  const raw = createEditor(element, createConfig(pack ?? undefined, { interfaces: off ? null : storageInterfaces(undefined, interfacesKeyFor(options.storage)), workbench: !!options.embedded }), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
+  const interfaces = off ? null : storageInterfaces(undefined, interfacesKeyFor(options.storage));
+  const raw = createEditor(element, createConfig(pack ?? undefined, { interfaces, workbench: !!options.embedded }), { storage: off ? embedStorage(options.storage) : options.storage, embed: off, className: options.embedded ? "bd bd-embedded" : "bd" });
   const clear = () => { raw.commit(newDoc(raw.doc.title), STRINGS.cleared); raw.select({ block: [], edge: [] }); };
   const exportSvg = () => raw.exports.svg(), exportPng = () => raw.exports.png();
   // BUG27: opened from another tool as #<block or arrow id> (shared/src/design/nav.js); an id that names nothing here is ignored.
@@ -50,6 +51,7 @@ export async function mount(element, options = {}) {
     else if (raw.doc.edges.some((e) => e.id === id)) raw.select({ block: [], edge: [id] });
   };
   goHash(); win?.addEventListener?.("hashchange", goHash);
+  const unwatch = interfaces?.watch(() => raw.refresh());   // Interface Definition, or another tab, wrote the set
   const ownDestroy = raw.destroy.bind(raw);
   const core = { load: raw.load.bind(raw), save: raw.save.bind(raw) };   // Object.assign below replaces these on raw
   return Object.assign(raw, {
@@ -61,7 +63,7 @@ export async function mount(element, options = {}) {
       return map[name]();
     },
     commands: () => ["new", "export", "exportPng", "undo", "redo"],
-    destroy() { win?.removeEventListener?.("hashchange", goHash); ownDestroy(); },
+    destroy() { win?.removeEventListener?.("hashchange", goHash); unwatch?.(); ownDestroy(); },
   });
 }
 
