@@ -479,4 +479,19 @@ export const checks = {
     await d.pick(0); await d.page.keyboard.press("Control+D"); await wait(d.page); const c = await d.drawn(), saved = (await d.saved()).blocks;
     t.ok(c.blocks.length === 5 && saved.at(-1).name === saved[0].name, `${id}: Ctrl+D gives ${tally(c)}; the copy is named "${saved.at(-1).name}"`);
   })],
+  // MDTEX2.
+  37: ["Markdown to LaTeX: converts, reports by line, downloads what is typed", (t) => one(t, "md-to-latex", async (page, id) => {
+    let files = 0; page.on("download", () => { files++; });
+    const press = (name) => page.getByRole("button", { name }).click(), said = () => page.locator(".mdl-status").textContent(), empty = await said();
+    const save = async () => { const [d] = await Promise.all([page.waitForEvent("download"), press("Download .tex")]); return [d.suggestedFilename(), fs.readFileSync(await d.path(), "utf8")]; };
+    await press("Download .tex"); await press("Copy"); await wait(page, 800);
+    t.ok(files === 0 && (await said()) === empty, `${id}: with no text, Download and Copy make ${files} files and say "${await said()}"`);
+    await page.fill("#mdl-src", "# One\n\n$$\n\\begin{align}\na &= b\n\\end{align}\n$$\n\n<u>\n"); const [name, tex] = await save();   // at once: before the pause that follows typing
+    t.ok(name === "document.tex" && tex.includes("\\section{One}") && tex.includes("\\begin{aligned}"), `${id}: Download straight after typing gives ${name}, ${tex.length} characters, ${tex.includes("\\section{One}") ? "with" : "without"} the new text`);
+    const seen = await page.locator("#mdl-preview").textContent(), notes = await page.locator(".mdl-warnings li").allTextContents();
+    t.ok(seen === tex && notes.some((n) => /\b9\b/.test(n)), `${id}: the preview ${seen === tex ? "matches" : "differs from"} the file; warnings: ${list(notes)}`);
+    await page.setInputFiles("#mdl-file", { name: "report.qmd", mimeType: "text/markdown", buffer: Buffer.from("# From file\n") }); await wait(page);
+    const opened = await save(); await page.fill("#mdl-src", ""); await page.fill("#mdl-src", "# Other"); const other = await save();
+    t.ok(opened[0] === "report.tex" && opened[1].includes("\\section{From file}") && other[0] === "document.tex", `${id}: an opened report.qmd downloads as ${opened[0]}; new text after clearing it as ${other[0]}`);
+  })],
 };

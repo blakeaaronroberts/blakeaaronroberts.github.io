@@ -89,7 +89,7 @@ export const S = {
     imageAttr: "The image attribute {attr} is not supported and was ignored. Only width (a percentage or a length such as 5cm) is used.",
     unicode: "The character {char} (U+{code}) has no LaTeX mapping and may stop pdflatex.",
     inlineImage: "An image inside a line of text is dropped; put it alone on its own line.", tableNoCaption: "A table has no caption. Add a line `Table: caption {#tbl:id}` before it.",
-    unsafe: "{what} was typeset as plain text, not LaTeX, because LaTeX would run commands or read files from it.", tooLong: "A line of {n} characters is typeset as plain text, not parsed for formatting.",
+    unsafe: "{what} was typeset as plain text, because LaTeX would stop on it, run commands or read files from it.", tooLong: "A line of {n} characters is typeset as plain text, not parsed for formatting.",
     captionOrphan: "A `Table:` caption has no table next to it.", figureNoCaption: "Figure {name} has no caption.",
     refNoKey: "Reference {n} has no key; written as ref{n}. Start the item with [key].", refDuplicate: "Reference key {key} is used twice.",
     // MDTEX: converter warnings (the text is kept, never dropped)
@@ -101,7 +101,16 @@ export const S = {
     divUnclosed: "A ::: block is not closed; it runs to the end of its section.", calloutOption: "Callout option {key} is ignored.",
     headingAttr: "Heading attribute {attr} is ignored.", frontIgnored: "Front matter key {key} is not used in the LaTeX.",
     frontUnclosed: "Front matter has no closing --- line; it is read as text.",
+    citeDigit: "{ref} starts with a digit, so it is kept as text. To cite it, write [{ref}].",
+    commentRemoved: "An HTML comment is left out of the LaTeX.", commentUnclosed: "An HTML comment has no closing --> and is shown as text.",
+    fenceUnclosed: "A code block has no closing fence; it runs to the end of its section.", mathUnclosed: "A display formula has no closing $$; its first line is shown as text.",
+    divAttr: "Div attribute {attr} is ignored.", unnumberedLabel: "Heading #{id} has no number, so a reference to it prints the number of an earlier section.",
+    tooDeep: "Blocks are nested more than {n} levels deep; the deeper ones are simplified.", listDeep: "Lists or quotes are nested deeper than LaTeX allows; the deeper ones join the level above.",
+    extraCells: "A table row has more cells than its {n} columns; the extra text is in its last cell.",
+    rawLatex: "The LaTeX command {cmd} is shown as text, not run.", markTooLong: "Bold text or maths longer than {n} characters is shown with its marks, not converted.",
   },
+  // MDTEX2: what the `unsafe` warning names
+  unsafeWhat: { formula: "A formula", display: "A display formula", code: "A code block that contains an end-of-verbatim line", figure: "The figure file {name} (a plain relative name is needed)" },
   // MDTEX: callout titles when the callout gives none
   callout: { note: "Note", tip: "Tip", warning: "Warning", important: "Important", caution: "Caution" },
 };

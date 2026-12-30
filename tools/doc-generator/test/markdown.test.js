@@ -46,7 +46,7 @@ Deno.test("paragraphs and lists, nested", () => {
 
 Deno.test("fenced code, quotes, hard breaks", () => {
   eq(mdToLatex("```\na_b {x}\n```").tex, "\\begin{verbatim}\na_b {x}\n\\end{verbatim}");
-  eq(mdToLatex("> quoted\n> text").tex, "\\begin{quote}\nquoted text\n\\end{quote}");
+  eq(mdToLatex("> quoted\n> text").tex, "\\begin{quote}\nquoted\ntext\n\\end{quote}");
   eq(mdToLatex("line one  \nline two").tex, "line one\\\\\nline two");
 });
 
@@ -249,7 +249,7 @@ Deno.test("regression: braces and carets in URLs are encoded, so they cannot end
 Deno.test("regression: long headings and long runs stay fast", () => {
   const t0 = performance.now();
   mdToLatex("# a" + " ".repeat(3000) + "x}", { depth: 0 });
-  const r = mdToLatex("**a ".repeat(8000), { depth: 0 });
+  const r = mdToLatex("**a ".repeat(26000), { depth: 0 });
   assert(performance.now() - t0 < 1500, "under 1.5 s");
   warned(r, "inline-too-long");
 });

@@ -662,7 +662,7 @@ An image inside a line of text is dropped; put it alone on its own line.
 A table has no caption. Add a line `Table: caption {#tbl:id}` before it.
 
 ### `S.warn.unsafe`
-{what} was typeset as plain text, not LaTeX, because LaTeX would run commands or read files from it.
+{what} was typeset as plain text, because LaTeX would stop on it, run commands or read files from it.
 
 ### `S.warn.tooLong`
 A line of {n} characters is typeset as plain text, not parsed for formatting.
@@ -723,6 +723,54 @@ Front matter key {key} is not used in the LaTeX.
 
 ### `S.warn.frontUnclosed`
 Front matter has no closing --- line; it is read as text.
+
+### `S.warn.citeDigit`
+{ref} starts with a digit, so it is kept as text. To cite it, write [{ref}].
+
+### `S.warn.commentRemoved`
+An HTML comment is left out of the LaTeX.
+
+### `S.warn.commentUnclosed`
+An HTML comment has no closing --> and is shown as text.
+
+### `S.warn.fenceUnclosed`
+A code block has no closing fence; it runs to the end of its section.
+
+### `S.warn.mathUnclosed`
+A display formula has no closing $$; its first line is shown as text.
+
+### `S.warn.divAttr`
+Div attribute {attr} is ignored.
+
+### `S.warn.unnumberedLabel`
+Heading #{id} has no number, so a reference to it prints the number of an earlier section.
+
+### `S.warn.tooDeep`
+Blocks are nested more than {n} levels deep; the deeper ones are simplified.
+
+### `S.warn.listDeep`
+Lists or quotes are nested deeper than LaTeX allows; the deeper ones join the level above.
+
+### `S.warn.extraCells`
+A table row has more cells than its {n} columns; the extra text is in its last cell.
+
+### `S.warn.rawLatex`
+The LaTeX command {cmd} is shown as text, not run.
+
+### `S.warn.markTooLong`
+Bold text or maths longer than {n} characters is shown with its marks, not converted.
+
+### `S.unsafeWhat.formula`
+A formula
+
+### `S.unsafeWhat.display`
+A display formula
+
+### `S.unsafeWhat.code`
+A code block that contains an end-of-verbatim line
+
+### `S.unsafeWhat.figure`
+The figure file {name} (a plain relative name is needed)
 
 ### `S.callout.note`
 Note

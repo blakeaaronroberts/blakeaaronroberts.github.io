@@ -17,7 +17,7 @@ import { configFromQuery, embedConfig } from "./styles.js";
 export { SOURCE_KEYS } from "./sources.js";
 export { STYLES, STYLE_IDS, EXPORT_IDS, embedConfig } from "./styles.js";
 // MDTEX: the Markdown to LaTeX converter, for the Markdown to LaTeX tool (tools/md-to-latex) through this module's index.js only.
-export { mdToLatex, parseFrontMatter, inline, texEscape, bibItems } from "./markdown.js";
+export { mdToLatex, parseFrontMatter, inline, texEscape, bibItems, unicodeDecls } from "./markdown.js";
 
 export const meta = {
   id: "doc-generator",
