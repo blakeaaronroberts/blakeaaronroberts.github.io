@@ -123,7 +123,7 @@ function setPins(doc, pack, id, pins) {
       w[side] = [...D.endpoint(before, pack, end).at];
     }
   }
-  return D.normalize(doc, pack);
+  return D.followWires(before, D.normalize(doc, pack), pack);   // a new pin can move the others, and the wires on them
 }
 
 /** One document's instances brought into line with `modules`. */
@@ -146,8 +146,18 @@ export function syncInstances(doc, pack) {
   let next = syncDoc(doc, modules, pack, null, synced);
   for (const [name, body] of Object.entries(modules)) {
     if (!body.elements?.some((el) => { const m = instanceOf(el); return m && modules[m] && (wantedPins(el.params, modules[m]).added.length || wantedPins(el.params, modules[m]).removed.length); })) continue;
-    const fixed = syncDoc(bodyDoc(name, body, undefined), modules, pack, name, synced);
+    const inside = bodyDoc(name, body, undefined), data = doc.groups?.module_data?.[name];
+    if (!isEmpty(data)) inside.groups = structuredClone(data);   // its port taps and solder dots are part of its nets
+    const fixed = syncDoc(inside, modules, pack, name, synced);
     next = { ...next, modules: { ...next.modules, [name]: bodyOf(fixed, pack, body.nets) } };
+    if (!isEmpty(data)) {
+      const { [name]: _, ...others } = next.groups.module_data;
+      const all = isEmpty(fixed.groups) ? others : { ...next.groups.module_data, [name]: fixed.groups };
+      const groups = { ...next.groups, module_data: all };
+      if (isEmpty(all)) delete groups.module_data;
+      next = { ...next, groups };
+      if (isEmpty(groups)) delete next.groups;
+    }
   }
   return { doc: next, synced };
 }
