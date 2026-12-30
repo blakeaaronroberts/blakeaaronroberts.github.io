@@ -499,7 +499,7 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
     const info = document.getElementById("loomInfo");
     let paths = [];
     let frame = null;
-    let animationStart = 0;
+    let phase = 0;   // drift cycles so far; advancing it keeps a speed change from rescaling past time
     let lastFrame = 0;
     let currentMultiplier = Number(inputs.multiplier.value);
 
@@ -588,10 +588,10 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
         return;
       }
       if (timestamp - lastFrame >= 33) {
-        const elapsed = (timestamp - animationStart) / 1000;
+        const elapsed = lastFrame ? (timestamp - lastFrame) / 1000 : 0;
         const range = Number(inputs.drift.value);
         const speed = Number(inputs.speed.value);
-        const multiplier = Number(inputs.multiplier.value) + range * Math.sin(elapsed * speed * Math.PI * 2);
+        const multiplier = Number(inputs.multiplier.value) + range * Math.sin((phase += elapsed * speed) * Math.PI * 2);
         draw(multiplier);
         lastFrame = timestamp;
       }
@@ -603,7 +603,7 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       if (inputs.motion.checked) {
         draw(currentMultiplier);
         if (frame === null) {
-          animationStart = performance.now();
+          phase = 0;
           lastFrame = 0;
           frame = requestAnimationFrame(animate);
         }
@@ -621,7 +621,7 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       inputs.lineWidth.value = "1.2";
       inputs.opacity.value = "36";
       inputs.palette.value = "distance";
-      inputs.motion.checked = true;
+      inputs.motion.checked = !still.matches;
       inputs.drift.value = "0.35";
       inputs.speed.value = "0.2";
       currentMultiplier = Number(inputs.multiplier.value);
@@ -670,6 +670,8 @@ The visible curves are envelopes formed by overlapping straight chords, not addi
       currentMultiplier = Number(inputs.multiplier.value);
       update();
     }, { once: true });
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    if (still.matches) inputs.motion.checked = false;
     new MutationObserver(() => draw(currentMultiplier))
       .observe(document.body, { attributes: true, attributeFilter: ["class"] });
     update();

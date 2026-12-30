@@ -474,8 +474,12 @@ $("fork").onclick = async () => {
 };
 for (let i = 0; i < 2; i++) {
   $("keep" + "AB"[i]).onclick = async () => {
-    let copies = await snapshot();
-    load([copies[i]]);
+    try {
+      let copies = await snapshot();
+      load([copies[i]]);
+    } catch (e) {
+      warn(e.message);
+    }
   };
 }
 $("linkProbes").onchange = () => {
@@ -536,7 +540,7 @@ $("hidePanel").onclick = () => clean(true);
 document.addEventListener("keydown", (e) => {
   if (
     $("guide").open || document.querySelector("#ac dialog[open]") ||
-    e.target.matches("input,select,textarea,button") || e.ctrlKey ||
+    e.target.matches("input,select,textarea,button,summary") || e.ctrlKey ||
     e.metaKey || e.altKey
   ) return;
   if (e.key.toLowerCase() === "h" && !e.repeat) clean(!$("panel").hidden);
@@ -609,7 +613,7 @@ function locate(e) {
   return !!cursor;
 }
 canvas.onpointerdown = (e) => {
-  if (!data) return;
+  if (!data || e.button !== 0) return;
   if (!locate(e)) return;
   if (!both && index !== cursor.id) {
     index = cursor.id;
@@ -649,7 +653,7 @@ canvas.onpointerleave = () => {
   redraw();
 };
 canvas.onkeydown = (e) => {
-  if (!data) return;
+  if (!data || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === " ") {
     e.preventDefault();
     run(!running);

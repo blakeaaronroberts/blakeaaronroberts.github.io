@@ -722,7 +722,7 @@ $("sampleRestore").addEventListener("click", () => {
 });
 document.addEventListener("keydown", event => {
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || $("studioInfo").open) return;
-  if (event.target instanceof Element && (event.target.closest("input, select, textarea") || event.target.isContentEditable)) return;
+  if (event.target instanceof Element && (event.target.closest("input:not([type=range]):not([type=checkbox]), select, textarea, .ui-select-root") || event.target.isContentEditable)) return;
   const index = codes.indexOf(event.code);
   if (index < 0) return;
   event.preventDefault();
@@ -736,6 +736,7 @@ window.addEventListener("pagehide", () => {
   animationFrame = null;
   const previous = context;
   context = null;
+  lastLifeNote = -Infinity;
   master = null;
   synthBus = null;
   sampleBus = null;
