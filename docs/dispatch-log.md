@@ -1602,3 +1602,13 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent ab5a1be26457058eb)
 2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a9a4cb1a58e4e3f8a)
 2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent a9825ca52a407e760)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent af0ed4bb973f22a7e)
+2026-12-30 | builder-site | n/a | n/a | n/a | stopped (agent a139172b8f72f5934)
+| 2026-12-30 | local-runner | both browser suites on origin/main, baseline for integ | STAB1 | haiku/high |
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
+2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent acc475d12ea0f2d8b)
