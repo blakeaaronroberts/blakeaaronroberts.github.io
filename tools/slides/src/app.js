@@ -235,7 +235,7 @@ export async function mount(element, options = {}) {
 
   /** Region sizes of every slide: all are shown for a moment, since a hidden slide measures as zero. */
   const measured = () => { inner.body.classList.add("measuring"); const m = measureRegions(inner); inner.body.classList.remove("measuring"); return m; };
-  let latest = 0, drawing = null;
+  let latest = 0, drawing = null, timer = 0;
   /** BUG19: the coloured copy of the Markdown behind the transparent box. */
   const paintSource = () => { hl.innerHTML = `${highlight(source.value)}\n`; hl.scrollTop = source.scrollTop; hl.scrollLeft = source.scrollLeft; };
   source.addEventListener("scroll", () => { hl.scrollTop = source.scrollTop; hl.scrollLeft = source.scrollLeft; });
@@ -270,7 +270,7 @@ export async function mount(element, options = {}) {
       const notes = [...(notice ? [notice] : []), ...(blocked ? [`${blocked} picture address(es) outside the deck were not loaded.`] : []), ...layouts.flatMap((l) => l.problems.map((p) => `Slide ${l.slide}: ${p}`)), ...describeOverflow(overflowOf(measured()))];
       status.textContent = notes.join(" ");
       status.title = notes.join("\n"); notice = "";
-      setReady(true);
+      setReady(!timer);   // text typed meanwhile is drawn next
     } catch (e) { status.textContent = String(e.message ?? e); }
   }
 
@@ -319,7 +319,6 @@ export async function mount(element, options = {}) {
   }
   const rasterOf = (svg) => (unitOf(svg) === "cm" ? pngOf(svg) : pngOfPx(svg));
 
-  let timer = 0;
   const typed = () => { clearTimeout(timer); timer = 0; commit(); store.set(source.value); update(); };
   source.addEventListener("input", () => {
     canvas?.abandon(); bUndo.disabled = false;
@@ -328,8 +327,7 @@ export async function mount(element, options = {}) {
   /** The deck as one HTML file, once the text as it is now has been drawn. */
   async function exportText() {
     canvas?.finish();
-    if (timer) typed();
-    for (let seen = null; seen !== drawing;) { seen = drawing; await seen; }   // a newer drawing may have started meanwhile
+    for (let seen = null; timer || seen !== drawing;) { if (timer) typed(); seen = drawing; await seen; }   // more may be typed, or drawn, meanwhile
     if (!ready || !last) throw new Error(S.notDrawn);
     return exportHtml({ title: title(), ...last, roles: rolesText() });
   }
@@ -633,7 +631,7 @@ export async function mount(element, options = {}) {
     if (p) panes.setOpen(p.el, true);
     buildDialog.querySelector('[data-b="name"]').focus();
   });
-  q("[data-add-box]").addEventListener("click", () => { const r = addBox(source.value, caretAt ?? source.selectionStart ?? 0, { x: 80, y: 80, w: 300, h: 100, text: "Text" }); applyToBox({ from: 0, to: source.value.length, insert: r.text }); });
+  q("[data-add-box]").addEventListener("click", () => { const r = addBox(source.value, slideEnd(nav.index), { x: 80, y: 80, w: 300, h: 100, text: "Text" }); applyToBox({ from: 0, to: source.value.length, insert: r.text }); });
   buildDialog.querySelector("[data-build-add]").addEventListener("click", () => {
     const b = buildTheme(bspec(), deck.themes());
     if (!b.ok) { bmsg.textContent = b.errors.join(" "); return; }

@@ -457,4 +457,34 @@ export const checks = {
     await chooser.setFiles({ name, mimeType: "application/json", buffer }); await wait(d.page, 800);
     const s = await d.drawn(); t.ok(pickers === 1 && s.blocks.length === 1 && s.blocks[0].id === file.blocks[0].id, `${id}: Open shows ${pickers} file picker, then ${tally(s)}`);
   })],
+  37: ["Slides: typing in the Markdown box changes the slides, and Export has the text as typed, however early it opens", async (t) => {
+    const BOX = "textarea.slides-source", url = `${t.base}tools/slides/`;
+    const deck = (page) => page.evaluate(() => ({
+      list: [...document.querySelectorAll(".slides-list > li")].map((li) => li.textContent.trim()),
+      drawn: [...document.querySelector("iframe.slides-preview").contentDocument.querySelectorAll("h1")].map((h) => h.textContent.trim()),
+      css: document.querySelector("[data-theme-css]").value,
+    }));
+    const exported = async (page) => {
+      await page.waitForFunction(() => document.querySelectorAll(".fe-xw-pick").length > 0, null, { timeout: 20000 });
+      const [file] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.click(".fe-xw-go")]);
+      return { name: file.suggestedFilename(), text: fs.readFileSync(await file.path(), "utf8") };
+    };
+    const page = await open(t.browser, url);
+    t.ok((await page.inputValue(BOX)).length > 0 && (await deck(page)).css === "", "slides: the sample deck is in the Markdown box, not in the theme CSS box");
+    await page.click(BOX); await page.keyboard.press("Control+A"); await page.keyboard.type("# Typed one\n\n---\n\n# Typed two"); await wait(page, 1500);
+    const now = await deck(page);
+    t.ok(now.list.length === 2 && now.list[0].includes("Typed one") && now.drawn.join() === "Typed one,Typed two", `slides: listed ${JSON.stringify(now.list)}, drawn ${JSON.stringify(now.drawn)}`);
+    await page.keyboard.type(" and more"); await page.keyboard.press("Control+Enter");   // Export inside the typing pause
+    const f = await exported(page); t.ok(f.text.includes("Typed two and more"), `slides: ${f.name} holds the last words typed`);
+    await page.reload({ waitUntil: "load" }); await ready(page);
+    t.ok((await page.inputValue(BOX)).includes("Typed two and more"), "slides: the draft is kept after a reload");
+    t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await page.context().close();
+    for (let i = 1; i <= 3; i++) {
+      const p = await open(t.browser, url, { settle: false });
+      await p.waitForFunction(() => { const b = document.querySelector('[data-cmd="exportWindow"]'); b?.click(); b?.click(); return !!document.querySelector(".fe-xw")?.open; }, null, { timeout: 20000 });
+      const drawing = await p.isDisabled("[data-print]"), windows = await p.locator(".fe-xw").count(), e = await exported(p);
+      t.ok(windows === 1 && /<section/.test(e.text) && !p.errors.length, `slides: Export pressed twice ${drawing ? "while drawing" : "after drawing"}, ${windows} window, ${e.name} ${e.text.length} characters, ${p.errors.length} errors`);
+      await p.context().close();
+    }
+  }],
 };

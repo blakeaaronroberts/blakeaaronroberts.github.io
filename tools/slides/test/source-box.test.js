@@ -42,3 +42,17 @@ Deno.test("SLIDESBUG: Export right after typing waits for the new drawing", () =
   const html = await tool.app.exportText();   // no wait for the 250 ms typing pause
   assert(html.includes("Just typed"), "an old drawing was exported");
 }));
+
+Deno.test("SLIDESBUG: typing while Export waits: the file holds the newer text, and an old drawing never enables Print", () => withMount(async ({ el, tool }) => {
+  const box = el.querySelector(".slides-source"), print = el.querySelector("[data-print]");
+  const type = (text) => { box.value = text; for (const f of box._ls.get("input")) f(); };
+  type("# Older");
+  const file = tool.app.exportText();
+  type("# Newer");
+  const html = await file;
+  assert(html.includes("Newer") && !html.includes("Older"), "an old drawing was exported");
+  const drawing = tool.app.update();
+  type("# Newest");
+  await drawing;
+  assert(print.disabled, "Print is on while the typed text is not drawn");
+}));

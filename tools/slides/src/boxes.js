@@ -2,6 +2,8 @@
 // <div class="sbox" style="position:absolute;left:40px;top:60px;width:300px;height:120px">text</div>
 // The text is escaped (& < >) so nothing active can be written; deck.js's sanitiser still runs on render and is not widened.
 
+import { classify, lineAt, linesOf } from "./insert.js";
+
 const BOX = /<div class="sbox" style="position:absolute;left:(-?\d+)px;top:(-?\d+)px;width:(\d+)px;height:(\d+)px">([^\n]*?)<\/div>/g;
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const unesc = (s) => String(s).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -25,10 +27,13 @@ export function findBoxes(text, from = 0, to = text.length) {
   return out;
 }
 
-/** Text with a new box on its own line at `offset` (moved to the end of that line). Returns { text, from, to } of the box. */
+/** Text with a new box on its own line at `offset` (moved to the end of that line, or of the front matter or fenced block holding it). Returns { text, from, to } of the box. */
 export function addBox(text, offset, box = {}) {
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
-  let at = text.indexOf("\n", offset); at = at < 0 ? text.length : at + 1;
+  const lines = linesOf(text), { kind, end } = classify(lines);
+  let n = lineAt(lines, offset);
+  if (kind[n] === "front" || kind[n] === "fence") n = end[n];
+  const at = lines[n + 1]?.at ?? text.length;
   const prefix = at > 0 && text[at - 1] !== "\n" ? eol : "", html = boxHtml(box), ins = prefix + html + eol;
   return { text: text.slice(0, at) + ins + text.slice(at), from: at + prefix.length, to: at + prefix.length + html.length };
 }

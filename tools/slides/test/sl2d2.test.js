@@ -52,3 +52,8 @@ Deno.test("theme builder refuses bad input", () => {
   assert(!cleanSpec({ size: 5 }).ok, "size");
   assert(!buildTheme({ name: "mine" }, ["mine"]).ok, "taken");
 });
+Deno.test("SLIDESBUG: Add box with the caret in the front matter or a fenced block goes just after it", () => {
+  const box = { x: 1, y: 2, w: 30, h: 40, text: "t" }, head = "---\nmarp: true\n---\n", code = "```figure\nsource: a\n```\n";
+  assert(addBox(`${head}# A\n`, 0, box).text === `${head}${boxHtml(box)}\n# A\n`, addBox(`${head}# A\n`, 0, box).text);
+  assert(addBox(`# A\n${code}end\n`, 8, box).text === `# A\n${code}${boxHtml(box)}\nend\n`, "fenced block");
+});
