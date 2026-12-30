@@ -267,12 +267,12 @@ export function setProp(v, si, key, val) {
   if (key === "group") { const g = String(val ?? "").trim().slice(0, 40); if (g) sig.group = g; else delete sig.group; return d; }
   delete sig.calculated;
   const x = Math.round((Number(val) || 0) * 100) / 100;
-  if (key === "period" ? x > 0 && x !== 1 : x !== 0) sig[key] = key === "period" ? Math.max(0.25, x) : x; else delete sig[key];
+  if (key === "period" ? x > 0 && x !== 1 : x !== 0) sig[key] = key === "period" ? Math.min(64, Math.max(0.25, x)) : x; else delete sig[key];
   if (key === "period" && sig.period) {   // TM3: WaveDrom draws 2 x period x hscale bricks a character; keep that a whole number
-    const now = Number(d.config?.hscale) || 1;
-    let h = now;
-    while (Math.abs(2 * sig.period * h - Math.round(2 * sig.period * h)) > 1e-9 || 2 * sig.period * h < 1) h++;
-    if (h > now) d.config = { ...(d.config ?? {}), hscale: Math.min(8, h) };
+    const now = Number(d.config?.hscale) > 0 ? Number(d.config.hscale) : 1;
+    const whole = (h) => { const bricks = 2 * sig.period * h; return bricks > 1 - 1e-9 && Math.abs(bricks - Math.round(bricks)) <= 1e-9; };
+    // The next whole step width that fits (WaveDrom rounds hscale). None up to 8 (the largest offered): it stays as it is.
+    if (!whole(now)) for (let h = Math.floor(now) + 1; h <= 8; h++) if (whole(h)) { d.config = { ...(d.config ?? {}), hscale: h }; break; }
   }
   return d;
 }
