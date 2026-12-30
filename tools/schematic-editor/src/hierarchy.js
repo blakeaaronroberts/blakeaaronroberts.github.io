@@ -73,6 +73,7 @@ export function openModule(parent, name) {
   const all = parent.groups?.module_data;
   const groups = { ...(all?.[name] ?? {}), ...(isEmpty(all) ? {} : { module_data: all }) };
   if (!isEmpty(groups)) doc.groups = structuredClone(groups); else delete doc.groups;
+  D.dropDeadRecords(doc);
   if (parent.style) doc.style = structuredClone(parent.style);
   return doc;
 }

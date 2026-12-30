@@ -377,6 +377,48 @@ export function mirrorElements(doc, pack, ids, axis = "h") {
   return { doc: normalize(doc, pack), refused };
 }
 
+const plainObject = (v) => v && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * Editor data is kept by wire, element or port id, and nextId gives a deleted part's id out again. Every record of an id
+ * that `live` refuses is dropped, so the next part with that id starts clean. Mutates `doc.groups` (call on a clone).
+ */
+function dropRecords(doc, live) {
+  const groups = doc.groups;
+  if (!groups) return;
+  const kept = (map) => plainObject(map) ? Object.fromEntries(Object.entries(map).filter(([id]) => live(id))) : map;
+  for (const key of ["wire_labels", "wire_label_style", "level_tag_style", "port_levels", "logic_generated_levels"]) {
+    const map = groups[key], next = kept(map);
+    if (!plainObject(map) || Object.keys(next).length === Object.keys(map).length) continue;
+    if (Object.keys(next).length) groups[key] = next; else delete groups[key];
+  }
+  if (Array.isArray(groups.logic_history)) groups.logic_history = groups.logic_history.map(kept);
+  if (Array.isArray(groups.frames)) {
+    groups.frames = groups.frames.map((frame) => {
+      if (!plainObject(frame)) return frame;
+      const out = { ...frame };
+      if (plainObject(out.levels)) out.levels = kept(out.levels);
+      if (plainObject(out.calculated) && !Object.keys(out.calculated = kept(out.calculated)).length) delete out.calculated;
+      if (Array.isArray(out.forced) && !(out.forced = out.forced.filter(live)).length) delete out.forced;
+      return out;
+    });
+  }
+  if (plainObject(groups.scenario)) {
+    const s = { ...groups.scenario };
+    if (plainObject(s.initial) && !Object.keys(s.initial = kept(s.initial)).length) delete s.initial;
+    if (Array.isArray(s.force) && !(s.force = s.force.filter((f) => live(f?.id))).length) delete s.force;
+    if (Object.keys(s).length || !Object.keys(groups.scenario).length) groups.scenario = s; else delete groups.scenario;
+  }
+  if (!Object.keys(groups).length) delete doc.groups;
+}
+
+/** Drop the records of parts the drawing does not have (files saved before SCHFIX kept those of deleted parts). Mutates `doc`. */
+export function dropDeadRecords(doc) {
+  const ids = allIds(doc);
+  dropRecords(doc, (id) => ids.has(id));
+  return doc;
+}
+
 /** Delete elements and wires. Wires that ended on deleted things keep their drawn end as a free end. */
 export function deleteSelection(doc, pack, sel) {
   const els = new Set(sel.elements ?? []), ws = new Set(sel.wires ?? []);
@@ -427,8 +469,15 @@ export function deleteSelection(doc, pack, sel) {
   if (doc.groups?.mechanical_links) {
     doc.groups.mechanical_links = doc.groups.mechanical_links.filter((l) => !els.has(l.a) && !els.has(l.b));
     if (!doc.groups.mechanical_links.length) delete doc.groups.mechanical_links;
-    if (!Object.keys(doc.groups).length) delete doc.groups;
   }
+  const signals = doc.groups?.signal_labels;
+  if (plainObject(signals)) {   // by signal name: a deleted port's goes, unless another port or a net label has that name
+    const named = new Set([...doc.ports.flatMap((p) => [p.id, p.label?.trim()]), ...doc.wires.map((w) => doc.groups.wire_labels?.[w.id])]);
+    for (const id of ports) if (!named.has(id)) delete signals[id];
+    if (!Object.keys(signals).length) delete doc.groups.signal_labels;
+  }
+  const gone = new Set([...els, ...ports, ...ws]);
+  dropRecords(doc, (id) => !gone.has(id));
   return normalize(doc, pack);
 }
 
@@ -1312,6 +1361,7 @@ export function parse(text) {
     if (kept.length) doc.groups.mechanical_links = kept; else delete doc.groups.mechanical_links;
   }
   cleanLabelFonts(doc);
+  dropDeadRecords(doc);
   return { doc: structuredClone(doc), nets: raw.nets ?? {} };
 }
 
