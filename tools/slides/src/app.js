@@ -63,7 +63,7 @@ const SPEC = {
   panes: [
     { title: S.paneSlides, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<ol class="slides-list"></ol><div class="slides-pane-actions">${[["new", S.newSlide], ["duplicate", S.duplicate], ["up", S.up], ["down", S.down], ["delete", S.remove]].map(([id, name]) => button(`data-slide="${id}"`, name)).join("")}</div>` },
     { title: S.paneInsert, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-pane-actions">${Object.entries(SNIPPETS).map(([id, [name]]) => button(`data-block="${id}"`, name)).join("")}${attach(esc(S.addPicture), "data-picture", PICTURES, "")}<button type="button" class="${BUTTON}" data-insert aria-haspopup="dialog">Insert figure</button><button type="button" class="${BUTTON}" data-layout aria-haspopup="dialog">Layout</button><button type="button" class="${BUTTON}" data-sample>Sample deck</button><span class="slides-attach">Background ${uiSelectHtml({ label: S.slideBackgroundLabel, attrs: { "data-bg": "" } })}</span><span class="slides-attach">Text colour ${uiSelectHtml({ label: S.slideTextColourLabel, attrs: { "data-fg": "" } })}</span><span class="slides-attach">Emoji ${uiSelectHtml({ label: S.insertEmojiLabel, attrs: { "data-emoji": "" } })}</span><button type="button" class="${BUTTON}" data-notes aria-haspopup="dialog">Notes</button><button type="button" class="${BUTTON}" data-fit>Fit title</button><span class="slides-attach">Theme ${uiSelectHtml({ label: S.themeLabel, attrs: { "data-theme": "" } })}</span><button type="button" class="${BUTTON}" data-theme-load aria-haspopup="dialog">Add theme</button><button type="button" class="${BUTTON}" data-add-box>Add box</button>${attach("Add images", "data-images", PICTURES)}${attach("Attach circuit", "data-circuit", JSON_FILES)}${attach("Attach timing diagram", "data-wavedrom", JSON_FILES)}</div>` },
-    { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
+    { title: S.paneFigures, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: `<div class="slides-figures" data-figures hidden><h2 class="slides-figures-title">${S.figuresTitle}</h2><ul class="slides-figure-list"></ul></div><div class="slides-figures slides-others" hidden><h2 class="slides-figures-title">${S.othersTitle}</h2><ul class="slides-figure-list"></ul></div>` },
     { title: S.paneTheme, cls: "slides-pane", views: ["slide"], name: "fe-doc", html: themePaneHtml() },
   ],
   groups: TOOLBAR,
@@ -146,7 +146,7 @@ export async function mount(element, options = {}) {
     w.__ctl = w.querySelector("input"); syncFloat(w);
     w.__ctl.addEventListener("input", () => syncFloat(w)); w.__ctl.addEventListener("blur", () => syncFloat(w));
   }
-  const source = q("textarea"), hl = q(".slides-hl"), frame = q("iframe.slides-preview"), status = shell.statusEl, count = q(".slides-count");
+  const source = q(".slides-source"), hl = q(".slides-hl"), frame = q("iframe.slides-preview"), status = shell.statusEl, count = q(".slides-count");
   status.classList.add("slides-status");
   status.textContent = S.loading;
   const [bPrint, bView] = [q("[data-print]"), q("[data-view]")];
@@ -235,12 +235,13 @@ export async function mount(element, options = {}) {
 
   /** Region sizes of every slide: all are shown for a moment, since a hidden slide measures as zero. */
   const measured = () => { inner.body.classList.add("measuring"); const m = measureRegions(inner); inner.body.classList.remove("measuring"); return m; };
-  let latest = 0;
+  let latest = 0, drawing = null;
   /** BUG19: the coloured copy of the Markdown behind the transparent box. */
   const paintSource = () => { hl.innerHTML = `${highlight(source.value)}\n`; hl.scrollTop = source.scrollTop; hl.scrollLeft = source.scrollLeft; };
   source.addEventListener("scroll", () => { hl.scrollTop = source.scrollTop; hl.scrollLeft = source.scrollLeft; });
   source.addEventListener("input", paintSource);
-  async function update() {
+  const update = () => (drawing = drawDeck());
+  async function drawDeck() {
     paintSource();
     listSlides();
     if (canvas?.editing) return;   // drawn again when the edit on the slide ends
@@ -274,7 +275,7 @@ export async function mount(element, options = {}) {
   }
 
   /** The Figures list: each `figure` block that drew, with its SVG and its PNG (300 dpi). */
-  const figBox = q(".slides-figures"), figList = q(".slides-figure-list");
+  const figBox = q("[data-figures]"), figList = figBox.querySelector("ul");
   function showFigures(blocks) {
     const seen = new Set(), items = [];
     for (const b of blocks) { if (!seen.has(b.key)) { seen.add(b.key); items.push({ ref: b.ref, key: b.key, svg: drawn.get(b.key)?.svg ?? null }); } }
@@ -319,10 +320,19 @@ export async function mount(element, options = {}) {
   const rasterOf = (svg) => (unitOf(svg) === "cm" ? pngOf(svg) : pngOfPx(svg));
 
   let timer = 0;
+  const typed = () => { clearTimeout(timer); timer = 0; commit(); store.set(source.value); update(); };
   source.addEventListener("input", () => {
     canvas?.abandon(); bUndo.disabled = false;
-    clearTimeout(timer); setReady(false); timer = setTimeout(() => { commit(); store.set(source.value); update(); }, 250);
+    clearTimeout(timer); setReady(false); timer = setTimeout(typed, 250);
   });
+  /** The deck as one HTML file, once the text as it is now has been drawn. */
+  async function exportText() {
+    canvas?.finish();
+    if (timer) typed();
+    for (let seen = null; seen !== drawing;) { seen = drawing; await seen; }   // a newer drawing may have started meanwhile
+    if (!ready || !last) throw new Error(S.notDrawn);
+    return exportHtml({ title: title(), ...last, roles: rolesText() });
+  }
 
   /** A whole new text from a pane, a dialog or the block bar: one undo step. */
   function apply(next) {
@@ -450,10 +460,10 @@ export async function mount(element, options = {}) {
     canvas.finish();
     mode = MODES.some(([id]) => id === next) ? next : "both";
     work.setAttribute("data-mode", mode);
-    for (const [id] of MODES) q(`[data-mode="${id}"]`).setAttribute("aria-pressed", String(id === mode));
+    for (const [id] of MODES) q(`button[data-mode="${id}"]`).setAttribute("aria-pressed", String(id === mode));
     if (keep) modeStore.set(mode);
   }
-  for (const [id] of MODES) q(`[data-mode="${id}"]`).addEventListener("click", () => setMode(id));
+  for (const [id] of MODES) q(`button[data-mode="${id}"]`).addEventListener("click", () => setMode(id));
   setMode(modeStore.get(), false);
   const focusText = () => (mode === "slides" ? frame.contentWindow.focus?.() : source.focus());
 
@@ -816,11 +826,10 @@ export async function mount(element, options = {}) {
     drawerLink?.flush();
     if (!xw) {
       const { createExportWindow } = await import("../../shared/src/editor/shell/export-window.js");
-      xw = createExportWindow({
+      xw ??= createExportWindow({   // a second press may have come while the module loaded
         root: shell.el, buttonClass: BUTTON, status: (msg) => { status.textContent = msg; },
         provider: slidesExports({
-          stem, ready: () => ready && !!last, save,
-          html: () => exportHtml({ title: title(), ...last, roles: rolesText() }),
+          stem, save, html: exportText,
           markdown: () => source.value,
           deck: () => buildDeckZip(deckState()),
         }),
@@ -848,5 +857,5 @@ export async function mount(element, options = {}) {
   historyState();
   await update();
 
-  return { print, present, openEditor, closeEditor, deckState, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, canvas, destroy() { canvas.destroy(); clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
+  return { print, present, openEditor, closeEditor, deckState, exportText, useDeck, replaceFile, download, attach, drawn, waves, addImage, update, source, frame, images, nav, canvas, destroy() { canvas.destroy(); clearTimeout(timer); clearTimeout(pushTimer); drawerLink?.stop(); latest++; stopTheme(); element.removeEventListener("keydown", onKey); shell.destroy(); element.replaceChildren(); } };
 }

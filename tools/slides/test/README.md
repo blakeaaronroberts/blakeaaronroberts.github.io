@@ -29,6 +29,10 @@ quarto run tools/slides/test/browser/check.js [--site <dir>] [--port <n>]    # d
 
 It reuses the Figure Editor's `cdp.js` driver (read only) and checks mount, attach a circuit, open the drawer, edit, close, destroy, no console errors and no listener left on the page. Offline, the drawer checks skip because the Workbench needs MathJax from a CDN. Ask Blake before running anything that takes screenshots (none of these checks does).
 
+## `browser/typing.mjs`
+
+Not in `run.js` or CI. Playwright, with the packages of `scripts/browser`: typing in the Markdown box changes the slides, and Export lists its files even while the deck is drawing. Run `node tools/slides/test/browser/typing.mjs [site folder]` after `quarto render`.
+
 ## Adding a test
 
 Name it `<topic>.test.js`, use `Deno.test`, import from `../src/`, and use `installDom()` if the code touches the DOM. Keep it DOM-free where the module is.

@@ -7,8 +7,8 @@ const ITEMS = [
   { id: "deck", label: S.exportDeck, type: "application/zip", path: () => "deck.zip" },
 ];
 
-/** The shell Export window's provider. `html`, `markdown` and `deck` give each file's content; `ready()`: the deck is drawn. */
-export function slidesExports({ stem, html, markdown, deck, ready, save }) {
+/** The shell Export window's provider. `html`, `markdown` and `deck` give each file's content or a promise of it: `html` waits for the drawing, so the window can open before it ends. */
+export function slidesExports({ stem, html, markdown, deck, save }) {
   const content = { html, markdown, deck };
   const build = (state) => Promise.all(ITEMS.filter((i) => state.items.includes(i.id)).map(async (i) => {
     const data = await content[i.id]();
@@ -18,10 +18,7 @@ export function slidesExports({ stem, html, markdown, deck, ready, save }) {
     targets: { project: false, data: true, figures: false, hardware: false },
     begin() {},
     describe: () => ({
-      items: ITEMS.map((i) => {
-        const off = i.id === "html" && !ready();
-        return { id: i.id, label: i.label, checked: !off && i.id === "html", disabled: off, why: off ? "Still drawing." : "" };
-      }),
+      items: ITEMS.map((i) => ({ id: i.id, label: i.label, checked: i.id === "html" })),
       options: [],
     }),
     files: async (_, state) => ({ files: await build(state) }),
