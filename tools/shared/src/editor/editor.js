@@ -7,6 +7,7 @@ import { createHistory } from "../history.js";
 import { createCamera, WHEEL_FACTOR } from "./camera.js";
 import { defineSelection } from "./selection.js";
 import { boxRect, createGesture, exceeds, moveDelta, panDelta } from "./gesture.js";
+import { alignDelta, alignLines, around } from "./align.js";
 import { hitAt, inBoxOf, within } from "./hit.js";
 import { onFieldChange, renderPane } from "./pane.js";
 import { hydrateSelects } from "./ui-select.js";
@@ -27,7 +28,7 @@ import { TOP_ICONS } from "./shell/top-rail.js";
 import { mountSymbols } from "./symbols-pane.js";
 
 const SVG = "http://www.w3.org/2000/svg";
-const DRAG_PX = 3, HANDLE_PX = 6, SNAP_PX = 6, DOT_R = 1;
+const DRAG_PX = 3, HANDLE_PX = 6, SNAP_PX = 6, DOT_R = 1, DOUBLE_MS = 500;
 /** onField may return the next document, or {doc, selection, message?, error?} (the selection to hold after the edit, as a rename needs; what to say). */
 const isFieldResult = (r) => typeof r === "object" && r !== null && "doc" in r && "selection" in r;
 const jsonSame = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
@@ -130,11 +131,12 @@ export function createEditor(root, config, options = {}) {
     ["Ctrl+B", "Show or hide the side pane"],
     ["?", "Show or hide this list"],
   ];
-  const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg>${shellCfg.empty ? `<div class="fe-empty" hidden><h2>${e2(shellCfg.empty.title)}</h2><p>${e2(shellCfg.empty.hint)}</p></div>` : ""}</div>`;
+  const stage = `<div class="fe-stage"><svg class="fe-canvas" tabindex="0" role="application" aria-label="${e2(label)}"><g class="fe-content"></g><g class="fe-overlay"></g></svg>${shellCfg.empty ? `<div class="fe-empty" hidden><h2>${e2(shellCfg.empty.title)}</h2><p>${e2(shellCfg.empty.hint)}</p>${shellCfg.empty.starter ? cmdHtml("starter", shellCfg.empty.starter.label) : ""}</div>` : ""}</div>`;
   const shell = createShell(root, { label, openable: !!shellCfg.openable, groups, panes: paneDefs, props: propsDef, sections: [{ name: "editor", html: stage }], status: { cells, keys: KEYS } }, { win, doc: d, embed: options.embed });
   if (classes.some((c) => /embedded/.test(c))) shell.el.setAttribute("data-embedded", "");
   const svg = shell.el.querySelector(".fe-canvas"), content = svg.querySelector(".fe-content"), overlay = svg.querySelector(".fe-overlay");
   const stageEl = svg.parentNode, paneEl = shell.el.querySelector(".fe-props-body"), statusEl = shell.statusEl;
+  const starterBtn = shell.el.querySelector('.fe-empty [data-cmd="starter"]');   // config.shell.empty.starter = { label, build(doc), message }: an example, one Undo step
   const infoEls = new Map(infos.map(([name]) => [name, shell.el.querySelector(`[data-info="${name}"]`)])), infoShown = new Map();
   const ctlEls = new Map(controls.map((c) => [c.name, shell.el.querySelector(`[data-ctl="${c.name}"]`)]));
   const cmds = new Map([...shell.el.querySelectorAll("[data-cmd]")].map((b) => [b.dataset.cmd, b]));
@@ -183,6 +185,7 @@ export function createEditor(root, config, options = {}) {
     mode = id ?? home; modeArgs = id ? args : null;
     for (const [k, b] of modeButtons) b?.setAttribute("aria-pressed", String(k === mode));
     svg.dataset.mode = mode ?? "";
+    if (starterBtn) starterBtn.hidden = mode !== home;   // with a tool on, a click there is the tool's
     if (config.onMode) config.onMode(mode, say);
   }
   function syncBar() {
@@ -243,6 +246,7 @@ export function createEditor(root, config, options = {}) {
       if (connect.wire) out += `<path class="fe-rubber fe-wire" d="${path || `M ${x} ${y} L ${link.at[0]} ${link.at[1]}`}" fill="none" stroke="currentColor" stroke-dasharray="${4 * px} ${3 * px}" stroke-width="${1.5 * px}"/>`;
       else out += `<line class="fe-rubber" x1="${x}" y1="${y}" x2="${link.at[0]}" y2="${link.at[1]}" stroke="currentColor" stroke-width="${px}"/>`;
     }
+    for (const { from, to } of (gesture.kind === "move" && g.guides) || []) out += `<line class="fe-guide" x1="${from[0]}" y1="${from[1]}" x2="${to[0]}" y2="${to[1]}" stroke="currentColor" stroke-dasharray="${6 * px} ${3 * px}" stroke-width="${px}"/>`;
     const snapOn = connect?.wire ? (link ? link.to : hover) : null;
     if (snapOn) out += `<circle class="fe-snap" cx="${snapOn.p[0]}" cy="${snapOn.p[1]}" r="${SNAP_PX * px}" fill="none" stroke="currentColor" stroke-width="${1.5 * px}"/>`;
     const one = single();
@@ -324,6 +328,28 @@ export function createEditor(root, config, options = {}) {
     ready, commands: () => commands,
   });
 
+  // ---- alignment guides: config.align = { kind, box(doc, id) -> { min, max } } ----
+  /** The drag's own box and the boxes in view it may line up with; null when this drag is not of that kind. */
+  function alignment(base, top) {
+    const a = config.align, ids = a && top?.kind === a.kind ? selection[a.kind] : [];
+    if (!ids.length) return null;
+    const v = camera.box(), shownBox = (b) => b.max[0] >= v.x && b.min[0] <= v.x + v.w && b.max[1] >= v.y && b.min[1] <= v.y + v.h;
+    const box = (dc) => around(ids.map((id) => a.box(dc, id)));
+    return { box, others: kinds[a.kind].list(base).filter((id) => !ids.includes(id)).map((id) => a.box(base, id)).filter(shownBox) };
+  }
+  /** Double-click: select what is there, open its pane and put the cursor in the pane field config.rename(doc, hit) names. */
+  function rename(p) {
+    const top = hitAt(providers, doc, p, { cache })[0], name = top && config.rename?.(doc, top);
+    if (!name) return;
+    select(sel.only(top.kind, top.id));
+    const focus = () => { const el = paneEl.querySelector(`[data-field="${name}"]`); el?.focus?.(); el?.select?.(); };
+    // A closed pane's field takes no focus, so the pane opens first: the shell's own, or the host's that borrowed its contents (hosted.js dockPanes).
+    const host = shell.right?.contains(paneEl) ? null : paneEl.closest?.("details");
+    if (host && !host.open) { host.addEventListener("toggle", focus, { once: true }); host.open = true; return; }   // the host's rail shows it on the same event
+    if (!host) panes?.props?.toggle(true);
+    focus();
+  }
+
   // ---- pointer ----
   const at = (e) => camera.toWorld(e);
   on(svg, "pointerdown", (e) => {
@@ -375,7 +401,14 @@ export function createEditor(root, config, options = {}) {
       case "move":
         if (!g.moved && !exceeds(g.screen, [e.clientX, e.clientY], DRAG_PX)) return;
         g.moved = true;
-        gesture.preview(moveSelected(gesture.base, moveDelta(g.start, p, snap), { p, start: g.start, top: g.top }));
+        {
+          const al = alignment(gesture.base, g.top), snapped = moveDelta(g.start, p, snap);
+          const reach = Math.min(SNAP_PX * camera.cam.scale, grid ? grid / 2 : Infinity);   // never past a grid step: only a line off the grid pulls
+          const delta = al ? alignDelta(al.box(gesture.base), al.others, moveDelta(g.start, p), snapped, reach) : snapped;
+          const next = moveSelected(gesture.base, delta, { p, start: g.start, top: g.top });
+          g.guides = al ? alignLines(al.box(next), al.others) : null;
+          gesture.preview(next);
+        }
         break;
       case "resize": gesture.preview(kinds[g.kind].resize(gesture.base, g.id, g.handle, moveDelta(g.start, p, snap), { shift: e.shiftKey, ctrl: e.ctrlKey || e.metaKey, flags })); break;
       case "box": {
@@ -408,6 +441,17 @@ export function createEditor(root, config, options = {}) {
   });
   on(svg, "pointercancel", () => { if (gesture.cancel()) render(); svg.dataset.pan = spaceHeld ? "held" : ""; });
   on(svg, "contextmenu", (e) => { if (cancelWire()) { e.preventDefault?.(); render(); } });
+  if (config.rename) {   // two clicks in one place. Not "dblclick": the first press redraws what was pressed, and the browser then sends neither click nor dblclick
+    let press = null, last = null;
+    const near = (a, b) => !!a && !!b && !exceeds(a.at, b.at, DRAG_PX);
+    on(svg, "pointerdown", (e) => { press = mode === home && !e.button && !e.shiftKey && !spaceHeld ? { at: [e.clientX, e.clientY], t: e.timeStamp ?? Date.now() } : last = null; });
+    on(svg, "pointerup", (e) => {
+      const now = press; press = null;
+      if (!now || mode !== home || wiring || !near(now, { at: [e.clientX, e.clientY] })) { last = null; return; }
+      if (near(last, now) && now.t - last.t <= DOUBLE_MS) { last = null; rename(at(e)); } else last = now;
+    });
+    on(svg, "pointercancel", () => { press = last = null; });
+  }
   on(svg, "wheel", (e) => { e.preventDefault?.(); camera.zoomAt(e.deltaY > 0 ? WHEEL_FACTOR : 1 / WHEEL_FACTOR, e); });
 
   // ---- keys ----
@@ -422,6 +466,16 @@ export function createEditor(root, config, options = {}) {
       pastes += 1;
       const step = (units.grid || 1) * pastes, r = config.paste(doc, clip, { offset: [step, step], n: pastes });
       if (r && commit(r.doc)) select(r.selection);
+    },
+    duplicate: () => {   // config.duplicate: a copy one grid step away, selected; the clipboard keeps what it had
+      if (gesture.active) return;
+      const step = units.grid || 1, r = sel.total(selection) ? config.paste(doc, config.copy(doc, selection), { offset: [step, step], n: 1 }) : null;
+      if (!r) { if (strings.duplicateNone) say(strings.duplicateNone); } else if (commit(r.doc, strings.duplicated)) select(r.selection);
+    },
+    starter: () => {
+      const s = shellCfg.empty?.starter;
+      if (!s || !shellCfg.empty.is(doc) || !commit(s.build(doc), s.message)) return;
+      fitView(); render(); svg.focus?.({ preventScroll: true });
     },
     grid: () => { if (!grids.length) return; grid = grids[(grids.indexOf(grid) + 1) % grids.length]; if (gridCell) gridCell.textContent = `Grid ${grid}`; layGrid(); say(`Grid ${grid}`); },
     save: () => commands.saveProject(),
@@ -447,7 +501,7 @@ export function createEditor(root, config, options = {}) {
       if (m && !e.ctrlKey && !e.metaKey) setMode(m.id);
       else config.key?.(e, { ...modeCtx(), setMode });
     },
-    ctx: () => ({ selected: sel.total(selection) > 0 }),
+    ctx: () => ({ selected: sel.total(selection) > 0, duplicate: !!config.duplicate }),
     space: (held) => { spaceHeld = held; if (!gesture.active) svg.dataset.pan = held ? "held" : ""; },
   };
   stops.push(bindKeys(root, keys));

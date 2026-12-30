@@ -210,6 +210,13 @@ Rules: every edit returns a new document; colours and fonts from `themes/`; no s
 - A free end moves, copies and is deleted with its block. Names already stored in an interface set do not follow a later rename.
 - A version before 0.7 refuses a 0.7 file.
 
+## Editing extras (BDHOT1 step 5)
+
+- Ctrl+D duplicates the selected blocks and the arrows between them, one grid step away. The clipboard is untouched; a copied arrow drops its interface link.
+- A double-click in Select opens the Selection pane with the cursor in the name (block, free end) or label (arrow).
+- Dragged blocks show dashed guides where an edge or centre lines up with a block in view, and are pulled onto a line that is off the grid.
+- An empty diagram offers a starter example (`src/starter.js`, words in `STARTER`); one Undo step takes it back.
+
 ## Arrow-to-interface links (PLAN1E)
 
 - With a linked arrow selected, the Selection pane edits the interface's name, description and signals (name, direction, width in bits)
