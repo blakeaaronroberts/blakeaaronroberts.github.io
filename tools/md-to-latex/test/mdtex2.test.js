@@ -18,3 +18,9 @@ Deno.test("Quarto's computed dates become \\today; a comment or entity in the fr
 Deno.test("Copy and Download check the text first (the browser test, check 37, drives them)", () => {
   assert(read("page.js").split("if (!ready()) return;").length === 3);
 });
+
+Deno.test("a computed date warns that \\today is printed; 'today' and a written date do not", () => {
+  const of = (d) => toDocument(`---\ntitle: T\ndate: ${d}\n---\nx`).warnings.filter((w) => w.code === "computed-date");
+  for (const d of ["now", "last-modified"]) assert(of(d).length === 1 && of(d)[0].message.includes(`"${d}"`), d);
+  for (const d of ["today", "\\today", "2026-01-02"]) assert(of(d).length === 0, d);
+});

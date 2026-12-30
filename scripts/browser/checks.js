@@ -608,6 +608,9 @@ export const checks = {
     await page.setInputFiles("#mdl-file", { name: "report.qmd", mimeType: "text/markdown", buffer: Buffer.from("# From file\n") }); await wait(page);
     const opened = await save(); await page.fill("#mdl-src", ""); await page.fill("#mdl-src", "# Other"); const other = await save();
     t.ok(opened[0] === "report.tex" && opened[1].includes("\\section{From file}") && other[0] === "document.tex", `${id}: an opened report.qmd downloads as ${opened[0]}; new text after clearing it as ${other[0]}`);
+    await page.fill("#mdl-src", "---\ntitle: T\ndate: last-modified\n---\nText"); await wait(page);
+    const dated = await page.locator(".mdl-warnings li").allTextContents();
+    t.ok(dated.some((n) => n.includes('"last-modified"')), `${id}: a computed date is warned: ${list(dated)}`);
   })],
   80: ["A new wire does not take a deleted wire's net name (SCHFIX)", (t) => each(t, async (page, id) => {
     const app = (fn) => page.evaluate(fn), names = () => app(() => window.figureEditor.doc.groups?.wire_labels ?? {}), wires = () => app(() => window.figureEditor.doc.wires.map((w) => w.id));
