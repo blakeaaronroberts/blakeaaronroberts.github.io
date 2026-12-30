@@ -82,9 +82,17 @@ export function setCell(state, output, row, ch) {
   return { ...state, outputs };
 }
 
+/** An output with its expression in the new input names (by place). An expression that no longer gives the table is dropped. */
+function renamedOutput(out, from, to) {
+  if (!out.expression) return out;
+  const { expression, ...bare } = out;
+  const text = expression.replace(/[A-Za-z][0-9]*/g, (name) => to[from.indexOf(name)] ?? name);
+  try { return truthTable(parse(text), to) === out.table ? { ...bare, expression: text } : bare; } catch { return bare; }
+}
+
 /** Change the inputs. The same count keeps every column (the inputs are only renamed); another count starts the columns over at 0. */
 export function setVariables(state, variables) {
-  if (variables.length === state.variables.length) return { ...state, variables };
+  if (variables.length === state.variables.length) return { ...state, variables, outputs: state.outputs.map((out) => renamedOutput(out, state.variables, variables)) };
   return blank(variables, state.outputs.map((o) => o.name));
 }
 
