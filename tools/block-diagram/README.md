@@ -60,8 +60,8 @@ const tool = await mount(element, { storage, pack })   // storage: key prefix fo
 
 | Member | Behaviour |
 |---|---|
-| `load("block-diagram", text)` | Core `load` after `requireFormat`. Reads `block-diagram/0.6`; `0.1` to `0.5` open and migrate. |
-| `save("block-diagram")` | `block-diagram/0.6` JSON text. |
+| `load("block-diagram", text)` | Core `load` after `requireFormat`. Reads `block-diagram/0.7`; `0.1` to `0.6` open and migrate. |
+| `save("block-diagram")` | `block-diagram/0.7` JSON text. |
 | `on` / `off` | `change` (text read on demand, none while a load runs), `status`. |
 | `command(name)` | `new`, `export` (SVG), `exportPng`, `undo`, `redo`. Any other name throws. |
 | `commands()` | `["new", "export", "exportPng", "undo", "redo"]` |
@@ -90,7 +90,7 @@ export { config, createConfig, STRINGS } from "./config.js";
 
 ## File format
 
-`block-diagram/0.6` (`FORMAT` in `doc.js`):
+`block-diagram/0.7` (`FORMAT` in `doc.js`):
 
 ```js
 // { format, title, seq, blocks: [Block], edges: [Edge] }
@@ -197,9 +197,17 @@ Rules: every edit returns a new document; colours and fonts from `themes/`; no s
 
 ## Known drift
 
-- The earlier page said the format was `block-diagram/0.5`; `FORMAT` is `block-diagram/0.6`.
+- The earlier page said the format was `block-diagram/0.5`; `FORMAT` is `block-diagram/0.7`.
 - It named the strings file `strings/block-diagram.md`; the file is `tools/block-diagram/strings.md`.
 - `MIN_SIZE` (`doc.js`) is unused outside its file (engineer review REV1, Appendix B).
+
+## Open arrows (BDHOT1, format 0.7)
+
+- One end of an arrow may be free: `{ at: [x, y], name }` in place of `{ block, port }`. Never both ends. It is a system-level interface; its name stands where an outside block's name would.
+- Drawn from a port to empty canvas, or in Connect mode from empty canvas to a port. Click-to-wire ends open on a double-click or Enter. A free end is not placed inside a block or within 10 px of one.
+- Its name is set in the Selection pane. Its handle moves it, or joins it to a port and keeps the arrow's id, label and interface.
+- A free end moves, copies and is deleted with its block. Names already stored in an interface set do not follow a later rename.
+- A version before 0.7 refuses a 0.7 file.
 
 ## Arrow-to-interface links (PLAN1E)
 
