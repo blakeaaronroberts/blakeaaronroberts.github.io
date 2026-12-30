@@ -12,6 +12,9 @@
 .dg-body { display: grid; gap: 16px; }
 .dg-item { margin: 0; padding: 8px 12px; background: var(--role-surface); border-radius: var(--ui-r-md); }
 .dg-hint { color: var(--role-muted); }
+/* a choice's list stays as wide as its field, so a long outline name wraps on a phone */
+.dg-main .ui-select-list { max-width: 100%; box-sizing: border-box; }
+.dg-main .ui-select-list > li { white-space: normal; overflow-wrap: anywhere; }
 /* sections: nested in the Sections card, one filled step each (the Insert chips use the shared .ui-chips.is-sticky) */
 .dg-secs { display: grid; gap: 8px; }
 .dg-ref { font-family: var(--ui-font-mono); }

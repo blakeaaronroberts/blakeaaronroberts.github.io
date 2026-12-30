@@ -45,7 +45,7 @@ Place {name}
 Click a shape button, then click the canvas to place it. Drag a block to move it; drag a handle to resize. Drag from a box's border to connect.
 
 ### `STRINGS.hintConnect`
-Drag from one port to another to join them.
+Drag from one port to another to join them. Drag from a port to empty canvas, or the other way, for an open arrow.
 
 ### `STRINGS.none`
 Nothing selected. Select a block or an edge to edit its labels.
@@ -68,14 +68,17 @@ Port removed.
 ### `STRINGS.edgeAdded`
 Edge added.
 
+### `STRINGS.openAdded`
+Open arrow added. Name its free end in the Selection pane.
+
 ### `STRINGS.cleared`
 Cleared.
 
 ### `STRINGS.connectStart`
-Start the edge on a port.
+Start the edge on a port or on empty canvas, not inside a block.
 
 ### `STRINGS.connectMiss`
-Drop the edge on another port.
+Drop the edge on another port. With Connect on, one end may be on empty canvas, clear of every block.
 
 ### `STRINGS.blockRemoved`
 Block removed.
@@ -146,8 +149,95 @@ Text
 ### `STRINGS.labelTex`
 LaTeX
 
+### `STRINGS.freeName`
+Free end (outside the system)
+
 ### `STRINGS.interfaceId`
 Interface (id)
+
+### `STRINGS.ifHead`
+Interface {id}
+
+### `STRINGS.ifShared`
+Shared by {n} arrows. A change here changes it for all of them.
+
+### `STRINGS.ifName`
+Name
+
+### `STRINGS.ifDescription`
+Description
+
+### `STRINGS.ifSignals`
+Signals
+
+### `STRINGS.ifNoSignals`
+No signals yet.
+
+### `STRINGS.ifAddSignal`
+Add signal
+
+### `STRINGS.ifRemoveSignal`
+Remove
+
+### `STRINGS.ifRemoveSignalOf`
+Remove signal {id}
+
+### `STRINGS.ifSignalName`
+Signal
+
+### `STRINGS.ifSignalNameOf`
+Name of signal {id}
+
+### `STRINGS.ifDirection`
+Direction
+
+### `STRINGS.ifDirectionOf`
+Direction of signal {id}
+
+### `STRINGS.ifWidth`
+Width (bits)
+
+### `STRINGS.ifWidthOf`
+Width of signal {id} in bits
+
+### `STRINGS.ifForward`
+{from} to {to}
+
+### `STRINGS.ifBoth`
+Both ways
+
+### `STRINGS.ifUnset`
+end not set
+
+### `STRINGS.ifSaved`
+Interface {id} saved.
+
+### `STRINGS.ifSignalAdded`
+Signal added.
+
+### `STRINGS.ifSignalRemoved`
+Signal removed.
+
+### `STRINGS.ifGone`
+Interface {id} is no longer in the interface list.
+
+### `STRINGS.ifNotKept`
+The browser would not keep the interface, so nothing was changed.
+
+### `STRINGS.ifUndoNotKept`
+The browser would not keep the interface, so its last change stays.
+
+### `STRINGS.ifBadWidth`
+Width must be a whole number of bits, 1 to {max}.
+
+### `STRINGS.ifBadDirection`
+Choose a direction from the list.
+
+### `STRINGS.ifNameUsed`
+Another signal already has that name.
+
+### `STRINGS.ifNoSignal`
+That signal is no longer there.
 
 ### `STRINGS.interfaceNone`
 (no interface)
@@ -174,7 +264,7 @@ Interface {id} created from this arrow and linked.
 Opened interface {id} in the Interface Definition tool.
 
 ### `STRINGS.interfaceLinkedOnly`
-Linked to interface {id}. Edit it in the Interface Definition tool.
+Linked to interface {id}.
 
 ### `STRINGS.labelPosition`
 Label position along the edge (%)

@@ -1,0 +1,86 @@
+---
+title: "Four-bit adder: ripple-carry and serial"
+page-layout: full
+css: ../../shared/ui.css
+---
+
+*Placeholder: introduction, in Blake's words.*
+
+:::: {.af-pair}
+::: {#fig-ripple}
+```{=html}
+<div class="af-scroll" tabindex="0" role="group" aria-label="Ripple-carry adder drawing">
+<div id="ripple-drawing" role="img" aria-label="Four full adders in a row, FA3 on the left to FA0 on the right. Each takes one bit of A and one bit of B and gives one sum bit. Cin enters FA0, the carry out of each full adder goes to the carry in of the one on its left, and Cout leaves FA3."></div>
+</div>
+```
+
+Four-bit ripple-carry adder: four full adders, each carry out wired to the next carry in.
+:::
+
+::: {#fig-serial}
+```{=html}
+<div id="serial-drawing" role="img" aria-label="State machine with two states, Carry0 (the start state) and Carry1. In Carry0, inputs A = B = 1 give S = 0 and go to Carry1; other inputs stay, and S is 1 when exactly one input is 1. In Carry1, inputs A = B = 0 give S = 1 and go to Carry0; other inputs stay, and S is 1 only when both inputs are 1."></div>
+```
+
+Serial adder, a Mealy state machine: the state is the carry. Double ring: start state. Digit in a state: the stored carry. Arc label: condition / `S`. In a condition, + is OR, letters side by side are AND, and an overbar is NOT.
+:::
+::::
+
+|  | Ripple-carry adder | Serial adder |
+|---|---|---|
+| Full adders | Four | One, used again on every clock |
+| Storage | None | One flip-flop, for the carry |
+| Input bits | `A3` to `A0` and `B3` to `B0`, all at once | One pair, `A` and `B`, per clock, least significant bit first. The source of the bits is not shown. |
+| Carry in | `Cin` | The start state: `Carry0` is 0 |
+| Sum bits | `S3` to `S0` | `S`, read before each clock edge (Mealy): four clocks, four sum bits |
+| Carry out | `Cout` | The state after the fourth clock edge, not a sum bit |
+| Next addition | Change the inputs | A carry left in the state is added into the next sum. A fifth clock with `A` and `B` both 0 puts it on `S` and returns the machine to `Carry0`. |
+
+: The two adders compared. {#tbl-compare}
+
+```{=html}
+<style>
+  .af-pair { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: var(--ui-space-4); align-items: start; }
+  .af-pair svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+  .af-scroll { overflow-x: auto; }
+  .af-scroll svg { min-width: 34rem; }
+  @media (max-width: 1000px) { .af-pair { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<noscript><p>The drawings need JavaScript.</p></noscript>
+<script>
+  // Set here, not in the page text, so that a reader without JavaScript is not told to wait.
+  for (const id of ["ripple-drawing", "serial-drawing"]) document.getElementById(id).textContent = "Loading";
+</script>
+<script type="module">
+  import { figureSvg, loadPack, typesetAll } from "../../schematic-editor/src/index.js";
+  import { diagramSvg, readAny, typesetNeeded } from "../../fsm-editor/src/index.js";
+
+  const read = async (path) => { const r = await fetch(path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.text(); };
+
+  async function ripple() {
+    const [text, pack] = await Promise.all([read("examples/ripple-carry-adder-4.json"), loadPack((p) => read(`../../schematic-editor/symbol-pack/${p}`))]);
+    return figureSvg(text, pack);
+  }
+  async function serial() {
+    const doc = readAny(...await Promise.all([read("examples/serial-adder.fsm.json"), read("examples/serial-adder.fsm-layout.json")]));
+    const needed = typesetNeeded(doc), typeset = new Map();
+    await typesetAll(needed, typeset);
+    // Without its typeset label an arc would show no output, so a label that fails stops the drawing.
+    const failed = needed.map((t) => typeset.get(t)).find((t) => !t?.ok);
+    if (failed) throw new Error(failed?.error ?? "a label is missing");
+    return diagramSvg(doc, { typeset });
+  }
+  async function show(id, draw) {
+    const box = document.getElementById(id);
+    try {
+      // The <title> would show as a browser tooltip; the box carries the alt text.
+      box.innerHTML = (await draw()).replace(/^<\?xml[^>]*>\s*/, "").replace(/<(title|metadata)\b[\s\S]*?<\/\1>/g, "");
+    } catch (e) {
+      box.removeAttribute("aria-label");
+      box.setAttribute("role", "alert");
+      box.textContent = `Not drawn: ${e.message}`;
+    }
+  }
+  await Promise.all([show("ripple-drawing", ripple), show("serial-drawing", serial)]);
+</script>
+```

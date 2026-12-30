@@ -86,6 +86,8 @@ jobs:
         run: quarto run tools/logic/requirements/test/run.js
       - name: Adder delay tests
         run: quarto run tools/logic/adder-delay/test/run.js
+      - name: Adder flagship tests
+        run: quarto run tools/logic/adder-flagship/test/run.js
       - name: Setup and hold tests
         run: quarto run tools/logic/setup-hold/test/run.js
       - name: Beta reporter tests
@@ -112,6 +114,8 @@ jobs:
         run: quarto run scripts/test/role-paths-hook.test.js
       - name: SRI tests
         run: quarto run scripts/test/sri.test.js
+      - name: Steward rules tests
+        run: quarto run scripts/test/steward-rules.test.js
       - name: Self-hosted assets
         run: quarto run scripts/test/selfhost.test.js
       - name: Figure rules

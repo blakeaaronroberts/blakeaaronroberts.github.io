@@ -59,7 +59,7 @@ const arc = {
     }
     return out;
   },
-  inBox(d, box) { const geo = geometry(d); return d.arcs.filter((a) => geo.get(a.id)?.samples.every((q) => within(q, box))).map((a) => a.id); },
+  inBox(d, box) { const geo = geometry(d, D.RADIUS, { labels: false }); return d.arcs.filter((a) => geo.get(a.id)?.samples.every((q) => within(q, box))).map((a) => a.id); },
   move: (d) => d,
   remove: (d, ids) => ids.reduce((acc, id) => D.removeArc(acc, id), d),
   // The curve handle (FSM2.8): one square on the middle of the selected arc; dragging it sideways bends the arc (one Undo step per drag).
@@ -67,12 +67,12 @@ const arc = {
   handles(d, id) {
     const via = D.arc(d, id)?.via;
     if (via?.length) return via.map((p, i) => ({ name: `corner${i}`, p }));
-    const g = geometry(d).get(id);
+    const g = geometry(d, D.RADIUS, { labels: false }).get(id);
     return g && g.kind !== "loop" ? [{ name: "curve", p: g.handle }] : [];
   },
   resize(base, id, handle, [dx, dy]) {
     if (handle !== "curve") { const i = Number(handle.slice(6)), q = D.arc(base, id).via[i]; return D.moveCorner(base, id, i, [q[0] + dx, q[1] + dy]); }
-    const g = geometry(base).get(id);
+    const g = geometry(base, D.RADIUS, { labels: false }).get(id);
     return g && g.kind !== "loop" ? D.setCurve(base, id, g.peak + dx * g.nrm[0] + dy * g.nrm[1]) : base;
   },
 };
@@ -252,7 +252,7 @@ export const createConfig = (pack = plainPack) => ({
     rubber(d, from, at, to, via = []) {
       if (!to) return via.length ? `M ${[from.p, ...via, at].map((q) => q.join(" ")).join(" L ")}` : null;
       const r = D.addArc(d, from.state, to.state, via);
-      return geometry(r.doc).get(r.id)?.path;
+      return geometry(r.doc, D.RADIUS, { labels: false }).get(r.id)?.path;
     },
     join(d, from, to, via) {
       try {

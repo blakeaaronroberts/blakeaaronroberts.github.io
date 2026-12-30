@@ -1,6 +1,6 @@
 // The Block Diagram as SVG text (the view and every export draw from this one function). No DOM, no literal colours:
 // strokes and text use `ink` (currentColor unless given), which a page sets from a role. Text is set in the figure font.
-import { FIT_FACTOR, MODULE, STEP, asSymbol, block, edgePath, gridMarks, markLead, pinsOf, pointAlong, portPoint } from "./doc.js";
+import { FIT_FACTOR, MODULE, STEP, asSymbol, block, edgePath, freeSide, gridMarks, isFree, markLead, pinsOf, pointAlong, portPoint } from "./doc.js";
 import { lineWidth, symbolNodes } from "../../shared/src/editor/symbols/draw.js";
 import { geometryOf } from "../../shared/src/editor/symbols/block.js";
 import { escapeText, texOf } from "../../shared/src/editor/typeset.js";
@@ -43,11 +43,11 @@ export function texFor(text) {
 /** The TeX one edge label is drawn from: LaTeX mode takes its text as TeX, text mode goes through texOf like every other text. */
 export const labelKey = (label) => (!label?.text ? "" : label.mode === "tex" ? labelTex(label) : texFor(label.text));
 
-/** Every distinct TeX string the whole diagram needs typeset: block names, tags and descriptions, and both kinds of edge label. */
+/** Every distinct TeX string the whole diagram needs typeset: block names, tags and descriptions, both kinds of edge label, and the names of free ends. */
 export function typesetNeeded(doc) {
   const all = [];
   for (const b of doc.blocks) all.push(texFor(b.name), texFor(b.tag), texFor(b.desc));
-  for (const e of doc.edges) all.push(labelKey(e.label));
+  for (const e of doc.edges) all.push(labelKey(e.label), texFor(e[freeSide(e)]?.name));
   return [...new Set(all.filter(Boolean))];
 }
 
@@ -94,6 +94,25 @@ export function labelBox(path, e, typeset = null) {
   return { min: [x - w / 2 - 2, y - height - 2], max: [x + w / 2 + 2, y + depth + 2] };
 }
 
+/**
+ * The name of an open arrow's free end, set just past that end in the direction the arrow runs there, clear of the edge's own label:
+ * { text, ts, anchor, x, y (baseline), left, min, max }, or null when there is none.
+ */
+export function endName(path, e, typeset = null) {
+  const side = freeSide(e), text = side && e[side].name.trim();
+  if (!text) return null;
+  const run = side === "from" ? path : [...path].reverse(), at = run[0], prev = run.find((q) => q[0] !== at[0] || q[1] !== at[1]) ?? at;
+  const got = typeset?.get(texFor(text)), ts = got?.ok ? got : null;
+  const w = ts ? ts.width * LABEL_PX : TEXT_EM * LABEL_PX * text.length, height = (ts ? ts.height : 0.75) * LABEL_PX, depth = (ts ? ts.depth : 0.25) * LABEL_PX;
+  const dx = at[0] - prev[0], dy = at[1] - prev[1], flat = Math.abs(dx) >= Math.abs(dy), back = flat && dx < 0;
+  const x = flat ? at[0] + (back ? -END_GAP : END_GAP) : at[0], left = flat ? (back ? x - w : x) : x - w / 2;
+  let y = flat ? at[1] + (height - depth) / 2 : dy < 0 ? at[1] - END_GAP - depth : at[1] + END_GAP + height;
+  const lb = e.label && labelBox(path, e, typeset), hit = lb && left < lb.max[0] && left + w > lb.min[0] && y - height < lb.max[1] && y + depth > lb.min[1];
+  if (hit) y = flat || dy >= 0 ? lb.max[1] + 2 + height : lb.min[1] - 2 - depth;
+  return { text, ts, x, y, left, anchor: flat ? (back ? "end" : "start") : "middle", min: [left - 2, y - height - 2], max: [left + w + 2, y + depth + 2] };
+}
+const END_GAP = 8;
+
 /** A guess at one character's width in em, for text MathJax has not set yet. */
 const TEXT_EM = 0.55;
 /** The size for text `em` wide inside block `b`: LABEL_PX, or less so that it stays inside the outline. */
@@ -127,7 +146,13 @@ function body(doc, { ink = "currentColor", paper = "none", selection = {}, ports
       if (ts?.ok) parts.push(typesetLabel(e.id, ts, spot, ink, paper));
       else parts.push(`<text class="bd-edge-label" data-edge-label="${esc(e.id)}" x="${n(spot.x)}" y="${n(spot.y)}" text-anchor="middle" font-size="${LABEL_PX}" fill="${ink}" stroke="${paper}" stroke-width="${paper === "none" ? 0 : 4}" paint-order="stroke">${esc(shown)}</text>`);
     }
-    for (const end of [e.from, e.to]) {   // a grid port on a slant or a curve: a lead to the outline
+    const nm = endName(path, e, typeset);
+    if (nm) {
+      take(nm.min, nm.max);
+      const id = ` data-end-name="${esc(e.id)}"`;
+      parts.push(nm.ts ? glyphText("bd-end-name bd-tex", nm.ts, nm.left, nm.y, LABEL_PX, "start", ink, id) : `<text class="bd-end-name"${id} x="${n(nm.x)}" y="${n(nm.y)}" text-anchor="${nm.anchor}" font-size="${LABEL_PX}" fill="${ink}">${esc(nm.text)}</text>`);
+    }
+    for (const end of [e.from, e.to].filter((q) => !isFree(q))) {   // a grid port on a slant or a curve: a lead to the outline
       const lead = markLead(doc, end.block, end.port);
       if (lead) parts.push(`<path class="bd-lead" d="M${lead[0].map(n)}L${lead[1].map(n)}" fill="none" stroke="${ink}" stroke-width="${n(wire)}"/>`);
     }

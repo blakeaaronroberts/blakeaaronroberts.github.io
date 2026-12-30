@@ -1,13 +1,13 @@
-// SHELL5: the right-docked properties pane. Pure state is in float.js (normalizeProps) and rail.js (flyoutLayout); this is the DOM.
-// The pane is `.fe-right` (its own grip `[data-resize="right"]`). It opens apart from the flyout: it is exempt from the one-open rule, its
+// SHELL5: the properties pane, docked on the flyout's side (BDHOT1). Pure state is in float.js (normalizeProps) and rail.js (flyoutLayout); this is the DOM.
+// The pane is `.fe-right` (its own grip `[data-resize="right"]`). It and the flyout replace each other (panes.js); its
 // open state and width are saved in the rail layout (`rail.float.props`), and selecting never opens it (see panes.js openSelectionPane).
 //
-//   mountProps({ editor, rightEl, grip?, rail, life, save, sync, otherWidth(), doc?, win? })
+//   mountProps({ editor, rightEl, grip?, leftEl?, strip?, rail, life, save, sync, returnTo?, inView?, elsewhere?, doc? })
 //     returns { isOpen(), toggle(open?, focus?), close(returnTo?), width(), phone({ inView, sheet }) }
 //   Phone (under 600 px), no docking: with no sheet the rail or strip button opens a bottom overlay (CSS); with a sheet (the Workbench)
 //   the pane is the sheet's second tab ("Tools" and the pane's title), and Escape is left to the host, which closes the sheet.
 //   Keys: Ctrl+Alt+B toggles (not in a text field); Escape inside the pane closes it and focuses `returnTo`.
-//   Width: --fe-right-width on the editor, from the saved width or a drag; clamped with the flyout's width (resizedWidth).
+//   Width: --fe-right-width on the editor, from the saved width or a drag; clamped by resizedWidth.
 import { BUTTON, esc } from "./html.js";
 import { RAIL_ICONS } from "./rail.js";
 import { addStripToggle } from "./strip.js";
@@ -16,7 +16,7 @@ import { DOCK_W, normalizeProps, resizedWidth } from "./float.js";
 const visibleControl = (el) => [...el.querySelectorAll("summary, input, select, button")].find((c) => !c.hasAttribute("hidden") && !c.closest("[hidden]") && !c.closest(".fe-fly-head")) ?? null;
 const ownsKeys = (t) => { const f = t?.closest?.("input, textarea, select, [contenteditable]"); return !!f && f.getAttribute?.("contenteditable") !== "false"; };
 
-export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, save, sync, otherWidth = () => 0, returnTo, doc = document }) {
+export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, save, sync, returnTo, inView = () => true, elsewhere = () => false, doc = document }) {
   const fl = rail.float;
   const state = () => (fl.props ??= normalizeProps({}));
   const isOpen = () => rightEl.hasAttribute("data-open");
@@ -70,7 +70,9 @@ export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, s
   });
   life.on(editor, "keydown", (e) => {
     if (!e.ctrlKey || !e.altKey || e.shiftKey || e.metaKey || e.key.toLowerCase() !== "b" || ownsKeys(e.target)) return;
-    e.preventDefault(); e.stopPropagation(); toggle(undefined, true);
+    const here = inView();
+    if (!here && !elsewhere()) return;   // BDHOT1: on a tab that has its own Selection pane, that one toggles
+    e.preventDefault(); e.stopPropagation(); if (here) toggle(undefined, true);
   }, true);
   let drag = null;
   if (grip) life.on(grip, "pointerdown", (e) => {
@@ -80,7 +82,7 @@ export function mountProps({ editor, rightEl, leftEl, strip, grip, rail, life, s
   });
   life.on(doc, "pointermove", (e) => {
     if (!drag) return;
-    drag.last = resizedWidth(drag.w, e.clientX - drag.x, "right", editor.clientWidth || 1280, "right", otherWidth());
+    drag.last = resizedWidth(drag.w, e.clientX - drag.x, fl.dock, editor.clientWidth || 1280);
     editor.style.setProperty("--fe-right-width", `${drag.last}px`);
   });
   const end = () => { if (!drag) return; if (drag.last !== null) { state().width = drag.last; save(); } drag = null; };

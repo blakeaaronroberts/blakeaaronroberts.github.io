@@ -104,13 +104,13 @@ export function enhance(root, doc, { options = [], value = "", label = "", icon 
   const step = (d) => { let i = active; do i += d; while (opts[i]?.[2]); if (i >= 0 && i < opts.length) { active = i; mark(); } };
   button.addEventListener("click", () => (isOpen ? close() : open()));
   button.addEventListener("keydown", (e) => {
-    const k = e.key;
+    const k = e.key, mod = e.ctrlKey || e.metaKey || e.altKey;   // DGFIX: with a modifier it is a shortcut, never a pick
     if (k === "ArrowDown" || k === "ArrowUp") { e.preventDefault?.(); if (!isOpen) open(); else step(k === "ArrowDown" ? 1 : -1); }
     else if (k === "Home" || k === "End") { if (isOpen) { e.preventDefault?.(); active = k === "Home" ? -1 : opts.length; step(k === "Home" ? 1 : -1); } }
-    else if (k === "Enter" || k === " ") { e.preventDefault?.(); if (!isOpen) open(); else pick(active); }
+    else if (k === "Enter" || k === " ") { e.preventDefault?.(); if (mod) return; if (!isOpen) open(); else pick(active); }
     else if (k === "Escape") { if (isOpen) { e.preventDefault?.(); e.stopPropagation?.(); close(); } }
     else if (k === "Tab") close();
-    else if (k && k.length === 1) {
+    else if (k && k.length === 1 && !mod) {
       const n = opts.length; if (!n) return;
       for (let j = 1; j <= n; j++) { const i = ((isOpen ? active : opts.findIndex(([v]) => v === current)) + j) % n; if (!opts[i][2] && String(opts[i][1]).toLowerCase().startsWith(k.toLowerCase())) { if (isOpen) { active = i; mark(); } else pick(i); break; } }
     }

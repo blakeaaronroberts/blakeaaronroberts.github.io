@@ -35,6 +35,7 @@ Any tool may create an interface. Each document works alone: a missing one is no
 | `read.js` | `readRequirements`, `readDiagram`, `readInterfaces`, `interfaceName`: tolerant readers returning one plain shape or `null` |
 | `interface.js` | `setInterface`, `setProperty`, `removeProperty`, `boundary`, `fromArrows`, `arrowsDiffer`, `interfaceFlags` |
 | `link.js` | `arrowLinkFlags`, `stubInterfaces` |
+| `merge.js` | `rebaseSet` (two editors of one set), `joinSet`, `flushSet`, `setChanged` (the editors open in one page) |
 | `ends.js` | `fits(interface, arrow)`: whether an arrow's ends match an interface's |
 | `populate.js` | `populate(docs)`: interface set with stubs, arrow links and arrows to draw |
 | `trace.js` | `trace(docs)`: the traceability flags |
@@ -45,7 +46,7 @@ Any tool may create an interface. Each document works alone: a missing one is no
 ## Fields
 
 - ER (read by `readRequirements`): `id`, `crIds` (from `customerIds` or the v2 `customerId`), `statement`, `testIdea` (the v2 `verification` text), `approval { by, date }`, `check { setup, steps, passRule, result }`.
-- Interface: `id`, `type`, `from`, `to` (`"outside"`, `"system"`, a block id, or null), `fromLabel`, `toLabel`, `erIds`, `pseq`, `properties`. The set keeps `seq`. The name `from_to_type` is derived (`interfaceName`), never stored.
+- Interface: `id`, `type`, `from`, `to` (`"outside"`, `"system"`, a block id, or null), `fromLabel`, `toLabel`, `erIds`, `pseq`, `properties`; optional `name`, `description`, `signals` (`{ id, name, direction: "forward" | "reverse" | "both", width }`, direction relative to `from`/`to`) and `sseq`, edited in the Block Diagram. The set keeps `seq`. The name `from_to_type` is derived (`interfaceName`), never stored.
 - Property: `id`, `name`, `value`, `why { kind: er | block | components, ref, text }`, `how { kinds: [calculation, simulation, datasheet], text }`, `checks { <block id>: check }`.
 - `result` is `""`, `"pass"` or `"fail"`.
 

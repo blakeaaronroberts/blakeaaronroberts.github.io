@@ -48,7 +48,7 @@ Deno.test("fields float their label; the outline choice sits in the Document car
   assert(floats.length >= 3, "floating-label fields");
   const front = t.main.querySelector(".dg-front");
   assert(front && cls(front, "ui-form-card"), "Document card");
-  assert(front.querySelector("select"), "outline choice in the Document card");
+  assert(front.querySelector('.ui-select-root[data-fk="outline"]'), "outline choice in the Document card");
   assert(front.querySelector('[data-fk="mode"]'), "Edit outline in the Document card");
   t.view.destroy();
 });

@@ -60,8 +60,8 @@ const tool = await mount(element, { storage, pack })   // storage: key prefix fo
 
 | Member | Behaviour |
 |---|---|
-| `load("block-diagram", text)` | Core `load` after `requireFormat`. Reads `block-diagram/0.6`; `0.1` to `0.5` open and migrate. |
-| `save("block-diagram")` | `block-diagram/0.6` JSON text. |
+| `load("block-diagram", text)` | Core `load` after `requireFormat`. Reads `block-diagram/0.7`; `0.1` to `0.6` open and migrate. |
+| `save("block-diagram")` | `block-diagram/0.7` JSON text. |
 | `on` / `off` | `change` (text read on demand, none while a load runs), `status`. |
 | `command(name)` | `new`, `export` (SVG), `exportPng`, `undo`, `redo`. Any other name throws. |
 | `commands()` | `["new", "export", "exportPng", "undo", "redo"]` |
@@ -90,7 +90,7 @@ export { config, createConfig, STRINGS } from "./config.js";
 
 ## File format
 
-`block-diagram/0.6` (`FORMAT` in `doc.js`):
+`block-diagram/0.7` (`FORMAT` in `doc.js`):
 
 ```js
 // { format, title, seq, blocks: [Block], edges: [Edge] }
@@ -111,6 +111,7 @@ export { config, createConfig, STRINGS } from "./config.js";
 | 0.4 | An edge's optional corners `via: [[x, y], ...]` in px |
 | 0.5 | Grid ports `@<side><k>` (BUG17): every 10 px mark on a box border is a port, corners excluded |
 | 0.6 | An edge's optional `interfaceId`, the link to an interface definition |
+| 0.7 | One end of an edge may be free: `{ at, name }` (open arrow) |
 
 A project ZIP holds the diagram as `diagram.json`. The Workbench carries it in its own project ZIP.
 
@@ -132,7 +133,7 @@ document to draw; `names: "abbreviated"` shortens labels.
 ### Interface links (`links.js`)
 
 The interface set belongs to the Interface Definition tool. This tool only reads and writes its autosave so that an edge can
-link to an interface: `storageInterfaces(storage, key)` gives `{ read(), write(set) }`; `memoryInterfaces(set)` is the same in
+link to an interface: `storageInterfaces(storage, key)` gives `{ read(), write(set), fresh(), watch(fn) }`; `memoryInterfaces(set)` is the same in
 memory for tests. The key is `interface-definition/interfaces`, under the diagram's own host prefix
 (`interfacesKeyFor("figure-editor/block-diagram/")` gives `"figure-editor/interface-definition/interfaces"`).
 
@@ -197,11 +198,21 @@ Rules: every edit returns a new document; colours and fonts from `themes/`; no s
 
 ## Known drift
 
-- The earlier page said the format was `block-diagram/0.5`; `FORMAT` is `block-diagram/0.6`.
+- The earlier page said the format was `block-diagram/0.5`; `FORMAT` is `block-diagram/0.7`.
 - It named the strings file `strings/block-diagram.md`; the file is `tools/block-diagram/strings.md`.
 - `MIN_SIZE` (`doc.js`) is unused outside its file (engineer review REV1, Appendix B).
 
+## Open arrows (BDHOT1, format 0.7)
+
+- One end of an arrow may be free: `{ at: [x, y], name }` in place of `{ block, port }`. Never both ends. It is a system-level interface; its name stands where an outside block's name would.
+- Drawn in Connect mode only, from a port to empty canvas or from empty canvas to a port. Click-to-wire ends open on a double-click or Enter. A free end is not placed inside a block or within 10 px of one.
+- Its name is set in the Selection pane. Its handle moves it, or joins it to a port and keeps the arrow's id, label and interface.
+- A free end moves, copies and is deleted with its block. Names already stored in an interface set do not follow a later rename.
+- A version before 0.7 refuses a 0.7 file.
+
 ## Arrow-to-interface links (PLAN1E)
 
+- With a linked arrow selected, the Selection pane edits the interface's name, description and signals (name, direction, width in bits)
+  in that set. Each edit is one Undo step; Undo leaves later Interface Definition work alone (`rebaseSet`).
 - An arrow's `interfaceId` links it to an interface definition. With an interface set (`links` store), the pane offers a dropdown, a stub button and a warning on an unlinked or unknown link (warn only). Embedded alone (no store) the link is severed: plain id field, no warning.
 - Blocks tagged `outside` (legacy `external`) lie outside the system. The views come from `src/views.js`; the Doc Generator imports them from here.

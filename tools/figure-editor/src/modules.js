@@ -3,6 +3,9 @@
 // PERF2 step 3: each tool loads with import() on the tab's first use, so the Workbench paints before their code loads.
 // A tool whose import fails breaks only its own tab, which shows the error (loadTab).
 
+import { toolbarShows } from "./tabs.js";
+import { W } from "./strings.js";
+
 const SOLVER = () => import("../../logic/solver/src/index.js");
 const NUMBERS = () => import("../../logic/number-systems/src/index.js");
 const REQUIREMENTS = () => import("../../requirements/src/index.js");
@@ -73,6 +76,36 @@ const module = (key, store, load, extra = {}) => ({ key, store, mount: (element,
 
 /** BUG24b: the Slides tool wants { draft, edit } keys, not one prefix: a string prefix becomes the Workbench's own slides folder. */
 export const slideStorage = (s) => (typeof s === "string" ? { draft: `${s}draft-v1`, edit: { storage: `${s}edit/figure-editor/`, timingStorage: `${s}edit/timing-diagram/` } } : s);
+/**
+ * BDHOT1: a tool's own command buttons, moved to the Workbench's one top bar, shown on its tab only (tabs.js toolbarShows). The
+ * nested bar is not drawn (BUG44), so they were out of reach. Undo, Redo, Export and Keys stay the host's: those already act on
+ * the tool in view. The circuit's Open, New and Save give way to the tool's own there. `fe-mod-pane` tells the host the buttons are not its own.
+ * Returns what puts the host's bar back.
+ */
+export function lendToolbar(element, key) {
+  const editor = element.closest?.(".fe-modsec")?.closest(".fe"), bar = editor?.querySelector(".fe-toolbar"), own = element.querySelector(".fe-toolbar");
+  if (!bar || !own) return () => {};
+  const view = editor.closest("[data-workspace]")?.dataset.workspace;
+  const lent = [], tagged = [];
+  const place = (g) => { g.dataset.tb = key; g.classList.add("fe-mod-pane"); g.hidden = !toolbarShows(key, view); lent.push(g); };
+  const before = [...bar.children].find((g) => g.getAttribute("aria-label") === "File") ?? null;
+  for (const g of [...own.children].filter((x) => ["Tool", "Edit", "Clipboard", "View"].includes(x.getAttribute("aria-label")))) {
+    place(g); before ? before.before(g) : bar.append(g); bar.watchGroup?.(g);
+  }
+  const files = element.ownerDocument.createElement("div");
+  files.className = "fe-group"; files.setAttribute("role", "group"); files.setAttribute("aria-label", W.diagramFile);
+  for (const id of ["open", "saveProject", "saveJson"]) { const b = own.querySelector(`[data-cmd="${id}"]`); if (b) files.append(b); }
+  if (files.children.length) {
+    for (const id of ["open", "new", "save"]) {
+      const b = bar.querySelector(`[data-cmd="${id}"]`);
+      if (b) { b.dataset.tb = "circuitfile"; b.hidden = !toolbarShows("circuitfile", view); tagged.push(b); }
+    }
+    const exp = [...bar.querySelectorAll("[data-cmd]")].find((b) => /^export/i.test(b.dataset.cmd));
+    place(files); exp ? exp.before(files) : bar.append(files);
+  }
+  return () => { for (const g of lent) g.remove(); for (const b of tagged) { b.removeAttribute("data-tb"); b.hidden = false; } };
+}
+
 /** The Block Diagram tool once its tab has mounted it (the host's project save and open reach it through `legacy.blocks`). */
 let blocksTool = null;
 /**
@@ -86,8 +119,8 @@ const blocksModule = {
     if (!blocks) return failedTool();
     const tool = await blocks.mount(element, { pack: "../schematic-editor/symbol-pack/", ...options, chrome: true });
     blocksTool = tool;
-    const owned = tool.destroy?.bind(tool);
-    return Object.assign(tool, { panes: [...element.querySelectorAll(".fe-pane")], destroy() { if (blocksTool === tool) blocksTool = null; owned?.(); } });
+    const owned = tool.destroy?.bind(tool), giveBack = lendToolbar(element, "blocks");
+    return Object.assign(tool, { panes: [...element.querySelectorAll(".fe-pane")], destroy() { if (blocksTool === tool) blocksTool = null; giveBack(); owned?.(); } });
   },
 };
 
@@ -102,6 +135,8 @@ const stand = (kind) => ({
     on: () => {}, off: () => {},
     save: (format) => (kind === "blocks" ? blocksTool?.save(format) : undefined),
     load: (format, text) => (kind === "blocks" ? blocksTool?.load(format, text) : undefined),
+    // BDHOT1: the host's Undo and Redo on the Block Diagram tab
+    ...(kind === "blocks" ? { undo: () => blocksTool?.undo(), redo: () => blocksTool?.redo(), canUndo: () => !!blocksTool?.canUndo, canRedo: () => !!blocksTool?.canRedo } : {}),
   }),
 });
 export const legacy = { blocks: stand("blocks"), interface: stand("interface") };

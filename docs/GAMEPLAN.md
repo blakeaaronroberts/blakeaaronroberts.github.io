@@ -1,9 +1,11 @@
 # Gameplan (2026-12-29)
 
-**Where we are:** Pushed and live: document tools for students (optional), self-hosted WaveDrom and DigitalJS, browser tests and their fixes, Simulator example load, adder flagship files, protected Steward rules. The commit hook is on.
+**Where we are:** Pushed: Block Diagram hotfix (panes, Workbench top bar, open arrows, interface editing), FSM label spacing, Doc Generator dropdowns, adder page (placeholder intro), Slides toolbar icons, CI test steps.
 
-**Next:** Slides fix (browser checks 12, 13, 15); BDHOT1 Block Diagram hotfix (panes and workbench top bar, then interfaces); FLAG1 fixes (diagram label, CI step, page).
+**Next:** Slides dead Markdown box (on branch slidesbug, unfinished); Block Diagram extras; full browser check run on main.
 
-**Later:** approve baseline pictures (after Slides), PROT1 CI step, FSM2 remainder, MathJax self-host, F27.3 editor demo, F30 favicon, parked WIP (ex1c, ex1d, f21, mdtex, schlayout, uxrev4, uxrev5).
+**Later:** baseline pictures (check 29), interface set per diagram, parked branches (keep f21, ex1c; salvage ex1d, uxrev5, mdtex line), MathJax self-host, FSM2 remainder.
 
-**Known issues:** Block Diagram mouse placing and the Doc Generator outline switch not checked in a browser; D1 deck needs your facts; new on-screen strings not reviewed.
+**Needs you:** adder page intro; D1 deck facts; look at new Slides toolbar and Doc Generator dropdowns; approve new strings.
+
+**Known issues:** Slides Markdown box does nothing (live); Interface Definition and Block Diagram share one interface set per browser.
