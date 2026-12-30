@@ -10,6 +10,14 @@ export function selectRows(sel) {
   return { options: [...sel.options].map((o) => [o.value, o.textContent, !!o.disabled]), value: sel.value };
 }
 
+/** The select's name: its aria-label, or the text of its label (wrapping or label for=) without the controls inside it. */
+export function selectName(sel) {
+  const own = sel.getAttribute("aria-label");
+  if (own) return own;
+  const words = (n) => (n.nodeType === 3 ? n.textContent : /^(SELECT|OUTPUT|INPUT|BUTTON)$/.test(n.tagName) ? "" : [...(n.childNodes ?? [])].map(words).join(""));
+  return [...(sel.labels ?? [])].map(words).join(" ").replace(/\s+/g, " ").trim();
+}
+
 /** A native select fires "input", then "change"; listeners may use either. */
 export function firePick(sel) {
   for (const type of ["input", "change"]) sel.dispatchEvent(new Event(type, { bubbles: true }));
@@ -20,7 +28,7 @@ export function upgradeSelect(sel, doc = sel.ownerDocument) {
   sel.dataset.uiSelect = "1";
   const root = doc.createElement("div");
   if (sel.hasAttribute("data-tip")) root.setAttribute("data-tip", sel.getAttribute("data-tip"));
-  const label = sel.getAttribute("aria-label") || sel.closest("label")?.textContent.trim().split("\n")[0] || "";
+  const label = selectName(sel);
   const rows = selectRows(sel);
   sel.after(root);
   enhance(root, doc, { options: rows.options, value: rows.value, label });

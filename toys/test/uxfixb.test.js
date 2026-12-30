@@ -1,5 +1,5 @@
 // UXFIX-B: toy selects use the shared ui-select; toy tooltips are data-tip, not native title=.
-import { firePick, selectRows } from "../../assets/js/toy-select.js";
+import { firePick, selectName, selectRows } from "../../assets/js/toy-select.js";
 const here = new URL("../", import.meta.url);
 const text = (n) => Deno.readTextFileSync(new URL(n, here));
 const PAGES = ["aftercurrent", "conway", "harmonic-loom", "orbit-loom", "playbench", "still-point", "history"];
@@ -49,4 +49,14 @@ Deno.test("a pick fires input then change, like a native select", () => {
   for (const t of ["input", "change"]) sel.addEventListener(t, (e) => seen.push(e.type));
   firePick(sel);
   if (seen.join() !== "input,change") throw new Error(seen.join());
+});
+
+Deno.test("a dropdown is named by its label text, not by its options", () => {
+  const t = (s) => ({ nodeType: 3, textContent: s }), el = (tagName, ...childNodes) => ({ nodeType: 1, tagName, childNodes });
+  const sel = (aria, ...labels) => ({ getAttribute: () => aria, labels });
+  const wrap = el("LABEL", t("Waveform "), el("SELECT", el("OPTION", t("Sine"))));
+  if (selectName(sel(null, wrap)) !== "Waveform") throw new Error(selectName(sel(null, wrap)));
+  if (selectName(sel(null, el("LABEL", t("Neighborhood")))) !== "Neighborhood") throw new Error("label for");
+  if (selectName(sel("Tool", wrap)) !== "Tool") throw new Error("aria-label");
+  if (selectName(sel(null)) !== "") throw new Error("none");
 });
