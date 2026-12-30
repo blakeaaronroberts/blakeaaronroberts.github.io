@@ -1644,3 +1644,8 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 | 2026-12-30 | builder-editor | UXFB1a shell panes, top bar, margins, clipping | UXFB1a | haiku/low |
 | 2026-12-30 | builder-logic | REVIEW-0730 items 3-4 | REVFIX-L | sonnet/low |
 | 2026-12-30 | builder-editor | REVIEW-0730 items 1-2 | REVFIX-E | haiku/low |
+2026-12-30 | builder-logic | n/a | n/a | n/a | stopped (agent a196e3d8545dff0b9)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a5afc20ded6bc9e2b)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent ad08b28ea36a1a2af)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent ad08b28ea36a1a2af)
+| 2026-12-30 | builder-editor | UXFB1a follow-up: icon strip, content-fit panes, clipping | UXFB1a | sonnet/low |

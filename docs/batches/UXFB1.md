@@ -38,3 +38,8 @@ This feedback **supersedes** the earlier BD4 choice of one 247 px side pane widt
 4. UXFB1d design brainstorm (ux-designer, spec only): accent colour (orange instead of brown), Doc Generator and Interface Definition unified with tabbed sections, Markdown-to-LaTeX restyle.
 5. UXFB1e Slides (builder-slides): more Marp features in the UI (themes, layouts), code collapsed by default.
 6. Owed to Blake: a short rundown of what the Simulator page is.
+
+## Blake, 2026-12-30 (follow-up)
+
+- The complaint is the icon strip that opens the selection pane, not the pane. Panes must scale to their content per tool; the top bar and icon strip stay persistent.
+- REVFIX-E merges together with REVFIX-L, after its browser check.
