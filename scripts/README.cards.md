@@ -6,4 +6,4 @@
 - `quarto run scripts/cards-matrix.js` writes `docs/cards/MATRIX.md` from card frontmatter; `--check` fails if it is out of date.
 - Tests: `quarto run scripts/test/cards.test.js` (fixture cards in a temp git repo).
 
-Inputs: card frontmatter per `docs/cards/DESIGN.md`. No dependencies.
+Inputs: card frontmatter per `docs/cards/DESIGN.md`. No dependencies. A `verified` value that is not a commit in this clone (a batch name, a deleted branch) is reported as "cannot compare".

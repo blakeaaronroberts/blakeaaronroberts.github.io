@@ -10,6 +10,8 @@ are. Colours come from CSS properties (`--fig-*`), never literals.
 | `figtools.js` | Numerics and plot style for computed figures | `projects/*/index.qmd` OJS cells |
 | `embed-resize.js` | Resizes each `iframe[data-tool-embed]` to the height its tool asks for | `{{< tool >}}` pages |
 | `toy-embed.js` | Toy page frame: imports `tools/shared/src/frame.js` to measure the navbar (`--ui-top`); with `?embed=1` inside an iframe adds class `toy-embedded` | every toy page |
+| `beta-reporter.js` | Bug icon and debug-mode reporter in the navbar: right-click an element (or Alt+Shift+B on the focused one), write a note, open a prefilled GitHub issue. Makes no network call. Its text builders (`cssSelector`, `buildMarkdown`, `buildIssueUrl`) are pure and tested | `_includes/beta-reporter.html`, every page |
+| `toy-select.js` | Gives every native `<select>` on a toy page the shared `ui-select` as its visible control; the native one stays as the model | toy pages |
 | `toy-protocol.js` | The `toybench-v1` message protocol: `TOY_PROTOCOL`, `lifeBands`, `lifeNote` | Conway, Resonance Studio, Still Point, Playbench |
 
 ### figtools.js

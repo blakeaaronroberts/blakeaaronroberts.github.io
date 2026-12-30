@@ -13,12 +13,23 @@ flowchart TD
   CUS["custom.scss (repo root)<br/>shared rules; publishes<br/>--fig-* and --role-* on :root"] --> PAGES["site pages, tools, toys"]
   CUS --> JS["assets/js/figtools.js<br/>palette, plotStyle"]
   FONTS["blueprint/fonts.html<br/>okabe-ito/fonts.html"] --> PAGES
+  PAL["palettes.js<br/>(Blueprint, Okabe-Ito, Graphite)"] -->|"build-tokens.js"| TOK["tokens.css<br/>html[data-palette]"]
+  TOK -->|"overrides --role-*"| PAGES
+  PICK["picker.js via<br/>palette-head.html, palette-mount.html"] -->|"sets data-palette"| PAGES
+  NAV["navbar-tools.scss"] --> CUS
 ```
 
 | Folder | Role |
 |---|---|
 | [`blueprint/`](blueprint/README.md) | The site's own look: warm paper, Inter and IBM Plex Mono. Light and dark |
 | [`okabe-ito/`](okabe-ito/README.md) | The universal figure roles (`figures.scss`), the Okabe-Ito fonts, and an alternate site look |
+
+| File | Role |
+|---|---|
+| `palettes.js`, `build-tokens.js`, `tokens.css` | The visitor's palettes as data, the script that lints them, and the generated stylesheet. Never edit `tokens.css` by hand: CI rebuilds it and fails on a difference |
+| `picker.js` | The palette menu: `setPalette`, `initPalette`, `mountPicker`; the choice is kept in `localStorage` under `ts-palette` |
+| `palette-head.html`, `palette-mount.html` | Includes in `_quarto.yml`: the stored palette before first paint; the menu in the navbar |
+| `navbar-tools.scss` | The only owner of the navbar's tool row (palette, bug icon, light/dark toggle) and of what the landing page hides |
 
 ## How a theme is selected
 
@@ -50,7 +61,7 @@ Each site theme sets these per mode; `custom.scss` publishes them as `--role-*`.
 | `$role-focus` | focus ring (default: accent) |
 
 `--role-hover` and `--role-accent-soft` are derived in `custom.scss` with `color-mix`. Spacing `--ui-s1..s8`, type `--ui-fs-*`,
-radius `--ui-r-sm/md/lg` (4/8/12), motion and `[data-density="compact"]` are in `custom.scss` (UX1a); nothing reads them yet.
+radius `--ui-r-sm/md/lg` (4/8/12), motion and `[data-density="compact"]` are in `custom.scss` (UX1a); `tools/shared/ui.css` and the tools' styles read them.
 `quarto run scripts/contrast.js` fails if text is under 4.5:1 or a control edge, button fill or focus ring under 3:1.
 Inter is already self-hosted by `blueprint/fonts.html`; Plex Mono is for values only.
 
@@ -72,7 +83,7 @@ colours and fonts from roles.
 
 ## Palette picker (UX1g)
 
-`palettes.js` holds Blueprint, Okabe-Ito and Graphite as data (same tokens, light and dark); `lintPalettes()` fails on a missing or extra token or a bad colour. `quarto run themes/build-tokens.js` lints, then writes `tokens.css` (`html[data-palette=x] body.quarto-light|dark`). `picker.js` sets `html[data-palette]` and stores `ts-palette`; `palette-head.html` is the first-paint include. Wiring into `_quarto.yml` and the navbar is the site builder's.
+`palettes.js` holds Blueprint, Okabe-Ito and Graphite as data (same tokens, light and dark); `lintPalettes()` fails on a missing or extra token or a bad colour. `quarto run themes/build-tokens.js` lints, then writes `tokens.css` (`html[data-palette=x] body.quarto-light|dark`). `picker.js` sets `html[data-palette]` and stores `ts-palette`. `_quarto.yml` loads both includes on every page. The picker changes the palette only; light and dark stay with Quarto's toggle, and figures keep the universal theme.
 
 `quarto run scripts/colour-lint.js` fails when a tracked file outside `themes/` holds more colour literals than `scripts/colour-allow.json` allows (a ratchet; lower it with `--write`). `scripts/contrast.js` also checks the three palettes.
 Allowed on purpose: `_includes/digitaljs.html` (6), DigitalJS's own stroke hexes that CSS attribute selectors must match; they cannot be tokens.

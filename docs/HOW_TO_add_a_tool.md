@@ -2,7 +2,7 @@
 title: "How to add a tool"
 module: site
 doc-type: how-to
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # How to add a tool
@@ -17,8 +17,8 @@ Every module has the same shape today: a `src/index.js` that exports `meta` and
 so the Workbench or another tool can embed it. Editor-style tools live in
 `tools/<name>/` (model on `tools/timing/`); logic tools in `tools/logic/<name>/`
 (model on `tools/logic/kmap/`, whose `index.js` has a DOM-free `formats` object
-and loads its page code on demand). Two modules have no mount yet
-(`logic/number-systems`, `logic/requirements`; `NO_MOUNT` in the boundary test).
+and loads its page code on demand). `logic/requirements`, a data model with no
+page, has no mount (`NO_MOUNT` in the boundary test).
 
 ## Steps
 
@@ -36,7 +36,9 @@ and loads its page code on demand). Two modules have no mount yet
    a `<script type="module">` that imports `./src/index.js` (see
    `tools/timing-diagram/index.qmd`). The page picks up `noindex` from
    `tools/_metadata.yml`; do not override `include-in-header` there.
-4. **Register it in `_quarto.yml`.** Pages matching `tools/*/index.qmd` and
+4. **Register it.** Add a line to `TOOLS` in `tools/shared/src/tools.js` (id,
+   name, path; `nav: false` if the navbar should not link it). A test compares
+   that list with the Tools menu in `_quarto.yml`. Pages matching `tools/*/index.qmd` and
    `tools/logic/*/index.qmd` are already in `project.render`, and
    `tools/*/src/**` and `tools/logic/*/src/**` are already in
    `project.resources`; the page also gets `noindex` and the embed marker from
@@ -51,9 +53,9 @@ and loads its page code on demand). Two modules have no mount yet
    ```
 
 6. **Put it in CI.** Add a step to `.github/workflows/publish.yml` in the
-   `test` job, next to the existing ones. Fifteen tool suites run there today;
-   a suite that is not listed does not block the deploy (`doc-generator`,
-   `logic/function-lab` and `logic/requirements` are not listed yet).
+   `test` job, next to the existing ones. Twenty-one tool suites run there
+   today; a suite that is not listed does not block the deploy (`md-to-latex`,
+   `specimen` and `workbench` are not listed yet).
 7. **The boundary test finds it by itself.** `tools/shared/test/boundary.test.js`
    discovers every folder under `tools/` or `tools/logic/` that has a `src/`
    folder, but its first test names the expected list: add your folder to that
@@ -61,12 +63,17 @@ and loads its page code on demand). Two modules have no mount yet
 8. **Use a pinned copy, not a new dependency.** If it needs the simulator or
    the Boolean library, import the copy already in the repository (see
    [HOW_TO_update_a_pinned_copy.md](HOW_TO_update_a_pinned_copy.md)). If it
-   needs a new third-party script, add its exact URL and SHA-384 to
-   `scripts/third-party.json` (`quarto run scripts/sri.js --hash <url>` prints
-   the hash) and its licence to the table in `DECISIONS.md`.
+   needs a new third-party script, prefer a copy in `assets/vendor/`, listed
+   under `vendored` in `scripts/third-party.json`. For a CDN script, add its
+   exact URL and SHA-384 there (`quarto run scripts/sri.js --hash <url>` prints
+   the hash). Add its licence to `THIRD_PARTY.md` and `DECISIONS.md`.
 9. **Colour by role.** Use `figureRole()` from `tools/shared/src/roles.js` or
-   the `--fig-*` CSS properties; never a hex value.
-10. **Document it in the same change:** a short `README.md` in the tool's folder
+   the `--fig-*` CSS properties; never a hex value. `scripts/colour-lint.js`
+   fails in CI on a new colour literal outside `themes/`.
+10. **Put on-screen text in `src/strings.js`** and add a `strings.json` beside
+    the README, then run `quarto run scripts/strings.js --write` (see
+    [scripts/README.strings.md](../scripts/README.strings.md)).
+11. **Document it in the same change:** a short `README.md` in the tool's folder
     (what it does, formats, commands, files), a dated entry in `DECISIONS.md`,
     and a line in this repository's `CHANGELOG.md`.
 

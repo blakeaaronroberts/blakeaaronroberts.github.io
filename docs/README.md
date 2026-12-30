@@ -16,6 +16,8 @@ drafts go in `_drafts/`, which Quarto never renders; `templates/` is excluded).
 | [HOW_TO_update_a_pinned_copy.md](HOW_TO_update_a_pinned_copy.md) | Re-pin copies from `circuit-model` |
 | [STYLE.md](STYLE.md) | Documentation style guide |
 | [PROJECT_FORMAT.md](PROJECT_FORMAT.md) | The `project/0.1` file format |
+| [INFOHUB_README.md](INFOHUB_README.md) | The standalone demo in `infohub/`, how it is served and replaced |
+| [SITE_REVIEW_2026-12-29.md](SITE_REVIEW_2026-12-29.md) | Summary of the 2026-12-29 documentation pass, with suggestions |
 
 ## Handoffs and logs (agent process)
 
@@ -41,6 +43,8 @@ drafts go in `_drafts/`, which Quarto never renders; `templates/` is excluded).
 | [specs/](specs/) | UX specs (`shell1-ux-spec.md`, `shell2-10-ux.md`) |
 | [design/](design/icons.md) | Icon design notes and files |
 | [recipes/](recipes/README.md) | Fixed procedures for recurring work |
+| [guides/](guides/README.md) | The first drafts of the user guides; the rendered copies are in the repository's `guides/` folder |
+| [ux/](ux/) | UX rulings and interface notes from the designer |
 | [efficiency/](efficiency/README.md) | The efficiency log and how to read it |
 | [templates/](templates/) | Page templates: tutorial, how-to, reference, explanation (`.qmd`, not rendered) |
 | [approvals/](approvals/ui-strings.md) | Records of Blake's approvals |

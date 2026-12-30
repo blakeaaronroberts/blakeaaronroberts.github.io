@@ -2,6 +2,22 @@
 
 Notable choices for this repository (VISION.md §7): date, decision, reason. Newest first.
 
+## 2026-12-29: Development-only packages; vendored libraries (CHK1, STAB1, F26)
+
+**Decision.** Three packages are used on a developer's machine only. None is part of the site, its build or the publish
+workflow.
+
+| Component | Version | Licence | Where it is used |
+|---|---|---|---|
+| Lychee | 0.25.0 | Apache-2.0 | link check, `scripts/link-check.js`; installed separately, not in the repository |
+| playwright-core | 1.66.1 | Apache-2.0 | browser tests, `scripts/browser/` |
+| @axe-core/playwright and axe-core | 4.14.1 | MPL-2.0 | accessibility checks in `scripts/browser/` |
+
+Since the table of 2026-11-20 below, WaveDrom 3.7.0 and DigitalJS 0.14.2 moved from CDNs to `assets/vendor/`, and the
+site's fonts to `assets/fonts/` (F26). The licences are unchanged. The current list is `THIRD_PARTY.md`.
+
+**Why.** Blake approved the pre-commit hook, axe-core and Lychee on 2026-12-29.
+
 ## 2026-12-02: Re-pin to model-v0.16.0 (SIM1.3)
 
 **Decision.** `tools/schematic-editor/MODEL_PIN.json` now pins `model-v0.16.0` (077711a); `copy-model.js` rewrote `tools/shared/src/sim/`, `src/sv/` and `test/model/`. The logic tools keep `model-v0.10.0`. A disabled decoder outputs 0 and a disabled tristate buffer outputs Z (Blake). Models refuse `params.bits` above 1 until the word model exists.
