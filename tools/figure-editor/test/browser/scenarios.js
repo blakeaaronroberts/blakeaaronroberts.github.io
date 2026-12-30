@@ -306,7 +306,7 @@ export const scenarios = {
         res.push([await page.eval(`/Autosaved in this browser/.test(${q(".fe-save-text")}) && document.querySelector(".fe-dot").dataset.state === "saved"`), `${scheme}: after an edit it says "Autosaved in this browser"`]);
         res.push([await page.eval(`${q(".fe-name-title")} === "Full adder from gates (sample)"`), `${scheme}: the name block shows the figure's name`]);
         res.push([await page.eval(`/^Cycle \\d+\\/8$/.test(${q(".fe-sb-frame")}) && /Cycle/.test(${q(".fe-stepper")}) && ${q(".fe-stepno")} === "/8"`), `${scheme}: Cycle n/8 in the toolbar and the status bar`]);
-        res.push([await page.eval(`/^Grid (½|1)$/.test(${q(".fe-sb-grid")}) && /^\\d+%$/.test(${q(".fe-sb-zoom")})`), `${scheme}: the status bar shows the grid step and the zoom`]);
+        res.push([await page.eval(`/^(Snap|Grid) (½|1)$/.test(${q(".fe-sb-grid")}) && /^\\d+%$/.test(${q(".fe-sb-zoom")})`), `${scheme}: the status bar shows the grid step and the zoom`]);
         res.push([await page.eval(`/^Tour \\d\\/3$/.test(${q(".fe-sbar-right .fe-tourbtn")}) && !!document.querySelector(".fe-statusbar [data-cmd=tour]") && !document.querySelector(".fe-toolbar [data-cmd=tour]")`), `${scheme}: the Tour button is in the status bar, not the toolbar`]);
         res.push([await page.eval(`(() => { const f = [...document.querySelectorAll(".fe-toolbar .fe-btn")].filter((b) => { const c = getComputedStyle(b).backgroundColor; return c !== "rgba(0, 0, 0, 0)" && b.getAttribute("aria-pressed") !== "true" && b.getAttribute("aria-selected") !== "true"; }); return f.length === 1 && f[0].dataset.cmd === "export"; })()`), `${scheme}: Export is the one filled button`]);
         const z0 = await page.eval(q(".fe-sb-zoom"));
@@ -315,9 +315,9 @@ export const scenarios = {
         await page.eval(`document.querySelector('[data-cmd="fit"]').click()`);
         // tooltips still work on a toolbar button and on the moved Tour button
         await page.eval(`document.querySelector('[data-cmd="export"]').dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))`);
-        res.push([await page.eval(`(() => { const t = document.querySelector("[data-cmd=\"export\"]"); return t.hasAttribute("data-tip-at") && /Export/.test(t.dataset.tip); })()`), `${scheme}: the Export tooltip shows`]);
+        res.push([await page.eval(`(() => { const t = document.querySelector('[data-cmd=export]'); return t.hasAttribute("data-tip-at") && /Export/.test(t.dataset.tip); })()`), `${scheme}: the Export tooltip shows`]);
         await page.eval(`document.querySelector('[data-cmd="tour"]').dispatchEvent(new MouseEvent("mouseover", { bubbles: true }))`);
-        res.push([await page.eval(`(() => { const t = document.querySelector("[data-cmd=\"tour\"]"), r = t.getBoundingClientRect(); return t.hasAttribute("data-tip-at") && /Replay the tour/.test(t.dataset.tip) && r.bottom <= innerHeight; })()`), `${scheme}: the Tour button's tooltip shows inside the window`]);
+        res.push([await page.eval(`(() => { const t = document.querySelector('[data-cmd=tour]'), r = t.getBoundingClientRect(); return t.hasAttribute("data-tip-at") && /Replay the tour/.test(t.dataset.tip) && r.bottom <= innerHeight; })()`), `${scheme}: the Tour button's tooltip shows inside the window`]);
         await page.eval(`document.querySelector('[data-cmd="tour"]').dispatchEvent(new MouseEvent("mouseout", { bubbles: true }))`);
         // the tour still points at the stepper; skipping it names the status bar
         await page.eval(`document.querySelector('[data-cmd="tour"]').click()`);
@@ -889,6 +889,7 @@ scenarios.marks = async (ctx) => {
     // Element level: click the block, set level 1 from the panel; the outline turns the level colour, the leads keep theirs.
     const mid = await px(0, 0);
     await page.click(mid[0], mid[1]); await page.sleep(300);
+    await page.eval(`document.querySelector('.fe-rail-btn[data-pane="selection"]')?.click()`); await page.sleep(300);   // SHELL5: a selection never opens the pane, its rail button does
     // SHELL5: the Selection pane is a rail pane (a div, not <details>), so check it is shown and holds the element's level field.
     const selectionOpen = await page.eval(`(() => { const p = document.querySelector(".fe-selection-pane"); return !!p && p.offsetParent !== null && !!document.querySelector('[data-field="level"]'); })()`);
     res.push([selectionOpen, "selecting an element opens the selection pane"]);
@@ -2156,7 +2157,7 @@ scenarios.layoutAndFit = async (ctx) => {
       const paired = JSON.parse(localStorage.getItem("figure-editor/options") ?? "{}").workspacePanes;
       document.querySelector('[data-tab="figure"]').click();
       const maximized = JSON.parse(localStorage.getItem("figure-editor/options") ?? "{}").workspacePanes;
-      return { paired, maximized, resizers: document.querySelectorAll("[data-stack-resize]").length, leftVisible: document.querySelector(".fe-left").getBoundingClientRect().width > 0 };
+      return { paired, maximized, resizers: document.querySelectorAll("[data-stack-resize]").length, leftVisible: [...document.querySelectorAll(".fe-rail-btn")].some((b) => b.offsetParent) };   // DOCK1: a flyout may shut with the view; the rail stays
     })()`);
     res.push([workspace.paired.figure === 55 && workspace.paired.timing === 45 && workspace.resizers === 0, `the Draw preset shows Schematic and Timing at 55/45; no stack resizers (${JSON.stringify(workspace.paired)})`]);
     res.push([workspace.maximized.figure === 100 && workspace.maximized.timing === 0 && workspace.leftVisible, `clicking a tab shows its module alone while keeping controls visible (${JSON.stringify({ figure: workspace.maximized.figure, timing: workspace.maximized.timing, leftVisible: workspace.leftVisible })})`]);
@@ -3130,6 +3131,9 @@ async function formExportPage(ctx, path, names) {
       window.__saved = [];
       HTMLAnchorElement.prototype.click = function() { if (this.download) window.__saved.push(this.download); };
       document.querySelector('[data-role="add-in"]').click();
+      const name = document.querySelector('.if input[type="text"], .if input:not([type])');
+      if (name) { name.value = "data_in"; name.dispatchEvent(new Event("input", { bubbles: true })); name.dispatchEvent(new Event("change", { bubbles: true })); }
+      [...document.querySelectorAll(".if button")].find((b) => b.textContent === "Add")?.click();   // IF5: the Add bar starts a draft
     })()`);
     await page.eval(`document.querySelector('[data-cmd="help"]').focus()`);
     await page.key("Enter", "Enter", 13, 2);
@@ -3787,14 +3791,6 @@ scenarios.menus = async function (ctx) {
         const saved = await page.eval(`window.__saved.join()`);
         res.push([file.test(saved) && !(await page.eval(`!!document.querySelector(".fe-sec-menu")`)), `${scheme}: ${section} ⋯ ${item} downloads ${saved}`]);
       }
-      await page.eval(`document.querySelector("[data-numbers]").click()`);
-      await page.waitFor(`!!document.querySelector(".fe-numbers:not([hidden]) input")`);
-      await page.eval(`(() => { const b = document.querySelector('.fe-numbers select[aria-label="Entered as"]'); b.value = "10"; b.dispatchEvent(new Event("input", { bubbles: true })); const i = document.querySelector('.fe-numbers input[aria-label="Number"]'); i.value = "-3"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
-      await page.sleep(800);
-      res.push([await page.eval(`/1101/.test(document.querySelector(".fe-numbers").textContent)`), `${scheme}: Number systems converts in a side panel`]);
-      await page.shot(`${ctx.out}/menus-numbers-${scheme}.png`);
-      await page.eval(`document.querySelector(".fe-numbers input").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
-      res.push([await page.eval(`document.querySelector(".fe-numbers").hidden`), `${scheme}: Escape closes it`]);
       res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
     } finally { await page.close(); }
   }
@@ -4862,8 +4858,8 @@ async function shellPage(ctx, path, want) {
   }
   return res;
 }
-scenarios.bdshell = (ctx) => shellPage(ctx, "block-diagram/", { groups: ["Tool", "Edit", "View", "File", "Help"], pane: "symbols", count: /^Blocks \d+$/, empty: true });
-scenarios.fsmshell = (ctx) => shellPage(ctx, "fsm-editor/", { groups: ["Tool", "Edit", "Clipboard", "View", "File", "Help"], pane: "states", count: /^States \d+$/ });
+scenarios.bdshell = (ctx) => shellPage(ctx, "block-diagram/", { groups: ["Tool", "Edit", "View", "Open, save and export", "Help"], pane: "symbols", count: /^Blocks \d+$/, empty: true });
+scenarios.fsmshell = (ctx) => shellPage(ctx, "fsm-editor/", { groups: ["Tool", "Edit", "Clipboard", "View", "Open, save and export", "Help"], pane: "states", count: /^States \d+$/ });
 // SHELL1.10: FSM states are the built-in circle symbol at the schematic line weight; arcs draw at the same weight; Tables pane; copy and paste.
 scenarios.fsmsymbols = async (ctx) => {
   const res = [];

@@ -3489,6 +3489,10 @@ export async function mount(root, options = {}) {
     if (e.key === " ") { spaceHeld = true; e.preventDefault(); return; }
     if (e.key === "Escape") {
       e.preventDefault();
+      // Esc first dismisses a tooltip the keyboard brought up (it shows while its button has the focus)
+      const tipped = document.activeElement?.closest("[data-tip-at]");
+      for (const el of document.querySelectorAll("[data-tip-at]")) el.removeAttribute("data-tip-at");
+      if (tipped) { tipped.blur(); svg.focus({ preventScroll: true }); return; }
       if (wiring) { wiring = null; rubber = null; status("Wire cancelled."); render(); }
       else if (tool !== "select") commands.select();
       else { selection = none(); selectedJunction = null; render(); }
