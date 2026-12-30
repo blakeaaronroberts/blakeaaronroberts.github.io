@@ -1029,6 +1029,8 @@ export async function mount(root, options = {}) {
   }
 
 
+  /** SCHFIX: added to the message of an edit that pulled soldered wires apart. */
+  function jointsLost(before, after) { return !loadingDesign && D.lostJoint(before, after) ? " Wires that no longer cross lost their solder dot." : ""; }
   /** Make `next` the document, recorded as one undo step. */
   function commit(next, msg, { preserveLevels = false } = {}) {
     next = ensureFrameZero(preserveLevels ? next : resolveLogic(next, pack));
@@ -1037,7 +1039,7 @@ export async function mount(root, options = {}) {
     history.push(doc);
     doc = next;
     prune();
-    changed(msg, previous, { preserveLevels });
+    changed(`${msg ?? ""}${jointsLost(previous, doc)}`, previous, { preserveLevels });
     return true;
   }
 
@@ -3435,7 +3437,7 @@ export async function mount(root, options = {}) {
     const done = drags.end();   // one history step if the document changed (never for pan or box)
     if (done?.changed) {
       const msg = { "wire-end": "Moved a wire end.", resize: "Resized the block.", segment: "Moved a wire run.", move: "Moved." }[done.kind];
-      if (msg) changed(msg, done.base);
+      if (msg) changed(msg + jointsLost(done.base, doc), done.base);
     }
     drag = null;
   };

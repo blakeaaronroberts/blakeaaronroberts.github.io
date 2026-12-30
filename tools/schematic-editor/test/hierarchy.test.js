@@ -129,3 +129,31 @@ Deno.test("a new instance has the module's inputs on the left and outputs on the
   assertEquals(problems(r.doc), []);
   assertEquals(resolveLogic(r.doc, pack).elements.length, r.doc.elements.length, "levels still calculate with the new instance");
 });
+
+Deno.test("SCHFIX: a port tapped onto a wire stays in its module's net when a block inside gets a new pin", () => {
+  const point = (at) => ({ kind: "point", at });
+  let top = D.newDoc();
+  top.schema = "circuit/0.4";
+  const a = { elements: [], ports: [{ id: "x", dir: "in", at: [0, 0] }, { id: "y", dir: "out", at: [8, 0] }], nets: {}, wires: [], junctions: [], labels: [] };
+  top.modules = { A: a, B: { elements: [], ports: [], nets: {}, wires: [], junctions: [], labels: [] } };
+  let b = openModule(top, "B");
+  b = D.addElement(b, pack, "block", [0, 0], 0, instanceParams("A", a)).doc;
+  const wire = D.addWire(b, pack, { kind: "pin", ref: "blk1.y" }, point([40, 0]));
+  const y = D.endpoint(wire.doc, pack, "blk1.y").at[1];
+  b = D.addPort(wire.doc, pack, [30, y], "out", wire.id);
+  const port = b.id;
+  // A second wire soldered across the first, with a port of its own: also on the net.
+  const across = D.addWire(b.doc, pack, point([20, -20]), point([20, 20]));
+  const end = D.addPort(across.doc, pack, [20, -20], "in");
+  top = closeModule(top, D.connectWiresAt(end.doc, pack, [20, y], [wire.id, across.id]), "B", pack).doc;
+  const nets = (body) => Object.values(body.nets).map((r) => [...r].sort());
+  assertEquals(nets(top.modules.B), [["blk1.y", port, end.id].sort()]);
+  for (const [dir, at] of [["in", [0, 8]], ["out", [8, 8]]]) {   // a new pin on y's side moves y, and its wire with it
+    const edited = D.addPort(openModule(top, "A"), pack, at, dir).doc;
+    const { doc, synced } = closeModule(top, edited, "A", pack);
+    assertEquals(synced.length, 1);
+    assertEquals(nets(doc.modules.B), nets(top.modules.B), dir);
+    assertEquals(Object.values(D.deriveNets(openModule(doc, "B"), pack)).map((r) => [...r].sort()), nets(top.modules.B), `${dir}: opened again`);
+    assertEquals(doc.modules.B.groups, undefined, "a module entry never holds editor data");
+  }
+});

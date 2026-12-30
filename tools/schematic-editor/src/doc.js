@@ -177,7 +177,16 @@ export function setBlockParams(doc, pack, id, patch) {
     }
   }
   el.params = next;
-  return normalize(doc, pack);
+  if (plainObject(doc.groups?.pin_taps)) {   // a pin lying on a wire's run: its tap follows a rename and goes with the pin
+    const taps = Object.entries(doc.groups.pin_taps).flatMap(([ref, wire]) => {
+      const pin = ref.startsWith(`${id}.`) ? ref.slice(id.length + 1) : null;
+      if (pin === null || !(rename.has(pin) || gone.has(pin))) return [[ref, wire]];
+      return rename.has(pin) ? [[`${id}.${rename.get(pin)}`, wire]] : [];
+    });
+    if (taps.length) doc.groups.pin_taps = Object.fromEntries(taps); else delete doc.groups.pin_taps;
+    if (!Object.keys(doc.groups).length) delete doc.groups;
+  }
+  return followWires(before, normalize(doc, pack), pack);
 }
 
 /**
@@ -198,7 +207,7 @@ export function resizeBlock(doc, pack, id, handle, dw, dh) {
   const e = out.elements.find((q) => q.id === id);
   e.params = canonicalParams({ ...el.params, w, h });
   e.at = [e.at[0] + shift[0], e.at[1] + shift[1]];
-  return normalize(out, pack);
+  return followWires(doc, normalize(out, pack), pack);
 }
 
 /**
@@ -247,7 +256,75 @@ export function moveSelection(doc, pack, sel, d) {
   for (const crossing of doc.groups?.solder_crossings ?? []) {
     if (crossing.wires.every((id) => whole.has(id))) crossing.at = add(crossing.at, d);
   }
-  return followPortTaps(base, keepConnected(base, doc, pack, whole), pack, ports);
+  return followWires(base, keepConnected(base, doc, pack, whole), pack, { skip: ports, d });
+}
+
+/** The grid points on the wire with corners `c`, in order. */
+function gridPoints(c) {
+  const out = [[...c[0]]];
+  for (let i = 1; i < c.length; i++) {
+    const [a, b] = [c[i - 1], c[i]], dx = b[0] - a[0], dy = b[1] - a[1];
+    let n = Math.abs(dx), m = Math.abs(dy);
+    while (m) [n, m] = [m, n % m];
+    for (let k = 1; k <= n; k++) out.push([a[0] + (dx / n) * k, a[1] + (dy / n) * k]);
+  }
+  return out;
+}
+
+/**
+ * SCHFIX: a soldered crossing follows its wires. Where a wire no longer runs through the joint, each pair it made there
+ * is soldered where the two cross now: at the joint moved by `d` if they do, else at the crossing nearest the old joint.
+ * A pair that no longer crosses is no longer joined. Mutates `doc` (a working copy of `base`).
+ */
+function followCrossings(base, doc, pack, d = [0, 0]) {
+  const list = doc.groups?.solder_crossings;
+  if (!list?.length) return doc;
+  const cornersIn = (from, id) => { const w = from.wires.find((x) => x.id === id); return w ? wireCorners(from, pack, w) : null; };
+  const out = [];
+  let changed = false;
+  const solder = (at, wires) => {
+    const there = out.find((c) => same(c.at, at) && c.wires.some((id) => wires.includes(id)));
+    if (there) there.wires = [...new Set([...there.wires, ...wires])]; else out.push({ at: [...at], wires: [...wires] });
+  };
+  for (const { at, wires } of list) {
+    const now = new Map(wires.map((id) => [id, cornersIn(doc, id)]));
+    const joined = wires.filter((id) => { const c = cornersIn(base, id); return c && now.get(id) && onPolyline(at, c); });
+    const off = joined.filter((id) => !onPolyline(at, now.get(id)));
+    if (!off.length) { solder(at, wires); continue; }
+    changed = true;
+    const stay = wires.filter((id) => !off.includes(id));
+    if (stay.length > 1) solder(at, stay);
+    const moved = add(at, d), far = (p) => Math.abs(p[0] - at[0]) + Math.abs(p[1] - at[1]);
+    for (const id of off) {
+      const points = [moved, ...gridPoints(now.get(id)).sort((p, q) => far(p) - far(q))];
+      for (const other of joined) {
+        if (other === id) continue;
+        const p = points.find((q) => onPolyline(q, now.get(id)) && onPolyline(q, now.get(other)));
+        if (p) solder(p, wires.filter((x) => x === id || x === other));
+      }
+    }
+  }
+  if (!changed) return doc;
+  if (out.length) doc.groups.solder_crossings = out; else delete doc.groups.solder_crossings;
+  if (!Object.keys(doc.groups).length) delete doc.groups;
+  return doc;
+}
+
+/** After an edit of `base`: the ports lying on a wire's run and the soldered crossings follow the wires. `skip`: ports already placed. */
+export const followWires = (base, doc, pack, { skip, d } = {}) => followCrossings(base, followPortTaps(base, doc, pack, skip), pack, d);
+
+/** Whether an edit pulled apart two soldered wires that are both still there. */
+export function lostJoint(before, after) {
+  const ids = new Set(after.wires.map((w) => w.id)), now = after.groups?.solder_crossings ?? [];
+  return (before.groups?.solder_crossings ?? []).some(({ wires }) => {
+    const left = wires.filter((id) => ids.has(id));
+    const reached = new Set(left.slice(0, 1));
+    for (let size = 0; size !== reached.size;) {
+      size = reached.size;
+      for (const c of now) if (c.wires.some((id) => reached.has(id))) c.wires.forEach((id) => reached.add(id));
+    }
+    return left.some((id) => !reached.has(id));
+  });
 }
 
 /** NB1: a port that lay on a wire's run keeps lying on it when the wire is reshaped: it slides to the nearest point of the new run. */
@@ -356,13 +433,14 @@ function keepConnected(base, doc, pack, reshaped) {
 
 /** Rotate elements 90 degrees counter-clockwise about their own origins. */
 export function rotateElements(doc, pack, ids) {
+  const base = doc;
   doc = clone(doc);
   for (const el of doc.elements) {
     if (!ids.includes(el.id)) continue;
     const r = ((el.rotation ?? 0) + 90) % 360;
     if (r) el.rotation = r; else delete el.rotation;
   }
-  return normalize(doc, pack);
+  return followWires(base, normalize(doc, pack), pack);
 }
 
 /**
@@ -372,6 +450,7 @@ export function rotateElements(doc, pack, ids) {
  */
 export function mirrorElements(doc, pack, ids, axis = "h") {
   if (axis !== "h" && axis !== "v") throw new Error('axis must be "h" or "v"');
+  const base = doc;
   doc = clone(doc);
   const refused = [];
   for (const el of doc.elements) {
@@ -382,7 +461,51 @@ export function mirrorElements(doc, pack, ids, axis = "h") {
     const r = ((axis === "v" ? 180 : 0) - (el.rotation ?? 0) + 360) % 360;
     if (r) el.rotation = r; else delete el.rotation;
   }
-  return { doc: normalize(doc, pack), refused };
+  return { doc: followWires(base, normalize(doc, pack), pack), refused };
+}
+
+const plainObject = (v) => v && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * Editor data is kept by wire, element or port id, and nextId gives a deleted part's id out again. Every record of an id
+ * that `live` refuses is dropped, so the next part with that id starts clean. Mutates `doc.groups` (call on a clone).
+ * With `to`, a map of old ids to new ones, the records kept follow the renamed parts.
+ */
+function dropRecords(doc, live, to = new Map()) {
+  const now = (id) => to.get(id) ?? id;
+  const groups = doc.groups;
+  if (!groups) return;
+  const kept = (map) => plainObject(map) ? Object.fromEntries(Object.entries(map).filter(([id]) => live(id)).map(([id, v]) => [now(id), v])) : map;
+  for (const key of ["wire_labels", "wire_label_style", "level_tag_style", "port_levels", "logic_generated_levels"]) {
+    const map = groups[key], next = kept(map);
+    if (!plainObject(map) || !Object.keys(map).length) continue;
+    if (Object.keys(next).length) groups[key] = next; else delete groups[key];
+  }
+  if (Array.isArray(groups.logic_history)) groups.logic_history = groups.logic_history.map(kept);
+  if (Array.isArray(groups.frames)) {
+    groups.frames = groups.frames.map((frame) => {
+      if (!plainObject(frame)) return frame;
+      const out = { ...frame };
+      if (plainObject(out.levels)) out.levels = kept(out.levels);
+      if (plainObject(out.calculated) && !Object.keys(out.calculated = kept(out.calculated)).length) delete out.calculated;
+      if (Array.isArray(out.forced) && !(out.forced = out.forced.filter(live).map(now)).length) delete out.forced;
+      return out;
+    });
+  }
+  if (plainObject(groups.scenario)) {
+    const s = { ...groups.scenario };
+    if (plainObject(s.initial) && !Object.keys(s.initial = kept(s.initial)).length) delete s.initial;
+    if (Array.isArray(s.force) && !(s.force = s.force.filter((f) => live(f?.id)).map((f) => ({ ...f, id: now(f.id) }))).length) delete s.force;
+    if (Object.keys(s).length || !Object.keys(groups.scenario).length) groups.scenario = s; else delete groups.scenario;
+  }
+  if (!Object.keys(groups).length) delete doc.groups;
+}
+
+/** Drop the records of parts the drawing does not have (files saved before SCHFIX kept those of deleted parts). Mutates `doc`. */
+export function dropDeadRecords(doc) {
+  const ids = allIds(doc);
+  dropRecords(doc, (id) => ids.has(id));
+  return doc;
 }
 
 /** Delete elements and wires. Wires that ended on deleted things keep their drawn end as a free end. */
@@ -435,9 +558,16 @@ export function deleteSelection(doc, pack, sel) {
   if (doc.groups?.mechanical_links) {
     doc.groups.mechanical_links = doc.groups.mechanical_links.filter((l) => !els.has(l.a) && !els.has(l.b));
     if (!doc.groups.mechanical_links.length) delete doc.groups.mechanical_links;
-    if (!Object.keys(doc.groups).length) delete doc.groups;
   }
-  return normalize(doc, pack);
+  const signals = doc.groups?.signal_labels;
+  if (plainObject(signals)) {   // by signal name: a deleted port's goes, unless another port or a net label has that name
+    const named = new Set([...doc.ports.flatMap((p) => [p.id, p.label?.trim()]), ...doc.wires.map((w) => doc.groups.wire_labels?.[w.id])]);
+    for (const id of ports) if (!named.has(id)) delete signals[id];
+    if (!Object.keys(signals).length) delete doc.groups.signal_labels;
+  }
+  const gone = new Set([...els, ...ports, ...ws]);
+  dropRecords(doc, (id) => !gone.has(id));
+  return followWires(before, normalize(doc, pack), pack);
 }
 
 /**
@@ -518,7 +648,7 @@ export function moveWireEnd(doc, pack, id, side, target) {
   if (!at || !other) throw new Error("the wire endpoint does not exist");
   if (same(at, other) && !wire.via?.length) throw new Error("a wire needs some length");
   wire[side] = end;
-  return keepConnected(doc, next, pack, new Set());
+  return followWires(doc, keepConnected(doc, next, pack, new Set()), pack);
 }
 
 // ---- copy and paste --------------------------------------------------------------------
@@ -692,6 +822,11 @@ export function setPort(doc, pack, id, fields) {
     const styles = doc.groups?.label_style;
     if (styles?.[`port:${id}`]) { styles[`port:${fields.id}`] = styles[`port:${id}`]; delete styles[`port:${id}`]; }
     p.id = fields.id;
+    const signals = doc.groups?.signal_labels;
+    if (plainObject(signals) && id in signals && !(fields.id in signals)) {
+      doc.groups.signal_labels = Object.fromEntries(Object.entries(signals).map(([name, text]) => [name === id ? fields.id : name, text]));
+    }
+    dropRecords(doc, () => true, new Map([[id, fields.id]]));
   }
   return normalize(doc, pack);
 }
@@ -1325,6 +1460,7 @@ export function parse(text) {
     if (kept.length) doc.groups.mechanical_links = kept; else delete doc.groups.mechanical_links;
   }
   cleanLabelFonts(doc);
+  dropDeadRecords(doc);
   return { doc: structuredClone(doc), nets: raw.nets ?? {} };
 }
 
@@ -1387,7 +1523,7 @@ export function moveWireSegment(doc, pack, wireId, index, d) {
     if (j.on !== wireId || !onSegment(j.at, A, B)) continue;
     if (j.at[along] >= lo && j.at[along] <= hi) j.at = add(j.at, s);
   }
-  return followPortTaps(base, keepConnected(base, doc, pack, new Set([wireId])), pack);
+  return followWires(base, keepConnected(base, doc, pack, new Set([wireId])), pack, { d: s });
 }
 
 /** An element's own point (grid steps) in the document frame: its origin plus the point turned by its rotation and mirror. */
