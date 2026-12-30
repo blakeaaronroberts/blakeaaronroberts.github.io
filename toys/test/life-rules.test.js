@@ -37,3 +37,33 @@ Deno.test("oscillation maps the old 5% setting to 75% with finer steps", () => {
   assert(formatOscillationChance(oscillationFlipChance(100)) === '≈0.3333%', "repeating chance was not labeled as approximate");
   assert(formatOscillationChance(oscillationFlipChance(1)) === '≈0.0033%', "smallest setting displayed incorrectly");
 });
+
+const conwayPage = Deno.readTextFileSync(new URL("../conway.qmd", import.meta.url)).replace(/\r\n/g, "\n");
+const pageFunction = (name) => conwayPage.match(new RegExp(`function ${name}\\([\\s\\S]*?\\n}`))[0];
+
+Deno.test("Conway speed setting is met on average at 60 Hz", () => {
+  const nextDue = new Function(`${pageFunction("nextDue")}; return nextDue;`)();
+  for (const speed of [1, 6, 21, 25, 29, 32]) {
+    let last = 0, steps = 0;
+    for (let f = 1; f <= 6000; f++) {
+      const now = f * 1000 / 60;
+      if (now - last >= 1000 / speed) { steps++; last = nextDue(last, now, 1000 / speed); }
+    }
+    if (Math.abs(steps / 100 - speed) > 0.05) throw new Error(`${speed}: ${steps / 100}`);
+  }
+});
+
+Deno.test("Conway slider drag keeps one run in the history", () => {
+  const drag = new Function(`
+    let sliderDragging = false, nextRunNumber = 2, currentRun = { number: 1, startedBy: "Page open", startedAt: "2026-01-01" };
+    const historyRecords = [currentRun];
+    ${pageFunction("dropSliderRun")}
+    for (let i = 0; i < 14; i++) {
+      dropSliderRun("Initial density"); sliderDragging = true;
+      currentRun = { number: nextRunNumber++, startedBy: "Initial density", startedAt: "2026-01-01" };
+      historyRecords.push(currentRun);
+    }
+    sliderDragging = false; dropSliderRun("Initial density");
+    return historyRecords.map((r) => r.number);`);
+  if (drag().join() !== "1,2") throw new Error(drag().join());
+});

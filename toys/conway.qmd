@@ -2296,6 +2296,16 @@ function beginCurrentRun(reason, initialPopulation, persist = true) {
   if (persist) saveHistory(true);
 }
 
+// One slider drag (or a burst of key presses) keeps one run: each new value replaces the run the last one started.
+let sliderDragging = false;
+function dropSliderRun(reason) {
+  if (!currentRun || currentRun.startedBy !== reason) return;
+  if (!sliderDragging && Date.now() - Date.parse(currentRun.startedAt) >= 1000) return;
+  historyRecords.splice(historyRecords.indexOf(currentRun), 1);
+  nextRunNumber = currentRun.number;
+  currentRun = null;
+}
+
 function startNewSimulation(reason, initialize) {
   finishCurrentRun(reason, false);
   discoveryPan = null;
@@ -2367,7 +2377,13 @@ toggleControlsBtn.addEventListener('click', () => {
   toggleControlsBtn.textContent = nextExpanded ? '−' : '+';
 });
 
+for (const slider of [gridSizeSlider, densitySlider]) {
+  for (const type of ['change', 'pointerup', 'pointercancel', 'blur']) slider.addEventListener(type, () => { sliderDragging = false; });
+}
+
 gridSizeSlider.addEventListener('input', (e) => {
+  dropSliderRun('Grid size');
+  sliderDragging = true;
   gridSizeValue.textContent = e.target.value;
   startNewSimulation('Grid size', () => {
     game.updateParams(parseInt(e.target.value), game.agingFactor, game.neighborhood, game.oscillationFactor);
@@ -2381,6 +2397,8 @@ speedSlider.addEventListener('input', (e) => {
 });
 
 densitySlider.addEventListener('input', (e) => {
+  dropSliderRun('Initial density');
+  sliderDragging = true;
   densityValue.textContent = e.target.value;
   startNewSimulation('Initial density', () => game.randomize(parseInt(e.target.value)));
 });
@@ -2414,6 +2432,7 @@ resetBtn.addEventListener('click', () => {
 pauseBtn.addEventListener('click', () => {
   game.isPaused = !game.isPaused;
   pauseBtn.textContent = game.isPaused ? 'Resume' : 'Pause';
+  game.lastFrameTime = 0;
   setCurrentRunStatus(game.isPaused ? 'Paused' : 'Running');
   if (!game.isPaused && game.discoveryHighlight?.until === Infinity) {
     game.discoveryHighlight.until = performance.now() + 8000;
@@ -2428,6 +2447,11 @@ pauseBtn.addEventListener('click', () => {
 
 let lastUpdateTime = 0;
 const minFrameInterval = 1000 / 60;
+
+// Keeps the time left over after a step, so the average rate matches the setting. Carries at most one interval.
+function nextDue(last, now, interval) {
+  return Math.max(last + interval, now - interval);
+}
 
 function animate(currentTime) {
   if (currentTime - lastUpdateTime >= minFrameInterval) {
@@ -2456,14 +2480,14 @@ function animate(currentTime) {
         }
 
         updateCurrentRun(liveCount);
-        game.lastFrameTime = currentTime;
+        game.lastFrameTime = nextDue(game.lastFrameTime, currentTime, speedMs);
       }
     }
 
     if (game.patternDirty) refreshPatterns();
     if (patternInfo.open && !worldPanel.hidden && Date.now() - lastWorldRender >= 500) renderWorld();
     game.draw();
-    lastUpdateTime = currentTime;
+    lastUpdateTime = nextDue(lastUpdateTime, currentTime, minFrameInterval);
   }
 
   requestAnimationFrame(animate);
