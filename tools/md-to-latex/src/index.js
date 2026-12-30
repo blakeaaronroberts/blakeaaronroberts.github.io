@@ -1,5 +1,5 @@
-// The Markdown to LaTeX module (tools/md-to-latex). Stand-alone: a page, not a tool-interface module, so it is not in
-// tools/shared/src/tools.js. The page code loads on mount; the converter is pure (convert.js).
+// The Markdown to LaTeX module (tools/md-to-latex). Stand-alone: a page, listed in tools/shared/src/tools.js, but
+// not a tool-interface module: it reads and writes no shared state. The page code loads on mount; the converter is pure (convert.js).
 //
 //   await mount(element)   the page: paste or open Markdown, copy or download the .tex
 //   toDocument(md, { cls }) -> { tex, meta, cites, figures, warnings }   (convert.js, no DOM)

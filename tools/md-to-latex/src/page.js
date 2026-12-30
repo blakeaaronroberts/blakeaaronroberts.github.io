@@ -33,7 +33,15 @@ export function mount(element) {
   const warnings = h("ul", { class: "mdl-warnings" });
   const named = h("div", { class: "mdl-named" });
 
+  let timer = 0;   // typing re-converts after a short pause, not on every key
+  /** The LaTeX of the text as it is now; without any, says why and returns false. */
+  const ready = () => {
+    if (timer) run();
+    if (!current.tex) status.textContent = src.value.trim() ? S.failed : S.empty;
+    return !!current.tex;
+  };
   const copy = h("button", { type: "button", class: "ui-btn is-primary", text: S.copy, on: { click: async () => {
+    if (!ready()) return;
     try { await navigator.clipboard.writeText(current.tex); status.textContent = S.copied; }
     catch {
       const range = document.createRange(); range.selectNodeContents(preview);
@@ -42,6 +50,7 @@ export function mount(element) {
     }
   } } });
   const download = h("button", { type: "button", class: "ui-btn", text: S.download, on: { click: () => {
+    if (!ready()) return;
     const url = URL.createObjectURL(new Blob([current.tex], { type: "application/x-tex" }));
     const a = h("a", { href: url, download: texName(fileName) });
     document.body.append(a); a.click(); a.remove();
@@ -62,6 +71,7 @@ export function mount(element) {
   };
 
   const run = () => {
+    clearTimeout(timer); timer = 0;
     const md = src.value;
     if (!md.trim()) {
       current = { tex: "", warnings: [], figures: [], cites: [] };
@@ -72,8 +82,12 @@ export function mount(element) {
     show();
   };
 
-  let timer = 0;   // typing re-converts after a short pause, not on every key
-  src.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 250); });
+  const forget = () => { fileName = ""; file.value = ""; };   // the text is no longer that file's: the download name follows
+  src.addEventListener("paste", () => { if (src.selectionStart === 0 && src.selectionEnd === src.value.length) forget(); });
+  src.addEventListener("input", () => {
+    if (!src.value) forget();
+    clearTimeout(timer); timer = setTimeout(run, 250);
+  });
   cls.addEventListener("change", run);
   file.addEventListener("change", async () => {
     const f = file.files?.[0];

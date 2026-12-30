@@ -26,7 +26,7 @@ const CORPORATE = [
 const WIDE = { section: 9, subsection: 8, deeper: 7 };
 
 export const STYLES = Object.freeze({
-  ieee: { id: "ieee", documentclass: "\\documentclass[journal,onecolumn,11pt]{IEEEtran}", preamble: [], space: { section: 5, subsection: 4, deeper: 3 }, tableStyle: "", xcolor: false },
+  ieee: { id: "ieee", documentclass: "\\documentclass[journal,onecolumn,11pt]{IEEEtran}", preamble: ["\\providecommand{\\subparagraph}[1]{\\paragraph{#1}}"], space: { section: 5, subsection: 4, deeper: 3 }, tableStyle: "", xcolor: false },
   article: { id: "article", documentclass: "\\documentclass[11pt]{article}", preamble: ["\\raggedbottom"], space: WIDE, tableStyle: "", xcolor: false },
   corporate: { id: "corporate", documentclass: "\\documentclass[11pt]{article}", preamble: [...CORPORATE, "\\raggedbottom"], space: WIDE, tableStyle: "corporate", xcolor: true },
 });

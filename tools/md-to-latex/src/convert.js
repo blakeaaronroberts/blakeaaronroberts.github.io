@@ -6,7 +6,7 @@
 //     cls      "IEEEtran" (default), "article" or "corporate" (Word-style business report; pdflatex, standard fonts)
 //     figures  the file names the text uses; the files must be supplied with the LaTeX
 //     cites    the citation keys; they need an entry in references.bib
-import { inline, mdToLatex, parseFrontMatter } from "../../doc-generator/src/index.js";
+import { inline, mdToLatex, parseFrontMatter, unicodeDecls } from "../../doc-generator/src/index.js";
 import { S, fill } from "./strings.js";
 
 export const CLASSES = ["IEEEtran", "article", "corporate"];
@@ -65,13 +65,13 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
   if (!m.title) warnings.push({ code: "no-title", message: S.warn.noTitle });
   const title = m.title ? inline(m.title, ctx) : "";
   const authors = (m.author ?? []).map((a) => inline(a, ctx));
-  const date = !m.date ? "" : /^\$?\s*(\\today|today)\s*\$?$/.test(m.date.trim()) ? "\\today" : inline(m.date, ctx);
+  const date = !m.date ? "" : /^\$?\s*(\\today|today|now|last-modified)\s*\$?$/.test(m.date.trim()) ? "\\today" : inline(m.date, ctx);
 
   const pre = [
     PREAMBLE[CLASSES.includes(cls) ? cls : "IEEEtran"],
-    "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{subcaption}", "\\usepackage{tabularx}", "\\usepackage{amsmath}", "\\usepackage{hyperref}",
+    "\\usepackage{graphicx}", "\\usepackage{float}", "\\usepackage{subcaption}", "\\usepackage{tabularx}", "\\usepackage{amsmath}", "\\usepackage{amssymb}", "\\usepackage{hyperref}",
     "\\usepackage{needspace}", "\\clubpenalty=10000", "\\widowpenalty=10000", "\\displaywidowpenalty=10000",
-    ...(ieee ? [] : ["\\raggedbottom"]),
+    ...(ieee ? ["\\providecommand{\\subparagraph}[1]{\\paragraph{#1}}"] : ["\\raggedbottom"]),   // IEEEtran has no \subparagraph
     `\\title{${title}}`,
     `\\author{${authors.join(" \\and ")}}`,
   ];
@@ -90,7 +90,7 @@ export function toDocument(md, { cls = "IEEEtran" } = {}) {
   for (const f of body.figures) warnings.push({ code: "figure-file", message: fill(S.warn.figureFile, { name: f.source }) });
 
   return {
-    tex: [...pre, "", ...doc, "\\end{document}", ""].join("\n"),
+    tex: [...pre, ...unicodeDecls(doc.join("\n")), "", ...doc, "\\end{document}", ""].join("\n"),
     meta: m,
     cites,
     figures: body.figures.map((f) => f.source),

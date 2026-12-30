@@ -1,6 +1,6 @@
 # Browser tests
 
-Playwright tests: checks 1 to 29 are in `docs/batches/STAB1-checks.md`; 30 to 35 place, connect, rename, delete, undo and open in the Block Diagram, on its own page and in the Workbench tab; 36 covers its starter example, double-click rename, alignment guides and Ctrl+D; 37 covers the Slides Markdown box and Export; 38 covers the interface of an open arrow; 39 draws maths with every other host blocked; 60 runs a sequence in the State Machine, selects from a flag and closes a gap. Check 3 follows BDHOT1: Selection and the tool pane share a side and replace each other. They drive the Chrome already installed on this machine against the rendered site. The publish workflow does not run them.
+Playwright tests: checks 1 to 29 are in `docs/batches/STAB1-checks.md`; 30 to 35 place, connect, rename, delete, undo and open in the Block Diagram, on its own page and in the Workbench tab; 36 covers its starter example, double-click rename, alignment guides and Ctrl+D; 37 covers the Slides Markdown box and Export; 38 covers the interface of an open arrow; 39 draws maths with every other host blocked; 51 converts, downloads and renames on the Markdown to LaTeX page; 60 runs a sequence in the State Machine, selects from a flag and closes a gap. Check 3 follows BDHOT1: Selection and the tool pane share a side and replace each other. They drive the Chrome already installed on this machine against the rendered site. The publish workflow does not run them.
 
 ## Run
 
