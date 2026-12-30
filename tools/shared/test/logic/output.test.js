@@ -1,3 +1,4 @@
+// The logic tools' LaTeX and Markdown text forms (src/logic/output.js).
 import { textFormats, tableFormats } from "../../src/logic/output.js";
 
 const assert = (c, m) => { if (!c) throw new Error(m ?? "assertion failed"); };

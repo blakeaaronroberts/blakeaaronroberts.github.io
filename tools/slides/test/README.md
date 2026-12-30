@@ -5,7 +5,13 @@ Deno tests. `quarto run tools/slides/test/run.js` starts Quarto's Deno with `den
 | File | Covers |
 |---|---|
 | `slides.test.js`, `outputs.test.js` | Marp rendering, `circuit` blocks, output formats |
-| `blocks.test.js`, `edit.test.js`, `insert.test.js`, `sl2a/b/c.test.js`, `px15.test.js` | Markdown edits and slide operations, essentials, project ZIP wiring |
+| `blocks.test.js`, `edit.test.js`, `insert.test.js`, `px15.test.js` | Markdown edits and slide operations, project ZIP wiring |
+| `sl2a.test.js`, `sl2b.test.js` | Marp directives and inline HTML behind the sanitiser; built-in and custom themes |
+| `sl2c.test.js`, `sl2c2.test.js` | Per-slide colour, notes, emoji and fit; the theme builder |
+| `sl2b2.test.js`, `sl2d1.test.js`, `sl2d2.test.js`, `sl2d3b.test.js` | Picture drag, size and place, body fit; free text boxes and their handles |
+| `toolbar.test.js`, `wrap.test.js` | The toolbar's icons, names and groups; bold, italic and code on a source selection |
+| `rev2b.test.js`, `rev2b-sri.test.js`, `secsl.test.js`, `f26sl.test.js` | Exported HTML carries nothing active except its own hashed script; MathJax is pinned; no font from another site |
+| `ux2b2.test.js`, `ux2sl.test.js` | The main preview is found by its class; shared select, floating labels, focus role |
 | `layout.test.js`, `figures.test.js` | Layout regions and placement; `figure` blocks |
 | `bundle.test.js` | Deck ZIP / folder, and the vendored Marp `MANIFEST.json` hashes |
 | `mount.test.js`, `shell.test.js`, `embed.test.js`, `sec1.test.js`, `mdhighlight.test.js` | `mount()` and `destroy()` against the DOM stub (no listener, observer or timer left behind), shell wiring, embed storage keys (`storageFor`), security (CSP, sanitising, remote addresses) |

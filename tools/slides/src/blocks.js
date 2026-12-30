@@ -121,9 +121,11 @@ export function writeBlock(md, block, value) {
   return md.slice(0, block.from) + value.replace(/\n/g, eolOf(md)) + md.slice(block.to);
 }
 
+/** The styles the bar offers a text block. */
 export const STYLES = ["text", "h1", "h2", "h3", "bullet", "number"];
 const PREFIX = { text: "", h1: "# ", h2: "## ", h3: "### ", bullet: "- ", number: "1. " };
 
+/** Which of STYLES a block has now. */
 export function styleOf(md, block) {
   const line = linesOf(md)[block.first].text;
   if (block.kind === "heading") return `h${Math.min(3, /#+/.exec(line)?.[0].length ?? 1)}`;
@@ -221,6 +223,7 @@ function parts(body) {
   return { lead, core: rest.slice(0, rest.length - tail.length), tail };
 }
 
+/** Move slide `index` one place back or forward (`dir` -1 or 1). */
 export function moveSlide(md, index, dir) {
   const slides = slidesOf(md), to = index + dir;
   if (to < 0 || to >= slides.length || !slides[index]) return { text: md, index };
@@ -239,11 +242,13 @@ export function newSlide(md, index, content) {
   return { text: md + gap + "---" + eol + eol + body + eol, index: at + 1 };
 }
 
+/** Copy slide `index` after itself. */
 export function duplicateSlide(md, index) {
   const s = slidesOf(md)[index];
   return s ? newSlide(md, index, parts(md.slice(s.start, s.end)).core.replace(/\r\n/g, "\n")) : { text: md, index };
 }
 
+/** Remove slide `index`. */
 export function deleteSlide(md, index) {
   const slides = slidesOf(md), s = slides[index];
   if (!s) return { text: md, index };

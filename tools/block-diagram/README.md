@@ -5,7 +5,7 @@ interface (`tools/shared/src/tool.js`, interface 1) and a **configuration of the
 (`tools/shared/src/editor/`, `createEditor`). The Interface Definition tool is a second configuration of the same core and
 reuses this tool's config and strings.
 
-Status: draft. Written from the source on 2026-12-16; where this page and the code disagree, the code wins.
+Status: draft. Checked against the source on 2026-12-29; where this page and the code disagree, the code wins.
 
 ## Position in the hierarchy
 
@@ -22,6 +22,7 @@ flowchart TD
     DRW["src/draw.js<br/>SVG"]
     VWS["src/views.js<br/>naming rule, three views"]
     LNK["src/links.js<br/>interface set store"]
+    STA["src/starter.js<br/>starter example"]
     STR["src/strings.js"]
   end
   CORE["shared/src/editor<br/>createEditor, router, symbols/block.js"]
@@ -29,6 +30,7 @@ flowchart TD
   IDX --> CFG --> DOC
   CFG --> DRW
   CFG --> STR
+  CFG --> STA --> DOC
   IDX --> LNK
   LNK --> DES
   VWS --> DOC
@@ -107,7 +109,7 @@ export { config, createConfig, STRINGS } from "./config.js";
 | Version | Adds |
 |---|---|
 | 0.1, 0.2 | Free ports `{ shape, w, h in px, ports: [{ id, side, t }] }`; read by `migrateBlock` (a port becomes a pin on its side) |
-| 0.3 | Not stated in the source comments; 0.3 files open and migrate |
+| 0.3 | The source does not say what it added; 0.3 files open and migrate |
 | 0.4 | An edge's optional corners `via: [[x, y], ...]` in px |
 | 0.5 | Grid ports `@<side><k>` (BUG17): every 10 px mark on a box border is a port, corners excluded |
 | 0.6 | An edge's optional `interfaceId`, the link to an interface definition |
@@ -141,7 +143,7 @@ memory for tests. The key is `interface-definition/interfaces`, under the diagra
 
 ```mermaid
 flowchart LR
-  IN["load('block-diagram', text)<br/>Open, project ZIP"] --> PRS["doc.parse<br/>migrate 0.1 to 0.5"]
+  IN["load('block-diagram', text)<br/>Open, project ZIP"] --> PRS["doc.parse<br/>migrate 0.1 to 0.6"]
   PRS --> D[("document")]
   UI["modes: Select, Connect<br/>pointer: drag, resize, border port"] --> ED["pure edits in doc.js"]
   ED --> D
@@ -198,8 +200,6 @@ Rules: every edit returns a new document; colours and fonts from `themes/`; no s
 
 ## Known drift
 
-- The earlier page said the format was `block-diagram/0.5`; `FORMAT` is `block-diagram/0.7`.
-- It named the strings file `strings/block-diagram.md`; the file is `tools/block-diagram/strings.md`.
 - `MIN_SIZE` (`doc.js`) is unused outside its file (engineer review REV1, Appendix B).
 
 ## Open arrows (BDHOT1, format 0.7)

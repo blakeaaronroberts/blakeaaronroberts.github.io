@@ -1,6 +1,7 @@
 // NB2: the project name and the lowercase_underscore stem it generates for file names. DOM-free.
 // The stem is what exports and the project ZIP are named after (<stem>_schematic.svg, <stem>.zip); the name is what the person typed.
 
+/** Longest project name, longest file name stem, and the stem when a name leaves nothing usable. */
 export const NAME_MAX = 80;
 export const STEM_MAX = 64;
 export const FALLBACK_STEM = "untitled";

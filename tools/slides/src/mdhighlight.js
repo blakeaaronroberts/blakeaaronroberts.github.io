@@ -17,6 +17,7 @@ function inline(line) {
   return out + esc(rest);
 }
 
+/** Markdown as escaped HTML with colour spans, for the layer behind the source box. */
 export function highlight(text) {
   let fence = false, front = false;
   return String(text).split("\n").map((line, i) => {

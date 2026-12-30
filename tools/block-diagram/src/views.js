@@ -10,7 +10,9 @@ import { LABEL_PX } from "./draw.js";
 
 export const EXTERNAL = "outside";   // a block whose tag is this lies outside the system ("external" is still read)
 export const SYSTEM_ID = "system";    // the id of the drawn system block; it is in no document
+/** The three views `project` can draw. */
 export const VIEWS = Object.freeze(["system", "architecture", "block"]);
+/** How `project` writes arrow labels. */
 export const NAMES = Object.freeze(["full", "abbreviated"]);
 
 /** One name part: no blanks and no "_" (the separator), so a name can be read back. Blank falls back to `fallback`. */

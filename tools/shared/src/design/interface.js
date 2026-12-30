@@ -43,6 +43,7 @@ const withSignals = (set, id, fn) => {
 
 /** Add a signal (no name yet, forward, one bit). Its id is not given out again (`sseq`, the counter, is kept). */
 export const addSignal = (set, id) => withSignals(set, id, (rows, n) => ({ sseq: n + 1, signals: [...rows, { id: `S${n + 1}`, name: "", direction: "forward", width: 1 }] }));
+/** Remove one signal of an interface. */
 export const removeSignal = (set, id, sid) => withSignals(set, id, (rows) => ({ signals: rows.filter((s) => s.id !== sid) }));
 
 /**
@@ -78,6 +79,7 @@ export const arrowsDiffer = (a, b) => JSON.stringify(fromArrows(a).set.interface
 
 /** Flags the form shows: [{ code, id, interfaceId, at }] with `at` the property id or null. Verification flags are not shown here. */
 const FORM_CODES = new Set(["missing-end", "unknown-block", "orphan-interface", "unknown-er", "few-properties", "no-value", "no-why", "unknown-why", "no-how", "no-arrow"]);
+/** What is missing or inconsistent in each interface, as warning flags; `docs` holds the other documents, when there are any. */
 export function interfaceFlags(set, docs = {}) {
   return trace({ ...docs, interfaces: set }).filter((f) => FORM_CODES.has(f.code)).map((f) => {
     const [interfaceId, at = null] = f.id.split(".");

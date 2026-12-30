@@ -2,7 +2,7 @@
 title: "Project file format"
 doc-type: reference
 status: draft
-updated: 2026-12-11
+updated: 2026-12-29
 ---
 
 # Project file format (`project/0.1`)
@@ -33,10 +33,12 @@ like a local path (`C:\`, `/Users/`, `/home/x`), on write and on read.
 
 ## Roles
 
-`circuit`, `timing`, `truth`, `simulator`, `settings`, `history`, `deck`, `source`, `image`, `diagram`, `fsm`, `derived`. A `derived`
+`circuit`, `timing`, `truth`, `simulator`, `settings`, `history`, `deck`, `source`, `image`, `diagram`, `fsm`, `requirements`, `docgen`, `derived`. A `derived`
 file (figures, report, code, data) is written for reading and never read back. The Workbench's part files are
 `circuit.json`, `timing.json`, `truth-table.json`, `simulator.json`, `settings.json`, `history/saves.json` (`history` only when
-asked for), `diagram.json` (`diagram`, the Block Diagram) and `fsm.json` (`fsm`, see below). A deck uses `deck/deck.md` (`deck`),
+asked for), `diagram.json` (`diagram`, the Block Diagram), `fsm.json` (`fsm`, see below), `requirements.json`
+(`requirements`), `document.json` (`docgen`, the Doc Generator) and `layout.json` (role `settings`, how the panes are
+arranged). A deck uses `deck/deck.md` (`deck`),
 `deck/sources/` (`source`) and `deck/images/` (`image`).
 
 ### The FSM part (`fsm.json`, SHELL1.11)
@@ -49,7 +51,7 @@ asked for), `diagram.json` (`diagram`, the Block Diagram) and `fsm.json` (`fsm`,
   named, not opened. `applyProject` writes it back to storage through `fsmCodec.toStored`.
 - Older ZIPs have no `fsm.json`; they open unchanged (the part is optional).
 - Storage key: `figure-editor/fsm-editor/fsm` (under the host prefix). The FSM is a Workbench module shown in the Digital
-  Sequential domain. The System domain's Block and Interface tabs share one document, the Block Diagram (`diagram`), not the FSM.
+  Sequential domain. The Block Diagram (`diagram`) and the Interface Definition each keep their own document; the interface set is not a part of the project ZIP.
 - Not the same as the FSM Editor's own export: the FSM Editor's standalone ZIP (`tools/fsm-editor/src/config.js`) also holds a
   `fsm.json`, with role `source`, plus `fsm-layout.json` (role `diagram`). The Workbench writes role `fsm`.
 

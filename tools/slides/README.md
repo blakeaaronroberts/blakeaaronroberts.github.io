@@ -14,7 +14,7 @@ flowchart TD
   PAGE["index.qmd"] --> IDX
   subgraph SL["tools/slides/src"]
     IDX["index.js: meta, storageFor, mount"]
-    APP["app.js: the page (793 lines)"]
+    APP["app.js: the page"]
     DECK["deck.js: createDeck, exportHtml, installNav"]
     BLK["blocks.js, insert.js, essentials.js: Markdown edits (no DOM)"]
     CAN["canvas.js: edit on the slide"]
@@ -22,11 +22,13 @@ flowchart TD
     FIG["figures.js, outputs.js, edit.js"]
     BUN["bundle.js: deck ZIP / folder"]
     EXP["export.js: Export window items"]
+    BAR["toolbar.js, icons.js, wrap.js"]
+    BOX["imagebox.js, boxes.js, themebuilder.js"]
     MISC["jpeg.js, themes.js, themewatch.js, mdhighlight.js"]
     MARP["third_party/marp/ (vendored)"]
   end
   IDX -->|lazy| APP
-  APP --> DECK & CAN & BLK & LAY & FIG & BUN & EXP & MISC
+  APP --> DECK & CAN & BLK & LAY & FIG & BUN & EXP & BAR & BOX & MISC
   DECK --> MARP
   DECK --> LAY
   BLK --> INS["insert.js"]
@@ -115,6 +117,10 @@ flowchart LR
 | `src/bundle.js` | No DOM: a deck as files or one project ZIP (`buildDeckZip`, `openDeckZip`, `openDeckFiles`, `deckFiles`); layout `deck/deck.md`, `deck/sources/`, `deck/images/` |
 | `src/edit.js` | No DOM: `connectEdit`, `invalidate`, `replaceSource`; the Edit figure drawer's storage prefix `slides/edit/` |
 | `src/export.js` | Export window items (HTML, Markdown, deck ZIP) |
+| `src/toolbar.js` | The toolbar's groups as data (View, Help, File) and `placeFileCommands`, which puts the file commands in one group with Export |
+| `src/icons.js` | `SLIDE_ICONS`, `iconButton`: the icons the shared set lacks |
+| `src/wrap.js` | No DOM: `wrapSelection`, bold, italic and code on the selection in the source box |
+| `src/imagebox.js`, `src/boxes.js`, `src/themebuilder.js` | No DOM: picture size and place, free text boxes, the theme form (sections below) |
 | `src/jpeg.js` | No DOM: removes EXIF (GPS), XMP, IPTC and comments from a JPEG when it is added; keeps only the orientation |
 | `src/themes.js` | No DOM: `validateTheme` for a theme the user brings (names itself, no remote reach, max 200 000 bytes); built-ins `default`, `gaia`, `uncover` |
 | `src/themewatch.js` | Redraw when the site's light or dark look settles (a copy of `timing/src/themewatch.js`; a tool may not import another tool's files) |
@@ -169,7 +175,7 @@ M2.6 (`src/bundle.js` and `src/edit.js`, no DOM): "Save deck" and "Open deck" wr
 
 ## Tests
 
-`quarto run tools/slides/test/run.js` (17 files, Deno, no network, no real DOM; see [test/README.md](test/README.md)). In CI. Rebuild the bundle: `quarto run tools/slides/scripts/build-marp.js`.
+`quarto run tools/slides/test/run.js` (Deno, no network, no real DOM; see [test/README.md](test/README.md)). In CI. Rebuild the bundle: `quarto run tools/slides/scripts/build-marp.js`.
 
 ## Extend
 

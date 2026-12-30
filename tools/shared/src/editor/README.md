@@ -50,6 +50,8 @@ flowchart TD
 | `exports.js` | `createExports` | `formats` for `mountOutputActions`, `svg()`, `png()`, `project()`; each waits for the typeset queue and refuses while a label is untypeset |
 | `status.js` | `createStatus` | The status line (`say`) |
 | `router.js` | `route`, `snapAngle`, `roundHalfEven`, `directionProblems`, `onSegment`, `onPolyline`, `nearestOnPolyline`, `snapOntoPolyline` | Orthogonal edge router; the Schematic Editor's `router.js` re-exports it |
+| `float-field.js`, `float-field.css` | `floatField(h, label, control, { id, hint })`, `syncFloat`, `setFieldError` | A field whose real `<label>` rests in the empty box and floats above it when filled |
+| `ui-select.js` | `createUiSelect`, `hydrateSelects` | The shared select ([ui-select.README.md](ui-select.README.md)) |
 | `lifetime.js` | `lifetime()` | Registers window/document listeners, observers and timers so `dispose()` gives them back |
 
 ## createEditor: the config seam

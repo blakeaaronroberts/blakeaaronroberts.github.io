@@ -1,3 +1,4 @@
+// Copy and Export formats, file names and the remembered copy format (src/output-actions.js).
 import { COPY_FORMAT_KEY, exportEntries, OUTPUT_FORMATS, copyFormat, outputFileName, resolveOutputFormat, setCopyFormat } from "../src/output-actions.js";
 
 const assert = (condition, message) => { if (!condition) throw new Error(message ?? "assertion failed"); };

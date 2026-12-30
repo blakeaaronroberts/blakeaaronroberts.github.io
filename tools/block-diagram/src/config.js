@@ -29,10 +29,12 @@ function art(s) {
   return `<svg class="bd-art" width="48" height="32" viewBox="${-w / 2 - pad} ${-h / 2 - pad} ${w + 2 * pad} ${h + 2 * pad}" aria-hidden="true" focusable="false"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`;
 }
 const tile = (s) => ({ art: art(s), mode: `place:${s}`, label: PLACE_NAMES[s], title: fill(STRINGS.place, { name: PLACE_NAMES[s] }), family });
+/** The placeable shapes, as the Symbols pane lists them. */
 export const CATALOG = Object.freeze([
   { id: "boxes", title: STRINGS.boxes, items: ["square", "box"].map(tile) },
   { id: "shapes", title: STRINGS.shapes, items: ["circle", "triangle", "diamond", "chevron"].map(tile) },
 ]);
+/** How near a click must be to a block and an arrow, in px, and the names of the resize handles. */
 export const BLOCK_MARGIN = 4, EDGE_PICK = 5, HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"];
 const none = () => ({ block: [], edge: [] });
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

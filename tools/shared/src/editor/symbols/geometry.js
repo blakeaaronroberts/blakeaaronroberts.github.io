@@ -14,6 +14,7 @@ export const toSvg = ([x, y]) => [z(x / STEPS_PER_MODULE), z(-y / STEPS_PER_MODU
 /** SVG modules (y down) to grid steps (y up). */
 export const fromSvg = ([X, Y]) => [z(X * STEPS_PER_MODULE), z(-Y * STEPS_PER_MODULE)];
 
+/** Which way a pin points, as a unit step (y up). */
 export const DIRECTIONS = { left: [-1, 0], right: [1, 0], up: [0, 1], down: [0, -1] };
 
 /**

@@ -1,6 +1,7 @@
 // Controller: one listener set per document, ref-counted. Each call returns its own idempotent handle.
 import { tipEvents } from "./events.js";
 const started = new WeakMap();   // doc -> { n, off }
+/** Start tooltips on a document. Call stop() on the result once per start. */
 export function startTips({ win = globalThis, doc = globalThis.document } = {}) {
   let st = started.get(doc);
   if (!st) {

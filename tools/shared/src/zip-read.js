@@ -6,6 +6,7 @@
 //
 // Codes: not-zip, truncated, multi-disk, encrypted, unsupported, unsafe-name, duplicate, nested, too-large, too-many, ratio, corrupt.
 
+/** Limits on a ZIP a user opens, checked before anything is expanded. */
 export const ZIP_LIMITS = Object.freeze({
   file: 50 * 1024 * 1024,        // the whole archive
   entries: 500,
@@ -14,6 +15,7 @@ export const ZIP_LIMITS = Object.freeze({
   ratio: 100,                    // expanded size at most this many times the packed size, per entry
 });
 
+/** A refused ZIP; `code` says which rule it broke. */
 export class ZipError extends Error {
   constructor(code, message, name) { super(message); this.name = "ZipError"; this.code = code; if (name !== undefined) this.entry = name; }
 }

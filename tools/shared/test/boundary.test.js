@@ -10,7 +10,7 @@ const assertEquals = (a, b, m = "") => assert(JSON.stringify(a) === JSON.stringi
 const assertThrows = (fn, re) => { try { fn(); } catch (e) { assert(re.test(e.message), `threw "${e.message}", expected ${re}`); return; } throw new Error("did not throw"); };
 
 const tools = new URL("../../", import.meta.url);
-/** Modules with no mount yet: Number Systems becomes a utility panel in W4. */
+/** Modules the mount test skips. logic/requirements is a library with no page. logic/number-systems has a mount now and is still listed. */
 const NO_MOUNT = ["logic/number-systems", "logic/requirements"];
 
 async function isDir(url) { try { return (await Deno.stat(url)).isDirectory; } catch { return false; } }

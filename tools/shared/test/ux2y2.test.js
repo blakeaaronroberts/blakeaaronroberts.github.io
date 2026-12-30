@@ -1,3 +1,4 @@
+// UX2Y2: rules ui.css must keep for .ui-input, the [data-tip] tooltip and the floating bar.
 const assert = (c, m) => { if (!c) throw new Error(m || "assert"); };
 const css = Deno.readTextFileSync(new URL("../ui.css", import.meta.url));
 Deno.test("ui-input shares the ui-field rules", () => {

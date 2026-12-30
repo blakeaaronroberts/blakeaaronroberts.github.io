@@ -36,6 +36,7 @@ Any tool may create an interface. Each document works alone: a missing one is no
 | `interface.js` | `setInterface`, `setProperty`, `removeProperty`, `boundary`, `fromArrows`, `arrowsDiffer`, `interfaceFlags` |
 | `link.js` | `arrowLinkFlags`, `stubInterfaces` |
 | `merge.js` | `rebaseSet` (two editors of one set), `joinSet`, `flushSet`, `setChanged` (the editors open in one page) |
+| `requirements.js` | `crIdsOf(er)`: the CRs an ER links to (`customerIds`, or an old file's one `customerId`) |
 | `ends.js` | `fits(interface, arrow)`: whether an arrow's ends match an interface's |
 | `populate.js` | `populate(docs)`: interface set with stubs, arrow links and arrows to draw |
 | `trace.js` | `trace(docs)`: the traceability flags |
@@ -66,11 +67,9 @@ newInterfaceSet = () => ({ format: INTERFACE_FORMAT, seq: 0, interfaces: [] })
 
 Flag codes: `orphan-cr`, `orphan-er`, `unknown-cr`, `er-unapproved`, `er-unverified`, `er-failed`, `missing-end`, `unknown-block`, `orphan-interface`, `unknown-er`, `few-properties`, `no-value`, `no-why`, `unknown-why`, `no-how`, `unverified`, `failed`, `unlinked-arrow`, `unknown-interface`, `end-mismatch`, `no-arrow`.
 
-## Not yet (from the original plan; verify before relying)
+## Limit
 
-- The Requirements tool saved no `customerIds`, `approval` or `check` when this was written (step 2); it reused the highest deleted CR or ER id.
-- The Block Diagram did not keep `interfaceId` (step 6).
-- Version 1 requirement files are not read here.
+Version 1 requirement files are not read here.
 
 ## Tests
 

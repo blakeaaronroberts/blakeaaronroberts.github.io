@@ -203,6 +203,7 @@ export function diagramSvg(doc, opts = {}) {
 /** The content to draw into a larger live canvas (no root element). */
 export const diagramBody = (doc, opts) => body(doc, opts).parts;
 
+/** An exported file's name. */
 export const outputName = (stem, ext) => `${stem}_block_diagram.${ext}`;
 
 /** Suppliers for mountOutputActions: SVG and PNG files, and LaTeX and Markdown image references that name them. */

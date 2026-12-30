@@ -17,6 +17,11 @@ quarto run tools/block-diagram/test/run.js
 | `draw.test.js`, `export.test.js` | SVG against `golden/two_blocks.svg`; label typesetting; exports refuse while a label is untypeset |
 | `views.test.js` | The naming rule and the three views |
 | `link.test.js` | The interface set key follows the host prefix; `#<id>` selects a block or edge |
+| `interface-edit.test.js` | Editing a linked interface (name, description, signals) from the Selection pane, with Undo |
+| `open-arrows.test.js` | Open arrows (format 0.7): one free end, its name, moving and joining it |
+| `extras.test.js` | Ctrl+D, double-click rename, alignment guides, the starter example |
+| `bug44.test.js` | One mount makes one shell, one canvas and one Export pane |
+| `css.test.js`, `ux2b.test.js` | Style sheet rules: pane contents do not depend on a `.bd` ancestor; float-field sheet linked, focus role, radius |
 | `smoke.mjs` | Headless Chromium end to end (`node tools/block-diagram/test/smoke.mjs`; needs playwright; not run by `run.js`) |
 
 Helpers: `dom.js` re-exports the shell's DOM stand-in from `tools/shared/test/editor-page.js`; `sample.js` builds a three-block

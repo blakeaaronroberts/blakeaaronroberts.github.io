@@ -96,12 +96,14 @@ export function setOutputNames(state, names) {
   return { state: { ...state, outputs: state.outputs.map((o, i) => ({ ...o, name: names[i] })) } };
 }
 
+/** Add an output column. */
 export function addOutput(state, name) {
   const used = new Set(state.outputs.map((o) => o.name));
   let n = state.outputs.length, pick = name;
   while (!pick || used.has(pick)) pick = `F${n++}`;
   return { ...state, outputs: [...state.outputs, { name: pick, table: "0".repeat(rowsOf(state.variables.length)) }] };
 }
+/** Remove output i. The last one stays. */
 export const removeOutput = (state, i) => (state.outputs.length < 2 ? state : { ...state, outputs: state.outputs.filter((_, k) => k !== i) });
 
 /** One more input, the least significant (`name`, else the first free letter). Every row is kept: no output depends on it yet. */
