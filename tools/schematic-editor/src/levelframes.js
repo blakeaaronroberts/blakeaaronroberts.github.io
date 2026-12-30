@@ -14,25 +14,30 @@ import { clone, connectedWireIds, wiresForRefs } from "./doc.js";
 /** Where frames sit in the document's `groups`. */
 export const KEY = "frames";
 
-const zeroFrame = (levels = {}, forced = null) => ({
-  name: "Frame 0",
-  levels: structuredClone(levels),
-  ...(Array.isArray(forced) && forced.length ? { forced: [...forced] } : {}),
+/** A frame's name on screen. Saved names are left as they are. */
+export const shownName = (name) => String(name ?? "").replace(/^Frame (\d+)$/, "Cycle $1");
+
+/** Frame 0 by name; files saved before the rename to "Cycle" still say "Frame 0". */
+const isZero = (f) => f?.name === "Cycle 0" || f?.name === "Frame 0";
+const zeroFrame = (zero) => ({
+  name: zero?.name ?? "Cycle 0",
+  levels: structuredClone(zero?.levels ?? {}),
+  ...(Array.isArray(zero?.forced) && zero.forced.length ? { forced: [...zero.forced] } : {}),
 });
 
 /** The frames a document carries (a copy), always beginning with Frame 0. */
 export function framesOf(doc) {
   const saved = Array.isArray(doc.groups?.[KEY]) ? structuredClone(doc.groups[KEY]) : [];
-  const zero = saved[0]?.name === "Frame 0" ? saved[0] : null;
-  return [zeroFrame(zero?.levels ?? {}, zero?.forced), ...(zero ? saved.slice(1) : saved)];
+  const zero = isZero(saved[0]) ? saved[0] : null;
+  return [zeroFrame(zero), ...(zero ? saved.slice(1) : saved)];
 }
 
 function withFrames(doc, frames) {
   const d = clone(doc);
   const groups = { ...(d.groups ?? {}) };
-  const rest = frames[0]?.name === "Frame 0" ? frames.slice(1) : frames;
-  const zero = frames[0]?.name === "Frame 0" ? frames[0] : null;
-  groups[KEY] = [zeroFrame(zero?.levels ?? {}, zero?.forced), ...rest];
+  const rest = isZero(frames[0]) ? frames.slice(1) : frames;
+  const zero = isZero(frames[0]) ? frames[0] : null;
+  groups[KEY] = [zeroFrame(zero), ...rest];
   if (Object.keys(groups).length) d.groups = groups; else delete d.groups;
   return d;
 }
@@ -50,7 +55,7 @@ export function levelsOf(doc) {
 /** Add a frame holding the current levels. The name defaults to "Frame N". */
 export function captureFrame(doc, name) {
   const frames = framesOf(doc);
-  frames.push({ name: (name ?? "").trim() || `Frame ${frames.length}`, levels: levelsOf(doc) });
+  frames.push({ name: (name ?? "").trim() || `Cycle ${frames.length}`, levels: levelsOf(doc) });
   return withFrames(doc, frames);
 }
 
@@ -127,7 +132,7 @@ export function setCalculatedFrames(doc, results, forced = null) {
   if (forced) frames.forEach((frame, i) => { if (forced[i]?.length) frame.forced = [...forced[i]]; else delete frame.forced; });
   for (const [i, generated] of results.entries()) {
     const frame = frames[i + 1];
-    if (!frame) throw new Error(`Missing timing frame ${i + 1}.`);
+    if (!frame) throw new Error(`Missing timing cycle ${i + 1}.`);
     const previous = frame.calculated ?? {};
     for (const [id, level] of Object.entries(previous)) {
       if (frame.levels[id] === level) delete frame.levels[id];

@@ -19,7 +19,7 @@ const spec = () => ({
     { raw: `<div class="fe-name"><span class="fe-name-title">Untitled figure</span><span class="fe-save"><span class="fe-save-text">Not saved yet</span></span></div>` },
     { label: "Tool", html: b("select") + b("wire") }, { label: "Grid", html: b("gridhalf") },
     { label: "File", html: b("new") + b("importsv") },
-    { label: "Frames", role: "navigation", end: true, html: `<span class="fe-stepper">${b("frameprev")}<span class="fe-stepword">Frame</span><span class="fe-stepno">1/8</span>${b("framenext")}</span>` },
+    { label: "Cycles", role: "navigation", end: true, html: `<span class="fe-stepper">${b("frameprev")}<span class="fe-stepword">Cycle</span><span class="fe-stepno">1/8</span>${b("framenext")}</span>` },
     { label: "Help", html: b("help") },
     { label: "Open, save and export", html: b("openproject") + b("save") + b("export", "Export").replace('class="btn"', 'class="btn fe-export"') },
   ],
@@ -34,7 +34,7 @@ function mount() {
 Deno.test("top rail: frame selector first, tools in the centre, the file group at the right in order", () => {
   const { bar } = mount();
   const kids = bar.children.map((c) => c.attrs["aria-label"] ?? c.className.split(" ")[0]);
-  assert(kids[0] === "Workspace" && kids[1] === "Guide" && kids[2] === "Frames", `wrench then frames, got ${kids}`);
+  assert(kids[0] === "Workspace" && kids[1] === "Guide" && kids[2] === "Cycles", `wrench then frames, got ${kids}`);
   assert(kids.indexOf("fe-name") > 0 && kids.indexOf("fe-name") < kids.indexOf("Tool"), "title after the selector, before the tools");
   const last = bar.children.filter((c) => c.className.includes("fe-rail-ctl"))[0];
   assert(last && bar.children.indexOf(last) > bar.children.findIndex((c) => c.attrs["aria-label"] === "Help"), "file group right of the tools");

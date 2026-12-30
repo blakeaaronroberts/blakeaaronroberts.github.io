@@ -27,6 +27,6 @@ Deno.test("the options are in order and each names its key", () => {
 });
 
 Deno.test("the two status lines are the ones the editor already said (the example's is no longer overwritten)", () => {
-  assertEquals(EXAMPLE_STATUS, "A full adder to start: step through its eight frames with ◀ ▶, or open Timing Diagram.");
+  assertEquals(EXAMPLE_STATUS, "A full adder to start: step through its eight cycles with ◀ ▶, or open Timing Diagram.");
   assertEquals(EMPTY_STATUS, "Pick an element on the left to place it, or press W to draw a wire. Press ? for the keys.");
 });

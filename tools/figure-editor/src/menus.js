@@ -16,7 +16,7 @@ import { W, fill } from "./strings.js";
 
 const make = (tag, props = {}) => Object.assign(document.createElement(tag), props);
 
-const PICTURES = [["SVG", { picture: "svg" }], ["PNG", { picture: "png" }], ["Frames", { command: "navframes" }]];
+const PICTURES = [["SVG", { picture: "svg" }], ["PNG", { picture: "png" }], ["Cycles", { command: "navframes" }]];
 const fn = (name, id) => [name, { command: "exportfunction", picture: id }];
 /** What the tab bar's menu offers on each tab. */
 export const SECTION_ITEMS = {

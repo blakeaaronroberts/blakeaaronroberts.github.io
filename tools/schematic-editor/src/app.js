@@ -45,7 +45,7 @@ import { checkedBackdrop, circuitFromSvg, sanitizeSvg, MAX_SVG_BYTES } from "./s
 import { pngOf as pngOfShared, pngOfPx as pngOfPxShared } from "../../shared/src/svg-png.js";
 import { namedNetNames, parseTruthTable, truthTable } from "./demo.js";
 import { functionsFromRows, rowsFromFunctions } from "./truthfn.js";
-import { framesFromSignals, levelTagStyleOf, setCalculatedFrames, setLevelTagStyle, setWireLabelStyle, wireLabelStyleOf, setWireLabels, wireLabelOf, applyFrame, captureFrame, ensureFrameZero, frameTex, framesOf, moveFrame, numbered, recaptureFrame, removeFrame, renameFrame, targetsOf } from "./levelframes.js";
+import { framesFromSignals, levelTagStyleOf, setCalculatedFrames, setLevelTagStyle, setWireLabelStyle, wireLabelStyleOf, setWireLabels, wireLabelOf, applyFrame, captureFrame, ensureFrameZero, frameTex, framesOf, moveFrame, numbered, recaptureFrame, removeFrame, renameFrame, targetsOf, shownName } from "./levelframes.js";
 import { nodeLevelRows as nodeRowsOf, calculatedLevelUpdates } from "./timinglanes.js";
 import { calculateSteps, drivenWireIds, logicModeOf, resolveLogic, setLogicMode } from "./simlevels.js";
 import { convertHandLevels, handLevelsFromFrames, setHandLevel } from "./scenario.js";
@@ -105,7 +105,7 @@ const store = {
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const snapStep = (p) => [Math.round(p[0]) || 0, Math.round(p[1]) || 0];
 const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-const frameKind = (what) => (what === "slide" ? "slide" : what === "timing" ? "timing" : "schematic");   // what the Export window's "frames of" choice holds, as a file-name kind
+const frameKind = (what) => (what === "slide" ? "slide" : what === "timing" ? "timing" : "schematic");   // what the Export window's "cycles of" choice holds, as a file-name kind
 const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
 const SEL = defineSelection(["elements", "wires", "ports", "labels"]);   // EC1.4: the shared selection over this tool's kinds
 const none = SEL.none, total = SEL.total;
@@ -220,10 +220,10 @@ export async function mount(root, options = {}) {
     { tag: "div", cls: "fe-timing-controls", views: ["timing"], pane: "timing-controls", title: "Timing", html: "" },
     { title: "Node levels", cls: "fe-pane fe-node-levels", views: ["figure","timing"], html: `<p class="fe-hint">Levels apply to the selected cycle.</p><label class="form-label fe-nl-cycle-label">Cycle ${uiSelectHtml({ label: "Cycle being edited", attrs: { "data-nl-cycle": "" } })}</label>
         <div class="fe-node-level-list"></div>` },
-    { title: "Frames", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: "Frame 0 holds initial levels; later frames correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Frames">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture frame")}${btn("framerecapture", "Update selected")}</div>
-        <ol class="fe-frame-list" aria-label="Frames"></ol>
-        <div class="fe-theme-buttons" role="group" aria-label="Edit the selected frame">${btn("framerename", "Rename")}${btn("frameup", "Move up")}${btn("framedown", "Move down")}${btn("framedelete", "Delete")}</div>
-        <label class="form-label">Export each frame as ${uiSelectHtml({ label: "Export each frame as", options: [["schematic", "Schematic"], ["timing", "Timing diagram"], ["slide", "Slide"]], value: "schematic", attrs: { name: "fe-frames-what" } })}</label>
+    { title: "Cycles", cls: "fe-pane fe-frames-pane", views: ["figure","timing","function","sv"], name: "fe-doc", tip: "Cycle 0 holds initial levels; later cycles correspond to timing steps.", html: `<div class="fe-theme-buttons" role="group" aria-label="Cycles">${btn("framesfromtiming", "Fill from timing diagram")}${btn("framecapture", "Capture cycle")}${btn("framerecapture", "Update selected")}</div>
+        <ol class="fe-frame-list" aria-label="Cycles"></ol>
+        <div class="fe-theme-buttons" role="group" aria-label="Edit the selected cycle">${btn("framerename", "Rename")}${btn("frameup", "Move up")}${btn("framedown", "Move down")}${btn("framedelete", "Delete")}</div>
+        <label class="form-label">Export each cycle as ${uiSelectHtml({ label: "Export each cycle as", options: [["schematic", "Schematic"], ["timing", "Timing diagram"], ["slide", "Slide"]], value: "schematic", attrs: { name: "fe-frames-what" } })}</label>
         <div class="fe-theme-buttons" role="group" aria-label="Export cycles">${btn("framesexport", "Export cycles")}${btn("framesslide", "Export all on one slide")}</div>` },
     { title: "Backdrop", cls: "fe-pane fe-backdrop-pane", views: ["figure"], name: "fe-doc", html: `<div class="fe-theme-buttons">${btn("backdropopen", "Choose SVG or PNG…")}</div>
         <input type="file" class="fe-backdrop-file" accept=".svg,.png,image/svg+xml,image/png" hidden>
@@ -262,14 +262,14 @@ export async function mount(root, options = {}) {
   const shell = createShell(root, {
     label: "Schematic Editor", openable: true,   // SHELL3: Open (the rail's) opens a file here
     groups: [{ raw: tg.name }, { label: "Tool", html: tg.tool }, { label: "Edit", html: tg.edit }, { label: "Clipboard", html: tg.clipboard }, { label: "View", html: tg.view }, { label: "Part snap: step for placing parts", html: tg.grid }, { label: "File", html: tg.file },
-      { label: "Frames", role: "navigation", end: true, html: tg.frameexport + tg.frames }, { label: "Help", html: tg.help }, { label: "Open, save and export", html: tg.fileend }],
+      { label: "Cycles", role: "navigation", end: true, html: tg.frameexport + tg.frames }, { label: "Help", html: tg.help }, { label: "Open, save and export", html: tg.fileend }],
     inputs: tg.inputs,
     panes: paneDefs,
     props: { title: "Selection", cls: "fe-pane fe-selection-pane", views: ["figure"], html: `<section class="fe-props" aria-label="Selection"></section>` },   // SHELL5: right-docked props pane
     sections: Object.entries(sectionHtml).filter(([name]) => options.host || name === "figure").map(([name, html]) => ({ name, html })),
     status: {
       leading: btn("tour", "Tour 0/0", "", "", "Replay the tour").replace(BUTTON, "fe-tourbtn"),
-      cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: "Snap ½" }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: "No frames" }],
+      cells: [{ cls: "fe-sb-match", hidden: true }, { cls: "fe-sb-grid", text: "Snap ½" }, { cls: "fe-sb-zoom", text: "100%" }, { cls: "fe-sb-frame", text: "No cycles" }],
       keys: keyRows,
     },
   }, { host: !!options.host, life, embed: !!options.embed });
@@ -1190,7 +1190,7 @@ export async function mount(root, options = {}) {
     const level = select.value || null;
     let next = setPortLevelsForWires(D.setLevel(doc, row.wires, level, [], pack), row.wires, level, row.ports);
     if (selectedFrame >= 0) next = recaptureFrame(next, selectedFrame, [...row.wires, ...row.ports]);
-    const message = `${row.name}: ${level ?? "unset"} in Frame ${selectedFrame}.`;
+    const message = `${row.name}: ${level ?? "unset"} in Cycle ${selectedFrame}.`;
     commit(next, selectedFrame > 0 && logicModeOf(doc) === "calculated" ? `${message} Recalculate timing to update computed levels.` : message, { preserveLevels: true });
     if (selectedFrame > 0 && level) syncEditedNodeToTiming(row.wires, row.ports, level);
   });
@@ -1553,7 +1553,7 @@ export async function mount(root, options = {}) {
       setTimeout(() => { window.dispatchEvent(new Event("resize")); timingTool?.render(); }, 50);
     },
     navframes() {
-      if (!framesOf(doc).length) { status("No frames yet.", true); return; }
+      if (!framesOf(doc).length) { status("No cycles yet.", true); return; }
       framesWhat.value = opt.view === "timing" ? "timing" : opt.view === "slide" ? "slide" : "schematic";
       return commands.framesexport();
     },
@@ -1571,23 +1571,23 @@ export async function mount(root, options = {}) {
       commit(captureFrame(doc), null);
       const frames = framesOf(doc);
       selectedFrame = frames.length - 1;
-      status(`Captured "${frames[selectedFrame].name}" (frame ${selectedFrame}) from the current levels.`);
+      status(`Captured "${shownName(frames[selectedFrame].name)}" (cycle ${selectedFrame}) from the current levels.`);
       renderFrames();
     },
     framerecapture() {
       if (!frameSelected() || selectedFrame === 0) return;
-      commit(recaptureFrame(doc, selectedFrame), `Frame "${framesOf(doc)[selectedFrame].name}" now holds the current levels.`);
+      commit(recaptureFrame(doc, selectedFrame), `Cycle "${shownName(framesOf(doc)[selectedFrame].name)}" now holds the current levels.`);
     },
     framerename() {
       if (!frameSelected() || selectedFrame === 0) return;
-      const name = window.prompt("Name of this frame", framesOf(doc)[selectedFrame].name);
+      const name = window.prompt("Name of this cycle", shownName(framesOf(doc)[selectedFrame].name));
       if (name && name.trim()) commit(renameFrame(doc, selectedFrame, name), `Renamed to "${name.trim()}".`);
     },
     frameup() { if (selectedFrame > 1) moveSelected(-1); },
     framedown() { if (selectedFrame > 0) moveSelected(1); },
     framedelete() {
       if (!frameSelected() || selectedFrame === 0) return;
-      commit(removeFrame(doc, selectedFrame), "Frame deleted.");
+      commit(removeFrame(doc, selectedFrame), "Cycle deleted.");
       selectedFrame = Math.min(selectedFrame, framesOf(doc).length - 1);
       renderFrames();
     },
@@ -1595,7 +1595,7 @@ export async function mount(root, options = {}) {
       if (!format) return exportWin.open({ mode: "frames" });
       if (format !== "svg" && format !== "png") return status("Choose SVG or PNG.", true);
       const frames = framesOf(doc);
-      if (!frames.length) { status("There are no frames yet.", true); return; }
+      if (!frames.length) { status("There are no cycles yet.", true); return; }
       const what = framesWhat.value;
       try {
         const includeBackdrop = what !== "timing" && askBackdrop();
@@ -1619,12 +1619,12 @@ export async function mount(root, options = {}) {
     },
     async framesslide() {
       const frames = framesOf(doc);
-      if (!frames.length) { status("There are no frames yet: set the levels and press Capture frame."); return; }
+      if (!frames.length) { status("There are no cycles yet: set the levels and press Capture cycle."); return; }
       try {
         const text = await gridNow(frames, askBackdrop());
         download(text, exportName(doc.id, "frames_slide", "svg"), "image/svg+xml");
         download(await pngOf(text), exportName(doc.id, "frames_slide", "png"), "image/png");
-        status(`Exported ${exportName(doc.id, "frames_slide", "svg")} and .png: ${frames.length} frames on one slide, SVG and PNG.`);
+        status(`Exported ${exportName(doc.id, "frames_slide", "svg")} and .png: ${frames.length} cycles on one slide, SVG and PNG.`);
       } catch (e) { status(e.message, true); }
     },
     help() { if (!moduleCommand("help")) shell.keys.toggle(); },
@@ -1783,12 +1783,12 @@ export async function mount(root, options = {}) {
         if (target === "figures") {
           const n = framesOf(doc).length, what = opt.view === "timing" ? "Timing diagram" : opt.view === "slide" ? "Slide" : "Schematic";
           const items = exportMode === "frames" ? [] : [{ id: "view", label: `This view (${what})`, checked: true }];
-          items.push({ id: "frames", label: `All frames (${n})`, checked: exportMode === "frames" && n > 0, disabled: !n, why: n ? "" : "No frames yet." });
+          items.push({ id: "frames", label: `All cycles (${n})`, checked: exportMode === "frames" && n > 0, disabled: !n, why: n ? "" : "No cycles yet." });
           return { items, options: [{ kind: "radio", name: "format", label: "Format", value: xc.values.format ?? "svg", choices: [{ value: "svg", label: "SVG" }, { value: "png", label: "PNG, 300 dpi" }] }] };
         }
         if (target === "slides") {
           const n = framesOf(doc).length;
-          return { items: [], note: n ? "" : "No frames yet.", options: [{ kind: "radio", name: "slides", label: "Slides", value: xc.values.slides ?? "one", choices: [{ value: "one", label: "This slide" }, ...(n ? [{ value: "frames", label: `One slide per frame (${n})` }] : [])] }] };
+          return { items: [], note: n ? "" : "No cycles yet.", options: [{ kind: "radio", name: "slides", label: "Slides", value: xc.values.slides ?? "one", choices: [{ value: "one", label: "This slide" }, ...(n ? [{ value: "frames", label: `One slide per cycle (${n})` }] : [])] }] };
         }
         const list = target === "hardware" ? HARDWARE.filter(([, , fn]) => !fn || PARTS.func) : DATA;
         return { items: list.map(([id, label], i) => { const r = textFiles(id); return { id, label, checked: i === 0 && !r.error, disabled: !!r.error, why: r.error ?? "" }; }), options: [] };
@@ -1888,7 +1888,7 @@ export async function mount(root, options = {}) {
 
 
   // ---- level frames (F11.2) ---------------------------------------------------------------------------
-  const frameSelected = () => { if (framesOf(doc)[selectedFrame]) return true; status("Select a frame in the list first."); return false; };
+  const frameSelected = () => { if (framesOf(doc)[selectedFrame]) return true; status("Select a cycle in the list first."); return false; };
   function moveSelected(by) {
     if (!frameSelected() || selectedFrame === 0) return;
     const n = framesOf(doc).length, j = selectedFrame + by;
@@ -1913,9 +1913,9 @@ export async function mount(root, options = {}) {
     { const b = $(`[data-cmd="frameup"]`); if (b) b.disabled = selectedFrame <= 1; }
     { const b = $(`[data-cmd="framedown"]`); if (b) b.disabled = selectedFrame <= 0 || selectedFrame >= frames.length - 1; }
     const cycleSel = $("[data-nl-cycle]");   // TM7b: the Node levels pane shows which cycle is edited
-    if (cycleSel) { cycleSel.options = frames.map((f, i) => [String(i), `${numbered(i, frames.length)} ${f.name}`]); cycleSel.disabled = !frames.length; if (frames.length) cycleSel.value = String(Math.max(0, selectedFrame)); }
+    if (cycleSel) { cycleSel.options = frames.map((f, i) => [String(i), `${numbered(i, frames.length)} ${shownName(f.name)}`]); cycleSel.disabled = !frames.length; if (frames.length) cycleSel.value = String(Math.max(0, selectedFrame)); }
     const ol = $(".fe-frame-list");
-    ol.innerHTML = frames.length ? frames.map((f, i) => `<li><button type="button" class="fe-frame-item${i === selectedFrame ? " is-selected" : ""}" data-frame="${i}" aria-pressed="${i === selectedFrame}">${numbered(i, frames.length)} ${esc(f.name)}</button></li>`).join("") : `<li class="fe-hint">No frames yet.</li>`;
+    ol.innerHTML = frames.length ? frames.map((f, i) => `<li><button type="button" class="fe-frame-item${i === selectedFrame ? " is-selected" : ""}" data-frame="${i}" aria-pressed="${i === selectedFrame}">${numbered(i, frames.length)} ${esc(shownName(f.name))}</button></li>`).join("") : `<li class="fe-hint">No cycles yet.</li>`;
   }
   $(".fe-frame-list").addEventListener("click", (e) => {
     const b = e.target.closest("[data-frame]");
@@ -1923,7 +1923,7 @@ export async function mount(root, options = {}) {
     selectedFrame = +b.dataset.frame;
     render();
     const f = framesOf(doc)[selectedFrame];
-    const message = selectedFrame === 0 ? "Showing Frame 0: set initial levels on the canvas." : `Showing frame "${f.name}": its levels are on the canvas.`;
+    const message = selectedFrame === 0 ? "Showing Cycle 0: set initial levels on the canvas." : `Showing cycle "${shownName(f.name)}": its levels are on the canvas.`;
     commit(applyFrame(doc, f), message, { preserveLevels: true });
     timingTool?.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
     renderFrames();
@@ -1979,7 +1979,7 @@ export async function mount(root, options = {}) {
     commit(next, null, { preserveLevels: true });
     renderFrames();
     timingTool?.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
-    if (!quiet) status(`Frame 0 and ${r.steps} timing steps are now synced. Drives: ${r.matched.join(", ") || "nothing"}.${r.unmatched.length ? ` No wire, port or element named: ${r.unmatched.join(", ")} (name a wire with its Net label).` : ""}`, !!r.steps && !r.matched.length);
+    if (!quiet) status(`Cycle 0 and ${r.steps} timing steps are now synced. Drives: ${r.matched.join(", ") || "nothing"}.${r.unmatched.length ? ` No wire, port or element named: ${r.unmatched.join(", ")} (name a wire with its Net label).` : ""}`, !!r.steps && !r.matched.length);
   }
   function calculateTiming() {
     if (!timingTool) return status("Open the timing editor first.", true);
@@ -1990,7 +1990,7 @@ export async function mount(root, options = {}) {
     // (a fractional period or shift: each frame holds one level per step), and a calculated signal drawn with a period
     // or a shift (its calculated cells are its own wave characters).
     const inexact = signals.find((signal) => signal.exact === false);
-    if (inexact) return status(`Cannot calculate with ${inexact.name}: with period ${inexact.period}, phase ${inexact.phase || 0} and delay ${inexact.delay || 0} its level changes inside a step, and a frame holds one level per step.`, true);
+    if (inexact) return status(`Cannot calculate with ${inexact.name}: with period ${inexact.period}, phase ${inexact.phase || 0} and delay ${inexact.delay || 0} its level changes inside a step, and a cycle holds one level per step.`, true);
     const nets = D.deriveNets(doc, pack);
     // Timing-pane cells set by hand on a driven signal are forces in their frames (F24): record them from the frames.
     const synced = handLevelsFromFrames(framesFromSignals(doc, nets, signals, pack).doc, pack, 1);
@@ -2846,7 +2846,7 @@ export async function mount(root, options = {}) {
     const frames = framesOf(doc);
     if (!frames.length || !Number.isFinite(n)) return;
     selectedFrame = Math.max(0, Math.min(frames.length - 1, Math.round(n)));
-    const message = selectedFrame === 0 ? "Frame 0: initial levels." : `Frame ${selectedFrame} of ${frames.length - 1}: ${frames[selectedFrame].name}`;
+    const message = selectedFrame === 0 ? "Cycle 0: initial levels." : `Cycle ${selectedFrame} of ${frames.length - 1}: ${shownName(frames[selectedFrame].name)}`;
     commit(applyFrame(doc, frames[selectedFrame]), message, { preserveLevels: true });
     timingTool?.setFrame(selectedFrame > 0 ? selectedFrame - 1 : -1);
     renderFrames();
@@ -2948,7 +2948,7 @@ export async function mount(root, options = {}) {
       regionsEl.innerHTML = s.regions.map((r) => `<li class="fe-region" data-r="${esc(r.id)}">
         <input class="form-control form-control-sm" data-f="label" value="${esc(r.label)}" aria-label="Label of region ${esc(r.id)}">
         ${uiSelectHtml({ label: "Kind", options: Object.entries(KINDS), value: r.kind, attrs: { "data-f": "kind" } })}
-        ${r.kind === "schematic" ? uiSelectHtml({ label: "Levels shown", options: [["", "Levels: as on the canvas"], ...frames.map((f, i) => [String(i), `Levels: ${numbered(i, frames.length)} ${f.name}`])], value: r.frame === undefined || r.frame === null ? "" : String(r.frame), attrs: { "data-f": "frame" } }) : ""}
+        ${r.kind === "schematic" ? uiSelectHtml({ label: "Levels shown", options: [["", "Levels: as on the canvas"], ...frames.map((f, i) => [String(i), `Levels: ${numbered(i, frames.length)} ${shownName(f.name)}`])], value: r.frame === undefined || r.frame === null ? "" : String(r.frame), attrs: { "data-f": "frame" } }) : ""}
         <span class="fe-theme-buttons">${r.kind === "text" ? "" : `<button type="button" class="${BUTTON}" data-part="svg">SVG</button><button type="button" class="${BUTTON}" data-part="png">PNG</button>`}<button type="button" class="${BUTTON}" data-part="del" aria-label="Delete region ${esc(r.id)}">Delete</button></span>
       </li>`).join("") || `<li class="fe-hint">No regions: pick a layout or add one.</li>`;
       hydrateSelects(regionsEl, document);

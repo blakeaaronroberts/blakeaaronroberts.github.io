@@ -297,7 +297,7 @@ export function exportSvg(doc, pack, opts = {}) {
 export function exportGridSvg(doc, pack, frames, slide, opts = {}) {
   doc = exportDocument(doc, opts.includeBackdrop);
   const scale = opts.scale ?? 1;
-  if (!frames.length) throw new ExportError("There are no frames to put on a slide.");
+  if (!frames.length) throw new ExportError("There are no cycles to put on a slide.");
   const typeset = opts.typeset ?? new Map();
   const em = emModules(pack, opts.labelPt ?? packLabelPt(pack));
   const gap = pack.theme.geometry.label_gap_cm / pack.theme.geometry.module_cm;

@@ -107,7 +107,7 @@ export const scenarios = {
         await page.waitFor(`document.querySelector(".fe-start")?.open === false && window.figureEditor.doc.elements.length > 0`);
         await page.sleep(800);
         const s = await status(page);
-        res.push([/^A full adder to start: step through its eight frames/.test(s), `${scheme}: key 1 loads the example and its status stays ("${s.slice(0, 40)}")`]);
+        res.push([/^A full adder to start: step through its eight cycles/.test(s), `${scheme}: key 1 loads the example and its status stays ("${s.slice(0, 40)}")`]);
         res.push([page.errors.length === 0, `${scheme}: no page errors${page.errors.length ? ": " + page.errors[0] : ""}`]);
       } finally { await page.close(); }
     }
@@ -305,7 +305,7 @@ export const scenarios = {
         res.push([/"tabs":\[0,[01],3[2-9]\],"bars":0/.test(rows), `${scheme}: navbar, tab bar, toolbar in that order; no section bars (${rows})`]);
         res.push([await page.eval(`/Autosaved in this browser/.test(${q(".fe-save-text")}) && document.querySelector(".fe-dot").dataset.state === "saved"`), `${scheme}: after an edit it says "Autosaved in this browser"`]);
         res.push([await page.eval(`${q(".fe-name-title")} === "Full adder from gates (sample)"`), `${scheme}: the name block shows the figure's name`]);
-        res.push([await page.eval(`/^Frame \\d+\\/8$/.test(${q(".fe-sb-frame")}) && /Frame/.test(${q(".fe-stepper")}) && ${q(".fe-stepno")} === "/8"`), `${scheme}: Frame n/8 in the toolbar and the status bar`]);
+        res.push([await page.eval(`/^Cycle \\d+\\/8$/.test(${q(".fe-sb-frame")}) && /Cycle/.test(${q(".fe-stepper")}) && ${q(".fe-stepno")} === "/8"`), `${scheme}: Cycle n/8 in the toolbar and the status bar`]);
         res.push([await page.eval(`/^Grid (½|1)$/.test(${q(".fe-sb-grid")}) && /^\\d+%$/.test(${q(".fe-sb-zoom")})`), `${scheme}: the status bar shows the grid step and the zoom`]);
         res.push([await page.eval(`/^Tour \\d\\/3$/.test(${q(".fe-sbar-right .fe-tourbtn")}) && !!document.querySelector(".fe-statusbar [data-cmd=tour]") && !document.querySelector(".fe-toolbar [data-cmd=tour]")`), `${scheme}: the Tour button is in the status bar, not the toolbar`]);
         res.push([await page.eval(`(() => { const f = [...document.querySelectorAll(".fe-toolbar .fe-btn")].filter((b) => { const c = getComputedStyle(b).backgroundColor; return c !== "rgba(0, 0, 0, 0)" && b.getAttribute("aria-pressed") !== "true" && b.getAttribute("aria-selected") !== "true"; }); return f.length === 1 && f[0].dataset.cmd === "export"; })()`), `${scheme}: Export is the one filled button`]);
@@ -346,7 +346,7 @@ export const scenarios = {
         await page.key("1", "Digit1", 49);
         await page.waitFor(live);
         await page.sleep(500);
-        res.push([await page.eval(`/Step through the frames/.test(${q(".fe-tour-pop")}) && /1 [/] 3/.test(${q(".fe-tour-pop")})`), `${scheme}: the tour starts at step 1 after the example`]);
+        res.push([await page.eval(`/Step through the cycles/.test(${q(".fe-tour-pop")}) && /1 [/] 3/.test(${q(".fe-tour-pop")})`), `${scheme}: the tour starts at step 1 after the example`]);
         res.push([await page.eval(`document.activeElement?.dataset.tour === "next"`), `${scheme}: focus is on Next`]);
         res.push([await page.eval(`!/arrow/i.test(${q(".fe-tour-pop")})`), `${scheme}: no arrow-key text`]);
         await page.shot(`${ctx.out}/tour-step1-${scheme}.png`);
@@ -4785,7 +4785,7 @@ scenarios.shellsmoke = async function (ctx) {
       fit: document.querySelector(".fe").dataset.fit, order: [...document.querySelector(".fe").children].map((c) => c.className.split(" ")[0]).slice(0, 5),
     })`));
     // Undo/redo moved to the rail (rail-controls historyFor); the file group is the shell's "Open, save and export"; snap is its own group.
-    res.push([g.bar === "toolbar" && ["Tool", "Edit", "Clipboard", "View", "Frames", "Help", "Open, save and export"].every((n) => g.groups.includes(n)), `toolbar groups present (${g.groups})`]);
+    res.push([g.bar === "toolbar" && ["Tool", "Edit", "Clipboard", "View", "Cycles", "Help", "Open, save and export"].every((n) => g.groups.includes(n)), `toolbar groups present (${g.groups})`]);
     res.push([g.rail.length === 8 && g.rail.includes("elements") && g.rail.includes("selection"), `rail buttons (${g.rail})`]);
     res.push([g.cells.every(Boolean), "status cells: grid, zoom, frame"]);
     res.push([g.fit === "wide", `data-fit is wide at 1280 (${g.fit})`]);

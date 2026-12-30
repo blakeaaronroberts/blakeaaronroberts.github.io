@@ -30,8 +30,8 @@ export function toolbarGroups() {
     // U1.5: Open, Save and Export sit at the right end; Export is the one filled button
     fileend: `${btn("openproject", "Open project…", "", "", "Open a project ZIP written by Download project")}${btn("save", "Save", "Control+S")}<button type="button" class="${BUTTON} fe-export" data-cmd="export" data-tip="Export the active view as SVG or PNG, or the circuit as SystemVerilog"><svg class="fe-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">${ICONS.export}</svg>Export</button>`,
     // U1.5: the stepper is one box, "Frame n/8"; the frame number stays an input so a frame can still be typed
-    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous frame")}<span class="fe-stepword" aria-hidden="true">Frame</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to frame" data-tip="Type a frame number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next frame")}</span>`,
-    frameexport: btn("navframes", "Export cycles", "", "", "Export each frame in the active workspace as SVG or PNG"),
+    frames: `<span class="fe-stepper">${btn("frameprev", "◀", "", "", "Previous cycle")}<span class="fe-stepword" aria-hidden="true">Cycle</span><input class="fe-stepinput" type="number" min="0" step="1" aria-label="Go to cycle" data-tip="Type a cycle number and press Enter"><span class="fe-stepno label-mono"></span>${btn("framenext", "▶", "", "", "Next cycle")}</span>`,
+    frameexport: btn("navframes", "Export cycles", "", "", "Export each cycle in the active workspace as SVG or PNG"),
     help: btn("help", "Keys", "?"),
     // U1.5: the figure's name with its autosave state, over the left column
     name: `<div class="fe-name"><span class="fe-name-title">Untitled figure</span><span class="fe-save"><i class="fe-dot" data-state="none" aria-hidden="true"></i><span class="fe-save-text">Not saved yet</span></span></div>`,

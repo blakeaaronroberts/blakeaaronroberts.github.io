@@ -548,7 +548,7 @@ export function mount(root, {
   }
   async function exportFrame(index, format, filename) {
     if (!value.signal.length) throw new Error("Nothing to export yet.");
-    if (!Number.isInteger(index) || index < -1) throw new Error("Choose a valid timing frame.");
+    if (!Number.isInteger(index) || index < -1) throw new Error("Choose a valid timing cycle.");
     if (format !== "svg" && format !== "png") throw new Error("Choose SVG or PNG.");
     const previous = frame;
     frame = index;
@@ -678,7 +678,7 @@ export function mount(root, {
     setFrame(i) {
       frame = Number.isInteger(i) && i >= 0 && i < frameNames.length ? i : -1;
       frameSel.value = frame >= 0 ? String(frame) : "";
-      render({ quiet: true });   // the host's frame, after an edit synced: the edit's status line stays
+      render({ quiet: true });   // the host's cycle, after an edit synced: the edit's status line stays
     },
     setSelectedNodes(names) {
       const next = new Set(Array.isArray(names) ? names.filter((name) => typeof name === "string") : []);

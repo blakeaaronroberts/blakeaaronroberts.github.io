@@ -68,7 +68,7 @@ Deno.test("one slide per frame when chosen: n slides, frame i on slide i, a regi
 Deno.test("one slide per frame with no frames gives one slide and says so", () => {
   const d = slideDeck({ ...all, frames: 0, slide: slideOf("over"), perFrame: true });
   assertEquals(d.slides.length, 1);
-  assert(d.notes.some((n) => /no/i.test(n) && /frames/.test(n)), d.notes.join("|"));
+  assert(d.notes.some((n) => /no/i.test(n) && /cycles/.test(n)), d.notes.join("|"));
 });
 
 Deno.test("the layout directive is a per-slide comment; show: slide and a front-matter layout are never written; 4:3 sets the size", () => {

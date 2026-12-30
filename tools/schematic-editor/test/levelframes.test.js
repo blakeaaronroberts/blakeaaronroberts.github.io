@@ -59,9 +59,9 @@ Deno.test("capture stores the current levels; apply draws them; the figure's own
   doc = captureFrame(doc);
   const doc2 = captureFrame(setLevel(doc, [doc.wires[0].id], "0"), "Reset");
   const [zero, a, b] = framesOf(doc2);
-  assertEquals(zero.name, "Frame 0");
+  assertEquals(zero.name, "Cycle 0");
   assertEquals(zero.levels, {});
-  assertEquals(a.name, "Frame 1");
+  assertEquals(a.name, "Cycle 1");
   assertEquals(b.name, "Reset");
   assertEquals(a.levels[doc.wires[0].id], "1");
   assertEquals(b.levels[doc.wires[0].id], "0");
@@ -76,12 +76,12 @@ Deno.test("rename, move and delete", () => {
   let doc = base();
   for (const n of ["a", "b", "c"]) doc = captureFrame(doc, n);
   doc = moveFrame(doc, 2, -1);
-  assertEquals(framesOf(doc).map((f) => f.name), ["Frame 0", "b", "a", "c"]);
+  assertEquals(framesOf(doc).map((f) => f.name), ["Cycle 0", "b", "a", "c"]);
   doc = renameFrame(doc, 0, "start");
   doc = removeFrame(doc, 1);
-  assertEquals(framesOf(doc).map((f) => f.name), ["Frame 0", "a", "c"]);
-  assertEquals(framesOf(removeFrame(doc, 0)).map((f) => f.name), ["Frame 0", "a", "c"]);
-  assertEquals(removeFrame(doc, 0).groups.frames[0].name, "Frame 0");
+  assertEquals(framesOf(doc).map((f) => f.name), ["Cycle 0", "a", "c"]);
+  assertEquals(framesOf(removeFrame(doc, 0)).map((f) => f.name), ["Cycle 0", "a", "c"]);
+  assertEquals(removeFrame(doc, 0).groups.frames[0].name, "Cycle 0");
 });
 
 Deno.test("frames survive save and reload and the file stays within the schema's fields", () => {
@@ -110,7 +110,7 @@ Deno.test("all frames on one slide: slide-size SVG, every frame drawn once, no t
   const names = ["Frame 1", "Frame 2", "Frame 3"];
   for (const n of names) doc = captureFrame(setLevel(doc, [doc.wires[0].id], n === "Frame 2" ? "1" : "0"), n);
   const ts = new Map(typeset);
-  for (const n of ["Frame 0", ...names]) ts.set(frameTex(n), typeset.get(REFERENCE_TEX));
+  for (const n of ["Cycle 0", ...names]) ts.set(frameTex(n), typeset.get(REFERENCE_TEX));
   const slide = { w: 33.867 / 0.5, h: 19.05 / 0.5 };
   const svg = exportGridSvg(doc, pack, framesOf(doc).map((f) => ({ name: f.name, doc: applyFrame(doc, f) })), slide, { typeset: ts });
   assert(/width="33\.867cm" height="19\.05cm"/.test(svg), "slide size");
@@ -185,7 +185,7 @@ Deno.test("frames fill from timing signals: a net label, a port and an element n
   assertEquals(r.steps, 3);
   assertEquals(r.unmatched, ["nothing_here"]);
   const f = framesOf(r.doc);
-  assertEquals(f.map((x) => x.name), ["Frame 0", "Step 1", "Step 2", "Step 3"]);
+  assertEquals(f.map((x) => x.name), ["Cycle 0", "Step 1", "Step 2", "Step 3"]);
   assertEquals(f[0].levels[w], undefined);
   assertEquals(f[2].levels[w], "1");
   assert(Object.keys(f[3].levels).length > 0 && f[3].levels[w] === undefined || f[3].levels[w] === "X");

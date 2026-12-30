@@ -21,7 +21,7 @@ const PANES = [
 const spec = (extra = {}) => ({
   label: "Test Editor",
   groups: [{ raw: `<div class="fe-name">Name</div>` }, { label: "Tool", html: `<button data-cmd="select">Select</button>` }, { label: "Edit", html: "<button data-cmd=\"rotate\">R</button>" },
-    { label: "Frames", role: "navigation", end: true, html: `<button data-cmd="frameprev">p</button>` }, { label: "Help", html: `<button data-cmd="help">Keys</button>` }],
+    { label: "Cycles", role: "navigation", end: true, html: `<button data-cmd="frameprev">p</button>` }, { label: "Help", html: `<button data-cmd="help">Keys</button>` }],
   inputs: `<input type="file" class="fe-file" hidden>`,
   panes: PANES,
   sections: [{ name: "figure", html: `<svg class="fe-canvas"></svg>` }],
@@ -41,7 +41,7 @@ Deno.test("createShell: the toolbar has the groups in order, the end group pushe
   const bar = shell.toolbar;
   eq(bar.getAttribute("role"), "toolbar"); eq(bar.getAttribute("aria-label"), "Test Editor");
   const groups = bar.querySelectorAll(".fe-group");
-  eq(groups.map((g) => g.getAttribute("aria-label")), ["Frames", "Tool", "Edit", "Help", "Open, save and export"]);   // RAIL1: selector first, the file group last
+  eq(groups.map((g) => g.getAttribute("aria-label")), ["Cycles", "Tool", "Edit", "Help", "Open, save and export"]);   // RAIL1: selector first, the file group last
   eq(groups.map((g) => g.getAttribute("role")), ["navigation", "group", "group", "group", "group"]);
   assert(groups[4].className.includes("fe-group-end") && !groups[0].className.includes("fe-group-end"), "end group");
   assert(bar.children[0].dataset.wrench !== undefined, "RAIL1: the wrench is the leftmost control"); assert(bar.children[3].className === "fe-name", "name block after the frame selector");
