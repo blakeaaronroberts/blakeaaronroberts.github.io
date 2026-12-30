@@ -47,17 +47,19 @@ Deno.test("an embedded mount is disconnected: marked, and it keeps its own draft
   });
 }));
 
-Deno.test("the Export window offers HTML, Markdown and the deck; HTML waits for the drawing", async () => {
-  let ready = false;
-  const saved = [];
+Deno.test("the Export window offers HTML, Markdown and the deck; HTML is ticked at once and its file waits for the drawing", async () => {
+  let drawn;
+  const saved = [], drawing = new Promise((ok) => { drawn = ok; });
   const p = slidesExports({
-    stem: () => "my_deck", html: () => "<html>", markdown: () => "# md", deck: () => Promise.resolve(new Blob(["zip"])),
-    ready: () => ready, save: (name) => saved.push(name),
+    stem: () => "my_deck", html: () => drawing.then(() => "<html>"), markdown: () => "# md", deck: () => Promise.resolve(new Blob(["zip"])),
+    save: (name) => saved.push(name),
   });
   p.begin();
-  assert(p.describe().items.find((i) => i.id === "html").disabled);
-  ready = true; p.begin();
-  assert(p.describe().items.every((i) => !i.disabled));
+  const items = p.describe().items;
+  assert(items.every((i) => !i.disabled) && items.filter((i) => i.checked).map((i) => i.id).join() === "html", "HTML alone is ticked while the deck is still drawing");
+  const early = p.files("data", { items: ["html"] });
+  drawn();
+  assert((await early).files.map((f) => `${f.path} ${f.size}`).join() === "my_deck.html 6");
   const state = { items: ["html", "markdown", "deck"] };
   assert((await p.files("data", state)).files.map((f) => f.path).join() === "my_deck.html,my_deck.md,deck.zip");
   assert(await p.run("data", state) === "Downloaded 3 files.");

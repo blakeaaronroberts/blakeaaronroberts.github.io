@@ -219,6 +219,9 @@ Help
 ### `S.loading`
 Loading…
 
+### `S.notDrawn`
+The slides could not be drawn.
+
 ### `S.notImage`
 Not an image type: {name}
 

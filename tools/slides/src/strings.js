@@ -72,6 +72,7 @@ export const S = {
   saveFolder: "Save deck folder",
   groupHelp: "Help",
   loading: "Loading…",
+  notDrawn: "The slides could not be drawn.",
   notImage: "Not an image type: {name}",
   notAdded: "Not added: {name}. {error}",
   notUsed: "Not used: {name}",

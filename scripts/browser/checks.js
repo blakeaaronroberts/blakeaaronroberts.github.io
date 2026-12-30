@@ -376,6 +376,14 @@ export const checks = {
   28: ["axe-core: no serious or critical problems, light and dark", async (t) => {
     for (const scheme of ["light", "dark"]) await each(t, async (page, id) => {
       const found = (await new AxeBuilder({ page }).analyze()).violations.filter((v) => ["serious", "critical"].includes(v.impact));
+      if (id === "slides") {   // the Markdown box's own text is transparent: what is seen is the coloured copy behind it, so contrast is read there
+        const BOX = ".slides-source", contrast = found.find((v) => v.id === "color-contrast");
+        if (contrast) { contrast.nodes = contrast.nodes.filter((n) => n.target.join(" ") !== BOX); if (!contrast.nodes.length) found.splice(found.indexOf(contrast), 1); }
+        const same = await page.evaluate((box) => { const b = document.querySelector(box), h = document.querySelector(".slides-hl"), clear = getComputedStyle(b).color === "rgba(0, 0, 0, 0)" && h.textContent.trimEnd() === b.value.trimEnd() && !!b.value.trim();
+          b.style.visibility = "hidden"; h.removeAttribute("aria-hidden"); return clear; }, BOX);
+        const copy = await new AxeBuilder({ page }).include(".slides-hl").withRules(["color-contrast"]).analyze(), n = (k) => copy[k].reduce((sum, v) => sum + v.nodes.length, 0);
+        t.ok(same && n("passes") > 0 && !n("violations") && !n("incomplete"), `slides ${scheme}: the coloured Markdown ${same ? "is" : "is not"} the text of the transparent box; contrast ${n("passes")} pass, ${n("violations")} fail, ${n("incomplete")} unread`);
+      }
       t.ok(!found.length, `${id} ${scheme}${found.length ? ": " + list(found.map((v) => `${v.id} x${v.nodes.length} (${v.impact}, first ${v.nodes[0].target.join(" ").slice(0, 60)})`)) : ""}`);
     }, { scheme });
   }],
@@ -479,4 +487,34 @@ export const checks = {
     await d.pick(0); await d.page.keyboard.press("Control+D"); await wait(d.page); const c = await d.drawn(), saved = (await d.saved()).blocks;
     t.ok(c.blocks.length === 5 && saved.at(-1).name === saved[0].name, `${id}: Ctrl+D gives ${tally(c)}; the copy is named "${saved.at(-1).name}"`);
   })],
+  37: ["Slides: typing in the Markdown box changes the slides, and Export has the text as typed, however early it opens", async (t) => {
+    const BOX = "textarea.slides-source", url = `${t.base}tools/slides/`;
+    const deck = (page) => page.evaluate(() => ({
+      list: [...document.querySelectorAll(".slides-list > li")].map((li) => li.textContent.trim()),
+      drawn: [...document.querySelector("iframe.slides-preview").contentDocument.querySelectorAll("h1")].map((h) => h.textContent.trim()),
+      css: document.querySelector("[data-theme-css]").value,
+    }));
+    const exported = async (page) => {
+      await page.waitForFunction(() => document.querySelectorAll(".fe-xw-pick").length > 0, null, { timeout: 20000 });
+      const [file] = await Promise.all([page.waitForEvent("download", { timeout: 20000 }), page.click(".fe-xw-go")]);
+      return { name: file.suggestedFilename(), text: fs.readFileSync(await file.path(), "utf8") };
+    };
+    const page = await open(t.browser, url);
+    t.ok((await page.inputValue(BOX)).length > 0 && (await deck(page)).css === "", "slides: the sample deck is in the Markdown box, not in the theme CSS box");
+    await page.click(BOX); await page.keyboard.press("Control+A"); await page.keyboard.type("# Typed one\n\n---\n\n# Typed two"); await wait(page, 1500);
+    const now = await deck(page);
+    t.ok(now.list.length === 2 && now.list[0].includes("Typed one") && now.drawn.join() === "Typed one,Typed two", `slides: listed ${JSON.stringify(now.list)}, drawn ${JSON.stringify(now.drawn)}`);
+    await page.keyboard.type(" and more"); await page.keyboard.press("Control+Enter");   // Export inside the typing pause
+    const f = await exported(page); t.ok(f.text.includes("Typed two and more"), `slides: ${f.name} holds the last words typed`);
+    await page.reload({ waitUntil: "load" }); await ready(page);
+    t.ok((await page.inputValue(BOX)).includes("Typed two and more"), "slides: the draft is kept after a reload");
+    t.ok(!page.errors.length, `slides: ${page.errors.length} page errors ${page.errors.join("; ")}`); await page.context().close();
+    for (let i = 1; i <= 3; i++) {
+      const p = await open(t.browser, url, { settle: false });
+      await p.waitForFunction(() => { const b = document.querySelector('[data-cmd="exportWindow"]'); b?.click(); b?.click(); return !!document.querySelector(".fe-xw")?.open; }, null, { timeout: 20000 });
+      const drawing = await p.isDisabled("[data-print]"), windows = await p.locator(".fe-xw").count(), e = await exported(p);
+      t.ok(windows === 1 && /<section/.test(e.text) && !p.errors.length, `slides: Export pressed twice ${drawing ? "while drawing" : "after drawing"}, ${windows} window, ${e.name} ${e.text.length} characters, ${p.errors.length} errors`);
+      await p.context().close();
+    }
+  }],
 };

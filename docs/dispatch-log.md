@@ -1503,3 +1503,56 @@ Used by the dispatch skill to spot recurring work (`.claude/skills/dispatch/SKIL
 2026-12-29 | builder-site | CI step for protected-rules test | PROT1 | opus/medium | stopped: step already in publish.yml
 2026-12-30 | local-runner | n/a | n/a | n/a | stopped (agent a449b492df51c90b5)
 2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a047be892d7bc66aa)
+2026-12-30 | builder-slides | n/a | n/a | n/a | stopped (agent ae195cb543607013b)
+2026-12-29 | builder-editor | two open-arrow bugs from REVIEW-BD2 | BDHOT1 | opus/medium | dispatched
+2026-12-30 | builder-slides | n/a | n/a | n/a | stopped (agent ae195cb543607013b)
+2026-12-29 | scribe | full documentation audit and update, docs artifact | DOC-FULL | opus/high (Blake) | dispatched
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent afe40c70a52ff0d25)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a032d4f4b9228c534)
+2026-12-29 | builder-editor | Workbench Selection pane clips dropdown | BDHOT1 | opus/medium | dispatched
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a9b5661f0a8f445d1)
+2026-12-29 | builder-site | browser checks for unchecked work | CHECKS1 | opus/high (brainswarm to 00:55) | dispatched
+2026-12-29 | builder-site | self-host MathJax | F26m | opus/high (brainswarm to 00:55) | dispatched
+2026-12-29 | builder-site | MDTEX critic findings | MDTEX2 | opus/high (brainswarm to 00:55) | dispatched
+2026-12-29 | builder-editor | FSM2 remainder | FSM2 | opus/high (brainswarm to 00:55) | dispatched
+2026-12-29 | reviewer-code | critics for CHECKS1, F26m, MDTEX2, FSM2 | CRIT-W1 | opus/high (brainswarm to 00:55) | dispatched
+2026-12-29 | reviewer-code | bug hunts: logic, toys, editors | AUDIT-W1 | opus/high (brainswarm to 00:55) | dispatched
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a42edf71e09a0f930)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a42edf71e09a0f930)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a3da6b3992d339fd5)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent acec1d1f992a7f38d)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a1d0a8f360e31cdbd)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a4ed027ab18633a26)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a6ede915f1bc6db1b)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a91b4a77770a9989c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a5709424dd8328c47)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a36ada7547d36440a)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent ae95cb69d8b01e5a0)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a7811e4c6f41386df)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a234b0c4a09ebe365)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent af60b3ca2acde5f2f)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent aa62cd91a7d96e56b)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | builder-editor | n/a | n/a | n/a | stopped (agent a0ad623d646973e9f)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a5709424dd8328c47)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent adad1a34f0336b7d0)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent acdd0198bec8cc4ed)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a42edf71e09a0f930)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent adf502e97c2f80527)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a5709424dd8328c47)
+2026-12-30 | builder-slides | n/a | n/a | n/a | stopped (agent ae195cb543607013b)
+2026-12-30 | n/a | n/a | n/a | n/a | stopped (agent a39b573e68efc071a)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a42edf71e09a0f930)
+2026-12-30 | reviewer-code | n/a | n/a | n/a | stopped (agent a4705241d0ab1401c)
