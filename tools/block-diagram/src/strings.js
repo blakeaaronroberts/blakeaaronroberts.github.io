@@ -39,9 +39,14 @@ export const STRINGS = {
 
   editorLabel: "Block diagram editor", symbols: "Symbols", search: "Search symbols", count: "Blocks {n}",
   emptyTitle: "Empty diagram", emptyHint: "Choose a symbol in the Symbols pane, then click the canvas.",
+  starter: "Start from an example", starterAdded: "Example added. Undo takes it back.",
   keysDo: "Click a block or an edge", keysResult: "Select it; the Selection pane edits its name, tag and labels",
+  keysRenameDo: "Double-click a block or an edge", keysRename: "Edit its name or label",
+  keysDuplicateDo: "Ctrl+D", keysDuplicate: "Duplicate the selected blocks", duplicated: "Duplicated.", duplicateNone: "Select a block to duplicate.",
 };
 
+/** The words in the starter example (starter.js). */
+export const STARTER = { first: "Sensor", second: "Amplifier", third: "ADC", fourth: "Processor", label: "Samples", out: "Data" };
 export const PLACE_NAMES = { square: "Square", circle: "Circle", triangle: "Triangle", box: "Box", diamond: "Diamond", chevron: "Chevron" };
 export const SIZE_NAMES = { small: "Small", medium: "Medium", large: "Large" };
 export const SHAPE_NAMES = { rect: "Box", circle: "Circle", triangle: "Triangle", diamond: "Diamond", chevron: "Chevron" };

@@ -1,4 +1,4 @@
-// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
+// Checks 1 to 29: approved by Blake on 2026-12-29 (docs/batches/STAB1-checks.md); 3 rewritten for BDHOT1. 30 to 35: Block Diagram (BDTESTS); 36: its extras (BDHOT1 step 5). Each is run(t); it reports with t.ok(pass, message) or t.skip(message).
 // A check asserts what the list says, not what the code does today: a failure here is a finding, not a reason to loosen the check.
 import fs from "node:fs";
 import path from "node:path";
@@ -456,5 +456,27 @@ export const checks = {
     const [chooser] = await Promise.all([d.page.waitForEvent("filechooser"), d.press("open")]);
     await chooser.setFiles({ name, mimeType: "application/json", buffer }); await wait(d.page, 800);
     const s = await d.drawn(); t.ok(pickers === 1 && s.blocks.length === 1 && s.blocks[0].id === file.blocks[0].id, `${id}: Open shows ${pickers} file picker, then ${tally(s)}`);
+  })],
+  // BDHOT1 step 5.
+  36: ["Block Diagram: starter example, double-click rename, alignment guides, Ctrl+D", (t) => diagrams(t, async (d, id) => {
+    const start = d.page.locator('.fe-empty [data-cmd="starter"]:visible'), offered = await start.count();
+    await d.pane("symbols"); await d.page.click('[data-cmd="place:box"]:visible'); const busy = await start.count(); await d.press("select");
+    t.ok(offered === 1 && busy === 0, `${id}: the example is offered ${offered} time on an empty diagram, ${busy} while a symbol is held`);
+    await start.click(); await wait(d.page, 800); const s = await d.drawn(), left = await start.count();
+    t.ok(s.blocks.length === 4 && s.arrows.length === 4 && left === 0, `${id}: the example gives ${tally(s)}; the button is ${left ? "still there" : "gone"}`);
+    await d.page.keyboard.press("Control+Z"); await wait(d.page); const u = await d.drawn(); await d.page.keyboard.press("Control+Y"); await wait(d.page);
+    t.ok(u.blocks.length === 0, `${id}: one Ctrl+Z, no click on the canvas, takes it back (${tally(u)})`);
+
+    const b = (await d.drawn()).blocks[1]; await d.page.mouse.dblclick(b.cx, b.cy); await wait(d.page, 600);
+    const field = await d.page.evaluate(() => document.activeElement?.dataset?.field ?? null); await d.page.keyboard.type("Gain"); await d.page.keyboard.press("Enter");
+    const named = (await d.saved())?.blocks.find((x) => x.id === b.id)?.name; t.ok(field === "name" && named === "Gain", `${id}: a double-click puts the cursor in "${field}"; typing over it saves "${named}"`);
+
+    const guides = () => d.page.evaluate(() => document.querySelectorAll("svg.fe-canvas .fe-guide").length), h = b.b - b.y;
+    await d.page.mouse.move(b.cx, b.cy); await d.page.mouse.down(); await d.page.mouse.move(b.cx, b.cy + 2.5 * h, { steps: 8 }); const off = await guides();
+    await d.page.mouse.move(b.cx, b.cy + 1, { steps: 8 }); const on = await guides(); await d.page.mouse.up(); await wait(d.page); const after = await guides();
+    t.ok(on === 3 && after === 0, `${id}: ${on} guides in line with the row, ${off} away from it, ${after} after the drop`);
+
+    await d.pick(0); await d.page.keyboard.press("Control+D"); await wait(d.page); const c = await d.drawn(), saved = (await d.saved()).blocks;
+    t.ok(c.blocks.length === 5 && saved.at(-1).name === saved[0].name, `${id}: Ctrl+D gives ${tally(c)}; the copy is named "${saved.at(-1).name}"`);
   })],
 };
